@@ -26,7 +26,14 @@ seconds=${CORESOME_BENCH_SECONDS:-2}
 tmp=$(mktemp -d /var/tmp/coresome-host-bench.XXXXXX)
 memory_file="/dev/shm/coresome-host-bench-$$.bin"
 cleanup() {
-  for file in "${memory_file}" "${tmp}/disk.bin"; do
+  for file in \
+    "${memory_file}" \
+    "${tmp}/disk.bin" \
+    "${tmp}/disk-write.json" \
+    "${tmp}/disk-read.json" \
+    "${tmp}/memory-write.json" \
+    "${tmp}/memory-read.json" \
+    "${tmp}/cpu.txt"; do
     [[ ! -e ${file} ]] || unlink -- "${file}"
   done
   rmdir -- "${tmp}" 2>/dev/null || true
