@@ -1,0 +1,23 @@
+[Unit]
+Description=Independent Coresome Rig 2 external infrastructure monitor
+After=network-online.target
+Wants=network-online.target
+ConditionPathExists=/etc/coresome-agent/config.json
+
+[Service]
+Type=oneshot
+User=root
+ExecStart=/usr/bin/python3 /opt/coresome-external/current/external-monitor.py
+TimeoutStartSec=30
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+ReadWritePaths=/var/lib/coresome-alerts
+ReadOnlyPaths=/var/backups/coresome/vps /etc/coresome-agent
+MemoryMax=128M
+CPUQuota=10%
