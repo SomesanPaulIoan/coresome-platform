@@ -407,6 +407,12 @@ miners restored.
 | Uncommitted commercial storage | 6,659.94 GiB |
 | Docker build cache | 0 B |
 
+The acceptance readback immediately after documentation publication measured
+4,878.02 T/s and 6,218.09 W, normal mining-rate variation around the primary
+snapshot above. It still reported 4/4 hosts online, 20/20 miners, 19 qualified
+GPUs, zero active instances, zero CDI mapping mismatches, zero instance
+directories, and zero customer LUKS mappings.
+
 ## Incidents found and resolved
 
 ### Rig 1 kernel/storage incident
@@ -518,6 +524,7 @@ Key Phase 1 commits:
 | `65e3f58` | pre-Docker NVIDIA CDI refresh |
 | `bbf2977` | PyTorch 2.9.1 / NCCL 2.27.5 and bounded distributed benchmarks |
 | `a07c968` | fail-fast qualification provisioning checks |
+| `82e4601` | remove temporary host benchmark reports |
 
-Documentation and this report are published in the final documentation
-commit on `main`.
+Documentation and this report are published on `main`; the table lists the
+validated implementation commits preceding the final documentation publication.
