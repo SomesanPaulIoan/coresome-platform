@@ -266,6 +266,15 @@ def qualify(args: argparse.Namespace) -> dict[str, Any]:
             ready = wait_for_instance(
                 config, instance_id, {"READY"}, args.timeout
             )
+            if ready.get("status") != "READY":
+                raise RuntimeError(
+                    "qualification instance failed before READY: "
+                    + str(
+                        ready.get("error")
+                        or ready.get("status_reason")
+                        or ready.get("status")
+                    )
+                )
             provisioning_seconds = time.monotonic() - started
             runner = HostRunner(
                 args.ssh_target,
@@ -477,7 +486,9 @@ def main() -> int:
     result = qualify(args)
     text = json.dumps(result, indent=2, sort_keys=True) + "\n"
     if args.output:
-        Path(args.output).write_text(text, encoding="utf-8")
+        output = Path(args.output)
+        output.write_text(text, encoding="utf-8")
+        os.chmod(output, 0o600)
     else:
         sys.stdout.write(text)
     return 0
