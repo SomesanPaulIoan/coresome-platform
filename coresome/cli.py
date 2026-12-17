@@ -137,7 +137,12 @@ def build_parser() -> argparse.ArgumentParser:
     create.add_argument("--preferred-host")
     create.add_argument("--location")
     create.add_argument("--owner", default="internal")
-    create.add_argument("--gpu-uuid", action="append")
+    create.add_argument(
+        "--gpu-uuid",
+        action="append",
+        dest="gpu_uuids",
+        help="Exact GPU UUID to allocate; repeat for multiple GPUs",
+    )
     create.add_argument("--env", default="{}")
     create.add_argument("--same-model-only", action="store_true")
     create.add_argument("--idempotency-key")

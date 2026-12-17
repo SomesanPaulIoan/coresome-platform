@@ -667,6 +667,28 @@ class Phase1IndependenceInvariantTests(unittest.TestCase):
 
 
 class StaticIndependenceTests(unittest.TestCase):
+    def test_cli_preserves_explicit_gpu_uuid_arguments(self) -> None:
+        from coresome.cli import build_parser
+
+        args = build_parser().parse_args(
+            [
+                "create",
+                "--name",
+                "explicit-gpu",
+                "--image",
+                "coresome/cuda-ubuntu:phase1",
+                "--gpu-count",
+                "2",
+                "--ssh-key-file",
+                "key.pub",
+                "--gpu-uuid",
+                "GPU-1111",
+                "--gpu-uuid",
+                "GPU-2222",
+            ]
+        )
+        self.assertEqual(args.gpu_uuids, ["GPU-1111", "GPU-2222"])
+
     def test_normal_lifecycle_never_restarts_host_or_daemon(self) -> None:
         source = "\n".join(
             (ROOT / relative).read_text(encoding="utf-8")
