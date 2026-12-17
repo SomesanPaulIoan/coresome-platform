@@ -736,7 +736,7 @@ class InstancesManager:
         docker_config = Path(
             self.config.get(
                 "registry_docker_config",
-                "/etc/coresome-agent/registry-config.json",
+                "/etc/coresome-agent/registry-config/config.json",
             )
         )
         for required in (cosign, public_key, registry_ca, docker_config):

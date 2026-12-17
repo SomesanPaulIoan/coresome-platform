@@ -102,7 +102,7 @@ def main() -> int:
         "image_sbom_required": False,
         "image_verification_key": "/etc/coresome-agent/image-signing.pub",
         "registry_ca_file": "/etc/coresome-agent/registry-ca.crt",
-        "registry_docker_config": "/etc/coresome-agent/registry-config.json",
+        "registry_docker_config": "/etc/coresome-agent/registry-config/config.json",
         "instance_port_min": 22000,
         "instance_port_max": 22999,
         "tailscale_ip": args.tailscale_ip,

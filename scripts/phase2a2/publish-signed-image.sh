@@ -46,7 +46,9 @@ fi
 docker tag "${source_image}" "${target}"
 pending=$(mktemp -d /var/tmp/coresome-image-publish.XXXXXX)
 trap 'rm -rf -- "${pending}"' EXIT
-"${tools_root}/trivy" image \
+set +e
+TRIVY_DB_REPOSITORY="${TRIVY_DB_REPOSITORY:-ghcr.io/aquasecurity/trivy-db:2}" \
+  "${tools_root}/trivy" image \
   --scanners vuln \
   --severity HIGH,CRITICAL \
   --exit-code 1 \
@@ -54,19 +56,26 @@ trap 'rm -rf -- "${pending}"' EXIT
   --format json \
   --output "${pending}/vulnerabilities.json" \
   "${source_id}"
+scan_status=$?
+set -e
+if [[ ${scan_status} -ne 0 ]]; then
+  quarantine="${artifact_root}/_quarantine/${source_id#sha256:}"
+  install -d -m 0700 "${quarantine}"
+  install -m 0600 "${pending}/vulnerabilities.json" "${quarantine}/vulnerabilities.json"
+  echo "image blocked by vulnerability policy; report=${quarantine}/vulnerabilities.json" >&2
+  exit 1
+fi
 "${tools_root}/syft" "${source_id}" \
   -o "spdx-json=${pending}/sbom.spdx.json"
 
-docker push "${target}"
-digest_ref=$(
-  docker image inspect "${target}" --format '{{range .RepoDigests}}{{println .}}{{end}}' |
-    grep -F "${registry_prefix}/${repository}@sha256:" | head -n 1
-)
-[[ ${digest_ref} =~ @sha256:[0-9a-f]{64}$ ]] || {
+push_output=$(docker push "${target}")
+digest=$(printf '%s\n' "${push_output}" |
+  sed -n 's/.*digest: \(sha256:[0-9a-f]\{64\}\).*/\1/p' | tail -n 1)
+[[ ${digest} =~ ^sha256:[0-9a-f]{64}$ ]] || {
   echo "registry did not return an immutable digest" >&2
   exit 1
 }
-digest=${digest_ref##*@}
+digest_ref="${registry_prefix}/${repository}@${digest}"
 artifacts="${artifact_root}/${repository}/${digest#sha256:}"
 install -d -m 0700 "${artifacts}"
 mv "${pending}/vulnerabilities.json" "${artifacts}/vulnerabilities.json"
@@ -75,12 +84,14 @@ mv "${pending}/sbom.spdx.json" "${artifacts}/sbom.spdx.json"
 password=$(cat "${config_root}/signing/password")
 COSIGN_PASSWORD="${password}" "${tools_root}/cosign" sign \
   --key "${config_root}/signing/cosign.key" \
-  --tlog-upload=false --yes "${digest_ref}"
+  --signing-config "${config_root}/signing/signing-config.json" \
+  --yes "${digest_ref}"
 
 COSIGN_PASSWORD="${password}" "${tools_root}/cosign" attest \
   --key "${config_root}/signing/cosign.key" \
   --type spdxjson --predicate "${artifacts}/sbom.spdx.json" \
-  --tlog-upload=false --yes "${digest_ref}"
+  --signing-config "${config_root}/signing/signing-config.json" \
+  --yes "${digest_ref}"
 
 "${tools_root}/cosign" verify \
   --key "${config_root}/signing/cosign.pub" \
