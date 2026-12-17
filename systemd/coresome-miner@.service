@@ -11,6 +11,7 @@ ExecStart=/usr/local/sbin/coresome-gpu-miner run %i
 ExecStop=/usr/local/sbin/coresome-gpu-miner container-stop %i
 Restart=always
 RestartSec=10
+SuccessExitStatus=0 137 143
 TimeoutStartSec=120
 TimeoutStopSec=90
 
