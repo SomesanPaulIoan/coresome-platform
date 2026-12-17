@@ -731,6 +731,7 @@ class StaticIndependenceTests(unittest.TestCase):
                 "allocation_id": "alloc-test",
                 "fence_token": "fence",
                 "image": "coresome/cuda-ubuntu:phase1",
+                "image_id": "sha256:" + "a" * 64,
                 "gpu_uuids": ["GPU-1111", "GPU-2222"],
                 "vcpus": 8,
                 "memory_mb": 16000,
@@ -745,18 +746,130 @@ class StaticIndependenceTests(unittest.TestCase):
             args = manager._container_run_args(
                 spec, "coresome-instance-test", 22001
             )
-            gpu_index = args.index("--gpus")
+            device_indexes = [
+                index for index, value in enumerate(args) if value == "--device"
+            ]
             self.assertEqual(
-                args[gpu_index + 1],
-                '"device=GPU-1111,GPU-2222"',
+                [args[index + 1] for index in device_indexes],
+                ["nvidia.com/gpu=GPU-1111", "nvidia.com/gpu=GPU-2222"],
             )
-            self.assertNotIn("all", args[gpu_index + 1])
+            self.assertNotIn("--gpus", args)
+            self.assertNotIn("--runtime=nvidia", args)
+            self.assertNotIn("nvidia.com/gpu=all", args)
             self.assertNotIn("--privileged", args)
             self.assertNotIn("/var/run/docker.sock", " ".join(args))
             self.assertNotIn("--network=host", args)
             self.assertNotIn("host", args[args.index("--network") + 1])
             self.assertNotIn("type=bind,src=/,", " ".join(args))
             self.assertIn("--read-only", args)
+            self.assertIn("seccomp=builtin", args)
+            self.assertIn("apparmor=docker-default", args)
+            self.assertIn("no-new-privileges=true", args)
+            self.assertIn("private", args[args.index("--ipc") + 1])
+            self.assertIn("private", args[args.index("--cgroupns") + 1])
+            self.assertNotIn("AUDIT_WRITE", args)
+            self.assertIn("sha256:" + "a" * 64, args)
+            self.assertIn("HF_HOME=/workspace/.cache/huggingface", args)
+            self.assertIn("VLLM_NO_USAGE_STATS=1", args)
+        finally:
+            fixture.close()
+
+    def test_runtime_security_drift_is_rejected(self) -> None:
+        fixture = CoreFixture()
+        try:
+            from coresome.state import AgentState
+            from coresome.workloads import InstancesManager, WorkloadError
+
+            root = Path(fixture.temporary.name)
+            manager = InstancesManager(
+                {
+                    "tailscale_ip": "100.64.0.2",
+                    "instances_dir": str(root / "instances"),
+                },
+                AgentState(root / "agent-state.json"),
+            )
+            image_id = "sha256:" + "b" * 64
+            spec = {
+                "instance_id": "inst-security",
+                "allocation_id": "alloc-security",
+                "image": "coresome/cuda-ubuntu:phase1",
+                "image_id": image_id,
+                "gpu_uuids": ["GPU-1111"],
+                "vcpus": 2,
+                "memory_mb": 2048,
+                "ssh_public_key": SSH_KEY,
+                "env": {},
+                "paths": {
+                    "runtime_dir": "/tmp/runtime",
+                    "workspace_mount": "/tmp/workspace",
+                },
+            }
+            inspect = {
+                "Image": image_id,
+                "HostConfig": {
+                    "Privileged": False,
+                    "ReadonlyRootfs": True,
+                    "Runtime": "runc",
+                    "IpcMode": "private",
+                    "CgroupnsMode": "private",
+                    "PidMode": "",
+                    "NetworkMode": "coresome-instances",
+                    "Memory": 2048 * 1024 * 1024,
+                    "MemorySwap": 2048 * 1024 * 1024,
+                    "NanoCpus": 2_000_000_000,
+                    "PidsLimit": 512,
+                    "OomScoreAdj": 500,
+                    "Devices": [],
+                    "UsernsMode": "",
+                    "UTSMode": "",
+                    "Tmpfs": {
+                        "/tmp": "rw,size=64m,mode=1777",
+                        "/run": "rw,size=16m,mode=755",
+                        "/root/.cache": "rw,size=512m,mode=700",
+                        "/root/.config": "rw,size=64m,mode=700",
+                    },
+                    "CapAdd": [
+                        "CAP_CHOWN",
+                        "CAP_DAC_OVERRIDE",
+                        "CAP_FOWNER",
+                        "CAP_KILL",
+                        "CAP_SETGID",
+                        "CAP_SETUID",
+                        "CAP_SYS_CHROOT",
+                        "CAP_NET_BIND_SERVICE",
+                    ],
+                    "SecurityOpt": [
+                        "no-new-privileges=true",
+                        "seccomp=builtin",
+                        "apparmor=docker-default",
+                    ],
+                },
+                "Mounts": [
+                    {"Destination": "/run/coresome", "RW": False},
+                    {"Destination": "/root", "RW": False},
+                    {"Destination": "/workspace", "RW": True},
+                ],
+            }
+            manager._inspect_container = lambda _name: inspect  # type: ignore[method-assign]
+            manager._verify_container_security("coresome-instance-test", spec)
+
+            inspect["HostConfig"]["Privileged"] = True
+            with self.assertRaisesRegex(WorkloadError, "privileged"):
+                manager._verify_container_security(
+                    "coresome-instance-test", spec
+                )
+            inspect["HostConfig"]["Privileged"] = False
+            inspect["HostConfig"]["CapAdd"].append("CAP_SYS_ADMIN")
+            with self.assertRaisesRegex(WorkloadError, "capability"):
+                manager._verify_container_security(
+                    "coresome-instance-test", spec
+                )
+            inspect["HostConfig"]["CapAdd"].pop()
+            inspect["Image"] = "sha256:" + "c" * 64
+            with self.assertRaisesRegex(WorkloadError, "image ID"):
+                manager._verify_container_security(
+                    "coresome-instance-test", spec
+                )
         finally:
             fixture.close()
 

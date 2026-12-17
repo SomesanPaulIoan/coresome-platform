@@ -27,6 +27,12 @@ for target in "${targets[@]}"; do
         --tag coresome/jupyterlab:phase1 \
         "${source_dir}"
       ;;
+    vllm)
+      docker build --pull \
+        --file "${source_dir}/containers/vllm/Dockerfile" \
+        --tag coresome/vllm-cuda:phase1 \
+        "${source_dir}"
+      ;;
     *)
       echo "unknown target: ${target}" >&2
       exit 2

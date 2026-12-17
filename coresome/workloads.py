@@ -42,6 +42,28 @@ exec /usr/sbin/sshd -D -e \\
 
 MINER_CONTAINER_RE = re.compile(r"^coresome-pearl-")
 SIZE_RE = re.compile(r"^([0-9.]+)([kKMGTP]?i?B|B)$")
+IMAGE_ID_RE = re.compile(r"^sha256:[0-9a-f]{64}$")
+CONTAINER_CACHE_ENV = {
+    "XDG_CONFIG_HOME": "/workspace/.config",
+    "XDG_CACHE_HOME": "/workspace/.cache",
+    "HF_HOME": "/workspace/.cache/huggingface",
+    "VLLM_CACHE_ROOT": "/workspace/.cache/vllm",
+    "FLASHINFER_WORKSPACE_DIR": "/workspace/.cache/flashinfer",
+    "TRITON_CACHE_DIR": "/workspace/.cache/triton",
+    "TORCHINDUCTOR_CACHE_DIR": "/workspace/.cache/torchinductor",
+    "VLLM_NO_USAGE_STATS": "1",
+}
+CONTAINER_CAPABILITIES = (
+    "CHOWN",
+    "DAC_OVERRIDE",
+    "FOWNER",
+    "KILL",
+    "SETGID",
+    "SETUID",
+    "SYS_CHROOT",
+    "NET_BIND_SERVICE",
+)
+CONTAINER_SECURITY_PROFILE = "v2"
 
 
 def _serialized_lifecycle(method):
@@ -496,23 +518,28 @@ class InstancesManager:
         ssh_home.mkdir(mode=0o700, parents=True, exist_ok=True)
         os.chmod(root_home, 0o700)
         os.chmod(ssh_home, 0o700)
+        for cache_directory in (".cache", ".config"):
+            (root_home / cache_directory).mkdir(mode=0o700, exist_ok=True)
         environment = ssh_home / "environment"
         lines = [
             f"{key}={value}"
             for key, value in sorted(
-                {
-                    **env,
-                    "CORESOME_INSTANCE_ID": instance_id,
-                }.items()
+                self._container_environment(env, instance_id).items()
             )
         ]
         environment.write_text("\n".join(lines) + "\n", encoding="utf-8")
         os.chmod(environment, 0o600)
 
-    def _gpu_spec(self, gpu_uuids: list[str]) -> str:
-        if len(gpu_uuids) == 1:
-            return f"device={gpu_uuids[0]}"
-        return f'"device={",".join(gpu_uuids)}"'
+    def _container_environment(
+        self,
+        env: dict[str, str] | None,
+        instance_id: str,
+    ) -> dict[str, str]:
+        return {
+            **CONTAINER_CACHE_ENV,
+            **(env or {}),
+            "CORESOME_INSTANCE_ID": instance_id,
+        }
 
     def _container_run_args(
         self,
@@ -530,55 +557,62 @@ class InstancesManager:
             container_name,
             "--hostname",
             container_name,
-            "--runtime=nvidia",
-            "--gpus",
-            self._gpu_spec(spec["gpu_uuids"]),
-            "--cpus",
-            str(spec["vcpus"]),
-            "--memory",
-            f"{spec['memory_mb']}m",
-            "--memory-swap",
-            f"{spec['memory_mb']}m",
-            "--shm-size",
-            f"{min(2048, max(256, len(spec['gpu_uuids']) * 512))}m",
-            "--pids-limit",
-            "512",
-            "--ulimit",
-            "nofile=65536:65536",
-            "--read-only",
-            "--tmpfs",
-            "/tmp:rw,size=64m,mode=1777",
-            "--tmpfs",
-            "/run:rw,size=16m,mode=755",
-            "--mount",
-            f"type=bind,src={paths['runtime_dir']},dst=/run/coresome,readonly",
-            "--mount",
-            f"type=bind,src={paths['runtime_dir']}/root-home,dst=/root,readonly",
-            "--mount",
-            f"type=bind,src={paths['workspace_mount']},dst=/workspace",
-            "--network",
-            self.network,
-            "-p",
-            f"{self.tailscale_ip}:{ssh_port}:22",
-            "--cap-drop",
-            "ALL",
         ]
-        for capability in (
-            "CHOWN",
-            "DAC_OVERRIDE",
-            "FOWNER",
-            "KILL",
-            "SETGID",
-            "SETUID",
-            "SYS_CHROOT",
-            "NET_BIND_SERVICE",
-            "AUDIT_WRITE",
-        ):
+        for gpu_uuid in spec["gpu_uuids"]:
+            args.extend(["--device", f"nvidia.com/gpu={gpu_uuid}"])
+        args.extend(
+            [
+                "--cpus",
+                str(spec["vcpus"]),
+                "--memory",
+                f"{spec['memory_mb']}m",
+                "--memory-swap",
+                f"{spec['memory_mb']}m",
+                "--shm-size",
+                f"{min(2048, max(256, len(spec['gpu_uuids']) * 512))}m",
+                "--pids-limit",
+                "512",
+                "--oom-score-adj",
+                "500",
+                "--ulimit",
+                "nofile=65536:65536",
+                "--read-only",
+                "--ipc",
+                "private",
+                "--cgroupns",
+                "private",
+                "--tmpfs",
+                "/tmp:rw,size=64m,mode=1777",
+                "--tmpfs",
+                "/run:rw,size=16m,mode=755",
+                "--tmpfs",
+                "/root/.cache:rw,size=512m,mode=700",
+                "--tmpfs",
+                "/root/.config:rw,size=64m,mode=700",
+                "--mount",
+                f"type=bind,src={paths['runtime_dir']},dst=/run/coresome,readonly",
+                "--mount",
+                f"type=bind,src={paths['runtime_dir']}/root-home,dst=/root,readonly",
+                "--mount",
+                f"type=bind,src={paths['workspace_mount']},dst=/workspace",
+                "--network",
+                self.network,
+                "-p",
+                f"{self.tailscale_ip}:{ssh_port}:22",
+                "--cap-drop",
+                "ALL",
+            ]
+        )
+        for capability in CONTAINER_CAPABILITIES:
             args.extend(["--cap-add", capability])
         args.extend(
             [
                 "--security-opt",
                 "no-new-privileges=true",
+                "--security-opt",
+                "seccomp=builtin",
+                "--security-opt",
+                "apparmor=docker-default",
                 "--restart",
                 "no",
                 "--log-driver",
@@ -597,22 +631,122 @@ class InstancesManager:
                 f"coresome.allocation.id={spec['allocation_id']}",
                 "--label",
                 f"coresome.gpu.uuids={','.join(spec['gpu_uuids'])}",
-                "--env",
-                f"CORESOME_INSTANCE_ID={spec['instance_id']}",
+                "--label",
+                f"coresome.image.id={spec.get('image_id') or spec['image']}",
+                "--label",
+                f"coresome.security.profile={CONTAINER_SECURITY_PROFILE}",
             ]
         )
-        for key, value in sorted((spec.get("env") or {}).items()):
+        for key, value in sorted(
+            self._container_environment(
+                spec.get("env") or {},
+                spec["instance_id"],
+            ).items()
+        ):
             args.extend(["--env", f"{key}={value}"])
         args.extend(
             [
                 "--entrypoint",
                 "/bin/sh",
-                spec["image"],
+                spec.get("image_id") or spec["image"],
                 "-c",
                 "exec /run/coresome/entrypoint.sh",
             ]
         )
         return args
+
+    def _verify_container_security(
+        self,
+        container_name: str,
+        spec: dict[str, Any],
+    ) -> None:
+        inspect = self._inspect_container(container_name)
+        if inspect is None:
+            raise WorkloadError("container disappeared during security verification")
+        image_id = inspect.get("Image")
+        expected_image_id = spec.get("image_id")
+        if expected_image_id and image_id != expected_image_id:
+            raise WorkloadError(
+                f"container image ID mismatch: {image_id} != {expected_image_id}"
+            )
+        host = inspect.get("HostConfig") or {}
+        if host.get("Privileged"):
+            raise WorkloadError("privileged customer container is forbidden")
+        if host.get("Devices"):
+            raise WorkloadError("direct host device mounts are forbidden; use CDI")
+        if not host.get("ReadonlyRootfs"):
+            raise WorkloadError("customer container root filesystem is writable")
+        if host.get("Runtime") != "runc":
+            raise WorkloadError("customer container must use the native runc runtime")
+        if host.get("IpcMode") != "private":
+            raise WorkloadError("customer IPC namespace is not private")
+        if host.get("CgroupnsMode") != "private":
+            raise WorkloadError("customer cgroup namespace is not private")
+        if host.get("PidMode") == "host":
+            raise WorkloadError("host PID namespace is forbidden")
+        if host.get("UsernsMode") == "host" or host.get("UTSMode") == "host":
+            raise WorkloadError("host user/UTS namespace is forbidden")
+        if host.get("NetworkMode") != self.network:
+            raise WorkloadError("customer container network mismatch")
+        if host.get("Memory") != int(spec["memory_mb"]) * 1024 * 1024:
+            raise WorkloadError("customer memory limit mismatch")
+        if host.get("MemorySwap") != int(spec["memory_mb"]) * 1024 * 1024:
+            raise WorkloadError("customer swap limit mismatch")
+        if host.get("NanoCpus") != int(spec["vcpus"]) * 1_000_000_000:
+            raise WorkloadError("customer CPU limit mismatch")
+        if host.get("PidsLimit") != 512:
+            raise WorkloadError("customer PID limit mismatch")
+        if host.get("OomScoreAdj") != 500:
+            raise WorkloadError("customer OOM priority mismatch")
+        tmpfs = host.get("Tmpfs") or {}
+        for destination, expected in {
+            "/tmp": "size=64m",
+            "/run": "size=16m",
+            "/root/.cache": "size=512m",
+            "/root/.config": "size=64m",
+        }.items():
+            options = str(tmpfs.get(destination) or "")
+            if expected not in options:
+                raise WorkloadError(
+                    f"customer tmpfs limit missing at {destination}"
+                )
+        capabilities = {
+            str(value).removeprefix("CAP_")
+            for value in host.get("CapAdd") or []
+        }
+        if capabilities != set(CONTAINER_CAPABILITIES):
+            raise WorkloadError("customer capability set diverges from policy")
+        security_options = set(host.get("SecurityOpt") or [])
+        required_security = {
+            "no-new-privileges=true",
+            "seccomp=builtin",
+            "apparmor=docker-default",
+        }
+        if not required_security.issubset(security_options):
+            raise WorkloadError("required seccomp/AppArmor/no-new-privileges policy missing")
+        mounts = {
+            mount.get("Destination"): mount
+            for mount in inspect.get("Mounts") or []
+            if isinstance(mount, dict)
+        }
+        expected_mounts = {
+            "/run/coresome": False,
+            "/root": False,
+            "/workspace": True,
+        }
+        for destination, writable in expected_mounts.items():
+            mount = mounts.get(destination)
+            if mount is None or bool(mount.get("RW")) != writable:
+                raise WorkloadError(
+                    f"customer mount policy mismatch at {destination}"
+                )
+        if any(
+            destination not in expected_mounts
+            and not str(destination).startswith("/root/.cache")
+            and not str(destination).startswith("/root/.config")
+            for destination in mounts
+        ):
+            raise WorkloadError("unexpected customer bind/volume mount")
 
     def _verify_container_gpus(
         self, container_name: str, gpu_uuids: list[str]
@@ -681,6 +815,15 @@ class InstancesManager:
             ).stdout.strip()
             if inspect.endswith("|running"):
                 self._verify_container_gpus(container_name, gpu_uuids)
+                provision_spec = record.get("provision_spec") or {}
+                if (
+                    provision_spec.get("security_profile_version")
+                    == CONTAINER_SECURITY_PROFILE
+                ):
+                    self._verify_container_security(
+                        container_name,
+                        provision_spec,
+                    )
                 port = int(record["ssh_port"])
                 ssh_ready = self._wait_ssh(port)
                 return {
@@ -714,6 +857,16 @@ class InstancesManager:
                 payload["image"],
                 timeout=float(self.config.get("image_pull_timeout_s", 1800)),
             )
+        image_id = self._docker(
+            "image",
+            "inspect",
+            "--format",
+            "{{.Id}}",
+            payload["image"],
+            timeout=20,
+        ).stdout.strip()
+        if not IMAGE_ID_RE.fullmatch(image_id):
+            raise WorkloadError("cached image did not resolve to a SHA-256 ID")
         image_time = time.monotonic() - image_started
 
         paths = record.get("paths") or self.storage.paths(
@@ -731,6 +884,8 @@ class InstancesManager:
             "allocation_id": allocation_id,
             "fence_token": fence_token,
             "image": payload["image"],
+            "image_id": image_id,
+            "security_profile_version": CONTAINER_SECURITY_PROFILE,
             "gpu_uuids": gpu_uuids,
             "vcpus": int(payload["vcpus"]),
             "memory_mb": int(payload["memory_mb"]),
@@ -789,6 +944,7 @@ class InstancesManager:
             visible = self._verify_container_gpus(
                 container_name, gpu_uuids
             )
+            self._verify_container_security(container_name, spec)
             verify_time = time.monotonic() - verify_started
             ssh_ready = self._wait_ssh(port)
             unaffected = self._verify_unaffected(
@@ -807,6 +963,7 @@ class InstancesManager:
             "container_name": container_name,
             "container_id": container_id,
             "image_cached": cached,
+            "image_id": image_id,
             "gpu_uuids": visible,
             "latencies_s": {
                 "image_pull": image_time,
@@ -876,6 +1033,12 @@ class InstancesManager:
         )
         started = time.monotonic()
         self._docker("start", container, timeout=30)
+        provision_spec = record.get("provision_spec") or {}
+        if (
+            provision_spec.get("security_profile_version")
+            == CONTAINER_SECURITY_PROFILE
+        ):
+            self._verify_container_security(container, provision_spec)
         visible = self._verify_container_gpus(
             container, record["gpu_uuids"]
         )
@@ -1309,18 +1472,22 @@ class InstancesManager:
             cpu_percent = None
             memory_mb = None
             pids = None
+            network_rx_bytes = None
+            network_tx_bytes = None
+            block_read_bytes = None
+            block_write_bytes = None
             if running:
                 stats = self._docker(
                     "stats",
                     "--no-stream",
                     "--format",
-                    "{{.CPUPerc}}|{{.MemUsage}}|{{.PIDs}}",
+                    "{{.CPUPerc}}|{{.MemUsage}}|{{.PIDs}}|{{.NetIO}}|{{.BlockIO}}",
                     container,
                     check=False,
                     timeout=20,
                 ).stdout.strip()
                 parts = stats.split("|")
-                if len(parts) == 3:
+                if len(parts) == 5:
                     cpu_percent = float(parts[0].rstrip("%") or 0)
                     match = re.match(
                         r"([0-9.]+)([KMG]i?B)", parts[1].split("/")[0].strip()
@@ -1340,6 +1507,14 @@ class InstancesManager:
                         if factor:
                             memory_mb = amount * factor
                     pids = int(parts[2] or 0)
+                    network = parts[3].split("/")
+                    if len(network) == 2:
+                        network_rx_bytes = _size_to_bytes(network[0])
+                        network_tx_bytes = _size_to_bytes(network[1])
+                    block = parts[4].split("/")
+                    if len(block) == 2:
+                        block_read_bytes = _size_to_bytes(block[0])
+                        block_write_bytes = _size_to_bytes(block[1])
             storage_used_bytes = (
                 self.storage.usage_bytes(record["storage"])
                 if record.get("storage")
@@ -1357,6 +1532,10 @@ class InstancesManager:
                     "disk_used_gb": storage_used_bytes / 1024**3,
                     "storage_used_bytes": storage_used_bytes,
                     "pids": pids,
+                    "network_rx_bytes": network_rx_bytes,
+                    "network_tx_bytes": network_tx_bytes,
+                    "block_read_bytes": block_read_bytes,
+                    "block_write_bytes": block_write_bytes,
                 }
             )
         return metrics
