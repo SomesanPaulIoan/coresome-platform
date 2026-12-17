@@ -1,0 +1,155 @@
+import React, { useCallback, useEffect, useState } from "react";
+import { api } from "./api";
+import { AdminPage } from "./AdminPage";
+import { AuthPage } from "./AuthPages";
+import {
+  LoadingBlock,
+  SiteFooter,
+  SiteHeader
+} from "./components";
+import { DashboardPage } from "./DashboardPages";
+import { DeployPage } from "./DeployPage";
+import { InstancePage } from "./InstancePage";
+import {
+  AboutPage,
+  ContactPage,
+  DocsPage,
+  FaqPage,
+  GpuMarketplacePage,
+  LandingPage,
+  NotFoundPage,
+  PricingPage,
+  PrivacyPage,
+  StatusPage,
+  TermsPage
+} from "./MarketingPages";
+import { RouterProvider, useRouter } from "./router";
+import type { SessionResponse, User } from "./types";
+
+export function App() {
+  return (
+    <RouterProvider>
+      <AppFrame />
+    </RouterProvider>
+  );
+}
+
+function AppFrame() {
+  const { pathname, navigate } = useRouter();
+  const [user, setUser] = useState<User | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  const refreshSession = useCallback(async () => {
+    try {
+      const session = await api<SessionResponse>("/api/v1/auth/session");
+      setUser(session.authenticated ? session.user : null);
+    } catch {
+      setUser(null);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    refreshSession();
+  }, [refreshSession]);
+
+  const authRoute = [
+    "/login",
+    "/register",
+    "/forgot-password",
+    "/reset-password",
+    "/verify-email"
+  ].includes(pathname);
+  const protectedRoute =
+    pathname === "/dashboard" ||
+    pathname.startsWith("/dashboard/") ||
+    pathname === "/deploy" ||
+    pathname === "/admin";
+
+  useEffect(() => {
+    if (!loading && protectedRoute && !user) {
+      navigate(`/login?next=${encodeURIComponent(pathname)}`, {
+        replace: true
+      });
+    }
+  }, [loading, protectedRoute, user, pathname, navigate]);
+
+  let page: React.ReactNode;
+  if (authRoute) {
+    const mode =
+      pathname === "/register"
+        ? "register"
+        : pathname === "/forgot-password"
+          ? "forgot"
+          : pathname === "/reset-password"
+            ? "reset"
+            : pathname === "/verify-email"
+              ? "verify"
+              : "login";
+    page = <AuthPage mode={mode} refreshSession={refreshSession} />;
+  } else if (protectedRoute && (loading || !user)) {
+    page = (
+      <main className="page">
+        <div className="container">
+          <LoadingBlock label="Checking your session" />
+        </div>
+      </main>
+    );
+  } else if (pathname === "/") {
+    page = <LandingPage />;
+  } else if (pathname === "/gpus") {
+    page = <GpuMarketplacePage />;
+  } else if (pathname === "/pricing") {
+    page = <PricingPage />;
+  } else if (pathname === "/docs") {
+    page = <DocsPage />;
+  } else if (pathname === "/about") {
+    page = <AboutPage />;
+  } else if (pathname === "/faq") {
+    page = <FaqPage />;
+  } else if (pathname === "/contact") {
+    page = <ContactPage />;
+  } else if (pathname === "/status") {
+    page = <StatusPage />;
+  } else if (pathname === "/privacy") {
+    page = <PrivacyPage />;
+  } else if (pathname === "/terms") {
+    page = <TermsPage />;
+  } else if (pathname === "/dashboard") {
+    page = <DashboardPage user={user!} section="instances" />;
+  } else if (pathname === "/dashboard/billing") {
+    page = <DashboardPage user={user!} section="billing" />;
+  } else if (pathname === "/dashboard/ssh-keys") {
+    page = <DashboardPage user={user!} section="ssh-keys" />;
+  } else if (pathname === "/dashboard/security") {
+    page = <DashboardPage user={user!} section="security" />;
+  } else if (pathname.startsWith("/dashboard/instances/")) {
+    page = (
+      <InstancePage
+        deploymentId={decodeURIComponent(pathname.split("/")[3] ?? "")}
+      />
+    );
+  } else if (pathname === "/deploy") {
+    page = <DeployPage user={user!} />;
+  } else if (pathname === "/admin") {
+    page = <AdminPage user={user!} />;
+  } else {
+    page = <NotFoundPage />;
+  }
+
+  const showMarketingFooter =
+    !authRoute &&
+    !protectedRoute &&
+    pathname !== "/";
+
+  return (
+    <>
+      <a className="skip-link" href="#main-content">Skip to main content</a>
+      {!authRoute && <SiteHeader authenticated={Boolean(user)} />}
+      <div id="main-content">{page}</div>
+      {showMarketingFooter && <SiteFooter />}
+      {pathname === "/" && !authRoute && <SiteFooter />}
+    </>
+  );
+}

@@ -1,0 +1,59 @@
+[Unit]
+Description=Coresome.ai customer commercial platform
+Documentation=file:///opt/coresome-commercial/current/docs/COMMERCIAL_PLATFORM.md
+After=network-online.target coresome-control-plane.service
+Wants=network-online.target coresome-control-plane.service
+ConditionPathExists=/etc/coresome-commercial/config.json
+StartLimitIntervalSec=300
+StartLimitBurst=10
+
+[Service]
+Type=simple
+User=coresome-commercial
+Group=coresome-commercial
+WorkingDirectory=/opt/coresome-commercial/current
+Environment=PYTHONPATH=/opt/coresome-commercial/current
+Environment=CORESOME_COMMERCIAL_CONFIG=/etc/coresome-commercial/config.json
+ExecStart=/usr/bin/python3 -m commercial.server
+Restart=on-failure
+RestartSec=5
+TimeoutStartSec=30
+TimeoutStopSec=20
+UMask=0077
+
+# The customer service has no Docker, device, host-shell, or admin token.
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+RestrictNamespaces=true
+RestrictRealtime=true
+RestrictSUIDSGID=true
+LockPersonality=true
+MemoryDenyWriteExecute=true
+SystemCallArchitectures=native
+CapabilityBoundingSet=
+AmbientCapabilities=
+ReadWritePaths=/var/lib/coresome-commercial
+LogsDirectory=coresome-commercial
+LogsDirectoryMode=0750
+
+# Keep ample VPS headroom for zecelaexamene.ro and the authoritative scheduler.
+CPUAccounting=true
+CPUQuota=20%
+MemoryAccounting=true
+MemoryHigh=192M
+MemoryMax=256M
+TasksMax=64
+LimitNOFILE=8192
+
+[Install]
+WantedBy=multi-user.target

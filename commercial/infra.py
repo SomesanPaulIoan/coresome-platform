@@ -1,0 +1,132 @@
+from __future__ import annotations
+
+import json
+import ssl
+import urllib.error
+import urllib.parse
+import urllib.request
+from pathlib import Path
+from typing import Any
+
+
+class InfraError(RuntimeError):
+    def __init__(self, status: int, message: str, payload: Any = None) -> None:
+        super().__init__(message)
+        self.status = int(status)
+        self.payload = payload
+
+
+class InfraClient:
+    """Narrow client for the control plane's commercial-scoped loopback API."""
+
+    def __init__(self, config: dict[str, Any]) -> None:
+        self.base_url = str(config["base_url"]).rstrip("/")
+        self.timeout = float(config.get("timeout_s", 15))
+        self.token = Path(config["token_file"]).read_text(encoding="utf-8").strip()
+        if len(self.token) < 32:
+            raise RuntimeError("commercial control-plane token is too short")
+        self.context = ssl.create_default_context(cafile=config["ca_cert"])
+        # The controller certificate is pinned through the private CA, while
+        # the listener address itself is a non-DNS loopback address.
+        self.context.check_hostname = False
+
+    def _request(
+        self,
+        method: str,
+        path: str,
+        *,
+        body: dict[str, Any] | None = None,
+        idempotency_key: str | None = None,
+        timeout: float | None = None,
+    ) -> Any:
+        data = None
+        headers = {"Authorization": f"Bearer {self.token}"}
+        if body is not None:
+            data = json.dumps(body, separators=(",", ":"), sort_keys=True).encode(
+                "utf-8"
+            )
+            headers["Content-Type"] = "application/json"
+        if idempotency_key:
+            headers["Idempotency-Key"] = idempotency_key
+        request = urllib.request.Request(
+            self.base_url + path,
+            method=method,
+            data=data,
+            headers=headers,
+        )
+        try:
+            with urllib.request.urlopen(
+                request,
+                context=self.context,
+                timeout=timeout or self.timeout,
+            ) as response:
+                raw = response.read()
+                return json.loads(raw.decode("utf-8")) if raw else None
+        except urllib.error.HTTPError as error:
+            raw = error.read()
+            try:
+                payload = json.loads(raw.decode("utf-8"))
+                message = str(payload.get("error") or f"control plane returned {error.code}")
+            except (UnicodeDecodeError, json.JSONDecodeError, AttributeError):
+                payload = None
+                message = f"control plane returned {error.code}"
+            raise InfraError(error.code, message, payload) from error
+        except (urllib.error.URLError, TimeoutError, OSError) as error:
+            raise InfraError(
+                503, "The infrastructure control plane is temporarily unavailable"
+            ) from error
+
+    def overview(self) -> dict[str, Any]:
+        return self._request("GET", "/api/v1/overview")
+
+    def operations_status(self) -> dict[str, Any]:
+        return self._request("GET", "/api/v1/operations-status")
+
+    def instance(self, instance_id: str) -> dict[str, Any]:
+        return self._request(
+            "GET", "/api/v1/instances/" + urllib.parse.quote(instance_id, safe="")
+        )
+
+    def metrics(self, instance_id: str) -> dict[str, Any]:
+        return self._request(
+            "GET",
+            "/api/v1/instances/"
+            + urllib.parse.quote(instance_id, safe="")
+            + "/metrics",
+        )
+
+    def logs(self, instance_id: str, tail: int = 200) -> dict[str, Any]:
+        tail = max(10, min(int(tail), 500))
+        return self._request(
+            "GET",
+            "/api/v1/instances/"
+            + urllib.parse.quote(instance_id, safe="")
+            + f"/logs?tail={tail}",
+            timeout=15,
+        )
+
+    def usage(self) -> dict[str, Any]:
+        return self._request("GET", "/api/v1/usage")
+
+    def create_instance(
+        self, payload: dict[str, Any], idempotency_key: str
+    ) -> dict[str, Any]:
+        return self._request(
+            "POST",
+            "/api/v1/instances",
+            body=payload,
+            idempotency_key=idempotency_key,
+            timeout=20,
+        )
+
+    def transition(self, instance_id: str, action: str) -> dict[str, Any]:
+        if action not in {"stop", "start", "terminate"}:
+            raise ValueError("unsupported instance action")
+        return self._request(
+            "POST",
+            "/api/v1/instances/"
+            + urllib.parse.quote(instance_id, safe="")
+            + "/"
+            + action,
+            body={},
+        )

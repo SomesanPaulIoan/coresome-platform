@@ -798,6 +798,8 @@ class Orchestrator:
             "pci_bus_id": gpu.get("pci_bus_id"),
             "model": str(gpu.get("model") or "unknown"),
             "vram_mb": int(gpu.get("vram_mb") or 0),
+            "vram_used_mb": gpu.get("vram_used_mb"),
+            "gpu_utilization_percent": gpu.get("gpu_utilization_percent"),
             "driver_version": gpu.get("driver_version"),
             "mining_enabled": mining_enabled,
             "mining_active": mining_active,
@@ -840,7 +842,8 @@ class Orchestrator:
                 """
                 INSERT INTO gpus(
                     gpu_uuid, host_id, alias, pci_bus_id, model, vram_mb,
-                    driver_version, state, desired_mining, mining_enabled,
+                    vram_used_mb, gpu_utilization_percent, driver_version,
+                    state, desired_mining, mining_enabled,
                     mining_active, hashrate_hs, accepted_shares, rejected_shares,
                     temperature_c, power_draw_w, power_limit_w,
                     pcie_gen_current, pcie_gen_max, pcie_width_current,
@@ -849,7 +852,7 @@ class Orchestrator:
                     topology_json, last_seen, created_at, updated_at
                 ) VALUES (
                     ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
-                    ?, ?, ?, ?, ?, ?, ?, ?, ?
+                    ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
                 )
                 """,
                 (
@@ -859,6 +862,8 @@ class Orchestrator:
                     common_values["pci_bus_id"],
                     common_values["model"],
                     common_values["vram_mb"],
+                    common_values["vram_used_mb"],
+                    common_values["gpu_utilization_percent"],
                     common_values["driver_version"],
                     initial_state,
                     common_values["mining_enabled"],
@@ -2919,6 +2924,8 @@ class Orchestrator:
                     "pci_bus_id": row["pci_bus_id"],
                     "model": row["model"],
                     "vram_mb": row["vram_mb"],
+                    "vram_used_mb": row["vram_used_mb"],
+                    "gpu_utilization_percent": row["gpu_utilization_percent"],
                     "state": row["state"],
                     "commercial_qualified": bool(row["commercial_qualified"]),
                     "qualification_reason": row["qualification_reason"],

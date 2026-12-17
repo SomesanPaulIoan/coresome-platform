@@ -1,0 +1,40 @@
+{
+  "bind": "127.0.0.3",
+  "port": 29480,
+  "public_origin": "http://100.119.169.43:8443",
+  "session_cookie": "coresome_session",
+  "csrf_cookie": "coresome_csrf",
+  "cookie_secure": false,
+  "session_ttl_s": 28800,
+  "session_idle_s": 7200,
+  "login_window_s": 900,
+  "login_max_attempts": 5,
+  "login_lockout_s": 900,
+  "registration_mode": "invite",
+  "billing_sync_interval_s": 15,
+  "balance_enforcement": true,
+  "fair_share_fraction": 1.0,
+  "database": "/var/lib/coresome-commercial/commercial.db",
+  "migrations_dir": "/opt/coresome-commercial/current/commercial/migrations",
+  "static_dir": "/opt/coresome-commercial/current/web/dist",
+  "infra": {
+    "base_url": "https://127.0.0.2:29444",
+    "ca_cert": "/etc/coresome-commercial/control-ca.crt",
+    "token_file": "/etc/coresome-commercial/control.token",
+    "timeout_s": 15
+  },
+  "location_labels": {
+    "rig1": "EU West · Site A",
+    "rig2": "EU West · Site B",
+    "rig3": "EU West · Site C",
+    "rig4": "EU West · Site D"
+  },
+  "launch_blockers": [
+    "Independent security review for shared-kernel native Docker",
+    "Verified per-GPU hardware sanitization before CPU/GPU reuse",
+    "Production VM/microVM isolation canary",
+    "PostgreSQL migration and highly available controller",
+    "Second off-site encrypted backup copy",
+    "Configured external paging destination and on-call owner"
+  ]
+}

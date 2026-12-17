@@ -20,6 +20,8 @@ GPU_QUERY_FIELDS = ",".join(
         "uuid",
         "driver_version",
         "memory.total",
+        "memory.used",
+        "utilization.gpu",
         "temperature.gpu",
         "power.draw",
         "power.limit",
@@ -213,7 +215,7 @@ def collect_gpu_inventory() -> list[dict[str, Any]]:
     except (FileNotFoundError, json.JSONDecodeError, OSError):
         pass
     xids = _xids_by_bdf()
-    raw_rows = [row for row in csv.reader(mine_result.stdout.splitlines()) if len(row) == 13]
+    raw_rows = [row for row in csv.reader(mine_result.stdout.splitlines()) if len(row) == 15]
     for row in raw_rows:
         parts = row[2].strip().lower().split(":")
         if len(parts) == 3:
@@ -257,7 +259,7 @@ def collect_gpu_inventory() -> list[dict[str, Any]]:
             )
     gpus: list[dict[str, Any]] = []
     for row in raw_rows:
-        if len(row) != 13:
+        if len(row) != 15:
             continue
         (
             index,
@@ -266,6 +268,8 @@ def collect_gpu_inventory() -> list[dict[str, Any]]:
             uuid,
             driver_version,
             memory_total,
+            memory_used,
+            utilization,
             temperature,
             power_draw,
             power_limit,
@@ -302,6 +306,8 @@ def collect_gpu_inventory() -> list[dict[str, Any]]:
                 "model": name,
                 "driver_version": driver_version,
                 "vram_mb": _int(memory_total) or 0,
+                "vram_used_mb": _int(memory_used),
+                "gpu_utilization_percent": _float(utilization),
                 "temperature_c": temp,
                 "power_draw_w": _float(power_draw),
                 "power_limit_w": _float(power_limit),

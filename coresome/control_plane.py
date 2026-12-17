@@ -251,8 +251,15 @@ class AdminHandler(BaseHandler):
         if path == "/healthz":
             self.send_json(HTTPStatus.OK, {"ok": True, "time": utc_now()})
             return
-        if not self._authorized():
+        scope = self._auth_scope()
+        if scope is None:
             self.send_json(HTTPStatus.UNAUTHORIZED, {"error": "admin bearer token required"})
+            return
+        if scope == "commercial" and not self._commercial_get_allowed(path):
+            self.send_json(
+                HTTPStatus.FORBIDDEN,
+                {"error": "commercial token is not allowed to read this resource"},
+            )
             return
         try:
             core: Orchestrator = self.ctx["core"]
@@ -346,6 +353,8 @@ class AdminHandler(BaseHandler):
                         else 0,
                     },
                 )
+            elif path == "/api/v1/operations-status":
+                self._operations_status()
             else:
                 self.send_json(HTTPStatus.NOT_FOUND, {"error": "not found"})
         except CoreError as error:
@@ -355,7 +364,8 @@ class AdminHandler(BaseHandler):
             self.send_json(HTTPStatus.INTERNAL_SERVER_ERROR, {"error": str(error)})
 
     def do_POST(self) -> None:
-        if not self._authorized():
+        scope = self._auth_scope()
+        if scope is None:
             self.send_json(HTTPStatus.UNAUTHORIZED, {"error": "admin bearer token required"})
             return
         path = urlsplit(self.path).path
@@ -363,6 +373,21 @@ class AdminHandler(BaseHandler):
         try:
             if path == "/api/v1/instances":
                 body = self.read_json()
+                if scope == "commercial":
+                    owner = str(body.get("owner") or "")
+                    if not re.fullmatch(
+                        r"customer:[A-Za-z0-9_-]{8,80}", owner
+                    ):
+                        self.send_json(
+                            HTTPStatus.FORBIDDEN,
+                            {
+                                "error": (
+                                    "commercial token must create customer-owned "
+                                    "instances"
+                                )
+                            },
+                        )
+                        return
                 key = self.headers.get("Idempotency-Key")
                 instance = core.scheduler.create_instance(body, key)
                 core.notify_commands()
@@ -372,6 +397,21 @@ class AdminHandler(BaseHandler):
                 parts = path.split("/")
                 instance_id = parts[-2] if parts[-1] in {"stop", "start", "terminate"} else ""
                 action = parts[-1]
+                if scope == "commercial" and action not in {
+                    "stop",
+                    "start",
+                    "terminate",
+                }:
+                    self.send_json(
+                        HTTPStatus.FORBIDDEN,
+                        {
+                            "error": (
+                                "commercial token is not allowed to modify "
+                                "this resource"
+                            )
+                        },
+                    )
+                    return
                 if action == "stop":
                     result = core.request_stop(instance_id)
                 elif action == "start":
@@ -383,6 +423,12 @@ class AdminHandler(BaseHandler):
                     return
                 core.notify_commands()
                 self.send_json(HTTPStatus.ACCEPTED, result)
+                return
+            if scope == "commercial":
+                self.send_json(
+                    HTTPStatus.FORBIDDEN,
+                    {"error": "commercial token is not allowed to perform this action"},
+                )
                 return
             if path == "/api/v1/enrollment-tokens":
                 body = self.read_json()
@@ -427,10 +473,32 @@ class AdminHandler(BaseHandler):
             LOG.exception("admin POST failed")
             self.send_json(HTTPStatus.INTERNAL_SERVER_ERROR, {"error": str(error)})
 
-    def _authorized(self) -> bool:
-        expected = f"Bearer {self.ctx['admin_token']}"
+    def _auth_scope(self) -> str | None:
         provided = self.headers.get("Authorization", "")
-        return hmac.compare_digest(expected, provided)
+        expected = f"Bearer {self.ctx['admin_token']}"
+        if hmac.compare_digest(expected, provided):
+            return "admin"
+        commercial_token = self.ctx.get("commercial_token")
+        if commercial_token:
+            expected = f"Bearer {commercial_token}"
+            if hmac.compare_digest(expected, provided):
+                return "commercial"
+        return None
+
+    @staticmethod
+    def _commercial_get_allowed(path: str) -> bool:
+        if path in {
+            "/api/v1/overview",
+            "/api/v1/instances",
+            "/api/v1/operations-status",
+            "/api/v1/usage",
+        }:
+            return True
+        if re.fullmatch(r"/api/v1/instances/[^/]+", path):
+            return True
+        if re.fullmatch(r"/api/v1/instances/[^/]+/(metrics|logs)", path):
+            return True
+        return False
 
     def _metrics(self, instance_id: str) -> None:
         connection = self.ctx["database"].connect()
@@ -499,6 +567,50 @@ class AdminHandler(BaseHandler):
         finally:
             connection.close()
 
+    def _operations_status(self) -> None:
+        connection = self.ctx["database"].connect()
+        try:
+            integrity = connection.execute("PRAGMA quick_check").fetchone()[0]
+            counts = dict(
+                connection.execute(
+                    """
+                    SELECT
+                        (SELECT count(*) FROM hosts) AS hosts,
+                        (SELECT count(*) FROM gpus) AS gpus,
+                        (SELECT count(*) FROM gpu_claims) AS gpu_claims
+                    """
+                ).fetchone()
+            )
+        finally:
+            connection.close()
+        database_path = Path(self.ctx["config"]["database"])
+        state_root = database_path.parent
+
+        def safe_json(config_key: str, default_name: str) -> dict[str, Any] | None:
+            configured = self.ctx["config"].get(config_key)
+            path = Path(configured) if configured else state_root / default_name
+            try:
+                if path.stat().st_size > 65_536:
+                    return None
+                value = json.loads(path.read_text(encoding="utf-8"))
+                return value if isinstance(value, dict) else None
+            except (FileNotFoundError, OSError, json.JSONDecodeError):
+                return None
+
+        self.send_json(
+            HTTPStatus.OK,
+            {
+                "controller": {
+                    "state": "running",
+                    "checked_at": utc_now(),
+                    "database_integrity": integrity,
+                    "counts": counts,
+                },
+                "backup": safe_json("backup_status_file", "backup-status.json"),
+                "monitor": safe_json("monitor_state_file", "monitoring/state.json"),
+            },
+        )
+
 
 def _server_context_agent(
     cert: str, key: str, ca: str
@@ -530,12 +642,23 @@ def run_control_plane(config_path: str) -> None:
     admin_token = Path(config["admin_token_file"]).read_text(encoding="utf-8").strip()
     if len(admin_token) < 32:
         raise RuntimeError("admin token is missing or too short")
+    commercial_token = None
+    commercial_token_file = config.get("commercial_token_file")
+    if commercial_token_file:
+        commercial_token = Path(commercial_token_file).read_text(
+            encoding="utf-8"
+        ).strip()
+        if len(commercial_token) < 32:
+            raise RuntimeError("commercial token is missing or too short")
+        if hmac.compare_digest(admin_token, commercial_token):
+            raise RuntimeError("commercial and admin tokens must be distinct")
     context = {
         "config": config,
         "database": database,
         "core": core,
         "pki": pki,
         "admin_token": admin_token,
+        "commercial_token": commercial_token,
     }
     agent_server = CoresomeHTTPServer(
         (config["agent_bind"], int(config["agent_port"])),

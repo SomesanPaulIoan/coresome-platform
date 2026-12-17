@@ -1,0 +1,632 @@
+import React, { useEffect, useMemo, useState } from "react";
+import {
+  Activity,
+  AlertTriangle,
+  ArrowLeft,
+  Check,
+  CircleStop,
+  Clock3,
+  Copy,
+  Cpu,
+  FileTerminal,
+  Gauge,
+  HardDrive,
+  MemoryStick,
+  Play,
+  Power,
+  RefreshCw,
+  RotateCw,
+  ShieldCheck,
+  SquareTerminal,
+  Trash2,
+  Wifi,
+  X
+} from "lucide-react";
+import {
+  api,
+  ApiError,
+  formatBytes,
+  formatDate,
+  formatDuration,
+  formatUsd
+} from "./api";
+import {
+  Badge,
+  Button,
+  Card,
+  ErrorState,
+  LinkButton,
+  LoadingBlock,
+  Modal,
+  Notice,
+  PageHeader,
+  SimpleLineChart,
+  Stat,
+  StatusBadge,
+  Tabs
+} from "./components";
+import { useApi } from "./hooks";
+import { Link, useRouter } from "./router";
+import type { Deployment, MetricsResponse } from "./types";
+
+export function InstancePage({ deploymentId }: { deploymentId: string }) {
+  const { navigate } = useRouter();
+  const detail = useApi<Deployment>(
+    `/api/v1/instances/${encodeURIComponent(deploymentId)}`
+  );
+  const metrics = useApi<MetricsResponse>(
+    detail.data ? `/api/v1/instances/${encodeURIComponent(deploymentId)}/metrics` : null
+  );
+  const [tab, setTab] = useState("overview");
+  const [busyAction, setBusyAction] = useState("");
+  const [actionError, setActionError] = useState("");
+  const [terminateOpen, setTerminateOpen] = useState(false);
+  const [terminateConfirm, setTerminateConfirm] = useState("");
+  const [acknowledge, setAcknowledge] = useState(false);
+  const [logs, setLogs] = useState("");
+  const [logsLoading, setLogsLoading] = useState(false);
+  const [copied, setCopied] = useState("");
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      detail.reload();
+      if (detail.data?.status === "READY") metrics.reload();
+    }, 15_000);
+    return () => window.clearInterval(timer);
+  }, [detail.data?.status]);
+
+  async function action(name: "stop" | "start" | "restart") {
+    setBusyAction(name);
+    setActionError("");
+    try {
+      await api(
+        `/api/v1/instances/${encodeURIComponent(deploymentId)}/${name}`,
+        { method: "POST", body: {} }
+      );
+      detail.reload();
+      if (name !== "restart") metrics.reload();
+    } catch (caught) {
+      setActionError(caught instanceof ApiError ? caught.message : "Action failed.");
+    } finally {
+      setBusyAction("");
+    }
+  }
+
+  async function terminate() {
+    setBusyAction("terminate");
+    setActionError("");
+    try {
+      await api(
+        `/api/v1/instances/${encodeURIComponent(deploymentId)}/terminate`,
+        {
+          method: "POST",
+          body: { acknowledge_data_loss: acknowledge }
+        }
+      );
+      setTerminateOpen(false);
+      detail.reload();
+    } catch (caught) {
+      setActionError(caught instanceof ApiError ? caught.message : "Termination failed.");
+    } finally {
+      setBusyAction("");
+    }
+  }
+
+  async function loadLogs() {
+    setLogsLoading(true);
+    setActionError("");
+    try {
+      const result = await api<{ logs: string }>(
+        `/api/v1/instances/${encodeURIComponent(deploymentId)}/logs?tail=200`
+      );
+      setLogs(result.logs || "No log output is available.");
+    } catch (caught) {
+      setActionError(caught instanceof ApiError ? caught.message : "Logs are unavailable.");
+    } finally {
+      setLogsLoading(false);
+    }
+  }
+
+  if (detail.loading && !detail.data) {
+    return (
+      <main className="page">
+        <div className="container"><LoadingBlock label="Loading instance state" /></div>
+      </main>
+    );
+  }
+  if (detail.error || !detail.data) {
+    return (
+      <main className="page">
+        <div className="container narrow">
+          <ErrorState
+            title="Instance unavailable"
+            message={detail.error?.message ?? "Instance not found."}
+            retry={detail.reload}
+          />
+          <LinkButton to="/dashboard" variant="secondary">
+            <ArrowLeft size={15} /> Back to instances
+          </LinkButton>
+        </div>
+      </main>
+    );
+  }
+
+  const instance = detail.data;
+  const status = instance.status;
+  const running = status === "READY";
+  const stopped = status === "STOPPED";
+  const terminal = ["TERMINATED", "FAILED"].includes(status);
+  const transition = [
+    "PROVISIONING",
+    "STOPPING",
+    "STARTING",
+    "TERMINATING",
+    "INTERRUPTED"
+  ].includes(status);
+  const points = metrics.data?.metrics ?? [];
+  const latest = metrics.data?.latest;
+  const runtimeSeconds =
+    running && instance.ready_at
+      ? Math.max(0, (Date.now() - new Date(instance.ready_at).getTime()) / 1000)
+      : 0;
+
+  return (
+    <main className="page instance-page">
+      <div className="container">
+        <div className="instance-breadcrumb">
+          <Link to="/dashboard"><ArrowLeft size={15} /> All instances</Link>
+        </div>
+        <div className="instance-topline">
+          <div>
+            <div className="instance-title-row">
+              <h1>{instance.name}</h1>
+              <StatusBadge status={status} />
+            </div>
+            <p className="instance-id">{instance.id}</p>
+          </div>
+          <div className="instance-actions">
+            {running && (
+              <>
+                <Button
+                  variant="secondary"
+                  disabled={Boolean(busyAction)}
+                  onClick={() => action("stop")}
+                >
+                  <CircleStop size={16} /> {busyAction === "stop" ? "Stopping…" : "Stop"}
+                </Button>
+                <Button
+                  variant="secondary"
+                  disabled={Boolean(busyAction)}
+                  onClick={() => action("restart")}
+                >
+                  <RotateCw size={16} /> {busyAction === "restart" ? "Restarting…" : "Restart"}
+                </Button>
+              </>
+            )}
+            {stopped && (
+              <Button
+                disabled={Boolean(busyAction)}
+                onClick={() => action("start")}
+              >
+                <Play size={16} /> {busyAction === "start" ? "Starting…" : "Start"}
+              </Button>
+            )}
+            {!terminal && (
+              <Button
+                variant="danger"
+                onClick={() => setTerminateOpen(true)}
+              >
+                <Trash2 size={16} /> Terminate
+              </Button>
+            )}
+            <Button variant="quiet" onClick={detail.reload} aria-label="Refresh instance">
+              <RefreshCw size={16} />
+            </Button>
+          </div>
+        </div>
+        {actionError && (
+          <Notice tone="danger" title="Lifecycle action failed">
+            {actionError}
+          </Notice>
+        )}
+        {transition && (
+          <Notice tone="info" title={`Instance is ${status.toLowerCase()}`}>
+            The authoritative scheduler is processing this lifecycle transition.
+            This page refreshes from real backend state.
+          </Notice>
+        )}
+        {stopped && (
+          <Notice tone="warning" title="Resources remain reserved">
+            {instance.stopped_resource_policy}
+          </Notice>
+        )}
+        {status === "FAILED" && (
+          <Notice tone="danger" title="Deployment failed">
+            {instance.status_reason || "Provisioning did not complete."} Resources
+            remain fenced until the scheduler confirms cleanup.
+          </Notice>
+        )}
+        {terminal && status === "TERMINATED" && (
+          <Notice tone="info" title="Permanently terminated">
+            {instance.terminated_data_policy}
+          </Notice>
+        )}
+
+        <div className="stat-grid four">
+          <Stat
+            label="GPUs"
+            value={`${instance.gpu.count} × ${instance.gpu.model.replace("NVIDIA GeForce ", "")}`}
+            detail={`${instance.gpu.aggregate_vram_mb / 1024} GB aggregate VRAM`}
+            icon={<Gauge size={17} />}
+          />
+          <Stat
+            label="Resources"
+            value={`${instance.resources.vcpus} vCPU · ${instance.resources.memory_mb / 1024} GiB`}
+            detail={`${instance.resources.storage_gb} GiB encrypted local SSD`}
+            icon={<Cpu size={17} />}
+          />
+          <Stat
+            label="Runtime"
+            value={running ? formatDuration(runtimeSeconds) : "—"}
+            detail={running ? `Ready ${formatDate(instance.ready_at)}` : "Runtime begins at READY"}
+            icon={<Clock3 size={17} />}
+          />
+          <Stat
+            label="Estimated cost"
+            value={formatUsd(instance.estimated_cost_usd, 4)}
+            detail={`${formatUsd(instance.hourly_estimate_usd, 4)} / hour test rate`}
+            icon={<Activity size={17} />}
+          />
+        </div>
+
+        <Tabs
+          tabs={[
+            { id: "overview", label: "Overview" },
+            { id: "monitoring", label: "Monitoring" },
+            { id: "events", label: "Events", count: instance.events.length },
+            { id: "logs", label: "Logs" }
+          ]}
+          active={tab}
+          onChange={setTab}
+        />
+
+        {tab === "overview" && (
+          <div className="instance-grid">
+            <div className="instance-column">
+              <Card>
+                <div className="card-heading">
+                  <div>
+                    <h2>Provisioning and lifecycle</h2>
+                    <p>Status comes from actual scheduler and host-agent events.</p>
+                  </div>
+                </div>
+                <ol className="progress-list">
+                  {instance.progress.map((step) => (
+                    <li key={step.id} className={step.state}>
+                      <span className="progress-marker">
+                        {step.state === "complete" ? <Check size={14} /> : null}
+                      </span>
+                      <div>
+                        <strong>{step.label}</strong>
+                        <small>{step.state}</small>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+                {instance.infrastructure_events &&
+                  instance.infrastructure_events.length > 0 && (
+                    <div className="actual-events">
+                      <h3>Controller confirmations</h3>
+                      {instance.infrastructure_events.map((event, index) => (
+                        <div key={`${event.kind}-${index}`}>
+                          <span>{event.kind.replaceAll("_", " ")}</span>
+                          <small>{formatDate(event.created_at)}</small>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+              </Card>
+              {instance.ssh && (
+                <Card className="ssh-card">
+                  <div className="card-heading">
+                    <div>
+                      <h2>SSH connection</h2>
+                      <p>
+                        Private Tailscale test path. SSH ends inside the workload
+                        container, not the administrative host.
+                      </p>
+                    </div>
+                    <Badge tone="blue">Private only</Badge>
+                  </div>
+                  <ConnectionRow
+                    label="SSH command"
+                    value={instance.ssh.command}
+                    onCopy={setCopied}
+                    copied={copied}
+                  />
+                  <ConnectionRow
+                    label="SCP example"
+                    value={instance.ssh.scp_example}
+                    onCopy={setCopied}
+                    copied={copied}
+                  />
+                  <ConnectionRow
+                    label="SFTP"
+                    value={instance.ssh.sftp_command}
+                    onCopy={setCopied}
+                    copied={copied}
+                  />
+                </Card>
+              )}
+              <Card className="configuration-card">
+                <h2>Configuration</h2>
+                <dl className="detail-grid">
+                  <div><dt>Template</dt><dd>{instance.template_id}</dd></div>
+                  <div><dt>Location</dt><dd>{instance.location}</dd></div>
+                  <div><dt>Storage</dt><dd>{instance.resources.storage_type}</dd></div>
+                  <div><dt>Created</dt><dd>{formatDate(instance.created_at)}</dd></div>
+                  <div><dt>Ready</dt><dd>{formatDate(instance.ready_at)}</dd></div>
+                  <div><dt>VRAM model</dt><dd>{instance.gpu.aggregate_vram_note}</dd></div>
+                </dl>
+              </Card>
+            </div>
+            <aside className="instance-column">
+              <Card className="instance-live-card">
+                <div className="card-heading">
+                  <div>
+                    <h2>Live snapshot</h2>
+                    <p>Refreshes every {metrics.data?.refresh_after_s ?? 15}s.</p>
+                  </div>
+                  <Badge tone={running ? "green" : "neutral"}>
+                    {running ? "LIVE" : status}
+                  </Badge>
+                </div>
+                {metrics.loading && !metrics.data && <LoadingBlock />}
+                {metrics.error && !metrics.data && (
+                  <EmptyTelemetry />
+                )}
+                {metrics.data && (
+                  <>
+                    <div className="live-gpu-grid">
+                      {metrics.data.gpu.map((gpu, index) => (
+                        <div key={index} className="live-gpu">
+                          <span>GPU {index + 1}</span>
+                          <strong>{gpu.utilization_percent ?? "—"}%</strong>
+                          <small>utilization</small>
+                          <div>
+                            <span>{gpu.temperature_c ?? "—"}°C</span>
+                            <span>{gpu.power_draw_w?.toFixed(0) ?? "—"} W</span>
+                            <span>
+                              {gpu.vram_used_mb
+                                ? `${(gpu.vram_used_mb / 1024).toFixed(1)} / ${(gpu.vram_total_mb / 1024).toFixed(1)} GB`
+                                : "VRAM pending"}
+                            </span>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                    <dl className="live-resource-list">
+                      <div><dt><Cpu size={15} /> CPU</dt><dd>{latest?.cpu_percent?.toFixed(1) ?? "—"}%</dd></div>
+                      <div><dt><MemoryStick size={15} /> RAM</dt><dd>{latest?.memory_mb?.toFixed(0) ?? "—"} MiB</dd></div>
+                      <div><dt><HardDrive size={15} /> SSD</dt><dd>{formatBytes(latest?.storage_used_bytes)}</dd></div>
+                      <div><dt><Wifi size={15} /> Network</dt><dd>↓ {latest?.download_mbps ?? "—"} Mb/s · ↑ {latest?.upload_mbps ?? "—"} Mb/s</dd></div>
+                    </dl>
+                  </>
+                )}
+              </Card>
+              <Card>
+                <h2>Cost model</h2>
+                <div className="cost-row"><span>Hourly estimate</span><strong>{formatUsd(instance.hourly_estimate_usd, 4)}</strong></div>
+                <div className="cost-row"><span>Accumulated estimate</span><strong>{formatUsd(instance.estimated_cost_usd, 4)}</strong></div>
+                <div className="cost-row"><span>Billing state</span><Badge tone="amber">Simulated test</Badge></div>
+                <p className="summary-note">
+                  Billing opens only after READY and closes on stop. Stopped
+                  resources remain reserved.
+                </p>
+              </Card>
+            </aside>
+          </div>
+        )}
+        {tab === "monitoring" && (
+          <div className="monitoring-panel">
+            {!metrics.data && metrics.loading && <LoadingBlock />}
+            {metrics.data && (
+              <>
+                <div className="chart-grid">
+                  <Card>
+                    <SimpleLineChart
+                      values={points.map((point) => point.cpu_percent ?? 0)}
+                      label="CPU utilization"
+                      suffix="%"
+                    />
+                  </Card>
+                  <Card>
+                    <SimpleLineChart
+                      values={points.map((point) => point.memory_mb ?? 0)}
+                      label="Memory use"
+                      color="amber"
+                      suffix=" MiB"
+                    />
+                  </Card>
+                  <Card>
+                    <SimpleLineChart
+                      values={points.map((point) => point.download_mbps ?? 0)}
+                      label="Download"
+                      color="green"
+                      suffix=" Mb/s"
+                    />
+                  </Card>
+                  <Card>
+                    <SimpleLineChart
+                      values={points.map((point) => point.upload_mbps ?? 0)}
+                      label="Upload"
+                      suffix=" Mb/s"
+                    />
+                  </Card>
+                </div>
+                <div className="gpu-monitor-grid">
+                  {metrics.data.gpu.map((gpu, index) => (
+                    <Card key={index} className="gpu-monitor-card">
+                      <div className="card-heading">
+                        <div>
+                          <p className="eyebrow">Allocated GPU {index + 1}</p>
+                          <h2>{gpu.model.replace("NVIDIA GeForce ", "")}</h2>
+                        </div>
+                        <Badge tone={gpu.utilization_percent && gpu.utilization_percent > 0 ? "blue" : "neutral"}>
+                          {gpu.state}
+                        </Badge>
+                      </div>
+                      <div className="gpu-metrics-grid">
+                        <div><span>Utilization</span><strong>{gpu.utilization_percent ?? "—"}%</strong></div>
+                        <div><span>VRAM used</span><strong>{gpu.vram_used_mb ? `${gpu.vram_used_mb} MiB` : "—"}</strong></div>
+                        <div><span>Temperature</span><strong>{gpu.temperature_c ?? "—"}°C</strong></div>
+                        <div><span>Power</span><strong>{gpu.power_draw_w?.toFixed(0) ?? "—"} W</strong></div>
+                      </div>
+                    </Card>
+                  ))}
+                </div>
+                <Notice tone="info">
+                  Telemetry is scoped to this instance's allocated GPU UUIDs and
+                  container metrics. Host-level statistics for unrelated workloads
+                  are never returned.
+                </Notice>
+              </>
+            )}
+            {metrics.error && (
+              <ErrorState message={metrics.error.message} retry={metrics.reload} />
+            )}
+          </div>
+        )}
+        {tab === "events" && (
+          <Card className="event-timeline">
+            <h2>Recent lifecycle events</h2>
+            {instance.events.length === 0 && (
+              <p>No commercial application events have been recorded yet.</p>
+            )}
+            {instance.events.map((event) => (
+              <div key={event.id} className="timeline-row">
+                <span className="timeline-dot" />
+                <div>
+                  <strong>{event.message}</strong>
+                  <small>{event.kind} · {formatDate(event.created_at)}</small>
+                </div>
+              </div>
+            ))}
+          </Card>
+        )}
+        {tab === "logs" && (
+          <Card className="logs-card">
+            <div className="card-heading">
+              <div>
+                <h2>Bounded container logs</h2>
+                <p>Redacted by the control plane and limited to 200 recent lines.</p>
+              </div>
+              <Button variant="secondary" onClick={loadLogs} disabled={logsLoading}>
+                <FileTerminal size={16} /> {logsLoading ? "Fetching…" : "Load logs"}
+              </Button>
+            </div>
+            {logs ? (
+              <pre className="log-output">{logs}</pre>
+            ) : (
+              <div className="state-block">
+                <SquareTerminal size={26} />
+                <h3>Logs are fetched on demand</h3>
+                <p>This avoids unnecessary host-agent polling.</p>
+              </div>
+            )}
+          </Card>
+        )}
+      </div>
+      <Modal
+        open={terminateOpen}
+        title="Permanently terminate this instance?"
+        description="This operation cannot be undone."
+        onClose={() => setTerminateOpen(false)}
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setTerminateOpen(false)}>
+              Keep instance
+            </Button>
+            <Button
+              variant="danger"
+              disabled={
+                !acknowledge ||
+                terminateConfirm !== instance.name ||
+                busyAction === "terminate"
+              }
+              onClick={terminate}
+            >
+              <Power size={16} />
+              {busyAction === "terminate" ? "Terminating…" : "Terminate permanently"}
+            </Button>
+          </>
+        }
+      >
+        <Notice tone="danger" title="All instance data will be destroyed">
+          Coresome will stop the workload, unmount its encrypted local volume,
+          destroy the key, remove the backing file, release every resource, and
+          restore mining on eligible released GPUs.
+        </Notice>
+        <label className="confirm-check">
+          <input
+            type="checkbox"
+            checked={acknowledge}
+            onChange={(event) => setAcknowledge(event.target.checked)}
+          />
+          I understand that all files in /workspace will be permanently deleted.
+        </label>
+        <div className="field">
+          <label htmlFor="terminate-name">
+            Type <code>{instance.name}</code> to confirm
+          </label>
+          <input
+            id="terminate-name"
+            value={terminateConfirm}
+            onChange={(event) => setTerminateConfirm(event.target.value)}
+            autoComplete="off"
+          />
+        </div>
+      </Modal>
+    </main>
+  );
+}
+
+function ConnectionRow({
+  label,
+  value,
+  copied,
+  onCopy
+}: {
+  label: string;
+  value: string;
+  copied: string;
+  onCopy: (value: string) => void;
+}) {
+  return (
+    <div className="connection-row">
+      <span>{label}</span>
+      <code>{value}</code>
+      <Button
+        size="sm"
+        variant="quiet"
+        onClick={async () => {
+          await navigator.clipboard.writeText(value);
+          onCopy(label);
+          window.setTimeout(() => onCopy(""), 1400);
+        }}
+      >
+        <Copy size={14} /> {copied === label ? "Copied" : "Copy"}
+      </Button>
+    </div>
+  );
+}
+
+function EmptyTelemetry() {
+  return (
+    <div className="state-block compact">
+      <Activity size={24} />
+      <h3>Telemetry is not available yet</h3>
+      <p>Metrics begin when the container is running and the agent reports.</p>
+    </div>
+  );
+}

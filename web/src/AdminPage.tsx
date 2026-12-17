@@ -1,0 +1,685 @@
+import React, { useState } from "react";
+import {
+  Activity,
+  AlertTriangle,
+  Ban,
+  CheckCircle2,
+  CircleDollarSign,
+  Cpu,
+  DatabaseBackup,
+  KeyRound,
+  Play,
+  Plus,
+  RefreshCw,
+  Server,
+  ShieldAlert,
+  Square,
+  Trash2
+} from "lucide-react";
+import { api, ApiError, formatDate, formatUsd } from "./api";
+import {
+  Badge,
+  Button,
+  Card,
+  ErrorState,
+  Field,
+  LoadingBlock,
+  Modal,
+  Notice,
+  PageHeader,
+  Stat,
+  StatusBadge,
+  Tabs
+} from "./components";
+import { useApi } from "./hooks";
+import type { AdminOverview, User } from "./types";
+
+type AdminTab =
+  | "fleet"
+  | "accounts"
+  | "instances"
+  | "pricing"
+  | "templates"
+  | "events";
+
+export function AdminPage({ user }: { user: User }) {
+  const overview = useApi<AdminOverview>("/api/v1/admin/overview");
+  const [tab, setTab] = useState<AdminTab>("fleet");
+  const [error, setError] = useState("");
+  const [inviteOpen, setInviteOpen] = useState(false);
+  const [inviteEmail, setInviteEmail] = useState("");
+  const [inviteTtl, setInviteTtl] = useState(24);
+  const [inviteCode, setInviteCode] = useState("");
+  const [actionInstance, setActionInstance] = useState<{
+    id: string;
+    name: string;
+    action: "stop" | "start" | "terminate";
+  } | null>(null);
+  const [confirmation, setConfirmation] = useState("");
+
+  if (user.role !== "admin") {
+    return (
+      <main className="page">
+        <div className="container narrow">
+          <ErrorState
+            title="Administrator access required"
+            message="This area is restricted to Coresome infrastructure administrators."
+          />
+        </div>
+      </main>
+    );
+  }
+  if (overview.loading && !overview.data) {
+    return (
+      <main className="page">
+        <div className="container"><LoadingBlock label="Reading infrastructure inventory" /></div>
+      </main>
+    );
+  }
+  if (overview.error || !overview.data) {
+    return (
+      <main className="page">
+        <div className="container">
+          <ErrorState
+            message={overview.error?.message ?? "Administration data is unavailable."}
+            retry={overview.reload}
+          />
+        </div>
+      </main>
+    );
+  }
+
+  const data = overview.data;
+  const summary = data.infrastructure.summary;
+  const operations = data.infrastructure.operations as Record<string, any>;
+  const activeInstances = data.instances.filter((item) =>
+    [
+      "PROVISIONING",
+      "READY",
+      "STOPPING",
+      "STOPPED",
+      "STARTING",
+      "TERMINATING",
+      "INTERRUPTED"
+    ].includes(item.status)
+  ).length;
+
+  async function setAccountStatus(
+    customerId: string,
+    status: string
+  ) {
+    let reason = "";
+    if (status === "SUSPENDED" || status === "REJECTED") {
+      reason = window.prompt("Enter the audit reason:") ?? "";
+      if (!reason.trim()) return;
+    }
+    setError("");
+    try {
+      await api(`/api/v1/admin/accounts/${customerId}/status`, {
+        method: "POST",
+        body: { status, reason }
+      });
+      overview.reload();
+    } catch (caught) {
+      setError(caught instanceof ApiError ? caught.message : "Account update failed.");
+    }
+  }
+
+  async function adjustCredit(customerId: string) {
+    const amount = Number(window.prompt("Credit adjustment in USD (e.g. 25 or -10):"));
+    const reason = window.prompt("Reason for this simulated adjustment:") ?? "";
+    if (!amount || !reason.trim()) return;
+    try {
+      await api(`/api/v1/admin/accounts/${customerId}/credit`, {
+        method: "POST",
+        body: { amount_usd: amount, reason }
+      });
+      overview.reload();
+    } catch (caught) {
+      setError(caught instanceof ApiError ? caught.message : "Credit update failed.");
+    }
+  }
+
+  async function createInvite(event: React.FormEvent) {
+    event.preventDefault();
+    setError("");
+    try {
+      const result = await api<{ invite_code: string }>("/api/v1/admin/invites", {
+        method: "POST",
+        body: { email: inviteEmail || null, ttl_hours: inviteTtl }
+      });
+      setInviteCode(result.invite_code);
+    } catch (caught) {
+      setError(caught instanceof ApiError ? caught.message : "Invite creation failed.");
+    }
+  }
+
+  async function confirmInstanceAction() {
+    if (!actionInstance || confirmation !== actionInstance.id) return;
+    try {
+      await api(
+        `/api/v1/admin/instances/${actionInstance.id}/${actionInstance.action}`,
+        {
+          method: "POST",
+          body: { confirm_instance_id: confirmation }
+        }
+      );
+      setActionInstance(null);
+      setConfirmation("");
+      overview.reload();
+    } catch (caught) {
+      setError(caught instanceof ApiError ? caught.message : "Action failed.");
+    }
+  }
+
+  async function updateTemplate(id: string, active: boolean) {
+    try {
+      await api(`/api/v1/admin/templates/${id}/toggle`, {
+        method: "POST",
+        body: { active }
+      });
+      overview.reload();
+    } catch (caught) {
+      setError(caught instanceof ApiError ? caught.message : "Template update failed.");
+    }
+  }
+
+  return (
+    <main className="page admin-page">
+      <div className="container">
+        <PageHeader
+          eyebrow="Coresome administration"
+          title="Fleet and customer operations"
+          description="Separate from the customer experience. Infrastructure actions require exact confirmation and create customer-database audit records."
+          actions={
+            <>
+              <Button variant="secondary" onClick={() => setInviteOpen(true)}>
+                <Plus size={16} /> Invite customer
+              </Button>
+              <Button variant="quiet" onClick={overview.reload}>
+                <RefreshCw size={16} /> Refresh
+              </Button>
+            </>
+          }
+        />
+        {error && <Notice tone="danger" title="Administrative action failed">{error}</Notice>}
+        <Notice tone="warning" title="Public launch remains blocked">
+          This internal dashboard is not an authorization to expose workloads
+          publicly. {data.launch_state.blockers.length} documented launch gates
+          remain active.
+        </Notice>
+        <div className="stat-grid four">
+          <Stat
+            label="Hosts online"
+            value={`${summary.hosts_online ?? 0} / ${summary.hosts_total ?? 0}`}
+            detail="Agent heartbeat and certificate protected"
+            icon={<Server size={17} />}
+          />
+          <Stat
+            label="Available GPUs"
+            value={summary.gpus_available ?? 0}
+            detail={`${summary.gpus_total ?? 0} installed`}
+            icon={<Cpu size={17} />}
+          />
+          <Stat
+            label="Active allocations"
+            value={activeInstances}
+            detail="Includes stopped instances"
+            icon={<Activity size={17} />}
+          />
+          <Stat
+            label="Test customers"
+            value={data.customers.filter((item) => item.role === "customer").length}
+            detail={`${data.customers.filter((item) => item.status === "APPROVED").length} approved accounts`}
+            icon={<KeyRound size={17} />}
+          />
+        </div>
+        <Tabs
+          tabs={[
+            { id: "fleet", label: "Fleet & health" },
+            { id: "accounts", label: "Customers", count: data.customers.length },
+            { id: "instances", label: "Instances", count: data.instances.length },
+            { id: "pricing", label: "Pricing" },
+            { id: "templates", label: "Templates" },
+            { id: "events", label: "Events" }
+          ]}
+          active={tab}
+          onChange={(id) => setTab(id as AdminTab)}
+        />
+
+        {tab === "fleet" && (
+          <div className="admin-grid">
+            <Card className="table-card wide-card">
+              <div className="card-heading">
+                <div>
+                  <h2>Host inventory</h2>
+                  <p>Dedicated infrastructure rigs preserving stable GPU UUID identity.</p>
+                </div>
+              </div>
+              <div className="responsive-table">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Host</th>
+                      <th>Status</th>
+                      <th>Agent</th>
+                      <th>CPU</th>
+                      <th>Memory</th>
+                      <th>Storage remaining</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {data.infrastructure.hosts.map((raw) => {
+                      const host = raw as Record<string, any>;
+                      return (
+                        <tr key={host.host_id}>
+                          <td><strong>{host.host_id}</strong><small>{host.name}</small></td>
+                          <td><Badge tone={host.status === "ONLINE" ? "green" : "red"}>{host.status}</Badge></td>
+                          <td>{host.agent_version ?? "—"}</td>
+                          <td>{host.cpu_threads} threads · {host.usable_vcpus} usable</td>
+                          <td>{(host.memory_total_mb / 1024).toFixed(0)} GiB</td>
+                          <td>{((host.storage?.remaining_uncommitted_bytes ?? 0) / 1024 ** 3).toFixed(1)} GiB</td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </Card>
+            <Card className="table-card wide-card">
+              <div className="card-heading">
+                <div>
+                  <h2>GPU inventory</h2>
+                  <p>Qualification, mining, reservation, health, and telemetry.</p>
+                </div>
+              </div>
+              <div className="responsive-table">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>GPU UUID</th>
+                      <th>Host / Model</th>
+                      <th>State</th>
+                      <th>Qualification</th>
+                      <th>Health</th>
+                      <th>Telemetry</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {data.infrastructure.gpus.map((raw) => {
+                      const gpu = raw as Record<string, any>;
+                      return (
+                        <tr key={gpu.uuid}>
+                          <td><code>{gpu.uuid}</code></td>
+                          <td><strong>{gpu.host_id}</strong><small>{gpu.model}</small></td>
+                          <td><Badge tone={gpu.state === "RENTED" ? "blue" : gpu.state === "MINING" ? "green" : "neutral"}>{gpu.state}</Badge></td>
+                          <td>{gpu.commercial_qualified ? <Badge tone="green">Qualified</Badge> : <Badge tone="amber">Internal only</Badge>}</td>
+                          <td>{gpu.health_status}</td>
+                          <td>{gpu.temperature_c ?? "—"}°C · {gpu.power_draw_w?.toFixed(0) ?? "—"} W · {gpu.gpu_utilization_percent ?? "—"}%</td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </Card>
+            <Card className="operations-card">
+              <h2>Backup & monitoring</h2>
+              <div className="operation-row">
+                <DatabaseBackup size={18} />
+                <div><strong>Control-plane backup</strong><small>{String(operations.backup?.integrity ?? "unknown")} · {String(operations.backup?.completed_at ?? "not reported")}</small></div>
+                <Badge tone={operations.backup?.integrity === "ok" ? "green" : "amber"}>{operations.backup?.integrity ?? "unknown"}</Badge>
+              </div>
+              <div className="operation-row">
+                <Activity size={18} />
+                <div><strong>Controller monitor</strong><small>SQLite {String(operations.controller?.database_integrity ?? "unknown")}</small></div>
+                <Badge tone={operations.controller?.database_integrity === "ok" ? "green" : "red"}>{operations.controller?.database_integrity ?? "unknown"}</Badge>
+              </div>
+              <div className="operation-row">
+                <ShieldAlert size={18} />
+                <div><strong>External paging</strong><small>Not represented as complete until configured outside VPS</small></div>
+                <Badge tone="amber">Open gate</Badge>
+              </div>
+            </Card>
+            <Card className="blockers-card">
+              <h2>Public launch blockers</h2>
+              <ul>
+                {data.launch_state.blockers.map((blocker) => (
+                  <li key={blocker}><AlertTriangle size={15} /> {blocker}</li>
+                ))}
+              </ul>
+            </Card>
+          </div>
+        )}
+
+        {tab === "accounts" && (
+          <Card className="table-card">
+            <div className="card-heading">
+              <div>
+                <h2>Customer accounts</h2>
+                <p>New registrations stay pending until explicitly approved here.</p>
+              </div>
+            </div>
+            <div className="responsive-table">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Account</th>
+                    <th>Role / status</th>
+                    <th>Verified</th>
+                    <th>Simulated credit</th>
+                    <th>Created</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {data.customers.map((customer) => (
+                    <tr key={customer.id}>
+                      <td><strong>{customer.display_name}</strong><small>{customer.email}</small></td>
+                      <td><Badge>{customer.role}</Badge> <StatusBadge status={customer.status} /></td>
+                      <td>{customer.email_verified ? "Yes" : "Pending"}</td>
+                      <td>{formatUsd(customer.balance_usd)}</td>
+                      <td>{formatDate(customer.created_at)}</td>
+                      <td>
+                        <div className="row-actions">
+                          {customer.status !== "APPROVED" && (
+                            <Button size="sm" variant="secondary" onClick={() => setAccountStatus(customer.id, "APPROVED")}>
+                              <CheckCircle2 size={14} /> Approve
+                            </Button>
+                          )}
+                          {customer.status !== "SUSPENDED" && customer.id !== user.id && (
+                            <Button size="sm" variant="quiet" onClick={() => setAccountStatus(customer.id, "SUSPENDED")}>
+                              <Ban size={14} /> Suspend
+                            </Button>
+                          )}
+                          <Button size="sm" variant="quiet" onClick={() => adjustCredit(customer.id)}>
+                            <CircleDollarSign size={14} /> Credit
+                          </Button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </Card>
+        )}
+
+        {tab === "instances" && (
+          <Card className="table-card">
+            <div className="card-heading">
+              <div>
+                <h2>All customer instances</h2>
+                <p>Infrastructure-interrupting actions require the exact instance ID.</p>
+              </div>
+            </div>
+            <div className="responsive-table">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Instance</th>
+                    <th>Customer</th>
+                    <th>Status</th>
+                    <th>Host / GPUs</th>
+                    <th>Resources</th>
+                    <th>Cost</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {data.instances.map((instance) => (
+                    <tr key={instance.id}>
+                      <td><strong>{instance.name}</strong><small>{instance.id}</small></td>
+                      <td>{instance.customer_email}</td>
+                      <td><StatusBadge status={instance.status} /></td>
+                      <td><strong>{instance.host_id}</strong><small>{instance.gpu_count} × {instance.model.replace("NVIDIA GeForce ", "")}</small></td>
+                      <td>{instance.vcpus} vCPU · {instance.memory_mb / 1024} GiB · {instance.storage_gb} GiB</td>
+                      <td>{formatUsd(instance.estimated_cost_usd, 4)}</td>
+                      <td>
+                        <div className="row-actions">
+                          {instance.status === "READY" && (
+                            <Button size="sm" variant="quiet" onClick={() => {setActionInstance({id: instance.id, name: instance.name, action: "stop"}); setConfirmation("");}}>
+                              <Square size={14} /> Stop
+                            </Button>
+                          )}
+                          {instance.status === "STOPPED" && (
+                            <Button size="sm" variant="quiet" onClick={() => {setActionInstance({id: instance.id, name: instance.name, action: "start"}); setConfirmation("");}}>
+                              <Play size={14} /> Start
+                            </Button>
+                          )}
+                          {!["TERMINATED", "FAILED"].includes(instance.status) && (
+                            <Button size="sm" variant="quiet" onClick={() => {setActionInstance({id: instance.id, name: instance.name, action: "terminate"}); setConfirmation("");}}>
+                              <Trash2 size={14} /> Terminate
+                            </Button>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </Card>
+        )}
+
+        {tab === "pricing" && (
+          <div className="pricing-admin-grid">
+            {data.pricing.map((price) => (
+              <PricingEditor
+                key={price.model}
+                price={price}
+                onSaved={overview.reload}
+                onError={setError}
+              />
+            ))}
+          </div>
+        )}
+
+        {tab === "templates" && (
+          <div className="template-admin-grid">
+            {data.templates.map((template) => (
+              <Card key={template.id} className="template-admin-card">
+                <div className="card-heading">
+                  <div>
+                    <h2>{template.name}</h2>
+                    <code>{template.image || "No image assigned"}</code>
+                  </div>
+                  <Badge tone={template.qualification === "internal-qualified" ? "green" : "amber"}>
+                    {template.qualification}
+                  </Badge>
+                </div>
+                <p>{template.qualification_note}</p>
+                <dl>
+                  <div><dt>Hosts</dt><dd>{template.qualified_hosts.join(", ") || "None"}</dd></div>
+                  <div><dt>GPU range</dt><dd>{template.min_gpu_count}–{template.max_gpu_count}</dd></div>
+                </dl>
+                <Button
+                  variant={template.active ? "danger" : "secondary"}
+                  disabled={template.qualification !== "internal-qualified"}
+                  onClick={() => updateTemplate(template.id, !template.active)}
+                >
+                  {template.active ? "Disable deployment" : "Enable deployment"}
+                </Button>
+              </Card>
+            ))}
+          </div>
+        )}
+
+        {tab === "events" && (
+          <div className="two-column event-columns">
+            <Card className="table-card">
+              <h2>Security and administrative events</h2>
+              <div className="event-compact-list">
+                {data.security_events.map((event) => (
+                  <div key={event.id}>
+                    <Badge tone={event.outcome === "success" ? "green" : "red"}>{event.outcome}</Badge>
+                    <span><strong>{event.action}</strong><small>{event.target_id ?? "—"} · {formatDate(event.created_at)}</small></span>
+                  </div>
+                ))}
+              </div>
+            </Card>
+            <Card className="table-card">
+              <h2>Infrastructure events</h2>
+              <div className="event-compact-list">
+                {data.infrastructure.infrastructure_events.slice(0, 80).map((raw) => {
+                  const event = raw as Record<string, any>;
+                  return (
+                    <div key={event.id}>
+                      <Badge tone={event.severity === "error" ? "red" : event.severity === "warning" ? "amber" : "neutral"}>{event.kind}</Badge>
+                      <span><strong>{event.message}</strong><small>{formatDate(event.created_at)}</small></span>
+                    </div>
+                  );
+                })}
+              </div>
+            </Card>
+          </div>
+        )}
+      </div>
+      <Modal
+        open={inviteOpen}
+        title="Create internal invitation"
+        description="The invitation code is shown once. Share it through a secure channel."
+        onClose={() => {setInviteOpen(false); setInviteCode("");}}
+        footer={
+          inviteCode ? (
+            <Button onClick={() => {setInviteOpen(false); setInviteCode("");}}>Done</Button>
+          ) : undefined
+        }
+      >
+        {inviteCode ? (
+          <div className="invite-result">
+            <Notice tone="success" title="Invitation created">
+              This code works once and will not appear again.
+            </Notice>
+            <code>{inviteCode}</code>
+            <Button
+              variant="secondary"
+              onClick={() => navigator.clipboard.writeText(inviteCode)}
+            >
+              Copy invitation
+            </Button>
+          </div>
+        ) : (
+          <form onSubmit={createInvite} className="stack-form">
+            <Field label="Email restriction (optional)" htmlFor="invite-email">
+              <input
+                id="invite-email"
+                type="email"
+                value={inviteEmail}
+                placeholder="customer@example.com"
+                onChange={(event) => setInviteEmail(event.target.value)}
+              />
+            </Field>
+            <Field label="Expires after" htmlFor="invite-ttl">
+              <select
+                id="invite-ttl"
+                value={inviteTtl}
+                onChange={(event) => setInviteTtl(Number(event.target.value))}
+              >
+                <option value={1}>1 hour</option>
+                <option value={24}>24 hours</option>
+                <option value={72}>72 hours</option>
+                <option value={168}>7 days</option>
+              </select>
+            </Field>
+            <Button type="submit">Create one-time invitation</Button>
+          </form>
+        )}
+      </Modal>
+      <Modal
+        open={Boolean(actionInstance)}
+        title={`Confirm ${actionInstance?.action ?? ""} action`}
+        description="This action can interrupt a running customer workload and will create an audit event."
+        onClose={() => setActionInstance(null)}
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setActionInstance(null)}>Cancel</Button>
+            <Button
+              variant={actionInstance?.action === "terminate" ? "danger" : "primary"}
+              disabled={confirmation !== actionInstance?.id}
+              onClick={confirmInstanceAction}
+            >
+              Confirm {actionInstance?.action}
+            </Button>
+          </>
+        }
+      >
+        <div className="field">
+          <label htmlFor="admin-confirm">
+            Type the exact instance ID <code>{actionInstance?.id}</code>
+          </label>
+          <input
+            id="admin-confirm"
+            value={confirmation}
+            autoComplete="off"
+            onChange={(event) => setConfirmation(event.target.value)}
+          />
+        </div>
+      </Modal>
+    </main>
+  );
+}
+
+function PricingEditor({
+  price,
+  onSaved,
+  onError
+}: {
+  price: AdminOverview["pricing"][number];
+  onSaved: () => void;
+  onError: (message: string) => void;
+}) {
+  const [values, setValues] = useState({
+    gpu_hour_usd: price.gpu_hour_usd,
+    vcpu_hour_usd: price.vcpu_hour_usd,
+    memory_gb_hour_usd: price.memory_gb_hour_usd,
+    storage_gb_hour_usd: price.storage_gb_hour_usd
+  });
+  const [busy, setBusy] = useState(false);
+  async function save(event: React.FormEvent) {
+    event.preventDefault();
+    setBusy(true);
+    try {
+      await api(`/api/v1/admin/pricing/${encodeURIComponent(price.model)}`, {
+        method: "PUT",
+        body: values
+      });
+      onSaved();
+    } catch (caught) {
+      onError(caught instanceof ApiError ? caught.message : "Pricing update failed.");
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <Card className="pricing-editor">
+      <h2>{price.model.replace("NVIDIA GeForce ", "")}</h2>
+      <Badge tone="amber">Simulated test pricing</Badge>
+      <form onSubmit={save}>
+        {(
+          [
+            ["gpu_hour_usd", "GPU / hour"],
+            ["vcpu_hour_usd", "vCPU / hour"],
+            ["memory_gb_hour_usd", "RAM GiB / hour"],
+            ["storage_gb_hour_usd", "SSD GiB / hour"]
+          ] as const
+        ).map(([key, label]) => (
+          <Field key={key} label={label} htmlFor={`${price.model}-${key}`}>
+            <input
+              id={`${price.model}-${key}`}
+              type="number"
+              min="0"
+              max="100"
+              step="0.0001"
+              value={values[key]}
+              onChange={(event) =>
+                setValues({ ...values, [key]: Number(event.target.value) })
+              }
+            />
+          </Field>
+        ))}
+        <Button type="submit" disabled={busy}>{busy ? "Saving…" : "Save pricing"}</Button>
+      </form>
+    </Card>
+  );
+}

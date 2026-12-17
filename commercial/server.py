@@ -1,0 +1,737 @@
+from __future__ import annotations
+
+import hmac
+import html
+import json
+import logging
+import mimetypes
+import os
+import signal
+import threading
+import time
+import urllib.parse
+from http import HTTPStatus
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from typing import Any
+
+from .config import load_config
+from .security import privacy_hash, token_hash
+from .service import CommercialService, ServiceError
+
+
+LOG = logging.getLogger("coresome.commercial")
+MAX_JSON_BYTES = 1_048_576
+
+
+class CommercialHTTPServer(ThreadingHTTPServer):
+    daemon_threads = True
+    allow_reuse_address = True
+
+    def __init__(
+        self,
+        address: tuple[str, int],
+        handler: type[BaseHTTPRequestHandler],
+        context: dict[str, Any],
+    ) -> None:
+        self.context = context
+        super().__init__(address, handler)
+
+
+class Handler(BaseHTTPRequestHandler):
+    server: CommercialHTTPServer
+    server_version = "CoresomeCommercial/0.1"
+
+    @property
+    def service(self) -> CommercialService:
+        return self.server.context["service"]
+
+    @property
+    def config(self) -> dict[str, Any]:
+        return self.server.context["config"]
+
+    def log_message(self, fmt: str, *args: object) -> None:
+        # Do not log cookies, credentials, invitation codes, or request bodies.
+        LOG.info("%s %s", self.command, urllib.parse.urlsplit(self.path).path)
+
+    def _common_headers(self, *, content_type: str, cache: str = "no-store") -> None:
+        self.send_header("Content-Type", content_type)
+        self.send_header("Cache-Control", cache)
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("X-Frame-Options", "DENY")
+        self.send_header("Referrer-Policy", "no-referrer")
+        self.send_header(
+            "Permissions-Policy",
+            "camera=(), microphone=(), geolocation=(), payment=()",
+        )
+        self.send_header(
+            "Content-Security-Policy",
+            "default-src 'self'; script-src 'self'; style-src 'self' "
+            "'unsafe-inline'; img-src 'self' data:; font-src 'self'; "
+            "connect-src 'self'; object-src 'none'; base-uri 'self'; "
+            "frame-ancestors 'none'; form-action 'self'",
+        )
+        if self.config.get("cookie_secure", True):
+            self.send_header("Strict-Transport-Security", "max-age=31536000")
+
+    def send_json(self, status: int, payload: object) -> None:
+        body = json.dumps(payload, separators=(",", ":"), sort_keys=True).encode(
+            "utf-8"
+        )
+        self.send_response(status)
+        self._common_headers(content_type="application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        if self.command != "HEAD":
+            self.wfile.write(body)
+
+    def read_json(self) -> dict[str, Any]:
+        try:
+            length = int(self.headers.get("Content-Length") or "0")
+        except ValueError as error:
+            raise ServiceError(400, "INVALID_BODY", "Invalid request body") from error
+        if length < 0 or length > MAX_JSON_BYTES:
+            raise ServiceError(
+                413, "BODY_TOO_LARGE", "Request body exceeds the allowed size"
+            )
+        raw = self.rfile.read(length)
+        if not raw:
+            return {}
+        try:
+            value = json.loads(raw.decode("utf-8"))
+        except (UnicodeDecodeError, json.JSONDecodeError) as error:
+            raise ServiceError(400, "INVALID_JSON", "Request body is not valid JSON") from error
+        if not isinstance(value, dict):
+            raise ServiceError(400, "INVALID_JSON", "Request body must be a JSON object")
+        return value
+
+    def _cookies(self) -> dict[str, str]:
+        result: dict[str, str] = {}
+        for part in self.headers.get("Cookie", "").split(";"):
+            if "=" not in part:
+                continue
+            key, value = part.strip().split("=", 1)
+            if key:
+                result[key] = value
+        return result
+
+    def _auth(self, required: bool = False) -> dict[str, Any] | None:
+        cookies = self._cookies()
+        session = cookies.get(self.config["session_cookie"])
+        auth = self.service.authenticate(session)
+        if required and auth is None:
+            raise ServiceError(401, "AUTH_REQUIRED", "Sign in to continue")
+        return auth
+
+    def _check_origin(self) -> None:
+        origin = self.headers.get("Origin")
+        if not origin:
+            return
+        expected = str(self.config["public_origin"]).rstrip("/")
+        if origin.rstrip("/") != expected:
+            raise ServiceError(403, "INVALID_ORIGIN", "Request origin is not allowed")
+
+    def _check_csrf(self, auth: dict[str, Any] | None) -> None:
+        if auth is None:
+            return
+        cookies = self._cookies()
+        cookie_token = cookies.get(self.config["csrf_cookie"], "")
+        header_token = self.headers.get("X-CSRF-Token", "")
+        if (
+            not cookie_token
+            or not header_token
+            or not hmac.compare_digest(cookie_token, header_token)
+            or not hmac.compare_digest(
+                token_hash(header_token), auth["csrf_hash"]
+            )
+        ):
+            raise ServiceError(
+                403,
+                "CSRF_FAILED",
+                "The security token is missing or expired. Refresh and try again.",
+            )
+
+    def _client_ip_hash(self) -> str:
+        # Tailscale Serve connects over loopback. We deliberately do not trust
+        # arbitrary forwarded headers for authorization decisions.
+        return privacy_hash(self.client_address[0])
+
+    def _user_agent(self) -> str:
+        return self.headers.get("User-Agent", "")[:240]
+
+    def _set_login_cookies(self, login: dict[str, Any]) -> None:
+        secure = bool(self.config.get("cookie_secure", True))
+        max_age = max(
+            0, int(float(login["expires_at"]) - time.time())
+        )
+        suffix = "; Secure" if secure else ""
+        session_cookie = (
+            f"{self.config['session_cookie']}={login['session_token']}; "
+            f"Path=/; Max-Age={max_age}; HttpOnly; SameSite=Strict{suffix}"
+        )
+        csrf_cookie = (
+            f"{self.config['csrf_cookie']}={login['csrf_token']}; "
+            f"Path=/; Max-Age={max_age}; SameSite=Strict{suffix}"
+        )
+        self.send_header("Set-Cookie", session_cookie)
+        self.send_header("Set-Cookie", csrf_cookie)
+
+    def _clear_login_cookies(self) -> None:
+        suffix = "; Secure" if self.config.get("cookie_secure", True) else ""
+        for name in (
+            self.config["session_cookie"],
+            self.config["csrf_cookie"],
+        ):
+            self.send_header(
+                "Set-Cookie",
+                f"{name}=; Path=/; Max-Age=0; SameSite=Strict{suffix}",
+            )
+
+    def do_HEAD(self) -> None:
+        self.do_GET()
+
+    def do_GET(self) -> None:
+        parsed = urllib.parse.urlsplit(self.path)
+        path = parsed.path
+        query = {
+            key: values[-1]
+            for key, values in urllib.parse.parse_qs(
+                parsed.query, keep_blank_values=True
+            ).items()
+        }
+        try:
+            if path == "/healthz":
+                self.send_json(HTTPStatus.OK, {"ok": True, "time": time.time()})
+                return
+            if not path.startswith("/api/"):
+                self._serve_static(path)
+                return
+            auth = self._auth()
+            if path == "/api/v1/auth/session":
+                self.send_json(
+                    HTTPStatus.OK,
+                    {
+                        "authenticated": auth is not None,
+                        "user": auth["user"] if auth else None,
+                    },
+                )
+                return
+            if path == "/api/v1/public/status":
+                self.send_json(HTTPStatus.OK, self.service.public_status())
+                return
+            if path == "/api/v1/public/offers":
+                self.send_json(HTTPStatus.OK, self.service.public_offers(query))
+                return
+            if path == "/api/v1/public/pricing":
+                self.send_json(HTTPStatus.OK, self.service.public_pricing())
+                return
+            if path == "/api/v1/public/templates":
+                self.send_json(
+                    HTTPStatus.OK, self.service.public_templates(auth)
+                )
+                return
+            if path == "/api/v1/public/configuration":
+                self.send_json(
+                    HTTPStatus.OK,
+                    self.service.configuration_constraints(
+                        query.get("offer_id", ""),
+                        query.get("template_id", ""),
+                        int(query.get("gpu_count", "1")),
+                    ),
+                )
+                return
+            if path == "/api/v1/account/summary":
+                self.send_json(
+                    HTTPStatus.OK, self.service.account_summary(self._auth(True))
+                )
+                return
+            if path == "/api/v1/account/ssh-keys":
+                self.send_json(
+                    HTTPStatus.OK,
+                    {
+                        "ssh_keys": self.service.list_ssh_keys(self._auth(True))
+                    },
+                )
+                return
+            if path == "/api/v1/account/security-events":
+                self.send_json(
+                    HTTPStatus.OK,
+                    {
+                        "events": self.service.account_events(
+                            self._auth(True),
+                            int(query.get("limit", "100")),
+                        )
+                    },
+                )
+                return
+            if path == "/api/v1/instances":
+                self.send_json(
+                    HTTPStatus.OK,
+                    self.service.list_instances(self._auth(True)),
+                )
+                return
+            if path.startswith("/api/v1/instances/"):
+                parts = path.split("/")
+                deployment_id = parts[4]
+                if len(parts) == 5:
+                    self.send_json(
+                        HTTPStatus.OK,
+                        self.service.instance_detail(
+                            self._auth(True), deployment_id
+                        ),
+                    )
+                    return
+                if len(parts) == 6 and parts[5] == "metrics":
+                    self.send_json(
+                        HTTPStatus.OK,
+                        self.service.instance_metrics(
+                            self._auth(True), deployment_id
+                        ),
+                    )
+                    return
+                if len(parts) == 6 and parts[5] == "logs":
+                    self.send_json(
+                        HTTPStatus.OK,
+                        self.service.instance_logs(
+                            self._auth(True),
+                            deployment_id,
+                            int(query.get("tail", "200")),
+                        ),
+                    )
+                    return
+            if path == "/api/v1/billing/summary":
+                self.send_json(
+                    HTTPStatus.OK,
+                    self.service.billing_summary(self._auth(True)),
+                )
+                return
+            if path == "/api/v1/admin/overview":
+                self.send_json(
+                    HTTPStatus.OK,
+                    self.service.admin_overview(self._auth(True)),
+                )
+                return
+            raise ServiceError(404, "NOT_FOUND", "Resource not found")
+        except ServiceError as error:
+            self.send_json(
+                error.status, {"error": error.code, "message": str(error)}
+            )
+        except Exception:
+            LOG.exception("commercial GET failed")
+            self.send_json(
+                HTTPStatus.INTERNAL_SERVER_ERROR,
+                {
+                    "error": "INTERNAL_ERROR",
+                    "message": "The request could not be completed",
+                },
+            )
+
+    def do_POST(self) -> None:
+        self._handle_write("POST")
+
+    def do_PUT(self) -> None:
+        self._handle_write("PUT")
+
+    def do_DELETE(self) -> None:
+        self._handle_write("DELETE")
+
+    def _handle_write(self, method: str) -> None:
+        parsed = urllib.parse.urlsplit(self.path)
+        path = parsed.path
+        try:
+            self._check_origin()
+            auth = self._auth()
+            body = self.read_json() if method in {"POST", "PUT"} else {}
+            if path in {
+                "/api/v1/auth/register",
+                "/api/v1/auth/login",
+                "/api/v1/auth/forgot-password",
+                "/api/v1/auth/reset-password",
+                "/api/v1/auth/verify-email",
+            }:
+                if method != "POST":
+                    raise ServiceError(405, "METHOD_NOT_ALLOWED", "Method not allowed")
+                self._handle_auth_post(path, body)
+                return
+            self._check_csrf(auth)
+            if path == "/api/v1/auth/logout" and method == "POST":
+                auth = self._auth(True)
+                self.service.logout(
+                    auth,
+                    ip_hash=self._client_ip_hash(),
+                    user_agent=self._user_agent(),
+                )
+                self._send_with_cookie_clear(HTTPStatus.OK, {"logged_out": True})
+                return
+            if path == "/api/v1/account/ssh-keys" and method == "POST":
+                result = self.service.add_ssh_key(
+                    self._auth(True),
+                    body,
+                    ip_hash=self._client_ip_hash(),
+                    user_agent=self._user_agent(),
+                )
+                self.send_json(HTTPStatus.CREATED, result)
+                return
+            if path.startswith("/api/v1/account/ssh-keys/") and method == "DELETE":
+                key_id = path.split("/")[-1]
+                self.send_json(
+                    HTTPStatus.OK,
+                    self.service.delete_ssh_key(
+                        self._auth(True),
+                        key_id,
+                        ip_hash=self._client_ip_hash(),
+                        user_agent=self._user_agent(),
+                    ),
+                )
+                return
+            if path == "/api/v1/instances" and method == "POST":
+                result = self.service.deploy_instance(
+                    self._auth(True),
+                    body,
+                    idempotency_key=self.headers.get("Idempotency-Key", ""),
+                    ip_hash=self._client_ip_hash(),
+                    user_agent=self._user_agent(),
+                )
+                self.send_json(HTTPStatus.ACCEPTED, result)
+                return
+            if path.startswith("/api/v1/instances/"):
+                parts = path.split("/")
+                if (
+                    len(parts) == 6
+                    and parts[4]
+                    and parts[5] in {"stop", "start", "restart", "terminate"}
+                    and method == "POST"
+                ):
+                    deployment_id, action = parts[4], parts[5]
+                    if action == "stop":
+                        result = self.service.stop_instance(
+                            self._auth(True),
+                            deployment_id,
+                            ip_hash=self._client_ip_hash(),
+                            user_agent=self._user_agent(),
+                        )
+                    elif action == "start":
+                        result = self.service.start_instance(
+                            self._auth(True),
+                            deployment_id,
+                            ip_hash=self._client_ip_hash(),
+                            user_agent=self._user_agent(),
+                        )
+                    elif action == "restart":
+                        result = self.service.restart_instance(
+                            self._auth(True),
+                            deployment_id,
+                            ip_hash=self._client_ip_hash(),
+                            user_agent=self._user_agent(),
+                        )
+                    else:
+                        result = self.service.terminate_instance(
+                            self._auth(True),
+                            deployment_id,
+                            acknowledge_data_loss=bool(
+                                body.get("acknowledge_data_loss")
+                            ),
+                            ip_hash=self._client_ip_hash(),
+                            user_agent=self._user_agent(),
+                        )
+                    self.send_json(HTTPStatus.ACCEPTED, result)
+                    return
+            if path == "/api/v1/billing/topup" and method == "POST":
+                self.send_json(
+                    HTTPStatus.CREATED,
+                    self.service.topup_test_credit(
+                        self._auth(True),
+                        body,
+                        ip_hash=self._client_ip_hash(),
+                        user_agent=self._user_agent(),
+                    ),
+                )
+                return
+            if path.startswith("/api/v1/admin/"):
+                self._handle_admin_write(method, path, body)
+                return
+            raise ServiceError(404, "NOT_FOUND", "Resource not found")
+        except ServiceError as error:
+            self.send_json(
+                error.status, {"error": error.code, "message": str(error)}
+            )
+        except Exception:
+            LOG.exception("commercial write failed")
+            self.send_json(
+                HTTPStatus.INTERNAL_SERVER_ERROR,
+                {
+                    "error": "INTERNAL_ERROR",
+                    "message": "The request could not be completed",
+                },
+            )
+
+    def _handle_auth_post(self, path: str, body: dict[str, Any]) -> None:
+        if path == "/api/v1/auth/register":
+            result = self.service.register(
+                body,
+                ip_hash=self._client_ip_hash(),
+                user_agent=self._user_agent(),
+            )
+            self.send_json(HTTPStatus.ACCEPTED, result)
+            return
+        if path == "/api/v1/auth/login":
+            result = self.service.login(
+                body,
+                ip_hash=self._client_ip_hash(),
+                user_agent=self._user_agent(),
+            )
+            payload = {
+                "user": result["user"],
+                "expires_at": result["expires_at"],
+            }
+            body_bytes = json.dumps(payload, separators=(",", ":")).encode()
+            self.send_response(HTTPStatus.OK)
+            self._common_headers(content_type="application/json; charset=utf-8")
+            self.send_header("Content-Length", str(len(body_bytes)))
+            self._set_login_cookies(result)
+            self.end_headers()
+            self.wfile.write(body_bytes)
+            return
+        if path == "/api/v1/auth/forgot-password":
+            self.send_json(
+                HTTPStatus.ACCEPTED,
+                self.service.forgot_password(
+                    body,
+                    ip_hash=self._client_ip_hash(),
+                    user_agent=self._user_agent(),
+                ),
+            )
+            return
+        if path == "/api/v1/auth/reset-password":
+            self.send_json(
+                HTTPStatus.OK,
+                self.service.reset_password(
+                    body,
+                    ip_hash=self._client_ip_hash(),
+                    user_agent=self._user_agent(),
+                ),
+            )
+            return
+        if path == "/api/v1/auth/verify-email":
+            self.send_json(
+                HTTPStatus.OK,
+                self.service.verify_email(
+                    body,
+                    ip_hash=self._client_ip_hash(),
+                    user_agent=self._user_agent(),
+                ),
+            )
+            return
+        raise ServiceError(404, "NOT_FOUND", "Resource not found")
+
+    def _handle_admin_write(
+        self, method: str, path: str, body: dict[str, Any]
+    ) -> None:
+        auth = self._auth(True)
+        if path == "/api/v1/admin/invites" and method == "POST":
+            self.send_json(
+                HTTPStatus.CREATED,
+                self.service.admin_create_invite(
+                    auth,
+                    body,
+                    ip_hash=self._client_ip_hash(),
+                    user_agent=self._user_agent(),
+                ),
+            )
+            return
+        parts = path.split("/")
+        if (
+            len(parts) == 7
+            and parts[4] == "accounts"
+            and parts[6] == "status"
+            and method == "POST"
+        ):
+            self.send_json(
+                HTTPStatus.OK,
+                self.service.admin_update_account(
+                    auth,
+                    parts[5],
+                    body,
+                    ip_hash=self._client_ip_hash(),
+                    user_agent=self._user_agent(),
+                ),
+            )
+            return
+        if (
+            len(parts) == 7
+            and parts[4] == "accounts"
+            and parts[6] == "credit"
+            and method == "POST"
+        ):
+            self.send_json(
+                HTTPStatus.OK,
+                self.service.admin_adjust_credit(
+                    auth,
+                    parts[5],
+                    body,
+                    ip_hash=self._client_ip_hash(),
+                    user_agent=self._user_agent(),
+                ),
+            )
+            return
+        if (
+            len(parts) == 6
+            and parts[4] == "pricing"
+            and method == "PUT"
+        ):
+            model = urllib.parse.unquote(parts[5])
+            self.send_json(
+                HTTPStatus.OK,
+                self.service.admin_update_pricing(
+                    auth,
+                    model,
+                    body,
+                    ip_hash=self._client_ip_hash(),
+                    user_agent=self._user_agent(),
+                ),
+            )
+            return
+        if (
+            len(parts) == 7
+            and parts[4] == "templates"
+            and parts[6] == "toggle"
+            and method == "POST"
+        ):
+            self.send_json(
+                HTTPStatus.OK,
+                self.service.admin_toggle_template(
+                    auth,
+                    parts[5],
+                    body,
+                    ip_hash=self._client_ip_hash(),
+                    user_agent=self._user_agent(),
+                ),
+            )
+            return
+        if (
+            len(parts) == 7
+            and parts[4] == "instances"
+            and parts[6] in {"stop", "start", "terminate"}
+            and method == "POST"
+        ):
+            self.send_json(
+                HTTPStatus.ACCEPTED,
+                self.service.admin_transition_instance(
+                    auth,
+                    parts[5],
+                    parts[6],
+                    body,
+                    ip_hash=self._client_ip_hash(),
+                    user_agent=self._user_agent(),
+                ),
+            )
+            return
+        raise ServiceError(404, "NOT_FOUND", "Resource not found")
+
+    def _send_with_cookie_clear(self, status: int, payload: object) -> None:
+        body = json.dumps(payload, separators=(",", ":")).encode("utf-8")
+        self.send_response(status)
+        self._common_headers(content_type="application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self._clear_login_cookies()
+        self.end_headers()
+        self.wfile.write(body)
+
+    def _serve_static(self, path: str) -> None:
+        static_root = Path(self.config["static_dir"]).resolve()
+        relative = path.lstrip("/")
+        if relative.startswith("assets/"):
+            candidate = (static_root / relative).resolve()
+        else:
+            candidate = static_root / "index.html"
+        if static_root not in candidate.parents and candidate != static_root:
+            self.send_json(HTTPStatus.NOT_FOUND, {"error": "NOT_FOUND"})
+            return
+        if relative.startswith("assets/") and not candidate.is_file():
+            self.send_json(HTTPStatus.NOT_FOUND, {"error": "NOT_FOUND"})
+            return
+        if not candidate.is_file():
+            self.send_response(HTTPStatus.SERVICE_UNAVAILABLE)
+            self._common_headers(content_type="text/plain; charset=utf-8")
+            self.end_headers()
+            self.wfile.write(
+                b"Coresome frontend assets have not been built yet.\n"
+            )
+            return
+        body = candidate.read_bytes()
+        content_type = mimetypes.guess_type(candidate.name)[0] or "application/octet-stream"
+        if candidate.name == "index.html":
+            content_type = "text/html; charset=utf-8"
+            cache = "no-store"
+        else:
+            cache = "public, max-age=31536000, immutable"
+        self.send_response(HTTPStatus.OK)
+        self._common_headers(content_type=content_type, cache=cache)
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        if self.command != "HEAD":
+            self.wfile.write(body)
+
+
+def _worker_loop(
+    service: CommercialService,
+    config: dict[str, Any],
+    stop: threading.Event,
+) -> None:
+    interval = max(5.0, float(config.get("billing_sync_interval_s", 15)))
+    while not stop.wait(interval):
+        try:
+            service.background_tick()
+        except Exception:
+            LOG.exception("commercial background reconciliation failed")
+
+
+def run_server(config_path: str) -> None:
+    config = load_config(config_path)
+    service = CommercialService(config)
+    server = CommercialHTTPServer(
+        (config["bind"], int(config["port"])),
+        Handler,
+        {"service": service, "config": config},
+    )
+    stop = threading.Event()
+    worker = threading.Thread(
+        target=_worker_loop,
+        args=(service, config, stop),
+        name="coresome-commercial-reconciler",
+        daemon=True,
+    )
+    worker.start()
+    LOG.info(
+        "commercial service listening on %s:%s",
+        config["bind"],
+        config["port"],
+    )
+
+    def handle_signal(_signum: int, _frame: object) -> None:
+        stop.set()
+
+    signal.signal(signal.SIGTERM, handle_signal)
+    signal.signal(signal.SIGINT, handle_signal)
+    try:
+        server.serve_forever(poll_interval=0.25)
+    finally:
+        stop.set()
+        server.server_close()
+        worker.join(timeout=5)
+
+
+def main() -> int:
+    logging.basicConfig(
+        level=os.environ.get("CORESOME_LOG_LEVEL", "INFO"),
+        format="%(asctime)s %(levelname)s %(name)s %(message)s",
+    )
+    config_path = os.environ.get(
+        "CORESOME_COMMERCIAL_CONFIG", "/etc/coresome-commercial/config.json"
+    )
+    run_server(config_path)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
