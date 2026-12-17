@@ -14,7 +14,11 @@ from pathlib import Path
 from typing import Any
 
 from .common import redact, run, utc_now
-from .network_policy import ensure_container_egress_policy
+from .network_policy import (
+    ensure_container_egress_policy,
+    ensure_instance_rate_limit,
+    remove_instance_rate_limit,
+)
 from .state import AgentState
 from .storage import LocalEncryptedStorage, StorageError
 
@@ -433,6 +437,50 @@ class InstancesManager:
                 callback=lambda args: self._cmd(args, timeout=30, check=False),
             )
 
+    def _rate_limit_config(self) -> tuple[int, int]:
+        upload = int(self.config.get("instance_upload_limit_mbps", 250))
+        download = int(self.config.get("instance_download_limit_mbps", 1000))
+        if not (1 <= upload <= 100_000) or not (1 <= download <= 100_000):
+            raise WorkloadError("configured instance network rate is invalid")
+        return upload, download
+
+    def _ensure_instance_rate_limit(
+        self,
+        allocation_id: str,
+        container_name: str,
+    ) -> dict[str, Any]:
+        if not self.config.get("instance_rate_limit_enabled", True):
+            return {"enabled": False}
+        inspect = self._inspect_container(container_name)
+        if inspect is None:
+            raise WorkloadError("cannot apply rate policy to missing container")
+        network = (inspect.get("NetworkSettings") or {}).get("Networks", {}).get(
+            self.network,
+            {},
+        )
+        address = str(network.get("IPAddress") or "")
+        if not address:
+            raise WorkloadError("customer container has no IPv4 address")
+        upload, download = self._rate_limit_config()
+        return ensure_instance_rate_limit(
+            str(self.config.get("nft_bin", "/usr/sbin/nft")),
+            allocation_id,
+            address,
+            upload,
+            download,
+            str(self.config.get("docker_bridge_name", "coresome-inst0")),
+            callback=lambda args: self._cmd(args, timeout=30, check=False),
+        )
+
+    def _remove_instance_rate_limit(self, allocation_id: str) -> bool:
+        if not self.config.get("instance_rate_limit_enabled", True):
+            return False
+        return remove_instance_rate_limit(
+            str(self.config.get("nft_bin", "/usr/sbin/nft")),
+            allocation_id,
+            callback=lambda args: self._cmd(args, timeout=30, check=False),
+        )
+
     def _choose_port(self) -> int:
         snapshot = self.state.snapshot()
         used = {
@@ -818,6 +866,10 @@ class InstancesManager:
             ).stdout.strip()
             if inspect.endswith("|running"):
                 self._verify_container_gpus(container_name, gpu_uuids)
+                rate_policy = self._ensure_instance_rate_limit(
+                    allocation_id,
+                    container_name,
+                )
                 provision_spec = record.get("provision_spec") or {}
                 if (
                     provision_spec.get("security_profile_version")
@@ -836,6 +888,7 @@ class InstancesManager:
                     "container_name": container_name,
                     "container_id": existing_container.stdout.split()[0],
                     "image_cached": True,
+                    "rate_limit": rate_policy,
                     "gpu_uuids": gpu_uuids,
                     "latencies_s": {
                         "idempotent": True,
@@ -944,6 +997,10 @@ class InstancesManager:
             ).stdout.strip()
             create_time = time.monotonic() - create_started
             verify_started = time.monotonic()
+            rate_policy = self._ensure_instance_rate_limit(
+                allocation_id,
+                container_name,
+            )
             visible = self._verify_container_gpus(
                 container_name, gpu_uuids
             )
@@ -967,6 +1024,7 @@ class InstancesManager:
             "container_id": container_id,
             "image_cached": cached,
             "image_id": image_id,
+            "rate_limit": rate_policy,
             "gpu_uuids": visible,
             "latencies_s": {
                 "image_pull": image_time,
@@ -1012,6 +1070,7 @@ class InstancesManager:
         started = time.monotonic()
         if self._inspect_container(container):
             self._docker("stop", "--time", "20", container, timeout=40)
+        self._remove_instance_rate_limit(allocation_id)
         unaffected = self._verify_unaffected(
             before_containers, before_limits, record["gpu_uuids"]
         )
@@ -1036,6 +1095,10 @@ class InstancesManager:
         )
         started = time.monotonic()
         self._docker("start", container, timeout=30)
+        rate_policy = self._ensure_instance_rate_limit(
+            allocation_id,
+            container,
+        )
         provision_spec = record.get("provision_spec") or {}
         if (
             provision_spec.get("security_profile_version")
@@ -1056,6 +1119,7 @@ class InstancesManager:
             "started_at": utc_now(),
             "ssh_host": self.tailscale_ip,
             "ssh_port": port,
+            "rate_limit": rate_policy,
             "latencies_s": {
                 "start_total": time.monotonic() - started,
                 "ssh_ready": ssh_ready,
@@ -1083,6 +1147,7 @@ class InstancesManager:
         )
         if self._inspect_container(container):
             self._docker("rm", "-f", container, timeout=60)
+        self._remove_instance_rate_limit(record["allocation_id"])
         attachment = record.get("storage")
         if attachment:
             self.storage.remove(attachment)
@@ -1367,6 +1432,10 @@ class InstancesManager:
                 if inspect:
                     if not inspect.get("State", {}).get("Running"):
                         self._docker("start", container, timeout=30)
+                    self._ensure_instance_rate_limit(
+                        allocation_id,
+                        container,
+                    )
                     self._wait_ssh(int(record["ssh_port"]))
                     report["running"].append(allocation_id)
                 elif record.get("provision_spec"):
@@ -1380,6 +1449,10 @@ class InstancesManager:
                     )
                     args = self._container_run_args(spec, container, port)
                     self._docker(*args[1:], timeout=180)
+                    self._ensure_instance_rate_limit(
+                        allocation_id,
+                        container,
+                    )
                     self._verify_container_gpus(
                         container, record["gpu_uuids"]
                     )
@@ -1422,6 +1495,10 @@ class InstancesManager:
             try:
                 inspect = self._inspect_container(container)
                 if inspect and inspect.get("State", {}).get("Running"):
+                    self._ensure_instance_rate_limit(
+                        allocation_id,
+                        container,
+                    )
                     continue
                 storage_record = record.get("storage")
                 if storage_record:

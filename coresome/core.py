@@ -975,6 +975,15 @@ class Orchestrator:
             if instance is None:
                 continue
             observed_ids.add(instance_id)
+            previous = connection.execute(
+                """
+                SELECT collected_at, cpu_percent, memory_mb, detail_json
+                FROM instance_metrics
+                WHERE instance_id = ?
+                ORDER BY id DESC LIMIT 1
+                """,
+                (instance_id,),
+            ).fetchone()
             running = 1 if bool(metric.get("running")) else 0
             connection.execute(
                 """
@@ -997,6 +1006,47 @@ class Orchestrator:
                     metric.get("storage_used_bytes"),
                 ),
             )
+            signals = self._instance_abuse_signals(
+                instance,
+                metric,
+                previous,
+                now,
+            )
+            if signals:
+                recent = connection.execute(
+                    """
+                    SELECT 1 FROM system_events
+                    WHERE instance_id = ? AND kind = 'abuse_signal'
+                      AND created_at >= ?
+                    LIMIT 1
+                    """,
+                    (
+                        instance_id,
+                        now
+                        - max(
+                            30,
+                            min(
+                                int(
+                                    self.config.get(
+                                        "abuse_alert_cooldown_s",
+                                        300,
+                                    )
+                                ),
+                                3600,
+                            ),
+                        ),
+                    ),
+                ).fetchone()
+                if recent is None:
+                    add_event(
+                        connection,
+                        "abuse_signal",
+                        f"Resource-abuse signal detected for {instance_id}",
+                        severity="warning",
+                        host_id=host_id,
+                        instance_id=instance_id,
+                        detail={"signals": signals},
+                    )
             if instance["status"] == "READY":
                 if running:
                     self._ensure_open_usage_interval(
@@ -1062,6 +1112,71 @@ class Orchestrator:
                 host_id=host_id,
                 instance_id=row["id"],
             )
+
+    def _instance_abuse_signals(
+        self,
+        instance: sqlite3.Row,
+        metric: dict[str, Any],
+        previous: sqlite3.Row | None,
+        now: float,
+    ) -> list[dict[str, Any]]:
+        signals: list[dict[str, Any]] = []
+        cpu = metric.get("cpu_percent")
+        cpu_threshold = float(self.config.get("abuse_cpu_percent", 95))
+        if cpu is not None and float(cpu) >= cpu_threshold:
+            signals.append(
+                {
+                    "kind": "cpu",
+                    "value_percent": round(float(cpu), 3),
+                    "threshold_percent": cpu_threshold,
+                }
+            )
+        memory = metric.get("memory_mb")
+        allocated = int(instance["memory_mb"] or 0)
+        memory_threshold = float(self.config.get("abuse_memory_fraction", 0.95))
+        if memory is not None and allocated > 0:
+            fraction = float(memory) / allocated
+            if fraction >= memory_threshold:
+                signals.append(
+                    {
+                        "kind": "memory",
+                        "value_percent": round(fraction * 100, 3),
+                        "threshold_percent": round(memory_threshold * 100, 3),
+                    }
+                )
+        if previous is None:
+            return signals
+        elapsed = max(0.001, now - float(previous["collected_at"]))
+        try:
+            old = json.loads(previous["detail_json"] or "{}")
+        except json.JSONDecodeError:
+            old = {}
+        for field, threshold_key, default_mbps, label in (
+            ("network_tx_bytes", "abuse_upload_mbps", 200, "upload"),
+            ("network_rx_bytes", "abuse_download_mbps", 800, "download"),
+            (
+                "block_write_bytes",
+                "abuse_block_write_mbps",
+                750,
+                "block_write",
+            ),
+        ):
+            current_value = metric.get(field)
+            old_value = old.get(field)
+            if current_value is None or old_value is None:
+                continue
+            delta = max(0, int(current_value) - int(old_value))
+            rate_mbps = delta * 8 / elapsed / 1_000_000
+            threshold = float(self.config.get(threshold_key, default_mbps))
+            if rate_mbps >= threshold:
+                signals.append(
+                    {
+                        "kind": label,
+                        "value_mbps": round(rate_mbps, 3),
+                        "threshold_mbps": threshold,
+                    }
+                )
+        return signals
 
     def claim_command(self, host_id: str) -> dict[str, Any] | None:
         connection = self.database.connect()

@@ -12,6 +12,7 @@ CHAIN = "CORESOME-EGRESS"
 HOST_INPUT_CHAIN = "CORESOME-HOST-INPUT"
 MARKER = Path("/run/coresome/container-egress-policy.json")
 BRIDGE_RE = re.compile(r"^[A-Za-z0-9_.-]{1,15}$")
+RATE_TABLE_PREFIX = "coresome_rate_"
 PRIVATE_DESTINATIONS = (
     "0.0.0.0/8",
     "10.0.0.0/8",
@@ -67,7 +68,7 @@ def desired_rules(
                 "multiport",
                 "!",
                 "--dports",
-                "53,80,443",
+                "80,443",
                 "-j",
                 "REJECT",
                 "--reject-with",
@@ -86,7 +87,7 @@ def desired_rules(
                 "multiport",
                 "!",
                 "--dports",
-                "53,80,443",
+                "80,443",
                 "-j",
                 "REJECT",
                 "--reject-with",
@@ -327,3 +328,104 @@ def ensure_container_egress_policy(
         "fingerprint": fingerprint,
         "changed": True,
     }
+
+
+def instance_rate_table(allocation_id: str) -> str:
+    if not allocation_id:
+        raise NetworkPolicyError("allocation ID is required for rate policy")
+    digest = hashlib.sha256(allocation_id.encode("utf-8")).hexdigest()[:12]
+    return f"{RATE_TABLE_PREFIX}{digest}"
+
+
+def ensure_instance_rate_limit(
+    nft: str,
+    allocation_id: str,
+    container_ip: str,
+    upload_mbps: int,
+    download_mbps: int,
+    bridge: str,
+    callback: Callable[[list[str]], Any] | None = None,
+) -> dict[str, Any]:
+    if callback is None:
+        from .common import run
+
+        callback = lambda args: run(args, timeout=30)  # noqa: E731
+    if not (1 <= int(upload_mbps) <= 100_000) or not (
+        1 <= int(download_mbps) <= 100_000
+    ):
+        raise NetworkPolicyError("instance rate limits are outside the safe range")
+    address = ipaddress.IPv4Address(container_ip)
+    if not address.is_private:
+        raise NetworkPolicyError("customer container address is not private")
+    if not BRIDGE_RE.fullmatch(bridge):
+        raise NetworkPolicyError("invalid customer bridge name for rate policy")
+    table = instance_rate_table(allocation_id)
+    upload_mbytes = max(1, (int(upload_mbps) + 7) // 8)
+    download_mbytes = max(1, (int(download_mbps) + 7) // 8)
+    upload_burst_kbytes = max(32, (upload_mbytes * 1024 + 7) // 8)
+    download_burst_mbytes = max(12, (download_mbytes + 63) // 64)
+    upload_rule = (
+        f"ip saddr {address} limit rate over {upload_mbytes} mbytes/second "
+        f"burst {upload_burst_kbytes} kbytes drop"
+    )
+    download_rule = (
+        f'ip daddr {address} iifname != "{bridge}" limit rate over '
+        f"{download_mbytes} mbytes/second "
+        f"burst {download_burst_mbytes} mbytes drop"
+    )
+    listed = _run(
+        callback,
+        [nft, f"list table inet {table}"],
+        allow_failure=True,
+    )
+    if listed.returncode == 0:
+        lines = [
+            line.strip()
+            for line in listed.stdout.splitlines()
+            if line.strip()
+        ]
+        if upload_rule in lines and download_rule in lines:
+            return {
+                "table": table,
+                "container_ip": str(address),
+                "upload_mbps": int(upload_mbps),
+                "download_mbps": int(download_mbps),
+                "changed": False,
+            }
+        _run(callback, [nft, f"delete table inet {table}"])
+    _run(callback, [nft, f"add table inet {table}"])
+    _run(
+        callback,
+        [
+            nft,
+            f"add chain inet {table} forward "
+            "{ type filter hook forward priority -15; policy accept; }",
+        ],
+    )
+    _run(callback, [nft, f"add rule inet {table} forward {upload_rule}"])
+    _run(callback, [nft, f"add rule inet {table} forward {download_rule}"])
+    return {
+        "table": table,
+        "container_ip": str(address),
+        "upload_mbps": int(upload_mbps),
+        "download_mbps": int(download_mbps),
+        "changed": True,
+    }
+
+
+def remove_instance_rate_limit(
+    nft: str,
+    allocation_id: str,
+    callback: Callable[[list[str]], Any] | None = None,
+) -> bool:
+    if callback is None:
+        from .common import run
+
+        callback = lambda args: run(args, timeout=30)  # noqa: E731
+    table = instance_rate_table(allocation_id)
+    result = _run(
+        callback,
+        [nft, f"delete table inet {table}"],
+        allow_failure=True,
+    )
+    return result.returncode == 0

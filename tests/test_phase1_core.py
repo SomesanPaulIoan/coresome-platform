@@ -1099,11 +1099,12 @@ class NetworkPolicyTests(unittest.TestCase):
         self.assertTrue(
             any(
                 "-p tcp" in rule
-                and "--dports 53,80,443" in rule
+                and "--dports 80,443" in rule
                 and "REJECT" in rule
                 for rule in flattened
             )
         )
+        self.assertFalse(any("--dports 53," in rule for rule in flattened))
         self.assertEqual(flattened[0].split()[-2:], ["-j", "RETURN"])
         self.assertIn("ESTABLISHED,RELATED", flattened[0])
         self.assertEqual(
@@ -1122,6 +1123,69 @@ class NetworkPolicyTests(unittest.TestCase):
                 ["-i", "coresome-inst0", "-j", "DROP"],
             ],
         )
+
+    def test_instance_rate_limit_is_scoped_and_configurable(self) -> None:
+        from types import SimpleNamespace
+
+        from coresome.network_policy import ensure_instance_rate_limit
+
+        commands: list[list[str]] = []
+
+        def callback(args: list[str]):
+            commands.append(args)
+            if args[1].startswith("list table"):
+                return SimpleNamespace(returncode=1, stdout="", stderr="")
+            return SimpleNamespace(returncode=0, stdout="", stderr="")
+
+        result = ensure_instance_rate_limit(
+            "/usr/sbin/nft",
+            "alloc-rate-test",
+            "172.18.0.9",
+            250,
+            1000,
+            "coresome-inst0",
+            callback=callback,
+        )
+        self.assertTrue(result["changed"])
+        joined = "\n".join(" ".join(command) for command in commands)
+        self.assertIn("ip saddr 172.18.0.9", joined)
+        self.assertIn("limit rate over 32 mbytes/second", joined)
+        self.assertIn("ip daddr 172.18.0.9", joined)
+        self.assertIn("limit rate over 125 mbytes/second", joined)
+        self.assertIn('iifname != "coresome-inst0"', joined)
+
+    def test_abuse_signals_use_measured_rates(self) -> None:
+        fixture = CoreFixture()
+        try:
+            now = 1000.0
+            signals = fixture.core._instance_abuse_signals(
+                {"memory_mb": 2048},
+                {
+                    "cpu_percent": 99.0,
+                    "memory_mb": 2000.0,
+                    "network_tx_bytes": 500_000_000,
+                    "network_rx_bytes": 3_000_000_000,
+                    "block_write_bytes": 1_000_000_000,
+                },
+                {
+                    "collected_at": now - 10,
+                    "detail_json": json.dumps(
+                        {
+                            "network_tx_bytes": 0,
+                            "network_rx_bytes": 0,
+                            "block_write_bytes": 0,
+                        }
+                    ),
+                },
+                now,
+            )
+            kinds = {signal["kind"] for signal in signals}
+            self.assertEqual(
+                kinds,
+                {"cpu", "memory", "upload", "download", "block_write"},
+            )
+        finally:
+            fixture.close()
 
 
 class InventoryTests(unittest.TestCase):

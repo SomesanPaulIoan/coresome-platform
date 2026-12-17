@@ -151,6 +151,12 @@ export CORESOME_CFG_ORPHAN_CLAIM_GRACE_S="${CORESOME_ORPHAN_CLAIM_GRACE_S:-300}"
 export CORESOME_CFG_REPLAY_WINDOW_S="${CORESOME_REPLAY_WINDOW_S:-300}"
 export CORESOME_CFG_REPLAY_REQUIRED="${CORESOME_REPLAY_PROTECTION_REQUIRED:-true}"
 export CORESOME_CFG_CERT_OVERLAP_S="${CORESOME_CERTIFICATE_OVERLAP_S:-3600}"
+export CORESOME_CFG_ABUSE_CPU_PERCENT="${CORESOME_ABUSE_CPU_PERCENT:-95}"
+export CORESOME_CFG_ABUSE_MEMORY_FRACTION="${CORESOME_ABUSE_MEMORY_FRACTION:-0.95}"
+export CORESOME_CFG_ABUSE_UPLOAD_MBPS="${CORESOME_ABUSE_UPLOAD_MBPS:-200}"
+export CORESOME_CFG_ABUSE_DOWNLOAD_MBPS="${CORESOME_ABUSE_DOWNLOAD_MBPS:-800}"
+export CORESOME_CFG_ABUSE_BLOCK_WRITE_MBPS="${CORESOME_ABUSE_BLOCK_WRITE_MBPS:-750}"
+export CORESOME_CFG_ABUSE_ALERT_COOLDOWN_S="${CORESOME_ABUSE_ALERT_COOLDOWN_S:-300}"
 python3 - <<'PY'
 import json
 import os
@@ -190,6 +196,16 @@ config = {
     "replay_window_s": int(e["CORESOME_CFG_REPLAY_WINDOW_S"]),
     "replay_protection_required": e["CORESOME_CFG_REPLAY_REQUIRED"].lower() == "true",
     "certificate_overlap_s": int(e["CORESOME_CFG_CERT_OVERLAP_S"]),
+    "abuse_cpu_percent": float(e["CORESOME_CFG_ABUSE_CPU_PERCENT"]),
+    "abuse_memory_fraction": float(e["CORESOME_CFG_ABUSE_MEMORY_FRACTION"]),
+    "abuse_upload_mbps": float(e["CORESOME_CFG_ABUSE_UPLOAD_MBPS"]),
+    "abuse_download_mbps": float(e["CORESOME_CFG_ABUSE_DOWNLOAD_MBPS"]),
+    "abuse_block_write_mbps": float(
+        e["CORESOME_CFG_ABUSE_BLOCK_WRITE_MBPS"]
+    ),
+    "abuse_alert_cooldown_s": int(
+        e["CORESOME_CFG_ABUSE_ALERT_COOLDOWN_S"]
+    ),
     "instance_port_min": 22000,
     "instance_port_max": 22999,
     "claim_wait_s": 10,

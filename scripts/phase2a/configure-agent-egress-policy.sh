@@ -36,7 +36,11 @@ if not backup.exists():
 data.update(
     {
         "iptables_bin": "/usr/sbin/iptables",
+        "nft_bin": "/usr/sbin/nft",
         "container_egress_policy_enabled": True,
+        "instance_rate_limit_enabled": True,
+        "instance_upload_limit_mbps": 250,
+        "instance_download_limit_mbps": 1000,
         "egress_deny_cidrs": ["31.97.46.227/32"],
     }
 )
