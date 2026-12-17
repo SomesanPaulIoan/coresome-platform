@@ -42,7 +42,7 @@ MemoryDenyWriteExecute=true
 SystemCallArchitectures=native
 CapabilityBoundingSet=
 AmbientCapabilities=
-ReadWritePaths=/var/lib/coresome
+ReadWritePaths=/var/lib/coresome /etc/coresome/pki
 LogsDirectory=coresome
 LogsDirectoryMode=0750
 
