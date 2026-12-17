@@ -1,0 +1,8 @@
+[Unit]
+Description=Collect Coresome per-GPU mining and NVIDIA telemetry
+After=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/coresome-gpu-monitor
+

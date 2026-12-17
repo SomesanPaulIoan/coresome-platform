@@ -1,0 +1,15 @@
+[Unit]
+Description=Apply Coresome per-UUID NVIDIA power limits
+After=systemd-modules-load.service
+Before=docker.service
+ConditionPathExists=/etc/coresome/mining-gpus.tsv
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/coresome-gpu-power-limit
+TimeoutStartSec=90
+
+[Install]
+WantedBy=multi-user.target
+
