@@ -64,5 +64,5 @@ printf '%s\n' "${payload}" | ssh -i "${vps_key}" \
   -o IdentitiesOnly=yes -o BatchMode=yes \
   -o StrictHostKeyChecking=yes -o UserKnownHostsFile="${known_hosts}" \
   "root@${vps_host}" \
-  "install -m 0640 -o coresome -g coresome /dev/stdin /var/lib/coresome/backup-status.json"
+  "python3 -c 'import pathlib,shutil,os,sys; p=pathlib.Path(\"/var/lib/coresome/backup-status.json\"); p.write_bytes(sys.stdin.buffer.read()); os.chmod(p,0o640); shutil.chown(p,\"coresome\",\"coresome\")'"
 printf 'CONTROL_PLANE_BACKUP_VERIFIED file=%s\n' "${output}"
