@@ -277,6 +277,7 @@ def collect() -> dict:
         active, enabled = service_state(uuid)
         container, container_status = container_state(uuid)
         metrics = gpu_metrics(uuid)
+        live_rate = entry.get("hashrate_hs", 0.0) if active == "active" else 0.0
         snapshot["gpus"].append(
             {
                 **row,
@@ -286,8 +287,12 @@ def collect() -> dict:
                 "service_enabled": enabled,
                 "container": container,
                 "container_status": container_status,
-                "hashrate_hs": entry.get("hashrate_hs", 0.0),
-                "hashrate_display": entry.get("hashrate_display", "0H/s"),
+                "hashrate_hs": live_rate,
+                "hashrate_display": (
+                    entry.get("hashrate_display", "0H/s")
+                    if live_rate > 0
+                    else "0H/s"
+                ),
                 "accepted": int(entry.get("accepted", 0)),
                 "rejected": int(entry.get("rejected", 0)),
                 "last_accepted_at": entry.get("last_accepted_at"),
