@@ -28,6 +28,7 @@ exec /usr/sbin/sshd -D -e \\
   -h /run/coresome/ssh_host_ed25519_key \\
   -o AuthorizedKeysFile=/run/coresome/authorized_keys \\
   -o StrictModes=no \\
+  -o PermitUserEnvironment=yes \\
   -o PasswordAuthentication=no \\
   -o KbdInteractiveAuthentication=no \\
   -o PermitRootLogin=prohibit-password \\
@@ -376,7 +377,11 @@ class InstancesManager:
         raise WorkloadError("no free instance SSH port in configured range")
 
     def _prepare_runtime(
-        self, paths: dict[str, str], ssh_public_key: str
+        self,
+        paths: dict[str, str],
+        ssh_public_key: str,
+        env: dict[str, str],
+        instance_id: str,
     ) -> None:
         runtime = Path(paths["runtime_dir"])
         runtime.mkdir(mode=0o700, exist_ok=True, parents=False)
@@ -403,6 +408,23 @@ class InstancesManager:
         entrypoint = runtime / "entrypoint.sh"
         entrypoint.write_text(ENTRYPOINT, encoding="utf-8")
         os.chmod(entrypoint, 0o755)
+        root_home = runtime / "root-home"
+        ssh_home = root_home / ".ssh"
+        ssh_home.mkdir(mode=0o700, parents=True, exist_ok=True)
+        os.chmod(root_home, 0o700)
+        os.chmod(ssh_home, 0o700)
+        environment = ssh_home / "environment"
+        lines = [
+            f"{key}={str(value).replace('%', '%%')}"
+            for key, value in sorted(
+                {
+                    **env,
+                    "CORESOME_INSTANCE_ID": instance_id,
+                }.items()
+            )
+        ]
+        environment.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        os.chmod(environment, 0o600)
 
     def _gpu_spec(self, gpu_uuids: list[str]) -> str:
         if len(gpu_uuids) == 1:
@@ -447,6 +469,8 @@ class InstancesManager:
             "/run:rw,size=16m,mode=755",
             "--mount",
             f"type=bind,src={paths['runtime_dir']},dst=/run/coresome,readonly",
+            "--mount",
+            f"type=bind,src={paths['runtime_dir']}/root-home,dst=/root,readonly",
             "--mount",
             f"type=bind,src={paths['workspace_mount']},dst=/workspace",
             "--network",
@@ -656,7 +680,12 @@ class InstancesManager:
         record["paths"] = paths
         record["provision_spec"]["paths"] = paths
         self.state.put_allocation(allocation_id, record)
-        self._prepare_runtime(paths, payload["ssh_public_key"])
+        self._prepare_runtime(
+            paths,
+            payload["ssh_public_key"],
+            payload.get("env") or {},
+            instance_id,
+        )
         workspace_time = time.monotonic() - workspace_started
 
         create_started = time.monotonic()
@@ -977,6 +1006,12 @@ class InstancesManager:
                 elif record.get("provision_spec"):
                     spec = record["provision_spec"]
                     port = int(record["ssh_port"])
+                    self._prepare_runtime(
+                        record["paths"],
+                        spec["ssh_public_key"],
+                        spec.get("env") or {},
+                        record["instance_id"],
+                    )
                     args = self._container_run_args(spec, container, port)
                     self._docker(*args[1:], timeout=180)
                     self._verify_container_gpus(
@@ -1026,6 +1061,12 @@ class InstancesManager:
                     self._docker("start", container, timeout=30)
                 elif record.get("provision_spec"):
                     spec = record["provision_spec"]
+                    self._prepare_runtime(
+                        record["paths"],
+                        spec["ssh_public_key"],
+                        spec.get("env") or {},
+                        record["instance_id"],
+                    )
                     args = self._container_run_args(
                         spec, container, int(record["ssh_port"])
                     )
