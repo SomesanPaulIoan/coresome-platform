@@ -41,6 +41,15 @@ GPU-UUID isolation canary and is not schedulable. The proposed public runtime
 is VM/microVM isolation, subject to the launch gates in
 [`TENANT_ISOLATION.md`](TENANT_ISOLATION.md).
 
+Phase 2A.1 hardened the native path with explicit native CDI UUID devices,
+local SHA-256 image IDs, read-only cache-bounded containers, explicit
+seccomp/AppArmor/capability policy, and post-create drift checks. It did not
+remove the public blocker: the host kernel, rootful daemon, and NVIDIA driver
+remain in the container trust boundary, and a supported GPU sanitization flow
+is not yet qualified. The runtime comparison and recommendation are in
+[`CONTAINER_SECURITY.md`](CONTAINER_SECURITY.md) and
+[`PHASE_2A_1_REPORT.md`](PHASE_2A_1_REPORT.md).
+
 The detailed current topology, deployment, backup, security, and measured
 validation are in `CONTROL_PLANE.md`, `VPS_DEPLOYMENT.md`,
 `NETWORK_ARCHITECTURE.md`, `BACKUP_AND_RECOVERY.md`,

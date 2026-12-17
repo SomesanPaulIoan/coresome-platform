@@ -1,5 +1,19 @@
 # Compute Instance Lifecycle
 
+## Phase 2A.1 runtime profile
+
+New instances use `CONTAINER_SECURITY_PROFILE=v2`. Provisioning resolves the
+requested cached image to its local SHA-256 ID, injects exact CDI GPU UUIDs,
+and verifies the inspected container before marking `READY`. Stop/start also
+rechecks the stored v2 profile so a manually weakened container is not
+restarted as valid.
+
+Durable model/framework caches are directed into encrypted `/workspace`.
+Fallback caches under read-only `/root` use hard-bounded tmpfs mounts;
+`/root/.cache` and `/root/.triton` permit mapped compiled objects while `/tmp`
+remains non-executable. The full policy and benchmark evidence are in
+[`CONTAINER_SECURITY.md`](CONTAINER_SECURITY.md).
+
 ## States
 
 An instance moves through:

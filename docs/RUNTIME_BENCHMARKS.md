@@ -96,3 +96,37 @@ matrix pass on a dedicated non-mining test host, nvproxy:
 
 The current native Docker egress and filesystem isolation tests, mining
 recovery, and concurrency behavior do not change that blocker.
+
+## Phase 2A.1 hardened native CDI measurements
+
+The production candidate now uses native CDI instead of the NVIDIA wrapper
+and fixes the local image SHA-256 before container creation.
+
+Measured under the hardened read-only profile:
+
+| Workload | Measurement |
+| --- | --- |
+| RTX 4080 SUPER single-GPU device authorization | exact one CUDA UUID |
+| RTX 4090 single-GPU authorization | exact one CUDA UUID |
+| RTX 5080 shared-IOMMU pair | exact two CUDA UUIDs |
+| NCCL all-reduce, two shared-IOMMU RTX 5080 | 3.85025 GB/s per rank |
+| PyTorch distributed training, same pair | 99,920.92 samples/s |
+| vLLM 0.33.0 single GPU | generation passed |
+| vLLM tensor-parallel 2 on RTX 4090 | two devices, generation passed |
+| cached standard image provisioning | 8.18-8.22 s total agent provision |
+| cached vLLM image provisioning | 8.48 s total agent provision |
+| native container creation | 0.40-0.50 s |
+| 0.5 CPU limit stress | 49.76% observed |
+| 2 GiB memory limit | `memory.current == memory.max` |
+| 5.179 GB encrypted workspace exhaustion | `ENOSPC`; 16 KiB host delta |
+
+The read-only profile initially rejected vLLM because FlashInfer and Triton
+wrote under `/root` and Triton required executable compiled-object storage.
+The fix keeps the base image read-only, directs durable caches to `/workspace`,
+and adds explicitly bounded 512 MiB `.cache`/`.triton` and 64 MiB `.config`
+tmpfs mounts. `/tmp` remains non-executable.
+
+Rootless CDI selected one exact GPU but reported `rootlesskit (unconfined)`
+and lacked I/O controls, so it is not adopted. gVisor's exact-UUID failure and
+the issue #13621 relationship are documented in
+[`CONTAINER_SECURITY.md`](CONTAINER_SECURITY.md).

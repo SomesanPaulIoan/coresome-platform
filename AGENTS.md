@@ -171,3 +171,52 @@
   Phase 2A keeps customer ingress unadvertised; do not confuse these reserved
   external ranges with the internal Phase 1 allocation port counter.
 
+## Phase 2A.1 native-container security invariants
+
+- Customer GPU injection uses explicit native CDI device names:
+  `--device nvidia.com/gpu=<UUID>`. Do not reintroduce `--gpus=all`, a shared
+  GPU selector, or a wrapper runtime for customer containers.
+- Resolve every requested image to its local `sha256:` image ID after cache or
+  pull validation, and run that ID. Keep `--pull=never`. A tag may select a
+  preloaded image, but a mutable tag must not be the runtime identity.
+- Maintain `CONTAINER_SECURITY_PROFILE = "v2"` and reject drift in runtime,
+  image ID, privileges, read-only root, namespaces, capabilities, seccomp,
+  AppArmor, no-new-privileges, mounts, CPU/RAM/swap/PIDs, OOM priority, tmpfs,
+  and network before an instance is declared ready or started.
+- Native customer containers keep only:
+  `CHOWN`, `DAC_OVERRIDE`, `FOWNER`, `KILL`, `SETGID`, `SETUID`,
+  `SYS_CHROOT`, and `NET_BIND_SERVICE`. Never grant `CAP_SYS_ADMIN`,
+  `CAP_MKNOD`, `CAP_SYS_PTRACE`, `CAP_NET_ADMIN`, `CAP_NET_RAW`, or another
+  host-control capability outside an explicitly isolated security audit.
+- Explicitly select Docker's built-in seccomp profile and `docker-default`
+  AppArmor profile with `no-new-privileges`. Do not replace them with
+  `unconfined` or a weaker ad-hoc profile. In-container root is not host root,
+  but rootful Docker still shares the host kernel and NVIDIA driver TCB.
+- Keep `/root`, base image, `/run/coresome`, and `/etc` read-only. Framework
+  fallback caches may use only bounded tmpfs mounts; durable/model caches go
+  in encrypted `/workspace`. Exec permission on a cache tmpfs is permitted
+  only because Triton must map compiled objects and `/workspace` already
+  permits customer code execution.
+- Rootless Docker is not the accepted fleet baseline. It passed exact CDI GPU
+  selection in the isolated test but exposed `rootlesskit (unconfined)` and
+  lacked block-I/O controls. Any future rootless customer daemon must be
+  separate from mining and demonstrate equivalent LSM, device, I/O, network,
+  update, and recovery controls.
+- gVisor/nvproxy failure matches the over-exposure behavior in gVisor issue
+  #13621: CDI scoping with `NVIDIA_VISIBLE_DEVICES=void` was ignored and all
+  host GPUs became visible. Never enable nvproxy for a customer workload
+  unless actual CUDA, device-node, ioctl, and unallocated-device denial tests
+  prove exact isolation on the pinned runtime and NVIDIA driver.
+- An empirical uninitialized-allocation scan is not GPU sanitization. NVIDIA
+  requires a supported reset/sanitization procedure before reassignment.
+  Never reset a GPU while an adjacent device in a shared PCIe/IOMMU group is
+  mining. Until reset is safely qualified, prohibit workloads requiring
+  verified hardware erase and state the limitation in product policy.
+- Native Docker hardening does not remove the public multi-tenant launch
+  blocker. Any commercial tier that accepts the shared-kernel/NVIDIA/rootful
+  daemon trust boundary requires a documented risk assessment, independent
+  security review, and explicit owner approval.
+- Do not automatically upgrade kernels, Docker, NVIDIA drivers, or the
+  Container Toolkit. Monitor security advisories, qualify on a canary rig,
+  preserve CDI UUID behavior, and use a reviewed mining maintenance window.
+

@@ -61,6 +61,25 @@ PostgreSQL migration/HA, public ingress, registry security, and abuse controls
 remain explicit launch gates documented in
 [`docs/PHASE_2A_REPORT.md`](docs/PHASE_2A_REPORT.md).
 
+## Phase 2A.1 container security investigation
+
+- native Docker hardened with exact NVIDIA CDI UUIDs, local SHA-256 image IDs,
+  explicit seccomp/AppArmor, minimal capabilities, private namespaces, strict
+  resource limits, and post-create drift verification;
+- RTX 4080 SUPER, RTX 4090, and shared-IOMMU RTX 5080 authorization measured;
+- CUDA, PyTorch, NCCL, vLLM single-GPU, and vLLM TP2 validated;
+- rootless Docker tested but not adopted because per-container AppArmor and
+  I/O controls were unavailable;
+- gVisor/nvproxy failure linked to its CDI/DRA GPU over-exposure issue;
+- Hardened native Docker remains trusted/internal until independent review and
+  explicit owner risk acceptance;
+- Kata/QEMU VFIO remain hardware-qualification candidates for untrusted public
+  workloads.
+
+The public security blocker remains in force. See
+[`docs/CONTAINER_SECURITY.md`](docs/CONTAINER_SECURITY.md) and
+[`docs/PHASE_2A_1_REPORT.md`](docs/PHASE_2A_1_REPORT.md).
+
 ## Documentation
 
 - [`AGENTS.md`](AGENTS.md): permanent engineering, safety, GPU, and storage
@@ -102,6 +121,10 @@ remain explicit launch gates documented in
   compatibility and measured latency.
 - [`docs/PHASE_2A_REPORT.md`](docs/PHASE_2A_REPORT.md): migration results,
   measured validation, commits, and remaining launch gates.
+- [`docs/CONTAINER_SECURITY.md`](docs/CONTAINER_SECURITY.md): Vast.ai-style
+  investigation, native hardening, and runtime architecture comparison.
+- [`docs/PHASE_2A_1_REPORT.md`](docs/PHASE_2A_1_REPORT.md): Phase 2A.1
+  measured security results and remaining gates.
 
 ## Repository layout
 

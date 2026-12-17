@@ -29,6 +29,34 @@ certificates are outside the Coresome change scope. Coresome never runs global
 Docker prune, restarts the VPS Docker daemon, replaces firewall tables, or
 modifies DNS/TLS/reverse-proxy configuration.
 
+### Phase 2A.1 native-container hardening
+
+The Phase 2A.1 native-Docker profile was tested on root-in-container
+workloads and remains the accepted runtime only for trusted/internal tests.
+It uses explicit CDI UUID devices, a pinned local SHA-256 image ID, native
+`runc`, read-only root, private namespaces, eight minimal capabilities,
+`no-new-privileges`, built-in seccomp, enforcing AppArmor, hard cgroup/tmpfs
+limits, bounded logs, scoped egress, and encrypted local storage.
+
+The agent inspects every v2 container after creation and start and rejects
+drift. The CUDA Driver API and device-cgroup probes showed exact requested GPU
+access; generic and unallocated device opens returned `EPERM`. Root in the
+container could not see host processes, credentials, Docker socket, Tailscale
+management, residential LAN, metadata, or another tenant.
+
+This does not establish a public multi-tenant boundary. Rootful Docker and
+every native container share the host kernel, NVIDIA driver, and Docker daemon
+trust boundary. Rootless and daemon-wide user-namespace remapping were not
+adopted: an isolated rootless test passed exact CDI GPU selection but reported
+`rootlesskit (unconfined)` and lacked I/O controls; daemon-wide remap would
+mask production Docker state and require a restart.
+
+GPU memory marker tests do not establish sanitization. A supported reset or
+device sanitization procedure is still required before claiming secure reuse
+between customers. The full investigation and measured results are in
+[`CONTAINER_SECURITY.md`](CONTAINER_SECURITY.md) and
+[`PHASE_2A_1_REPORT.md`](PHASE_2A_1_REPORT.md).
+
 ### Workload isolation decision
 
 Native Docker remains for trusted internal testing only. The gVisor

@@ -21,6 +21,39 @@ Each instance receives:
 It does not receive the Docker socket, host root, mining configuration,
 private agent key, Tailscale socket/credentials, or another customer volume.
 
+## Phase 2A.1 strengthened native profile
+
+Agent `0.2.3` replaces the legacy GPU wrapper with explicit CDI device names
+for every allocated UUID, resolves the image to a local SHA-256 ID, and runs
+native `runc`. The profile explicitly enforces:
+
+- read-only root and private IPC/cgroup/network/PID/UTS namespaces;
+- eight minimal capabilities, no-new-privileges, built-in seccomp, and
+  `docker-default` AppArmor;
+- CPU, RAM/swap, PIDs, OOM priority, shared memory, tmpfs, and log limits;
+- only the runtime mount, read-only `/root`, and the encrypted instance
+  workspace;
+- post-create and post-start inspection with failure on security drift.
+
+Direct tests against our rigs showed:
+
+- exact CUDA UUIDs on RTX 4080 SUPER, RTX 4090, and two RTX 5080 cards sharing
+  IOMMU group 32;
+- kernel device-cgroup denial of generic and unallocated NVIDIA minors;
+- `mknod`, `mount`, and raw sockets denied from customer root;
+- no host Docker socket, agent/mining credentials, Tailscale access, LAN,
+  metadata, VPS public address, or cross-instance communication;
+- CPU capped at 49.76% for a 50% limit and memory stopped at its hard limit;
+- a 6 GiB write into a 5 GiB encrypted workspace failed with `ENOSPC` while
+  host free space moved by only 16 KiB.
+
+CUDA, PyTorch, NCCL on the shared-IOMMU pair, vLLM single-GPU, and vLLM
+tensor-parallel two-GPU workloads passed under this profile.
+
+gVisor remains disabled for customer workloads, and GPU-memory scanning is
+not accepted as hardware sanitization. The investigation and full comparison
+are in [`CONTAINER_SECURITY.md`](CONTAINER_SECURITY.md).
+
 ## Verified isolation
 
 Rig 2 native-Docker adversarial tests and live API provisioning verified:
