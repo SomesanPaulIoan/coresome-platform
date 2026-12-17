@@ -109,7 +109,8 @@ EOF
 chmod 0755 /usr/local/bin/coresome-ctl
 
 systemctl daemon-reload
-systemctl enable --now coresome-control-plane.service
+systemctl enable coresome-control-plane.service
+systemctl restart coresome-control-plane.service
 sleep 1
 if ! curl --silent --show-error --fail --cacert "${ca_cert}" \
   https://127.0.0.1:9444/healthz >/dev/null; then

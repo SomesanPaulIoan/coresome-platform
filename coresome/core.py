@@ -2016,6 +2016,15 @@ class Orchestrator:
                                 and gpu["topology"].get("iommu_group") is not None
                             }
                         ),
+                        "physical_slot_groups": sorted(
+                            {
+                                str(gpu["topology"].get("physical_slot_group"))
+                                for gpu in gpus
+                                if gpu["host_id"] == row["host_id"]
+                                and gpu["model"] == row["model"]
+                                and gpu["topology"].get("physical_slot_group")
+                            }
+                        ),
                         "sharing_note": "Shared PCIe/IOMMU topology is informational for native Docker",
                     },
                 }

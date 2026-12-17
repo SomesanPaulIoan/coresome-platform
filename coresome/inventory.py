@@ -32,6 +32,7 @@ GPU_QUERY_FIELDS = ",".join(
 
 XID_RE = re.compile(r"NVRM: Xid.*?(?P<bdf>\d{4}:[0-9a-fA-F]{2}:[0-9a-fA-F]{2}\.[0-7])")
 PCI_BDF_RE = re.compile(r"0000:[0-9a-fA-F]{2}:[0-9a-fA-F]{2}\.[0-7]")
+PCI_ROOT_RE = re.compile(r"pci([0-9a-fA-F]{4}):([0-9a-fA-F]{2})")
 
 
 def _float(value: str) -> float | None:
@@ -102,6 +103,12 @@ def pcie_topology(bdf: str) -> dict[str, Any]:
     bdf = f"{parts[0][-4:]}:{parts[1]}:{parts[2]}" if len(parts) == 3 else bdf.lower()
     device = Path("/sys/bus/pci/devices") / bdf
     resolved = str(device.resolve()) if device.exists() else ""
+    root_match = PCI_ROOT_RE.search(resolved)
+    pcie_root_complex = (
+        f"{root_match.group(1).lower()}:{root_match.group(2).lower()}"
+        if root_match
+        else None
+    )
     chain = PCI_BDF_RE.findall(resolved)
     ancestors = chain[:-1] if chain and chain[-1].lower() == bdf.lower() else chain
     iommu_group = None
@@ -126,6 +133,7 @@ def pcie_topology(bdf: str) -> dict[str, Any]:
         "pcie_path": ancestors,
         "pcie_parent": ancestors[-1] if ancestors else None,
         "pcie_root_port": ancestors[0] if ancestors else None,
+        "pcie_root_complex": pcie_root_complex,
         "iommu_group": iommu_group,
         "numa_node": numa_node,
         "local_cpulist": local_cpulist,
@@ -226,6 +234,13 @@ def collect_gpu_inventory() -> list[dict[str, Any]]:
         topology["shares_iommu_group_with_gpus"] = bool(
             group is not None and iommu_counts.get(str(group), 0) > 1
         )
+        root_complex = topology.get("pcie_root_complex") or "unknown"
+        if group is not None and topology["shares_iommu_group_with_gpus"]:
+            topology["physical_slot_group"] = f"pci{root_complex}:iommu-{group}"
+        else:
+            topology["physical_slot_group"] = (
+                f"pci{root_complex}:{topology.get('pcie_root_port')}"
+            )
     gpus: list[dict[str, Any]] = []
     for row in raw_rows:
         if len(row) != 13:
@@ -319,6 +334,19 @@ def collect_host_inventory(config: dict[str, Any]) -> dict[str, Any]:
             and gpu["topology"].get("pcie_parent")
         }
     )
+    shared_roots = sorted(
+        {
+            gpu["topology"]["pcie_root_complex"]
+            for gpu in gpus
+            if gpu["topology"].get("shares_pcie_root_with_gpus")
+            and gpu["topology"].get("pcie_root_complex")
+        }
+    )
+    physical_slot_groups: dict[str, list[str]] = {}
+    for gpu in gpus:
+        key = gpu["topology"].get("physical_slot_group")
+        if key:
+            physical_slot_groups.setdefault(key, []).append(gpu["uuid"])
     return {
         "hostname": socket.gethostname(),
         "agent_version": config.get("agent_version", "unknown"),
@@ -339,6 +367,12 @@ def collect_host_inventory(config: dict[str, Any]) -> dict[str, Any]:
             },
             "shared_iommu_groups": shared_iommu,
             "shared_pcie_parents": shared_parents,
+            "shared_pcie_root_complexes": shared_roots,
+            "physical_slot_groups": {
+                key: values
+                for key, values in physical_slot_groups.items()
+                if len(values) > 1
+            },
             "note": "IOMMU sharing does not restrict native Linux Docker workloads",
         },
         "gpus": gpus,
