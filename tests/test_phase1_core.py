@@ -738,6 +738,41 @@ class StaticIndependenceTests(unittest.TestCase):
         finally:
             fixture.close()
 
+    def test_ssh_environment_preserves_literal_percent_values(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            from coresome.state import AgentState
+            from coresome.workloads import InstancesManager
+
+            root = Path(temporary)
+            runtime = root / "runtime"
+            runtime.mkdir()
+            workspace = root / "workspace"
+            workspace.mkdir()
+            config = {
+                "tailscale_ip": "100.64.0.2",
+                "instances_dir": str(root / "instances"),
+            }
+            manager = InstancesManager(config, AgentState(root / "agent-state.json"))
+            manager._prepare_runtime(
+                {
+                    "runtime_dir": str(runtime),
+                    "workspace_mount": str(workspace),
+                },
+                SSH_KEY,
+                {"MY_TEST": "hello-world", "PCT": "100%%", "SINGLE": "%s"},
+                "inst-aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee",
+            )
+            environment = (
+                runtime / "root-home" / ".ssh" / "environment"
+            ).read_text(encoding="utf-8")
+            self.assertIn("MY_TEST=hello-world\n", environment)
+            self.assertIn("PCT=100%%\n", environment)
+            self.assertIn("SINGLE=%s\n", environment)
+            self.assertIn(
+                "CORESOME_INSTANCE_ID=inst-aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee\n",
+                environment,
+            )
+
 
 if __name__ == "__main__":
     unittest.main()

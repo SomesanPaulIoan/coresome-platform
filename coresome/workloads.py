@@ -415,7 +415,7 @@ class InstancesManager:
         os.chmod(ssh_home, 0o700)
         environment = ssh_home / "environment"
         lines = [
-            f"{key}={str(value).replace('%', '%%')}"
+            f"{key}={value}"
             for key, value in sorted(
                 {
                     **env,
