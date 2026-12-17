@@ -994,7 +994,19 @@ class NetworkPolicyTests(unittest.TestCase):
         self.assertIn("ESTABLISHED,RELATED", flattened[0])
         self.assertEqual(
             desired_host_input_rules("coresome-inst0"),
-            [["-i", "coresome-inst0", "-j", "DROP"]],
+            [
+                [
+                    "-i",
+                    "coresome-inst0",
+                    "-m",
+                    "conntrack",
+                    "--ctstate",
+                    "ESTABLISHED,RELATED",
+                    "-j",
+                    "RETURN",
+                ],
+                ["-i", "coresome-inst0", "-j", "DROP"],
+            ],
         )
 
 

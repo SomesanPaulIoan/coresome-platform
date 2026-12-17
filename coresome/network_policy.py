@@ -99,7 +99,19 @@ def desired_rules(
 
 
 def desired_host_input_rules(bridge: str) -> list[list[str]]:
-    return [["-i", bridge, "-j", "DROP"]]
+    return [
+        [
+            "-i",
+            bridge,
+            "-m",
+            "conntrack",
+            "--ctstate",
+            "ESTABLISHED,RELATED",
+            "-j",
+            "RETURN",
+        ],
+        ["-i", bridge, "-j", "DROP"],
+    ]
 
 
 def _run(
