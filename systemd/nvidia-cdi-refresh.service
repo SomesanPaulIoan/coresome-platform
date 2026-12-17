@@ -1,0 +1,17 @@
+[Unit]
+Description=Refresh Coresome NVIDIA CDI specification before container workloads
+After=local-fs.target systemd-modules-load.service nvidia-persistenced.service
+Wants=nvidia-persistenced.service
+Before=docker.service containerd.service
+ConditionPathExists=/usr/bin/nvidia-ctk
+
+[Service]
+Type=oneshot
+TimeoutStartSec=90s
+ExecStart=/bin/sh -c 'for attempt in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30; do if /usr/bin/nvidia-smi -L >/dev/null 2>&1; then exec /usr/bin/nvidia-ctk cdi generate --output=/var/run/cdi/nvidia.yaml; fi; sleep 1; done; exit 1'
+RemainAfterExit=yes
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

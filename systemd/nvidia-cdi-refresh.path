@@ -1,0 +1,11 @@
+[Unit]
+Description=Refresh Coresome NVIDIA CDI when driver devices change
+
+[Path]
+PathExists=/dev/nvidiactl
+PathChanged=/dev/nvidiactl
+PathChanged=/usr/bin/nvidia-ctk
+Unit=nvidia-cdi-refresh.service
+
+[Install]
+WantedBy=multi-user.target
