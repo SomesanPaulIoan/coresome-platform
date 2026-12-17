@@ -142,6 +142,13 @@ class Scheduler:
 
                 placement = self._select_placement(connection, request)
                 now = utc_now()
+                reservation_timeout = float(
+                    self.config.get("reservation_timeout_s", 300)
+                )
+                reservation_expires_at = now + max(1.0, reservation_timeout)
+                ssh_port = self._reserve_ssh_port(
+                    connection, placement.host_id
+                )
                 instance_id = f"inst-{uuid.uuid4()}"
                 allocation_id = f"alloc-{uuid.uuid4()}"
                 fence_token = secrets.token_urlsafe(32)
@@ -150,8 +157,9 @@ class Scheduler:
                     INSERT INTO allocations(
                         id, instance_id, host_id, requested_gpu_count,
                         vcpus, memory_mb, disk_gb, storage_bytes, image, status,
-                        fence_token, idempotency_key, created_at
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'RESERVED', ?, ?, ?)
+                        fence_token, idempotency_key, created_at,
+                        reservation_expires_at
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'RESERVED', ?, ?, ?, ?)
                     """,
                     (
                         allocation_id,
@@ -166,7 +174,16 @@ class Scheduler:
                         fence_token,
                         request["idempotency_key"],
                         now,
+                        reservation_expires_at,
                     ),
+                )
+                connection.execute(
+                    """
+                    INSERT INTO allocation_ports(
+                        host_id, port, allocation_id
+                    ) VALUES (?, ?, ?)
+                    """,
+                    (placement.host_id, ssh_port, allocation_id),
                 )
                 connection.execute(
                     """
@@ -174,9 +191,9 @@ class Scheduler:
                         id, allocation_id, owner, name, host_id, image,
                         gpu_count, vcpus, memory_mb, disk_gb, storage_bytes,
                         ssh_public_key, env_json, status, status_reason,
-                        created_at, updated_at
+                        ssh_port, created_at, updated_at
                     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
-                              'PROVISIONING', 'waiting_for_gpu_release', ?, ?)
+                              'PROVISIONING', 'waiting_for_gpu_release', ?, ?, ?)
                     """,
                     (
                         instance_id,
@@ -192,13 +209,18 @@ class Scheduler:
                         request["storage_bytes"],
                         request["ssh_public_key"],
                         json.dumps(request["env"], sort_keys=True),
+                        ssh_port,
                         now,
                         now,
                     ),
                 )
+                restart_mining_by_gpu: dict[str, bool] = {}
                 for gpu_uuid in placement.gpu_uuids:
                     gpu = connection.execute(
-                        "SELECT model, vram_mb, host_id FROM gpus WHERE gpu_uuid = ?",
+                        """
+                        SELECT model, vram_mb, host_id, desired_mining
+                        FROM gpus WHERE gpu_uuid = ?
+                        """,
                         (gpu_uuid,),
                     ).fetchone()
                     connection.execute(
@@ -217,12 +239,15 @@ class Scheduler:
                             gpu["vram_mb"],
                         ),
                     )
+                    restart_mining_by_gpu[gpu_uuid] = bool(
+                        gpu["desired_mining"]
+                    )
                     connection.execute(
                         """
                         INSERT INTO gpu_claims(
                             gpu_uuid, allocation_id, instance_id,
-                            fence_token, created_at
-                        ) VALUES (?, ?, ?, ?, ?)
+                            fence_token, created_at, previous_desired_mining
+                        ) VALUES (?, ?, ?, ?, ?, ?)
                         """,
                         (
                             gpu_uuid,
@@ -230,6 +255,7 @@ class Scheduler:
                             instance_id,
                             fence_token,
                             now,
+                            int(gpu["desired_mining"]),
                         ),
                     )
                     connection.execute(
@@ -261,6 +287,8 @@ class Scheduler:
                         "instance_id": instance_id,
                         "gpu_uuids": list(placement.gpu_uuids),
                         "fence_token": fence_token,
+                        "ssh_port": ssh_port,
+                        "restart_mining_by_gpu": restart_mining_by_gpu,
                     },
                     now=now,
                 )
@@ -277,6 +305,10 @@ class Scheduler:
                         "storage_bytes": request["storage_bytes"],
                         "vcpus": request["vcpus"],
                         "memory_mb": request["memory_mb"],
+                        "ssh_port": ssh_port,
+                        "reservation_expires_at": utc_iso(
+                            reservation_expires_at
+                        ),
                     },
                 )
             return self.get_instance(instance_id)
@@ -289,11 +321,21 @@ class Scheduler:
         rows = connection.execute(
             """
             SELECT vcpus, memory_mb, disk_gb, storage_bytes, status
-            FROM instances
-            WHERE host_id = ? AND status IN (
-                'PROVISIONING', 'READY', 'STOPPING', 'STOPPED',
-                'STARTING', 'TERMINATING', 'INTERRUPTED'
-            )
+            FROM instances i
+            WHERE host_id = ?
+              AND (
+                  status IN (
+                      'PROVISIONING', 'READY', 'STOPPING', 'STOPPED',
+                      'STARTING', 'TERMINATING', 'INTERRUPTED'
+                  )
+                  OR (
+                      status IN ('FAILED', 'TERMINATED')
+                      AND EXISTS (
+                          SELECT 1 FROM gpu_claims c
+                          WHERE c.allocation_id = i.allocation_id
+                      )
+                  )
+              )
             """,
             (host_id,),
         ).fetchall()
@@ -322,6 +364,17 @@ class Scheduler:
               AND g.health_status IN ('ok', 'warning', 'unknown')
               AND g.state IN ('AVAILABLE', 'MINING')
               AND c.gpu_uuid IS NULL
+              AND NOT EXISTS (
+                  SELECT 1
+                  FROM agent_local_claims local
+                  WHERE local.host_id = g.host_id
+                    AND local.gpu_uuid = g.gpu_uuid
+                    AND NOT EXISTS (
+                        SELECT 1 FROM gpu_claims known
+                        WHERE known.gpu_uuid = local.gpu_uuid
+                          AND known.allocation_id = local.allocation_id
+                    )
+              )
             """,
             (host_id,),
         ).fetchone()
@@ -401,6 +454,17 @@ class Scheduler:
             "g.state IN ('AVAILABLE', 'MINING')",
             "g.health_status IN ('ok', 'warning', 'unknown')",
             "c.gpu_uuid IS NULL",
+            """NOT EXISTS (
+                SELECT 1
+                FROM agent_local_claims local
+                WHERE local.host_id = g.host_id
+                  AND local.gpu_uuid = g.gpu_uuid
+                  AND NOT EXISTS (
+                      SELECT 1 FROM gpu_claims known
+                      WHERE known.gpu_uuid = local.gpu_uuid
+                        AND known.allocation_id = local.allocation_id
+                  )
+            )""",
         ]
         params: list[Any] = [now - timeout]
         if request.get("preferred_host"):
@@ -425,6 +489,40 @@ class Scheduler:
             params,
         ).fetchall()
         return [row for row in rows if self._host_fits(connection, row, request)]
+
+    def _reserve_ssh_port(
+        self, connection: sqlite3.Connection, host_id: str
+    ) -> int:
+        minimum = int(self.config.get("instance_port_min", 22000))
+        maximum = int(self.config.get("instance_port_max", 22999))
+        if minimum < 1 or maximum < minimum or maximum > 65535:
+            raise SchedulingError("invalid instance SSH port range")
+        used = {
+            int(row["port"])
+            for row in connection.execute(
+                """
+                SELECT port FROM allocation_ports
+                WHERE host_id = ?
+                """,
+                (host_id,),
+            ).fetchall()
+        }
+        used.update(
+            int(row["ssh_port"])
+            for row in connection.execute(
+                """
+                SELECT ssh_port FROM agent_local_claims
+                WHERE host_id = ? AND ssh_port IS NOT NULL
+                """,
+                (host_id,),
+            ).fetchall()
+        )
+        for port in range(minimum, maximum + 1):
+            if port not in used:
+                return port
+        raise NoCapacityError(
+            f"host {host_id} has no free instance SSH port"
+        )
 
     def _select_placement(
         self, connection: sqlite3.Connection, request: dict[str, Any]
@@ -600,6 +698,13 @@ class Scheduler:
         ).fetchone()
         if row is None:
             raise SchedulingError(f"unknown instance: {instance_id}")
+        allocation = connection.execute(
+            """
+            SELECT reservation_expires_at, provisioning_deadline_at
+            FROM allocations WHERE id = ?
+            """,
+            (row["allocation_id"],),
+        ).fetchone()
         gpus = connection.execute(
             """
             SELECT ig.gpu_uuid, ig.host_id, ig.model, ig.vram_mb,
@@ -662,6 +767,16 @@ class Scheduler:
             "container_name": row["container_name"],
             "created_at": utc_iso(row["created_at"]),
             "provisioning_started_at": utc_iso(row["provisioning_started_at"]),
+            "reservation_expires_at": utc_iso(
+                allocation["reservation_expires_at"]
+                if allocation is not None
+                else None
+            ),
+            "provisioning_deadline_at": utc_iso(
+                allocation["provisioning_deadline_at"]
+                if allocation is not None
+                else None
+            ),
             "ready_at": utc_iso(row["ready_at"]),
             "stopped_at": utc_iso(row["stopped_at"]),
             "terminated_at": utc_iso(row["terminated_at"]),

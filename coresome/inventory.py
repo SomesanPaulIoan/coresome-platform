@@ -76,6 +76,20 @@ def _memory_total_mb() -> int:
     return 0
 
 
+def _memory_available_mb(total_mb: int) -> int:
+    for line in Path("/proc/meminfo").read_text(encoding="utf-8").splitlines():
+        if line.startswith("MemAvailable:"):
+            return int(line.split()[1]) // 1024
+    return total_mb
+
+
+def _load_1m() -> float:
+    try:
+        return max(0.0, float(os.getloadavg()[0]))
+    except OSError:
+        return 0.0
+
+
 def _disk_stats(path: str = "/") -> tuple[float, float]:
     stat = os.statvfs(path)
     total = stat.f_blocks * stat.f_frsize
@@ -128,6 +142,7 @@ def pcie_topology(bdf: str) -> dict[str, Any]:
         local_cpulist = (device / "local_cpulist").read_text().strip()
     except FileNotFoundError:
         pass
+    memory_total_mb = _memory_total_mb()
     return {
         "bdf": bdf,
         "pcie_path": ancestors,
@@ -352,7 +367,9 @@ def collect_host_inventory(config: dict[str, Any]) -> dict[str, Any]:
         "agent_version": config.get("agent_version", "unknown"),
         "cpu_model": _cpu_model(),
         "cpu_threads": os.cpu_count() or 1,
-        "memory_total_mb": _memory_total_mb(),
+        "memory_total_mb": memory_total_mb,
+        "memory_available_mb": _memory_available_mb(memory_total_mb),
+        "cpu_load_1m": _load_1m(),
         "disk_total_gb": disk_total_gb,
         "disk_free_gb": disk_free_gb,
         "disk_total_bytes": disk_total_bytes,

@@ -803,6 +803,10 @@ class StaticIndependenceTests(unittest.TestCase):
         class Workloads:
             def __init__(self) -> None:
                 self.calls = 0
+                self.mining_enforcement_calls = 0
+
+            def ensure_miners_disabled_for_claims(self) -> None:
+                self.mining_enforcement_calls += 1
 
             def reconcile_running_containers(self) -> dict:
                 self.calls += 1
@@ -822,6 +826,7 @@ class StaticIndependenceTests(unittest.TestCase):
         agent.heartbeat_once = fail_heartbeat  # type: ignore[method-assign]
         agent.heartbeat_loop()
         self.assertEqual(agent.workloads.calls, 1)
+        self.assertEqual(agent.workloads.mining_enforcement_calls, 1)
 
 
 class StorageAccountingTests(unittest.TestCase):

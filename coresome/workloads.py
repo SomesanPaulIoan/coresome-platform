@@ -114,6 +114,9 @@ class InstancesManager:
     def _container_name(self, instance_id: str) -> str:
         return f"coresome-instance-{instance_id.removeprefix('inst-')[:16]}"
 
+    def local_claims(self) -> list[dict[str, Any]]:
+        return self.state.local_claims()
+
     def _running_containers(self) -> dict[str, str]:
         output = self._docker(
             "ps",
@@ -241,6 +244,17 @@ class InstancesManager:
         existing = self.state.allocation(allocation_id)
         if existing and existing.get("fence_token") != fence_token:
             raise WorkloadError("stale fence token for allocation")
+        requested_port = payload.get("ssh_port")
+        port = (
+            int(requested_port)
+            if requested_port is not None
+            else (
+                int(existing["ssh_port"])
+                if existing and existing.get("ssh_port")
+                else self._choose_port()
+            )
+        )
+        self._validate_port(port, allocation_id)
         for gpu_uuid in gpu_uuids:
             owner = self.state.claim_owner(gpu_uuid)
             if owner and owner != allocation_id:
@@ -255,6 +269,7 @@ class InstancesManager:
             "gpu_uuids": gpu_uuids,
             "desired_state": "PROVISIONING",
             "prepared": False,
+            "ssh_port": port,
             "created_at": now,
         }
         record.update(
@@ -262,6 +277,10 @@ class InstancesManager:
                 "instance_id": instance_id,
                 "gpu_uuids": gpu_uuids,
                 "desired_state": "PROVISIONING",
+                "ssh_port": port,
+                "restart_mining_by_gpu": dict(
+                    payload.get("restart_mining_by_gpu") or {}
+                ),
                 "updated_at": now,
             }
         )
@@ -322,6 +341,7 @@ class InstancesManager:
         total_latency = time.monotonic() - started
         result = {
             "prepared_at": utc_now(),
+            "ssh_port": port,
             "latencies_s": {
                 "mining_stop_total": total_latency,
                 "mining_stop_by_gpu": stop_latencies,
@@ -360,6 +380,7 @@ class InstancesManager:
         used = {
             int(value["ssh_port"])
             for value in snapshot["allocations"].values()
+            if value.get("desired_state") != "TERMINATED"
             if value.get("ssh_port")
         }
         if not self.tailscale_ip:
@@ -375,6 +396,32 @@ class InstancesManager:
                 except OSError:
                     continue
         raise WorkloadError("no free instance SSH port in configured range")
+
+    def _validate_port(self, port: int, allocation_id: str) -> None:
+        if not (self.port_min <= port <= self.port_max):
+            raise WorkloadError(
+                f"assigned SSH port outside configured range: {port}"
+            )
+        if not self.tailscale_ip:
+            raise WorkloadError("tailscale_ip is not configured on agent")
+        snapshot = self.state.snapshot()
+        for other_allocation, value in snapshot["allocations"].items():
+            if other_allocation == allocation_id:
+                continue
+            if value.get("desired_state") == "TERMINATED":
+                continue
+            if value.get("ssh_port") and int(value["ssh_port"]) == port:
+                raise WorkloadError(
+                    f"SSH port {port} is already claimed by {other_allocation}"
+                )
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
+            probe.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+            try:
+                probe.bind((self.tailscale_ip, port))
+            except OSError as error:
+                raise WorkloadError(
+                    f"assigned SSH port {port} is unavailable"
+                ) from error
 
     def _prepare_runtime(
         self,
@@ -635,7 +682,13 @@ class InstancesManager:
         paths = record.get("paths") or self.storage.paths(
             instance_id, allocation_id
         )
-        port = int(record.get("ssh_port") or self._choose_port())
+        port = int(
+            payload.get("ssh_port")
+            or record.get("ssh_port")
+            or self._choose_port()
+        )
+        if record.get("ssh_port") and int(record["ssh_port"]) != port:
+            raise WorkloadError("assigned SSH port does not match local claim")
         spec = {
             "instance_id": instance_id,
             "allocation_id": allocation_id,
@@ -838,6 +891,11 @@ class InstancesManager:
         self, gpu_uuids: list[str]
     ) -> tuple[bool, dict[str, Any]]:
         started = time.monotonic()
+        if not gpu_uuids:
+            return True, {
+                "mining_recovery_s": 0.0,
+                "mining_recovered_by_gpu": {},
+            }
 
         def start_one(gpu_uuid: str) -> None:
             self._cmd(
@@ -887,6 +945,12 @@ class InstancesManager:
     ) -> dict[str, Any]:
         allocation_id = str(payload["allocation_id"])
         record = self.state.allocation(allocation_id)
+        if (
+            record
+            and payload.get("fence_token")
+            and record.get("fence_token") != payload.get("fence_token")
+        ):
+            raise WorkloadError("stale fence token for cleanup")
         gpu_uuids = sorted(
             set(
                 payload.get("gpu_uuids")
@@ -920,8 +984,23 @@ class InstancesManager:
                     )
         cleanup_s = time.monotonic() - started
         mining_started = time.monotonic()
+        restart_map = payload.get("restart_mining_by_gpu")
+        if not isinstance(restart_map, dict) and record:
+            restart_map = record.get("restart_mining_by_gpu")
+        if isinstance(restart_map, dict):
+            restart_uuids = sorted(
+                gpu_uuid
+                for gpu_uuid in gpu_uuids
+                if bool(restart_map.get(gpu_uuid))
+            )
+        else:
+            restart_uuids = (
+                list(gpu_uuids)
+                if bool(payload.get("restart_mining", True))
+                else []
+            )
         mining_recovered, mining_detail = self._start_mining_independent(
-            gpu_uuids
+            restart_uuids
         )
         mining_recovery_s = time.monotonic() - mining_started
         unaffected = self._verify_unaffected(
@@ -930,6 +1009,15 @@ class InstancesManager:
         return {
             "terminated_at": utc_now(),
             "mining_recovered": mining_recovered,
+            "mining_started_by_gpu": {
+                gpu_uuid: bool(
+                    gpu_uuid in restart_uuids
+                    and mining_detail.get("mining_recovered_by_gpu", {}).get(
+                        gpu_uuid
+                    )
+                )
+                for gpu_uuid in gpu_uuids
+            },
             "gpu_uuids": gpu_uuids,
             "latencies_s": {
                 "cleanup": cleanup_s,
@@ -947,7 +1035,16 @@ class InstancesManager:
         snapshot = self.state.snapshot()
         for gpu_uuid in snapshot["gpu_claims"]:
             miner = self._miner_container(gpu_uuid)
-            if self._inspect_container(miner):
+            unit = f"coresome-miner@{gpu_uuid}.service"
+            enabled = self._cmd(
+                ["systemctl", "is-enabled", unit],
+                timeout=15,
+                check=False,
+            ).stdout.strip()
+            if self._inspect_container(miner) or enabled in {
+                "enabled",
+                "enabled-runtime",
+            }:
                 self._cmd([self.miner_cli, "stop", gpu_uuid], timeout=75)
 
     def reconcile_local(self) -> dict[str, Any]:
@@ -964,7 +1061,14 @@ class InstancesManager:
                 if desired == "TERMINATED":
                     self._cleanup_provider_objects(record)
                     self.state.remove_allocation(allocation_id)
-                    self._start_mining_independent(record["gpu_uuids"])
+                    restart_map = record.get("restart_mining_by_gpu") or {}
+                    restart_uuids = [
+                        gpu_uuid
+                        for gpu_uuid in record["gpu_uuids"]
+                        if not isinstance(restart_map, dict)
+                        or bool(restart_map.get(gpu_uuid, True))
+                    ]
+                    self._start_mining_independent(restart_uuids)
                     continue
                 if record.get("storage") or (
                     record.get("provision_spec") or {}

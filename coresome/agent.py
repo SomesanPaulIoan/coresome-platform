@@ -119,6 +119,7 @@ class Agent:
             }
         payload = collect_host_inventory(cfg)
         payload["instances"] = self.workloads.collect_instance_metrics()
+        payload["local_claims"] = self.workloads.local_claims()
         payload["storage"] = self.workloads.storage_inventory(
             int(payload["disk_total_bytes"]),
             int(payload["disk_available_bytes"]),
@@ -153,6 +154,15 @@ class Agent:
 
     def heartbeat_loop(self) -> None:
         while not self.stop_event.is_set():
+            try:
+                # Enforcement is local and idempotent: a manually restarted
+                # miner must not remain active on a claimed GPU.
+                self.workloads.ensure_miners_disabled_for_claims()
+            except Exception as error:
+                LOG.warning(
+                    "claimed-GPU mining enforcement failed: %s",
+                    redact(str(error), 500),
+                )
             try:
                 self.heartbeat_once()
             except Exception as error:

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import secrets
 import sqlite3
 import threading
@@ -184,6 +185,11 @@ class Orchestrator:
         now = utc_now()
         cpu_threads = max(1, int(payload.get("cpu_threads") or 0))
         memory_total_mb = max(0, int(payload.get("memory_total_mb") or 0))
+        memory_available_mb = max(
+            0,
+            int(payload.get("memory_available_mb") or memory_total_mb),
+        )
+        cpu_load_1m = max(0.0, float(payload.get("cpu_load_1m") or 0))
         disk_free_gb = max(0.0, float(payload.get("disk_free_gb") or 0))
         storage = payload.get("storage") or {}
         if not isinstance(storage, dict):
@@ -255,8 +261,18 @@ class Orchestrator:
                 - storage_infrastructure_reserve_bytes,
             )
         )
-        usable_vcpus = max(1, cpu_threads - reserve_cpu)
-        usable_memory_mb = max(1024, memory_total_mb - reserve_mem)
+        dynamic_cpu_reserve = min(
+            max(0, cpu_threads - 1),
+            reserve_cpu + int(math.ceil(cpu_load_1m)),
+        )
+        usable_vcpus = max(1, cpu_threads - dynamic_cpu_reserve)
+        usable_memory_mb = max(
+            1024,
+            min(
+                memory_total_mb - reserve_mem,
+                memory_available_mb - reserve_mem,
+            ),
+        )
         usable_disk_gb = max(0.0, storage_uncommitted_bytes / 1024**3)
         gpus = payload.get("gpus") or []
         if not isinstance(gpus, list):
@@ -264,6 +280,10 @@ class Orchestrator:
         metrics = payload.get("instances") or []
         if not isinstance(metrics, list):
             raise CoreError("heartbeat instances must be a list")
+        local_claims_present = "local_claims" in payload
+        local_claims = payload.get("local_claims") or []
+        if not isinstance(local_claims, list):
+            raise CoreError("heartbeat local_claims must be a list")
         quarantine = self.config.get("quarantined_gpu_uuids") or {}
 
         connection = self.database.connect()
@@ -280,7 +300,8 @@ class Orchestrator:
                     UPDATE hosts SET
                         hostname = ?, status = 'ONLINE', agent_version = ?,
                         last_seen = ?, cpu_model = ?, cpu_threads = ?,
-                        memory_total_mb = ?, disk_total_gb = ?, disk_free_gb = ?,
+                        memory_total_mb = ?, memory_available_mb = ?,
+                        cpu_load_1m = ?, disk_total_gb = ?, disk_free_gb = ?,
                         usable_vcpus = ?, usable_memory_mb = ?,
                         usable_disk_gb = ?, network_json = ?,
                         metadata_json = ?, storage_total_bytes = ?,
@@ -309,6 +330,8 @@ class Orchestrator:
                         str(payload.get("cpu_model") or ""),
                         cpu_threads,
                         memory_total_mb,
+                        memory_available_mb,
+                        cpu_load_1m,
                         float(payload.get("disk_total_gb") or 0),
                         disk_free_gb,
                         usable_vcpus,
@@ -362,6 +385,15 @@ class Orchestrator:
                         quarantine,
                     )
 
+                if local_claims_present:
+                    self._sync_agent_local_claims(
+                        connection,
+                        host_id,
+                        local_claims,
+                        observed_uuids,
+                        now,
+                    )
+
                 known_rows = connection.execute(
                     "SELECT gpu_uuid, state FROM gpus WHERE host_id = ?",
                     (host_id,),
@@ -373,7 +405,18 @@ class Orchestrator:
                         "SELECT 1 FROM gpu_claims WHERE gpu_uuid = ?",
                         (row["gpu_uuid"],),
                     ).fetchone()
-                    if claim is None and row["state"] != "OFFLINE":
+                    local_claim = connection.execute(
+                        """
+                        SELECT 1 FROM agent_local_claims
+                        WHERE host_id = ? AND gpu_uuid = ?
+                        """,
+                        (host_id, row["gpu_uuid"]),
+                    ).fetchone()
+                    if (
+                        claim is None
+                        and local_claim is None
+                        and row["state"] != "OFFLINE"
+                    ):
                         transition_gpu(
                             connection,
                             row["gpu_uuid"],
@@ -393,6 +436,200 @@ class Orchestrator:
             }
         finally:
             connection.close()
+
+    @staticmethod
+    def _agent_claim_matches(
+        connection: sqlite3.Connection,
+        host_id: str,
+        allocation_id: str,
+        instance_id: str | None,
+        gpu_uuids: set[str],
+    ) -> bool:
+        allocation = connection.execute(
+            """
+            SELECT a.instance_id, a.host_id
+            FROM allocations a
+            JOIN instances i ON i.id = a.instance_id
+            WHERE a.id = ? AND a.host_id = ?
+              AND a.status IN (
+                  'RESERVED', 'PREPARING', 'PROVISIONING', 'ACTIVE',
+                  'TERMINATING'
+              )
+              AND i.status NOT IN ('TERMINATED', 'FAILED')
+            """,
+            (allocation_id, host_id),
+        ).fetchone()
+        if allocation is None:
+            return False
+        if instance_id is not None and allocation["instance_id"] != instance_id:
+            return False
+        expected = {
+            row["gpu_uuid"]
+            for row in connection.execute(
+                """
+                SELECT gpu_uuid FROM instance_gpus
+                WHERE allocation_id = ?
+                """,
+                (allocation_id,),
+            ).fetchall()
+        }
+        return bool(gpu_uuids) and expected == gpu_uuids
+
+    def _sync_agent_local_claims(
+        self,
+        connection: sqlite3.Connection,
+        host_id: str,
+        claims: list[dict[str, Any]],
+        observed_gpu_uuids: set[str],
+        now: float,
+    ) -> None:
+        previous_rows = connection.execute(
+            """
+            SELECT allocation_id, gpu_uuid FROM agent_local_claims
+            WHERE host_id = ?
+            """,
+            (host_id,),
+        ).fetchall()
+        previous_allocations = {
+            row["allocation_id"] for row in previous_rows
+        }
+        previous_gpus = {row["gpu_uuid"] for row in previous_rows}
+        old_first_seen = {
+            (row["allocation_id"], row["gpu_uuid"]): row["first_seen_at"]
+            for row in connection.execute(
+                """
+                SELECT allocation_id, gpu_uuid, first_seen_at
+                FROM agent_local_claims WHERE host_id = ?
+                """,
+                (host_id,),
+            ).fetchall()
+        }
+        connection.execute(
+            "DELETE FROM agent_local_claims WHERE host_id = ?", (host_id,)
+        )
+
+        current_gpus: set[str] = set()
+        orphan_gpus: set[str] = set()
+        seen_allocations: set[str] = set()
+        for item in claims:
+            if not isinstance(item, dict):
+                continue
+            allocation_id = str(item.get("allocation_id") or "").strip()
+            instance_id = str(item.get("instance_id") or "").strip() or None
+            raw_gpu_uuids = item.get("gpu_uuids") or []
+            if (
+                not allocation_id
+                or not isinstance(raw_gpu_uuids, list)
+            ):
+                continue
+            gpu_uuids = {
+                str(gpu_uuid).strip()
+                for gpu_uuid in raw_gpu_uuids
+                if str(gpu_uuid).startswith("GPU-")
+                and str(gpu_uuid) in observed_gpu_uuids
+            }
+            if not gpu_uuids:
+                continue
+            desired_state = str(item.get("desired_state") or "") or None
+            try:
+                ssh_port = (
+                    int(item["ssh_port"])
+                    if item.get("ssh_port") is not None
+                    else None
+                )
+            except (TypeError, ValueError):
+                ssh_port = None
+            matches = self._agent_claim_matches(
+                connection,
+                host_id,
+                allocation_id,
+                instance_id,
+                gpu_uuids,
+            )
+            if not matches:
+                orphan_gpus.update(gpu_uuids)
+                if allocation_id not in previous_allocations:
+                    add_event(
+                        connection,
+                        "orphaned_local_claim",
+                        f"Host reported unknown local allocation {allocation_id}",
+                        severity="warning",
+                        host_id=host_id,
+                        instance_id=instance_id,
+                        detail={
+                            "allocation_id": allocation_id,
+                            "gpu_uuids": sorted(gpu_uuids),
+                        },
+                    )
+            for gpu_uuid in sorted(gpu_uuids):
+                current_gpus.add(gpu_uuid)
+                first_seen = old_first_seen.get(
+                    (allocation_id, gpu_uuid), now
+                )
+                connection.execute(
+                    """
+                    INSERT INTO agent_local_claims(
+                        host_id, allocation_id, gpu_uuid, instance_id,
+                        desired_state, ssh_port, first_seen_at, observed_at
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    (
+                        host_id,
+                        allocation_id,
+                        gpu_uuid,
+                        instance_id,
+                        desired_state,
+                        ssh_port,
+                        first_seen,
+                        now,
+                    ),
+                )
+            seen_allocations.add(allocation_id)
+
+        for gpu_uuid in orphan_gpus:
+            db_claim = connection.execute(
+                "SELECT 1 FROM gpu_claims WHERE gpu_uuid = ?",
+                (gpu_uuid,),
+            ).fetchone()
+            gpu = connection.execute(
+                "SELECT state FROM gpus WHERE gpu_uuid = ?", (gpu_uuid,)
+            ).fetchone()
+            if (
+                db_claim is None
+                and gpu is not None
+                and gpu["state"] in {"AVAILABLE", "MINING"}
+            ):
+                transition_gpu(
+                    connection,
+                    gpu_uuid,
+                    "MAINTENANCE",
+                    reason="agent holds an unowned local workload claim",
+                    actor="control-plane",
+                    timestamp=now,
+                )
+
+        for gpu_uuid in previous_gpus - current_gpus:
+            db_claim = connection.execute(
+                "SELECT 1 FROM gpu_claims WHERE gpu_uuid = ?",
+                (gpu_uuid,),
+            ).fetchone()
+            gpu = connection.execute(
+                "SELECT state, mining_active FROM gpus WHERE gpu_uuid = ?",
+                (gpu_uuid,),
+            ).fetchone()
+            if (
+                db_claim is None
+                and gpu is not None
+                and gpu["state"] == "MAINTENANCE"
+            ):
+                transition_gpu(
+                    connection,
+                    gpu_uuid,
+                    "MINING" if gpu["mining_active"] else "AVAILABLE",
+                    reason="agent local claim reconciled",
+                    actor="control-plane",
+                    timestamp=now,
+                )
 
     def _upsert_gpu_from_heartbeat(
         self,
@@ -752,6 +989,22 @@ class Orchestrator:
                         "state": command["state"],
                         "idempotent": True,
                     }
+                if command["state"] == "cancelled":
+                    return {
+                        "id": command["id"],
+                        "state": "cancelled",
+                        "idempotent": True,
+                    }
+                if command["allocation_id"] and command["fence_token"]:
+                    allocation = connection.execute(
+                        "SELECT fence_token FROM allocations WHERE id = ?",
+                        (command["allocation_id"],),
+                    ).fetchone()
+                    if (
+                        allocation is None
+                        or allocation["fence_token"] != command["fence_token"]
+                    ):
+                        raise CoreError("stale command fence token")
                 now = utc_now()
                 state = "completed" if success else "failed"
                 connection.execute(
@@ -836,6 +1089,20 @@ class Orchestrator:
         if allocation is None or instance is None:
             return
         if not success:
+            if allocation["status"] != "RESERVED" or instance["status"] != "PROVISIONING":
+                if instance["status"] == "TERMINATING":
+                    self._enqueue_terminate(
+                        connection, instance, allocation, now
+                    )
+                elif instance["status"] == "FAILED":
+                    self._enqueue_cleanup(
+                        connection,
+                        allocation,
+                        instance,
+                        now,
+                        reason=error or "stale preparation failed",
+                    )
+                return
             self._handle_failure(
                 connection,
                 allocation,
@@ -844,9 +1111,33 @@ class Orchestrator:
                 now,
             )
             return
+        if allocation["status"] != "RESERVED" or instance["status"] != "PROVISIONING":
+            if instance["status"] == "TERMINATING":
+                self._enqueue_terminate(
+                    connection, instance, allocation, now
+                )
+            elif instance["status"] == "FAILED":
+                self._enqueue_cleanup(
+                    connection,
+                    allocation,
+                    instance,
+                    now,
+                    reason="allocation became terminal before preparation result",
+                )
+            return
+        provisioning_timeout = float(
+            self.config.get("provisioning_timeout_s", 900)
+        )
+        provisioning_deadline = now + max(1.0, provisioning_timeout)
         connection.execute(
-            "UPDATE allocations SET status = 'PROVISIONING', prepared_at = ? WHERE id = ?",
-            (now, allocation["id"]),
+            """
+            UPDATE allocations
+            SET status = 'PROVISIONING', prepared_at = ?,
+                reservation_expires_at = NULL,
+                provisioning_deadline_at = ?
+            WHERE id = ?
+            """,
+            (now, provisioning_deadline, allocation["id"]),
         )
         connection.execute(
             """
@@ -905,6 +1196,7 @@ class Orchestrator:
                 "ssh_public_key": instance["ssh_public_key"],
                 "env": json.loads(instance["env_json"] or "{}"),
                 "tailscale_ip": network.get("tailscale_ip"),
+                "ssh_port": instance["ssh_port"],
             },
             now=now,
         )
@@ -938,6 +1230,24 @@ class Orchestrator:
         if allocation is None or instance is None:
             return
         if not success:
+            if instance["status"] in {
+                "TERMINATING",
+                "TERMINATED",
+                "FAILED",
+            } or allocation["status"] in {"RELEASED", "TERMINATING", "FAILED"}:
+                if instance["status"] == "TERMINATING":
+                    self._enqueue_terminate(
+                        connection, instance, allocation, now
+                    )
+                elif instance["status"] == "FAILED":
+                    self._enqueue_cleanup(
+                        connection,
+                        allocation,
+                        instance,
+                        now,
+                        reason=error or "stale provisioning failed",
+                    )
+                return
             self._handle_failure(
                 connection,
                 allocation,
@@ -946,13 +1256,28 @@ class Orchestrator:
                 now,
             )
             return
-        if instance["status"] == "TERMINATING":
-            self._enqueue_terminate(connection, instance, allocation, now)
+        if (
+            instance["status"] != "PROVISIONING"
+            or allocation["status"] != "PROVISIONING"
+        ):
+            if instance["status"] == "TERMINATING":
+                self._enqueue_terminate(
+                    connection, instance, allocation, now
+                )
+            elif instance["status"] == "FAILED":
+                self._enqueue_cleanup(
+                    connection,
+                    allocation,
+                    instance,
+                    now,
+                    reason="allocation became terminal before provisioning result",
+                )
             return
         ready_at = float(result.get("ready_at") or now)
         connection.execute(
             """
-            UPDATE allocations SET status = 'ACTIVE', provisioned_at = ?
+            UPDATE allocations SET status = 'ACTIVE', provisioned_at = ?,
+                provisioning_deadline_at = NULL
             WHERE id = ?
             """,
             (ready_at, allocation["id"]),
@@ -967,7 +1292,7 @@ class Orchestrator:
             (
                 ready_at,
                 result.get("ssh_host"),
-                result.get("ssh_port"),
+                result.get("ssh_port") or instance["ssh_port"],
                 result.get("container_name"),
                 now,
                 instance["id"],
@@ -1017,7 +1342,12 @@ class Orchestrator:
         now: float,
     ) -> None:
         connection.execute(
-            "UPDATE allocations SET status = 'FAILED', error = ? WHERE id = ?",
+            """
+            UPDATE allocations SET status = 'FAILED', error = ?,
+                reservation_expires_at = NULL,
+                provisioning_deadline_at = NULL
+            WHERE id = ?
+            """,
             (message, allocation["id"]),
         )
         connection.execute(
@@ -1069,7 +1399,28 @@ class Orchestrator:
         now: float,
         *,
         reason: str,
-    ) -> None:
+    ) -> str:
+        existing = connection.execute(
+            """
+            SELECT id FROM commands
+            WHERE allocation_id = ?
+              AND kind IN ('cleanup_allocation', 'terminate_instance')
+              AND state IN ('pending', 'inflight', 'completed')
+            ORDER BY created_at LIMIT 1
+            """,
+            (allocation["id"],),
+        ).fetchone()
+        if existing:
+            return existing["id"]
+        failed_count = int(
+            connection.execute(
+                """
+                SELECT COUNT(*) FROM commands
+                WHERE allocation_id = ? AND state = 'failed'
+                """,
+                (allocation["id"],),
+            ).fetchone()[0]
+        )
         gpu_uuids = [
             row["gpu_uuid"]
             for row in connection.execute(
@@ -1077,11 +1428,26 @@ class Orchestrator:
                 (instance["id"],),
             )
         ]
-        self._enqueue(
+        restart_map = {
+            row["gpu_uuid"]: bool(row["previous_desired_mining"])
+            for row in connection.execute(
+                """
+                SELECT gpu_uuid, previous_desired_mining
+                FROM gpu_claims WHERE allocation_id = ?
+                """,
+                (allocation["id"],),
+            ).fetchall()
+        }
+        idempotency_key = (
+            f"cleanup:{allocation['id']}"
+            if failed_count == 0
+            else f"cleanup:{allocation['id']}:retry:{failed_count}"
+        )
+        return self._enqueue(
             connection,
             allocation["host_id"],
             "cleanup_allocation",
-            idempotency_key=f"cleanup:{allocation['id']}",
+            idempotency_key=idempotency_key,
             allocation_id=allocation["id"],
             instance_id=instance["id"],
             fence_token=allocation["fence_token"],
@@ -1091,6 +1457,7 @@ class Orchestrator:
                 "fence_token": allocation["fence_token"],
                 "gpu_uuids": gpu_uuids,
                 "restart_mining": True,
+                "restart_mining_by_gpu": restart_map,
                 "reason": reason,
             },
             now=now,
@@ -1133,6 +1500,7 @@ class Orchestrator:
                 else "FAILED"
             ),
             mining_recovered=bool(result.get("mining_recovered", True)),
+            mining_result=result,
             now=now,
         )
         add_event(
@@ -1152,15 +1520,20 @@ class Orchestrator:
         *,
         final_instance_status: str,
         mining_recovered: bool,
+        mining_result: dict[str, Any] | None = None,
         now: float,
     ) -> None:
+        mining_started = (mining_result or {}).get("mining_started_by_gpu")
         for row in connection.execute(
             "SELECT gpu_uuid FROM gpu_claims WHERE allocation_id = ?",
             (allocation["id"],),
         ).fetchall():
             gpu_uuid = row["gpu_uuid"]
             claim = connection.execute(
-                "SELECT fence_token FROM gpu_claims WHERE gpu_uuid = ?",
+                """
+                SELECT fence_token, previous_desired_mining
+                FROM gpu_claims WHERE gpu_uuid = ?
+                """,
                 (gpu_uuid,),
             ).fetchone()
             if claim is None or claim["fence_token"] != allocation["fence_token"]:
@@ -1173,18 +1546,25 @@ class Orchestrator:
                 "SELECT state, health_status, commercial_qualified FROM gpus WHERE gpu_uuid = ?",
                 (gpu_uuid,),
             ).fetchone()
-            target = (
-                "MINING"
-                if mining_recovered and gpu["health_status"] != "unhealthy"
-                else (
-                    "MAINTENANCE"
-                    if gpu["health_status"] == "unhealthy"
-                    else "AVAILABLE"
-                )
-            )
+            restart_expected = bool(claim["previous_desired_mining"])
+            if isinstance(mining_started, dict):
+                restart_ok = bool(mining_started.get(gpu_uuid))
+            else:
+                restart_ok = mining_recovered
+            if gpu["health_status"] == "unhealthy":
+                target = "MAINTENANCE"
+            elif restart_expected and restart_ok:
+                target = "MINING"
+            else:
+                target = "AVAILABLE"
             connection.execute(
                 "UPDATE gpus SET desired_mining = ? WHERE gpu_uuid = ?",
-                (1 if target == "MINING" else 0, gpu_uuid),
+                (
+                    1
+                    if restart_expected and restart_ok and target == "MINING"
+                    else 0,
+                    gpu_uuid,
+                ),
             )
             try:
                 transition_gpu(
@@ -1210,8 +1590,17 @@ class Orchestrator:
             connection, instance["id"], now, final_instance_status.lower()
         )
         connection.execute(
-            "UPDATE allocations SET status = 'RELEASED', released_at = ? WHERE id = ?",
+            """
+            UPDATE allocations SET status = 'RELEASED', released_at = ?,
+                reservation_expires_at = NULL,
+                provisioning_deadline_at = NULL
+            WHERE id = ?
+            """,
             (now, allocation["id"]),
+        )
+        connection.execute(
+            "DELETE FROM allocation_ports WHERE allocation_id = ?",
+            (allocation["id"],),
         )
         connection.execute(
             """
@@ -1265,6 +1654,7 @@ class Orchestrator:
             instance,
             final_instance_status="TERMINATED",
             mining_recovered=bool(result.get("mining_recovered", True)),
+            mining_result=result,
             now=terminated_at,
         )
         add_event(
@@ -1289,6 +1679,8 @@ class Orchestrator:
             "SELECT * FROM instances WHERE id = ?", (command["instance_id"],)
         ).fetchone()
         if instance is None:
+            return
+        if instance["status"] != "STOPPING":
             return
         if not success:
             connection.execute(
@@ -1333,6 +1725,8 @@ class Orchestrator:
             "SELECT * FROM instances WHERE id = ?", (command["instance_id"],)
         ).fetchone()
         if instance is None:
+            return
+        if instance["status"] != "STARTING":
             return
         if not success:
             connection.execute(
@@ -1449,7 +1843,7 @@ class Orchestrator:
                 ).fetchone()
                 if instance is None:
                     raise CoreError("unknown instance")
-                if instance["status"] in {"TERMINATED", "FAILED"}:
+                if instance["status"] == "TERMINATED":
                     return self.scheduler.get_instance_in_connection(
                         connection, instance_id
                     )
@@ -1457,16 +1851,46 @@ class Orchestrator:
                     "SELECT * FROM allocations WHERE id = ?",
                     (instance["allocation_id"],),
                 ).fetchone()
+                if instance["status"] == "FAILED":
+                    remaining_claim = connection.execute(
+                        """
+                        SELECT 1 FROM gpu_claims
+                        WHERE allocation_id = ? LIMIT 1
+                        """,
+                        (allocation["id"],),
+                    ).fetchone()
+                    if remaining_claim is None:
+                        return self.scheduler.get_instance_in_connection(
+                            connection, instance_id
+                        )
+                now = utc_now()
+                connection.execute(
+                    """
+                    UPDATE commands SET state = 'cancelled',
+                        completed_at = ?, processed_at = ?,
+                        result_json = '{}',
+                        error = 'allocation termination requested before claim'
+                    WHERE allocation_id = ?
+                      AND kind IN ('prepare_gpus', 'provision_instance')
+                      AND state = 'pending' AND attempts = 0
+                    """,
+                    (now, now, allocation["id"]),
+                )
                 connection.execute(
                     """
                     UPDATE instances SET status = 'TERMINATING',
                         status_reason = 'termination_requested', updated_at = ?
                     WHERE id = ?
                     """,
-                    (utc_now(), instance_id),
+                    (now, instance_id),
                 )
                 connection.execute(
-                    "UPDATE allocations SET status = 'TERMINATING' WHERE id = ?",
+                    """
+                    UPDATE allocations SET status = 'TERMINATING',
+                        reservation_expires_at = NULL,
+                        provisioning_deadline_at = NULL
+                    WHERE id = ?
+                    """,
                     (allocation["id"],),
                 )
                 for gpu in connection.execute(
@@ -1488,7 +1912,7 @@ class Orchestrator:
                             instance_id=instance_id,
                             allocation_id=allocation["id"],
                             fence_token=allocation["fence_token"],
-                            timestamp=utc_now(),
+                            timestamp=now,
                         )
                 if allocation["status"] == "RELEASED":
                     self._release_allocation(
@@ -1497,14 +1921,14 @@ class Orchestrator:
                         instance,
                         final_instance_status="TERMINATED",
                         mining_recovered=True,
-                        now=utc_now(),
+                        now=now,
                     )
                 else:
                     self._enqueue_terminate(
                         connection,
                         instance,
                         allocation,
-                        utc_now(),
+                        now,
                     )
                 return self.scheduler.get_instance_in_connection(
                     connection, instance_id
@@ -1575,6 +1999,27 @@ class Orchestrator:
         allocation: sqlite3.Row,
         now: float,
     ) -> str:
+        existing = connection.execute(
+            """
+            SELECT id FROM commands
+            WHERE allocation_id = ?
+              AND kind IN ('cleanup_allocation', 'terminate_instance')
+              AND state IN ('pending', 'inflight', 'completed')
+            ORDER BY created_at LIMIT 1
+            """,
+            (allocation["id"],),
+        ).fetchone()
+        if existing:
+            return existing["id"]
+        failed_count = int(
+            connection.execute(
+                """
+                SELECT COUNT(*) FROM commands
+                WHERE allocation_id = ? AND state = 'failed'
+                """,
+                (allocation["id"],),
+            ).fetchone()[0]
+        )
         gpu_uuids = [
             row["gpu_uuid"]
             for row in connection.execute(
@@ -1582,11 +2027,26 @@ class Orchestrator:
                 (instance["id"],),
             )
         ]
+        restart_map = {
+            row["gpu_uuid"]: bool(row["previous_desired_mining"])
+            for row in connection.execute(
+                """
+                SELECT gpu_uuid, previous_desired_mining
+                FROM gpu_claims WHERE allocation_id = ?
+                """,
+                (allocation["id"],),
+            ).fetchall()
+        }
+        idempotency_key = (
+            f"terminate:{allocation['id']}"
+            if failed_count == 0
+            else f"terminate:{allocation['id']}:retry:{failed_count}"
+        )
         return self._enqueue(
             connection,
             allocation["host_id"],
             "terminate_instance",
-            idempotency_key=f"terminate:{allocation['id']}",
+            idempotency_key=idempotency_key,
             allocation_id=allocation["id"],
             instance_id=instance["id"],
             fence_token=allocation["fence_token"],
@@ -1597,6 +2057,7 @@ class Orchestrator:
                 "gpu_uuids": gpu_uuids,
                 "container_name": instance["container_name"],
                 "restart_mining": True,
+                "restart_mining_by_gpu": restart_map,
             },
             now=now,
         )
@@ -1789,6 +2250,296 @@ class Orchestrator:
         )
         return command_id
 
+    def _expire_reservations(
+        self, connection: sqlite3.Connection, now: float
+    ) -> None:
+        rows = connection.execute(
+            """
+            SELECT i.*, a.id AS allocation_id, a.host_id AS allocation_host_id,
+                   a.fence_token, a.reservation_expires_at,
+                   c.id AS prepare_command_id, c.state AS prepare_state,
+                   c.attempts AS prepare_attempts
+            FROM instances i
+            JOIN allocations a ON a.id = i.allocation_id
+            LEFT JOIN commands c
+              ON c.idempotency_key = 'prepare:' || a.id
+            WHERE i.status = 'PROVISIONING'
+              AND a.status = 'RESERVED'
+              AND a.reservation_expires_at IS NOT NULL
+              AND a.reservation_expires_at <= ?
+            """,
+            (now,),
+        ).fetchall()
+        for instance in rows:
+            allocation = connection.execute(
+                "SELECT * FROM allocations WHERE id = ?",
+                (instance["allocation_id"],),
+            ).fetchone()
+            if allocation is None:
+                continue
+            command_state = instance["prepare_state"]
+            attempts = int(instance["prepare_attempts"] or 0)
+            never_claimed = (
+                command_state in {None, "pending"} and attempts == 0
+            )
+            if never_claimed:
+                if instance["prepare_command_id"]:
+                    connection.execute(
+                        """
+                        UPDATE commands SET state = 'cancelled',
+                            completed_at = ?, processed_at = ?,
+                            result_json = '{}',
+                            error = 'reservation expired before agent claim'
+                        WHERE id = ? AND state = 'pending' AND attempts = 0
+                        """,
+                        (now, now, instance["prepare_command_id"]),
+                    )
+                restart_map = {
+                    row["gpu_uuid"]: bool(row["previous_desired_mining"])
+                    for row in connection.execute(
+                        """
+                        SELECT gpu_uuid, previous_desired_mining
+                        FROM gpu_claims WHERE allocation_id = ?
+                        """,
+                        (allocation["id"],),
+                    ).fetchall()
+                }
+                self._release_allocation(
+                    connection,
+                    allocation,
+                    instance,
+                    final_instance_status="FAILED",
+                    mining_recovered=True,
+                    mining_result={
+                        "mining_started_by_gpu": restart_map
+                    },
+                    now=now,
+                )
+                add_event(
+                    connection,
+                    "reservation_expired",
+                    f"Unclaimed reservation {allocation['id']} expired",
+                    severity="warning",
+                    host_id=allocation["host_id"],
+                    instance_id=instance["id"],
+                    detail={"gpu_uuids": sorted(restart_map)},
+                )
+                continue
+            if (
+                instance["prepare_command_id"]
+                and command_state == "pending"
+            ):
+                connection.execute(
+                    """
+                    UPDATE commands SET state = 'cancelled',
+                        completed_at = ?, processed_at = ?,
+                        result_json = '{}',
+                        error = 'reservation expired while command was queued'
+                    WHERE id = ? AND state = 'pending'
+                    """,
+                    (now, now, instance["prepare_command_id"]),
+                )
+            self._handle_failure(
+                connection,
+                allocation,
+                instance,
+                "Reservation expired after agent interaction; cleanup required",
+                now,
+            )
+            add_event(
+                connection,
+                "reservation_expired",
+                f"Reservation {allocation['id']} expired; resources remain fenced pending cleanup",
+                severity="warning",
+                host_id=allocation["host_id"],
+                instance_id=instance["id"],
+            )
+
+    def _timeout_provisioning(
+        self, connection: sqlite3.Connection, now: float
+    ) -> None:
+        rows = connection.execute(
+            """
+            SELECT i.*, a.id AS allocation_id
+            FROM instances i
+            JOIN allocations a ON a.id = i.allocation_id
+            WHERE i.status = 'PROVISIONING'
+              AND a.status = 'PROVISIONING'
+              AND a.provisioning_deadline_at IS NOT NULL
+              AND a.provisioning_deadline_at <= ?
+            """,
+            (now,),
+        ).fetchall()
+        for instance in rows:
+            allocation = connection.execute(
+                "SELECT * FROM allocations WHERE id = ?",
+                (instance["allocation_id"],),
+            ).fetchone()
+            queued_provision = connection.execute(
+                """
+                SELECT id, state, attempts FROM commands
+                WHERE idempotency_key = ?
+                """,
+                (f"provision:{allocation['id']}",),
+            ).fetchone()
+            if (
+                queued_provision is not None
+                and queued_provision["state"] == "pending"
+                and int(queued_provision["attempts"] or 0) == 0
+            ):
+                connection.execute(
+                    """
+                    UPDATE commands SET state = 'cancelled',
+                        completed_at = ?, processed_at = ?,
+                        result_json = '{}',
+                        error = 'provisioning deadline exceeded before claim'
+                    WHERE id = ? AND state = 'pending' AND attempts = 0
+                    """,
+                    (now, now, queued_provision["id"]),
+                )
+            self._handle_failure(
+                connection,
+                allocation,
+                instance,
+                "Provisioning deadline exceeded",
+                now,
+            )
+            add_event(
+                connection,
+                "provisioning_timed_out",
+                f"Provisioning timed out for {instance['id']}",
+                severity="warning",
+                host_id=allocation["host_id"],
+                instance_id=instance["id"],
+            )
+
+    def _retry_failed_cleanups(
+        self, connection: sqlite3.Connection, now: float
+    ) -> None:
+        rows = connection.execute(
+            """
+            SELECT i.*
+            FROM instances i
+            WHERE i.status IN ('FAILED', 'TERMINATING')
+              AND EXISTS (
+                  SELECT 1 FROM gpu_claims c
+                  WHERE c.allocation_id = i.allocation_id
+              )
+            """
+        ).fetchall()
+        for instance in rows:
+            allocation = connection.execute(
+                "SELECT * FROM allocations WHERE id = ?",
+                (instance["allocation_id"],),
+            ).fetchone()
+            if instance["status"] == "TERMINATING":
+                self._enqueue_terminate(
+                    connection, instance, allocation, now
+                )
+            else:
+                self._enqueue_cleanup(
+                    connection,
+                    allocation,
+                    instance,
+                    now,
+                    reason=instance["error"] or "failed allocation cleanup",
+                )
+
+    def _cleanup_orphaned_local_claims(
+        self, connection: sqlite3.Connection, now: float
+    ) -> None:
+        grace = max(
+            0.0, float(self.config.get("orphan_claim_grace_s", 300))
+        )
+        rows = connection.execute(
+            """
+            SELECT * FROM agent_local_claims
+            WHERE first_seen_at <= ?
+            ORDER BY host_id, allocation_id
+            """,
+            (now - grace,),
+        ).fetchall()
+        grouped: dict[tuple[str, str], list[sqlite3.Row]] = {}
+        for row in rows:
+            grouped.setdefault(
+                (row["host_id"], row["allocation_id"]), []
+            ).append(row)
+        for (host_id, allocation_id), claim_rows in grouped.items():
+            allocation = connection.execute(
+                "SELECT status, host_id FROM allocations WHERE id = ?",
+                (allocation_id,),
+            ).fetchone()
+            if allocation is not None and allocation["status"] in {
+                "RESERVED",
+                "PREPARING",
+                "PROVISIONING",
+                "ACTIVE",
+                "TERMINATING",
+            }:
+                continue
+            gpu_uuids = sorted(
+                {row["gpu_uuid"] for row in claim_rows}
+            )
+            instance_id = next(
+                (
+                    row["instance_id"]
+                    for row in claim_rows
+                    if row["instance_id"]
+                ),
+                None,
+            )
+            failed_count = int(
+                connection.execute(
+                    """
+                    SELECT COUNT(*) FROM commands
+                    WHERE allocation_id = ? AND state = 'failed'
+                    """,
+                    (allocation_id,),
+                ).fetchone()[0]
+            )
+            existing = connection.execute(
+                """
+                SELECT id FROM commands
+                WHERE allocation_id = ?
+                  AND kind IN ('cleanup_allocation', 'terminate_instance')
+                  AND state IN ('pending', 'inflight', 'completed')
+                LIMIT 1
+                """,
+                (allocation_id,),
+            ).fetchone()
+            if existing:
+                continue
+            key = (
+                f"orphan-cleanup:{allocation_id}"
+                if failed_count == 0
+                else f"orphan-cleanup:{allocation_id}:retry:{failed_count}"
+            )
+            self._enqueue(
+                connection,
+                host_id,
+                "cleanup_allocation",
+                idempotency_key=key,
+                allocation_id=allocation_id,
+                instance_id=instance_id,
+                payload={
+                    "allocation_id": allocation_id,
+                    "instance_id": instance_id,
+                    "gpu_uuids": gpu_uuids,
+                    "restart_mining": True,
+                    "reason": "orphaned local workload claim",
+                },
+                now=now,
+            )
+            add_event(
+                connection,
+                "orphan_cleanup_enqueued",
+                f"Cleanup requested for orphaned local allocation {allocation_id}",
+                severity="warning",
+                host_id=host_id,
+                instance_id=instance_id,
+                detail={"gpu_uuids": gpu_uuids},
+            )
+
     def maintenance_tick(self) -> None:
         now = utc_now()
         timeout = float(self.config.get("heartbeat_timeout_s", 30))
@@ -1843,28 +2594,10 @@ class Orchestrator:
                     (now, now - command_timeout),
                 )
 
-                retry_terminations = connection.execute(
-                    """
-                    SELECT i.*, a.id AS allocation_id, a.host_id
-                    FROM instances i
-                    JOIN allocations a ON a.id = i.allocation_id
-                    WHERE i.status = 'TERMINATING'
-                      AND NOT EXISTS (
-                          SELECT 1 FROM commands c
-                          WHERE c.instance_id = i.id
-                            AND c.kind IN ('terminate_instance', 'cleanup_allocation')
-                            AND c.state IN ('pending', 'inflight')
-                      )
-                    """
-                ).fetchall()
-                for instance in retry_terminations:
-                    allocation = connection.execute(
-                        "SELECT * FROM allocations WHERE id = ?",
-                        (instance["allocation_id"],),
-                    ).fetchone()
-                    self._enqueue_terminate(
-                        connection, instance, allocation, now
-                    )
+                self._expire_reservations(connection, now)
+                self._timeout_provisioning(connection, now)
+                self._retry_failed_cleanups(connection, now)
+                self._cleanup_orphaned_local_claims(connection, now)
         finally:
             connection.close()
 
@@ -1883,6 +2616,8 @@ class Orchestrator:
                     "cpu_model": row["cpu_model"],
                     "cpu_threads": row["cpu_threads"],
                     "memory_total_mb": row["memory_total_mb"],
+                    "memory_available_mb": row["memory_available_mb"],
+                    "cpu_load_1m": row["cpu_load_1m"],
                     "disk_free_gb": row["disk_free_gb"],
                     "usable_vcpus": row["usable_vcpus"],
                     "usable_memory_mb": row["usable_memory_mb"],
@@ -1946,10 +2681,24 @@ class Orchestrator:
                     "accepted_shares": row["accepted_shares"],
                     "rejected_shares": row["rejected_shares"],
                     "instance_id": row["instance_id"],
+                    "orphaned_local_claim": bool(
+                        row["orphaned_local_claim"]
+                    ),
                 }
                 for row in connection.execute(
                     """
-                    SELECT g.*, c.instance_id, h.name AS host_name
+                    SELECT g.*, c.instance_id, h.name AS host_name,
+                           EXISTS (
+                               SELECT 1 FROM agent_local_claims local
+                               WHERE local.host_id = g.host_id
+                                 AND local.gpu_uuid = g.gpu_uuid
+                                 AND NOT EXISTS (
+                                     SELECT 1 FROM gpu_claims known
+                                     WHERE known.gpu_uuid = local.gpu_uuid
+                                       AND known.allocation_id =
+                                           local.allocation_id
+                                 )
+                           ) AS orphaned_local_claim
                     FROM gpus g
                     JOIN hosts h ON h.host_id = g.host_id
                     LEFT JOIN gpu_claims c ON c.gpu_uuid = g.gpu_uuid
@@ -1992,6 +2741,16 @@ class Orchestrator:
                   AND g.health_status IN ('ok', 'warning', 'unknown')
                   AND g.state IN ('MINING', 'AVAILABLE')
                   AND c.gpu_uuid IS NULL
+                  AND NOT EXISTS (
+                      SELECT 1 FROM agent_local_claims local
+                      WHERE local.host_id = g.host_id
+                        AND local.gpu_uuid = g.gpu_uuid
+                        AND NOT EXISTS (
+                            SELECT 1 FROM gpu_claims known
+                            WHERE known.gpu_uuid = local.gpu_uuid
+                              AND known.allocation_id = local.allocation_id
+                        )
+                  )
                 GROUP BY g.host_id, g.model
                 ORDER BY g.host_id, g.model
                 """
@@ -2013,6 +2772,7 @@ class Orchestrator:
                             and gpu["state"] in {"MINING", "AVAILABLE"}
                             and gpu["commercial_qualified"]
                             and gpu["instance_id"] is None
+                            and not gpu["orphaned_local_claim"]
                         ],
                         "pcie_parents": sorted(
                             {
@@ -2053,6 +2813,7 @@ class Orchestrator:
                 "gpus_available": sum(
                     gpu["state"] in {"MINING", "AVAILABLE"}
                     and gpu["commercial_qualified"]
+                    and not gpu["orphaned_local_claim"]
                     for gpu in gpus
                 ),
                 "gpus_mining": sum(gpu["state"] == "MINING" for gpu in gpus),

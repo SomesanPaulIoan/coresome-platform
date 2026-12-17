@@ -87,6 +87,26 @@ class AgentState:
         with self.lock:
             return self.data["gpu_claims"].get(gpu_uuid)
 
+    def local_claims(self) -> list[dict[str, Any]]:
+        with self.lock:
+            claims: list[dict[str, Any]] = []
+            for allocation_id, allocation in self.data["allocations"].items():
+                if allocation.get("desired_state") == "TERMINATED":
+                    continue
+                claims.append(
+                    {
+                        "allocation_id": allocation_id,
+                        "instance_id": allocation.get("instance_id"),
+                        "gpu_uuids": sorted(
+                            allocation.get("gpu_uuids") or []
+                        ),
+                        "desired_state": allocation.get("desired_state"),
+                        "ssh_port": allocation.get("ssh_port"),
+                        "prepared": bool(allocation.get("prepared")),
+                    }
+                )
+            return claims
+
     def processed(self, idempotency_key: str) -> dict[str, Any] | None:
         with self.lock:
             value = self.data["processed_commands"].get(idempotency_key)
