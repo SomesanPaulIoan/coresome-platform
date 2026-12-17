@@ -1088,6 +1088,15 @@ class ConcurrencyAndRecoveryTests(
         self.assertIn(
             [manager.miner_cli, "stop", "GPU-1111"], calls
         )
+        self.assertIn(
+            [
+                "systemctl",
+                "mask",
+                "--runtime",
+                "coresome-miner@GPU-1111.service",
+            ],
+            calls,
+        )
 
 
 if __name__ == "__main__":

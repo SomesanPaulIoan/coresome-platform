@@ -297,6 +297,15 @@ class InstancesManager:
                 [self.miner_cli, "stop", gpu_uuid],
                 timeout=75,
             )
+            self._cmd(
+                [
+                    "systemctl",
+                    "mask",
+                    "--runtime",
+                    f"coresome-miner@{gpu_uuid}.service",
+                ],
+                timeout=30,
+            )
             stop_latencies[gpu_uuid] = time.monotonic() - start
 
         with concurrent.futures.ThreadPoolExecutor(
@@ -899,6 +908,16 @@ class InstancesManager:
 
         def start_one(gpu_uuid: str) -> None:
             self._cmd(
+                [
+                    "systemctl",
+                    "unmask",
+                    "--runtime",
+                    f"coresome-miner@{gpu_uuid}.service",
+                ],
+                timeout=30,
+                check=False,
+            )
+            self._cmd(
                 [self.miner_cli, "start", gpu_uuid],
                 timeout=60,
             )
@@ -999,6 +1018,17 @@ class InstancesManager:
                 if bool(payload.get("restart_mining", True))
                 else []
             )
+        for gpu_uuid in sorted(set(gpu_uuids) - set(restart_uuids)):
+            self._cmd(
+                [
+                    "systemctl",
+                    "unmask",
+                    "--runtime",
+                    f"coresome-miner@{gpu_uuid}.service",
+                ],
+                timeout=30,
+                check=False,
+            )
         mining_recovered, mining_detail = self._start_mining_independent(
             restart_uuids
         )
@@ -1046,6 +1076,16 @@ class InstancesManager:
                 "enabled-runtime",
             }:
                 self._cmd([self.miner_cli, "stop", gpu_uuid], timeout=75)
+                enabled = self._cmd(
+                    ["systemctl", "is-enabled", unit],
+                    timeout=15,
+                    check=False,
+                ).stdout.strip()
+            if enabled != "masked":
+                self._cmd(
+                    ["systemctl", "mask", "--runtime", unit],
+                    timeout=30,
+                )
 
     def reconcile_local(self) -> dict[str, Any]:
         """Restore local customer workloads without touching mining outside claims."""
@@ -1068,6 +1108,19 @@ class InstancesManager:
                         if not isinstance(restart_map, dict)
                         or bool(restart_map.get(gpu_uuid, True))
                     ]
+                    for gpu_uuid in set(record["gpu_uuids"]) - set(
+                        restart_uuids
+                    ):
+                        self._cmd(
+                            [
+                                "systemctl",
+                                "unmask",
+                                "--runtime",
+                                f"coresome-miner@{gpu_uuid}.service",
+                            ],
+                            timeout=30,
+                            check=False,
+                        )
                     self._start_mining_independent(restart_uuids)
                     continue
                 if record.get("storage") or (
