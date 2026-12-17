@@ -229,6 +229,12 @@ class Orchestrator:
         storage_customer_actual_bytes = int(
             storage.get("customer_actual_bytes") or 0
         )
+        storage_customer_materialized_bytes = int(
+            storage.get("customer_materialized_bytes") or 0
+        )
+        storage_unmaterialized_reserved_bytes = int(
+            storage.get("unmaterialized_reserved_bytes") or 0
+        )
         storage_unused_reserved_bytes = int(
             storage.get("unused_reserved_bytes") or 0
         )
@@ -288,6 +294,8 @@ class Orchestrator:
                         storage_infrastructure_used_bytes = ?,
                         storage_customer_reserved_bytes = ?,
                         storage_customer_actual_bytes = ?,
+                        storage_customer_materialized_bytes = ?,
+                        storage_unmaterialized_reserved_bytes = ?,
                         storage_unused_reserved_bytes = ?,
                         storage_uncommitted_bytes = ?,
                         storage_updated_at = ?, topology_json = ?,
@@ -320,6 +328,8 @@ class Orchestrator:
                         storage_infrastructure_used_bytes,
                         storage_customer_reserved_bytes,
                         storage_customer_actual_bytes,
+                        storage_customer_materialized_bytes,
+                        storage_unmaterialized_reserved_bytes,
                         storage_unused_reserved_bytes,
                         storage_uncommitted_bytes,
                         now,
@@ -1893,6 +1903,12 @@ class Orchestrator:
                         "infrastructure_used_bytes": row["storage_infrastructure_used_bytes"],
                         "customer_reserved_bytes": row["storage_customer_reserved_bytes"],
                         "customer_actual_bytes": row["storage_customer_actual_bytes"],
+                        "customer_materialized_bytes": row[
+                            "storage_customer_materialized_bytes"
+                        ],
+                        "unmaterialized_reserved_bytes": row[
+                            "storage_unmaterialized_reserved_bytes"
+                        ],
                         "unused_reserved_bytes": row["storage_unused_reserved_bytes"],
                         "remaining_uncommitted_bytes": row["storage_uncommitted_bytes"],
                         "updated_at": utc_iso(row["storage_updated_at"]),

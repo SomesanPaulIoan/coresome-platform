@@ -1208,24 +1208,32 @@ class InstancesManager:
         snapshot = self.state.snapshot()
         reserved_bytes = 0
         actual_bytes = 0
+        materialized_bytes = 0
         for record in snapshot["allocations"].values():
             if record.get("desired_state") == "TERMINATED":
                 continue
             spec = record.get("provision_spec") or {}
-            reserved_bytes += int(
+            reservation = int(
                 spec.get("storage_bytes")
                 or record.get("storage_bytes")
                 or 0
             )
+            reserved_bytes += reservation
             if record.get("storage"):
                 actual_bytes += self.storage.usage_bytes(record["storage"])
+                materialized_bytes += self.storage.materialized_bytes(
+                    record["storage"]
+                )
+        unmaterialized_bytes = max(
+            0, reserved_bytes - materialized_bytes
+        )
         docker = self.docker_storage_usage()
         root_used = max(0, total_bytes - available_bytes)
         infrastructure_used = max(
             0,
             root_used
             - int(docker["docker_backing_physical_bytes"])
-            - reserved_bytes,
+            - materialized_bytes,
         )
         infra_reserve = int(
             float(
@@ -1235,7 +1243,12 @@ class InstancesManager:
             )
             * 1024**3
         )
-        uncommitted = max(0, available_bytes - infra_reserve)
+        uncommitted = max(
+            0,
+            available_bytes
+            - infra_reserve
+            - unmaterialized_bytes,
+        )
         return {
             "unit": "bytes",
             "physical_total_bytes": total_bytes,
@@ -1245,6 +1258,8 @@ class InstancesManager:
             "infrastructure_reserve_bytes": infra_reserve,
             "customer_reserved_bytes": reserved_bytes,
             "customer_actual_bytes": actual_bytes,
+            "customer_materialized_bytes": materialized_bytes,
+            "unmaterialized_reserved_bytes": unmaterialized_bytes,
             "unused_reserved_bytes": max(0, reserved_bytes - actual_bytes),
             "remaining_uncommitted_bytes": uncommitted,
             **docker,

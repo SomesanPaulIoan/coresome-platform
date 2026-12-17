@@ -773,6 +773,115 @@ class StaticIndependenceTests(unittest.TestCase):
                 environment,
             )
 
+    def test_agent_reconciles_local_customer_workloads_during_control_outage(
+        self,
+    ) -> None:
+        from coresome.agent import Agent
+
+        class Workloads:
+            def __init__(self) -> None:
+                self.calls = 0
+
+            def reconcile_running_containers(self) -> dict:
+                self.calls += 1
+                agent.stop_event.set()
+                return {"restarted": [], "errors": []}
+
+        agent = object.__new__(Agent)
+        agent.stop_event = __import__("threading").Event()
+        agent.config_lock = __import__("threading").Lock()
+        agent.config = {}
+        agent.heartbeat_interval = 0.001
+        agent.workloads = Workloads()
+
+        def fail_heartbeat() -> None:
+            raise RuntimeError("control plane unavailable")
+
+        agent.heartbeat_once = fail_heartbeat  # type: ignore[method-assign]
+        agent.heartbeat_loop()
+        self.assertEqual(agent.workloads.calls, 1)
+
+
+class StorageAccountingTests(unittest.TestCase):
+    def test_storage_inventory_distinguishes_materialized_reservations(self) -> None:
+        from coresome.state import AgentState
+        from coresome.workloads import InstancesManager
+
+        gib = 1024**3
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            state = AgentState(root / "agent-state.json")
+            manager = InstancesManager(
+                {
+                    "instances_dir": str(root / "instances"),
+                    "storage_infrastructure_reserve_gb": 50,
+                },
+                state,
+            )
+
+            class FakeStorage:
+                def __init__(self, materialized: int) -> None:
+                    self.materialized = materialized
+
+                def usage_bytes(self, _attachment: dict) -> int:
+                    return 10 * gib
+
+                def materialized_bytes(self, _attachment: dict) -> int:
+                    return self.materialized
+
+            state.put_allocation(
+                "alloc-storage",
+                {
+                    "allocation_id": "alloc-storage",
+                    "instance_id": "inst-aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee",
+                    "gpu_uuids": ["GPU-1111"],
+                    "desired_state": "PROVISIONING",
+                    "storage_bytes": 100 * gib,
+                    "provision_spec": {"storage_bytes": 100 * gib},
+                    "storage": {"capacity_bytes": 100 * gib},
+                },
+            )
+            manager.docker_storage_usage = lambda: {  # type: ignore[method-assign]
+                "images_bytes": 0,
+                "containers_bytes": 0,
+                "volumes_bytes": 0,
+                "build_cache_bytes": 0,
+                "docker_filesystem_used_bytes": 1100 * gib,
+                "docker_backing_physical_bytes": 200 * gib,
+            }
+
+            manager.storage = FakeStorage(100 * gib)  # type: ignore[assignment]
+            materialized = manager.storage_inventory(
+                2000 * gib, 900 * gib
+            )
+            self.assertEqual(
+                materialized["customer_reserved_bytes"], 100 * gib
+            )
+            self.assertEqual(
+                materialized["customer_materialized_bytes"], 100 * gib
+            )
+            self.assertEqual(
+                materialized["unmaterialized_reserved_bytes"], 0
+            )
+            self.assertEqual(
+                materialized["remaining_uncommitted_bytes"], 850 * gib
+            )
+            self.assertEqual(
+                materialized["infrastructure_used_bytes"], 800 * gib
+            )
+
+            manager.storage = FakeStorage(0)  # type: ignore[assignment]
+            pending = manager.storage_inventory(2000 * gib, 900 * gib)
+            self.assertEqual(
+                pending["unmaterialized_reserved_bytes"], 100 * gib
+            )
+            self.assertEqual(
+                pending["remaining_uncommitted_bytes"], 750 * gib
+            )
+            self.assertEqual(
+                pending["infrastructure_used_bytes"], 900 * gib
+            )
+
 
 if __name__ == "__main__":
     unittest.main()

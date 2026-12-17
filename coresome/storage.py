@@ -220,6 +220,15 @@ class LocalEncryptedStorage:
             return max(0, (stats.f_blocks - stats.f_bfree) * stats.f_frsize)
         return 0
 
+    def materialized_bytes(self, attachment: dict[str, Any]) -> int:
+        state = attachment.get("backend_state") or attachment
+        image = Path(str(state.get("workspace_image") or ""))
+        try:
+            allocated = image.stat().st_blocks * 512
+        except (FileNotFoundError, OSError):
+            return 0
+        return min(self.capacity_bytes(attachment), max(0, allocated))
+
     def capacity_bytes(self, attachment: dict[str, Any]) -> int:
         return int(
             attachment.get("capacity_bytes")

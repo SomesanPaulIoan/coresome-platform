@@ -155,16 +155,23 @@ class Agent:
         while not self.stop_event.is_set():
             try:
                 self.heartbeat_once()
-                reconciliation = (
-                    self.workloads.reconcile_running_containers()
-                )
+            except Exception as error:
+                LOG.warning("heartbeat failed: %s", redact(str(error), 500))
+            try:
+                # Customer reconciliation is deliberately local. A control-plane
+                # outage must not prevent an already-reserved workload from
+                # recovering, and it must never restart mining on claimed GPUs.
+                reconciliation = self.workloads.reconcile_running_containers()
                 if reconciliation["restarted"] or reconciliation["errors"]:
                     LOG.info(
                         "running-container reconciliation: %s",
                         json.dumps(reconciliation, sort_keys=True),
                     )
             except Exception as error:
-                LOG.warning("heartbeat failed: %s", redact(str(error), 500))
+                LOG.warning(
+                    "local reconciliation failed: %s",
+                    redact(str(error), 500),
+                )
             with self.config_lock:
                 interval = self.heartbeat_interval
             self.stop_event.wait(interval)
