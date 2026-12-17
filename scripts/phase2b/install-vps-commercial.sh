@@ -76,7 +76,7 @@ import secrets
 print(secrets.token_urlsafe(48))
 PY
 )
-  install -m 0600 -o root -g "${service_group}" \
+  install -m 0600 -o "${service_user}" -g "${service_group}" \
     /dev/null "${config_root}/control.token"
   printf '%s\n' "${token}" > "${config_root}/control.token"
   install -m 0600 -o coresome -g coresome \
@@ -158,7 +158,10 @@ Path(path).write_text(
 )
 PY
 fi
-chown root:"${service_group}" "${config_root}/control.token" "${config_root}/control-ca.crt"
+chown root:"${service_group}" "${config_root}/config.json"
+chmod 0640 "${config_root}/config.json"
+chown "${service_user}:${service_group}" "${config_root}/control.token"
+chown root:"${service_group}" "${config_root}/control-ca.crt"
 chmod 0600 "${config_root}/control.token"
 chmod 0640 "${config_root}/control-ca.crt"
 chown -R "${service_user}:${service_group}" "${state_root}"
