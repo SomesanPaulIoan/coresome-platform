@@ -44,8 +44,8 @@ def main() -> int:
     if not devices:
         raise RuntimeError("no CUDA devices visible")
 
-    size = 128 * 1024 * 1024
-    repeats = 4
+    size = 256 * 1024 * 1024
+    repeats = 8
     results = []
     allocated: list[tuple[ctypes.c_void_p, ctypes.c_void_p]] = []
     set_context = symbol(cuda, "cuCtxSetCurrent")
@@ -54,6 +54,7 @@ def main() -> int:
     h_to_d = symbol(cuda, "cuMemcpyHtoD_v2", "cuMemcpyHtoD")
     d_to_h = symbol(cuda, "cuMemcpyDtoH_v2", "cuMemcpyDtoH")
     d_to_d = symbol(cuda, "cuMemcpyDtoD_v2", "cuMemcpyDtoD")
+    synchronize = symbol(cuda, "cuCtxSynchronize")
     host = ctypes.create_string_buffer(size)
     for index, context in enumerate(contexts):
         check(set_context(context), "cuCtxSetCurrent")
@@ -65,14 +66,17 @@ def main() -> int:
         h2d_start = time.perf_counter()
         for _ in range(repeats):
             check(h_to_d(src, host, size), "cuMemcpyHtoD")
+        check(synchronize(), "cuCtxSynchronize(HtoD)")
         h2d_s = time.perf_counter() - h2d_start
         d2h_start = time.perf_counter()
         for _ in range(repeats):
             check(d_to_h(host, src, size), "cuMemcpyDtoH")
+        check(synchronize(), "cuCtxSynchronize(DtoH)")
         d2h_s = time.perf_counter() - d2h_start
         d2d_start = time.perf_counter()
         for _ in range(repeats):
             check(d_to_d(dst, src, size), "cuMemcpyDtoD")
+        check(synchronize(), "cuCtxSynchronize(DtoD)")
         d2d_s = time.perf_counter() - d2d_start
         results.append(
             {
@@ -121,6 +125,10 @@ def main() -> int:
                         ),
                         "cuMemcpyPeer",
                     )
+                check(
+                    synchronize(),
+                    "cuCtxSynchronize(cuMemcpyPeer)",
+                )
                 elapsed = time.perf_counter() - start
                 peer_results.append(
                     {
