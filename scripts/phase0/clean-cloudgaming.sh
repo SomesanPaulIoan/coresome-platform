@@ -83,9 +83,17 @@ remove_path() {
   case "${path}" in
     /var/lib/pcg-*|/var/lib/cloudgaming*|\
     /var/tmp/pcg-*|/tmp/pcg-*|\
+    /var/tmp/cloudgaming*|/tmp/cloudgaming*|\
     /opt/cloudgaming*|\
     /etc/pcg-*|/etc/cloudgaming*|\
     /etc/systemd/system/pcg*|/etc/systemd/system/cloudgaming*|\
+    /etc/systemd/system/*.wants/pcg*|\
+    /etc/systemd/system/*.wants/cloudgaming*|\
+    /etc/systemd/system/*.wants/private-cloud-gaming*|\
+    /etc/systemd/system/*.wants/vast*|\
+    /etc/systemd/system/docker.service.d/*vast*|\
+    /etc/systemd/system/private-cloud-gaming*|\
+    /etc/systemd/user/private-cloud-gaming*|\
     /etc/systemd/system/vast*|\
     /usr/local/sbin/pcg-*|\
     /var/lib/docker-temporarily-renamed|\
@@ -99,12 +107,23 @@ remove_path() {
     "${operator_home}/Steam"|\
     "${operator_home}"/vast-install-debug|\
     "${operator_home}"/vast-bandwidth-tests|\
+    "${operator_home}"/vast-backup-*|\
+    "${operator_home}"/vast-logs|\
+    "${operator_home}"/vast-uninstall.py|\
+    "${operator_home}"/vast_host_install.log|\
+    "${operator_home}"/vast_host_uninstall.log|\
+    "${operator_home}"/vast_machine_id_backup|\
+    "${operator_home}"/vastai_install_logs.tar.gz|\
     "${operator_home}"/rig4-dual-vfio-bundle|\
     "${operator_home}"/rig4-dual-vfio-recovery-bundle|\
     "${operator_home}"/evidence-pcg-*|\
     "${operator_home}/.config"/cloudgaming*|\
     "${operator_home}/.config/systemd/user"/cloudgaming*|\
     "${operator_home}/.config/systemd/user"/pcg*|\
+    "${operator_home}/.config/systemd/user/"*.wants/cloudgaming*|\
+    "${operator_home}/.config/systemd/user/"*.wants/pcg*|\
+    "${operator_home}/.config/systemd/user/"*.wants/private-cloud-gaming*|\
+    "${operator_home}/.config/systemd/user/"*.wants/vast*|\
     "${operator_home}/.local/lib/cloudgaming") ;;
     *)
       echo "Refusing to remove unverified path: ${path}" >&2
@@ -132,11 +151,11 @@ fi
 
 mapfile -t unit_files < <(
   systemctl list-unit-files --type=service --type=timer --no-legend --plain 2>/dev/null |
-    awk '$1 ~ /^(pcg-|cloudgaming-|vast|private-cloudgaming-)/ {print $1}' | sort -u
+    awk '$1 ~ /^(pcg-|cloudgaming-|vast|private-cloud-gaming-|private-cloudgaming-)/ {print $1}' | sort -u
 )
 mapfile -t active_units < <(
   systemctl list-units --all --type=service --type=timer --no-legend --plain 2>/dev/null |
-    awk '$1 ~ /^(pcg-|cloudgaming-|vast|private-cloudgaming-)/ {print $1}' | sort -u
+    awk '$1 ~ /^(pcg-|cloudgaming-|vast|private-cloud-gaming-|private-cloudgaming-)/ {print $1}' | sort -u
 )
 mapfile -t all_units < <(
   printf '%s\n' "${unit_files[@]}" "${active_units[@]}" |
@@ -198,12 +217,12 @@ if [[ -S ${user_systemd_runtime}/systemd/private ]]; then
   mapfile -t user_unit_files < <(
     "${user_control[@]}" list-unit-files --type=service --type=timer \
       --no-legend --plain 2>/dev/null |
-      awk '$1 ~ /^(pcg-|cloudgaming-|vast|private-cloudgaming-)/ {print $1}' | sort -u
+      awk '$1 ~ /^(pcg-|cloudgaming-|vast|private-cloud-gaming-|private-cloudgaming-)/ {print $1}' | sort -u
   )
   mapfile -t user_active_units < <(
     "${user_control[@]}" list-units --all --type=service --type=timer \
       --no-legend --plain 2>/dev/null |
-      awk '$1 ~ /^(pcg-|cloudgaming-|vast|private-cloudgaming-)/ {print $1}' | sort -u
+      awk '$1 ~ /^(pcg-|cloudgaming-|vast|private-cloud-gaming-|private-cloudgaming-)/ {print $1}' | sort -u
   )
   mapfile -t user_units < <(
     printf '%s\n' "${user_unit_files[@]}" "${user_active_units[@]}" |
@@ -318,11 +337,28 @@ if command -v docker >/dev/null 2>&1 && docker info >/dev/null 2>&1; then
   run nvidia-ctk runtime configure --runtime=docker
   run systemctl restart docker
   if [[ ${dry_run} == false ]]; then
-    runtime_path=$(docker info --format '{{json .Runtimes.nvidia.path}}')
-    [[ ${runtime_path} == '"/usr/bin/nvidia-container-runtime"' ]] || {
-      echo "Docker nvidia runtime is still ${runtime_path}; refusing Vast cleanup." >&2
+    runtime_path=$(
+      python3 -c 'import json; print(json.load(open("/etc/docker/daemon.json"))["runtimes"]["nvidia"]["path"])'
+    )
+    if [[ -z ${runtime_path} || ${runtime_path} == *vast* ]]; then
+      echo "Docker nvidia runtime is unsafe: ${runtime_path}" >&2
       exit 1
-    }
+    fi
+    if [[ ${runtime_path} == */* ]]; then
+      [[ -x ${runtime_path} ]] || {
+        echo "Docker nvidia runtime is not executable: ${runtime_path}" >&2
+        exit 1
+      }
+    else
+      command -v "${runtime_path}" >/dev/null || {
+        echo "Docker nvidia runtime is not on PATH: ${runtime_path}" >&2
+        exit 1
+      }
+    fi
+    if [[ ${runtime_path} == *vast* ]]; then
+      echo "Docker still references Vast runtime: ${runtime_path}" >&2
+      exit 1
+    fi
   fi
 fi
 
@@ -341,13 +377,18 @@ done < <(
 for pattern in \
   "/var/tmp/pcg-*" \
   "/tmp/pcg-*" \
+  "/var/tmp/cloudgaming-*" \
+  "/tmp/cloudgaming-*" \
   "/opt/cloudgaming*" \
   "/etc/pcg-*" \
   "/etc/cloudgaming*" \
   "/usr/local/sbin/pcg-*" \
   "/etc/systemd/system/pcg-*" \
   "/etc/systemd/system/cloudgaming*" \
+  "/etc/systemd/system/private-cloud-gaming*" \
+  "/etc/systemd/user/private-cloud-gaming*" \
   "/etc/systemd/system/vast*" \
+  "/etc/systemd/system/docker.service.d/*vast*" \
   "/home/*/cloudgaming-playout.*" \
   "/home/*/cloudgaming-streaming-full" \
   "/home/*/cloudgaming-v2" \
@@ -360,6 +401,13 @@ for pattern in \
   "/home/*/gpu-control-center-source" \
   "/home/*/vast-install-debug" \
   "/home/*/vast-bandwidth-tests" \
+  "/home/*/vast-backup-*" \
+  "/home/*/vast-logs" \
+  "/home/*/vast-uninstall.py" \
+  "/home/*/vast_host_install.log" \
+  "/home/*/vast_host_uninstall.log" \
+  "/home/*/vast_machine_id_backup" \
+  "/home/*/vastai_install_logs.tar.gz" \
   "/home/*/rig4-dual-vfio-bundle" \
   "/home/*/rig4-dual-vfio-recovery-bundle" \
   "/home/*/evidence-pcg-*" \
@@ -377,6 +425,15 @@ for pattern in \
   done
 done
 
+while IFS= read -r -d '' path; do
+  remove_path "${path}"
+done < <(
+  find /etc/systemd/system /home/*/.config/systemd/user -xdev -type l \
+    \( -name 'pcg-*' -o -name 'cloudgaming*' -o -name 'private-cloud-gaming*' \
+       -o -name 'private-cloudgaming*' -o -name 'vast*' \) \
+    -print0 2>/dev/null
+)
+
 if [[ "${host}" == *-rig-ai-2 && -d ${operator_home}/Steam ]]; then
   remove_path "${operator_home}/Steam"
 fi
@@ -393,6 +450,13 @@ fi
 if [[ ${dry_run} == false ]]; then
   systemctl daemon-reload
   systemctl reset-failed 2>/dev/null || true
+  if systemctl is-active --quiet docker.service; then
+    systemctl restart docker.service
+  fi
+  if [[ -S ${user_systemd_runtime}/systemd/private ]]; then
+    "${user_control[@]}" daemon-reload 2>/dev/null || true
+    "${user_control[@]}" reset-failed 2>/dev/null || true
+  fi
 fi
 
 log "post-cleanup filesystem"
