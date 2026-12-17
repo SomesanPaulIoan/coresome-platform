@@ -5,6 +5,7 @@ import hmac
 import json
 import logging
 import os
+import re
 import signal
 import ssl
 import threading
@@ -21,6 +22,7 @@ from .pki import PKIError, Phase1PKI
 from .scheduler import ConflictError, SchedulingError
 
 LOG = logging.getLogger("coresome.control")
+NONCE_RE = re.compile(r"^[0-9a-f]{32,128}$")
 
 
 class CoresomeHTTPServer(ThreadingHTTPServer):
@@ -81,9 +83,17 @@ class AgentHandler(BaseHandler):
             if host_id is None:
                 self.send_json(HTTPStatus.UNAUTHORIZED, {"error": "client certificate required"})
                 return
+            self._authenticate_request(host_id)
             if path == "/api/v1/agent/heartbeat":
                 response = self.ctx["core"].heartbeat(host_id, self.read_json(2_097_152))
                 self.send_json(HTTPStatus.OK, response)
+            elif path == "/api/v1/agent/certificate/rotate":
+                self._rotate_certificate(host_id)
+            elif path == "/api/v1/agent/ping":
+                self.send_json(
+                    HTTPStatus.OK,
+                    {"ok": True, "host_id": host_id, "time": utc_now()},
+                )
             elif path == "/api/v1/agent/commands/claim":
                 self._claim(host_id)
             elif path.startswith("/api/v1/agent/commands/") and path.endswith("/result"):
@@ -161,6 +171,48 @@ class AgentHandler(BaseHandler):
             return None
         fingerprint = hashlib.sha256(der).hexdigest()
         return self.ctx["core"].authenticate_host(fingerprint)
+
+    def _authenticated_fingerprint(self) -> str:
+        der = self.connection.getpeercert(binary_form=True)
+        if not der:
+            raise CoreError("client certificate required")
+        return hashlib.sha256(der).hexdigest()
+
+    def _authenticate_request(self, host_id: str) -> None:
+        nonce = self.headers.get("X-Coresome-Nonce", "")
+        timestamp_text = self.headers.get("X-Coresome-Timestamp", "")
+        present = bool(nonce or timestamp_text)
+        required = bool(self.ctx["config"].get("replay_protection_required", False))
+        if not present and not required:
+            return
+        if not NONCE_RE.fullmatch(nonce) or not timestamp_text.isdigit():
+            raise CoreError("replay-protection headers are required")
+        self.ctx["core"].accept_request_nonce(
+            host_id,
+            nonce,
+            int(timestamp_text),
+        )
+
+    def _rotate_certificate(self, host_id: str) -> None:
+        body = self.read_json()
+        csr_pem = str(body.get("csr_pem") or "")
+        cert_pem, new_fingerprint = self.ctx["pki"].sign_agent_csr(
+            csr_pem, host_id
+        )
+        self.ctx["core"].rotate_host_certificate(
+            host_id,
+            self._authenticated_fingerprint(),
+            new_fingerprint,
+            grace_s=int(self.ctx["config"].get("certificate_overlap_s", 3600)),
+        )
+        self.send_json(
+            HTTPStatus.OK,
+            {
+                "host_id": host_id,
+                "certificate": cert_pem,
+                "fingerprint": new_fingerprint,
+            },
+        )
 
     def _claim(self, host_id: str) -> None:
         deadline = time.monotonic() + float(self.ctx["config"].get("claim_wait_s", 10))
@@ -327,6 +379,13 @@ class AdminHandler(BaseHandler):
                     command_id = core.request_agent_update(parts[-2], body)
                     self.send_json(
                         HTTPStatus.ACCEPTED, {"command_id": command_id}
+                    )
+                    return
+                if len(parts) == 6 and parts[-1] == "revoke-certificate":
+                    core.revoke_host_certificate(parts[-2])
+                    self.send_json(
+                        HTTPStatus.OK,
+                        {"host_id": parts[-2], "revoked": True},
                     )
                     return
             self.send_json(HTTPStatus.NOT_FOUND, {"error": "not found"})

@@ -148,6 +148,9 @@ export CORESOME_CFG_COMMAND_TIMEOUT_S="${CORESOME_COMMAND_TIMEOUT_S:-300}"
 export CORESOME_CFG_RESERVATION_TIMEOUT_S="${CORESOME_RESERVATION_TIMEOUT_S:-300}"
 export CORESOME_CFG_PROVISIONING_TIMEOUT_S="${CORESOME_PROVISIONING_TIMEOUT_S:-900}"
 export CORESOME_CFG_ORPHAN_CLAIM_GRACE_S="${CORESOME_ORPHAN_CLAIM_GRACE_S:-300}"
+export CORESOME_CFG_REPLAY_WINDOW_S="${CORESOME_REPLAY_WINDOW_S:-300}"
+export CORESOME_CFG_REPLAY_REQUIRED="${CORESOME_REPLAY_PROTECTION_REQUIRED:-true}"
+export CORESOME_CFG_CERT_OVERLAP_S="${CORESOME_CERTIFICATE_OVERLAP_S:-3600}"
 python3 - <<'PY'
 import json
 import os
@@ -184,6 +187,9 @@ config = {
     "reservation_timeout_s": float(e["CORESOME_CFG_RESERVATION_TIMEOUT_S"]),
     "provisioning_timeout_s": float(e["CORESOME_CFG_PROVISIONING_TIMEOUT_S"]),
     "orphan_claim_grace_s": float(e["CORESOME_CFG_ORPHAN_CLAIM_GRACE_S"]),
+    "replay_window_s": int(e["CORESOME_CFG_REPLAY_WINDOW_S"]),
+    "replay_protection_required": e["CORESOME_CFG_REPLAY_REQUIRED"].lower() == "true",
+    "certificate_overlap_s": int(e["CORESOME_CFG_CERT_OVERLAP_S"]),
     "instance_port_min": 22000,
     "instance_port_max": 22999,
     "claim_wait_s": 10,

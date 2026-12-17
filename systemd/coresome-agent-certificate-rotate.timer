@@ -1,0 +1,11 @@
+[Unit]
+Description=Quarterly Coresome agent certificate rotation
+
+[Timer]
+OnCalendar=quarterly
+RandomizedDelaySec=30m
+Persistent=true
+Unit=coresome-agent-certificate-rotate.service
+
+[Install]
+WantedBy=timers.target

@@ -5,6 +5,7 @@ import json
 import logging
 import os
 import re
+import secrets
 import shutil
 import signal
 import ssl
@@ -70,7 +71,11 @@ class Agent:
         timeout: float = 20,
     ) -> dict[str, Any] | None:
         data = None
-        headers = {"Accept": "application/json"}
+        headers = {
+            "Accept": "application/json",
+            "X-Coresome-Nonce": secrets.token_hex(16),
+            "X-Coresome-Timestamp": str(int(time.time())),
+        }
         if body is not None:
             data = json.dumps(body).encode("utf-8")
             headers["Content-Type"] = "application/json"

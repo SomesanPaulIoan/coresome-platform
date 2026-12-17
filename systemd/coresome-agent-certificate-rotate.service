@@ -1,0 +1,20 @@
+[Unit]
+Description=Rotate the Coresome agent client certificate
+After=network-online.target
+Wants=network-online.target
+ConditionPathExists=/usr/local/sbin/coresome-rotate-agent-certificate
+
+[Service]
+Type=oneshot
+User=root
+ExecStart=/usr/local/sbin/coresome-rotate-agent-certificate
+TimeoutStartSec=90
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+ReadWritePaths=/etc/coresome-agent /var/backups/coresome-agent
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6

@@ -172,10 +172,152 @@ class Orchestrator:
         connection = self.database.connect()
         try:
             row = connection.execute(
-                "SELECT host_id FROM hosts WHERE cert_fingerprint = ?",
-                (fingerprint,),
+                """
+                SELECT host_id
+                FROM hosts
+                WHERE cert_fingerprint = ?
+                   OR (
+                       previous_cert_fingerprint = ?
+                       AND previous_cert_valid_until > ?
+                   )
+                LIMIT 1
+                """,
+                (fingerprint, fingerprint, utc_now()),
             ).fetchone()
             return row["host_id"] if row else None
+        finally:
+            connection.close()
+
+    def accept_request_nonce(
+        self,
+        host_id: str,
+        nonce: str,
+        timestamp: int,
+    ) -> None:
+        if (
+            len(nonce) < 32
+            or len(nonce) > 128
+            or any(character not in "0123456789abcdef" for character in nonce)
+        ):
+            raise CoreError("invalid replay-protection nonce")
+        now = utc_now()
+        window = max(30, min(int(self.config.get("replay_window_s", 300)), 900))
+        if abs(now - timestamp) > window:
+            raise CoreError("request timestamp is outside the allowed window")
+        connection = self.database.connect()
+        try:
+            with self.database.transaction(connection):
+                connection.execute(
+                    "DELETE FROM request_nonces WHERE seen_at < ?",
+                    (now - (2 * window),),
+                )
+                try:
+                    connection.execute(
+                        """
+                        INSERT INTO request_nonces(host_id, nonce, seen_at)
+                        VALUES (?, ?, ?)
+                        """,
+                        (host_id, nonce, now),
+                    )
+                except sqlite3.IntegrityError as error:
+                    raise CoreError("replayed request") from error
+        finally:
+            connection.close()
+
+    def rotate_host_certificate(
+        self,
+        host_id: str,
+        old_fingerprint: str,
+        new_fingerprint: str,
+        grace_s: int = 3600,
+    ) -> None:
+        if old_fingerprint == new_fingerprint:
+            raise CoreError("rotation must use a new certificate")
+        now = utc_now()
+        grace = max(300, min(int(grace_s), 86400))
+        connection = self.database.connect()
+        try:
+            with self.database.transaction(connection):
+                host = connection.execute(
+                    """
+                    SELECT cert_fingerprint, previous_cert_fingerprint,
+                           previous_cert_valid_until
+                    FROM hosts WHERE host_id = ?
+                    """,
+                    (host_id,),
+                ).fetchone()
+                if host is None:
+                    raise CoreError("host is not enrolled")
+                old_is_current = host["cert_fingerprint"] == old_fingerprint
+                old_is_previous = (
+                    host["previous_cert_fingerprint"] == old_fingerprint
+                    and host["previous_cert_valid_until"] is not None
+                    and host["previous_cert_valid_until"] > now
+                )
+                if not old_is_current and not old_is_previous:
+                    raise CoreError("certificate is not eligible for rotation")
+                conflict = connection.execute(
+                    """
+                    SELECT host_id FROM hosts
+                    WHERE host_id != ?
+                      AND (
+                          cert_fingerprint = ?
+                          OR previous_cert_fingerprint = ?
+                      )
+                    """,
+                    (host_id, new_fingerprint, new_fingerprint),
+                ).fetchone()
+                if conflict is not None:
+                    raise CoreError(
+                        "new certificate fingerprint belongs to another host"
+                    )
+                connection.execute(
+                    """
+                    UPDATE hosts
+                    SET previous_cert_fingerprint = ?,
+                        previous_cert_valid_until = ?,
+                        cert_fingerprint = ?,
+                        updated_at = ?
+                    WHERE host_id = ?
+                    """,
+                    (old_fingerprint, now + grace, new_fingerprint, now, host_id),
+                )
+                add_event(
+                    connection,
+                    "host_certificate_rotated",
+                    f"Host {host_id} rotated its client certificate",
+                    host_id=host_id,
+                    detail={"grace_until": utc_iso(now + grace)},
+                )
+        finally:
+            connection.close()
+
+    def revoke_host_certificate(self, host_id: str) -> None:
+        now = utc_now()
+        connection = self.database.connect()
+        try:
+            with self.database.transaction(connection):
+                updated = connection.execute(
+                    """
+                    UPDATE hosts
+                    SET cert_fingerprint = NULL,
+                        previous_cert_fingerprint = NULL,
+                        previous_cert_valid_until = NULL,
+                        status = 'MAINTENANCE',
+                        updated_at = ?
+                    WHERE host_id = ?
+                    """,
+                    (now, host_id),
+                )
+                if updated.rowcount != 1:
+                    raise CoreError("host is not enrolled")
+                add_event(
+                    connection,
+                    "host_certificate_revoked",
+                    f"Host {host_id} certificate access was revoked",
+                    host_id=host_id,
+                    severity="warning",
+                )
         finally:
             connection.close()
 

@@ -112,6 +112,9 @@ def build_parser() -> argparse.ArgumentParser:
     quarantine.add_argument("--reason", required=True)
     quarantine.add_argument("--clear", action="store_true")
 
+    revoke = sub.add_parser("revoke-host-certificate")
+    revoke.add_argument("--host-id", required=True)
+
     sub.add_parser("overview")
     sub.add_parser("instances")
     sub.add_parser("hosts")
@@ -224,6 +227,16 @@ def main() -> int:
         finally:
             connection.close()
         print(json.dumps({"gpu_uuid": args.gpu_uuid, "cleared": args.clear}))
+        return 0
+
+    if args.command == "revoke-host-certificate":
+        result = admin_request(
+            config,
+            "POST",
+            f"/api/v1/hosts/{urllib.parse.quote(args.host_id)}/revoke-certificate",
+            {},
+        )
+        print(json.dumps(result, indent=2, sort_keys=True))
         return 0
 
     if args.command in {

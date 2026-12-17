@@ -919,6 +919,59 @@ class StorageAccountingTests(unittest.TestCase):
             )
 
 
+class HostAuthenticationSecurityTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.fixture = CoreFixture()
+        self.fixture.add_host("secure-rig", "aa", 1)
+        connection = self.fixture.database.connect()
+        try:
+            row = connection.execute(
+                "SELECT cert_fingerprint FROM hosts WHERE host_id = 'secure-rig'"
+            ).fetchone()
+            self.old_fingerprint = row["cert_fingerprint"]
+        finally:
+            connection.close()
+
+    def tearDown(self) -> None:
+        self.fixture.close()
+
+    def test_nonce_is_single_use_and_timestamp_is_bounded(self) -> None:
+        now = int(time.time())
+        nonce = "a" * 32
+        self.fixture.core.accept_request_nonce("secure-rig", nonce, now)
+        with self.assertRaisesRegex(CoreError, "replayed"):
+            self.fixture.core.accept_request_nonce("secure-rig", nonce, now)
+        with self.assertRaisesRegex(CoreError, "window"):
+            self.fixture.core.accept_request_nonce("secure-rig", "b" * 32, now - 3600)
+        with self.assertRaisesRegex(CoreError, "nonce"):
+            self.fixture.core.accept_request_nonce("secure-rig", "invalid", now)
+
+    def test_certificate_rotation_has_overlap_then_revocation_is_final(self) -> None:
+        new_fingerprint = "f" * 64
+        self.fixture.core.rotate_host_certificate(
+            "secure-rig", self.old_fingerprint, new_fingerprint
+        )
+        self.assertEqual(
+            self.fixture.core.authenticate_host(self.old_fingerprint),
+            "secure-rig",
+        )
+        self.assertEqual(
+            self.fixture.core.authenticate_host(new_fingerprint),
+            "secure-rig",
+        )
+        self.fixture.core.revoke_host_certificate("secure-rig")
+        self.assertIsNone(self.fixture.core.authenticate_host(new_fingerprint))
+        self.assertIsNone(self.fixture.core.authenticate_host(self.old_fingerprint))
+        connection = self.fixture.database.connect()
+        try:
+            row = connection.execute(
+                "SELECT status FROM hosts WHERE host_id = 'secure-rig'"
+            ).fetchone()
+            self.assertEqual(row["status"], "MAINTENANCE")
+        finally:
+            connection.close()
+
+
 class InventoryTests(unittest.TestCase):
     def test_host_inventory_reports_actual_pressure_metrics(self) -> None:
         from types import SimpleNamespace
