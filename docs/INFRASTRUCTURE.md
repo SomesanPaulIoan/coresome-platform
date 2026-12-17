@@ -1,0 +1,119 @@
+# Inventarul infrastructurii Coresome
+
+Audit efectuat la 2026-12-17 UTC pe cele patru riguri Linux administrate din
+rigul 2.
+
+## Topologie și acces
+
+| Rig | Nod / utilizator SSH | Tailscale | LAN | Interfața LAN | CPU | RAM | OS / kernel | SSD |
+|---|---|---|---|---|---|---|---|---|
+| 1 | `paul-ioan-somesan-rig-ai-1` | `100.121.132.6` | `192.168.1.140` | `enp5s0` | Intel i9-10980XE, 18C/36T | 125 GiB | Ubuntu 24.04, `6.8.0-147-generic` | Kingston SNV3S2000G, 2 TB |
+| 2 | `paul-ioan-somesan-rig-ai-2` | `100.106.202.56` | `192.168.1.136` | `eno1` | AMD EPYC 7402P, 24C/48T | 125 GiB | Ubuntu 24.04, `6.8.0-147-generic` | WD_BLACK SN850X, 2 TB |
+| 3 | `paul-ioan-somesan-rig-ai-3` | `100.123.210.104` | `192.168.1.115` | `eno2` | AMD EPYC 7402, 24C/48T | 125 GiB | Ubuntu 24.04, `6.8.0-155-generic` | Lexar SSD ARES PRO, 2 TB |
+| 4 | `paul-ioan-somesan-rig-ai-4` | `100.80.13.40` | `192.168.1.137` | `eno2` | AMD EPYC 7402, 24C/48T | 125 GiB | Ubuntu 24.04, `6.8.0-155-generic` | Lexar SSD ARES PRO, 2 TB |
+
+Toate hosturile au:
+
+- SSH prin cheie și Tailscale enabled și active;
+- rută DHCP și caile LAN/Tailscale funcționale;
+- NVIDIA driver stabile, fără upgrade de kernel sau driver în Phase 0;
+- `nvidia-persistenced` activ și NVIDIA Container Toolkit instalat;
+- cheia privată `~/.ssh/pcg-rig-audit-ed25519` păstrată numai pe rigul 2;
+- aliasuri SSH validate pe rigul 2: `coresome-rig1`, `coresome-rig3`,
+  `coresome-rig4`.
+
+Rigul 2 este nodul administrativ/jump host. Nu s-a distribuit cheia privată de
+audit pe celelalte trei hosturi.
+
+## Baseline CloudGaming găsit
+
+Nu existau domenii libvirt persistente. VM-urile Windows erau procese QEMU
+efemere pornite de unitățile `pcg-v2-windows-catalog@*`.
+
+| Rig | QEMU active înainte | Sloturi configurate | Observații |
+|---|---:|---:|---|
+| 1 | 4 | 4 | Patru guesturi Windows/streaming |
+| 2 | 5 | 5 | Controller, PostgreSQL, servicii web și cinci guesturi |
+| 3 | 4 | 5 | Al șaselea GPU nu apărea în inventarul vechi; un slot era failed |
+| 4 | 5 | 5 | Cinci guesturi și monitor extern |
+| **Total** | **18** | **19** | **0 domenii libvirt persistente** |
+
+Componentele identificate și eliminate:
+
+- unități `pcg-*`, `cloudgaming-*`, `private-cloud-gaming-*` și `vast*`;
+- servicii user systemd, timere, watchdog-uri și netns `pcg-staging-*`;
+- 21 containere Pearl vechi (5 pe rigul 2 și câte unul per GPU pe celelalte)
+  plus containere/orchestrare Vast;
+- tabele nftables `pcg_*`, regulile `DOCKER-USER` cu comentariul
+  `pcg-staging` și drop-in-ul Docker Vast;
+- directoarele mari `/var/lib/pcg-*`, `/var/lib/cloudgaming*`,
+  `/opt/cloudgaming*`, temporarele `/tmp/pcg-*`, `/var/tmp/pcg-*`;
+- `/var/lib/pcg-windows-catalog`: golden QCOW2, sesiuni, rollback-uri,
+  biblioteci Steam/GTA/CS2, profilul LUKS și snapshot-uri;
+- clonele, worktree-urile, cache-urile și scripturile CloudGaming din home;
+- datele de runtime Vast, după crearea unui backup criptat separat.
+
+Au fost păstrate intenționat datele care nu aparțin CloudGaming: repository-ul
+Coresome, backupurile Pearl, cheile/configurațiile Pearl, directoarele
+neidentificate și rețele Docker neclasificate. Pe rigul 3, serviciile
+`pearl-monitor`/`pearl-finance` și datele lor financiare nu au fost șterse.
+
+## Storage
+
+Spațiul liber pe filesystem-ul root, măsurat înainte de curățare și după
+`fstrim /var/lib/docker`:
+
+| Rig | Liber înainte | Liber după | Recuperat |
+|---|---:|---:|---:|
+| 1 | 509,8 GiB | 1.720,0 GiB | 1.210,3 GiB (1,299 TB) |
+| 2 | 360,9 GiB | 1.688,5 GiB | 1.327,6 GiB (1,425 TB) |
+| 3 | 356,8 GiB | 1.732,5 GiB | 1.375,7 GiB (1,477 TB) |
+| 4 | 529,0 GiB | 1.760,0 GiB | 1.231,0 GiB (1,322 TB) |
+| **Total** |  |  | **5,524 TB** |
+
+Volumul Docker `/var/lib/docker` este un fișier loop XFS sparse. După
+curățare au rămas numai imaginea Pearl validată și datele minime Docker;
+`docker system df` nu mai raportează volume, containere sau build cache
+recuperabile.
+
+## Servicii Coresome active
+
+- `docker.service`: Engine local, fără TCP API expus;
+- `coresome-gpu-power-limit.service`: aplică limita validată de 320 W;
+- `coresome-miner@<GPU-UUID>.service`: câte un unit și un container per GPU;
+- `coresome-gpu-monitor.timer` și `.service`: telemetrie la 15 secunde;
+- `nvidia-cdi-refresh.path`: actualizare CDI la schimbări NVIDIA;
+- `tailscaled.service`, `ssh.service`/`ssh.socket`;
+- `nvidia-persistenced.service`.
+
+Optimizările PCIe care funcționează sunt păstrate:
+
+- rigul 2: `pcie-gpu2-gen3.service`;
+- rigul 4: `rig4-gpu42-pcie-gen2.service`, pentru legătura Gen2 intentionată
+  a plăcii `0000:42:00.0`.
+
+## Docker și NVIDIA Container Toolkit
+
+| Rig | Docker | Toolkit | Runtime `nvidia` | CDI |
+|---|---:|---:|---|---|
+| 1 | 29.6.1 | 1.19.1 | runtime NVIDIA valid | regenerat, 4 GPU |
+| 2 | 29.6.0 | 1.19.1 | runtime NVIDIA valid | regenerat, 5 GPU |
+| 3 | 28.5.2 | 1.17.8 | runtime NVIDIA valid | regenerat, 6 GPU |
+| 4 | 28.5.2 | 1.20.1 | runtime NVIDIA valid | regenerat, 5 GPU |
+
+Runtime-ul Vast a fost eliminat din configurația Docker. Docker ascultă numai
+pe socketul Unix local; `daemon.json` nu setează `hosts` TCP.
+
+## Securitate și backupuri
+
+- `/etc/coresome/mining.env` este `root:root`, mod `0600` și conține wallet-ul
+  public validat; nu este versionat.
+- Backupurile criptate sunt în `~/coresome-backups/phase0-20261217` pe rigul 2
+  și pe fiecare host sursă. Arhivele sunt `0600`, AES-256, iar cheia este
+  păstrată numai pe rigul 2.
+- Backupul include: configurații rețea/SSH/NVIDIA/Docker/systemd, chei SSH și
+  stare Tailscale, comenzi Docker pentru containerele vechi, logurile Pearl,
+  dump PostgreSQL, configurații Pearl, bundle Git CloudGaming și backup Vast.
+- Sumele SHA-256 ale celor patru arhive host au fost verificate după copierea
+  pe rigul 2.
+
