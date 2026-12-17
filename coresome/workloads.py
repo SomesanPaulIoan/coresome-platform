@@ -47,6 +47,9 @@ exec /usr/sbin/sshd -D -e \\
 MINER_CONTAINER_RE = re.compile(r"^coresome-pearl-")
 SIZE_RE = re.compile(r"^([0-9.]+)([kKMGTP]?i?B|B)$")
 IMAGE_ID_RE = re.compile(r"^sha256:[0-9a-f]{64}$")
+SIGNED_IMAGE_RE = re.compile(
+    r"^[A-Za-z0-9][A-Za-z0-9._:-]*(?:/[A-Za-z0-9._:-]+)+@sha256:[0-9a-f]{64}$"
+)
 CONTAINER_CACHE_ENV = {
     "XDG_CONFIG_HOME": "/workspace/.config",
     "XDG_CACHE_HOME": "/workspace/.cache",
@@ -705,6 +708,96 @@ class InstancesManager:
         )
         return args
 
+    def _verify_signed_image(self, image: str) -> dict[str, Any]:
+        if not self.config.get("image_signature_required", False):
+            return {"required": False}
+        if not SIGNED_IMAGE_RE.fullmatch(image):
+            raise WorkloadError(
+                "signed commercial images must be referenced by immutable digest"
+            )
+        cosign = Path(
+            self.config.get(
+                "cosign_bin",
+                "/opt/coresome-security-tools/cosign",
+            )
+        )
+        public_key = Path(
+            self.config.get(
+                "image_verification_key",
+                "/etc/coresome-agent/image-signing.pub",
+            )
+        )
+        registry_ca = Path(
+            self.config.get(
+                "registry_ca_file",
+                "/etc/coresome-agent/registry-ca.crt",
+            )
+        )
+        docker_config = Path(
+            self.config.get(
+                "registry_docker_config",
+                "/etc/coresome-agent/registry-config.json",
+            )
+        )
+        for required in (cosign, public_key, registry_ca, docker_config):
+            try:
+                available = required.is_file()
+            except OSError:
+                available = False
+            if not available:
+                raise WorkloadError(
+                    f"signed-image verification dependency is missing: {required}"
+                )
+        environment = {
+            **os.environ,
+            "DOCKER_CONFIG": str(docker_config.parent),
+            "SSL_CERT_FILE": str(registry_ca),
+        }
+        verify = run(
+            [
+                str(cosign),
+                "verify",
+                "--key",
+                str(public_key),
+                "--insecure-ignore-tlog=true",
+                image,
+            ],
+            timeout=60,
+            env=environment,
+        )
+        if verify.returncode != 0:
+            raise WorkloadError(
+                "container image signature verification failed: "
+                + redact(verify.stderr, 1000)
+            )
+        sbom_verified = False
+        if self.config.get("image_sbom_required", False):
+            attestation = run(
+                [
+                    str(cosign),
+                    "verify-attestation",
+                    "--key",
+                    str(public_key),
+                    "--insecure-ignore-tlog=true",
+                    "--type",
+                    "spdxjson",
+                    image,
+                ],
+                timeout=60,
+                env=environment,
+            )
+            if attestation.returncode != 0:
+                raise WorkloadError(
+                    "container image SBOM attestation verification failed: "
+                    + redact(attestation.stderr, 1000)
+                )
+            sbom_verified = True
+        return {
+            "required": True,
+            "signature_verified": True,
+            "sbom_verified": sbom_verified,
+        }
+
     def _verify_container_security(
         self,
         container_name: str,
@@ -899,6 +992,7 @@ class InstancesManager:
 
         before_containers, before_limits = self._unaffected_snapshot(gpu_uuids)
         self._ensure_network()
+        image_verification = self._verify_signed_image(payload["image"])
 
         image_started = time.monotonic()
         cached = (
@@ -941,6 +1035,7 @@ class InstancesManager:
             "fence_token": fence_token,
             "image": payload["image"],
             "image_id": image_id,
+            "image_verification": image_verification,
             "security_profile_version": CONTAINER_SECURITY_PROFILE,
             "gpu_uuids": gpu_uuids,
             "vcpus": int(payload["vcpus"]),

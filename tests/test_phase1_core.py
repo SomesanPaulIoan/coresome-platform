@@ -874,6 +874,32 @@ class StaticIndependenceTests(unittest.TestCase):
         finally:
             fixture.close()
 
+    def test_signed_image_mode_requires_immutable_registry_digest(self) -> None:
+        fixture = CoreFixture()
+        try:
+            from coresome.state import AgentState
+            from coresome.workloads import InstancesManager, WorkloadError
+
+            root = Path(fixture.temporary.name)
+            manager = InstancesManager(
+                {
+                    "tailscale_ip": "100.64.0.2",
+                    "instances_dir": str(root / "instances"),
+                    "image_signature_required": True,
+                },
+                AgentState(root / "agent-state.json"),
+            )
+            with self.assertRaisesRegex(WorkloadError, "immutable digest"):
+                manager._verify_signed_image(
+                    "coresome/cuda-ubuntu:phase1"
+                )
+            with self.assertRaisesRegex(WorkloadError, "dependency"):
+                manager._verify_signed_image(
+                    "100.106.202.56:9500/coresome/test@sha256:" + "d" * 64
+                )
+        finally:
+            fixture.close()
+
     def test_ssh_environment_preserves_literal_percent_values(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             from coresome.state import AgentState
