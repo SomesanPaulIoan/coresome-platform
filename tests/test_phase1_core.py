@@ -918,6 +918,39 @@ class StorageAccountingTests(unittest.TestCase):
             )
 
 
+class InventoryTests(unittest.TestCase):
+    def test_host_inventory_reports_actual_pressure_metrics(self) -> None:
+        from types import SimpleNamespace
+        from unittest import mock
+
+        from coresome import inventory
+
+        stat = SimpleNamespace(
+            f_blocks=250,
+            f_bavail=225,
+            f_frsize=1024**3,
+        )
+        with (
+            mock.patch.object(
+                inventory, "collect_gpu_inventory", return_value=[]
+            ),
+            mock.patch.object(
+                inventory, "_disk_stats", return_value=(2000.0, 1800.0)
+            ),
+            mock.patch.object(inventory.os, "statvfs", return_value=stat),
+            mock.patch.object(inventory, "_memory_total_mb", return_value=128000),
+            mock.patch.object(
+                inventory, "_memory_available_mb", return_value=113000
+            ),
+            mock.patch.object(inventory, "_load_1m", return_value=7.5),
+        ):
+            payload = inventory.collect_host_inventory({})
+        self.assertEqual(payload["memory_total_mb"], 128000)
+        self.assertEqual(payload["memory_available_mb"], 113000)
+        self.assertEqual(payload["cpu_load_1m"], 7.5)
+        self.assertEqual(payload["disk_total_bytes"], 250 * 1024**3)
+
+
 if __name__ == "__main__":
     unittest.main()
 

@@ -142,7 +142,6 @@ def pcie_topology(bdf: str) -> dict[str, Any]:
         local_cpulist = (device / "local_cpulist").read_text().strip()
     except FileNotFoundError:
         pass
-    memory_total_mb = _memory_total_mb()
     return {
         "bdf": bdf,
         "pcie_path": ancestors,
@@ -362,6 +361,7 @@ def collect_host_inventory(config: dict[str, Any]) -> dict[str, Any]:
         key = gpu["topology"].get("physical_slot_group")
         if key:
             physical_slot_groups.setdefault(key, []).append(gpu["uuid"])
+    memory_total_mb = _memory_total_mb()
     return {
         "hostname": socket.gethostname(),
         "agent_version": config.get("agent_version", "unknown"),
