@@ -1,0 +1,24 @@
+[Unit]
+Description=Coresome controller, fleet, backup, and production-site monitor
+After=network-online.target coresome-control-plane.service
+Wants=network-online.target
+ConditionPathExists=/etc/coresome/config.json
+
+[Service]
+Type=oneshot
+User=coresome
+Group=coresome
+ExecStart=/usr/bin/python3 /opt/coresome/current/scripts/phase2a/monitor-control-plane.py
+TimeoutStartSec=30
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+MemoryMax=128M
+CPUQuota=10%
+ReadWritePaths=/var/lib/coresome/monitoring

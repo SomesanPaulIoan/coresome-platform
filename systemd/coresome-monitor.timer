@@ -1,0 +1,12 @@
+[Unit]
+Description=Run the Coresome infrastructure monitor every minute
+
+[Timer]
+OnBootSec=45s
+OnUnitActiveSec=60s
+AccuracySec=5s
+Persistent=false
+Unit=coresome-monitor.service
+
+[Install]
+WantedBy=timers.target
