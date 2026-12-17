@@ -34,10 +34,10 @@ app_root=${CORESOME_APP_ROOT:-/opt/coresome}
 config_root=${CORESOME_CONFIG_ROOT:-/etc/coresome}
 state_root=${CORESOME_STATE_ROOT:-/var/lib/coresome}
 database=${CORESOME_DATABASE:-${state_root}/control.db}
-agent_bind=${CORESOME_AGENT_BIND:-127.0.0.1}
+agent_bind=${CORESOME_AGENT_BIND:-127.0.0.2}
 agent_local_port=${CORESOME_AGENT_LOCAL_PORT:-29443}
 agent_tailnet_port=${CORESOME_AGENT_TAILNET_PORT:-9443}
-admin_bind=${CORESOME_ADMIN_BIND:-127.0.0.1}
+admin_bind=${CORESOME_ADMIN_BIND:-127.0.0.2}
 admin_port=${CORESOME_ADMIN_PORT:-29444}
 tailnet_ip=${CORESOME_TAILNET_IP:-100.119.169.43}
 external_url=${CORESOME_EXTERNAL_URL:-https://${tailnet_ip}:${agent_tailnet_port}}
@@ -49,12 +49,12 @@ future_domain=${CORESOME_FUTURE_DOMAIN:-}
   echo "database must stay inside ${state_root}" >&2
   exit 1
 }
-[[ ${agent_bind} == "127.0.0.1" || ${agent_bind} == "::1" ]] || {
-  echo "agent listener must bind loopback; Tailscale Serve provides tailnet ingress" >&2
+[[ ${agent_bind} =~ ^127\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}$ ]] || {
+  echo "agent listener must bind explicit loopback; Tailscale Serve provides tailnet ingress" >&2
   exit 1
 }
-[[ ${admin_bind} == "127.0.0.1" || ${admin_bind} == "::1" ]] || {
-  echo "admin listener must bind loopback" >&2
+[[ ${admin_bind} =~ ^127\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}$ ]] || {
+  echo "admin listener must bind explicit loopback" >&2
   exit 1
 }
 for port in "${agent_local_port}" "${agent_tailnet_port}" "${admin_port}"; do
@@ -119,7 +119,7 @@ cat > "${config_root}/pki/server.ext" <<EOF
 basicConstraints=critical,CA:FALSE
 keyUsage=critical,digitalSignature,keyEncipherment
 extendedKeyUsage=serverAuth
-subjectAltName=IP:${tailnet_ip},IP:127.0.0.1,DNS:localhost
+subjectAltName=IP:${tailnet_ip},IP:127.0.0.1,IP:127.0.0.2,DNS:localhost
 EOF
 openssl x509 -req -in "${config_root}/pki/server.csr" \
   -CA "${config_root}/pki/ca.crt" -CAkey "${config_root}/pki/ca.key" \
