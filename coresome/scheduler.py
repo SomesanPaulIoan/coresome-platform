@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import math
 import secrets
 import sqlite3
 import time
@@ -45,6 +46,20 @@ class Scheduler:
         self.database = database
         self.config = config
 
+    @staticmethod
+    def _topology_order(row: sqlite3.Row) -> tuple[Any, ...]:
+        try:
+            topology = json.loads(row["topology_json"] or "{}")
+        except (IndexError, KeyError, json.JSONDecodeError):
+            topology = {}
+        numa = topology.get("numa_node")
+        return (
+            numa if isinstance(numa, int) else 9999,
+            str(topology.get("pcie_root_port") or ""),
+            str(topology.get("pcie_parent") or ""),
+            row["gpu_uuid"],
+        )
+
     def normalize_request(
         self, payload: dict[str, Any], idempotency_key: str | None = None
     ) -> dict[str, Any]:
@@ -68,13 +83,19 @@ class Scheduler:
                 raise SchedulingError("gpu_uuids length must equal gpu_count")
         vcpus = int(payload.get("vcpus", gpu_count * 4))
         memory_mb = int(payload.get("memory_mb", gpu_count * 8192))
-        disk_gb = int(payload.get("disk_gb", gpu_count * 40))
+        storage_gb_value = payload.get("storage_gb", payload.get("disk_gb", gpu_count * 40))
+        try:
+            storage_gb = float(storage_gb_value)
+        except (TypeError, ValueError) as error:
+            raise SchedulingError("storage_gb must be numeric") from error
         if not (1 <= vcpus <= 256):
             raise SchedulingError("vcpus must be between 1 and 256")
         if not (512 <= memory_mb <= 1_048_576):
             raise SchedulingError("memory_mb must be between 512 and 1048576")
-        if not (5 <= disk_gb <= 8192):
-            raise SchedulingError("disk_gb must be between 5 and 8192")
+        if not (5 <= storage_gb <= 8192):
+            raise SchedulingError("storage_gb must be between 5 and 8192")
+        storage_bytes = int(math.ceil(storage_gb * 1024**3))
+        disk_gb = int(math.ceil(storage_gb))
         ssh_key = validate_ssh_public_key(str(payload.get("ssh_public_key") or ""))
         env = validate_env(payload.get("env"))
         key = (
@@ -93,6 +114,8 @@ class Scheduler:
             "vcpus": vcpus,
             "memory_mb": memory_mb,
             "disk_gb": disk_gb,
+            "storage_gb": storage_gb,
+            "storage_bytes": storage_bytes,
             "ssh_public_key": ssh_key,
             "env": env,
             "preferred_host": payload.get("preferred_host"),
@@ -126,9 +149,9 @@ class Scheduler:
                     """
                     INSERT INTO allocations(
                         id, instance_id, host_id, requested_gpu_count,
-                        vcpus, memory_mb, disk_gb, image, status,
+                        vcpus, memory_mb, disk_gb, storage_bytes, image, status,
                         fence_token, idempotency_key, created_at
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'RESERVED', ?, ?, ?)
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'RESERVED', ?, ?, ?)
                     """,
                     (
                         allocation_id,
@@ -138,6 +161,7 @@ class Scheduler:
                         request["vcpus"],
                         request["memory_mb"],
                         request["disk_gb"],
+                        request["storage_bytes"],
                         request["image"],
                         fence_token,
                         request["idempotency_key"],
@@ -148,10 +172,10 @@ class Scheduler:
                     """
                     INSERT INTO instances(
                         id, allocation_id, owner, name, host_id, image,
-                        gpu_count, vcpus, memory_mb, disk_gb,
+                        gpu_count, vcpus, memory_mb, disk_gb, storage_bytes,
                         ssh_public_key, env_json, status, status_reason,
                         created_at, updated_at
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
                               'PROVISIONING', 'waiting_for_gpu_release', ?, ?)
                     """,
                     (
@@ -165,6 +189,7 @@ class Scheduler:
                         request["vcpus"],
                         request["memory_mb"],
                         request["disk_gb"],
+                        request["storage_bytes"],
                         request["ssh_public_key"],
                         json.dumps(request["env"], sort_keys=True),
                         now,
@@ -249,6 +274,9 @@ class Scheduler:
                         "allocation_id": allocation_id,
                         "gpu_uuids": list(placement.gpu_uuids),
                         "mixed_models": placement.mixed_models,
+                        "storage_bytes": request["storage_bytes"],
+                        "vcpus": request["vcpus"],
+                        "memory_mb": request["memory_mb"],
                     },
                 )
             return self.get_instance(instance_id)
@@ -260,7 +288,7 @@ class Scheduler:
     ) -> tuple[int, int, int, int]:
         rows = connection.execute(
             """
-            SELECT vcpus, memory_mb, disk_gb
+            SELECT vcpus, memory_mb, disk_gb, storage_bytes, status
             FROM instances
             WHERE host_id = ? AND status IN (
                 'PROVISIONING', 'READY', 'STOPPING', 'STOPPED',
@@ -272,9 +300,32 @@ class Scheduler:
         return (
             sum(int(row["vcpus"]) for row in rows),
             sum(int(row["memory_mb"]) for row in rows),
-            sum(int(row["disk_gb"]) for row in rows),
+            sum(
+                int(row["storage_bytes"] or int(row["disk_gb"]) * 1024**3)
+                for row in rows
+            ),
             len(rows),
         )
+
+    def _remaining_qualified_gpus(
+        self, connection: sqlite3.Connection, host_id: str
+    ) -> int:
+        row = connection.execute(
+            """
+            SELECT COUNT(*) AS count
+            FROM gpus g
+            LEFT JOIN gpu_claims c ON c.gpu_uuid = g.gpu_uuid
+            JOIN hosts h ON h.host_id = g.host_id
+            WHERE g.host_id = ?
+              AND h.status = 'ONLINE'
+              AND g.commercial_qualified = 1
+              AND g.health_status IN ('ok', 'warning', 'unknown')
+              AND g.state IN ('AVAILABLE', 'MINING')
+              AND c.gpu_uuid IS NULL
+            """,
+            (host_id,),
+        ).fetchone()
+        return int(row["count"] or 0)
 
     def _host_fits(
         self,
@@ -287,11 +338,53 @@ class Scheduler:
         )
         free_cpu = int(host["usable_vcpus"] or 0) - used_cpu
         free_mem = int(host["usable_memory_mb"] or 0) - used_mem
-        free_disk = float(host["disk_free_gb"] or 0) - used_disk
+        uncommitted = int(host["storage_uncommitted_bytes"] or 0)
+        if uncommitted == 0:
+            uncommitted = int(float(host["disk_free_gb"] or 0) * 1024**3)
+        agent_reserved = int(host["storage_customer_reserved_bytes"] or 0)
+        unmaterialized_reserved = max(0, used_disk - agent_reserved)
+        free_storage = max(0, uncommitted - unmaterialized_reserved)
+        remaining_gpus = self._remaining_qualified_gpus(
+            connection, host["host_id"]
+        )
+        requested_gpus = int(request["gpu_count"])
+        if requested_gpus > remaining_gpus:
+            return False
+        policy = self.config.get("resource_fairness") or {}
+        proportional = bool(policy.get("gpu_proportional", True))
+        if proportional and remaining_gpus > 0:
+            fraction = min(
+                1.0, max(0.1, float(policy.get("max_share_fraction", 1.0)))
+            )
+            cpu_cap = int(
+                free_cpu
+                * requested_gpus
+                / remaining_gpus
+                * fraction
+            )
+            memory_cap = int(
+                free_mem
+                * requested_gpus
+                / remaining_gpus
+                * fraction
+            )
+            storage_cap = int(
+                free_storage
+                * requested_gpus
+                / remaining_gpus
+                * fraction
+            )
+        else:
+            cpu_cap = free_cpu
+            memory_cap = free_mem
+            storage_cap = free_storage
         return (
-            free_cpu >= request["vcpus"]
-            and free_mem >= request["memory_mb"]
-            and free_disk >= request["disk_gb"]
+            request["vcpus"] <= free_cpu
+            and request["vcpus"] <= cpu_cap
+            and request["memory_mb"] <= free_mem
+            and request["memory_mb"] <= memory_cap
+            and request["storage_bytes"] <= free_storage
+            and request["storage_bytes"] <= storage_cap
         )
 
     def _available_gpu_rows(
@@ -320,7 +413,9 @@ class Scheduler:
             f"""
             SELECT g.gpu_uuid, g.host_id, g.model, g.vram_mb,
                    h.name AS host_name, h.location, h.usable_vcpus,
-                   h.usable_memory_mb, h.disk_free_gb
+                   h.usable_memory_mb, h.disk_free_gb,
+                   h.storage_uncommitted_bytes,
+                   h.storage_customer_reserved_bytes, g.topology_json
             FROM gpus g
             JOIN hosts h ON h.host_id = g.host_id
             LEFT JOIN gpu_claims c ON c.gpu_uuid = g.gpu_uuid
@@ -377,7 +472,8 @@ class Scheduler:
             if not self._host_fits(connection, host, request):
                 continue
             leftover = len(gpus) - request["gpu_count"]
-            chosen = gpus[: request["gpu_count"]]
+            ordered = sorted(gpus, key=self._topology_order)
+            chosen = ordered[: request["gpu_count"]]
             score = (
                 leftover,
                 load,
@@ -416,7 +512,8 @@ class Scheduler:
             if not self._host_fits(connection, host, request):
                 continue
             _, _, _, load = self._host_usage(connection, host_id)
-            chosen = gpus[: request["gpu_count"]]
+            ordered = sorted(gpus, key=self._topology_order)
+            chosen = ordered[: request["gpu_count"]]
             score = (
                 len(gpus) - request["gpu_count"],
                 load,
@@ -505,9 +602,12 @@ class Scheduler:
             raise SchedulingError(f"unknown instance: {instance_id}")
         gpus = connection.execute(
             """
-            SELECT gpu_uuid, host_id, model, vram_mb
-            FROM instance_gpus WHERE instance_id = ?
-            ORDER BY gpu_uuid
+            SELECT ig.gpu_uuid, ig.host_id, ig.model, ig.vram_mb,
+                   g.topology_json
+            FROM instance_gpus ig
+            JOIN gpus g ON g.gpu_uuid = ig.gpu_uuid
+            WHERE ig.instance_id = ?
+            ORDER BY ig.gpu_uuid
             """,
             (instance_id,),
         ).fetchall()
@@ -536,10 +636,21 @@ class Scheduler:
             "host_id": row["host_id"],
             "image": row["image"],
             "gpu_count": row["gpu_count"],
-            "gpus": [dict(gpu) for gpu in gpus],
+            "gpus": [
+                {
+                    "gpu_uuid": gpu["gpu_uuid"],
+                    "host_id": gpu["host_id"],
+                    "model": gpu["model"],
+                    "vram_mb": gpu["vram_mb"],
+                    "topology": json.loads(gpu["topology_json"] or "{}"),
+                }
+                for gpu in gpus
+            ],
             "vcpus": row["vcpus"],
             "memory_mb": row["memory_mb"],
             "disk_gb": row["disk_gb"],
+            "storage_bytes": row["storage_bytes"],
+            "storage_gb": row["storage_bytes"] / 1024**3,
             "status": row["status"],
             "status_reason": row["status_reason"],
             "ssh": {

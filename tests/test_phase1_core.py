@@ -28,6 +28,11 @@ class CoreFixture:
             "host_vcpu_reserve": 4,
             "host_memory_reserve_mb": 8192,
             "host_disk_reserve_gb": 50,
+            "storage_infrastructure_reserve_gb": 50,
+            "resource_fairness": {
+                "gpu_proportional": True,
+                "max_share_fraction": 1.0,
+            },
             "quarantined_gpu_uuids": quarantine or {},
         }
         self.database = Database(
@@ -327,6 +332,139 @@ class SchedulerAndLifecycleTests(unittest.TestCase):
             self.request(vcpus=4, memory_mb=200000, disk_gb=10)
         with self.assertRaises(NoCapacityError):
             self.request(vcpus=4, memory_mb=8192, disk_gb=5000)
+
+    def test_storage_fair_share_matches_150_300_450_example(self) -> None:
+        for requested_gpus, accepted_gb, rejected_gb in (
+            (1, 150, 151),
+            (2, 300, 301),
+            (3, 450, 451),
+        ):
+            for storage_gb, should_succeed in (
+                (accepted_gb, True),
+                (rejected_gb, False),
+            ):
+                fixture = CoreFixture()
+                try:
+                    fixture.add_host(
+                        "rig-storage", "5a5a1111", 3
+                    )
+                    # 500 GiB physical free minus 50 GiB infrastructure
+                    # reserve leaves 450 GiB for three GPU fair shares.
+                    fixture.core.heartbeat(
+                        "rig-storage",
+                        {
+                            "hostname": "rig-storage",
+                            "agent_version": "test",
+                            "cpu_threads": 48,
+                            "memory_total_mb": 128000,
+                            "disk_total_gb": 2000,
+                            "disk_free_gb": 500,
+                            "network": {"tailscale_ip": "100.64.0.2"},
+                            "instances": [],
+                            "gpus": [
+                                {
+                                    "uuid": gpu["uuid"],
+                                    "alias": gpu["alias"],
+                                    "pci_bus_id": gpu["pci_bus_id"],
+                                    "model": gpu["model"],
+                                    "vram_mb": gpu["vram_mb"],
+                                    "health": {"status": "ok"},
+                                    "mining_enabled": True,
+                                    "mining_active": True,
+                                }
+                                for gpu in fixture.core.overview()["gpus"]
+                            ],
+                        },
+                    )
+                    payload = {
+                        "name": f"storage-{requested_gpus}-{storage_gb}",
+                        "image": "coresome/cuda-ubuntu:phase1",
+                        "gpu_count": requested_gpus,
+                        "storage_gb": storage_gb,
+                        "vcpus": requested_gpus * 2,
+                        "memory_mb": requested_gpus * 2048,
+                        "ssh_public_key": SSH_KEY,
+                    }
+                    if should_succeed:
+                        instance = fixture.core.scheduler.create_instance(payload)
+                        self.assertEqual(
+                            instance["storage_bytes"],
+                            storage_gb * 1024**3,
+                        )
+                    else:
+                        with self.assertRaises(NoCapacityError):
+                            fixture.core.scheduler.create_instance(payload)
+                finally:
+                    fixture.close()
+
+    def test_cpu_and_ram_follow_same_proportional_fairness(self) -> None:
+        self.fixture.add_host("rig-compute", "6b6b1111", 3)
+        with self.assertRaises(NoCapacityError):
+            self.request(
+                gpu_count=1,
+                vcpus=15,
+                memory_mb=2048,
+                storage_gb=10,
+            )
+        accepted = self.request(
+            gpu_count=1,
+            vcpus=14,
+            memory_mb=2048,
+            storage_gb=10,
+        )
+        self.assertEqual(accepted["vcpus"], 14)
+
+    def test_shared_iommu_group_is_topology_not_disqualification(self) -> None:
+        uuids = self.fixture.add_host("rig-shared", "7c7c1111", 2)
+        gpus = self.fixture.core.overview()["gpus"]
+        payload_gpus = []
+        for gpu in gpus:
+            payload_gpus.append(
+                {
+                    "uuid": gpu["uuid"],
+                    "alias": gpu["alias"],
+                    "pci_bus_id": gpu["pci_bus_id"],
+                    "model": gpu["model"],
+                    "vram_mb": gpu["vram_mb"],
+                    "health": {"status": "ok"},
+                    "mining_enabled": True,
+                    "mining_active": True,
+                    "topology": {
+                        "bdf": gpu["pci_bus_id"],
+                        "numa_node": 0,
+                        "pcie_parent": "0000:40:03.1",
+                        "pcie_root_port": "0000:40:01.1",
+                        "iommu_group": 42,
+                        "shares_pcie_parent_with_gpus": True,
+                        "shares_iommu_group_with_gpus": True,
+                    },
+                }
+            )
+        self.fixture.core.heartbeat(
+            "rig-shared",
+            {
+                "hostname": "rig-shared",
+                "agent_version": "test",
+                "cpu_threads": 48,
+                "memory_total_mb": 128000,
+                "disk_total_gb": 2000,
+                "disk_free_gb": 1800,
+                "network": {"tailscale_ip": "100.64.0.7"},
+                "instances": [],
+                "gpus": payload_gpus,
+                "topology": {
+                    "shared_iommu_groups": ["42"],
+                    "shared_pcie_parents": ["0000:40:03.1"],
+                },
+            },
+        )
+        overview = self.fixture.core.overview()
+        self.assertTrue(
+            all(gpu["topology"]["iommu_group"] == 42 for gpu in overview["gpus"])
+        )
+        self.assertTrue(all(gpu["commercial_qualified"] for gpu in overview["gpus"]))
+        instance = self.request(gpu_count=2, vcpus=4, memory_mb=4096, storage_gb=20)
+        self.assertEqual(len(instance["gpus"]), 2)
 
     def test_provisioning_failure_has_no_billable_usage(self) -> None:
         self.fixture.add_host("rig-fail", "ffff1111", 1)

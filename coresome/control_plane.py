@@ -347,7 +347,8 @@ class AdminHandler(BaseHandler):
             rows = connection.execute(
                 """
                 SELECT collected_at, container_state, running, cpu_percent,
-                       memory_mb, disk_used_gb, pids, detail_json
+                       memory_mb, disk_used_gb, storage_used_bytes,
+                       pids, detail_json
                 FROM instance_metrics
                 WHERE instance_id = ?
                 ORDER BY id DESC LIMIT 200
@@ -399,6 +400,7 @@ class AdminHandler(BaseHandler):
                         "vcpus": row["vcpus"],
                         "memory_mb": row["memory_mb"],
                         "disk_gb": row["disk_gb"],
+                        "storage_bytes": row["storage_bytes"],
                         "reason": row["reason"],
                     }
                 )

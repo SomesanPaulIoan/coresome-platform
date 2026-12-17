@@ -13,6 +13,7 @@ from typing import Any
 
 from .common import redact, run, utc_now
 from .state import AgentState
+from .storage import LocalEncryptedStorage, StorageError
 
 
 class WorkloadError(RuntimeError):
@@ -36,6 +37,30 @@ exec /usr/sbin/sshd -D -e \\
 """
 
 MINER_CONTAINER_RE = re.compile(r"^coresome-pearl-")
+SIZE_RE = re.compile(r"^([0-9.]+)([kKMGTP]?i?B|B)$")
+
+
+def _size_to_bytes(value: str) -> int:
+    match = SIZE_RE.fullmatch(value.strip().split()[0])
+    if not match:
+        return 0
+    amount = float(match.group(1))
+    unit = match.group(2)
+    factors = {
+        "B": 1,
+        "kB": 1000,
+        "KB": 1000,
+        "KiB": 1024,
+        "MB": 1000**2,
+        "MiB": 1024**2,
+        "GB": 1000**3,
+        "GiB": 1024**3,
+        "TB": 1000**4,
+        "TiB": 1024**4,
+        "PB": 1000**5,
+        "PiB": 1024**5,
+    }
+    return int(amount * factors.get(unit, 1))
 
 
 class InstancesManager:
@@ -59,6 +84,7 @@ class InstancesManager:
         self.port_max = int(config.get("instance_port_max", 22999))
         self.instances_dir.mkdir(parents=True, exist_ok=True)
         os.chmod(self.instances_dir, 0o700)
+        self.storage = LocalEncryptedStorage(self.instances_dir)
 
     def _cmd(
         self,
@@ -86,9 +112,6 @@ class InstancesManager:
 
     def _container_name(self, instance_id: str) -> str:
         return f"coresome-instance-{instance_id.removeprefix('inst-')[:16]}"
-
-    def _mapper_name(self, instance_id: str) -> str:
-        return f"coresome-{instance_id.removeprefix('inst-')[:12]}"
 
     def _running_containers(self) -> dict[str, str]:
         output = self._docker(
@@ -352,89 +375,6 @@ class InstancesManager:
                     continue
         raise WorkloadError("no free instance SSH port in configured range")
 
-    def _workspace_paths(
-        self, instance_id: str, allocation_id: str
-    ) -> dict[str, str]:
-        instance_dir = self.instances_dir / instance_id
-        if instance_dir.parent != self.instances_dir:
-            raise WorkloadError("invalid instance directory")
-        return {
-            "instance_dir": str(instance_dir),
-            "runtime_dir": str(instance_dir / "runtime"),
-            "workspace_image": str(instance_dir / "workspace.img"),
-            "workspace_key": str(instance_dir / "workspace.key"),
-            "workspace_mount": str(instance_dir / "workspace"),
-            "mapper": self._mapper_name(instance_id),
-        }
-
-    def _prepare_workspace(
-        self, allocation_id: str, paths: dict[str, str], disk_gb: int
-    ) -> None:
-        instance_dir = Path(paths["instance_dir"])
-        instance_dir.mkdir(mode=0o700, parents=False, exist_ok=True)
-        os.chmod(instance_dir, 0o700)
-        image = Path(paths["workspace_image"])
-        key = Path(paths["workspace_key"])
-        mount = Path(paths["workspace_mount"])
-        mapper = paths["mapper"]
-        if mount.is_mount():
-            return
-        if not image.exists():
-            self._cmd(
-                ["fallocate", "-l", f"{disk_gb}G", str(image)],
-                timeout=120,
-            )
-            os.chmod(image, 0o600)
-            key.write_bytes(os.urandom(64))
-            os.chmod(key, 0o600)
-            self._cmd(
-                [
-                    "cryptsetup",
-                    "luksFormat",
-                    "--batch-mode",
-                    "--type",
-                    "luks2",
-                    "--key-file",
-                    str(key),
-                    str(image),
-                ],
-                timeout=120,
-            )
-        status = self._cmd(
-            ["cryptsetup", "status", mapper],
-            timeout=20,
-            check=False,
-        )
-        if status.returncode != 0:
-            self._cmd(
-                [
-                    "cryptsetup",
-                    "open",
-                    "--type",
-                    "luks2",
-                    "--key-file",
-                    str(key),
-                    str(image),
-                    mapper,
-                ],
-                timeout=60,
-            )
-        device = f"/dev/mapper/{mapper}"
-        fs_type = self._cmd(
-            ["blkid", "-o", "value", "-s", "TYPE", device],
-            timeout=30,
-            check=False,
-        ).stdout.strip()
-        if fs_type != "ext4":
-            self._cmd(
-                ["mkfs.ext4", "-q", "-F", "-m", "0", device], timeout=120
-            )
-        mount.mkdir(mode=0o700, exist_ok=True)
-        self._cmd(
-            ["mount", "-o", "nosuid,nodev", device, str(mount)],
-            timeout=60,
-        )
-
     def _prepare_runtime(
         self, paths: dict[str, str], ssh_public_key: str
     ) -> None:
@@ -494,15 +434,17 @@ class InstancesManager:
             f"{spec['memory_mb']}m",
             "--memory-swap",
             f"{spec['memory_mb']}m",
+            "--shm-size",
+            f"{min(2048, max(256, len(spec['gpu_uuids']) * 512))}m",
             "--pids-limit",
             "512",
             "--ulimit",
             "nofile=65536:65536",
             "--read-only",
             "--tmpfs",
-            "/tmp:rw,size=512m,mode=1777",
+            "/tmp:rw,size=64m,mode=1777",
             "--tmpfs",
-            "/run:rw,size=64m,mode=755",
+            "/run:rw,size=16m,mode=755",
             "--mount",
             f"type=bind,src={paths['runtime_dir']},dst=/run/coresome,readonly",
             "--mount",
@@ -531,7 +473,7 @@ class InstancesManager:
                 "--security-opt",
                 "no-new-privileges=true",
                 "--restart",
-                "unless-stopped",
+                "no",
                 "--log-driver",
                 "local",
                 "--log-opt",
@@ -666,7 +608,7 @@ class InstancesManager:
             )
         image_time = time.monotonic() - image_started
 
-        paths = record.get("paths") or self._workspace_paths(
+        paths = record.get("paths") or self.storage.paths(
             instance_id, allocation_id
         )
         port = int(record.get("ssh_port") or self._choose_port())
@@ -678,7 +620,8 @@ class InstancesManager:
             "gpu_uuids": gpu_uuids,
             "vcpus": int(payload["vcpus"]),
             "memory_mb": int(payload["memory_mb"]),
-            "disk_gb": int(payload["disk_gb"]),
+            "disk_gb": int(payload.get("storage_gb", payload.get("disk_gb", 40))),
+            "storage_bytes": int(payload["storage_bytes"]),
             "ssh_public_key": payload["ssh_public_key"],
             "env": payload.get("env") or {},
             "paths": paths,
@@ -695,13 +638,25 @@ class InstancesManager:
         self.state.put_allocation(allocation_id, record)
 
         workspace_started = time.monotonic()
-        try:
-            self._prepare_workspace(
-                allocation_id, paths, int(payload["disk_gb"])
-            )
-            self._prepare_runtime(paths, payload["ssh_public_key"])
-        except Exception:
-            raise
+        attachment = self.storage.prepare(
+            instance_id,
+            allocation_id,
+            int(payload["storage_bytes"]),
+        )
+        storage_record = self.storage.as_record(attachment)
+        paths = {
+            "instance_dir": attachment.instance_dir,
+            "runtime_dir": attachment.runtime_dir,
+            "workspace_mount": attachment.mount_path,
+            "workspace_image": attachment.backend_state["workspace_image"],
+            "workspace_key": attachment.backend_state["workspace_key"],
+            "mapper": attachment.backend_state["mapper"],
+        }
+        record["storage"] = storage_record
+        record["paths"] = paths
+        record["provision_spec"]["paths"] = paths
+        self.state.put_allocation(allocation_id, record)
+        self._prepare_runtime(paths, payload["ssh_public_key"])
         workspace_time = time.monotonic() - workspace_started
 
         create_started = time.monotonic()
@@ -841,31 +796,14 @@ class InstancesManager:
         )
         if self._inspect_container(container):
             self._docker("rm", "-f", container, timeout=60)
-        paths = record.get("paths") or self._workspace_paths(
-            record["instance_id"], record["allocation_id"]
-        )
-        mount = Path(paths["workspace_mount"])
-        mapper = paths["mapper"]
-        if mount.is_mount():
-            self._cmd(["umount", str(mount)], timeout=60)
-        status = self._cmd(
-            ["cryptsetup", "status", mapper],
-            timeout=20,
-            check=False,
-        )
-        if status.returncode == 0:
-            self._cmd(["cryptsetup", "close", mapper], timeout=60)
-        key = Path(paths["workspace_key"])
-        if key.exists():
-            self._cmd(["shred", "-u", str(key)], timeout=30, check=False)
-        image = Path(paths["workspace_image"])
-        if image.exists():
-            image.unlink()
-        instance_dir = Path(paths["instance_dir"])
-        if instance_dir.exists():
-            if instance_dir.parent != self.instances_dir:
-                raise WorkloadError("refusing to remove unexpected directory")
-            shutil.rmtree(instance_dir)
+        attachment = record.get("storage")
+        if attachment:
+            self.storage.remove(attachment)
+        else:
+            paths = record.get("paths") or self.storage.paths(
+                record["instance_id"], record["allocation_id"]
+            )
+            self.storage.remove({"backend_state": paths})
 
     def _start_mining_independent(
         self, gpu_uuids: list[str]
@@ -999,6 +937,32 @@ class InstancesManager:
                     self.state.remove_allocation(allocation_id)
                     self._start_mining_independent(record["gpu_uuids"])
                     continue
+                if record.get("storage") or (
+                    record.get("provision_spec") or {}
+                ).get("storage_bytes"):
+                    spec = record.get("provision_spec") or {}
+                    capacity = int(
+                        spec.get("storage_bytes")
+                        or record.get("storage_bytes")
+                        or (record.get("storage") or {}).get(
+                            "capacity_bytes", 0
+                        )
+                    )
+                    attachment = self.storage.prepare(
+                        record["instance_id"],
+                        allocation_id,
+                        capacity,
+                    )
+                    record["storage"] = self.storage.as_record(attachment)
+                    record["paths"] = {
+                        **((record.get("paths") or {})),
+                        "instance_dir": attachment.instance_dir,
+                        "runtime_dir": attachment.runtime_dir,
+                        "workspace_mount": attachment.mount_path,
+                    }
+                    if record.get("provision_spec"):
+                        record["provision_spec"]["paths"] = record["paths"]
+                    self.state.put_allocation(allocation_id, record)
                 inspect = self._inspect_container(container)
                 if desired == "STOPPED":
                     if inspect and inspect.get("State", {}).get("Running"):
@@ -1027,6 +991,48 @@ class InstancesManager:
                             "error": "allocation has no container or provision_spec",
                         }
                     )
+            except Exception as error:
+                report["errors"].append(
+                    {"allocation_id": allocation_id, "error": str(error)}
+                )
+        return report
+
+    def reconcile_running_containers(self) -> dict[str, Any]:
+        report: dict[str, Any] = {"restarted": [], "errors": []}
+        snapshot = self.state.snapshot()
+        for allocation_id, record in snapshot["allocations"].items():
+            if record.get("desired_state") != "RUNNING":
+                continue
+            container = record.get("container_name")
+            if not container:
+                continue
+            try:
+                inspect = self._inspect_container(container)
+                if inspect and inspect.get("State", {}).get("Running"):
+                    continue
+                storage_record = record.get("storage")
+                if storage_record:
+                    mount = Path(storage_record["mount_path"])
+                    if not mount.is_mount():
+                        attachment = self.storage.prepare(
+                            record["instance_id"],
+                            allocation_id,
+                            int(storage_record["capacity_bytes"]),
+                        )
+                        record["storage"] = self.storage.as_record(attachment)
+                        record["paths"]["workspace_mount"] = attachment.mount_path
+                        self.state.put_allocation(allocation_id, record)
+                if inspect:
+                    self._docker("start", container, timeout=30)
+                elif record.get("provision_spec"):
+                    spec = record["provision_spec"]
+                    args = self._container_run_args(
+                        spec, container, int(record["ssh_port"])
+                    )
+                    self._docker(*args[1:], timeout=180)
+                else:
+                    continue
+                report["restarted"].append(allocation_id)
             except Exception as error:
                 report["errors"].append(
                     {"allocation_id": allocation_id, "error": str(error)}
@@ -1081,13 +1087,11 @@ class InstancesManager:
                         if factor:
                             memory_mb = amount * factor
                     pids = int(parts[2] or 0)
-            disk_used_gb = None
-            mount = (record.get("paths") or {}).get("workspace_mount")
-            if mount and Path(mount).is_mount():
-                stats = os.statvfs(mount)
-                disk_used_gb = (
-                    stats.f_blocks - stats.f_bfree
-                ) * stats.f_frsize / 1024**3
+            storage_used_bytes = (
+                self.storage.usage_bytes(record["storage"])
+                if record.get("storage")
+                else 0
+            )
             metrics.append(
                 {
                     "instance_id": record["instance_id"],
@@ -1097,9 +1101,112 @@ class InstancesManager:
                     "running": running,
                     "cpu_percent": cpu_percent,
                     "memory_mb": memory_mb,
-                    "disk_used_gb": disk_used_gb,
+                    "disk_used_gb": storage_used_bytes / 1024**3,
+                    "storage_used_bytes": storage_used_bytes,
                     "pids": pids,
                 }
             )
         return metrics
+
+    def docker_storage_usage(self) -> dict[str, int]:
+        result = self._docker(
+            "system",
+            "df",
+            "--format",
+            "{{json .}}",
+            check=False,
+            timeout=30,
+        )
+        values = {
+            "images_bytes": 0,
+            "containers_bytes": 0,
+            "volumes_bytes": 0,
+            "build_cache_bytes": 0,
+        }
+        for line in result.stdout.splitlines():
+            try:
+                row = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            kind = str(row.get("Type") or "").lower()
+            size = _size_to_bytes(str(row.get("Size") or "0B"))
+            if kind == "images":
+                values["images_bytes"] = size
+            elif kind == "containers":
+                values["containers_bytes"] = size
+            elif kind == "local volumes":
+                values["volumes_bytes"] = size
+            elif kind == "build cache":
+                values["build_cache_bytes"] = size
+        docker_root = Path(
+            self.config.get("docker_root", "/var/lib/docker")
+        )
+        try:
+            stats = os.statvfs(docker_root)
+            values["docker_filesystem_used_bytes"] = max(
+                0, (stats.f_blocks - stats.f_bfree) * stats.f_frsize
+            )
+        except OSError:
+            values["docker_filesystem_used_bytes"] = 0
+        try:
+            backing = Path(
+                self.config.get(
+                    "docker_loop_file", "/var/lib/docker-loop.xfs"
+                )
+            ).stat()
+            values["docker_backing_physical_bytes"] = (
+                backing.st_blocks * 512
+            )
+        except OSError:
+            values["docker_backing_physical_bytes"] = 0
+        return values
+
+    def storage_inventory(
+        self, total_bytes: int, available_bytes: int
+    ) -> dict[str, int | float]:
+        snapshot = self.state.snapshot()
+        reserved_bytes = 0
+        actual_bytes = 0
+        for record in snapshot["allocations"].values():
+            if record.get("desired_state") == "TERMINATED":
+                continue
+            spec = record.get("provision_spec") or {}
+            reserved_bytes += int(
+                spec.get("storage_bytes")
+                or record.get("storage_bytes")
+                or 0
+            )
+            if record.get("storage"):
+                actual_bytes += self.storage.usage_bytes(record["storage"])
+        docker = self.docker_storage_usage()
+        root_used = max(0, total_bytes - available_bytes)
+        infrastructure_used = max(
+            0,
+            root_used
+            - int(docker["docker_backing_physical_bytes"])
+            - reserved_bytes,
+        )
+        infra_reserve = int(
+            float(
+                self.config.get(
+                    "storage_infrastructure_reserve_gb", 50
+                )
+            )
+            * 1024**3
+        )
+        uncommitted = max(0, available_bytes - infra_reserve)
+        return {
+            "unit": "bytes",
+            "physical_total_bytes": total_bytes,
+            "physical_available_bytes": available_bytes,
+            "root_used_bytes": root_used,
+            "infrastructure_used_bytes": infrastructure_used,
+            "infrastructure_reserve_bytes": infra_reserve,
+            "customer_reserved_bytes": reserved_bytes,
+            "customer_actual_bytes": actual_bytes,
+            "unused_reserved_bytes": max(0, reserved_bytes - actual_bytes),
+            "remaining_uncommitted_bytes": uncommitted,
+            **docker,
+            "captured_at": utc_now(),
+        }
 

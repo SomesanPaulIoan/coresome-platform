@@ -102,6 +102,9 @@ def main() -> int:
         "ssh_ready_timeout_s": 45,
         "image_pull_timeout_s": 1800,
         "mining_recovery_timeout_s": 75,
+        "storage_infrastructure_reserve_gb": 50,
+        "docker_root": "/var/lib/docker",
+        "docker_loop_file": "/var/lib/docker-loop.xfs",
         "agent_version": __version__,
     }
     atomic_write_json(output / "config.json", config, mode=0o600)

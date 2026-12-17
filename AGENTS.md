@@ -45,10 +45,38 @@
   maintenance.
 - Keep the validated per-GPU power limits and inspect temperature, power, PCIe
   link state, VRAM, hashrate, and accepted shares before and after changes.
+- Native Linux Docker workloads must not be disqualified from commercial
+  qualification solely because GPUs share an IOMMU group or a bifurcated
+  physical PCIe slot. Record NUMA, PCIe ancestry, negotiated link state, and
+  IOMMU group as scheduler/security topology; preserve IOMMU grouping for any
+  future VM-based isolation decision.
 - Automated and live validation must explicitly prove that a four-GPU
   allocation on Rig 2 leaves its fifth mining container uninterrupted and that
   concurrent independent customers can run on the same physical host while all
   remaining unallocated GPU containers keep their original IDs.
+
+## Local storage architecture
+
+- Phase 1 compute instances use only local NVMe/SSD storage on the same host as
+  their GPUs. Do not depend on centralized NAS, cross-host volumes, or future
+  object storage for instance lifecycle correctness.
+- Use bytes as the authoritative internal storage unit. Reserve GPU count, CPU,
+  RAM, and storage together in one database transaction; never overcommit
+  physical capacity.
+- Apply a configurable fair-share policy proportionally to requested GPU count.
+  A single-GPU request must not consume storage, CPU, or RAM needed to preserve
+  allocatable capacity for the remaining qualified GPUs.
+- Enforce storage at the storage-backend/filesystem level per instance. The
+  writable container root is read-only; writable customer storage must have a
+  hard quota and be removed on permanent termination, while a temporary
+  container restart must preserve its files.
+- Keep host system files, Docker infrastructure, mining containers, and other
+  customers isolated from disk exhaustion. Report physical capacity, actual
+  availability, infrastructure/Docker usage, reservations, actual customer
+  consumption, unused reservations, and uncommitted commercial capacity.
+- Keep local encrypted storage behind a small storage-backend interface so
+  future network or object storage can be added without rewriting GPU
+  scheduling and instance lifecycle state.
 
 ## Change management
 

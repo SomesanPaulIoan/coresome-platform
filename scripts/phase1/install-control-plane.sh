@@ -86,6 +86,11 @@ cat > /etc/coresome-control-plane/config.json <<'EOF'
   "host_vcpu_reserve": 4,
   "host_memory_reserve_mb": 8192,
   "host_disk_reserve_gb": 50,
+  "storage_infrastructure_reserve_gb": 50,
+  "resource_fairness": {
+    "gpu_proportional": true,
+    "max_share_fraction": 1.0
+  },
   "quarantined_gpu_uuids": {
     "GPU-4d894d9b-859c-f833-0513-6f42e8c491be": "historical Remapped Rows uncorrectable counter=2; excluded from commercial qualification pending assessment"
   }

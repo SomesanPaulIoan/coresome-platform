@@ -9,6 +9,7 @@ RUN python3 -m pip install --upgrade pip \
       --index-url https://download.pytorch.org/whl/cu124
 
 COPY containers/pytorch/inference_bench.py /opt/coresome/inference_bench.py
+COPY containers/pytorch/distributed_bench.py /opt/coresome/distributed_bench.py
 
 WORKDIR /workspace
 

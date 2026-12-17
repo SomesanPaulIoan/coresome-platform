@@ -126,7 +126,13 @@ def build_parser() -> argparse.ArgumentParser:
     create.add_argument("--gpu-count", type=int, default=1)
     create.add_argument("--vcpus", type=int)
     create.add_argument("--memory-mb", type=int)
-    create.add_argument("--disk-gb", type=int)
+    create.add_argument(
+        "--storage-gb",
+        "--disk-gb",
+        dest="storage_gb",
+        type=float,
+        help="Local ephemeral storage reservation in GiB",
+    )
     create.add_argument("--ssh-key-file", required=True)
     create.add_argument("--preferred-host")
     create.add_argument("--location")
@@ -258,6 +264,7 @@ def main() -> int:
             "vcpus",
             "memory_mb",
             "disk_gb",
+            "storage_gb",
             "preferred_host",
             "location",
             "gpu_uuids",

@@ -185,12 +185,73 @@ class Orchestrator:
         cpu_threads = max(1, int(payload.get("cpu_threads") or 0))
         memory_total_mb = max(0, int(payload.get("memory_total_mb") or 0))
         disk_free_gb = max(0.0, float(payload.get("disk_free_gb") or 0))
+        storage = payload.get("storage") or {}
+        if not isinstance(storage, dict):
+            storage = {}
+        storage_total_bytes = int(
+            storage.get("physical_total_bytes")
+            or payload.get("disk_total_bytes")
+            or int(float(payload.get("disk_total_gb") or 0) * 1024**3)
+        )
+        storage_available_bytes = int(
+            storage.get("physical_available_bytes")
+            or payload.get("disk_available_bytes")
+            or int(float(payload.get("disk_free_gb") or 0) * 1024**3)
+        )
+        storage_root_used_bytes = int(
+            storage.get("root_used_bytes")
+            or max(0, storage_total_bytes - storage_available_bytes)
+        )
+        storage_docker_used_bytes = int(
+            storage.get("docker_filesystem_used_bytes") or 0
+        )
+        storage_docker_images_bytes = int(
+            storage.get("images_bytes") or 0
+        )
+        storage_docker_containers_bytes = int(
+            storage.get("containers_bytes") or 0
+        )
+        storage_docker_volumes_bytes = int(
+            storage.get("volumes_bytes") or 0
+        )
+        storage_docker_build_cache_bytes = int(
+            storage.get("build_cache_bytes") or 0
+        )
+        storage_docker_backing_bytes = int(
+            storage.get("docker_backing_physical_bytes") or 0
+        )
+        storage_infrastructure_used_bytes = int(
+            storage.get("infrastructure_used_bytes") or 0
+        )
+        storage_customer_reserved_bytes = int(
+            storage.get("customer_reserved_bytes") or 0
+        )
+        storage_customer_actual_bytes = int(
+            storage.get("customer_actual_bytes") or 0
+        )
+        storage_unused_reserved_bytes = int(
+            storage.get("unused_reserved_bytes") or 0
+        )
         reserve_cpu = int(self.config.get("host_vcpu_reserve", 4))
         reserve_mem = int(self.config.get("host_memory_reserve_mb", 8192))
-        reserve_disk = float(self.config.get("host_disk_reserve_gb", 50))
+        reserve_disk = float(
+            self.config.get(
+                "storage_infrastructure_reserve_gb",
+                self.config.get("host_disk_reserve_gb", 50),
+            )
+        )
+        storage_infrastructure_reserve_bytes = int(reserve_disk * 1024**3)
+        storage_uncommitted_bytes = int(
+            storage.get("remaining_uncommitted_bytes")
+            or max(
+                0,
+                storage_available_bytes
+                - storage_infrastructure_reserve_bytes,
+            )
+        )
         usable_vcpus = max(1, cpu_threads - reserve_cpu)
         usable_memory_mb = max(1024, memory_total_mb - reserve_mem)
-        usable_disk_gb = max(0.0, disk_free_gb - reserve_disk)
+        usable_disk_gb = max(0.0, storage_uncommitted_bytes / 1024**3)
         gpus = payload.get("gpus") or []
         if not isinstance(gpus, list):
             raise CoreError("heartbeat gpus must be a list")
@@ -216,7 +277,21 @@ class Orchestrator:
                         memory_total_mb = ?, disk_total_gb = ?, disk_free_gb = ?,
                         usable_vcpus = ?, usable_memory_mb = ?,
                         usable_disk_gb = ?, network_json = ?,
-                        metadata_json = ?, updated_at = ?
+                        metadata_json = ?, storage_total_bytes = ?,
+                        storage_available_bytes = ?, storage_root_used_bytes = ?,
+                        storage_docker_used_bytes = ?,
+                        storage_docker_images_bytes = ?,
+                        storage_docker_containers_bytes = ?,
+                        storage_docker_volumes_bytes = ?,
+                        storage_docker_build_cache_bytes = ?,
+                        storage_docker_backing_bytes = ?,
+                        storage_infrastructure_used_bytes = ?,
+                        storage_customer_reserved_bytes = ?,
+                        storage_customer_actual_bytes = ?,
+                        storage_unused_reserved_bytes = ?,
+                        storage_uncommitted_bytes = ?,
+                        storage_updated_at = ?, topology_json = ?,
+                        updated_at = ?
                     WHERE host_id = ?
                     """,
                     (
@@ -233,6 +308,22 @@ class Orchestrator:
                         usable_disk_gb,
                         json.dumps(payload.get("network") or {}, sort_keys=True),
                         json.dumps(payload.get("metadata") or {}, sort_keys=True),
+                        storage_total_bytes,
+                        storage_available_bytes,
+                        storage_root_used_bytes,
+                        storage_docker_used_bytes,
+                        storage_docker_images_bytes,
+                        storage_docker_containers_bytes,
+                        storage_docker_volumes_bytes,
+                        storage_docker_build_cache_bytes,
+                        storage_docker_backing_bytes,
+                        storage_infrastructure_used_bytes,
+                        storage_customer_reserved_bytes,
+                        storage_customer_actual_bytes,
+                        storage_unused_reserved_bytes,
+                        storage_uncommitted_bytes,
+                        now,
+                        json.dumps(payload.get("topology") or {}, sort_keys=True),
                         now,
                         host_id,
                     ),
@@ -331,6 +422,9 @@ class Orchestrator:
             "pcie_gen_max": gpu.get("pcie_gen_max"),
             "pcie_width_current": gpu.get("pcie_width_current"),
             "pcie_width_max": gpu.get("pcie_width_max"),
+            "topology_json": json.dumps(
+                gpu.get("topology") or {}, sort_keys=True
+            ),
             "health_status": health_status,
             "health_detail": (
                 quarantine[gpu_uuid] if is_quarantined else health_detail
@@ -363,10 +457,10 @@ class Orchestrator:
                     pcie_gen_current, pcie_gen_max, pcie_width_current,
                     pcie_width_max, health_status, health_detail,
                     commercial_qualified, qualification_reason,
-                    last_seen, created_at, updated_at
+                    topology_json, last_seen, created_at, updated_at
                 ) VALUES (
                     ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
-                    ?, ?, ?, ?, ?, ?, ?, ?
+                    ?, ?, ?, ?, ?, ?, ?, ?, ?
                 )
                 """,
                 (
@@ -395,6 +489,7 @@ class Orchestrator:
                     common_values["health_detail"],
                     commercial_qualified,
                     qualification_reason,
+                    common_values["topology_json"],
                     common_values["last_seen"],
                     now,
                     now,
@@ -496,8 +591,9 @@ class Orchestrator:
                 """
                 INSERT INTO instance_metrics(
                     instance_id, collected_at, container_state, running,
-                    cpu_percent, memory_mb, disk_used_gb, pids, detail_json
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    cpu_percent, memory_mb, disk_used_gb, pids, detail_json,
+                    storage_used_bytes
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     instance_id,
@@ -509,6 +605,7 @@ class Orchestrator:
                     metric.get("disk_used_gb"),
                     metric.get("pids"),
                     json.dumps(metric, sort_keys=True),
+                    metric.get("storage_used_bytes"),
                 ),
             )
             if instance["status"] == "READY":
@@ -794,6 +891,7 @@ class Orchestrator:
                 "vcpus": instance["vcpus"],
                 "memory_mb": instance["memory_mb"],
                 "disk_gb": instance["disk_gb"],
+                "storage_bytes": instance["storage_bytes"],
                 "ssh_public_key": instance["ssh_public_key"],
                 "env": json.loads(instance["env_json"] or "{}"),
                 "tailscale_ip": network.get("tailscale_ip"),
@@ -1281,8 +1379,9 @@ class Orchestrator:
             """
             INSERT INTO usage_intervals(
                 id, instance_id, allocation_id, started_at,
-                gpu_count, gpu_models_json, vcpus, memory_mb, disk_gb
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                gpu_count, gpu_models_json, vcpus, memory_mb, disk_gb,
+                storage_bytes
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
                 f"usage-{uuid.uuid4()}",
@@ -1294,6 +1393,7 @@ class Orchestrator:
                 instance["vcpus"],
                 instance["memory_mb"],
                 instance["disk_gb"],
+                instance["storage_bytes"],
             ),
         )
 
@@ -1778,6 +1878,25 @@ class Orchestrator:
                     "usable_memory_mb": row["usable_memory_mb"],
                     "usable_disk_gb": row["usable_disk_gb"],
                     "network": json.loads(row["network_json"] or "{}"),
+                    "topology": json.loads(row["topology_json"] or "{}"),
+                    "storage": {
+                        "unit": "bytes",
+                        "physical_total_bytes": row["storage_total_bytes"],
+                        "physical_available_bytes": row["storage_available_bytes"],
+                        "root_used_bytes": row["storage_root_used_bytes"],
+                        "docker_filesystem_used_bytes": row["storage_docker_used_bytes"],
+                        "docker_images_bytes": row["storage_docker_images_bytes"],
+                        "docker_containers_bytes": row["storage_docker_containers_bytes"],
+                        "docker_volumes_bytes": row["storage_docker_volumes_bytes"],
+                        "docker_build_cache_bytes": row["storage_docker_build_cache_bytes"],
+                        "docker_backing_physical_bytes": row["storage_docker_backing_bytes"],
+                        "infrastructure_used_bytes": row["storage_infrastructure_used_bytes"],
+                        "customer_reserved_bytes": row["storage_customer_reserved_bytes"],
+                        "customer_actual_bytes": row["storage_customer_actual_bytes"],
+                        "unused_reserved_bytes": row["storage_unused_reserved_bytes"],
+                        "remaining_uncommitted_bytes": row["storage_uncommitted_bytes"],
+                        "updated_at": utc_iso(row["storage_updated_at"]),
+                    },
                 }
                 for row in connection.execute(
                     "SELECT * FROM hosts ORDER BY host_id"
@@ -1807,6 +1926,7 @@ class Orchestrator:
                         "width_current": row["pcie_width_current"],
                         "width_max": row["pcie_width_max"],
                     },
+                    "topology": json.loads(row["topology_json"] or "{}"),
                     "accepted_shares": row["accepted_shares"],
                     "rejected_shares": row["rejected_shares"],
                     "instance_id": row["instance_id"],
@@ -1868,6 +1988,36 @@ class Orchestrator:
                     "count": row["available_count"],
                     "aggregate_vram_mb": row["aggregate_vram_mb"],
                     "vram_note": "Aggregate VRAM is physically distributed across GPUs",
+                    "topology": {
+                        "gpu_uuids": [
+                            gpu["uuid"]
+                            for gpu in gpus
+                            if gpu["host_id"] == row["host_id"]
+                            and gpu["model"] == row["model"]
+                            and gpu["state"] in {"MINING", "AVAILABLE"}
+                            and gpu["commercial_qualified"]
+                            and gpu["instance_id"] is None
+                        ],
+                        "pcie_parents": sorted(
+                            {
+                                str(gpu["topology"].get("pcie_parent"))
+                                for gpu in gpus
+                                if gpu["host_id"] == row["host_id"]
+                                and gpu["model"] == row["model"]
+                                and gpu["topology"].get("pcie_parent")
+                            }
+                        ),
+                        "iommu_groups": sorted(
+                            {
+                                str(gpu["topology"].get("iommu_group"))
+                                for gpu in gpus
+                                if gpu["host_id"] == row["host_id"]
+                                and gpu["model"] == row["model"]
+                                and gpu["topology"].get("iommu_group") is not None
+                            }
+                        ),
+                        "sharing_note": "Shared PCIe/IOMMU topology is informational for native Docker",
+                    },
                 }
                 for row in groups_rows
             ]

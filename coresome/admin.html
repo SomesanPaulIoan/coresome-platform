@@ -61,7 +61,7 @@
       <label>GPU count<input name="gpu_count" type="number" min="1" max="6" value="1"></label>
       <label>vCPUs<input name="vcpus" type="number" min="1" value="4"></label>
       <label>Memory MiB<input name="memory_mb" type="number" min="512" value="8192"></label>
-      <label>Disk GiB<input name="disk_gb" type="number" min="5" value="40"></label>
+      <label>Local storage GiB<input name="storage_gb" type="number" min="5" value="40"></label>
       <label>Preferred host<input name="preferred_host" placeholder="optional, e.g. rig1"></label>
       <label>Location<input name="location" placeholder="optional"></label>
       <label class="wide">SSH public key<textarea name="ssh_public_key" rows="2" placeholder="ssh-ed25519 AAAA..." required></textarea></label>
@@ -71,7 +71,7 @@
   </section>
 
   <section><h2>Hosts</h2><div class="scroll"><table id="hosts"></table></div></section>
-  <section><h2>Available GPU groups <span class="muted">(aggregate VRAM is physically distributed across devices)</span></h2><div class="scroll"><table id="groups"></table></div></section>
+  <section><h2>Available GPU groups <span class="muted">(aggregate VRAM is physically distributed; topology is informational for native Docker)</span></h2><div class="scroll"><table id="groups"></table></div></section>
   <section><h2>GPUs</h2><div class="scroll"><table id="gpus"></table></div></section>
   <section><h2>Instances</h2><div class="scroll"><table id="instances"></table></div></section>
   <section><h2>Instance logs</h2><pre id="logs">Select Logs on an instance.</pre></section>
@@ -129,6 +129,9 @@ async function refresh(){
       ['CPU/RAM',r=>`${r.cpu_threads||0} threads / ${((r.memory_total_mb||0)/1024).toFixed(0)} GiB`],
       ['Usable',r=>`${r.usable_vcpus||0} vCPU / ${((r.usable_memory_mb||0)/1024).toFixed(0)} GiB`],
       ['Disk free',r=>`${Number(r.disk_free_gb||0).toFixed(0)} GiB`],
+      ['Storage uncommitted',r=>`${(Number((r.storage||{}).remaining_uncommitted_bytes||0)/1024**3).toFixed(1)} GiB`],
+      ['Customer reserved / used',r=>`${(Number((r.storage||{}).customer_reserved_bytes||0)/1024**3).toFixed(1)} / ${(Number((r.storage||{}).customer_actual_bytes||0)/1024**3).toFixed(1)} GiB`],
+      ['Docker images / cache',r=>`${(Number((r.storage||{}).docker_filesystem_used_bytes||0)/1024**3).toFixed(1)} GiB`],
       ['Tailscale',r=>esc((r.network||{}).tailscale_ip||'')],
       ['Agent',r=>esc(r.agent_version||'')],
       ['Last seen',r=>esc(r.last_seen||'')],
@@ -136,6 +139,7 @@ async function refresh(){
     table('groups',[
       ['Host',r=>`${esc(r.host_id)} ${esc(r.host_name)}`],['Model',r=>esc(r.model)],
       ['Available',r=>r.count],['Aggregate VRAM',r=>`${(r.aggregate_vram_mb/1024).toFixed(1)} GiB`],
+      ['PCIe roots / IOMMU',r=>`${(r.topology.pcie_parents||[]).length} / ${(r.topology.iommu_groups||[]).length}`],
       ['Note',r=>esc(r.vram_note)],
     ],d.available_groups);
     table('gpus',[
@@ -146,13 +150,14 @@ async function refresh(){
       ['Hashrate',r=>`${(r.hashrate_hs/1e12).toFixed(2)} T/s`],
       ['Temp/Power',r=>`${r.temperature_c??'-'}°C / ${r.power_draw_w??'-'}W`],
       ['PCIe',r=>r.pcie.width_current?`Gen${r.pcie.gen_current} x${r.pcie.width_current}`:'-'],
+      ['Topology',r=>`NUMA ${r.topology.numa_node??'-'}<br>root ${esc(r.topology.pcie_root_port||'-')}<br>IOMMU ${esc(r.topology.iommu_group??'-')}`],
       ['Instance',r=>esc(r.instance_id||'')],
     ],d.gpus);
     table('instances',[
       ['ID',r=>esc(r.id)],['Name',r=>esc(r.name)],['Host',r=>esc(r.host_id)],
       ['Status',r=>`<span class="${stateClass(r.status)}">${esc(r.status)}</span>`],
       ['GPUs',r=>r.gpus.map(g=>`${g.model} ${g.gpu_uuid.slice(4,12)}`).join('<br>')],
-      ['Resources',r=>`${r.vcpus} vCPU / ${r.memory_mb} MiB / ${r.disk_gb} GiB`],
+      ['Resources',r=>`${r.vcpus} vCPU / ${r.memory_mb} MiB / ${Number(r.storage_gb||r.disk_gb).toFixed(1)} GiB local`],
       ['Image',r=>esc(r.image)],
       ['SSH',r=>r.ssh.command?`<code>${esc(r.ssh.command)}</code>`:'-'],
       ['Billable GPU-s',r=>Number(r.billable_gpu_seconds||0).toFixed(1)],
@@ -177,7 +182,7 @@ $('create').onsubmit=async e=>{
       body:JSON.stringify({
         name:f.get('name'),image:f.get('image'),gpu_count:Number(f.get('gpu_count')),
         vcpus:Number(f.get('vcpus')),memory_mb:Number(f.get('memory_mb')),
-        disk_gb:Number(f.get('disk_gb')),preferred_host:f.get('preferred_host')||null,
+        storage_gb:Number(f.get('storage_gb')),preferred_host:f.get('preferred_host')||null,
         location:f.get('location')||null,ssh_public_key:f.get('ssh_public_key'),env,
       }),
     });

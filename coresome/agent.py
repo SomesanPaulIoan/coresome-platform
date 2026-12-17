@@ -119,6 +119,10 @@ class Agent:
             }
         payload = collect_host_inventory(cfg)
         payload["instances"] = self.workloads.collect_instance_metrics()
+        payload["storage"] = self.workloads.storage_inventory(
+            int(payload["disk_total_bytes"]),
+            int(payload["disk_available_bytes"]),
+        )
         response = self.request(
             "POST",
             "/api/v1/agent/heartbeat",
@@ -151,6 +155,14 @@ class Agent:
         while not self.stop_event.is_set():
             try:
                 self.heartbeat_once()
+                reconciliation = (
+                    self.workloads.reconcile_running_containers()
+                )
+                if reconciliation["restarted"] or reconciliation["errors"]:
+                    LOG.info(
+                        "running-container reconciliation: %s",
+                        json.dumps(reconciliation, sort_keys=True),
+                    )
             except Exception as error:
                 LOG.warning("heartbeat failed: %s", redact(str(error), 500))
             with self.config_lock:

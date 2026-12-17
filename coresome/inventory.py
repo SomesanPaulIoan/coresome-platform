@@ -31,6 +31,7 @@ GPU_QUERY_FIELDS = ",".join(
 )
 
 XID_RE = re.compile(r"NVRM: Xid.*?(?P<bdf>\d{4}:[0-9a-fA-F]{2}:[0-9a-fA-F]{2}\.[0-7])")
+PCI_BDF_RE = re.compile(r"0000:[0-9a-fA-F]{2}:[0-9a-fA-F]{2}\.[0-7]")
 
 
 def _float(value: str) -> float | None:
@@ -96,6 +97,42 @@ def _xids_by_bdf() -> dict[str, list[str]]:
     return {bdf: lines[-10:] for bdf, lines in findings.items()}
 
 
+def pcie_topology(bdf: str) -> dict[str, Any]:
+    parts = bdf.lower().split(":")
+    bdf = f"{parts[0][-4:]}:{parts[1]}:{parts[2]}" if len(parts) == 3 else bdf.lower()
+    device = Path("/sys/bus/pci/devices") / bdf
+    resolved = str(device.resolve()) if device.exists() else ""
+    chain = PCI_BDF_RE.findall(resolved)
+    ancestors = chain[:-1] if chain and chain[-1].lower() == bdf.lower() else chain
+    iommu_group = None
+    try:
+        iommu_group = int(
+            (device / "iommu_group").resolve().name
+        )
+    except (FileNotFoundError, ValueError):
+        pass
+    numa_node = None
+    try:
+        numa_node = int((device / "numa_node").read_text().strip())
+    except (FileNotFoundError, ValueError):
+        pass
+    local_cpulist = None
+    try:
+        local_cpulist = (device / "local_cpulist").read_text().strip()
+    except FileNotFoundError:
+        pass
+    return {
+        "bdf": bdf,
+        "pcie_path": ancestors,
+        "pcie_parent": ancestors[-1] if ancestors else None,
+        "pcie_root_port": ancestors[0] if ancestors else None,
+        "iommu_group": iommu_group,
+        "numa_node": numa_node,
+        "local_cpulist": local_cpulist,
+        "sysfs_path": resolved,
+    }
+
+
 def _remapped_row_health(uuid: str) -> tuple[str, str]:
     result = run(["nvidia-smi", "-q", "-i", uuid], timeout=15)
     if result.returncode != 0:
@@ -154,8 +191,43 @@ def collect_gpu_inventory() -> list[dict[str, Any]]:
     except (FileNotFoundError, json.JSONDecodeError, OSError):
         pass
     xids = _xids_by_bdf()
+    raw_rows = [row for row in csv.reader(mine_result.stdout.splitlines()) if len(row) == 13]
+    for row in raw_rows:
+        parts = row[2].strip().lower().split(":")
+        if len(parts) == 3:
+            row[2] = f"{parts[0][-4:]}:{parts[1]}:{parts[2]}"
+    topology_by_bdf = {
+        row[2].strip(): pcie_topology(row[2].strip()) for row in raw_rows
+    }
+    parent_counts: dict[str, int] = {}
+    root_counts: dict[str, int] = {}
+    iommu_counts: dict[str, int] = {}
+    for topology in topology_by_bdf.values():
+        parent = topology.get("pcie_parent")
+        root = topology.get("pcie_root_port")
+        group = topology.get("iommu_group")
+        if parent:
+            parent_counts[parent] = parent_counts.get(parent, 0) + 1
+        if root:
+            root_counts[root] = root_counts.get(root, 0) + 1
+        if group is not None:
+            key = str(group)
+            iommu_counts[key] = iommu_counts.get(key, 0) + 1
+    for topology in topology_by_bdf.values():
+        parent = topology.get("pcie_parent")
+        root = topology.get("pcie_root_port")
+        group = topology.get("iommu_group")
+        topology["shares_pcie_parent_with_gpus"] = bool(
+            parent and parent_counts.get(parent, 0) > 1
+        )
+        topology["shares_pcie_root_with_gpus"] = bool(
+            root and root_counts.get(root, 0) > 1
+        )
+        topology["shares_iommu_group_with_gpus"] = bool(
+            group is not None and iommu_counts.get(str(group), 0) > 1
+        )
     gpus: list[dict[str, Any]] = []
-    for row in csv.reader(mine_result.stdout.splitlines()):
+    for row in raw_rows:
         if len(row) != 13:
             continue
         (
@@ -220,6 +292,7 @@ def collect_gpu_inventory() -> list[dict[str, Any]]:
                 "hashrate_hs": float(mining.get("hashrate_hs") or 0),
                 "accepted_shares": int(mining.get("accepted") or 0),
                 "rejected_shares": int(mining.get("rejected") or 0),
+                "topology": topology_by_bdf.get(pci_bus_id) or pcie_topology(pci_bus_id),
             }
         )
     return gpus
@@ -227,6 +300,25 @@ def collect_gpu_inventory() -> list[dict[str, Any]]:
 
 def collect_host_inventory(config: dict[str, Any]) -> dict[str, Any]:
     disk_total_gb, disk_free_gb = _disk_stats("/")
+    disk_stats = os.statvfs("/")
+    disk_total_bytes = disk_stats.f_blocks * disk_stats.f_frsize
+    disk_available_bytes = disk_stats.f_bavail * disk_stats.f_frsize
+    gpus = collect_gpu_inventory()
+    shared_iommu = sorted(
+        {
+            str(gpu["topology"]["iommu_group"])
+            for gpu in gpus
+            if gpu["topology"].get("shares_iommu_group_with_gpus")
+        }
+    )
+    shared_parents = sorted(
+        {
+            gpu["topology"]["pcie_parent"]
+            for gpu in gpus
+            if gpu["topology"].get("shares_pcie_parent_with_gpus")
+            and gpu["topology"].get("pcie_parent")
+        }
+    )
     return {
         "hostname": socket.gethostname(),
         "agent_version": config.get("agent_version", "unknown"),
@@ -235,10 +327,21 @@ def collect_host_inventory(config: dict[str, Any]) -> dict[str, Any]:
         "memory_total_mb": _memory_total_mb(),
         "disk_total_gb": disk_total_gb,
         "disk_free_gb": disk_free_gb,
+        "disk_total_bytes": disk_total_bytes,
+        "disk_available_bytes": disk_available_bytes,
         "network": {
             "tailscale_ip": config.get("tailscale_ip") or tailscale_ipv4(),
         },
-        "gpus": collect_gpu_inventory(),
+        "topology": {
+            "gpus": {
+                gpu["uuid"]: gpu["topology"]
+                for gpu in gpus
+            },
+            "shared_iommu_groups": shared_iommu,
+            "shared_pcie_parents": shared_parents,
+            "note": "IOMMU sharing does not restrict native Linux Docker workloads",
+        },
+        "gpus": gpus,
         "observed_at": utc_now(),
     }
 
