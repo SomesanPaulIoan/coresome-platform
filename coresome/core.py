@@ -1,0 +1,1953 @@
+from __future__ import annotations
+
+import hashlib
+import json
+import secrets
+import sqlite3
+import threading
+import time
+import uuid
+from contextlib import contextmanager
+from typing import Any, Iterator
+
+from .common import INSTANCE_ACTIVE_STATES, utc_iso, utc_now
+from .database import Database
+from .scheduler import (
+    ConflictError,
+    Scheduler,
+    SchedulingError,
+)
+from .state_machine import add_event, transition_gpu
+
+
+class CoreError(RuntimeError):
+    pass
+
+
+class Orchestrator:
+    def __init__(self, database: Database, config: dict[str, Any]) -> None:
+        self.database = database
+        self.config = config
+        self.scheduler = Scheduler(database, config)
+        self.command_condition = threading.Condition()
+        self._monitor_thread: threading.Thread | None = None
+        self._stop_event = threading.Event()
+
+    @contextmanager
+    def connection(self) -> Iterator[sqlite3.Connection]:
+        connection = self.database.connect()
+        try:
+            yield connection
+        finally:
+            connection.close()
+
+    def notify_commands(self) -> None:
+        with self.command_condition:
+            self.command_condition.notify_all()
+
+    def create_enrollment_token(
+        self,
+        host_id: str,
+        host_name: str,
+        location: str,
+        ttl_s: int = 3600,
+    ) -> tuple[str, float]:
+        token = secrets.token_urlsafe(32)
+        token_hash = hashlib.sha256(token.encode("utf-8")).hexdigest()
+        now = utc_now()
+        expires = now + max(60, min(ttl_s, 86400))
+        connection = self.database.connect()
+        try:
+            with self.database.transaction(connection):
+                connection.execute(
+                    """
+                    INSERT INTO enrollment_tokens(
+                        token_hash, host_id, host_name, location,
+                        expires_at, created_at
+                    ) VALUES (?, ?, ?, ?, ?, ?)
+                    """,
+                    (token_hash, host_id, host_name, location, expires, now),
+                )
+                add_event(
+                    connection,
+                    "enrollment_token_created",
+                    f"Enrollment token created for {host_id}",
+                    host_id=host_id,
+                    detail={"expires_at": utc_iso(expires)},
+                )
+            return token, expires
+        finally:
+            connection.close()
+
+    def validate_enrollment_token(
+        self, host_id: str, token: str
+    ) -> sqlite3.Row:
+        token_hash = hashlib.sha256(token.encode("utf-8")).hexdigest()
+        connection = self.database.connect()
+        try:
+            row = connection.execute(
+                """
+                SELECT * FROM enrollment_tokens
+                WHERE token_hash = ?
+                """,
+                (token_hash,),
+            ).fetchone()
+            if (
+                row is None
+                or row["host_id"] != host_id
+                or row["used_at"] is not None
+                or row["expires_at"] <= utc_now()
+            ):
+                raise CoreError("invalid or expired enrollment token")
+            return row
+        finally:
+            connection.close()
+
+    def complete_enrollment(
+        self,
+        *,
+        host_id: str,
+        token: str,
+        cert_fingerprint: str,
+        cert_pem: str,
+    ) -> dict[str, Any]:
+        token_hash = hashlib.sha256(token.encode("utf-8")).hexdigest()
+        now = utc_now()
+        connection = self.database.connect()
+        try:
+            with self.database.transaction(connection):
+                updated = connection.execute(
+                    """
+                    UPDATE enrollment_tokens SET used_at = ?
+                    WHERE token_hash = ? AND host_id = ?
+                      AND used_at IS NULL AND expires_at > ?
+                    """,
+                    (now, token_hash, host_id, now),
+                )
+                if updated.rowcount != 1:
+                    raise CoreError("invalid, used, or expired enrollment token")
+                token_row = connection.execute(
+                    "SELECT * FROM enrollment_tokens WHERE token_hash = ?",
+                    (token_hash,),
+                ).fetchone()
+                existing = connection.execute(
+                    "SELECT host_id FROM hosts WHERE cert_fingerprint = ?",
+                    (cert_fingerprint,),
+                ).fetchone()
+                if existing and existing["host_id"] != host_id:
+                    raise CoreError("certificate fingerprint belongs to another host")
+                connection.execute(
+                    """
+                    INSERT INTO hosts(
+                        host_id, name, location, status, cert_fingerprint,
+                        created_at, updated_at
+                    ) VALUES (?, ?, ?, 'OFFLINE', ?, ?, ?)
+                    ON CONFLICT(host_id) DO UPDATE SET
+                        name = excluded.name,
+                        location = excluded.location,
+                        cert_fingerprint = excluded.cert_fingerprint,
+                        updated_at = excluded.updated_at
+                    """,
+                    (
+                        host_id,
+                        token_row["host_name"],
+                        token_row["location"],
+                        cert_fingerprint,
+                        now,
+                        now,
+                    ),
+                )
+                add_event(
+                    connection,
+                    "host_enrolled",
+                    f"Host {host_id} enrolled",
+                    host_id=host_id,
+                )
+            return {"host_id": host_id, "enrolled": True, "cert_pem": cert_pem}
+        finally:
+            connection.close()
+
+    def authenticate_host(self, fingerprint: str) -> str | None:
+        connection = self.database.connect()
+        try:
+            row = connection.execute(
+                "SELECT host_id FROM hosts WHERE cert_fingerprint = ?",
+                (fingerprint,),
+            ).fetchone()
+            return row["host_id"] if row else None
+        finally:
+            connection.close()
+
+    def heartbeat(self, host_id: str, payload: dict[str, Any]) -> dict[str, Any]:
+        if not isinstance(payload, dict):
+            raise CoreError("heartbeat body must be an object")
+        now = utc_now()
+        cpu_threads = max(1, int(payload.get("cpu_threads") or 0))
+        memory_total_mb = max(0, int(payload.get("memory_total_mb") or 0))
+        disk_free_gb = max(0.0, float(payload.get("disk_free_gb") or 0))
+        reserve_cpu = int(self.config.get("host_vcpu_reserve", 4))
+        reserve_mem = int(self.config.get("host_memory_reserve_mb", 8192))
+        reserve_disk = float(self.config.get("host_disk_reserve_gb", 50))
+        usable_vcpus = max(1, cpu_threads - reserve_cpu)
+        usable_memory_mb = max(1024, memory_total_mb - reserve_mem)
+        usable_disk_gb = max(0.0, disk_free_gb - reserve_disk)
+        gpus = payload.get("gpus") or []
+        if not isinstance(gpus, list):
+            raise CoreError("heartbeat gpus must be a list")
+        metrics = payload.get("instances") or []
+        if not isinstance(metrics, list):
+            raise CoreError("heartbeat instances must be a list")
+        quarantine = self.config.get("quarantined_gpu_uuids") or {}
+
+        connection = self.database.connect()
+        try:
+            with self.database.transaction(connection):
+                host = connection.execute(
+                    "SELECT * FROM hosts WHERE host_id = ?", (host_id,)
+                ).fetchone()
+                if host is None:
+                    raise CoreError("host is not enrolled")
+                old_status = host["status"]
+                connection.execute(
+                    """
+                    UPDATE hosts SET
+                        hostname = ?, status = 'ONLINE', agent_version = ?,
+                        last_seen = ?, cpu_model = ?, cpu_threads = ?,
+                        memory_total_mb = ?, disk_total_gb = ?, disk_free_gb = ?,
+                        usable_vcpus = ?, usable_memory_mb = ?,
+                        usable_disk_gb = ?, network_json = ?,
+                        metadata_json = ?, updated_at = ?
+                    WHERE host_id = ?
+                    """,
+                    (
+                        str(payload.get("hostname") or ""),
+                        str(payload.get("agent_version") or "unknown"),
+                        now,
+                        str(payload.get("cpu_model") or ""),
+                        cpu_threads,
+                        memory_total_mb,
+                        float(payload.get("disk_total_gb") or 0),
+                        disk_free_gb,
+                        usable_vcpus,
+                        usable_memory_mb,
+                        usable_disk_gb,
+                        json.dumps(payload.get("network") or {}, sort_keys=True),
+                        json.dumps(payload.get("metadata") or {}, sort_keys=True),
+                        now,
+                        host_id,
+                    ),
+                )
+                if old_status == "OFFLINE":
+                    add_event(
+                        connection,
+                        "host_online",
+                        f"Host {host_id} is online",
+                        host_id=host_id,
+                    )
+
+                observed_uuids: set[str] = set()
+                for gpu in gpus:
+                    if not isinstance(gpu, dict):
+                        continue
+                    gpu_uuid = str(gpu.get("uuid") or "").strip()
+                    if not gpu_uuid.startswith("GPU-"):
+                        continue
+                    observed_uuids.add(gpu_uuid)
+                    self._upsert_gpu_from_heartbeat(
+                        connection,
+                        host_id,
+                        gpu,
+                        now,
+                        quarantine,
+                    )
+
+                known_rows = connection.execute(
+                    "SELECT gpu_uuid, state FROM gpus WHERE host_id = ?",
+                    (host_id,),
+                ).fetchall()
+                for row in known_rows:
+                    if row["gpu_uuid"] in observed_uuids:
+                        continue
+                    claim = connection.execute(
+                        "SELECT 1 FROM gpu_claims WHERE gpu_uuid = ?",
+                        (row["gpu_uuid"],),
+                    ).fetchone()
+                    if claim is None and row["state"] != "OFFLINE":
+                        transition_gpu(
+                            connection,
+                            row["gpu_uuid"],
+                            "OFFLINE",
+                            reason="GPU absent from agent inventory",
+                            actor="control-plane",
+                            timestamp=now,
+                        )
+
+                self._ingest_instance_metrics(
+                    connection, host_id, metrics, now
+                )
+            return {
+                "heartbeat_interval_s": float(host["heartbeat_interval_s"]),
+                "poll_interval_s": float(host["poll_interval_s"]),
+                "server_time": now,
+            }
+        finally:
+            connection.close()
+
+    def _upsert_gpu_from_heartbeat(
+        self,
+        connection: sqlite3.Connection,
+        host_id: str,
+        gpu: dict[str, Any],
+        now: float,
+        quarantine: dict[str, str],
+    ) -> None:
+        gpu_uuid = gpu["uuid"]
+        health = gpu.get("health") or {}
+        health_status = str(health.get("status") or "unknown")
+        health_detail = str(health.get("detail") or "")
+        if health_status not in {"ok", "warning", "unhealthy", "unknown"}:
+            health_status = "unknown"
+        mining_active = 1 if bool(gpu.get("mining_active")) else 0
+        mining_enabled = 1 if bool(gpu.get("mining_enabled")) else 0
+        is_quarantined = gpu_uuid in quarantine
+        existing = connection.execute(
+            "SELECT * FROM gpus WHERE gpu_uuid = ?", (gpu_uuid,)
+        ).fetchone()
+        common_values = {
+            "alias": gpu.get("alias"),
+            "pci_bus_id": gpu.get("pci_bus_id"),
+            "model": str(gpu.get("model") or "unknown"),
+            "vram_mb": int(gpu.get("vram_mb") or 0),
+            "driver_version": gpu.get("driver_version"),
+            "mining_enabled": mining_enabled,
+            "mining_active": mining_active,
+            "hashrate_hs": float(gpu.get("hashrate_hs") or 0),
+            "accepted_shares": int(gpu.get("accepted_shares") or 0),
+            "rejected_shares": int(gpu.get("rejected_shares") or 0),
+            "temperature_c": gpu.get("temperature_c"),
+            "power_draw_w": gpu.get("power_draw_w"),
+            "power_limit_w": gpu.get("power_limit_w"),
+            "pcie_gen_current": gpu.get("pcie_gen_current"),
+            "pcie_gen_max": gpu.get("pcie_gen_max"),
+            "pcie_width_current": gpu.get("pcie_width_current"),
+            "pcie_width_max": gpu.get("pcie_width_max"),
+            "health_status": health_status,
+            "health_detail": (
+                quarantine[gpu_uuid] if is_quarantined else health_detail
+            ),
+            "last_seen": now,
+            "updated_at": now,
+        }
+        if existing is None:
+            if is_quarantined:
+                commercial_qualified = 0
+                qualification_reason = quarantine[gpu_uuid]
+            elif health_status == "unhealthy":
+                commercial_qualified = 0
+                qualification_reason = health_detail or "agent reported unhealthy"
+            else:
+                commercial_qualified = 1
+                qualification_reason = None
+            initial_state = (
+                "UNHEALTHY"
+                if health_status == "unhealthy"
+                else ("MINING" if mining_active else "AVAILABLE")
+            )
+            connection.execute(
+                """
+                INSERT INTO gpus(
+                    gpu_uuid, host_id, alias, pci_bus_id, model, vram_mb,
+                    driver_version, state, desired_mining, mining_enabled,
+                    mining_active, hashrate_hs, accepted_shares, rejected_shares,
+                    temperature_c, power_draw_w, power_limit_w,
+                    pcie_gen_current, pcie_gen_max, pcie_width_current,
+                    pcie_width_max, health_status, health_detail,
+                    commercial_qualified, qualification_reason,
+                    last_seen, created_at, updated_at
+                ) VALUES (
+                    ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
+                    ?, ?, ?, ?, ?, ?, ?, ?
+                )
+                """,
+                (
+                    gpu_uuid,
+                    host_id,
+                    common_values["alias"],
+                    common_values["pci_bus_id"],
+                    common_values["model"],
+                    common_values["vram_mb"],
+                    common_values["driver_version"],
+                    initial_state,
+                    common_values["mining_enabled"],
+                    common_values["mining_enabled"],
+                    common_values["mining_active"],
+                    common_values["hashrate_hs"],
+                    common_values["accepted_shares"],
+                    common_values["rejected_shares"],
+                    common_values["temperature_c"],
+                    common_values["power_draw_w"],
+                    common_values["power_limit_w"],
+                    common_values["pcie_gen_current"],
+                    common_values["pcie_gen_max"],
+                    common_values["pcie_width_current"],
+                    common_values["pcie_width_max"],
+                    common_values["health_status"],
+                    common_values["health_detail"],
+                    commercial_qualified,
+                    qualification_reason,
+                    common_values["last_seen"],
+                    now,
+                    now,
+                ),
+            )
+            add_event(
+                connection,
+                "gpu_registered",
+                f"Registered {common_values['model']} {gpu_uuid}",
+                host_id=host_id,
+                gpu_uuid=gpu_uuid,
+                detail={
+                    "state": initial_state,
+                    "commercial_qualified": bool(commercial_qualified),
+                    "health_status": health_status,
+                },
+            )
+            return
+
+        assignments = ", ".join(f"{key} = ?" for key in common_values)
+        connection.execute(
+            f"UPDATE gpus SET {assignments} WHERE gpu_uuid = ?",
+            (*common_values.values(), gpu_uuid),
+        )
+        claim = connection.execute(
+            "SELECT 1 FROM gpu_claims WHERE gpu_uuid = ?", (gpu_uuid,)
+        ).fetchone()
+        if claim is not None:
+            return
+        current_state = existing["state"]
+        try:
+            if health_status == "unhealthy":
+                if current_state != "UNHEALTHY":
+                    transition_gpu(
+                        connection,
+                        gpu_uuid,
+                        "UNHEALTHY",
+                        reason=health_detail or "agent health check failed",
+                        actor="agent",
+                        timestamp=now,
+                    )
+            elif current_state == "UNHEALTHY":
+                # A previously unhealthy GPU requires explicit maintenance clearance.
+                pass
+            elif current_state == "OFFLINE":
+                target = "MINING" if mining_active else "AVAILABLE"
+                transition_gpu(
+                    connection,
+                    gpu_uuid,
+                    target,
+                    reason="agent heartbeat restored GPU",
+                    actor="agent",
+                    timestamp=now,
+                )
+            elif current_state in {"MINING", "AVAILABLE"}:
+                target = "MINING" if mining_active else "AVAILABLE"
+                if target != current_state:
+                    transition_gpu(
+                        connection,
+                        gpu_uuid,
+                        target,
+                        reason="observed mining state",
+                        actor="agent",
+                        timestamp=now,
+                    )
+        except RuntimeError as error:
+            add_event(
+                connection,
+                "gpu_transition_error",
+                str(error),
+                severity="warning",
+                host_id=host_id,
+                gpu_uuid=gpu_uuid,
+            )
+
+    def _ingest_instance_metrics(
+        self,
+        connection: sqlite3.Connection,
+        host_id: str,
+        metrics: list[dict[str, Any]],
+        now: float,
+    ) -> None:
+        observed_ids: set[str] = set()
+        for metric in metrics:
+            if not isinstance(metric, dict):
+                continue
+            instance_id = str(metric.get("instance_id") or "")
+            if not instance_id:
+                continue
+            instance = connection.execute(
+                "SELECT * FROM instances WHERE id = ? AND host_id = ?",
+                (instance_id, host_id),
+            ).fetchone()
+            if instance is None:
+                continue
+            observed_ids.add(instance_id)
+            running = 1 if bool(metric.get("running")) else 0
+            connection.execute(
+                """
+                INSERT INTO instance_metrics(
+                    instance_id, collected_at, container_state, running,
+                    cpu_percent, memory_mb, disk_used_gb, pids, detail_json
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    instance_id,
+                    now,
+                    metric.get("container_state"),
+                    running,
+                    metric.get("cpu_percent"),
+                    metric.get("memory_mb"),
+                    metric.get("disk_used_gb"),
+                    metric.get("pids"),
+                    json.dumps(metric, sort_keys=True),
+                ),
+            )
+            if instance["status"] == "READY":
+                if running:
+                    self._ensure_open_usage_interval(
+                        connection, instance, started_at=now
+                    )
+                elif now - float(instance["ready_at"] or instance["updated_at"]) > 15:
+                    self._close_usage_intervals(
+                        connection, instance_id, now, "unexpected_interruption"
+                    )
+                    connection.execute(
+                        """
+                        UPDATE instances SET status = 'INTERRUPTED',
+                            status_reason = 'container_not_running',
+                            updated_at = ? WHERE id = ?
+                        """,
+                        (now, instance_id),
+                    )
+                    add_event(
+                        connection,
+                        "unexpected_interruption",
+                        f"Instance {instance_id} is not running",
+                        severity="error",
+                        host_id=host_id,
+                        instance_id=instance_id,
+                    )
+
+        active_rows = connection.execute(
+            """
+            SELECT id, status FROM instances
+            WHERE host_id = ? AND status = 'READY'
+            """,
+            (host_id,),
+        ).fetchall()
+        for row in active_rows:
+            if row["id"] in observed_ids:
+                continue
+            instance = connection.execute(
+                "SELECT ready_at, updated_at FROM instances WHERE id = ?",
+                (row["id"],),
+            ).fetchone()
+            if (
+                instance is not None
+                and now - float(instance["ready_at"] or instance["updated_at"])
+                <= 15
+            ):
+                continue
+            self._close_usage_intervals(
+                connection, row["id"], now, "unexpected_interruption"
+            )
+            connection.execute(
+                """
+                UPDATE instances SET status = 'INTERRUPTED',
+                    status_reason = 'missing_from_agent',
+                    updated_at = ? WHERE id = ?
+                """,
+                (now, row["id"]),
+            )
+            add_event(
+                connection,
+                "unexpected_interruption",
+                f"Instance {row['id']} missing from agent metrics",
+                severity="error",
+                host_id=host_id,
+                instance_id=row["id"],
+            )
+
+    def claim_command(self, host_id: str) -> dict[str, Any] | None:
+        connection = self.database.connect()
+        try:
+            with self.database.transaction(connection):
+                now = utc_now()
+                timeout = float(self.config.get("command_timeout_s", 45))
+                row = connection.execute(
+                    """
+                    SELECT * FROM commands
+                    WHERE host_id = ? AND (
+                        (state = 'pending' AND available_at <= ?)
+                        OR (state = 'inflight' AND claimed_at < ?)
+                    )
+                    ORDER BY created_at
+                    LIMIT 1
+                    """,
+                    (host_id, now, now - timeout),
+                ).fetchone()
+                if row is None:
+                    return None
+                connection.execute(
+                    """
+                    UPDATE commands SET state = 'inflight',
+                        attempts = attempts + 1, claimed_at = ?
+                    WHERE id = ?
+                    """,
+                    (now, row["id"]),
+                )
+                return {
+                    "id": row["id"],
+                    "kind": row["kind"],
+                    "host_id": row["host_id"],
+                    "allocation_id": row["allocation_id"],
+                    "instance_id": row["instance_id"],
+                    "fence_token": row["fence_token"],
+                    "idempotency_key": row["idempotency_key"],
+                    "payload": json.loads(row["payload_json"]),
+                    "created_at": utc_iso(row["created_at"]),
+                    "attempt": int(row["attempts"]) + 1,
+                }
+        finally:
+            connection.close()
+
+    def command_result(
+        self,
+        host_id: str,
+        command_id: str,
+        *,
+        success: bool,
+        result: dict[str, Any] | None,
+        error: str | None,
+    ) -> dict[str, Any]:
+        command_result = result or {}
+        connection = self.database.connect()
+        try:
+            with self.database.transaction(connection):
+                command = connection.execute(
+                    "SELECT * FROM commands WHERE id = ? AND host_id = ?",
+                    (command_id, host_id),
+                ).fetchone()
+                if command is None:
+                    raise CoreError("unknown command for host")
+                if command["state"] in {"completed", "failed"}:
+                    return {
+                        "id": command["id"],
+                        "state": command["state"],
+                        "idempotent": True,
+                    }
+                now = utc_now()
+                state = "completed" if success else "failed"
+                connection.execute(
+                    """
+                    UPDATE commands SET state = ?, completed_at = ?,
+                        result_json = ?, error = ?
+                    WHERE id = ?
+                    """,
+                    (
+                        state,
+                        now,
+                        json.dumps(command_result, sort_keys=True),
+                        None if success else (error or "agent command failed"),
+                        command_id,
+                    ),
+                )
+                self._advance_after_command(
+                    connection,
+                    command,
+                    success=success,
+                    result=command_result,
+                    error=error,
+                    now=now,
+                )
+                connection.execute(
+                    "UPDATE commands SET processed_at = ? WHERE id = ?",
+                    (now, command_id),
+                )
+                return {"id": command_id, "state": state}
+        finally:
+            connection.close()
+
+    def _advance_after_command(
+        self,
+        connection: sqlite3.Connection,
+        command: sqlite3.Row,
+        *,
+        success: bool,
+        result: dict[str, Any],
+        error: str | None,
+        now: float,
+    ) -> None:
+        kind = command["kind"]
+        if kind == "prepare_gpus":
+            self._after_prepare(
+                connection, command, success, result, error, now
+            )
+        elif kind == "provision_instance":
+            self._after_provision(
+                connection, command, success, result, error, now
+            )
+        elif kind == "cleanup_allocation":
+            self._after_cleanup(
+                connection, command, success, result, error, now
+            )
+        elif kind == "terminate_instance":
+            self._after_terminate(
+                connection, command, success, result, error, now
+            )
+        elif kind == "stop_instance":
+            self._after_stop(connection, command, success, result, error, now)
+        elif kind == "start_instance":
+            self._after_start(connection, command, success, result, error, now)
+        elif kind in {"instance_logs", "update_agent_config"}:
+            return
+
+    def _after_prepare(
+        self,
+        connection: sqlite3.Connection,
+        command: sqlite3.Row,
+        success: bool,
+        result: dict[str, Any],
+        error: str | None,
+        now: float,
+    ) -> None:
+        allocation = connection.execute(
+            "SELECT * FROM allocations WHERE id = ?", (command["allocation_id"],)
+        ).fetchone()
+        instance = connection.execute(
+            "SELECT * FROM instances WHERE id = ?", (command["instance_id"],)
+        ).fetchone()
+        if allocation is None or instance is None:
+            return
+        if not success:
+            self._handle_failure(
+                connection,
+                allocation,
+                instance,
+                f"GPU preparation failed: {error or 'unknown error'}",
+                now,
+            )
+            return
+        connection.execute(
+            "UPDATE allocations SET status = 'PROVISIONING', prepared_at = ? WHERE id = ?",
+            (now, allocation["id"]),
+        )
+        connection.execute(
+            """
+            UPDATE instances SET provisioning_started_at = ?,
+                status_reason = 'provisioning_instance', updated_at = ?
+            WHERE id = ?
+            """,
+            (now, now, instance["id"]),
+        )
+        for gpu in connection.execute(
+            "SELECT gpu_uuid FROM instance_gpus WHERE instance_id = ?",
+            (instance["id"],),
+        ):
+            transition_gpu(
+                connection,
+                gpu["gpu_uuid"],
+                "PROVISIONING",
+                reason="mining stopped and GPU released",
+                actor="agent",
+                instance_id=instance["id"],
+                allocation_id=allocation["id"],
+                fence_token=allocation["fence_token"],
+                timestamp=now,
+            )
+        host = connection.execute(
+            "SELECT network_json FROM hosts WHERE host_id = ?",
+            (allocation["host_id"],),
+        ).fetchone()
+        network = json.loads(host["network_json"] or "{}") if host else {}
+        gpu_uuids = [
+            row["gpu_uuid"]
+            for row in connection.execute(
+                "SELECT gpu_uuid FROM instance_gpus WHERE instance_id = ? ORDER BY gpu_uuid",
+                (instance["id"],),
+            )
+        ]
+        self._enqueue(
+            connection,
+            allocation["host_id"],
+            "provision_instance",
+            idempotency_key=f"provision:{allocation['id']}",
+            allocation_id=allocation["id"],
+            instance_id=instance["id"],
+            fence_token=allocation["fence_token"],
+            payload={
+                "allocation_id": allocation["id"],
+                "instance_id": instance["id"],
+                "fence_token": allocation["fence_token"],
+                "name": instance["name"],
+                "image": instance["image"],
+                "gpu_uuids": gpu_uuids,
+                "vcpus": instance["vcpus"],
+                "memory_mb": instance["memory_mb"],
+                "disk_gb": instance["disk_gb"],
+                "ssh_public_key": instance["ssh_public_key"],
+                "env": json.loads(instance["env_json"] or "{}"),
+                "tailscale_ip": network.get("tailscale_ip"),
+            },
+            now=now,
+        )
+        add_event(
+            connection,
+            "gpu_release_confirmed",
+            f"GPUs released for {instance['name']}",
+            host_id=allocation["host_id"],
+            instance_id=instance["id"],
+            detail={
+                "latencies_s": result.get("latencies_s", {}),
+                "release": result.get("release", {}),
+            },
+        )
+
+    def _after_provision(
+        self,
+        connection: sqlite3.Connection,
+        command: sqlite3.Row,
+        success: bool,
+        result: dict[str, Any],
+        error: str | None,
+        now: float,
+    ) -> None:
+        allocation = connection.execute(
+            "SELECT * FROM allocations WHERE id = ?", (command["allocation_id"],)
+        ).fetchone()
+        instance = connection.execute(
+            "SELECT * FROM instances WHERE id = ?", (command["instance_id"],)
+        ).fetchone()
+        if allocation is None or instance is None:
+            return
+        if not success:
+            self._handle_failure(
+                connection,
+                allocation,
+                instance,
+                f"Instance provisioning failed: {error or 'unknown error'}",
+                now,
+            )
+            return
+        if instance["status"] == "TERMINATING":
+            self._enqueue_terminate(connection, instance, allocation, now)
+            return
+        ready_at = float(result.get("ready_at") or now)
+        connection.execute(
+            """
+            UPDATE allocations SET status = 'ACTIVE', provisioned_at = ?
+            WHERE id = ?
+            """,
+            (ready_at, allocation["id"]),
+        )
+        connection.execute(
+            """
+            UPDATE instances SET status = 'READY', status_reason = 'ready',
+                ready_at = ?, ssh_host = ?, ssh_port = ?,
+                container_name = ?, updated_at = ?, error = NULL
+            WHERE id = ?
+            """,
+            (
+                ready_at,
+                result.get("ssh_host"),
+                result.get("ssh_port"),
+                result.get("container_name"),
+                now,
+                instance["id"],
+            ),
+        )
+        for gpu in connection.execute(
+            "SELECT gpu_uuid FROM instance_gpus WHERE instance_id = ?",
+            (instance["id"],),
+        ):
+            transition_gpu(
+                connection,
+                gpu["gpu_uuid"],
+                "RENTED",
+                reason="instance ready",
+                actor="agent",
+                instance_id=instance["id"],
+                allocation_id=allocation["id"],
+                fence_token=allocation["fence_token"],
+                timestamp=ready_at,
+            )
+        updated_instance = connection.execute(
+            "SELECT * FROM instances WHERE id = ?", (instance["id"],)
+        ).fetchone()
+        self._ensure_open_usage_interval(
+            connection, updated_instance, started_at=ready_at
+        )
+        add_event(
+            connection,
+            "instance_ready",
+            f"Instance {instance['name']} is ready",
+            host_id=allocation["host_id"],
+            instance_id=instance["id"],
+            detail={
+                "ssh_host": result.get("ssh_host"),
+                "ssh_port": result.get("ssh_port"),
+                "image_cached": result.get("image_cached"),
+                "latencies_s": result.get("latencies_s", {}),
+            },
+        )
+
+    def _handle_failure(
+        self,
+        connection: sqlite3.Connection,
+        allocation: sqlite3.Row,
+        instance: sqlite3.Row,
+        message: str,
+        now: float,
+    ) -> None:
+        connection.execute(
+            "UPDATE allocations SET status = 'FAILED', error = ? WHERE id = ?",
+            (message, allocation["id"]),
+        )
+        connection.execute(
+            """
+            UPDATE instances SET status = 'FAILED', status_reason = ?,
+                error = ?, updated_at = ? WHERE id = ?
+            """,
+            (message, message, now, instance["id"]),
+        )
+        gpus = [
+            row["gpu_uuid"]
+            for row in connection.execute(
+                "SELECT gpu_uuid FROM instance_gpus WHERE instance_id = ?",
+                (instance["id"],),
+            )
+        ]
+        for gpu_uuid in gpus:
+            try:
+                transition_gpu(
+                    connection,
+                    gpu_uuid,
+                    "CLEANING",
+                    reason="provisioning failure cleanup",
+                    actor="control-plane",
+                    instance_id=instance["id"],
+                    allocation_id=allocation["id"],
+                    fence_token=allocation["fence_token"],
+                    timestamp=now,
+                )
+            except RuntimeError:
+                pass
+        self._enqueue_cleanup(
+            connection, allocation, instance, now, reason=message
+        )
+        add_event(
+            connection,
+            "provisioning_failed",
+            message,
+            severity="error",
+            host_id=allocation["host_id"],
+            instance_id=instance["id"],
+        )
+
+    def _enqueue_cleanup(
+        self,
+        connection: sqlite3.Connection,
+        allocation: sqlite3.Row,
+        instance: sqlite3.Row,
+        now: float,
+        *,
+        reason: str,
+    ) -> None:
+        gpu_uuids = [
+            row["gpu_uuid"]
+            for row in connection.execute(
+                "SELECT gpu_uuid FROM instance_gpus WHERE instance_id = ? ORDER BY gpu_uuid",
+                (instance["id"],),
+            )
+        ]
+        self._enqueue(
+            connection,
+            allocation["host_id"],
+            "cleanup_allocation",
+            idempotency_key=f"cleanup:{allocation['id']}",
+            allocation_id=allocation["id"],
+            instance_id=instance["id"],
+            fence_token=allocation["fence_token"],
+            payload={
+                "allocation_id": allocation["id"],
+                "instance_id": instance["id"],
+                "fence_token": allocation["fence_token"],
+                "gpu_uuids": gpu_uuids,
+                "restart_mining": True,
+                "reason": reason,
+            },
+            now=now,
+        )
+
+    def _after_cleanup(
+        self,
+        connection: sqlite3.Connection,
+        command: sqlite3.Row,
+        success: bool,
+        result: dict[str, Any],
+        error: str | None,
+        now: float,
+    ) -> None:
+        allocation = connection.execute(
+            "SELECT * FROM allocations WHERE id = ?", (command["allocation_id"],)
+        ).fetchone()
+        instance = connection.execute(
+            "SELECT * FROM instances WHERE id = ?", (command["instance_id"],)
+        ).fetchone()
+        if allocation is None or instance is None:
+            return
+        if not success:
+            add_event(
+                connection,
+                "cleanup_failed",
+                f"Cleanup failed: {error or 'unknown error'}",
+                severity="error",
+                host_id=allocation["host_id"],
+                instance_id=instance["id"],
+            )
+            return
+        self._release_allocation(
+            connection,
+            allocation,
+            instance,
+            final_instance_status=(
+                "TERMINATED"
+                if instance["status"] == "TERMINATING"
+                else "FAILED"
+            ),
+            mining_recovered=bool(result.get("mining_recovered", True)),
+            now=now,
+        )
+        add_event(
+            connection,
+            "allocation_cleaned",
+            f"Allocation {allocation['id']} cleaned",
+            host_id=allocation["host_id"],
+            instance_id=instance["id"],
+            detail={"latencies_s": result.get("latencies_s", {})},
+        )
+
+    def _release_allocation(
+        self,
+        connection: sqlite3.Connection,
+        allocation: sqlite3.Row,
+        instance: sqlite3.Row,
+        *,
+        final_instance_status: str,
+        mining_recovered: bool,
+        now: float,
+    ) -> None:
+        for row in connection.execute(
+            "SELECT gpu_uuid FROM gpu_claims WHERE allocation_id = ?",
+            (allocation["id"],),
+        ).fetchall():
+            gpu_uuid = row["gpu_uuid"]
+            claim = connection.execute(
+                "SELECT fence_token FROM gpu_claims WHERE gpu_uuid = ?",
+                (gpu_uuid,),
+            ).fetchone()
+            if claim is None or claim["fence_token"] != allocation["fence_token"]:
+                continue
+            connection.execute(
+                "DELETE FROM gpu_claims WHERE gpu_uuid = ? AND fence_token = ?",
+                (gpu_uuid, allocation["fence_token"]),
+            )
+            gpu = connection.execute(
+                "SELECT state, health_status, commercial_qualified FROM gpus WHERE gpu_uuid = ?",
+                (gpu_uuid,),
+            ).fetchone()
+            target = (
+                "MINING"
+                if mining_recovered and gpu["health_status"] != "unhealthy"
+                else (
+                    "MAINTENANCE"
+                    if gpu["health_status"] == "unhealthy"
+                    else "AVAILABLE"
+                )
+            )
+            connection.execute(
+                "UPDATE gpus SET desired_mining = ? WHERE gpu_uuid = ?",
+                (1 if target == "MINING" else 0, gpu_uuid),
+            )
+            try:
+                transition_gpu(
+                    connection,
+                    gpu_uuid,
+                    target,
+                    reason="allocation released",
+                    actor="control-plane",
+                    instance_id=instance["id"],
+                    allocation_id=allocation["id"],
+                    fence_token=allocation["fence_token"],
+                    timestamp=now,
+                )
+            except RuntimeError as transition_error:
+                add_event(
+                    connection,
+                    "gpu_transition_error",
+                    str(transition_error),
+                    severity="warning",
+                    gpu_uuid=gpu_uuid,
+                )
+        self._close_usage_intervals(
+            connection, instance["id"], now, final_instance_status.lower()
+        )
+        connection.execute(
+            "UPDATE allocations SET status = 'RELEASED', released_at = ? WHERE id = ?",
+            (now, allocation["id"]),
+        )
+        connection.execute(
+            """
+            UPDATE instances SET status = ?, status_reason = 'allocation_released',
+                terminated_at = ?, stopped_at = COALESCE(stopped_at, ?),
+                updated_at = ? WHERE id = ?
+            """,
+            (final_instance_status, now, now, now, instance["id"]),
+        )
+
+    def _after_terminate(
+        self,
+        connection: sqlite3.Connection,
+        command: sqlite3.Row,
+        success: bool,
+        result: dict[str, Any],
+        error: str | None,
+        now: float,
+    ) -> None:
+        allocation = connection.execute(
+            "SELECT * FROM allocations WHERE id = ?", (command["allocation_id"],)
+        ).fetchone()
+        instance = connection.execute(
+            "SELECT * FROM instances WHERE id = ?", (command["instance_id"],)
+        ).fetchone()
+        if allocation is None or instance is None:
+            return
+        if not success:
+            connection.execute(
+                "UPDATE instances SET status_reason = ?, error = ?, updated_at = ? WHERE id = ?",
+                (
+                    "termination_retry_pending",
+                    error or "termination failed",
+                    now,
+                    instance["id"],
+                ),
+            )
+            add_event(
+                connection,
+                "termination_failed",
+                f"Termination failed: {error or 'unknown error'}",
+                severity="error",
+                host_id=allocation["host_id"],
+                instance_id=instance["id"],
+            )
+            return
+        terminated_at = float(result.get("terminated_at") or now)
+        self._release_allocation(
+            connection,
+            allocation,
+            instance,
+            final_instance_status="TERMINATED",
+            mining_recovered=bool(result.get("mining_recovered", True)),
+            now=terminated_at,
+        )
+        add_event(
+            connection,
+            "instance_terminated",
+            f"Instance {instance['name']} terminated",
+            host_id=allocation["host_id"],
+            instance_id=instance["id"],
+            detail={"latencies_s": result.get("latencies_s", {})},
+        )
+
+    def _after_stop(
+        self,
+        connection: sqlite3.Connection,
+        command: sqlite3.Row,
+        success: bool,
+        result: dict[str, Any],
+        error: str | None,
+        now: float,
+    ) -> None:
+        instance = connection.execute(
+            "SELECT * FROM instances WHERE id = ?", (command["instance_id"],)
+        ).fetchone()
+        if instance is None:
+            return
+        if not success:
+            connection.execute(
+                "UPDATE instances SET status = 'READY', status_reason = ?, error = ?, updated_at = ? WHERE id = ?",
+                (
+                    "stop_failed",
+                    error or "stop failed",
+                    now,
+                    instance["id"],
+                ),
+            )
+            add_event(
+                connection,
+                "instance_stop_failed",
+                f"Stop failed: {error or 'unknown error'}",
+                severity="error",
+                instance_id=instance["id"],
+            )
+            return
+        stopped_at = float(result.get("stopped_at") or now)
+        self._close_usage_intervals(
+            connection, instance["id"], stopped_at, "instance_stopped"
+        )
+        connection.execute(
+            """
+            UPDATE instances SET status = 'STOPPED', status_reason = 'stopped',
+                stopped_at = ?, updated_at = ?, error = NULL WHERE id = ?
+            """,
+            (stopped_at, now, instance["id"]),
+        )
+
+    def _after_start(
+        self,
+        connection: sqlite3.Connection,
+        command: sqlite3.Row,
+        success: bool,
+        result: dict[str, Any],
+        error: str | None,
+        now: float,
+    ) -> None:
+        instance = connection.execute(
+            "SELECT * FROM instances WHERE id = ?", (command["instance_id"],)
+        ).fetchone()
+        if instance is None:
+            return
+        if not success:
+            connection.execute(
+                "UPDATE instances SET status = 'STOPPED', status_reason = ?, error = ?, updated_at = ? WHERE id = ?",
+                (
+                    "start_failed",
+                    error or "start failed",
+                    now,
+                    instance["id"],
+                ),
+            )
+            add_event(
+                connection,
+                "instance_start_failed",
+                f"Start failed: {error or 'unknown error'}",
+                severity="error",
+                instance_id=instance["id"],
+            )
+            return
+        started_at = float(result.get("started_at") or now)
+        connection.execute(
+            """
+            UPDATE instances SET status = 'READY', status_reason = 'running',
+                ready_at = ?, stopped_at = NULL, updated_at = ?, error = NULL
+            WHERE id = ?
+            """,
+            (started_at, now, instance["id"]),
+        )
+        updated = connection.execute(
+            "SELECT * FROM instances WHERE id = ?", (instance["id"],)
+        ).fetchone()
+        self._ensure_open_usage_interval(
+            connection, updated, started_at=started_at
+        )
+
+    def _ensure_open_usage_interval(
+        self,
+        connection: sqlite3.Connection,
+        instance: sqlite3.Row,
+        *,
+        started_at: float | None = None,
+    ) -> None:
+        existing = connection.execute(
+            "SELECT id FROM usage_intervals WHERE instance_id = ? AND stopped_at IS NULL",
+            (instance["id"],),
+        ).fetchone()
+        if existing:
+            return
+        gpus = connection.execute(
+            "SELECT model FROM instance_gpus WHERE instance_id = ?",
+            (instance["id"],),
+        ).fetchall()
+        connection.execute(
+            """
+            INSERT INTO usage_intervals(
+                id, instance_id, allocation_id, started_at,
+                gpu_count, gpu_models_json, vcpus, memory_mb, disk_gb
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                f"usage-{uuid.uuid4()}",
+                instance["id"],
+                instance["allocation_id"],
+                started_at or utc_now(),
+                len(gpus),
+                json.dumps([row["model"] for row in gpus]),
+                instance["vcpus"],
+                instance["memory_mb"],
+                instance["disk_gb"],
+            ),
+        )
+
+    def _close_usage_intervals(
+        self,
+        connection: sqlite3.Connection,
+        instance_id: str,
+        stopped_at: float,
+        reason: str,
+    ) -> None:
+        connection.execute(
+            """
+            UPDATE usage_intervals SET stopped_at = ?, reason = ?
+            WHERE instance_id = ? AND stopped_at IS NULL
+            """,
+            (stopped_at, reason, instance_id),
+        )
+
+    def request_stop(self, instance_id: str) -> dict[str, Any]:
+        return self._request_transition(
+            instance_id,
+            allowed=("READY",),
+            target="STOPPING",
+            command_kind="stop_instance",
+            command_prefix="stop",
+        )
+
+    def request_start(self, instance_id: str) -> dict[str, Any]:
+        return self._request_transition(
+            instance_id,
+            allowed=("STOPPED",),
+            target="STARTING",
+            command_kind="start_instance",
+            command_prefix="start",
+        )
+
+    def request_terminate(self, instance_id: str) -> dict[str, Any]:
+        connection = self.database.connect()
+        try:
+            with self.database.transaction(connection):
+                instance = connection.execute(
+                    "SELECT * FROM instances WHERE id = ?", (instance_id,)
+                ).fetchone()
+                if instance is None:
+                    raise CoreError("unknown instance")
+                if instance["status"] in {"TERMINATED", "FAILED"}:
+                    return self.scheduler.get_instance_in_connection(
+                        connection, instance_id
+                    )
+                allocation = connection.execute(
+                    "SELECT * FROM allocations WHERE id = ?",
+                    (instance["allocation_id"],),
+                ).fetchone()
+                connection.execute(
+                    """
+                    UPDATE instances SET status = 'TERMINATING',
+                        status_reason = 'termination_requested', updated_at = ?
+                    WHERE id = ?
+                    """,
+                    (utc_now(), instance_id),
+                )
+                connection.execute(
+                    "UPDATE allocations SET status = 'TERMINATING' WHERE id = ?",
+                    (allocation["id"],),
+                )
+                for gpu in connection.execute(
+                    """
+                    SELECT g.gpu_uuid, g.state
+                    FROM instance_gpus ig
+                    JOIN gpus g ON g.gpu_uuid = ig.gpu_uuid
+                    WHERE ig.instance_id = ?
+                    """,
+                    (instance_id,),
+                ).fetchall():
+                    if gpu["state"] != "CLEANING":
+                        transition_gpu(
+                            connection,
+                            gpu["gpu_uuid"],
+                            "CLEANING",
+                            reason="instance termination requested",
+                            actor="control-plane",
+                            instance_id=instance_id,
+                            allocation_id=allocation["id"],
+                            fence_token=allocation["fence_token"],
+                            timestamp=utc_now(),
+                        )
+                if allocation["status"] == "RELEASED":
+                    self._release_allocation(
+                        connection,
+                        allocation,
+                        instance,
+                        final_instance_status="TERMINATED",
+                        mining_recovered=True,
+                        now=utc_now(),
+                    )
+                else:
+                    self._enqueue_terminate(
+                        connection,
+                        instance,
+                        allocation,
+                        utc_now(),
+                    )
+                return self.scheduler.get_instance_in_connection(
+                    connection, instance_id
+                )
+        finally:
+            connection.close()
+
+    def _request_transition(
+        self,
+        instance_id: str,
+        *,
+        allowed: tuple[str, ...],
+        target: str,
+        command_kind: str,
+        command_prefix: str,
+    ) -> dict[str, Any]:
+        connection = self.database.connect()
+        try:
+            with self.database.transaction(connection):
+                instance = connection.execute(
+                    "SELECT * FROM instances WHERE id = ?", (instance_id,)
+                ).fetchone()
+                if instance is None:
+                    raise CoreError("unknown instance")
+                if instance["status"] not in allowed:
+                    if instance["status"] in {target, "READY", "STOPPED"}:
+                        return self.scheduler.get_instance_in_connection(
+                            connection, instance_id
+                        )
+                    raise ConflictError(
+                        f"instance is {instance['status']}, expected {'/'.join(allowed)}"
+                    )
+                now = utc_now()
+                connection.execute(
+                    "UPDATE instances SET status = ?, status_reason = ?, updated_at = ? WHERE id = ?",
+                    (target, f"{command_prefix}_requested", now, instance_id),
+                )
+                allocation = connection.execute(
+                    "SELECT * FROM allocations WHERE id = ?",
+                    (instance["allocation_id"],),
+                ).fetchone()
+                self._enqueue(
+                    connection,
+                    allocation["host_id"],
+                    command_kind,
+                    idempotency_key=f"{command_prefix}:{instance_id}:{now:.6f}",
+                    allocation_id=allocation["id"],
+                    instance_id=instance_id,
+                    fence_token=allocation["fence_token"],
+                    payload={
+                        "instance_id": instance_id,
+                        "allocation_id": allocation["id"],
+                        "fence_token": allocation["fence_token"],
+                        "container_name": instance["container_name"],
+                    },
+                    now=now,
+                )
+                return self.scheduler.get_instance_in_connection(
+                    connection, instance_id
+                )
+        finally:
+            connection.close()
+
+    def _enqueue_terminate(
+        self,
+        connection: sqlite3.Connection,
+        instance: sqlite3.Row,
+        allocation: sqlite3.Row,
+        now: float,
+    ) -> str:
+        gpu_uuids = [
+            row["gpu_uuid"]
+            for row in connection.execute(
+                "SELECT gpu_uuid FROM instance_gpus WHERE instance_id = ? ORDER BY gpu_uuid",
+                (instance["id"],),
+            )
+        ]
+        return self._enqueue(
+            connection,
+            allocation["host_id"],
+            "terminate_instance",
+            idempotency_key=f"terminate:{allocation['id']}",
+            allocation_id=allocation["id"],
+            instance_id=instance["id"],
+            fence_token=allocation["fence_token"],
+            payload={
+                "instance_id": instance["id"],
+                "allocation_id": allocation["id"],
+                "fence_token": allocation["fence_token"],
+                "gpu_uuids": gpu_uuids,
+                "container_name": instance["container_name"],
+                "restart_mining": True,
+            },
+            now=now,
+        )
+
+    def request_logs(
+        self, instance_id: str, tail: int = 200
+    ) -> dict[str, Any]:
+        tail = max(1, min(int(tail), 2000))
+        connection = self.database.connect()
+        try:
+            with self.database.transaction(connection):
+                instance = connection.execute(
+                    "SELECT * FROM instances WHERE id = ?", (instance_id,)
+                ).fetchone()
+                if instance is None:
+                    raise CoreError("unknown instance")
+                allocation = connection.execute(
+                    "SELECT * FROM allocations WHERE id = ?",
+                    (instance["allocation_id"],),
+                ).fetchone()
+                command_id = f"cmd-{uuid.uuid4()}"
+                now = utc_now()
+                connection.execute(
+                    """
+                    INSERT INTO commands(
+                        id, host_id, kind, allocation_id, instance_id,
+                        fence_token, idempotency_key, payload_json,
+                        state, available_at, created_at
+                    ) VALUES (?, ?, 'instance_logs', ?, ?, ?, ?, ?, 'pending', ?, ?)
+                    """,
+                    (
+                        command_id,
+                        allocation["host_id"],
+                        allocation["id"],
+                        instance_id,
+                        allocation["fence_token"],
+                        f"logs:{instance_id}:{command_id}",
+                        json.dumps(
+                            {
+                                "instance_id": instance_id,
+                                "container_name": instance["container_name"],
+                                "tail": tail,
+                            },
+                            sort_keys=True,
+                        ),
+                        now,
+                        now,
+                    ),
+                )
+                return {"command_id": command_id, "instance_id": instance_id}
+        finally:
+            connection.close()
+
+    def command_status(self, command_id: str) -> dict[str, Any]:
+        connection = self.database.connect()
+        try:
+            row = connection.execute(
+                "SELECT * FROM commands WHERE id = ?", (command_id,)
+            ).fetchone()
+            if row is None:
+                raise CoreError("unknown command")
+            return {
+                "id": row["id"],
+                "state": row["state"],
+                "kind": row["kind"],
+                "result": json.loads(row["result_json"])
+                if row["result_json"]
+                else None,
+                "error": row["error"],
+                "created_at": utc_iso(row["created_at"]),
+                "completed_at": utc_iso(row["completed_at"]),
+            }
+        finally:
+            connection.close()
+
+    def request_agent_config(
+        self, host_id: str, payload: dict[str, Any]
+    ) -> str:
+        heartbeat = max(
+            1.0, min(float(payload.get("heartbeat_interval_s", 5)), 60.0)
+        )
+        poll = max(
+            0.25, min(float(payload.get("poll_interval_s", 1)), 30.0)
+        )
+        connection = self.database.connect()
+        try:
+            with self.database.transaction(connection):
+                host = connection.execute(
+                    "SELECT 1 FROM hosts WHERE host_id = ?", (host_id,)
+                ).fetchone()
+                if host is None:
+                    raise CoreError("unknown host")
+                command_id = self._enqueue(
+                    connection,
+                    host_id,
+                    "update_agent_config",
+                    idempotency_key=f"agent-config:{host_id}:{uuid.uuid4()}",
+                    payload={
+                        "heartbeat_interval_s": heartbeat,
+                        "poll_interval_s": poll,
+                    },
+                )
+                add_event(
+                    connection,
+                    "agent_config_requested",
+                    f"Requested agent config update for {host_id}",
+                    host_id=host_id,
+                    detail={
+                        "heartbeat_interval_s": heartbeat,
+                        "poll_interval_s": poll,
+                    },
+                )
+                return command_id
+        finally:
+            connection.close()
+
+    def request_agent_update(
+        self, host_id: str, payload: dict[str, Any]
+    ) -> str:
+        version = str(payload.get("version") or "")
+        sha256 = str(payload.get("sha256") or "").lower()
+        if not version or len(sha256) != 64:
+            raise CoreError("version and sha256 are required")
+        connection = self.database.connect()
+        try:
+            with self.database.transaction(connection):
+                host = connection.execute(
+                    "SELECT 1 FROM hosts WHERE host_id = ?", (host_id,)
+                ).fetchone()
+                if host is None:
+                    raise CoreError("unknown host")
+                command_id = self._enqueue(
+                    connection,
+                    host_id,
+                    "stage_agent_update",
+                    idempotency_key=f"agent-update:{host_id}:{version}",
+                    payload={"version": version, "sha256": sha256},
+                )
+                add_event(
+                    connection,
+                    "agent_update_requested",
+                    f"Requested controlled update to {version} for {host_id}",
+                    host_id=host_id,
+                    detail={"version": version, "sha256": sha256},
+                )
+                return command_id
+        finally:
+            connection.close()
+
+    def _enqueue(
+        self,
+        connection: sqlite3.Connection,
+        host_id: str,
+        kind: str,
+        *,
+        idempotency_key: str,
+        payload: dict[str, Any],
+        allocation_id: str | None = None,
+        instance_id: str | None = None,
+        fence_token: str | None = None,
+        now: float | None = None,
+    ) -> str:
+        existing = connection.execute(
+            "SELECT id FROM commands WHERE idempotency_key = ?",
+            (idempotency_key,),
+        ).fetchone()
+        if existing:
+            return existing["id"]
+        command_id = f"cmd-{uuid.uuid4()}"
+        timestamp = now or utc_now()
+        connection.execute(
+            """
+            INSERT INTO commands(
+                id, host_id, kind, allocation_id, instance_id, fence_token,
+                idempotency_key, payload_json, state, available_at, created_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?, ?)
+            """,
+            (
+                command_id,
+                host_id,
+                kind,
+                allocation_id,
+                instance_id,
+                fence_token,
+                idempotency_key,
+                json.dumps(payload, sort_keys=True),
+                timestamp,
+                timestamp,
+            ),
+        )
+        return command_id
+
+    def maintenance_tick(self) -> None:
+        now = utc_now()
+        timeout = float(self.config.get("heartbeat_timeout_s", 30))
+        command_timeout = float(self.config.get("command_timeout_s", 45))
+        connection = self.database.connect()
+        try:
+            with self.database.transaction(connection):
+                offline_hosts = connection.execute(
+                    """
+                    SELECT host_id FROM hosts
+                    WHERE status = 'ONLINE' AND last_seen < ?
+                    """,
+                    (now - timeout,),
+                ).fetchall()
+                for host in offline_hosts:
+                    host_id = host["host_id"]
+                    connection.execute(
+                        "UPDATE hosts SET status = 'OFFLINE', updated_at = ? WHERE host_id = ?",
+                        (now, host_id),
+                    )
+                    add_event(
+                        connection,
+                        "host_offline",
+                        f"Host {host_id} missed heartbeat timeout",
+                        severity="error",
+                        host_id=host_id,
+                    )
+                    for gpu in connection.execute(
+                        "SELECT gpu_uuid, state FROM gpus WHERE host_id = ?",
+                        (host_id,),
+                    ).fetchall():
+                        claim = connection.execute(
+                            "SELECT 1 FROM gpu_claims WHERE gpu_uuid = ?",
+                            (gpu["gpu_uuid"],),
+                        ).fetchone()
+                        if claim is None and gpu["state"] in {"AVAILABLE", "MINING"}:
+                            transition_gpu(
+                                connection,
+                                gpu["gpu_uuid"],
+                                "OFFLINE",
+                                reason="host heartbeat timeout",
+                                actor="control-plane",
+                                timestamp=now,
+                            )
+
+                connection.execute(
+                    """
+                    UPDATE commands SET state = 'pending', claimed_at = NULL,
+                        available_at = ?
+                    WHERE state = 'inflight' AND claimed_at < ?
+                    """,
+                    (now, now - command_timeout),
+                )
+
+                retry_terminations = connection.execute(
+                    """
+                    SELECT i.*, a.id AS allocation_id, a.host_id
+                    FROM instances i
+                    JOIN allocations a ON a.id = i.allocation_id
+                    WHERE i.status = 'TERMINATING'
+                      AND NOT EXISTS (
+                          SELECT 1 FROM commands c
+                          WHERE c.instance_id = i.id
+                            AND c.kind IN ('terminate_instance', 'cleanup_allocation')
+                            AND c.state IN ('pending', 'inflight')
+                      )
+                    """
+                ).fetchall()
+                for instance in retry_terminations:
+                    allocation = connection.execute(
+                        "SELECT * FROM allocations WHERE id = ?",
+                        (instance["allocation_id"],),
+                    ).fetchone()
+                    self._enqueue_terminate(
+                        connection, instance, allocation, now
+                    )
+        finally:
+            connection.close()
+
+    def overview(self) -> dict[str, Any]:
+        connection = self.database.connect()
+        try:
+            hosts = [
+                {
+                    "host_id": row["host_id"],
+                    "name": row["name"],
+                    "hostname": row["hostname"],
+                    "location": row["location"],
+                    "status": row["status"],
+                    "agent_version": row["agent_version"],
+                    "last_seen": utc_iso(row["last_seen"]),
+                    "cpu_model": row["cpu_model"],
+                    "cpu_threads": row["cpu_threads"],
+                    "memory_total_mb": row["memory_total_mb"],
+                    "disk_free_gb": row["disk_free_gb"],
+                    "usable_vcpus": row["usable_vcpus"],
+                    "usable_memory_mb": row["usable_memory_mb"],
+                    "usable_disk_gb": row["usable_disk_gb"],
+                    "network": json.loads(row["network_json"] or "{}"),
+                }
+                for row in connection.execute(
+                    "SELECT * FROM hosts ORDER BY host_id"
+                ).fetchall()
+            ]
+            gpus = [
+                {
+                    "uuid": row["gpu_uuid"],
+                    "host_id": row["host_id"],
+                    "host_name": row["host_name"],
+                    "alias": row["alias"],
+                    "pci_bus_id": row["pci_bus_id"],
+                    "model": row["model"],
+                    "vram_mb": row["vram_mb"],
+                    "state": row["state"],
+                    "commercial_qualified": bool(row["commercial_qualified"]),
+                    "qualification_reason": row["qualification_reason"],
+                    "health_status": row["health_status"],
+                    "health_detail": row["health_detail"],
+                    "hashrate_hs": row["hashrate_hs"],
+                    "temperature_c": row["temperature_c"],
+                    "power_draw_w": row["power_draw_w"],
+                    "power_limit_w": row["power_limit_w"],
+                    "pcie": {
+                        "gen_current": row["pcie_gen_current"],
+                        "gen_max": row["pcie_gen_max"],
+                        "width_current": row["pcie_width_current"],
+                        "width_max": row["pcie_width_max"],
+                    },
+                    "accepted_shares": row["accepted_shares"],
+                    "rejected_shares": row["rejected_shares"],
+                    "instance_id": row["instance_id"],
+                }
+                for row in connection.execute(
+                    """
+                    SELECT g.*, c.instance_id, h.name AS host_name
+                    FROM gpus g
+                    JOIN hosts h ON h.host_id = g.host_id
+                    LEFT JOIN gpu_claims c ON c.gpu_uuid = g.gpu_uuid
+                    ORDER BY g.host_id, g.gpu_uuid
+                    """
+                ).fetchall()
+            ]
+            instances = [
+                self.scheduler.get_instance_in_connection(connection, row["id"])
+                for row in connection.execute(
+                    "SELECT id FROM instances ORDER BY created_at DESC LIMIT 200"
+                ).fetchall()
+            ]
+            events = [
+                {
+                    "id": row["id"],
+                    "created_at": utc_iso(row["created_at"]),
+                    "severity": row["severity"],
+                    "kind": row["kind"],
+                    "host_id": row["host_id"],
+                    "gpu_uuid": row["gpu_uuid"],
+                    "instance_id": row["instance_id"],
+                    "message": row["message"],
+                    "detail": json.loads(row["detail_json"] or "{}"),
+                }
+                for row in connection.execute(
+                    "SELECT * FROM system_events ORDER BY id DESC LIMIT 200"
+                ).fetchall()
+            ]
+            groups_rows = connection.execute(
+                """
+                SELECT g.host_id, h.name AS host_name, g.model,
+                       COUNT(*) AS available_count,
+                       SUM(g.vram_mb) AS aggregate_vram_mb
+                FROM gpus g
+                JOIN hosts h ON h.host_id = g.host_id
+                LEFT JOIN gpu_claims c ON c.gpu_uuid = g.gpu_uuid
+                WHERE h.status = 'ONLINE'
+                  AND g.commercial_qualified = 1
+                  AND g.health_status IN ('ok', 'warning', 'unknown')
+                  AND g.state IN ('MINING', 'AVAILABLE')
+                  AND c.gpu_uuid IS NULL
+                GROUP BY g.host_id, g.model
+                ORDER BY g.host_id, g.model
+                """
+            ).fetchall()
+            available_groups = [
+                {
+                    "host_id": row["host_id"],
+                    "host_name": row["host_name"],
+                    "model": row["model"],
+                    "count": row["available_count"],
+                    "aggregate_vram_mb": row["aggregate_vram_mb"],
+                    "vram_note": "Aggregate VRAM is physically distributed across GPUs",
+                }
+                for row in groups_rows
+            ]
+            summary = {
+                "hosts_total": len(hosts),
+                "hosts_online": sum(host["status"] == "ONLINE" for host in hosts),
+                "gpus_total": len(gpus),
+                "gpus_available": sum(
+                    gpu["state"] in {"MINING", "AVAILABLE"}
+                    and gpu["commercial_qualified"]
+                    for gpu in gpus
+                ),
+                "gpus_mining": sum(gpu["state"] == "MINING" for gpu in gpus),
+                "gpus_rented": sum(gpu["state"] == "RENTED" for gpu in gpus),
+                "instances_active": sum(
+                    instance["status"]
+                    in {"PROVISIONING", "READY", "STOPPING", "STOPPED", "STARTING", "TERMINATING"}
+                    for instance in instances
+                ),
+                "total_hashrate_hs": sum(
+                    float(gpu["hashrate_hs"] or 0) for gpu in gpus
+                ),
+                "total_power_w": sum(
+                    float(gpu["power_draw_w"] or 0) for gpu in gpus
+                ),
+            }
+            return {
+                "summary": summary,
+                "hosts": hosts,
+                "gpus": gpus,
+                "available_groups": available_groups,
+                "instances": instances,
+                "events": events,
+                "generated_at": utc_iso(utc_now()),
+            }
+        finally:
+            connection.close()
+
+    def list_gpu_events(self, limit: int = 200) -> list[dict[str, Any]]:
+        connection = self.database.connect()
+        try:
+            return [
+                {
+                    "id": row["id"],
+                    "gpu_uuid": row["gpu_uuid"],
+                    "from_state": row["from_state"],
+                    "to_state": row["to_state"],
+                    "reason": row["reason"],
+                    "actor": row["actor"],
+                    "instance_id": row["instance_id"],
+                    "allocation_id": row["allocation_id"],
+                    "created_at": utc_iso(row["created_at"]),
+                }
+                for row in connection.execute(
+                    "SELECT * FROM gpu_state_events ORDER BY id DESC LIMIT ?",
+                    (max(1, min(limit, 1000)),),
+                ).fetchall()
+            ]
+        finally:
+            connection.close()
+
+    def start_monitor(self) -> None:
+        if self._monitor_thread and self._monitor_thread.is_alive():
+            return
+        self._stop_event.clear()
+        self._monitor_thread = threading.Thread(
+            target=self._monitor_loop,
+            name="coresome-maintenance",
+            daemon=True,
+        )
+        self._monitor_thread.start()
+
+    def stop_monitor(self) -> None:
+        self._stop_event.set()
+
+    def _monitor_loop(self) -> None:
+        while not self._stop_event.wait(5):
+            try:
+                self.maintenance_tick()
+            except Exception:
+                # Keep the monitor alive; the next command/API call will surface state.
+                time.sleep(1)
+

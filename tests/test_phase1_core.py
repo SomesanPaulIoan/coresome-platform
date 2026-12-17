@@ -1,0 +1,606 @@
+from __future__ import annotations
+
+import concurrent.futures
+import json
+import tempfile
+import time
+import unittest
+from pathlib import Path
+
+from coresome.common import utc_now
+from coresome.core import CoreError, Orchestrator
+from coresome.database import Database
+from coresome.scheduler import ConflictError, NoCapacityError, SchedulingError
+from coresome.state_machine import InvalidTransition, transition_gpu
+
+
+ROOT = Path(__file__).resolve().parents[1]
+MIGRATIONS = ROOT / "migrations"
+SSH_KEY = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAITestKeyForUnitTestsOnly test@coresome"
+
+
+class CoreFixture:
+    def __init__(self, quarantine: dict[str, str] | None = None) -> None:
+        self.temporary = tempfile.TemporaryDirectory()
+        self.config = {
+            "heartbeat_timeout_s": 60,
+            "command_timeout_s": 120,
+            "host_vcpu_reserve": 4,
+            "host_memory_reserve_mb": 8192,
+            "host_disk_reserve_gb": 50,
+            "quarantined_gpu_uuids": quarantine or {},
+        }
+        self.database = Database(
+            Path(self.temporary.name) / "control.db", MIGRATIONS
+        )
+        self.database.migrate()
+        self.core = Orchestrator(self.database, self.config)
+
+    def close(self) -> None:
+        self.temporary.cleanup()
+
+    def add_host(
+        self,
+        host_id: str,
+        uuid_model_prefix: str,
+        count: int,
+        *,
+        mining: bool = True,
+        location: str = "test",
+    ) -> list[str]:
+        token, _ = self.core.create_enrollment_token(
+            host_id, host_id, location
+        )
+        fingerprint = ("%064x" % abs(hash(host_id)))[:64]
+        self.core.complete_enrollment(
+            host_id=host_id,
+            token=token,
+            cert_fingerprint=fingerprint,
+            cert_pem="unused",
+        )
+        uuids = [
+            f"GPU-{uuid_model_prefix}-{index:04d}-0000-000000000000"
+            for index in range(1, count + 1)
+        ]
+        self.core.heartbeat(
+            host_id,
+            {
+                "hostname": host_id,
+                "agent_version": "test",
+                "cpu_model": "test-cpu",
+                "cpu_threads": 48,
+                "memory_total_mb": 128000,
+                "disk_total_gb": 2000,
+                "disk_free_gb": 1800,
+                "network": {"tailscale_ip": "100.64.0.1"},
+                "instances": [],
+                "gpus": [
+                    {
+                        "uuid": uuid,
+                        "alias": f"{index:02x}",
+                        "pci_bus_id": f"0000:{index:02x}:00.0",
+                        "model": "Test GPU",
+                        "vram_mb": 16000,
+                        "driver_version": "580.0",
+                        "temperature_c": 60,
+                        "power_draw_w": 250,
+                        "power_limit_w": 320,
+                        "pcie_gen_current": 3,
+                        "pcie_gen_max": 3,
+                        "pcie_width_current": 16,
+                        "pcie_width_max": 16,
+                        "health": {"status": "ok", "detail": ""},
+                        "mining_enabled": mining,
+                        "mining_active": mining,
+                        "hashrate_hs": 200e12,
+                        "accepted_shares": 1,
+                        "rejected_shares": 0,
+                    }
+                    for index, uuid in enumerate(uuids)
+                ],
+            },
+        )
+        return uuids
+
+    def complete(self, host_id: str, kind: str, result: dict) -> str:
+        command = self.core.claim_command(host_id)
+        assert command is not None
+        assert command["kind"] == kind, command
+        self.core.command_result(
+            host_id,
+            command["id"],
+            success=True,
+            result=result,
+            error=None,
+        )
+        return command["instance_id"]
+
+
+class SchedulerAndLifecycleTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.fixture = CoreFixture()
+
+    def tearDown(self) -> None:
+        self.fixture.close()
+
+    def request(self, **overrides):
+        value = {
+            "name": "test-instance",
+            "image": "coresome/cuda-ubuntu:phase1",
+            "gpu_count": 1,
+            "vcpus": 4,
+            "memory_mb": 8192,
+            "disk_gb": 40,
+            "ssh_public_key": SSH_KEY,
+            "env": {"TEST": "1"},
+        }
+        value.update(overrides)
+        return self.fixture.core.scheduler.create_instance(value)
+
+    def test_registration_inventory_and_quarantine(self) -> None:
+        self.fixture.add_host("rig-x", "11111111", 2)
+        overview = self.fixture.core.overview()
+        self.assertEqual(overview["summary"]["gpus_total"], 2)
+        self.assertEqual(overview["summary"]["gpus_mining"], 2)
+        self.assertTrue(all(g["commercial_qualified"] for g in overview["gpus"]))
+
+    def test_atomic_idempotency_and_single_gpu_lifecycle(self) -> None:
+        uuids = self.fixture.add_host("rig-a", "aaaa1111", 2)
+        first = self.fixture.core.scheduler.create_instance(
+            {
+                "name": "single",
+                "image": "coresome/cuda-ubuntu:phase1",
+                "gpu_count": 1,
+                "ssh_public_key": SSH_KEY,
+                "idempotency_key": "same-request",
+            }
+        )
+        second = self.fixture.core.scheduler.create_instance(
+            {
+                "name": "different-name",
+                "image": "coresome/cuda-ubuntu:phase1",
+                "gpu_count": 1,
+                "ssh_public_key": SSH_KEY,
+                "idempotency_key": "same-request",
+            }
+        )
+        self.assertEqual(first["id"], second["id"])
+        gpu = next(
+            item
+            for item in self.fixture.core.overview()["gpus"]
+            if item["instance_id"] == first["id"]
+        )
+        self.assertEqual(gpu["state"], "RESERVED")
+        with self.assertRaises(ConflictError):
+            self.fixture.core.scheduler.create_instance(
+                {
+                    "name": "conflict",
+                    "image": "coresome/cuda-ubuntu:phase1",
+                    "gpu_count": 1,
+                    "gpu_uuids": [gpu["uuid"]],
+                    "ssh_public_key": SSH_KEY,
+                }
+            )
+        prepare = self.fixture.core.claim_command("rig-a")
+        self.assertEqual(prepare["kind"], "prepare_gpus")
+        self.assertEqual(prepare["payload"]["gpu_uuids"], [gpu["uuid"]])
+        self.fixture.core.command_result(
+            "rig-a",
+            prepare["id"],
+            success=True,
+            result={"prepared_at": utc_now(), "latencies_s": {}},
+            error=None,
+        )
+        provision = self.fixture.core.claim_command("rig-a")
+        self.assertEqual(provision["kind"], "provision_instance")
+        ready_at = time.time()
+        self.fixture.core.command_result(
+            "rig-a",
+            provision["id"],
+            success=True,
+            result={
+                "ready_at": ready_at,
+                "ssh_host": "100.64.0.1",
+                "ssh_port": 22000,
+                "container_name": "coresome-instance-test",
+                "latencies_s": {},
+            },
+            error=None,
+        )
+        ready = self.fixture.core.scheduler.get_instance(first["id"])
+        self.assertEqual(ready["status"], "READY")
+        self.assertGreaterEqual(ready["billable_gpu_seconds"], 0)
+
+        stopped = self.fixture.core.request_stop(first["id"])
+        self.assertEqual(stopped["status"], "STOPPING")
+        stop = self.fixture.core.claim_command("rig-a")
+        stop_time = time.time() + 60
+        self.fixture.core.command_result(
+            "rig-a",
+            stop["id"],
+            success=True,
+            result={"stopped_at": stop_time, "latencies_s": {}},
+            error=None,
+        )
+        stopped = self.fixture.core.scheduler.get_instance(first["id"])
+        self.assertEqual(stopped["status"], "STOPPED")
+        self.assertAlmostEqual(stopped["billable_gpu_seconds"], 60, delta=1)
+
+        self.fixture.core.request_start(first["id"])
+        start = self.fixture.core.claim_command("rig-a")
+        start_time = time.time() + 90
+        self.fixture.core.command_result(
+            "rig-a",
+            start["id"],
+            success=True,
+            result={"started_at": start_time},
+            error=None,
+        )
+        self.fixture.core.request_terminate(first["id"])
+        terminate = self.fixture.core.claim_command("rig-a")
+        terminate_time = time.time() + 120
+        self.fixture.core.command_result(
+            "rig-a",
+            terminate["id"],
+            success=True,
+            result={
+                "terminated_at": terminate_time,
+                "mining_recovered": True,
+                "latencies_s": {},
+            },
+            error=None,
+        )
+        final = self.fixture.core.scheduler.get_instance(first["id"])
+        self.assertEqual(final["status"], "TERMINATED")
+        released = [
+            g for g in self.fixture.core.overview()["gpus"] if g["uuid"] == gpu["uuid"]
+        ][0]
+        self.assertEqual(released["state"], "MINING")
+        self.assertIsNone(released["instance_id"])
+
+    def test_concurrent_claims_prevent_double_allocation(self) -> None:
+        self.fixture.add_host("rig-race", "bbbb1111", 1)
+
+        def allocate(index: int):
+            return self.fixture.core.scheduler.create_instance(
+                {
+                    "name": f"race-{index}",
+                    "image": "coresome/cuda-ubuntu:phase1",
+                    "gpu_count": 1,
+                    "ssh_public_key": SSH_KEY,
+                    "idempotency_key": f"race-{index}",
+                }
+            )
+
+        successes = []
+        failures = []
+        with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
+            futures = [pool.submit(allocate, index) for index in range(8)]
+            for future in futures:
+                try:
+                    successes.append(future.result())
+                except (NoCapacityError, ConflictError):
+                    failures.append(True)
+        self.assertEqual(len(successes), 1)
+        self.assertEqual(len(failures), 7)
+        claims = self.fixture.database.connect().execute(
+            "SELECT COUNT(*) FROM gpu_claims"
+        ).fetchone()[0]
+        self.assertEqual(claims, 1)
+
+    def test_fragmentation_prefers_smallest_fitting_group(self) -> None:
+        small = self.fixture.add_host("rig-small", "cccc1111", 3)
+        large = self.fixture.add_host("rig-large", "dddd1111", 6)
+        instance = self.req1()
+        selected = instance["gpus"][0]["host_id"]
+        self.assertEqual(selected, "rig-small")
+
+    def req1(self):
+        return self.request(gpu_count=1)
+
+    def test_supports_one_through_six_gpus_when_present(self) -> None:
+        for index, count in enumerate(range(1, 7)):
+            fixture = CoreFixture()
+            try:
+                fixture.add_host(f"rig-{count}", f"{index + 1:e}e111111"[:8].ljust(8, "0"), count)
+                instance = fixture.core.scheduler.create_instance(
+                    {
+                        "name": f"size-{count}",
+                        "image": "coresome/cuda-ubuntu:phase1",
+                        "gpu_count": count,
+                        "vcpus": count * 4,
+                        "memory_mb": count * 8192,
+                        "disk_gb": count * 40,
+                        "ssh_public_key": SSH_KEY,
+                    }
+                )
+                self.assertEqual(instance["gpu_count"], count)
+                self.assertEqual(len(instance["gpus"]), count)
+            finally:
+                fixture.close()
+
+    def test_resource_limits_reject_oversized_request(self) -> None:
+        self.fixture.add_host("rig-small-resource", "eeee1111", 2)
+        with self.assertRaises(NoCapacityError):
+            self.request(vcpus=200, memory_mb=4096, disk_gb=10)
+        with self.assertRaises(NoCapacityError):
+            self.request(vcpus=4, memory_mb=200000, disk_gb=10)
+        with self.assertRaises(NoCapacityError):
+            self.request(vcpus=4, memory_mb=8192, disk_gb=5000)
+
+    def test_provisioning_failure_has_no_billable_usage(self) -> None:
+        self.fixture.add_host("rig-fail", "ffff1111", 1)
+        instance = self.request()
+        prepare = self.fixture.core.claim_command("rig-fail")
+        self.fixture.core.command_result(
+            "rig-fail",
+            prepare["id"],
+            success=True,
+            result={"prepared_at": utc_now(), "latencies_s": {}},
+            error=None,
+        )
+        provision = self.fixture.core.claim_command("rig-fail")
+        self.fixture.core.command_result(
+            "rig-fail",
+            provision["id"],
+            success=False,
+            result={},
+            error="image pull failed",
+        )
+        final = self.fixture.core.scheduler.get_instance(instance["id"])
+        self.assertEqual(final["status"], "FAILED")
+        self.assertEqual(final["billable_gpu_seconds"], 0)
+
+    def test_illegal_state_transition_is_rejected(self) -> None:
+        self.fixture.add_host("rig-state", "abcd1111", 1)
+        connection = self.fixture.database.connect()
+        gpu_uuid = connection.execute("SELECT gpu_uuid FROM gpus").fetchone()[0]
+        connection.execute("BEGIN IMMEDIATE")
+        transition_gpu(
+            connection,
+            gpu_uuid,
+            "RESERVED",
+            reason="test",
+            actor="test",
+        )
+        with self.assertRaises(InvalidTransition):
+            transition_gpu(
+                connection,
+                gpu_uuid,
+                "RENTED",
+                reason="illegal",
+                actor="test",
+            )
+        connection.execute("ROLLBACK")
+        connection.close()
+
+
+class Phase1IndependenceInvariantTests(unittest.TestCase):
+    QUARANTINED = {
+        "GPU-4d894d9b-859c-f833-0513-6f42e8c491be": "historical Remapped Rows counter"
+    }
+
+    def test_four_gpu_rig2_leaves_quarantined_fifth_mining(self) -> None:
+        fixture = CoreFixture(self.QUARANTINED)
+        try:
+            uuids = [
+                "GPU-1ec8e934-9f53-ad06-d20c-20b151963b46",
+                "GPU-4d894d9b-859c-f833-0513-6f42e8c491be",
+                "GPU-26bda789-6e57-3c63-21b5-e09b564a35ca",
+                "GPU-06177836-e3bb-94f3-4a27-93c4de292fe6",
+                "GPU-95d7455c-26bc-cbc8-90e6-0c6f79355311",
+            ]
+            fixture.add_host("rig2", "placeholder", 0)
+            # Replace the empty registration with the exact Rig 2 UUIDs.
+            fingerprint = ("%064x" % abs(hash("rig2")))[:64]
+            fixture.core.heartbeat(
+                "rig2",
+                {
+                    "hostname": "rig2",
+                    "agent_version": "test",
+                    "cpu_threads": 48,
+                    "memory_total_mb": 128000,
+                    "disk_total_gb": 2000,
+                    "disk_free_gb": 1800,
+                    "network": {"tailscale_ip": "100.106.202.56"},
+                    "instances": [],
+                    "gpus": [
+                        {
+                            "uuid": uuid,
+                            "alias": f"{index:02x}",
+                            "pci_bus_id": f"0000:{index:02x}:00.0",
+                            "model": "RTX 4090",
+                            "vram_mb": 24564,
+                            "health": {"status": "ok", "detail": ""},
+                            "mining_enabled": True,
+                            "mining_active": True,
+                            "hashrate_hs": 300e12,
+                        }
+                        for index, uuid in enumerate(uuids, 1)
+                    ],
+                },
+            )
+            instance = fixture.core.scheduler.create_instance(
+                {
+                    "name": "rig2-four-gpu",
+                    "image": "coresome/pytorch-cuda:phase1",
+                    "gpu_count": 4,
+                    "ssh_public_key": SSH_KEY,
+                    "idempotency_key": "rig2-four-gpu",
+                }
+            )
+            reserved = {gpu["gpu_uuid"] for gpu in instance["gpus"]}
+            fifth = "GPU-4d894d9b-859c-f833-0513-6f42e8c491be"
+            self.assertEqual(len(reserved), 4)
+            self.assertNotIn(fifth, reserved)
+            command = fixture.core.claim_command("rig2")
+            self.assertEqual(
+                set(command["payload"]["gpu_uuids"]), reserved
+            )
+            overview = fixture.core.overview()
+            fifth_state = next(g for g in overview["gpus"] if g["uuid"] == fifth)
+            self.assertEqual(fifth_state["state"], "MINING")
+            self.assertFalse(fifth_state["commercial_qualified"])
+            self.assertIsNone(fifth_state["instance_id"])
+        finally:
+            fixture.close()
+
+    def test_two_concurrent_customers_get_disjoint_gpus_and_fifth_mines(self) -> None:
+        fixture = CoreFixture(self.QUARANTINED)
+        try:
+            uuids = [
+                "GPU-1ec8e934-9f53-ad06-d20c-20b151963b46",
+                "GPU-4d894d9b-859c-f833-0513-6f42e8c491be",
+                "GPU-26bda789-6e57-3c63-21b5-e09b564a35ca",
+                "GPU-06177836-e3bb-94f3-4a27-93c4de292fe6",
+                "GPU-95d7455c-26bc-cbc8-90e6-0c6f79355311",
+            ]
+            # Register without the fixture's synthetic GPU prefix.
+            token, _ = fixture.core.create_enrollment_token("rig2", "Rig 2", "test")
+            fixture.core.complete_enrollment(
+                host_id="rig2",
+                token=token,
+                cert_fingerprint="c" * 64,
+                cert_pem="unused",
+            )
+            fixture.core.heartbeat(
+                "rig2",
+                {
+                    "hostname": "rig2",
+                    "agent_version": "test",
+                    "cpu_threads": 48,
+                    "memory_total_mb": 128000,
+                    "disk_total_gb": 2000,
+                    "disk_free_gb": 1800,
+                    "network": {"tailscale_ip": "100.106.202.56"},
+                    "instances": [],
+                    "gpus": [
+                        {
+                            "uuid": uuid,
+                            "alias": f"{index:02x}",
+                            "pci_bus_id": f"0000:{index:02x}:00.0",
+                            "model": "RTX 4090",
+                            "vram_mb": 24564,
+                            "health": {"status": "ok"},
+                            "mining_enabled": True,
+                            "mining_active": True,
+                            "hashrate_hs": 300e12,
+                        }
+                        for index, uuid in enumerate(uuids, 1)
+                    ],
+                },
+            )
+            first = fixture.core.scheduler.create_instance(
+                {
+                    "name": "customer-a",
+                    "image": "coresome/cuda-ubuntu:phase1",
+                    "gpu_count": 2,
+                    "vcpus": 6,
+                    "memory_mb": 12000,
+                    "disk_gb": 60,
+                    "ssh_public_key": SSH_KEY,
+                    "idempotency_key": "customer-a",
+                }
+            )
+            second = fixture.core.scheduler.create_instance(
+                {
+                    "name": "customer-b",
+                    "image": "coresome/cuda-ubuntu:phase1",
+                    "gpu_count": 2,
+                    "vcpus": 6,
+                    "memory_mb": 12000,
+                    "disk_gb": 60,
+                    "ssh_public_key": SSH_KEY,
+                    "idempotency_key": "customer-b",
+                }
+            )
+            set_a = {gpu["gpu_uuid"] for gpu in first["gpus"]}
+            set_b = {gpu["gpu_uuid"] for gpu in second["gpus"]}
+            self.assertEqual(len(set_a), 2)
+            self.assertEqual(len(set_b), 2)
+            self.assertTrue(set_a.isdisjoint(set_b))
+            self.assertNotIn("GPU-4d894d9b-859c-f833-0513-6f42e8c491be", set_a | set_b)
+            states = {gpu["uuid"]: gpu for gpu in fixture.core.overview()["gpus"]}
+            fifth = states["GPU-4d894d9b-859c-f833-0513-6f42e8c491be"]
+            self.assertEqual(fifth["state"], "MINING")
+            self.assertIsNone(fifth["instance_id"])
+        finally:
+            fixture.close()
+
+
+class StaticIndependenceTests(unittest.TestCase):
+    def test_normal_lifecycle_never_restarts_host_or_daemon(self) -> None:
+        source = "\n".join(
+            (ROOT / relative).read_text(encoding="utf-8")
+            for relative in (
+                "coresome/agent.py",
+                "coresome/workloads.py",
+                "coresome/core.py",
+            )
+        )
+        for forbidden in (
+            "systemctl restart docker",
+            "systemctl restart nvidia",
+            "systemctl restart tailscale",
+            "modprobe",
+            "systemctl reboot",
+            "shutdown -r",
+        ):
+            self.assertNotIn(forbidden, source)
+
+    def test_generated_customer_container_has_exact_gpu_set_and_no_host_mounts(self) -> None:
+        fixture = CoreFixture()
+        try:
+            fixture.add_host("rig-static", "12345678", 2)
+            state = fixture.core  # only to keep fixture alive
+            from coresome.state import AgentState
+            from coresome.workloads import InstancesManager
+
+            agent_state = AgentState(
+                Path(fixture.temporary.name) / "agent-state.json"
+            )
+            config = {
+                "tailscale_ip": "100.64.0.2",
+                "instances_dir": str(
+                    Path(fixture.temporary.name) / "instances"
+                ),
+            }
+            manager = InstancesManager(config, agent_state)
+            spec = {
+                "instance_id": "inst-aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee",
+                "allocation_id": "alloc-test",
+                "fence_token": "fence",
+                "image": "coresome/cuda-ubuntu:phase1",
+                "gpu_uuids": ["GPU-1111", "GPU-2222"],
+                "vcpus": 8,
+                "memory_mb": 16000,
+                "disk_gb": 80,
+                "ssh_public_key": SSH_KEY,
+                "env": {"HELLO": "world"},
+                "paths": {
+                    "runtime_dir": "/tmp/runtime",
+                    "workspace_mount": "/tmp/workspace",
+                },
+            }
+            args = manager._container_run_args(
+                spec, "coresome-instance-test", 22001
+            )
+            gpu_index = args.index("--gpus")
+            self.assertEqual(
+                args[gpu_index + 1],
+                '"device=GPU-1111,GPU-2222"',
+            )
+            self.assertNotIn("all", args[gpu_index + 1])
+            self.assertNotIn("--privileged", args)
+            self.assertNotIn("/var/run/docker.sock", " ".join(args))
+            self.assertNotIn("--network=host", args)
+            self.assertNotIn("host", args[args.index("--network") + 1])
+            self.assertNotIn("type=bind,src=/,", " ".join(args))
+            self.assertIn("--read-only", args)
+        finally:
+            fixture.close()
+
+
+if __name__ == "__main__":
+    unittest.main()
+

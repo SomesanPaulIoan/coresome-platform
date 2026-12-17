@@ -24,6 +24,20 @@
   are not part of the Coresome baseline.
 - Run at most one Pearl miner process per GPU and keep that GPU in an isolated
   container. Do not pass `all` GPUs to a shared miner container.
+- Preserve the Phase 0 architecture permanently: exactly one independent mining
+  container per physical GPU. Never consolidate multiple GPUs into one mining
+  container or replace the validated mining units with an orchestrator-owned
+  mining implementation.
+- A customer request for N GPUs must atomically reserve exactly N qualified GPU
+  UUIDs, disable automatic mining restart only for those UUIDs, and stop only
+  their individual mining containers. A customer compute instance may receive
+  those N GPU UUIDs in one container, but it must never receive any other GPU.
+- Normal instance provisioning and termination must never restart the Docker
+  daemon, NVIDIA driver, unrelated containers, or the physical host. Every
+  unallocated GPU must retain its mining container ID, miner process, mining
+  session, and power setting without interruption.
+- After instance termination, clean only that instance and restart mining
+  independently on each released GPU UUID.
 - Persist mining enable/disable intent per GPU. A manually stopped or reserved
   GPU must remain stopped after reboot until an operator explicitly enables it.
 - Pin validated miner images by digest or immutable tag. Do not silently upgrade
@@ -31,6 +45,10 @@
   maintenance.
 - Keep the validated per-GPU power limits and inspect temperature, power, PCIe
   link state, VRAM, hashrate, and accepted shares before and after changes.
+- Automated and live validation must explicitly prove that a four-GPU
+  allocation on Rig 2 leaves its fifth mining container uninterrupted and that
+  concurrent independent customers can run on the same physical host while all
+  remaining unallocated GPU containers keep their original IDs.
 
 ## Change management
 
