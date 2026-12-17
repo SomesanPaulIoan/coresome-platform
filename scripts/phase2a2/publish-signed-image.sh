@@ -1,0 +1,121 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+# Publish one cached image to the private registry, sign its immutable digest,
+# attach a signed SPDX SBOM, and produce a vulnerability report.
+
+[[ ${EUID} -eq 0 ]] || { echo "run as root" >&2; exit 1; }
+
+source_image=${1:?source image required}
+repository=${2:?registry repository required}
+registry_host=${CORESOME_REGISTRY_BIND:-100.106.202.56}
+registry_port=${CORESOME_REGISTRY_PORT:-9500}
+registry_prefix="${registry_host}:${registry_port}"
+config_root=/etc/coresome-registry
+artifact_root=/var/lib/coresome-registry/artifacts
+tools_root=/opt/coresome-security-tools
+
+[[ ${repository} =~ ^[a-z0-9]+([._/-][a-z0-9]+)*$ ]] || {
+  echo "invalid registry repository" >&2
+  exit 1
+}
+for executable in "${tools_root}/cosign" "${tools_root}/syft" "${tools_root}/trivy"; do
+  [[ -x ${executable} ]] || { echo "missing security tool: ${executable}" >&2; exit 1; }
+done
+[[ -s ${config_root}/signing/cosign.key && -r ${config_root}/signing/password ]] || {
+  echo "signing key is not configured" >&2
+  exit 1
+}
+
+export DOCKER_CONFIG="${config_root}/docker-client"
+export SSL_CERT_FILE="${config_root}/tls/ca.crt"
+source_id=$(docker image inspect "${source_image}" --format '{{.Id}}')
+[[ ${source_id} =~ ^sha256:[0-9a-f]{64}$ ]] || {
+  echo "source image did not resolve to an immutable ID" >&2
+  exit 1
+}
+tag="sha-${source_id#sha256:}"
+tag="${tag:0:16}"
+target="${registry_prefix}/${repository}:${tag}"
+
+if docker manifest inspect "${target}" >/dev/null 2>&1; then
+  echo "immutable publication tag already exists: ${target}" >&2
+  exit 1
+fi
+
+docker tag "${source_image}" "${target}"
+pending=$(mktemp -d /var/tmp/coresome-image-publish.XXXXXX)
+trap 'rm -rf -- "${pending}"' EXIT
+"${tools_root}/trivy" image \
+  --scanners vuln \
+  --severity HIGH,CRITICAL \
+  --exit-code 1 \
+  --no-progress \
+  --format json \
+  --output "${pending}/vulnerabilities.json" \
+  "${source_id}"
+"${tools_root}/syft" "${source_id}" \
+  -o "spdx-json=${pending}/sbom.spdx.json"
+
+docker push "${target}"
+digest_ref=$(
+  docker image inspect "${target}" --format '{{range .RepoDigests}}{{println .}}{{end}}' |
+    grep -F "${registry_prefix}/${repository}@sha256:" | head -n 1
+)
+[[ ${digest_ref} =~ @sha256:[0-9a-f]{64}$ ]] || {
+  echo "registry did not return an immutable digest" >&2
+  exit 1
+}
+digest=${digest_ref##*@}
+artifacts="${artifact_root}/${repository}/${digest#sha256:}"
+install -d -m 0700 "${artifacts}"
+mv "${pending}/vulnerabilities.json" "${artifacts}/vulnerabilities.json"
+mv "${pending}/sbom.spdx.json" "${artifacts}/sbom.spdx.json"
+
+password=$(cat "${config_root}/signing/password")
+COSIGN_PASSWORD="${password}" "${tools_root}/cosign" sign \
+  --key "${config_root}/signing/cosign.key" \
+  --tlog-upload=false --yes "${digest_ref}"
+
+COSIGN_PASSWORD="${password}" "${tools_root}/cosign" attest \
+  --key "${config_root}/signing/cosign.key" \
+  --type spdxjson --predicate "${artifacts}/sbom.spdx.json" \
+  --tlog-upload=false --yes "${digest_ref}"
+
+"${tools_root}/cosign" verify \
+  --key "${config_root}/signing/cosign.pub" \
+  --insecure-ignore-tlog=true "${digest_ref}"
+"${tools_root}/cosign" verify-attestation \
+  --key "${config_root}/signing/cosign.pub" \
+  --insecure-ignore-tlog=true --type spdxjson "${digest_ref}"
+
+python3 - "${artifacts}/publication.json" "${source_image}" "${source_id}" "${digest_ref}" "${artifacts}" <<'PY'
+import json
+import sys
+import time
+from pathlib import Path
+
+path = Path(sys.argv[1])
+path.write_text(
+    json.dumps(
+        {
+            "source_image": sys.argv[2],
+            "source_image_id": sys.argv[3],
+            "registry_reference": sys.argv[4],
+            "signature": "cosign-local-key",
+            "sbom": "signed-spdx-json",
+            "vulnerability_policy": "no-high-or-critical",
+            "artifacts_dir": sys.argv[5],
+            "published_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        },
+        indent=2,
+        sort_keys=True,
+    )
+    + "\n",
+    encoding="utf-8",
+)
+PY
+chmod 0600 "${artifacts}/publication.json" "${artifacts}/sbom.spdx.json" \
+  "${artifacts}/vulnerabilities.json"
+printf 'SIGNED_IMAGE_PUBLISHED reference=%s signature=verified sbom=signed scan=passed\n' \
+  "${digest_ref}"
