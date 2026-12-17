@@ -10,6 +10,9 @@
   passwords, API tokens, Tailscale node state, and decrypted backups.
 - Do not expose Docker, PostgreSQL, mining, or administrative APIs on an
   unauthenticated interface.
+- Never persist a CDI specification that maps UUIDs to `/dev/nvidiaN` across a
+  reboot. Generate `/var/run/cdi/nvidia.yaml` before Docker starts on every
+  boot and verify requested UUIDs against the UUIDs visible inside containers.
 - Never delete unknown data. Before deleting a path, establish its owner and
   purpose, back up anything required, and use an exact path rather than a broad
   recursive target.
@@ -32,12 +35,27 @@
   UUIDs, disable automatic mining restart only for those UUIDs, and stop only
   their individual mining containers. A customer compute instance may receive
   those N GPU UUIDs in one container, but it must never receive any other GPU.
+- Reserve GPU UUIDs, CPU, RAM, storage, and one SSH port in one authoritative
+  database transaction. GPU claims, allocation ports, and active instance
+  resources must be protected by unique constraints as well as scheduler
+  checks. Never rely on UI availability.
+- A RESERVED allocation may expire before provisioning only when the agent has
+  never claimed its preparation command. Once agent interaction is possible,
+  keep the resource fenced and require an acknowledged, idempotent cleanup;
+  never release uncertain resources merely because a timeout or heartbeat
+  expires.
+- Reserve CPU, RAM, and storage proportionally to the requested GPU count.
+  Account for existing reservations, actual host pressure, infrastructure
+  margins, and capacity needed by remaining qualified GPUs.
 - Normal instance provisioning and termination must never restart the Docker
   daemon, NVIDIA driver, unrelated containers, or the physical host. Every
   unallocated GPU must retain its mining container ID, miner process, mining
   session, and power setting without interruption.
 - After instance termination, clean only that instance and restart mining
   independently on each released GPU UUID.
+- Runtime-mask each claimed GPU's `coresome-miner@<UUID>` unit and verify that
+  no mining container exists. An explicit mining start attempt must fail while
+  the GPU remains reserved or rented. Unmask only when reconciling release.
 - Persist mining enable/disable intent per GPU. A manually stopped or reserved
   GPU must remain stopped after reboot until an operator explicitly enables it.
 - Pin validated miner images by digest or immutable tag. Do not silently upgrade
@@ -70,6 +88,13 @@
   writable container root is read-only; writable customer storage must have a
   hard quota and be removed on permanent termination, while a temporary
   container restart must preserve its files.
+- Generate local LUKS2 keys as 64 ASCII hexadecimal bytes and pass an explicit
+  64-byte key-file length to both format and open. Do not rely on cryptsetup's
+  implicit binary key-file handling.
+- Format instance LUKS2 volumes with the explicit PBKDF2 KDF. The default
+  Argon2id path intermittently produced an unusable header when formatting
+  multi-GiB preallocated images on Rig 1; PBKDF2 passed repeated large-volume
+  trials and remains a supported LUKS2 KDF.
 - Keep host system files, Docker infrastructure, mining containers, and other
   customers isolated from disk exhaustion. Report physical capacity, actual
   availability, infrastructure/Docker usage, reservations, actual customer

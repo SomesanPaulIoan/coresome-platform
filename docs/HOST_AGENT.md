@@ -1,0 +1,110 @@
+# Coresome Host Agent
+
+## Installation model
+
+The same agent package is installed at `/opt/coresome/releases/<version>` and
+activated through `/opt/coresome/current`. `coresome-agent.service` runs the
+entrypoint with `/etc/coresome-agent/config.json`.
+
+The following remain local to each host and are never committed:
+
+- agent client certificate and private key;
+- private CA certificate used to verify the control plane;
+- instance SSH public keys and generated host keys;
+- local allocation/key references;
+- mining wallet/pool configuration;
+- customer volume key files.
+
+## Communication
+
+The agent only initiates outbound HTTPS connections to the control plane:
+
+- `POST /api/v1/agent/heartbeat` every heartbeat interval;
+- `POST /api/v1/agent/commands/claim` as a bounded long poll;
+- `POST /api/v1/agent/commands/<id>/result`;
+- controlled release download during an approved update.
+
+Client authentication is an X.509 certificate whose fingerprint was registered
+during enrollment. Host identity is derived from the certificate, not from a
+request-body host ID.
+
+## Inventory
+
+Each heartbeat reports:
+
+- hostname, agent version, CPU model/thread count, total and currently
+  available RAM, and one-minute CPU load;
+- total and available disk bytes;
+- physical storage, Docker images/containers/volumes/build cache and backing
+  file usage;
+- customer reserved, materialized, actual, and unused-reserved bytes;
+- remaining uncommitted commercial storage;
+- local allocation claims and their owned GPU UUIDs, so the control plane can
+  detect unknowns or mismatches;
+- Tailscale IPv4 address;
+- each NVIDIA GPU's UUID, model, PCI address, driver, VRAM, temperature,
+  power draw/limit, PCIe generation/width, mining counters, and health;
+- PCIe ancestry, root/root port, IOMMU group, NUMA node, CPU affinity, and
+  derived physical-slot group;
+- recent NVIDIA Xid and row-remapping health.
+
+Capacity is internally represented in bytes. Physical free space is never
+treated as the same quantity as uncommitted allocatable storage.
+
+## Customer workload manager
+
+For a provisioned instance the agent:
+
+- verifies all requested UUIDs are local and claimed by the matching fence;
+- stops only those UUIDs through `coresome-gpu-miner stop`;
+- runtime-masks those systemd units so explicit mining start attempts fail
+  while the GPU is claimed;
+- verifies their mining containers/processes and VRAM are released;
+- prepares a LUKS2/ext4 workspace with a hard capacity;
+- creates a read-only runtime bind containing SSH host key, authorized key,
+  entrypoint, and environment;
+- starts one Docker container with an explicit NVIDIA UUID list, CPU, RAM,
+  PID limits, read-only root, bounded tmpfs, and the instance workspace;
+- verifies the container sees exactly the allocated NVIDIA UUIDs.
+
+The Docker socket, host root filesystem, mining configuration, private agent
+key, and other customer volumes are never mounted into an instance.
+
+## Mining independence
+
+Preparation snapshots all unrelated running containers and their power limits.
+After stopping target miners, provisioning, stopping, starting, and cleaning,
+the agent verifies that every unrelated container ID and power limit is
+unchanged. A mismatch raises an error instead of silently accepting collateral
+impact.
+
+The target miner is restarted independently per UUID after cleanup. The miner
+image and validated Phase 0 configuration are not replaced by the agent.
+
+## Local reconciliation
+
+The agent persists:
+
+- claimed GPU UUIDs and the owning allocation;
+- desired state (`PROVISIONING`, `RUNNING`, `STOPPED`, `TERMINATED`);
+- provision specification, storage attachment, SSH port, and container name;
+- processed command results.
+
+At startup it disables miners for claimed UUIDs first, then repairs/reopens
+claimed storage, starts or stops customer containers as indicated, and verifies
+SSH. During a control-plane outage it still performs local running-container
+reconciliation, but never starts mining on a claimed GPU or removes an
+allocation.
+
+The heartbeat loop also reasserts the stop and runtime mask. A manually
+started mining process cannot remain active on a claimed GPU. Cleanup unmaskes
+only released units, then starts only those whose pre-allocation mining intent
+was enabled.
+
+## Health and update control
+
+The agent caps server-provided intervals to safe bounds and reports its
+version. Updates require a version, SHA-256 digest, and matching downloadable
+archive. Archive paths, links, and devices are validated before extraction;
+Python files are compiled before the current symlink changes. The restart is
+scheduled outside the running command so the result can be reported first.

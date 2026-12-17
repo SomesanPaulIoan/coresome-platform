@@ -7,8 +7,8 @@ rigul 2.
 
 | Rig | Nod / utilizator SSH | Tailscale | LAN | Interfața LAN | CPU | RAM | OS / kernel | SSD |
 |---|---|---|---|---|---|---|---|---|
-| 1 | `paul-ioan-somesan-rig-ai-1` | `100.121.132.6` | `192.168.1.140` | `enp5s0` | Intel i9-10980XE, 18C/36T | 125 GiB | Ubuntu 24.04, `6.8.0-147-generic` | Kingston SNV3S2000G, 2 TB |
-| 2 | `paul-ioan-somesan-rig-ai-2` | `100.106.202.56` | `192.168.1.136` | `eno1` | AMD EPYC 7402P, 24C/48T | 125 GiB | Ubuntu 24.04, `6.8.0-147-generic` | WD_BLACK SN850X, 2 TB |
+| 1 | `paul-ioan-somesan-rig-ai-1` | `100.121.132.6` | `192.168.1.140` | `enp5s0` | Intel i9-10980XE, 18C/36T | 125 GiB | Ubuntu 24.04, `6.8.0-155-generic` | Kingston SNV3S2000G, 2 TB |
+| 2 | `paul-ioan-somesan-rig-ai-2` | `100.106.202.56` | `192.168.1.136` | `eno1` | AMD EPYC 7402P, 24C/48T | 125 GiB | Ubuntu 24.04, `6.8.0-147-generic` activ; `155` instalat și pregătit pentru următorul reboot planificat | WD_BLACK SN850X, 2 TB |
 | 3 | `paul-ioan-somesan-rig-ai-3` | `100.123.210.104` | `192.168.1.115` | `eno2` | AMD EPYC 7402, 24C/48T | 125 GiB | Ubuntu 24.04, `6.8.0-155-generic` | Lexar SSD ARES PRO, 2 TB |
 | 4 | `paul-ioan-somesan-rig-ai-4` | `100.80.13.40` | `192.168.1.137` | `eno2` | AMD EPYC 7402, 24C/48T | 125 GiB | Ubuntu 24.04, `6.8.0-155-generic` | Lexar SSD ARES PRO, 2 TB |
 
@@ -24,6 +24,23 @@ Toate hosturile au:
 
 Rigul 2 este nodul administrativ/jump host. Nu s-a distribuit cheia privată de
 audit pe celelalte trei hosturi.
+
+## Porturi rezervate pentru acces extern
+
+Următoarele intervale sunt rezervate pentru viitorul ingress public și nu
+trebuie folosite pentru servicii interne, Docker sau porturile SSH ale
+instanțelor Phase 1:
+
+| Rig | Rețea | Interval rezervat |
+|---|---|---:|
+| 1 | public rig 1 | `50000-50999` |
+| 2 | public rig 2 | `51000-51999` |
+| 3 | public rig 3 | `52000-52999` |
+| 4 | rețea publică separată / IP public separat | `50000-50999` |
+
+Rigul 4 poate refolosi intervalul `50000-50999` deoarece are altă rețea și alt
+IP public. Porturile SSH ale instanțelor interne Phase 1 rămân în intervalul
+privat Tailscale `22000-22999`, alocat atomic în baza de date.
 
 ## Baseline CloudGaming găsit
 
@@ -96,13 +113,37 @@ Optimizările PCIe care funcționează sunt păstrate:
 
 | Rig | Docker | Toolkit | Runtime `nvidia` | CDI |
 |---|---:|---:|---|---|
-| 1 | 29.6.1 | 1.19.1 | runtime NVIDIA valid | regenerat, 4 GPU |
-| 2 | 29.6.0 | 1.19.1 | runtime NVIDIA valid | regenerat, 5 GPU |
-| 3 | 28.5.2 | 1.17.8 | runtime NVIDIA valid | regenerat, 6 GPU |
-| 4 | 28.5.2 | 1.20.1 | runtime NVIDIA valid | regenerat, 5 GPU |
+| 1 | 29.6.1 | 1.19.1 | runtime NVIDIA valid | `/var/run/cdi`, regenerat înainte de Docker; 4/4 mapări verificate |
+| 2 | 29.6.0 | 1.19.1 | runtime NVIDIA valid | `/var/run/cdi`, regenerat înainte de Docker; 5/5 mapări verificate |
+| 3 | 28.5.2 | 1.17.8 | runtime NVIDIA valid | `/var/run/cdi`, regenerat înainte de Docker; 6/6 mapări verificate |
+| 4 | 28.5.2 | 1.20.1 | runtime NVIDIA valid | `/var/run/cdi`, regenerat înainte de Docker; 5/5 mapări verificate |
 
 Runtime-ul Vast a fost eliminat din configurația Docker. Docker ascultă numai
 pe socketul Unix local; `daemon.json` nu setează `hosts` TCP.
+
+Un fișier CDI persistat în `/etc/cdi/nvidia.yaml` conține noduri
+`/dev/nvidiaN`, iar numerotarea acestora se poate schimba între rebooturi.
+Toate rigurile folosesc acum unitatea persistentă
+`nvidia-cdi-refresh.service`, ordonată `Before=docker.service`, care
+regenerează `/var/run/cdi/nvidia.yaml` la boot după stabilizarea driverului.
+Fișierele statice vechi au fost păstrate în
+`/var/backups/coresome/cdi/`.
+
+## Stare Phase 1 după validare
+
+La finalul validărilor și după `docker builder prune` + `fstrim`, spațiul liber
+fizic era:
+
+| Rig | Liber după Phase 0 | Liber după Phase 1 | Observații |
+|---|---:|---:|---|
+| 1 | 1.720,0 GiB | 1.715,9 GiB | imagini CUDA și pachete kernel controlate |
+| 2 | 1.688,5 GiB | 1.673,0 GiB | imagini CUDA/PyTorch/Jupyter și kernel 155 instalat |
+| 3 | 1.732,5 GiB | 1.712,0 GiB | imagine PyTorch/CUDA |
+| 4 | 1.760,0 GiB | 1.757,0 GiB | imagine CUDA |
+
+Nu existau instanțe active, mapping-uri LUKS `coresome-*`, directoare de
+instanță, containere de client, unități CloudGaming sau cache Docker
+reclaimabil la snapshotul final.
 
 ## Securitate și backupuri
 
