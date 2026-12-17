@@ -1,0 +1,117 @@
+# Hostinger VPS Deployment
+
+## Protected production baseline
+
+The VPS continues to host `zecelaexamene.ro` through the independent Docker
+Compose project `zle-prod`:
+
+- `zle-prod-app-1`: Next.js application;
+- `zle-prod-postgres-1`: private PostgreSQL service;
+- `zle-prod-caddy-1`: public HTTP/HTTPS and certificate termination;
+- `zle-prod_default` network;
+- separate application uploads, Caddy, and PostgreSQL volumes.
+
+Caddy routes `zecelaexamene.ro` and `www.zecelaexamene.ro` to the application.
+The Coresome deployment does not share its network, volumes, database,
+credentials, environment files, service names, or listener ports.
+
+At the Phase 2A baseline the VPS had one EPYC vCPU, 3.8 GiB RAM, no swap, a
+48 GiB root filesystem, and approximately 29.3 GiB available. `zecelaexamene`
+returned HTTP 200 with roughly 0.1-0.4 second response time. Its three
+containers retained multi-month uptime throughout migration and validation.
+
+Before deployment, an encrypted backup was made on Rig 2 containing the
+production application/configuration tree, custom systemd units, Docker
+metadata, SSH configuration, and legacy CloudGaming configuration. The
+archive is encrypted and is not stored only on the VPS.
+
+## Isolated Coresome layout
+
+```text
+/opt/coresome/current -> releases/<release-id>   immutable code
+/etc/coresome/config.json                        non-secret deployment config
+/etc/coresome/admin.token                        root/coresome only
+/etc/coresome/pki/                               CA and server PKI
+/var/lib/coresome/control.db                     SQLite WAL authority
+/var/lib/coresome/releases/                      approved agent archives
+/var/lib/coresome/monitoring/                    monitor state
+/var/log/journal                                 systemd journal
+```
+
+Coresome runs directly under systemd, so it does not depend on or alter the
+VPS Docker daemon. Its service has:
+
+- dedicated user/group `coresome`;
+- a read-only host view except state, logs, and PKI signing files;
+- no capabilities and `NoNewPrivileges`;
+- 45% CPU quota and 768 MiB hard memory limit;
+- loopback-only agent and admin listeners;
+- outbound network access only for normal service operation and production
+  site health checks.
+
+## Tailscale userspace behavior
+
+The pre-existing `cloudgaming-hostinger-tailscaled.service` runs Tailscale
+with `--tun=userspace-networking`, a private socket and state file, and a
+loopback SOCKS endpoint. There is no kernel `tailscale0` interface.
+
+This mode exposes services bound to `127.0.0.1` to tailnet peers on matching
+ports. Phase 2A therefore binds Coresome to `127.0.0.2`. Tailscale Serve maps
+only:
+
+```text
+tailnet 100.119.169.43:9443 -> 127.0.0.2:29443 (mTLS agent API)
+```
+
+Direct tailnet access to 29443 and 29444 is closed. The public VPS address has
+no listener on either port. Admin is available only from the VPS itself:
+
+```bash
+PYTHONPATH=/opt/coresome/current \
+  python3 -m coresome.cli --config /etc/coresome/config.json hosts
+```
+
+No global Tailscale ACL, firewall table, reverse proxy route, DNS record, or
+public certificate was changed.
+
+## Configuration and future domain
+
+`config/vps-control-plane.env.example` is the non-secret installation input
+template. It keeps these values external to code:
+
+- agent/admin bind addresses and ports;
+- tailnet ingress port;
+- external and future-domain URLs;
+- heartbeat, command, reservation, provisioning, replay, and certificate
+  overlap windows;
+- state/configuration roots.
+
+The `coresome.ai` domain has not been purchased or configured. A future move
+to `coresome.ai` changes the rendered URLs/ports and ingress layer; scheduler,
+agent protocol, database, and lifecycle code do not change.
+
+## Deployment and removal
+
+The versioned installation helpers are under `scripts/phase2a/`:
+
+- `install-vps-control-plane.sh` creates the isolated systemd deployment from
+  an immutable release and stopped SQLite/PKI bundle;
+- `configure-tailscale-serve.sh` accepts only an empty Serve configuration or
+  the exact Coresome mapping;
+- `install-vps-monitor.sh` installs the minute-level read-only monitor.
+
+The deployment intentionally does not offer a blind uninstall. Removing or
+changing an active controller requires stopping it first, verifying operators
+and agents are fenced, preserving a final encrypted backup, and using the
+documented rollback procedure.
+
+## Safety blockers discovered and resolved
+
+- Tailscale userspace would have exposed a `127.0.0.1` admin port. The
+  listeners were moved to `127.0.0.2`, and the server certificate SAN was
+  corrected.
+- The initial systemd sandbox prevented PKI CSR signing. Write access was
+  limited to `/etc/coresome/pki`; no broader filesystem permission was added.
+- Customer egress initially blocked established replies to published SSH.
+  The host-input chain now returns `ESTABLISHED,RELATED` before dropping new
+  container-to-host traffic.

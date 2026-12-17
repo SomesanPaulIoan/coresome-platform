@@ -1,5 +1,17 @@
 # Central Orchestrator
 
+## Phase 2A deployment
+
+The authoritative service now runs on the Hostinger VPS at
+`/opt/coresome/current`, with `/etc/coresome/config.json` and
+`/var/lib/coresome/control.db`. The Phase 1 Rig 2 paths and
+`100.106.202.56:9443` address below describe the retained rollback
+deployment, not the active production controller.
+
+The active API is `100.119.169.43:9443` through Tailscale Serve, forwarded to
+`127.0.0.2:29443`. Admin is loopback-only at `127.0.0.2:29444`. Exactly one
+scheduler may run; see [`CONTROL_PLANE.md`](CONTROL_PLANE.md).
+
 ## Responsibilities
 
 The control plane is the authoritative coordinator for:

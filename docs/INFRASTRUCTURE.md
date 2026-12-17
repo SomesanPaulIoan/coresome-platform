@@ -158,3 +158,54 @@ reclaimabil la snapshotul final.
 - Sumele SHA-256 ale celor patru arhive host au fost verificate după copierea
   pe rigul 2.
 
+## Phase 2A: host VPS și control plane
+
+Control plane-ul autoritativ rulează acum pe VPS-ul Hostinger existent, la
+Tailscale `100.119.169.43`. Numele istoric al nodului Tailscale este păstrat;
+nu este necesară redenumirea pentru rutare. VPS-ul are un vCPU EPYC, 3,8 GiB
+RAM, un filesystem root de 48 GiB și aproximativ 30 GiB liberi înainte de
+deployment.
+
+VPS-ul găzduiește producție `zecelaexamene.ro` în proiectul Docker independent
+`zle-prod`. La auditul Phase 2A:
+
+- `zle-prod-app-1`: aplicația;
+- `zle-prod-postgres-1`: serviciul PostgreSQL privat;
+- `zle-prod-caddy-1`: reverse proxy/TLS public;
+- volume dedicate pentru upload-uri, Caddy și PostgreSQL;
+- Caddy rutează `zecelaexamene.ro` și `www.zecelaexamene.ro` către aplicație.
+
+Directoarele, relay-urile Caddy, containerele STUN/TURN și configurațiile
+legacy CloudGaming au fost identificate separat. Nu au fost șterse în Phase
+2A deoarece prioritatea este protecția producției și dovada proprietății
+înainte de eliminare.
+
+### Serviciile Coresome pe VPS
+
+| Serviciu | Binding | Rol / limită |
+| --- | --- | --- |
+| `coresome-control-plane.service` | `127.0.0.2:29443`, `127.0.0.2:29444` | 45% CPU, 768 MiB hard; autoritatea SQLite |
+| Tailscale Serve | `100.119.169.43:9443` → `127.0.0.2:29443` | numai tailnet, păstrează mTLS |
+| `coresome-monitor.timer` | API-uri locale | la 60 s; 10% CPU, 128 MiB |
+| `coresome-control-plane-backup.timer` | Rig 2 → snapshot DB VPS | zilnic 03:17 UTC + restore drill |
+
+Niciun listener Coresome nu este deschis pe adresa publică a VPS-ului.
+Domeniul `coresome.ai` nu este încă achiziționat sau configurat.
+
+### Porturi rezervate pentru ingress-ul viitor
+
+| Rig | Porturi externe rezervate | Notă de rețea |
+| --- | --- | --- |
+| Rig 1 | `50000-50999` | ingress pe rețeaua rezidențială comună |
+| Rig 2 | `51000-51999` | ingress pe rețeaua rezidențială comună |
+| Rig 3 | `52000-52999` | ingress pe rețeaua rezidențială comună |
+| Rig 4 | `50000-50999` | IP/rețea publică separată |
+
+Aceste intervale sunt rezervate și nu sunt active în Phase 2A. Contorul
+intern Phase 1 rămâne `22000-22999` și este separat de porturile publice
+viitoare.
+
+Detaliile curente sunt în `VPS_DEPLOYMENT.md`, `NETWORK_ARCHITECTURE.md`,
+`BACKUP_AND_RECOVERY.md` și `PHASE_2A_REPORT.md`. Măsurătorile hardware
+Phase 0/1 de mai sus rămân baseline-ul rigurilor.
+

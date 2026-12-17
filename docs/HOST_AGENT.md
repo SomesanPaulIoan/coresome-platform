@@ -1,5 +1,19 @@
 # Coresome Host Agent
 
+## Phase 2A protocol and egress
+
+The installed Phase 2A agent is version `0.2.2`. It adds a unique nonce and
+UTC timestamp to every authenticated POST, so the controller can reject
+stale or repeated requests. `scripts/phase2a/rotate-agent-certificate.py`
+rotates the client key/certificate with rollback and a quarterly systemd
+timer.
+
+Before provisioning or local reconciliation, the agent verifies
+`CORESOME-EGRESS` and `CORESOME-HOST-INPUT`. These chains are scoped to the
+customer bridge and are not a replacement for the host firewall. Full policy
+and adversarial evidence are in `NETWORK_ARCHITECTURE.md` and
+`TENANT_ISOLATION.md`.
+
 ## Installation model
 
 The same agent package is installed at `/opt/coresome/releases/<version>` and

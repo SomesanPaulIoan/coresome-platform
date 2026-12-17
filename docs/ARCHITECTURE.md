@@ -1,5 +1,53 @@
 # Coresome.ai Phase 1 Architecture
 
+## Phase 2A production update
+
+Phase 2A supersedes the Phase 1 deployment addresses and trust boundary. The
+single authoritative scheduler now runs on the Hostinger VPS as an isolated
+systemd service. Rig 2's former controller is stopped.
+
+```text
+four host agents
+  -> outbound mTLS + replay nonce
+  -> Tailscale VPS 100.119.169.43:9443
+  -> userspace Tailscale Serve
+  -> 127.0.0.2:29443
+  -> Coresome controller + SQLite WAL
+
+operator -> VPS SSH -> 127.0.0.2:29444 bearer admin API
+```
+
+The VPS also hosts production `zecelaexamene.ro`, completely isolated in its
+own Compose project. Coresome has a dedicated user, directories, systemd
+unit, PKI, token, database, backups, logs, network, and CPU/RAM limits. It
+does not use the VPS Docker daemon.
+
+SQLite remains authoritative for one controller because PostgreSQL would
+consume scarce VPS capacity without providing high availability. PostgreSQL
+is required before commercial billing or a second concurrent controller.
+
+Agents are authenticated by per-host certificates and send a unique nonce plus
+timestamp. Certificate rotation uses a bounded overlap and administrative
+revocation fences the host. Live userspace Tailscale behavior requires
+`127.0.0.2` loopback listeners; only agent port 9443 is mapped by Serve.
+
+Native customer containers retain local encrypted storage and per-GPU mining
+independence. A scoped pair of iptables chains limits Internet egress and
+blocks host/private/Tailscale/cross-instance destinations without replacing
+global firewall rules.
+
+Native Docker remains trusted-internal-only. gVisor/nvproxy failed the exact
+GPU-UUID isolation canary and is not schedulable. The proposed public runtime
+is VM/microVM isolation, subject to the launch gates in
+[`TENANT_ISOLATION.md`](TENANT_ISOLATION.md).
+
+The detailed current topology, deployment, backup, security, and measured
+validation are in `CONTROL_PLANE.md`, `VPS_DEPLOYMENT.md`,
+`NETWORK_ARCHITECTURE.md`, `BACKUP_AND_RECOVERY.md`,
+`RUNTIME_BENCHMARKS.md`, and `PHASE_2A_REPORT.md`. The sections below preserve
+the Phase 1 component rationale and remain accurate where not superseded by
+this section.
+
 ## Deployment shape
 
 Phase 1 runs one central control plane and four host agents.

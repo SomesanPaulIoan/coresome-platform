@@ -1,5 +1,52 @@
 # Security Architecture and Phase 1 Boundaries
 
+## Phase 2A superseding controls
+
+The Phase 1 deployment-address paragraphs below are historical. Current
+production controls are:
+
+- exactly one controller on the Hostinger VPS; Rig 2's controller is stopped;
+- mTLS host API bound to `127.0.0.2:29443`, exposed only as
+  `100.119.169.43:9443` through Tailscale Serve;
+- bearer admin API bound to `127.0.0.2:29444` and absent from Serve/public
+  listeners;
+- per-request 128-bit nonce and bounded timestamp replay protection;
+- agent-initiated certificate rotation with bounded old-certificate overlap
+  and administrative revocation/fencing;
+- systemd isolation with an unprivileged user, no capabilities, strict
+  filesystem protections, and 45%/768 MiB resource limits;
+- separate `/opt/coresome`, `/etc/coresome`, `/var/lib/coresome`, PKI, token,
+  service, logs, and backup procedure from `zecelaexamene.ro`;
+- scoped customer egress and host-input chains that deny private management
+  networks, host services, metadata, and cross-instance traffic;
+- encrypted offsite backups on Rig 2 with checksum, SQLite integrity, and a
+  live isolated restore drill;
+- minute-level monitoring of VPS resources, controller/DB, agents, GPU
+  inventory, backup freshness, and `zecelaexamene.ro` availability.
+
+The VPS production Compose project `zle-prod` and its files/database/
+certificates are outside the Coresome change scope. Coresome never runs global
+Docker prune, restarts the VPS Docker daemon, replaces firewall tables, or
+modifies DNS/TLS/reverse-proxy configuration.
+
+### Workload isolation decision
+
+Native Docker remains for trusted internal testing only. The gVisor
+`release-20261214.0` / nvproxy RTX 4080 SUPER canary requested one exact UUID
+but exposed all four host GPUs to CUDA. The runtime was removed from the
+candidate configuration and is not schedulable.
+
+Public workloads require a stronger runtime, proposed as VM/microVM isolation
+with exact GPU and IOMMU-aware placement. Public launch remains blocked until
+that runtime proves GPU-UUID denial, management-network denial, CUDA,
+PyTorch/NCCL/vLLM compatibility, resource limits, storage encryption, reboot,
+mining transition, and performance requirements.
+
+The full decisions and acceptance evidence are in
+`TENANT_ISOLATION.md`, `NETWORK_ARCHITECTURE.md`,
+`BACKUP_AND_RECOVERY.md`, `RUNTIME_BENCHMARKS.md`, and
+`PHASE_2A_REPORT.md`.
+
 ## Current trust boundary
 
 Phase 1 is an internal test platform. Operators and customers are trusted not

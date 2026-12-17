@@ -1,23 +1,33 @@
-# Phase 1 Internal APIs
+# Internal APIs (Phase 1 + Phase 2A)
 
 ## Authentication and exposure
 
-The host API is HTTPS on the control-plane Tailscale address (port 9443 in the
-current deployment) and requires a registered client certificate for every
-route except enrollment.
+The host API is HTTPS on `100.119.169.43:9443` through Tailscale Serve,
+forwarded to `127.0.0.2:29443` on the VPS. It requires a registered client
+certificate for every route except enrollment.
 
-The admin API is HTTPS on `127.0.0.1:9444` and requires:
+The admin API is HTTPS on `127.0.0.2:29444` and requires:
 
 ```http
 Authorization: Bearer <admin-token>
 ```
 
-The token is read from `/etc/coresome-control-plane/admin.token`, mode `0600`.
+The token is read from `/etc/coresome/admin.token`, mode `0600`. It is not
+mapped by Tailscale Serve or bound on the public interface.
 The internal dashboard at `/` does not return control-plane data without that
 token. Neither listener is a public endpoint.
 
 Responses are JSON except the dashboard HTML and agent release archive.
 Errors use `{"error": "..."}`.
+
+Every authenticated agent POST must include:
+
+```http
+X-Coresome-Nonce: <32-128 lowercase hex characters>
+X-Coresome-Timestamp: <Unix seconds>
+```
+
+A nonce is single-use per host. The default timestamp window is 300 seconds.
 
 ## Agent routes
 
@@ -62,6 +72,25 @@ payload, and attempt number.
 
 Completed/failed results are idempotent.
 
+### Rotate the host certificate
+
+`POST /api/v1/agent/certificate/rotate`
+
+```json
+{"csr_pem": "<PEM certificate request for the same host_id>"}
+```
+
+The current or still-valid overlap certificate authenticates the request. The
+response contains a new certificate and fingerprint. The previous fingerprint
+remains accepted only for the configured overlap period.
+
+### Authenticated ping
+
+`POST /api/v1/agent/ping`
+
+Returns `ok`, authenticated `host_id`, and server time. It is used after
+certificate installation without claiming a workload command.
+
 ### Download a staged release
 
 `GET /api/v1/agent/releases/<version>`
@@ -85,6 +114,7 @@ Returns the release archive only for an authenticated host.
 | GET | `/api/v1/events` | Recent system audit events |
 | GET | `/api/v1/gpu-events` | Recent GPU state transitions |
 | GET | `/api/v1/usage` | Usage intervals and billable GPU seconds |
+| GET | `/api/v1/database-health` | Authenticated local SQLite `quick_check`, counts, and sizes |
 
 Storage fields are byte integers. PCIe widths/generations are integers.
 Aggregate VRAM is explicitly marked as physically distributed.
@@ -144,6 +174,7 @@ agent does not authorize immediate release of CPU, RAM, storage, port, or GPU.
 - `POST /api/v1/enrollment-tokens`
 - `POST /api/v1/hosts/<id>/config`
 - `POST /api/v1/hosts/<id>/update`
+- `POST /api/v1/hosts/<id>/revoke-certificate`
 
 Enrollment is normally performed with the root-only CLI, which writes the
 one-time token to an operator-selected mode-0600 file.
@@ -176,6 +207,7 @@ sudo coresome-ctl terminate <instance-id> --wait
 
 sudo coresome-ctl quarantine --gpu-uuid GPU-... --reason "..."
 sudo coresome-ctl quarantine --gpu-uuid GPU-... --reason "reviewed" --clear
+sudo coresome-ctl revoke-host-certificate --host-id rig2
 ```
 
 The output's SSH command deliberately shows `<private-key-file>` rather than

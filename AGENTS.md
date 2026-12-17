@@ -115,3 +115,59 @@
   essential configuration, stop that step, document it, and continue with safe
   work.
 
+## Phase 2A production control-plane invariants
+
+- The Hostinger VPS hosts the production site `zecelaexamene.ro`. Its Docker
+  project `zle-prod`, database, files, environment, Caddy configuration,
+  certificates, volumes, and service units are outside Coresome's blast
+  radius. Never restart, reconfigure, prune, upgrade, or delete them while
+  working on Coresome.
+- Never run global Docker prune, restart the VPS Docker daemon, replace global
+  firewall tables, modify unrelated DNS/TLS, or reboot/upgrade the VPS without
+  a separately reviewed maintenance plan.
+- Exactly one authority may run the scheduler. Cut over by stopping the old
+  controller, taking a consistent SQLite snapshot after the stop, starting the
+  new controller, and then moving agents sequentially. Two controllers must
+  never accept scheduling writes for the same fleet.
+- Phase 2A keeps SQLite WAL as the single-authority database because the VPS
+  has one vCPU and one active controller. PostgreSQL migration is mandatory
+  before commercial billing or a second concurrent controller is introduced.
+  Preserve claims, ports, fences, idempotency, and transaction atomicity
+  during that migration.
+- The VPS Tailscale daemon runs in userspace mode. Services bound to
+  `127.0.0.1` can be reached by tailnet peers on the same TCP port. Bind
+  Coresome listeners to `127.0.0.2` and expose only the mTLS agent port through
+  Tailscale Serve (`100.119.169.43:9443` to `127.0.0.2:29443`). Never expose
+  the admin API or database to tailnet peers.
+- Do not configure Coresome DNS, public TLS, or a public listener until the
+  `coresome.ai` domain and deployment plan are approved. Render URLs, ports,
+  and future domains from environment variables; changing those values must
+  not require an architectural rewrite.
+- Every authenticated agent POST carries a fresh 128-bit nonce and UTC
+  timestamp. Enforce the time window and single-use nonce in SQLite. Preserve
+  an old certificate only for the bounded rotation overlap, and revoke both
+  current and overlap credentials on compromise.
+- Maintain the independent `CORESOME-EGRESS` forward chain and
+  `CORESOME-HOST-INPUT` host chain. Customer containers may use Internet DNS,
+  HTTP, and HTTPS, but must not reach loopback, RFC1918, Tailscale/CGNAT,
+  link-local metadata, multicast, host services, or another instance.
+  Established responses are allowed; new container-to-host traffic is
+  dropped.
+- Never enable nvproxy/gVisor for customer GPUs based on functional CUDA
+  tests alone. The Phase 2A RTX 4080 SUPER canary exposed all four host GPUs
+  despite an exact `--gpus device=<UUID>` request. Exact UUID isolation,
+  CUDA/PyTorch, NCCL, vLLM, shared-PCIe workloads, and mining transitions must
+  all pass before this runtime can be selected. Until then it is a public
+  launch blocker and native Docker remains trusted-internal-only.
+- Backup encryption keys and decrypted artifacts never enter Git or the VPS.
+  The offsite backup host must keep an encrypted current snapshot, verify
+  SQLite integrity, and live-start the restored controller before reporting
+  success. A failed backup must never overwrite the last known-good snapshot.
+- Preserve these future external SSH/ingress ranges:
+  - Rig 1: `50000-50999`;
+  - Rig 2: `51000-51999`;
+  - Rig 3: `52000-52999`;
+  - Rig 4: `50000-50999` on its separate public network/IP.
+  Phase 2A keeps customer ingress unadvertised; do not confuse these reserved
+  external ranges with the internal Phase 1 allocation port counter.
+

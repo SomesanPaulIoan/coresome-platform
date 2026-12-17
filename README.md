@@ -5,9 +5,9 @@ controlled development. The long-term product includes GPU compute, local and
 persistent cloud storage, cloud editing, AI inference/training, idle-GPU
 mining, and a distributed GPU marketplace.
 
-The current repository contains the Phase 0 operational baseline and the
-Phase 1 GPU orchestration implementation for four self-operated Linux rigs
-with 20 NVIDIA GPUs.
+The repository contains the Phase 0 operational baseline, the Phase 1 GPU
+orchestration implementation, and the Phase 2A production-control migration
+for four self-operated Linux rigs with 20 NVIDIA GPUs.
 
 ## Phase 0 baseline
 
@@ -44,6 +44,23 @@ stale fencing, orphan claims, and mining-start prevention on claimed GPUs.
 Phase 1 instances are for trusted internal testing. Ordinary Docker is not the
 production isolation boundary for public multi-tenant customers.
 
+## Phase 2A production preparation
+
+- central controller migrated from Rig 2 to an isolated service on the
+  existing Hostinger VPS, without changing `zecelaexamene.ro`;
+- outbound mTLS, replay nonces, per-host certificate rotation, and revocation;
+- loopback-only admin API and Tailscale-only agent ingress;
+- encrypted offsite database/config backups with an automatic restore drill;
+- CPU/RAM/disk/network, fleet, database, backup, and production-site monitor;
+- customer egress and host-input isolation for management/private networks;
+- single, four-GPU, and concurrent multi-customer live validation;
+- gVisor/nvproxy evaluated and rejected after an exact-UUID isolation failure.
+
+Public customer access remains disabled. Production workload isolation,
+PostgreSQL migration/HA, public ingress, registry security, and abuse controls
+remain explicit launch gates documented in
+[`docs/PHASE_2A_REPORT.md`](docs/PHASE_2A_REPORT.md).
+
 ## Documentation
 
 - [`AGENTS.md`](AGENTS.md): permanent engineering, safety, GPU, and storage
@@ -71,6 +88,20 @@ production isolation boundary for public multi-tenant customers.
   evidence.
 - [`docs/PHASE_1_REPORT.md`](docs/PHASE_1_REPORT.md): orchestration
   implementation and measured validation results.
+- [`docs/CONTROL_PLANE.md`](docs/CONTROL_PLANE.md): current authority and
+  migration/rollback model.
+- [`docs/VPS_DEPLOYMENT.md`](docs/VPS_DEPLOYMENT.md): isolated Hostinger VPS
+  deployment and production protections.
+- [`docs/NETWORK_ARCHITECTURE.md`](docs/NETWORK_ARCHITECTURE.md): Tailscale,
+  ingress reservations, and customer egress.
+- [`docs/TENANT_ISOLATION.md`](docs/TENANT_ISOLATION.md): current tenant
+  boundaries and the gVisor failure/public VM design.
+- [`docs/BACKUP_AND_RECOVERY.md`](docs/BACKUP_AND_RECOVERY.md): encrypted
+  offsite backup and restore drill.
+- [`docs/RUNTIME_BENCHMARKS.md`](docs/RUNTIME_BENCHMARKS.md): runtime
+  compatibility and measured latency.
+- [`docs/PHASE_2A_REPORT.md`](docs/PHASE_2A_REPORT.md): migration results,
+  measured validation, commits, and remaining launch gates.
 
 ## Repository layout
 
