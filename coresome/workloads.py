@@ -1,0 +1,1105 @@
+from __future__ import annotations
+
+import concurrent.futures
+import json
+import os
+import re
+import secrets
+import shutil
+import socket
+import time
+from pathlib import Path
+from typing import Any
+
+from .common import redact, run, utc_now
+from .state import AgentState
+
+
+class WorkloadError(RuntimeError):
+    pass
+
+
+ENTRYPOINT = """#!/bin/sh
+set -eu
+mkdir -p /run/sshd
+chmod 0755 /run/sshd
+exec /usr/sbin/sshd -D -e \\
+  -h /run/coresome/ssh_host_ed25519_key \\
+  -o AuthorizedKeysFile=/run/coresome/authorized_keys \\
+  -o StrictModes=no \\
+  -o PasswordAuthentication=no \\
+  -o KbdInteractiveAuthentication=no \\
+  -o PermitRootLogin=prohibit-password \\
+  -o AllowUsers=root \\
+  -o UsePAM=no \\
+  -o PrintMotd=no
+"""
+
+MINER_CONTAINER_RE = re.compile(r"^coresome-pearl-")
+
+
+class InstancesManager:
+    def __init__(
+        self, config: dict[str, Any], state: AgentState
+    ) -> None:
+        self.config = config
+        self.state = state
+        self.docker = config.get("docker_bin", "/usr/bin/docker")
+        self.miner_cli = config.get(
+            "miner_cli", "/usr/local/sbin/coresome-gpu-miner"
+        )
+        self.instances_dir = Path(
+            config.get(
+                "instances_dir", "/var/lib/coresome-agent/instances"
+            )
+        )
+        self.network = config.get("docker_network", "coresome-instances")
+        self.tailscale_ip = config.get("tailscale_ip")
+        self.port_min = int(config.get("instance_port_min", 22000))
+        self.port_max = int(config.get("instance_port_max", 22999))
+        self.instances_dir.mkdir(parents=True, exist_ok=True)
+        os.chmod(self.instances_dir, 0o700)
+
+    def _cmd(
+        self,
+        args: list[str],
+        *,
+        timeout: float = 60,
+        check: bool = True,
+    ):
+        result = run(args, timeout=timeout)
+        if check and result.returncode != 0:
+            raise WorkloadError(
+                f"command failed ({result.returncode}): "
+                + " ".join(args[:5])
+                + f": {redact(result.stderr, 1000)}"
+            )
+        return result
+
+    def _docker(self, *args: str, timeout: float = 60, check: bool = True):
+        return self._cmd(
+            [self.docker, *args], timeout=timeout, check=check
+        )
+
+    def _miner_container(self, gpu_uuid: str) -> str:
+        return f"coresome-pearl-{gpu_uuid.removeprefix('GPU-')[:8]}"
+
+    def _container_name(self, instance_id: str) -> str:
+        return f"coresome-instance-{instance_id.removeprefix('inst-')[:16]}"
+
+    def _mapper_name(self, instance_id: str) -> str:
+        return f"coresome-{instance_id.removeprefix('inst-')[:12]}"
+
+    def _running_containers(self) -> dict[str, str]:
+        output = self._docker(
+            "ps",
+            "--format",
+            "{{.ID}}|{{.Names}}",
+            timeout=20,
+        ).stdout
+        values: dict[str, str] = {}
+        for line in output.splitlines():
+            container_id, _, name = line.partition("|")
+            if container_id and name:
+                values[container_id] = name
+        return values
+
+    def _power_limits(self) -> dict[str, float]:
+        output = self._cmd(
+            [
+                "nvidia-smi",
+                "--query-gpu=uuid,power.limit",
+                "--format=csv,noheader,nounits",
+            ],
+            timeout=15,
+        ).stdout
+        values: dict[str, float] = {}
+        for line in output.splitlines():
+            uuid, _, limit = line.partition(",")
+            if uuid.strip() and limit.strip():
+                values[uuid.strip()] = float(limit.strip())
+        return values
+
+    def _unaffected_snapshot(
+        self,
+        gpu_uuids: list[str],
+        exclude_names: set[str] | None = None,
+    ) -> tuple[dict[str, str], dict[str, float]]:
+        excluded = {self._miner_container(uuid) for uuid in gpu_uuids}
+        excluded.update(exclude_names or set())
+        containers = {
+            container_id: name
+            for container_id, name in self._running_containers().items()
+            if name not in excluded
+        }
+        limits = {
+            uuid: value
+            for uuid, value in self._power_limits().items()
+            if uuid not in gpu_uuids
+        }
+        return containers, limits
+
+    def _verify_unaffected(
+        self,
+        before_containers: dict[str, str],
+        before_limits: dict[str, float],
+        gpu_uuids: list[str],
+    ) -> dict[str, Any]:
+        current = set(self._running_containers())
+        changed = [
+            {"container_id": container_id, "name": name}
+            for container_id, name in before_containers.items()
+            if container_id not in current
+        ]
+        if changed:
+            raise WorkloadError(
+                "unrelated container changed during GPU lifecycle: "
+                + json.dumps(changed, sort_keys=True)
+            )
+        after_limits = self._power_limits()
+        changed_limits = {}
+        for uuid, before in before_limits.items():
+            after = after_limits.get(uuid)
+            if after is None or abs(after - before) > 2.0:
+                changed_limits[uuid] = {"before": before, "after": after}
+        if changed_limits:
+            raise WorkloadError(
+                "unrelated GPU power limit changed: "
+                + json.dumps(changed_limits, sort_keys=True)
+            )
+        return {
+            "unaffected_containers_verified": len(before_containers),
+            "unaffected_power_limits_verified": len(before_limits),
+        }
+
+    def _compute_apps(self, gpu_uuid: str) -> list[dict[str, Any]]:
+        output = self._cmd(
+            [
+                "nvidia-smi",
+                "--query-compute-apps=pid,process_name,used_memory,gpu_uuid",
+                "--format=csv,noheader,nounits",
+            ],
+            timeout=15,
+        ).stdout
+        rows = []
+        for line in output.splitlines():
+            pid, name, memory, uuid = [part.strip() for part in line.split(",")]
+            if uuid == gpu_uuid:
+                rows.append(
+                    {
+                        "pid": int(pid),
+                        "process_name": name,
+                        "used_memory_mib": float(memory),
+                    }
+                )
+        return rows
+
+    def _gpu_memory_used(self, gpu_uuid: str) -> float:
+        output = self._cmd(
+            [
+                "nvidia-smi",
+                "-i",
+                gpu_uuid,
+                "--query-gpu=memory.used",
+                "--format=csv,noheader,nounits",
+            ],
+            timeout=15,
+        ).stdout.strip()
+        return float(output)
+
+    def prepare_gpus(self, payload: dict[str, Any]) -> dict[str, Any]:
+        allocation_id = str(payload["allocation_id"])
+        instance_id = str(payload["instance_id"])
+        fence_token = str(payload["fence_token"])
+        gpu_uuids = sorted(set(payload["gpu_uuids"]))
+        if not gpu_uuids or any(not item.startswith("GPU-") for item in gpu_uuids):
+            raise WorkloadError("prepare_gpus requires exact GPU UUIDs")
+        existing = self.state.allocation(allocation_id)
+        if existing and existing.get("fence_token") != fence_token:
+            raise WorkloadError("stale fence token for allocation")
+        for gpu_uuid in gpu_uuids:
+            owner = self.state.claim_owner(gpu_uuid)
+            if owner and owner != allocation_id:
+                raise WorkloadError(
+                    f"GPU {gpu_uuid} is already claimed by allocation {owner}"
+                )
+        now = utc_now()
+        record = existing or {
+            "allocation_id": allocation_id,
+            "instance_id": instance_id,
+            "fence_token": fence_token,
+            "gpu_uuids": gpu_uuids,
+            "desired_state": "PROVISIONING",
+            "prepared": False,
+            "created_at": now,
+        }
+        record.update(
+            {
+                "instance_id": instance_id,
+                "gpu_uuids": gpu_uuids,
+                "desired_state": "PROVISIONING",
+                "updated_at": now,
+            }
+        )
+        # Persist claims before touching mining so a crash or outage cannot
+        # accidentally resurrect mining on a reserved GPU.
+        self.state.put_allocation(allocation_id, record)
+        before_containers, before_limits = self._unaffected_snapshot(gpu_uuids)
+        started = time.monotonic()
+        stop_latencies: dict[str, float] = {}
+
+        def stop_one(gpu_uuid: str) -> None:
+            start = time.monotonic()
+            self._cmd(
+                [self.miner_cli, "stop", gpu_uuid],
+                timeout=75,
+            )
+            stop_latencies[gpu_uuid] = time.monotonic() - start
+
+        with concurrent.futures.ThreadPoolExecutor(
+            max_workers=min(4, len(gpu_uuids))
+        ) as pool:
+            futures = [pool.submit(stop_one, uuid) for uuid in gpu_uuids]
+            for future in futures:
+                future.result()
+
+        release: dict[str, Any] = {}
+        release_deadline = time.monotonic() + 15
+        while True:
+            pending = []
+            for gpu_uuid in gpu_uuids:
+                miner_id = self._docker(
+                    "ps",
+                    "-q",
+                    "--filter",
+                    f"label=coresome.gpu.uuid={gpu_uuid}",
+                    check=False,
+                ).stdout.strip()
+                apps = self._compute_apps(gpu_uuid)
+                memory = self._gpu_memory_used(gpu_uuid)
+                release[gpu_uuid] = {
+                    "mining_container_present": bool(miner_id),
+                    "compute_apps": apps,
+                    "memory_used_mib": memory,
+                }
+                if miner_id or apps or memory >= 128:
+                    pending.append(gpu_uuid)
+            if not pending:
+                break
+            if time.monotonic() >= release_deadline:
+                raise WorkloadError(
+                    "GPU release verification failed for " + ", ".join(pending)
+                )
+            time.sleep(0.5)
+
+        unaffected = self._verify_unaffected(
+            before_containers, before_limits, gpu_uuids
+        )
+        total_latency = time.monotonic() - started
+        result = {
+            "prepared_at": utc_now(),
+            "latencies_s": {
+                "mining_stop_total": total_latency,
+                "mining_stop_by_gpu": stop_latencies,
+            },
+            "release": release,
+            **unaffected,
+        }
+        record["prepared"] = True
+        record["prepared_at"] = result["prepared_at"]
+        record["prepare_result"] = result
+        record["updated_at"] = utc_now()
+        self.state.put_allocation(allocation_id, record)
+        return result
+
+    def _ensure_network(self) -> None:
+        result = self._docker(
+            "network", "inspect", self.network, check=False, timeout=20
+        )
+        if result.returncode == 0:
+            return
+        self._docker(
+            "network",
+            "create",
+            "--driver",
+            "bridge",
+            "--opt",
+            "com.docker.network.bridge.enable_icc=false",
+            "--opt",
+            "com.docker.network.bridge.name=coresome-inst0",
+            self.network,
+            timeout=30,
+        )
+
+    def _choose_port(self) -> int:
+        snapshot = self.state.snapshot()
+        used = {
+            int(value["ssh_port"])
+            for value in snapshot["allocations"].values()
+            if value.get("ssh_port")
+        }
+        if not self.tailscale_ip:
+            raise WorkloadError("tailscale_ip is not configured on agent")
+        for port in range(self.port_min, self.port_max + 1):
+            if port in used:
+                continue
+            with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
+                probe.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+                try:
+                    probe.bind((self.tailscale_ip, port))
+                    return port
+                except OSError:
+                    continue
+        raise WorkloadError("no free instance SSH port in configured range")
+
+    def _workspace_paths(
+        self, instance_id: str, allocation_id: str
+    ) -> dict[str, str]:
+        instance_dir = self.instances_dir / instance_id
+        if instance_dir.parent != self.instances_dir:
+            raise WorkloadError("invalid instance directory")
+        return {
+            "instance_dir": str(instance_dir),
+            "runtime_dir": str(instance_dir / "runtime"),
+            "workspace_image": str(instance_dir / "workspace.img"),
+            "workspace_key": str(instance_dir / "workspace.key"),
+            "workspace_mount": str(instance_dir / "workspace"),
+            "mapper": self._mapper_name(instance_id),
+        }
+
+    def _prepare_workspace(
+        self, allocation_id: str, paths: dict[str, str], disk_gb: int
+    ) -> None:
+        instance_dir = Path(paths["instance_dir"])
+        instance_dir.mkdir(mode=0o700, parents=False, exist_ok=True)
+        os.chmod(instance_dir, 0o700)
+        image = Path(paths["workspace_image"])
+        key = Path(paths["workspace_key"])
+        mount = Path(paths["workspace_mount"])
+        mapper = paths["mapper"]
+        if mount.is_mount():
+            return
+        if not image.exists():
+            self._cmd(
+                ["fallocate", "-l", f"{disk_gb}G", str(image)],
+                timeout=120,
+            )
+            os.chmod(image, 0o600)
+            key.write_bytes(os.urandom(64))
+            os.chmod(key, 0o600)
+            self._cmd(
+                [
+                    "cryptsetup",
+                    "luksFormat",
+                    "--batch-mode",
+                    "--type",
+                    "luks2",
+                    "--key-file",
+                    str(key),
+                    str(image),
+                ],
+                timeout=120,
+            )
+        status = self._cmd(
+            ["cryptsetup", "status", mapper],
+            timeout=20,
+            check=False,
+        )
+        if status.returncode != 0:
+            self._cmd(
+                [
+                    "cryptsetup",
+                    "open",
+                    "--type",
+                    "luks2",
+                    "--key-file",
+                    str(key),
+                    str(image),
+                    mapper,
+                ],
+                timeout=60,
+            )
+        device = f"/dev/mapper/{mapper}"
+        fs_type = self._cmd(
+            ["blkid", "-o", "value", "-s", "TYPE", device],
+            timeout=30,
+            check=False,
+        ).stdout.strip()
+        if fs_type != "ext4":
+            self._cmd(
+                ["mkfs.ext4", "-q", "-F", "-m", "0", device], timeout=120
+            )
+        mount.mkdir(mode=0o700, exist_ok=True)
+        self._cmd(
+            ["mount", "-o", "nosuid,nodev", device, str(mount)],
+            timeout=60,
+        )
+
+    def _prepare_runtime(
+        self, paths: dict[str, str], ssh_public_key: str
+    ) -> None:
+        runtime = Path(paths["runtime_dir"])
+        runtime.mkdir(mode=0o700, exist_ok=True, parents=False)
+        authorized = runtime / "authorized_keys"
+        authorized.write_text(ssh_public_key.strip() + "\n", encoding="utf-8")
+        os.chmod(authorized, 0o600)
+        host_key = runtime / "ssh_host_ed25519_key"
+        if not host_key.exists():
+            self._cmd(
+                [
+                    "ssh-keygen",
+                    "-q",
+                    "-t",
+                    "ed25519",
+                    "-N",
+                    "",
+                    "-f",
+                    str(host_key),
+                ],
+                timeout=30,
+            )
+            os.chmod(host_key, 0o600)
+            os.chmod(runtime / "ssh_host_ed25519_key.pub", 0o644)
+        entrypoint = runtime / "entrypoint.sh"
+        entrypoint.write_text(ENTRYPOINT, encoding="utf-8")
+        os.chmod(entrypoint, 0o755)
+
+    def _gpu_spec(self, gpu_uuids: list[str]) -> str:
+        if len(gpu_uuids) == 1:
+            return f"device={gpu_uuids[0]}"
+        return f'"device={",".join(gpu_uuids)}"'
+
+    def _container_run_args(
+        self,
+        spec: dict[str, Any],
+        container_name: str,
+        ssh_port: int,
+    ) -> list[str]:
+        paths = spec["paths"]
+        args = [
+            self.docker,
+            "run",
+            "-d",
+            "--pull=never",
+            "--name",
+            container_name,
+            "--hostname",
+            container_name,
+            "--runtime=nvidia",
+            "--gpus",
+            self._gpu_spec(spec["gpu_uuids"]),
+            "--cpus",
+            str(spec["vcpus"]),
+            "--memory",
+            f"{spec['memory_mb']}m",
+            "--memory-swap",
+            f"{spec['memory_mb']}m",
+            "--pids-limit",
+            "512",
+            "--ulimit",
+            "nofile=65536:65536",
+            "--read-only",
+            "--tmpfs",
+            "/tmp:rw,size=512m,mode=1777",
+            "--tmpfs",
+            "/run:rw,size=64m,mode=755",
+            "--mount",
+            f"type=bind,src={paths['runtime_dir']},dst=/run/coresome,readonly",
+            "--mount",
+            f"type=bind,src={paths['workspace_mount']},dst=/workspace",
+            "--network",
+            self.network,
+            "-p",
+            f"{self.tailscale_ip}:{ssh_port}:22",
+            "--cap-drop",
+            "ALL",
+        ]
+        for capability in (
+            "CHOWN",
+            "DAC_OVERRIDE",
+            "FOWNER",
+            "KILL",
+            "SETGID",
+            "SETUID",
+            "SYS_CHROOT",
+            "NET_BIND_SERVICE",
+            "AUDIT_WRITE",
+        ):
+            args.extend(["--cap-add", capability])
+        args.extend(
+            [
+                "--security-opt",
+                "no-new-privileges=true",
+                "--restart",
+                "unless-stopped",
+                "--log-driver",
+                "local",
+                "--log-opt",
+                "max-size=10m",
+                "--log-opt",
+                "max-file=2",
+                "--label",
+                "coresome.managed=true",
+                "--label",
+                "coresome.kind=instance",
+                "--label",
+                f"coresome.instance.id={spec['instance_id']}",
+                "--label",
+                f"coresome.allocation.id={spec['allocation_id']}",
+                "--label",
+                f"coresome.gpu.uuids={','.join(spec['gpu_uuids'])}",
+                "--env",
+                f"CORESOME_INSTANCE_ID={spec['instance_id']}",
+            ]
+        )
+        for key, value in sorted((spec.get("env") or {}).items()):
+            args.extend(["--env", f"{key}={value}"])
+        args.extend(
+            [
+                "--entrypoint",
+                "/bin/sh",
+                spec["image"],
+                "-c",
+                "exec /run/coresome/entrypoint.sh",
+            ]
+        )
+        return args
+
+    def _verify_container_gpus(
+        self, container_name: str, gpu_uuids: list[str]
+    ) -> list[str]:
+        output = self._docker(
+            "exec",
+            container_name,
+            "nvidia-smi",
+            "--query-gpu=uuid",
+            "--format=csv,noheader",
+            timeout=30,
+        ).stdout
+        visible = sorted(line.strip() for line in output.splitlines() if line.strip())
+        expected = sorted(gpu_uuids)
+        if visible != expected:
+            raise WorkloadError(
+                f"container GPU visibility mismatch: expected={expected} visible={visible}"
+            )
+        return visible
+
+    def _wait_ssh(self, port: int, timeout: float | None = None) -> float:
+        deadline = time.monotonic() + float(
+            timeout or self.config.get("ssh_ready_timeout_s", 45)
+        )
+        started = time.monotonic()
+        while time.monotonic() < deadline:
+            try:
+                with socket.create_connection(
+                    (self.tailscale_ip, port), timeout=1
+                ):
+                    return time.monotonic() - started
+            except OSError:
+                time.sleep(0.25)
+        raise WorkloadError(f"SSH port did not become ready: {port}")
+
+    def provision_instance(self, payload: dict[str, Any]) -> dict[str, Any]:
+        allocation_id = str(payload["allocation_id"])
+        instance_id = str(payload["instance_id"])
+        fence_token = str(payload["fence_token"])
+        gpu_uuids = sorted(set(payload["gpu_uuids"]))
+        record = self.state.allocation(allocation_id)
+        if not record:
+            raise WorkloadError("allocation is not prepared locally")
+        if record.get("fence_token") != fence_token:
+            raise WorkloadError("stale fence token")
+        if sorted(record.get("gpu_uuids", [])) != gpu_uuids:
+            raise WorkloadError("allocated GPU UUID set mismatch")
+        if not record.get("prepared"):
+            raise WorkloadError("GPUs have not been released before provisioning")
+        if not self.tailscale_ip:
+            raise WorkloadError("tailscale_ip is not configured")
+
+        started = time.monotonic()
+        container_name = self._container_name(instance_id)
+        existing_container = self._docker(
+            "container", "inspect", container_name, check=False, timeout=15
+        )
+        if existing_container.returncode == 0:
+            inspect = self._docker(
+                "inspect",
+                "-f",
+                "{{.State.Running}}|{{.State.Status}}",
+                container_name,
+                timeout=15,
+            ).stdout.strip()
+            if inspect.endswith("|running"):
+                self._verify_container_gpus(container_name, gpu_uuids)
+                port = int(record["ssh_port"])
+                ssh_ready = self._wait_ssh(port)
+                return {
+                    "ready_at": utc_now(),
+                    "ssh_host": self.tailscale_ip,
+                    "ssh_port": port,
+                    "container_name": container_name,
+                    "container_id": existing_container.stdout.split()[0],
+                    "image_cached": True,
+                    "gpu_uuids": gpu_uuids,
+                    "latencies_s": {
+                        "idempotent": True,
+                        "ssh_ready": ssh_ready,
+                    },
+                }
+            self._docker("rm", "-f", container_name, check=False, timeout=30)
+
+        before_containers, before_limits = self._unaffected_snapshot(gpu_uuids)
+        self._ensure_network()
+
+        image_started = time.monotonic()
+        cached = (
+            self._docker(
+                "image", "inspect", payload["image"], check=False, timeout=20
+            ).returncode
+            == 0
+        )
+        if not cached:
+            self._docker(
+                "pull",
+                payload["image"],
+                timeout=float(self.config.get("image_pull_timeout_s", 1800)),
+            )
+        image_time = time.monotonic() - image_started
+
+        paths = record.get("paths") or self._workspace_paths(
+            instance_id, allocation_id
+        )
+        port = int(record.get("ssh_port") or self._choose_port())
+        spec = {
+            "instance_id": instance_id,
+            "allocation_id": allocation_id,
+            "fence_token": fence_token,
+            "image": payload["image"],
+            "gpu_uuids": gpu_uuids,
+            "vcpus": int(payload["vcpus"]),
+            "memory_mb": int(payload["memory_mb"]),
+            "disk_gb": int(payload["disk_gb"]),
+            "ssh_public_key": payload["ssh_public_key"],
+            "env": payload.get("env") or {},
+            "paths": paths,
+        }
+        record.update(
+            {
+                "paths": paths,
+                "ssh_port": port,
+                "provision_spec": spec,
+                "container_name": container_name,
+                "updated_at": utc_now(),
+            }
+        )
+        self.state.put_allocation(allocation_id, record)
+
+        workspace_started = time.monotonic()
+        try:
+            self._prepare_workspace(
+                allocation_id, paths, int(payload["disk_gb"])
+            )
+            self._prepare_runtime(paths, payload["ssh_public_key"])
+        except Exception:
+            raise
+        workspace_time = time.monotonic() - workspace_started
+
+        create_started = time.monotonic()
+        args = self._container_run_args(spec, container_name, port)
+        try:
+            container_id = self._cmd(
+                args, timeout=180
+            ).stdout.strip()
+            create_time = time.monotonic() - create_started
+            verify_started = time.monotonic()
+            visible = self._verify_container_gpus(
+                container_name, gpu_uuids
+            )
+            verify_time = time.monotonic() - verify_started
+            ssh_ready = self._wait_ssh(port)
+            unaffected = self._verify_unaffected(
+                before_containers, before_limits, gpu_uuids
+            )
+        except Exception:
+            self._docker("rm", "-f", container_name, check=False, timeout=30)
+            raise
+
+        ready_at = utc_now()
+        total = time.monotonic() - started
+        result = {
+            "ready_at": ready_at,
+            "ssh_host": self.tailscale_ip,
+            "ssh_port": port,
+            "container_name": container_name,
+            "container_id": container_id,
+            "image_cached": cached,
+            "gpu_uuids": visible,
+            "latencies_s": {
+                "image_pull": image_time,
+                "workspace": workspace_time,
+                "container_create": create_time,
+                "gpu_verify": verify_time,
+                "ssh_ready": ssh_ready,
+                "provision_total": total,
+            },
+            **unaffected,
+        }
+        record["desired_state"] = "RUNNING"
+        record["provision_result"] = result
+        record["container_id"] = container_id
+        record["updated_at"] = ready_at
+        self.state.put_allocation(allocation_id, record)
+        return result
+
+    def _inspect_container(self, name: str) -> dict[str, Any] | None:
+        result = self._docker(
+            "inspect", name, check=False, timeout=15
+        )
+        if result.returncode != 0:
+            return None
+        try:
+            return json.loads(result.stdout)[0]
+        except (json.JSONDecodeError, IndexError):
+            return None
+
+    def stop_instance(self, payload: dict[str, Any]) -> dict[str, Any]:
+        allocation_id = str(payload["allocation_id"])
+        record = self.state.allocation(allocation_id)
+        if not record or record.get("fence_token") != payload.get("fence_token"):
+            raise WorkloadError("stale or unknown allocation")
+        container = record.get("container_name") or self._container_name(
+            record["instance_id"]
+        )
+        self.state.set_desired_state(allocation_id, "STOPPED")
+        before_containers, before_limits = self._unaffected_snapshot(
+            record["gpu_uuids"], exclude_names={container}
+        )
+        started = time.monotonic()
+        if self._inspect_container(container):
+            self._docker("stop", "--time", "20", container, timeout=40)
+        unaffected = self._verify_unaffected(
+            before_containers, before_limits, record["gpu_uuids"]
+        )
+        return {
+            "stopped_at": utc_now(),
+            "latencies_s": {"stop_total": time.monotonic() - started},
+            **unaffected,
+        }
+
+    def start_instance(self, payload: dict[str, Any]) -> dict[str, Any]:
+        allocation_id = str(payload["allocation_id"])
+        record = self.state.allocation(allocation_id)
+        if not record or record.get("fence_token") != payload.get("fence_token"):
+            raise WorkloadError("stale or unknown allocation")
+        container = record.get("container_name") or self._container_name(
+            record["instance_id"]
+        )
+        self.state.set_desired_state(allocation_id, "RUNNING")
+        before_containers, before_limits = self._unaffected_snapshot(
+            record["gpu_uuids"], exclude_names={container}
+        )
+        started = time.monotonic()
+        self._docker("start", container, timeout=30)
+        visible = self._verify_container_gpus(
+            container, record["gpu_uuids"]
+        )
+        port = int(record["ssh_port"])
+        ssh_ready = self._wait_ssh(port)
+        if visible != sorted(record["gpu_uuids"]):
+            raise WorkloadError("started container has wrong GPU set")
+        unaffected = self._verify_unaffected(
+            before_containers, before_limits, record["gpu_uuids"]
+        )
+        return {
+            "started_at": utc_now(),
+            "ssh_host": self.tailscale_ip,
+            "ssh_port": port,
+            "latencies_s": {
+                "start_total": time.monotonic() - started,
+                "ssh_ready": ssh_ready,
+            },
+            **unaffected,
+        }
+
+    def container_logs(self, payload: dict[str, Any]) -> dict[str, Any]:
+        container = payload.get("container_name")
+        if not container:
+            allocation = self.state.allocation(str(payload.get("allocation_id") or ""))
+            container = allocation.get("container_name") if allocation else None
+        if not container:
+            raise WorkloadError("instance has no container")
+        tail = max(1, min(int(payload.get("tail") or 200), 2000))
+        result = self._docker(
+            "logs", "--tail", str(tail), container, check=False, timeout=30
+        )
+        text = (result.stdout + result.stderr)[-262144:]
+        return {"logs": redact(text, 262144)}
+
+    def _cleanup_provider_objects(self, record: dict[str, Any]) -> None:
+        container = record.get("container_name") or self._container_name(
+            record["instance_id"]
+        )
+        if self._inspect_container(container):
+            self._docker("rm", "-f", container, timeout=60)
+        paths = record.get("paths") or self._workspace_paths(
+            record["instance_id"], record["allocation_id"]
+        )
+        mount = Path(paths["workspace_mount"])
+        mapper = paths["mapper"]
+        if mount.is_mount():
+            self._cmd(["umount", str(mount)], timeout=60)
+        status = self._cmd(
+            ["cryptsetup", "status", mapper],
+            timeout=20,
+            check=False,
+        )
+        if status.returncode == 0:
+            self._cmd(["cryptsetup", "close", mapper], timeout=60)
+        key = Path(paths["workspace_key"])
+        if key.exists():
+            self._cmd(["shred", "-u", str(key)], timeout=30, check=False)
+        image = Path(paths["workspace_image"])
+        if image.exists():
+            image.unlink()
+        instance_dir = Path(paths["instance_dir"])
+        if instance_dir.exists():
+            if instance_dir.parent != self.instances_dir:
+                raise WorkloadError("refusing to remove unexpected directory")
+            shutil.rmtree(instance_dir)
+
+    def _start_mining_independent(
+        self, gpu_uuids: list[str]
+    ) -> tuple[bool, dict[str, Any]]:
+        started = time.monotonic()
+
+        def start_one(gpu_uuid: str) -> None:
+            self._cmd(
+                [self.miner_cli, "start", gpu_uuid],
+                timeout=60,
+            )
+
+        with concurrent.futures.ThreadPoolExecutor(
+            max_workers=min(4, len(gpu_uuids))
+        ) as pool:
+            futures = [pool.submit(start_one, uuid) for uuid in gpu_uuids]
+            for future in futures:
+                future.result()
+
+        deadline = time.monotonic() + float(
+            self.config.get("mining_recovery_timeout_s", 75)
+        )
+        recovered: dict[str, bool] = {uuid: False for uuid in gpu_uuids}
+        while time.monotonic() < deadline:
+            try:
+                status = json.loads(
+                    Path("/run/coresome/gpu-status.json").read_text(
+                        encoding="utf-8"
+                    )
+                )
+                entries = {gpu["uuid"]: gpu for gpu in status.get("gpus", [])}
+            except (FileNotFoundError, json.JSONDecodeError, OSError):
+                entries = {}
+            for gpu_uuid in gpu_uuids:
+                entry = entries.get(gpu_uuid, {})
+                if (
+                    entry.get("service_active") == "active"
+                    and entry.get("container_status") != "stopped"
+                ):
+                    recovered[gpu_uuid] = True
+            if all(recovered.values()):
+                break
+            time.sleep(0.5)
+        elapsed = time.monotonic() - started
+        return all(recovered.values()), {
+            "mining_recovery_s": elapsed,
+            "mining_recovered_by_gpu": recovered,
+        }
+
+    def cleanup_allocation(
+        self, payload: dict[str, Any], *, terminated: bool
+    ) -> dict[str, Any]:
+        allocation_id = str(payload["allocation_id"])
+        record = self.state.allocation(allocation_id)
+        gpu_uuids = sorted(
+            set(
+                payload.get("gpu_uuids")
+                or (record.get("gpu_uuids") if record else [])
+                or []
+            )
+        )
+        if not gpu_uuids:
+            raise WorkloadError("cleanup has no GPU UUIDs")
+        target_container = (
+            record.get("container_name")
+            if record
+            else self._container_name(payload.get("instance_id", "missing"))
+        )
+        before_containers, before_limits = self._unaffected_snapshot(
+            gpu_uuids,
+            exclude_names={target_container} if target_container else set(),
+        )
+        started = time.monotonic()
+        if record:
+            self.state.set_desired_state(allocation_id, "TERMINATED")
+            self._cleanup_provider_objects(record)
+            self.state.remove_allocation(allocation_id)
+        else:
+            # Retry after a crash may find local claims already removed.
+            for gpu_uuid in gpu_uuids:
+                owner = self.state.claim_owner(gpu_uuid)
+                if owner and owner != allocation_id:
+                    raise WorkloadError(
+                        f"GPU {gpu_uuid} belongs to another local allocation"
+                    )
+        cleanup_s = time.monotonic() - started
+        mining_started = time.monotonic()
+        mining_recovered, mining_detail = self._start_mining_independent(
+            gpu_uuids
+        )
+        mining_recovery_s = time.monotonic() - mining_started
+        unaffected = self._verify_unaffected(
+            before_containers, before_limits, gpu_uuids
+        )
+        return {
+            "terminated_at": utc_now(),
+            "mining_recovered": mining_recovered,
+            "gpu_uuids": gpu_uuids,
+            "latencies_s": {
+                "cleanup": cleanup_s,
+                "mining_recovery": mining_recovery_s,
+                "total": time.monotonic() - started,
+            },
+            **mining_detail,
+            **unaffected,
+        }
+
+    def terminate_instance(self, payload: dict[str, Any]) -> dict[str, Any]:
+        return self.cleanup_allocation(payload, terminated=True)
+
+    def ensure_miners_disabled_for_claims(self) -> None:
+        snapshot = self.state.snapshot()
+        for gpu_uuid in snapshot["gpu_claims"]:
+            miner = self._miner_container(gpu_uuid)
+            if self._inspect_container(miner):
+                self._cmd([self.miner_cli, "stop", gpu_uuid], timeout=75)
+
+    def reconcile_local(self) -> dict[str, Any]:
+        """Restore local customer workloads without touching mining outside claims."""
+        snapshot = self.state.snapshot()
+        report: dict[str, Any] = {"running": [], "stopped": [], "errors": []}
+        self.ensure_miners_disabled_for_claims()
+        for allocation_id, record in snapshot["allocations"].items():
+            desired = record.get("desired_state")
+            container = record.get("container_name") or self._container_name(
+                record["instance_id"]
+            )
+            try:
+                if desired == "TERMINATED":
+                    self._cleanup_provider_objects(record)
+                    self.state.remove_allocation(allocation_id)
+                    self._start_mining_independent(record["gpu_uuids"])
+                    continue
+                inspect = self._inspect_container(container)
+                if desired == "STOPPED":
+                    if inspect and inspect.get("State", {}).get("Running"):
+                        self._docker("stop", "--time", "20", container)
+                    report["stopped"].append(allocation_id)
+                    continue
+                if inspect:
+                    if not inspect.get("State", {}).get("Running"):
+                        self._docker("start", container, timeout=30)
+                    self._wait_ssh(int(record["ssh_port"]))
+                    report["running"].append(allocation_id)
+                elif record.get("provision_spec"):
+                    spec = record["provision_spec"]
+                    port = int(record["ssh_port"])
+                    args = self._container_run_args(spec, container, port)
+                    self._docker(*args[1:], timeout=180)
+                    self._verify_container_gpus(
+                        container, record["gpu_uuids"]
+                    )
+                    self._wait_ssh(port)
+                    report["running"].append(allocation_id)
+                else:
+                    report["errors"].append(
+                        {
+                            "allocation_id": allocation_id,
+                            "error": "allocation has no container or provision_spec",
+                        }
+                    )
+            except Exception as error:
+                report["errors"].append(
+                    {"allocation_id": allocation_id, "error": str(error)}
+                )
+        return report
+
+    def collect_instance_metrics(self) -> list[dict[str, Any]]:
+        snapshot = self.state.snapshot()
+        metrics: list[dict[str, Any]] = []
+        for record in snapshot["allocations"].values():
+            container = record.get("container_name")
+            if not container:
+                continue
+            inspect = self._inspect_container(container)
+            running = bool(inspect and inspect.get("State", {}).get("Running"))
+            container_state = (
+                inspect.get("State", {}).get("Status")
+                if inspect
+                else "missing"
+            )
+            cpu_percent = None
+            memory_mb = None
+            pids = None
+            if running:
+                stats = self._docker(
+                    "stats",
+                    "--no-stream",
+                    "--format",
+                    "{{.CPUPerc}}|{{.MemUsage}}|{{.PIDs}}",
+                    container,
+                    check=False,
+                    timeout=20,
+                ).stdout.strip()
+                parts = stats.split("|")
+                if len(parts) == 3:
+                    cpu_percent = float(parts[0].rstrip("%") or 0)
+                    match = re.match(
+                        r"([0-9.]+)([KMG]i?B)", parts[1].split("/")[0].strip()
+                    )
+                    if match:
+                        amount = float(match.group(1))
+                        unit = match.group(2)
+                        factor = {
+                            "B": 1 / 1024**2,
+                            "KiB": 1 / 1024,
+                            "MiB": 1,
+                            "GiB": 1024,
+                            "KB": 1 / 1000,
+                            "MB": 1,
+                            "GB": 1000,
+                        }.get(unit)
+                        if factor:
+                            memory_mb = amount * factor
+                    pids = int(parts[2] or 0)
+            disk_used_gb = None
+            mount = (record.get("paths") or {}).get("workspace_mount")
+            if mount and Path(mount).is_mount():
+                stats = os.statvfs(mount)
+                disk_used_gb = (
+                    stats.f_blocks - stats.f_bfree
+                ) * stats.f_frsize / 1024**3
+            metrics.append(
+                {
+                    "instance_id": record["instance_id"],
+                    "allocation_id": record["allocation_id"],
+                    "container_name": container,
+                    "container_state": container_state,
+                    "running": running,
+                    "cpu_percent": cpu_percent,
+                    "memory_mb": memory_mb,
+                    "disk_used_gb": disk_used_gb,
+                    "pids": pids,
+                }
+            )
+        return metrics
+

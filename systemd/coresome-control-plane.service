@@ -1,0 +1,20 @@
+[Unit]
+Description=Coresome Phase 1 GPU orchestration control plane
+After=network-online.target tailscaled.service
+Wants=network-online.target tailscaled.service
+ConditionPathExists=/etc/coresome-control-plane/config.json
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/coresome-control
+Environment=PYTHONPATH=/opt/coresome-control
+Environment=CORESOME_CONTROL_CONFIG=/etc/coresome-control-plane/config.json
+ExecStart=/usr/bin/python3 -m coresome.control_plane
+Restart=on-failure
+RestartSec=5
+UMask=0077
+LimitNOFILE=65536
+
+[Install]
+WantedBy=multi-user.target
+

@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Coresome Phase 1 Console</title>
+  <style>
+    :root { color-scheme: dark; --bg:#0b0f14; --panel:#121a22; --line:#253341; --text:#e7edf3; --muted:#8ea0b5; --ok:#57d38c; --warn:#f6c35b; --bad:#ff6b6b; }
+    body { margin:0; background:var(--bg); color:var(--text); font:14px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace; }
+    header { display:flex; gap:12px; align-items:center; padding:14px 20px; border-bottom:1px solid var(--line); position:sticky; top:0; background:#0b0f14ee; backdrop-filter:blur(8px); z-index:2; }
+    header strong { color:#78f0b1; letter-spacing:.08em; }
+    main { padding:18px 20px 60px; max-width:1900px; margin:auto; }
+    input,select,textarea,button { background:#0e151d; color:var(--text); border:1px solid var(--line); border-radius:5px; padding:7px 9px; font:inherit; }
+    button { cursor:pointer; }
+    button.primary { border-color:#2f8f65; color:#8ff2ba; }
+    button.danger { border-color:#8f3434; color:#ff9c9c; }
+    .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin:14px 0; }
+    .card { background:var(--panel); border:1px solid var(--line); padding:12px; border-radius:7px; }
+    .card .value { font-size:24px; margin-top:4px; }
+    .muted { color:var(--muted); }
+    section { margin:18px 0; }
+    h2 { font-size:15px; margin:0 0 8px; color:#b8c8d8; }
+    .scroll { overflow:auto; border:1px solid var(--line); border-radius:7px; background:var(--panel); }
+    table { width:100%; border-collapse:collapse; min-width:900px; }
+    th,td { text-align:left; padding:7px 9px; border-bottom:1px solid #1c2833; vertical-align:top; }
+    th { color:var(--muted); font-weight:500; background:#0f171f; position:sticky; top:0; }
+    .ok { color:var(--ok); } .warn { color:var(--warn); } .bad { color:var(--bad); }
+    .formgrid { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:10px; }
+    label { display:flex; flex-direction:column; gap:4px; color:var(--muted); }
+    .wide { grid-column:1/-1; }
+    pre { white-space:pre-wrap; background:#080c10; border:1px solid var(--line); padding:10px; max-height:340px; overflow:auto; }
+    .actions { display:flex; gap:5px; flex-wrap:wrap; }
+    .pill { padding:1px 7px; border-radius:999px; background:#1b2935; }
+  </style>
+</head>
+<body>
+<header>
+  <strong>CORESOME // PHASE 1</strong>
+  <span class="muted">internal loopback control plane</span>
+  <span style="flex:1"></span>
+  <input id="token" type="password" placeholder="admin token" autocomplete="off">
+  <button id="saveToken">Use token</button>
+  <button id="refresh">Refresh</button>
+</header>
+<main>
+  <div id="error" class="bad"></div>
+  <div class="cards" id="summary"></div>
+
+  <section>
+    <h2>Create internal instance</h2>
+    <form id="create" class="card formgrid">
+      <label>Name<input name="name" value="phase1-test" required></label>
+      <label>Image
+        <select name="image">
+          <option>coresome/cuda-ubuntu:phase1</option>
+          <option>coresome/pytorch-cuda:phase1</option>
+          <option>coresome/jupyterlab:phase1</option>
+          <option>ubuntu:24.04</option>
+        </select>
+      </label>
+      <label>GPU count<input name="gpu_count" type="number" min="1" max="6" value="1"></label>
+      <label>vCPUs<input name="vcpus" type="number" min="1" value="4"></label>
+      <label>Memory MiB<input name="memory_mb" type="number" min="512" value="8192"></label>
+      <label>Disk GiB<input name="disk_gb" type="number" min="5" value="40"></label>
+      <label>Preferred host<input name="preferred_host" placeholder="optional, e.g. rig1"></label>
+      <label>Location<input name="location" placeholder="optional"></label>
+      <label class="wide">SSH public key<textarea name="ssh_public_key" rows="2" placeholder="ssh-ed25519 AAAA..." required></textarea></label>
+      <label class="wide">Environment JSON<textarea name="env" rows="2">{}</textarea></label>
+      <div class="wide"><button class="primary" type="submit">Provision instance</button></div>
+    </form>
+  </section>
+
+  <section><h2>Hosts</h2><div class="scroll"><table id="hosts"></table></div></section>
+  <section><h2>Available GPU groups <span class="muted">(aggregate VRAM is physically distributed across devices)</span></h2><div class="scroll"><table id="groups"></table></div></section>
+  <section><h2>GPUs</h2><div class="scroll"><table id="gpus"></table></div></section>
+  <section><h2>Instances</h2><div class="scroll"><table id="instances"></table></div></section>
+  <section><h2>Instance logs</h2><pre id="logs">Select Logs on an instance.</pre></section>
+  <section><h2>Events</h2><div class="scroll"><table id="events"></table></div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let token=sessionStorage.getItem('coresome_admin_token')||'';
+$('token').value=token;
+$('saveToken').onclick=()=>{token=$('token').value.trim();sessionStorage.setItem('coresome_admin_token',token);refresh();};
+$('refresh').onclick=refresh;
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function table(el,cols,rows){
+  $(el).innerHTML='<thead><tr>'+cols.map(c=>`<th>${esc(c[0])}</th>`).join('')+'</tr></thead><tbody>'+
+    rows.map(r=>'<tr>'+cols.map(c=>`<td>${c[1](r)}</td>`).join('')+'</tr>').join('')+'</tbody>';
+}
+async function api(path,opts={}){
+  const headers={...(opts.headers||{}),'Authorization':`Bearer ${token}`};
+  const r=await fetch(path,{...opts,headers});
+  const data=await r.json().catch(()=>({error:'invalid response'}));
+  if(!r.ok)throw new Error(data.error||`HTTP ${r.status}`);
+  return data;
+}
+async function action(id,op){
+  try{await api(`/api/v1/instances/${encodeURIComponent(id)}/${op}`,{method:'POST'});await refresh();}
+  catch(e){$('error').textContent=e.message;}
+}
+async function logs(id){
+  try{
+    const d=await api(`/api/v1/instances/${encodeURIComponent(id)}/logs?tail=300`);
+    $('logs').textContent=d.logs||JSON.stringify(d,null,2);
+  }catch(e){$('logs').textContent=e.message;}
+}
+function stateClass(s){return /FAILED|UNHEALTHY|OFFLINE|INTERRUPTED/.test(s)?'bad':/RESERVED|PROVISIONING|CLEAN|WARNING|PENDING/.test(s)?'warn':'ok';}
+async function refresh(){
+  if(!token)return;
+  try{
+    const d=await api('/api/v1/overview');
+    $('error').textContent='';
+    const s=d.summary;
+    $('summary').innerHTML=[
+      ['Hosts online',`${s.hosts_online}/${s.hosts_total}`],
+      ['GPUs',`${s.gpus_total}`],
+      ['Available',`${s.gpus_available}`],
+      ['Mining',`${s.gpus_mining}`],
+      ['Rented',`${s.gpus_rented}`],
+      ['Instances',`${s.instances_active}`],
+      ['Hashrate',`${(s.total_hashrate_hs/1e12).toFixed(2)} T/s`],
+      ['GPU power',`${s.total_power_w.toFixed(0)} W`],
+    ].map(([k,v])=>`<div class="card"><div class="muted">${esc(k)}</div><div class="value">${esc(v)}</div></div>`).join('');
+    table('hosts',[
+      ['Host',r=>`${esc(r.host_id)} <span class="muted">${esc(r.name)}</span>`],
+      ['Location',r=>esc(r.location)],
+      ['Status',r=>`<span class="${stateClass(r.status)}">${esc(r.status)}</span>`],
+      ['CPU/RAM',r=>`${r.cpu_threads||0} threads / ${((r.memory_total_mb||0)/1024).toFixed(0)} GiB`],
+      ['Usable',r=>`${r.usable_vcpus||0} vCPU / ${((r.usable_memory_mb||0)/1024).toFixed(0)} GiB`],
+      ['Disk free',r=>`${Number(r.disk_free_gb||0).toFixed(0)} GiB`],
+      ['Tailscale',r=>esc((r.network||{}).tailscale_ip||'')],
+      ['Agent',r=>esc(r.agent_version||'')],
+      ['Last seen',r=>esc(r.last_seen||'')],
+    ],d.hosts);
+    table('groups',[
+      ['Host',r=>`${esc(r.host_id)} ${esc(r.host_name)}`],['Model',r=>esc(r.model)],
+      ['Available',r=>r.count],['Aggregate VRAM',r=>`${(r.aggregate_vram_mb/1024).toFixed(1)} GiB`],
+      ['Note',r=>esc(r.vram_note)],
+    ],d.available_groups);
+    table('gpus',[
+      ['UUID',r=>esc(r.uuid)],['Host',r=>esc(r.host_id)],['Alias',r=>esc(r.alias)],
+      ['Model',r=>esc(r.model)],['State',r=>`<span class="${stateClass(r.state)}">${esc(r.state)}</span>`],
+      ['Qualified',r=>r.commercial_qualified?'yes':'no'],
+      ['Health',r=>`${esc(r.health_status)} ${esc(r.health_detail||'')}`],
+      ['Hashrate',r=>`${(r.hashrate_hs/1e12).toFixed(2)} T/s`],
+      ['Temp/Power',r=>`${r.temperature_c??'-'}°C / ${r.power_draw_w??'-'}W`],
+      ['PCIe',r=>r.pcie.width_current?`Gen${r.pcie.gen_current} x${r.pcie.width_current}`:'-'],
+      ['Instance',r=>esc(r.instance_id||'')],
+    ],d.gpus);
+    table('instances',[
+      ['ID',r=>esc(r.id)],['Name',r=>esc(r.name)],['Host',r=>esc(r.host_id)],
+      ['Status',r=>`<span class="${stateClass(r.status)}">${esc(r.status)}</span>`],
+      ['GPUs',r=>r.gpus.map(g=>`${g.model} ${g.gpu_uuid.slice(4,12)}`).join('<br>')],
+      ['Resources',r=>`${r.vcpus} vCPU / ${r.memory_mb} MiB / ${r.disk_gb} GiB`],
+      ['Image',r=>esc(r.image)],
+      ['SSH',r=>r.ssh.command?`<code>${esc(r.ssh.command)}</code>`:'-'],
+      ['Billable GPU-s',r=>Number(r.billable_gpu_seconds||0).toFixed(1)],
+      ['Actions',r=>`<div class="actions"><button onclick="action('${esc(r.id)}','start')">Start</button><button onclick="action('${esc(r.id)}','stop')">Stop</button><button class="danger" onclick="action('${esc(r.id)}','terminate')">Terminate</button><button onclick="logs('${esc(r.id)}')">Logs</button></div>`],
+    ],d.instances);
+    table('events',[
+      ['Time',r=>esc(r.created_at)],['Severity',r=>`<span class="${r.severity==='error'?'bad':r.severity==='warning'?'warn':'ok'}">${esc(r.severity)}</span>`],
+      ['Kind',r=>esc(r.kind)],['Host',r=>esc(r.host_id||'')],['GPU',r=>esc(r.gpu_uuid||'')],
+      ['Instance',r=>esc(r.instance_id||'')],['Message',r=>esc(r.message)],
+    ],d.events);
+  }catch(e){$('error').textContent=e.message;}
+}
+$('create').onsubmit=async e=>{
+  e.preventDefault();
+  const f=new FormData(e.target);
+  let env={};
+  try{env=JSON.parse(f.get('env')||'{}');}catch(_){$('error').textContent='Environment must be valid JSON';return;}
+  try{
+    const d=await api('/api/v1/instances',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','Idempotency-Key':crypto.randomUUID()},
+      body:JSON.stringify({
+        name:f.get('name'),image:f.get('image'),gpu_count:Number(f.get('gpu_count')),
+        vcpus:Number(f.get('vcpus')),memory_mb:Number(f.get('memory_mb')),
+        disk_gb:Number(f.get('disk_gb')),preferred_host:f.get('preferred_host')||null,
+        location:f.get('location')||null,ssh_public_key:f.get('ssh_public_key'),env,
+      }),
+    });
+    $('logs').textContent=`Provisioning requested: ${d.id}`;
+    await refresh();
+  }catch(err){$('error').textContent=err.message;}
+};
+$('token').addEventListener('keydown',e=>{if(e.key==='Enter')$('saveToken').click();});
+refresh(); setInterval(()=>{if(token)refresh();},5000);
+</script>
+</body>
+</html>

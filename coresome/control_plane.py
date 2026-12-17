@@ -1,0 +1,523 @@
+from __future__ import annotations
+
+import hashlib
+import hmac
+import json
+import logging
+import os
+import signal
+import ssl
+import threading
+import time
+from http import HTTPStatus
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
+
+from .common import load_json, utc_now
+from .core import CoreError, Orchestrator
+from .database import Database
+from .pki import PKIError, Phase1PKI
+from .scheduler import ConflictError, SchedulingError
+
+LOG = logging.getLogger("coresome.control")
+
+
+class CoresomeHTTPServer(ThreadingHTTPServer):
+    daemon_threads = True
+    allow_reuse_address = True
+
+    def __init__(self, address: tuple[str, int], handler: type[BaseHTTPRequestHandler], context: dict):
+        self.context = context
+        super().__init__(address, handler)
+
+
+class BaseHandler(BaseHTTPRequestHandler):
+    server_version = "Coresome"
+    sys_version = ""
+
+    @property
+    def ctx(self) -> dict:
+        return self.server.context  # type: ignore[attr-defined]
+
+    def send_json(self, status: int, payload: object) -> None:
+        body = json.dumps(payload, sort_keys=True).encode("utf-8")
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.end_headers()
+        self.wfile.write(body)
+
+    def read_json(self, max_bytes: int = 1_048_576) -> dict:
+        try:
+            length = int(self.headers.get("Content-Length", "0"))
+        except ValueError as error:
+            raise CoreError("invalid Content-Length") from error
+        if length < 0 or length > max_bytes:
+            raise CoreError("request body too large")
+        raw = self.rfile.read(length)
+        try:
+            value = json.loads(raw.decode("utf-8")) if raw else {}
+        except (UnicodeDecodeError, json.JSONDecodeError) as error:
+            raise CoreError("invalid JSON body") from error
+        if not isinstance(value, dict):
+            raise CoreError("JSON body must be an object")
+        return value
+
+    def log_message(self, fmt: str, *args: object) -> None:
+        LOG.info("%s %s", self.address_string(), fmt % args)
+
+
+class AgentHandler(BaseHandler):
+    def do_POST(self) -> None:
+        path = urlsplit(self.path).path
+        try:
+            if path == "/api/v1/enroll":
+                self._enroll()
+                return
+            host_id = self._authenticated_host()
+            if host_id is None:
+                self.send_json(HTTPStatus.UNAUTHORIZED, {"error": "client certificate required"})
+                return
+            if path == "/api/v1/agent/heartbeat":
+                response = self.ctx["core"].heartbeat(host_id, self.read_json(2_097_152))
+                self.send_json(HTTPStatus.OK, response)
+            elif path == "/api/v1/agent/commands/claim":
+                self._claim(host_id)
+            elif path.startswith("/api/v1/agent/commands/") and path.endswith("/result"):
+                command_id = path.split("/")[-2]
+                body = self.read_json(4_194_304)
+                response = self.ctx["core"].command_result(
+                    host_id,
+                    command_id,
+                    success=bool(body.get("success")),
+                    result=body.get("result") if isinstance(body.get("result"), dict) else {},
+                    error=str(body.get("error") or "") or None,
+                )
+                self.send_json(HTTPStatus.OK, response)
+            else:
+                self.send_json(HTTPStatus.NOT_FOUND, {"error": "not found"})
+        except (CoreError, SchedulingError, ConflictError) as error:
+            self.send_json(HTTPStatus.BAD_REQUEST, {"error": str(error)})
+        except Exception as error:
+            LOG.exception("agent request failed")
+            self.send_json(HTTPStatus.INTERNAL_SERVER_ERROR, {"error": str(error)})
+
+    def do_GET(self) -> None:
+        path = urlsplit(self.path).path
+        host_id = self._authenticated_host()
+        if host_id is None:
+            self.send_json(HTTPStatus.UNAUTHORIZED, {"error": "client certificate required"})
+            return
+        if path.startswith("/api/v1/agent/releases/"):
+            version = path.rsplit("/", 1)[-1]
+            releases = Path(self.ctx["config"]["releases_dir"])
+            candidate = releases / f"coresome-agent-{version}.tar.gz"
+            if candidate.parent != releases or not candidate.is_file():
+                self.send_json(HTTPStatus.NOT_FOUND, {"error": "release not found"})
+                return
+            body = candidate.read_bytes()
+            self.send_response(HTTPStatus.OK)
+            self.send_header("Content-Type", "text/x-python")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
+        self.send_json(HTTPStatus.NOT_FOUND, {"error": "not found"})
+
+    def _enroll(self) -> None:
+        body = self.read_json()
+        host_id = str(body.get("host_id") or "")
+        token = str(body.get("token") or "")
+        csr_pem = str(body.get("csr_pem") or "")
+        core: Orchestrator = self.ctx["core"]
+        core.validate_enrollment_token(host_id, token)
+        cert_pem, fingerprint = self.ctx["pki"].sign_agent_csr(csr_pem, host_id)
+        core.complete_enrollment(
+            host_id=host_id,
+            token=token,
+            cert_fingerprint=fingerprint,
+            cert_pem=cert_pem,
+        )
+        self.send_json(
+            HTTPStatus.CREATED,
+            {
+                "host_id": host_id,
+                "certificate": cert_pem,
+                "ca_certificate": self.ctx["pki"].ca_pem(),
+                "fingerprint": fingerprint,
+            },
+        )
+
+    def _authenticated_host(self) -> str | None:
+        tls_socket = self.connection
+        try:
+            der = tls_socket.getpeercert(binary_form=True)
+        except AttributeError:
+            return None
+        if not der:
+            return None
+        fingerprint = hashlib.sha256(der).hexdigest()
+        return self.ctx["core"].authenticate_host(fingerprint)
+
+    def _claim(self, host_id: str) -> None:
+        deadline = time.monotonic() + float(self.ctx["config"].get("claim_wait_s", 10))
+        while True:
+            command = self.ctx["core"].claim_command(host_id)
+            if command is not None:
+                self.send_json(HTTPStatus.OK, command)
+                return
+            if time.monotonic() >= deadline:
+                self.send_response(HTTPStatus.NO_CONTENT)
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+                return
+            time.sleep(0.25)
+
+
+class AdminHandler(BaseHandler):
+    def do_GET(self) -> None:
+        parsed = urlsplit(self.path)
+        path = parsed.path
+        if path == "/":
+            body = Path(self.ctx["config"]["admin_html"]).read_bytes()
+            self.send_response(HTTPStatus.OK)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header(
+                "Content-Security-Policy",
+                "default-src 'self'; style-src 'unsafe-inline'; "
+                "script-src 'unsafe-inline'; connect-src 'self'",
+            )
+            self.send_header("X-Frame-Options", "DENY")
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            self.wfile.write(body)
+            return
+        if path == "/healthz":
+            self.send_json(HTTPStatus.OK, {"ok": True, "time": utc_now()})
+            return
+        if not self._authorized():
+            self.send_json(HTTPStatus.UNAUTHORIZED, {"error": "admin bearer token required"})
+            return
+        try:
+            core: Orchestrator = self.ctx["core"]
+            if path == "/api/v1/overview":
+                self.send_json(HTTPStatus.OK, core.overview())
+            elif path == "/api/v1/hosts":
+                self.send_json(HTTPStatus.OK, {"hosts": core.overview()["hosts"]})
+            elif path == "/api/v1/gpus":
+                self.send_json(HTTPStatus.OK, {"gpus": core.overview()["gpus"]})
+            elif path == "/api/v1/instances":
+                self.send_json(
+                    HTTPStatus.OK,
+                    {"instances": core.overview()["instances"]},
+                )
+            elif path.startswith("/api/v1/instances/") and path.endswith("/logs"):
+                instance_id = path.split("/")[-2]
+                query = parse_qs(parsed.query)
+                tail = int((query.get("tail") or ["200"])[0])
+                request = core.request_logs(instance_id, tail=tail)
+                deadline = time.monotonic() + 12
+                while time.monotonic() < deadline:
+                    command = core.command_status(request["command_id"])
+                    if command["state"] in {"completed", "failed"}:
+                        if command["state"] == "failed":
+                            self.send_json(
+                                HTTPStatus.BAD_GATEWAY,
+                                {"error": command["error"] or "logs failed"},
+                            )
+                        else:
+                            self.send_json(
+                                HTTPStatus.OK,
+                                {
+                                    "logs": (command["result"] or {}).get("logs", ""),
+                                    "command": command,
+                                },
+                            )
+                        return
+                    time.sleep(0.25)
+                self.send_json(HTTPStatus.ACCEPTED, request)
+            elif path.startswith("/api/v1/instances/") and path.endswith("/metrics"):
+                instance_id = path.split("/")[-2]
+                self._metrics(instance_id)
+            elif path.startswith("/api/v1/instances/"):
+                instance_id = path.split("/")[-1]
+                self.send_json(
+                    HTTPStatus.OK, core.scheduler.get_instance(instance_id)
+                )
+            elif path.startswith("/api/v1/commands/"):
+                self.send_json(
+                    HTTPStatus.OK,
+                    core.command_status(path.split("/")[-1]),
+                )
+            elif path == "/api/v1/events":
+                self.send_json(HTTPStatus.OK, {"events": core.overview()["events"]})
+            elif path == "/api/v1/gpu-events":
+                self.send_json(
+                    HTTPStatus.OK,
+                    {"events": core.list_gpu_events()},
+                )
+            elif path == "/api/v1/usage":
+                self._usage()
+            else:
+                self.send_json(HTTPStatus.NOT_FOUND, {"error": "not found"})
+        except CoreError as error:
+            self.send_json(HTTPStatus.NOT_FOUND, {"error": str(error)})
+        except Exception as error:
+            LOG.exception("admin GET failed")
+            self.send_json(HTTPStatus.INTERNAL_SERVER_ERROR, {"error": str(error)})
+
+    def do_POST(self) -> None:
+        if not self._authorized():
+            self.send_json(HTTPStatus.UNAUTHORIZED, {"error": "admin bearer token required"})
+            return
+        path = urlsplit(self.path).path
+        core: Orchestrator = self.ctx["core"]
+        try:
+            if path == "/api/v1/instances":
+                body = self.read_json()
+                key = self.headers.get("Idempotency-Key")
+                instance = core.scheduler.create_instance(body, key)
+                core.notify_commands()
+                self.send_json(HTTPStatus.ACCEPTED, instance)
+                return
+            if path.startswith("/api/v1/instances/"):
+                parts = path.split("/")
+                instance_id = parts[-2] if parts[-1] in {"stop", "start", "terminate"} else ""
+                action = parts[-1]
+                if action == "stop":
+                    result = core.request_stop(instance_id)
+                elif action == "start":
+                    result = core.request_start(instance_id)
+                elif action == "terminate":
+                    result = core.request_terminate(instance_id)
+                else:
+                    self.send_json(HTTPStatus.NOT_FOUND, {"error": "not found"})
+                    return
+                core.notify_commands()
+                self.send_json(HTTPStatus.ACCEPTED, result)
+                return
+            if path == "/api/v1/enrollment-tokens":
+                body = self.read_json()
+                token, expires = core.create_enrollment_token(
+                    str(body.get("host_id") or ""),
+                    str(body.get("name") or body.get("host_id") or ""),
+                    str(body.get("location") or "internal"),
+                    int(body.get("ttl_s") or 3600),
+                )
+                self.send_json(
+                    HTTPStatus.CREATED,
+                    {"token": token, "expires_at": expires},
+                )
+                return
+            if path.startswith("/api/v1/hosts/"):
+                parts = path.split("/")
+                if len(parts) == 6 and parts[-1] == "config":
+                    body = self.read_json()
+                    command_id = core.request_agent_config(parts[-2], body)
+                    self.send_json(
+                        HTTPStatus.ACCEPTED, {"command_id": command_id}
+                    )
+                    return
+                if len(parts) == 6 and parts[-1] == "update":
+                    body = self.read_json()
+                    command_id = core.request_agent_update(parts[-2], body)
+                    self.send_json(
+                        HTTPStatus.ACCEPTED, {"command_id": command_id}
+                    )
+                    return
+            self.send_json(HTTPStatus.NOT_FOUND, {"error": "not found"})
+        except (CoreError, SchedulingError, ConflictError) as error:
+            self.send_json(HTTPStatus.CONFLICT, {"error": str(error)})
+        except Exception as error:
+            LOG.exception("admin POST failed")
+            self.send_json(HTTPStatus.INTERNAL_SERVER_ERROR, {"error": str(error)})
+
+    def _authorized(self) -> bool:
+        expected = f"Bearer {self.ctx['admin_token']}"
+        provided = self.headers.get("Authorization", "")
+        return hmac.compare_digest(expected, provided)
+
+    def _metrics(self, instance_id: str) -> None:
+        connection = self.ctx["database"].connect()
+        try:
+            rows = connection.execute(
+                """
+                SELECT collected_at, container_state, running, cpu_percent,
+                       memory_mb, disk_used_gb, pids, detail_json
+                FROM instance_metrics
+                WHERE instance_id = ?
+                ORDER BY id DESC LIMIT 200
+                """,
+                (instance_id,),
+            ).fetchall()
+            self.send_json(
+                HTTPStatus.OK,
+                {
+                    "instance_id": instance_id,
+                    "metrics": [
+                        {**dict(row), "detail": json.loads(row["detail_json"])}
+                        for row in rows
+                    ],
+                },
+            )
+        finally:
+            connection.close()
+
+    def _usage(self) -> None:
+        connection = self.ctx["database"].connect()
+        try:
+            rows = connection.execute(
+                """
+                SELECT u.*, i.name, i.owner, i.status
+                FROM usage_intervals u
+                JOIN instances i ON i.id = u.instance_id
+                ORDER BY u.started_at DESC LIMIT 500
+                """
+            ).fetchall()
+            now = utc_now()
+            data = []
+            for row in rows:
+                end = row["stopped_at"] if row["stopped_at"] is not None else now
+                seconds = max(0.0, float(end) - float(row["started_at"]))
+                data.append(
+                    {
+                        "id": row["id"],
+                        "instance_id": row["instance_id"],
+                        "name": row["name"],
+                        "owner": row["owner"],
+                        "instance_status": row["status"],
+                        "started_at": row["started_at"],
+                        "stopped_at": row["stopped_at"],
+                        "billable_seconds": seconds,
+                        "billable_gpu_seconds": seconds * int(row["gpu_count"]),
+                        "gpu_count": row["gpu_count"],
+                        "gpu_models": json.loads(row["gpu_models_json"]),
+                        "vcpus": row["vcpus"],
+                        "memory_mb": row["memory_mb"],
+                        "disk_gb": row["disk_gb"],
+                        "reason": row["reason"],
+                    }
+                )
+            self.send_json(HTTPStatus.OK, {"intervals": data})
+        finally:
+            connection.close()
+
+
+def _server_context_agent(
+    cert: str, key: str, ca: str
+) -> ssl.SSLContext:
+    context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+    context.minimum_version = ssl.TLSVersion.TLSv1_2
+    context.load_cert_chain(cert, key)
+    context.load_verify_locations(ca)
+    context.verify_mode = ssl.CERT_OPTIONAL
+    return context
+
+
+def _server_context_admin(cert: str, key: str) -> ssl.SSLContext:
+    context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+    context.minimum_version = ssl.TLSVersion.TLSv1_2
+    context.load_cert_chain(cert, key)
+    return context
+
+
+def run_control_plane(config_path: str) -> None:
+    config = load_json(Path(config_path))
+    if not isinstance(config, dict):
+        raise RuntimeError("control plane config is missing or invalid")
+    database = Database(config["database"], config["migrations_dir"])
+    applied = database.migrate()
+    LOG.info("database migrations applied: %s", ",".join(applied) or "none")
+    pki = Phase1PKI(config["pki"])
+    core = Orchestrator(database, config)
+    admin_token = Path(config["admin_token_file"]).read_text(encoding="utf-8").strip()
+    if len(admin_token) < 32:
+        raise RuntimeError("admin token is missing or too short")
+    context = {
+        "config": config,
+        "database": database,
+        "core": core,
+        "pki": pki,
+        "admin_token": admin_token,
+    }
+    agent_server = CoresomeHTTPServer(
+        (config["agent_bind"], int(config["agent_port"])),
+        AgentHandler,
+        context,
+    )
+    agent_server.socket = _server_context_agent(
+        config["pki"]["server_cert"],
+        config["pki"]["server_key"],
+        config["pki"]["ca_cert"],
+    ).wrap_socket(agent_server.socket, server_side=True)
+    admin_server = CoresomeHTTPServer(
+        (config["admin_bind"], int(config["admin_port"])),
+        AdminHandler,
+        context,
+    )
+    admin_server.socket = _server_context_admin(
+        config["pki"]["server_cert"],
+        config["pki"]["server_key"],
+    ).wrap_socket(admin_server.socket, server_side=True)
+    core.start_monitor()
+    threads = [
+        threading.Thread(
+            target=agent_server.serve_forever,
+            kwargs={"poll_interval": 0.25},
+            name="coresome-agent-api",
+            daemon=True,
+        ),
+        threading.Thread(
+            target=admin_server.serve_forever,
+            kwargs={"poll_interval": 0.25},
+            name="coresome-admin-api",
+            daemon=True,
+        ),
+    ]
+    for thread in threads:
+        thread.start()
+    LOG.info(
+        "control plane listening agent=%s:%s admin=%s:%s",
+        config["agent_bind"],
+        config["agent_port"],
+        config["admin_bind"],
+        config["admin_port"],
+    )
+
+    stop = threading.Event()
+
+    def handle_signal(_signum: int, _frame: object) -> None:
+        stop.set()
+
+    signal.signal(signal.SIGTERM, handle_signal)
+    signal.signal(signal.SIGINT, handle_signal)
+    try:
+        while not stop.wait(1):
+            pass
+    finally:
+        core.stop_monitor()
+        agent_server.shutdown()
+        admin_server.shutdown()
+        agent_server.server_close()
+        admin_server.server_close()
+
+
+def main() -> int:
+    logging.basicConfig(
+        level=os.environ.get("CORESOME_LOG_LEVEL", "INFO"),
+        format="%(asctime)s %(levelname)s %(name)s %(message)s",
+    )
+    config_path = os.environ.get(
+        "CORESOME_CONTROL_CONFIG", "/etc/coresome-control-plane/config.json"
+    )
+    run_control_plane(config_path)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
+

@@ -1,0 +1,14 @@
+.git
+.gitignore
+__pycache__
+*.pyc
+docs
+tests
+config
+scripts
+systemd
+packaging
+migrations
+AGENTS.md
+README.md
+

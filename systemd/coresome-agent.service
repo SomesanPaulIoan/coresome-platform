@@ -1,0 +1,20 @@
+[Unit]
+Description=Coresome Phase 1 GPU host agent
+After=network-online.target docker.service
+Wants=network-online.target docker.service
+ConditionPathExists=/etc/coresome-agent/config.json
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/coresome/current
+Environment=PYTHONPATH=/opt/coresome/current
+Environment=CORESOME_AGENT_CONFIG=/etc/coresome-agent/config.json
+ExecStart=/opt/coresome/current/agent-entrypoint.py
+Restart=always
+RestartSec=5
+UMask=0077
+LimitNOFILE=65536
+
+[Install]
+WantedBy=multi-user.target
+
