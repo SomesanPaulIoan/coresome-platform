@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
-    "test:e2e": "playwright test"
+    "test:live": "node e2e/live-validation.mjs"
   },
   "dependencies": {
     "lucide-react": "0.468.0",

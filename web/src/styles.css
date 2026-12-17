@@ -479,6 +479,17 @@ pre {
   font-size: 1.25rem;
 }
 
+.instance-column > .card > h2,
+.operations-card > h2,
+.blockers-card > h2,
+.two-column > .card > h2,
+.keys-list > h2,
+.status-capacity > h2,
+.support-card > h2 {
+  margin-bottom: 14px;
+  font-size: 1.22rem;
+}
+
 .card-heading p {
   margin: 0;
   font-size: 0.88rem;
