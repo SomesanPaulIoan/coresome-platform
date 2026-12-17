@@ -5,7 +5,7 @@ ENV PYTHONDONTWRITEBYTECODE=1
 
 RUN python3 -m pip install --upgrade pip \
  && python3 -m pip install \
-      torch==2.7.0 \
+      torch==2.9.1 \
       --index-url https://download.pytorch.org/whl/cu128
 
 COPY containers/pytorch/inference_bench.py /opt/coresome/inference_bench.py
