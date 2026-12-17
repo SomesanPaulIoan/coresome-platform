@@ -14,8 +14,8 @@ Commands:
   status [UUID|GROUP|all]      Show live power, temperature, hashrate, shares
   start UUID                   Enable and start one GPU (persists after reboot)
   stop UUID                    Stop and disable one GPU (persists after reboot)
-  start-group GROUP|all        Enable and start all GPUs in a group
-  stop-group GROUP|all         Stop and disable all GPUs in a group
+  start-group GROUP|all|LIST   Enable/start a group or comma-separated UUID list
+  stop-group GROUP|all|LIST    Stop/disable a group or comma-separated UUID list
 
 GPU UUIDs are the stable identifiers. A stopped GPU stays disabled after reboot
 until start or start-group explicitly enables it.
@@ -57,6 +57,14 @@ group_uuids() {
   local group=$1
   if [[ ${group} == all ]]; then
     all_uuids
+  elif [[ ${group} == GPU-* || ${group} == *,* ]]; then
+    local -a requested
+    IFS=',' read -r -a requested <<<"${group}"
+    local uuid
+    for uuid in "${requested[@]}"; do
+      lookup "${uuid}" >/dev/null || return 1
+    done
+    printf '%s\n' "${requested[@]}" | sort -u | awk '!seen[$0]++'
   else
     awk -F'|' -v group="${group}" \
       '!/^#/ && $2 == group {print $1}' "${config}"
@@ -192,12 +200,12 @@ case "${command}" in
     ;;
   start-group)
     require_root
-    [[ $# -eq 1 ]] || die "start-group requires one group or all"
+    [[ $# -eq 1 ]] || die "start-group requires one group, all, or UUID list"
     cmd_group start "$1"
     ;;
   stop-group)
     require_root
-    [[ $# -eq 1 ]] || die "stop-group requires one group or all"
+    [[ $# -eq 1 ]] || die "stop-group requires one group, all, or UUID list"
     cmd_group stop "$1"
     ;;
   -h|--help|help)
