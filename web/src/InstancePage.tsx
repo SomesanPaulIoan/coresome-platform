@@ -256,7 +256,7 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
           <Stat
             label="GPUs"
             value={`${instance.gpu.count} × ${instance.gpu.model.replace("NVIDIA GeForce ", "")}`}
-            detail={`${instance.gpu.aggregate_vram_mb / 1024} GB aggregate VRAM`}
+            detail={`${(instance.gpu.aggregate_vram_mb / 1024).toFixed(1)} GB aggregate VRAM`}
             icon={<Gauge size={17} />}
           />
           <Stat
