@@ -835,6 +835,7 @@ class StorageAccountingTests(unittest.TestCase):
             encoding="utf-8"
         )
         self.assertGreaterEqual(source.count('"--keyfile-size"'), 2)
+        self.assertIn('"--pbkdf",\n                    "pbkdf2"', source)
         self.assertIn("STORAGE_KEY_BYTES = 64", source)
         self.assertIn("secrets.token_hex(STORAGE_KEY_BYTES // 2)", source)
 

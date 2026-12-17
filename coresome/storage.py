@@ -44,6 +44,9 @@ class StorageBackend(Protocol):
     def usage_bytes(self, attachment: dict[str, Any]) -> int:
         ...
 
+    def materialized_bytes(self, attachment: dict[str, Any]) -> int:
+        ...
+
     def capacity_bytes(self, attachment: dict[str, Any]) -> int:
         ...
 
@@ -136,6 +139,8 @@ class LocalEncryptedStorage:
                     "--batch-mode",
                     "--type",
                     "luks2",
+                    "--pbkdf",
+                    "pbkdf2",
                     "--key-file",
                     str(key),
                     "--keyfile-size",
