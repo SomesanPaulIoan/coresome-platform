@@ -1,0 +1,59 @@
+[Unit]
+Description=Coresome.ai isolated control plane (single authoritative scheduler)
+Documentation=file:///opt/coresome/current/docs/CONTROL_PLANE.md
+After=network-online.target cloudgaming-hostinger-tailscaled.service
+Wants=network-online.target cloudgaming-hostinger-tailscaled.service
+ConditionPathExists=/etc/coresome/config.json
+StartLimitIntervalSec=300
+StartLimitBurst=10
+
+[Service]
+Type=simple
+User=coresome
+Group=coresome
+WorkingDirectory=/opt/coresome/current
+Environment=PYTHONPATH=/opt/coresome/current
+Environment=CORESOME_CONTROL_CONFIG=/etc/coresome/config.json
+ExecStart=/usr/bin/python3 -m coresome.control_plane
+Restart=on-failure
+RestartSec=5
+TimeoutStartSec=30
+TimeoutStopSec=20
+UMask=0077
+
+# The control plane has no Docker, device, privilege, or host-shell dependency.
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+RestrictNamespaces=true
+RestrictRealtime=true
+RestrictSUIDSGID=true
+LockPersonality=true
+MemoryDenyWriteExecute=true
+SystemCallArchitectures=native
+CapabilityBoundingSet=
+AmbientCapabilities=
+ReadWritePaths=/var/lib/coresome
+LogsDirectory=coresome
+LogsDirectoryMode=0750
+
+# Reserve capacity for zecelaexamene.ro despite short scheduler bursts.
+CPUAccounting=true
+CPUQuota=45%
+MemoryAccounting=true
+MemoryHigh=512M
+MemoryMax=768M
+TasksMax=128
+LimitNOFILE=16384
+
+[Install]
+WantedBy=multi-user.target
