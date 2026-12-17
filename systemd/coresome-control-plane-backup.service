@@ -1,0 +1,26 @@
+[Unit]
+Description=Encrypted offsite Coresome control-plane backup and restore drill
+After=network-online.target
+Wants=network-online.target
+ConditionPathExists=/etc/coresome-backup/vps-config.key
+
+[Service]
+Type=oneshot
+User=root
+WorkingDirectory=/opt/coresome-backup/current
+Environment=CORESOME_BACKUP_SCRIPTS_DIR=/opt/coresome-backup/current/scripts/phase2a
+RuntimeDirectory=coresome-backup
+RuntimeDirectoryMode=0700
+Environment=GNUPGHOME=/run/coresome-backup
+ExecStart=/opt/coresome-backup/current/scripts/phase2a/backup-control-plane.sh
+TimeoutStartSec=10min
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=read-only
+ProtectSystem=strict
+ReadWritePaths=/var/backups/coresome
+ReadOnlyPaths=/etc/coresome-backup
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6

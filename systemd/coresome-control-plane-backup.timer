@@ -1,0 +1,11 @@
+[Unit]
+Description=Daily encrypted Coresome control-plane backup
+
+[Timer]
+OnCalendar=*-*-* 03:17:00 UTC
+RandomizedDelaySec=15m
+Persistent=true
+Unit=coresome-control-plane-backup.service
+
+[Install]
+WantedBy=timers.target
