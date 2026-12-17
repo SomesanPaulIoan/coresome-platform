@@ -314,6 +314,38 @@ class AdminHandler(BaseHandler):
                 )
             elif path == "/api/v1/usage":
                 self._usage()
+            elif path == "/api/v1/database-health":
+                connection = self.ctx["database"].connect()
+                try:
+                    integrity = connection.execute(
+                        "PRAGMA quick_check"
+                    ).fetchone()[0]
+                    counts = dict(
+                        connection.execute(
+                            """
+                            SELECT
+                                (SELECT count(*) FROM hosts) AS hosts,
+                                (SELECT count(*) FROM gpus) AS gpus,
+                                (SELECT count(*) FROM gpu_claims) AS gpu_claims,
+                                (SELECT count(*) FROM request_nonces) AS request_nonces
+                            """
+                        ).fetchone()
+                    )
+                finally:
+                    connection.close()
+                database_path = Path(self.ctx["config"]["database"])
+                wal_path = Path(f"{database_path}-wal")
+                self.send_json(
+                    HTTPStatus.OK,
+                    {
+                        "integrity": integrity,
+                        "counts": counts,
+                        "size_bytes": database_path.stat().st_size,
+                        "wal_size_bytes": wal_path.stat().st_size
+                        if wal_path.exists()
+                        else 0,
+                    },
+                )
             else:
                 self.send_json(HTTPStatus.NOT_FOUND, {"error": "not found"})
         except CoreError as error:

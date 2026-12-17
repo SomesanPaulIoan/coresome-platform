@@ -5,7 +5,6 @@ from __future__ import annotations
 
 import json
 import os
-import sqlite3
 import ssl
 import sys
 import time
@@ -182,22 +181,18 @@ def main() -> int:
         }
         failures.append("control_plane_unavailable")
 
-    database_path = Path(config["database"])
     try:
-        database = sqlite3.connect(
-            f"file:{database_path}?mode=ro", uri=True, timeout=2
+        database_health, database_latency = admin_request(
+            config,
+            token,
+            "/api/v1/database-health",
+            timeout=8,
         )
-        integrity = database.execute("PRAGMA quick_check").fetchone()[0]
-        claims = database.execute("SELECT count(*) FROM gpu_claims").fetchone()[0]
-        database.close()
-        wal = Path(f"{database_path}-wal")
         report["database"] = {
-            "integrity": integrity,
-            "gpu_claims": claims,
-            "size_bytes": database_path.stat().st_size,
-            "wal_size_bytes": wal.stat().st_size if wal.exists() else 0,
+            **database_health,
+            "latency_ms": round(database_latency * 1000, 2),
         }
-        if integrity != "ok":
+        if database_health.get("integrity") != "ok":
             failures.append("database_integrity")
     except Exception as error:
         report["database"] = {"ok": False, "error": type(error).__name__}
