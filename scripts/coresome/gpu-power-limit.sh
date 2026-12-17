@@ -27,6 +27,7 @@ while true; do
   waited=$((waited + 5))
 done
 
+declare -A desired=()
 failed=0
 for entry in "${entries[@]}"; do
   uuid=${entry%%|*}
@@ -36,12 +37,25 @@ for entry in "${entries[@]}"; do
     failed=1
     continue
   }
+  desired["${uuid}"]=${watts}
+  if ! nvidia-smi -i "${uuid}" -pm 1 >/dev/null; then
+    echo "Failed to enable persistence mode on ${uuid}" >&2
+    failed=1
+  fi
+done
 
+for uuid in "${!desired[@]}"; do
+  watts=${desired[${uuid}]}
   if ! nvidia-smi -i "${uuid}" -pl "${watts}" >/dev/null; then
     echo "Failed to set power limit ${watts}W on ${uuid}" >&2
     failed=1
-    continue
   fi
+done
+
+sleep 2
+
+for uuid in "${!desired[@]}"; do
+  watts=${desired[${uuid}]}
   applied=$(nvidia-smi -i "${uuid}" --query-gpu=power.limit \
     --format=csv,noheader,nounits | tr -d ' ')
   if ! awk -v a="${applied}" -v b="${watts}" \
