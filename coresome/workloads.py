@@ -7,7 +7,9 @@ import re
 import secrets
 import shutil
 import socket
+import threading
 import time
+from functools import wraps
 from pathlib import Path
 from typing import Any
 
@@ -39,6 +41,15 @@ exec /usr/sbin/sshd -D -e \\
 
 MINER_CONTAINER_RE = re.compile(r"^coresome-pearl-")
 SIZE_RE = re.compile(r"^([0-9.]+)([kKMGTP]?i?B|B)$")
+
+
+def _serialized_lifecycle(method):
+    @wraps(method)
+    def wrapped(self, *args, **kwargs):
+        with self.lifecycle_lock:
+            return method(self, *args, **kwargs)
+
+    return wrapped
 
 
 def _size_to_bytes(value: str) -> int:
@@ -86,6 +97,7 @@ class InstancesManager:
         self.instances_dir.mkdir(parents=True, exist_ok=True)
         os.chmod(self.instances_dir, 0o700)
         self.storage = LocalEncryptedStorage(self.instances_dir)
+        self.lifecycle_lock = threading.RLock()
 
     def _cmd(
         self,
@@ -234,6 +246,7 @@ class InstancesManager:
         ).stdout.strip()
         return float(output)
 
+    @_serialized_lifecycle
     def prepare_gpus(self, payload: dict[str, Any]) -> dict[str, Any]:
         allocation_id = str(payload["allocation_id"])
         instance_id = str(payload["instance_id"])
@@ -293,6 +306,12 @@ class InstancesManager:
 
         def stop_one(gpu_uuid: str) -> None:
             start = time.monotonic()
+            unit = f"coresome-miner@{gpu_uuid}.service"
+            self._cmd(
+                ["systemctl", "unmask", "--runtime", unit],
+                timeout=30,
+                check=False,
+            )
             self._cmd(
                 [self.miner_cli, "stop", gpu_uuid],
                 timeout=75,
@@ -302,7 +321,7 @@ class InstancesManager:
                     "systemctl",
                     "mask",
                     "--runtime",
-                    f"coresome-miner@{gpu_uuid}.service",
+                    unit,
                 ],
                 timeout=30,
             )
@@ -621,6 +640,7 @@ class InstancesManager:
                 time.sleep(0.25)
         raise WorkloadError(f"SSH port did not become ready: {port}")
 
+    @_serialized_lifecycle
     def provision_instance(self, payload: dict[str, Any]) -> dict[str, Any]:
         allocation_id = str(payload["allocation_id"])
         instance_id = str(payload["instance_id"])
@@ -808,6 +828,7 @@ class InstancesManager:
         except (json.JSONDecodeError, IndexError):
             return None
 
+    @_serialized_lifecycle
     def stop_instance(self, payload: dict[str, Any]) -> dict[str, Any]:
         allocation_id = str(payload["allocation_id"])
         record = self.state.allocation(allocation_id)
@@ -832,6 +853,7 @@ class InstancesManager:
             **unaffected,
         }
 
+    @_serialized_lifecycle
     def start_instance(self, payload: dict[str, Any]) -> dict[str, Any]:
         allocation_id = str(payload["allocation_id"])
         record = self.state.allocation(allocation_id)
@@ -959,6 +981,7 @@ class InstancesManager:
             "mining_recovered_by_gpu": recovered,
         }
 
+    @_serialized_lifecycle
     def cleanup_allocation(
         self, payload: dict[str, Any], *, terminated: bool
     ) -> dict[str, Any]:
@@ -1061,6 +1084,7 @@ class InstancesManager:
     def terminate_instance(self, payload: dict[str, Any]) -> dict[str, Any]:
         return self.cleanup_allocation(payload, terminated=True)
 
+    @_serialized_lifecycle
     def ensure_miners_disabled_for_claims(self) -> None:
         snapshot = self.state.snapshot()
         for gpu_uuid in snapshot["gpu_claims"]:
@@ -1075,6 +1099,11 @@ class InstancesManager:
                 "enabled",
                 "enabled-runtime",
             }:
+                self._cmd(
+                    ["systemctl", "unmask", "--runtime", unit],
+                    timeout=30,
+                    check=False,
+                )
                 self._cmd([self.miner_cli, "stop", gpu_uuid], timeout=75)
                 enabled = self._cmd(
                     ["systemctl", "is-enabled", unit],
@@ -1087,6 +1116,7 @@ class InstancesManager:
                     timeout=30,
                 )
 
+    @_serialized_lifecycle
     def reconcile_local(self) -> dict[str, Any]:
         """Restore local customer workloads without touching mining outside claims."""
         snapshot = self.state.snapshot()
@@ -1189,6 +1219,7 @@ class InstancesManager:
                 )
         return report
 
+    @_serialized_lifecycle
     def reconcile_running_containers(self) -> dict[str, Any]:
         report: dict[str, Any] = {"restarted": [], "errors": []}
         snapshot = self.state.snapshot()
