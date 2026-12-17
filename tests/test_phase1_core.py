@@ -803,6 +803,14 @@ class StaticIndependenceTests(unittest.TestCase):
 
 
 class StorageAccountingTests(unittest.TestCase):
+    def test_cryptsetup_key_file_size_is_explicit(self) -> None:
+        source = (ROOT / "coresome" / "storage.py").read_text(
+            encoding="utf-8"
+        )
+        self.assertGreaterEqual(source.count('"--keyfile-size"'), 2)
+        self.assertIn("STORAGE_KEY_BYTES = 64", source)
+        self.assertIn("secrets.token_hex(STORAGE_KEY_BYTES // 2)", source)
+
     def test_storage_inventory_distinguishes_materialized_reservations(self) -> None:
         from coresome.state import AgentState
         from coresome.workloads import InstancesManager

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import os
 import re
+import secrets
 import shutil
 from dataclasses import dataclass
 from pathlib import Path
@@ -11,6 +12,7 @@ from .common import run
 
 
 INSTANCE_ID_RE = re.compile(r"^inst-[a-f0-9-]{20,}$")
+STORAGE_KEY_BYTES = 64
 
 
 class StorageError(RuntimeError):
@@ -120,7 +122,12 @@ class LocalEncryptedStorage:
                 ["fallocate", "-l", str(capacity_bytes), str(image)]
             )
             os.chmod(image, 0o600)
-            key.write_bytes(os.urandom(64))
+            key_material = secrets.token_hex(STORAGE_KEY_BYTES // 2).encode(
+                "ascii"
+            )
+            if len(key_material) != STORAGE_KEY_BYTES:
+                raise StorageError("unexpected local storage key length")
+            key.write_bytes(key_material)
             os.chmod(key, 0o600)
             self._command(
                 [
@@ -131,6 +138,8 @@ class LocalEncryptedStorage:
                     "luks2",
                     "--key-file",
                     str(key),
+                    "--keyfile-size",
+                    str(STORAGE_KEY_BYTES),
                     str(image),
                 ]
             )
@@ -146,6 +155,8 @@ class LocalEncryptedStorage:
                     "luks2",
                     "--key-file",
                     str(key),
+                    "--keyfile-size",
+                    str(STORAGE_KEY_BYTES),
                     str(image),
                     mapper,
                 ]
