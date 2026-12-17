@@ -15,7 +15,9 @@ the allocation, isolation, accounting, and recovery foundations are reliable.
 ## Product sequence
 
 1. **GPU Compute**: on-demand 1–6 GPU instances, local ephemeral storage,
-   SSH/SCP/SFTP access, CUDA images, and custom Docker images.
+   SSH/SCP/SFTP access, scheduler-backed configuration, and qualified
+   templates. Custom images remain disabled until safe ingestion and
+   qualification exist.
 2. **Mining fallback**: healthy unallocated GPUs run Pearl mining so idle
    capacity has a measurable baseline. Customer workloads always take
    precedence over mining on the GPUs they reserve.
@@ -58,3 +60,20 @@ storage and returns the GPUs to mining independently.
 Customers are explicitly told that local instance storage is ephemeral. It
 does not survive permanent termination or physical storage failure, and it is
 not a backup service.
+
+## Phase 2B customer experience
+
+The first complete commercial surface is private and invitation-only. It
+connects an authenticated customer application to the existing authoritative
+scheduler rather than creating a second orchestration path.
+
+An approved internal customer can create an account, inspect real same-host
+GPU offers, configure scheduler-bounded CPU/RAM/SSD resources, select an
+internally qualified template, manage SSH public keys, deploy a real instance,
+connect over the private path, monitor scoped telemetry, stop/start/restart or
+terminate it, and review usage with clearly labeled simulated test billing.
+
+The product continuously distinguishes hardware-qualified capacity, currently
+available capacity, reserved/rented capacity, and internal-only hardware. The
+marketing interface states that public launch remains blocked by the security,
+isolation, sanitization, supply-chain, backup, alerting, and billing gates.

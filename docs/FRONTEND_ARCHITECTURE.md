@@ -1,0 +1,145 @@
+# Frontend Architecture
+
+## Stack
+
+- React 18;
+- TypeScript in strict mode;
+- Vite 5 for local development and reproducible production bundles;
+- Lucide icons;
+- plain CSS design tokens and components;
+- Playwright browser validation against the deployed Tailscale service.
+
+There is no client-side data store that duplicates authoritative infrastructure
+state. The browser keeps only page state, the theme preference, and short-lived
+form state. Authentication uses same-origin cookies.
+
+## Source layout
+
+```text
+web/
+  src/
+    App.tsx                 route composition and session bootstrap
+    router.tsx              small History API router
+    api.ts                  typed fetch wrapper, CSRF, formatting
+    types.ts                API contracts
+    hooks.ts                bounded data loading
+    components.tsx          logo, navigation, buttons, forms, dialogs, charts
+    MarketingPages.tsx      landing, GPU, pricing, docs, status, legal, FAQ
+    AuthPages.tsx           login, invitation, reset, verify
+    DashboardPages.tsx      instances, usage, SSH keys, security
+    DeployPage.tsx          scheduler-backed deployment wizard
+    InstancePage.tsx        lifecycle, SSH, telemetry, logs, termination
+    AdminPage.tsx           fleet, accounts, instances, pricing, templates
+    styles.css              design system and responsive layouts
+  e2e/
+    live-validation.mjs     real infrastructure/browser scenarios
+```
+
+Components are split by product responsibility instead of by arbitrary atomic
+size. API and domain types live in one place and are shared across pages.
+
+## Routing
+
+Public routes:
+
+- `/`
+- `/gpus`
+- `/pricing`
+- `/docs`
+- `/about`
+- `/faq`
+- `/contact`
+- `/status`
+- `/privacy`
+- `/terms`
+
+Account and compute routes:
+
+- `/login`, `/register`, `/forgot-password`, `/reset-password`,
+  `/verify-email`
+- `/dashboard`
+- `/dashboard/billing`
+- `/dashboard/ssh-keys`
+- `/dashboard/security`
+- `/deploy`
+- `/dashboard/instances/:id`
+- `/admin`
+
+The server returns `index.html` for non-API application routes. Unknown API
+paths return JSON errors and never the SPA shell.
+
+## Data loading
+
+The public marketing and marketplace pages call:
+
+- `/api/v1/public/status`;
+- `/api/v1/public/offers`;
+- `/api/v1/public/pricing`;
+- `/api/v1/public/templates`;
+- `/api/v1/public/configuration`.
+
+Authenticated pages use same-origin, credential-including requests. Mutations
+send the `coresome_csrf` value as `X-CSRF-Token`. Deploy requests use a
+cryptographically generated `Idempotency-Key`.
+
+The instance page refreshes state every 15 seconds and refreshes telemetry only
+for a running instance. Network counters are converted to rates by the
+backend. There is no per-second polling of the VPS or host agents.
+
+## Error and state handling
+
+The frontend distinguishes:
+
+- loading;
+- empty;
+- API error with retry;
+- offline/network error;
+- unavailable offer after capacity changes;
+- insufficient simulated balance;
+- account approval or suspension;
+- stopped versus terminated resources;
+- internal-test template versus pending qualification.
+
+Server errors are never converted into optimistic success. The scheduler's
+response remains the lifecycle authority.
+
+## Security
+
+- no control-plane bearer token, customer password, or CSRF token is stored in
+  `localStorage` or `sessionStorage`;
+- session cookie is HttpOnly and SameSite=Strict;
+- CSRF is a separate double-submit cookie bound to the session hash;
+- all rendering uses React text nodes; no `dangerouslySetInnerHTML`;
+- the server sends CSP, frame denial, `nosniff`, referrer policy, permissions
+  policy, and HSTS when an HTTPS origin is configured;
+- external scripts, fonts, and assets are prohibited by CSP;
+- SSH private keys never enter the browser or backend.
+
+## Build and release
+
+```bash
+cd web
+npm ci
+npm run build
+```
+
+The Vite bundle is produced in `web/dist` and copied into an immutable release
+under `/opt/coresome-commercial/releases/<release-id>/web/dist`.
+`npm` and `node_modules` are not required on the VPS.
+
+Build metadata, screenshots, test reports, and `node_modules` are ignored by
+Git. The source, lockfile, and live-validation script are versioned.
+
+## Live browser test
+
+`npm run test:live` requires:
+
+- `CORESOME_E2E_URL`;
+- `CORESOME_E2E_OWNER_PASSWORD`;
+- `CORESOME_E2E_CUSTOMER_A_PASSWORD`;
+- `CORESOME_E2E_CUSTOMER_B_PASSWORD`;
+- `CORESOME_E2E_ZERO_PASSWORD`.
+
+The runner fetches no credentials itself. It uses an explicitly configured
+Tailscale URL and a local Chrome binary. Results and screenshots are written
+outside Git.

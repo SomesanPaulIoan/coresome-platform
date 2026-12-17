@@ -6,8 +6,9 @@ persistent cloud storage, cloud editing, AI inference/training, idle-GPU
 mining, and a distributed GPU marketplace.
 
 The repository contains the Phase 0 operational baseline, the Phase 1 GPU
-orchestration implementation, and the Phase 2A production-control migration
-for four self-operated Linux rigs with 20 NVIDIA GPUs.
+orchestration implementation, the Phase 2A production-control migration, and
+the Phase 2B private commercial platform for four self-operated Linux rigs
+with 20 NVIDIA GPUs.
 
 ## Phase 0 baseline
 
@@ -98,6 +99,35 @@ No public product is enabled and the launch blocker remains. See
 [`docs/THREAT_MODEL.md`](docs/THREAT_MODEL.md), and
 [`docs/INDEPENDENT_SECURITY_AUDIT_CHECKLIST.md`](docs/INDEPENDENT_SECURITY_AUDIT_CHECKLIST.md).
 
+## Phase 2B private commercial platform
+
+- premium React/TypeScript marketing site, GPU marketplace, docs, pricing,
+  status, legal placeholders, and responsive dark/light design;
+- invitation-only customer accounts with scrypt passwords, hashed sessions,
+  CSRF, login rate limiting, approval states, security history, and SSH
+  public-key management;
+- scheduler-backed same-host GPU offers, dynamic fair-share resource limits,
+  configurable test pricing, and qualified-template catalog;
+- real deploy, SSH/SCP/SFTP details, live scoped monitoring, stop, start,
+  restart, and acknowledged permanent termination;
+- usage intervals, simulated test credit and transaction history, and
+  balance-exhaustion stop without releasing resources;
+- separate protected administration for fleet, accounts, pricing, templates,
+  events, backup/monitor status, and launch blockers;
+- isolated `coresome-commercial` service, database, user, systemd sandbox,
+  loopback listener, and narrow controller token;
+- agent `0.2.6` GPU utilization/used-VRAM telemetry rollout preserving every
+  unrelated Pearl container ID;
+- 61 automated backend tests and a repeatable live browser suite covering
+  single-GPU, four-GPU, concurrent-customer, cross-account, storage, CUDA,
+  telemetry, billing, and mining-recovery scenarios.
+
+The application is deployed privately at `http://100.119.169.43:8443` through
+Tailscale. Public access, public registration, real billing, hostile-tenant
+isolation, verified GPU sanitization, and the other launch gates remain
+disabled. See [`docs/PHASE_2B_REPORT.md`](docs/PHASE_2B_REPORT.md) and
+[`docs/COMMERCIAL_PLATFORM.md`](docs/COMMERCIAL_PLATFORM.md).
+
 ## Documentation
 
 - [`AGENTS.md`](AGENTS.md): permanent engineering, safety, GPU, and storage
@@ -118,6 +148,25 @@ No public product is enabled and the launch blocker remains. See
   topology.
 - [`docs/INSTANCE_LIFECYCLE.md`](docs/INSTANCE_LIFECYCLE.md): provisioning,
   restart, termination, and local storage.
+- [`docs/COMMERCIAL_PLATFORM.md`](docs/COMMERCIAL_PLATFORM.md): Phase 2B
+  authority boundaries, isolation, deployment, and product behavior.
+- [`docs/FRONTEND_ARCHITECTURE.md`](docs/FRONTEND_ARCHITECTURE.md): customer
+  application structure, routing, data loading, and browser tests.
+- [`docs/DESIGN_SYSTEM.md`](docs/DESIGN_SYSTEM.md): visual language and
+  accessible components.
+- [`docs/CUSTOMER_API.md`](docs/CUSTOMER_API.md): public and authenticated
+  customer/admin HTTP contracts.
+- [`docs/AUTHENTICATION.md`](docs/AUTHENTICATION.md): account lifecycle,
+  password/session/CSRF controls, and audit.
+- [`docs/PRICING.md`](docs/PRICING.md): test pricing, authoritative metering,
+  simulated balances, and Phase 2C boundary.
+- [`docs/CUSTOMER_GUIDE.md`](docs/CUSTOMER_GUIDE.md): approved internal test
+  customer workflow.
+- [`docs/ADMIN_GUIDE.md`](docs/ADMIN_GUIDE.md): operator surfaces, accounts,
+  deployment, safety checks, and rollback.
+- [`docs/PHASE_2B_REPORT.md`](docs/PHASE_2B_REPORT.md): implementation,
+  screenshots, measured provisioning times, automated/live validation, and
+  remaining blockers.
 - [`docs/SECURITY.md`](docs/SECURITY.md): current trust boundary and public
   launch requirements.
 - [`docs/API.md`](docs/API.md): internal agent/admin API and CLI.

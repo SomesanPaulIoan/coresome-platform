@@ -27,7 +27,48 @@ Current phase:
 
 Public customer access remains disabled.
 
-## Phase 2 — commercial compute and trusted isolation
+## Phase 2A — production controller and security qualification
+
+Completed:
+
+- controller migrated to the isolated Hostinger VPS service;
+- Tailscale-only agent ingress, loopback-only administration, mTLS, replay
+  protection, rotation, and revocation;
+- hardened native-container profile, egress policy, private registry,
+  signatures/SBOM, backup escrow, and independent monitoring;
+- explicit public launch blockers retained.
+
+## Phase 2B — private commercial platform
+
+Completed for private internal testing:
+
+- premium dark-first marketing site and responsive GPU marketplace;
+- invitation/approval accounts, sessions, CSRF, rate limiting, security
+  history, and SSH public key management;
+- scheduler-backed 1–6 GPU offer filtering and dynamic fair-share
+  configuration;
+- real deploy, SSH, monitoring, stop, start, restart, and permanent
+  termination through the existing orchestrator;
+- scoped telemetry, lifecycle events, and simulated test pricing/credit/usage;
+- separate protected administration area for fleet, accounts, pricing,
+  templates, events, backup/monitor state, and launch blockers;
+- repeatable browser end-to-end validation and current live evidence.
+
+Public access remains disabled. Native Docker remains trusted-internal only.
+
+## Phase 2C — commercial billing and production readiness
+
+- PostgreSQL migration with equivalent claims, fences, idempotency, and
+  transaction semantics;
+- production payments, reconciliation, invoices, tax, refunds, and ledger
+  controls;
+- public identity verification, onboarding policy, and support workflow;
+- public ingress architecture with authenticated gateways and isolated data
+  paths;
+- independent review, owner risk acceptance, managed GPU sanitization, and
+  production VM/microVM isolation qualification.
+
+## Phase 2 — market expansion prerequisites
 
 - public identity, billing accounts, quotas, and abuse controls;
 - VM-backed or microVM-backed GPU-passthrough isolation for untrusted

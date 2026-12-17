@@ -263,3 +263,48 @@
   review, owner risk acceptance, sanitization evidence, supply-chain ACLs,
   egress abuse controls, and hardware-canary VM qualification remain gates.
 
+## Phase 2B commercial application invariants
+
+- The commercial application is a separate service and SQLite database under
+  its own `coresome-commercial` user, systemd sandbox, directories, token, and
+  loopback listener. It must never use the administrative bearer token or
+  expose the control-plane admin API to a browser.
+- The control-plane commercial token is deliberately narrower than the admin
+  token. It may read the scheduler overview and manage compute lifecycle
+  endpoints, but must never enroll hosts, change agent configuration, request
+  agent updates, revoke certificates, or expose enrollment APIs.
+- Customer identity, roles, approvals, sessions, SSH public keys, simulated
+  credit, pricing snapshots, and application audit events belong to the
+  commercial database. Infrastructure ownership and usage remain authoritative
+  in the existing control-plane database. Do not create a second scheduler.
+- Customer requests never supply trusted prices, owner IDs, host IDs, GPU
+  UUIDs, resource availability, or account status. The backend derives all of
+  them from authenticated identity, the pricing database, and a fresh
+  scheduler snapshot before the scheduler transaction revalidates them.
+- Every customer instance, metric, log, action, and billing record must be
+  authorized against the authenticated account. Cross-account resources return
+  not-found rather than revealing that they exist.
+- Public registration and unrestricted onboarding remain disabled. An
+  invitation may create only a `PENDING` account; real infrastructure access
+  requires explicit approval and a verified email/operator identity.
+- Keep session cookies HttpOnly, SameSite=Strict, and transport-protected.
+  Mutating authenticated requests require the bound CSRF cookie/header pair.
+  Store only hashes of session, invitation, reset, and verification tokens.
+- The commercial listener must bind an explicit loopback address and be
+  published only through the existing private Tailscale node. Never expose
+  Coresome web, agent, admin, registry, Docker, database, or mining listeners
+  on a public interface before launch approval.
+- Do not describe simulated balances, top-ups, usage charges, or transactions
+  as real money. Production payments, invoices, taxes, and reconciliation
+  remain Phase 2C and require PostgreSQL migration before commercial billing.
+- Do not enable a template merely because a UI toggle exists. Deployment
+  catalog entries require measured infrastructure/image compatibility. The
+  current `internal-qualified` templates are trusted-internal only and do not
+  satisfy the commercial registry digest/signature/SBOM/vulnerability gate.
+- Normal customer deployment, restart, or termination must continue to stop
+  and restore only the selected GPU UUIDs. Verify unrelated mining container
+  IDs and GPU power settings remain unchanged.
+- After live validation, terminate every test allocation and verify zero active
+  instances, zero GPU claims, 20/20 mining, and unchanged unrelated mining
+  container IDs before reporting completion.
+

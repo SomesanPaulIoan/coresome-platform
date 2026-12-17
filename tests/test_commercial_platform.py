@@ -8,6 +8,7 @@ import uuid
 from pathlib import Path
 
 from commercial.infra import InfraError
+from commercial.security import token_hash
 from commercial.service import CommercialService, ServiceError
 
 
@@ -617,6 +618,31 @@ class CommercialPlatformTests(unittest.TestCase):
                 }
             )
         self.assertEqual(raised.exception.code, "RATE_LIMITED")
+
+    def test_session_tokens_are_hashed_and_expiry_is_enforced(self) -> None:
+        login = self.f.service.login(
+            {
+                "email": "customer-a@coresome.test",
+                "password": "Customer-A-Password-42!",
+            }
+        )
+        token = login["session_token"]
+        connection = self.f.service._connection()
+        try:
+            row = connection.execute(
+                "SELECT * FROM sessions WHERE token_hash = ?",
+                (token_hash(token),),
+            ).fetchone()
+            self.assertIsNotNone(row)
+            self.assertNotEqual(row["token_hash"], token)
+            self.assertEqual(len(row["token_hash"]), 64)
+            connection.execute(
+                "UPDATE sessions SET expires_at = ? WHERE token_hash = ?",
+                (time.time() - 1, row["token_hash"]),
+            )
+        finally:
+            connection.close()
+        self.assertIsNone(self.f.service.authenticate(token))
 
 
 if __name__ == "__main__":
