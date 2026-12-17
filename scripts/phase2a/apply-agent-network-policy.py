@@ -6,7 +6,10 @@ from __future__ import annotations
 import json
 import os
 import subprocess
+import sys
 from pathlib import Path
+
+sys.path.insert(0, os.environ.get("CORESOME_AGENT_LIB", "/opt/coresome/current"))
 
 from coresome.network_policy import ensure_container_egress_policy
 
