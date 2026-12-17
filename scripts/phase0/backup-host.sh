@@ -152,6 +152,8 @@ for home in /home/*; do
   for candidate in \
     "${home}/.ssh" \
     "${home}/.gnupg" \
+    "${home}/.config" \
+    "${home}/.docker" \
     "${home}/.config/pearl-backup-recovery.key" \
     "${home}/.config/pearl-backup.key" \
     "${home}/.config/pearl-monitor.env" \
@@ -161,7 +163,11 @@ for home in /home/*; do
     "${home}/.config/systemd/user/pearl-finance.service" \
     "${home}/.config/systemd/user/pearl-monitor.service" \
     "${home}/.cloudgaming-game-library" \
-    "${home}/Steam"; do
+    "${home}/Steam" \
+    "${home}/gpu-rig-agent/data" \
+    "${home}/gpu-control-center/data" \
+    "${home}/gpu-control-center/.env" \
+    "${home}/gpu-control-center-source"; do
     [[ -e ${candidate} ]] || continue
     target="${stage}/sensitive/home/${user}/$(basename "${candidate}")"
     mkdir -p "$(dirname "${target}")"
@@ -178,6 +184,23 @@ for home in /home/*; do
     target="${stage}/sensitive/home/${user}/$(basename "${candidate}")"
     mkdir -p "$(dirname "${target}")"
     cp -a -- "${candidate}" "${target}"
+  done
+  for repo in \
+    "${home}/private-cloud-gaming" \
+    "${home}/cloudgaming-platform"; do
+    [[ -d ${repo} ]] || continue
+    while IFS= read -r -d '' secret; do
+      target="${stage}/sensitive/repo-config${secret}"
+      mkdir -p "$(dirname "${target}")"
+      cp -a -- "${secret}" "${target}"
+    done < <(
+      find "${repo}" -maxdepth 3 -type f \
+        \( -name '.env' -o -name '.env.*' -o -name '*.env' \
+           -o -name '*.key' -o -name '*.sqlite' -o -name '*.sqlite3' \
+           -o -iname '*credential*' -o -iname '*secret*' \) \
+        -not -path '*/.git/*' -not -path '*/.venv/*' \
+        -not -path '*/node_modules/*' -print0 2>/dev/null
+    )
   done
 done
 
@@ -213,6 +236,7 @@ for candidate in \
   /etc/systemd/network \
   /etc/network \
   /etc/ssh \
+  /etc/sudoers.d \
   /etc/docker \
   /etc/nvidia-container-runtime \
   /etc/cdi \
@@ -224,6 +248,7 @@ for candidate in \
   /etc/pearl* \
   /etc/systemd/system/pcg* \
   /etc/systemd/system/cloudgaming* \
+  /etc/systemd/system/docker.service.d \
   /etc/systemd/system/vast* \
   /etc/systemd/system/pearl* \
   /etc/systemd/system/rig4-gpu* \
@@ -268,7 +293,10 @@ gpg --batch --quiet --decrypt --pinentry-mode loopback \
   --passphrase-file "${passfile}" "${output}" |
   zstd -t -q >/dev/null
 
-sha256sum "${output}" > "${output}.sha256"
+(
+  cd -- "$(dirname "${output}")"
+  sha256sum "$(basename "${output}")"
+) > "${output}.sha256"
 chown "${operator}:${operator}" "${output}.sha256"
 chmod 0600 "${output}.sha256"
 
