@@ -1010,6 +1010,7 @@ class ConcurrencyAndRecoveryTests(
             {
                 "tailscale_ip": "100.64.0.2",
                 "instances_dir": str(root / "instances"),
+                "container_egress_policy_enabled": False,
             },
             reloaded,
         )

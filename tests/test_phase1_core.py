@@ -972,6 +972,32 @@ class HostAuthenticationSecurityTests(unittest.TestCase):
             connection.close()
 
 
+class NetworkPolicyTests(unittest.TestCase):
+    def test_egress_policy_denies_management_and_restricts_new_ports(self) -> None:
+        from coresome.network_policy import desired_host_input_rules, desired_rules
+
+        rules = desired_rules("coresome-inst0", ("31.97.46.227/32",))
+        flattened = [" ".join(rule) for rule in rules]
+        self.assertTrue(any("100.64.0.0/10" in rule and "DROP" in rule for rule in flattened))
+        self.assertTrue(any("172.16.0.0/12" in rule and "DROP" in rule for rule in flattened))
+        self.assertTrue(any("169.254.0.0/16" in rule and "DROP" in rule for rule in flattened))
+        self.assertTrue(any("31.97.46.227/32" in rule and "DROP" in rule for rule in flattened))
+        self.assertTrue(
+            any(
+                "-p tcp" in rule
+                and "--dports 53,80,443" in rule
+                and "REJECT" in rule
+                for rule in flattened
+            )
+        )
+        self.assertEqual(flattened[0].split()[-2:], ["-j", "RETURN"])
+        self.assertIn("ESTABLISHED,RELATED", flattened[0])
+        self.assertEqual(
+            desired_host_input_rules("coresome-inst0"),
+            [["-i", "coresome-inst0", "-j", "DROP"]],
+        )
+
+
 class InventoryTests(unittest.TestCase):
     def test_host_inventory_reports_actual_pressure_metrics(self) -> None:
         from types import SimpleNamespace

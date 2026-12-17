@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Any
 
 from .common import redact, run, utc_now
+from .network_policy import ensure_container_egress_policy
 from .state import AgentState
 from .storage import LocalEncryptedStorage, StorageError
 
@@ -388,20 +389,27 @@ class InstancesManager:
         result = self._docker(
             "network", "inspect", self.network, check=False, timeout=20
         )
-        if result.returncode == 0:
-            return
-        self._docker(
-            "network",
-            "create",
-            "--driver",
-            "bridge",
-            "--opt",
-            "com.docker.network.bridge.enable_icc=false",
-            "--opt",
-            "com.docker.network.bridge.name=coresome-inst0",
-            self.network,
-            timeout=30,
-        )
+        if result.returncode != 0:
+            self._docker(
+                "network",
+                "create",
+                "--driver",
+                "bridge",
+                "--opt",
+                "com.docker.network.bridge.enable_icc=false",
+                "--opt",
+                "com.docker.network.bridge.name=coresome-inst0",
+                self.network,
+                timeout=30,
+            )
+        if self.config.get("container_egress_policy_enabled", True):
+            ensure_container_egress_policy(
+                self.docker,
+                str(self.config.get("iptables_bin", "/usr/sbin/iptables")),
+                self.network,
+                self.config.get("egress_deny_cidrs") or [],
+                callback=lambda args: self._cmd(args, timeout=30, check=False),
+            )
 
     def _choose_port(self) -> int:
         snapshot = self.state.snapshot()
@@ -1122,6 +1130,11 @@ class InstancesManager:
         snapshot = self.state.snapshot()
         report: dict[str, Any] = {"running": [], "stopped": [], "errors": []}
         self.ensure_miners_disabled_for_claims()
+        if any(
+            record.get("desired_state") == "RUNNING"
+            for record in snapshot["allocations"].values()
+        ):
+            self._ensure_network()
         for allocation_id, record in snapshot["allocations"].items():
             desired = record.get("desired_state")
             container = record.get("container_name") or self._container_name(
@@ -1223,6 +1236,17 @@ class InstancesManager:
     def reconcile_running_containers(self) -> dict[str, Any]:
         report: dict[str, Any] = {"restarted": [], "errors": []}
         snapshot = self.state.snapshot()
+        if any(
+            record.get("desired_state") == "RUNNING"
+            for record in snapshot["allocations"].values()
+        ):
+            try:
+                self._ensure_network()
+            except Exception as error:
+                report["errors"].append(
+                    {"allocation_id": "*", "error": str(error)}
+                )
+                return report
         for allocation_id, record in snapshot["allocations"].items():
             if record.get("desired_state") != "RUNNING":
                 continue
