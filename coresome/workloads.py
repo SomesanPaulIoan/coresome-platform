@@ -518,7 +518,7 @@ class InstancesManager:
         ssh_home.mkdir(mode=0o700, parents=True, exist_ok=True)
         os.chmod(root_home, 0o700)
         os.chmod(ssh_home, 0o700)
-        for cache_directory in (".cache", ".config"):
+        for cache_directory in (".cache", ".config", ".triton"):
             (root_home / cache_directory).mkdir(mode=0o700, exist_ok=True)
         environment = ssh_home / "environment"
         lines = [
@@ -586,9 +586,11 @@ class InstancesManager:
                 "--tmpfs",
                 "/run:rw,size=16m,mode=755",
                 "--tmpfs",
-                "/root/.cache:rw,size=512m,mode=700",
+                "/root/.cache:rw,size=512m,mode=700,exec",
                 "--tmpfs",
                 "/root/.config:rw,size=64m,mode=700",
+                "--tmpfs",
+                "/root/.triton:rw,size=512m,mode=700,exec",
                 "--mount",
                 f"type=bind,src={paths['runtime_dir']},dst=/run/coresome,readonly",
                 "--mount",
@@ -704,6 +706,7 @@ class InstancesManager:
             "/run": "size=16m",
             "/root/.cache": "size=512m",
             "/root/.config": "size=64m",
+            "/root/.triton": "size=512m",
         }.items():
             options = str(tmpfs.get(destination) or "")
             if expected not in options:

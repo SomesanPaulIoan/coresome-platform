@@ -825,8 +825,9 @@ class StaticIndependenceTests(unittest.TestCase):
                     "Tmpfs": {
                         "/tmp": "rw,size=64m,mode=1777",
                         "/run": "rw,size=16m,mode=755",
-                        "/root/.cache": "rw,size=512m,mode=700",
+                        "/root/.cache": "rw,size=512m,mode=700,exec",
                         "/root/.config": "rw,size=64m,mode=700",
+                        "/root/.triton": "rw,size=512m,mode=700,exec",
                     },
                     "CapAdd": [
                         "CAP_CHOWN",
