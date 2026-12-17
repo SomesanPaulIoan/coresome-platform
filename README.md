@@ -80,6 +80,24 @@ The public security blocker remains in force. See
 [`docs/CONTAINER_SECURITY.md`](docs/CONTAINER_SECURITY.md) and
 [`docs/PHASE_2A_1_REPORT.md`](docs/PHASE_2A_1_REPORT.md).
 
+## Phase 2A.2 final security qualification
+
+- read-only FLR/reset assessment for all 20 GPUs; no unsafe production reset;
+- per-instance egress rate limits, 80/443-only Internet access, and central
+  abuse audit signals;
+- private authenticated Tailscale registry with immutable digests, Cosign
+  signatures, signed SPDX SBOM, and Trivy scan gate;
+- RSA-4096 encrypted backup-key escrow on two independent rigs;
+- independent Rig 2 external monitoring of VPS, `zecelaexamene.ro`, and
+  encrypted backups;
+- patch-management policy, threat model, independent audit checklist, and
+  Coresome Compute/Secure architecture gates.
+
+No public product is enabled and the launch blocker remains. See
+[`docs/PHASE_2A_2_REPORT.md`](docs/PHASE_2A_2_REPORT.md),
+[`docs/THREAT_MODEL.md`](docs/THREAT_MODEL.md), and
+[`docs/INDEPENDENT_SECURITY_AUDIT_CHECKLIST.md`](docs/INDEPENDENT_SECURITY_AUDIT_CHECKLIST.md).
+
 ## Documentation
 
 - [`AGENTS.md`](AGENTS.md): permanent engineering, safety, GPU, and storage
@@ -125,6 +143,14 @@ The public security blocker remains in force. See
   investigation, native hardening, and runtime architecture comparison.
 - [`docs/PHASE_2A_1_REPORT.md`](docs/PHASE_2A_1_REPORT.md): Phase 2A.1
   measured security results and remaining gates.
+- [`docs/PHASE_2A_2_REPORT.md`](docs/PHASE_2A_2_REPORT.md): final security
+  qualification, registry, egress, reset, escrow, and remaining blockers.
+- [`docs/THREAT_MODEL.md`](docs/THREAT_MODEL.md): assets, actors, boundaries,
+  threats, products, and risks.
+- [`docs/INDEPENDENT_SECURITY_AUDIT_CHECKLIST.md`](docs/INDEPENDENT_SECURITY_AUDIT_CHECKLIST.md):
+  evidence and testing required for independent review.
+- [`docs/PATCH_MANAGEMENT.md`](docs/PATCH_MANAGEMENT.md): approved versions and
+  controlled patch/rollback policy.
 
 ## Repository layout
 

@@ -57,6 +57,32 @@ between customers. The full investigation and measured results are in
 [`CONTAINER_SECURITY.md`](CONTAINER_SECURITY.md) and
 [`PHASE_2A_1_REPORT.md`](PHASE_2A_1_REPORT.md).
 
+### Phase 2A.2 additional controls
+
+Phase 2A.2 added:
+
+- CPU/RAM/network/block-I/O cumulative metrics and durable central
+  `abuse_signal` events with cooldown;
+- nftables per-instance upload/download byte-rate token buckets;
+- public egress restricted to 80/443, with Docker DNS as the only resolver;
+- authenticated TLS registry on Rig 2 Tailscale only, with tag deletion
+  disabled;
+- pinned Cosign/Syft/Trivy tools, digest signing, signed SPDX attestation,
+  HIGH/CRITICAL scan gate, and agent signature/SBOM verification mode;
+- RSA-4096 encrypted escrow of the backup key on Rig 1 and Rig 3;
+- an independent Rig 2 monitor for controller mTLS, production site, and
+  encrypted backup integrity, with external HTTPS webhook support.
+
+Read-only reset assessment found FLR advertised on all 20 GPUs, but no live
+reset was executed without an isolated canary. A shared-IOMMU pair and bus
+reset dependencies remain. GPU memory sanitization is therefore still open
+and no marker-scan result is accepted as proof of sanitization.
+
+The private registry currently has authenticated shared users but not
+separate read/publish ACLs, and webhook delivery has no configured external
+provider credential. Those limitations and the remaining launch blockers are
+listed in [`PHASE_2A_2_REPORT.md`](PHASE_2A_2_REPORT.md).
+
 ### Workload isolation decision
 
 Native Docker remains for trusted internal testing only. The gVisor

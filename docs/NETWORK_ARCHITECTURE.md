@@ -44,7 +44,8 @@ rules remain in place.
 - drops destinations in `0/8`, `10/8`, `100.64/10`, `127/8`,
   `169.254/16`, `172.16/12`, `192.168/16`, `224/4`, and `240/4`;
 - optionally drops configured public control-plane addresses;
-- allows new TCP/UDP only to ports 53, 80, and 443;
+- allows new TCP/UDP only to ports 80 and 443;
+- requires Docker's embedded resolver for DNS; direct external DNS is blocked;
 - rejects other new TCP/UDP ports.
 
 `CORESOME-HOST-INPUT`:
@@ -57,6 +58,13 @@ The policy is installed in memory during provisioning and reconciliation.
 The marker under `/run/coresome` detects a fingerprint mismatch. The agent
 refuses to rewrite a differing policy while a customer container is active.
 IPv6 on the customer bridge must remain disabled.
+
+Each running instance also receives a dedicated nftables table named
+`coresome_rate_<hash>`. The production defaults are 250 Mbps upload and
+1000 Mbps download, using byte-rate token buckets. The table is removed on
+stop/termination. Production rate values were restored after a 16/32 Mbps
+canary measured approximately 2.20 MB/s upload and 5.88 MB/s download
+including configured bursts.
 
 ## Adversarial verification
 
@@ -103,7 +111,7 @@ Phase 2A.
 ## Abuse-control limitation
 
 Port and private-network restrictions reduce obvious abuse, but unrestricted
-Internet access on DNS/HTTP/HTTPS is not a complete public anti-abuse system.
+Internet access on HTTP/HTTPS is not a complete public anti-abuse system.
 Public launch requires an egress proxy or provider-level policy with DNS and
 destination controls, bandwidth/connection limits, malware/provider block
 lists, abuse reporting, and per-tenant accounting.

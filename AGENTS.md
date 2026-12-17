@@ -220,3 +220,46 @@
   Container Toolkit. Monitor security advisories, qualify on a canary rig,
   preserve CDI UUID behavior, and use a reviewed mining maintenance window.
 
+## Phase 2A.2 final security qualification rules
+
+- Never run `nvidia-smi --gpu-reset`, a bus reset, sysfs PCI reset, or NVIDIA
+  driver unload on a production mining rig. Reset experiments belong only on
+  explicitly isolated canary hardware after mapping PCIe functions, IOMMU
+  groups, upstream ports, and adjacent processes.
+- PCIe `FLReset+` or Linux `reset_method=flr` is capability evidence, not a
+  safety guarantee. Shared IOMMU groups and bus-reset dependencies remain
+  security-domain constraints. Do not claim safe individual reset without
+  measured canary results.
+- Never treat a memory-marker recovery scan as hardware sanitization.
+  Sanitization-sensitive workloads stay prohibited until NVIDIA-supported
+  reset/sanitization is implemented and independently evaluated.
+- The private registry may bind only Tailscale or loopback and must require
+  TLS plus authentication. Deletion remains disabled. Public registry
+  exposure is forbidden.
+- Presign and scan images before publication. HIGH/CRITICAL findings block
+  publication. Sign the registry manifest digest, not a mutable tag, and
+  attest the SPDX SBOM. Never place Cosign private keys, Docker credentials,
+  registry passwords, or TLS private keys in Git.
+- Keep `--pull=never`, resolve the local image to SHA-256, and use
+  `image_signature_required` with signed digest + SBOM verification for the
+  commercial image catalog. Signature mode must not be enabled globally until
+  all approved images are published, scanned, and signed.
+- Keep customer Internet egress at TCP/UDP 80/443 only through Docker DNS.
+  Direct public DNS is blocked. Per-instance nftables tables are mandatory
+  for network rate enforcement and must be removed after stop/termination.
+- Abuse detection creates audited warning events but never releases GPU,
+  storage, CPU, RAM, or port ownership. Threshold changes require measured
+  tests and restoration of production values.
+- Backup-key escrow private keys stay on their separate escrow rigs. Never
+  copy them back to Rig 2 or Git. Key escrow does not replace the requirement
+  for a second off-site encrypted copy of backup data.
+- External alerting must run outside the VPS. Webhook URLs/tokens remain
+  root-only. A missing external destination must never be represented as
+  completed paging/on-call alerting.
+- Patch management follows `docs/PATCH_MANAGEMENT.md`. Never use an
+  unattended production kernel/driver upgrade or weaken container security to
+  make an image compatible.
+- Do not enable Coresome Compute or Coresome Secure publicly. Independent
+  review, owner risk acceptance, sanitization evidence, supply-chain ACLs,
+  egress abuse controls, and hardware-canary VM qualification remain gates.
+
