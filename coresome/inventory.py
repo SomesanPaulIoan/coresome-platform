@@ -172,8 +172,8 @@ def _utilization_quality(
             None,
             "unreliable",
             (
-                "Driver reported high utilization while compute-process count, "
-                "VRAM use, power, and performance state all indicated idle"
+                "Driver reported high utilization while zero compute processes, "
+                "low VRAM use and low power indicated an idle GPU"
             ),
         )
     return reported, "measured", ""

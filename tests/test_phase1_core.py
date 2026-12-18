@@ -1467,7 +1467,7 @@ class InventoryTests(unittest.TestCase):
         )
         self.assertIsNone(effective)
         self.assertEqual(quality, "unreliable")
-        self.assertIn("all indicated idle", reason)
+        self.assertIn("indicated an idle GPU", reason)
 
         effective, quality, reason = _utilization_quality(
             reported=100.0,
@@ -1491,7 +1491,7 @@ class InventoryTests(unittest.TestCase):
         )
         self.assertIsNone(effective)
         self.assertEqual(quality, "unreliable")
-        self.assertIn("all indicated idle", reason)
+        self.assertIn("indicated an idle GPU", reason)
 
     def test_host_inventory_reports_actual_pressure_metrics(self) -> None:
         from types import SimpleNamespace
