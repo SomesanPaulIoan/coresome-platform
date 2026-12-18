@@ -240,6 +240,27 @@ class Handler(BaseHTTPRequestHandler):
                     ),
                 )
                 return
+            if path == "/api/v1/public/pricing/quote":
+                try:
+                    quote_args = {
+                        "gpu_count": int(query.get("gpu_count", "1")),
+                        "storage_gb": int(query.get("storage_gb", "0")),
+                    }
+                except ValueError as error:
+                    raise ServiceError(
+                        400,
+                        "INVALID_INPUT",
+                        "Pricing quote resource values must be integers",
+                    ) from error
+                self.send_json(
+                    HTTPStatus.OK,
+                    self.service.pricing_quote(
+                        query.get("offer_id", ""),
+                        query.get("template_id", ""),
+                        **quote_args,
+                    ),
+                )
+                return
             if path == "/api/v1/account/summary":
                 self.send_json(
                     HTTPStatus.OK, self.service.account_summary(self._auth(True))
@@ -314,7 +335,12 @@ class Handler(BaseHTTPRequestHandler):
             raise ServiceError(404, "NOT_FOUND", "Resource not found")
         except ServiceError as error:
             self.send_json(
-                error.status, {"error": error.code, "message": str(error)}
+                error.status,
+                {
+                    "error": error.code,
+                    "message": str(error),
+                    **error.details,
+                },
             )
         except Exception:
             LOG.exception("commercial GET failed")
@@ -453,7 +479,12 @@ class Handler(BaseHTTPRequestHandler):
             raise ServiceError(404, "NOT_FOUND", "Resource not found")
         except ServiceError as error:
             self.send_json(
-                error.status, {"error": error.code, "message": str(error)}
+                error.status,
+                {
+                    "error": error.code,
+                    "message": str(error),
+                    **error.details,
+                },
             )
         except Exception:
             LOG.exception("commercial write failed")
@@ -585,6 +616,20 @@ class Handler(BaseHTTPRequestHandler):
                 self.service.admin_update_pricing(
                     auth,
                     model,
+                    body,
+                    ip_hash=self._client_ip_hash(),
+                    user_agent=self._user_agent(),
+                ),
+            )
+            return
+        if (
+            path == "/api/v1/admin/standard-package-policy"
+            and method == "PUT"
+        ):
+            self.send_json(
+                HTTPStatus.OK,
+                self.service.admin_update_standard_policy(
+                    auth,
                     body,
                     ip_hash=self._client_ip_hash(),
                     user_agent=self._user_agent(),

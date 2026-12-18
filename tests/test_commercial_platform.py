@@ -28,6 +28,13 @@ class FakeInfra:
         self.calls: list[tuple] = []
         self.by_idempotency: dict[str, str] = {}
         self.create_error: InfraError | None = None
+        self.standard_policy = {
+            "vcpus_per_gpu": 8,
+            "ram_ratio_to_nominal_vram": 1.0,
+            "included_storage_gib_per_gpu": 20,
+            "policy_version": 1,
+            "updated_at": "2026-12-18T00:00:00Z",
+        }
         gpus = []
         for index in range(1, 6):
             gpus.append(
@@ -117,7 +124,14 @@ class FakeInfra:
 
     def overview(self) -> dict:
         self.calls.append(("overview",))
-        return json.loads(json.dumps(self.overview_data))
+        data = json.loads(json.dumps(self.overview_data))
+        merged = {
+            item["id"]: item for item in data.get("instances", [])
+        }
+        for instance_id, instance in self.instances.items():
+            merged[instance_id] = json.loads(json.dumps(instance))
+        data["instances"] = list(merged.values())
+        return data
 
     def operations_status(self) -> dict:
         return {
@@ -125,6 +139,24 @@ class FakeInfra:
             "backup": {"integrity": "ok"},
             "monitor": {"ok": True},
         }
+
+    def standard_package_policy(self) -> dict:
+        return dict(self.standard_policy)
+
+    def update_standard_package_policy(self, payload: dict) -> dict:
+        self.standard_policy.update(
+            {
+                "vcpus_per_gpu": int(payload["vcpus_per_gpu"]),
+                "ram_ratio_to_nominal_vram": float(
+                    payload["ram_ratio_to_nominal_vram"]
+                ),
+                "included_storage_gib_per_gpu": int(
+                    payload["included_storage_gib_per_gpu"]
+                ),
+                "policy_version": int(self.standard_policy["policy_version"]) + 1,
+            }
+        )
+        return dict(self.standard_policy)
 
     def create_instance(self, payload: dict, idempotency_key: str) -> dict:
         self.calls.append(("create", payload, idempotency_key))
@@ -352,13 +384,27 @@ class CommercialPlatformTests(unittest.TestCase):
             "offer_id": offer["id"],
             "template_id": "pytorch-cuda",
             "gpu_count": 1,
-            "vcpus": 4,
-            "memory_mb": 8192,
             "storage_gb": 20,
             "ssh_key_id": key["id"],
             "env": {"EXP": "test"},
         }
         payload.update(overrides)
+        try:
+            quote = self.f.service.pricing_quote(
+                payload["offer_id"],
+                payload["template_id"],
+                gpu_count=int(payload["gpu_count"]),
+                storage_gb=int(payload["storage_gb"]),
+            )
+            payload["expected_pricing_version"] = quote["pricing_version"]
+            payload["expected_policy_version"] = quote["policy_version"]
+            payload["expected_hourly_usd"] = quote["totals"][
+                "per_hour_usd"
+            ]
+        except ServiceError:
+            payload.setdefault("expected_pricing_version", 1)
+            payload.setdefault("expected_policy_version", 1)
+            payload.setdefault("expected_hourly_usd", 0)
         return self.f.service.deploy_instance(
             auth,
             payload,
@@ -372,7 +418,7 @@ class CommercialPlatformTests(unittest.TestCase):
         self.assertEqual(offer["available_count"], 3)
         self.assertEqual(offer["hardware_qualified_count"], 4)
         self.assertEqual(offer["internal_only_count"], 1)
-        self.assertEqual(offer["supported_gpu_counts"], [1, 2, 3, 4])
+        self.assertEqual(offer["supported_gpu_counts"], [1, 2, 3])
         self.assertNotIn("host_id", json.dumps(offer))
         self.assertNotIn("GPU-fake", json.dumps(offer))
 
@@ -409,11 +455,18 @@ class CommercialPlatformTests(unittest.TestCase):
             "offer_id": offer["id"],
             "template_id": "pytorch-cuda",
             "gpu_count": 1,
-            "vcpus": 4,
-            "memory_mb": 8192,
             "storage_gb": 20,
             "ssh_key_id": key_a["id"],
         }
+        quote = self.f.service.pricing_quote(
+            offer["id"],
+            "pytorch-cuda",
+            gpu_count=1,
+            storage_gb=20,
+        )
+        payload["expected_pricing_version"] = quote["pricing_version"]
+        payload["expected_policy_version"] = quote["policy_version"]
+        payload["expected_hourly_usd"] = quote["totals"]["per_hour_usd"]
         first = self.f.service.deploy_instance(
             self.f.customer_auth,
             payload,
@@ -459,15 +512,16 @@ class CommercialPlatformTests(unittest.TestCase):
                 self.f.customer_auth,
                 offer,
                 key,
-                vcpus=999,
+                gpu_count=2,
+                storage_gb=20,
             )
-        self.assertEqual(raised.exception.code, "INVALID_INPUT")
+        self.assertEqual(raised.exception.code, "INVALID_STORAGE")
         with self.assertRaises(ServiceError) as raised:
             self._deploy(
                 self.f.customer_auth,
                 offer,
                 key,
-                memory_mb=90000,
+                storage_gb=8000,
             )
         self.assertEqual(raised.exception.code, "RESOURCE_LIMIT_CHANGED")
         self.assertNotIn(
@@ -487,7 +541,12 @@ class CommercialPlatformTests(unittest.TestCase):
         self.assertIsNotNone(detail["ssh"])
         summary = self.f.service.billing_summary(self.f.customer_auth)
         self.assertEqual(len(summary["usage"]), 1)
-        self.assertGreater(summary["usage"][0]["cost_usd"], 0.35)
+        compute = next(
+            item
+            for item in summary["usage"]
+            if item["charge_kind"] == "COMPUTE_RUNNING"
+        )
+        self.assertAlmostEqual(compute["cost_usd"], 0.35, places=6)
         self.assertEqual(summary["balance_usd"], 50)
         self.assertLess(summary["available_after_open_usage_usd"], 50)
         # The interval is still open, so it is estimated but not finalized.
@@ -565,14 +624,10 @@ class CommercialPlatformTests(unittest.TestCase):
         updated = self.f.service.admin_update_pricing(
             self.f.admin_auth,
             MODEL,
-            {
-                "gpu_hour_usd": 0.40,
-                "vcpu_hour_usd": 0.006,
-                "memory_gb_hour_usd": 0.001,
-                "storage_gb_hour_usd": 0.0004,
-            },
+            {"gpu_hour_usd": 0.40},
         )
         self.assertEqual(updated["gpu_hour_usd"], 0.4)
+        self.assertEqual(updated["pricing_version"], 3)
         key = self._add_key(self.f.customer_auth)
         deployed = self._deploy(self.f.customer_auth, self._offer(), key)
         with self.assertRaises(ServiceError) as raised:
@@ -590,6 +645,49 @@ class CommercialPlatformTests(unittest.TestCase):
             {"confirm_instance_id": deployed["id"]},
         )
         self.assertTrue(result["audit_created"])
+
+    def test_admin_standard_package_and_additional_storage_are_versioned(self) -> None:
+        key = self._add_key(self.f.customer_auth)
+        offer = self._offer()
+        original = self._deploy(self.f.customer_auth, offer, key)
+        updated = self.f.service.admin_update_standard_policy(
+            self.f.admin_auth,
+            {
+                "vcpus_per_gpu": 10,
+                "ram_ratio_to_nominal_vram": 1.0,
+                "included_storage_gib_per_gpu": 20,
+                "additional_storage_gib_month_usd": 0.06,
+            },
+        )
+        self.assertEqual(updated["policy_version"], 2)
+        self.assertEqual(updated["vcpus_per_gpu"], 10)
+        self.assertEqual(self.f.infra.standard_policy["policy_version"], 2)
+        quote = self.f.service.pricing_quote(
+            offer["id"],
+            "pytorch-cuda",
+            gpu_count=1,
+            storage_gb=40,
+        )
+        self.assertEqual(quote["configuration"]["vcpus"], 10)
+        self.assertEqual(quote["configuration"]["memory_gib"], 24)
+        self.assertEqual(quote["configuration"]["additional_storage_gib"], 20)
+        self.assertEqual(quote["policy_version"], 2)
+        additional = next(
+            item
+            for item in quote["components"]
+            if item["id"] == "additional_storage"
+        )
+        self.assertEqual(additional["unit_rate_usd"], 0.06)
+        self.assertAlmostEqual(
+            additional["cost_per_30d_usd"], 1.20, places=6
+        )
+        unchanged = self.f.service.instance_detail(
+            self.f.customer_auth, original["id"]
+        )
+        self.assertEqual(unchanged["pricing"]["policy_version"], 1)
+        self.assertEqual(
+            unchanged["pricing"]["configuration"]["vcpus"], 8
+        )
 
     def test_passwords_are_hashed_and_login_rate_limit_is_enforced(self) -> None:
         connection = self.f.service._connection()
@@ -643,6 +741,252 @@ class CommercialPlatformTests(unittest.TestCase):
         finally:
             connection.close()
         self.assertIsNone(self.f.service.authenticate(token))
+
+    def test_authoritative_quote_itemizes_every_resource_consistently(self) -> None:
+        offer = self._offer()
+        base = self.f.service.pricing_quote(
+            offer["id"],
+            "pytorch-cuda",
+            gpu_count=2,
+            storage_gb=80,
+        )
+        components = {item["id"]: item for item in base["components"]}
+        self.assertEqual(
+            set(components),
+            {
+                "gpu",
+                "cpu",
+                "memory",
+                "included_storage",
+                "additional_storage",
+            },
+        )
+        self.assertEqual(
+            base["configuration"]["vcpus"], 16
+        )
+        self.assertEqual(base["configuration"]["memory_gib"], 48)
+        self.assertEqual(base["configuration"]["included_storage_gib"], 40)
+        self.assertEqual(base["configuration"]["additional_storage_gib"], 40)
+        self.assertTrue(components["cpu"]["included"])
+        self.assertTrue(components["memory"]["included"])
+        self.assertTrue(components["included_storage"]["included"])
+        self.assertEqual(
+            components["additional_storage"]["rate_unit"], "GiB-month"
+        )
+        self.assertEqual(
+            components["additional_storage"]["unit_rate_usd"], 0.03
+        )
+        self.assertEqual(base["units"]["hours_per_month"], 720)
+        self.assertAlmostEqual(
+            sum(item["cost_per_hour_usd"] for item in base["components"]),
+            base["totals"]["per_hour_usd"],
+            places=7,
+        )
+        self.assertAlmostEqual(
+            base["totals"]["per_minute_usd"],
+            base["totals"]["per_hour_usd"] / 60,
+            places=7,
+        )
+        self.assertAlmostEqual(
+            base["totals"]["per_30d_usd"],
+            base["totals"]["per_hour_usd"] * 720,
+            places=5,
+        )
+
+        more_gpu = self.f.service.pricing_quote(
+            offer["id"],
+            "pytorch-cuda",
+            gpu_count=3,
+            storage_gb=120,
+        )
+        more_storage = self.f.service.pricing_quote(
+            offer["id"],
+            "pytorch-cuda",
+            gpu_count=2,
+            storage_gb=100,
+        )
+        more_gpu_components = {
+            item["id"]: item for item in more_gpu["components"]
+        }
+        self.assertAlmostEqual(
+            more_gpu_components["gpu"]["cost_per_hour_usd"]
+            - components["gpu"]["cost_per_hour_usd"],
+            0.35,
+            places=7,
+        )
+        self.assertEqual(more_gpu["configuration"]["vcpus"], 24)
+        self.assertEqual(more_gpu["configuration"]["memory_gib"], 72)
+        self.assertEqual(
+            more_gpu["configuration"]["included_storage_gib"], 60
+        )
+        self.assertAlmostEqual(
+            more_storage["totals"]["per_30d_usd"]
+            - base["totals"]["per_30d_usd"],
+            0.03 * 20,
+            places=5,
+        )
+        with self.assertRaises(ServiceError) as raised:
+            self.f.service.pricing_quote(
+                offer["id"],
+                "pytorch-cuda",
+                gpu_count=2,
+                storage_gb=39,
+            )
+        self.assertEqual(raised.exception.code, "INVALID_STORAGE")
+
+    def test_price_change_after_quote_requires_explicit_confirmation(self) -> None:
+        key = self._add_key(self.f.customer_auth)
+        offer = self._offer()
+        quote = self.f.service.pricing_quote(
+            offer["id"],
+            "pytorch-cuda",
+            gpu_count=1,
+            storage_gb=20,
+        )
+        payload = {
+            "name": "price-change-test",
+            "offer_id": offer["id"],
+            "template_id": "pytorch-cuda",
+            "gpu_count": 1,
+            "storage_gb": 20,
+            "ssh_key_id": key["id"],
+            "expected_pricing_version": quote["pricing_version"],
+            "expected_policy_version": quote["policy_version"],
+            "expected_hourly_usd": quote["totals"]["per_hour_usd"],
+        }
+        self.f.service.admin_update_pricing(
+            self.f.admin_auth,
+            MODEL,
+            {"gpu_hour_usd": 0.45},
+        )
+        with self.assertRaises(ServiceError) as raised:
+            self.f.service.deploy_instance(
+                self.f.customer_auth,
+                payload,
+                idempotency_key="price-change-key",
+            )
+        self.assertEqual(raised.exception.code, "PRICE_CHANGED")
+        updated = raised.exception.details["updated_quote"]
+        self.assertEqual(updated["pricing_version"], 3)
+        self.assertGreater(
+            updated["totals"]["per_hour_usd"],
+            quote["totals"]["per_hour_usd"],
+        )
+        self.assertEqual(
+            [call for call in self.f.infra.calls if call[0] == "create"],
+            [],
+        )
+        payload.update(
+            {
+                "expected_pricing_version": updated["pricing_version"],
+                "expected_policy_version": updated["policy_version"],
+                "expected_hourly_usd": updated["totals"]["per_hour_usd"],
+                "confirm_price_change": True,
+            }
+        )
+        deployed = self.f.service.deploy_instance(
+            self.f.customer_auth,
+            payload,
+            idempotency_key="price-change-key",
+        )
+        self.assertAlmostEqual(
+            deployed["hourly_estimate_usd"],
+            updated["totals"]["per_hour_usd"],
+            places=6,
+        )
+        self.assertEqual(deployed["pricing"]["pricing_version"], 3)
+        self.f.service.admin_update_pricing(
+            self.f.admin_auth,
+            MODEL,
+            {"gpu_hour_usd": 0.50},
+        )
+        unchanged = self.f.service.instance_detail(
+            self.f.customer_auth, deployed["id"]
+        )
+        self.assertEqual(
+            unchanged["hourly_estimate_usd"],
+            deployed["hourly_estimate_usd"],
+        )
+        self.assertEqual(unchanged["pricing"]["pricing_version"], 3)
+
+    def test_stopped_reservation_and_storage_continue_to_bill_until_release(self) -> None:
+        key = self._add_key(self.f.customer_auth)
+        offer = self._offer()
+        deployed = self._deploy(
+            self.f.customer_auth, offer, key, storage_gb=60
+        )
+        infra_id = next(iter(self.f.infra.instances))
+        self.f.infra.make_ready(infra_id, gpu_seconds=3600)
+        self.f.service.instance_detail(self.f.customer_auth, deployed["id"])
+
+        now = time.time()
+        instance = self.f.infra.instances[infra_id]
+        stop_time = now - 300
+        interval = self.f.infra.intervals[0]
+        interval["stopped_at"] = stop_time
+        interval["billable_seconds"] = stop_time - interval["started_at"]
+        interval["billable_gpu_seconds"] = (
+            interval["billable_seconds"] * interval["gpu_count"]
+        )
+        instance["status"] = "STOPPED"
+        instance["stopped_at"] = self.f.service._iso(stop_time)
+        summary = self.f.service.billing_summary(self.f.customer_auth)
+        kinds = {item["charge_kind"]: item for item in summary["usage"]}
+        self.assertIn("COMPUTE_RUNNING", kinds)
+        self.assertIn("STOPPED_RESERVATION", kinds)
+        self.assertIn("STORAGE", kinds)
+        self.assertTrue(kinds["STOPPED_RESERVATION"]["open"])
+        self.assertTrue(kinds["STORAGE"]["open"])
+        self.assertGreater(kinds["STOPPED_RESERVATION"]["cost_usd"], 0)
+        self.assertGreater(kinds["STORAGE"]["cost_usd"], 0)
+        self.assertGreater(summary["open_usage_usd"], 0)
+        self.assertTrue(
+            any(
+                entry["kind"] == "USAGE"
+                and entry["amount_usd"] < 0
+                for entry in summary["transactions"]
+            )
+        )
+
+        restart_time = time.time()
+        instance["status"] = "READY"
+        self.f.infra.intervals.append(
+            {
+                "id": "use-restarted",
+                "instance_id": infra_id,
+                "started_at": restart_time,
+                "stopped_at": None,
+                "billable_seconds": 0,
+                "billable_gpu_seconds": 0,
+                "gpu_count": instance["gpu_count"],
+                "gpu_models": [MODEL] * instance["gpu_count"],
+                "vcpus": instance["vcpus"],
+                "memory_mb": instance["memory_mb"],
+                "disk_gb": instance["disk_gb"],
+                "storage_bytes": instance["storage_bytes"],
+                "reason": None,
+            }
+        )
+        restarted = self.f.service.billing_summary(self.f.customer_auth)
+        stopped_row = next(
+            item
+            for item in restarted["usage"]
+            if item["charge_kind"] == "STOPPED_RESERVATION"
+        )
+        self.assertFalse(stopped_row["open"])
+        self.assertTrue(
+            any(
+                "stopped reservation" in entry["description"].lower()
+                for entry in restarted["transactions"]
+            )
+        )
+        final = self.f.service.billing_summary(self.f.customer_auth)
+        storage_row = next(
+            item
+            for item in final["usage"]
+            if item["charge_kind"] == "STORAGE"
+        )
+        self.assertTrue(storage_row["open"])
 
 
 if __name__ == "__main__":

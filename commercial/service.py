@@ -14,6 +14,17 @@ from typing import Any, Iterable
 from coresome.database import Database
 
 from .infra import InfraClient, InfraError
+from .pricing import (
+    PRICING_ENGINE_VERSION,
+    interval_cost,
+    legacy_quote_snapshot,
+    nominal_vram_gib,
+    normalize_snapshot,
+    public_rate_card,
+    quote_snapshot,
+    snapshot_from_pricing_row,
+    standard_resources,
+)
 from .security import (
     ValidationError,
     hash_password,
@@ -66,10 +77,17 @@ MODEL_BENCHMARKS = {
 
 
 class ServiceError(RuntimeError):
-    def __init__(self, status: int, code: str, message: str) -> None:
+    def __init__(
+        self,
+        status: int,
+        code: str,
+        message: str,
+        details: dict[str, Any] | None = None,
+    ) -> None:
         super().__init__(message)
         self.status = int(status)
         self.code = code
+        self.details = details or {}
 
 
 class CommercialService:
@@ -739,23 +757,30 @@ class CommercialService:
         overview: dict[str, Any],
         now: float,
     ) -> None:
-        pairs = {
-            (str(gpu["host_id"]), str(gpu["model"]))
-            for gpu in overview.get("gpus", [])
-            if gpu.get("host_id") and gpu.get("model")
-        }
-        for host_id, model in sorted(pairs):
+        pairs: dict[tuple[str, str], int] = {}
+        for gpu in overview.get("gpus", []):
+            if not gpu.get("host_id") or not gpu.get("model"):
+                continue
+            key = (str(gpu["host_id"]), str(gpu["model"]))
+            pairs[key] = max(
+                pairs.get(key, 0), int(gpu.get("vram_mb") or 0)
+            )
+        for (host_id, model), nominal_vram_mb in sorted(pairs.items()):
             connection.execute(
                 """
                 INSERT INTO offers(
-                    public_id, host_id, model, created_at, updated_at, active
-                ) VALUES (?, ?, ?, ?, ?, 1)
-                ON CONFLICT(host_id, model) DO UPDATE SET updated_at = excluded.updated_at
+                    public_id, host_id, model, nominal_vram_mb,
+                    created_at, updated_at, active
+                ) VALUES (?, ?, ?, ?, ?, ?, 1)
+                ON CONFLICT(host_id, model) DO UPDATE SET
+                    nominal_vram_mb = excluded.nominal_vram_mb,
+                    updated_at = excluded.updated_at
                 """,
                 (
                     self._opaque_offer_id(host_id, model),
                     host_id,
                     model,
+                    nominal_vram_mb,
                     now,
                     now,
                 ),
@@ -770,6 +795,137 @@ class CommercialService:
             and gpu.get("instance_id") is None
             and not bool(gpu.get("orphaned_local_claim"))
         )
+
+    @staticmethod
+    def _standard_capacity_index(
+        overview: dict[str, Any],
+        policy_row: sqlite3.Row,
+    ) -> dict[str, dict[str, Any]]:
+        vcpus_per_gpu = int(policy_row["vcpus_per_gpu"])
+        ram_ratio = float(policy_row["ram_ratio_to_nominal_vram"])
+        included_storage_gib = int(
+            policy_row["included_storage_gib_per_gpu"]
+        )
+        included_storage_bytes = included_storage_gib * 1024**3
+        hosts = {
+            str(row["host_id"]): row for row in overview.get("hosts", [])
+        }
+        gpus_by_host: dict[str, list[dict[str, Any]]] = defaultdict(list)
+        for gpu in overview.get("gpus", []):
+            gpus_by_host[str(gpu["host_id"])].append(gpu)
+        usage = CommercialService._active_instance_cpu_memory(
+            overview.get("instances", [])
+        )
+        allocated_by_host: dict[str, int] = defaultdict(int)
+        for instance in overview.get("instances", []):
+            if instance.get("status") not in ACTIVE_INSTANCE_STATUSES:
+                continue
+            host_id = str(instance.get("host_id") or "")
+            allocated_by_host[host_id] += int(
+                instance.get("gpu_count")
+                or len(instance.get("gpus") or [])
+                or 0
+            )
+        result: dict[str, dict[str, Any]] = {}
+        for host_id, host in hosts.items():
+            qualified = [
+                gpu
+                for gpu in gpus_by_host.get(host_id, [])
+                if bool(gpu.get("commercial_qualified"))
+                and gpu.get("health_status") in {"ok", "warning", "unknown"}
+            ]
+            qualified.sort(
+                key=lambda gpu: (
+                    nominal_vram_gib(int(gpu.get("vram_mb") or 0)),
+                    str(gpu.get("uuid") or ""),
+                )
+            )
+            usable_cpu = max(0, int(host.get("usable_vcpus") or 0))
+            usable_memory = max(0, int(host.get("usable_memory_mb") or 0))
+            storage = host.get("storage") or {}
+            usable_storage = max(
+                0, int(storage.get("remaining_uncommitted_bytes") or 0)
+            )
+            rentable: list[str] = []
+            cpu_cost = 0
+            memory_cost = 0
+            storage_cost = 0
+            for gpu in qualified:
+                ram_gib = int(
+                    math.ceil(
+                        nominal_vram_gib(int(gpu.get("vram_mb") or 0))
+                        * ram_ratio
+                    )
+                )
+                if (
+                    cpu_cost + vcpus_per_gpu > usable_cpu
+                    or memory_cost + ram_gib * 1024 > usable_memory
+                    or storage_cost + included_storage_bytes > usable_storage
+                ):
+                    continue
+                rentable.append(str(gpu["uuid"]))
+                cpu_cost += vcpus_per_gpu
+                memory_cost += ram_gib * 1024
+                storage_cost += included_storage_bytes
+
+            used_cpu, used_memory, used_storage = usage.get(
+                host_id, (0, 0, 0)
+            )
+            free_cpu = max(0, usable_cpu - used_cpu)
+            free_memory = max(0, usable_memory - used_memory)
+            agent_reserved = int(
+                storage.get("customer_reserved_bytes") or 0
+            )
+            unmaterialized = max(0, used_storage - agent_reserved)
+            free_storage = max(0, usable_storage - unmaterialized)
+            remaining_slots = max(
+                0, len(rentable) - allocated_by_host.get(host_id, 0)
+            )
+            available_rentable: list[str] = []
+            for uuid in rentable:
+                gpu = next(
+                    (
+                        item
+                        for item in gpus_by_host.get(host_id, [])
+                        if item.get("uuid") == uuid
+                    ),
+                    None,
+                )
+                if gpu is None or not CommercialService._offer_gpu_available(
+                    gpu
+                ):
+                    continue
+                ram_gib = int(
+                    math.ceil(
+                        nominal_vram_gib(int(gpu.get("vram_mb") or 0))
+                        * ram_ratio
+                    )
+                )
+                if (
+                    len(available_rentable) >= remaining_slots
+                    or vcpus_per_gpu > free_cpu
+                    or ram_gib * 1024 > free_memory
+                    or included_storage_bytes > free_storage
+                ):
+                    break
+                available_rentable.append(uuid)
+                free_cpu -= vcpus_per_gpu
+                free_memory -= ram_gib * 1024
+                free_storage -= included_storage_bytes
+            result[host_id] = {
+                "guaranteed_capacity": len(rentable),
+                "rentable_gpu_uuids": rentable,
+                "available_rentable_gpu_uuids": available_rentable,
+                "remaining_slots": remaining_slots,
+                "hardware_qualified_count": len(qualified),
+                "capacity_shortfall": max(0, len(qualified) - len(rentable)),
+                "free_cpu": max(0, usable_cpu - used_cpu),
+                "free_memory_mb": max(0, usable_memory - used_memory),
+                "free_storage_bytes": max(
+                    0, usable_storage - unmaterialized
+                ),
+            }
+        return result
 
     @staticmethod
     def _active_instance_cpu_memory(
@@ -815,6 +971,22 @@ class CommercialService:
             int((host.get("storage") or {}).get("physical_available_bytes") or 0)
             for host in hosts
         )
+        connection = self._connection()
+        try:
+            policy_row = self._standard_policy(connection)
+        finally:
+            connection.close()
+        capacity = self._standard_capacity_index(overview, policy_row)
+        standard_rentable = sum(
+            int(item["guaranteed_capacity"]) for item in capacity.values()
+        )
+        standard_available = sum(
+            len(item["available_rentable_gpu_uuids"])
+            for item in capacity.values()
+        )
+        capacity_shortfall = sum(
+            int(item["capacity_shortfall"]) for item in capacity.values()
+        )
         return {
             "platform_state": "private-internal-testing",
             "public_launch_blocked": True,
@@ -825,7 +997,9 @@ class CommercialService:
                 "hosts_online": summary.get("hosts_online", 0),
                 "gpus_installed": summary.get("gpus_total", 0),
                 "hardware_qualified_gpus": len(qualified),
-                "currently_available_gpus": summary.get("gpus_available", 0),
+                "standard_package_rentable_gpus": standard_rentable,
+                "currently_available_gpus": standard_available,
+                "standard_package_capacity_shortfall": capacity_shortfall,
                 "reserved_or_rented_gpus": sum(
                     1
                     for gpu in overview.get("gpus", [])
@@ -865,17 +1039,25 @@ class CommercialService:
         }
 
     @staticmethod
-    def _pricing_public(row: sqlite3.Row) -> dict[str, Any]:
-        return {
-            "gpu_hour_usd": round(float(row["gpu_hour_usd"]), 6),
-            "vcpu_hour_usd": round(float(row["vcpu_hour_usd"]), 6),
-            "memory_gb_hour_usd": round(float(row["memory_gb_hour_usd"]), 6),
-            "storage_gb_hour_usd": round(
-                float(row["storage_gb_hour_usd"]), 6
-            ),
-            "currency": "USD",
-            "test_pricing": True,
-        }
+    def _standard_policy(
+        connection: sqlite3.Connection,
+    ) -> sqlite3.Row:
+        row = connection.execute(
+            "SELECT * FROM standard_package_policy WHERE id = 1"
+        ).fetchone()
+        if row is None:
+            raise ServiceError(
+                503,
+                "STANDARD_PACKAGE_UNAVAILABLE",
+                "Standard GPU package policy is not configured",
+            )
+        return row
+
+    @staticmethod
+    def _pricing_public(
+        row: sqlite3.Row, policy_row: sqlite3.Row
+    ) -> dict[str, Any]:
+        return public_rate_card(row, policy_row)
 
     @staticmethod
     def _resource_estimate(
@@ -886,19 +1068,40 @@ class CommercialService:
         memory_mb: int,
         storage_gb: int,
     ) -> dict[str, float]:
-        gpu = float(pricing["gpu_hour_usd"]) * gpu_count
-        cpu = float(pricing["vcpu_hour_usd"]) * vcpus
-        memory = (
-            float(pricing["memory_gb_hour_usd"]) * memory_mb / 1024.0
-        )
-        storage = float(pricing["storage_gb_hour_usd"]) * storage_gb
+        snapshot = normalize_snapshot(pricing)
+        if int(snapshot.get("engine_version") or 1) >= PRICING_ENGINE_VERSION:
+            quote = quote_snapshot(
+                snapshot,
+                gpu_count=gpu_count,
+                storage_gb=storage_gb,
+            )
+            components = {
+                component["id"]: component
+                for component in quote["components"]
+            }
+            return {
+                "gpu_hour_usd": components["gpu"]["cost_per_hour_usd"],
+                "cpu_hour_usd": 0.0,
+                "memory_hour_usd": 0.0,
+                "storage_hour_usd": components["additional_storage"][
+                    "cost_per_hour_usd"
+                ],
+                "hourly_usd": quote["totals"]["per_hour_usd"],
+                "daily_usd": quote["totals"]["per_24h_usd"],
+            }
+        rates = snapshot["rates"]
+        gpu = float(rates["gpu_hour_usd"]) * gpu_count
+        cpu = float(rates["vcpu_hour_usd"]) * vcpus
+        memory = float(rates["memory_gib_hour_usd"]) * memory_mb / 1024.0
+        storage = float(rates["storage_gib_hour_usd"]) * storage_gb
+        hourly = gpu + cpu + memory + storage
         return {
-            "gpu_hour_usd": round(gpu, 6),
-            "cpu_hour_usd": round(cpu, 6),
-            "memory_hour_usd": round(memory, 6),
-            "storage_hour_usd": round(storage, 6),
-            "hourly_usd": round(gpu + cpu + memory + storage, 6),
-            "daily_usd": round((gpu + cpu + memory + storage) * 24, 6),
+            "gpu_hour_usd": round(gpu, 8),
+            "cpu_hour_usd": round(cpu, 8),
+            "memory_hour_usd": round(memory, 8),
+            "storage_hour_usd": round(storage, 8),
+            "hourly_usd": round(hourly, 8),
+            "daily_usd": round(hourly * 24, 8),
         }
 
     def _build_offers(
@@ -917,8 +1120,12 @@ class CommercialService:
                 "SELECT * FROM offers WHERE active = 1"
             ).fetchall()
             pricing = self._pricing_rows(connection)
+            policy_row = self._standard_policy(connection)
         finally:
             connection.close()
+        capacity_index = self._standard_capacity_index(
+            overview, policy_row
+        )
         hosts = {row["host_id"]: row for row in overview.get("hosts", [])}
         gpus_by_offer: dict[str, list[dict[str, Any]]] = defaultdict(list)
         for gpu in overview.get("gpus", []):
@@ -938,13 +1145,22 @@ class CommercialService:
             if price_row is None:
                 continue
             online = host.get("status") == "ONLINE"
+            host_capacity = capacity_index.get(row["host_id"], {})
+            available_rentable_set = set(
+                host_capacity.get("available_rentable_gpu_uuids") or []
+            )
+            rentable_set = set(
+                host_capacity.get("rentable_gpu_uuids") or []
+            )
             qualified = [
                 gpu for gpu in gpus if bool(gpu.get("commercial_qualified"))
             ]
             available = [
                 gpu
                 for gpu in gpus
-                if online and self._offer_gpu_available(gpu)
+                if online
+                and self._offer_gpu_available(gpu)
+                and str(gpu.get("uuid")) in available_rentable_set
             ]
             occupied = sum(
                 1
@@ -965,8 +1181,8 @@ class CommercialService:
                     and (gpu.get("pcie") or {}).get("width_current") is not None
                 }
             )
-            max_quantity = min(6, len(qualified))
-            price = self._pricing_public(price_row)
+            max_quantity = min(6, len(available))
+            price = self._pricing_public(price_row, policy_row)
             offer = {
                 "id": public_id,
                 "model": model,
@@ -974,10 +1190,18 @@ class CommercialService:
                 "vram_per_gpu_gb": round(vram_mb / 1024, 1),
                 "available_count": len(available),
                 "hardware_qualified_count": len(qualified),
+                "standard_package_rentable_count": sum(
+                    1
+                    for gpu in gpus
+                    if str(gpu.get("uuid")) in rentable_set
+                ),
                 "reserved_or_rented_count": occupied,
                 "internal_only_count": internal_only,
                 "max_gpu_count": max_quantity,
                 "supported_gpu_counts": list(range(1, max_quantity + 1)),
+                "capacity_shortfall": int(
+                    host_capacity.get("capacity_shortfall") or 0
+                ),
                 "aggregate_vram_available_mb": len(available) * vram_mb,
                 "aggregate_vram_available_gb": round(
                     len(available) * vram_mb / 1024, 1
@@ -1004,6 +1228,25 @@ class CommercialService:
                 ),
                 "pcie_links": links,
                 "price": price,
+                "standard_package": {
+                    "vcpus_per_gpu": int(policy_row["vcpus_per_gpu"]),
+                    "nominal_vram_gib_per_gpu": nominal_vram_gib(vram_mb),
+                    "ram_gib_per_gpu": int(
+                        math.ceil(
+                            nominal_vram_gib(vram_mb)
+                            * float(
+                                policy_row["ram_ratio_to_nominal_vram"]
+                            )
+                        )
+                    ),
+                    "included_storage_gib_per_gpu": int(
+                        policy_row["included_storage_gib_per_gpu"]
+                    ),
+                    "additional_storage_gib_month_usd": float(
+                        policy_row["additional_storage_gib_month_usd"]
+                    ),
+                    "included_in_gpu_price": True,
+                },
                 "benchmarks": MODEL_BENCHMARKS.get(model, {}),
                 "internal_testing_only": True,
             }
@@ -1106,6 +1349,7 @@ class CommercialService:
             rows = connection.execute(
                 "SELECT * FROM pricing WHERE active = 1 ORDER BY model"
             ).fetchall()
+            policy_row = self._standard_policy(connection)
         finally:
             connection.close()
         return {
@@ -1115,13 +1359,48 @@ class CommercialService:
                 "commercial rates and no real payment is accepted."
             ),
             "models": [
-                {"model": row["model"], **self._pricing_public(row)}
+                {
+                    "model": row["model"],
+                    **self._pricing_public(row, policy_row),
+                }
                 for row in rows
             ],
             "resources": {
-                "cpu_unit": "per vCPU-hour",
-                "memory_unit": "per GiB-hour",
-                "storage_unit": "per GiB-hour",
+                "cpu": (
+                    f"{int(policy_row['vcpus_per_gpu'])} vCPU per rented GPU "
+                    "included in the GPU price"
+                ),
+                "memory": (
+                    "RAM equal to nominal GPU VRAM per rented GPU, included "
+                    "in the GPU price"
+                ),
+                "included_storage": (
+                    f"{int(policy_row['included_storage_gib_per_gpu'])} GiB "
+                    "local encrypted SSD per rented GPU, included"
+                ),
+                "additional_storage": (
+                    f"${float(policy_row['additional_storage_gib_month_usd']):.4f} "
+                    "per GiB per 30-day month (720 hours)"
+                ),
+                "month_definition": "30 days = 720 hours",
+                "stopped_policy": (
+                    "The GPU package and any additional SSD remain reserved "
+                    "while stopped and continue to accrue their configured "
+                    "charges until permanent termination."
+                ),
+            },
+            "standard_package_policy": {
+                "vcpus_per_gpu": int(policy_row["vcpus_per_gpu"]),
+                "ram_ratio_to_nominal_vram": float(
+                    policy_row["ram_ratio_to_nominal_vram"]
+                ),
+                "included_storage_gib_per_gpu": int(
+                    policy_row["included_storage_gib_per_gpu"]
+                ),
+                "additional_storage_gib_month_usd": float(
+                    policy_row["additional_storage_gib_month_usd"]
+                ),
+                "policy_version": int(policy_row["policy_version"]),
             },
         }
 
@@ -1244,6 +1523,7 @@ class CommercialService:
         overview: dict[str, Any],
         host_id: str,
         gpu_count: int,
+        policy_row: sqlite3.Row,
     ) -> dict[str, int]:
         host = next(
             (
@@ -1257,49 +1537,49 @@ class CommercialService:
             raise ServiceError(
                 409, "OFFER_CHANGED", "This offer is no longer online"
             )
-        remaining_gpus = sum(
-            1
-            for gpu in overview.get("gpus", [])
-            if gpu.get("host_id") == host_id
-            and bool(gpu.get("commercial_qualified"))
-            and gpu.get("health_status") in {"ok", "warning", "unknown"}
-            and gpu.get("state") in {"AVAILABLE", "MINING"}
-            and gpu.get("instance_id") is None
-            and not bool(gpu.get("orphaned_local_claim"))
-        )
-        if remaining_gpus < gpu_count:
+        capacity = self._standard_capacity_index(
+            overview, policy_row
+        ).get(host_id)
+        if capacity is None:
+            raise ServiceError(
+                409, "OFFER_CHANGED", "This offer is no longer online"
+            )
+        available_slots = len(capacity["available_rentable_gpu_uuids"])
+        if available_slots < gpu_count:
             raise ServiceError(
                 409,
                 "OFFER_CHANGED",
-                "Capacity changed while you were configuring this instance",
+                (
+                    "This host cannot guarantee another standard GPU package. "
+                    "Capacity changed while you were configuring the instance."
+                ),
             )
-        used_cpu, used_memory, used_storage = self._sha256_host_usage(
-            overview, host_id
+        included_storage = (
+            gpu_count
+            * int(policy_row["included_storage_gib_per_gpu"])
         )
-        free_cpu = max(0, int(host.get("usable_vcpus") or 0) - used_cpu)
-        free_memory = max(
-            0, int(host.get("usable_memory_mb") or 0) - used_memory
-        )
-        storage = host.get("storage") or {}
-        uncommitted = int(storage.get("remaining_uncommitted_bytes") or 0)
-        if uncommitted <= 0:
-            uncommitted = int(float(host.get("disk_free_gb") or 0) * 1024**3)
-        agent_reserved = int(storage.get("customer_reserved_bytes") or 0)
-        unmaterialized = max(0, used_storage - agent_reserved)
-        free_storage = max(0, uncommitted - unmaterialized)
+        free_storage = int(capacity["free_storage_bytes"])
         fraction = float(self.config.get("fair_share_fraction", 1.0))
         fraction = min(1.0, max(0.1, fraction))
-        # Follow the scheduler's GPU-proportional upper bound. The scheduler
-        # still rechecks everything under its live reservation transaction
-        # using its authoritative configuration.
-        ratio = gpu_count / remaining_gpus * fraction
-        free_cpu = max(0, int(free_cpu * ratio))
-        free_memory = max(0, int(free_memory * ratio))
-        free_storage = max(0, int(free_storage * ratio))
+        slots = max(gpu_count, int(capacity["remaining_slots"]))
+        fair_storage = int(free_storage * gpu_count / slots * fraction)
+        max_storage_gb = min(
+            8192,
+            max(
+                included_storage,
+                fair_storage // 1024**3,
+            ),
+        )
         return {
-            "max_vcpus": min(256, free_cpu),
-            "max_memory_mb": min(1_048_576, free_memory),
-            "max_storage_gb": min(8192, free_storage // 1024**3),
+            "available_standard_slots": available_slots,
+            "guaranteed_host_capacity": int(
+                capacity["guaranteed_capacity"]
+            ),
+            "included_storage_gb": included_storage,
+            "max_storage_gb": max_storage_gb,
+            "max_additional_storage_gb": max(
+                0, max_storage_gb - included_storage
+            ),
         }
 
     def configuration_constraints(
@@ -1328,6 +1608,7 @@ class CommercialService:
                 "SELECT * FROM pricing WHERE model = ? AND active = 1",
                 (offer["model"],),
             ).fetchone()
+            policy_row = self._standard_policy(connection)
         finally:
             connection.close()
         if template is None:
@@ -1353,59 +1634,82 @@ class CommercialService:
                 "INVALID_GPU_COUNT",
                 "The selected template does not support that GPU count",
             )
-        eligible = self._offer_eligible_gpu_uuids(
-            overview, offer["host_id"], offer["model"]
+        capacity = self._standard_capacity_index(
+            overview, policy_row
+        ).get(offer["host_id"], {})
+        available_rentable = set(
+            capacity.get("available_rentable_gpu_uuids") or []
         )
+        eligible = [
+            uuid
+            for uuid in self._offer_eligible_gpu_uuids(
+                overview, offer["host_id"], offer["model"]
+            )
+            if uuid in available_rentable
+        ]
         if len(eligible) < gpu_count:
             raise ServiceError(
                 409,
                 "OFFER_CHANGED",
-                "The selected offer no longer has the requested GPU count",
+                (
+                    "The selected offer cannot guarantee that many standard "
+                    "GPU resource packages"
+                ),
             )
         limits = self._host_fair_share_limits(
-            overview, offer["host_id"], gpu_count
+            overview, offer["host_id"], gpu_count, policy_row
         )
-        if limits["max_vcpus"] < 1 or limits["max_memory_mb"] < 512:
-            raise ServiceError(
-                409,
-                "OFFER_CHANGED",
-                "This host cannot currently preserve fair-share resources",
-            )
-        if limits["max_storage_gb"] < 5:
-            raise ServiceError(
-                409,
-                "OFFER_CHANGED",
-                "This host does not currently have enough fair-share storage",
-            )
         if pricing_row is None:
             raise ServiceError(
                 503, "PRICING_UNAVAILABLE", "Pricing is not configured for this GPU"
             )
-        sample = {
-            "gpu_count": gpu_count,
-            "vcpus": min(limits["max_vcpus"], gpu_count * 4),
-            "memory_mb": min(limits["max_memory_mb"], gpu_count * 8192),
-            "storage_gb": min(limits["max_storage_gb"], gpu_count * 40),
-        }
         vram = int(eligible and next(
             gpu["vram_mb"]
             for gpu in overview["gpus"]
             if gpu["uuid"] == eligible[0]
         ))
+        sample_snapshot = snapshot_from_pricing_row(
+            pricing_row,
+            policy_row,
+            now=self._now(),
+            nominal_vram_mb=vram,
+        )
+        included_storage = limits["included_storage_gb"]
+        sample_quote = quote_snapshot(
+            sample_snapshot,
+            gpu_count=gpu_count,
+            storage_gb=included_storage,
+        )
         return {
             "offer_id": offer_id,
             "template_id": template_id,
             "gpu_count": gpu_count,
             "limits": {
+                "min_storage_gb": included_storage,
+                "included_vcpus": sample_quote["configuration"]["vcpus"],
+                "included_memory_mb": sample_quote["configuration"][
+                    "memory_mb"
+                ],
                 **limits,
-                "min_vcpus": 1,
-                "min_memory_mb": 512,
-                "min_storage_gb": 5,
             },
-            "suggested": sample,
+            "suggested": {
+                "gpu_count": gpu_count,
+                "storage_gb": included_storage,
+                "additional_storage_gib": 0,
+                "vcpus_included": sample_quote["configuration"]["vcpus"],
+                "memory_mb_included": sample_quote["configuration"][
+                    "memory_mb"
+                ],
+            },
             "estimate": self._resource_estimate(
-                self._pricing_public(pricing_row), **sample
+                sample_snapshot,
+                gpu_count=gpu_count,
+                vcpus=sample_quote["configuration"]["vcpus"],
+                memory_mb=sample_quote["configuration"]["memory_mb"],
+                storage_gb=included_storage,
             ),
+            "quote": sample_quote,
+            "standard_package": sample_quote["standard_package"],
             "aggregate_vram_gb": round(vram * gpu_count / 1024, 1),
             "vram_note": (
                 "Aggregate VRAM is the sum of physically separate GPU memory."
@@ -1416,6 +1720,94 @@ class CommercialService:
                 "everything inside the reservation transaction."
             ),
         }
+
+    def pricing_quote(
+        self,
+        offer_id: str,
+        template_id: str,
+        *,
+        gpu_count: int,
+        storage_gb: int,
+    ) -> dict[str, Any]:
+        if not (1 <= gpu_count <= 6):
+            raise ServiceError(
+                400, "INVALID_GPU_COUNT", "Choose between one and six GPUs"
+            )
+        if not (0 <= storage_gb <= 8192):
+            raise ServiceError(
+                400,
+                "INVALID_STORAGE",
+                "Storage must be between 0 and 8192 GiB",
+            )
+        connection = self._connection()
+        try:
+            offer = self._offer_record(connection, offer_id)
+            template = connection.execute(
+                """
+                SELECT * FROM templates
+                WHERE id = ? AND active = 1
+                  AND qualification = 'internal-qualified'
+                """,
+                (template_id,),
+            ).fetchone()
+            pricing_row = connection.execute(
+                "SELECT * FROM pricing WHERE model = ? AND active = 1",
+                (offer["model"],),
+            ).fetchone()
+            policy_row = self._standard_policy(connection)
+        finally:
+            connection.close()
+        if template is None:
+            raise ServiceError(
+                409,
+                "TEMPLATE_UNAVAILABLE",
+                "This container template is not qualified for deployment",
+            )
+        hosts = json.loads(template["qualified_hosts_json"] or "[]")
+        if offer["host_id"] not in hosts:
+            raise ServiceError(
+                409,
+                "TEMPLATE_NOT_QUALIFIED_ON_OFFER",
+                "This template is not qualified on the selected GPU offer",
+            )
+        if not (
+            int(template["min_gpu_count"])
+            <= gpu_count
+            <= int(template["max_gpu_count"])
+        ):
+            raise ServiceError(
+                400,
+                "INVALID_GPU_COUNT",
+                "The selected template does not support that GPU count",
+            )
+        if pricing_row is None:
+            raise ServiceError(
+                503,
+                "PRICING_UNAVAILABLE",
+                "Pricing is not configured for this GPU",
+            )
+        snapshot = snapshot_from_pricing_row(
+            pricing_row,
+            policy_row,
+            now=self._now(),
+            nominal_vram_mb=int(offer["nominal_vram_mb"]),
+        )
+        try:
+            quote = quote_snapshot(
+                snapshot,
+                gpu_count=gpu_count,
+                storage_gb=storage_gb,
+            )
+        except ValueError as error:
+            raise ServiceError(400, "INVALID_STORAGE", str(error)) from error
+        quote.update(
+            {
+                "offer_id": offer_id,
+                "template_id": template_id,
+                "calculated_at": self._iso(self._now()),
+            }
+        )
+        return quote
 
     def list_ssh_keys(self, auth: dict[str, Any]) -> list[dict[str, Any]]:
         user = self._require_user(auth)
@@ -1611,7 +2003,10 @@ class CommercialService:
             return None
 
     def _pricing_snapshot(
-        self, connection: sqlite3.Connection, model: str
+        self,
+        connection: sqlite3.Connection,
+        model: str,
+        nominal_vram_mb: int,
     ) -> dict[str, Any]:
         row = connection.execute(
             "SELECT * FROM pricing WHERE model = ? AND active = 1", (model,)
@@ -1620,15 +2015,13 @@ class CommercialService:
             raise ServiceError(
                 503, "PRICING_UNAVAILABLE", "Pricing is not configured for this GPU"
             )
-        return {
-            "model": model,
-            "gpu_hour_usd": float(row["gpu_hour_usd"]),
-            "vcpu_hour_usd": float(row["vcpu_hour_usd"]),
-            "memory_gb_hour_usd": float(row["memory_gb_hour_usd"]),
-            "storage_gb_hour_usd": float(row["storage_gb_hour_usd"]),
-            "snapshot_at": self._now(),
-            "test_pricing": True,
-        }
+        policy_row = self._standard_policy(connection)
+        return snapshot_from_pricing_row(
+            row,
+            policy_row,
+            now=self._now(),
+            nominal_vram_mb=nominal_vram_mb,
+        )
 
     @staticmethod
     def _usage_cost(
@@ -1639,18 +2032,18 @@ class CommercialService:
         vcpus: int,
         memory_mb: int,
         disk_gb: int,
+        charge_kind: str = "COMPUTE_RUNNING",
+        gpu_count: int = 0,
     ) -> float:
-        hours = max(0.0, billable_seconds) / 3600.0
-        return round(
-            max(0.0, gpu_seconds)
-            / 3600.0
-            * float(pricing["gpu_hour_usd"])
-            + hours * vcpus * float(pricing["vcpu_hour_usd"])
-            + hours
-            * (memory_mb / 1024.0)
-            * float(pricing["memory_gb_hour_usd"])
-            + hours * disk_gb * float(pricing["storage_gb_hour_usd"]),
-            6,
+        return interval_cost(
+            pricing,
+            charge_kind=charge_kind,
+            seconds=max(0.0, billable_seconds),
+            gpu_seconds=max(0.0, gpu_seconds),
+            gpu_count=gpu_count,
+            vcpus=vcpus,
+            memory_mb=memory_mb,
+            storage_gb=disk_gb,
         )
 
     @staticmethod
@@ -1663,16 +2056,147 @@ class CommercialService:
         ).fetchone()
         return float(row["balance_usd"]) if row else 0.0
 
+    @staticmethod
+    def _upsert_usage_snapshot(
+        connection: sqlite3.Connection,
+        deployment: sqlite3.Row,
+        *,
+        snapshot_id: str,
+        charge_kind: str,
+        started_at: float,
+        stopped_at: float | None,
+        seconds: float,
+        gpu_seconds: float,
+        cost_usd: float,
+        pricing: dict[str, Any],
+        now: float,
+    ) -> None:
+        connection.execute(
+            """
+            INSERT INTO usage_snapshots(
+                usage_interval_id, deployment_id, user_id,
+                started_at, stopped_at, billable_seconds,
+                gpu_seconds, gpu_count, gpu_models_json, vcpus,
+                memory_mb, disk_gb, cost_usd, updated_at,
+                charge_kind, resource_rate_snapshot_json
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ON CONFLICT(usage_interval_id) DO UPDATE SET
+                stopped_at = excluded.stopped_at,
+                billable_seconds = excluded.billable_seconds,
+                gpu_seconds = excluded.gpu_seconds,
+                cost_usd = excluded.cost_usd,
+                updated_at = excluded.updated_at,
+                charge_kind = excluded.charge_kind,
+                resource_rate_snapshot_json =
+                    excluded.resource_rate_snapshot_json
+            """,
+            (
+                snapshot_id,
+                deployment["id"],
+                deployment["user_id"],
+                started_at,
+                stopped_at,
+                seconds,
+                gpu_seconds,
+                int(deployment["gpu_count"]),
+                json.dumps(
+                    [deployment["model"]] * int(deployment["gpu_count"])
+                ),
+                int(deployment["vcpus"]),
+                int(deployment["memory_mb"]),
+                int(deployment["storage_gb"]),
+                cost_usd,
+                now,
+                charge_kind,
+                json.dumps(
+                    {
+                        "engine_version": pricing.get("engine_version"),
+                        "pricing_version": pricing.get("pricing_version"),
+                        "rates": pricing.get("rates") or {},
+                    },
+                    sort_keys=True,
+                ),
+            ),
+        )
+
+    @staticmethod
+    def _bill_usage_snapshot(
+        connection: sqlite3.Connection,
+        deployment: sqlite3.Row,
+        *,
+        snapshot_id: str,
+        charge_kind: str,
+        stopped_at: float | None,
+        cost_usd: float,
+        gpu_seconds: float,
+        now: float,
+    ) -> None:
+        if stopped_at is None or cost_usd <= 0:
+            return
+        existing = connection.execute(
+            "SELECT billed FROM usage_snapshots WHERE usage_interval_id = ?",
+            (snapshot_id,),
+        ).fetchone()
+        if existing is None or int(existing["billed"]):
+            return
+        reference_id = f"{deployment['id']}:{snapshot_id}"
+        inserted = connection.execute(
+            """
+            INSERT OR IGNORE INTO billing_entries(
+                id, user_id, kind, amount_usd, reference_id,
+                description, metadata_json, simulated, created_at
+            ) VALUES (?, ?, 'USAGE', ?, ?, ?, ?, 1, ?)
+            """,
+            (
+                f"bill-{uuid.uuid4()}",
+                deployment["user_id"],
+                -cost_usd,
+                reference_id,
+                (
+                    f"Simulated {charge_kind.lower().replace('_', ' ')} "
+                    f"charge for {deployment['name']}"
+                ),
+                json.dumps(
+                    {
+                        "deployment_id": deployment["id"],
+                        "snapshot_id": snapshot_id,
+                        "charge_kind": charge_kind,
+                        "gpu_seconds": gpu_seconds,
+                    },
+                    sort_keys=True,
+                ),
+                now,
+            ),
+        )
+        if inserted.rowcount:
+            connection.execute(
+                """
+                UPDATE credit_accounts
+                SET balance_usd = balance_usd - ?, updated_at = ?
+                WHERE user_id = ?
+                """,
+                (cost_usd, now, deployment["user_id"]),
+            )
+        connection.execute(
+            "UPDATE usage_snapshots SET billed = 1 WHERE usage_interval_id = ?",
+            (snapshot_id,),
+        )
+
     def _sync_usage_and_ledger(
         self,
         usage_payload: dict[str, Any] | None = None,
+        overview: dict[str, Any] | None = None,
     ) -> None:
-        intervals = (
-            (usage_payload or self.infra.usage()).get("intervals", [])
-        )
+        usage_payload = usage_payload or self.infra.usage()
+        overview = overview or self._overview()
+        intervals = usage_payload.get("intervals", [])
         by_instance: dict[str, list[dict[str, Any]]] = defaultdict(list)
         for interval in intervals:
             by_instance[str(interval.get("instance_id") or "")].append(interval)
+        live_by_id = {
+            str(item.get("id") or ""): item
+            for item in overview.get("instances", [])
+        }
         now = self._now()
         connection = self._connection()
         try:
@@ -1684,111 +2208,230 @@ class CommercialService:
                     """
                 ).fetchall()
                 for deployment in deployments:
-                    pricing = json.loads(deployment["pricing_json"])
-                    for interval in by_instance.get(
-                        deployment["infra_instance_id"], []
-                    ):
+                    pricing = normalize_snapshot(
+                        json.loads(deployment["pricing_json"])
+                    )
+                    instance_intervals = sorted(
+                        by_instance.get(deployment["infra_instance_id"], []),
+                        key=lambda item: float(item.get("started_at") or 0),
+                    )
+                    live = live_by_id.get(deployment["infra_instance_id"] or "")
+                    instance_status = str(
+                        (live or {}).get("status") or deployment["status"]
+                    )
+                    terminated_at = self._timestamp(
+                        (live or {}).get("terminated_at")
+                        or deployment["terminated_at"]
+                    )
+                    is_terminated = (
+                        instance_status == "TERMINATED"
+                        or terminated_at is not None
+                    )
+                    if int(pricing.get("engine_version") or 1) < PRICING_ENGINE_VERSION:
+                        # Preserve grandfathered rental terms exactly: storage
+                        # was embedded in the active interval and stopped time
+                        # remained uncharged.
+                        for interval in instance_intervals:
+                            stopped = interval.get("stopped_at")
+                            seconds = float(interval.get("billable_seconds") or 0)
+                            gpu_seconds = float(
+                                interval.get("billable_gpu_seconds")
+                                or seconds * int(interval.get("gpu_count") or 0)
+                            )
+                            cost = self._usage_cost(
+                                pricing,
+                                billable_seconds=seconds,
+                                gpu_seconds=gpu_seconds,
+                                vcpus=int(interval.get("vcpus") or 0),
+                                memory_mb=int(interval.get("memory_mb") or 0),
+                                disk_gb=int(interval.get("disk_gb") or 0),
+                                charge_kind="COMPUTE_RUNNING",
+                                gpu_count=int(interval.get("gpu_count") or 0),
+                            )
+                            self._upsert_usage_snapshot(
+                                connection,
+                                deployment,
+                                snapshot_id=str(interval["id"]),
+                                charge_kind="COMPUTE_RUNNING",
+                                started_at=float(interval["started_at"]),
+                                stopped_at=stopped,
+                                seconds=seconds,
+                                gpu_seconds=gpu_seconds,
+                                cost_usd=cost,
+                                pricing=pricing,
+                                now=now,
+                            )
+                            self._bill_usage_snapshot(
+                                connection,
+                                deployment,
+                                snapshot_id=str(interval["id"]),
+                                charge_kind="COMPUTE_RUNNING",
+                                stopped_at=stopped,
+                                cost_usd=cost,
+                                gpu_seconds=gpu_seconds,
+                                now=now,
+                            )
+                        continue
+
+                    for interval in instance_intervals:
                         stopped = interval.get("stopped_at")
                         seconds = float(interval.get("billable_seconds") or 0)
                         gpu_seconds = float(
                             interval.get("billable_gpu_seconds")
                             or seconds * int(interval.get("gpu_count") or 0)
                         )
-                        cost = self._usage_cost(
+                        cost = interval_cost(
                             pricing,
-                            billable_seconds=seconds,
+                            charge_kind="COMPUTE_RUNNING",
+                            seconds=seconds,
                             gpu_seconds=gpu_seconds,
-                            vcpus=int(interval.get("vcpus") or 0),
-                            memory_mb=int(interval.get("memory_mb") or 0),
-                            disk_gb=int(
-                                interval.get("disk_gb")
-                                or round(
-                                    float(interval.get("storage_bytes") or 0)
-                                    / 1024**3
-                                )
-                            ),
+                            gpu_count=int(deployment["gpu_count"]),
+                            vcpus=int(deployment["vcpus"]),
+                            memory_mb=int(deployment["memory_mb"]),
+                            storage_gb=int(deployment["storage_gb"]),
                         )
-                        connection.execute(
-                            """
-                            INSERT INTO usage_snapshots(
-                                usage_interval_id, deployment_id, user_id,
-                                started_at, stopped_at, billable_seconds,
-                                gpu_seconds, gpu_count, gpu_models_json, vcpus,
-                                memory_mb, disk_gb, cost_usd, updated_at
-                            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                            ON CONFLICT(usage_interval_id) DO UPDATE SET
-                                stopped_at = excluded.stopped_at,
-                                billable_seconds = excluded.billable_seconds,
-                                gpu_seconds = excluded.gpu_seconds,
-                                cost_usd = excluded.cost_usd,
-                                updated_at = excluded.updated_at
-                            """,
-                            (
-                                interval["id"],
-                                deployment["id"],
-                                deployment["user_id"],
-                                float(interval["started_at"]),
-                                stopped,
-                                seconds,
-                                gpu_seconds,
-                                int(interval.get("gpu_count") or 0),
-                                json.dumps(interval.get("gpu_models") or []),
-                                int(interval.get("vcpus") or 0),
-                                int(interval.get("memory_mb") or 0),
-                                int(
-                                    interval.get("disk_gb")
-                                    or round(
-                                        float(interval.get("storage_bytes") or 0)
-                                        / 1024**3
-                                    )
-                                ),
-                                cost,
-                                now,
-                            ),
+                        snapshot_id = f"compute:{interval['id']}"
+                        self._upsert_usage_snapshot(
+                            connection,
+                            deployment,
+                            snapshot_id=snapshot_id,
+                            charge_kind="COMPUTE_RUNNING",
+                            started_at=float(interval["started_at"]),
+                            stopped_at=stopped,
+                            seconds=seconds,
+                            gpu_seconds=gpu_seconds,
+                            cost_usd=cost,
+                            pricing=pricing,
+                            now=now,
                         )
-                        if stopped is not None and cost > 0:
-                            entry_id = f"bill-{uuid.uuid4()}"
-                            inserted = connection.execute(
-                                """
-                                INSERT OR IGNORE INTO billing_entries(
-                                    id, user_id, kind, amount_usd, reference_id,
-                                    description, metadata_json, simulated, created_at
-                                ) VALUES (
-                                    ?, ?, 'USAGE', ?, ?, ?, ?, 1, ?
-                                )
-                                """,
-                                (
-                                    entry_id,
-                                    deployment["user_id"],
-                                    -cost,
-                                    interval["id"],
-                                    (
-                                        f"Simulated usage charge for "
-                                        f"{deployment['name']}"
-                                    ),
-                                    json.dumps(
-                                        {
-                                            "deployment_id": deployment["id"],
-                                            "gpu_seconds": gpu_seconds,
-                                        },
-                                        sort_keys=True,
-                                    ),
-                                    now,
-                                ),
-                            )
-                            if inserted.rowcount:
-                                connection.execute(
-                                    """
-                                    UPDATE credit_accounts
-                                    SET balance_usd = balance_usd - ?, updated_at = ?
-                                    WHERE user_id = ?
-                                    """,
-                                    (cost, now, deployment["user_id"]),
-                                )
-                            connection.execute(
-                                "UPDATE usage_snapshots SET billed = 1 WHERE usage_interval_id = ?",
-                                (interval["id"],),
-                            )
+                        self._bill_usage_snapshot(
+                            connection,
+                            deployment,
+                            snapshot_id=snapshot_id,
+                            charge_kind="COMPUTE_RUNNING",
+                            stopped_at=stopped,
+                            cost_usd=cost,
+                            gpu_seconds=gpu_seconds,
+                            now=now,
+                        )
+
+                    if not instance_intervals:
+                        continue
+                    first_ready = float(instance_intervals[0]["started_at"])
+                    included_storage = int(deployment["gpu_count"]) * int(
+                        pricing["standard_package"][
+                            "included_storage_gib_per_gpu"
+                        ]
+                    )
+                    additional_storage = max(
+                        0, int(deployment["storage_gb"]) - included_storage
+                    )
+                    if additional_storage > 0:
+                        storage_end = terminated_at if is_terminated else now
+                        storage_stopped_at = (
+                            terminated_at if is_terminated else None
+                        )
+                        storage_seconds = max(0.0, storage_end - first_ready)
+                        storage_cost = interval_cost(
+                            pricing,
+                            charge_kind="STORAGE",
+                            seconds=storage_seconds,
+                            gpu_seconds=0,
+                            gpu_count=int(deployment["gpu_count"]),
+                            vcpus=int(deployment["vcpus"]),
+                            memory_mb=int(deployment["memory_mb"]),
+                            storage_gb=int(deployment["storage_gb"]),
+                        )
+                        storage_id = f"storage:{deployment['id']}"
+                        self._upsert_usage_snapshot(
+                            connection,
+                            deployment,
+                            snapshot_id=storage_id,
+                            charge_kind="STORAGE",
+                            started_at=first_ready,
+                            stopped_at=storage_stopped_at,
+                            seconds=storage_seconds,
+                            gpu_seconds=0,
+                            cost_usd=storage_cost,
+                            pricing=pricing,
+                            now=now,
+                        )
+                        self._bill_usage_snapshot(
+                            connection,
+                            deployment,
+                            snapshot_id=storage_id,
+                            charge_kind="STORAGE",
+                            stopped_at=storage_stopped_at,
+                            cost_usd=storage_cost,
+                            gpu_seconds=0,
+                            now=now,
+                        )
+
+                    for index, interval in enumerate(instance_intervals):
+                        gap_start = interval.get("stopped_at")
+                        if gap_start is None:
+                            continue
+                        gap_start = float(gap_start)
+                        next_interval = (
+                            instance_intervals[index + 1]
+                            if index + 1 < len(instance_intervals)
+                            else None
+                        )
+                        if next_interval is not None:
+                            gap_end = float(next_interval["started_at"])
+                            gap_stopped_at = gap_end
+                        elif is_terminated:
+                            gap_end = terminated_at or gap_start
+                            gap_stopped_at = gap_end
+                        elif instance_status in {
+                            "STOPPING",
+                            "STOPPED",
+                            "STARTING",
+                        }:
+                            gap_end = now
+                            gap_stopped_at = None
+                        else:
+                            continue
+                        if gap_end <= gap_start:
+                            continue
+                        gap_seconds = gap_end - gap_start
+                        gap_cost = interval_cost(
+                            pricing,
+                            charge_kind="STOPPED_RESERVATION",
+                            seconds=gap_seconds,
+                            gpu_seconds=gap_seconds
+                            * int(deployment["gpu_count"]),
+                            gpu_count=int(deployment["gpu_count"]),
+                            vcpus=int(deployment["vcpus"]),
+                            memory_mb=int(deployment["memory_mb"]),
+                            storage_gb=int(deployment["storage_gb"]),
+                        )
+                        gap_id = f"stopped:{interval['id']}"
+                        self._upsert_usage_snapshot(
+                            connection,
+                            deployment,
+                            snapshot_id=gap_id,
+                            charge_kind="STOPPED_RESERVATION",
+                            started_at=gap_start,
+                            stopped_at=gap_stopped_at,
+                            seconds=gap_seconds,
+                            gpu_seconds=gap_seconds
+                            * int(deployment["gpu_count"]),
+                            cost_usd=gap_cost,
+                            pricing=pricing,
+                            now=now,
+                        )
+                        self._bill_usage_snapshot(
+                            connection,
+                            deployment,
+                            snapshot_id=gap_id,
+                            charge_kind="STOPPED_RESERVATION",
+                            stopped_at=gap_stopped_at,
+                            cost_usd=gap_cost,
+                            gpu_seconds=gap_seconds
+                            * int(deployment["gpu_count"]),
+                            now=now,
+                        )
         finally:
             connection.close()
 
@@ -1835,7 +2478,23 @@ class CommercialService:
                 "private_path": "Coresome Tailscale test path",
                 "publicly_exposed": False,
             }
-        pricing = json.loads(row["pricing_json"])
+        pricing = normalize_snapshot(json.loads(row["pricing_json"]))
+        pricing_quote = (
+            quote_snapshot(
+                pricing,
+                gpu_count=row["gpu_count"],
+                storage_gb=row["storage_gb"],
+            )
+            if int(pricing.get("engine_version") or 1)
+            >= PRICING_ENGINE_VERSION
+            else legacy_quote_snapshot(
+                pricing,
+                gpu_count=row["gpu_count"],
+                vcpus=row["vcpus"],
+                memory_mb=row["memory_mb"],
+                storage_gb=row["storage_gb"],
+            )
+        )
         ready_at = live.get("ready_at")
         if ready_at and row["ready_at"] is None:
             # SQLite rows are read-only; the caller persists the timestamp.
@@ -1910,18 +2569,23 @@ class CommercialService:
             "estimated_cost_usd": self._deployment_cost(
                 connection, row["id"]
             ),
-            "hourly_estimate_usd": self._resource_estimate(
-                pricing,
-                gpu_count=row["gpu_count"],
-                vcpus=row["vcpus"],
-                memory_mb=row["memory_mb"],
-                storage_gb=row["storage_gb"],
-            )["hourly_usd"],
+            "hourly_estimate_usd": pricing_quote["totals"]["per_hour_usd"],
+            "pricing": pricing_quote,
             "pricing_test_data": True,
             "ssh": ssh_public,
             "stopped_resource_policy": (
-                "GPU, CPU, RAM, storage, and SSH port remain reserved while an "
-                "instance is stopped. Usage billing stops."
+                "GPU, CPU, RAM, local SSD, and SSH port remain reserved while "
+                "an instance is stopped. Under this pricing snapshot, "
+                "the GPU package and additional SSD continue to accrue their "
+                "configured charges until permanent termination."
+                if pricing.get("policy", {}).get(
+                    "gpu_rental_charged_while_stopped"
+                )
+                else (
+                    "Legacy pricing snapshot: GPU, CPU, RAM, local SSD, and SSH "
+                    "port remain reserved while stopped; legacy billing pauses "
+                    "all charges until start."
+                )
             ),
             "terminated_data_policy": (
                 "Permanent termination destroys the encrypted local volume and "
@@ -2084,9 +2748,15 @@ class CommercialService:
             template_id = str(payload.get("template_id") or "")
             ssh_key_id = str(payload.get("ssh_key_id") or "")
             gpu_count = int(payload.get("gpu_count"))
-            vcpus = int(payload.get("vcpus"))
-            memory_mb = int(payload.get("memory_mb"))
             storage_gb = int(payload.get("storage_gb"))
+            expected_pricing_version = int(
+                payload.get("expected_pricing_version")
+            )
+            expected_policy_version = int(
+                payload.get("expected_policy_version")
+            )
+            expected_hourly_usd = float(payload.get("expected_hourly_usd"))
+            confirm_price_change = bool(payload.get("confirm_price_change"))
             env = payload.get("env") or {}
             if not isinstance(env, dict):
                 raise ValidationError("Environment variables must be a JSON object")
@@ -2094,15 +2764,19 @@ class CommercialService:
             raise ServiceError(400, "INVALID_INPUT", str(error)) from error
         if not (1 <= gpu_count <= 6):
             raise ServiceError(400, "INVALID_INPUT", "GPU count must be 1 through 6")
-        if not (1 <= vcpus <= 256):
-            raise ServiceError(400, "INVALID_INPUT", "vCPU count must be 1 through 256")
-        if not (512 <= memory_mb <= 1_048_576):
+        if not (0 <= storage_gb <= 8192):
             raise ServiceError(
-                400, "INVALID_INPUT", "Memory must be between 512 and 1048576 MiB"
+                400, "INVALID_INPUT", "Storage must be between 0 and 8192 GiB"
             )
-        if not (5 <= storage_gb <= 8192):
+        if (
+            expected_pricing_version < 1
+            or expected_policy_version < 1
+            or expected_hourly_usd < 0
+        ):
             raise ServiceError(
-                400, "INVALID_INPUT", "Storage must be between 5 and 8192 GiB"
+                400,
+                "QUOTE_REQUIRED",
+                "Refresh the pricing quote before deploying",
             )
 
         overview = self._overview()
@@ -2121,8 +2795,36 @@ class CommercialService:
                 "SELECT * FROM ssh_keys WHERE id = ? AND user_id = ?",
                 (ssh_key_id, user["id"]),
             ).fetchone()
-            pricing = self._pricing_snapshot(connection, offer["model"])
+            pricing_row = connection.execute(
+                "SELECT * FROM pricing WHERE model = ? AND active = 1",
+                (offer["model"],),
+            ).fetchone()
+            if pricing_row is None:
+                raise ServiceError(
+                    503,
+                    "PRICING_UNAVAILABLE",
+                    "Pricing is not configured for this GPU",
+                )
+            policy_row = self._standard_policy(connection)
+            pricing = snapshot_from_pricing_row(
+                pricing_row,
+                policy_row,
+                now=self._now(),
+                nominal_vram_mb=int(offer["nominal_vram_mb"]),
+            )
+            resources = standard_resources(
+                pricing,
+                gpu_count=gpu_count,
+                total_storage_gib=storage_gb,
+            )
+            quote = quote_snapshot(
+                pricing,
+                gpu_count=gpu_count,
+                storage_gb=storage_gb,
+            )
             balance = self._balance(connection, user["id"])
+        except ValueError as error:
+            raise ServiceError(400, "INVALID_STORAGE", str(error)) from error
         finally:
             connection.close()
         if template is None:
@@ -2154,9 +2856,19 @@ class CommercialService:
                 "INVALID_GPU_COUNT",
                 "The selected template does not support that GPU count",
             )
-        eligible = self._offer_eligible_gpu_uuids(
-            overview, offer["host_id"], offer["model"]
+        capacity = self._standard_capacity_index(
+            overview, policy_row
+        ).get(offer["host_id"], {})
+        available_rentable = set(
+            capacity.get("available_rentable_gpu_uuids") or []
         )
+        eligible = [
+            uuid
+            for uuid in self._offer_eligible_gpu_uuids(
+                overview, offer["host_id"], offer["model"]
+            )
+            if uuid in available_rentable
+        ]
         if len(eligible) < gpu_count:
             raise ServiceError(
                 409,
@@ -2164,29 +2876,18 @@ class CommercialService:
                 "Availability changed. Refresh the GPU offer and try again.",
             )
         limits = self._host_fair_share_limits(
-            overview, offer["host_id"], gpu_count
+            overview, offer["host_id"], gpu_count, policy_row
         )
-        if (
-            vcpus > limits["max_vcpus"]
-            or memory_mb > limits["max_memory_mb"]
-            or storage_gb > limits["max_storage_gb"]
-        ):
+        if storage_gb > limits["max_storage_gb"]:
             raise ServiceError(
                 409,
                 "RESOURCE_LIMIT_CHANGED",
                 (
-                    "The scheduler's fair-share limits changed while you were "
+                    "The additional SSD fair-share limit changed while you were "
                     "configuring this instance. Refresh the estimate."
                 ),
             )
-        estimate = self._resource_estimate(
-            pricing,
-            gpu_count=gpu_count,
-            vcpus=vcpus,
-            memory_mb=memory_mb,
-            storage_gb=storage_gb,
-        )
-        if balance + 1e-9 < estimate["hourly_usd"]:
+        if balance + 1e-9 < quote["totals"]["per_hour_usd"]:
             raise ServiceError(
                 402,
                 "INSUFFICIENT_TEST_BALANCE",
@@ -2209,6 +2910,92 @@ class CommercialService:
                 ).fetchone()
                 if raced is not None:
                     return self._deployment_public(connection, raced)
+                current_pricing_row = connection.execute(
+                    "SELECT * FROM pricing WHERE model = ? AND active = 1",
+                    (offer["model"],),
+                ).fetchone()
+                if current_pricing_row is None:
+                    raise ServiceError(
+                        503,
+                        "PRICING_UNAVAILABLE",
+                        "Pricing is not configured for this GPU",
+                    )
+                current_policy_row = self._standard_policy(connection)
+                accepted_snapshot = snapshot_from_pricing_row(
+                    current_pricing_row,
+                    current_policy_row,
+                    now=now,
+                    nominal_vram_mb=int(offer["nominal_vram_mb"]),
+                )
+                accepted_resources = standard_resources(
+                    accepted_snapshot,
+                    gpu_count=gpu_count,
+                    total_storage_gib=storage_gb,
+                )
+                accepted_quote = quote_snapshot(
+                    accepted_snapshot,
+                    gpu_count=gpu_count,
+                    storage_gb=storage_gb,
+                )
+                pricing_changed = (
+                    accepted_quote["pricing_version"]
+                    != expected_pricing_version
+                    or accepted_quote["policy_version"]
+                    != expected_policy_version
+                    or abs(
+                        accepted_quote["totals"]["per_hour_usd"]
+                        - expected_hourly_usd
+                    )
+                    > 0.00000001
+                )
+                if pricing_changed and not confirm_price_change:
+                    raise ServiceError(
+                        409,
+                        "PRICE_CHANGED",
+                        (
+                            "Pricing changed after this quote was generated. "
+                            "Review the updated quote and confirm deployment."
+                        ),
+                        details={
+                            "updated_quote": accepted_quote,
+                            "expected_pricing_version": expected_pricing_version,
+                            "expected_policy_version": expected_policy_version,
+                            "expected_hourly_usd": expected_hourly_usd,
+                        },
+                    )
+                current_balance = self._balance(connection, user["id"])
+                if (
+                    current_balance + 1e-9
+                    < accepted_quote["totals"]["per_hour_usd"]
+                ):
+                    raise ServiceError(
+                        402,
+                        "INSUFFICIENT_TEST_BALANCE",
+                        (
+                            "The current simulated balance must cover at least "
+                            "one hour of the accepted quote."
+                        ),
+                    )
+                vcpus = int(accepted_resources["vcpus"])
+                memory_mb = int(accepted_resources["memory_mb"])
+                accepted_snapshot["accepted_quote"] = {
+                    "quote_id": accepted_quote["quote_id"],
+                    "quoted_at": self._iso(now),
+                    "accepted_hourly_usd": accepted_quote["totals"][
+                        "per_hour_usd"
+                    ],
+                    "quoted_pricing_version": accepted_quote[
+                        "pricing_version"
+                    ],
+                    "quoted_policy_version": accepted_quote[
+                        "policy_version"
+                    ],
+                    "client_expected_pricing_version": expected_pricing_version,
+                    "client_expected_policy_version": expected_policy_version,
+                    "client_expected_hourly_usd": expected_hourly_usd,
+                    "price_change_confirmed": pricing_changed
+                    and confirm_price_change,
+                }
                 connection.execute(
                     """
                     INSERT INTO deployments(
@@ -2237,7 +3024,7 @@ class CommercialService:
                         template["image"],
                         ssh_key["id"],
                         infra_idempotency,
-                        json.dumps(pricing, sort_keys=True),
+                        json.dumps(accepted_snapshot, sort_keys=True),
                         now,
                         now,
                     ),
@@ -2269,6 +3056,12 @@ class CommercialService:
                         "memory_mb": memory_mb,
                         "storage_gb": storage_gb,
                         "template_id": template_id,
+                        "pricing_version": accepted_quote["pricing_version"],
+                        "hourly_usd": accepted_quote["totals"][
+                            "per_hour_usd"
+                        ],
+                        "price_change_confirmed": pricing_changed
+                        and confirm_price_change,
                     },
                     now=now,
                 )
@@ -3006,6 +3799,7 @@ class CommercialService:
                     "memory_mb": row["memory_mb"],
                     "storage_gb": row["disk_gb"],
                     "cost_usd": round(float(row["cost_usd"]), 6),
+                    "charge_kind": row["charge_kind"],
                     "open": row["stopped_at"] is None,
                     "simulated": True,
                 }
@@ -3141,6 +3935,7 @@ class CommercialService:
             pricing = connection.execute(
                 "SELECT * FROM pricing ORDER BY model"
             ).fetchall()
+            policy_row = self._standard_policy(connection)
             templates = connection.execute(
                 "SELECT * FROM templates ORDER BY id"
             ).fetchall()
@@ -3161,6 +3956,9 @@ class CommercialService:
         infra_instances = {
             row["id"]: row for row in overview.get("instances", [])
         }
+        capacity_index = self._standard_capacity_index(
+            overview, policy_row
+        )
         customers = []
         for user in users:
             customers.append(
@@ -3257,18 +4055,45 @@ class CommercialService:
                 ],
                 "infrastructure_events": overview.get("events", [])[:200],
                 "operations": operations,
+                "standard_capacity": [
+                    {
+                        "host_id": host_id,
+                        "hardware_qualified_count": values[
+                            "hardware_qualified_count"
+                        ],
+                        "guaranteed_capacity": values[
+                            "guaranteed_capacity"
+                        ],
+                        "capacity_shortfall": values["capacity_shortfall"],
+                    }
+                    for host_id, values in sorted(capacity_index.items())
+                ],
             },
             "customers": customers,
             "instances": admin_instances,
             "pricing": [
                 {
                     "model": row["model"],
-                    **self._pricing_public(row),
+                    **self._pricing_public(row, policy_row),
                     "active": bool(row["active"]),
                     "updated_at": self._iso(row["updated_at"]),
                 }
                 for row in pricing
             ],
+            "standard_package_policy": {
+                "vcpus_per_gpu": int(policy_row["vcpus_per_gpu"]),
+                "ram_ratio_to_nominal_vram": float(
+                    policy_row["ram_ratio_to_nominal_vram"]
+                ),
+                "included_storage_gib_per_gpu": int(
+                    policy_row["included_storage_gib_per_gpu"]
+                ),
+                "additional_storage_gib_month_usd": float(
+                    policy_row["additional_storage_gib_month_usd"]
+                ),
+                "policy_version": int(policy_row["policy_version"]),
+                "updated_at": self._iso(policy_row["updated_at"]),
+            },
             "templates": [
                 {
                     "id": row["id"],
@@ -3497,14 +4322,12 @@ class CommercialService:
         user_agent: str = "",
     ) -> dict[str, Any]:
         actor = self._require_user(auth, admin=True)
-        fields = {
-            "gpu_hour_usd": payload.get("gpu_hour_usd"),
-            "vcpu_hour_usd": payload.get("vcpu_hour_usd"),
-            "memory_gb_hour_usd": payload.get("memory_gb_hour_usd"),
-            "storage_gb_hour_usd": payload.get("storage_gb_hour_usd"),
-        }
         try:
-            clean = {key: round(float(value), 6) for key, value in fields.items()}
+            clean = {
+                "gpu_hour_usd": round(
+                    float(payload.get("gpu_hour_usd")), 6
+                )
+            }
         except (TypeError, ValueError) as error:
             raise ServiceError(
                 400, "INVALID_PRICING", "All pricing values must be numeric"
@@ -3529,22 +4352,22 @@ class CommercialService:
                 connection.execute(
                     """
                     UPDATE pricing
-                    SET gpu_hour_usd = ?, vcpu_hour_usd = ?,
-                        memory_gb_hour_usd = ?, storage_gb_hour_usd = ?,
+                    SET gpu_hour_usd = ?,
+                        pricing_version = pricing_version + 1,
                         updated_at = ?, updated_by = ?
                     WHERE model = ?
                     """,
                     (
                         clean["gpu_hour_usd"],
-                        clean["vcpu_hour_usd"],
-                        clean["memory_gb_hour_usd"],
-                        clean["storage_gb_hour_usd"],
                         now,
                         actor["id"],
                         model,
                     ),
                 )
-                previous_public = self._pricing_public(previous)
+                policy_row = self._standard_policy(connection)
+                previous_public = self._pricing_public(
+                    previous, policy_row
+                )
                 connection.execute(
                     """
                     INSERT INTO pricing_events(
@@ -3576,9 +4399,163 @@ class CommercialService:
                 ).fetchone()
                 return {
                     "model": model,
-                    **self._pricing_public(updated),
+                    **self._pricing_public(updated, policy_row),
                     "updated_at": self._iso(now),
                 }
+        finally:
+            connection.close()
+
+    def admin_update_standard_policy(
+        self,
+        auth: dict[str, Any],
+        payload: dict[str, Any],
+        *,
+        ip_hash: str = "",
+        user_agent: str = "",
+    ) -> dict[str, Any]:
+        actor = self._require_user(auth, admin=True)
+        try:
+            vcpus_per_gpu = int(payload.get("vcpus_per_gpu"))
+            ram_ratio = round(
+                float(payload.get("ram_ratio_to_nominal_vram")), 4
+            )
+            included_storage = int(
+                payload.get("included_storage_gib_per_gpu")
+            )
+            additional_storage = round(
+                float(payload.get("additional_storage_gib_month_usd")), 6
+            )
+        except (TypeError, ValueError) as error:
+            raise ServiceError(
+                400,
+                "INVALID_POLICY",
+                "All standard-package policy values must be numeric",
+            ) from error
+        if not (1 <= vcpus_per_gpu <= 64):
+            raise ServiceError(
+                400,
+                "INVALID_POLICY",
+                "vCPU per GPU must be between 1 and 64",
+            )
+        if not (1.0 <= ram_ratio <= 4.0):
+            raise ServiceError(
+                400,
+                "INVALID_POLICY",
+                "RAM must be at least 1.0x nominal GPU VRAM and at most 4.0x",
+            )
+        if not (0 <= included_storage <= 1024):
+            raise ServiceError(
+                400,
+                "INVALID_POLICY",
+                "Included storage per GPU must be between 0 and 1024 GiB",
+            )
+        if not (0 <= additional_storage <= 100):
+            raise ServiceError(
+                400,
+                "INVALID_POLICY",
+                "Additional storage price must be between $0 and $100 per GiB-month",
+            )
+        now = self._now()
+        clean = {
+            "vcpus_per_gpu": vcpus_per_gpu,
+            "ram_ratio_to_nominal_vram": ram_ratio,
+            "included_storage_gib_per_gpu": included_storage,
+            "additional_storage_gib_month_usd": additional_storage,
+        }
+        previous_connection = self._connection()
+        try:
+            previous_policy = self._standard_policy(previous_connection)
+            previous_control_payload = {
+                "vcpus_per_gpu": int(previous_policy["vcpus_per_gpu"]),
+                "ram_ratio_to_nominal_vram": float(
+                    previous_policy["ram_ratio_to_nominal_vram"]
+                ),
+                "included_storage_gib_per_gpu": int(
+                    previous_policy["included_storage_gib_per_gpu"]
+                ),
+            }
+        finally:
+            previous_connection.close()
+        try:
+            control_policy = self.infra.update_standard_package_policy(
+                {
+                    "vcpus_per_gpu": vcpus_per_gpu,
+                    "ram_ratio_to_nominal_vram": ram_ratio,
+                    "included_storage_gib_per_gpu": included_storage,
+                }
+            )
+        except InfraError as error:
+            raise ServiceError(
+                503,
+                "POLICY_UPDATE_FAILED",
+                "The scheduler rejected the standard package policy update",
+            ) from error
+        connection = self._connection()
+        try:
+            with self.database.transaction(connection):
+                previous = self._standard_policy(connection)
+                connection.execute(
+                    """
+                    UPDATE standard_package_policy
+                    SET vcpus_per_gpu = ?,
+                        ram_ratio_to_nominal_vram = ?,
+                        included_storage_gib_per_gpu = ?,
+                        additional_storage_gib_month_usd = ?,
+                        policy_version = ?,
+                        updated_at = ?, updated_by = ?
+                    WHERE id = 1
+                    """,
+                    (
+                        vcpus_per_gpu,
+                        ram_ratio,
+                        included_storage,
+                        additional_storage,
+                        int(control_policy["policy_version"]),
+                        now,
+                        actor["id"],
+                    ),
+                )
+                self._audit(
+                    connection,
+                    "admin.standard_policy_updated",
+                    actor_user_id=actor["id"],
+                    actor_role="admin",
+                    target_type="standard_package_policy",
+                    target_id="global",
+                    ip_hash=ip_hash,
+                    user_agent=user_agent,
+                    detail={
+                        "previous": {
+                            "vcpus_per_gpu": previous["vcpus_per_gpu"],
+                            "ram_ratio_to_nominal_vram": previous[
+                                "ram_ratio_to_nominal_vram"
+                            ],
+                            "included_storage_gib_per_gpu": previous[
+                                "included_storage_gib_per_gpu"
+                            ],
+                            "additional_storage_gib_month_usd": previous[
+                                "additional_storage_gib_month_usd"
+                            ],
+                            "policy_version": previous["policy_version"],
+                        },
+                        "new": clean,
+                    },
+                    now=now,
+                )
+                updated = self._standard_policy(connection)
+                return {
+                    **clean,
+                    "policy_version": int(control_policy["policy_version"]),
+                    "updated_at": self._iso(now),
+                }
+        except Exception:
+            try:
+                self.infra.update_standard_package_policy(
+                    previous_control_payload
+                )
+            except InfraError:
+                pass
+            raise
         finally:
             connection.close()
 
@@ -3805,7 +4782,7 @@ class CommercialService:
             overview = self._overview()
             try:
                 usage = self.infra.usage()
-                self._sync_usage_and_ledger(usage)
+                self._sync_usage_and_ledger(usage, overview)
             except InfraError:
                 usage = None
             now = self._now()
@@ -3912,7 +4889,7 @@ class CommercialService:
         try:
             rows = connection.execute(
                 """
-                SELECT d.id, d.user_id, d.infra_instance_id,
+                SELECT d.id, d.user_id, d.infra_instance_id, d.status,
                        COALESCE(c.balance_usd, 0) AS balance_usd,
                        COALESCE((
                            SELECT SUM(s.cost_usd) FROM usage_snapshots s
@@ -3920,13 +4897,49 @@ class CommercialService:
                        ), 0) AS open_cost
                 FROM deployments d
                 LEFT JOIN credit_accounts c ON c.user_id = d.user_id
-                WHERE d.status = 'READY' AND d.infra_instance_id IS NOT NULL
+                WHERE d.status IN ('READY', 'STOPPING', 'STOPPED', 'STARTING')
+                  AND d.infra_instance_id IS NOT NULL
                 """
             ).fetchall()
         finally:
             connection.close()
         for row in rows:
             if float(row["balance_usd"]) - float(row["open_cost"]) > 0:
+                continue
+            if row["status"] != "READY":
+                now = self._now()
+                connection = self._connection()
+                try:
+                    with self.database.transaction(connection):
+                        existing = connection.execute(
+                            """
+                            SELECT 1 FROM deployment_events
+                            WHERE deployment_id = ?
+                              AND kind = 'balance_exhausted_reservation'
+                            """,
+                            (row["id"],),
+                        ).fetchone()
+                        if existing is None:
+                            connection.execute(
+                                """
+                                INSERT INTO deployment_events(
+                                    deployment_id, kind, message, created_at
+                                ) VALUES (?, 'balance_exhausted_reservation', ?, ?)
+                                """,
+                                (
+                                    row["id"],
+                                    (
+                                        "Simulated balance no longer covers "
+                                        "open usage and reserved-capacity "
+                                        "charges. Capacity stays reserved; "
+                                        "terminate the instance to release it "
+                                        "or add test credit."
+                                    ),
+                                    now,
+                                ),
+                            )
+                finally:
+                    connection.close()
                 continue
             try:
                 self.infra.transition(row["infra_instance_id"], "stop")

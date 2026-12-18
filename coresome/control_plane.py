@@ -355,6 +355,10 @@ class AdminHandler(BaseHandler):
                 )
             elif path == "/api/v1/operations-status":
                 self._operations_status()
+            elif path == "/api/v1/standard-package-policy":
+                self.send_json(
+                    HTTPStatus.OK, core.standard_package_policy()
+                )
             else:
                 self.send_json(HTTPStatus.NOT_FOUND, {"error": "not found"})
         except CoreError as error:
@@ -424,6 +428,19 @@ class AdminHandler(BaseHandler):
                 core.notify_commands()
                 self.send_json(HTTPStatus.ACCEPTED, result)
                 return
+            if path == "/api/v1/standard-package-policy":
+                if scope not in {"admin", "commercial"}:
+                    self.send_json(
+                        HTTPStatus.FORBIDDEN,
+                        {"error": "standard package policy is forbidden"},
+                    )
+                    return
+                result = core.update_standard_package_policy(
+                    self.read_json(),
+                    actor=f"{scope}:standard-package",
+                )
+                self.send_json(HTTPStatus.OK, result)
+                return
             if scope == "commercial":
                 self.send_json(
                     HTTPStatus.FORBIDDEN,
@@ -491,6 +508,7 @@ class AdminHandler(BaseHandler):
             "/api/v1/overview",
             "/api/v1/instances",
             "/api/v1/operations-status",
+            "/api/v1/standard-package-policy",
             "/api/v1/usage",
         }:
             return True

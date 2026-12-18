@@ -18,12 +18,107 @@ export type SessionResponse = {
 };
 
 export type Price = {
+  model?: string;
+  pricing_version: number;
+  policy_version: number;
+  pricing_engine_version: number;
   gpu_hour_usd: number;
-  vcpu_hour_usd: number;
-  memory_gb_hour_usd: number;
-  storage_gb_hour_usd: number;
+  additional_storage_gib_month_usd: number;
+  standard_package: {
+    vcpus_per_gpu: number;
+    ram_ratio_to_nominal_vram: number;
+    included_storage_gib_per_gpu: number;
+  };
   currency: "USD";
   test_pricing: boolean;
+  units: {
+    gpu: "GPU-hour";
+    vcpu: "vCPU";
+    memory: "GiB";
+    storage: "GiB";
+    additional_storage: "GiB-month";
+    hours_per_day: number;
+    days_per_month: number;
+    hours_per_month: number;
+  };
+  policy: {
+    provisioning_charged: boolean;
+    gpu_rental_includes_standard_package: boolean;
+    cpu_ram_included_in_gpu_price: boolean;
+    included_storage_in_gpu_price: boolean;
+    additional_storage_billed_while_reserved: boolean;
+    gpu_rental_charged_while_stopped: boolean;
+    stopped_policy: string;
+  };
+};
+
+export type PricingComponent = {
+  id:
+    | "gpu"
+    | "cpu"
+    | "memory"
+    | "included_storage"
+    | "additional_storage"
+    | "storage";
+  label: string;
+  quantity: number;
+  quantity_unit: string;
+  unit_rate_usd: number;
+  rate_unit: string;
+  included: boolean;
+  cost_per_minute_usd: number;
+  cost_per_hour_usd: number;
+  cost_per_24h_usd: number;
+  cost_per_30d_usd: number;
+  stopped_cost_per_hour_usd: number;
+};
+
+export type PricingQuote = {
+  quote_id: string;
+  engine_version: number;
+  pricing_version: number;
+  policy_version: number;
+  model?: string;
+  offer_id?: string;
+  template_id?: string;
+  calculated_at?: string;
+  currency: "USD";
+  test_pricing: boolean;
+  legacy_snapshot: boolean;
+  configuration: {
+    gpu_count: number;
+    vcpus: number;
+    memory_mb: number;
+    memory_gib: number;
+    storage_gib: number;
+    included_storage_gib: number;
+    additional_storage_gib: number;
+  };
+  components: PricingComponent[];
+  totals: {
+    per_minute_usd: number;
+    per_hour_usd: number;
+    per_24h_usd: number;
+    per_30d_usd: number;
+  };
+  stopped_totals: {
+    per_minute_usd: number;
+    per_hour_usd: number;
+    per_24h_usd: number;
+    per_30d_usd: number;
+  };
+  rates: Record<string, number>;
+  standard_package:
+    | {
+        vcpus_per_gpu: number;
+        nominal_vram_gib_per_gpu: number;
+        ram_ratio_to_nominal_vram: number;
+        ram_gib_per_gpu: number;
+        included_storage_gib_per_gpu: number;
+      }
+    | Record<string, never>;
+  units: Price["units"];
+  policy: Price["policy"];
 };
 
 export type Offer = {
@@ -33,6 +128,8 @@ export type Offer = {
   vram_per_gpu_gb: number;
   available_count: number;
   hardware_qualified_count: number;
+  standard_package_rentable_count: number;
+  capacity_shortfall: number;
   reserved_or_rented_count: number;
   internal_only_count: number;
   max_gpu_count: number;
@@ -48,6 +145,14 @@ export type Offer = {
   available_storage_gb: number;
   pcie_links: string[];
   price: Price;
+  standard_package: {
+    vcpus_per_gpu: number;
+    nominal_vram_gib_per_gpu: number;
+    ram_gib_per_gpu: number;
+    included_storage_gib_per_gpu: number;
+    additional_storage_gib_month_usd: number;
+    included_in_gpu_price: true;
+  };
   benchmarks: Record<string, string>;
   internal_testing_only: boolean;
 };
@@ -74,7 +179,9 @@ export type PlatformStatus = {
     hosts_online: number;
     gpus_installed: number;
     hardware_qualified_gpus: number;
+    standard_package_rentable_gpus: number;
     currently_available_gpus: number;
+    standard_package_capacity_shortfall: number;
     reserved_or_rented_gpus: number;
     internal_only_gpus: number;
     physical_storage_available_bytes: number;
@@ -109,18 +216,21 @@ export type ConfigurationConstraints = {
   template_id: string;
   gpu_count: number;
   limits: {
-    max_vcpus: number;
-    max_memory_mb: number;
     max_storage_gb: number;
-    min_vcpus: number;
-    min_memory_mb: number;
     min_storage_gb: number;
+    included_vcpus: number;
+    included_memory_mb: number;
+    included_storage_gb: number;
+    available_standard_slots: number;
+    guaranteed_host_capacity: number;
+    max_additional_storage_gb: number;
   };
   suggested: {
     gpu_count: number;
-    vcpus: number;
-    memory_mb: number;
+    vcpus_included: number;
+    memory_mb_included: number;
     storage_gb: number;
+    additional_storage_gib: number;
   };
   estimate: {
     gpu_hour_usd: number;
@@ -131,6 +241,8 @@ export type ConfigurationConstraints = {
     daily_usd: number;
   };
   aggregate_vram_gb: number;
+  quote: PricingQuote;
+  standard_package: PricingQuote["standard_package"];
   vram_note: string;
   fair_share_note: string;
 };
@@ -194,6 +306,7 @@ export type Deployment = {
   terminated_at: string | null;
   estimated_cost_usd: number;
   hourly_estimate_usd: number;
+  pricing: PricingQuote;
   pricing_test_data: boolean;
   ssh: SshConnection | null;
   stopped_resource_policy: string;
@@ -270,6 +383,7 @@ export type BillingSummary = {
     memory_mb: number;
     storage_gb: number;
     cost_usd: number;
+    charge_kind: "COMPUTE_RUNNING" | "STOPPED_RESERVATION" | "STORAGE";
     open: boolean;
     simulated: true;
   }>;
@@ -324,9 +438,15 @@ export type AdminOverview = {
     ready_at: string | null;
     estimated_cost_usd: number;
   }>;
-  pricing: Array<
-    Price & { model: string; active: boolean; updated_at: string }
-  >;
+  pricing: Array<Price & { model: string; active: boolean; updated_at: string }>;
+  standard_package_policy: {
+    vcpus_per_gpu: number;
+    ram_ratio_to_nominal_vram: number;
+    included_storage_gib_per_gpu: number;
+    additional_storage_gib_month_usd: number;
+    policy_version: number;
+    updated_at: string;
+  };
   templates: Array<{
     id: string;
     name: string;

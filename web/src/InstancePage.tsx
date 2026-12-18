@@ -415,13 +415,49 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
                 )}
               </Card>
               <Card>
-                <h2>Cost model</h2>
-                <div className="cost-row"><span>Hourly estimate</span><strong>{formatUsd(instance.hourly_estimate_usd, 4)}</strong></div>
-                <div className="cost-row"><span>Accumulated estimate</span><strong>{formatUsd(instance.estimated_cost_usd, 4)}</strong></div>
-                <div className="cost-row"><span>Billing state</span><Badge tone="amber">Simulated test</Badge></div>
+                <div className="card-heading">
+                  <div>
+                    <h2>Price snapshot</h2>
+                    <p>
+                      Pricing version {instance.pricing.pricing_version} ·
+                      quote {instance.pricing.quote_id.slice(0, 10)}
+                    </p>
+                  </div>
+                  <Badge tone="amber">Simulated test</Badge>
+                </div>
+                <div className="instance-price-totals">
+                  <div><span>Per minute</span><strong>{formatUsd(instance.pricing.totals.per_minute_usd, 5)}</strong></div>
+                  <div><span>Per hour</span><strong>{formatUsd(instance.pricing.totals.per_hour_usd, 4)}</strong></div>
+                  <div><span>24 hours</span><strong>{formatUsd(instance.pricing.totals.per_24h_usd, 2)}</strong></div>
+                  <div><span>30 days</span><strong>{formatUsd(instance.pricing.totals.per_30d_usd, 2)}</strong></div>
+                </div>
+                <div className="instance-price-lines">
+                  {instance.pricing.components.map((component) => (
+                    <div key={component.id}>
+                      <span>{component.label}</span>
+                      <small>
+                        {component.included
+                          ? "Included"
+                          : `${formatUsd(component.unit_rate_usd, 4)} / ${component.rate_unit}`}
+                      </small>
+                      <strong>{formatUsd(component.cost_per_hour_usd, 4)}/hr</strong>
+                    </div>
+                  ))}
+                </div>
+                <div className="cost-row">
+                  <span>Accumulated estimate</span>
+                  <strong>{formatUsd(instance.estimated_cost_usd, 4)}</strong>
+                </div>
+                {!instance.pricing.legacy_snapshot && (
+                  <div className="cost-row">
+                    <span>Stopped reservation rate</span>
+                    <strong>
+                      {formatUsd(instance.pricing.stopped_totals.per_hour_usd, 4)}/hr
+                    </strong>
+                  </div>
+                )}
                 <p className="summary-note">
-                  Billing opens only after READY and closes on stop. Stopped
-                  resources remain reserved.
+                  {instance.stopped_resource_policy}
                 </p>
               </Card>
             </aside>
@@ -584,6 +620,7 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
             value={terminateConfirm}
             onChange={(event) => setTerminateConfirm(event.target.value)}
             autoComplete="off"
+            data-autofocus
           />
         </div>
       </Modal>

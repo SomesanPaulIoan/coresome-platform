@@ -1,11 +1,15 @@
 from __future__ import annotations
 
 import concurrent.futures
+import ctypes
+import errno
 import json
+import subprocess
 import tempfile
 import time
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from coresome.common import utc_now
 from coresome.core import CoreError, Orchestrator
@@ -332,6 +336,71 @@ class SchedulerAndLifecycleTests(unittest.TestCase):
             self.request(vcpus=4, memory_mb=200000, disk_gb=10)
         with self.assertRaises(NoCapacityError):
             self.request(vcpus=4, memory_mb=8192, disk_gb=5000)
+
+    def test_customer_standard_package_allows_16_vcpu_for_two_gpus(self) -> None:
+        uuids = self.fixture.add_host("rig-cpu-qual", "abab1111", 6)
+        instance = self.request(
+            owner="customer:test-account",
+            gpu_count=2,
+            gpu_uuids=uuids[:2],
+            vcpus=16,
+            memory_mb=32 * 1024,
+            storage_gb=40,
+        )
+        self.assertEqual(instance["vcpus"], 16)
+        self.assertEqual(instance["memory_mb"], 32 * 1024)
+        self.assertEqual(instance["storage_bytes"], 40 * 1024**3)
+
+    def test_customer_standard_package_enforces_capacity_and_exact_resources(self) -> None:
+        uuids = self.fixture.add_host("rig-package", "cdcd1111", 6)
+        with self.assertRaisesRegex(SchedulingError, "requires 16 vCPU"):
+            self.request(
+                owner="customer:test-account",
+                gpu_count=2,
+                gpu_uuids=uuids[:2],
+                vcpus=14,
+                memory_mb=32 * 1024,
+                storage_gb=40,
+            )
+        with self.assertRaisesRegex(SchedulingError, "includes at least 40 GiB"):
+            self.request(
+                owner="customer:test-account",
+                gpu_count=2,
+                gpu_uuids=uuids[:2],
+                vcpus=16,
+                memory_mb=32 * 1024,
+                storage_gb=39,
+            )
+        with self.assertRaises(NoCapacityError):
+            self.request(
+                owner="customer:test-account",
+                gpu_count=6,
+                vcpus=48,
+                memory_mb=96 * 1024,
+                storage_gb=120,
+            )
+
+    def test_standard_package_policy_update_recomputes_rentable_capacity(self) -> None:
+        self.fixture.add_host("rig-policy", "efef1111", 6)
+        initial = self.fixture.core.standard_package_policy()
+        self.assertEqual(initial["vcpus_per_gpu"], 8)
+        updated = self.fixture.core.update_standard_package_policy(
+            {
+                "vcpus_per_gpu": 10,
+                "ram_ratio_to_nominal_vram": 1.0,
+                "included_storage_gib_per_gpu": 20,
+            },
+            actor="test",
+        )
+        self.assertEqual(updated["policy_version"], initial["policy_version"] + 1)
+        with self.assertRaises(NoCapacityError):
+            self.request(
+                owner="customer:test-account",
+                gpu_count=5,
+                vcpus=50,
+                memory_mb=80 * 1024,
+                storage_gb=100,
+            )
 
     def test_storage_fair_share_matches_150_300_450_example(self) -> None:
         for requested_gpus, accepted_gb, rejected_gb in (
@@ -774,6 +843,95 @@ class StaticIndependenceTests(unittest.TestCase):
         finally:
             fixture.close()
 
+    def test_ssh_audit_compat_shim_preserves_minimal_capabilities(self) -> None:
+        from coresome import workloads
+
+        self.assertNotIn("AUDIT_WRITE", workloads.CONTAINER_CAPABILITIES)
+        self.assertEqual(workloads.CONTAINER_SECURITY_PROFILE, "v3")
+        self.assertIn(
+            "export LD_PRELOAD=/run/coresome/sshd-audit-compat.so",
+            workloads.ENTRYPOINT,
+        )
+        self.assertIn("DisableForwarding=yes", workloads.ENTRYPOINT)
+        self.assertIn("ForceCommand=/run/coresome/ssh-session.sh", workloads.ENTRYPOINT)
+        self.assertIn("unset LD_PRELOAD", workloads.SSH_SESSION_WRAPPER)
+        shim = Path(workloads.__file__).with_name("sshd_audit_compat.so")
+        self.assertTrue(shim.is_file())
+        library = ctypes.CDLL(str(shim), use_errno=True)
+        ctypes.set_errno(0)
+        result = library.audit_open()
+        self.assertEqual(result, -1)
+        self.assertEqual(ctypes.get_errno(), errno.EPROTONOSUPPORT)
+
+    def test_prepare_runtime_v3_and_authenticated_ssh_probe(self) -> None:
+        from coresome.state import AgentState
+        from coresome import workloads
+        from coresome.workloads import InstancesManager, WorkloadError
+
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            runtime = root / "runtime"
+            paths = {
+                "runtime_dir": str(runtime),
+                "workspace_mount": str(root / "workspace"),
+            }
+            manager = InstancesManager(
+                {
+                    "tailscale_ip": "100.64.0.2",
+                    "instances_dir": str(root / "instances"),
+                },
+                AgentState(root / "state.json"),
+            )
+            manager._prepare_runtime(
+                paths,
+                SSH_KEY,
+                {"CUSTOM_VALUE": "inside"},
+                "inst-ssh-profile",
+            )
+            spec = {
+                "runtime_ssh_profile_version": "v3",
+                "paths": paths,
+            }
+            manager._verify_runtime_ssh_profile(spec)
+            authorized = runtime / "authorized_keys"
+            original = authorized.read_bytes()
+            self.assertIn(SSH_KEY.encode(), original)
+
+            captured: list[list[str]] = []
+
+            def fake_run(args, **_kwargs):
+                captured.append(list(args))
+                if Path(args[0]).name == "ssh-keygen":
+                    destination = Path(args[args.index("-f") + 1])
+                    destination.write_text("private", encoding="utf-8")
+                    Path(str(destination) + ".pub").write_text(
+                        "ssh-ed25519 probe-key test\n", encoding="utf-8"
+                    )
+                    return subprocess.CompletedProcess(args, 0, "", "")
+                return subprocess.CompletedProcess(
+                    args,
+                    0,
+                    "CORESOME_SSH_SESSION_OK\n",
+                    "",
+                )
+
+            with mock.patch.object(workloads, "run", side_effect=fake_run):
+                elapsed = manager._verify_ssh_session(22000, str(runtime))
+            self.assertGreaterEqual(elapsed, 0)
+            self.assertEqual(authorized.read_bytes(), original)
+            ssh_call = next(
+                call
+                for call in captured
+                if Path(call[0]).name == "ssh"
+            )
+            self.assertIn("-tt", ssh_call)
+            self.assertIn("CORESOME_SSH_SESSION_OK", ssh_call[-1])
+            (runtime / "sshd-audit-compat.so").unlink()
+            with self.assertRaisesRegex(
+                WorkloadError, "runtime profile v3 files are incomplete"
+            ):
+                manager._verify_runtime_ssh_profile(spec)
+
     def test_runtime_security_drift_is_rejected(self) -> None:
         fixture = CoreFixture()
         try:
@@ -794,6 +952,7 @@ class StaticIndependenceTests(unittest.TestCase):
                 "allocation_id": "alloc-security",
                 "image": "coresome/cuda-ubuntu:phase1",
                 "image_id": image_id,
+                "security_profile_version": "v2",
                 "gpu_uuids": ["GPU-1111"],
                 "vcpus": 2,
                 "memory_mb": 2048,
@@ -806,6 +965,9 @@ class StaticIndependenceTests(unittest.TestCase):
             }
             inspect = {
                 "Image": image_id,
+                "Config": {
+                    "Labels": {"coresome.security.profile": "v2"}
+                },
                 "HostConfig": {
                     "Privileged": False,
                     "ReadonlyRootfs": True,

@@ -82,6 +82,18 @@ class InfraClient:
     def operations_status(self) -> dict[str, Any]:
         return self._request("GET", "/api/v1/operations-status")
 
+    def standard_package_policy(self) -> dict[str, Any]:
+        return self._request("GET", "/api/v1/standard-package-policy")
+
+    def update_standard_package_policy(
+        self, payload: dict[str, Any]
+    ) -> dict[str, Any]:
+        return self._request(
+            "POST",
+            "/api/v1/standard-package-policy",
+            body=payload,
+        )
+
     def instance(self, instance_id: str) -> dict[str, Any]:
         return self._request(
             "GET", "/api/v1/instances/" + urllib.parse.quote(instance_id, safe="")

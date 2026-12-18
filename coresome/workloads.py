@@ -1,12 +1,14 @@
 from __future__ import annotations
 
 import concurrent.futures
+import hashlib
 import json
 import os
 import re
 import secrets
 import shutil
 import socket
+import tempfile
 import threading
 import time
 from functools import wraps
@@ -31,6 +33,7 @@ ENTRYPOINT = """#!/bin/sh
 set -eu
 mkdir -p /run/sshd
 chmod 0755 /run/sshd
+export LD_PRELOAD=/run/coresome/sshd-audit-compat.so
 exec /usr/sbin/sshd -D -e \\
   -h /run/coresome/ssh_host_ed25519_key \\
   -o AuthorizedKeysFile=/run/coresome/authorized_keys \\
@@ -41,7 +44,24 @@ exec /usr/sbin/sshd -D -e \\
   -o PermitRootLogin=prohibit-password \\
   -o AllowUsers=root \\
   -o UsePAM=no \\
+  -o DisableForwarding=yes \\
+  -o AllowTcpForwarding=no \\
+  -o AllowStreamLocalForwarding=no \\
+  -o AllowAgentForwarding=no \\
+  -o X11Forwarding=no \\
+  -o GatewayPorts=no \\
+  -o PermitTunnel=no \\
+  -o ForceCommand=/run/coresome/ssh-session.sh \\
   -o PrintMotd=no
+"""
+
+SSH_SESSION_WRAPPER = """#!/bin/sh
+set -eu
+unset LD_PRELOAD
+if [ "${SSH_ORIGINAL_COMMAND+x}" = "x" ]; then
+  exec /bin/bash -c "$SSH_ORIGINAL_COMMAND"
+fi
+exec /bin/bash -l
 """
 
 MINER_CONTAINER_RE = re.compile(r"^coresome-pearl-")
@@ -70,7 +90,13 @@ CONTAINER_CAPABILITIES = (
     "SYS_CHROOT",
     "NET_BIND_SERVICE",
 )
-CONTAINER_SECURITY_PROFILE = "v2"
+CONTAINER_SECURITY_PROFILE = "v3"
+SUPPORTED_SECURITY_PROFILES = {"v2", "v3"}
+SSH_AUDIT_SHIM_PATH = "/run/coresome/sshd-audit-compat.so"
+SSH_SESSION_WRAPPER_PATH = "/run/coresome/ssh-session.sh"
+SSH_AUDIT_SHIM_SHA256 = (
+    "5b2870cf4242cf7fd21daf8b02039d2fb6373d5e6f6823c7da9c7af22422798a"
+)
 
 
 def _serialized_lifecycle(method):
@@ -564,6 +590,18 @@ class InstancesManager:
         entrypoint = runtime / "entrypoint.sh"
         entrypoint.write_text(ENTRYPOINT, encoding="utf-8")
         os.chmod(entrypoint, 0o755)
+        session_wrapper = runtime / "ssh-session.sh"
+        session_wrapper.write_text(SSH_SESSION_WRAPPER, encoding="utf-8")
+        os.chmod(session_wrapper, 0o755)
+        shim_source = Path(__file__).with_name("sshd_audit_compat.so")
+        if not shim_source.is_file():
+            raise WorkloadError("SSH audit compatibility shim is missing")
+        shim_bytes = shim_source.read_bytes()
+        if hashlib.sha256(shim_bytes).hexdigest() != SSH_AUDIT_SHIM_SHA256:
+            raise WorkloadError("SSH audit compatibility shim checksum mismatch")
+        shim = runtime / "sshd-audit-compat.so"
+        shim.write_bytes(shim_bytes)
+        os.chmod(shim, 0o644)
         root_home = runtime / "root-home"
         ssh_home = root_home / ".ssh"
         ssh_home.mkdir(mode=0o700, parents=True, exist_ok=True)
@@ -687,7 +725,13 @@ class InstancesManager:
                 "--label",
                 f"coresome.image.id={spec.get('image_id') or spec['image']}",
                 "--label",
-                f"coresome.security.profile={CONTAINER_SECURITY_PROFILE}",
+                (
+                    "coresome.security.profile="
+                    + str(
+                        spec.get("security_profile_version")
+                        or CONTAINER_SECURITY_PROFILE
+                    )
+                ),
             ]
         )
         for key, value in sorted(
@@ -798,6 +842,27 @@ class InstancesManager:
             "sbom_verified": sbom_verified,
         }
 
+    def _verify_runtime_ssh_profile(self, spec: dict[str, Any]) -> None:
+        if spec.get("runtime_ssh_profile_version") != CONTAINER_SECURITY_PROFILE:
+            return
+        runtime = Path((spec.get("paths") or {}).get("runtime_dir") or "")
+        if not runtime.is_dir():
+            raise WorkloadError("SSH runtime directory is unavailable")
+        try:
+            entrypoint = (runtime / "entrypoint.sh").read_text(encoding="utf-8")
+            wrapper = (runtime / "ssh-session.sh").read_text(encoding="utf-8")
+            shim = (runtime / "sshd-audit-compat.so").read_bytes()
+        except OSError as error:
+            raise WorkloadError(
+                "SSH runtime profile v3 files are incomplete"
+            ) from error
+        if entrypoint != ENTRYPOINT:
+            raise WorkloadError("SSH entrypoint diverges from runtime profile v3")
+        if wrapper != SSH_SESSION_WRAPPER:
+            raise WorkloadError("SSH session wrapper diverges from profile v3")
+        if hashlib.sha256(shim).hexdigest() != SSH_AUDIT_SHIM_SHA256:
+            raise WorkloadError("SSH audit compatibility shim checksum mismatch")
+
     def _verify_container_security(
         self,
         container_name: str,
@@ -806,6 +871,17 @@ class InstancesManager:
         inspect = self._inspect_container(container_name)
         if inspect is None:
             raise WorkloadError("container disappeared during security verification")
+        profile = str(
+            spec.get("security_profile_version")
+            or CONTAINER_SECURITY_PROFILE
+        )
+        if profile not in SUPPORTED_SECURITY_PROFILES:
+            raise WorkloadError(
+                f"unsupported customer security profile: {profile}"
+            )
+        labels = (inspect.get("Config") or {}).get("Labels") or {}
+        if labels.get("coresome.security.profile") != profile:
+            raise WorkloadError("container security profile label mismatch")
         image_id = inspect.get("Image")
         expected_image_id = spec.get("image_id")
         if expected_image_id and image_id != expected_image_id:
@@ -891,6 +967,7 @@ class InstancesManager:
             for destination in mounts
         ):
             raise WorkloadError("unexpected customer bind/volume mount")
+        self._verify_runtime_ssh_profile(spec)
 
     def _verify_container_gpus(
         self, container_name: str, gpu_uuids: list[str]
@@ -925,6 +1002,118 @@ class InstancesManager:
             except OSError:
                 time.sleep(0.25)
         raise WorkloadError(f"SSH port did not become ready: {port}")
+
+    def _verify_ssh_session(
+        self,
+        port: int,
+        runtime_dir: str,
+    ) -> float:
+        """Validate an authenticated PTY session, not just a TCP listener."""
+        runtime = Path(runtime_dir)
+        authorized = runtime / "authorized_keys"
+        if not authorized.is_file():
+            raise WorkloadError("SSH authorized_keys file is unavailable")
+        original_authorized = authorized.read_bytes()
+        ssh_keygen = str(
+            self.config.get("ssh_keygen_bin", "/usr/bin/ssh-keygen")
+        )
+        ssh_client = str(self.config.get("ssh_client_bin", "/usr/bin/ssh"))
+        timeout = max(
+            5.0,
+            min(float(self.config.get("ssh_session_timeout_s", 20)), 60.0),
+        )
+        started = time.monotonic()
+        try:
+            with tempfile.TemporaryDirectory(
+                prefix="coresome-ssh-probe-"
+            ) as temporary:
+                private_key = Path(temporary) / "probe_ed25519"
+                generated = run(
+                    [
+                        ssh_keygen,
+                        "-q",
+                        "-t",
+                        "ed25519",
+                        "-N",
+                        "",
+                        "-C",
+                        "coresome-readiness-probe",
+                        "-f",
+                        str(private_key),
+                    ],
+                    timeout=15,
+                )
+                if generated.returncode != 0:
+                    raise WorkloadError(
+                        "failed to generate SSH readiness probe key"
+                    )
+                public_key = Path(str(private_key) + ".pub").read_text(
+                    encoding="utf-8"
+                ).strip()
+                separator = b"" if original_authorized.endswith(b"\n") else b"\n"
+                authorized.write_bytes(
+                    original_authorized
+                    + separator
+                    + public_key.encode("utf-8")
+                    + b"\n"
+                )
+                os.chmod(authorized, 0o600)
+                result = run(
+                    [
+                        ssh_client,
+                        "-tt",
+                        "-p",
+                        str(port),
+                        "-i",
+                        str(private_key),
+                        "-o",
+                        "IdentitiesOnly=yes",
+                        "-o",
+                        "BatchMode=yes",
+                        "-o",
+                        "PreferredAuthentications=publickey",
+                        "-o",
+                        "PasswordAuthentication=no",
+                        "-o",
+                        "KbdInteractiveAuthentication=no",
+                        "-o",
+                        "ClearAllForwardings=yes",
+                        "-o",
+                        "ConnectTimeout=5",
+                        "-o",
+                        "StrictHostKeyChecking=no",
+                        "-o",
+                        "GlobalKnownHostsFile=/dev/null",
+                        "-o",
+                        "UserKnownHostsFile=/dev/null",
+                        "-o",
+                        "LogLevel=ERROR",
+                        f"root@{self.tailscale_ip}",
+                        "/usr/bin/printf CORESOME_SSH_SESSION_OK",
+                    ],
+                    input_text="",
+                    timeout=timeout,
+                )
+        except WorkloadError:
+            raise
+        except Exception as error:
+            raise WorkloadError(
+                f"authenticated SSH PTY session validation failed: {error}"
+            ) from error
+        finally:
+            authorized.write_bytes(original_authorized)
+            os.chmod(authorized, 0o600)
+        combined = (result.stdout or "") + "\n" + (result.stderr or "")
+        if (
+            result.returncode != 0
+            or "CORESOME_SSH_SESSION_OK" not in result.stdout
+        ):
+            detail = redact(combined, 300).strip().replace("\n", " ")
+            raise WorkloadError(
+                "authenticated SSH PTY session validation failed"
+                + (f": {detail}" if detail else "")
+            )
+        return time.monotonic() - started
 
     @_serialized_lifecycle
     def provision_instance(self, payload: dict[str, Any]) -> dict[str, Any]:
@@ -964,9 +1153,8 @@ class InstancesManager:
                     container_name,
                 )
                 provision_spec = record.get("provision_spec") or {}
-                if (
-                    provision_spec.get("security_profile_version")
-                    == CONTAINER_SECURITY_PROFILE
+                if provision_spec.get("security_profile_version") in (
+                    SUPPORTED_SECURITY_PROFILES
                 ):
                     self._verify_container_security(
                         container_name,
@@ -974,20 +1162,38 @@ class InstancesManager:
                     )
                 port = int(record["ssh_port"])
                 ssh_ready = self._wait_ssh(port)
-                return {
-                    "ready_at": utc_now(),
-                    "ssh_host": self.tailscale_ip,
-                    "ssh_port": port,
-                    "container_name": container_name,
-                    "container_id": existing_container.stdout.split()[0],
-                    "image_cached": True,
-                    "rate_limit": rate_policy,
-                    "gpu_uuids": gpu_uuids,
-                    "latencies_s": {
-                        "idempotent": True,
-                        "ssh_ready": ssh_ready,
-                    },
-                }
+                try:
+                    ssh_session = self._verify_ssh_session(
+                        port,
+                        str(
+                            (provision_spec.get("paths") or {}).get(
+                                "runtime_dir"
+                            )
+                            or ""
+                        ),
+                    )
+                except WorkloadError:
+                    ssh_session = None
+                if ssh_session is not None:
+                    return {
+                        "ready_at": utc_now(),
+                        "ssh_host": self.tailscale_ip,
+                        "ssh_port": port,
+                        "container_name": container_name,
+                        "container_id": existing_container.stdout.split()[0],
+                        "image_cached": True,
+                        "rate_limit": rate_policy,
+                        "gpu_uuids": gpu_uuids,
+                        "latencies_s": {
+                            "idempotent": True,
+                            "ssh_ready": ssh_ready,
+                            "ssh_session": ssh_session,
+                        },
+                    }
+                # An in-flight pre-v3 container cannot satisfy the
+                # authenticated SSH readiness contract. Recreate it while
+                # retaining its encrypted workspace and exact GPU claim.
+                self._docker("rm", "-f", container_name, check=False, timeout=30)
             self._docker("rm", "-f", container_name, check=False, timeout=30)
 
         before_containers, before_limits = self._unaffected_snapshot(gpu_uuids)
@@ -1037,6 +1243,7 @@ class InstancesManager:
             "image_id": image_id,
             "image_verification": image_verification,
             "security_profile_version": CONTAINER_SECURITY_PROFILE,
+            "runtime_ssh_profile_version": CONTAINER_SECURITY_PROFILE,
             "gpu_uuids": gpu_uuids,
             "vcpus": int(payload["vcpus"]),
             "memory_mb": int(payload["memory_mb"]),
@@ -1102,6 +1309,10 @@ class InstancesManager:
             self._verify_container_security(container_name, spec)
             verify_time = time.monotonic() - verify_started
             ssh_ready = self._wait_ssh(port)
+            ssh_session = self._verify_ssh_session(
+                port,
+                str(paths["runtime_dir"]),
+            )
             unaffected = self._verify_unaffected(
                 before_containers, before_limits, gpu_uuids
             )
@@ -1127,6 +1338,7 @@ class InstancesManager:
                 "container_create": create_time,
                 "gpu_verify": verify_time,
                 "ssh_ready": ssh_ready,
+                "ssh_session": ssh_session,
                 "provision_total": total,
             },
             **unaffected,
@@ -1189,15 +1401,28 @@ class InstancesManager:
             record["gpu_uuids"], exclude_names={container}
         )
         started = time.monotonic()
+        provision_spec = record.get("provision_spec") or {}
+        paths = record.get("paths") or provision_spec.get("paths") or {}
+        if not paths.get("runtime_dir") or not provision_spec.get("ssh_public_key"):
+            raise WorkloadError("instance runtime metadata is incomplete")
+        self._prepare_runtime(
+            paths,
+            provision_spec["ssh_public_key"],
+            provision_spec.get("env") or {},
+            record["instance_id"],
+        )
+        provision_spec["runtime_ssh_profile_version"] = (
+            CONTAINER_SECURITY_PROFILE
+        )
+        record["provision_spec"] = provision_spec
+        self.state.put_allocation(allocation_id, record)
         self._docker("start", container, timeout=30)
         rate_policy = self._ensure_instance_rate_limit(
             allocation_id,
             container,
         )
-        provision_spec = record.get("provision_spec") or {}
-        if (
-            provision_spec.get("security_profile_version")
-            == CONTAINER_SECURITY_PROFILE
+        if provision_spec.get("security_profile_version") in (
+            SUPPORTED_SECURITY_PROFILES
         ):
             self._verify_container_security(container, provision_spec)
         visible = self._verify_container_gpus(
@@ -1205,6 +1430,10 @@ class InstancesManager:
         )
         port = int(record["ssh_port"])
         ssh_ready = self._wait_ssh(port)
+        ssh_session = self._verify_ssh_session(
+            port,
+            str(paths["runtime_dir"]),
+        )
         if visible != sorted(record["gpu_uuids"]):
             raise WorkloadError("started container has wrong GPU set")
         unaffected = self._verify_unaffected(
@@ -1218,6 +1447,7 @@ class InstancesManager:
             "latencies_s": {
                 "start_total": time.monotonic() - started,
                 "ssh_ready": ssh_ready,
+                "ssh_session": ssh_session,
             },
             **unaffected,
         }
@@ -1525,13 +1755,38 @@ class InstancesManager:
                     report["stopped"].append(allocation_id)
                     continue
                 if inspect:
+                    spec = record.get("provision_spec") or {}
                     if not inspect.get("State", {}).get("Running"):
+                        self._prepare_runtime(
+                            record["paths"],
+                            spec["ssh_public_key"],
+                            spec.get("env") or {},
+                            record["instance_id"],
+                        )
+                        spec["runtime_ssh_profile_version"] = (
+                            CONTAINER_SECURITY_PROFILE
+                        )
+                        record["provision_spec"] = spec
+                        self.state.put_allocation(allocation_id, record)
                         self._docker("start", container, timeout=30)
                     self._ensure_instance_rate_limit(
                         allocation_id,
                         container,
                     )
-                    self._wait_ssh(int(record["ssh_port"]))
+                    if spec.get("security_profile_version") in (
+                        SUPPORTED_SECURITY_PROFILES
+                    ):
+                        self._verify_container_security(container, spec)
+                    port = int(record["ssh_port"])
+                    self._wait_ssh(port)
+                    if (
+                        spec.get("runtime_ssh_profile_version")
+                        == CONTAINER_SECURITY_PROFILE
+                    ):
+                        self._verify_ssh_session(
+                            port,
+                            str(record["paths"]["runtime_dir"]),
+                        )
                     report["running"].append(allocation_id)
                 elif record.get("provision_spec"):
                     spec = record["provision_spec"]
@@ -1542,6 +1797,11 @@ class InstancesManager:
                         spec.get("env") or {},
                         record["instance_id"],
                     )
+                    spec["runtime_ssh_profile_version"] = (
+                        CONTAINER_SECURITY_PROFILE
+                    )
+                    record["provision_spec"] = spec
+                    self.state.put_allocation(allocation_id, record)
                     args = self._container_run_args(spec, container, port)
                     self._docker(*args[1:], timeout=180)
                     self._ensure_instance_rate_limit(
@@ -1551,7 +1811,12 @@ class InstancesManager:
                     self._verify_container_gpus(
                         container, record["gpu_uuids"]
                     )
+                    self._verify_container_security(container, spec)
                     self._wait_ssh(port)
+                    self._verify_ssh_session(
+                        port,
+                        str(record["paths"]["runtime_dir"]),
+                    )
                     report["running"].append(allocation_id)
                 else:
                     report["errors"].append(

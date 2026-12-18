@@ -398,8 +398,10 @@ function OfferCard({ offer }: { offer: OffersResponse["offers"][number] }) {
       <dl className="offer-specs">
         <div><dt>VRAM / GPU</dt><dd>{offer.vram_per_gpu_gb} GB</dd></div>
         <div><dt>Available</dt><dd>{offer.available_count} GPUs</dd></div>
+        <div><dt>CPU included</dt><dd>{offer.standard_package.vcpus_per_gpu} vCPU / GPU</dd></div>
+        <div><dt>RAM included</dt><dd>{offer.standard_package.ram_gib_per_gpu} GiB / GPU</dd></div>
+        <div><dt>SSD included</dt><dd>{offer.standard_package.included_storage_gib_per_gpu} GiB / GPU</dd></div>
         <div><dt>Multi-GPU</dt><dd>up to {offer.max_gpu_count}</dd></div>
-        <div><dt>PCIe</dt><dd>{offer.pcie_links[0] ?? "Reported live"}</dd></div>
       </dl>
       <Link
         to={`/deploy?offer=${encodeURIComponent(offer.id)}`}
@@ -565,7 +567,11 @@ export function GpuMarketplacePage() {
                 <span className="gpu-chip"><CircuitBoard size={20} /></span>
                 <div>
                   <h2>{offer.model.replace("NVIDIA GeForce ", "")}</h2>
-                  <p>{offer.location}</p>
+                  <p>
+                    {offer.location} · {offer.standard_package.vcpus_per_gpu} vCPU ·{" "}
+                    {offer.standard_package.ram_gib_per_gpu} GiB RAM ·{" "}
+                    {offer.standard_package.included_storage_gib_per_gpu} GiB SSD per GPU included
+                  </p>
                 </div>
               </div>
               <div className="marketplace-stats">
@@ -609,11 +615,22 @@ export function PricingPage() {
     notice: string;
     models: Array<{
       model: string;
+      pricing_version: number;
       gpu_hour_usd: number;
-      vcpu_hour_usd: number;
-      memory_gb_hour_usd: number;
-      storage_gb_hour_usd: number;
+      additional_storage_gib_month_usd: number;
+      standard_package: {
+        vcpus_per_gpu: number;
+        ram_ratio_to_nominal_vram: number;
+        included_storage_gib_per_gpu: number;
+      };
     }>;
+    standard_package_policy: {
+      vcpus_per_gpu: number;
+      ram_ratio_to_nominal_vram: number;
+      included_storage_gib_per_gpu: number;
+      additional_storage_gib_month_usd: number;
+      policy_version: number;
+    };
   }>("/api/v1/public/pricing");
   return (
     <main className="page">
@@ -642,10 +659,11 @@ export function PricingPage() {
                 <span>/ GPU hour</span>
               </div>
               <ul>
-                <li><Check size={16} /> Dedicated exact GPU allocation</li>
-                <li><Check size={16} /> Encrypted local ephemeral SSD</li>
+                <li><Check size={16} /> {model.standard_package.vcpus_per_gpu} vCPU included</li>
+                <li><Check size={16} /> RAM equal to nominal GPU VRAM</li>
+                <li><Check size={16} /> {model.standard_package.included_storage_gib_per_gpu} GiB encrypted SSD included</li>
                 <li><Check size={16} /> Private Tailscale SSH path</li>
-                <li><Check size={16} /> Usage starts only when ready</li>
+                <li><Check size={16} /> Provisioning is not charged before READY</li>
               </ul>
               <LinkButton to="/gpus" variant="secondary">
                 Check availability
@@ -655,18 +673,25 @@ export function PricingPage() {
         </div>
         <Card className="pricing-resources">
           <div>
-            <h2>Resource rates</h2>
+            <h2>Standard package and additional storage</h2>
             <p>
-              CPU, memory, and storage are reserved atomically with every GPU.
-              Rates are configurable in the administration area.
+              CPU, RAM, and the included SSD are part of the GPU price. Only
+              additional local SSD is billed separately.
             </p>
           </div>
           <div className="resource-rate-table">
-            <div><span>vCPU</span><strong>{formatUsd(pricing.data?.models[0]?.vcpu_hour_usd ?? 0, 3)}</strong><small>/ vCPU-hour</small></div>
-            <div><span>System RAM</span><strong>{formatUsd(pricing.data?.models[0]?.memory_gb_hour_usd ?? 0, 3)}</strong><small>/ GiB-hour</small></div>
-            <div><span>Local SSD</span><strong>{formatUsd(pricing.data?.models[0]?.storage_gb_hour_usd ?? 0, 4)}</strong><small>/ GiB-hour</small></div>
+            <div><span>CPU</span><strong>{pricing.data?.standard_package_policy.vcpus_per_gpu ?? 0} vCPU</strong><small>included per GPU</small></div>
+            <div><span>System RAM</span><strong>{pricing.data?.standard_package_policy.ram_ratio_to_nominal_vram ?? 1}× VRAM</strong><small>included per GPU</small></div>
+            <div><span>Included SSD</span><strong>{pricing.data?.standard_package_policy.included_storage_gib_per_gpu ?? 0} GiB</strong><small>included per GPU</small></div>
+            <div><span>Additional SSD</span><strong>{formatUsd(pricing.data?.models[0]?.additional_storage_gib_month_usd ?? 0, 4)}</strong><small>/ GiB-month · 720 hours</small></div>
           </div>
         </Card>
+        <Notice tone="info" title="Stopped-instance reservation policy">
+          The GPU package, included resources, additional SSD, and SSH port
+          remain reserved while an instance is stopped. For new rentals, the
+          GPU rent and additional SSD continue to accrue until permanent
+          termination. Provisioning before READY is not charged.
+        </Notice>
       </div>
     </main>
   );
@@ -888,6 +913,21 @@ export function StatusPage() {
               Checked {status.data.checked_at}. Public launch remains blocked
               by documented controls.
             </Notice>
+            {status.data.fleet.standard_package_capacity_shortfall > 0 && (
+              <Notice
+                tone="warning"
+                title="Standard-package capacity reservation"
+              >
+                {status.data.fleet.hardware_qualified_gpus} GPUs are
+                hardware-qualified, while{" "}
+                {status.data.fleet.standard_package_rentable_gpus} concurrent
+                standard GPU packages can currently be guaranteed after
+                infrastructure reserves.{" "}
+                {status.data.fleet.standard_package_capacity_shortfall} GPUs
+                remain unadvertised until host CPU or memory capacity is
+                expanded.
+              </Notice>
+            )}
             <div className="status-grid">
               <StatusItem
                 name="Scheduler and control plane"
@@ -911,7 +951,7 @@ export function StatusPage() {
             <Card className="status-capacity">
               <h2>Current capacity</h2>
               <div className="status-numbers">
-                <div><strong>{status.data.fleet.hardware_qualified_gpus}</strong><span>hardware-qualified</span></div>
+                <div><strong>{status.data.fleet.standard_package_rentable_gpus}</strong><span>standard-package rentable</span></div>
                 <div><strong>{status.data.fleet.currently_available_gpus}</strong><span>currently available</span></div>
                 <div><strong>{status.data.fleet.reserved_or_rented_gpus}</strong><span>reserved or rented</span></div>
                 <div><strong>{status.data.fleet.internal_only_gpus}</strong><span>internal-only</span></div>

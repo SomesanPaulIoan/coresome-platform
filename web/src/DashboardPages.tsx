@@ -314,6 +314,13 @@ function BillingPanel() {
           <Notice tone="warning" title="Test data only">
             {billing.data.notice}
           </Notice>
+          <Notice tone="info" title="Stopped-instance reservation policy">
+            Stopping pauses the workload, but the GPU package, included
+            resources, local SSD, and SSH port remain reserved. For new
+            rentals, the GPU rent and any additional SSD continue to accrue
+            until permanent termination. Legacy snapshots retain their
+            original terms.
+          </Notice>
           <div className="stat-grid three">
             <Stat
               label="Available balance"
@@ -368,6 +375,7 @@ function BillingPanel() {
                 <thead>
                   <tr>
                     <th>Instance</th>
+                    <th>Charge type</th>
                     <th>Started</th>
                     <th>Duration</th>
                     <th>GPU seconds</th>
@@ -379,6 +387,23 @@ function BillingPanel() {
                   {billing.data.usage.map((usage) => (
                     <tr key={usage.id}>
                       <td><strong>{usage.deployment_name}</strong></td>
+                      <td>
+                        <Badge
+                          tone={
+                            usage.charge_kind === "STORAGE"
+                              ? "violet"
+                              : usage.charge_kind === "STOPPED_RESERVATION"
+                                ? "amber"
+                                : "blue"
+                          }
+                        >
+                          {usage.charge_kind === "COMPUTE_RUNNING"
+                            ? "GPU rental + package"
+                            : usage.charge_kind === "STOPPED_RESERVATION"
+                              ? "Stopped GPU reservation"
+                              : "Additional SSD"}
+                        </Badge>
+                      </td>
                       <td>{formatDate(usage.started_at)}</td>
                       <td>{formatDuration(usage.billable_seconds)}</td>
                       <td>{usage.gpu_seconds.toFixed(2)}</td>

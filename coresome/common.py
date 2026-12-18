@@ -129,7 +129,16 @@ def validate_env(env: Any) -> dict[str, str]:
     for key, value in env.items():
         if not isinstance(key, str) or not ENV_KEY_RE.fullmatch(key):
             raise ValueError(f"invalid environment variable name: {key!r}")
-        if key.startswith("CORESOME_AGENT") or key == "NVIDIA_VISIBLE_DEVICES":
+        if (
+            key.startswith("CORESOME_AGENT")
+            or key.startswith("CORESOME_SSH_")
+            or key in {
+                "NVIDIA_VISIBLE_DEVICES",
+                "LD_PRELOAD",
+                "LD_LIBRARY_PATH",
+                "LD_AUDIT",
+            }
+        ):
             raise ValueError(f"environment variable is reserved: {key}")
         if not isinstance(value, (str, int, float, bool)):
             raise ValueError(f"environment variable {key} must be scalar")

@@ -290,6 +290,34 @@ async function api(page, method, endpoint, body, idempotencyKey) {
   throw lastError;
 }
 
+async function pricingQuote(
+  page,
+  { offerId, templateId, gpuCount, storageGb }
+) {
+  const params = new URLSearchParams({
+    offer_id: offerId,
+    template_id: templateId,
+    gpu_count: String(gpuCount),
+    storage_gb: String(storageGb)
+  });
+  const response = await api(
+    page,
+    "GET",
+    `/api/v1/public/pricing/quote?${params}`
+  );
+  assert.equal(response.status, 200, JSON.stringify(response.json));
+  return response.json;
+}
+
+function withQuote(body, quote) {
+  return {
+    ...body,
+    expected_pricing_version: quote.pricing_version,
+    expected_policy_version: quote.policy_version,
+    expected_hourly_usd: quote.totals.per_hour_usd
+  };
+}
+
 async function login(email, password, viewport = { width: 1440, height: 1000 }) {
   const context = await browser.newContext({ viewport });
   const page = await context.newPage();
@@ -415,8 +443,6 @@ async function deployThroughUi(
     gpuCount,
     templateName,
     name,
-    vcpus,
-    memoryGb,
     storageGb,
     env = ""
   }
@@ -439,7 +465,7 @@ async function deployThroughUi(
   const resourcesReady = await waitUntil(
     "scheduler resource controls",
     async () => {
-      if (await page.locator('[aria-label="vCPU value"]').isVisible()) {
+      if (await page.locator(".included-package-grid").isVisible()) {
         return true;
       }
       const retry = page.getByRole("button", { name: "Try again" });
@@ -452,10 +478,8 @@ async function deployThroughUi(
     500
   );
   assert.equal(resourcesReady, true);
-  await page.locator('[aria-label="vCPU value"]').fill(String(vcpus));
-  await page.locator('[aria-label="System RAM value"]').fill(String(memoryGb));
   await page
-    .locator('[aria-label="Local encrypted SSD value"]')
+    .locator('[aria-label="Total local encrypted SSD value"]')
     .fill(String(storageGb));
   await page.getByRole("button", { name: "Continue" }).click();
   await page.locator("#instance-name").fill(name);
@@ -511,6 +535,131 @@ function sshToInstance(host, port, keyPath, remoteCommand, input) {
     `Instance SSH failed (${result.status}): ${result.stderr.slice(0, 500)}`
   );
   return result.stdout;
+}
+
+function instanceSshOptions(port, keyPath) {
+  return [
+    "-P",
+    String(port),
+    "-i",
+    keyPath,
+    "-o",
+    "IdentitiesOnly=yes",
+    "-o",
+    "BatchMode=yes",
+    "-o",
+    "StrictHostKeyChecking=no",
+    "-o",
+    "UserKnownHostsFile=/dev/null",
+    "-o",
+    "LogLevel=ERROR"
+  ];
+}
+
+function interactiveSsh(host, port, keyPath) {
+  const result = spawnSync(
+    "ssh",
+    [
+      "-tt",
+      "-p",
+      String(port),
+      "-i",
+      keyPath,
+      "-o",
+      "IdentitiesOnly=yes",
+      "-o",
+      "BatchMode=yes",
+      "-o",
+      "StrictHostKeyChecking=no",
+      "-o",
+      "UserKnownHostsFile=/dev/null",
+      "-o",
+      "LogLevel=ERROR",
+      `root@${host}`
+    ],
+    {
+      input: "printf 'PTY_SESSION_OK'; tty; exit\n",
+      encoding: "utf8",
+      timeout: 30_000
+    }
+  );
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /PTY_SESSION_OK/);
+  assert.match(result.stdout, /\/dev\/pts\//);
+}
+
+function copyWithScp(host, port, keyPath, localPath, remotePath) {
+  const result = spawnSync(
+    "scp",
+    [
+      "-P",
+      String(port),
+      "-i",
+      keyPath,
+      "-o",
+      "IdentitiesOnly=yes",
+      "-o",
+      "BatchMode=yes",
+      "-o",
+      "StrictHostKeyChecking=no",
+      "-o",
+      "UserKnownHostsFile=/dev/null",
+      "-o",
+      "LogLevel=ERROR",
+      localPath,
+      `root@${host}:${remotePath}`
+    ],
+    { encoding: "utf8", timeout: 30_000 }
+  );
+  assert.equal(result.status, 0, result.stderr);
+}
+
+function copyWithSftp(host, port, keyPath, batchPath) {
+  const result = spawnSync(
+    "sftp",
+    [
+      ...instanceSshOptions(port, keyPath),
+      "-b",
+      batchPath,
+      `root@${host}`
+    ],
+    { encoding: "utf8", timeout: 30_000 }
+  );
+  assert.equal(result.status, 0, result.stderr);
+}
+
+function assertForwardingDenied(host, port, keyPath) {
+  const result = spawnSync(
+    "ssh",
+    [
+      "-N",
+      "-p",
+      String(port),
+      "-i",
+      keyPath,
+      "-o",
+      "ExitOnForwardFailure=yes",
+      "-o",
+      "IdentitiesOnly=yes",
+      "-o",
+      "BatchMode=yes",
+      "-o",
+      "StrictHostKeyChecking=no",
+      "-o",
+      "UserKnownHostsFile=/dev/null",
+      "-o",
+      "LogLevel=ERROR",
+      "-R",
+      "22990:127.0.0.1:22",
+      `root@${host}`
+    ],
+    { encoding: "utf8", timeout: 10_000 }
+  );
+  assert.notEqual(result.status, 0);
+  assert.match(
+    `${result.stdout}${result.stderr}`,
+    /remote port forwarding failed|administratively prohibited|forwarding/i
+  );
 }
 
 async function waitMiningRestored(targetNames, expectedCount = 5) {
@@ -641,33 +790,52 @@ try {
     offer_id: rig2Offer.id,
     template_id: "pytorch-cuda",
     gpu_count: 1,
-    vcpus: 4,
-    memory_mb: 8192,
     storage_gb: 20,
     ssh_key_id: (
       await api(zeroBalanceAccount.page, "GET", "/api/v1/account/ssh-keys")
     ).json.ssh_keys[0].id
   };
-  const invalidVcpu = await directDeploy(zeroBalanceAccount.page, {
+  const invalidStorage = await directDeploy(zeroBalanceAccount.page, {
     ...baseBody,
-    vcpus: 999
+    gpu_count: 2,
+    storage_gb: 20,
+    expected_pricing_version: 1,
+    expected_policy_version: 1,
+    expected_hourly_usd: 0
   });
-  assert.equal(invalidVcpu.status, 400);
+  assert.equal(invalidStorage.status, 400);
+  assert.equal(invalidStorage.json.error, "INVALID_STORAGE");
   const unavailableTemplate = await directDeploy(zeroBalanceAccount.page, {
     ...baseBody,
-    template_id: "comfyui"
+    template_id: "comfyui",
+    expected_pricing_version: 1,
+    expected_policy_version: 1,
+    expected_hourly_usd: 0
   });
   assert.equal(unavailableTemplate.status, 409);
   assert.equal(unavailableTemplate.json.error, "TEMPLATE_UNAVAILABLE");
-  const excessiveResources = await directDeploy(zeroBalanceAccount.page, {
-    ...baseBody,
-    memory_mb: 900_000
+  const excessiveQuote = await pricingQuote(zeroBalanceAccount.page, {
+    offerId: rig2Offer.id,
+    templateId: "pytorch-cuda",
+    gpuCount: 1,
+    storageGb: 8000
   });
+  const excessiveResources = await directDeploy(zeroBalanceAccount.page, withQuote({
+    ...baseBody,
+    storage_gb: 8000
+  }, excessiveQuote));
   assert.equal(excessiveResources.status, 409);
   assert.equal(excessiveResources.json.error, "RESOURCE_LIMIT_CHANGED");
-  const insufficientBalance = await directDeploy(zeroBalanceAccount.page, {
-    ...baseBody
+  const insufficientQuote = await pricingQuote(zeroBalanceAccount.page, {
+    offerId: rig2Offer.id,
+    templateId: "pytorch-cuda",
+    gpuCount: 1,
+    storageGb: 20
   });
+  const insufficientBalance = await directDeploy(
+    zeroBalanceAccount.page,
+    withQuote(baseBody, insufficientQuote)
+  );
   assert.equal(insufficientBalance.status, 402);
   assert.equal(
     insufficientBalance.json.error,
@@ -689,34 +857,42 @@ try {
   const customerBKeyId = (
     await api(customerB.page, "GET", "/api/v1/account/ssh-keys")
   ).json.ssh_keys[0].id;
+  const concurrentQuoteA = await pricingQuote(customerA.page, {
+    offerId: rig2Offer.id,
+    templateId: "pytorch-cuda",
+    gpuCount: 3,
+    storageGb: 60
+  });
+  const concurrentQuoteB = await pricingQuote(customerB.page, {
+    offerId: rig2Offer.id,
+    templateId: "pytorch-cuda",
+    gpuCount: 2,
+    storageGb: 40
+  });
   const [concurrentA, concurrentB] = await Promise.all([
     api(
       customerA.page,
       "POST",
       "/api/v1/instances",
-      {
+      withQuote({
         ...common,
         name: `scenario-c-a-${runId}`,
         gpu_count: 3,
-        vcpus: 8,
-        memory_mb: 16_384,
         storage_gb: 60
-      },
+      }, concurrentQuoteA),
       concurrentKeyA
     ),
     api(
       customerB.page,
       "POST",
       "/api/v1/instances",
-      {
+      withQuote({
         ...common,
         ssh_key_id: customerBKeyId,
         name: `scenario-c-b-${runId}`,
         gpu_count: 2,
-        vcpus: 8,
-        memory_mb: 16_384,
         storage_gb: 40
-      },
+      }, concurrentQuoteB),
       concurrentKeyB
     )
   ]);
@@ -776,16 +952,20 @@ try {
   progress("Scenario C passed");
 
   progress("Scenario E: duplicate submission returns one deployment");
-  const duplicateBody = {
+  const duplicateQuote = await pricingQuote(customerA.page, {
+    offerId: rig2Offer.id,
+    templateId: "pytorch-cuda",
+    gpuCount: 1,
+    storageGb: 20
+  });
+  const duplicateBody = withQuote({
     name: `scenario-e-duplicate-${runId}`,
     offer_id: rig2Offer.id,
     template_id: "pytorch-cuda",
     gpu_count: 1,
-    vcpus: 4,
-    memory_mb: 8192,
     storage_gb: 20,
     ssh_key_id: common.ssh_key_id
-  };
+  }, duplicateQuote);
   const duplicateKey = crypto.randomUUID();
   const [duplicateOne, duplicateTwo] = await Promise.all([
     api(
@@ -827,13 +1007,17 @@ try {
   progress("Scenario A + D: deploy one GPU through the browser, validate CUDA and storage");
   const minersBeforeA = rig2Miners();
   const scenarioAName = `scenario-a-${runId}`;
+  const expectedQuoteA = await pricingQuote(customerA.page, {
+    offerId: rig2Offer.id,
+    templateId: "pytorch-cuda",
+    gpuCount: 1,
+    storageGb: 20
+  });
   const scenarioA = await deployThroughUi(customerA.page, {
     offer: rig2Offer,
     gpuCount: 1,
     templateName: "PyTorch + CUDA",
     name: scenarioAName,
-    vcpus: 4,
-    memoryGb: 8,
     storageGb: 20,
     env: "PHASE2B_TEST=scenario-a"
   });
@@ -844,6 +1028,15 @@ try {
     ["READY"],
     240_000
   );
+  assert.equal(readyA.pricing.quote_id, expectedQuoteA.quote_id);
+  assert.equal(
+    readyA.hourly_estimate_usd,
+    expectedQuoteA.totals.per_hour_usd
+  );
+  assert.equal(readyA.pricing.configuration.vcpus, 8);
+  assert.equal(readyA.pricing.configuration.memory_mb, 16384);
+  assert.equal(readyA.pricing.configuration.included_storage_gib, 20);
+  assert.equal(readyA.pricing.configuration.additional_storage_gib, 0);
   report.scenarios.scenario_a = {
     provisioning_seconds: (Date.now() - scenarioA.started) / 1000
   };
@@ -858,14 +1051,20 @@ try {
 
   const sshA = readyA.ssh;
   assert.ok(sshA);
+  interactiveSsh(sshA.host, sshA.port, customerAKey);
   const torchA = sshToInstance(
     sshA.host,
     sshA.port,
     customerAKey,
     "python3 -",
     `
+import os
 import torch
 print("devices=" + str(torch.cuda.device_count()))
+print("phase2b_env=" + os.environ.get("PHASE2B_TEST", ""))
+for line in open("/proc/self/status"):
+    if line.startswith("CapEff:"):
+        print("capeff=" + line.split()[1])
 x = torch.randn(1024, 1024, device="cuda")
 y = x @ x
 torch.cuda.synchronize()
@@ -873,7 +1072,52 @@ print("matmul_ok=" + str(float(y.sum().item())))
 `
   );
   assert.match(torchA, /devices=1/);
+  assert.match(torchA, /phase2b_env=scenario-a/);
+  const capEffMatch = torchA.match(/capeff=([0-9a-f]+)/i);
+  assert.ok(capEffMatch);
+  assert.equal(
+    (BigInt(`0x${capEffMatch[1]}`) & (1n << 29n)) === 0n,
+    true,
+    "customer session must not retain CAP_AUDIT_WRITE"
+  );
   assert.match(torchA, /matmul_ok=/);
+
+  const scpSource = path.join(temporary, "phase2b-scp.txt");
+  const sftpSource = path.join(temporary, "phase2b-sftp.txt");
+  const sftpBatch = path.join(temporary, "phase2b-sftp.batch");
+  fs.writeFileSync(scpSource, "scp-upload-ok\n");
+  fs.writeFileSync(sftpSource, "sftp-upload-ok\n");
+  copyWithScp(
+    sshA.host,
+    sshA.port,
+    customerAKey,
+    scpSource,
+    "/workspace/phase2b-scp.txt"
+  );
+  assert.equal(
+    sshToInstance(
+      sshA.host,
+      sshA.port,
+      customerAKey,
+      "cat /workspace/phase2b-scp.txt"
+    ).trim(),
+    "scp-upload-ok"
+  );
+  fs.writeFileSync(
+    sftpBatch,
+    `put ${sftpSource} /workspace/phase2b-sftp.txt\n`
+  );
+  copyWithSftp(sshA.host, sshA.port, customerAKey, sftpBatch);
+  assert.equal(
+    sshToInstance(
+      sshA.host,
+      sshA.port,
+      customerAKey,
+      "cat /workspace/phase2b-sftp.txt"
+    ).trim(),
+    "sftp-upload-ok"
+  );
+  assertForwardingDenied(sshA.host, sshA.port, customerAKey);
 
   const persistenceToken = crypto.randomBytes(24).toString("hex");
   sshToInstance(
@@ -1028,13 +1272,17 @@ print("matmul_ok=" + str(float(y.sum().item())))
   const minersBeforeB = rig2Miners();
   assert.equal(minersBeforeB.size, 5);
   const scenarioBName = `scenario-b-${runId}`;
+  const expectedQuoteB = await pricingQuote(customerA.page, {
+    offerId: rig2Offer.id,
+    templateId: "pytorch-cuda",
+    gpuCount: 4,
+    storageGb: 120
+  });
   const scenarioB = await deployThroughUi(customerA.page, {
     offer: rig2Offer,
     gpuCount: 4,
     templateName: "PyTorch + CUDA",
     name: scenarioBName,
-    vcpus: 16,
-    memoryGb: 64,
     storageGb: 120,
     env: "PHASE2B_TEST=scenario-b"
   });
@@ -1044,6 +1292,15 @@ print("matmul_ok=" + str(float(y.sum().item())))
     ["READY"],
     240_000
   );
+  assert.equal(readyB.pricing.quote_id, expectedQuoteB.quote_id);
+  assert.equal(
+    readyB.hourly_estimate_usd,
+    expectedQuoteB.totals.per_hour_usd
+  );
+  assert.equal(readyB.pricing.configuration.vcpus, 32);
+  assert.equal(readyB.pricing.configuration.memory_gib, 96);
+  assert.equal(readyB.pricing.configuration.included_storage_gib, 80);
+  assert.equal(readyB.pricing.configuration.additional_storage_gib, 40);
   const mappingB = controlLookupByName(scenarioBName);
   assert.equal(mappingB.host_id, "rig2");
   assert.equal(mappingB.gpu_uuids.length, 4);
@@ -1064,6 +1321,7 @@ print("matmul_ok=" + str(float(y.sum().item())))
 
   const sshB = readyB.ssh;
   assert.ok(sshB);
+  interactiveSsh(sshB.host, sshB.port, customerAKey);
   const visibleUuids = sshToInstance(
     sshB.host,
     sshB.port,
@@ -1082,9 +1340,11 @@ print("matmul_ok=" + str(float(y.sum().item())))
     customerAKey,
     "python3 -",
     `
+import os
 import torch
 count=torch.cuda.device_count()
 print("devices="+str(count))
+print("phase2b_env="+os.environ.get("PHASE2B_TEST", ""))
 for index in range(count):
     x=torch.randn(1024,1024,device="cuda:"+str(index))
     y=x@x
@@ -1093,6 +1353,7 @@ for index in range(count):
 `
   );
   assert.match(multiGpu, /devices=4/);
+  assert.match(multiGpu, /phase2b_env=scenario-b/);
   for (let index = 0; index < 4; index += 1) {
     assert.match(multiGpu, new RegExp(`device_ok_${index}`));
   }

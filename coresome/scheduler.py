@@ -141,6 +141,9 @@ class Scheduler:
                     )
 
                 placement = self._select_placement(connection, request)
+                self._validate_customer_standard_package(
+                    connection, request, placement
+                )
                 now = utc_now()
                 reservation_timeout = float(
                     self.config.get("reservation_timeout_s", 300)
@@ -350,9 +353,13 @@ class Scheduler:
         )
 
     def _remaining_qualified_gpus(
-        self, connection: sqlite3.Connection, host_id: str
+        self,
+        connection: sqlite3.Connection,
+        host_id: str,
+        *,
+        enforce_standard_package: bool = True,
     ) -> int:
-        row = connection.execute(
+        eligible = int(connection.execute(
             """
             SELECT COUNT(*) AS count
             FROM gpus g
@@ -377,8 +384,98 @@ class Scheduler:
               )
             """,
             (host_id,),
+        ).fetchone()["count"] or 0)
+        policy = self._standard_policy(connection)
+        if policy is None or not enforce_standard_package:
+            return eligible
+        capacity = self._standard_host_capacity(
+            connection, host_id, policy
+        )
+        claimed = int(connection.execute(
+            """
+            SELECT COUNT(*)
+            FROM gpu_claims c
+            JOIN gpus g ON g.gpu_uuid = c.gpu_uuid
+            WHERE g.host_id = ?
+            """,
+            (host_id,),
+        ).fetchone()[0] or 0)
+        return min(eligible, max(0, capacity - claimed))
+
+    @staticmethod
+    def _standard_policy(
+        connection: sqlite3.Connection,
+    ) -> sqlite3.Row | None:
+        try:
+            return connection.execute(
+                "SELECT * FROM standard_package_policy WHERE id = 1"
+            ).fetchone()
+        except sqlite3.OperationalError:
+            return None
+
+    @staticmethod
+    def _nominal_vram_gib(vram_mb: int) -> int:
+        return max(1, int((max(0, vram_mb) + 512) // 1024))
+
+    def _standard_host_capacity(
+        self,
+        connection: sqlite3.Connection,
+        host_id: str,
+        policy: sqlite3.Row,
+    ) -> int:
+        host = connection.execute(
+            """
+            SELECT usable_vcpus, usable_memory_mb,
+                   storage_uncommitted_bytes, disk_free_gb
+            FROM hosts WHERE host_id = ?
+            """,
+            (host_id,),
         ).fetchone()
-        return int(row["count"] or 0)
+        if host is None:
+            return 0
+        gpus = connection.execute(
+            """
+            SELECT vram_mb, gpu_uuid
+            FROM gpus
+            WHERE host_id = ?
+              AND commercial_qualified = 1
+              AND health_status IN ('ok', 'warning', 'unknown')
+            ORDER BY vram_mb ASC, gpu_uuid ASC
+            """,
+            (host_id,),
+        ).fetchall()
+        usable_cpu = int(host["usable_vcpus"] or 0)
+        usable_memory = int(host["usable_memory_mb"] or 0)
+        usable_storage = int(host["storage_uncommitted_bytes"] or 0)
+        if usable_storage == 0:
+            usable_storage = int(float(host["disk_free_gb"] or 0) * 1024**3)
+        vcpus_per_gpu = int(policy["vcpus_per_gpu"])
+        ram_ratio = float(policy["ram_ratio_to_nominal_vram"])
+        storage_per_gpu = int(
+            policy["included_storage_gib_per_gpu"]
+        ) * 1024**3
+        count = 0
+        cpu_cost = 0
+        memory_cost = 0
+        storage_cost = 0
+        for gpu in gpus:
+            ram_gib = int(
+                math.ceil(
+                    self._nominal_vram_gib(int(gpu["vram_mb"] or 0))
+                    * ram_ratio
+                )
+            )
+            if (
+                cpu_cost + vcpus_per_gpu > usable_cpu
+                or memory_cost + ram_gib * 1024 > usable_memory
+                or storage_cost + storage_per_gpu > usable_storage
+            ):
+                continue
+            count += 1
+            cpu_cost += vcpus_per_gpu
+            memory_cost += ram_gib * 1024
+            storage_cost += storage_per_gpu
+        return count
 
     def _host_fits(
         self,
@@ -398,7 +495,11 @@ class Scheduler:
         unmaterialized_reserved = max(0, used_disk - agent_reserved)
         free_storage = max(0, uncommitted - unmaterialized_reserved)
         remaining_gpus = self._remaining_qualified_gpus(
-            connection, host["host_id"]
+            connection,
+            host["host_id"],
+            enforce_standard_package=str(request.get("owner") or "").startswith(
+                "customer:"
+            ),
         )
         requested_gpus = int(request["gpu_count"])
         if requested_gpus > remaining_gpus:
@@ -646,6 +747,48 @@ class Scheduler:
         if row is None:
             raise SchedulingError(f"unknown host: {host_id}")
         return row
+
+    def _validate_customer_standard_package(
+        self,
+        connection: sqlite3.Connection,
+        request: dict[str, Any],
+        placement: Placement,
+    ) -> None:
+        if not str(request.get("owner") or "").startswith("customer:"):
+            return
+        policy = self._standard_policy(connection)
+        if policy is None:
+            return
+        gpu_count = int(request["gpu_count"])
+        expected_vcpus = gpu_count * int(policy["vcpus_per_gpu"])
+        if int(request["vcpus"]) != expected_vcpus:
+            raise SchedulingError(
+                f"customer standard package requires {expected_vcpus} vCPU"
+            )
+        placeholders = ",".join("?" for _ in placement.gpu_uuids)
+        rows = connection.execute(
+            f"SELECT vram_mb FROM gpus WHERE gpu_uuid IN ({placeholders})",
+            placement.gpu_uuids,
+        ).fetchall()
+        ratio = float(policy["ram_ratio_to_nominal_vram"])
+        expected_memory = 0
+        for row in rows:
+            nominal = self._nominal_vram_gib(int(row["vram_mb"] or 0))
+            expected_memory += int(math.ceil(nominal * ratio)) * 1024
+        if int(request["memory_mb"]) != expected_memory:
+            raise SchedulingError(
+                f"customer standard package requires {expected_memory} MiB RAM"
+            )
+        included_storage = (
+            gpu_count
+            * int(policy["included_storage_gib_per_gpu"])
+            * 1024**3
+        )
+        if int(request["storage_bytes"]) < included_storage:
+            raise SchedulingError(
+                "customer standard package includes at least "
+                f"{gpu_count * int(policy['included_storage_gib_per_gpu'])} GiB storage"
+            )
 
     def _enqueue(
         self,

@@ -1,0 +1,525 @@
+from __future__ import annotations
+
+import hashlib
+import json
+from decimal import Decimal, ROUND_HALF_UP
+from typing import Any
+
+
+PRICING_ENGINE_VERSION = 3
+HOURS_PER_DAY = Decimal("24")
+DAYS_PER_MONTH = Decimal("30")
+HOURS_PER_MONTH = HOURS_PER_DAY * DAYS_PER_MONTH
+MINUTES_PER_HOUR = Decimal("60")
+USD_QUANTUM = Decimal("0.00000001")
+GIB = Decimal("1024")
+
+
+def _decimal(value: Any) -> Decimal:
+    return Decimal(str(value))
+
+
+def _usd(value: Decimal) -> float:
+    return float(value.quantize(USD_QUANTUM, rounding=ROUND_HALF_UP))
+
+
+def nominal_vram_gib(vram_mb: int) -> int:
+    """Map measured GPU VRAM to the marketed nominal GiB capacity."""
+    return max(1, int(_decimal(vram_mb) / GIB + Decimal("0.5")))
+
+
+def snapshot_from_pricing_row(
+    row: Any,
+    policy_row: Any,
+    *,
+    now: float,
+    nominal_vram_mb: int,
+):
+    gpu_hour = _decimal(row["gpu_hour_usd"])
+    additional_storage_month = _decimal(
+        policy_row["additional_storage_gib_month_usd"]
+    )
+    nominal_vram = nominal_vram_gib(nominal_vram_mb)
+    vcpus_per_gpu = int(policy_row["vcpus_per_gpu"])
+    ram_gib_per_gpu = int(
+        (_decimal(nominal_vram) * _decimal(policy_row["ram_ratio_to_nominal_vram"]))
+        .quantize(Decimal("1"), rounding=ROUND_HALF_UP)
+    )
+    included_storage = int(policy_row["included_storage_gib_per_gpu"])
+    return {
+        "engine_version": PRICING_ENGINE_VERSION,
+        "pricing_version": int(row["pricing_version"]),
+        "policy_version": int(policy_row["policy_version"]),
+        "model": str(row["model"]),
+        "currency": "USD",
+        "snapshot_at": now,
+        "test_pricing": True,
+        "units": {
+            "gpu": "GPU-hour",
+            "vcpu": "vCPU",
+            "memory": "GiB",
+            "storage": "GiB",
+            "additional_storage": "GiB-month",
+            "hours_per_day": 24,
+            "days_per_month": 30,
+            "hours_per_month": 720,
+        },
+        "rates": {
+            "gpu_hour_usd": _usd(gpu_hour),
+            "additional_storage_gib_month_usd": _usd(
+                additional_storage_month
+            ),
+        },
+        "standard_package": {
+            "vcpus_per_gpu": vcpus_per_gpu,
+            "nominal_vram_gib_per_gpu": nominal_vram,
+            "ram_ratio_to_nominal_vram": float(
+                policy_row["ram_ratio_to_nominal_vram"]
+            ),
+            "ram_gib_per_gpu": ram_gib_per_gpu,
+            "included_storage_gib_per_gpu": included_storage,
+        },
+        "policy": {
+            "provisioning_charged": False,
+            "gpu_rental_includes_standard_package": True,
+            "cpu_ram_included_in_gpu_price": True,
+            "included_storage_in_gpu_price": True,
+            "additional_storage_billed_while_reserved": True,
+            "gpu_rental_charged_while_stopped": True,
+            "stopped_policy": (
+                "The GPU package and any additional SSD remain reserved and "
+                "continue to accrue their configured reservation charges while "
+                "stopped, until permanent termination."
+            ),
+        },
+    }
+
+
+def normalize_snapshot(raw: dict[str, Any]) -> dict[str, Any]:
+    """Interpret v3 snapshots and preserve grandfathered v1 rental terms."""
+    if int(raw.get("engine_version") or 1) >= PRICING_ENGINE_VERSION:
+        return raw
+    gpu_hour = _decimal(raw.get("gpu_hour_usd", 0))
+    vcpu_hour = _decimal(raw.get("vcpu_hour_usd", 0))
+    memory_hour = _decimal(
+        raw.get("memory_gib_hour_usd", raw.get("memory_gb_hour_usd", 0))
+    )
+    storage_hour = _decimal(raw.get("storage_gb_hour_usd", 0))
+    return {
+        "engine_version": 1,
+        "pricing_version": 0,
+        "policy_version": 0,
+        "model": str(raw.get("model") or ""),
+        "currency": "USD",
+        "snapshot_at": raw.get("snapshot_at"),
+        "test_pricing": True,
+        "legacy_snapshot": True,
+        "units": {
+            "gpu": "GPU-hour",
+            "vcpu": "vCPU-hour",
+            "memory": "GiB-hour",
+            "storage": "GiB-hour",
+            "hours_per_day": 24,
+            "days_per_month": 30,
+            "hours_per_month": 720,
+        },
+        "rates": {
+            "gpu_hour_usd": _usd(gpu_hour),
+            "vcpu_hour_usd": _usd(vcpu_hour),
+            "memory_gib_hour_usd": _usd(memory_hour),
+            "storage_gib_hour_usd": _usd(storage_hour),
+        },
+        "standard_package": {},
+        "policy": {
+            "provisioning_charged": False,
+            "gpu_rental_includes_standard_package": False,
+            "cpu_ram_included_in_gpu_price": False,
+            "included_storage_in_gpu_price": False,
+            "additional_storage_billed_while_reserved": False,
+            "gpu_rental_charged_while_stopped": False,
+            "stopped_policy": (
+                "Legacy rental terms: stopped reservations do not accrue "
+                "charges; start resumes the original hourly rates."
+            ),
+        },
+    }
+
+
+def public_rate_card(row: Any, policy_row: Any) -> dict[str, Any]:
+    snapshot = snapshot_from_pricing_row(
+        row,
+        policy_row,
+        now=0.0,
+        nominal_vram_mb=0,
+    )
+    package = snapshot["standard_package"]
+    return {
+        "model": snapshot["model"],
+        "pricing_version": snapshot["pricing_version"],
+        "policy_version": snapshot["policy_version"],
+        "pricing_engine_version": snapshot["engine_version"],
+        "gpu_hour_usd": snapshot["rates"]["gpu_hour_usd"],
+        "additional_storage_gib_month_usd": snapshot["rates"][
+            "additional_storage_gib_month_usd"
+        ],
+        "standard_package": {
+            "vcpus_per_gpu": package["vcpus_per_gpu"],
+            "ram_ratio_to_nominal_vram": package[
+                "ram_ratio_to_nominal_vram"
+            ],
+            "included_storage_gib_per_gpu": package[
+                "included_storage_gib_per_gpu"
+            ],
+        },
+        "currency": "USD",
+        "test_pricing": True,
+        "units": snapshot["units"],
+        "policy": snapshot["policy"],
+    }
+
+
+def _component(
+    *,
+    component_id: str,
+    label: str,
+    quantity: Decimal | int,
+    quantity_unit: str,
+    rate: Decimal,
+    rate_unit: str,
+    cost_per_hour: Decimal,
+    included: bool,
+) -> dict[str, Any]:
+    return {
+        "id": component_id,
+        "label": label,
+        "quantity": float(_decimal(quantity)),
+        "quantity_unit": quantity_unit,
+        "unit_rate_usd": _usd(rate),
+        "rate_unit": rate_unit,
+        "included": included,
+        "cost_per_minute_usd": _usd(cost_per_hour / MINUTES_PER_HOUR),
+        "cost_per_hour_usd": _usd(cost_per_hour),
+        "cost_per_24h_usd": _usd(cost_per_hour * HOURS_PER_DAY),
+        "cost_per_30d_usd": _usd(cost_per_hour * HOURS_PER_MONTH),
+        "stopped_cost_per_hour_usd": _usd(cost_per_hour),
+    }
+
+
+def standard_resources(
+    raw_snapshot: dict[str, Any],
+    *,
+    gpu_count: int,
+    total_storage_gib: int,
+) -> dict[str, int]:
+    snapshot = normalize_snapshot(raw_snapshot)
+    package = snapshot.get("standard_package") or {}
+    if not package:
+        raise ValueError("snapshot has no standard package policy")
+    vcpus = gpu_count * int(package["vcpus_per_gpu"])
+    memory_mb = gpu_count * int(package["ram_gib_per_gpu"]) * 1024
+    included_storage = (
+        gpu_count * int(package["included_storage_gib_per_gpu"])
+    )
+    if total_storage_gib < included_storage:
+        raise ValueError(
+            f"storage must include at least {included_storage} GiB"
+        )
+    return {
+        "vcpus": vcpus,
+        "memory_mb": memory_mb,
+        "included_storage_gib": included_storage,
+        "additional_storage_gib": total_storage_gib - included_storage,
+        "total_storage_gib": total_storage_gib,
+    }
+
+
+def legacy_quote_snapshot(
+    raw_snapshot: dict[str, Any],
+    *,
+    gpu_count: int,
+    vcpus: int,
+    memory_mb: int,
+    storage_gb: int,
+) -> dict[str, Any]:
+    snapshot = normalize_snapshot(raw_snapshot)
+    rates = snapshot["rates"]
+    gpu_hour = _decimal(rates["gpu_hour_usd"]) * gpu_count
+    memory_gib = _decimal(memory_mb) / GIB
+    components = [
+        _component(
+            component_id="gpu",
+            label="GPU rental",
+            quantity=gpu_count,
+            quantity_unit="GPU",
+            rate=_decimal(rates["gpu_hour_usd"]),
+            rate_unit="GPU-hour",
+            cost_per_hour=gpu_hour,
+            included=False,
+        ),
+        _component(
+            component_id="cpu",
+            label="CPU",
+            quantity=vcpus,
+            quantity_unit="vCPU",
+            rate=_decimal(rates["vcpu_hour_usd"]),
+            rate_unit="vCPU-hour",
+            cost_per_hour=_decimal(rates["vcpu_hour_usd"]) * vcpus,
+            included=False,
+        ),
+        _component(
+            component_id="memory",
+            label="System RAM",
+            quantity=memory_gib,
+            quantity_unit="GiB",
+            rate=_decimal(rates["memory_gib_hour_usd"]),
+            rate_unit="GiB-hour",
+            cost_per_hour=_decimal(rates["memory_gib_hour_usd"]) * memory_gib,
+            included=False,
+        ),
+        _component(
+            component_id="storage",
+            label="Local SSD",
+            quantity=storage_gb,
+            quantity_unit="GiB",
+            rate=_decimal(rates["storage_gib_hour_usd"]),
+            rate_unit="GiB-hour",
+            cost_per_hour=_decimal(rates["storage_gib_hour_usd"]) * storage_gb,
+            included=False,
+        ),
+    ]
+    total_hour = sum(
+        (_decimal(item["cost_per_hour_usd"]) for item in components),
+        Decimal("0"),
+    )
+    return {
+        "quote_id": "legacy" + hashlib.sha256(
+            json.dumps(raw_snapshot, sort_keys=True).encode("utf-8")
+        ).hexdigest()[:26],
+        "engine_version": 1,
+        "pricing_version": 0,
+        "policy_version": 0,
+        "model": snapshot["model"],
+        "currency": "USD",
+        "test_pricing": True,
+        "legacy_snapshot": True,
+        "configuration": {
+            "gpu_count": gpu_count,
+            "vcpus": vcpus,
+            "memory_mb": memory_mb,
+            "memory_gib": float(memory_gib),
+            "storage_gib": storage_gb,
+            "included_storage_gib": 0,
+            "additional_storage_gib": storage_gb,
+        },
+        "components": components,
+        "totals": {
+            "per_minute_usd": _usd(total_hour / MINUTES_PER_HOUR),
+            "per_hour_usd": _usd(total_hour),
+            "per_24h_usd": _usd(total_hour * HOURS_PER_DAY),
+            "per_30d_usd": _usd(total_hour * HOURS_PER_MONTH),
+        },
+        "stopped_totals": {
+            "per_minute_usd": 0.0,
+            "per_hour_usd": 0.0,
+            "per_24h_usd": 0.0,
+            "per_30d_usd": 0.0,
+        },
+        "units": snapshot["units"],
+        "standard_package": {},
+        "policy": snapshot["policy"],
+        "rates": rates,
+    }
+
+
+def quote_snapshot(
+    raw_snapshot: dict[str, Any],
+    *,
+    gpu_count: int,
+    storage_gb: int,
+) -> dict[str, Any]:
+    snapshot = normalize_snapshot(raw_snapshot)
+    if int(snapshot["engine_version"]) < PRICING_ENGINE_VERSION:
+        # Legacy snapshots are never quoted to new customers. This branch only
+        # protects callers displaying a grandfathered deployment.
+        raise ValueError("new quotes require a standard-package snapshot")
+    resources = standard_resources(
+        snapshot,
+        gpu_count=gpu_count,
+        total_storage_gib=storage_gb,
+    )
+    rates = snapshot["rates"]
+    gpu_rate = _decimal(rates["gpu_hour_usd"])
+    storage_month = _decimal(
+        rates["additional_storage_gib_month_usd"]
+    )
+    gpu_hour = gpu_rate * gpu_count
+    additional_storage_hour = (
+        storage_month
+        * resources["additional_storage_gib"]
+        / HOURS_PER_MONTH
+    )
+    total_hour = gpu_hour + additional_storage_hour
+
+    components = [
+        _component(
+            component_id="gpu",
+            label="GPU rental",
+            quantity=gpu_count,
+            quantity_unit="GPU",
+            rate=gpu_rate,
+            rate_unit="GPU-hour",
+            cost_per_hour=gpu_hour,
+            included=False,
+        ),
+        _component(
+            component_id="cpu",
+            label="CPU",
+            quantity=resources["vcpus"],
+            quantity_unit="vCPU",
+            rate=Decimal("0"),
+            rate_unit="included",
+            cost_per_hour=Decimal("0"),
+            included=True,
+        ),
+        _component(
+            component_id="memory",
+            label="System RAM",
+            quantity=resources["memory_mb"] // 1024,
+            quantity_unit="GiB",
+            rate=Decimal("0"),
+            rate_unit="included",
+            cost_per_hour=Decimal("0"),
+            included=True,
+        ),
+        _component(
+            component_id="included_storage",
+            label="Included SSD",
+            quantity=resources["included_storage_gib"],
+            quantity_unit="GiB",
+            rate=Decimal("0"),
+            rate_unit="included",
+            cost_per_hour=Decimal("0"),
+            included=True,
+        ),
+        _component(
+            component_id="additional_storage",
+            label="Additional SSD",
+            quantity=resources["additional_storage_gib"],
+            quantity_unit="GiB",
+            rate=storage_month,
+            rate_unit="GiB-month",
+            cost_per_hour=additional_storage_hour,
+            included=storage_month == 0,
+        ),
+    ]
+    canonical = json.dumps(
+        {
+            "engine_version": snapshot["engine_version"],
+            "pricing_version": snapshot["pricing_version"],
+            "policy_version": snapshot["policy_version"],
+            "rates": rates,
+            "standard_package": snapshot["standard_package"],
+            "gpu_count": gpu_count,
+            "storage_gb": storage_gb,
+        },
+        sort_keys=True,
+        separators=(",", ":"),
+    ).encode("utf-8")
+    return {
+        "quote_id": hashlib.sha256(canonical).hexdigest()[:32],
+        "engine_version": snapshot["engine_version"],
+        "pricing_version": snapshot["pricing_version"],
+        "policy_version": snapshot["policy_version"],
+        "model": snapshot["model"],
+        "currency": "USD",
+        "test_pricing": True,
+        "legacy_snapshot": False,
+        "configuration": {
+            "gpu_count": gpu_count,
+            "vcpus": resources["vcpus"],
+            "memory_mb": resources["memory_mb"],
+            "memory_gib": resources["memory_mb"] // 1024,
+            "storage_gib": storage_gb,
+            "included_storage_gib": resources["included_storage_gib"],
+            "additional_storage_gib": resources[
+                "additional_storage_gib"
+            ],
+        },
+        "components": components,
+        "totals": {
+            "per_minute_usd": _usd(total_hour / MINUTES_PER_HOUR),
+            "per_hour_usd": _usd(total_hour),
+            "per_24h_usd": _usd(total_hour * HOURS_PER_DAY),
+            "per_30d_usd": _usd(total_hour * HOURS_PER_MONTH),
+        },
+        "stopped_totals": {
+            "per_minute_usd": _usd(total_hour / MINUTES_PER_HOUR),
+            "per_hour_usd": _usd(total_hour),
+            "per_24h_usd": _usd(total_hour * HOURS_PER_DAY),
+            "per_30d_usd": _usd(total_hour * HOURS_PER_MONTH),
+        },
+        "units": snapshot["units"],
+        "standard_package": snapshot["standard_package"],
+        "policy": snapshot["policy"],
+        "rates": rates,
+    }
+
+
+def interval_cost(
+    raw_snapshot: dict[str, Any],
+    *,
+    charge_kind: str,
+    seconds: float,
+    gpu_seconds: float,
+    gpu_count: int,
+    vcpus: int,
+    memory_mb: int,
+    storage_gb: int,
+    additional_storage_gib: int | None = None,
+) -> float:
+    snapshot = normalize_snapshot(raw_snapshot)
+    rates = snapshot["rates"]
+    seconds_d = max(Decimal("0"), _decimal(seconds))
+    gpu_seconds_d = max(Decimal("0"), _decimal(gpu_seconds))
+    hours = seconds_d / Decimal("3600")
+    if snapshot["engine_version"] < PRICING_ENGINE_VERSION:
+        if charge_kind != "COMPUTE_RUNNING":
+            return 0.0
+        cost = (
+            gpu_seconds_d * _decimal(rates["gpu_hour_usd"]) / Decimal("3600")
+            + hours * vcpus * _decimal(rates["vcpu_hour_usd"])
+            + hours
+            * (_decimal(memory_mb) / GIB)
+            * _decimal(rates["memory_gib_hour_usd"])
+            + hours
+            * storage_gb
+            * _decimal(rates["storage_gib_hour_usd"])
+        )
+        return _usd(cost)
+    if additional_storage_gib is None:
+        package = snapshot["standard_package"]
+        additional_storage_gib = max(
+            0,
+            storage_gb
+            - gpu_count * int(package["included_storage_gib_per_gpu"]),
+        )
+    if charge_kind == "COMPUTE_RUNNING":
+        cost = (
+            gpu_seconds_d * _decimal(rates["gpu_hour_usd"]) / Decimal("3600")
+        )
+    elif charge_kind == "STOPPED_RESERVATION":
+        cost = (
+            hours
+            * gpu_count
+            * _decimal(rates["gpu_hour_usd"])
+        )
+    elif charge_kind == "STORAGE":
+        cost = (
+            seconds_d
+            * additional_storage_gib
+            * _decimal(rates["additional_storage_gib_month_usd"])
+            / (HOURS_PER_MONTH * Decimal("3600"))
+        )
+    else:
+        raise ValueError(f"unsupported charge kind: {charge_kind}")
+    return _usd(cost)

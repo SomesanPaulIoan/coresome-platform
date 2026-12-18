@@ -463,16 +463,23 @@ export function AdminPage({ user }: { user: User }) {
         )}
 
         {tab === "pricing" && (
-          <div className="pricing-admin-grid">
-            {data.pricing.map((price) => (
-              <PricingEditor
-                key={price.model}
-                price={price}
-                onSaved={overview.reload}
-                onError={setError}
-              />
-            ))}
-          </div>
+          <>
+            <StandardPolicyEditor
+              policy={data.standard_package_policy}
+              onSaved={overview.reload}
+              onError={setError}
+            />
+            <div className="pricing-admin-grid">
+              {data.pricing.map((price) => (
+                <PricingEditor
+                  key={price.model}
+                  price={price}
+                  onSaved={overview.reload}
+                  onError={setError}
+                />
+              ))}
+            </div>
+          </>
         )}
 
         {tab === "templates" && (
@@ -630,10 +637,7 @@ function PricingEditor({
   onError: (message: string) => void;
 }) {
   const [values, setValues] = useState({
-    gpu_hour_usd: price.gpu_hour_usd,
-    vcpu_hour_usd: price.vcpu_hour_usd,
-    memory_gb_hour_usd: price.memory_gb_hour_usd,
-    storage_gb_hour_usd: price.storage_gb_hour_usd
+    gpu_hour_usd: price.gpu_hour_usd
   });
   const [busy, setBusy] = useState(false);
   async function save(event: React.FormEvent) {
@@ -654,31 +658,164 @@ function PricingEditor({
   return (
     <Card className="pricing-editor">
       <h2>{price.model.replace("NVIDIA GeForce ", "")}</h2>
-      <Badge tone="amber">Simulated test pricing</Badge>
+      <Badge tone="amber">
+        Simulated test · version {price.pricing_version}
+      </Badge>
+      <p className="pricing-version-note">
+        Saving increments the pricing version. Existing rentals retain their
+        stored snapshot.
+      </p>
       <form onSubmit={save}>
-        {(
-          [
-            ["gpu_hour_usd", "GPU / hour"],
-            ["vcpu_hour_usd", "vCPU / hour"],
-            ["memory_gb_hour_usd", "RAM GiB / hour"],
-            ["storage_gb_hour_usd", "SSD GiB / hour"]
-          ] as const
-        ).map(([key, label]) => (
-          <Field key={key} label={label} htmlFor={`${price.model}-${key}`}>
-            <input
-              id={`${price.model}-${key}`}
-              type="number"
-              min="0"
-              max="100"
-              step="0.0001"
-              value={values[key]}
-              onChange={(event) =>
-                setValues({ ...values, [key]: Number(event.target.value) })
-              }
-            />
-          </Field>
-        ))}
+        <Field
+          label="GPU rent / GPU-hour (standard package included)"
+          htmlFor={`${price.model}-gpu-hour`}
+        >
+          <input
+            id={`${price.model}-gpu-hour`}
+            type="number"
+            min="0"
+            max="100"
+            step="0.0001"
+            value={values.gpu_hour_usd}
+            onChange={(event) =>
+              setValues({
+                gpu_hour_usd: Number(event.target.value)
+              })
+            }
+          />
+        </Field>
         <Button type="submit" disabled={busy}>{busy ? "Saving…" : "Save pricing"}</Button>
+      </form>
+    </Card>
+  );
+}
+
+function StandardPolicyEditor({
+  policy,
+  onSaved,
+  onError
+}: {
+  policy: AdminOverview["standard_package_policy"];
+  onSaved: () => void;
+  onError: (message: string) => void;
+}) {
+  const [values, setValues] = useState({
+    vcpus_per_gpu: policy.vcpus_per_gpu,
+    ram_ratio_to_nominal_vram: policy.ram_ratio_to_nominal_vram,
+    included_storage_gib_per_gpu: policy.included_storage_gib_per_gpu,
+    additional_storage_gib_month_usd:
+      policy.additional_storage_gib_month_usd
+  });
+  const [busy, setBusy] = useState(false);
+
+  async function save(event: React.FormEvent) {
+    event.preventDefault();
+    setBusy(true);
+    try {
+      await api("/api/v1/admin/standard-package-policy", {
+        method: "PUT",
+        body: values
+      });
+      onSaved();
+    } catch (caught) {
+      onError(
+        caught instanceof ApiError
+          ? caught.message
+          : "Standard package update failed."
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Card className="standard-policy-editor">
+      <div className="card-heading">
+        <div>
+          <h2>Standard GPU package policy</h2>
+          <p>
+            Version {policy.policy_version}. Changes update the scheduler
+            capacity rules atomically and apply only to new quotes and rentals.
+          </p>
+        </div>
+        <Badge tone="blue">Included in every GPU price</Badge>
+      </div>
+      <form onSubmit={save}>
+        <Field label="vCPU per rented GPU" htmlFor="policy-vcpus">
+          <input
+            id="policy-vcpus"
+            type="number"
+            min="1"
+            max="64"
+            step="1"
+            value={values.vcpus_per_gpu}
+            onChange={(event) =>
+              setValues({
+                ...values,
+                vcpus_per_gpu: Number(event.target.value)
+              })
+            }
+          />
+        </Field>
+        <Field
+          label="RAM multiplier of nominal VRAM"
+          htmlFor="policy-ram-ratio"
+          hint="Minimum 1.0×. For example 1.0 gives 16 GiB RAM for a 16 GiB GPU."
+        >
+          <input
+            id="policy-ram-ratio"
+            type="number"
+            min="1"
+            max="4"
+            step="0.1"
+            value={values.ram_ratio_to_nominal_vram}
+            onChange={(event) =>
+              setValues({
+                ...values,
+                ram_ratio_to_nominal_vram: Number(event.target.value)
+              })
+            }
+          />
+        </Field>
+        <Field label="Included SSD GiB per GPU" htmlFor="policy-storage">
+          <input
+            id="policy-storage"
+            type="number"
+            min="0"
+            max="1024"
+            step="1"
+            value={values.included_storage_gib_per_gpu}
+            onChange={(event) =>
+              setValues({
+                ...values,
+                included_storage_gib_per_gpu: Number(event.target.value)
+              })
+            }
+          />
+        </Field>
+        <Field
+          label="Additional SSD USD / GiB / 30-day month"
+          htmlFor="policy-additional-storage"
+          hint="Prorated over 720 hours and billed while reserved, including stop."
+        >
+          <input
+            id="policy-additional-storage"
+            type="number"
+            min="0"
+            max="100"
+            step="0.0001"
+            value={values.additional_storage_gib_month_usd}
+            onChange={(event) =>
+              setValues({
+                ...values,
+                additional_storage_gib_month_usd: Number(event.target.value)
+              })
+            }
+          />
+        </Field>
+        <Button type="submit" disabled={busy}>
+          {busy ? "Updating scheduler policy…" : "Save standard package policy"}
+        </Button>
       </form>
     </Card>
   );

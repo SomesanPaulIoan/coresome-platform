@@ -35,6 +35,7 @@ import { Link, useRouter } from "./router";
 import type {
   ConfigurationConstraints,
   OffersResponse,
+  PricingQuote,
   SshKey,
   Template,
   User
@@ -51,14 +52,20 @@ export function DeployPage({ user }: { user: User }) {
   const [templateId, setTemplateId] = useState("");
   const [name, setName] = useState("");
   const [sshKeyId, setSshKeyId] = useState("");
-  const [vcpus, setVcpus] = useState(4);
-  const [memoryMb, setMemoryMb] = useState(8192);
   const [storageGb, setStorageGb] = useState(20);
   const [envText, setEnvText] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [idempotencyKey, setIdempotencyKey] = useState(newIdempotencyKey);
   const [limitNotice, setLimitNotice] = useState("");
+  const [debouncedConfig, setDebouncedConfig] = useState({
+    gpuCount: 1,
+    storageGb: 20
+  });
+  const [priceChangeQuote, setPriceChangeQuote] =
+    useState<PricingQuote | null>(null);
+  const [priceChangedFrom, setPriceChangedFrom] = useState<number | null>(null);
+  const [priceConfirmed, setPriceConfirmed] = useState(false);
   const selectedOffer = offers.data?.offers.find((offer) => offer.id === offerId);
   const selectedTemplate = templates.data?.templates.find(
     (template) => template.id === templateId
@@ -68,6 +75,18 @@ export function DeployPage({ user }: { user: User }) {
       ? `/api/v1/public/configuration?offer_id=${encodeURIComponent(offerId)}&template_id=${encodeURIComponent(templateId)}&gpu_count=${gpuCount}`
       : null;
   const constraints = useApi<ConfigurationConstraints>(constraintPath);
+  const quotePath =
+    offerId && templateId
+      ? `/api/v1/public/pricing/quote?offer_id=${encodeURIComponent(offerId)}&template_id=${encodeURIComponent(templateId)}&gpu_count=${debouncedConfig.gpuCount}&storage_gb=${debouncedConfig.storageGb}`
+      : null;
+  const liveQuote = useApi<PricingQuote>(quotePath);
+  const quoteMatchesCurrent =
+    liveQuote.data?.offer_id === offerId &&
+    liveQuote.data?.template_id === templateId &&
+    liveQuote.data?.configuration.gpu_count === gpuCount &&
+    liveQuote.data?.configuration.storage_gib === storageGb;
+  const activeQuote =
+    priceChangeQuote ?? (quoteMatchesCurrent ? liveQuote.data : null);
 
   useEffect(() => {
     if (offers.data?.offers.length && !offerId) {
@@ -92,8 +111,6 @@ export function DeployPage({ user }: { user: User }) {
 
   useEffect(() => {
     if (!constraints.data) return;
-    setVcpus(constraints.data.suggested.vcpus);
-    setMemoryMb(constraints.data.suggested.memory_mb);
     setStorageGb(constraints.data.suggested.storage_gb);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
@@ -106,6 +123,21 @@ export function DeployPage({ user }: { user: User }) {
     if (sshKeyId || !keys.data?.ssh_keys.length) return;
     setSshKeyId(keys.data.ssh_keys[0].id);
   }, [keys.data, sshKeyId]);
+
+  useEffect(() => {
+    setPriceChangeQuote(null);
+    setPriceChangedFrom(null);
+    setPriceConfirmed(false);
+    const timer = window.setTimeout(
+      () =>
+        setDebouncedConfig({
+          gpuCount,
+          storageGb
+        }),
+      140
+    );
+    return () => window.clearTimeout(timer);
+  }, [gpuCount, storageGb]);
 
   const compatibleTemplates = useMemo(
     () =>
@@ -157,6 +189,14 @@ export function DeployPage({ user }: { user: User }) {
       setError("Enter an instance name.");
       return;
     }
+    if (!activeQuote) {
+      setError("Wait for the authoritative price quote before deploying.");
+      return;
+    }
+    if (priceChangeQuote && !priceConfirmed) {
+      setError("Review and confirm the updated price before deploying.");
+      return;
+    }
     let env: Record<string, string>;
     try {
       env = parseEnv();
@@ -175,10 +215,12 @@ export function DeployPage({ user }: { user: User }) {
           offer_id: offerId,
           template_id: templateId,
           gpu_count: gpuCount,
-          vcpus,
-          memory_mb: memoryMb,
           storage_gb: storageGb,
           ssh_key_id: sshKeyId,
+          expected_pricing_version: activeQuote.pricing_version,
+          expected_policy_version: activeQuote.policy_version,
+          expected_hourly_usd: activeQuote.totals.per_hour_usd,
+          confirm_price_change: Boolean(priceChangeQuote && priceConfirmed),
           env
         }
       });
@@ -194,6 +236,17 @@ export function DeployPage({ user }: { user: User }) {
           setIdempotencyKey(newIdempotencyKey());
           offers.reload();
           constraints.reload();
+        }
+        if (caught.code === "PRICE_CHANGED") {
+          const updated = caught.details.updated_quote as
+            | PricingQuote
+            | undefined;
+          if (updated) {
+            setPriceChangedFrom(activeQuote.totals.per_hour_usd);
+            setPriceChangeQuote(updated);
+            setPriceConfirmed(false);
+          }
+          setIdempotencyKey(newIdempotencyKey());
         }
       } else {
         setError("Deployment could not be submitted.");
@@ -377,10 +430,11 @@ export function DeployPage({ user }: { user: User }) {
                   <div className="card-heading">
                     <div>
                       <p className="eyebrow">Step 3</p>
-                      <h2>Reserve CPU, RAM, and local SSD</h2>
+                      <h2>Review included resources and choose SSD</h2>
                       <p>
-                        Limits come from the scheduler's current GPU-proportional
-                        fair-share snapshot.
+                        Every rented GPU includes CPU, RAM equal to nominal
+                        VRAM, and its configured included SSD allowance in the
+                        GPU price.
                       </p>
                     </div>
                   </div>
@@ -393,29 +447,29 @@ export function DeployPage({ user }: { user: User }) {
                   )}
                   {constraints.data && (
                     <div className="resource-form">
-                      <ResourceSlider
-                        icon={<Cpu size={18} />}
-                        label="vCPU"
-                        value={vcpus}
-                        min={constraints.data.limits.min_vcpus}
-                        max={constraints.data.limits.max_vcpus}
-                        step={1}
-                        unit="vCPU"
-                        onChange={setVcpus}
-                      />
-                      <ResourceSlider
-                        icon={<MemoryStick size={18} />}
-                        label="System RAM"
-                        value={memoryMb / 1024}
-                        min={constraints.data.limits.min_memory_mb / 1024}
-                        max={constraints.data.limits.max_memory_mb / 1024}
-                        step={1}
-                        unit="GiB"
-                        onChange={(value) => setMemoryMb(Math.round(value * 1024))}
-                      />
+                      <div className="included-package-grid">
+                        <div>
+                          <Cpu size={18} />
+                          <span>CPU included</span>
+                          <strong>{constraints.data.limits.included_vcpus}</strong>
+                          <small>vCPU · {constraints.data.standard_package.vcpus_per_gpu} per GPU</small>
+                        </div>
+                        <div>
+                          <MemoryStick size={18} />
+                          <span>RAM included</span>
+                          <strong>{constraints.data.limits.included_memory_mb / 1024}</strong>
+                          <small>GiB · equal to nominal VRAM</small>
+                        </div>
+                        <div>
+                          <HardDrive size={18} />
+                          <span>SSD included</span>
+                          <strong>{constraints.data.limits.included_storage_gb}</strong>
+                          <small>GiB · {constraints.data.standard_package.included_storage_gib_per_gpu} per GPU</small>
+                        </div>
+                      </div>
                       <ResourceSlider
                         icon={<HardDrive size={18} />}
-                        label="Local encrypted SSD"
+                        label="Total local encrypted SSD"
                         value={storageGb}
                         min={constraints.data.limits.min_storage_gb}
                         max={constraints.data.limits.max_storage_gb}
@@ -423,6 +477,16 @@ export function DeployPage({ user }: { user: User }) {
                         unit="GiB"
                         onChange={setStorageGb}
                       />
+                      {activeQuote && (
+                        <div className="additional-storage-callout">
+                          <span>
+                            Included: {activeQuote.configuration.included_storage_gib} GiB
+                          </span>
+                          <strong>
+                            Additional: {activeQuote.configuration.additional_storage_gib} GiB
+                          </strong>
+                        </div>
+                      )}
                     </div>
                   )}
                 </Card>
@@ -495,6 +559,42 @@ export function DeployPage({ user }: { user: User }) {
                       across stop/start, and is permanently destroyed on
                       termination.
                     </Notice>
+                    {priceChangeQuote && (
+                      <Notice
+                        tone="warning"
+                        title="The price or standard package changed before deployment"
+                      >
+                        The previous quote was{" "}
+                        <strong>
+                          {formatUsd(
+                            priceChangedFrom ??
+                              priceChangeQuote.totals.per_hour_usd,
+                            4
+                          )}
+                          /hour
+                        </strong>
+                        . The updated authoritative quote is{" "}
+                        <strong>
+                          {formatUsd(
+                            priceChangeQuote.totals.per_hour_usd,
+                            4
+                          )}
+                          /hour
+                        </strong>
+                        . Review the updated breakdown and confirm below.
+                        <label className="confirm-check price-confirm">
+                          <input
+                            id="price-change-confirm"
+                            type="checkbox"
+                            checked={priceConfirmed}
+                            onChange={(event) =>
+                              setPriceConfirmed(event.target.checked)
+                            }
+                          />
+                          I reviewed and accept the updated price.
+                        </label>
+                      </Notice>
+                    )}
                     {error && <p className="form-error" role="alert">{error}</p>}
                   </div>
                 </Card>
@@ -519,9 +619,22 @@ export function DeployPage({ user }: { user: User }) {
                     Continue <ArrowRight size={15} />
                   </Button>
                 ) : (
-                  <Button size="lg" onClick={deploy} disabled={busy}>
+                  <Button
+                    size="lg"
+                    onClick={deploy}
+                    disabled={
+                      busy ||
+                      !activeQuote ||
+                      liveQuote.loading ||
+                      Boolean(priceChangeQuote && !priceConfirmed)
+                    }
+                  >
                     <Rocket size={16} />
-                    {busy ? "Reserving resources…" : "Deploy through scheduler"}
+                    {busy
+                      ? "Reserving resources…"
+                      : priceChangeQuote
+                        ? "Confirm updated quote and deploy"
+                        : "Deploy through scheduler"}
                   </Button>
                 )}
               </div>
@@ -535,31 +648,18 @@ export function DeployPage({ user }: { user: User }) {
                     <p>{gpuCount} GPU{gpuCount > 1 ? "s" : ""} · {selectedOffer.location}</p>
                     <dl>
                       <div><dt>Template</dt><dd>{selectedTemplate?.name ?? "Not selected"}</dd></div>
-                      <div><dt>vCPU</dt><dd>{vcpus}</dd></div>
-                      <div><dt>System RAM</dt><dd>{memoryMb / 1024} GiB</dd></div>
-                      <div><dt>Local SSD</dt><dd>{storageGb} GiB</dd></div>
+                      <div><dt>CPU</dt><dd>{constraints.data ? `${constraints.data.limits.included_vcpus} vCPU included` : "Calculated from package"}</dd></div>
+                      <div><dt>System RAM</dt><dd>{constraints.data ? `${constraints.data.limits.included_memory_mb / 1024} GiB included` : "Calculated from GPU VRAM"}</dd></div>
+                      <div><dt>Local SSD</dt><dd>{constraints.data ? `${storageGb} GiB (${constraints.data.limits.included_storage_gb} included)` : `${storageGb} GiB`}</dd></div>
                       <div><dt>Aggregate VRAM</dt><dd>{constraints.data?.aggregate_vram_gb ?? selectedOffer.vram_per_gpu_gb * gpuCount} GB</dd></div>
                     </dl>
-                    <div className="estimate-box">
-                      <span>Estimated hourly</span>
-                      <strong>
-                        {formatUsd(
-                          constraints.data?.estimate.hourly_usd ??
-                            selectedOffer.price.gpu_hour_usd * gpuCount
-                        )}
-                      </strong>
-                      <small>
-                        {formatUsd(
-                          constraints.data?.estimate.daily_usd ??
-                            selectedOffer.price.gpu_hour_usd * gpuCount * 24
-                        )}{" "}
-                        per day
-                      </small>
-                      <Badge tone="amber">Simulated test pricing</Badge>
-                    </div>
+                    <PriceCalculator
+                      quote={activeQuote}
+                      loading={liveQuote.loading && !activeQuote}
+                    />
                     <p className="summary-note">
-                      <ShieldCheck size={15} /> Resource limits are revalidated
-                      atomically at deploy time.
+                      <ShieldCheck size={15} /> Pricing and resource limits are
+                      revalidated atomically at deploy time.
                     </p>
                   </>
                 ) : (
@@ -578,6 +678,87 @@ export function DeployPage({ user }: { user: User }) {
         )}
       </div>
     </main>
+  );
+}
+
+function PriceCalculator({
+  quote,
+  loading
+}: {
+  quote: PricingQuote | null;
+  loading: boolean;
+}) {
+  if (loading || !quote) {
+    return (
+      <div className="pricing-calculator pricing-calculator-loading">
+        <p>Updating the authoritative price quote…</p>
+      </div>
+    );
+  }
+  return (
+    <div className="pricing-calculator">
+      <div className="pricing-calculator-head">
+        <div>
+          <span>Live price calculator</span>
+          <small>Pricing version {quote.pricing_version}</small>
+        </div>
+        <Badge tone="amber">Simulated test</Badge>
+      </div>
+      <div className="pricing-totals">
+        <div>
+          <span>Per minute</span>
+          <strong>{formatUsd(quote.totals.per_minute_usd, 5)}</strong>
+        </div>
+        <div>
+          <span>Per hour</span>
+          <strong>{formatUsd(quote.totals.per_hour_usd, 4)}</strong>
+        </div>
+        <div>
+          <span>24 hours</span>
+          <strong>{formatUsd(quote.totals.per_24h_usd, 2)}</strong>
+        </div>
+        <div>
+          <span>30 days continuous</span>
+          <strong>{formatUsd(quote.totals.per_30d_usd, 2)}</strong>
+        </div>
+      </div>
+      <div className="pricing-breakdown" aria-label="Itemized resource pricing">
+        {quote.components.map((component) => (
+          <div key={component.id} className="pricing-line">
+            <div>
+              <strong>{component.label}</strong>
+              <small>
+                {component.quantity} {component.quantity_unit}
+              </small>
+            </div>
+            <div>
+              <span>
+                {component.included
+                  ? "Included"
+                  : `${formatUsd(component.unit_rate_usd, 4)} / ${component.rate_unit}`}
+              </span>
+              <small>
+                {formatUsd(component.cost_per_hour_usd, 4)}/hr ·{" "}
+                {formatUsd(component.cost_per_30d_usd, 2)}/30d
+              </small>
+            </div>
+          </div>
+        ))}
+      </div>
+      <div className="stopped-reservation-summary">
+        <span>If stopped</span>
+        <strong>{formatUsd(quote.stopped_totals.per_hour_usd, 4)}/hour</strong>
+        <small>
+          The reserved GPU package and any additional SSD continue to accrue
+          their configured charges until permanent termination. Provisioning
+          before READY is not charged.
+        </small>
+      </div>
+      <p className="quote-id">
+        Quote {quote.quote_id.slice(0, 12)} · storage billed as GiB-month
+        prorated over a 30-day month (720 hours)
+      </p>
+    </div>
   );
 }
 

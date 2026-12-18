@@ -1,11 +1,18 @@
 export class ApiError extends Error {
   status: number;
   code: string;
+  details: Record<string, unknown>;
 
-  constructor(status: number, code: string, message: string) {
+  constructor(
+    status: number,
+    code: string,
+    message: string,
+    details: Record<string, unknown> = {}
+  ) {
     super(message);
     this.status = status;
     this.code = code;
+    this.details = details;
   }
 }
 
@@ -64,7 +71,8 @@ export async function api<T>(
     throw new ApiError(
       response.status,
       payload?.error ?? "REQUEST_FAILED",
-      payload?.message ?? "The request could not be completed."
+      payload?.message ?? "The request could not be completed.",
+      payload && typeof payload === "object" ? payload : {}
     );
   }
   return payload as T;

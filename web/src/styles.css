@@ -1382,7 +1382,7 @@ pre {
 
 .resource-rate-table {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: 10px;
 }
 
@@ -2287,6 +2287,157 @@ td small {
   margin-top: 10px;
 }
 
+.pricing-calculator {
+  margin-top: 18px;
+  padding-top: 17px;
+  border-top: 1px solid var(--border);
+}
+
+.pricing-calculator-loading {
+  min-height: 120px;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  font-size: 0.75rem;
+  text-align: center;
+}
+
+.pricing-calculator-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 13px;
+}
+
+.pricing-calculator-head span,
+.pricing-calculator-head small {
+  display: block;
+}
+
+.pricing-calculator-head span {
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.pricing-calculator-head small {
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 0.62rem;
+}
+
+.pricing-totals {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+}
+
+.pricing-totals > div {
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-soft);
+}
+
+.pricing-totals span,
+.pricing-totals strong {
+  display: block;
+}
+
+.pricing-totals span {
+  color: var(--muted);
+  font-size: 0.59rem;
+}
+
+.pricing-totals strong {
+  margin-top: 4px;
+  font-size: 0.9rem;
+}
+
+.pricing-breakdown {
+  display: grid;
+  margin-top: 14px;
+}
+
+.pricing-line {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px;
+  padding: 10px 0;
+  border-top: 1px solid var(--border);
+}
+
+.pricing-line > div:last-child {
+  text-align: right;
+}
+
+.pricing-line strong,
+.pricing-line span,
+.pricing-line small {
+  display: block;
+}
+
+.pricing-line strong {
+  font-size: 0.72rem;
+}
+
+.pricing-line span {
+  color: var(--text-soft);
+  font-size: 0.66rem;
+}
+
+.pricing-line small {
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 0.58rem;
+}
+
+.stopped-reservation-summary {
+  margin-top: 8px;
+  padding: 12px;
+  border: 1px solid color-mix(in srgb, var(--amber) 24%, transparent);
+  border-radius: 9px;
+  background: var(--amber-soft);
+}
+
+.stopped-reservation-summary span,
+.stopped-reservation-summary strong,
+.stopped-reservation-summary small {
+  display: block;
+}
+
+.stopped-reservation-summary span {
+  color: var(--amber);
+  font-size: 0.62rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.stopped-reservation-summary strong {
+  margin: 4px 0;
+  font-size: 0.85rem;
+}
+
+.stopped-reservation-summary small {
+  color: var(--muted);
+  font-size: 0.61rem;
+  line-height: 1.45;
+}
+
+.quote-id {
+  margin: 11px 0 0;
+  color: var(--muted);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.55rem;
+  line-height: 1.5;
+}
+
+.price-confirm {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid color-mix(in srgb, var(--amber) 25%, transparent);
+}
+
 .summary-note {
   display: flex;
   align-items: flex-start;
@@ -2822,6 +2973,132 @@ input[type="range"] {
 
 .cost-row strong {
   color: var(--text);
+}
+
+.instance-price-totals {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+  margin-bottom: 15px;
+}
+
+.instance-price-totals > div {
+  padding: 9px;
+  border-radius: 8px;
+  background: var(--bg-soft);
+}
+
+.instance-price-totals span,
+.instance-price-totals strong {
+  display: block;
+}
+
+.instance-price-totals span {
+  color: var(--muted);
+  font-size: 0.6rem;
+}
+
+.instance-price-totals strong {
+  margin-top: 4px;
+  font-size: 0.8rem;
+}
+
+.instance-price-lines {
+  display: grid;
+  margin-bottom: 10px;
+}
+
+.instance-price-lines > div {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 8px;
+  align-items: center;
+  padding: 8px 0;
+  border-top: 1px solid var(--border);
+  font-size: 0.68rem;
+}
+
+.instance-price-lines small {
+  color: var(--muted);
+  font-size: 0.6rem;
+}
+
+.pricing-version-note {
+  margin: 12px 0 0;
+  font-size: 0.72rem;
+}
+
+.included-package-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 9px;
+}
+
+.included-package-grid > div {
+  padding: 14px;
+  border: 1px solid color-mix(in srgb, var(--green) 22%, var(--border));
+  border-radius: 10px;
+  background: var(--green-soft);
+}
+
+.included-package-grid svg {
+  margin-bottom: 10px;
+  color: var(--green);
+}
+
+.included-package-grid span,
+.included-package-grid strong,
+.included-package-grid small {
+  display: block;
+}
+
+.included-package-grid span {
+  color: var(--muted);
+  font-size: 0.62rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.included-package-grid strong {
+  margin: 4px 0 2px;
+  font-size: 1.15rem;
+}
+
+.included-package-grid small {
+  color: var(--muted);
+  font-size: 0.61rem;
+}
+
+.additional-storage-callout {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 13px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--bg-soft);
+  font-size: 0.72rem;
+}
+
+.additional-storage-callout span {
+  color: var(--muted);
+}
+
+.standard-policy-editor {
+  margin-bottom: 16px;
+  padding: 22px;
+}
+
+.standard-policy-editor form {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  align-items: end;
+  gap: 13px;
+}
+
+.standard-policy-editor form .button {
+  grid-column: 1 / -1;
+  width: fit-content;
 }
 
 .chart-grid {
@@ -3467,6 +3744,7 @@ input[type="range"] {
 
   .chart-grid,
   .gpu-monitor-grid,
+  .included-package-grid,
   .two-column,
   .admin-grid,
   .stat-grid.three,
@@ -3476,6 +3754,10 @@ input[type="range"] {
 
   .pricing-editor form {
     grid-template-columns: 1fr;
+  }
+
+  .standard-policy-editor form {
+    grid-template-columns: 1fr 1fr;
   }
 
   .pricing-editor form .button {
@@ -3593,6 +3875,11 @@ input[type="range"] {
   }
 
   .event-compact-list > div {
+    grid-template-columns: 1fr;
+  }
+
+  .included-package-grid,
+  .standard-policy-editor form {
     grid-template-columns: 1fr;
   }
 

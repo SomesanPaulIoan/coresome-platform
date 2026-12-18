@@ -2469,6 +2469,115 @@ class Orchestrator:
         finally:
             connection.close()
 
+    def standard_package_policy(self) -> dict[str, Any]:
+        connection = self.database.connect()
+        try:
+            row = connection.execute(
+                "SELECT * FROM standard_package_policy WHERE id = 1"
+            ).fetchone()
+            if row is None:
+                raise CoreError("standard package policy is not configured")
+            return {
+                "vcpus_per_gpu": int(row["vcpus_per_gpu"]),
+                "ram_ratio_to_nominal_vram": float(
+                    row["ram_ratio_to_nominal_vram"]
+                ),
+                "included_storage_gib_per_gpu": int(
+                    row["included_storage_gib_per_gpu"]
+                ),
+                "policy_version": int(row["policy_version"]),
+                "updated_at": utc_iso(row["updated_at"]),
+            }
+        finally:
+            connection.close()
+
+    def update_standard_package_policy(
+        self, payload: dict[str, Any], *, actor: str
+    ) -> dict[str, Any]:
+        try:
+            vcpus = int(payload.get("vcpus_per_gpu"))
+            ram_ratio = round(
+                float(payload.get("ram_ratio_to_nominal_vram")), 4
+            )
+            included_storage = int(
+                payload.get("included_storage_gib_per_gpu")
+            )
+        except (TypeError, ValueError) as error:
+            raise CoreError("invalid standard package policy") from error
+        if not (1 <= vcpus <= 64):
+            raise CoreError("vcpus_per_gpu must be between 1 and 64")
+        if not (1.0 <= ram_ratio <= 4.0):
+            raise CoreError("ram_ratio_to_nominal_vram must be 1.0 through 4.0")
+        if not (0 <= included_storage <= 1024):
+            raise CoreError(
+                "included_storage_gib_per_gpu must be between 0 and 1024"
+            )
+        now = utc_now()
+        connection = self.database.connect()
+        try:
+            with self.database.transaction(connection):
+                current = connection.execute(
+                    "SELECT * FROM standard_package_policy WHERE id = 1"
+                ).fetchone()
+                if current is None:
+                    raise CoreError("standard package policy is not configured")
+                connection.execute(
+                    """
+                    UPDATE standard_package_policy
+                    SET vcpus_per_gpu = ?,
+                        ram_ratio_to_nominal_vram = ?,
+                        included_storage_gib_per_gpu = ?,
+                        policy_version = policy_version + 1,
+                        updated_at = ?, updated_by = ?
+                    WHERE id = 1
+                    """,
+                    (
+                        vcpus,
+                        ram_ratio,
+                        included_storage,
+                        now,
+                        actor,
+                    ),
+                )
+                add_event(
+                    connection,
+                    "standard_package_policy_updated",
+                    "Customer standard GPU package policy updated",
+                    detail={
+                        "previous": {
+                            "vcpus_per_gpu": current["vcpus_per_gpu"],
+                            "ram_ratio_to_nominal_vram": current[
+                                "ram_ratio_to_nominal_vram"
+                            ],
+                            "included_storage_gib_per_gpu": current[
+                                "included_storage_gib_per_gpu"
+                            ],
+                            "policy_version": current["policy_version"],
+                        },
+                        "new": {
+                            "vcpus_per_gpu": vcpus,
+                            "ram_ratio_to_nominal_vram": ram_ratio,
+                            "included_storage_gib_per_gpu": included_storage,
+                        },
+                    },
+                )
+                row = connection.execute(
+                    "SELECT * FROM standard_package_policy WHERE id = 1"
+                ).fetchone()
+                return {
+                    "vcpus_per_gpu": int(row["vcpus_per_gpu"]),
+                    "ram_ratio_to_nominal_vram": float(
+                        row["ram_ratio_to_nominal_vram"]
+                    ),
+                    "included_storage_gib_per_gpu": int(
+                        row["included_storage_gib_per_gpu"]
+                    ),
+                    "policy_version": int(row["policy_version"]),
+                    "updated_at": utc_iso(row["updated_at"]),
+                }
+        finally:
+            connection.close()
+
     def _enqueue(
         self,
         connection: sqlite3.Connection,
