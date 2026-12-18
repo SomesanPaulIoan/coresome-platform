@@ -1409,6 +1409,7 @@ function FileManager({ deploymentId }: { deploymentId: string }) {
                     {entry.type === "symlink" && <small>symlink · not followed</small>}
                     {entry.unavailable && <small>unsupported filename</small>}
                   </button>
+                  <small className="file-date">{new Date(entry.modified_at * 1000).toLocaleString()}</small>
                 </td>
                 <td>
                   {entry.type === "directory" ? "—" : formatBytes(entry.size)}

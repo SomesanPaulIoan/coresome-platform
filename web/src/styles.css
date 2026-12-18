@@ -1789,7 +1789,7 @@ td small {
 
 .segmented button.active {
   color: #fff;
-  background: var(--accent);
+  background: #6049db;
 }
 
 .template-options {
@@ -4725,5 +4725,58 @@ td {
 @media (min-width: 366px) {
   .compact-link {
     display: none;
+  }
+}
+
+.file-date {
+  display: none;
+}
+@media (min-width: 821px) {
+  .instance-actions {
+    flex-shrink: 0;
+  }
+  .instance-title-row {
+    flex-wrap: wrap;
+  }
+  .instance-title-row h1 {
+    font-size: clamp(24px, 2.4vw, 32px);
+  }
+}
+@media (max-width: 740px) {
+  .file-date {
+    display: block;
+    margin: 0 0 6px 25px;
+    color: var(--muted);
+    font-size: 11px;
+  }
+  .instance-title-row {
+    align-items: flex-start;
+    flex-direction: column-reverse;
+  }
+  .modal-footer {
+    padding: 12px;
+    flex-wrap: wrap;
+  }
+  .modal-footer .button {
+    white-space: normal;
+    flex: auto;
+  }
+  .modal-body,
+  .modal-head {
+    padding: 16px;
+  }
+  .modal-body .notice {
+    margin-block: 0;
+  }
+  .check-control,
+  .confirm-check {
+    min-height: 40px;
+  }
+  .check-control input,
+  .confirm-check input,
+  .file-check input {
+    height: 18px;
+    width: 18px;
+    flex-shrink: 0;
   }
 }

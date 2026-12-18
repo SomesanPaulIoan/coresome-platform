@@ -19,7 +19,7 @@ import {
   PageHeader,
 } from "./components";
 import { formatBytes, formatUsd } from "./api";
-import { useApi } from "./hooks";
+import { useApi, useOfferTemplates } from "./hooks";
 import { Link } from "./router";
 import { ComputeDie } from "./ComputeDie";
 import type {
@@ -61,11 +61,7 @@ export function LandingPage() {
   const [selected, select] = useState("");
   const offer =
     offers.find((o) => o.id === selected) ?? offers.find((o) => o.deployable);
-  const catalog = useApi<TemplateCatalogResponse>(
-    offer
-      ? `/api/v1/public/templates?offer_id=${encodeURIComponent(offer.id)}&gpu_count=1`
-      : null,
-  );
+  const catalog = useOfferTemplates(offer?.id, 1);
   const [environment, choose] = useState("");
   const templates = catalog.data?.templates.filter((t) => t.compatible) ?? [];
   const template = templates.find((t) => t.id === environment) ?? templates[0];
@@ -253,16 +249,8 @@ function MarketplaceRow({
   filter: string;
 }) {
   const supported = o.deployable && o.supported_gpu_counts.includes(count);
-  const catalog = useApi<TemplateCatalogResponse>(
-    supported
-      ? `/api/v1/public/templates?offer_id=${encodeURIComponent(o.id)}&gpu_count=${count}`
-      : null,
-  );
-  const matches =
-    catalog.data?.offer_id === o.id && catalog.data.gpu_count === count;
-  const compatible = matches
-    ? (catalog.data?.templates.filter((t) => t.compatible) ?? [])
-    : [];
+  const catalog = useOfferTemplates(supported ? o.id : undefined, count);
+  const compatible = catalog.data?.templates.filter((t) => t.compatible) ?? [];
   const canConfigure = supported && compatible.length > 0;
   if (
     filter &&

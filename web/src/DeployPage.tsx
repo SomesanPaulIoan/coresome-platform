@@ -6,19 +6,12 @@ import {
   CircuitBoard,
   Cpu,
   HardDrive,
-  KeyRound,
   MemoryStick,
   Rocket,
-  Server,
   ShieldCheck,
-  TerminalSquare
+  TerminalSquare,
 } from "lucide-react";
-import {
-  api,
-  ApiError,
-  formatUsd,
-  newIdempotencyKey
-} from "./api";
+import { api, ApiError, formatUsd, newIdempotencyKey } from "./api";
 import {
   Badge,
   Button,
@@ -28,17 +21,16 @@ import {
   LinkButton,
   LoadingBlock,
   Notice,
-  PageHeader
+  PageHeader,
 } from "./components";
-import { useApi } from "./hooks";
+import { useApi, useOfferTemplates } from "./hooks";
 import { Link, useRouter } from "./router";
 import type {
   ConfigurationConstraints,
   OffersResponse,
   PricingQuote,
   SshKey,
-  TemplateCatalogResponse,
-  User
+  User,
 } from "./types";
 
 export function DeployPage({ user }: { user: User }) {
@@ -52,7 +44,9 @@ export function DeployPage({ user }: { user: User }) {
     return Number.isSafeInteger(count) && count > 0 && count <= 100 ? count : 1;
   });
   const [templateId, setTemplateId] = useState("");
-  const [requestedTemplate, setRequestedTemplate] = useState(query.get("template"));
+  const [requestedTemplate, setRequestedTemplate] = useState(
+    query.get("template"),
+  );
   const [name, setName] = useState("");
   const [sshKeyId, setSshKeyId] = useState("browser-only");
   const [storageGb, setStorageGb] = useState(20);
@@ -62,21 +56,20 @@ export function DeployPage({ user }: { user: User }) {
   const [idempotencyKey, setIdempotencyKey] = useState(newIdempotencyKey);
   const [limitNotice, setLimitNotice] = useState("");
   const [debouncedConfig, setDebouncedConfig] = useState({
-    gpuCount: 1,
-    storageGb: 20
+    gpuCount,
+    storageGb,
   });
-  const [priceChangeQuote, setPriceChangeQuote] =
-    useState<PricingQuote | null>(null);
+  const [priceChangeQuote, setPriceChangeQuote] = useState<PricingQuote | null>(
+    null,
+  );
   const [priceChangedFrom, setPriceChangedFrom] = useState<number | null>(null);
   const [priceConfirmed, setPriceConfirmed] = useState(false);
-  const templates = useApi<TemplateCatalogResponse>(
-    offerId
-      ? `/api/v1/public/templates?offer_id=${encodeURIComponent(offerId)}&gpu_count=${gpuCount}`
-      : null
+  const templates = useOfferTemplates(offerId, gpuCount);
+  const selectedOffer = offers.data?.offers.find(
+    (offer) => offer.id === offerId,
   );
-  const selectedOffer = offers.data?.offers.find((offer) => offer.id === offerId);
   const selectedTemplate = templates.data?.templates.find(
-    (template) => template.id === templateId
+    (template) => template.id === templateId,
   );
   const templateCatalogMatches =
     templates.data?.offer_id === offerId &&
@@ -86,8 +79,19 @@ export function DeployPage({ user }: { user: User }) {
       ? `/api/v1/public/configuration?offer_id=${encodeURIComponent(offerId)}&template_id=${encodeURIComponent(templateId)}&gpu_count=${gpuCount}`
       : null;
   const constraints = useApi<ConfigurationConstraints>(constraintPath);
+  const storageValid = Boolean(
+    constraints.data &&
+      Number.isInteger(storageGb) &&
+      storageGb >= constraints.data.limits.min_storage_gb &&
+      storageGb <= constraints.data.limits.max_storage_gb,
+  );
   const quotePath =
-    offerId && templateId
+    offerId &&
+    selectedTemplate?.compatible &&
+    templateId &&
+    storageValid &&
+    debouncedConfig.gpuCount === gpuCount &&
+    debouncedConfig.storageGb === storageGb
       ? `/api/v1/public/pricing/quote?offer_id=${encodeURIComponent(offerId)}&template_id=${encodeURIComponent(templateId)}&gpu_count=${debouncedConfig.gpuCount}&storage_gb=${debouncedConfig.storageGb}`
       : null;
   const liveQuote = useApi<PricingQuote>(quotePath);
@@ -97,19 +101,28 @@ export function DeployPage({ user }: { user: User }) {
     liveQuote.data?.configuration.gpu_count === gpuCount &&
     liveQuote.data?.configuration.storage_gib === storageGb;
   const activeQuote =
-    priceChangeQuote ?? (quoteMatchesCurrent ? liveQuote.data : null);
+    storageValid && selectedTemplate?.compatible
+      ? (priceChangeQuote ?? (quoteMatchesCurrent ? liveQuote.data : null))
+      : null;
 
   useEffect(() => {
     if (offers.data?.offers.length && !offerId) {
-      const firstDeployable = offers.data.offers.find((offer) => offer.deployable);
+      const firstDeployable = offers.data.offers.find(
+        (offer) => offer.deployable,
+      );
       if (firstDeployable) setOfferId(firstDeployable.id);
     }
   }, [offers.data, offerId]);
 
   useEffect(() => {
     if (!selectedOffer) return;
-    if (selectedOffer.deployable && !selectedOffer.supported_gpu_counts.includes(gpuCount)) {
-      setLimitNotice("That quantity is unavailable. Review the current selection.");
+    if (
+      selectedOffer.deployable &&
+      !selectedOffer.supported_gpu_counts.includes(gpuCount)
+    ) {
+      setLimitNotice(
+        "That quantity is unavailable. Review the current selection.",
+      );
       setGpuCount(selectedOffer.supported_gpu_counts[0] ?? 1);
       setTemplateId("");
     }
@@ -117,28 +130,37 @@ export function DeployPage({ user }: { user: User }) {
 
   useEffect(() => {
     if (!requestedTemplate || !templateCatalogMatches || !selectedOffer) return;
-    if (templates.data?.templates.some(t => t.id === requestedTemplate && t.compatible)) {
+    if (
+      templates.data?.templates.some(
+        (t) => t.id === requestedTemplate && t.compatible,
+      )
+    ) {
       setTemplateId(requestedTemplate);
     } else {
-      setLimitNotice("Your environment is no longer available. Choose another template.");
+      setLimitNotice(
+        "Your environment is no longer available. Choose another template.",
+      );
     }
     setRequestedTemplate(null);
-  }, [requestedTemplate, templateCatalogMatches, templates.data, selectedOffer]);
+  }, [
+    requestedTemplate,
+    templateCatalogMatches,
+    templates.data,
+    selectedOffer,
+  ]);
 
   useEffect(() => {
     if (!constraints.data) return;
     setStorageGb((current) => {
       const minimum = constraints.data!.limits.min_storage_gb;
       const maximum = constraints.data!.limits.max_storage_gb;
-      return current >= minimum && current <= maximum
-        ? current
-        : minimum;
+      return current >= minimum && current <= maximum ? current : minimum;
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     constraints.data?.offer_id,
     constraints.data?.template_id,
-    constraints.data?.gpu_count
+    constraints.data?.gpu_count,
   ]);
 
   useEffect(() => {
@@ -149,9 +171,9 @@ export function DeployPage({ user }: { user: User }) {
       () =>
         setDebouncedConfig({
           gpuCount,
-          storageGb
+          storageGb,
         }),
-      140
+      140,
     );
     return () => window.clearTimeout(timer);
   }, [gpuCount, storageGb, offerId, templateId]);
@@ -159,21 +181,21 @@ export function DeployPage({ user }: { user: User }) {
   useEffect(() => {
     if (!templateCatalogMatches) return;
     const selected = templates.data?.templates.find(
-      (template) => template.id === templateId
+      (template) => template.id === templateId,
     );
     if (templateId && (!selected || !selected.compatible)) {
       setTemplateId("");
     }
   }, [templateCatalogMatches, templates.data, templateId]);
 
-  const availableTemplates =
-    templateCatalogMatches
-      ? templates.data?.templates.filter((template) => template.compatible) ?? []
-      : [];
-  const unavailableTemplates =
-    templateCatalogMatches
-      ? templates.data?.templates.filter((template) => !template.compatible) ?? []
-      : [];
+  const availableTemplates = templateCatalogMatches
+    ? (templates.data?.templates.filter((template) => template.compatible) ??
+      [])
+    : [];
+  const unavailableTemplates = templateCatalogMatches
+    ? (templates.data?.templates.filter((template) => !template.compatible) ??
+      [])
+    : [];
 
   function parseEnv(): Record<string, string> {
     const result: Record<string, string> = {};
@@ -195,12 +217,20 @@ export function DeployPage({ user }: { user: User }) {
   }
 
   useEffect(() => {
-    if (step > 1) document.querySelector<HTMLElement>(".wizard-card h2")?.focus();
-    window.scrollTo({top: 0, behavior: "instant"});
+    document
+      .querySelector<HTMLElement>(".wizard-card h2")
+      ?.focus({ preventScroll: true });
+    window.scrollTo({ top: 0, behavior: "instant" });
   }, [step]);
 
   async function deploy() {
-    if (!selectedOffer?.deployable || !templateCatalogMatches || !selectedTemplate?.compatible || !sshKeyId || !constraints.data) {
+    if (
+      !selectedOffer?.deployable ||
+      !templateCatalogMatches ||
+      !selectedTemplate?.compatible ||
+      !sshKeyId ||
+      !constraints.data
+    ) {
       setError("Complete the offer and template selections first.");
       return;
     }
@@ -220,7 +250,9 @@ export function DeployPage({ user }: { user: User }) {
     try {
       env = parseEnv();
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "Invalid environment.");
+      setError(
+        caught instanceof Error ? caught.message : "Invalid environment.",
+      );
       return;
     }
     setBusy(true);
@@ -240,8 +272,8 @@ export function DeployPage({ user }: { user: User }) {
           expected_policy_version: activeQuote.policy_version,
           expected_hourly_usd: activeQuote.totals.per_hour_usd,
           confirm_price_change: Boolean(priceChangeQuote && priceConfirmed),
-          env
-        }
+          env,
+        },
       });
       navigate(`/dashboard/instances/${deployment.id}`);
     } catch (caught) {
@@ -291,9 +323,9 @@ export function DeployPage({ user }: { user: User }) {
           />
           <Notice tone="warning" title="Account approval required">
             This account is <strong>{user.status}</strong>
-            {user.email_verified ? "" : " and email verification is incomplete"}.
-            An administrator must approve the account before a request can reach
-            the scheduler.
+            {user.email_verified ? "" : " and email verification is incomplete"}
+            . An administrator must approve the account before a request can
+            reach the scheduler.
           </Notice>
           <LinkButton to="/dashboard" variant="secondary">
             Return to dashboard
@@ -317,20 +349,26 @@ export function DeployPage({ user }: { user: User }) {
           }
         />
         <ol className="wizard-steps" aria-label="Deployment steps">
-          {[
-            "GPU",
-            "Template",
-            "Resources",
-            "Access & review"
-          ].map((label, index) => (
-            <li
-              key={label} aria-current={step === index + 1 ? "step" : undefined}
-              className={step === index + 1 ? "active" : step > index + 1 ? "complete" : ""}
-            >
-              <span>{step > index + 1 ? <Check size={14} /> : index + 1}</span>
-              {label}
-            </li>
-          ))}
+          {["GPU", "Template", "Resources", "Access & review"].map(
+            (label, index) => (
+              <li
+                key={label}
+                aria-current={step === index + 1 ? "step" : undefined}
+                className={
+                  step === index + 1
+                    ? "active"
+                    : step > index + 1
+                      ? "complete"
+                      : ""
+                }
+              >
+                <span>
+                  {step > index + 1 ? <Check size={14} /> : index + 1}
+                </span>
+                {label}
+              </li>
+            ),
+          )}
         </ol>
         {limitNotice && (
           <Notice tone="warning" title="Availability changed">
@@ -346,6 +384,13 @@ export function DeployPage({ user }: { user: User }) {
             }}
           />
         )}
+        {offers.data && !offers.data.offers.some((o) => o.deployable) && (
+          <Notice tone="info" title="No GPUs available right now">
+            <Button variant="secondary" size="sm" onClick={offers.reload}>
+              Check availability again
+            </Button>
+          </Notice>
+        )}
         {offers.data && (
           <div className="deploy-layout">
             <div className="deploy-main">
@@ -355,7 +400,10 @@ export function DeployPage({ user }: { user: User }) {
                     <div>
                       <p className="eyebrow">Step 1</p>
                       <h2 tabIndex={-1}>Choose a live GPU offer</h2>
-                      <p>Select a location and the number of GPUs to use together.</p>
+                      <p>
+                        Select a location and the number of GPUs to use
+                        together.
+                      </p>
                     </div>
                   </div>
                   <div className="wizard-offers">
@@ -366,11 +414,19 @@ export function DeployPage({ user }: { user: User }) {
                         className={`wizard-offer ${offerId === offer.id ? "selected" : ""}`}
                         disabled={!offer.deployable}
                         aria-pressed={offerId === offer.id}
-                        onClick={() => {setOfferId(offer.id);setTemplateId("");setRequestedTemplate(null)}}
+                        onClick={() => {
+                          setOfferId(offer.id);
+                          setTemplateId("");
+                          setRequestedTemplate(null);
+                        }}
                       >
-                        <span className="gpu-chip"><CircuitBoard size={19} /></span>
+                        <span className="gpu-chip">
+                          <CircuitBoard size={19} />
+                        </span>
                         <span>
-                          <strong>{offer.model.replace("NVIDIA GeForce ", "")}</strong>
+                          <strong>
+                            {offer.model.replace("NVIDIA GeForce ", "")}
+                          </strong>
                           <small>{offer.location}</small>
                         </span>
                         <span className="wizard-offer-price">
@@ -399,7 +455,11 @@ export function DeployPage({ user }: { user: User }) {
                             type="button"
                             className={gpuCount === count ? "active" : ""}
                             aria-pressed={gpuCount === count}
-                            onClick={() => {setGpuCount(count);setTemplateId("");setRequestedTemplate(null)}}
+                            onClick={() => {
+                              setGpuCount(count);
+                              setTemplateId("");
+                              setRequestedTemplate(null);
+                            }}
                           >
                             {count}
                           </button>
@@ -416,7 +476,8 @@ export function DeployPage({ user }: { user: User }) {
                       <p className="eyebrow">Step 2</p>
                       <h2 tabIndex={-1}>Choose your environment</h2>
                       <p>
-                        Available for this GPU selection and approved internal use only.
+                        Available for this GPU selection and approved internal
+                        use only.
                       </p>
                     </div>
                   </div>
@@ -433,9 +494,12 @@ export function DeployPage({ user }: { user: User }) {
                         key={template.id}
                         type="button"
                         className={`template-option ${templateId === template.id ? "selected" : ""}`}
-                        aria-pressed={templateId === template.id} onClick={() => setTemplateId(template.id)}
+                        aria-pressed={templateId === template.id}
+                        onClick={() => setTemplateId(template.id)}
                       >
-                        <span className="icon-tile"><TerminalSquare size={19} /></span>
+                        <span className="icon-tile">
+                          <TerminalSquare size={19} />
+                        </span>
                         <span>
                           <strong>{template.name}</strong>
                           <small>{template.description}</small>
@@ -449,31 +513,36 @@ export function DeployPage({ user }: { user: User }) {
                   {!templates.loading &&
                     !templates.error &&
                     availableTemplates.length === 0 && (
-                    <Notice tone="warning">
-                      No template is qualified for this offer and GPU count.
-                    </Notice>
-                  )}
+                      <Notice tone="warning">
+                        No template is qualified for this offer and GPU count.
+                      </Notice>
+                    )}
                   {unavailableTemplates.length > 0 && (
-                    <div className="template-options-disabled"><h3>Unavailable environments ({unavailableTemplates.length})</h3><div className="template-options">
-                      {unavailableTemplates.map((template) => (
-                        <button
-                          key={template.id}
-                          type="button"
-                          className="template-option"
-                          disabled
-                          title={template.disabled_reason}
-                        >
-                          <span className="icon-tile">
-                            <ShieldCheck size={19} />
-                          </span>
-                          <span>
-                            <strong>{template.name}</strong>
-                            <small>{template.disabled_reason}</small>
-                          </span>
-                          <Badge tone="amber">Unavailable</Badge>
-                        </button>
-                      ))}
-                    </div></div>
+                    <div className="template-options-disabled">
+                      <h3>
+                        Unavailable environments ({unavailableTemplates.length})
+                      </h3>
+                      <div className="template-options">
+                        {unavailableTemplates.map((template) => (
+                          <button
+                            key={template.id}
+                            type="button"
+                            className="template-option"
+                            disabled
+                            title={template.disabled_reason}
+                          >
+                            <span className="icon-tile">
+                              <ShieldCheck size={19} />
+                            </span>
+                            <span>
+                              <strong>{template.name}</strong>
+                              <small>{template.disabled_reason}</small>
+                            </span>
+                            <Badge tone="amber">Unavailable</Badge>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
                   )}
                   {selectedTemplate && (
                     <Notice tone="info" title="Qualification scope">
@@ -489,7 +558,8 @@ export function DeployPage({ user }: { user: User }) {
                       <p className="eyebrow">Step 3</p>
                       <h2 tabIndex={-1}>Resources and storage</h2>
                       <p>
-                        CPU and RAM scale with GPU count. Only extra SSD changes the rate.
+                        CPU and RAM scale with GPU count. Only extra SSD changes
+                        the rate.
                       </p>
                     </div>
                   </div>
@@ -506,20 +576,37 @@ export function DeployPage({ user }: { user: User }) {
                         <div>
                           <Cpu size={18} />
                           <span>CPU included</span>
-                          <strong>{constraints.data.limits.included_vcpus}</strong>
-                          <small>vCPU · {constraints.data.standard_package.vcpus_per_gpu} per GPU</small>
+                          <strong>
+                            {constraints.data.limits.included_vcpus}
+                          </strong>
+                          <small>
+                            vCPU ·{" "}
+                            {constraints.data.standard_package.vcpus_per_gpu}{" "}
+                            per GPU
+                          </small>
                         </div>
                         <div>
                           <MemoryStick size={18} />
                           <span>RAM included</span>
-                          <strong>{constraints.data.limits.included_memory_mb / 1024}</strong>
+                          <strong>
+                            {constraints.data.limits.included_memory_mb / 1024}
+                          </strong>
                           <small>GiB · equal to nominal VRAM</small>
                         </div>
                         <div>
                           <HardDrive size={18} />
                           <span>SSD included</span>
-                          <strong>{constraints.data.limits.included_storage_gb}</strong>
-                          <small>GiB · {constraints.data.standard_package.included_storage_gib_per_gpu} per GPU</small>
+                          <strong>
+                            {constraints.data.limits.included_storage_gb}
+                          </strong>
+                          <small>
+                            GiB ·{" "}
+                            {
+                              constraints.data.standard_package
+                                .included_storage_gib_per_gpu
+                            }{" "}
+                            per GPU
+                          </small>
                         </div>
                       </div>
                       <ResourceSlider
@@ -535,10 +622,13 @@ export function DeployPage({ user }: { user: User }) {
                       {activeQuote && (
                         <div className="additional-storage-callout">
                           <span>
-                            Included: {activeQuote.configuration.included_storage_gib} GiB
+                            Included:{" "}
+                            {activeQuote.configuration.included_storage_gib} GiB
                           </span>
                           <strong>
-                            Additional: {activeQuote.configuration.additional_storage_gib} GiB
+                            Additional:{" "}
+                            {activeQuote.configuration.additional_storage_gib}{" "}
+                            GiB
                           </strong>
                         </div>
                       )}
@@ -552,12 +642,18 @@ export function DeployPage({ user }: { user: User }) {
                     <div>
                       <p className="eyebrow">Step 4</p>
                       <h2 tabIndex={-1}>Access and final review</h2>
-                      <p>Browser access is included. A personal SSH key is optional.</p>
+                      <p>
+                        Browser access is included. A personal SSH key is
+                        optional.
+                      </p>
                     </div>
                   </div>
                   {keys.loading && <LoadingBlock />}
                   {keys.error && (
-                    <ErrorState message={keys.error.message} retry={keys.reload} />
+                    <ErrorState
+                      message={keys.error.message}
+                      retry={keys.reload}
+                    />
                   )}
                   <div className="review-form">
                     <Field label="Instance name" htmlFor="instance-name">
@@ -582,7 +678,7 @@ export function DeployPage({ user }: { user: User }) {
                         onChange={(event) => setSshKeyId(event.target.value)}
                       >
                         <option value="browser-only">
-                          Browser workspace only (no personal SSH key)
+                          Browser workspace only
                         </option>
                         {keys.data?.ssh_keys.map((key) => (
                           <option key={key.id} value={key.id}>
@@ -613,9 +709,9 @@ export function DeployPage({ user }: { user: User }) {
                       />
                     </Field>
                     <Notice tone="warning" title="Local storage is ephemeral">
-                      The selected SSD is local to this physical host. It persists
-                      across stop/start, and is permanently destroyed on
-                      termination.
+                      The selected SSD is local to this physical host. It
+                      persists across stop/start, and is permanently destroyed
+                      on termination.
                     </Notice>
                     {priceChangeQuote && (
                       <Notice
@@ -627,16 +723,13 @@ export function DeployPage({ user }: { user: User }) {
                           {formatUsd(
                             priceChangedFrom ??
                               priceChangeQuote.totals.per_hour_usd,
-                            4
+                            4,
                           )}
                           /hour
                         </strong>
                         . The updated authoritative quote is{" "}
                         <strong>
-                          {formatUsd(
-                            priceChangeQuote.totals.per_hour_usd,
-                            4
-                          )}
+                          {formatUsd(priceChangeQuote.totals.per_hour_usd, 4)}
                           /hour
                         </strong>
                         . Review the updated breakdown and confirm below.
@@ -653,26 +746,52 @@ export function DeployPage({ user }: { user: User }) {
                         </label>
                       </Notice>
                     )}
-                    {error && <p className="form-error" role="alert">{error}</p>}
+                    {error && (
+                      <p className="form-error" role="alert">
+                        {error}
+                      </p>
+                    )}
                   </div>
                 </Card>
               )}
               <div className="wizard-nav">
-                <a className="mobile-total" href="#quote-summary">{activeQuote ? formatUsd(activeQuote.totals.per_hour_usd,4) + "/h · simulated" : "View summary"}</a>
+                <a className="mobile-total" href="#quote-summary">
+                  {activeQuote
+                    ? formatUsd(activeQuote.totals.per_hour_usd, 4) +
+                      "/h · simulated"
+                    : "View summary"}
+                </a>
                 <Button
                   variant="secondary"
                   disabled={step === 1 || busy}
-                  onClick={() => setStep(step - 1)}
+                  onClick={() => {
+                    setStep(step - 1);
+                    setError("");
+                  }}
                 >
                   <ArrowLeft size={15} /> Back
                 </Button>
                 {step < 4 ? (
                   <Button
-                    onClick={() => {setStep(step + 1); setError("")}}
+                    onClick={() => {
+                      setStep(step + 1);
+                      setError("");
+                    }}
                     disabled={
-                      (step === 1 && (!selectedOffer?.deployable || !selectedOffer.supported_gpu_counts.includes(gpuCount))) ||
-                      (step === 2 && (!templateCatalogMatches || !selectedTemplate?.compatible || templates.loading)) ||
-                      (step === 3 && (!constraints.data || constraints.loading || !activeQuote || liveQuote.loading))
+                      (step === 1 &&
+                        (!selectedOffer?.deployable ||
+                          !selectedOffer.supported_gpu_counts.includes(
+                            gpuCount,
+                          ))) ||
+                      (step === 2 &&
+                        (!templateCatalogMatches ||
+                          !selectedTemplate?.compatible ||
+                          templates.loading)) ||
+                      (step === 3 &&
+                        (!constraints.data ||
+                          constraints.loading ||
+                          !activeQuote ||
+                          liveQuote.loading))
                     }
                   >
                     Continue <ArrowRight size={15} />
@@ -683,7 +802,9 @@ export function DeployPage({ user }: { user: User }) {
                     onClick={deploy}
                     disabled={
                       busy ||
-                      !activeQuote || !selectedTemplate?.compatible || !constraints.data ||
+                      !activeQuote ||
+                      !selectedTemplate?.compatible ||
+                      !constraints.data ||
                       liveQuote.loading ||
                       Boolean(priceChangeQuote && !priceConfirmed)
                     }
@@ -703,21 +824,74 @@ export function DeployPage({ user }: { user: User }) {
                 <p className="eyebrow">Configuration summary</p>
                 {selectedOffer ? (
                   <>
-                    <h2 tabIndex={-1}>{selectedOffer.model.replace("NVIDIA GeForce ", "")}</h2>
-                    <p>{gpuCount} GPU{gpuCount > 1 ? "s" : ""} · {selectedOffer.location}</p>
+                    <h2 tabIndex={-1}>
+                      {selectedOffer.model.replace("NVIDIA GeForce ", "")}
+                    </h2>
+                    <p>
+                      {gpuCount} GPU{gpuCount > 1 ? "s" : ""} ·{" "}
+                      {selectedOffer.location}
+                    </p>
                     <dl>
-                      <div><dt>Template</dt><dd>{selectedTemplate?.name ?? "Not selected"}</dd></div>
-                      <div><dt>CPU</dt><dd>{constraints.data ? `${constraints.data.limits.included_vcpus} vCPU included` : "Included per GPU"}</dd></div>
-                      <div><dt>System RAM</dt><dd>{constraints.data ? `${constraints.data.limits.included_memory_mb / 1024} GiB included` : "Matches GPU VRAM"}</dd></div>
-                      <div><dt>Local SSD</dt><dd>{constraints.data ? `${storageGb} GiB (${constraints.data.limits.included_storage_gb} included)` : `${selectedOffer.standard_package.included_storage_gib_per_gpu} GiB / GPU`}</dd></div>
-                      <div><dt>Aggregate VRAM</dt><dd>{constraints.data?.aggregate_vram_gb ?? selectedOffer.vram_per_gpu_gb * gpuCount} GB</dd></div>
+                      <div>
+                        <dt>Template</dt>
+                        <dd>{selectedTemplate?.name ?? "Not selected"}</dd>
+                      </div>
+                      <div>
+                        <dt>CPU</dt>
+                        <dd>
+                          {constraints.data
+                            ? `${constraints.data.limits.included_vcpus} vCPU included`
+                            : "Included per GPU"}
+                        </dd>
+                      </div>
+                      <div>
+                        <dt>System RAM</dt>
+                        <dd>
+                          {constraints.data
+                            ? `${constraints.data.limits.included_memory_mb / 1024} GiB included`
+                            : "Matches GPU VRAM"}
+                        </dd>
+                      </div>
+                      <div>
+                        <dt>Local SSD</dt>
+                        <dd>
+                          {constraints.data
+                            ? `${storageGb} GiB (${constraints.data.limits.included_storage_gb} included)`
+                            : `${selectedOffer.standard_package.included_storage_gib_per_gpu} GiB / GPU`}
+                        </dd>
+                      </div>
+                      <div>
+                        <dt>Aggregate VRAM</dt>
+                        <dd>
+                          {constraints.data?.aggregate_vram_gb ??
+                            selectedOffer.vram_per_gpu_gb * gpuCount}{" "}
+                          GB
+                        </dd>
+                      </div>
                     </dl>
-                    <PriceCalculator
-                      quote={activeQuote}
-                      loading={liveQuote.loading && !activeQuote}
-                      error={liveQuote.error}
-                      onRetry={liveQuote.reload}
-                    />
+                    {constraints.data && !storageValid ? (
+                      <p className="form-error" role="alert">
+                        Enter a whole number between{" "}
+                        {constraints.data.limits.min_storage_gb} and{" "}
+                        {constraints.data.limits.max_storage_gb} GiB.
+                      </p>
+                    ) : (
+                      <PriceCalculator
+                        quote={activeQuote}
+                        loading={Boolean(
+                          selectedTemplate &&
+                            !activeQuote &&
+                            !liveQuote.error &&
+                            !constraints.error,
+                        )}
+                        error={constraints.error ?? liveQuote.error}
+                        onRetry={
+                          constraints.error
+                            ? constraints.reload
+                            : liveQuote.reload
+                        }
+                      />
+                    )}
                   </>
                 ) : (
                   <p>Select a GPU offer to begin.</p>
@@ -735,7 +909,7 @@ function PriceCalculator({
   quote,
   loading,
   error,
-  onRetry
+  onRetry,
 }: {
   quote: PricingQuote | null;
   loading: boolean;
@@ -744,7 +918,10 @@ function PriceCalculator({
 }) {
   if (error && !quote) {
     return (
-      <div className="pricing-calculator pricing-calculator-loading" role="alert">
+      <div
+        className="pricing-calculator pricing-calculator-loading"
+        role="alert"
+      >
         <p>Pricing or template qualification is unavailable.</p>
         <small>{error.message}</small>
         <Button variant="secondary" onClick={onRetry}>
@@ -795,25 +972,29 @@ function PriceCalculator({
         </div>
       </div>
       <div className="pricing-breakdown" aria-label="Itemized resource pricing">
-        {quote.components.map((component) => (
-          !component.included && <div key={component.id} className="pricing-line">
-            <div>
-              <strong>{component.label}</strong>
-              <small>
-                {component.quantity} {component.quantity_unit}
-              </small>
-            </div>
-            <div>
-              <span>
-                {formatUsd(component.unit_rate_usd,4)} / {component.rate_unit}
-              </span>
-              <small>
-                {formatUsd(component.cost_per_hour_usd, 4)}/hr ·{" "}
-                {formatUsd(component.cost_per_30d_usd, 2)}/30d
-              </small>
-            </div>
-          </div>
-        ))}
+        {quote.components.map(
+          (component) =>
+            !component.included && (
+              <div key={component.id} className="pricing-line">
+                <div>
+                  <strong>{component.label}</strong>
+                  <small>
+                    {component.quantity} {component.quantity_unit}
+                  </small>
+                </div>
+                <div>
+                  <span>
+                    {formatUsd(component.unit_rate_usd, 4)} /{" "}
+                    {component.rate_unit}
+                  </span>
+                  <small>
+                    {formatUsd(component.cost_per_hour_usd, 4)}/hr ·{" "}
+                    {formatUsd(component.cost_per_30d_usd, 2)}/30d
+                  </small>
+                </div>
+              </div>
+            ),
+        )}
       </div>
       <div className="stopped-reservation-summary">
         <span>If stopped</span>
@@ -824,9 +1005,7 @@ function PriceCalculator({
           before READY is not charged.
         </small>
       </div>
-      <p className="quote-id">
-        Extra storage is prorated over 720 hours.
-      </p>
+      <p className="quote-id">Extra storage is prorated over 720 hours.</p>
     </div>
   );
 }
@@ -839,7 +1018,7 @@ function ResourceSlider({
   max,
   step,
   unit,
-  onChange
+  onChange,
 }: {
   icon: React.ReactNode;
   label: string;
@@ -855,11 +1034,17 @@ function ResourceSlider({
     <div className="resource-slider">
       <div className="resource-slider-head">
         <span className="metric-icon">{icon}</span>
-        <div><strong>{label}</strong><small>Minimum {min} {unit} · Maximum {max} {unit}</small></div>
+        <div>
+          <strong>{label}</strong>
+          <small>
+            Minimum {min} {unit} · Maximum {max} {unit}
+          </small>
+        </div>
         <div className="number-input">
           <input
             type="number"
-            value={Math.round(safeValue)}
+            value={value || ""}
+            aria-invalid={!Number.isInteger(value) || value !== safeValue}
             min={min}
             max={max}
             step={step}

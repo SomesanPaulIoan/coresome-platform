@@ -88,6 +88,7 @@ async function inspectLayout(page, view) {
         await page.screenshot({
           path: path.join(screenshotDir, view + "-" + width + theme + ".png"),
           fullPage: true,
+          maskColor: "#080b11",
           mask: [page.locator(".xterm-screen")]
         });
       }
@@ -111,10 +112,18 @@ async function waitStatus(page, deploymentId, accepted, timeoutMs = 240_000) {
   const deadline = Date.now() + timeoutMs;
   let last = null;
   while (Date.now() < deadline) {
-    const result = await sessionFetch(
-      page,
-      `/api/v1/instances/${encodeURIComponent(deploymentId)}`
-    );
+    let result;
+    try {
+      result = await sessionFetch(
+        page,
+        `/api/v1/instances/${encodeURIComponent(deploymentId)}`
+      );
+    } catch (error) {
+      // Only retry the read within the original timeout. Never replay a mutation.
+      if (!String(error).includes("Failed to fetch")) throw error;
+      await page.waitForTimeout(1000);
+      continue;
+    }
     if (result.status === 200) {
       last = result.payload;
       if (accepted.includes(last.status)) return last;
@@ -773,6 +782,7 @@ try {
   assert.equal(new URL(jupyterPage.url()).origin, JUPYTER_ORIGIN);
   assert.equal(jupyterPage.url().includes("token="), false);
   await jupyterPage.locator(".jp-LabShell").waitFor({ timeout: 60_000 });
+  await jupyterPage.locator("#jupyterlab-splash").waitFor({ state: "hidden", timeout: 60_000 });
   await jupyterPage.screenshot({
     path: path.join(screenshotDir, "public-jupyterlab.png")
   });
@@ -1004,7 +1014,7 @@ try {
 } finally {
   for (const [page, deploymentId] of [
     [pageA, deploymentA],
-    [pageB, deploymentB]
+    [pageA, deploymentB]
   ]) {
     if (!deploymentId) continue;
     await sessionFetch(
