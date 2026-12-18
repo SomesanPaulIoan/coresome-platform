@@ -38,8 +38,8 @@ def validate_upgrade(headers: Any, expected_origin: str) -> str:
         raise WebSocketError("WebSocket key is malformed") from error
     if len(decoded) != 16:
         raise WebSocketError("WebSocket key is invalid")
-    if headers.get("Sec-WebSocket-Extensions"):
-        raise WebSocketError("WebSocket extensions are not supported")
+    # Extensions are optional offers. We do not echo them in the 101 response,
+    # so the connection proceeds without per-message compression.
     return key
 
 

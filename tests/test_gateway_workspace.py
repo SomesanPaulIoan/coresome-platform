@@ -369,6 +369,7 @@ class GatewayWebSocketTests(unittest.TestCase):
         headers["Sec-WebSocket-Version"] = "13"
         headers["Sec-WebSocket-Key"] = "dGhlIHNhbXBsZSBub25jZQ=="
         headers["Origin"] = "https://workspace.example.test"
+        headers["Sec-WebSocket-Extensions"] = "permessage-deflate"
         self.assertEqual(
             validate_upgrade(headers, "https://workspace.example.test"),
             "dGhlIHNhbXBsZSBub25jZQ==",
