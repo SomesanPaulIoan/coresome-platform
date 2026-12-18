@@ -64,7 +64,6 @@ RUN apt-get update \
 COPY containers/base/profile.sh /etc/profile.d/coresome-dev.sh
 COPY containers/base/create-ai-env.sh /usr/local/bin/coresome-new-env
 COPY containers/base/cuda_probe.py /opt/coresome/cuda_probe.py
-COPY examples /opt/coresome/examples
 
 RUN chmod 0755 /usr/local/bin/coresome-new-env
 

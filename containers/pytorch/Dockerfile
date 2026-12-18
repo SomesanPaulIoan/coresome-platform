@@ -21,6 +21,7 @@ RUN python3 -m pip install --no-cache-dir \
 
 COPY containers/pytorch/inference_bench.py /opt/coresome/inference_bench.py
 COPY containers/pytorch/distributed_bench.py /opt/coresome/distributed_bench.py
+COPY examples /opt/coresome/examples
 
 LABEL org.opencontainers.image.title="Coresome PyTorch + CUDA" \
       org.opencontainers.image.version="${TEMPLATE_VERSION}" \
