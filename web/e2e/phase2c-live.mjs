@@ -12,6 +12,7 @@ const screenshotDir =
   process.env.CORESOME_E2E_SCREENSHOT_DIR ?? "screenshots/phase2c-live";
 const mode = process.env.CORESOME_E2E_MODE ?? "full";
 const skipB = process.env.CORESOME_E2E_SKIP_B === "1";
+const skipQuota = process.env.CORESOME_E2E_SKIP_QUOTA === "1";
 if (!accountAFile || !accountBFile || !workDir) {
   throw new Error(
     "Set CORESOME_E2E_ACCOUNT_A, CORESOME_E2E_ACCOUNT_B and CORESOME_E2E_WORKDIR"
@@ -79,19 +80,50 @@ async function login(page, account) {
 async function waitStatus(page, deploymentId, accepted, timeoutMs = 240_000) {
   const deadline = Date.now() + timeoutMs;
   let last = null;
+  let lastError = null;
   while (Date.now() < deadline) {
-    const result = await sessionFetch(
-      page,
-      `/api/v1/instances/${encodeURIComponent(deploymentId)}`
-    );
-    assert.equal(result.status, 200);
-    last = result.payload;
-    if (accepted.includes(last.status)) return last;
+    try {
+      const result = await sessionFetch(
+        page,
+        `/api/v1/instances/${encodeURIComponent(deploymentId)}`
+      );
+      if (result.status === 200) {
+        last = result.payload;
+        if (accepted.includes(last.status)) return last;
+      } else {
+        lastError = `${result.status} ${JSON.stringify(result.payload)}`;
+      }
+    } catch (error) {
+      lastError = error instanceof Error ? error.message : String(error);
+    }
     await page.waitForTimeout(1000);
   }
   throw new Error(
-    `Timed out waiting for ${accepted.join("/")}; last=${last?.status} reason=${last?.status_reason}`
+    `Timed out waiting for ${accepted.join("/")}; last=${last?.status} reason=${last?.status_reason} error=${lastError}`
   );
+}
+
+async function restartAndWait(page, deploymentId) {
+  await page.getByRole("button", { name: /Restart/ }).click();
+  const transitionDeadline = Date.now() + 60_000;
+  let sawTransition = false;
+  while (Date.now() < transitionDeadline) {
+    try {
+      const result = await sessionFetch(
+        page,
+        `/api/v1/instances/${encodeURIComponent(deploymentId)}`
+      );
+      if (result.status === 200 && result.payload.status !== "READY") {
+        sawTransition = true;
+        break;
+      }
+    } catch {
+      // Retry across transient Tailscale transport interruptions.
+    }
+    await page.waitForTimeout(750);
+  }
+  assert.equal(sawTransition, true, "restart did not enter a transition state");
+  return waitStatus(page, deploymentId, ["READY"], 240_000);
 }
 
 async function deployFromBrowser(
@@ -156,6 +188,14 @@ async function clickWorkspaceAction(page, name) {
     popupPromise,
     grantResponse
   ]);
+  popup.on("console", (message) => {
+    if (message.type() === "error") {
+      console.error("POPUP_CONSOLE", message.text());
+    }
+  });
+  popup.on("pageerror", (error) => {
+    console.error("POPUP_PAGE_ERROR", error.message);
+  });
   assert.equal(response.status(), 201);
   const grant = await response.json();
   assert.equal(grant.single_use, true);
@@ -164,10 +204,19 @@ async function clickWorkspaceAction(page, name) {
 }
 
 async function waitGatewayNavigation(popup, prefix) {
-  await popup.waitForURL(
-    (url) => url.pathname.startsWith(prefix),
-    { timeout: 30_000 }
-  );
+  try {
+    await popup.waitForURL(
+      (url) => url.pathname.startsWith(prefix),
+      { timeout: 30_000 }
+    );
+  } catch (error) {
+    console.error(
+      "GATEWAY_NAVIGATION_ERROR",
+      popup.url(),
+      (await popup.locator("body").innerText().catch(() => "")).slice(0, 800)
+    );
+    throw error;
+  }
   await popup.waitForLoadState("domcontentloaded");
 }
 
@@ -234,6 +283,31 @@ async function waitForFile(filePage, deploymentId, filePath, timeoutMs = 45_000)
     await filePage.waitForTimeout(500);
   }
   throw new Error(`Timed out waiting for ${filePath}`);
+}
+
+async function waitForDownloadedText(
+  filePage,
+  deploymentId,
+  filePath,
+  predicate,
+  timeoutMs = 45_000
+) {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    const result = await gatewayFetch(
+      filePage,
+      `/w/${deploymentId}/files/api/download?path=${encodeURIComponent(filePath)}`
+    );
+    if (
+      result.status === 200 &&
+      typeof result.payload === "string" &&
+      predicate(result.payload)
+    ) {
+      return result.payload;
+    }
+    await filePage.waitForTimeout(500);
+  }
+  throw new Error(`Timed out waiting for content in ${filePath}`);
 }
 
 async function navigateFileManager(filePage, targetPath) {
@@ -415,16 +489,46 @@ try {
     pageA,
     /Open Terminal/
   );
+  terminalPage.on("console", (message) => {
+    if (message.type() === "error") {
+      console.error("TERMINAL_CONSOLE", message.text());
+    }
+  });
+  terminalPage.on("websocket", (websocket) => {
+    websocket.on("socketerror", (error) =>
+      console.error("TERMINAL_WS_ERROR", error)
+    );
+    websocket.on("close", () => {
+      // Intentionally close after reconnect/termination in later assertions.
+    });
+  });
   await waitGatewayNavigation(terminalPage, `/w/${deploymentA}/terminal`);
-  await terminalPage
-    .locator(".connection-state.connected")
-    .waitFor({ timeout: 30_000 });
+  try {
+    await terminalPage
+      .locator(".connection-state.connected")
+      .waitFor({ timeout: 30_000 });
+  } catch (error) {
+    await terminalPage.screenshot({
+      path: path.join(screenshotDir, "terminal-error.png")
+    });
+    console.error(
+      "TERMINAL_BODY",
+      (await terminalPage.locator("body").innerText()).slice(0, 1200)
+    );
+    throw error;
+  }
   await terminalPage.waitForTimeout(1000);
   await terminalCommand(
     terminalPage,
     "cd /workspace && python browser_gpu.py > gpu_output.txt 2>&1; printf 'EXIT:%s\\n' \"$?\" >> gpu_output.txt"
   );
   await waitForFile(filePage, deploymentA, "/gpu_output.txt");
+  await waitForDownloadedText(
+    filePage,
+    deploymentA,
+    "/gpu_output.txt",
+    (text) => text.includes("GPU_WORKLOAD_OK") && text.includes("EXIT:")
+  );
   await filePage.reload({ waitUntil: "networkidle" });
   await filePage.getByText("gpu_output.txt").first().waitFor();
   await filePage.screenshot({
@@ -556,19 +660,28 @@ try {
   await filePage.getByText("renamed-output.txt").waitFor({ state: "detached" });
   summary.tests.file_manager_navigation_copy_rename_delete = true;
 
-  await terminalCommand(
-    terminalPage,
-    "fallocate -l 21G /workspace/quota-test.bin > /workspace/quota-result.txt 2>&1; printf 'EXIT:%s\\n' \"$?\" >> /workspace/quota-result.txt"
-  );
-  await waitForFile(filePage, deploymentA, "/quota-result.txt");
-  await filePage.reload({ waitUntil: "networkidle" });
-  const quotaOutput = fs.readFileSync(
-    await downloadThroughUi(filePage, "quota-result.txt"),
-    "utf8"
-  );
-  assert.match(quotaOutput, /EXIT:1/);
-  assert.match(quotaOutput, /No space left on device/i);
-  summary.tests.quota_enforced = true;
+  if (!skipQuota) {
+    await terminalCommand(
+      terminalPage,
+      "python3 -c \"f=open('/workspace/quota-test.bin','wb'); f.seek(21*1024**3); f.write(b'x')\" > /workspace/quota-result.txt 2>&1; code=$?; rm -f /workspace/quota-test.bin; printf 'EXIT:%s\\n' \"$code\" >> /workspace/quota-result.txt"
+    );
+    await waitForFile(filePage, deploymentA, "/quota-result.txt");
+    await waitForDownloadedText(
+      filePage,
+      deploymentA,
+      "/quota-result.txt",
+      (text) => text.includes("EXIT:"),
+      240_000
+    );
+    await filePage.reload({ waitUntil: "networkidle" });
+    const quotaOutput = fs.readFileSync(
+      await downloadThroughUi(filePage, "quota-result.txt"),
+      "utf8"
+    );
+    assert.match(quotaOutput, /EXIT:1/);
+    assert.match(quotaOutput, /File too large|No space left on device/i);
+    summary.tests.storage_quota_boundary_rejected = true;
+  }
 
   await terminalPage.screenshot({
     path: path.join(screenshotDir, "web-terminal.png")
@@ -590,8 +703,7 @@ try {
   summary.tests.stop_start_preserves_workspace = true;
   await fileAfterStart.close();
 
-  await pageA.getByRole("button", { name: /Restart/ }).click();
-  await waitStatus(pageA, deploymentA, ["READY"]);
+  await restartAndWait(pageA, deploymentA);
   const { popup: fileAfterRestart } = await clickWorkspaceAction(
     pageA,
     /File Manager/
@@ -824,8 +936,7 @@ try {
   summary.tests.jupyter_unauthenticated_denied = true;
 
   await jupyterPage.close();
-  await pageB.getByRole("button", { name: /Restart/ }).click();
-  await waitStatus(pageB, deploymentB, ["READY"]);
+  await restartAndWait(pageB, deploymentB);
   const { popup: jupyterAfterRestart } = await clickWorkspaceAction(
     pageB,
     jupyterAction

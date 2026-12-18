@@ -7,29 +7,40 @@
     status.textContent = "This workspace link is invalid or has expired. Return to Coresome and open the tool again.";
     return;
   }
-  fetch("/session/consume", {
-    method: "POST",
-    credentials: "same-origin",
-    headers: {
-      "Content-Type": "application/json",
-      "Accept": "application/json"
-    },
-    body: JSON.stringify({ code })
-  })
-    .then(async (response) => {
-      const payload = await response.json().catch(() => ({}));
-      if (!response.ok) {
-        throw new Error(payload.message || "Workspace access was denied.");
+  async function consume() {
+    status.textContent = "Checking your one-time access link…";
+    let networkError = null;
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      try {
+        const response = await fetch("/session/consume", {
+          method: "POST",
+          credentials: "same-origin",
+          cache: "no-store",
+          headers: {
+            "Content-Type": "application/json",
+            "Accept": "application/json"
+          },
+          body: JSON.stringify({ code })
+        });
+        const payload = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          throw new Error(payload.message || "Workspace access was denied.");
+        }
+        if (typeof payload.next !== "string" || !payload.next.startsWith("/")) {
+          throw new Error("The workspace gateway returned an invalid destination.");
+        }
+        window.location.replace(payload.next);
+        return;
+      } catch (error) {
+        if (!(error instanceof TypeError)) {
+          networkError = error;
+          break;
+        }
+        networkError = error;
+        await new Promise((resolve) => window.setTimeout(resolve, 400 * 2 ** attempt));
       }
-      return payload;
-    })
-    .then((payload) => {
-      if (typeof payload.next !== "string" || !payload.next.startsWith("/")) {
-        throw new Error("The workspace gateway returned an invalid destination.");
-      }
-      window.location.replace(payload.next);
-    })
-    .catch((error) => {
-      status.textContent = `${error.message} Return to Coresome and try again.`;
-    });
+    }
+    status.textContent = `${networkError?.message || "Workspace access was denied."} Return to Coresome and try again.`;
+  }
+  void consume();
 })();
