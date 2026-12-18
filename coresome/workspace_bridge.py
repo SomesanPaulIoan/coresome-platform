@@ -82,6 +82,11 @@ def _parts(value: object) -> tuple[str, ...]:
         if "\x00" in part:
             raise BridgeError("INVALID_PATH", "The path contains a null byte")
         parts.append(part)
+    if parts and parts[0] == TRANSFER_DIRECTORY:
+        raise BridgeError(
+            "RESERVED_PATH",
+            "The internal transfer directory is not accessible",
+        )
     if len(parts) > 128:
         raise BridgeError("INVALID_PATH", "The path is too deeply nested")
     return tuple(parts)

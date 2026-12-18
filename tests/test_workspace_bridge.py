@@ -144,6 +144,35 @@ class WorkspaceBridgeTests(unittest.TestCase):
             ["/project/nested/train.py", "/project-copy/nested/train.py"],
         )
 
+    def test_internal_transfer_directory_is_reserved(self) -> None:
+        transfers = bridge._transfer_directory(self.root_fd)
+        os.close(transfers)
+        self.assertEqual(
+            bridge._list(self.root_fd, "/")["entries"],
+            [],
+        )
+        with self.assertRaisesRegex(bridge.BridgeError, "internal transfer"):
+            bridge._list(
+                self.root_fd,
+                f"/{bridge.TRANSFER_DIRECTORY}",
+            )
+        with self.assertRaisesRegex(bridge.BridgeError, "internal transfer"):
+            bridge._upload(
+                self.root_fd,
+                {
+                    "upload_id": "c" * 32,
+                    "path": f"/{bridge.TRANSFER_DIRECTORY}/escape.bin",
+                    "offset": 0,
+                    "length": 4,
+                    "expected_size": 4,
+                    "final": True,
+                },
+                io.BytesIO(b"test"),
+            )
+        self.assertFalse(
+            (self.root / bridge.TRANSFER_DIRECTORY / "escape.bin").exists()
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
