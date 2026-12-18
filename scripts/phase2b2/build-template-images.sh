@@ -14,8 +14,8 @@ if [[ ${#targets[@]} -eq 0 ]]; then
 fi
 
 version=phase2b2
-cuda_base='nvidia/cuda:12.4.1-devel-ubuntu22.04@sha256:da6791294b0b04d7e65d87b7451d6f2390b4d36225ab0701ee7dfec5769829f5'
-cuda_pytorch_base='nvidia/cuda:12.8.1-devel-ubuntu22.04@sha256:a99a1860ba8e2916e5c3e73b72ec4c4301653a84586e05bfc9a2aa2d58027e97'
+cuda_base='nvidia/cuda:12.8.1-devel-ubuntu24.04@sha256:520292dbb4f755fd360766059e62956e9379485d9e073bbd2f6e3c20c270ed66'
+cuda_pytorch_base=${cuda_base}
 
 build_base() {
   docker build --pull \

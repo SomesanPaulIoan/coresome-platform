@@ -73,6 +73,16 @@ Phase 2A.2 added:
 - an independent Rig 2 monitor for controller mTLS, production site, and
   encrypted backup integrity, with external HTTPS webhook support.
 
+The image publication gate never suppresses findings globally. For an Ubuntu
+or Debian compiler image, Trivy maps kernel implementation advisories onto
+the header-only `linux-libc-dev` package. `tools/image_vulnerability_policy.py`
+may classify those specific unfixed findings as not affected only after
+upgrading every fixable package and proving from the final image that the
+package contains no ELF/executable, kernel image, kernel module, symlink, or
+file outside its documented include and documentation paths. Every other
+HIGH/CRITICAL finding still blocks publication, and the raw scan and
+assessment are retained as signed-publication artifacts.
+
 Read-only reset assessment found FLR advertised on all 20 GPUs, but no live
 reset was executed without an isolated canary. A shared-IOMMU pair and bus
 reset dependencies remain. GPU memory sanitization is therefore still open

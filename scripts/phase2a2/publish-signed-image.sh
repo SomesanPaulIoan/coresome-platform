@@ -14,6 +14,8 @@ registry_prefix="${registry_host}:${registry_port}"
 config_root=/etc/coresome-registry
 artifact_root=/var/lib/coresome-registry/artifacts
 tools_root=/opt/coresome-security-tools
+script_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+assessment_tool="${script_dir}/../../tools/image_vulnerability_policy.py"
 
 [[ ${repository} =~ ^[a-z0-9]+([._/-][a-z0-9]+)*$ ]] || {
   echo "invalid registry repository" >&2
@@ -24,6 +26,10 @@ for executable in "${tools_root}/cosign" "${tools_root}/syft" "${tools_root}/tri
 done
 [[ -s ${config_root}/signing/cosign.key && -r ${config_root}/signing/password ]] || {
   echo "signing key is not configured" >&2
+  exit 1
+}
+[[ -f ${assessment_tool} ]] || {
+  echo "image vulnerability assessment tool is missing" >&2
   exit 1
 }
 
@@ -51,18 +57,34 @@ TRIVY_DB_REPOSITORY="${TRIVY_DB_REPOSITORY:-ghcr.io/aquasecurity/trivy-db:2}" \
   "${tools_root}/trivy" image \
   --scanners vuln \
   --severity HIGH,CRITICAL \
-  --exit-code 1 \
   --no-progress \
   --format json \
   --output "${pending}/vulnerabilities.json" \
   "${source_id}"
 scan_status=$?
 set -e
-if [[ ${scan_status} -ne 0 ]]; then
+assessment_status=1
+if [[ ${scan_status} -eq 0 && -s ${pending}/vulnerabilities.json ]]; then
+  set +e
+  python3 "${assessment_tool}" \
+    --scan "${pending}/vulnerabilities.json" \
+    --image-id "${source_id}" \
+    --output "${pending}/vulnerability-assessment.json" \
+    --docker-bin "${CORESOME_DOCKER_BIN:-docker}"
+  assessment_status=$?
+  set -e
+fi
+if [[ ${scan_status} -ne 0 || ${assessment_status} -ne 0 ]]; then
   quarantine="${artifact_root}/_quarantine/${source_id#sha256:}"
   install -d -m 0700 "${quarantine}"
-  install -m 0600 "${pending}/vulnerabilities.json" "${quarantine}/vulnerabilities.json"
-  echo "image blocked by vulnerability policy; report=${quarantine}/vulnerabilities.json" >&2
+  if [[ -s ${pending}/vulnerabilities.json ]]; then
+    install -m 0600 "${pending}/vulnerabilities.json" "${quarantine}/vulnerabilities.json"
+  fi
+  if [[ -s ${pending}/vulnerability-assessment.json ]]; then
+    install -m 0600 "${pending}/vulnerability-assessment.json" \
+      "${quarantine}/vulnerability-assessment.json"
+  fi
+  echo "image blocked by vulnerability policy; report=${quarantine}" >&2
   exit 1
 fi
 "${tools_root}/syft" "${source_id}" \
@@ -79,6 +101,7 @@ digest_ref="${registry_prefix}/${repository}@${digest}"
 artifacts="${artifact_root}/${repository}/${digest#sha256:}"
 install -d -m 0700 "${artifacts}"
 mv "${pending}/vulnerabilities.json" "${artifacts}/vulnerabilities.json"
+mv "${pending}/vulnerability-assessment.json" "${artifacts}/vulnerability-assessment.json"
 mv "${pending}/sbom.spdx.json" "${artifacts}/sbom.spdx.json"
 
 password=$(cat "${config_root}/signing/password")
@@ -95,10 +118,10 @@ COSIGN_PASSWORD="${password}" "${tools_root}/cosign" attest \
 
 "${tools_root}/cosign" verify \
   --key "${config_root}/signing/cosign.pub" \
-  --insecure-ignore-tlog=true "${digest_ref}"
+  --insecure-ignore-tlog=true "${digest_ref}" >/dev/null
 "${tools_root}/cosign" verify-attestation \
   --key "${config_root}/signing/cosign.pub" \
-  --insecure-ignore-tlog=true --type spdxjson "${digest_ref}"
+  --insecure-ignore-tlog=true --type spdxjson "${digest_ref}" >/dev/null
 
 python3 - "${artifacts}/publication.json" "${source_image}" "${source_id}" "${digest_ref}" "${artifacts}" <<'PY'
 import json
@@ -115,7 +138,8 @@ path.write_text(
             "registry_reference": sys.argv[4],
             "signature": "cosign-local-key",
             "sbom": "signed-spdx-json",
-            "vulnerability_policy": "no-high-or-critical",
+            "vulnerability_policy": "block-with-content-verified-header-assessment",
+            "vulnerability_assessment": "content-verified",
             "artifacts_dir": sys.argv[5],
             "published_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         },
@@ -127,6 +151,7 @@ path.write_text(
 )
 PY
 chmod 0600 "${artifacts}/publication.json" "${artifacts}/sbom.spdx.json" \
-  "${artifacts}/vulnerabilities.json"
+  "${artifacts}/vulnerabilities.json" \
+  "${artifacts}/vulnerability-assessment.json"
 printf 'SIGNED_IMAGE_PUBLISHED reference=%s signature=verified sbom=signed scan=passed\n' \
   "${digest_ref}"

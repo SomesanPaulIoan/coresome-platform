@@ -16,6 +16,7 @@ def main() -> int:
     parser.add_argument(
         "--model", default="Qwen/Qwen2.5-7B-Instruct"
     )
+    parser.add_argument("--revision", default=None)
     parser.add_argument("--prompt", default="Explain GPU tensor parallelism in two sentences.")
     parser.add_argument("--max-new-tokens", type=int, default=128)
     args = parser.parse_args()
@@ -27,9 +28,13 @@ def main() -> int:
         if torch.cuda.is_bf16_supported()
         else torch.float16
     )
-    tokenizer = AutoTokenizer.from_pretrained(args.model)
+    tokenizer = AutoTokenizer.from_pretrained(
+        args.model,
+        revision=args.revision,
+    )
     model = AutoModelForCausalLM.from_pretrained(
         args.model,
+        revision=args.revision,
         torch_dtype=dtype,
         device_map="auto",
         low_cpu_mem_usage=True,
@@ -77,6 +82,7 @@ def main() -> int:
         json.dumps(
             {
                 "model": args.model,
+                "model_revision": args.revision,
                 "dtype": str(dtype).replace("torch.", ""),
                 "generated_output_tokens": output_tokens,
                 "seconds": elapsed,

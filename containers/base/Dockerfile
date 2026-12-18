@@ -1,4 +1,4 @@
-ARG CUDA_IMAGE=nvidia/cuda:12.4.1-devel-ubuntu22.04
+ARG CUDA_IMAGE=nvidia/cuda:12.8.1-devel-ubuntu24.04@sha256:520292dbb4f755fd360766059e62956e9379485d9e073bbd2f6e3c20c270ed66
 FROM ${CUDA_IMAGE}
 
 ARG TEMPLATE_VERSION=phase2b2
@@ -8,6 +8,7 @@ ENV PYTHONDONTWRITEBYTECODE=1
 ENV PIP_DISABLE_PIP_VERSION_CHECK=1
 
 RUN apt-get update \
+ && apt-get upgrade -y \
  && apt-get install -y --no-install-recommends \
       bash \
       build-essential \
@@ -48,16 +49,18 @@ RUN apt-get update \
       xz-utils \
       zlib1g-dev \
  && rm -f /etc/ssh/ssh_host_* \
- && ln -sfn /usr/bin/pip3 /usr/local/bin/pip \
+ && ln -sfn /usr/local/bin/pip3 /usr/local/bin/pip \
  && ln -sfn /usr/bin/python3 /usr/local/bin/python \
- && python3 -m pip install --no-cache-dir --upgrade \
+ && python3 -m pip install --break-system-packages \
+      --no-cache-dir --ignore-installed --upgrade \
       pip==25.1.1 \
-      setuptools==80.9.0 \
-      wheel==0.45.1 \
+      setuptools==81.0.0 \
+      wheel==0.48.0 \
  && python3 -m venv /tmp/coresome-venv-check \
  && /tmp/coresome-venv-check/bin/python -m pip --version \
  && rm -rf /tmp/coresome-venv-check \
  && rm -rf /var/lib/apt/lists/* \
+ && rm -rf /opt/nvidia/nsight-compute \
  && mkdir -p /workspace /run/sshd /opt/coresome \
  && chmod 0755 /run/sshd
 
@@ -71,6 +74,6 @@ LABEL org.opencontainers.image.title="Coresome Developer Base" \
       org.opencontainers.image.version="${TEMPLATE_VERSION}" \
       org.coresome.template="ubuntu-cuda" \
       org.coresome.template.version="${TEMPLATE_VERSION}" \
-      org.coresome.cuda.version="12.4.1"
+      org.coresome.cuda.version="12.8.1"
 
 WORKDIR /workspace

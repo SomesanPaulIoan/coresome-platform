@@ -409,4 +409,13 @@
   explicitly redistributable models, immutable revisions, exact manifests,
   read-only mounts, explicit disk budgets and no credentials/private customer
   models. A cache may never consume storage reserved for customer packages.
+- Never use a blanket `--ignore-unfixed`, path exclusion, or global severity
+  suppression for image publication. A remaining HIGH/CRITICAL advisory may
+  be classified not affected only through the checked-in image assessment
+  policy, which requires the package to be a known header-only development
+  package and proves from the final image that it contains no ELF/executable,
+  kernel image, kernel module, symlink, or file outside include/documentation
+  paths. Every fixable finding and every finding in any other package remains
+  a publication blocker, and the raw scan plus assessment stay alongside the
+  signed image artifacts.
 
