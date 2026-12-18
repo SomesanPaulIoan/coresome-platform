@@ -94,6 +94,9 @@ class GatewayRuntime:
         self._uploads = threading.BoundedSemaphore(
             max(1, int(config.get("max_global_uploads", 8)))
         )
+        self._jupyter_http_slots = threading.BoundedSemaphore(
+            max(1, int(config.get("jupyter_http_concurrency", 8)))
+        )
         self._stop = threading.Event()
         self._cleanup = threading.Thread(
             target=self._cleanup_loop,
@@ -270,6 +273,12 @@ class GatewayRuntime:
 
     def release_upload(self) -> None:
         self._uploads.release()
+
+    def acquire_jupyter_http(self) -> bool:
+        return self._jupyter_http_slots.acquire(timeout=15)
+
+    def release_jupyter_http(self) -> None:
+        self._jupyter_http_slots.release()
 
 
 class GatewayHTTPServer(ThreadingHTTPServer):
@@ -1650,7 +1659,20 @@ class Handler(BaseHTTPRequestHandler):
         if upgrade:
             self._jupyter_websocket(session, lease, request_bytes)
             return
-        self._jupyter_http(session, lease, request_bytes)
+        idempotent = self.command in {"GET", "HEAD"}
+        attempts = 3 if idempotent else 1
+        for attempt in range(attempts):
+            try:
+                self._jupyter_http(session, lease, request_bytes)
+                return
+            except ServiceClientError as error:
+                if (
+                    error.status != 502
+                    or not idempotent
+                    or attempt + 1 >= attempts
+                ):
+                    raise
+                time.sleep(0.15 * (attempt + 1))
 
     def _jupyter_http(
         self,
@@ -1658,14 +1680,22 @@ class Handler(BaseHTTPRequestHandler):
         lease: SshLease,
         request_bytes: bytes,
     ) -> None:
-        process = subprocess.Popen(
-            lease.command_argv(),
-            stdin=subprocess.PIPE,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-            close_fds=True,
-            env=ssh_environment(),
-        )
+        if not self.runtime.acquire_jupyter_http():
+            raise ServiceClientError(
+                503, "Jupyter upstream concurrency limit reached"
+            )
+        try:
+            process = subprocess.Popen(
+                lease.command_argv(),
+                stdin=subprocess.PIPE,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                close_fds=True,
+                env=ssh_environment(),
+            )
+        except BaseException:
+            self.runtime.release_jupyter_http()
+            raise
         assert process.stdin is not None
         assert process.stdout is not None
         assert process.stderr is not None
@@ -1771,6 +1801,7 @@ class Handler(BaseHTTPRequestHandler):
             self.runtime.unregister_closer(
                 session_id=str(session["id"]), closer=close_request
             )
+            self.runtime.release_jupyter_http()
 
     def _safe_jupyter_location(self, value: str) -> str:
         parsed = urllib.parse.urlsplit(value)

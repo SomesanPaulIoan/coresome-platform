@@ -54,7 +54,7 @@ CPUQuota=25%
 MemoryAccounting=true
 MemoryHigh=320M
 MemoryMax=512M
-TasksMax=128
+TasksMax=256
 LimitNOFILE=16384
 
 [Install]
