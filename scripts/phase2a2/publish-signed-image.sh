@@ -6,6 +6,14 @@ set -Eeuo pipefail
 
 [[ ${EUID} -eq 0 ]] || { echo "run as root" >&2; exit 1; }
 
+# Trivy uses a shared cache/database. Serialize image publications so two
+# release jobs cannot expire the scanner cache lock and misclassify a valid
+# image as blocked.
+publish_lock=${CORESOME_PUBLISH_LOCK:-/run/lock/coresome-image-publish.lock}
+install -d -m 0755 "$(dirname "${publish_lock}")"
+exec 9>"${publish_lock}"
+flock -w 3600 9
+
 source_image=${1:?source image required}
 repository=${2:?registry repository required}
 registry_host=${CORESOME_REGISTRY_BIND:-100.106.202.56}
@@ -57,6 +65,7 @@ TRIVY_DB_REPOSITORY="${TRIVY_DB_REPOSITORY:-ghcr.io/aquasecurity/trivy-db:2}" \
   "${tools_root}/trivy" image \
   --scanners vuln \
   --severity HIGH,CRITICAL \
+  --timeout 20m \
   --no-progress \
   --format json \
   --output "${pending}/vulnerabilities.json" \
