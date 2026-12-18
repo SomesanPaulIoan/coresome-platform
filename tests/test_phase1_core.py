@@ -1311,6 +1311,62 @@ class StaticIndependenceTests(unittest.TestCase):
                     image,
                 )
 
+    def test_signed_image_verification_uses_configurable_long_timeout(self) -> None:
+        from coresome.state import AgentState
+        from coresome.workloads import InstancesManager
+
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            tools = root / "security"
+            tools.mkdir()
+            cosign = tools / "cosign"
+            public_key = tools / "image-signing.pub"
+            registry_ca = tools / "registry-ca.crt"
+            registry_config = root / "registry" / "config.json"
+            registry_config.parent.mkdir()
+            for path in (cosign, public_key, registry_ca, registry_config):
+                path.write_text("test", encoding="utf-8")
+            manager = InstancesManager(
+                {
+                    "instances_dir": str(root / "instances"),
+                    "cosign_bin": str(cosign),
+                    "image_verification_key": str(public_key),
+                    "registry_ca_file": str(registry_ca),
+                    "registry_docker_config": str(registry_config),
+                    "image_verification_timeout_s": 420,
+                },
+                AgentState(root / "agent-state.json"),
+            )
+            calls = []
+
+            def fake_run(args, **kwargs):
+                calls.append((args, kwargs))
+                return subprocess.CompletedProcess(
+                    args, 0, stdout="", stderr=""
+                )
+
+            image = (
+                "100.106.202.56:9500/phase2b2/pytorch-cuda@"
+                + "sha256:" + "a" * 64
+            )
+            with mock.patch("coresome.workloads.run", side_effect=fake_run):
+                result = manager._verify_signed_image(
+                    image,
+                    required=True,
+                    sbom_required=True,
+                )
+            self.assertTrue(result["signature_verified"])
+            self.assertTrue(result["sbom_verified"])
+            self.assertEqual([item[1]["timeout"] for item in calls], [420, 420])
+            self.assertEqual(
+                {item[1]["env"]["DOCKER_CONFIG"] for item in calls},
+                {str(registry_config.parent)},
+            )
+            self.assertEqual(
+                {item[1]["env"]["SSL_CERT_FILE"] for item in calls},
+                {str(registry_ca)},
+            )
+
     def test_ssh_environment_preserves_literal_percent_values(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             from coresome.state import AgentState

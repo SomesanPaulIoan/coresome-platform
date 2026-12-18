@@ -942,6 +942,9 @@ class InstancesManager:
             "DOCKER_CONFIG": str(docker_config.parent),
             "SSL_CERT_FILE": str(registry_ca),
         }
+        verification_timeout = float(
+            self.config.get("image_verification_timeout_s", 300)
+        )
         verify = run(
             [
                 str(cosign),
@@ -951,7 +954,7 @@ class InstancesManager:
                 "--insecure-ignore-tlog=true",
                 image,
             ],
-            timeout=60,
+            timeout=verification_timeout,
             env=environment,
         )
         if verify.returncode != 0:
@@ -974,7 +977,7 @@ class InstancesManager:
                     "spdxjson",
                     image,
                 ],
-                timeout=60,
+                timeout=verification_timeout,
                 env=environment,
             )
             if attestation.returncode != 0:
