@@ -1535,6 +1535,13 @@ class Handler(BaseHTTPRequestHandler):
             r"/workspace/([0-9a-f]{32})(/.*)?", path
         )
         if not match:
+            parts = [part for part in path.split("/") if part]
+            LOG.info(
+                "Jupyter route layout rejected segments=%s leading=%s next_length=%s",
+                len(parts),
+                parts[0] if parts else "",
+                len(parts[1]) if len(parts) > 1 else 0,
+            )
             raise ServiceClientError(404, "Resource not found")
         path_id, remainder = match.groups()
         cookie_name = self._session_cookie_name(path_id, "jupyter")

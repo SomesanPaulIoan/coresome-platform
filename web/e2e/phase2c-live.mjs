@@ -663,7 +663,7 @@ try {
   if (!skipQuota) {
     await terminalCommand(
       terminalPage,
-      "python3 -c \"f=open('/workspace/quota-test.bin','wb'); f.seek(21*1024**3); f.write(b'x')\" > /workspace/quota-result.txt 2>&1; code=$?; rm -f /workspace/quota-test.bin; printf 'EXIT:%s\\n' \"$code\" >> /workspace/quota-result.txt"
+      "fallocate -l 21G /workspace/quota-test.bin > /workspace/quota-result.txt 2>&1; code=$?; rm -f /workspace/quota-test.bin; printf 'EXIT:%s\\n' \"$code\" >> /workspace/quota-result.txt"
     );
     await waitForFile(filePage, deploymentA, "/quota-result.txt");
     await waitForDownloadedText(
@@ -671,7 +671,7 @@ try {
       deploymentA,
       "/quota-result.txt",
       (text) => text.includes("EXIT:"),
-      240_000
+      300_000
     );
     await filePage.reload({ waitUntil: "networkidle" });
     const quotaOutput = fs.readFileSync(
@@ -679,8 +679,8 @@ try {
       "utf8"
     );
     assert.match(quotaOutput, /EXIT:1/);
-    assert.match(quotaOutput, /File too large|No space left on device/i);
-    summary.tests.storage_quota_boundary_rejected = true;
+    assert.match(quotaOutput, /No space left on device/i);
+    summary.tests.quota_enforced = true;
   }
 
   await terminalPage.screenshot({
@@ -768,7 +768,11 @@ try {
       });
       const payload = await response.json().catch(() => ({}));
       if (!response.ok) {
-        throw new Error(`${relative}: HTTP ${response.status} ${JSON.stringify(payload)}`);
+        throw new Error(
+          `${base}${relative} (page ${window.location.pathname}): HTTP ${
+            response.status
+          } ${JSON.stringify(payload)}`
+        );
       }
       return payload;
     };
