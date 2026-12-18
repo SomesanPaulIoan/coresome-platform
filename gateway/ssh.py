@@ -106,6 +106,16 @@ class SshLease:
     def command_argv(
         self, *, allocate_pty: bool = False
     ) -> list[str]:
+        remote: list[str] = []
+        if not allocate_pty:
+            if self.tool == "files":
+                remote = [
+                    "/usr/bin/python3 -I /run/coresome/workspace_bridge.py serve"
+                ]
+            elif self.tool == "jupyter":
+                remote = [
+                    "/usr/bin/python3 -I /run/coresome/jupyter_bridge.py"
+                ]
         if allocate_pty:
             return [
                 "/usr/bin/ssh",
@@ -120,12 +130,14 @@ class SshLease:
                 str(self.control_socket),
                 "-T",
                 f"root@{self.endpoint.ssh_host}",
+                *remote,
             ]
         return [
             "/usr/bin/ssh",
             *self.ssh_options(),
             "-T",
             f"root@{self.endpoint.ssh_host}",
+            *remote,
         ]
 
     def close(self) -> None:

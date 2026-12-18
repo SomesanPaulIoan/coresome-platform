@@ -446,7 +446,7 @@ class GatewayConfigTests(unittest.TestCase):
         self.assertEqual(ssh_environment()["SHELL"], "/bin/sh")
         lease = SshLease(
             browser_session_id="test",
-            tool="terminal",
+            tool="files",
             endpoint=AccessEndpoint(
                 access_id="access-test",
                 ssh_host="100.106.202.56",
@@ -466,6 +466,10 @@ class GatewayConfigTests(unittest.TestCase):
         self.assertIn(
             "ProxyCommand=/usr/bin/nc -X 5 -x 127.0.0.1:11055 %h %p",
             lease.ssh_options(),
+        )
+        self.assertEqual(
+            lease.command_argv()[-1],
+            "/usr/bin/python3 -I /run/coresome/workspace_bridge.py serve",
         )
 
     def test_jupyter_requires_a_distinct_hostname_origin(self) -> None:
