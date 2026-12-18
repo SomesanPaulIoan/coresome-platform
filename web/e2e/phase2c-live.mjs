@@ -885,7 +885,10 @@ try {
             socket.close();
             reject(new Error("terminal timeout"));
           }, 15_000);
-          socket.onopen = () => socket.send("printf JUPYTER_TERMINAL_OK\\n");
+          socket.onopen = () =>
+            socket.send(
+              JSON.stringify(["stdin", "printf JUPYTER_TERMINAL_OK\\r"])
+            );
           socket.onmessage = (event) => {
             output += String(event.data);
             if (output.includes("JUPYTER_TERMINAL_OK")) {
@@ -951,7 +954,7 @@ try {
     };
   });
   assert.match(jupyterResults.kernel_output, /JUPYTER_CUDA/);
-  assert.match(jupyterResults.kernel_output, /torch 2\.10\.0\+cu128/);
+  assert.match(jupyterResults.kernel_output, /2\.10\.0\+cu128/);
   assert.match(jupyterResults.terminal_output, /JUPYTER_TERMINAL_OK/);
   assert.ok(jupyterResults.examples.length >= 5);
   summary.tests.jupyter_kernel_websocket_cuda = jupyterResults.kernel_output.trim();

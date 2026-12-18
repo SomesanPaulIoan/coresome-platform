@@ -688,21 +688,35 @@ class Handler(BaseHTTPRequestHandler):
         candidate = (root / name).resolve()
         if candidate.parent != root or not candidate.is_file():
             raise ServiceClientError(404, "Gateway asset not found")
+        body = candidate.read_bytes()
+        csp = (
+            "default-src 'self'; script-src 'self'; style-src 'self' "
+            "'unsafe-inline'; "
+            "connect-src 'self'; object-src 'none'; base-uri 'none'; "
+            "frame-ancestors 'none'; form-action 'none'"
+        )
+        if name == "connect.html":
+            script = (root / "connect.js").read_text(encoding="utf-8")
+            body = body.replace(
+                b"<!-- CONNECT_SCRIPT -->",
+                f"<script>{script}</script>".encode("utf-8"),
+            )
+            csp = (
+                "default-src 'self'; script-src 'self' 'unsafe-inline'; "
+                "style-src 'self' 'unsafe-inline'; connect-src 'self'; "
+                "object-src 'none'; base-uri 'none'; frame-ancestors 'none'; "
+                "form-action 'none'"
+            )
         content_type = (
             "text/html; charset=utf-8"
             if name.endswith(".html")
             else "application/javascript; charset=utf-8"
         )
         self._serve_bytes(
-            candidate.read_bytes(),
+            body,
             content_type,
             cache="no-store",
-            csp=(
-                "default-src 'self'; script-src 'self'; style-src 'self' "
-                "'unsafe-inline'; "
-                "connect-src 'self'; object-src 'none'; base-uri 'none'; "
-                "frame-ancestors 'none'; form-action 'none'"
-            ),
+            csp=csp,
         )
 
     def _consume_session(self) -> None:
