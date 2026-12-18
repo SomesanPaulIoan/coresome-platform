@@ -1163,7 +1163,7 @@ class Handler(BaseHTTPRequestHandler):
             remaining = amount
             assert process.stdout is not None
             while remaining:
-                chunk = process.stdout.read(min(65_536, remaining))
+                chunk = process.stdout.read1(min(65_536, remaining))
                 if not chunk:
                     break
                 self.wfile.write(chunk)
@@ -1784,7 +1784,7 @@ class Handler(BaseHTTPRequestHandler):
             self.close_connection = True
             last_check = time.monotonic()
             while active:
-                chunk = process.stdout.read(65_536)
+                chunk = process.stdout.read1(65_536)
                 if not chunk:
                     break
                 self.wfile.write(chunk)
@@ -1966,7 +1966,7 @@ class Handler(BaseHTTPRequestHandler):
             def upstream_to_browser() -> None:
                 try:
                     while not stop.is_set():
-                        data = process.stdout.read(65_536)
+                        data = process.stdout.read1(65_536)
                         if not data:
                             break
                         self.connection.sendall(data)
