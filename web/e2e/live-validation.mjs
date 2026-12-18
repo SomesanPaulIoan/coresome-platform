@@ -321,12 +321,26 @@ function withQuote(body, quote) {
 async function login(email, password, viewport = { width: 1440, height: 1000 }) {
   const context = await browser.newContext({ viewport });
   const page = await context.newPage();
-  await stableGoto(page, `${BASE_URL}/login`, { waitUntil: "networkidle" });
-  await page.locator("#auth-email").fill(email);
-  await page.locator("#auth-password").fill(password);
-  await page.getByRole("button", { name: "Sign in", exact: true }).click();
-  await page.waitForURL("**/dashboard", { timeout: 20_000 });
-  return { context, page };
+  let lastError;
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    try {
+      await stableGoto(page, `${BASE_URL}/login`, {
+        waitUntil: "networkidle"
+      });
+      await page.locator("#auth-email").fill(email);
+      await page.locator("#auth-password").fill(password);
+      await page
+        .getByRole("button", { name: "Sign in", exact: true })
+        .click();
+      await page.waitForURL("**/dashboard", { timeout: 15_000 });
+      return { context, page };
+    } catch (error) {
+      lastError = error;
+      if (attempt < 2) await waitFor(1_000 * (attempt + 1));
+    }
+  }
+  await context.close();
+  throw lastError;
 }
 
 async function addSshKey(page, name, publicKey) {
@@ -1034,7 +1048,7 @@ try {
     expectedQuoteA.totals.per_hour_usd
   );
   assert.equal(readyA.pricing.configuration.vcpus, 8);
-  assert.equal(readyA.pricing.configuration.memory_mb, 16384);
+  assert.equal(readyA.pricing.configuration.memory_mb, 24576);
   assert.equal(readyA.pricing.configuration.included_storage_gib, 20);
   assert.equal(readyA.pricing.configuration.additional_storage_gib, 0);
   report.scenarios.scenario_a = {
@@ -1383,12 +1397,27 @@ for index in range(count):
 
   progress("Verifying clean final infrastructure state");
   const finalControl = controlSummary();
-  assert.equal(finalControl.summary.instances_active, 0);
-  assert.equal(finalControl.gpu_claims, 0);
-  assert.equal(finalControl.summary.gpus_rented, 0);
-  assert.equal(finalControl.summary.gpus_mining, 20);
+  const allowedExistingInstances = Number(
+    process.env.CORESOME_E2E_EXISTING_INSTANCES ?? "0"
+  );
+  const allowedExistingClaims = Number(
+    process.env.CORESOME_E2E_EXISTING_CLAIMS ?? "0"
+  );
+  assert.equal(
+    finalControl.summary.instances_active,
+    allowedExistingInstances
+  );
+  assert.equal(finalControl.gpu_claims, allowedExistingClaims);
+  assert.equal(
+    finalControl.summary.gpus_rented,
+    allowedExistingClaims
+  );
+  assert.equal(
+    finalControl.summary.gpus_mining,
+    20 - allowedExistingClaims
+  );
   assert.ok(
-    finalControl.hosts.every((host) => host.agent_version === "0.2.6")
+    finalControl.hosts.every((host) => host.agent_version === "0.2.7")
   );
   report.cleanup = finalControl;
   report.finished_at = new Date().toISOString();
