@@ -9,9 +9,9 @@ never enters a browser URL, gateway response, or server access log.
 from __future__ import annotations
 
 import os
-import selectors
 import socket
 import sys
+import threading
 from pathlib import Path
 
 
@@ -119,89 +119,36 @@ def _write_all(fd: int, data: bytes) -> None:
 
 
 def _proxy(sock: socket.socket) -> None:
+    def upstream_to_gateway() -> None:
+        try:
+            while True:
+                chunk = sock.recv(65_536)
+                if not chunk:
+                    break
+                _write_all(1, chunk)
+        except OSError:
+            pass
+
+    reader = threading.Thread(
+        target=upstream_to_gateway,
+        name="coresome-jupyter-response",
+        daemon=True,
+    )
+    reader.start()
     try:
-        os.set_blocking(0, False)
+        while True:
+            chunk = os.read(0, 65_536)
+            if not chunk:
+                break
+            sock.sendall(chunk)
     except OSError:
         pass
-    sock.setblocking(False)
-    selector = selectors.DefaultSelector()
-    selector.register(0, selectors.EVENT_READ, "stdin")
-    selector.register(1, selectors.EVENT_WRITE, "stdout")
-    selector.register(sock.fileno(), selectors.EVENT_READ, "upstream")
-    pending_in = bytearray()
-    pending_out = bytearray()
-    stdin_open = True
-    upstream_open = True
-    stdout_open = True
-    while stdin_open or upstream_open or pending_in or pending_out:
-        stdin_mask = (
-            selectors.EVENT_READ
-            if stdin_open and len(pending_in) < 262_144
-            else 0
-        )
-        stdout_mask = (
-            selectors.EVENT_WRITE
-            if stdout_open and pending_out
-            else 0
-        )
-        upstream_mask = 0
-        if pending_in and upstream_open:
-            upstream_mask |= selectors.EVENT_WRITE
-        if upstream_open and len(pending_out) < 262_144:
-            upstream_mask |= selectors.EVENT_READ
-        if not stdin_mask and not stdout_mask and not upstream_mask:
-            break
-        selector.modify(0, stdin_mask, "stdin")
-        selector.modify(1, stdout_mask, "stdout")
-        selector.modify(sock.fileno(), upstream_mask, "upstream")
-        ready = selector.select(timeout=1.0)
-        for key, mask in ready:
-            if key.data == "stdin" and mask & selectors.EVENT_READ:
-                try:
-                    chunk = os.read(0, 65_536)
-                except BlockingIOError:
-                    continue
-                if not chunk:
-                    stdin_open = False
-                    try:
-                        sock.shutdown(socket.SHUT_WR)
-                    except OSError:
-                        pass
-                else:
-                    pending_in.extend(chunk)
-            elif key.data == "stdout" and mask & selectors.EVENT_WRITE:
-                try:
-                    written = os.write(1, pending_out)
-                except BlockingIOError:
-                    continue
-                except OSError:
-                    stdout_open = False
-                    break
-                del pending_out[:written]
-            elif key.data == "upstream" and mask & selectors.EVENT_READ:
-                try:
-                    chunk = sock.recv(65_536)
-                except BlockingIOError:
-                    continue
-                if not chunk:
-                    upstream_open = False
-                else:
-                    pending_out.extend(chunk)
-            elif key.data == "upstream" and mask & selectors.EVENT_WRITE:
-                try:
-                    sent = sock.send(pending_in)
-                except BlockingIOError:
-                    continue
-                except OSError:
-                    stdin_open = False
-                    pending_in.clear()
-                    continue
-                del pending_in[:sent]
-        if not stdout_open:
-            break
-        if not upstream_open and not pending_out:
-            break
-    selector.close()
+    finally:
+        try:
+            sock.shutdown(socket.SHUT_WR)
+        except OSError:
+            pass
+    reader.join()
 
 
 def main() -> int:

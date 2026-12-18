@@ -5,6 +5,8 @@ import json
 import os
 import socket
 import struct
+import subprocess
+import sys
 import tempfile
 import threading
 import time
@@ -512,6 +514,55 @@ class GatewayConfigTests(unittest.TestCase):
             )
             with self.assertRaisesRegex(RuntimeError, "distinct hostname"):
                 load_config(config)
+
+
+class JupyterBridgeTransportTests(unittest.TestCase):
+    def test_bridge_streams_response_body_without_losing_final_bytes(self) -> None:
+        listener = socket.socket()
+        listener.bind(("127.0.0.1", 0))
+        listener.listen(1)
+        port = listener.getsockname()[1]
+
+        def serve() -> None:
+            connection, _ = listener.accept()
+            connection.recv(65_536)
+            connection.sendall(
+                b"HTTP/1.1 200 OK\r\nContent-Length: 5\r\n"
+                b"Connection: close\r\n\r\nhello"
+            )
+            connection.close()
+            listener.close()
+
+        thread = threading.Thread(target=serve, daemon=True)
+        thread.start()
+        with tempfile.TemporaryDirectory() as temporary:
+            token = Path(temporary) / "token"
+            token.write_text("x" * 48, encoding="utf-8")
+            code = (
+                "import pathlib; "
+                "from coresome import jupyter_bridge as b; "
+                f"b.TOKEN_PATH=pathlib.Path({str(token)!r}); "
+                f"b.UPSTREAM_PORT={port}; "
+                "raise SystemExit(b.main())"
+            )
+            process = subprocess.Popen(
+                [sys.executable, "-c", code],
+                stdin=subprocess.PIPE,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+            )
+            assert process.stdin is not None
+            assert process.stdout is not None
+            out, _err = process.communicate(
+                b"GET /api/status HTTP/1.1\r\n"
+                b"Host: public\r\n"
+                b"Connection: close\r\n\r\n",
+                timeout=10,
+            )
+            self.assertEqual(process.returncode, 0)
+            self.assertIn(b"HTTP/1.1 200 OK", out)
+            self.assertTrue(out.endswith(b"hello"))
+        thread.join(timeout=3)
 
 
 if __name__ == "__main__":
