@@ -856,8 +856,10 @@ try:
         text=True,
     )
 
-    inference_started = time.perf_counter()
-    completion_status, completion = request_json(
+    # The first Blackwell request can JIT-compile backend kernels. Keep that
+    # cold-start cost visible, then measure steady-state generation separately.
+    warmup_started = time.perf_counter()
+    warmup_status, _ = request_json(
         "/v1/chat/completions",
         method="POST",
         authorized=True,
@@ -870,17 +872,62 @@ try:
                 }
             ],
             "temperature": 0,
-            "max_tokens": 48,
+            "max_tokens": 8,
         },
     )
-    inference_seconds = time.perf_counter() - inference_started
-    if completion_status != 200:
-        raise RuntimeError(f"vLLM completion returned HTTP {completion_status}")
-    usage = completion.get("usage") or {}
-    completion_tokens = int(usage.get("completion_tokens") or 0)
-    if completion_tokens <= 0:
-        raise RuntimeError("vLLM returned no generated tokens")
-    message = completion["choices"][0]["message"]["content"]
+    warmup_seconds = time.perf_counter() - warmup_started
+    if warmup_status != 200:
+        raise RuntimeError(f"vLLM warmup returned HTTP {warmup_status}")
+
+    inference_runs = []
+    completion_tokens = 0
+    inference_seconds = 0.0
+    message = ""
+    for _ in range(3):
+        run_started = time.perf_counter()
+        completion_status, completion = request_json(
+            "/v1/chat/completions",
+            method="POST",
+            authorized=True,
+            body={
+                "model": model_id,
+                "messages": [
+                    {
+                        "role": "user",
+                        "content": "State one benefit of GPU tensor parallelism.",
+                    }
+                ],
+                "temperature": 0,
+                "max_tokens": 48,
+            },
+        )
+        run_seconds = time.perf_counter() - run_started
+        if completion_status != 200:
+            raise RuntimeError(
+                f"vLLM completion returned HTTP {completion_status}"
+            )
+        usage = completion.get("usage") or {}
+        run_tokens = int(usage.get("completion_tokens") or 0)
+        if run_tokens <= 0:
+            raise RuntimeError("vLLM returned no generated tokens")
+        message = completion["choices"][0]["message"]["content"]
+        completion_tokens += run_tokens
+        inference_seconds += run_seconds
+        inference_runs.append(
+            {
+                "completion_tokens": run_tokens,
+                "seconds": run_seconds,
+                "tokens_per_second": run_tokens / run_seconds,
+            }
+        )
+    gpu_snapshot_after = subprocess.check_output(
+        [
+            "nvidia-smi",
+            "--query-gpu=index,uuid,memory.used,temperature.gpu,power.draw",
+            "--format=csv,noheader,nounits",
+        ],
+        text=True,
+    )
     versions = packages(
         [
             "vllm",
@@ -919,11 +966,14 @@ try:
         "pip_check_exit_code": pip_check.returncode,
         "pip_check_output": pip_check.stdout[-2000:],
         "server_ready_seconds": server_ready_seconds,
+        "cold_first_request_seconds": warmup_seconds,
         "unauthenticated_api_status": unauth_status,
         "gpu_snapshot": gpu_snapshot.splitlines(),
+        "gpu_snapshot_after_inference": gpu_snapshot_after.splitlines(),
         "inference_seconds": inference_seconds,
         "completion_tokens": completion_tokens,
         "tokens_per_second": completion_tokens / inference_seconds,
+        "inference_runs": inference_runs,
         "response_preview": message[:500],
     }))
 finally:

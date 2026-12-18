@@ -73,6 +73,9 @@ class LiveQualificationToolTests(unittest.TestCase):
             '"nccl_probe_seconds"',
             "torch.distributed.run",
             '"tokens_per_second"',
+            '"cold_first_request_seconds"',
+            '"inference_runs"',
+            '"gpu_snapshot_after_inference"',
         ):
             self.assertIn(required, script)
 
