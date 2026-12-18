@@ -1,4 +1,4 @@
-# Full Python dependency lock resolved for Python 3.12 with PyTorch 2.11.0
+# Full Python dependency lock resolved for Python 3.12 with PyTorch 2.10.0
 # (CUDA 12.8). The PyTorch, TorchVision, TorchAudio, Triton, CUDA and NVIDIA
 # runtime wheels are installed from the pinned PyTorch index in the Dockerfile.
 absl-py==2.5.1

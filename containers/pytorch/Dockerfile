@@ -8,9 +8,9 @@ ENV PIP_DISABLE_PIP_VERSION_CHECK=1
 COPY containers/pytorch/requirements.txt /tmp/requirements.txt
 
 RUN python3 -m pip install --break-system-packages --no-cache-dir \
-      torch==2.11.0 \
-      torchvision==0.26.0 \
-      torchaudio==2.11.0 \
+      torch==2.10.0 \
+      torchvision==0.25.0 \
+      torchaudio==2.10.0 \
       --index-url https://download.pytorch.org/whl/cu128 \
  && python3 -m pip install --break-system-packages --no-cache-dir \
       -r /tmp/requirements.txt \
@@ -28,7 +28,7 @@ LABEL org.opencontainers.image.title="Coresome PyTorch + CUDA" \
       org.coresome.template="pytorch-cuda" \
       org.coresome.template.version="${TEMPLATE_VERSION}" \
       org.coresome.cuda.version="12.8" \
-      org.coresome.pytorch.version="2.11.0"
+      org.coresome.pytorch.version="2.10.0"
 
 WORKDIR /workspace
 
