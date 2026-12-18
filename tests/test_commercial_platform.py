@@ -311,6 +311,24 @@ class FakeInfra:
         ]
 
 
+class FakeGateway:
+    def __init__(self) -> None:
+        self.grants: list[dict] = []
+        self.revocations: list[dict] = []
+
+    def create_grant(self, payload: dict) -> dict:
+        self.grants.append(dict(payload))
+        return {
+            "id": "grant-test",
+            "url": "https://workspace.example.test/connect#single-use-code",
+            "expires_at": time.time() + 60,
+        }
+
+    def revoke_scope(self, **payload) -> dict:
+        self.revocations.append(payload)
+        return {"revoked_sessions": 1}
+
+
 class CommercialFixture:
     def __init__(self) -> None:
         self.temp = tempfile.TemporaryDirectory()
@@ -611,6 +629,66 @@ class CommercialPlatformTests(unittest.TestCase):
         self.assertEqual(raised.exception.code, "RESOURCE_LIMIT_CHANGED")
         self.assertNotIn(
             "create", [call[0] for call in self.f.infra.calls]
+        )
+
+    def test_browser_only_deploy_and_workspace_grants_are_instance_scoped(self) -> None:
+        gateway = FakeGateway()
+        self.f.service.gateway = gateway
+        offer = self._offer()
+        deployed = self._deploy(
+            self.f.customer_auth,
+            offer,
+            {"id": ""},
+            name="browser-only-instance",
+        )
+        self.assertEqual(
+            self.f.service.list_ssh_keys(self.f.customer_auth), []
+        )
+        infra_id = next(iter(self.f.infra.instances))
+        self.f.infra.make_ready(infra_id, gpu_seconds=10)
+        detail = self.f.service.instance_detail(
+            self.f.customer_auth, deployed["id"]
+        )
+        self.assertIsNone(detail["ssh"])
+        self.assertTrue(detail["workspace"]["available"])
+        self.assertFalse(detail["workspace"]["personal_ssh_available"])
+        self.assertTrue(detail["workspace"]["tools"]["terminal"])
+        self.assertTrue(detail["workspace"]["tools"]["files"])
+        grant = self.f.service.create_workspace_grant(
+            self.f.customer_auth,
+            deployed["id"],
+            {"tool": "terminal"},
+        )
+        self.assertTrue(grant["single_use"])
+        self.assertIn("#single-use-code", grant["connect_url"])
+        self.assertEqual(len(gateway.grants), 1)
+        authorization_id = gateway.grants[0]["authorization_id"]
+        active = self.f.service.authorize_workspace_session(
+            authorization_id
+        )
+        self.assertTrue(active["active"])
+        self.assertEqual(active["infra_instance_id"], infra_id)
+        self.assertEqual(active["deployment_id"], deployed["id"])
+        with self.assertRaises(ServiceError) as raised:
+            self.f.service.create_workspace_grant(
+                self.f.other_auth,
+                deployed["id"],
+                {"tool": "files"},
+            )
+        self.assertEqual(raised.exception.status, 404)
+        self.f.service.stop_instance(
+            self.f.customer_auth, deployed["id"]
+        )
+        self.assertFalse(
+            self.f.service.authorize_workspace_session(
+                authorization_id
+            )["active"]
+        )
+        self.assertTrue(
+            any(
+                item.get("deployment_id") == deployed["id"]
+                for item in gateway.revocations
+            )
         )
 
     def test_ready_usage_creates_authoritative_simulated_charge(self) -> None:

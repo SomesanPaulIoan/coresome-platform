@@ -1,8 +1,13 @@
 from __future__ import annotations
 
 import base64
+import calendar
 import concurrent.futures
+import contextlib
+import fcntl
 import hashlib
+import hmac
+import ipaddress
 import json
 import os
 import re
@@ -56,31 +61,13 @@ mkdir -p \\
   /workspace/projects \\
   /workspace/notebooks
 chmod 0755 /run/sshd
-export LD_PRELOAD=/run/coresome/sshd-audit-compat.so
-exec /usr/sbin/sshd -D -e \\
-  -h /run/coresome/ssh_host_ed25519_key \\
-  -o AuthorizedKeysFile=/run/coresome/authorized_keys \\
-  -o StrictModes=no \\
-  -o PermitUserEnvironment=yes \\
-  -o PasswordAuthentication=no \\
-  -o KbdInteractiveAuthentication=no \\
-  -o PermitRootLogin=prohibit-password \\
-  -o AllowUsers=root \\
-  -o UsePAM=no \\
-  -o DisableForwarding=yes \\
-  -o AllowTcpForwarding=no \\
-  -o AllowStreamLocalForwarding=no \\
-  -o AllowAgentForwarding=no \\
-  -o X11Forwarding=no \\
-  -o GatewayPorts=no \\
-  -o PermitTunnel=no \\
-  -o ForceCommand=/run/coresome/ssh-session.sh \\
-  -o PrintMotd=no
+exec /usr/bin/python3 -I /run/coresome/runtime_supervisor.py
 """
 
 SSH_SESSION_WRAPPER = """#!/bin/sh
 set -eu
 unset LD_PRELOAD
+cd /workspace
 if [ "${SSH_ORIGINAL_COMMAND+x}" = "x" ]; then
   exec /bin/bash -c "$SSH_ORIGINAL_COMMAND"
 fi
@@ -131,6 +118,9 @@ CONTAINER_SECURITY_PROFILE = "v3"
 SUPPORTED_SECURITY_PROFILES = {"v2", "v3"}
 SSH_AUDIT_SHIM_PATH = "/run/coresome/sshd-audit-compat.so"
 SSH_SESSION_WRAPPER_PATH = "/run/coresome/ssh-session.sh"
+WORKSPACE_BRIDGE_PATH = "/run/coresome/workspace_bridge.py"
+JUPYTER_BRIDGE_PATH = "/run/coresome/jupyter_bridge.py"
+RUNTIME_SUPERVISOR_PATH = "/run/coresome/runtime_supervisor.py"
 SSH_AUDIT_SHIM_SHA256 = (
     "5b2870cf4242cf7fd21daf8b02039d2fb6373d5e6f6823c7da9c7af22422798a"
 )
@@ -699,18 +689,161 @@ class InstancesManager:
                     f"assigned SSH port {port} is unavailable"
                 ) from error
 
+    @contextlib.contextmanager
+    def _authorized_keys_lock(self, runtime: Path):
+        runtime.mkdir(mode=0o700, exist_ok=True)
+        lock_path = runtime / ".authorized_keys.lock"
+        fd = os.open(
+            lock_path,
+            os.O_RDWR | os.O_CREAT | os.O_CLOEXEC,
+            0o600,
+        )
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX)
+            yield
+        finally:
+            try:
+                fcntl.flock(fd, fcntl.LOCK_UN)
+            finally:
+                os.close(fd)
+
+    @staticmethod
+    def _atomic_runtime_write(path: Path, data: bytes, mode: int) -> None:
+        temporary = path.with_name(
+            f".{path.name}.{secrets.token_hex(6)}"
+        )
+        fd = os.open(
+            temporary,
+            os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_CLOEXEC,
+            mode,
+        )
+        try:
+            view = memoryview(data)
+            while view:
+                written = os.write(fd, view)
+                view = view[written:]
+            os.fsync(fd)
+        except BaseException:
+            os.close(fd)
+            temporary.unlink(missing_ok=True)
+            raise
+        else:
+            os.close(fd)
+        try:
+            os.chmod(temporary, mode)
+            os.replace(temporary, path)
+        except BaseException:
+            temporary.unlink(missing_ok=True)
+            raise
+
+    @staticmethod
+    def _jupyter_enabled(spec: dict[str, Any]) -> bool:
+        contract = spec.get("template_qualification") or {}
+        return str(contract.get("template_id") or "") == "jupyterlab"
+
+    @staticmethod
+    def _valid_access_path_id(value: object) -> str:
+        text = str(value or "")
+        if not re.fullmatch(r"[0-9a-f]{32}", text):
+            raise WorkloadError(
+                "workspace access path identifier is invalid"
+            )
+        return text
+
+    @staticmethod
+    def _jupyter_example_sources() -> list[Path]:
+        packaged = Path(__file__).with_name("jupyter_examples")
+        repository = (
+            Path(__file__).resolve().parents[1]
+            / "containers"
+            / "jupyter"
+            / "examples"
+        )
+        source = packaged if packaged.is_dir() else repository
+        if not source.is_dir():
+            return []
+        return sorted(
+            path
+            for path in source.iterdir()
+            if path.is_file()
+            and path.suffix == ".ipynb"
+            and re.fullmatch(r"[A-Za-z0-9._-]+\.ipynb", path.name)
+        )
+
+    def _install_jupyter_examples(
+        self, paths: dict[str, str]
+    ) -> None:
+        workspace = Path(paths["workspace_mount"])
+        target = workspace / "notebooks" / "coresome-examples"
+        if target.is_symlink():
+            raise WorkloadError(
+                "Jupyter examples destination cannot be a symbolic link"
+            )
+        target.mkdir(parents=True, mode=0o755, exist_ok=True)
+        for source in self._jupyter_example_sources():
+            destination = target / source.name
+            if destination.exists() or destination.is_symlink():
+                continue
+            temporary = target / f".{source.name}.{secrets.token_hex(6)}"
+            descriptor = os.open(
+                temporary,
+                os.O_WRONLY
+                | os.O_CREAT
+                | os.O_EXCL
+                | os.O_NOFOLLOW
+                | os.O_CLOEXEC,
+                0o644,
+            )
+            try:
+                try:
+                    data = source.read_bytes()
+                    view = memoryview(data)
+                    while view:
+                        written = os.write(descriptor, view)
+                        view = view[written:]
+                    os.fsync(descriptor)
+                except BaseException:
+                    temporary.unlink(missing_ok=True)
+                    raise
+            finally:
+                os.close(descriptor)
+            os.chmod(temporary, 0o644)
+            os.replace(temporary, destination)
+
+    @staticmethod
+    def _runtime_access_path_id(
+        record: dict[str, Any],
+        spec: dict[str, Any] | None = None,
+    ) -> str:
+        value = str(
+            (spec or {}).get("access_path_id")
+            or record.get("access_path_id")
+            or ""
+        )
+        if re.fullmatch(r"[0-9a-f]{32}", value):
+            return value
+        instance_id = str(record.get("instance_id") or "")
+        return hashlib.sha256(instance_id.encode("utf-8")).hexdigest()[:32]
+
     def _prepare_runtime(
         self,
         paths: dict[str, str],
         ssh_public_key: str,
         env: dict[str, str],
         instance_id: str,
+        *,
+        access_path_id: str = "",
+        jupyter_enabled: bool = False,
     ) -> str:
         runtime = Path(paths["runtime_dir"])
         runtime.mkdir(mode=0o700, exist_ok=True, parents=False)
         authorized = runtime / "authorized_keys"
-        authorized.write_text(ssh_public_key.strip() + "\n", encoding="utf-8")
-        os.chmod(authorized, 0o600)
+        with self._authorized_keys_lock(runtime):
+            self._atomic_runtime_write(
+                authorized,
+                (ssh_public_key.strip() + "\n").encode("utf-8"),
+                0o600,
+            )
         host_key = runtime / "ssh_host_ed25519_key"
         if not host_key.exists():
             self._cmd(
@@ -729,11 +862,15 @@ class InstancesManager:
             os.chmod(host_key, 0o600)
             os.chmod(runtime / "ssh_host_ed25519_key.pub", 0o644)
         entrypoint = runtime / "entrypoint.sh"
-        entrypoint.write_text(ENTRYPOINT, encoding="utf-8")
-        os.chmod(entrypoint, 0o755)
+        self._atomic_runtime_write(
+            entrypoint, ENTRYPOINT.encode("utf-8"), 0o755
+        )
         session_wrapper = runtime / "ssh-session.sh"
-        session_wrapper.write_text(SSH_SESSION_WRAPPER, encoding="utf-8")
-        os.chmod(session_wrapper, 0o755)
+        self._atomic_runtime_write(
+            session_wrapper,
+            SSH_SESSION_WRAPPER.encode("utf-8"),
+            0o755,
+        )
         shim_source = Path(__file__).with_name("sshd_audit_compat.so")
         if not shim_source.is_file():
             raise WorkloadError("SSH audit compatibility shim is missing")
@@ -741,8 +878,50 @@ class InstancesManager:
         if hashlib.sha256(shim_bytes).hexdigest() != SSH_AUDIT_SHIM_SHA256:
             raise WorkloadError("SSH audit compatibility shim checksum mismatch")
         shim = runtime / "sshd-audit-compat.so"
-        shim.write_bytes(shim_bytes)
-        os.chmod(shim, 0o644)
+        self._atomic_runtime_write(shim, shim_bytes, 0o644)
+        for source_name, target_name in (
+            ("runtime_supervisor.py", "runtime_supervisor.py"),
+            ("workspace_bridge.py", "workspace_bridge.py"),
+            ("jupyter_bridge.py", "jupyter_bridge.py"),
+        ):
+            source = Path(__file__).with_name(source_name)
+            if not source.is_file():
+                raise WorkloadError(
+                    f"workspace runtime helper is missing: {source_name}"
+                )
+            self._atomic_runtime_write(
+                runtime / target_name,
+                source.read_bytes(),
+                0o444,
+            )
+        if jupyter_enabled:
+            access_path_id = self._valid_access_path_id(access_path_id)
+            token_path = runtime / "jupyter-token"
+            if not token_path.is_file() or token_path.stat().st_size < 32:
+                self._atomic_runtime_write(
+                    token_path,
+                    (secrets.token_urlsafe(36) + "\n").encode("ascii"),
+                    0o600,
+                )
+            token = token_path.read_text(encoding="utf-8").strip()
+            config_text = (
+                'c = get_config()  # noqa: F821\n'
+                'c.ServerApp.ip = "127.0.0.1"\n'
+                "c.ServerApp.port = 8888\n"
+                f'c.ServerApp.base_url = "/workspace/{access_path_id}/"\n'
+                'c.ServerApp.root_dir = "/workspace"\n'
+                "c.ServerApp.open_browser = False\n"
+                "c.ServerApp.allow_remote_access = False\n"
+                f"c.IdentityProvider.token = {token!r}\n"
+            )
+            self._atomic_runtime_write(
+                runtime / "jupyter_server_config.py",
+                config_text.encode("utf-8"),
+                0o444,
+            )
+        else:
+            (runtime / "jupyter-token").unlink(missing_ok=True)
+            (runtime / "jupyter_server_config.py").unlink(missing_ok=True)
         root_home = runtime / "root-home"
         ssh_home = root_home / ".ssh"
         ssh_home.mkdir(mode=0o700, parents=True, exist_ok=True)
@@ -754,11 +933,19 @@ class InstancesManager:
         lines = [
             f"{key}={value}"
             for key, value in sorted(
-                self._container_environment(env, instance_id).items()
+                self._container_environment(
+                    env,
+                    instance_id,
+                    access_path_id=access_path_id,
+                    jupyter_enabled=jupyter_enabled,
+                ).items()
             )
         ]
-        environment.write_text("\n".join(lines) + "\n", encoding="utf-8")
-        os.chmod(environment, 0o600)
+        self._atomic_runtime_write(
+            environment,
+            ("\n".join(lines) + "\n").encode("utf-8"),
+            0o600,
+        )
         return self._ssh_host_key_fingerprint(runtime)
 
     @staticmethod
@@ -783,11 +970,16 @@ class InstancesManager:
         self,
         env: dict[str, str] | None,
         instance_id: str,
+        *,
+        access_path_id: str = "",
+        jupyter_enabled: bool = False,
     ) -> dict[str, str]:
         return {
             **CONTAINER_CACHE_ENV,
             **(env or {}),
             "CORESOME_INSTANCE_ID": instance_id,
+            "CORESOME_WORKSPACE_PATH_ID": access_path_id,
+            "CORESOME_JUPYTER_ENABLED": "1" if jupyter_enabled else "0",
         }
 
     def _container_run_args(
@@ -898,6 +1090,8 @@ class InstancesManager:
             self._container_environment(
                 spec.get("env") or {},
                 spec["instance_id"],
+                access_path_id=str(spec.get("access_path_id") or ""),
+                jupyter_enabled=self._jupyter_enabled(spec),
             ).items()
         ):
             args.extend(["--env", f"{key}={value}"])
@@ -1049,6 +1243,25 @@ class InstancesManager:
             entrypoint = (runtime / "entrypoint.sh").read_text(encoding="utf-8")
             wrapper = (runtime / "ssh-session.sh").read_text(encoding="utf-8")
             shim = (runtime / "sshd-audit-compat.so").read_bytes()
+            for name in (
+                "runtime_supervisor.py",
+                "workspace_bridge.py",
+                "jupyter_bridge.py",
+            ):
+                expected = Path(__file__).with_name(name).read_bytes()
+                actual = (runtime / name).read_bytes()
+                if not hmac.compare_digest(actual, expected):
+                    raise WorkloadError(
+                        f"workspace runtime helper diverges: {name}"
+                    )
+            if self._jupyter_enabled(spec):
+                token = (runtime / "jupyter-token").read_text(
+                    encoding="utf-8"
+                ).strip()
+                if len(token) < 32:
+                    raise WorkloadError(
+                        "Jupyter instance token is unavailable"
+                    )
         except OSError as error:
             raise WorkloadError(
                 "SSH runtime profile v3 files are incomplete"
@@ -1248,13 +1461,14 @@ class InstancesManager:
                     encoding="utf-8"
                 ).strip()
                 separator = b"" if original_authorized.endswith(b"\n") else b"\n"
-                authorized.write_bytes(
+                self._atomic_runtime_write(
+                    authorized,
                     original_authorized
                     + separator
                     + public_key.encode("utf-8")
-                    + b"\n"
+                    + b"\n",
+                    0o600,
                 )
-                os.chmod(authorized, 0o600)
                 result = run(
                     [
                         ssh_client,
@@ -1298,8 +1512,9 @@ class InstancesManager:
                 f"authenticated SSH PTY session validation failed: {error}"
             ) from error
         finally:
-            authorized.write_bytes(original_authorized)
-            os.chmod(authorized, 0o600)
+            self._atomic_runtime_write(
+                authorized, original_authorized, 0o600
+            )
         combined = (result.stdout or "") + "\n" + (result.stderr or "")
         if (
             result.returncode != 0
@@ -1311,6 +1526,263 @@ class InstancesManager:
                 + (f": {detail}" if detail else "")
             )
         return time.monotonic() - started
+
+    @staticmethod
+    def _access_tag(access_id: str, tool: str | None = None) -> str:
+        if not re.fullmatch(r"access-[0-9a-f-]{36}", access_id):
+            raise WorkloadError("invalid workspace access identifier")
+        if tool is None:
+            return f"coresome-access:{access_id}:"
+        if tool not in {"terminal", "files", "jupyter"}:
+            raise WorkloadError("invalid workspace access tool")
+        return f"coresome-access:{access_id}:{tool}"
+
+    def _access_runtime_for_instance(
+        self, instance_id: str
+    ) -> tuple[dict[str, Any], Path]:
+        snapshot = self.state.snapshot()
+        matches = [
+            record
+            for record in snapshot["allocations"].values()
+            if record.get("instance_id") == instance_id
+            and record.get("desired_state") == "RUNNING"
+        ]
+        if len(matches) != 1:
+            raise WorkloadError(
+                "workspace access requires one running local allocation"
+            )
+        record = matches[0]
+        runtime = Path(
+            (record.get("paths") or {}).get("runtime_dir") or ""
+        )
+        if not runtime.is_dir():
+            raise WorkloadError("instance runtime directory is unavailable")
+        return record, runtime
+
+    def _access_source_ips(self, payload: dict[str, Any]) -> list[str]:
+        values = payload.get("source_ips")
+        if values is None:
+            values = self.config.get(
+                "workspace_access_source_ips", ["127.0.0.1"]
+            )
+        if not isinstance(values, list) or not values:
+            raise WorkloadError(
+                "workspace access requires an explicit gateway source IP"
+            )
+        normalized: list[str] = []
+        for value in values:
+            try:
+                address = ipaddress.ip_address(str(value))
+            except ValueError as error:
+                raise WorkloadError(
+                    "workspace access source address is invalid"
+                ) from error
+            text = str(address)
+            if text not in normalized:
+                normalized.append(text)
+        return normalized
+
+    @_serialized_lifecycle
+    def install_access_key(self, payload: dict[str, Any]) -> dict[str, Any]:
+        instance_id = str(payload.get("instance_id") or "")
+        access_id = str(payload.get("access_id") or "")
+        tool = str(payload.get("tool") or "")
+        tag = self._access_tag(access_id, tool)
+        public_key = str(payload.get("public_key") or "").strip()
+        if (
+            "\n" in public_key
+            or "\r" in public_key
+            or not public_key.startswith("ssh-ed25519 ")
+        ):
+            raise WorkloadError("workspace access key is invalid")
+        expires_at = float(payload.get("expires_at") or 0)
+        if not (time.time() - 15 <= expires_at <= time.time() + 3700):
+            raise WorkloadError("workspace access expiry is out of range")
+        source_ips = self._access_source_ips(payload)
+        record, runtime = self._access_runtime_for_instance(instance_id)
+        container = record.get("container_name") or self._container_name(
+            instance_id
+        )
+        inspect = self._inspect_container(container)
+        if not inspect or not inspect.get("State", {}).get("Running"):
+            raise WorkloadError("instance container is not running")
+        options = [
+            "no-agent-forwarding",
+            "no-port-forwarding",
+            "no-X11-forwarding",
+            "no-user-rc",
+            'from="{}"'.format(",".join(source_ips)),
+            'expiry-time="{}"'.format(
+                time.strftime("%Y%m%d%H%MZ", time.gmtime(expires_at))
+            ),
+        ]
+        if tool == "files":
+            options.append("no-pty")
+            options.append(
+                'command="/usr/bin/python3 -I /run/coresome/workspace_bridge.py serve"'
+            )
+        elif tool == "jupyter":
+            options.append("no-pty")
+            options.append(
+                'command="/usr/bin/python3 -I /run/coresome/jupyter_bridge.py"'
+            )
+        line = (
+            ",".join(options)
+            + " "
+            + public_key
+            + " "
+            + tag
+        )
+        authorized = runtime / "authorized_keys"
+        with self._authorized_keys_lock(runtime):
+            try:
+                existing = authorized.read_text(encoding="utf-8").splitlines()
+            except OSError as error:
+                raise WorkloadError(
+                    "authorized_keys is unavailable"
+                ) from error
+            kept = [
+                item
+                for item in existing
+                if tag not in item
+            ]
+            kept.append(line)
+            self._atomic_runtime_write(
+                authorized,
+                ("\n".join(kept) + "\n").encode("utf-8"),
+                0o600,
+            )
+
+        def remember(data: dict[str, Any]) -> None:
+            allocation = data["allocations"].get(record["allocation_id"])
+            if allocation is None:
+                return
+            sessions = allocation.setdefault("access_sessions", {})
+            sessions[access_id] = {
+                "tool": tool,
+                "tag": tag,
+                "expires_at": expires_at,
+                "installed_at": time.time(),
+            }
+            allocation["updated_at"] = utc_now()
+
+        self.state.mutate(remember)
+        public_path = runtime / "ssh_host_ed25519_key.pub"
+        try:
+            host_public_key = public_path.read_text(encoding="utf-8").strip()
+        except OSError as error:
+            raise WorkloadError(
+                "instance SSH host identity is unavailable"
+            ) from error
+        return {
+            "access_id": access_id,
+            "instance_id": instance_id,
+            "tool": tool,
+            "ssh_host": self.tailscale_ip,
+            "ssh_port": int(record["ssh_port"]),
+            "host_public_key": host_public_key,
+            "host_key_fingerprint": self._ssh_host_key_fingerprint(runtime),
+            "expires_at": expires_at,
+        }
+
+    @_serialized_lifecycle
+    def revoke_access_key(self, payload: dict[str, Any]) -> dict[str, Any]:
+        access_id = str(payload.get("access_id") or "")
+        tag = self._access_tag(access_id)
+        instance_id = str(payload.get("instance_id") or "")
+        snapshot = self.state.snapshot()
+        runtime: Path | None = None
+        allocation_id: str | None = None
+        for candidate_id, record in snapshot["allocations"].items():
+            if record.get("instance_id") == instance_id:
+                runtime = Path(
+                    (record.get("paths") or {}).get("runtime_dir") or ""
+                )
+                allocation_id = candidate_id
+                break
+        if runtime is None or not runtime.is_dir():
+            return {"access_id": access_id, "revoked": True, "absent": True}
+        authorized = runtime / "authorized_keys"
+        with self._authorized_keys_lock(runtime):
+            if authorized.is_file():
+                lines = authorized.read_text(encoding="utf-8").splitlines()
+                kept = [line for line in lines if tag not in line]
+                self._atomic_runtime_write(
+                    authorized,
+                    ("\n".join(kept) + ("\n" if kept else "")).encode(
+                        "utf-8"
+                    ),
+                    0o600,
+                )
+        if allocation_id:
+            def forget(data: dict[str, Any]) -> None:
+                allocation = data["allocations"].get(allocation_id)
+                if allocation is not None:
+                    (allocation.get("access_sessions") or {}).pop(
+                        access_id, None
+                    )
+
+            self.state.mutate(forget)
+        return {"access_id": access_id, "revoked": True}
+
+    def _remove_access_lines(
+        self,
+        runtime: Path,
+        predicate,
+    ) -> int:
+        authorized = runtime / "authorized_keys"
+        if not authorized.is_file():
+            return 0
+        with self._authorized_keys_lock(runtime):
+            lines = authorized.read_text(encoding="utf-8").splitlines()
+            kept = [line for line in lines if not predicate(line)]
+            removed = len(lines) - len(kept)
+            if removed:
+                self._atomic_runtime_write(
+                    authorized,
+                    ("\n".join(kept) + ("\n" if kept else "")).encode(
+                        "utf-8"
+                    ),
+                    0o600,
+                )
+            return removed
+
+    def revoke_all_access_keys(self, runtime: Path) -> int:
+        return self._remove_access_lines(
+            runtime, lambda line: "coresome-access:" in line
+        )
+
+    @_serialized_lifecycle
+    def prune_expired_access_keys(self) -> int:
+        now = time.time()
+        snapshot = self.state.snapshot()
+        removed = 0
+        expired = re.compile(r'expiry-time="([0-9]{12}Z)"')
+        for allocation_id, record in snapshot["allocations"].items():
+            if record.get("desired_state") == "TERMINATED":
+                continue
+            runtime = Path(
+                (record.get("paths") or {}).get("runtime_dir") or ""
+            )
+            if not runtime.is_dir():
+                continue
+
+            def is_expired(line: str) -> bool:
+                if "coresome-access:" not in line:
+                    return False
+                match = expired.search(line)
+                if not match:
+                    return False
+                try:
+                    expiry = calendar.timegm(
+                        time.strptime(match.group(1), "%Y%m%d%H%MZ")
+                    )
+                except ValueError:
+                    return True
+                return expiry <= now
+
+            removed += self._remove_access_lines(runtime, is_expired)
+        return removed
 
     @_serialized_lifecycle
     def provision_instance(self, payload: dict[str, Any]) -> dict[str, Any]:
@@ -1479,6 +1951,13 @@ class InstancesManager:
             "disk_gb": int(payload.get("storage_gb", payload.get("disk_gb", 40))),
             "storage_bytes": int(payload["storage_bytes"]),
             "ssh_public_key": payload["ssh_public_key"],
+            "access_path_id": self._valid_access_path_id(
+                payload.get("access_path_id")
+                or record.get("access_path_id")
+                or hashlib.sha256(
+                    instance_id.encode("utf-8")
+                ).hexdigest()[:32]
+            ),
             "env": payload.get("env") or {},
             "paths": paths,
         }
@@ -1517,7 +1996,11 @@ class InstancesManager:
             payload["ssh_public_key"],
             payload.get("env") or {},
             instance_id,
+            access_path_id=spec["access_path_id"],
+            jupyter_enabled=self._jupyter_enabled(spec),
         )
+        if self._jupyter_enabled(spec):
+            self._install_jupyter_examples(paths)
         workspace_time = time.monotonic() - workspace_started
 
         create_started = time.monotonic()
@@ -1605,6 +2088,13 @@ class InstancesManager:
             record["gpu_uuids"], exclude_names={container}
         )
         started = time.monotonic()
+        runtime = Path(
+            (record.get("paths") or {}).get("runtime_dir") or ""
+        )
+        if runtime.is_dir():
+            self.revoke_all_access_keys(runtime)
+        record["access_sessions"] = {}
+        self.state.put_allocation(allocation_id, record)
         if self._inspect_container(container):
             self._docker("stop", "--time", "20", container, timeout=40)
         self._remove_instance_rate_limit(allocation_id)
@@ -1640,6 +2130,10 @@ class InstancesManager:
             provision_spec["ssh_public_key"],
             provision_spec.get("env") or {},
             record["instance_id"],
+            access_path_id=self._runtime_access_path_id(
+                record, provision_spec
+            ),
+            jupyter_enabled=self._jupyter_enabled(provision_spec),
         )
         provision_spec["runtime_ssh_profile_version"] = (
             CONTAINER_SECURITY_PROFILE
@@ -1817,6 +2311,11 @@ class InstancesManager:
         started = time.monotonic()
         if record:
             self.state.set_desired_state(allocation_id, "TERMINATED")
+            runtime = Path(
+                (record.get("paths") or {}).get("runtime_dir") or ""
+            )
+            if runtime.is_dir():
+                self.revoke_all_access_keys(runtime)
             self._cleanup_provider_objects(record)
             self.state.remove_allocation(allocation_id)
         else:
@@ -1989,6 +2488,12 @@ class InstancesManager:
                     self.state.put_allocation(allocation_id, record)
                 inspect = self._inspect_container(container)
                 if desired == "STOPPED":
+                    runtime = Path(
+                        (record.get("paths") or {}).get("runtime_dir")
+                        or ""
+                    )
+                    if runtime.is_dir() and inspect:
+                        self.revoke_all_access_keys(runtime)
                     if inspect and inspect.get("State", {}).get("Running"):
                         self._docker("stop", "--time", "20", container)
                     report["stopped"].append(allocation_id)
@@ -2001,6 +2506,10 @@ class InstancesManager:
                             spec["ssh_public_key"],
                             spec.get("env") or {},
                             record["instance_id"],
+                            access_path_id=self._runtime_access_path_id(
+                                record, spec
+                            ),
+                            jupyter_enabled=self._jupyter_enabled(spec),
                         )
                         spec["runtime_ssh_profile_version"] = (
                             CONTAINER_SECURITY_PROFILE
@@ -2035,6 +2544,10 @@ class InstancesManager:
                         spec["ssh_public_key"],
                         spec.get("env") or {},
                         record["instance_id"],
+                        access_path_id=self._runtime_access_path_id(
+                            record, spec
+                        ),
+                        jupyter_enabled=self._jupyter_enabled(spec),
                     )
                     spec["runtime_ssh_profile_version"] = (
                         CONTAINER_SECURITY_PROFILE
@@ -2120,6 +2633,10 @@ class InstancesManager:
                         spec["ssh_public_key"],
                         spec.get("env") or {},
                         record["instance_id"],
+                        access_path_id=self._runtime_access_path_id(
+                            record, spec
+                        ),
+                        jupyter_enabled=self._jupyter_enabled(spec),
                     )
                     args = self._container_run_args(
                         spec, container, int(record["ssh_port"])

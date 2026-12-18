@@ -14,6 +14,7 @@ from typing import Any, Iterable
 from coresome.common import utc_iso
 from coresome.database import Database
 
+from .gateway_client import GatewayClient, GatewayError
 from .infra import InfraClient, InfraError
 from .pricing import (
     PRICING_ENGINE_VERSION,
@@ -32,6 +33,7 @@ from .qualification import (
 )
 from .security import (
     ValidationError,
+    generate_browser_only_placeholder_key,
     hash_password,
     new_token,
     normalize_email,
@@ -101,6 +103,7 @@ class CommercialService:
         config: dict[str, Any],
         *,
         infra: InfraClient | None = None,
+        gateway: GatewayClient | None = None,
     ) -> None:
         self.config = config
         self.database = Database(
@@ -108,8 +111,16 @@ class CommercialService:
         )
         self.database.migrate()
         self.infra = infra or InfraClient(config["infra"])
+        gateway_config = config.get("gateway")
+        self.gateway = (
+            gateway
+            if gateway is not None
+            else (GatewayClient(gateway_config) if gateway_config else None)
+        )
         self._dummy_password_hash = hash_password(new_token())
         self._background_lock = threading.Lock()
+        self._workspace_live_lock = threading.Lock()
+        self._workspace_live_cache: dict[str, tuple[float, bool]] = {}
 
     @staticmethod
     def _now() -> float:
@@ -527,6 +538,12 @@ class CommercialService:
                     "UPDATE sessions SET revoked_at = ? WHERE token_hash = ?",
                     (self._now(), auth["session_hash"]),
                 )
+                self._revoke_workspace_rows(
+                    connection,
+                    reason="logout",
+                    session_hash=auth["session_hash"],
+                    now=self._now(),
+                )
                 self._audit(
                     connection,
                     "auth.logout",
@@ -539,6 +556,9 @@ class CommercialService:
                 )
         finally:
             connection.close()
+        self._notify_gateway_revocation(
+            session_hash=auth["session_hash"], reason="logout"
+        )
 
     def forgot_password(
         self,
@@ -2016,7 +2036,9 @@ class CommercialService:
             rows = connection.execute(
                 """
                 SELECT id, name, public_key, fingerprint, created_at, last_used_at
-                FROM ssh_keys WHERE user_id = ? ORDER BY created_at DESC
+                FROM ssh_keys
+                WHERE user_id = ? AND managed_kind IS NULL
+                ORDER BY created_at DESC
                 """,
                 (user["id"],),
             ).fetchall()
@@ -2106,11 +2128,20 @@ class CommercialService:
         try:
             with self.database.transaction(connection):
                 row = connection.execute(
-                    "SELECT id FROM ssh_keys WHERE id = ? AND user_id = ?",
+                    """
+                    SELECT id, managed_kind FROM ssh_keys
+                    WHERE id = ? AND user_id = ?
+                    """,
                     (key_id, user["id"]),
                 ).fetchone()
                 if row is None:
                     raise ServiceError(404, "SSH_KEY_NOT_FOUND", "SSH key not found")
+                if row["managed_kind"] is not None:
+                    raise ServiceError(
+                        404,
+                        "SSH_KEY_NOT_FOUND",
+                        "SSH key not found",
+                    )
                 in_use = connection.execute(
                     """
                     SELECT count(*) FROM deployments
@@ -2644,6 +2675,341 @@ class CommercialService:
         ).fetchone()
         return round(float(row[0] or 0), 6)
 
+    @staticmethod
+    def _workspace_tool_allowed(
+        capabilities_json: str, tool: str
+    ) -> bool:
+        capabilities = {
+            str(item) for item in json.loads(capabilities_json or "[]")
+        }
+        if tool == "terminal":
+            return "ssh" in capabilities or "python" in capabilities
+        if tool == "files":
+            return "python" in capabilities
+        if tool == "jupyter":
+            return "jupyterlab" in capabilities
+        return False
+
+    @staticmethod
+    def _workspace_revocation_where(
+        *,
+        user_id: str | None = None,
+        session_hash: str | None = None,
+        deployment_id: str | None = None,
+    ) -> tuple[str, list[Any]]:
+        clauses: list[str] = []
+        values: list[Any] = []
+        if user_id:
+            clauses.append("user_id = ?")
+            values.append(user_id)
+        if session_hash:
+            clauses.append("session_hash = ?")
+            values.append(session_hash)
+        if deployment_id:
+            clauses.append("deployment_id = ?")
+            values.append(deployment_id)
+        if not clauses:
+            raise ValueError("workspace revocation scope is required")
+        return " AND ".join(clauses), values
+
+    def _revoke_workspace_rows(
+        self,
+        connection: sqlite3.Connection,
+        *,
+        reason: str,
+        user_id: str | None = None,
+        session_hash: str | None = None,
+        deployment_id: str | None = None,
+        now: float | None = None,
+    ) -> list[str]:
+        where, values = self._workspace_revocation_where(
+            user_id=user_id,
+            session_hash=session_hash,
+            deployment_id=deployment_id,
+        )
+        rows = connection.execute(
+            f"""
+            SELECT id FROM workspace_sessions
+            WHERE {where} AND state = 'ACTIVE'
+            """,
+            values,
+        ).fetchall()
+        ids = [str(row["id"]) for row in rows]
+        if ids:
+            timestamp = now or self._now()
+            connection.execute(
+                f"""
+                UPDATE workspace_sessions
+                SET state = 'REVOKED', revoked_at = ?, revoke_reason = ?
+                WHERE {where} AND state = 'ACTIVE'
+                """,
+                [timestamp, reason[:200], *values],
+            )
+        return ids
+
+    def _notify_gateway_revocation(
+        self,
+        *,
+        reason: str,
+        user_id: str | None = None,
+        session_hash: str | None = None,
+        deployment_id: str | None = None,
+    ) -> None:
+        if self.gateway is None:
+            return
+        try:
+            self.gateway.revoke_scope(
+                user_id=user_id,
+                session_hash=session_hash,
+                deployment_id=deployment_id,
+                reason=reason,
+            )
+        except GatewayError:
+            # Authorization polling remains fail-closed even if this push is
+            # temporarily unavailable.
+            pass
+
+    def create_workspace_grant(
+        self,
+        auth: dict[str, Any],
+        deployment_id: str,
+        payload: dict[str, Any],
+        *,
+        ip_hash: str = "",
+        user_agent: str = "",
+    ) -> dict[str, Any]:
+        user = self._require_user(auth, deploy=True)
+        tool = str(payload.get("tool") or "").strip()
+        if tool not in {"terminal", "files", "jupyter"}:
+            raise ServiceError(
+                400, "INVALID_WORKSPACE_TOOL", "Choose a supported browser tool"
+            )
+        if self.gateway is None:
+            raise ServiceError(
+                503,
+                "WORKSPACE_GATEWAY_UNAVAILABLE",
+                "The browser workspace gateway is not configured",
+            )
+        row, live = self._live_owned_deployment(auth, deployment_id)
+        status = str((live or {}).get("status") or row["status"])
+        if status != "READY":
+            raise ServiceError(
+                409,
+                "INSTANCE_NOT_READY",
+                "Browser tools are available only while the instance is READY",
+            )
+        if not self._workspace_tool_allowed(row["capabilities_json"], tool):
+            raise ServiceError(
+                409,
+                "WORKSPACE_TOOL_UNAVAILABLE",
+                "This template does not provide that browser tool",
+            )
+        if not row["infra_instance_id"]:
+            raise ServiceError(
+                409,
+                "INSTANCE_NOT_PROVISIONED",
+                "The deployment has no running infrastructure identity",
+            )
+        now = self._now()
+        connection = self._connection()
+        try:
+            session_row = connection.execute(
+                "SELECT expires_at FROM sessions WHERE token_hash = ?",
+                (auth["session_hash"],),
+            ).fetchone()
+            if session_row is None:
+                raise ServiceError(401, "AUTH_REQUIRED", "Sign in to continue")
+            lifetime = max(
+                300,
+                min(
+                    int(self.config.get("workspace_session_max_s", 28_800)),
+                    28_800,
+                ),
+            )
+            expires_at = min(
+                now + lifetime, float(session_row["expires_at"])
+            )
+            authorization_id = f"ws-{uuid.uuid4()}"
+            with self.database.transaction(connection):
+                connection.execute(
+                    """
+                    INSERT INTO workspace_sessions(
+                        id, user_id, session_hash, deployment_id, tool,
+                        state, created_at, expires_at
+                    ) VALUES (?, ?, ?, ?, ?, 'ACTIVE', ?, ?)
+                    """,
+                    (
+                        authorization_id,
+                        user["id"],
+                        auth["session_hash"],
+                        deployment_id,
+                        tool,
+                        now,
+                        expires_at,
+                    ),
+                )
+                self._audit(
+                    connection,
+                    "workspace.grant_requested",
+                    actor_user_id=user["id"],
+                    actor_role=user["role"],
+                    target_type="deployment",
+                    target_id=deployment_id,
+                    ip_hash=ip_hash,
+                    user_agent=user_agent,
+                    detail={
+                        "authorization_id": authorization_id,
+                        "tool": tool,
+                    },
+                    now=now,
+                )
+        finally:
+            connection.close()
+        try:
+            grant = self.gateway.create_grant(
+                {
+                    "authorization_id": authorization_id,
+                    "user_id": user["id"],
+                    "session_hash": auth["session_hash"],
+                    "deployment_id": deployment_id,
+                    "infra_instance_id": row["infra_instance_id"],
+                    "workspace_path_id": row["workspace_path_id"],
+                    "tool": tool,
+                    "expires_at": expires_at,
+                }
+            )
+        except GatewayError as error:
+            connection = self._connection()
+            try:
+                with self.database.transaction(connection):
+                    connection.execute(
+                        """
+                        UPDATE workspace_sessions
+                        SET state = 'REVOKED', revoked_at = ?,
+                            revoke_reason = 'gateway_grant_failed'
+                        WHERE id = ? AND state = 'ACTIVE'
+                        """,
+                        (self._now(), authorization_id),
+                    )
+            finally:
+                connection.close()
+            raise ServiceError(
+                503,
+                "WORKSPACE_GATEWAY_UNAVAILABLE",
+                str(error),
+            ) from error
+        connect_url = str(grant.get("url") or "")
+        if not connect_url.startswith(("https://", "http://")):
+            raise ServiceError(
+                502,
+                "WORKSPACE_GATEWAY_INVALID",
+                "The browser workspace gateway returned an invalid launch URL",
+            )
+        return {
+            "deployment_id": deployment_id,
+            "tool": tool,
+            "connect_url": connect_url,
+            "expires_at": grant.get("expires_at"),
+            "single_use": True,
+        }
+
+    def authorize_workspace_session(
+        self, authorization_id: str
+    ) -> dict[str, Any]:
+        now = self._now()
+        connection = self._connection()
+        try:
+            row = connection.execute(
+                """
+                SELECT
+                    w.id, w.user_id, w.session_hash, w.deployment_id,
+                    w.tool, w.state, w.expires_at,
+                    u.role, u.status AS user_status,
+                    u.email_verified,
+                    s.revoked_at AS session_revoked_at,
+                    s.expires_at AS session_expires_at,
+                    d.infra_instance_id, d.workspace_path_id,
+                    d.status AS deployment_status,
+                    d.capabilities_json
+                FROM workspace_sessions w
+                JOIN users u ON u.id = w.user_id
+                JOIN sessions s ON s.token_hash = w.session_hash
+                JOIN deployments d ON d.id = w.deployment_id
+                WHERE w.id = ?
+                """,
+                (authorization_id,),
+            ).fetchone()
+            if row is None:
+                return {"active": False, "reason": "unknown_session"}
+            reason: str | None = None
+            if row["state"] == "ACTIVE" and float(row["expires_at"]) <= now:
+                connection.execute(
+                    """
+                    UPDATE workspace_sessions
+                    SET state = 'EXPIRED', revoked_at = ?,
+                        revoke_reason = 'expired'
+                    WHERE id = ? AND state = 'ACTIVE'
+                    """,
+                    (now, authorization_id),
+                )
+                return {"active": False, "reason": "expired"}
+            if row["state"] != "ACTIVE":
+                reason = row["state"].lower()
+            elif row["session_revoked_at"] is not None:
+                reason = "login_revoked"
+            elif float(row["session_expires_at"]) <= now:
+                reason = "login_expired"
+            elif (
+                row["user_status"] != "APPROVED"
+                and row["role"] != "admin"
+            ) or not bool(row["email_verified"]):
+                reason = "account_not_approved"
+            elif row["deployment_status"] != "READY":
+                reason = "instance_not_ready"
+            elif not row["infra_instance_id"]:
+                reason = "instance_not_provisioned"
+            elif not self._live_instance_ready(
+                str(row["infra_instance_id"])
+            ):
+                reason = "instance_not_ready"
+            elif not self._workspace_tool_allowed(
+                row["capabilities_json"], row["tool"]
+            ):
+                reason = "tool_unavailable"
+            if reason:
+                return {"active": False, "reason": reason}
+            return {
+                "active": True,
+                "authorization_id": row["id"],
+                "user_id": row["user_id"],
+                "session_hash": row["session_hash"],
+                "deployment_id": row["deployment_id"],
+                "infra_instance_id": row["infra_instance_id"],
+                "workspace_path_id": row["workspace_path_id"],
+                "tool": row["tool"],
+                "expires_at": row["expires_at"],
+            }
+        finally:
+            connection.close()
+
+    def _live_instance_ready(self, infra_instance_id: str) -> bool:
+        now = time.monotonic()
+        with self._workspace_live_lock:
+            cached = self._workspace_live_cache.get(infra_instance_id)
+            if cached and cached[0] > now:
+                return cached[1]
+        try:
+            live = self.infra.instance(infra_instance_id)
+            ready = str(live.get("status") or "") == "READY"
+        except InfraError:
+            ready = False
+        with self._workspace_live_lock:
+            self._workspace_live_cache[infra_instance_id] = (
+                now + 2.0,
+                ready,
+            )
+        return ready
+
     def _deployment_public(
         self,
         connection: sqlite3.Connection,
@@ -2657,9 +3023,18 @@ class CommercialService:
         if live.get("status"):
             status = live["status"]
         ssh = live.get("ssh") or {}
+        ssh_key_record = connection.execute(
+            "SELECT managed_kind FROM ssh_keys WHERE id = ?",
+            (row["ssh_key_id"],),
+        ).fetchone()
+        personal_ssh_available = bool(
+            ssh_key_record and ssh_key_record["managed_kind"] is None
+        )
         ssh_public = None
-        if status in {"READY", "STOPPED", "STOPPING", "STARTING"} and ssh.get(
-            "host"
+        if (
+            personal_ssh_available
+            and status in {"READY", "STOPPED", "STOPPING", "STARTING"}
+            and ssh.get("host")
         ):
             ssh_public = {
                 "host": ssh.get("host"),
@@ -2734,6 +3109,79 @@ class CommercialService:
                     (row["id"],),
                 ).fetchall()
             ]
+        capabilities = {
+            str(item)
+            for item in json.loads(row["capabilities_json"] or "[]")
+        }
+        workspace_ready = status == "READY"
+        if workspace_ready:
+            workspace_reason = ""
+        elif status == "STOPPED":
+            workspace_reason = (
+                "Start the instance before opening browser workspace tools."
+            )
+        elif status in {
+            "REQUESTING",
+            "PROVISIONING",
+            "STARTING",
+        }:
+            workspace_reason = (
+                "Browser workspace tools become available when the instance "
+                "is READY."
+            )
+        elif status == "TERMINATED":
+            workspace_reason = (
+                "This instance was permanently terminated; its browser "
+                "sessions and workspace were destroyed."
+            )
+        elif status == "FAILED":
+            workspace_reason = (
+                "Browser workspace tools are unavailable because provisioning "
+                "did not complete."
+            )
+        else:
+            workspace_reason = (
+                "Browser workspace tools are unavailable during this lifecycle "
+                "transition."
+            )
+        workspace = {
+            "available": workspace_ready,
+            "reason": workspace_reason,
+            "supported_tools": {
+                "terminal": bool(
+                    "ssh" in capabilities or "python" in capabilities
+                ),
+                "files": bool("python" in capabilities),
+                "jupyter": bool("jupyterlab" in capabilities),
+            },
+            "tools": {
+                "terminal": bool(
+                    workspace_ready
+                    and (
+                        "ssh" in capabilities
+                        or "python" in capabilities
+                    )
+                ),
+                "files": bool(
+                    workspace_ready and "python" in capabilities
+                ),
+                "jupyter": bool(
+                    workspace_ready and "jupyterlab" in capabilities
+                ),
+            },
+            "personal_ssh_available": personal_ssh_available,
+            "closing_note": (
+                "Closing a browser terminal, File Manager, or JupyterLab tab "
+                "does not stop or terminate this instance and does not change "
+                "its billing."
+            ),
+            "storage_note": (
+                "Workspace files persist across Stop/Start and Restart and "
+                "are permanently destroyed on termination. Local workspace "
+                "storage is not an independent backup."
+            ),
+            "included_in_instance": True,
+        }
         return {
             "id": row["id"],
             "name": row["name"],
@@ -2787,6 +3235,7 @@ class CommercialService:
             "pricing": pricing_quote,
             "pricing_test_data": True,
             "ssh": ssh_public,
+            "workspace": workspace,
             "stopped_resource_policy": (
                 "GPU, CPU, RAM, local SSD, and SSH port remain reserved while "
                 "an instance is stopped. Under this pricing snapshot, "
@@ -2894,6 +3343,13 @@ class CommercialService:
                 row["id"],
             ),
         )
+        if status != "READY":
+            self._revoke_workspace_rows(
+                connection,
+                reason=f"lifecycle_{status.lower()}",
+                deployment_id=row["id"],
+                now=now,
+            )
 
     def _owned_deployment(
         self,
@@ -3008,7 +3464,7 @@ class CommercialService:
             ssh_key = connection.execute(
                 "SELECT * FROM ssh_keys WHERE id = ? AND user_id = ?",
                 (ssh_key_id, user["id"]),
-            ).fetchone()
+            ).fetchone() if ssh_key_id else None
             pricing_row = connection.execute(
                 "SELECT * FROM pricing WHERE model = ? AND active = 1",
                 (offer["model"],),
@@ -3052,7 +3508,7 @@ class CommercialService:
                 "TEMPLATE_UNAVAILABLE",
                 "This container template is not qualified for deployment",
             )
-        if ssh_key is None:
+        if ssh_key_id and ssh_key is None:
             raise ServiceError(
                 400,
                 "SSH_KEY_REQUIRED",
@@ -3107,6 +3563,24 @@ class CommercialService:
             )
         now = self._now()
         deployment_id = f"dep-{uuid.uuid4()}"
+        workspace_path_id = uuid.uuid4().hex
+        placeholder_key: tuple[str, str, str] | None = None
+        if ssh_key is None:
+            try:
+                placeholder_public, placeholder_fingerprint = (
+                    generate_browser_only_placeholder_key()
+                )
+            except ValidationError as error:
+                raise ServiceError(
+                    503,
+                    "BROWSER_KEY_UNAVAILABLE",
+                    str(error),
+                ) from error
+            placeholder_key = (
+                f"browserkey-{uuid.uuid4()}",
+                placeholder_public,
+                placeholder_fingerprint,
+            )
         connection = self._connection()
         try:
             with self.database.transaction(connection):
@@ -3254,6 +3728,36 @@ class CommercialService:
                     current_decision.details.get("registry_digest")
                     or current_template["image_digest"]
                 )
+                if placeholder_key is not None:
+                    connection.execute(
+                        """
+                        INSERT INTO ssh_keys(
+                            id, user_id, name, public_key, fingerprint,
+                            created_at, managed_kind
+                        ) VALUES (?, ?, ?, ?, ?, ?, 'browser-only')
+                        """,
+                        (
+                            placeholder_key[0],
+                            user["id"],
+                            "Browser access only (no personal SSH key)",
+                            placeholder_key[1],
+                            placeholder_key[2],
+                            now,
+                        ),
+                    )
+                    deployment_ssh_key_id = placeholder_key[0]
+                    deployment_ssh_public_key = placeholder_key[1]
+                else:
+                    if ssh_key is None:
+                        raise ServiceError(
+                            503,
+                            "SSH_KEY_UNAVAILABLE",
+                            "The selected SSH key is unavailable",
+                        )
+                    deployment_ssh_key_id = str(ssh_key["id"])
+                    deployment_ssh_public_key = str(
+                        ssh_key["public_key"]
+                    )
                 connection.execute(
                     """
                     INSERT INTO deployments(
@@ -3261,10 +3765,12 @@ class CommercialService:
                         template_id, name, gpu_count, vcpus, memory_mb,
                         storage_gb, image, ssh_key_id, status, status_reason,
                         infra_idempotency_key, pricing_json, template_version,
-                        image_digest, qualification_json, created_at, updated_at
+                        image_digest, qualification_json, workspace_path_id,
+                        capabilities_json, created_at, updated_at
                     ) VALUES (
                         ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
                         'REQUESTING', 'contacting_scheduler', ?, ?, ?, ?, ?, ?, ?
+                        , ?, ?
                     )
                     """,
                     (
@@ -3280,7 +3786,7 @@ class CommercialService:
                         memory_mb,
                         storage_gb,
                         template["image"],
-                        ssh_key["id"],
+                        deployment_ssh_key_id,
                         infra_idempotency,
                         json.dumps(accepted_snapshot, sort_keys=True),
                         current_template["template_version"],
@@ -3289,6 +3795,8 @@ class CommercialService:
                             current_decision.contract(dict(current_template)),
                             sort_keys=True,
                         ),
+                        workspace_path_id,
+                        current_template["capabilities_json"],
                         now,
                         now,
                     ),
@@ -3341,7 +3849,8 @@ class CommercialService:
             "vcpus": vcpus,
             "memory_mb": memory_mb,
             "storage_gb": storage_gb,
-            "ssh_public_key": ssh_key["public_key"],
+            "ssh_public_key": deployment_ssh_public_key,
+            "access_path_id": workspace_path_id,
             "env": env,
             "preferred_host": offer["host_id"],
             "same_model_only": True,
@@ -3877,6 +4386,13 @@ class CommercialService:
                         user["id"],
                     ),
                 )
+                if action != "start":
+                    self._revoke_workspace_rows(
+                        connection,
+                        reason=f"instance_{action}_requested",
+                        deployment_id=deployment_id,
+                        now=now,
+                    )
                 connection.execute(
                     """
                     INSERT INTO deployment_events(
@@ -3920,11 +4436,17 @@ class CommercialService:
                     "status_reason": accepted.get("status_reason")
                     or f"{action}_requested",
                 }
-                return self._deployment_public(
+                result = self._deployment_public(
                     connection, updated, accepted_live
                 )
         finally:
             connection.close()
+        if action != "start":
+            self._notify_gateway_revocation(
+                deployment_id=deployment_id,
+                reason=f"instance_{action}_requested",
+            )
+        return result
 
     def stop_instance(
         self,
@@ -4025,6 +4547,12 @@ class CommercialService:
                     """,
                     (job_id, deployment_id, user["id"], now, now),
                 )
+                self._revoke_workspace_rows(
+                    connection,
+                    reason="instance_restart_requested",
+                    deployment_id=deployment_id,
+                    now=now,
+                )
                 self._audit(
                     connection,
                     "instance.restart_requested",
@@ -4068,6 +4596,10 @@ class CommercialService:
             )
         finally:
             connection.close()
+        self._notify_gateway_revocation(
+            deployment_id=deployment_id,
+            reason="instance_restart_requested",
+        )
         return {
             "deployment_id": deployment_id,
             "restart": {
@@ -4588,6 +5120,7 @@ class CommercialService:
             )
         now = self._now()
         connection = self._connection()
+        result: dict[str, Any]
         try:
             with self.database.transaction(connection):
                 target = connection.execute(
@@ -4650,6 +5183,12 @@ class CommercialService:
                         """,
                         (now, user_id),
                     )
+                    self._revoke_workspace_rows(
+                        connection,
+                        reason="account_suspended",
+                        user_id=user_id,
+                        now=now,
+                    )
                 self._audit(
                     connection,
                     "admin.account_status",
@@ -4670,9 +5209,14 @@ class CommercialService:
                     "SELECT * FROM users WHERE id = ?", (user_id,)
                 ).fetchone()
                 balance = self._balance(connection, user_id)
-                return self._user_public(updated, balance)
+                result = self._user_public(updated, balance)
         finally:
             connection.close()
+        if status in {"SUSPENDED", "REJECTED"}:
+            self._notify_gateway_revocation(
+                user_id=user_id, reason="account_suspended"
+            )
+        return result
 
     def admin_create_invite(
         self,
@@ -5173,6 +5717,13 @@ class CommercialService:
                         deployment_id,
                     ),
                 )
+                if action != "start":
+                    self._revoke_workspace_rows(
+                        connection,
+                        reason=f"admin_instance_{action}",
+                        deployment_id=deployment_id,
+                        now=now,
+                    )
                 self._audit(
                     connection,
                     f"admin.instance_{action}",
@@ -5191,6 +5742,11 @@ class CommercialService:
                 )
         finally:
             connection.close()
+        if action != "start":
+            self._notify_gateway_revocation(
+                deployment_id=deployment_id,
+                reason=f"admin_instance_{action}",
+            )
         return {
             "id": deployment_id,
             "action": action,

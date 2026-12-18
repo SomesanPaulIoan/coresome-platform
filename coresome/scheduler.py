@@ -102,6 +102,15 @@ class Scheduler:
         storage_bytes = int(math.ceil(storage_gb * 1024**3))
         disk_gb = int(math.ceil(storage_gb))
         ssh_key = validate_ssh_public_key(str(payload.get("ssh_public_key") or ""))
+        access_path_id = str(payload.get("access_path_id") or "").strip()
+        if access_path_id and not re.fullmatch(
+            r"[0-9a-f]{32}", access_path_id
+        ):
+            raise SchedulingError(
+                "access_path_id must be 32 lowercase hexadecimal characters"
+            )
+        if not access_path_id:
+            access_path_id = secrets.token_hex(16)
         env = validate_env(payload.get("env"))
         key = (
             idempotency_key
@@ -178,6 +187,7 @@ class Scheduler:
             "storage_gb": storage_gb,
             "storage_bytes": storage_bytes,
             "ssh_public_key": ssh_key,
+            "access_path_id": access_path_id,
             "env": env,
             "preferred_host": payload.get("preferred_host"),
             "location": payload.get("location"),
@@ -263,9 +273,9 @@ class Scheduler:
                     INSERT INTO instances(
                         id, allocation_id, owner, name, host_id, image,
                         gpu_count, vcpus, memory_mb, disk_gb, storage_bytes,
-                        ssh_public_key, env_json, status, status_reason,
+                        ssh_public_key, access_path_id, env_json, status, status_reason,
                         ssh_port, created_at, updated_at
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
                               'PROVISIONING', 'waiting_for_gpu_release', ?, ?, ?)
                     """,
                     (
@@ -281,6 +291,7 @@ class Scheduler:
                         request["disk_gb"],
                         request["storage_bytes"],
                         request["ssh_public_key"],
+                        request["access_path_id"],
                         json.dumps(request["env"], sort_keys=True),
                         ssh_port,
                         now,
@@ -1070,6 +1081,7 @@ class Scheduler:
                 ],
             },
             "container_name": row["container_name"],
+            "access_path_id": row["access_path_id"],
             "created_at": utc_iso(row["created_at"]),
             "provisioning_started_at": utc_iso(row["provisioning_started_at"]),
             "reservation_expires_at": utc_iso(

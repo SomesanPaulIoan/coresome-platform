@@ -163,6 +163,7 @@ class Agent:
                 # Enforcement is local and idempotent: a manually restarted
                 # miner must not remain active on a claimed GPU.
                 self.workloads.ensure_miners_disabled_for_claims()
+                self.workloads.prune_expired_access_keys()
             except Exception as error:
                 LOG.warning(
                     "claimed-GPU mining enforcement failed: %s",
@@ -291,6 +292,10 @@ class Agent:
             return self.workloads.start_instance(payload)
         if kind == "instance_logs":
             return self.workloads.container_logs(payload)
+        if kind == "install_access_key":
+            return self.workloads.install_access_key(payload)
+        if kind == "revoke_access_key":
+            return self.workloads.revoke_access_key(payload)
         if kind == "update_agent_config":
             return self._update_config(payload)
         if kind == "stage_agent_update":

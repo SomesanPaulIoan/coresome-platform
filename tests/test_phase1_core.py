@@ -1004,12 +1004,20 @@ class StaticIndependenceTests(unittest.TestCase):
         self.assertNotIn("AUDIT_WRITE", workloads.CONTAINER_CAPABILITIES)
         self.assertEqual(workloads.CONTAINER_SECURITY_PROFILE, "v3")
         self.assertIn(
-            "export LD_PRELOAD=/run/coresome/sshd-audit-compat.so",
+            "exec /usr/bin/python3 -I /run/coresome/runtime_supervisor.py",
             workloads.ENTRYPOINT,
         )
-        self.assertIn("DisableForwarding=yes", workloads.ENTRYPOINT)
-        self.assertIn("ForceCommand=/run/coresome/ssh-session.sh", workloads.ENTRYPOINT)
+        supervisor = (
+            Path(workloads.__file__).with_name("runtime_supervisor.py")
+        ).read_text(encoding="utf-8")
+        self.assertIn(
+            'LD_PRELOAD": "/run/coresome/sshd-audit-compat.so',
+            supervisor,
+        )
+        self.assertIn("DisableForwarding=yes", supervisor)
+        self.assertIn("ForceCommand=/run/coresome/ssh-session.sh", supervisor)
         self.assertIn("unset LD_PRELOAD", workloads.SSH_SESSION_WRAPPER)
+        self.assertIn("cd /workspace", workloads.SSH_SESSION_WRAPPER)
         shim = Path(workloads.__file__).with_name("sshd_audit_compat.so")
         self.assertTrue(shim.is_file())
         library = ctypes.CDLL(str(shim), use_errno=True)
@@ -1596,6 +1604,9 @@ class StaticIndependenceTests(unittest.TestCase):
             def ensure_miners_disabled_for_claims(self) -> None:
                 self.mining_enforcement_calls += 1
 
+            def prune_expired_access_keys(self) -> int:
+                return 0
+
             def reconcile_running_containers(self) -> dict:
                 self.calls += 1
                 agent.stop_event.set()
@@ -1932,6 +1943,190 @@ class InventoryTests(unittest.TestCase):
         self.assertEqual(payload["memory_available_mb"], 113000)
         self.assertEqual(payload["cpu_load_1m"], 7.5)
         self.assertEqual(payload["disk_total_bytes"], 250 * 1024**3)
+
+
+class WorkspaceAccessControlTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.fixture = CoreFixture()
+        self.fixture.config["workspace_access_source_ips"] = [
+            "100.119.169.43"
+        ]
+        self.fixture.core.config["workspace_access_source_ips"] = [
+            "100.119.169.43"
+        ]
+        self.fixture.add_host("rig-a", "access", 2)
+
+    def tearDown(self) -> None:
+        self.fixture.close()
+
+    def _ready_instance(self) -> str:
+        instance = self.fixture.core.scheduler.create_instance(
+            {
+                "name": "workspace-access",
+                "image": "coresome/cuda-ubuntu:phase1",
+                "gpu_count": 1,
+                "vcpus": 4,
+                "memory_mb": 8192,
+                "disk_gb": 40,
+                "ssh_public_key": SSH_KEY,
+            }
+        )
+        prepared = self.fixture.core.claim_command("rig-a")
+        assert prepared is not None and prepared["kind"] == "prepare_gpus"
+        self.fixture.core.command_result(
+            "rig-a",
+            prepared["id"],
+            success=True,
+            result={"prepared_at": utc_now(), "latencies_s": {}},
+            error=None,
+        )
+        provision = self.fixture.core.claim_command("rig-a")
+        assert provision is not None and provision["kind"] == "provision_instance"
+        self.fixture.core.command_result(
+            "rig-a",
+            provision["id"],
+            success=True,
+            result={
+                "ready_at": time.time(),
+                "ssh_host": "100.64.0.1",
+                "ssh_port": 22000,
+                "ssh_host_key_fingerprint": "SHA256:test",
+                "container_name": "coresome-instance-test",
+                "latencies_s": {},
+            },
+            error=None,
+        )
+        return instance["id"]
+
+    def test_access_session_installs_scoped_key_and_is_revoked_with_stop(self) -> None:
+        instance_id = self._ready_instance()
+        created = self.fixture.core.request_workspace_access(
+            instance_id,
+            tool="terminal",
+            public_key=SSH_KEY,
+            ttl_s=300,
+        )
+        self.assertEqual(created["state"], "REQUESTED")
+        command = self.fixture.core.claim_command("rig-a")
+        self.assertIsNotNone(command)
+        assert command is not None
+        self.assertEqual(command["kind"], "install_access_key")
+        self.assertEqual(
+            command["payload"]["source_ips"], ["100.119.169.43"]
+        )
+        self.fixture.core.command_result(
+            "rig-a",
+            command["id"],
+            success=True,
+            result={
+                "access_id": created["id"],
+                "ssh_host": "100.64.0.1",
+                "ssh_port": 22000,
+                "host_public_key": SSH_KEY,
+                "host_key_fingerprint": "SHA256:test",
+                "expires_at": created["expires_at"],
+            },
+            error=None,
+        )
+        active = self.fixture.core.workspace_access_status(created["id"])
+        self.assertEqual(active["state"], "ACTIVE")
+        self.assertEqual(active["endpoint"]["ssh_port"], 22000)
+        self.fixture.core.request_stop(instance_id)
+        revoked = self.fixture.core.workspace_access_status(created["id"])
+        self.assertEqual(revoked["state"], "REVOKED")
+        self.assertIsNone(revoked["endpoint"])
+
+    def test_access_rejects_non_ready_instance_and_invalid_key(self) -> None:
+        with self.assertRaises(CoreError):
+            self.fixture.core.request_workspace_access(
+                "missing", tool="files", public_key=SSH_KEY
+            )
+        instance_id = self._ready_instance()
+        with self.assertRaises(CoreError):
+            self.fixture.core.request_workspace_access(
+                instance_id,
+                tool="files",
+                public_key="ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQ test",
+            )
+
+
+class WorkspaceRuntimeKeyTests(unittest.TestCase):
+    def test_agent_installs_source_and_tool_scoped_ephemeral_keys(self) -> None:
+        from coresome.state import AgentState
+        from coresome.workloads import InstancesManager
+
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            runtime = root / "runtime"
+            manager = InstancesManager(
+                {
+                    "tailscale_ip": "100.64.0.2",
+                    "instances_dir": str(root / "instances"),
+                },
+                AgentState(root / "agent-state.json"),
+            )
+            manager._prepare_runtime(
+                {"runtime_dir": str(runtime)},
+                SSH_KEY,
+                {},
+                "inst-key-test",
+                access_path_id="a" * 32,
+            )
+            manager.state.put_allocation(
+                "alloc-key-test",
+                {
+                    "allocation_id": "alloc-key-test",
+                    "instance_id": "inst-key-test",
+                    "desired_state": "RUNNING",
+                    "container_name": "coresome-instance-key-test",
+                    "ssh_port": 22000,
+                    "paths": {"runtime_dir": str(runtime)},
+                },
+            )
+            expires_at = time.time() + 300
+            with mock.patch.object(
+                manager,
+                "_inspect_container",
+                return_value={"State": {"Running": True}},
+            ):
+                endpoint = manager.install_access_key(
+                    {
+                        "instance_id": "inst-key-test",
+                        "access_id": "access-" + "00000000-0000-0000-0000-000000000001",
+                        "tool": "files",
+                        "public_key": SSH_KEY,
+                        "expires_at": expires_at,
+                        "source_ips": ["100.119.169.43"],
+                    }
+                )
+            authorized = (runtime / "authorized_keys").read_text(
+                encoding="utf-8"
+            )
+            line = next(
+                item
+                for item in authorized.splitlines()
+                if "coresome-access:" in item
+            )
+            self.assertIn('from="100.119.169.43"', line)
+            self.assertIn('expiry-time="', line)
+            self.assertIn("no-pty", line)
+            self.assertIn(
+                'command="/usr/bin/python3 -I /run/coresome/workspace_bridge.py serve"',
+                line,
+            )
+            self.assertNotIn("restrict", line)
+            self.assertEqual(endpoint["ssh_port"], 22000)
+            manager.revoke_access_key(
+                {
+                    "instance_id": "inst-key-test",
+                    "access_id": "access-" + "00000000-0000-0000-0000-000000000001",
+                }
+            )
+            remaining = (runtime / "authorized_keys").read_text(
+                encoding="utf-8"
+            )
+            self.assertNotIn("coresome-access:", remaining)
+            self.assertIn(SSH_KEY, remaining)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,2099 @@
+from __future__ import annotations
+
+import fcntl
+import hashlib
+import hmac
+import json
+import logging
+import mimetypes
+import os
+import pty
+import re
+import secrets
+import selectors
+import signal
+import socket
+import ssl
+import struct
+import subprocess
+import termios
+import threading
+import time
+import urllib.parse
+from http import HTTPStatus
+from http.client import parse_headers
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from typing import Any
+
+from .clients import (
+    CommercialClient,
+    ControlPlaneAccessClient,
+    ServiceClientError,
+)
+from .config import load_config
+from .ssh import (
+    LeaseManager,
+    SshLease,
+    SshTransportError,
+    spawn_workspace_command,
+    start_download,
+)
+from .store import GatewayStore
+from .websocket import (
+    WebSocketConnection,
+    WebSocketError,
+    accept_key,
+    validate_upgrade,
+)
+
+
+LOG = logging.getLogger("coresome.gateway")
+SAFE_TOKEN_RE = re.compile(r"^[A-Za-z0-9_-]{20,256}$")
+UPLOAD_ID_RE = re.compile(r"^[a-f0-9]{32}$")
+PATH_ID_RE = re.compile(r"^[0-9a-f]{32}$")
+COOKIE_PATH_RE = re.compile(
+    r"^/(?:w/[A-Za-z0-9_-]+|workspace/[0-9a-f]{32})$"
+)
+
+
+def privacy_hash(value: str) -> str:
+    return hashlib.sha256(
+        ("coresome-gateway-audit-v1:" + value).encode("utf-8")
+    ).hexdigest()
+
+
+def _split_cookie(value: str) -> tuple[str, str]:
+    if "=" not in value:
+        return "", value
+    name, raw = value.split("=", 1)
+    return name.strip(), raw.strip()
+
+
+class GatewayRuntime:
+    def __init__(
+        self,
+        config: dict[str, Any],
+        store: GatewayStore,
+        commercial: CommercialClient,
+        leases: LeaseManager,
+    ) -> None:
+        self.config = config
+        self.store = store
+        self.commercial = commercial
+        self.leases = leases
+        self._lock = threading.RLock()
+        self._authorization_cache: dict[
+            str, tuple[float, dict[str, Any]]
+        ] = {}
+        self._closers: dict[str, set[Any]] = {}
+        self._websockets_by_user: dict[str, int] = {}
+        self._websockets_by_deployment: dict[str, int] = {}
+        self._rate: dict[tuple[str, str, int], int] = {}
+        self._uploads = threading.BoundedSemaphore(
+            max(1, int(config.get("max_global_uploads", 8)))
+        )
+        self._stop = threading.Event()
+        self._cleanup = threading.Thread(
+            target=self._cleanup_loop,
+            name="coresome-gateway-cleanup",
+            daemon=True,
+        )
+        self._cleanup.start()
+
+    def _cleanup_loop(self) -> None:
+        while not self._stop.wait(15):
+            try:
+                self.store.cleanup_expired()
+                self._prune_rate_limits()
+            except Exception:
+                LOG.warning("gateway maintenance failed")
+
+    def _prune_rate_limits(self) -> None:
+        window = max(
+            1, int(self.config.get("request_rate_window_s", 10))
+        )
+        current = int(time.time() // window)
+        with self._lock:
+            self._rate = {
+                key: value
+                for key, value in self._rate.items()
+                if key[2] >= current - 1
+            }
+
+    def close(self) -> None:
+        self._stop.set()
+        self.leases.close_all()
+
+    def rate_allowed(self, session_id: str, bucket: str) -> bool:
+        window = max(
+            1, int(self.config.get("request_rate_window_s", 10))
+        )
+        limit = max(1, int(self.config.get("request_rate_limit", 180)))
+        key = (session_id, bucket, int(time.time() // window))
+        with self._lock:
+            count = self._rate.get(key, 0) + 1
+            self._rate[key] = count
+            return count <= limit
+
+    def register_closer(
+        self,
+        *,
+        session_id: str,
+        closer: Any,
+        user_id: str | None = None,
+        deployment_id: str | None = None,
+        websocket: bool = False,
+    ) -> None:
+        with self._lock:
+            if websocket:
+                user_count = self._websockets_by_user.get(user_id or "", 0)
+                deployment_count = self._websockets_by_deployment.get(
+                    deployment_id or "", 0
+                )
+                if user_count >= int(
+                    self.config.get("max_websockets_per_user", 24)
+                ):
+                    raise PermissionError(
+                        "WebSocket session quota reached for this account"
+                    )
+                if deployment_count >= int(
+                    self.config.get(
+                        "max_websockets_per_deployment", 8
+                    )
+                ):
+                    raise PermissionError(
+                        "WebSocket session quota reached for this instance"
+                    )
+                self._websockets_by_user[user_id or ""] = user_count + 1
+                self._websockets_by_deployment[
+                    deployment_id or ""
+                ] = (deployment_count + 1)
+            self._closers.setdefault(session_id, set()).add(closer)
+
+    def unregister_closer(
+        self,
+        *,
+        session_id: str,
+        closer: Any,
+        user_id: str | None = None,
+        deployment_id: str | None = None,
+        websocket: bool = False,
+    ) -> None:
+        with self._lock:
+            closers = self._closers.get(session_id)
+            if closers is not None:
+                closers.discard(closer)
+                if not closers:
+                    self._closers.pop(session_id, None)
+            if websocket:
+                for mapping, key in (
+                    (self._websockets_by_user, user_id or ""),
+                    (
+                        self._websockets_by_deployment,
+                        deployment_id or "",
+                    ),
+                ):
+                    count = max(0, mapping.get(key, 0) - 1)
+                    if count:
+                        mapping[key] = count
+                    else:
+                        mapping.pop(key, None)
+
+    def disconnect(self, session_ids: list[str]) -> None:
+        with self._lock:
+            closers = [
+                closer
+                for session_id in session_ids
+                for closer in self._closers.get(session_id, set())
+            ]
+            for session_id in session_ids:
+                self._authorization_cache.pop(session_id, None)
+        for closer in closers:
+            try:
+                closer()
+            except Exception:
+                pass
+        self.leases.release_many(session_ids)
+
+    def authorize(self, session: dict[str, Any]) -> dict[str, Any]:
+        session_id = str(session["id"])
+        cache_ttl = max(
+            0.0,
+            min(
+                float(self.config.get("authorization_cache_s", 1.0)),
+                5.0,
+            ),
+        )
+        now = time.monotonic()
+        with self._lock:
+            cached = self._authorization_cache.get(session_id)
+            if cached and cached[0] > now:
+                return cached[1]
+        try:
+            result = self.commercial.authorize(
+                str(session["authorization_id"])
+            )
+        except ServiceClientError:
+            result = {
+                "active": False,
+                "reason": "authorization_service_unavailable",
+            }
+        valid = bool(
+            result.get("active")
+            and str(result.get("user_id") or "") == session["user_id"]
+            and str(result.get("deployment_id") or "")
+            == session["deployment_id"]
+            and str(result.get("infra_instance_id") or "")
+            == session["infra_instance_id"]
+            and str(result.get("workspace_path_id") or "")
+            == session["workspace_path_id"]
+            and str(result.get("tool") or "") == session["tool"]
+        )
+        normalized = {**result, "active": valid}
+        with self._lock:
+            self._authorization_cache[session_id] = (
+                now + cache_ttl,
+                normalized,
+            )
+        if not valid:
+            self.store.revoke_authorization(
+                str(session["authorization_id"]),
+                str(result.get("reason") or "authorization_denied"),
+            )
+            self.disconnect([session_id])
+        return normalized
+
+    def acquire_upload(self) -> bool:
+        return self._uploads.acquire(blocking=False)
+
+    def release_upload(self) -> None:
+        self._uploads.release()
+
+
+class GatewayHTTPServer(ThreadingHTTPServer):
+    daemon_threads = True
+    allow_reuse_address = True
+
+    def __init__(
+        self,
+        address: tuple[str, int],
+        role: str,
+        context: dict[str, Any],
+    ) -> None:
+        self.role = role
+        self.context = context
+        self.connection_slots = threading.BoundedSemaphore(
+            max(8, int(context["config"].get("max_connections", 128)))
+        )
+        super().__init__(address, Handler)
+
+    def process_request(self, request, client_address) -> None:
+        if not self.connection_slots.acquire(blocking=False):
+            try:
+                request.sendall(
+                    b"HTTP/1.1 503 Service Unavailable\r\n"
+                    b"Content-Length: 0\r\nConnection: close\r\n\r\n"
+                )
+            except OSError:
+                pass
+            self.shutdown_request(request)
+            return
+        super().process_request(request, client_address)
+
+    def process_request_thread(self, request, client_address) -> None:
+        try:
+            super().process_request_thread(request, client_address)
+        finally:
+            self.connection_slots.release()
+
+
+class Handler(BaseHTTPRequestHandler):
+    server: GatewayHTTPServer
+    server_version = "CoresomeGateway/1.0"
+    sys_version = ""
+    protocol_version = "HTTP/1.1"
+
+    @property
+    def role(self) -> str:
+        return self.server.role
+
+    @property
+    def config(self) -> dict[str, Any]:
+        return self.server.context["config"]
+
+    @property
+    def store(self) -> GatewayStore:
+        return self.server.context["store"]
+
+    @property
+    def runtime(self) -> GatewayRuntime:
+        return self.server.context["runtime"]
+
+    @property
+    def leases(self) -> LeaseManager:
+        return self.server.context["leases"]
+
+    @property
+    def expected_origin(self) -> str:
+        if self.role == "jupyter":
+            return str(self.config["jupyter_origin"]).rstrip("/")
+        return str(self.config["workspace_origin"]).rstrip("/")
+
+    def log_message(self, _fmt: str, *_args: object) -> None:
+        # Customer file names and Jupyter paths can contain private data.
+        LOG.info("gateway %s request", self.command)
+
+    def _ip_hash(self) -> str:
+        return privacy_hash(self.client_address[0])
+
+    def _cookie_header(
+        self, name: str, value: str, *, path: str, max_age: int
+    ) -> str:
+        suffix = "; Secure" if self.config.get("cookie_secure", True) else ""
+        return (
+            f"{name}={value}; Path={path}; Max-Age={max_age}; "
+            f"HttpOnly; SameSite=Strict{suffix}"
+        )
+
+    def _csrf_cookie_header(
+        self, name: str, value: str, *, path: str, max_age: int
+    ) -> str:
+        suffix = "; Secure" if self.config.get("cookie_secure", True) else ""
+        return (
+            f"{name}={value}; Path={path}; Max-Age={max_age}; "
+            f"SameSite=Strict{suffix}"
+        )
+
+    def _cookies(self) -> dict[str, str]:
+        result: dict[str, str] = {}
+        for part in self.headers.get("Cookie", "").split(";"):
+            if "=" not in part:
+                continue
+            name, value = part.strip().split("=", 1)
+            if name:
+                result[name] = value
+        return result
+
+    @staticmethod
+    def _session_cookie_name(
+        deployment_id: str, tool: str
+    ) -> str:
+        digest = hashlib.sha256(
+            f"{deployment_id}:{tool}".encode("utf-8")
+        ).hexdigest()[:16]
+        return f"coresome_ws_{digest}"
+
+    @staticmethod
+    def _csrf_cookie_name(deployment_id: str, tool: str) -> str:
+        digest = hashlib.sha256(
+            f"{deployment_id}:{tool}:csrf".encode("utf-8")
+        ).hexdigest()[:16]
+        return f"coresome_csrf_{digest}"
+
+    def _common_headers(
+        self,
+        *,
+        content_type: str,
+        cache: str = "no-store",
+        csp: str | None = None,
+        frame: str = "DENY",
+    ) -> None:
+        self.send_header("Content-Type", content_type)
+        self.send_header("Cache-Control", cache)
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("X-Frame-Options", frame)
+        self.send_header("Referrer-Policy", "no-referrer")
+        self.send_header(
+            "Permissions-Policy",
+            "camera=(), microphone=(), geolocation=(), payment=()",
+        )
+        if csp:
+            self.send_header("Content-Security-Policy", csp)
+        self.send_header("Connection", "close")
+        self.close_connection = True
+
+    def send_json(self, status: int, payload: object) -> None:
+        body = json.dumps(
+            payload, separators=(",", ":"), sort_keys=True
+        ).encode("utf-8")
+        self.send_response(status)
+        self._common_headers(
+            content_type="application/json; charset=utf-8"
+        )
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        if self.command != "HEAD":
+            self.wfile.write(body)
+
+    def send_error_json(
+        self, status: int, code: str, message: str
+    ) -> None:
+        self.send_json(
+            status, {"error": code, "message": message}
+        )
+
+    def _check_origin(self, *, required: bool = True) -> None:
+        origin = self.headers.get("Origin", "")
+        if not origin and not required:
+            return
+        if origin.rstrip("/") != self.expected_origin:
+            raise ServiceClientError(
+                403, "Request origin is not allowed"
+            )
+
+    def _read_body(self, maximum: int) -> bytes:
+        if self.headers.get("Transfer-Encoding"):
+            raise ServiceClientError(
+                400, "Chunked browser request bodies are not supported"
+            )
+        try:
+            length = int(self.headers.get("Content-Length") or "0")
+        except ValueError as error:
+            raise ServiceClientError(
+                400, "Invalid Content-Length"
+            ) from error
+        if length < 0 or length > maximum:
+            raise ServiceClientError(413, "Request body is too large")
+        return self.rfile.read(length) if length else b""
+
+    def _read_json(self) -> dict[str, Any]:
+        raw = self._read_body(
+            int(self.config.get("json_max_bytes", 262_144))
+        )
+        if not raw:
+            return {}
+        try:
+            value = json.loads(raw.decode("utf-8"))
+        except (UnicodeDecodeError, json.JSONDecodeError) as error:
+            raise ServiceClientError(400, "Invalid JSON body") from error
+        if not isinstance(value, dict):
+            raise ServiceClientError(
+                400, "JSON body must be an object"
+            )
+        return value
+
+    def _service_authorized(self) -> bool:
+        expected = self.server.context["service_token"]
+        provided = self.headers.get("Authorization", "")
+        return hmac.compare_digest(
+            provided, f"Bearer {expected}"
+        )
+
+    def _require_service(self) -> None:
+        if self.role != "workspace" or not self._service_authorized():
+            raise ServiceClientError(
+                403, "Gateway service authentication is required"
+            )
+
+    def _authenticate_session(
+        self,
+        *,
+        deployment_id: str,
+        tool: str,
+        origin_role: str,
+    ) -> dict[str, Any]:
+        cookie_name = self._session_cookie_name(deployment_id, tool)
+        token = self._cookies().get(cookie_name, "")
+        session = self.store.authenticate_session(token)
+        if session is None:
+            raise ServiceClientError(
+                401, "Browser workspace session is missing or expired"
+            )
+        if (
+            session["deployment_id"] != deployment_id
+            or session["tool"] != tool
+            or session["origin_role"] != origin_role
+        ):
+            raise ServiceClientError(
+                403, "Browser workspace session scope does not match"
+            )
+        if not self.runtime.authorize(session)["active"]:
+            raise ServiceClientError(
+                403,
+                "Browser workspace access was revoked or the instance is not READY",
+            )
+        return session
+
+    def _require_csrf(self, session: dict[str, Any]) -> None:
+        self._check_origin(required=True)
+        cookie_name = self._csrf_cookie_name(
+            str(session["deployment_id"]), str(session["tool"])
+        )
+        cookie_value = self._cookies().get(cookie_name, "")
+        header_value = self.headers.get("X-Coresome-CSRF", "")
+        expected = str(session["csrf_token"])
+        if not (
+            cookie_value
+            and header_value
+            and hmac.compare_digest(cookie_value, header_value)
+            and hmac.compare_digest(header_value, expected)
+        ):
+            raise ServiceClientError(
+                403, "Workspace CSRF validation failed"
+            )
+
+    def _serve_bytes(
+        self,
+        body: bytes,
+        content_type: str,
+        *,
+        cache: str,
+        csp: str | None,
+    ) -> None:
+        self.send_response(HTTPStatus.OK)
+        self._common_headers(
+            content_type=content_type, cache=cache, csp=csp
+        )
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        if self.command != "HEAD":
+            self.wfile.write(body)
+
+    def _serve_ui(self, path: str) -> None:
+        static_root = Path(self.config["static_dir"]).resolve()
+        relative = path.lstrip("/")
+        candidate = (static_root / relative).resolve()
+        if static_root not in candidate.parents or not candidate.is_file():
+            raise ServiceClientError(404, "Workspace asset not found")
+        content_type = (
+            mimetypes.guess_type(candidate.name)[0]
+            or "application/octet-stream"
+        )
+        if candidate.name == "index.html":
+            content_type = "text/html; charset=utf-8"
+            cache = "no-store"
+        else:
+            cache = "public, max-age=31536000, immutable"
+        csp = (
+            "default-src 'self'; script-src 'self'; style-src 'self' "
+            "'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; "
+            "connect-src 'self'; worker-src 'self' blob:; object-src 'none'; "
+            "base-uri 'self'; frame-ancestors 'none'; form-action 'self'"
+        )
+        self._serve_bytes(
+            candidate.read_bytes(),
+            content_type,
+            cache=cache,
+            csp=csp,
+        )
+
+    def do_HEAD(self) -> None:
+        self.do_GET()
+
+    def do_GET(self) -> None:
+        parsed = urllib.parse.urlsplit(self.path)
+        path = parsed.path
+        try:
+            if path == "/healthz":
+                self.send_json(
+                    HTTPStatus.OK,
+                    {
+                        "ok": True,
+                        "role": self.role,
+                        "time": time.time(),
+                    },
+                )
+                return
+            if path == "/connect":
+                self._serve_gateway_static("connect.html")
+                return
+            if path == "/connect.js":
+                self._serve_gateway_static("connect.js")
+                return
+            if self.role == "workspace":
+                if path.startswith("/assets/"):
+                    self._serve_ui(path)
+                    return
+                match = re.fullmatch(
+                    r"/w/([A-Za-z0-9_-]{6,120})/(terminal|files)",
+                    path,
+                )
+                if match:
+                    deployment_id, tool = match.groups()
+                    self._authenticate_session(
+                        deployment_id=deployment_id,
+                        tool=tool,
+                        origin_role="workspace",
+                    )
+                    self._serve_ui("/index.html")
+                    return
+                if path.startswith("/w/"):
+                    self._handle_workspace_get(parsed)
+                    return
+                raise ServiceClientError(404, "Resource not found")
+            if path.startswith("/workspace/"):
+                self._handle_jupyter(parsed)
+                return
+            raise ServiceClientError(404, "Resource not found")
+        except ServiceClientError as error:
+            self.send_error_json(error.status, "REQUEST_DENIED", str(error))
+        except Exception:
+            LOG.exception("gateway GET failed")
+            self.send_error_json(
+                500,
+                "INTERNAL_ERROR",
+                "The request could not be completed",
+            )
+
+    def do_POST(self) -> None:
+        self._handle_write("POST")
+
+    def do_PUT(self) -> None:
+        self._handle_write("PUT")
+
+    def do_DELETE(self) -> None:
+        self._handle_write("DELETE")
+
+    def _handle_write(self, method: str) -> None:
+        path = urllib.parse.urlsplit(self.path).path
+        try:
+            if path.startswith("/internal/"):
+                self._handle_internal(method, path)
+                return
+            if path == "/session/consume" and method == "POST":
+                self._consume_session()
+                return
+            if self.role == "workspace" and path.startswith("/w/"):
+                self._handle_workspace_write(method, path)
+                return
+            raise ServiceClientError(404, "Resource not found")
+        except ServiceClientError as error:
+            self.send_error_json(error.status, "REQUEST_DENIED", str(error))
+        except Exception:
+            LOG.exception("gateway write failed")
+            self.send_error_json(
+                500,
+                "INTERNAL_ERROR",
+                "The request could not be completed",
+            )
+
+    def _serve_gateway_static(self, name: str) -> None:
+        root = (
+            Path(__file__).resolve().parent / "static"
+        )
+        candidate = (root / name).resolve()
+        if candidate.parent != root or not candidate.is_file():
+            raise ServiceClientError(404, "Gateway asset not found")
+        content_type = (
+            "text/html; charset=utf-8"
+            if name.endswith(".html")
+            else "application/javascript; charset=utf-8"
+        )
+        self._serve_bytes(
+            candidate.read_bytes(),
+            content_type,
+            cache="no-store",
+            csp=(
+                "default-src 'self'; script-src 'self'; style-src 'self' "
+                "'unsafe-inline'; "
+                "connect-src 'self'; object-src 'none'; base-uri 'none'; "
+                "frame-ancestors 'none'; form-action 'none'"
+            ),
+        )
+
+    def _consume_session(self) -> None:
+        self._check_origin(required=True)
+        body = self._read_json()
+        code = str(body.get("code") or "")
+        if not SAFE_TOKEN_RE.fullmatch(code):
+            raise ServiceClientError(
+                400, "The one-time workspace code is invalid"
+            )
+        try:
+            session = self.store.consume_grant(
+                code,
+                origin_role=self.role,
+                session_max_s=int(
+                    self.config.get("workspace_session_max_s", 28_800)
+                ),
+                ip_hash=self._ip_hash(),
+            )
+        except LookupError:
+            raise ServiceClientError(
+                403, "This workspace link is expired or already used"
+            )
+        authorized = self.runtime.authorize(session)
+        if not authorized.get("active"):
+            self.runtime.disconnect([session["id"]])
+            raise ServiceClientError(
+                403, "Workspace access is no longer authorized"
+            )
+        max_age = max(
+            0,
+            int(float(session["expires_at"]) - time.time()),
+        )
+        cookie_path = (
+            f"/workspace/{session['workspace_path_id']}"
+            if session["tool"] == "jupyter"
+            else f"/w/{session['deployment_id']}"
+        )
+        if not COOKIE_PATH_RE.fullmatch(cookie_path):
+            raise ServiceClientError(500, "Workspace cookie path is invalid")
+        cookie_scope = (
+            str(session["workspace_path_id"])
+            if session["tool"] == "jupyter"
+            else str(session["deployment_id"])
+        )
+        session_cookie = self._session_cookie_name(
+            cookie_scope, session["tool"]
+        )
+        csrf_cookie = self._csrf_cookie_name(
+            cookie_scope, session["tool"]
+        )
+        self.send_response(HTTPStatus.CREATED)
+        self._common_headers(
+            content_type="application/json; charset=utf-8"
+        )
+        self.send_header(
+            "Set-Cookie",
+            self._cookie_header(
+                session_cookie,
+                str(session["browser_token"]),
+                path=cookie_path,
+                max_age=max_age,
+            ),
+        )
+        self.send_header(
+            "Set-Cookie",
+            self._csrf_cookie_header(
+                csrf_cookie,
+                str(session["csrf_token"]),
+                path=cookie_path,
+                max_age=max_age,
+            ),
+        )
+        next_path = (
+            f"/workspace/{session['workspace_path_id']}/"
+            if session["tool"] == "jupyter"
+            else f"/w/{session['deployment_id']}/{session['tool']}"
+        )
+        body_bytes = json.dumps(
+            {
+                "next": next_path,
+                "csrf_cookie": csrf_cookie,
+            },
+            separators=(",", ":"),
+        ).encode("utf-8")
+        self.send_header("Content-Length", str(len(body_bytes)))
+        self.end_headers()
+        self.wfile.write(body_bytes)
+
+    def _handle_internal(
+        self, method: str, path: str
+    ) -> None:
+        self._require_service()
+        if method != "POST":
+            raise ServiceClientError(405, "Method not allowed")
+        body = self._read_json()
+        if path == "/internal/v1/grants":
+            self._internal_create_grant(body)
+            return
+        if path == "/internal/v1/revoke":
+            authorization_id = str(
+                body.get("authorization_id") or ""
+            )
+            if not authorization_id:
+                raise ServiceClientError(
+                    400, "authorization_id is required"
+                )
+            sessions = self.store.revoke_authorization(
+                authorization_id,
+                str(body.get("reason") or "authorization_revoked"),
+                ip_hash=self._ip_hash(),
+            )
+            self.runtime.disconnect(sessions)
+            self.send_json(
+                HTTPStatus.OK,
+                {"revoked_sessions": len(sessions)},
+            )
+            return
+        if path == "/internal/v1/revoke-scope":
+            sessions = self.store.revoke_scope(
+                reason=str(body.get("reason") or "scope_revoked"),
+                user_id=str(body.get("user_id") or "") or None,
+                session_hash=str(body.get("session_hash") or "")
+                or None,
+                deployment_id=str(body.get("deployment_id") or "")
+                or None,
+                ip_hash=self._ip_hash(),
+            )
+            self.runtime.disconnect(sessions)
+            self.send_json(
+                HTTPStatus.OK,
+                {"revoked_sessions": len(sessions)},
+            )
+            return
+        raise ServiceClientError(404, "Resource not found")
+
+    def _internal_create_grant(
+        self, body: dict[str, Any]
+    ) -> None:
+        required = {
+            "authorization_id",
+            "user_id",
+            "session_hash",
+            "deployment_id",
+            "infra_instance_id",
+            "workspace_path_id",
+            "tool",
+            "expires_at",
+        }
+        missing = sorted(key for key in required if body.get(key) in (None, ""))
+        if missing:
+            raise ServiceClientError(
+                400,
+                "Workspace grant metadata is incomplete: "
+                + ", ".join(missing),
+            )
+        tool = str(body["tool"])
+        if tool not in {"terminal", "files", "jupyter"}:
+            raise ServiceClientError(400, "Unsupported workspace tool")
+        if not PATH_ID_RE.fullmatch(str(body["workspace_path_id"])):
+            raise ServiceClientError(
+                400, "Workspace path identifier is invalid"
+            )
+        origin_role = "jupyter" if tool == "jupyter" else "workspace"
+        origin = (
+            str(self.config["jupyter_origin"])
+            if origin_role == "jupyter"
+            else str(self.config["workspace_origin"])
+        ).rstrip("/")
+        try:
+            code, grant = self.store.create_grant(
+                body,
+                origin_role=origin_role,
+                connect_ttl_s=int(
+                    self.config.get("connect_code_ttl_s", 60)
+                ),
+                ip_hash=self._ip_hash(),
+            )
+        except ValueError as error:
+            raise ServiceClientError(400, str(error)) from error
+        self.send_json(
+            HTTPStatus.CREATED,
+            {
+                "id": grant["id"],
+                # The code is in the URL fragment so it never reaches a
+                # reverse-proxy access log and is consumed exactly once.
+                "url": f"{origin}/connect#{code}",
+                "expires_at": grant["expires_at"],
+            },
+        )
+
+    def _workspace_route(
+        self, path: str
+    ) -> tuple[str, str, str]:
+        match = re.fullmatch(
+            r"/w/([A-Za-z0-9_-]{6,120})/(terminal|files|api)(/.*)?",
+            path,
+        )
+        if not match:
+            raise ServiceClientError(404, "Resource not found")
+        deployment_id, area, remainder = match.groups()
+        tool = "files" if area in {"api", "files"} else "terminal"
+        return deployment_id, tool, remainder or ""
+
+    def _handle_workspace_get(
+        self, parsed: urllib.parse.SplitResult
+    ) -> None:
+        path = parsed.path
+        match = re.fullmatch(
+            r"/w/([A-Za-z0-9_-]{6,120})/(terminal|files)/api/session",
+            path,
+        )
+        if match:
+            deployment_id, tool = match.groups()
+            session = self._authenticate_session(
+                deployment_id=deployment_id,
+                tool=tool,
+                origin_role="workspace",
+            )
+            if not self.runtime.rate_allowed(
+                session["id"], "http"
+            ):
+                raise ServiceClientError(
+                    429, "Workspace request rate limit reached"
+                )
+            self.send_json(
+                HTTPStatus.OK,
+                {
+                    "deployment_id": deployment_id,
+                    "tool": tool,
+                    "csrf_cookie": self._csrf_cookie_name(
+                        deployment_id, tool
+                    ),
+                    "csrf_token": session["csrf_token"],
+                    "expires_at": session["expires_at"],
+                },
+            )
+            return
+        ws_match = re.fullmatch(
+            r"/w/([A-Za-z0-9_-]{6,120})/ws/terminal", path
+        )
+        if ws_match:
+            self._terminal_websocket(ws_match.group(1))
+            return
+        upload_status = re.fullmatch(
+            r"/w/([A-Za-z0-9_-]{6,120})/files/api/uploads/([a-f0-9]{32})",
+            path,
+        )
+        if upload_status:
+            deployment_id, upload_id = upload_status.groups()
+            session = self._authenticate_files_session(deployment_id)
+            self.send_json(
+                HTTPStatus.OK,
+                self._workspace_command(
+                    session,
+                    {"op": "upload-status", "upload_id": upload_id},
+                ),
+            )
+            return
+        match = re.fullmatch(
+            r"/w/([A-Za-z0-9_-]{6,120})/files/api/(list|usage|search|download)",
+            path,
+        )
+        if match:
+            deployment_id, operation = match.groups()
+            session = self._authenticate_files_session(deployment_id)
+            return self._files_get(
+                session, operation, parsed.query
+            )
+        raise ServiceClientError(404, "Resource not found")
+
+    def _authenticate_files_session(
+        self, deployment_id: str
+    ) -> dict[str, Any]:
+        session = self._authenticate_session(
+            deployment_id=deployment_id,
+            tool="files",
+            origin_role="workspace",
+        )
+        if not self.runtime.rate_allowed(session["id"], "http"):
+            raise ServiceClientError(
+                429, "Workspace request rate limit reached"
+            )
+        return session
+
+    def _query(self, query: str) -> dict[str, str]:
+        return {
+            key: values[-1]
+            for key, values in urllib.parse.parse_qs(
+                query, keep_blank_values=True
+            ).items()
+        }
+
+    def _workspace_command(
+        self,
+        session: dict[str, Any],
+        request: dict[str, Any],
+        *,
+        body: bytes | None = None,
+        timeout: float = 300,
+    ) -> dict[str, Any]:
+        lease = self.leases.acquire(
+            str(session["id"]),
+            str(session["infra_instance_id"]),
+            "files",
+        )
+        holder: dict[str, Any] = {"process": None, "socket": self.connection}
+
+        def close_operation() -> None:
+            process = holder["process"]
+            if process is not None and process.poll() is None:
+                process.kill()
+            try:
+                holder["socket"].shutdown(socket.SHUT_RDWR)
+            except OSError:
+                pass
+
+        self.runtime.register_closer(
+            session_id=str(session["id"]), closer=close_operation
+        )
+        try:
+            value, _process = spawn_workspace_command(
+                lease,
+                request,
+                body=body,
+                timeout=timeout,
+                on_process=lambda process: holder.__setitem__(
+                    "process", process
+                ),
+            )
+            return value
+        except SshTransportError as error:
+            raise ServiceClientError(502, str(error)) from error
+        finally:
+            self.runtime.unregister_closer(
+                session_id=str(session["id"]),
+                closer=close_operation,
+            )
+
+    def _files_get(
+        self,
+        session: dict[str, Any],
+        operation: str,
+        query_string: str,
+    ) -> None:
+        query = self._query(query_string)
+        if operation == "download":
+            self._download_file(session, query)
+            return
+        if operation == "list":
+            request = {
+                "op": "list",
+                "path": query.get("path", "/"),
+            }
+        elif operation == "usage":
+            request = {"op": "usage"}
+        else:
+            request = {
+                "op": "search",
+                "path": query.get("path", "/"),
+                "query": query.get("query", ""),
+            }
+        self.send_json(
+            HTTPStatus.OK,
+            self._workspace_command(session, request),
+        )
+
+    def _download_file(
+        self, session: dict[str, Any], query: dict[str, str]
+    ) -> None:
+        path = query.get("path", "")
+        if not path:
+            raise ServiceClientError(400, "A file path is required")
+        offset = 0
+        length: int | None = None
+        range_header = self.headers.get("Range")
+        partial = False
+        if range_header:
+            match = re.fullmatch(
+                r"bytes=(\d+)-(\d*)", range_header.strip()
+            )
+            if not match:
+                self._range_error()
+                return
+            offset = int(match.group(1))
+            if match.group(2):
+                end = int(match.group(2))
+                if end < offset:
+                    self._range_error()
+                    return
+                length = end - offset + 1
+            partial = True
+        request: dict[str, Any] = {
+            "op": "download",
+            "path": path,
+            "offset": offset,
+        }
+        if length is not None:
+            request["length"] = length
+        lease = self.leases.acquire(
+            str(session["id"]),
+            str(session["infra_instance_id"]),
+            "files",
+        )
+        closer = {"process": None, "socket": self.connection}
+
+        def close_download() -> None:
+            process = closer["process"]
+            if process is not None and process.poll() is None:
+                process.kill()
+            try:
+                closer["socket"].shutdown(socket.SHUT_RDWR)
+            except OSError:
+                pass
+
+        self.runtime.register_closer(
+            session_id=str(session["id"]), closer=close_download
+        )
+        try:
+            header, process = start_download(lease, request)
+            closer["process"] = process
+            size = int(header.get("size") or 0)
+            start = int(header.get("offset") or 0)
+            amount = int(header.get("length") or 0)
+            entry = header.get("entry") or {}
+            filename = str(entry.get("name") or "download")
+            safe_name = filename.replace("\r", "").replace("\n", "")
+            self.store.audit(
+                "workspace.file_download_started",
+                actor_user_id=str(session["user_id"]),
+                target_type="deployment",
+                target_id=str(session["deployment_id"]),
+                ip_hash=self._ip_hash(),
+                detail={"bytes": int(header.get("length") or 0)},
+            )
+            status = HTTPStatus.PARTIAL_CONTENT if partial else HTTPStatus.OK
+            self.send_response(status)
+            self.send_header(
+                "Content-Type", "application/octet-stream"
+            )
+            self.send_header("Content-Length", str(amount))
+            self.send_header("Accept-Ranges", "bytes")
+            if partial:
+                end = start + amount - 1 if amount else start
+                self.send_header(
+                    "Content-Range", f"bytes {start}-{end}/{size}"
+                )
+            self.send_header(
+                "Content-Disposition",
+                "attachment; filename=\"download\"; filename*=UTF-8''"
+                + urllib.parse.quote(safe_name, safe=""),
+            )
+            self._common_headers(
+                content_type="application/octet-stream",
+                csp="default-src 'none'; sandbox",
+            )
+            self.end_headers()
+            remaining = amount
+            assert process.stdout is not None
+            while remaining:
+                chunk = process.stdout.read(min(65_536, remaining))
+                if not chunk:
+                    break
+                self.wfile.write(chunk)
+                remaining -= len(chunk)
+            process.wait(timeout=10)
+        except BrokenPipeError:
+            closer["process"].kill()
+        except SshTransportError as error:
+            raise ServiceClientError(502, str(error)) from error
+        finally:
+            process = closer["process"]
+            if process is not None and process.poll() is None:
+                process.kill()
+                process.wait(timeout=2)
+            self.runtime.unregister_closer(
+                session_id=str(session["id"]), closer=close_download
+            )
+
+    def _range_error(self) -> None:
+        self.send_json(
+            HTTPStatus.REQUESTED_RANGE_NOT_SATISFIABLE,
+            {
+                "error": "INVALID_RANGE",
+                "message": "The requested download range is invalid",
+            },
+        )
+
+    def _handle_workspace_write(
+        self, method: str, path: str
+    ) -> None:
+        match = re.fullmatch(
+            r"/w/([A-Za-z0-9_-]{6,120})/files/api/"
+            r"(mkdir|rename|move|copy|delete|uploads/init|uploads)"
+            r"(?:/([a-f0-9]{32}))?",
+            path,
+        )
+        if not match:
+            raise ServiceClientError(404, "Resource not found")
+        deployment_id = match.group(1)
+        operation = match.group(2)
+        upload_id = match.group(3)
+        session = self._authenticate_files_session(deployment_id)
+        self._require_csrf(session)
+        if operation.startswith("uploads"):
+            self._upload_write(
+                session, method, operation, upload_id
+            )
+            return
+        if method != "POST":
+            raise ServiceClientError(405, "Method not allowed")
+        body = self._read_json()
+        if operation == "mkdir":
+            request = {"op": "mkdir", "path": body.get("path")}
+        elif operation in {"rename", "move"}:
+            request = {
+                "op": operation,
+                "source": body.get("source"),
+                "destination": body.get("destination"),
+            }
+        elif operation == "copy":
+            request = {
+                "op": "copy",
+                "source": body.get("source"),
+                "destination": body.get("destination"),
+            }
+        elif operation == "delete":
+            request = {"op": "delete", "path": body.get("path")}
+        else:
+            raise ServiceClientError(404, "Resource not found")
+        result = self._workspace_command(session, request)
+        self.send_json(HTTPStatus.OK, result)
+
+    def _upload_write(
+        self,
+        session: dict[str, Any],
+        method: str,
+        operation: str,
+        upload_id: str,
+    ) -> None:
+        query = self._query(
+            urllib.parse.urlsplit(self.path).query
+        )
+        if operation == "uploads/init" and method == "POST":
+            body = self._read_json()
+            candidate = str(body.get("upload_id") or "")
+            if not UPLOAD_ID_RE.fullmatch(candidate):
+                raise ServiceClientError(
+                    400, "A 32-character hexadecimal upload identifier is required"
+                )
+            self._workspace_command(
+                session,
+                {"op": "cleanup", "max_age_s": 86_400},
+            )
+            result = self._workspace_command(
+                session,
+                {"op": "upload-status", "upload_id": candidate},
+            )
+            result["upload_id"] = candidate
+            result["max_chunk_bytes"] = int(
+                self.config.get(
+                    "upload_chunk_max_bytes", 8 * 1024 * 1024
+                )
+            )
+            self.send_json(HTTPStatus.CREATED, result)
+            return
+        if operation == "uploads" and method == "PUT":
+            if not UPLOAD_ID_RE.fullmatch(upload_id):
+                raise ServiceClientError(
+                    400, "Upload identifier is invalid"
+                )
+            if not self.runtime.acquire_upload():
+                raise ServiceClientError(
+                    429, "The gateway upload concurrency limit is reached"
+                )
+            try:
+                body = self._read_body(
+                    int(
+                        self.config.get(
+                            "upload_chunk_max_bytes", 8 * 1024 * 1024
+                        )
+                    )
+                )
+            except BaseException:
+                self.runtime.release_upload()
+                raise
+            path = query.get("path", "")
+            try:
+                offset = int(query.get("offset", "0"))
+                expected_size = int(query.get("size", "0"))
+            except ValueError as error:
+                raise ServiceClientError(
+                    400, "Upload range values must be integers"
+                ) from error
+            try:
+                result = self._workspace_command(
+                    session,
+                    {
+                        "op": "upload",
+                        "upload_id": upload_id,
+                        "path": path,
+                        "offset": offset,
+                        "length": len(body),
+                        "expected_size": expected_size,
+                        "final": query.get("final", "false").casefold()
+                        == "true",
+                        "sha256": query.get("sha256", ""),
+                    },
+                    body=body,
+                    timeout=180,
+                )
+            finally:
+                self.runtime.release_upload()
+            if result.get("finalized"):
+                self.store.audit(
+                    "workspace.file_upload_completed",
+                    actor_user_id=str(session["user_id"]),
+                    target_type="deployment",
+                    target_id=str(session["deployment_id"]),
+                    ip_hash=self._ip_hash(),
+                    detail={"bytes": int(result.get("offset") or 0)},
+                )
+            self.send_json(HTTPStatus.OK, result)
+            return
+        if operation == "uploads" and method == "DELETE":
+            result = self._workspace_command(
+                session,
+                {"op": "discard-upload", "upload_id": upload_id},
+            )
+            self.send_json(HTTPStatus.OK, result)
+            return
+        raise ServiceClientError(405, "Method not allowed")
+
+    def _terminal_websocket(
+        self, deployment_id: str
+    ) -> None:
+        try:
+            key = validate_upgrade(self.headers, self.expected_origin)
+        except WebSocketError as error:
+            raise ServiceClientError(403, str(error)) from error
+        session = self._authenticate_session(
+            deployment_id=deployment_id,
+            tool="terminal",
+            origin_role="workspace",
+        )
+        if not self.runtime.rate_allowed(session["id"], "websocket"):
+            raise ServiceClientError(
+                429, "Workspace WebSocket rate limit reached"
+            )
+        connection_id = f"{session['id']}:terminal:{secrets.token_hex(8)}"
+        lease = self.leases.acquire(
+            connection_id,
+            str(session["infra_instance_id"]),
+            "terminal",
+        )
+        websocket = WebSocketConnection(
+            self.connection,
+            int(self.config.get("terminal_max_message_bytes", 65_536)),
+        )
+        child_pid = 0
+        primary_closer: dict[str, Any] = {
+            "websocket": websocket,
+            "pid": 0,
+        }
+
+        def close_terminal() -> None:
+            websocket.force_close()
+            pid = int(primary_closer["pid"])
+            if pid > 0:
+                try:
+                    os.kill(pid, signal.SIGTERM)
+                except OSError:
+                    pass
+
+        try:
+            self.runtime.register_closer(
+                session_id=str(session["id"]),
+                closer=close_terminal,
+                user_id=str(session["user_id"]),
+                deployment_id=str(session["deployment_id"]),
+                websocket=True,
+            )
+        except PermissionError as error:
+            self.leases.release(connection_id)
+            raise ServiceClientError(429, str(error)) from error
+        self.send_response(HTTPStatus.SWITCHING_PROTOCOLS)
+        self.send_header("Upgrade", "websocket")
+        self.send_header("Connection", "Upgrade")
+        self.send_header("Sec-WebSocket-Accept", accept_key(key))
+        self.end_headers()
+        self.close_connection = True
+        self.store.audit(
+            "workspace.terminal_connected",
+            actor_user_id=str(session["user_id"]),
+            target_type="deployment",
+            target_id=str(session["deployment_id"]),
+            ip_hash=self._ip_hash(),
+            detail={"tool": "terminal"},
+        )
+        master_fd: int | None = None
+        reader: threading.Thread | None = None
+        stop_watchdog = threading.Event()
+        watchdog: threading.Thread | None = None
+        try:
+            child_pid, master_fd = pty.fork()
+            if child_pid == 0:
+                argv = lease.command_argv(allocate_pty=True)
+                environment = {
+                    **os.environ,
+                    "TERM": "xterm-256color",
+                    "COLORTERM": "truecolor",
+                    "LANG": "C.UTF-8",
+                }
+                os.execve(argv[0], argv, environment)
+            primary_closer["pid"] = child_pid
+            fcntl.ioctl(
+                master_fd,
+                termios.TIOCSWINSZ,
+                struct.pack("HHHH", 32, 120, 0, 0),
+            )
+            websocket.send_text(
+                json.dumps(
+                    {"type": "status", "state": "connected"},
+                    separators=(",", ":"),
+                )
+            )
+
+            def pty_reader() -> None:
+                try:
+                    while True:
+                        data = os.read(master_fd, 65_536)
+                        if not data:
+                            break
+                        websocket.send_binary(data)
+                except (OSError, WebSocketError):
+                    pass
+                finally:
+                    try:
+                        websocket.send_text(
+                            json.dumps(
+                                {
+                                    "type": "status",
+                                    "state": "disconnected",
+                                },
+                                separators=(",", ":"),
+                            )
+                        )
+                    except Exception:
+                        pass
+                    websocket.close()
+                    websocket.force_close()
+
+            reader = threading.Thread(
+                target=pty_reader,
+                name="coresome-terminal-output",
+                daemon=True,
+            )
+            reader.start()
+
+            def authorization_watchdog() -> None:
+                while not stop_watchdog.wait(2.0):
+                    if not self.runtime.authorize(session)["active"]:
+                        close_terminal()
+                        return
+
+            watchdog = threading.Thread(
+                target=authorization_watchdog,
+                name="coresome-terminal-authorization",
+                daemon=True,
+            )
+            watchdog.start()
+            while True:
+                message = websocket.receive()
+                if message is None:
+                    break
+                opcode, payload = message
+                if opcode == -1:
+                    break
+                if opcode == 1:
+                    try:
+                        control = json.loads(payload.decode("utf-8"))
+                    except (UnicodeDecodeError, json.JSONDecodeError):
+                        continue
+                    if control.get("type") == "resize":
+                        cols = max(20, min(int(control.get("cols", 120)), 400))
+                        rows = max(5, min(int(control.get("rows", 32)), 200))
+                        fcntl.ioctl(
+                            master_fd,
+                            termios.TIOCSWINSZ,
+                            struct.pack("HHHH", rows, cols, 0, 0),
+                        )
+                elif opcode == 2:
+                    view = memoryview(payload)
+                    while view:
+                        written = os.write(master_fd, view)
+                        view = view[written:]
+        finally:
+            stop_watchdog.set()
+            try:
+                websocket.close()
+            except Exception:
+                pass
+            if master_fd is not None:
+                try:
+                    os.close(master_fd)
+                except OSError:
+                    pass
+            if child_pid > 0:
+                try:
+                    os.kill(child_pid, signal.SIGTERM)
+                except OSError:
+                    pass
+                try:
+                    os.waitpid(child_pid, 0)
+                except ChildProcessError:
+                    pass
+            if reader is not None:
+                reader.join(timeout=2)
+            if watchdog is not None:
+                watchdog.join(timeout=3)
+            self.runtime.unregister_closer(
+                session_id=str(session["id"]),
+                closer=close_terminal,
+                user_id=str(session["user_id"]),
+                deployment_id=str(session["deployment_id"]),
+                websocket=True,
+            )
+            self.leases.release(connection_id)
+            self.store.audit(
+                "workspace.terminal_disconnected",
+                actor_user_id=str(session["user_id"]),
+                target_type="deployment",
+                target_id=str(session["deployment_id"]),
+                ip_hash=self._ip_hash(),
+                detail={"tool": "terminal"},
+            )
+
+    def _jupyter_session(
+        self, path: str
+    ) -> tuple[dict[str, Any], str]:
+        match = re.fullmatch(
+            r"/workspace/([0-9a-f]{32})(/.*)?", path
+        )
+        if not match:
+            raise ServiceClientError(404, "Resource not found")
+        path_id, remainder = match.groups()
+        cookie_name = self._session_cookie_name(path_id, "jupyter")
+        token = self._cookies().get(cookie_name, "")
+        session = self.store.authenticate_session(token)
+        if (
+            session is None
+            or session["origin_role"] != "jupyter"
+            or session["tool"] != "jupyter"
+            or session["workspace_path_id"] != path_id
+        ):
+            raise ServiceClientError(
+                401,
+                "Jupyter workspace session is missing or expired",
+            )
+        if not self.runtime.authorize(session)["active"]:
+            raise ServiceClientError(
+                403, "Jupyter workspace access was revoked"
+            )
+        return session, remainder or "/"
+
+    def _jupyter_request_bytes(
+        self,
+        session: dict[str, Any],
+        *,
+        upgrade: bool,
+        body: bytes,
+    ) -> bytes:
+        parsed = urllib.parse.urlsplit(self.path)
+        query = urllib.parse.parse_qsl(
+            parsed.query, keep_blank_values=True
+        )
+        query = [
+            (key, value)
+            for key, value in query
+            if key.casefold() != "token"
+        ]
+        target = urllib.parse.urlunsplit(
+            ("", "", parsed.path, urllib.parse.urlencode(query), "")
+        )
+        lines = [f"{self.command} {target} HTTP/1.1"]
+        hop_by_hop = {
+            "host",
+            "origin",
+            "authorization",
+            "proxy-authorization",
+            "proxy-connection",
+            "connection",
+            "keep-alive",
+            "transfer-encoding",
+            "content-length",
+            "te",
+            "trailer",
+        }
+        if upgrade:
+            hop_by_hop.discard("connection")
+        for name, value in self.headers.items():
+            lower = name.casefold()
+            if lower.startswith("x-coresome-") or lower in hop_by_hop:
+                continue
+            lines.append(f"{name}: {value}")
+        lines.append("Host: 127.0.0.1:8888")
+        lines.append("Origin: http://127.0.0.1:8888")
+        lines.append("Connection: Upgrade" if upgrade else "Connection: close")
+        if not upgrade and (body or self.command in {"POST", "PUT", "PATCH"}):
+            lines.append(f"Content-Length: {len(body)}")
+        return ("\r\n".join(lines) + "\r\n\r\n").encode("latin-1") + body
+
+    def _handle_jupyter(
+        self, parsed: urllib.parse.SplitResult
+    ) -> None:
+        upgrade = (
+            self.headers.get("Upgrade", "").casefold() == "websocket"
+        )
+        if upgrade:
+            try:
+                validate_upgrade(self.headers, self.expected_origin)
+            except WebSocketError as error:
+                raise ServiceClientError(403, str(error)) from error
+        else:
+            if self.command in {"POST", "PUT", "DELETE", "PATCH"}:
+                self._check_origin(required=True)
+        session, _remainder = self._jupyter_session(parsed.path)
+        if not self.runtime.rate_allowed(
+            session["id"], "jupyter:" + self.command
+        ):
+            raise ServiceClientError(
+                429, "Jupyter request rate limit reached"
+            )
+        body = b""
+        if not upgrade and self.command in {"POST", "PUT", "PATCH"}:
+            body = self._read_body(
+                int(self.config.get("upload_chunk_max_bytes", 8 * 1024 * 1024))
+            )
+        lease = self.leases.acquire(
+            str(session["id"]),
+            str(session["infra_instance_id"]),
+            "jupyter",
+        )
+        request_bytes = self._jupyter_request_bytes(
+            session, upgrade=upgrade, body=body
+        )
+        if upgrade:
+            self._jupyter_websocket(session, lease, request_bytes)
+            return
+        self._jupyter_http(session, lease, request_bytes)
+
+    def _jupyter_http(
+        self,
+        session: dict[str, Any],
+        lease: SshLease,
+        request_bytes: bytes,
+    ) -> None:
+        process = subprocess.Popen(
+            lease.command_argv(),
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
+            close_fds=True,
+        )
+        assert process.stdin is not None
+        assert process.stdout is not None
+        active = True
+
+        def close_request() -> None:
+            nonlocal active
+            active = False
+            if process.poll() is None:
+                process.kill()
+
+        self.runtime.register_closer(
+            session_id=str(session["id"]),
+            closer=close_request,
+            user_id=str(session["user_id"]),
+            deployment_id=str(session["deployment_id"]),
+        )
+        try:
+            process.stdin.write(request_bytes)
+            process.stdin.close()
+            status_line = process.stdout.readline(8193)
+            if not status_line or len(status_line) > 8192:
+                raise ServiceClientError(
+                    502, "Jupyter returned an invalid response"
+                )
+            parts = status_line.decode("latin-1").split(" ", 2)
+            if len(parts) < 2 or not parts[0].startswith("HTTP/"):
+                raise ServiceClientError(
+                    502, "Jupyter returned an invalid status line"
+                )
+            status = int(parts[1])
+            reason = parts[2].strip() if len(parts) > 2 else ""
+            headers: list[tuple[str, str]] = []
+            total = 0
+            while True:
+                line = process.stdout.readline(8193)
+                total += len(line)
+                if not line or total > 65_536:
+                    raise ServiceClientError(
+                        502, "Jupyter returned oversized headers"
+                    )
+                if line in {b"\r\n", b"\n"}:
+                    break
+                raw = line.decode("latin-1").rstrip("\r\n")
+                if ":" not in raw:
+                    continue
+                name, value = raw.split(":", 1)
+                headers.append((name.strip(), value.strip()))
+            self.send_response(status, reason)
+            for name, value in headers:
+                lower = name.casefold()
+                if lower in {
+                    "connection",
+                    "keep-alive",
+                    "proxy-authenticate",
+                    "upgrade",
+                }:
+                    continue
+                if lower == "location":
+                    value = self._safe_jupyter_location(value)
+                if lower == "set-cookie":
+                    safe_cookie = self._safe_jupyter_cookie(
+                        value, session
+                    )
+                    if safe_cookie is None:
+                        continue
+                    value = safe_cookie
+                self.send_header(name, value)
+            self.send_header("Connection", "close")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("Referrer-Policy", "no-referrer")
+            self.end_headers()
+            self.close_connection = True
+            last_check = time.monotonic()
+            while active:
+                chunk = process.stdout.read(65_536)
+                if not chunk:
+                    break
+                self.wfile.write(chunk)
+                if time.monotonic() - last_check >= 2.0:
+                    if not self.runtime.authorize(session)["active"]:
+                        break
+                    last_check = time.monotonic()
+        except (BrokenPipeError, ConnectionResetError):
+            pass
+        finally:
+            if process.poll() is None:
+                process.kill()
+                process.wait(timeout=2)
+            self.runtime.unregister_closer(
+                session_id=str(session["id"]), closer=close_request
+            )
+
+    def _safe_jupyter_location(self, value: str) -> str:
+        parsed = urllib.parse.urlsplit(value)
+        query = [
+            (key, item)
+            for key, item in urllib.parse.parse_qsl(
+                parsed.query, keep_blank_values=True
+            )
+            if key.casefold() != "token"
+        ]
+        if parsed.netloc in {"127.0.0.1:8888", "localhost:8888"}:
+            return urllib.parse.urlunsplit(
+                (
+                    "",
+                    "",
+                    parsed.path,
+                    urllib.parse.urlencode(query),
+                    "",
+                )
+            )
+        if parsed.scheme in {"http", "https"} and parsed.netloc:
+            # Never let an upstream redirect escape the isolated Jupyter origin.
+            return str(self.config["jupyter_origin"]).rstrip("/") + "/"
+        if parsed.netloc:
+            return "/"
+        return urllib.parse.urlunsplit(
+            (
+                "",
+                "",
+                parsed.path,
+                urllib.parse.urlencode(query),
+                parsed.fragment,
+            )
+        )
+
+    @staticmethod
+    def _safe_jupyter_cookie(
+        value: str, session: dict[str, Any]
+    ) -> str | None:
+        parts = [part.strip() for part in value.split(";") if part.strip()]
+        if not parts or "=" not in parts[0]:
+            return None
+        name, cookie_value = parts[0].split("=", 1)
+        if (
+            name.casefold().startswith("coresome_")
+            or "token=" in parts[0].casefold()
+        ):
+            return None
+        kept = [f"{name}={cookie_value}"]
+        path_seen = False
+        for attribute in parts[1:]:
+            lower = attribute.casefold()
+            if lower.startswith("domain="):
+                continue
+            if lower.startswith("path="):
+                kept.append(
+                    f"Path=/workspace/{session['workspace_path_id']}"
+                )
+                path_seen = True
+                continue
+            kept.append(attribute)
+        if not path_seen:
+            kept.append(
+                f"Path=/workspace/{session['workspace_path_id']}"
+            )
+        return "; ".join(kept)
+
+    def _jupyter_websocket(
+        self,
+        session: dict[str, Any],
+        lease: SshLease,
+        request_bytes: bytes,
+    ) -> None:
+        process = subprocess.Popen(
+            lease.command_argv(),
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
+            close_fds=True,
+        )
+        assert process.stdin is not None
+        assert process.stdout is not None
+        closer = {"process": process, "socket": self.connection}
+        jupyter_connected = False
+
+        def close_websocket() -> None:
+            if process.poll() is None:
+                process.kill()
+            try:
+                self.connection.shutdown(socket.SHUT_RDWR)
+            except OSError:
+                pass
+
+        try:
+            self.runtime.register_closer(
+                session_id=str(session["id"]),
+                closer=close_websocket,
+                user_id=str(session["user_id"]),
+                deployment_id=str(session["deployment_id"]),
+                websocket=True,
+            )
+        except PermissionError as error:
+            process.kill()
+            process.wait(timeout=2)
+            self.leases.release(str(session["id"]))
+            raise ServiceClientError(429, str(error)) from error
+        try:
+            process.stdin.write(request_bytes)
+            process.stdin.flush()
+            response_header = bytearray()
+            while b"\r\n\r\n" not in response_header:
+                chunk = process.stdout.read(1)
+                if not chunk:
+                    raise ServiceClientError(
+                        502, "Jupyter WebSocket handshake failed"
+                    )
+                response_header.extend(chunk)
+                if len(response_header) > 65_536:
+                    raise ServiceClientError(
+                        502, "Jupyter WebSocket headers are too large"
+                    )
+            first_line = bytes(response_header).split(b"\r\n", 1)[0]
+            parts = first_line.decode("latin-1").split(" ", 2)
+            if len(parts) < 2 or parts[1] != "101":
+                self.connection.sendall(bytes(response_header))
+                return
+            cleaned = self._clean_upgrade_response(
+                bytes(response_header)
+            )
+            self.connection.sendall(cleaned)
+            self.close_connection = True
+            jupyter_connected = True
+            self.store.audit(
+                "workspace.jupyter_websocket_connected",
+                actor_user_id=str(session["user_id"]),
+                target_type="deployment",
+                target_id=str(session["deployment_id"]),
+                ip_hash=self._ip_hash(),
+                detail={"tool": "jupyter"},
+            )
+            stop = threading.Event()
+
+            def browser_to_upstream() -> None:
+                try:
+                    while not stop.is_set():
+                        data = self.connection.recv(65_536)
+                        if not data:
+                            break
+                        process.stdin.write(data)
+                        process.stdin.flush()
+                except (OSError, BrokenPipeError):
+                    pass
+                finally:
+                    stop.set()
+
+            def upstream_to_browser() -> None:
+                try:
+                    while not stop.is_set():
+                        data = process.stdout.read(65_536)
+                        if not data:
+                            break
+                        self.connection.sendall(data)
+                except (OSError, BrokenPipeError):
+                    pass
+                finally:
+                    stop.set()
+
+            browser_thread = threading.Thread(
+                target=browser_to_upstream, daemon=True
+            )
+            upstream_thread = threading.Thread(
+                target=upstream_to_browser, daemon=True
+            )
+            browser_thread.start()
+            upstream_thread.start()
+            while not stop.wait(1.0):
+                if not self.runtime.authorize(session)["active"]:
+                    stop.set()
+                    close_websocket()
+                    break
+            browser_thread.join(timeout=3)
+            upstream_thread.join(timeout=3)
+        except ServiceClientError:
+            raise
+        except (BrokenPipeError, OSError):
+            pass
+        finally:
+            if process.poll() is None:
+                process.kill()
+                process.wait(timeout=2)
+            self.runtime.unregister_closer(
+                session_id=str(session["id"]),
+                closer=close_websocket,
+                user_id=str(session["user_id"]),
+                deployment_id=str(session["deployment_id"]),
+                websocket=True,
+            )
+            if jupyter_connected:
+                self.store.audit(
+                    "workspace.jupyter_websocket_disconnected",
+                    actor_user_id=str(session["user_id"]),
+                    target_type="deployment",
+                    target_id=str(session["deployment_id"]),
+                    ip_hash=self._ip_hash(),
+                    detail={"tool": "jupyter"},
+                )
+
+    def _clean_upgrade_response(self, raw: bytes) -> bytes:
+        head = raw.split(b"\r\n\r\n", 1)[0].decode("latin-1")
+        lines = head.split("\r\n")
+        kept = [lines[0]]
+        for line in lines[1:]:
+            if not line or ":" not in line:
+                continue
+            name, value = line.split(":", 1)
+            if name.casefold() in {"set-cookie"} and "token=" in value.casefold():
+                continue
+            kept.append(f"{name}: {value.strip()}")
+        kept.extend(
+            [
+                "X-Content-Type-Options: nosniff",
+                "Referrer-Policy: no-referrer",
+            ]
+        )
+        return ("\r\n".join(kept) + "\r\n\r\n").encode("latin-1")
+
+
+def _maintenance(runtime: GatewayRuntime, stop: threading.Event) -> None:
+    while not stop.wait(30):
+        try:
+            runtime.store.cleanup_expired()
+            runtime._prune_rate_limits()
+        except Exception:
+            LOG.warning("gateway maintenance failed")
+
+
+def run_server(config_path: str) -> None:
+    config = load_config(config_path)
+    store = GatewayStore(
+        str(config["database"]), str(config["migrations_dir"])
+    )
+    commercial = CommercialClient(config["commercial"])
+    access = ControlPlaneAccessClient(config["control_plane"])
+    runtime_dir = str(
+        config.get("runtime_dir", "/run/coresome-gateway/sessions")
+    )
+    leases = LeaseManager(
+        access_client=access,
+        runtime_dir=runtime_dir,
+        connect_timeout_s=float(
+            config.get("ssh_connect_timeout_s", 8)
+        ),
+        socks5_proxy=config.get("ssh_socks5_proxy"),
+    )
+    runtime = GatewayRuntime(config, store, commercial, leases)
+    service_token = Path(config["service_token_file"]).read_text(
+        encoding="utf-8"
+    ).strip()
+    context = {
+        "config": config,
+        "store": store,
+        "runtime": runtime,
+        "leases": leases,
+        "service_token": service_token,
+    }
+    workspace_server = GatewayHTTPServer(
+        (
+            str(config["workspace_bind"]),
+            int(config["workspace_port"]),
+        ),
+        "workspace",
+        context,
+    )
+    jupyter_server = GatewayHTTPServer(
+        (
+            str(config["jupyter_bind"]),
+            int(config["jupyter_port"]),
+        ),
+        "jupyter",
+        context,
+    )
+    if not config.get("allow_insecure_loopback", False):
+        tls_context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+        tls_context.minimum_version = ssl.TLSVersion.TLSv1_2
+        tls_context.load_cert_chain(
+            str(config["tls_cert_file"]),
+            str(config["tls_key_file"]),
+        )
+        workspace_server.socket = tls_context.wrap_socket(
+            workspace_server.socket, server_side=True
+        )
+        jupyter_server.socket = tls_context.wrap_socket(
+            jupyter_server.socket, server_side=True
+        )
+    stop = threading.Event()
+    threads = [
+        threading.Thread(
+            target=workspace_server.serve_forever,
+            kwargs={"poll_interval": 0.25},
+            name="coresome-gateway-workspace",
+            daemon=True,
+        ),
+        threading.Thread(
+            target=jupyter_server.serve_forever,
+            kwargs={"poll_interval": 0.25},
+            name="coresome-gateway-jupyter",
+            daemon=True,
+        ),
+    ]
+    for thread in threads:
+        thread.start()
+    LOG.info(
+        "gateway listening workspace=%s:%s jupyter=%s:%s",
+        config["workspace_bind"],
+        config["workspace_port"],
+        config["jupyter_bind"],
+        config["jupyter_port"],
+    )
+
+    def handle_signal(_signum: int, _frame: object) -> None:
+        stop.set()
+
+    signal.signal(signal.SIGTERM, handle_signal)
+    signal.signal(signal.SIGINT, handle_signal)
+    try:
+        stop.wait()
+    finally:
+        stop.set()
+        workspace_server.shutdown()
+        jupyter_server.shutdown()
+        workspace_server.server_close()
+        jupyter_server.server_close()
+        runtime.close()
+        for thread in threads:
+            thread.join(timeout=5)
+
+
+def main() -> int:
+    logging.basicConfig(
+        level=os.environ.get("CORESOME_LOG_LEVEL", "INFO"),
+        format="%(asctime)s %(levelname)s %(name)s %(message)s",
+    )
+    config_path = os.environ.get(
+        "CORESOME_GATEWAY_CONFIG",
+        "/etc/coresome-gateway/config.json",
+    )
+    run_server(config_path)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

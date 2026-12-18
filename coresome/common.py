@@ -132,6 +132,8 @@ def validate_env(env: Any) -> dict[str, str]:
         if (
             key.startswith("CORESOME_AGENT")
             or key.startswith("CORESOME_SSH_")
+            or key.startswith("CORESOME_WORKSPACE_")
+            or key.startswith("CORESOME_JUPYTER_")
             or key in {
                 "NVIDIA_VISIBLE_DEVICES",
                 "LD_PRELOAD",

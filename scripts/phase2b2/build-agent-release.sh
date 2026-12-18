@@ -18,6 +18,10 @@ install -d -m 0750 "${output_dir}"
 temporary=$(mktemp -d)
 trap 'rm -rf -- "${temporary}"' EXIT
 cp -a "${source_dir}/coresome" "${temporary}/coresome"
+if [[ -d ${source_dir}/containers/jupyter/examples ]]; then
+  cp -a "${source_dir}/containers/jupyter/examples" \
+    "${temporary}/coresome/jupyter_examples"
+fi
 install -m 0755 "${source_dir}/packaging/agent-entrypoint.py" \
   "${temporary}/agent-entrypoint.py"
 find "${temporary}" -type d -exec chmod 0755 {} +

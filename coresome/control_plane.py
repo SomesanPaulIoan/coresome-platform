@@ -255,6 +255,29 @@ class AdminHandler(BaseHandler):
         if scope is None:
             self.send_json(HTTPStatus.UNAUTHORIZED, {"error": "admin bearer token required"})
             return
+        if scope == "gateway":
+            if re.fullmatch(r"/api/v1/access/sessions/[^/]+", path):
+                try:
+                    self.send_json(
+                        HTTPStatus.OK,
+                        self.ctx["core"].workspace_access_status(
+                            path.rsplit("/", 1)[-1]
+                        ),
+                    )
+                except CoreError as error:
+                    self.send_json(
+                        HTTPStatus.NOT_FOUND, {"error": str(error)}
+                    )
+                return
+            self.send_json(
+                HTTPStatus.FORBIDDEN,
+                {
+                    "error": (
+                        "gateway token is not allowed to read this resource"
+                    )
+                },
+            )
+            return
         if scope == "commercial" and not self._commercial_get_allowed(path):
             self.send_json(
                 HTTPStatus.FORBIDDEN,
@@ -375,6 +398,39 @@ class AdminHandler(BaseHandler):
         path = urlsplit(self.path).path
         core: Orchestrator = self.ctx["core"]
         try:
+            if scope == "gateway":
+                if path == "/api/v1/access/sessions":
+                    body = self.read_json()
+                    try:
+                        ttl_s = int(body.get("ttl_s") or 3600)
+                    except (TypeError, ValueError) as error:
+                        raise CoreError(
+                            "ttl_s must be an integer"
+                        ) from error
+                    result = core.request_workspace_access(
+                        str(body.get("instance_id") or ""),
+                        tool=str(body.get("tool") or ""),
+                        public_key=str(body.get("public_key") or ""),
+                        ttl_s=ttl_s,
+                    )
+                    self.send_json(HTTPStatus.ACCEPTED, result)
+                    return
+                match = re.fullmatch(
+                    r"/api/v1/access/sessions/([^/]+)/revoke", path
+                )
+                if match:
+                    result = core.revoke_workspace_access(match.group(1))
+                    self.send_json(HTTPStatus.ACCEPTED, result)
+                    return
+                self.send_json(
+                    HTTPStatus.FORBIDDEN,
+                    {
+                        "error": (
+                            "gateway token is not allowed to perform this action"
+                        )
+                    },
+                )
+                return
             if path == "/api/v1/instances":
                 body = self.read_json()
                 if scope == "commercial":
@@ -500,6 +556,11 @@ class AdminHandler(BaseHandler):
             expected = f"Bearer {commercial_token}"
             if hmac.compare_digest(expected, provided):
                 return "commercial"
+        gateway_token = self.ctx.get("gateway_token")
+        if gateway_token:
+            expected = f"Bearer {gateway_token}"
+            if hmac.compare_digest(expected, provided):
+                return "gateway"
         return None
 
     @staticmethod
@@ -670,6 +731,21 @@ def run_control_plane(config_path: str) -> None:
             raise RuntimeError("commercial token is missing or too short")
         if hmac.compare_digest(admin_token, commercial_token):
             raise RuntimeError("commercial and admin tokens must be distinct")
+    gateway_token = None
+    gateway_token_file = config.get("gateway_token_file")
+    if gateway_token_file:
+        gateway_token = Path(gateway_token_file).read_text(
+            encoding="utf-8"
+        ).strip()
+        if len(gateway_token) < 32:
+            raise RuntimeError("gateway token is missing or too short")
+        if hmac.compare_digest(admin_token, gateway_token) or (
+            commercial_token
+            and hmac.compare_digest(commercial_token, gateway_token)
+        ):
+            raise RuntimeError(
+                "gateway, commercial, and admin tokens must be distinct"
+            )
     context = {
         "config": config,
         "database": database,
@@ -677,6 +753,7 @@ def run_control_plane(config_path: str) -> None:
         "pki": pki,
         "admin_token": admin_token,
         "commercial_token": commercial_token,
+        "gateway_token": gateway_token,
     }
     agent_server = CoresomeHTTPServer(
         (config["agent_bind"], int(config["agent_port"])),

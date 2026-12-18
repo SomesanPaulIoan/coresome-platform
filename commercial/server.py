@@ -396,6 +396,27 @@ class Handler(BaseHTTPRequestHandler):
                     raise ServiceError(405, "METHOD_NOT_ALLOWED", "Method not allowed")
                 self._handle_auth_post(path, body)
                 return
+            if path == "/internal/v1/workspace/authorize" and method == "POST":
+                if not self._gateway_service_authorized():
+                    raise ServiceError(
+                        403,
+                        "SERVICE_AUTH_REQUIRED",
+                        "Gateway service authentication is required",
+                    )
+                authorization_id = str(body.get("authorization_id") or "")
+                if not authorization_id:
+                    raise ServiceError(
+                        400,
+                        "INVALID_INPUT",
+                        "authorization_id is required",
+                    )
+                self.send_json(
+                    HTTPStatus.OK,
+                    self.service.authorize_workspace_session(
+                        authorization_id
+                    ),
+                )
+                return
             self._check_csrf(auth)
             if path == "/api/v1/auth/logout" and method == "POST":
                 auth = self._auth(True)
@@ -439,6 +460,24 @@ class Handler(BaseHTTPRequestHandler):
                 return
             if path.startswith("/api/v1/instances/"):
                 parts = path.split("/")
+                if (
+                    len(parts) == 7
+                    and parts[4]
+                    and parts[5] == "workspace"
+                    and parts[6] == "grants"
+                    and method == "POST"
+                ):
+                    self.send_json(
+                        HTTPStatus.CREATED,
+                        self.service.create_workspace_grant(
+                            self._auth(True),
+                            parts[4],
+                            body,
+                            ip_hash=self._client_ip_hash(),
+                            user_agent=self._user_agent(),
+                        ),
+                    )
+                    return
                 if (
                     len(parts) == 6
                     and parts[4]
@@ -512,6 +551,25 @@ class Handler(BaseHTTPRequestHandler):
                     "message": "The request could not be completed",
                 },
             )
+
+    def _gateway_service_authorized(self) -> bool:
+        gateway = self.config.get("gateway")
+        if not isinstance(gateway, dict):
+            return False
+        token_file = gateway.get("inbound_token_file") or gateway.get(
+            "service_token_file"
+        )
+        if not isinstance(token_file, str) or not token_file:
+            return False
+        try:
+            expected = Path(token_file).read_text(encoding="utf-8").strip()
+        except OSError:
+            return False
+        provided = self.headers.get("Authorization", "")
+        return (
+            len(expected) >= 32
+            and hmac.compare_digest(provided, f"Bearer {expected}")
+        )
 
     def _handle_auth_post(self, path: str, body: dict[str, Any]) -> None:
         if path == "/api/v1/auth/register":

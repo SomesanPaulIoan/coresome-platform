@@ -23,6 +23,12 @@
     "token_file": "/etc/coresome-commercial/control.token",
     "timeout_s": 15
   },
+  "gateway": {
+    "base_url": "http://127.0.0.7:29481",
+    "client_token_file": "/etc/coresome-commercial/gateway-client.token",
+    "inbound_token_file": "/etc/coresome-commercial/gateway-inbound.token",
+    "timeout_s": 8
+  },
   "location_labels": {
     "rig1": "EU West · Site A",
     "rig2": "EU West · Site B",
@@ -33,6 +39,7 @@
     "Independent security review for shared-kernel native Docker",
     "Verified per-GPU hardware sanitization before CPU/GPU reuse",
     "Production VM/microVM isolation canary",
+    "Independent review and explicit approval of the browser workspace ingress",
     "PostgreSQL migration and highly available controller",
     "Second off-site encrypted backup copy",
     "Configured external paging destination and on-call owner"

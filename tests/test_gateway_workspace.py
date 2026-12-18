@@ -1,0 +1,497 @@
+from __future__ import annotations
+
+import base64
+import json
+import os
+import socket
+import struct
+import tempfile
+import threading
+import time
+import unittest
+import urllib.error
+import urllib.request
+from email.message import Message
+from pathlib import Path
+from unittest import mock
+
+from gateway.config import load_config
+from gateway.server import GatewayHTTPServer
+from gateway.ssh import SshLease
+from gateway.clients import AccessEndpoint
+from gateway.store import GatewayStore
+from gateway.websocket import (
+    WebSocketConnection,
+    accept_key,
+    validate_upgrade,
+)
+from coresome import jupyter_bridge
+
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class FakeRuntime:
+    def __init__(self) -> None:
+        self.active = True
+        self.disconnected: list[list[str]] = []
+        self.rate = True
+
+    def authorize(self, session: dict) -> dict:
+        return {"active": self.active}
+
+    def disconnect(self, ids: list[str]) -> None:
+        self.disconnected.append(list(ids))
+
+    def rate_allowed(self, _session_id: str, _bucket: str) -> bool:
+        return self.rate
+
+    def register_closer(self, **_kwargs: object) -> None:
+        return None
+
+    def unregister_closer(self, **_kwargs: object) -> None:
+        return None
+
+
+class FakeLeases:
+    def acquire(self, _session_id: str, _instance_id: str, _tool: str) -> object:
+        return object()
+
+    def release(self, _session_id: str, **_kwargs: object) -> None:
+        return None
+
+
+class GatewayStoreTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.temporary = tempfile.TemporaryDirectory()
+        self.store = GatewayStore(
+            str(Path(self.temporary.name) / "gateway.db"),
+            str(ROOT / "gateway" / "migrations"),
+        )
+
+    def tearDown(self) -> None:
+        self.temporary.cleanup()
+
+    def _payload(self, *, tool: str = "terminal") -> dict:
+        return {
+            "authorization_id": "auth-test",
+            "user_id": "usr-test",
+            "session_hash": "session-hash",
+            "deployment_id": "dep-test",
+            "infra_instance_id": "inst-test",
+            "workspace_path_id": "a" * 32,
+            "tool": tool,
+            "expires_at": time.time() + 3600,
+        }
+
+    def test_one_time_grant_replay_and_scope_revocation(self) -> None:
+        payload = self._payload()
+        code, grant = self.store.create_grant(
+            payload,
+            origin_role="workspace",
+            connect_ttl_s=60,
+        )
+        self.assertEqual(grant["session_expires_at"], payload["expires_at"])
+        with self.assertRaises(LookupError):
+            self.store.consume_grant(
+                code,
+                origin_role="jupyter",
+                session_max_s=28_800,
+            )
+        session = self.store.consume_grant(
+            code,
+            origin_role="workspace",
+            session_max_s=28_800,
+        )
+        with self.assertRaisesRegex(LookupError, "replayed"):
+            self.store.consume_grant(
+                code,
+                origin_role="workspace",
+                session_max_s=28_800,
+            )
+        self.assertIsNotNone(
+            self.store.authenticate_session(session["browser_token"])
+        )
+        revoked = self.store.revoke_scope(
+            deployment_id="dep-test", reason="logout"
+        )
+        self.assertEqual(revoked, [session["id"]])
+        self.assertIsNone(
+            self.store.authenticate_session(session["browser_token"])
+        )
+
+
+class GatewayHttpTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.temporary = tempfile.TemporaryDirectory()
+        root = Path(self.temporary.name)
+        token_path = root / "service.token"
+        token_path.write_text("s" * 48, encoding="utf-8")
+        os.chmod(token_path, 0o600)
+        self.config = {
+            "database": str(root / "gateway.db"),
+            "migrations_dir": str(ROOT / "gateway" / "migrations"),
+            "static_dir": str(ROOT / "web" / "dist"),
+            "service_token_file": str(token_path),
+            "workspace_origin": "https://workspace.example.test",
+            "jupyter_origin": "https://jupyter.example.test",
+            "commercial_origin": "https://app.example.test",
+            "cookie_secure": True,
+            "connect_code_ttl_s": 60,
+            "workspace_session_max_s": 28_800,
+            "json_max_bytes": 262_144,
+        }
+        self.store = GatewayStore(
+            self.config["database"], self.config["migrations_dir"]
+        )
+        self.runtime = FakeRuntime()
+        self.server = GatewayHTTPServer(
+            ("127.0.0.1", 0),
+            "workspace",
+            {
+                "config": self.config,
+                "store": self.store,
+                "runtime": self.runtime,
+                "leases": FakeLeases(),
+                "service_token": "s" * 48,
+            },
+        )
+        port = self.server.server_address[1]
+        self.config["workspace_origin"] = f"http://127.0.0.1:{port}"
+        self.thread = threading.Thread(
+            target=self.server.serve_forever, daemon=True
+        )
+        self.thread.start()
+
+    def tearDown(self) -> None:
+        self.server.shutdown()
+        self.server.server_close()
+        self.thread.join(timeout=3)
+        self.temporary.cleanup()
+
+    def _post(
+        self,
+        path: str,
+        payload: dict,
+        *,
+        token: str = "",
+        origin: str = "",
+    ) -> tuple[int, dict, object]:
+        headers = {"Content-Type": "application/json"}
+        if token:
+            headers["Authorization"] = f"Bearer {token}"
+        if origin:
+            headers["Origin"] = origin
+        request = urllib.request.Request(
+            f"{self.config['workspace_origin']}{path}",
+            data=json.dumps(payload).encode("utf-8"),
+            headers=headers,
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(request, timeout=5) as response:
+                return (
+                    response.status,
+                    json.loads(response.read()),
+                    response.headers,
+                )
+        except urllib.error.HTTPError as error:
+            return (
+                error.code,
+                json.loads(error.read()),
+                error.headers,
+            )
+
+    def test_internal_grant_requires_service_token_and_is_single_use(self) -> None:
+        payload = {
+            "authorization_id": "auth-http",
+            "user_id": "usr-http",
+            "session_hash": "login-hash",
+            "deployment_id": "dep-http",
+            "infra_instance_id": "inst-http",
+            "workspace_path_id": "b" * 32,
+            "tool": "files",
+            "expires_at": time.time() + 3600,
+        }
+        status, _body, _headers = self._post(
+            "/internal/v1/grants", payload, token="wrong"
+        )
+        self.assertEqual(status, 403)
+        status, grant, _headers = self._post(
+            "/internal/v1/grants", payload, token="s" * 48
+        )
+        self.assertEqual(status, 201)
+        code = grant["url"].split("#", 1)[1]
+        status, _body, _headers = self._post(
+            "/session/consume",
+            {"code": code},
+            origin="https://evil.example",
+        )
+        self.assertEqual(status, 403)
+        status, session, headers = self._post(
+            "/session/consume",
+            {"code": code},
+            origin=self.config["workspace_origin"],
+        )
+        self.assertEqual(status, 201)
+        self.assertEqual(session["next"], "/w/dep-http/files")
+        cookies = headers.get_all("Set-Cookie") or []
+        self.assertTrue(any("HttpOnly" in value for value in cookies))
+        self.assertTrue(any("SameSite=Strict" in value for value in cookies))
+        status, _body, _headers = self._post(
+            "/session/consume",
+            {"code": code},
+            origin=self.config["workspace_origin"],
+        )
+        self.assertEqual(status, 403)
+        status, revoked, _headers = self._post(
+            "/internal/v1/revoke-scope",
+            {"deployment_id": "dep-http", "reason": "test_cleanup"},
+            token="s" * 48,
+        )
+        self.assertEqual(status, 200)
+        self.assertEqual(revoked["revoked_sessions"], 1)
+
+    def test_file_api_requires_exact_instance_cookie_and_csrf(self) -> None:
+        payload = {
+            "authorization_id": "auth-files",
+            "user_id": "usr-files",
+            "session_hash": "login-files",
+            "deployment_id": "dep-files",
+            "infra_instance_id": "inst-files",
+            "workspace_path_id": "c" * 32,
+            "tool": "files",
+            "expires_at": time.time() + 3600,
+        }
+        _status, grant, _headers = self._post(
+            "/internal/v1/grants", payload, token="s" * 48
+        )
+        code = grant["url"].split("#", 1)[1]
+        status, _body, headers = self._post(
+            "/session/consume",
+            {"code": code},
+            origin=self.config["workspace_origin"],
+        )
+        self.assertEqual(status, 201)
+        cookie_values = headers.get_all("Set-Cookie") or []
+        cookies = [value.split(";", 1)[0] for value in cookie_values]
+        cookie_header = "; ".join(cookies)
+        csrf = next(
+            value.split(";", 1)[0]
+            for value in cookie_values
+            if "coresome_csrf_" in value
+        ).split("=", 1)[1]
+        base = (
+            f"{self.config['workspace_origin']}/w/dep-files/files/api"
+        )
+        with mock.patch(
+            "gateway.server.spawn_workspace_command",
+            return_value=(
+                {
+                    "ok": True,
+                    "path": "/",
+                    "entries": [],
+                    "truncated": False,
+                    "storage": {
+                        "total_bytes": 100,
+                        "free_bytes": 90,
+                        "used_bytes": 10,
+                        "reserved_bytes": 0,
+                        "block_size": 1,
+                    },
+                },
+                None,
+            ),
+        ) as transport:
+            request = urllib.request.Request(
+                base + "/list?path=%2F",
+                headers={"Cookie": cookie_header},
+            )
+            with urllib.request.urlopen(request, timeout=5) as response:
+                listing = json.loads(response.read())
+            self.assertEqual(listing["path"], "/")
+            request = urllib.request.Request(
+                base + "/list?path=%2F",
+                headers={"Cookie": cookie_header},
+            )
+            cross_instance = request.full_url.replace(
+                "/w/dep-files/", "/w/dep-other/"
+            )
+            with self.assertRaises(urllib.error.HTTPError) as raised:
+                urllib.request.urlopen(
+                    urllib.request.Request(
+                        cross_instance,
+                        headers={"Cookie": cookie_header},
+                    ),
+                    timeout=5,
+                )
+            self.assertIn(raised.exception.code, {401, 403})
+
+            without_csrf = urllib.request.Request(
+                base + "/mkdir",
+                data=b'{"path":"/new"}',
+                method="POST",
+                headers={
+                    "Cookie": cookie_header,
+                    "Origin": self.config["workspace_origin"],
+                    "Content-Type": "application/json",
+                },
+            )
+            with self.assertRaises(urllib.error.HTTPError) as raised:
+                urllib.request.urlopen(without_csrf, timeout=5)
+            self.assertEqual(raised.exception.code, 403)
+
+            allowed = urllib.request.Request(
+                base + "/mkdir",
+                data=b'{"path":"/new"}',
+                method="POST",
+                headers={
+                    "Cookie": cookie_header,
+                    "Origin": self.config["workspace_origin"],
+                    "X-Coresome-CSRF": csrf,
+                    "Content-Type": "application/json",
+                },
+            )
+            with urllib.request.urlopen(allowed, timeout=5) as response:
+                self.assertEqual(response.status, 200)
+            self.assertGreaterEqual(transport.call_count, 2)
+
+
+class GatewayWebSocketTests(unittest.TestCase):
+    def test_handshake_and_frame_rules(self) -> None:
+        self.assertEqual(
+            accept_key("dGhlIHNhbXBsZSBub25jZQ=="),
+            "s3pPLMBiTxaQ9kYGzzhZRbK+xOo=",
+        )
+        headers = Message()
+        headers["Upgrade"] = "websocket"
+        headers["Connection"] = "keep-alive, Upgrade"
+        headers["Sec-WebSocket-Version"] = "13"
+        headers["Sec-WebSocket-Key"] = "dGhlIHNhbXBsZSBub25jZQ=="
+        headers["Origin"] = "https://workspace.example.test"
+        self.assertEqual(
+            validate_upgrade(headers, "https://workspace.example.test"),
+            "dGhlIHNhbXBsZSBub25jZQ==",
+        )
+        with self.assertRaisesRegex(Exception, "origin"):
+            validate_upgrade(headers, "https://evil.example.test")
+
+        client, server_socket = socket.socketpair()
+        try:
+            websocket = WebSocketConnection(server_socket, 1024)
+            payload = b"hello"
+            mask = b"\x01\x02\x03\x04"
+            masked = bytes(
+                value ^ mask[index % 4]
+                for index, value in enumerate(payload)
+            )
+            client.sendall(bytes([0x82, 0x80 | len(payload)]) + mask + masked)
+            self.assertEqual(websocket.receive(), (2, b"hello"))
+        finally:
+            client.close()
+            server_socket.close()
+
+    def test_jupyter_bridge_rewrites_origin_and_never_forwards_gateway_cookies(self) -> None:
+        raw = (
+            b"POST /workspace/test/api HTTP/1.1\r\n"
+            b"Host: public.example\r\n"
+            b"Origin: https://public.example\r\n"
+            b"Cookie: coresome_ws_session=secret; _xsrf=keep-me\r\n"
+            b"Authorization: Bearer browser-supplied\r\n"
+            b"X-Coresome-Session: forged\r\n"
+            b"Content-Length: 4\r\n\r\n"
+        )
+        prepared = jupyter_bridge._prepare_headers(
+            raw, "instance-jupyter-token"
+        )
+        self.assertIn(b"Host: 127.0.0.1:8888", prepared)
+        self.assertIn(b"Origin: http://127.0.0.1:8888", prepared)
+        self.assertIn(b"Authorization: token instance-jupyter-token", prepared)
+        self.assertIn(b"_xsrf=keep-me", prepared)
+        self.assertNotIn(b"coresome_ws_session", prepared)
+        self.assertNotIn(b"browser-supplied", prepared)
+        self.assertNotIn(b"X-Coresome-Session", prepared)
+        self.assertIn(b"Connection: close", prepared)
+
+        upgrade = jupyter_bridge._prepare_headers(
+            (
+                b"GET /workspace/test/api/kernels/ws HTTP/1.1\r\n"
+                b"Host: public.example\r\n"
+                b"Origin: https://public.example\r\n"
+                b"Connection: keep-alive, Upgrade\r\n"
+                b"Upgrade: websocket\r\n"
+                b"Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\n"
+                b"Sec-WebSocket-Version: 13\r\n\r\n"
+            ),
+            "instance-jupyter-token",
+        )
+        self.assertIn(b"Connection: keep-alive, Upgrade", upgrade)
+        self.assertNotIn(b"Connection: close", upgrade)
+        self.assertIn(b"Upgrade: websocket", upgrade)
+
+        with mock.patch.object(
+            jupyter_bridge.os,
+            "read",
+            return_value=(
+                b"POST /x HTTP/1.1\r\nHost: x\r\nContent-Length: 4\r\n\r\nbody"
+            ),
+        ):
+            headers, leftover = jupyter_bridge._read_headers(0)
+        self.assertTrue(headers.endswith(b"\r\n\r\n"))
+        self.assertEqual(leftover, b"body")
+
+
+class GatewayConfigTests(unittest.TestCase):
+    def test_tailscale_userspace_socks_proxy_is_used_for_workload_ssh(self) -> None:
+        lease = SshLease(
+            browser_session_id="test",
+            tool="terminal",
+            endpoint=AccessEndpoint(
+                access_id="access-test",
+                ssh_host="100.106.202.56",
+                ssh_port=22001,
+                host_public_key="ssh-ed25519 AAAA test",
+                host_key_fingerprint="SHA256:test",
+                expires_at=time.time() + 3600,
+                private_key=b"private",
+                public_key="ssh-ed25519 AAAA test",
+            ),
+            directory=Path("/tmp/unused"),
+            private_key_path=Path("/tmp/unused/key"),
+            known_hosts_path=Path("/tmp/unused/known_hosts"),
+            control_socket=Path("/tmp/unused/control"),
+            socks5_proxy="127.0.0.1:11055",
+        )
+        self.assertIn(
+            "ProxyCommand=/usr/bin/nc -X 5 -x 127.0.0.1:11055 %h %p",
+            lease.ssh_options(),
+        )
+
+    def test_jupyter_requires_a_distinct_hostname_origin(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            token = root / "token"
+            token.write_text("t" * 48, encoding="utf-8")
+            config = root / "config.json"
+            config.write_text(
+                json.dumps(
+                    {
+                        "database": str(root / "gateway.db"),
+                        "migrations_dir": str(root / "migrations"),
+                        "static_dir": str(root / "static"),
+                        "service_token_file": str(token),
+                        "commercial": {"base_url": "http://x"},
+                        "control_plane": {"base_url": "https://x"},
+                        "commercial_origin": "https://app.example.test",
+                        "workspace_origin": "https://app.example.test:9444",
+                        "jupyter_origin": "https://app.example.test:9445",
+                    }
+                ),
+                encoding="utf-8",
+            )
+            with self.assertRaisesRegex(RuntimeError, "distinct hostname"):
+                load_config(config)
+
+
+if __name__ == "__main__":
+    unittest.main()

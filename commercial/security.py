@@ -3,8 +3,12 @@ from __future__ import annotations
 import base64
 import hashlib
 import hmac
+import os
 import re
 import secrets
+import subprocess
+import tempfile
+from pathlib import Path
 
 from coresome.common import validate_ssh_public_key
 
@@ -122,6 +126,59 @@ def ssh_fingerprint(public_key: str) -> str:
     return "SHA256:" + base64.b64encode(hashlib.sha256(raw).digest()).decode(
         "ascii"
     ).rstrip("=")
+
+
+def generate_browser_only_placeholder_key() -> tuple[str, str]:
+    """Create a valid public key whose private half is destroyed immediately.
+
+    The key is intentionally unusable for conventional SSH. It satisfies the
+    existing deployment contract while browser tools use separate ephemeral
+    gateway keys.
+    """
+    with tempfile.TemporaryDirectory(prefix="coresome-browser-key-") as temp:
+        private_path = Path(temp) / "placeholder"
+        completed = subprocess.run(
+            [
+                "/usr/bin/ssh-keygen",
+                "-q",
+                "-t",
+                "ed25519",
+                "-N",
+                "",
+                "-C",
+                "coresome-browser-only-no-private-key",
+                "-f",
+                str(private_path),
+            ],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.PIPE,
+            text=True,
+            timeout=15,
+            check=False,
+        )
+        if completed.returncode != 0:
+            raise ValidationError(
+                "Browser-only key generation is temporarily unavailable"
+            )
+        public_key = Path(str(private_path) + ".pub").read_text(
+            encoding="utf-8"
+        ).strip()
+        validate_ssh_public_key(public_key)
+        # Overwrite the private half before TemporaryDirectory unlinks it.
+        size = private_path.stat().st_size
+        descriptor = os.open(
+            private_path,
+            os.O_WRONLY | os.O_CLOEXEC,
+        )
+        try:
+            zeros = memoryview(b"\0" * size)
+            while zeros:
+                written = os.write(descriptor, zeros)
+                zeros = zeros[written:]
+            os.fsync(descriptor)
+        finally:
+            os.close(descriptor)
+        return public_key, ssh_fingerprint(public_key)
 
 
 def validate_ssh_key_name(value: object) -> str:

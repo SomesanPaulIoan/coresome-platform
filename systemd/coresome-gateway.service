@@ -1,0 +1,61 @@
+[Unit]
+Description=Coresome browser workspace access gateway
+Documentation=file:///opt/coresome-gateway/current/docs/ACCESS_GATEWAY.md
+After=network-online.target coresome-control-plane.service coresome-commercial.service
+Wants=network-online.target coresome-control-plane.service coresome-commercial.service
+ConditionPathExists=/etc/coresome-gateway/config.json
+StartLimitIntervalSec=300
+StartLimitBurst=10
+
+[Service]
+Type=simple
+User=coresome-gateway
+Group=coresome-gateway
+WorkingDirectory=/opt/coresome-gateway/current
+Environment=PYTHONPATH=/opt/coresome-gateway/current
+Environment=CORESOME_GATEWAY_CONFIG=/etc/coresome-gateway/config.json
+ExecStart=/usr/bin/python3 -m gateway.server
+Restart=on-failure
+RestartSec=5
+TimeoutStartSec=30
+TimeoutStopSec=25
+UMask=0077
+
+# The gateway has no scheduler authority, Docker socket, host device, or
+# administrative control-plane credential.
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+RestrictNamespaces=true
+RestrictRealtime=true
+RestrictSUIDSGID=true
+LockPersonality=true
+MemoryDenyWriteExecute=true
+SystemCallArchitectures=native
+CapabilityBoundingSet=
+AmbientCapabilities=
+RuntimeDirectory=coresome-gateway
+RuntimeDirectoryMode=0700
+ReadWritePaths=/var/lib/coresome-gateway
+LogsDirectory=coresome-gateway
+LogsDirectoryMode=0750
+
+CPUAccounting=true
+CPUQuota=25%
+MemoryAccounting=true
+MemoryHigh=320M
+MemoryMax=512M
+TasksMax=128
+LimitNOFILE=16384
+
+[Install]
+WantedBy=multi-user.target

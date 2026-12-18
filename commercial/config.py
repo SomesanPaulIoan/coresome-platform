@@ -30,6 +30,7 @@ DEFAULTS: dict[str, Any] = {
         "Independent security review for shared-kernel native Docker",
         "Verified per-GPU hardware sanitization before CPU/GPU reuse",
         "Production VM/microVM isolation canary",
+        "Independent review and explicit approval of the browser workspace ingress",
         "PostgreSQL migration and highly available controller",
         "Second off-site encrypted backup copy",
         "Configured external paging destination and on-call owner",
@@ -58,6 +59,19 @@ def load_config(path: str | Path) -> dict[str, Any]:
     for key in ("base_url", "ca_cert", "token_file"):
         if not isinstance(infra.get(key), str) or not infra[key]:
             raise RuntimeError(f"commercial config infra.{key} is required")
+    gateway = merged.get("gateway")
+    if gateway is not None:
+        if not isinstance(gateway, dict):
+            raise RuntimeError("commercial config gateway must be an object")
+        for key in (
+            "base_url",
+            "client_token_file",
+            "inbound_token_file",
+        ):
+            if not isinstance(gateway.get(key), str) or not gateway[key]:
+                raise RuntimeError(
+                    f"commercial config gateway.{key} is required"
+                )
     if not str(merged["public_origin"]).startswith(("https://", "http://")):
         raise RuntimeError("commercial public_origin must be an absolute URL")
     return merged

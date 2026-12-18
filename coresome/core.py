@@ -11,7 +11,12 @@ import uuid
 from contextlib import contextmanager
 from typing import Any, Iterator
 
-from .common import INSTANCE_ACTIVE_STATES, utc_iso, utc_now
+from .common import (
+    INSTANCE_ACTIVE_STATES,
+    utc_iso,
+    utc_now,
+    validate_ssh_public_key,
+)
 from .database import Database
 from .scheduler import (
     ConflictError,
@@ -1349,6 +1354,41 @@ class Orchestrator:
             self._after_stop(connection, command, success, result, error, now)
         elif kind == "start_instance":
             self._after_start(connection, command, success, result, error, now)
+        elif kind == "install_access_key":
+            payload = json.loads(command["payload_json"] or "{}")
+            access_id = str(payload.get("access_id") or "")
+            if access_id:
+                connection.execute(
+                    """
+                    UPDATE workspace_access_sessions
+                    SET state = ?, endpoint_json = ?, error = ?
+                    WHERE id = ? AND state IN ('REQUESTED', 'ACTIVE')
+                    """,
+                    (
+                        "ACTIVE" if success else "FAILED",
+                        json.dumps(result or {}, sort_keys=True),
+                        None if success else (error or "access preparation failed"),
+                        access_id,
+                    ),
+                )
+        elif kind == "revoke_access_key":
+            payload = json.loads(command["payload_json"] or "{}")
+            access_id = str(payload.get("access_id") or "")
+            if access_id:
+                connection.execute(
+                    """
+                    UPDATE workspace_access_sessions
+                    SET state = 'REVOKED', revoked_at = COALESCE(revoked_at, ?),
+                        error = CASE WHEN ? THEN error ELSE ? END
+                    WHERE id = ?
+                    """,
+                    (
+                        now,
+                        int(success),
+                        error or "access revocation failed",
+                        access_id,
+                    ),
+                )
         elif kind in {"instance_logs", "update_agent_config"}:
             return
 
@@ -1475,6 +1515,7 @@ class Orchestrator:
                 "disk_gb": instance["disk_gb"],
                 "storage_bytes": instance["storage_bytes"],
                 "ssh_public_key": instance["ssh_public_key"],
+                "access_path_id": instance["access_path_id"],
                 "env": json.loads(instance["env_json"] or "{}"),
                 "tailscale_ip": network.get("tailscale_ip"),
                 "ssh_port": instance["ssh_port"],
@@ -2178,6 +2219,9 @@ class Orchestrator:
                     """,
                     (now, instance_id),
                 )
+                self._revoke_instance_workspace_access(
+                    connection, instance_id, now
+                )
                 connection.execute(
                     """
                     UPDATE allocations SET status = 'TERMINATING',
@@ -2260,6 +2304,10 @@ class Orchestrator:
                     "UPDATE instances SET status = ?, status_reason = ?, updated_at = ? WHERE id = ?",
                     (target, f"{command_prefix}_requested", now, instance_id),
                 )
+                if command_kind == "stop_instance":
+                    self._revoke_instance_workspace_access(
+                        connection, instance_id, now
+                    )
                 allocation = connection.execute(
                     "SELECT * FROM allocations WHERE id = ?",
                     (instance["allocation_id"],),
@@ -2354,6 +2402,231 @@ class Orchestrator:
                 "restart_mining_by_gpu": restart_map,
             },
             now=now,
+        )
+
+    def request_workspace_access(
+        self,
+        instance_id: str,
+        *,
+        tool: str,
+        public_key: str,
+        ttl_s: int = 3600,
+    ) -> dict[str, Any]:
+        """Install one deployment-scoped, short-lived SSH key.
+
+        The gateway owns the matching private key. This request cannot create,
+        stop, start, or terminate infrastructure.
+        """
+        if tool not in {"terminal", "files", "jupyter"}:
+            raise CoreError("unsupported workspace access tool")
+        try:
+            key = validate_ssh_public_key(public_key)
+        except ValueError as error:
+            raise CoreError(str(error)) from error
+        if not key.startswith("ssh-ed25519 "):
+            raise CoreError("workspace access requires an Ed25519 public key")
+        ttl = max(60, min(int(ttl_s), 3600))
+        key_fingerprint = hashlib.sha256(key.encode("utf-8")).hexdigest()
+        now = utc_now()
+        expires_at = now + ttl
+        access_id = f"access-{uuid.uuid4()}"
+        connection = self.database.connect()
+        try:
+            with self.database.transaction(connection):
+                instance = connection.execute(
+                    """
+                    SELECT i.*, a.id AS allocation_id, a.host_id,
+                           a.fence_token
+                    FROM instances i
+                    JOIN allocations a ON a.id = i.allocation_id
+                    WHERE i.id = ?
+                    """,
+                    (instance_id,),
+                ).fetchone()
+                if instance is None:
+                    raise CoreError("unknown instance")
+                if instance["status"] != "READY":
+                    raise ConflictError(
+                        "workspace access requires a READY instance"
+                    )
+                active = int(
+                    connection.execute(
+                        """
+                        SELECT COUNT(*) FROM workspace_access_sessions
+                        WHERE instance_id = ?
+                          AND state IN ('REQUESTED', 'ACTIVE')
+                          AND expires_at > ?
+                        """,
+                        (instance_id, now),
+                    ).fetchone()[0]
+                )
+                maximum = max(
+                    1,
+                    int(
+                        self.config.get(
+                            "workspace_access_max_per_instance", 32
+                        )
+                    ),
+                )
+                if active >= maximum:
+                    raise ConflictError(
+                        "workspace access session quota reached for this instance"
+                    )
+                command_id = self._enqueue(
+                    connection,
+                    instance["host_id"],
+                    "install_access_key",
+                    idempotency_key=f"access-install:{access_id}",
+                    allocation_id=instance["allocation_id"],
+                    instance_id=instance_id,
+                    fence_token=instance["fence_token"],
+                    payload={
+                        "access_id": access_id,
+                        "instance_id": instance_id,
+                        "tool": tool,
+                        "public_key": key,
+                        "expires_at": expires_at,
+                        "source_ips": list(
+                            self.config.get(
+                                "workspace_access_source_ips"
+                            )
+                            or []
+                        ),
+                    },
+                    now=now,
+                )
+                connection.execute(
+                    """
+                    INSERT INTO workspace_access_sessions(
+                        id, instance_id, host_id, tool, public_key,
+                        key_fingerprint, state, command_id, created_at,
+                        expires_at
+                    ) VALUES (?, ?, ?, ?, ?, ?, 'REQUESTED', ?, ?, ?)
+                    """,
+                    (
+                        access_id,
+                        instance_id,
+                        instance["host_id"],
+                        tool,
+                        key,
+                        key_fingerprint,
+                        command_id,
+                        now,
+                        expires_at,
+                    ),
+                )
+                add_event(
+                    connection,
+                    "workspace_access_requested",
+                    f"Workspace {tool} access requested",
+                    host_id=instance["host_id"],
+                    instance_id=instance_id,
+                    detail={"access_id": access_id, "tool": tool},
+                )
+        finally:
+            connection.close()
+        self.notify_commands()
+        return self.workspace_access_status(access_id)
+
+    def workspace_access_status(self, access_id: str) -> dict[str, Any]:
+        connection = self.database.connect()
+        try:
+            row = connection.execute(
+                """
+                SELECT * FROM workspace_access_sessions
+                WHERE id = ?
+                """,
+                (access_id,),
+            ).fetchone()
+            if row is None:
+                raise CoreError("unknown workspace access session")
+            endpoint = json.loads(row["endpoint_json"] or "{}")
+            return {
+                "id": row["id"],
+                "instance_id": row["instance_id"],
+                "tool": row["tool"],
+                "state": row["state"],
+                "created_at": utc_iso(row["created_at"]),
+                "expires_at": utc_iso(row["expires_at"]),
+                "revoked_at": utc_iso(row["revoked_at"]),
+                "error": row["error"],
+                "endpoint": endpoint if row["state"] == "ACTIVE" else None,
+            }
+        finally:
+            connection.close()
+
+    def revoke_workspace_access(self, access_id: str) -> dict[str, Any]:
+        connection = self.database.connect()
+        command_id: str | None = None
+        try:
+            with self.database.transaction(connection):
+                row = connection.execute(
+                    """
+                    SELECT s.*, a.id AS allocation_id, a.fence_token
+                    FROM workspace_access_sessions s
+                    JOIN instances i ON i.id = s.instance_id
+                    JOIN allocations a ON a.id = i.allocation_id
+                    WHERE s.id = ?
+                    """,
+                    (access_id,),
+                ).fetchone()
+                if row is None:
+                    raise CoreError("unknown workspace access session")
+                if row["state"] in {"REVOKED", "FAILED"}:
+                    return self.workspace_access_status(access_id)
+                now = utc_now()
+                existing = connection.execute(
+                    "SELECT id FROM commands WHERE idempotency_key = ?",
+                    (f"access-revoke:{access_id}",),
+                ).fetchone()
+                if existing is not None:
+                    command_id = existing["id"]
+                else:
+                    command_id = self._enqueue(
+                        connection,
+                        row["host_id"],
+                        "revoke_access_key",
+                        idempotency_key=f"access-revoke:{access_id}",
+                        allocation_id=row["allocation_id"],
+                        instance_id=row["instance_id"],
+                        fence_token=row["fence_token"],
+                        payload={
+                            "access_id": access_id,
+                            "instance_id": row["instance_id"],
+                        },
+                        now=now,
+                    )
+                connection.execute(
+                    """
+                    UPDATE workspace_access_sessions
+                    SET state = 'REVOKING',
+                        revoked_at = COALESCE(revoked_at, ?)
+                    WHERE id = ?
+                      AND state IN ('REQUESTED', 'ACTIVE', 'REVOKING')
+                    """,
+                    (now, access_id),
+                )
+        finally:
+            connection.close()
+        if command_id:
+            self.notify_commands()
+        return self.workspace_access_status(access_id)
+
+    @staticmethod
+    def _revoke_instance_workspace_access(
+        connection: sqlite3.Connection,
+        instance_id: str,
+        now: float,
+    ) -> None:
+        connection.execute(
+            """
+            UPDATE workspace_access_sessions
+            SET state = 'REVOKED',
+                revoked_at = COALESCE(revoked_at, ?)
+            WHERE instance_id = ?
+              AND state IN ('REQUESTED', 'ACTIVE', 'REVOKING')
+            """,
+            (now, instance_id),
         )
 
     def request_logs(
