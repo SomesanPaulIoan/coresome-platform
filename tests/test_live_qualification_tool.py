@@ -76,6 +76,20 @@ class LiveQualificationToolTests(unittest.TestCase):
         ):
             self.assertIn(required, script)
 
+    def test_jupyter_qualification_checks_libraries_and_nccl(self) -> None:
+        script = workload_script("jupyterlab", 3)
+        compile(script, "live-jupyter-qualification", "exec")
+        for required in (
+            '["python", "-m", "pip", "check"]',
+            '["jupyter", "--version"]',
+            "import transformers",
+            "import accelerate",
+            '"--mode", "nccl"',
+            "device_count() != 3",
+            '"pip_check": "passed"',
+        ):
+            self.assertIn(required, script)
+
 
 if __name__ == "__main__":
     unittest.main()

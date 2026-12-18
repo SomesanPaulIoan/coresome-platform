@@ -480,15 +480,27 @@ print("CORESOME_QUALIFICATION_JSON=" + json.dumps({
     elif suite == "jupyterlab":
         body = r"""
 subprocess.run(["jupyter", "--version"], check=True)
+subprocess.run(["python", "-m", "pip", "check"], check=True)
+import torch
+import numpy
+import transformers
+import accelerate
+if not torch.cuda.is_available():
+    raise RuntimeError("CUDA unavailable in JupyterLab image")
+if torch.cuda.device_count() != EXPECTED_GPU_COUNT:
+    raise RuntimeError("JupyterLab GPU count mismatch")
 subprocess.run([
     "jupyter", "nbconvert", "--to", "notebook", "--execute",
     "/opt/coresome/examples/cuda-check.ipynb",
     "--output", "cuda-check-executed.ipynb",
     "--output-dir", "/workspace"
 ], check=True, timeout=180)
-import torch
-if torch.cuda.device_count() != EXPECTED_GPU_COUNT:
-    raise RuntimeError("Jupyter notebook GPU count mismatch")
+nccl = None
+if torch.cuda.device_count() > 1:
+    nccl = json.loads(subprocess.check_output([
+        "python3", "/opt/coresome/distributed_bench.py", "--mode", "nccl",
+        "--world-size", str(torch.cuda.device_count())
+    ], text=True))
 print("CORESOME_QUALIFICATION_JSON=" + json.dumps({
     "suite": "jupyterlab",
     "python": platform.python_version(),
@@ -496,6 +508,9 @@ print("CORESOME_QUALIFICATION_JSON=" + json.dumps({
     "cuda": torch.version.cuda,
     "device_count": torch.cuda.device_count(),
     "notebook_executed": "/workspace/cuda-check-executed.ipynb",
+    "nccl": nccl,
+    "packages": packages(["torch", "numpy", "transformers", "accelerate"]),
+    "pip_check": "passed",
 }))
 """
         body = body.replace("EXPECTED_GPU_COUNT", str(gpu_count))
@@ -1056,6 +1071,24 @@ def qualify_case(
                 f"{rig} requested GPUs are not available for {model}: "
                 + ", ".join(missing)
             )
+    elif require_same_numa:
+        groups: dict[int, list[str]] = {}
+        for item in gpus:
+            node = (item.get("topology") or {}).get("numa_node")
+            if isinstance(node, bool) or not isinstance(node, int) or node < 0:
+                continue
+            groups.setdefault(node, []).append(item["uuid"])
+        candidates = [
+            (node, sorted(uuids))
+            for node, uuids in sorted(groups.items())
+            if len(uuids) >= gpu_count
+        ]
+        if not candidates:
+            raise RuntimeError(
+                f"{rig} has no NUMA node with {gpu_count} available "
+                f"{model} GPUs"
+            )
+        selected = candidates[0][1][:gpu_count]
     else:
         if len(gpus) < gpu_count:
             raise RuntimeError(
