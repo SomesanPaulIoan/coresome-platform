@@ -4055,6 +4055,24 @@ class CommercialService:
                 ],
                 "infrastructure_events": overview.get("events", [])[:200],
                 "operations": operations,
+                "standard_package": {
+                    "hardware_qualified_gpus": sum(
+                        int(values["hardware_qualified_count"])
+                        for values in capacity_index.values()
+                    ),
+                    "rentable_gpus": sum(
+                        int(values["guaranteed_capacity"])
+                        for values in capacity_index.values()
+                    ),
+                    "currently_available_gpus": sum(
+                        len(values["available_rentable_gpu_uuids"])
+                        for values in capacity_index.values()
+                    ),
+                    "capacity_shortfall": sum(
+                        int(values["capacity_shortfall"])
+                        for values in capacity_index.values()
+                    ),
+                },
                 "standard_capacity": [
                     {
                         "host_id": host_id,

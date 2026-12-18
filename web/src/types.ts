@@ -407,6 +407,18 @@ export type AdminOverview = {
     gpus: Array<Record<string, unknown>>;
     infrastructure_events: Array<Record<string, unknown>>;
     operations: Record<string, unknown>;
+    standard_package: {
+      hardware_qualified_gpus: number;
+      rentable_gpus: number;
+      currently_available_gpus: number;
+      capacity_shortfall: number;
+    };
+    standard_capacity: Array<{
+      host_id: string;
+      hardware_qualified_count: number;
+      guaranteed_capacity: number;
+      capacity_shortfall: number;
+    }>;
   };
   customers: Array<{
     id: string;

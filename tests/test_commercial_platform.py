@@ -646,6 +646,25 @@ class CommercialPlatformTests(unittest.TestCase):
         )
         self.assertTrue(result["audit_created"])
 
+    def test_admin_overview_reports_standard_package_capacity(self) -> None:
+        overview = self.f.service.admin_overview(self.f.admin_auth)
+        package = overview["infrastructure"]["standard_package"]
+        self.assertEqual(package["hardware_qualified_gpus"], 4)
+        self.assertEqual(package["rentable_gpus"], 4)
+        self.assertEqual(package["currently_available_gpus"], 3)
+        self.assertEqual(package["capacity_shortfall"], 0)
+        self.assertEqual(
+            overview["infrastructure"]["standard_capacity"],
+            [
+                {
+                    "host_id": "rig2",
+                    "hardware_qualified_count": 4,
+                    "guaranteed_capacity": 4,
+                    "capacity_shortfall": 0,
+                }
+            ],
+        )
+
     def test_admin_standard_package_and_additional_storage_are_versioned(self) -> None:
         key = self._add_key(self.f.customer_auth)
         offer = self._offer()

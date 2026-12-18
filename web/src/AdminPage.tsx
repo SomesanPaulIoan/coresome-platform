@@ -217,8 +217,8 @@ export function AdminPage({ user }: { user: User }) {
           />
           <Stat
             label="Available GPUs"
-            value={summary.gpus_available ?? 0}
-            detail={`${summary.gpus_total ?? 0} installed`}
+            value={data.infrastructure.standard_package.currently_available_gpus}
+            detail={`${data.infrastructure.standard_package.rentable_gpus} standard-package rentable · ${data.infrastructure.standard_package.capacity_shortfall} capacity shortfall`}
             icon={<Cpu size={17} />}
           />
           <Stat
@@ -319,6 +319,52 @@ export function AdminPage({ user }: { user: User }) {
                         </tr>
                       );
                     })}
+                  </tbody>
+                </table>
+              </div>
+            </Card>
+            <Card className="table-card wide-card">
+              <div className="card-heading">
+                <div>
+                  <h2>Standard package capacity audit</h2>
+                  <p>
+                    Rentable capacity is reduced whenever a host cannot
+                    guarantee its advertised standard package for every
+                    qualified GPU concurrently.
+                  </p>
+                </div>
+              </div>
+              <div className="responsive-table">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Host</th>
+                      <th>Hardware-qualified</th>
+                      <th>Standard-package rentable</th>
+                      <th>Reduced capacity</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {data.infrastructure.standard_capacity.map((capacity) => (
+                      <tr key={capacity.host_id}>
+                        <td><strong>{capacity.host_id}</strong></td>
+                        <td>{capacity.hardware_qualified_count}</td>
+                        <td>{capacity.guaranteed_capacity}</td>
+                        <td>
+                          <Badge
+                            tone={
+                              capacity.capacity_shortfall > 0
+                                ? "amber"
+                                : "green"
+                            }
+                          >
+                            {capacity.capacity_shortfall > 0
+                              ? `${capacity.capacity_shortfall} GPU${capacity.capacity_shortfall > 1 ? "s" : ""} unadvertised`
+                              : "Fully guaranteed"}
+                          </Badge>
+                        </td>
+                      </tr>
+                    ))}
                   </tbody>
                 </table>
               </div>
