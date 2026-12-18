@@ -158,16 +158,14 @@ def _utilization_quality(
         if power_limit_w is not None
         else 80.0
     )
-    idle_pstate = (
-        performance_state in {"P8", "P12", "P15"}
-        if performance_state
-        else True
-    )
+    # Some GeForce drivers keep an idle card in a higher performance state.
+    # Zero compute processes, near-zero VRAM and low power are the decisive
+    # independent signals; P-state, clocks and the raw reading remain in the
+    # diagnostic payload for later analysis.
     idle_evidence = (
         compute_processes == 0
         and (vram_used_mb is not None and vram_used_mb <= 128)
         and (power_draw_w is not None and power_draw_w <= idle_power_limit)
-        and idle_pstate
     )
     if reported >= 95.0 and idle_evidence:
         return (

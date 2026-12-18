@@ -1481,6 +1481,18 @@ class InventoryTests(unittest.TestCase):
         self.assertEqual(quality, "measured")
         self.assertEqual(reason, "")
 
+        effective, quality, reason = _utilization_quality(
+            reported=100.0,
+            vram_used_mb=2,
+            power_draw_w=63.0,
+            power_limit_w=320.0,
+            performance_state="P0",
+            compute_processes=0,
+        )
+        self.assertIsNone(effective)
+        self.assertEqual(quality, "unreliable")
+        self.assertIn("all indicated idle", reason)
+
     def test_host_inventory_reports_actual_pressure_metrics(self) -> None:
         from types import SimpleNamespace
         from unittest import mock
