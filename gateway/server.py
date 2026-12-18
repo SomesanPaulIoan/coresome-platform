@@ -481,7 +481,7 @@ class Handler(BaseHTTPRequestHandler):
         )
 
     def _require_service(self) -> None:
-        if self.role != "workspace" or not self._service_authorized():
+        if self.role not in {"workspace", "internal"} or not self._service_authorized():
             raise ServiceClientError(
                 403, "Gateway service authentication is required"
             )
@@ -2026,6 +2026,14 @@ def run_server(config_path: str) -> None:
         "jupyter",
         context,
     )
+    internal_server = GatewayHTTPServer(
+        (
+            str(config["internal_bind"]),
+            int(config["internal_port"]),
+        ),
+        "internal",
+        context,
+    )
     if not config.get("allow_insecure_loopback", False):
         tls_context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
         tls_context.minimum_version = ssl.TLSVersion.TLSv1_2
@@ -2053,15 +2061,23 @@ def run_server(config_path: str) -> None:
             name="coresome-gateway-jupyter",
             daemon=True,
         ),
+        threading.Thread(
+            target=internal_server.serve_forever,
+            kwargs={"poll_interval": 0.25},
+            name="coresome-gateway-internal",
+            daemon=True,
+        ),
     ]
     for thread in threads:
         thread.start()
     LOG.info(
-        "gateway listening workspace=%s:%s jupyter=%s:%s",
+        "gateway listening workspace=%s:%s jupyter=%s:%s internal=%s:%s",
         config["workspace_bind"],
         config["workspace_port"],
         config["jupyter_bind"],
         config["jupyter_port"],
+        config["internal_bind"],
+        config["internal_port"],
     )
 
     def handle_signal(_signum: int, _frame: object) -> None:
@@ -2075,8 +2091,10 @@ def run_server(config_path: str) -> None:
         stop.set()
         workspace_server.shutdown()
         jupyter_server.shutdown()
+        internal_server.shutdown()
         workspace_server.server_close()
         jupyter_server.server_close()
+        internal_server.server_close()
         runtime.close()
         for thread in threads:
             thread.join(timeout=5)

@@ -15,6 +15,34 @@ def _read_password(path: str) -> str:
     return value
 
 
+def _admin_auth(service: CommercialService, email: str) -> dict:
+    connection = service._connection()
+    try:
+        row = connection.execute(
+            """
+            SELECT id, email, display_name, role, status, email_verified
+            FROM users WHERE email = ? AND role = 'admin'
+            """,
+            (email.lower(),),
+        ).fetchone()
+    finally:
+        connection.close()
+    if row is None:
+        raise ServiceError(404, "ADMIN_NOT_FOUND", "Admin account not found")
+    return {
+        "session_hash": "",
+        "csrf_hash": "",
+        "user": {
+            "id": row["id"],
+            "email": row["email"],
+            "display_name": row["display_name"],
+            "role": row["role"],
+            "status": row["status"],
+            "email_verified": bool(row["email_verified"]),
+        },
+    }
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description="Coresome commercial operator commands"
@@ -51,6 +79,25 @@ def build_parser() -> argparse.ArgumentParser:
         choices=("verify_email", "reset_password"),
         required=True,
     )
+    credit = sub.add_parser(
+        "adjust-credit", help="apply audited simulated test credit"
+    )
+    credit.add_argument("--actor-email", required=True)
+    credit.add_argument("--email", required=True)
+    credit.add_argument("--amount-usd", required=True, type=float)
+    credit.add_argument("--reason", required=True)
+
+    status = sub.add_parser(
+        "set-status", help="change an account approval or suspension state"
+    )
+    status.add_argument("--actor-email", required=True)
+    status.add_argument("--email", required=True)
+    status.add_argument(
+        "--status",
+        choices=("PENDING", "APPROVED", "SUSPENDED", "REJECTED"),
+        required=True,
+    )
+    status.add_argument("--reason", default="")
     return parser
 
 
@@ -106,6 +153,57 @@ def main(argv: list[str] | None = None) -> int:
                 f"expires_at={result['expires_at']}"
             )
             print(result["token"])
+            return 0
+        if args.command == "adjust-credit":
+            actor = _admin_auth(service, args.actor_email)
+            connection = service._connection()
+            try:
+                target = connection.execute(
+                    "SELECT id FROM users WHERE email = ?",
+                    (args.email.lower(),),
+                ).fetchone()
+            finally:
+                connection.close()
+            if target is None:
+                raise ServiceError(
+                    404, "ACCOUNT_NOT_FOUND", "Account not found"
+                )
+            result = service.admin_adjust_credit(
+                actor,
+                target["id"],
+                {
+                    "amount_usd": args.amount_usd,
+                    "reason": args.reason,
+                },
+            )
+            print(
+                f"CREDIT_ADJUSTED user_id={target['id']} "
+                f"balance_usd={result['balance_usd']:.6f} simulated=true"
+            )
+            return 0
+        if args.command == "set-status":
+            actor = _admin_auth(service, args.actor_email)
+            connection = service._connection()
+            try:
+                target = connection.execute(
+                    "SELECT id FROM users WHERE email = ?",
+                    (args.email.lower(),),
+                ).fetchone()
+            finally:
+                connection.close()
+            if target is None:
+                raise ServiceError(
+                    404, "ACCOUNT_NOT_FOUND", "Account not found"
+                )
+            result = service.admin_update_account(
+                actor,
+                target["id"],
+                {"status": args.status, "reason": args.reason},
+            )
+            print(
+                f"ACCOUNT_STATUS user_id={target['id']} "
+                f"status={result['status']}"
+            )
             return 0
     except ServiceError as error:
         print(f"ERROR {error.code}: {error}", file=sys.stderr)

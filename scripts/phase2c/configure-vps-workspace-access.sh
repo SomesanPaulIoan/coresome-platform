@@ -193,7 +193,7 @@ from pathlib import Path
 path = Path(sys.argv[1])
 config = json.loads(path.read_text(encoding="utf-8"))
 config["gateway"] = {
-    "base_url": "http://127.0.0.7:29481",
+    "base_url": "http://127.0.0.11:29483",
     "client_token_file": "/etc/coresome-commercial/gateway-client.token",
     "inbound_token_file": "/etc/coresome-commercial/gateway-inbound.token",
     "timeout_s": 8,

@@ -12,6 +12,8 @@ DEFAULTS: dict[str, Any] = {
     "workspace_port": 29481,
     "jupyter_bind": "127.0.0.8",
     "jupyter_port": 29482,
+    "internal_bind": "127.0.0.11",
+    "internal_port": 29483,
     "workspace_origin": "https://100.119.169.43:9444",
     "jupyter_origin": "https://coresome-jupyter.example.invalid:9445",
     "commercial_origin": "https://100.119.169.43:8443",
@@ -87,7 +89,7 @@ def load_config(path: str | Path) -> dict[str, Any]:
                     f"{origin_key} must use a private/Tailscale hostname "
                     "until public launch approval is recorded"
                 )
-    for key in ("workspace_bind", "jupyter_bind"):
+    for key in ("workspace_bind", "jupyter_bind", "internal_bind"):
         bind = str(merged[key])
         if not bind.startswith("127."):
             raise RuntimeError(

@@ -180,6 +180,8 @@ if not path.exists():
         "workspace_port": 29481,
         "jupyter_bind": "127.0.0.8",
         "jupyter_port": 29482,
+        "internal_bind": "127.0.0.11",
+        "internal_port": 29483,
         "workspace_origin": f"https://{dns}:{workspace_port}",
         "jupyter_origin": f"https://{dns}:{jupyter_port}",
         "commercial_origin": f"https://{ip}:8443",
