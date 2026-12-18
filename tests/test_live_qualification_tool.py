@@ -46,6 +46,7 @@ class LiveQualificationToolTests(unittest.TestCase):
 
     def test_qwen_qualification_uses_clean_offline_cache(self) -> None:
         script = workload_script("pytorch-qwen", 2)
+        compile(script, "live-qwen-qualification", "exec")
         for required in (
             "Qwen/Qwen2.5-7B-Instruct",
             "HfApi().model_info(model_id)",
@@ -53,6 +54,9 @@ class LiveQualificationToolTests(unittest.TestCase):
             '"HF_HUB_OFFLINE": "1"',
             '"TRANSFORMERS_OFFLINE": "1"',
             '"--max-new-tokens",',
+            "interrupted_download_recovery",
+            '"partial_cache_bytes"',
+            '"retry_completed": True',
         ):
             self.assertIn(required, script)
 

@@ -502,6 +502,7 @@ print("CORESOME_QUALIFICATION_JSON=" + json.dumps({
     elif suite == "pytorch-qwen":
         body = r"""
 import os
+import signal
 from pathlib import Path
 
 model_id = "Qwen/Qwen2.5-7B-Instruct"
@@ -560,6 +561,75 @@ json_start = inference.stdout.rfind("\n{")
 if json_start < 0:
     raise RuntimeError("Qwen inference emitted no JSON summary")
 inference_result = json.loads(inference.stdout[json_start + 1 :])
+
+resume_model = "Qwen/Qwen2.5-0.5B-Instruct"
+resume_info = HfApi().model_info(resume_model)
+resume_revision = resume_info.sha
+online_environment = {
+    **os.environ,
+    "HF_HOME": str(cache_root),
+    "HF_HUB_CACHE": str(cache_root / "hub"),
+}
+resume_cache_path = (
+    cache_root
+    / "hub"
+    / "models--Qwen--Qwen2.5-0.5B-Instruct"
+)
+resume_started = time.perf_counter()
+resume_process = subprocess.Popen(
+    [
+        "python",
+        "-c",
+        (
+            "from huggingface_hub import snapshot_download;"
+            f"snapshot_download(repo_id={resume_model!r},"
+            f"revision={resume_revision!r},"
+            f"cache_dir={str(cache_root / 'hub')!r})"
+        ),
+    ],
+    env=online_environment,
+    stdout=subprocess.DEVNULL,
+    stderr=subprocess.DEVNULL,
+    start_new_session=True,
+)
+partial_bytes = 0
+deadline = time.monotonic() + 120
+while time.monotonic() < deadline and resume_process.poll() is None:
+    if resume_cache_path.exists():
+        partial_bytes = sum(
+            path.stat().st_size
+            for path in resume_cache_path.rglob("*")
+            if path.is_file()
+        )
+        if partial_bytes >= 16 * 1024 * 1024:
+            break
+    time.sleep(0.5)
+if resume_process.poll() is None:
+    os.killpg(resume_process.pid, signal.SIGTERM)
+    try:
+        resume_process.wait(timeout=30)
+    except subprocess.TimeoutExpired:
+        os.killpg(resume_process.pid, signal.SIGKILL)
+        resume_process.wait(timeout=10)
+if partial_bytes < 1024 * 1024:
+    raise RuntimeError(
+        "interrupted model download did not leave a resumable partial cache"
+    )
+interrupted_at = time.perf_counter()
+resume_retry_started = time.perf_counter()
+resume_snapshot = Path(
+    snapshot_download(
+        repo_id=resume_model,
+        revision=resume_revision,
+        cache_dir=str(cache_root / "hub"),
+    )
+)
+resume_retry_seconds = time.perf_counter() - resume_retry_started
+resume_files = [
+    path for path in resume_snapshot.rglob("*") if path.is_file()
+]
+resume_final_bytes = sum(path.stat().st_size for path in resume_files)
+
 print("CORESOME_QUALIFICATION_JSON=" + json.dumps({
     "suite": "pytorch-qwen",
     "model": model_id,
@@ -576,6 +646,16 @@ print("CORESOME_QUALIFICATION_JSON=" + json.dumps({
     "cached_inference_command_seconds": time.perf_counter()
     - inference_started,
     "inference": inference_result,
+    "interrupted_download_recovery": {
+        "model": resume_model,
+        "model_revision": resume_revision,
+        "interrupted_after_seconds": interrupted_at - resume_started,
+        "partial_cache_bytes": partial_bytes,
+        "retry_completed": True,
+        "retry_seconds": resume_retry_seconds,
+        "final_bytes": resume_final_bytes,
+        "file_count": len(resume_files),
+    },
     "torch_version": __import__("torch").__version__,
     "cuda_version": __import__("torch").version.cuda,
     "device_count": __import__("torch").cuda.device_count(),
