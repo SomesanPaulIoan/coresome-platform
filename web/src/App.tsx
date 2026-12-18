@@ -24,14 +24,18 @@ import {
   TermsPage
 } from "./MarketingPages";
 import { RouterProvider, useRouter } from "./router";
-import { WorkspacePage } from "./WorkspacePage";
+
 import type { SessionResponse, User } from "./types";
+
+const WorkspacePage = React.lazy(async () => ({
+  default: (await import("./WorkspacePage")).WorkspacePage
+}));
 
 export function App() {
   if (window.location.pathname.startsWith("/w/")) {
     return (
       <RouterProvider>
-        <WorkspacePage />
+        <React.Suspense fallback={<LoadingBlock />}><WorkspacePage /></React.Suspense>
       </RouterProvider>
     );
   }
@@ -77,7 +81,7 @@ function AppFrame() {
 
   useEffect(() => {
     if (!loading && protectedRoute && !user) {
-      navigate(`/login?next=${encodeURIComponent(pathname)}`, {
+      navigate(`/login?next=${encodeURIComponent(pathname + window.location.search)}`, {
         replace: true
       });
     }

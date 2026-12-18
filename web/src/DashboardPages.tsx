@@ -1,6 +1,8 @@
 import React, { useState } from "react";
 import {
   Activity,
+  CircuitBoard,
+  LifeBuoy,
   ArrowRight,
   BadgeDollarSign,
   CircleDollarSign,
@@ -91,17 +93,14 @@ export function DashboardPage({
             >
               <ShieldCheck size={17} /> Security
             </Link>
+            <Link to="/gpus"><CircuitBoard size={17}/> GPU marketplace</Link>
+            <Link to="/contact"><LifeBuoy size={17}/> Support</Link>
             {user.role === "admin" && (
               <Link to="/admin">
                 <Server size={17} /> Administration
               </Link>
             )}
           </nav>
-          <div className="balance-card">
-            <span>Test balance</span>
-            <strong>{formatUsd(user.credit_balance_usd)}</strong>
-            <small>Simulated test credit only</small>
-          </div>
           <button
             className="sidebar-logout"
             onClick={async () => {
@@ -147,7 +146,9 @@ function AccountGate({ user }: { user: User }) {
 function InstancesOverview({ user }: { user: User }) {
   const instances = useApi<{ instances: Deployment[] }>("/api/v1/instances");
   const billing = useApi<BillingSummary>("/api/v1/billing/summary");
-  const list = instances.data?.instances ?? [];
+  const [history, setHistory] = useState(false);
+  const all = instances.data?.instances ?? [];
+  const list = history ? all : all.filter(item => item.status !== "TERMINATED");
   const active = list.filter((item) =>
     [
       "PROVISIONING",
@@ -164,11 +165,10 @@ function InstancesOverview({ user }: { user: User }) {
     <>
       <PageHeader
         eyebrow="Compute"
-        title={`Welcome back, ${user.display_name.split(" ")[0]}.`}
-        description="Manage dedicated GPU instances and monitor authoritative usage."
+        title="Instances"
         actions={
           <LinkButton to="/deploy">
-            <Plus size={16} /> Deploy instance
+            <Plus size={16} /> Create instance
           </LinkButton>
         }
       />
@@ -176,13 +176,13 @@ function InstancesOverview({ user }: { user: User }) {
       <div className="stat-grid four">
         <Stat
           label="Running now"
-          value={running.length}
-          detail="Billing active only in READY"
+          value={instances.data ? running.length : "—"}
+          detail="Ready for work"
           icon={<Activity size={17} />}
         />
         <Stat
           label="Active allocations"
-          value={active.length}
+          value={instances.data ? active.length : "—"}
           detail="Stopped instances keep resources"
           icon={<Server size={17} />}
         />
@@ -194,30 +194,26 @@ function InstancesOverview({ user }: { user: User }) {
         />
         <Stat
           label="Open usage"
-          value={formatUsd(billing.data?.open_usage_usd ?? 0, 3)}
+          value={billing.data ? formatUsd(billing.data.open_usage_usd, 3) : "—"}
           detail="Estimated until the interval closes"
           icon={<Clock3 size={17} />}
         />
       </div>
-      <Card className="table-card">
+      {billing.error && <ErrorState message={billing.error.message} retry={billing.reload}/>}
+      <Card className="table-card instance-list">
         <div className="card-heading">
-          <div>
-            <h2>My instances</h2>
-            <p>Lifecycle state is synchronized from the infrastructure scheduler.</p>
-          </div>
-          <Button variant="quiet" size="sm" onClick={instances.reload}>
-            Refresh
-          </Button>
+          <label className="check-control"><input type="checkbox" checked={history} onChange={e=>setHistory(e.target.checked)}/> Include terminated</label>
+          <Button variant="quiet" size="sm" onClick={()=>{instances.reload();billing.reload()}}>Refresh</Button>
         </div>
         {instances.loading && <LoadingBlock label="Refreshing instances" />}
         {instances.error && (
           <ErrorState message={instances.error.message} retry={instances.reload} />
         )}
-        {!instances.loading && list.length === 0 && (
+        {instances.data && !instances.loading && list.length === 0 && (
           <EmptyState
             icon={<Server size={28} />}
-            title="No compute instances yet"
-            description="Choose a live GPU configuration, add an SSH key, and deploy through the scheduler."
+            title="No active instances"
+            description="Choose a GPU and environment. Open the terminal in your browser when the instance is ready."
             action={<LinkButton to="/gpus">Browse GPUs</LinkButton>}
           />
         )}
@@ -239,7 +235,7 @@ function InstancesOverview({ user }: { user: User }) {
                 {list.map((instance) => (
                   <tr key={instance.id}>
                     <td>
-                      <strong>{instance.name}</strong>
+                      <Link to={`/dashboard/instances/${instance.id}`}><strong>{instance.name}</strong></Link>
                       <small>{instance.id}</small>
                     </td>
                     <td><StatusBadge status={instance.status} /></td>
@@ -270,11 +266,7 @@ function InstancesOverview({ user }: { user: User }) {
           </div>
         )}
       </Card>
-      <Notice tone="info" title="Stopped is not a deleted instance">
-        A stopped instance keeps its GPU, CPU, RAM, encrypted SSD, and SSH port
-        reserved. Permanent termination removes those resources and destroys the
-        local volume.
-      </Notice>
+      <p className="rate">Stopping reserves your resources and continues charges. Terminating releases them and deletes your files.</p>
     </>
   );
 }
@@ -301,9 +293,9 @@ function BillingPanel() {
   return (
     <>
       <PageHeader
-        eyebrow="Usage & billing"
-        title="Simulated usage, clearly labeled."
-        description="Charges derive from authoritative ready-time usage intervals. No real payment is accepted."
+        eyebrow="Simulated credit"
+        title="Usage & billing"
+        description="No real payments. Charges begin when your instance is ready."
       />
       {billing.loading && <LoadingBlock />}
       {billing.error && (
@@ -311,16 +303,6 @@ function BillingPanel() {
       )}
       {billing.data && (
         <>
-          <Notice tone="warning" title="Test data only">
-            {billing.data.notice}
-          </Notice>
-          <Notice tone="info" title="Stopped-instance reservation policy">
-            Stopping pauses the workload, but the GPU package, included
-            resources, local SSD, and SSH port remain reserved. For new
-            rentals, the GPU rent and any additional SSD continue to accrue
-            until permanent termination. Legacy snapshots retain their
-            original terms.
-          </Notice>
           <div className="stat-grid three">
             <Stat
               label="Available balance"
@@ -331,7 +313,7 @@ function BillingPanel() {
             <Stat
               label="Open usage"
               value={formatUsd(billing.data.open_usage_usd, 3)}
-              detail="Increasing only while READY"
+              detail="Estimated charges in progress"
               icon={<Activity size={17} />}
             />
             <Stat
@@ -341,6 +323,7 @@ function BillingPanel() {
               icon={<BadgeDollarSign size={17} />}
             />
           </div>
+          <p className="rate">GPU rental and extra SSD remain billable while stopped until termination. Earlier rentals retain their original terms.</p>
           <Card className="topup-card">
             <div>
               <h2>Add simulated test credit</h2>
@@ -367,7 +350,7 @@ function BillingPanel() {
             <div className="card-heading">
               <div>
                 <h2>Usage history</h2>
-                <p>Authoritative intervals from the scheduler.</p>
+                <p>Running, stopped and extra storage charges · UTC</p>
               </div>
             </div>
             <div className="responsive-table">

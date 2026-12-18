@@ -72,6 +72,30 @@ async function sessionFetch(page, pathname, options = {}) {
   );
 }
 
+// Only use on isolated test deployments before sending shell commands.
+// Never capture connect URLs, customer files, shell output or authentication forms.
+async function inspectLayout(page, view) {
+  if (process.env.CORESOME_UI_AUDIT !== "1") return;
+  const viewport = page.viewportSize();
+  for (const theme of ["light", "dark"]) {
+    await page.evaluate(t => { document.documentElement.dataset.theme = t; }, theme);
+    for (const width of [390, 768, 1024, 1280, 1920, 1440]) {
+      await page.setViewportSize({ width, height: width === 390 ? 844 : 1000 });
+      await page.waitForTimeout(200);
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+      console.log("layout", view, theme, width, overflow);
+      if ([390, 1440].includes(width)) {
+        await page.screenshot({
+          path: path.join(screenshotDir, view + "-" + width + theme + ".png"),
+          fullPage: true,
+          mask: [page.locator(".xterm-screen")]
+        });
+      }
+    }
+  }
+  await page.setViewportSize(viewport);
+}
+
 async function login(page, account) {
   await page.goto(`${BASE_URL}/login`, {
     waitUntil: "domcontentloaded",
@@ -424,6 +448,13 @@ try {
     path: path.join(screenshotDir, "public-workspace-actions.png")
   });
 
+  if (process.env.CORESOME_UI_AUDIT === "1") {
+    await inspectLayout(pageA, "instance");
+    await pageA.getByRole("tab", { name: "Monitoring" }).click();
+    await pageA.locator(".monitoring-panel").waitFor();
+    await inspectLayout(pageA, "monitoring");
+    await pageA.getByRole("tab", { name: "Overview" }).click();
+  }
   const { popup: filePage } = await clickWorkspaceAction(
     pageA,
     /File Manager/
@@ -454,6 +485,7 @@ try {
     timeout: 60_000
   });
 
+  await inspectLayout(filePage, "files");
   const { popup: terminalPage } = await clickWorkspaceAction(
     pageA,
     /Open Terminal/
@@ -463,6 +495,7 @@ try {
     .locator(".connection-state.connected")
     .waitFor({ timeout: 30_000 });
 
+  await inspectLayout(terminalPage, "terminal");
   await terminalPage.getByRole("button", { name: "New terminal" }).click();
   assert.equal(await terminalPage.locator(".terminal-tab").count(), 2);
   await terminalPage
@@ -730,6 +763,8 @@ try {
     `${BASE_URL}/dashboard/instances/${encodeURIComponent(deploymentB)}`,
     { waitUntil: "domcontentloaded" }
   );
+  await pageA.locator(".workspace-card").waitFor();
+  await inspectLayout(pageA, "jupyter-access");
   const { popup: jupyterPage } = await clickWorkspaceAction(
     pageA,
     /Open JupyterLab/

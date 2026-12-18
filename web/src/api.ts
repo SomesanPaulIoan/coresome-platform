@@ -63,7 +63,7 @@ export async function api<T>(
     throw new ApiError(
       0,
       "NETWORK_ERROR",
-      "Coresome could not be reached. Check Tailscale and try again."
+      "Coresome could not be reached. Check your connection and try again."
     );
   }
   const payload = await response.json().catch(() => null);

@@ -58,7 +58,9 @@ export function AuthPage({
           body: { email: form.email, password: form.password }
         });
         await refreshSession();
-        navigate("/dashboard");
+        const next = new URLSearchParams(query.get("next")?.split("?")[1]);
+        const target = query.get("next")?.split("?")[0];
+        navigate(target === "/deploy" ? "/deploy?" + next : "/dashboard");
         return;
       }
       if (mode === "register") {
@@ -117,14 +119,14 @@ export function AuthPage({
     login: {
       eyebrow: "Welcome back",
       title: "Sign in to Coresome",
-      description: "Access your approved Coresome customer dashboard.",
+      description: "Use your approved account to access GPU instances.",
       button: "Sign in"
     },
     register: {
       eyebrow: "Invitation access",
-      title: "Create a customer account",
+      title: "Accept your invitation",
       description:
-        "Registration requires an invitation. New accounts remain pending until an administrator approves them.",
+        "Enter your invitation code. Compute access requires email verification and approval.",
       button: "Create account"
     },
     forgot: {
@@ -152,21 +154,6 @@ export function AuthPage({
     <main className="auth-page">
       <div className="auth-brand">
         <Logo />
-        <div className="auth-brand-content">
-          <span className="icon-tile"><ShieldCheck /></span>
-          <h2>Private infrastructure. Deliberate access.</h2>
-          <p>
-            Coresome keeps customer permissions separate from infrastructure
-            administration. No control-plane credential ever reaches your browser.
-          </p>
-          <ul>
-            <li><CheckCircle2 size={16} /> Invitation-only registration</li>
-            <li><CheckCircle2 size={16} /> Scrypt password hashing</li>
-            <li><CheckCircle2 size={16} /> HttpOnly, Secure sessions</li>
-            <li><CheckCircle2 size={16} /> Login rate limiting and security history</li>
-          </ul>
-        </div>
-        <p className="auth-brand-footer">Coresome.ai · Power something awesome.</p>
       </div>
       <section className="auth-panel">
         <Card className="auth-card">

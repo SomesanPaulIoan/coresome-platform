@@ -70,6 +70,7 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
   const [logsLoading, setLogsLoading] = useState(false);
   const [copied, setCopied] = useState("");
   const [workspaceBusy, setWorkspaceBusy] = useState("");
+  const [jupyterOpened, setJupyterOpened] = useState(false);
 
   useEffect(() => {
     const timer = window.setInterval(() => {
@@ -132,7 +133,7 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
   }
 
   function openWorkspace(tool: "terminal" | "files" | "jupyter") {
-    if (!instance?.workspace.available || !instance.workspace.tools[tool]) {
+    if (!instance?.workspace?.available || !instance.workspace.tools[tool]) {
       return;
     }
     const popup = window.open("", "_blank");
@@ -153,6 +154,7 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
     )
       .then((grant) => {
         popup.location.replace(grant.connect_url);
+        if (tool === "jupyter") setJupyterOpened(true);
       })
       .catch((caught) => {
         popup.close();
@@ -285,8 +287,7 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
         )}
         {transition && (
           <Notice tone="info" title={`Instance is ${status.toLowerCase()}`}>
-            The authoritative scheduler is processing this lifecycle transition.
-            This page refreshes from real backend state.
+            The page updates automatically. You can leave this tab open.
           </Notice>
         )}
         {stopped && (
@@ -305,118 +306,6 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
             {instance.terminated_data_policy}
           </Notice>
         )}
-
-        <Card className="workspace-card">
-          <div className="card-heading">
-            <div>
-              <p className="eyebrow">Browser workspace</p>
-              <h2>Work inside this rented instance</h2>
-              <p>
-                No local installation or personal SSH key is required. Every
-                tool connects to this existing deployment and is included in
-                its instance price.
-              </p>
-            </div>
-            <Badge tone={instance.workspace.available ? "green" : "neutral"}>
-              {instance.workspace.available ? "AVAILABLE" : status}
-            </Badge>
-          </div>
-          <div className="workspace-actions">
-            {instance.workspace.supported_tools.terminal && (
-              <button
-                type="button"
-                className="workspace-action"
-                disabled={
-                  !instance.workspace.tools.terminal ||
-                  Boolean(workspaceBusy)
-                }
-                onClick={() => openWorkspace("terminal")}
-              >
-                <SquareTerminal size={20} />
-                <span>
-                  <strong>
-                    {workspaceBusy === "terminal"
-                      ? "Opening…"
-                      : "Open Terminal"}
-                  </strong>
-                  <small>Interactive Linux shell, tabs and fullscreen</small>
-                </span>
-                <ExternalLink size={15} />
-              </button>
-            )}
-            {instance.workspace.supported_tools.files && (
-              <button
-                type="button"
-                className="workspace-action"
-                disabled={
-                  !instance.workspace.tools.files ||
-                  Boolean(workspaceBusy)
-                }
-                onClick={() => openWorkspace("files")}
-              >
-                <FolderOpen size={20} />
-                <span>
-                  <strong>
-                    {workspaceBusy === "files"
-                      ? "Opening…"
-                      : "File Manager"}
-                  </strong>
-                  <small>Upload, download, organize and search /workspace</small>
-                </span>
-                <ExternalLink size={15} />
-              </button>
-            )}
-            {instance.workspace.supported_tools.jupyter && (
-              <button
-                type="button"
-                className="workspace-action"
-                disabled={
-                  !instance.workspace.tools.jupyter ||
-                  Boolean(workspaceBusy)
-                }
-                onClick={() => openWorkspace("jupyter")}
-              >
-                <FileTerminal size={20} />
-                <span>
-                  <strong>
-                    {workspaceBusy === "jupyter"
-                      ? "Opening…"
-                      : "Open JupyterLab"}
-                  </strong>
-                  <small>Isolated notebook origin with GPU examples</small>
-                </span>
-                <ExternalLink size={15} />
-              </button>
-            )}
-            {instance.workspace.personal_ssh_available && instance.ssh && (
-              <button
-                type="button"
-                className="workspace-action"
-                onClick={showSshConnection}
-              >
-                <KeyRound size={20} />
-                <span>
-                  <strong>Connect via SSH</strong>
-                  <small>Advanced access with your personal key</small>
-                </span>
-                <ExternalLink size={15} />
-              </button>
-            )}
-          </div>
-          {!instance.workspace.available && instance.workspace.reason && (
-            <Notice tone="info">{instance.workspace.reason}</Notice>
-          )}
-          {instance.workspace.available &&
-            !instance.workspace.personal_ssh_available && (
-              <p className="workspace-note">
-                This deployment was created in browser-only mode. Add a
-                personal SSH key before a future deployment if you also need
-                conventional <code>ssh</code>, <code>scp</code>, or{" "}
-                <code>sftp</code>.
-              </p>
-            )}
-          <p className="workspace-note">{instance.workspace.closing_note}</p>
-        </Card>
 
         <div className="stat-grid four">
           <Stat
@@ -445,6 +334,109 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
           />
         </div>
 
+        {instance.workspace && <Card className="workspace-card">
+          <div className="card-heading">
+            <div>
+              <h2>Browser workspace</h2>
+            </div>
+            <Badge tone={instance.workspace.available ? "green" : "neutral"}>
+              {instance.workspace.available ? "AVAILABLE" : status}
+            </Badge>
+          </div>
+          <div className="workspace-actions">
+            {instance.workspace.supported_tools.terminal && (
+              <button
+                type="button"
+                className="workspace-action"
+                disabled={
+                  !instance.workspace.tools.terminal ||
+                  Boolean(workspaceBusy)
+                }
+                onClick={() => openWorkspace("terminal")}
+              >
+                <SquareTerminal size={20} />
+                <span>
+                  <strong>
+                    {workspaceBusy === "terminal"
+                      ? "Opening…"
+                      : "Open Terminal"}
+                  </strong>
+                  <small>Interactive shell</small>
+                </span>
+                <ExternalLink size={15} />
+              </button>
+            )}
+            {instance.workspace.supported_tools.files && (
+              <button
+                type="button"
+                className="workspace-action"
+                disabled={
+                  !instance.workspace.tools.files ||
+                  Boolean(workspaceBusy)
+                }
+                onClick={() => openWorkspace("files")}
+              >
+                <FolderOpen size={20} />
+                <span>
+                  <strong>
+                    {workspaceBusy === "files"
+                      ? "Opening…"
+                      : "File Manager"}
+                  </strong>
+                  <small>Encrypted /workspace</small>
+                </span>
+                <ExternalLink size={15} />
+              </button>
+            )}
+            {instance.workspace.supported_tools.jupyter && (
+              <button
+                type="button"
+                className="workspace-action"
+                disabled={
+                  !instance.workspace.tools.jupyter ||
+                  Boolean(workspaceBusy)
+                }
+                onClick={() => openWorkspace("jupyter")}
+              >
+                <FileTerminal size={20} />
+                <span>
+                  <strong>
+                    {workspaceBusy === "jupyter"
+                      ? (jupyterOpened ? "Reconnecting…" : "Preparing…")
+                      : "Open JupyterLab"}
+                  </strong>
+                  <small>{instance.workspace.tools.jupyter ? "Ready · separate origin" : transition ? "Preparing" : "Unavailable"}</small>
+                </span>
+                <ExternalLink size={15} />
+              </button>
+            )}
+            {instance.workspace.personal_ssh_available && instance.ssh && (
+              <button
+                type="button"
+                className="workspace-action"
+                onClick={showSshConnection}
+              >
+                <KeyRound size={20} />
+                <span>
+                  <strong>Connect via SSH</strong>
+                  <small>Advanced access with your personal key</small>
+                </span>
+                <ExternalLink size={15} />
+              </button>
+            )}
+          </div>
+          {!instance.workspace.available && instance.workspace.reason && (
+            <Notice tone="info">{instance.workspace.reason}</Notice>
+          )}
+          {instance.workspace.available &&
+            !instance.workspace.personal_ssh_available && (
+              <p className="workspace-note">
+                Browser-only access · no personal SSH key attached.
+              </p>
+            )}
+          <p className="workspace-note">{instance.workspace.closing_note}</p>
+        </Card>}
+
         <Tabs
           tabs={[
             { id: "overview", label: "Overview" },
@@ -462,7 +454,7 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
               <Card>
                 <div className="card-heading">
                   <div>
-                    <h2>Provisioning and lifecycle</h2>
+                    <h2>Lifecycle</h2>
                     <p>Status comes from actual scheduler and host-agent events.</p>
                   </div>
                 </div>
@@ -598,7 +590,7 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
                         <div key={index} className="live-gpu">
                           <span>GPU {index + 1}</span>
                           <strong>
-                            {gpu.utilization_percent === null
+                            {gpu.utilization_status !== "measured" || gpu.utilization_percent === null
                               ? "Unavailable"
                               : `${gpu.utilization_percent.toFixed(1)}%`}
                           </strong>
@@ -630,7 +622,7 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
                       <div>
                         <dt><MemoryStick size={15} /> RAM</dt>
                         <dd>
-                          {latest?.memory_mb?.toFixed(0) ?? "—"} /{" "}
+                          {latest?.memory_mb == null ? "—" : (latest.memory_mb / 1024).toFixed(2)} /{" "}
                           {latest
                             ? Math.round(latest.memory_limit_mb / 1024)
                             : Math.round(instance.resources.memory_mb / 1024)}{" "}
@@ -709,17 +701,18 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
             {!metrics.data && metrics.loading && <LoadingBlock />}
             {metrics.data && (
               <>
+                <p className="rate">{points.length ? `${formatDate(points[0].collected_at)} – ${formatDate(points[points.length-1].collected_at)} UTC · ${points.length} samples` : "Waiting for telemetry"} · CPU relative to {instance.resources.vcpus} vCPU · SSD {formatBytes(latest?.storage_used_bytes)} / {formatBytes(latest?.storage_limit_bytes)}{!telemetryFresh && " · No fresh sample"}</p>
                 <div className="chart-grid">
                   <Card>
                     <SimpleLineChart
-                      values={points.map((point) => point.cpu_percent ?? 0)}
-                      label="CPU utilization (% of vCPU entitlement)"
+                      values={points.map((point) => point.cpu_percent)}
+                      label="CPU utilization"
                       suffix="%"
                     />
                   </Card>
                   <Card>
                     <SimpleLineChart
-                      values={points.map((point) => point.memory_mb ?? 0)}
+                      values={points.map((point) => point.memory_mb)}
                       label="Memory use"
                       color="amber"
                       suffix=" MiB"
@@ -727,7 +720,7 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
                   </Card>
                   <Card>
                     <SimpleLineChart
-                      values={points.map((point) => point.download_mbps ?? 0)}
+                      values={points.map((point) => point.download_mbps)}
                       label="Download"
                       color="green"
                       suffix=" Mb/s"
@@ -735,7 +728,7 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
                   </Card>
                   <Card>
                     <SimpleLineChart
-                      values={points.map((point) => point.upload_mbps ?? 0)}
+                      values={points.map((point) => point.upload_mbps)}
                       label="Upload"
                       suffix=" Mb/s"
                     />
@@ -757,7 +750,7 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
                         <div>
                           <span>Utilization</span>
                           <strong>
-                            {gpu.utilization_percent === null
+                            {gpu.utilization_status !== "measured" || gpu.utilization_percent === null
                               ? "Unavailable"
                               : `${gpu.utilization_percent.toFixed(1)}%`}
                           </strong>
@@ -828,7 +821,7 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
           <Card className="logs-card">
             <div className="card-heading">
               <div>
-                <h2>Bounded container logs</h2>
+                <h2>Recent logs</h2>
                 <p>Redacted by the control plane and limited to 200 recent lines.</p>
               </div>
               <Button variant="secondary" onClick={loadLogs} disabled={logsLoading}>

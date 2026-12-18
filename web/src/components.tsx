@@ -346,6 +346,16 @@ export function Tabs({
           key={tab.id}
           role="tab"
           aria-selected={active === tab.id}
+          tabIndex={active === tab.id ? 0 : -1}
+          onKeyDown={event => {
+            const index = tabs.indexOf(tab);
+            const next = { ArrowRight: index + 1, ArrowLeft: index - 1, Home: 0, End: tabs.length - 1 }[event.key];
+            if (next === undefined) return;
+            event.preventDefault();
+            const target = (next + tabs.length) % tabs.length;
+            (event.currentTarget.parentElement?.children[target] as HTMLButtonElement)?.focus();
+            onChange(tabs[target].id);
+          }}
           className={active === tab.id ? "active" : ""}
           onClick={() => onChange(tab.id)}
         >
@@ -389,38 +399,32 @@ export function SimpleLineChart({
   color = "blue",
   suffix = ""
 }: {
-  values: number[];
+  values: (number | null)[];
   label: string;
   color?: "blue" | "green" | "amber";
   suffix?: string;
 }) {
-  const safe = values.length ? values : [0];
-  const max = Math.max(...safe, 1);
-  const min = Math.min(...safe, 0);
-  const span = Math.max(max - min, 1);
-  const points = safe
-    .map((value, index) => {
-      const x = safe.length === 1 ? 50 : (index / (safe.length - 1)) * 100;
-      const y = 34 - ((value - min) / span) * 28;
-      return `${x.toFixed(2)},${y.toFixed(2)}`;
-    })
-    .join(" ");
-  const latest = safe[safe.length - 1] ?? 0;
-  return (
-    <div className={`mini-chart mini-chart-${color}`}>
-      <div className="mini-chart-head">
-        <span>{label}</span>
-        <strong>
-          {latest.toFixed(latest < 10 ? 1 : 0)}
-          {suffix}
-        </strong>
-      </div>
-      <svg viewBox="0 0 100 36" role="img" aria-label={`${label} trend`}>
-        <line x1="0" y1="34" x2="100" y2="34" className="chart-baseline" />
-        <polyline points={points} fill="none" vectorEffect="non-scaling-stroke" />
-      </svg>
+  const valid = values.filter((x): x is number => x !== null);
+  const ceiling = Math.max(...valid, suffix === "%" ? 100 : 1);
+  const latest = values[values.length - 1];
+  const samples = values.map((value,i) => value === null ? null : {
+    x: values.length === 1 ? 50 : i * 100 / (values.length - 1),
+    y: 33 - 30 * value / ceiling
+  });
+  const path = samples.map((p,i) => p ? (samples[i-1] ? "L" : "M") + p.x + "," + p.y : "").join(" ");
+  return <div className={`mini-chart mini-chart-${color}`}>
+    <div className="mini-chart-head"><span>{label}</span>
+      <strong>{latest == null ? "Unavailable" : latest.toFixed(1) + suffix}</strong>
     </div>
-  );
+    {valid.length > 0 && <>
+      <small>0 – {ceiling.toFixed(1)}{suffix}</small>
+      <svg viewBox="0 0 100 36" preserveAspectRatio="none" role="img" aria-label={label + " in sample order"}>
+        {[3,18,33].map(y=><line key={y} x1={0} x2={100} y1={y} y2={y} className="chart-baseline"/>)}
+        <path d={path} fill="none" stroke="currentColor" strokeWidth="2" vectorEffect="non-scaling-stroke"/>
+        {samples.map((p,i)=>p && !samples[i-1] && !samples[i+1] && <circle key={i} cx={p.x} cy={p.y} r=".8" fill="currentColor"/>)}
+      </svg>
+    </>}
+  </div>;
 }
 
 export function SiteHeader({ authenticated }: { authenticated: boolean }) {
@@ -472,13 +476,13 @@ export function SiteHeader({ authenticated }: { authenticated: boolean }) {
                 Sign in
               </Link>
               <LinkButton to="/register" size="sm">
-                Request access
+                Use invitation
               </LinkButton>
             </>
           )}
           <button
             className="icon-button mobile-menu-button"
-            aria-label="Open navigation"
+            aria-label={mobileOpen ? "Close navigation" : "Open navigation"}
             aria-expanded={mobileOpen}
             onClick={() => setMobileOpen((value) => !value)}
           >
@@ -493,6 +497,8 @@ export function SiteHeader({ authenticated }: { authenticated: boolean }) {
               {label}
             </Link>
           ))}
+          {!authenticated && <Link to="/login">Sign in</Link>}
+          <Link className="compact-link" to={authenticated ? "/dashboard" : "/register"}>{authenticated ? "Dashboard" : "Use invitation"}</Link>
           <Link to="/about">About</Link>
           <Link to="/faq">FAQ</Link>
           <Link to="/contact">Support</Link>
@@ -537,7 +543,7 @@ export function SiteFooter() {
       </div>
       <div className="container footer-bottom">
         <span>© {new Date().getFullYear()} Coresome.ai</span>
-        <span>Power something awesome.</span>
+        <span>European GPU cloud</span>
       </div>
     </footer>
   );

@@ -43,7 +43,8 @@ type AdminTab =
   | "events";
 
 export function AdminPage({ user }: { user: User }) {
-  const overview = useApi<AdminOverview>("/api/v1/admin/overview");
+  const overview = useApi<AdminOverview>(user.role === "admin" ? "/api/v1/admin/overview" : null);
+  const [search, setSearch] = useState("");
   const [tab, setTab] = useState<AdminTab>("fleet");
   const [error, setError] = useState("");
   const [inviteOpen, setInviteOpen] = useState(false);
@@ -189,8 +190,8 @@ export function AdminPage({ user }: { user: User }) {
       <div className="container">
         <PageHeader
           eyebrow="Coresome administration"
-          title="Fleet and customer operations"
-          description="Separate from the customer experience. Infrastructure actions require exact confirmation and create customer-database audit records."
+          title="Operations"
+          description="Infrastructure actions require confirmation and are audited."
           actions={
             <>
               <Button variant="secondary" onClick={() => setInviteOpen(true)}>
@@ -204,9 +205,7 @@ export function AdminPage({ user }: { user: User }) {
         />
         {error && <Notice tone="danger" title="Administrative action failed">{error}</Notice>}
         <Notice tone="warning" title="Public launch remains blocked">
-          This internal dashboard is not an authorization to expose workloads
-          publicly. {data.launch_state.blockers.length} documented launch gates
-          remain active.
+          {data.launch_state.blockers.length} launch gates remaining. Approved internal workloads only.
         </Notice>
         <div className="stat-grid four">
           <Stat
@@ -244,9 +243,10 @@ export function AdminPage({ user }: { user: User }) {
             { id: "events", label: "Events" }
           ]}
           active={tab}
-          onChange={(id) => setTab(id as AdminTab)}
+          onChange={(id) => {setTab(id as AdminTab);setSearch("")}}
         />
 
+        {(tab === "accounts" || tab === "instances") && <input className="admin-search" type="search" aria-label="Filter records" placeholder="Filter by name or ID" value={search} onChange={e=>setSearch(e.target.value)}/>}
         {tab === "fleet" && (
           <div className="admin-grid">
             <Card className="table-card wide-card">
@@ -419,7 +419,7 @@ export function AdminPage({ user }: { user: User }) {
                   </tr>
                 </thead>
                 <tbody>
-                  {data.customers.map((customer) => (
+                  {data.customers.filter(row => [row.id, row.display_name].join(" ").toLowerCase().includes(search.toLowerCase())).map((customer) => (
                     <tr key={customer.id}>
                       <td><strong>{customer.display_name}</strong><small>{customer.email}</small></td>
                       <td><Badge>{customer.role}</Badge> <StatusBadge status={customer.status} /></td>
@@ -473,7 +473,7 @@ export function AdminPage({ user }: { user: User }) {
                   </tr>
                 </thead>
                 <tbody>
-                  {data.instances.map((instance) => (
+                  {data.instances.filter(row => [row.id, row.name].join(" ").toLowerCase().includes(search.toLowerCase())).map((instance) => (
                     <tr key={instance.id}>
                       <td><strong>{instance.name}</strong><small>{instance.id}</small></td>
                       <td>{instance.customer_email}</td>

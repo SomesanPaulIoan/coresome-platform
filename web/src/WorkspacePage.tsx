@@ -221,11 +221,6 @@ function TerminalWorkspace({ deploymentId }: { deploymentId: string }) {
         <div>
           <span className="workspace-brand">coresome.ai</span>
           <h1>Web Terminal</h1>
-          <p>
-            Real PTY shell in the rented container, starting in{" "}
-            <code>/workspace</code>. Closing this page does not stop the
-            instance or change billing.
-          </p>
         </div>
         <div className="workspace-header-actions">
           <Button variant="secondary" size="sm" onClick={addTerminal}>
@@ -323,7 +318,7 @@ function TerminalPane({
       cursorBlink: true,
       cursorStyle: "block",
       fontFamily:
-        '"JetBrains Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace',
+        '"IBM Plex Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace',
       fontSize: 14,
       lineHeight: 1.2,
       scrollback: 6000,
@@ -487,7 +482,7 @@ function TerminalPane({
 
   async function copySelection() {
     const selection = terminalRef.current?.getSelection() ?? "";
-    if (selection) await navigator.clipboard.writeText(selection);
+    if (selection) await navigator.clipboard.writeText(selection).catch(()=>setMessage("Copy denied. Use Ctrl+Shift+C."));
   }
 
   async function paste() {
@@ -1142,11 +1137,7 @@ function FileManager({ deploymentId }: { deploymentId: string }) {
         <div>
           <span className="workspace-brand">coresome.ai</span>
           <h1>File Manager</h1>
-          <p>
-            Encrypted <code>/workspace</code> on this instance. Uploaded files
-            persist across Stop/Start and Restart and are destroyed on
-            termination.
-          </p>
+          <p>Drop files here to upload. Encrypted files survive restarts and are deleted on termination.</p>
         </div>
         <div className="workspace-header-actions">
           <input
@@ -1246,7 +1237,7 @@ function FileManager({ deploymentId }: { deploymentId: string }) {
             <RefreshCw size={14} /> Refresh
           </Button>
         </div>
-        <div>
+        {selected.size > 0 && <div>
           <span>{selected.size} selected</span>
           <Button
             variant="secondary"
@@ -1285,7 +1276,7 @@ function FileManager({ deploymentId }: { deploymentId: string }) {
           >
             <Trash2 size={14} /> Delete
           </Button>
-        </div>
+        </div>}
       </section>
 
       {storage && (
@@ -1298,7 +1289,7 @@ function FileManager({ deploymentId }: { deploymentId: string }) {
             <span>{formatBytes(storage.free_bytes)} remaining</span>
           </div>
           <progress
-            max={Math.max(1, storage.total_bytes)}
+            aria-label="Storage used" max={Math.max(1, storage.total_bytes)}
             value={storage.used_bytes}
           />
         </section>
@@ -1465,7 +1456,7 @@ function FileManager({ deploymentId }: { deploymentId: string }) {
                     (task) => task.state === "uploading" || task.state === "queued"
                   )
                 );
-                setDownloads([]);
+                setDownloads(current=>current.filter(task=>task.state==="downloading"));
               }}
             >
               Clear finished
@@ -1485,7 +1476,7 @@ function FileManager({ deploymentId }: { deploymentId: string }) {
                         ? task.error || "Cancelled"
                         : `${formatBytes(task.size)} · ${Math.round(task.progress)}%`}
                 </span>
-                <progress max={100} value={task.progress} />
+                <progress aria-label={task.name} max={100} value={task.progress} />
               </div>
               {(task.state === "uploading" || task.state === "queued") && (
                 <button
@@ -1510,7 +1501,7 @@ function FileManager({ deploymentId }: { deploymentId: string }) {
                       ? task.error
                       : `${formatBytes(task.size)} · ${Math.round(task.progress)}%`}
                 </span>
-                <progress max={100} value={task.progress} />
+                <progress aria-label={task.name} max={100} value={task.progress} />
               </div>
             </div>
           ))}
