@@ -1,0 +1,28 @@
+{
+  "checked_at": "2026-12-18T20:14:29Z",
+  "dashboard": {
+    "url": "https://31.97.46.227:8443",
+    "certificate_san": "IP Address:31.97.46.227",
+    "issuer": "Let's Encrypt YE1",
+    "not_before": "2026-12-18T18:30:45Z",
+    "not_after": "2026-12-25T10:30:44Z",
+    "health_status": 200
+  },
+  "jupyter": {
+    "url": "https://srv1988733.hstgr.cloud:9445",
+    "certificate_san": "DNS:srv1988733.hstgr.cloud",
+    "issuer": "Let's Encrypt YE2",
+    "not_before": "2026-12-18T18:30:48Z",
+    "not_after": "2026-12-25T10:30:47Z",
+    "health_status": 200,
+    "address_statuses": {
+      "31.97.46.227": 200,
+      "2a02:4780:41:78d::1": 200
+    }
+  },
+  "zecelaexamene": {
+    "url": "https://zecelaexamene.ro/",
+    "status": 200
+  },
+  "monitor_ok": true
+}

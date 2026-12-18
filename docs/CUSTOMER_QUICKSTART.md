@@ -1,12 +1,13 @@
 # Coresome Compute Customer Quickstart
 
-This guide is for approved private-test accounts. Public registration, real
-payments and public browser access remain disabled. Approved customers can
-use the private browser workspace over the Coresome tailnet.
+This guide is for invitation-approved customer accounts. The public website is
+available at `https://31.97.46.227:8443`; no Tailscale, VPN or client software
+is required. Public registration, real payments and hostile-multi-tenant
+workloads remain disabled.
 
 ## 1. Launch an instance
 
-1. Sign in to the private Coresome dashboard.
+1. Open `https://31.97.46.227:8443` and sign in with your approved account.
 2. Open **Deploy**.
 3. Choose a live GPU model/site and quantity. Available templates are
    recalculated for that exact host, GPU family, quantity and topology.
@@ -63,7 +64,7 @@ Opening the tools does not create another GPU reservation or charge. Closing a
 terminal, File Manager or JupyterLab tab does not stop the instance. Only
 **Stop**, **Restart** or **Terminate** changes the deployment lifecycle.
 
-The browser tools use the private, trusted TLS gateway. Do not disable
+The browser tools use the trusted public TLS gateway. Do not disable
 certificate validation or copy a workspace launch link into a public location;
 each link contains a one-time authorization code and expires quickly.
 
@@ -93,7 +94,9 @@ partial data, and always download important results before termination.
 
 Choose the JupyterLab template, deploy it, wait for `READY`, then select
 **Open JupyterLab**. Jupyter runs inside the workload container on loopback and
-is reached through the authenticated gateway; no token URL is required.
+is reached through the authenticated gateway; no token URL is required. The
+public JupyterLab origin is `https://srv1988733.hstgr.cloud:9445`, intentionally
+separate from the IPv4 dashboard origin for cookie isolation.
 
 Notebooks and files are saved under `/workspace`. The example notebooks under
 `/opt/coresome/examples` cover CUDA checks, GPU matrix multiplication, PyTorch
@@ -101,9 +104,15 @@ training, model download, LLM inference and qualified multi-GPU NCCL.
 
 ## 3. Connect with conventional SSH, if configured
 
-The instance page shows the exact Tailscale endpoint, SSH port and an
-authoritative SHA-256 host-key fingerprint. Copy one of the generated
-commands:
+Conventional SSH currently uses the private infrastructure path and is not
+published through the public Internet gateway. A qualified public SSH/SCP/SFTP
+gateway is still pending. Use the public **Open Terminal** for an approved
+customer shell; do not install Tailscale on an ordinary client to work around
+this limitation.
+
+For an infrastructure operator using the private path, the instance page
+shows the exact Tailscale endpoint, SSH port and authoritative SHA-256
+host-key fingerprint:
 
 ```bash
 ssh -p PORT -i ~/.ssh/KEY root@HOST

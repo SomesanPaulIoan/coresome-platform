@@ -1,16 +1,15 @@
 # Coresome Public Launch Checklist
 
-Status: **PUBLIC ACCESS IS NOT APPROVED**
+Status: **PUBLIC WEBSITE RELEASE APPROVED AND DEPLOYED; GENERAL HOSTILE-MULTI-TENANT / COMMERCIAL LAUNCH IS NOT APPROVED**
 
 Date reviewed: 2026-12-18 UTC
 
-Phase 2C completes browser workspace functionality for explicitly approved
-private-test accounts. It does not complete the independent review,
-hardware-sanitization, production-isolation or operating-company work required
-for public customer access. Successful browser tests must not be used to
-remove any item in the unresolved blocker section.
+Phase 2C.1 publishes the website and approved-customer browser workspace over
+trusted HTTPS at the owner's direction. It does not complete the independent
+review, hardware-sanitization, production-isolation or operating-company work
+required for a general hostile-multi-tenant or real-payment launch.
 
-## Private Phase 2C controls verified
+## Phase 2C / 2C.1 controls verified
 
 - [x] Browser-only deployment is available without a personal SSH key.
 - [x] A browser-only placeholder public key has no retained private half.
@@ -45,8 +44,38 @@ remove any item in the unresolved blocker section.
 - [x] The per-GPU mining container architecture remains intact.
 - [x] RTX 5080 same-NUMA restrictions remain enforced on Rigs 3 and 4.
 
-Evidence is recorded in [`PHASE_2C_REPORT.md`](PHASE_2C_REPORT.md) and the
-real-browser acceptance summary referenced there.
+### Public website release
+
+- [x] Public website and approved-customer dashboard are reachable at
+  `https://31.97.46.227:8443`.
+- [x] Homepage, GPU marketplace, simulated pricing, documentation,
+  registration and login are publicly reachable.
+- [x] No Tailscale, VPN, client software, IP allowlist or extra access gate is
+  required for the public website or approved browser workspace.
+- [x] Registration remains invitation-only; deployment and instance access
+  require explicit administrator approval.
+- [x] Web Terminal and File Manager operate through the public IPv4 origin.
+- [x] JupyterLab has a genuinely separate public origin,
+  `https://srv1988733.hstgr.cloud:9445`, rather than only a different port on
+  the dashboard IP.
+- [x] Dashboard and Jupyter cookies/origins were verified as isolated.
+- [x] Public certificate identities are Let's Encrypt IP/hostname
+  certificates, automatically managed by Caddy with short-lived renewal.
+- [x] A five-minute monitor checks both certificates, Coresome health,
+  `zecelaexamene.ro`, and IPv4/IPv6 Jupyter reachability.
+- [x] Caddy was modified only by an additive marker block, validated, backed
+  up, gracefully reloaded and checked without restarting its container.
+- [x] Public `admin`, commercial internal and Caddy administrative paths are
+  denied; only TCP 8443 and 9445 were added.
+- [x] Existing private Tailscale infrastructure routes were preserved for
+  rollback and administration.
+- [x] Real payments, public registration and hostile public workloads remain
+  disabled.
+
+Evidence is recorded in
+[`PHASE_2C_1_REPORT.md`](PHASE_2C_1_REPORT.md),
+[`PHASE_2C_REPORT.md`](PHASE_2C_REPORT.md) and the sanitized summaries under
+`docs/evidence/`.
 
 ## Unresolved public-launch blockers
 
@@ -81,9 +110,10 @@ is not an approved runtime. Memory-marker scans are not sanitization evidence.
 - [ ] Customer application endpoints, if added, use the same per-instance
   authorization and cannot select an arbitrary upstream destination.
 
-Current status: only private Tailscale Serve mappings are enabled. The VPS is
-still in the private file-transfer data path and is not approved as the public
-bulk-data bottleneck.
+Current status: the owner-authorized public website/workspace is active on the
+VPS. The VPS is still in the customer file-transfer data path and is not
+approved as the public commercial bulk-data bottleneck. Independent gateway
+review and public WAF/DDoS capacity remain open.
 
 ### Supply chain and registry
 
@@ -167,24 +197,24 @@ hardware/driver qualification proves them.
 
 ## Deployment and release gate
 
-- [ ] Every production change targets an immutable release directory.
-- [ ] Pre-deployment snapshots exist for affected SQLite databases.
-- [ ] The previous release and rollback commands are recorded.
-- [ ] Health, fleet, mining, reservation and unrelated-container checks pass
+- [x] Every production change targets an immutable release directory.
+- [x] Pre-deployment snapshots exist for affected SQLite databases.
+- [x] The previous release and rollback commands are recorded.
+- [x] Health, fleet, mining, reservation and unrelated-container checks pass
   before and after deployment.
-- [ ] `zecelaexamene.ro` remains HTTP 200 and `zle-prod` container identities
+- [x] `zecelaexamene.ro` remains HTTP 200 and `zle-prod` container identities
   remain unchanged.
-- [ ] Full backend tests, strict TypeScript build and production frontend build
+- [x] Full backend tests, strict TypeScript build and production frontend build
   pass.
-- [ ] Live browser checks use separate approved accounts and terminate every
+- [x] Live browser checks use separate approved accounts and terminate every
   test deployment.
-- [ ] Final state is 4/4 hosts online, 20/20 GPUs mining, zero active
+- [x] Final state is 4/4 hosts online, 20/20 GPUs mining, zero active
   instances and zero GPU claims.
 
 ## Approval record
 
 | Decision | Owner | Date | Scope / conditions |
 |---|---|---|---|
-| Private approved-account Phase 2C use | validation complete; explicit account authorization still required | 2026-12-18 | Tailscale-only, no public access |
-| Public Coresome Compute launch | **not approved** | — | All unresolved blockers above required |
+| Public Coresome.ai website + approved browser workspace | **authorized and deployed** | 2026-12-18 | Public HTTPS; invitation-only/approved accounts; no real payments or hostile workloads |
+| Public Coresome Compute hostile-multi-tenant / commercial launch | **not approved** | — | All unresolved blockers above required |
 | Public Coresome Secure launch | **not approved** | — | Requires stronger isolation and sanitization qualification |

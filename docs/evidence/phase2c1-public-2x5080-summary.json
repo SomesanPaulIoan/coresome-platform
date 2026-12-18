@@ -1,0 +1,37 @@
+{
+  "public_url": "https://31.97.46.227:8443",
+  "jupyter_url": "https://srv1988733.hstgr.cloud:9445",
+  "started_at": "2026-12-18T19:58:34.523Z",
+  "tests": {
+    "public_content_and_private_admin": true,
+    "public_session_cookie": {
+      "http_only": true,
+      "secure": true,
+      "same_site": "Strict"
+    },
+    "terminal_tabs_ctrl_c_fullscreen_resize": true,
+    "pytorch_2x5080_cuda": {
+      "output_sha256": "c4ed2857778ef210db392c4e27637662f1d0b4c63798e654e1924fb43acac372",
+      "gpu_workload_ok": true
+    },
+    "file_manager_small_round_trip": true,
+    "public_resumable_transfer": {
+      "bytes": 25165824,
+      "upload_ms": 8019,
+      "upload_mib_s": 2.99,
+      "download_ms": 2677,
+      "download_mib_s": 8.97
+    },
+    "cross_account_denied": true,
+    "single_use_origin_bound_grant": true,
+    "stop_start_restart_preserve_workspace": true,
+    "logout_revokes_public_websocket": true,
+    "jupyter_origin_and_cookie_isolation": true,
+    "jupyter_kernel_terminal_and_unauth_denial": true,
+    "jupyter_restart_persistence": true,
+    "all_deployments_terminated": true
+  },
+  "deployment_pytorch": "dep-41f49f8d-4a03-4176-8728-cd25fb5c1cf0",
+  "deployment_jupyter": "dep-d39fa444-6eac-4288-8c9e-1f19b3e67a9e",
+  "finished_at": "2026-12-18T20:04:18.667Z"
+}

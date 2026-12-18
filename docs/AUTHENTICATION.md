@@ -84,7 +84,7 @@ and single-use:
 - verification: 24 hours;
 - password reset: one hour.
 
-No email provider is configured during private internal testing. The operator
+No email provider is configured in the current approved-account release. The operator
 CLI can issue a verification/reset token through a secure support channel, and
 administrator approval completes operator identity verification.
 

@@ -25,6 +25,42 @@ production application/configuration tree, custom systemd units, Docker
 metadata, SSH configuration, and legacy CloudGaming configuration. The
 archive is encrypted and is not stored only on the VPS.
 
+## Phase 2C.1 public Coresome ingress
+
+The owner-authorized public website is:
+
+```text
+https://31.97.46.227:8443
+https://srv1988733.hstgr.cloud:9445   separate JupyterLab origin
+```
+
+The existing protected `zle-prod-caddy-1` process was preserved without a
+restart. A marker-delimited Coresome block was appended to its bind-mounted
+Caddyfile, validated, backed up and applied through Caddy's graceful reload.
+The original `zecelaexamene.ro` routes remain before the marker byte-for-byte.
+
+Fixed systemd relays expose only public 8443 and 9445 and connect to fixed
+loopback Coresome services. Caddy returns 404 for public admin/internal paths.
+Caddy issues and renews short-lived Let's Encrypt IP/hostname certificates;
+`coresome-public-monitor.timer` checks certificate expiry and health every
+five minutes.
+
+Original Caddy backup:
+
+```text
+/var/backups/coresome-public-ingress/20261218T192912Z/Caddyfile
+```
+
+Rollback:
+
+```bash
+scripts/phase2c1/rollback-public-ingress.sh \
+  /var/backups/coresome-public-ingress/20261218T192912Z
+```
+
+The private loopback and Tailscale mappings remain in place for rollback and
+infrastructure administration.
+
 ## Isolated Coresome layout
 
 ```text

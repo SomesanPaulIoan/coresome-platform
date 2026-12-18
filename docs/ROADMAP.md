@@ -40,7 +40,8 @@ Completed:
 
 ## Phase 2B — private commercial platform
 
-Completed for private internal testing:
+Completed initially for private internal testing and retained for the public
+approved-account release:
 
 - premium dark-first marketing site and responsive GPU marketplace;
 - invitation/approval accounts, sessions, CSRF, rate limiting, security
@@ -98,8 +99,9 @@ Completed for approved internal accounts:
   pricing/lifecycle UX.
 
 Jupyter browser ingress, `coresome-gateway`, and the approved-account Phase 2C
-browser workspace are complete for private operation. Shared model-cache
-rollout and public launch remain gated.
+browser workspace were completed privately and then published through the
+Phase 2C.1 public HTTPS release. Shared model-cache rollout and unrestricted
+commercial/hostile-tenant launch remain gated.
 
 ## Phase 2C — commercial billing and production readiness
 
@@ -114,6 +116,17 @@ Completed for the approved private environment:
   isolated Jupyter origins;
 - controlled RTX 5080 same-NUMA NCCL/NUMA characterization without widening
   the qualification restriction.
+
+Completed in Phase 2C.1:
+
+- public HTTPS website at `https://31.97.46.227:8443` without client
+  Tailscale, VPN, IP allowlist or extra gate;
+- additive Caddy IP/hostname certificate automation, graceful reload,
+  monitoring and rollback without restarting `zle-prod`;
+- browser workspace on the public IPv4 origin and JupyterLab on the distinct
+  public hostname `https://srv1988733.hstgr.cloud:9445`;
+- external no-Tailscale acceptance on real GPU deployments, including two
+  RTX 5080 GPUs, File Manager transfers and lifecycle/revocation tests.
 
 Remaining Phase 2C public-production work:
 

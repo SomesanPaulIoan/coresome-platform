@@ -1,6 +1,7 @@
 # Coresome Browser Access Gateway
 
-Status: private, approved-account operation only (2026-12-18 UTC)
+Status: public website + approved-account browser workspace (Phase 2C.1,
+2026-12-18 UTC); private Tailscale route retained
 
 The browser access gateway is the only browser-facing Coresome service in
 Phase 2C. It is deployed on the Hostinger VPS as the independent
@@ -9,9 +10,18 @@ SQLite database, TLS certificate and loopback listeners. It is not a scheduler
 and has no Docker socket, host device, mining credential or administrative
 control-plane credential.
 
-Public publication remains disabled. The two Tailscale Serve mappings expose
-the gateway only to devices on the approved tailnet. No Funnel, public DNS or
-public TLS listener was added.
+The owner-authorized public entry point is:
+
+```text
+https://31.97.46.227:8443                  website + Terminal/File Manager
+https://srv1988733.hstgr.cloud:9445        separate JupyterLab origin
+```
+
+The public edge terminates trusted TLS in the existing `zle-prod` Caddy
+process using an additive configuration block. Fixed systemd relays connect
+that Coresome block to the commercial service and loopback gateway listeners.
+The private Tailscale Serve mappings remain available for infrastructure
+administration and rollback. No Funnel was enabled.
 
 ## Traffic path
 
@@ -20,9 +30,10 @@ customer browser
   |
   | HTTPS + deployment/tool-scoped cookie
   v
-Tailscale Serve :9444 / :9445
+Internet HTTPS/WSS
   |
-  | loopback TLS
+  | trusted public TLS at zle-prod Caddy
+  | fixed public/IP relay -> fixed Docker-bridge relay
   v
 coresome-gateway
   |- commercial service: account, deployment, tool and lifecycle authorization
@@ -86,9 +97,25 @@ tailnet :9443 -> 127.0.0.2:29443  mTLS host-agent API
 adding the two browser mappings and refuses to proceed if public Serve/Funnel
 configuration exists.
 
+The Phase 2C.1 public topology adds:
+
+| Listener | Purpose |
+|---|---|
+| `31.97.46.227:8443` | public website, login, dashboard, Terminal and File Manager |
+| `31.97.46.227:9445` | public Jupyter hostname over IPv4 |
+| `[2a02:4780:41:78d::1]:9445` | same Jupyter hostname over IPv6 |
+| `172.18.0.1:29484` | fixed bridge relay to commercial `127.0.0.3:29480` |
+| `172.18.0.1:29485` | fixed bridge relay to workspace TLS `127.0.0.7:29481` |
+| `172.18.0.1:29486` | fixed bridge relay to Jupyter TLS `127.0.0.8:29482` |
+
+Caddy upstream connections to `29485`/`29486` validate the gateway's
+Tailscale-issued certificate using the expected `*.ts.net` name and system
+trust roots. Public Caddy returns 404 for `/admin*`, `/api/v1/admin*` and
+`/internal*`; loopback control/admin listeners are never bound publicly.
+
 ## Authorization flow
 
-1. The approved, verified customer signs in to the private product UI and
+1. The approved, verified customer signs in to the public or private product UI and
    requests a tool from a deployment they own.
 2. The commercial service verifies account approval, login session, deployment
    ownership, exact deployment status `READY`, live scheduler status and the
@@ -219,10 +246,16 @@ scripts/phase2c/install-vps-gateway.sh
 scripts/phase2c/configure-vps-workspace-access.sh
 scripts/phase2c/configure-gateway-tailscale-serve.sh
 scripts/phase2c/enable-vps-tailscale-certificates.sh
+scripts/phase2c1/install-public-relay.sh
+scripts/phase2c1/configure-vps-public-access.sh
+scripts/phase2c1/configure-public-caddy.sh
+scripts/phase2c1/install-public-monitor.sh
+scripts/phase2c1/rollback-public-ingress.sh
 ```
 
 Build the frontend with `npm --prefix web run build`, assemble an immutable
-source directory containing `gateway/`, `coresome/`, `docs/` and `web/dist/`,
+source directory containing `gateway/`, `coresome/`, `docs/`, `web/dist/` and
+`web/workspace-dist/`,
 then run `install-vps-gateway.sh <source-dir> <release-id>` as root on the
 VPS. The installer creates a new release, obtains/reuses the trusted Tailscale
 certificate, writes only the isolated gateway config, switches
@@ -254,6 +287,11 @@ restore the pre-deployment `gateway.db` snapshot before start. Verify both TLS
 health checks, the four Serve mappings, unchanged `zle-prod` IDs and
 `zecelaexamene.ro` HTTP 200. Do not restart Docker or Tailscale to recover a
 gateway code release.
+
+For withdrawal of the public surface, run
+`scripts/phase2c1/rollback-public-ingress.sh`. It disables only the public
+relay sockets, restores the original pre-Coresome Caddy backup in place,
+reloads Caddy gracefully and preserves the private Tailscale gateway route.
 
 ## Automated coverage
 

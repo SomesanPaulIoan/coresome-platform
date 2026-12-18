@@ -33,10 +33,11 @@
 
 ```text
 Internet
-  |  no public Coresome ingress enabled
+  |  TLS/IP-allowlist-free public website + approved browser workspace
   v
 Hosting VPS
   |- zle-prod: app + private postgres + Caddy
+  |    `- additive Coresome Caddy sites on IPv4:8443 and Jupyter hostname:9445
   |- isolated Coresome controller + SQLite
   |- isolated commercial service + SQLite
   `- isolated browser access gateway + SQLite
@@ -244,7 +245,7 @@ rate limits, fail-closed authorization polling and connection-metadata audit.
 
 **Residual:** the gateway is browser-facing code and needs independent review
 and public load/denial-of-service qualification. The VPS is in the current
-private file path; public scale requires a separated bulk-data path. A gateway
+public file path; commercial scale requires a separated bulk-data path. A gateway
 compromise must not grant scheduler or Docker authority, but it can expose
 currently authorized workload sessions until revoked.
 
@@ -277,8 +278,27 @@ filesystem quota for temporary and completed data, checksum verification,
 atomic rename, cancellation cleanup and age-based receipt cleanup.
 
 **Residual:** the central VPS remains a bandwidth/latency bottleneck for the
-private phase. A separate authenticated data plane and external
+current public release. A separate authenticated data plane and external
 abuse/bandwidth controls are launch requirements.
+
+### T16 — Public Caddy ingress damages production or exposes management paths
+
+**Path:** replace existing `zecelaexamene.ro` routes, restart the shared Caddy
+container, expose admin/internal paths, use a certificate warning bypass, or
+let a fixed relay become an arbitrary proxy.
+
+**Controls:** original Caddyfile backup; marker-delimited additive block;
+byte-for-byte preservation of the original prefix; syntax validation; graceful
+admin-API reload; unchanged container ID/StartedAt checks; external
+`zecelaexamene.ro` health monitoring; public 404 rules for admin/internal
+paths; fixed systemd relay destinations; Let's Encrypt IP/hostname
+certificates and short-lived renewal monitor.
+
+**Residual:** public Caddy remains a shared production trust/failure domain
+with `zle-prod`. The additive change received internal validation, not an
+independent review of the full Caddy/runtime integration. Public traffic also
+reaches the one-vCPU VPS file/gateway path and requires external WAF/DDoS and
+data-plane work before commercial scale.
 
 ## Commercial tiers
 

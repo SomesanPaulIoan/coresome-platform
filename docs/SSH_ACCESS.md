@@ -25,6 +25,11 @@ underlying LUKS workspace key is also destroyed.
 
 ## Connection commands
 
+The public Coresome website does not expose conventional SSH/SCP/SFTP. An
+approved Internet customer uses Web Terminal and File Manager without
+Tailscale. The commands below remain on the private infrastructure path for
+rollback and future public-SSH qualification:
+
 The dashboard renders commands with the current port and Tailscale endpoint:
 
 ```bash

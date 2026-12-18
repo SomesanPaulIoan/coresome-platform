@@ -1,8 +1,19 @@
 # Secure JupyterLab Access
 
 JupyterLab runs inside the customer's existing workload container. It retains
-authentication and binds only to `127.0.0.1:8888`. No direct Jupyter port is
-published to the tailnet, Internet or rig management network.
+authentication and binds only to `127.0.0.1:8888` inside that container. No
+direct workload Jupyter port is published to the tailnet, Internet or rig
+management network.
+
+For the public Phase 2C.1 website, approved customers reach Jupyter through:
+
+```text
+https://srv1988733.hstgr.cloud:9445
+```
+
+This is intentionally a distinct trusted public hostname/origin, not a
+different port on the `31.97.46.227` dashboard IP. Existing private Tailscale
+access remains available for rollback.
 
 ## Customer flow
 
@@ -11,8 +22,8 @@ published to the tailnet, Internet or rig management network.
 3. Deploy the instance; browser-only deployment needs no personal SSH key.
 4. Wait for `READY`.
 5. Select **Open JupyterLab** on the instance page.
-6. Use notebooks, kernels, files and Jupyter terminals in the isolated browser
-   origin.
+6. Use notebooks, kernels, files and Jupyter terminals in the isolated public
+   browser origin without client Tailscale.
 
 Files and notebooks are rooted at `/workspace`. The template provides Python,
 PyTorch with CUDA, NumPy, Pandas, Transformers, Accelerate, Matplotlib, Plotly
@@ -87,8 +98,9 @@ the configured Jupyter origin.
 
 ## Origin and cookie isolation
 
-Jupyter uses its own TLS listener, port, origin and cookie path. The customer
-dashboard remains on the distinct private product origin. This separates
+Jupyter uses its own public hostname, port, TLS identity, origin and cookie
+path. The customer dashboard remains on the distinct IPv4 product origin
+`https://31.97.46.227:8443`. This separates
 customer-controlled notebook JavaScript from the privileged account and
 administration dashboard:
 
@@ -102,6 +114,11 @@ administration dashboard:
   and is never placed in a URL, browser response, audit event or log;
 - response cookies originating upstream are rewritten to
   `/workspace/<path-id>/` and stripped of a public `Domain` attribute.
+
+The public hostname resolves to the same VPS over IPv4 and IPv6. The separate
+systemd public relay binds both families and forwards only to the fixed Caddy
+Jupyter listener. Caddy validates the gateway's private Tailscale-issued
+certificate before sending traffic to the loopback Jupyter bridge.
 
 The browser therefore cannot use a notebook to read dashboard cookies,
 administrative endpoints or another deployment's Jupyter session. The gateway

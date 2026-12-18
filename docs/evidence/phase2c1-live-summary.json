@@ -1,0 +1,68 @@
+{
+  "base_url": "https://31.97.46.227:8443",
+  "mode": "full",
+  "started_at": "2026-12-18T19:32:55.435Z",
+  "tests": {
+    "cross_account_hidden": true,
+    "web_terminal_real_pty_and_gpu": {
+      "output_sha256": "0104627edf61dc8d80a9e3a247d65fc524237fbc61a747255d15a5e91672ac59",
+      "gpu_workload_ok": true
+    },
+    "small_upload": {
+      "sha256": "cd3d628fd324f5cc77832b07435f5c24dd737275bdb06a55c41956de2b65209f",
+      "checksum_matches": true
+    },
+    "resumable_large_upload": {
+      "bytes": 25165824,
+      "chunks_attempted": 4,
+      "recovered_after_injected_interruption": true,
+      "upload_end_to_end_ms": 6817,
+      "upload_end_to_end_mib_s": 3.52,
+      "download_ms": 2210,
+      "download_mib_s": 10.86
+    },
+    "transfer_benchmark": {
+      "bytes": 67108864,
+      "checksum_matches": true,
+      "upload_ms": 9382,
+      "upload_mib_s": 6.82,
+      "download_ms": 4006,
+      "download_mib_s": 15.97
+    },
+    "upload_cancellation": true,
+    "file_manager_navigation_copy_rename_delete": true,
+    "path_and_symlink_controls": {
+      "traversal_denied": true,
+      "reserved_transfer_path_denied": true,
+      "symlink_download_denied": true,
+      "symlink_unlink_cleanup": true
+    },
+    "quota_enforced": {
+      "allocation_exit_code": 1,
+      "free_bytes_before": 20831477760,
+      "free_bytes_after": 20831473664
+    },
+    "stop_disconnects_sessions": true,
+    "stop_start_preserves_workspace": true,
+    "restart_preserves_workspace": true,
+    "logout_revokes_workspace": true,
+    "jupyter_gateway_authenticated_without_token_url": true,
+    "jupyter_kernel_websocket_cuda": "JUPYTER_CUDA 2.10.0+cu128 1 NVIDIA GeForce RTX 4090",
+    "jupyter_terminal_websocket": true,
+    "jupyter_examples": [
+      "cuda-check.ipynb",
+      "llm-inference.ipynb",
+      "model-download.ipynb",
+      "multi-gpu-nccl.ipynb",
+      "pytorch-training.ipynb"
+    ],
+    "jupyter_unauthenticated_denied": true,
+    "jupyter_restart_persists_files": true,
+    "concurrent_instances_independent": true,
+    "single_use_origin_bound_grant": true,
+    "all_test_instances_terminated": true
+  },
+  "deployment_a": "dep-0095ed61-fef7-419e-adcf-2006e0ee1466",
+  "deployment_b": "dep-9113122d-1c25-4bec-a1e6-a58158ea8089",
+  "finished_at": "2026-12-18T19:39:10.374Z"
+}

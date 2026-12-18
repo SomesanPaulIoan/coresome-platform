@@ -499,3 +499,49 @@
   public-ingress, egress/abuse, external-paging, PostgreSQL/HA or real-payment
   launch blockers without separate evidence and explicit owner approval.
 
+## Phase 2C.1 public website release invariants
+
+- The owner authorized the public website and approved-customer browser
+  workspace at `https://31.97.46.227:8443`. Do not reintroduce a public IP
+  allowlist, client VPN, client Tailscale requirement or additional access
+  gate for those public surfaces.
+- Public access does not change identity policy: registration remains
+  invitation-only, and deploying/accessing compute still requires an explicitly
+  approved, email-verified account. Real payments, public registration and
+  untrusted hostile-multi-tenant workloads remain disabled.
+- Keep controller, scheduler, agent, Docker, database and administration APIs
+  private. The public edge must deny `/admin*`, `/api/v1/admin*` and
+  `/internal*`; never publish their loopback listeners on public interfaces.
+- Treat `zle-prod` and its Caddy container as protected production. A
+  Coresome public-site change may add only a marker-delimited Caddy block after
+  preserving the original file, validating syntax, using `caddy reload` and
+  checking `zecelaexamene.ro`. Never restart/recreate Caddy, restart Docker,
+  replace global firewall tables or edit existing `zecelaexamene.ro` routes.
+- Keep Caddy configuration backups made from the original pre-Coresome file.
+  Idempotent re-runs must not overwrite rollback evidence with an already
+  modified file. Rollback must disable public relays, restore the original
+  file in place, reload gracefully and re-verify `zecelaexamene.ro`.
+- Public listeners must remain fixed, isolated relay sockets for only the
+  authorized public ports. No relay may accept a destination from the
+  browser, expose Caddy admin, or forward arbitrary management traffic.
+- JupyterLab must use a genuinely separate trusted hostname/IP origin, not a
+  different port on the dashboard IP. Preserve dashboard/Jupyter cookie and
+  Origin isolation. The current authorized Jupyter origin is
+  `https://srv1988733.hstgr.cloud:9445`; replace it only with a reviewed
+  owner-controlled domain.
+- Public TLS must use publicly trusted certificates with automated renewal.
+  IP certificates require the Let's Encrypt `shortlived` profile. Never use
+  self-signed certificates or ask users to bypass browser certificate errors.
+  Keep certificate expiration and production-site health monitoring active.
+- Preserve the private Tailscale Serve routes for infrastructure
+  administration and rollback. Tailscale remains an internal host/control
+  mechanism, not a customer client requirement.
+- Do not expose conventional customer SSH/SCP/SFTP publicly until a fixed,
+  instance-scoped public SSH gateway is implemented and independently
+  qualified. The qualified public browser shell is Web Terminal; host/rig SSH
+  must never be exposed.
+- Public website availability does not close independent security review,
+  native-container trust-boundary acceptance, hardware sanitization, VM
+  isolation, public-scale data path, DDoS/abuse controls, registry ACL/HSM,
+  external paging, PostgreSQL/HA or real-payment launch blockers.
+

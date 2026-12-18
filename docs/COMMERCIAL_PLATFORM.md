@@ -3,7 +3,9 @@
 ## Scope
 
 Phase 2B adds the first complete customer-facing product on the existing
-Hostinger VPS. It is private internal testing, not public availability.
+Hostinger VPS. Phase 2C.1 publishes the website and approved-customer browser
+workspace at `https://31.97.46.227:8443`; registration and compute access
+remain invitation-only and administrator-approved.
 
 The commercial application is deliberately separate from the infrastructure
 authority:
@@ -11,7 +13,7 @@ authority:
 ```text
 browser
   |
-  | private Tailscale TCP forward :8443
+  | public HTTPS :8443 via zle-prod Caddy + fixed relay
   v
 coresome-commercial (127.0.0.3:29480)
   |-- customer SQLite database
@@ -227,13 +229,14 @@ The existing agent mapping remains:
 100.119.169.43:9443 -> 127.0.0.2:29443
 ```
 
-The 8443 port is closed on the VPS public address. Tailscale WireGuard protects
-the private path; no public DNS, Caddy rule, firewall replacement, or public
-TLS listener is created.
+The public IPv4 listener is the additive Coresome Caddy site on port 8443. The
+commercial service still binds only loopback, and the existing private
+Tailscale mapping remains for infrastructure administration/rollback.
 
 ## Current limits
 
-- private internal testing only;
+- public website with invitation-only, approval-gated compute; real payments
+  and hostile public multi-tenancy remain disabled;
 - 19 hardware-qualified GPUs but 17 standard-package rentable GPUs: Rig 1 is
   limited to 3 of 4 and Rig 3 to 5 of 6 by usable CPU and preserved safety
   reserves;

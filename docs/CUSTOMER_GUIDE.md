@@ -1,16 +1,15 @@
-# Coresome Internal Test Customer Guide
+# Coresome Customer Guide
 
 ## Access
 
-Phase 2B is private internal testing. Open:
+Open the public Coresome website from any Internet connection:
 
 ```text
-http://100.119.169.43:8443
+https://31.97.46.227:8443
 ```
 
-while connected to the approved Tailscale tailnet. The URL is not reachable
-from the public Internet. A future `coresome.ai` domain changes deployment
-configuration, not the application architecture.
+No Tailscale, VPN or local software is required. The private Tailscale route
+remains available only for internal infrastructure administration and rollback.
 
 Use the account email, password, and invitation issued to you through a secure
 private channel. Never send passwords, private SSH keys, or customer data to
@@ -23,11 +22,12 @@ After approval:
 
 1. sign in;
 2. open **Usage & billing** and add simulated test credit if needed;
-3. open **SSH keys** and add an OpenSSH public key;
+3. optionally open **SSH keys** and add an OpenSSH public key for the retained
+   private infrastructure path; a browser-only deployment needs no personal key;
 4. browse live GPU offers.
 
 Only a public key belongs in Coresome. The private key stays on your computer
-with mode `0600`.
+with mode `0600` and is never uploaded.
 
 ## Choose an offer
 
@@ -104,7 +104,7 @@ Product-level environment details are in [`AI_TEMPLATES.md`](AI_TEMPLATES.md).
 
 ## Connect
 
-For an approved private-test customer, the `READY` instance page provides
+For an approved customer, the public `READY` instance page provides
 browser access to the existing deployment:
 
 - **Open Terminal** — a real PTY shell in `/workspace`;
@@ -115,7 +115,10 @@ No personal SSH key is required. Closing a browser tool tab does not stop the
 deployment or change its price. See
 [`BROWSER_WORKSPACE.md`](BROWSER_WORKSPACE.md).
 
-When a personal SSH key was attached, the instance page also provides:
+Conventional SSH currently remains on the internal private infrastructure
+path and is not exposed to ordinary Internet clients. A public SSH/SCP/SFTP
+gateway is not yet qualified. When a personal key is attached, the page
+provides:
 
 - `ssh`;
 - `scp`;
@@ -142,9 +145,9 @@ supported.
 SSH terminates inside the workload container. Public SSH is disabled. SSH
 port forwarding, agent forwarding, X11 forwarding, and tunnel devices are
 intentionally disabled. Conventional SSH/SCP/SFTP use the direct private
-per-rig Tailscale data path. Browser File Manager transfers currently traverse
-the private VPS gateway and are intended for the approved-account phase; a
-separate bulk-data gateway is required before public scale.
+per-rig Tailscale data path and must not be used as the ordinary public client
+flow. Browser File Manager transfers traverse the public VPS gateway; a
+separate bulk-data gateway is required before public commercial scale.
 
 ## Storage
 

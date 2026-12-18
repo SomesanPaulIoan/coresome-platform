@@ -5,6 +5,10 @@ rented GPU instance without local installation, SSH expertise or a personal
 SSH key. All tools connect to the deployment already reserved and billed by
 the scheduler.
 
+Phase 2C.1 publishes it over trusted HTTPS at
+`https://31.97.46.227:8443`; no client Tailscale is required. JupyterLab uses
+the separate public origin `https://srv1988733.hstgr.cloud:9445`.
+
 This document describes the customer/UI lifecycle contract. Protocol and
 security details are in [`ACCESS_GATEWAY.md`](ACCESS_GATEWAY.md),
 [`WEB_TERMINAL.md`](WEB_TERMINAL.md), [`FILE_MANAGER.md`](FILE_MANAGER.md) and
@@ -69,7 +73,7 @@ gateway. The gateway:
    control-plane broker;
 4. verifies the deployment's unique SSH host key;
 5. reaches the existing workload container through the private Tailscale
-   route.
+   infrastructure route after public Caddy/reverse-proxy authorization.
 
 Cookies are HttpOnly, Secure and SameSite=Strict. Mutating file requests have
 a matching CSRF cookie/header pair. WebSocket and mutating Jupyter requests
@@ -117,14 +121,23 @@ acceptance run:
 - [PyTorch workspace actions](../screenshots/phase2c-live/workspace-actions-pytorch.png)
 - [JupyterLab workspace actions](../screenshots/phase2c-live/workspace-actions-jupyter.png)
 
+Public Phase 2C.1 captures:
+
+- [Public workspace actions](../screenshots/phase2c1-live/public-workspace-actions.png)
+- [Public Web Terminal](../screenshots/phase2c1-live/web-terminal.png)
+- [Public File Manager](../screenshots/phase2c1-live/file-manager-uploaded.png)
+- [Public JupyterLab](../screenshots/phase2c1-live/jupyterlab.png)
+
 The screenshots contain test data only and no credentials, private keys,
 customer email addresses or reusable access tokens.
 
-## Public-launch boundary
+## Public-release boundary
 
-The private browser workspace does not authorize public customer access. The
-shared-kernel/rootful-Docker/NVIDIA trust boundary, GPU sanitization, VM
-isolation, supply-chain identity separation, public ingress protection,
-abuse/egress controls, external paging, PostgreSQL/HA and independent security
-review remain gates. See
+The owner authorized public website and approved-browser-workspace access in
+Phase 2C.1. This does not approve public registration, real payments or
+hostile-multi-tenant workloads. The shared-kernel/rootful-Docker/NVIDIA trust
+boundary, GPU sanitization, VM isolation, supply-chain identity separation,
+public-scale data transfer, abuse/egress controls, external paging,
+PostgreSQL/HA and independent security review remain general commercial launch
+gates. See
 [`PUBLIC_LAUNCH_CHECKLIST.md`](PUBLIC_LAUNCH_CHECKLIST.md).

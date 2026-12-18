@@ -124,4 +124,6 @@
 - [ ] **Coresome Secure:** dedicated VM canary passes VFIO/mediated GPU reset,
       CUDA/PyTorch/NCCL/vLLM, encryption, network, and attestation tests.
 - [ ] Every Phase 2A.2 launch blocker has evidence, owner, and approval.
-- [ ] No public onboarding, DNS, or customer ingress is enabled before signoff.
+- [ ] Before a general commercial/public onboarding launch, every public
+      ingress, DNS/TLS path, gateway, Caddy additive change and customer
+      workload boundary introduced by Phase 2C.1 has independent review.

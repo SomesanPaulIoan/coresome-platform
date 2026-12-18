@@ -176,11 +176,45 @@ close active WebSockets/transfers. Push revocation is backed by polling;
 gateway authorization-service failure is treated as inactive rather than
 allowing an existing session to continue.
 
-The private file path still traverses the VPS gateway and is not approved as
-the public bulk-transfer data plane. See
+The file path traverses the VPS gateway and is not approved as the public
+commercial bulk-transfer data plane. See
 [`ACCESS_GATEWAY.md`](ACCESS_GATEWAY.md),
 [`PHASE_2C_REPORT.md`](PHASE_2C_REPORT.md) and
 [`PUBLIC_LAUNCH_CHECKLIST.md`](PUBLIC_LAUNCH_CHECKLIST.md).
+
+### Phase 2C.1 public website controls
+
+The owner authorized public publication of the website and approved-account
+browser workspace at `https://31.97.46.227:8443`, with a separate JupyterLab
+origin at `https://srv1988733.hstgr.cloud:9445`. No client Tailscale, VPN,
+allowlist or additional access gate is required. Registration remains
+invitation-only and compute access remains approval-gated.
+
+The existing `zle-prod` Caddy process terminates trusted public TLS. Its
+configuration received only a marker-delimited appended block; the original
+`zecelaexamene.ro` routes were backed up and preserved byte-for-byte. Changes
+are syntax-validated, applied with `caddy reload`, checked for unchanged
+container identity and `zecelaexamene.ro` HTTP 200, and can be restored with
+the checked-in rollback script without restarting the container.
+
+Fixed `systemd-socket-proxyd` relays expose only 8443 and 9445 publicly and
+connect the Docker bridge to the loopback commercial/gateway services. They
+accept no destination from the browser. Public Caddy returns 404 for admin and
+internal paths; controller, agent, database, Docker and Caddy admin listeners
+remain private.
+
+The dashboard/IP certificate has an IP SAN for `31.97.46.227`; Jupyter uses
+the canonical Hostinger hostname over both IPv4 and IPv6. Different ports on
+the same IP were explicitly rejected as insufficient cookie isolation. Both
+certificates use the Let's Encrypt short-lived profile and are automatically
+renewed by Caddy. A five-minute monitor checks expiry, both public endpoints,
+IPv4/IPv6 Jupyter reachability and `zecelaexamene.ro`.
+
+This public website release does not approve hostile public multi-tenancy,
+real payments, public registration or a public conventional SSH gateway. The
+shared-kernel/NVIDIA TCB, sanitization, VM isolation, independent gateway
+review, public-scale data path, WAF/DDoS/abuse controls and remaining
+operating-company blockers remain open.
 
 ### Workload isolation decision
 

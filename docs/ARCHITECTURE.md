@@ -1,12 +1,32 @@
 # Coresome.ai Phase 1 Architecture
 
+## Phase 2C.1 public website update
+
+The owner-authorized public entry point is
+`https://31.97.46.227:8443`. Existing `zle-prod` Caddy terminates public TLS
+using a Let's Encrypt short-lived IP certificate and an appended isolated site
+block. Fixed systemd relays connect it only to the commercial service and
+loopback workspace gateway.
+
+JupyterLab uses the distinct public origin
+`https://srv1988733.hstgr.cloud:9445`, over both IPv4 and IPv6, so customer
+notebooks do not share browser cookies or an origin with the account dashboard.
+The existing private Tailscale Serve routes remain for infrastructure
+administration and rollback.
+
+Public administration and internal URLs return 404. Invitation-only
+registration, explicit account approval, simulated billing, exact host/GPU
+qualification, encrypted local storage and per-GPU mining independence remain.
+The public website release does not approve hostile public multi-tenancy or
+real payments.
+
 ## Phase 2C browser workspace update
 
 Browser access is provided by an independent `coresome-gateway` systemd
-service on the VPS. It binds three loopback listeners and is published only as
-Tailscale Serve ports `9444` (Terminal/File Manager) and `9445` (isolated
-JupyterLab). The privileged commercial UI remains on `8443`, and the mTLS
-agent API remains on `9443`.
+service on the VPS. It binds three loopback listeners; Phase 2C first published
+them through Tailscale Serve ports `9444` (Terminal/File Manager) and `9445`
+(isolated JupyterLab), which remain as private rollback routes. The mTLS agent
+API remains private on port `9443`.
 
 The gateway owns authorization-session state and never becomes a scheduler.
 The commercial service authorizes account/deployment/tool scope; a narrow
@@ -21,9 +41,9 @@ container and is authenticated by a per-deployment bridge secret that never
 reaches the browser. See [`ACCESS_GATEWAY.md`](ACCESS_GATEWAY.md) and
 [`BROWSER_WORKSPACE.md`](BROWSER_WORKSPACE.md).
 
-This remains a private, approved-account architecture. Public ingress,
-independent security review, stronger isolation, sanitization, public-scale
-data transfer, external paging and PostgreSQL/HA remain launch blockers.
+The public website interface is now authorized; independent security review,
+stronger isolation, sanitization, public-scale data transfer, external paging
+and PostgreSQL/HA remain general commercial/hostile-tenant launch blockers.
 
 ## Phase 2B.1 commercial update
 
