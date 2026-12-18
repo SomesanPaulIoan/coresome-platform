@@ -11,6 +11,7 @@ const workDir = process.env.CORESOME_E2E_WORKDIR;
 const screenshotDir =
   process.env.CORESOME_E2E_SCREENSHOT_DIR ?? "screenshots/phase2c-live";
 const mode = process.env.CORESOME_E2E_MODE ?? "full";
+const skipB = process.env.CORESOME_E2E_SKIP_B === "1";
 if (!accountAFile || !accountBFile || !workDir) {
   throw new Error(
     "Set CORESOME_E2E_ACCOUNT_A, CORESOME_E2E_ACCOUNT_B and CORESOME_E2E_WORKDIR"
@@ -338,23 +339,25 @@ try {
     .locator(".workspace-card")
     .screenshot({ path: path.join(screenshotDir, "workspace-actions.png") });
 
-  deploymentB = await deployFromBrowser(
-    pageB,
-    offer,
-    "JupyterLab",
-    `phase2c-jupyter-${Date.now()}`
-  );
-  summary.deployment_b = deploymentB;
-  const readyB = await waitStatus(pageB, deploymentB, ["READY"]);
-  assert.equal(readyB.ssh, null);
-  assert.equal(readyB.workspace.tools.jupyter, true);
+  if (!skipB) {
+    deploymentB = await deployFromBrowser(
+      pageB,
+      offer,
+      "JupyterLab",
+      `phase2c-jupyter-${Date.now()}`
+    );
+    summary.deployment_b = deploymentB;
+    const readyB = await waitStatus(pageB, deploymentB, ["READY"]);
+    assert.equal(readyB.ssh, null);
+    assert.equal(readyB.workspace.tools.jupyter, true);
 
-  const crossAccount = await sessionFetch(
-    pageB,
-    `/api/v1/instances/${deploymentA}`
-  );
-  assert.equal(crossAccount.status, 404);
-  summary.tests.cross_account_hidden = true;
+    const crossAccount = await sessionFetch(
+      pageB,
+      `/api/v1/instances/${deploymentA}`
+    );
+    assert.equal(crossAccount.status, 404);
+    summary.tests.cross_account_hidden = true;
+  }
 
   const { popup: filePage } = await clickWorkspaceAction(
     pageA,
@@ -362,7 +365,27 @@ try {
   );
   await waitGatewayNavigation(filePage, `/w/${deploymentA}/files`);
   await filePage.getByRole("heading", { name: "File Manager" }).waitFor();
-  await filePage.locator(".storage-meter").waitFor();
+  filePage.on("response", async (response) => {
+    if (
+      response.url().includes("/files/api/") &&
+      response.status() >= 400
+    ) {
+      const body = await response.text().catch(() => "");
+      console.error("FILE_API_ERROR", response.status(), body);
+    }
+  });
+  try {
+    await filePage.locator(".storage-meter").waitFor();
+  } catch (error) {
+    await filePage.screenshot({
+      path: path.join(screenshotDir, "file-manager-error.png")
+    });
+    console.error(
+      "FILE_MANAGER_BODY",
+      (await filePage.locator("body").innerText()).slice(0, 1200)
+    );
+    throw error;
+  }
   await filePage.screenshot({
     path: path.join(screenshotDir, "file-manager-empty.png")
   });

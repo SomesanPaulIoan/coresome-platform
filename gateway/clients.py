@@ -257,7 +257,7 @@ class ControlPlaneAccessClient:
             raise ServiceClientError(
                 502, "The workload endpoint address is invalid"
             ) from error
-        if not address.is_private and not address.is_loopback:
+        if address.is_global:
             self.revoke(access_id)
             raise ServiceClientError(
                 502, "The workload endpoint is not on the private network"
