@@ -109,6 +109,9 @@ def _jupyter_command() -> list[str] | None:
     return [
         str(executable),
         "--no-browser",
+        # The namespace is the customer container, not the host. The image's
+        # supported runtime runs as UID 0 with the hardened capability set.
+        "--allow-root",
         f"--config={config_path}",
     ]
 

@@ -1016,6 +1016,7 @@ class StaticIndependenceTests(unittest.TestCase):
         )
         self.assertIn("DisableForwarding=yes", supervisor)
         self.assertIn("ForceCommand=/run/coresome/ssh-session.sh", supervisor)
+        self.assertIn('"--allow-root"', supervisor)
         self.assertIn("unset LD_PRELOAD", workloads.SSH_SESSION_WRAPPER)
         self.assertIn("cd /workspace", workloads.SSH_SESSION_WRAPPER)
         shim = Path(workloads.__file__).with_name("sshd_audit_compat.so")
