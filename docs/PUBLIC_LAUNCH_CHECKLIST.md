@@ -1,0 +1,190 @@
+# Coresome Public Launch Checklist
+
+Status: **PUBLIC ACCESS IS NOT APPROVED**
+
+Date reviewed: 2026-12-18 UTC
+
+Phase 2C completes browser workspace functionality for explicitly approved
+private-test accounts. It does not complete the independent review,
+hardware-sanitization, production-isolation or operating-company work required
+for public customer access. Successful browser tests must not be used to
+remove any item in the unresolved blocker section.
+
+## Private Phase 2C controls verified
+
+- [x] Browser-only deployment is available without a personal SSH key.
+- [x] A browser-only placeholder public key has no retained private half.
+- [x] Web Terminal is a real PTY in the existing workload container, not a
+  command API or VPS shell.
+- [x] File Manager is rooted at the encrypted `/workspace` and performs no
+  host-filesystem or cross-instance operations.
+- [x] JupyterLab runs inside the existing workload on loopback port 8888 with
+  container-side authentication.
+- [x] Reusable Jupyter tokens are absent from browser URLs, responses and
+  application logs.
+- [x] Browser tools use a separate gateway service with no scheduler
+  authority, Docker socket, host device, admin token or unrestricted network
+  proxy.
+- [x] Destination endpoint routing comes only from the authoritative
+  deployment record; the browser supplies only a deployment/tool selector.
+- [x] Each gateway SSH credential is fresh, deployment/tool-scoped,
+  source-IP-restricted and time-bounded.
+- [x] The workload's exact unique Ed25519 host key is verified with
+  `StrictHostKeyChecking=yes`.
+- [x] One-time grants are in URL fragments, consumed once and bound to the
+  exact browser Origin.
+- [x] Cookies are HttpOnly, Secure and SameSite=Strict; mutating file requests
+  use a bound CSRF pair.
+- [x] WebSocket frames, concurrent requests, uploads and terminal buffers are
+  bounded.
+- [x] Terminal content is not recorded.
+- [x] Stop, Restart, Terminate, logout and account suspension revoke active
+  browser sessions.
+- [x] The hardened workload runtime, exact GPU UUID allocation, storage quota,
+  pricing and mining lifecycle remain in force.
+- [x] The per-GPU mining container architecture remains intact.
+- [x] RTX 5080 same-NUMA restrictions remain enforced on Rigs 3 and 4.
+
+Evidence is recorded in [`PHASE_2C_REPORT.md`](PHASE_2C_REPORT.md) and the
+real-browser acceptance summary referenced there.
+
+## Unresolved public-launch blockers
+
+### Isolation and hardware trust boundary
+
+- [ ] Independent security review of the shared Linux kernel, NVIDIA driver
+  and rootful Docker trust boundary is complete.
+- [ ] The owner has accepted the residual risk for each public workload
+  sensitivity tier, or a stronger runtime has replaced native Docker.
+- [ ] A supported per-GPU reset and hardware sanitization procedure is
+  qualified on an isolated canary without affecting mining or adjacent IOMMU
+  peers.
+- [ ] The public workload runtime provides a tested VM/microVM or equivalent
+  hostile-workload boundary with exact GPU UUID and management-network denial.
+- [ ] Shared-IOMMU and PCIe reset dependencies are represented in placement
+  and sanitization policy.
+
+Current status: native Docker remains trusted-internal only. nvproxy/gVisor
+is not an approved runtime. Memory-marker scans are not sanitization evidence.
+
+### Browser ingress and data plane
+
+- [ ] An independent reviewer has examined the Phase 2C gateway, bridge
+  helpers, cookie/origin model, WebSocket forwarding, file descriptor
+  operations and Jupyter identity integration.
+- [ ] Public ingress uses a reviewed WAF/rate-limit/DDoS and abuse-response
+  layer outside the single control-plane VPS.
+- [ ] Bulk customer transfers bypass the one-vCPU control-plane VPS or have
+  measured capacity and isolation sufficient for the advertised service.
+- [ ] Public service quotas, connection budgets, bandwidth accounting and
+  denial-of-service recovery have been load-tested.
+- [ ] Customer application endpoints, if added, use the same per-instance
+  authorization and cannot select an arbitrary upstream destination.
+
+Current status: only private Tailscale Serve mappings are enabled. The VPS is
+still in the private file-transfer data path and is not approved as the public
+bulk-data bottleneck.
+
+### Supply chain and registry
+
+- [ ] Registry publish and pull identities are separated with least privilege.
+- [ ] Signing-key rotation, storage in HSM/KMS and break-glass recovery are
+  qualified.
+- [ ] Registry network ACLs and continuous digest rescanning are approved.
+- [ ] Agent and image release signing, staged rollout, revocation and rollback
+  are independently reviewed.
+- [ ] All publicly advertised templates use immutable signed digests, signed
+  SBOM attestations and approved vulnerability policy.
+
+Current status: the private registry has authenticated access and immutable
+signed digests, but shared operational identity and signing-key/HSM separation
+remain open.
+
+### Network, abuse and egress
+
+- [ ] Customer Internet egress has a production proxy/policy suitable for
+  public abuse prevention.
+- [ ] Automated abuse signals have an owner, review workflow and enforcement
+  procedure that does not release customer resources silently.
+- [ ] Aggregate bandwidth fairness is enforced outside individual containers.
+- [ ] Public ingress and outbound traffic are monitored centrally for scanning,
+  proxy abuse, malware and coordinated saturation.
+
+Current status: TCP/UDP 80/443 egress, private-network denial and per-instance
+rate limits are present, but they are not a complete public abuse-prevention
+product.
+
+### Monitoring, paging and recovery
+
+- [ ] Central production monitoring covers control plane, gateway, agents,
+  GPU Xid/row-remap/PCIe/temperature/power, NVMe/SMART, disk pressure and
+  security-policy drift.
+- [ ] External paging has a configured destination, tested delivery and a
+  named on-call owner with escalation.
+- [ ] A second off-Rig-2 encrypted copy of critical backups exists and its
+  restore is drilled.
+- [ ] The SQLite scheduler and commercial databases have been migrated to a
+  reviewed PostgreSQL HA design with transaction constraints preserved.
+- [ ] Public recovery objectives, capacity headroom and incident runbooks are
+  approved.
+
+Current status: encrypted offsite snapshots, key escrow and an external
+monitor exist, but no external paging destination/on-call owner or second
+backup copy is confirmed.
+
+### Commercial and legal
+
+- [ ] Real payments, invoices, taxes, refunds and accounting reconciliation
+  are implemented and independently reviewed.
+- [ ] Public registration, email delivery, identity verification and abuse
+  controls are approved.
+- [ ] Terms, privacy, data-retention and deletion policies reflect public
+  operation and have legal review.
+- [ ] Browser-tool transfers, logs and support access fit the approved
+  retention/DPA policy.
+
+Current status: registration remains invitation-gated and approval-gated;
+balances, top-ups and usage charges are simulated; no real payment is enabled.
+
+## GPU topology gate
+
+The controlled Phase 2C investigation measured:
+
+- AMD EPYC 7402, four NUMA nodes; Rigs 3 and 4 expose NUMA 2 on CPUs
+  `12-17,36-41`;
+- the RTX 5080 GPUs selected for same-NUMA work are `PHB` and report
+  `peer_access=false` and `topo -p2p=CNS`;
+- NCCL used shared memory on the qualified same-NUMA tests;
+- forcing `NCCL_SHM_DISABLE=1` fell back to loopback `NET/Socket` with much
+  lower all-reduce throughput;
+- CPU affinity to NUMA 2 did not materially change same-NUMA performance.
+
+The prior cross-NUMA RTX 5080 NCCL failure was not reproduced, because
+Phase 2C did not allocate cross-NUMA workloads. `require_same_numa=1` remains
+mandatory for PyTorch, JupyterLab and vLLM on Rigs 3 and 4. Four- and
+five-GPU RTX 5080 allocations remain disabled until a separate approved
+hardware/driver qualification proves them.
+
+## Deployment and release gate
+
+- [ ] Every production change targets an immutable release directory.
+- [ ] Pre-deployment snapshots exist for affected SQLite databases.
+- [ ] The previous release and rollback commands are recorded.
+- [ ] Health, fleet, mining, reservation and unrelated-container checks pass
+  before and after deployment.
+- [ ] `zecelaexamene.ro` remains HTTP 200 and `zle-prod` container identities
+  remain unchanged.
+- [ ] Full backend tests, strict TypeScript build and production frontend build
+  pass.
+- [ ] Live browser checks use separate approved accounts and terminate every
+  test deployment.
+- [ ] Final state is 4/4 hosts online, 20/20 GPUs mining, zero active
+  instances and zero GPU claims.
+
+## Approval record
+
+| Decision | Owner | Date | Scope / conditions |
+|---|---|---|---|
+| Private approved-account Phase 2C use | validation complete; explicit account authorization still required | 2026-12-18 | Tailscale-only, no public access |
+| Public Coresome Compute launch | **not approved** | — | All unresolved blockers above required |
+| Public Coresome Secure launch | **not approved** | — | Requires stronger isolation and sanitization qualification |

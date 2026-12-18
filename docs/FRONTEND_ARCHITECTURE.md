@@ -139,6 +139,27 @@ response remains the lifecycle authority.
 - external scripts, fonts, and assets are prohibited by CSP;
 - SSH private keys never enter the browser or backend.
 
+## Browser workspace frontend
+
+The instance detail page derives the **Browser workspace** card from the
+backend's persisted capability snapshot and live lifecycle state. It shows
+Open Terminal, File Manager, optional JupyterLab and optional conventional SSH
+only when authorized.
+
+`WorkspacePage.tsx` is served by the separate gateway origin and contains:
+
+- xterm.js terminal tabs with fit/resize, fullscreen, clipboard, reconnect,
+  connection status and a bounded rendering backlog;
+- the File Manager with breadcrumbs, bounded search, sorting, multi-selection,
+  guarded file mutations, drag/drop, resumable chunk uploads, streamed ranged
+  downloads, visible progress, cancellation and storage usage;
+- no dashboard polling: workspace tools run in their own protected tabs, so
+  dashboard state refreshes cannot reset navigation or steal terminal focus.
+
+Launch codes arrive in the fragment and are consumed once by the gateway's
+minimal connect page. They are not stored in `localStorage`,
+`sessionStorage`, application state or server access logs.
+
 ## Build and release
 
 ```bash
@@ -151,8 +172,10 @@ The Vite bundle is produced in `web/dist` and copied into an immutable release
 under `/opt/coresome-commercial/releases/<release-id>/web/dist`.
 `npm` and `node_modules` are not required on the VPS.
 
-Build metadata, screenshots, test reports, and `node_modules` are ignored by
-Git. The source, lockfile, and live-validation script are versioned.
+Generated screenshots and test reports are ignored by default. The sanitized
+Phase 2C acceptance screenshots under `screenshots/phase2c-live/` are
+explicitly versioned evidence. The source, lockfile, live-validation script
+and browser-workspace test helpers are versioned.
 
 `npm run test:focus` runs the browser regression against an accelerated
 telemetry interval. It types an instance name one character at a time while

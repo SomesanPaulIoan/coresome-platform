@@ -1,7 +1,8 @@
 # Coresome Compute Customer Quickstart
 
 This guide is for approved private-test accounts. Public registration, real
-payments and browser-based Jupyter ingress remain disabled.
+payments and public browser access remain disabled. Approved customers can
+use the private browser workspace over the Coresome tailnet.
 
 ## 1. Launch an instance
 
@@ -16,8 +17,10 @@ payments and browser-based Jupyter ingress remain disabled.
    - 8 vCPU per GPU;
    - RAM equal to the GPU's nominal VRAM per GPU;
    - 20 GiB encrypted local SSD per GPU.
-6. Select one of your approved SSH public keys, name the instance and add only
-   non-secret environment values.
+6. Choose either **Browser workspace only (no personal SSH key)** or one of
+   your approved public SSH keys. A personal key is optional; it is required
+   only if you also want conventional SSH, SCP or SFTP. Name the instance and
+   add only non-secret environment values.
 7. Review the backend-generated quote and deploy.
 
 For two RTX 5080 GPUs at $0.27/GPU-hour with 100 GiB total SSD:
@@ -45,7 +48,58 @@ node. The commercial catalog selects only qualified combinations:
 Cross-NUMA PyTorch/NCCL combinations are intentionally disabled; the
 scheduler will not silently select them.
 
-## 2. Connect safely
+## 2. Open the browser workspace
+
+When the deployment is `READY`, the instance page shows a **Browser workspace**
+section:
+
+- **Open Terminal** provides a real PTY shell in `/workspace`;
+- **File Manager** uploads, downloads and organizes files in the encrypted
+  workspace;
+- **Open JupyterLab** appears only for the JupyterLab template;
+- **Connect via SSH** appears only when a personal SSH public key was attached.
+
+Opening the tools does not create another GPU reservation or charge. Closing a
+terminal, File Manager or JupyterLab tab does not stop the instance. Only
+**Stop**, **Restart** or **Terminate** changes the deployment lifecycle.
+
+The browser tools use the private, trusted TLS gateway. Do not disable
+certificate validation or copy a workspace launch link into a public location;
+each link contains a one-time authorization code and expires quickly.
+
+### Web Terminal
+
+The terminal starts in `/workspace`. Use **New terminal** for additional tabs,
+**Fullscreen** for the whole screen, `Ctrl+Shift+C` for copy and
+`Ctrl+Shift+V` for paste. `Ctrl+C`, `Ctrl+D` and `Ctrl+Z` pass normally to the
+shell. A disconnected tab can reconnect to the same deployment.
+
+The Web Terminal does not record commands or output. Treat pasted credentials
+and private model data as you would in any local terminal.
+
+### File Manager
+
+Use the upload button or drag files into the page. Uploads are sent in chunks;
+an interrupted chunk resumes from the offset confirmed by the server. The
+bridge checks SHA-256 on finalization and returns the verified digest. Do not
+close the browser while a transfer is in progress unless you intend to resume
+it later.
+
+The usage bar shows the encrypted filesystem total, used and remaining bytes.
+Temporary upload data consumes the same quota. Cancel a transfer to remove its
+partial data, and always download important results before termination.
+
+### JupyterLab
+
+Choose the JupyterLab template, deploy it, wait for `READY`, then select
+**Open JupyterLab**. Jupyter runs inside the workload container on loopback and
+is reached through the authenticated gateway; no token URL is required.
+
+Notebooks and files are saved under `/workspace`. The example notebooks under
+`/opt/coresome/examples` cover CUDA checks, GPU matrix multiplication, PyTorch
+training, model download, LLM inference and qualified multi-GPU NCCL.
+
+## 3. Connect with conventional SSH, if configured
 
 The instance page shows the exact Tailscale endpoint, SSH port and an
 authoritative SHA-256 host-key fingerprint. Copy one of the generated
@@ -66,9 +120,11 @@ deployment reuses an old IP and port, OpenSSH has a new host identity. Verify
 the new fingerprint in the dashboard, confirm the old deployment is
 terminated, then remove only the old `[HOST]:PORT` known-hosts entry.
 
-See `docs/SSH_ACCESS.md` for verification and host-certificate plans.
+See [`SSH_ACCESS.md`](SSH_ACCESS.md) for verification and host-certificate
+details. Browser-only deployments display no SSH credentials because the
+placeholder public key has no retained private half.
 
-## 3. Immediate development environment
+## 4. Immediate development environment
 
 The signed Phase 2B.2 PyTorch image provides working commands immediately:
 
@@ -135,7 +191,7 @@ Small framework fallback paths such as `/tmp`, `/root/.cache` and
 `/root/.triton` are bounded tmpfs and disappear when a container is recreated.
 See `examples/` in the image for the reusable benchmark and chatbot scripts.
 
-## 4. Run GPU workloads
+## 5. Run GPU workloads
 
 Check visibility:
 
@@ -182,25 +238,33 @@ vllm serve /workspace/models/MODEL \
   --tensor-parallel-size 2
 ```
 
-Do not bind an unauthenticated vLLM API to all interfaces. Jupyter is also
-loopback-only because browser ingress and SSH forwarding are intentionally
-disabled in this phase.
+Do not bind an unauthenticated vLLM API to all interfaces. vLLM is not exposed
+through the browser gateway; reach it only from the workload shell. Jupyter is
+loopback-only inside the container and is reached only through its
+authenticated, isolated Coresome gateway origin.
 
-## 5. Transfer files
+## 6. Transfer files
 
-Use the dashboard's exact SCP/SFTP commands:
+Use File Manager for browser uploads and downloads. For automation or
+large-scale command-line transfers, attach a personal SSH key and use the
+dashboard's exact SCP/SFTP commands:
 
 ```bash
 scp -P PORT -i ~/.ssh/KEY ./data.bin root@HOST:/workspace/
 sftp -P PORT -i ~/.ssh/KEY root@HOST
 ```
 
+The File Manager also supports folders, rename, move, copy, delete,
+multi-selection, bounded search and transfer cancellation. It remains rooted
+at `/workspace` and rejects paths that escape or follow symbolic links.
+
 Download important models, outputs and customer files before termination.
 
-## 6. Lifecycle and cost
+## 7. Lifecycle and cost
 
 - **Stop** preserves `/workspace` and the SSH identity. GPU, CPU, RAM, SSD and
-  port remain reserved, and simulated reservation charges continue.
+  port remain reserved, active browser sessions disconnect, and simulated
+  reservation charges continue.
 - **Start** returns the same workspace, Python environments, model cache,
   allocation and SSH host identity.
 - **Restart** stops and starts the same deployment without destroying its

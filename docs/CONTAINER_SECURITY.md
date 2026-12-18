@@ -109,7 +109,10 @@ before deleting the exact deployment directory and destroying the LUKS key.
 No host-key private material enters the workspace or commercial database.
 
 Jupyter configuration binds to loopback and disables remote access. SSH
-forwarding remains disabled, so this is not an exposed browser ingress.
+forwarding remains disabled. Phase 2C adds a fixed, authenticated gateway
+bridge for approved private accounts; it does not publish the Jupyter port and
+does not weaken the container profile. See
+[`JUPYTER_ACCESS.md`](JUPYTER_ACCESS.md).
 
 ## Actual authorization and isolation results
 

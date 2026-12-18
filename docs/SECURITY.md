@@ -105,6 +105,83 @@ separate read/publish ACLs, and webhook delivery has no configured external
 provider credential. Those limitations and the remaining launch blockers are
 listed in [`PHASE_2A_2_REPORT.md`](PHASE_2A_2_REPORT.md).
 
+### Phase 2C browser workspace controls
+
+Phase 2C adds browser access only for explicitly approved accounts on the
+private tailnet. It does not approve public access and does not complete the
+independent review of shared-kernel native Docker.
+
+The browser gateway is a third isolated VPS service:
+
+- `coresome-gateway` has its own service user, systemd sandbox, release
+  directory, SQLite database, TLS private key and loopback listeners;
+- it has no scheduler ownership, Docker socket, host device, administrative
+  token or unrestricted control-plane API access;
+- its commercial and control-plane bearer tokens are distinct, narrowly
+  scoped and stored only in service-readable files;
+- Tailscale Serve publishes only the two private TCP mappings (`9444` and
+  `9445`) and preserves the existing `8443` and `9443` mappings;
+- the gateway uses a publicly trusted Tailscale-issued certificate; browsers
+  are not told to bypass certificate validation.
+
+Browser authorization is layered:
+
+1. the commercial service checks the approved/verified account, live login
+   session, deployment ownership, `READY` lifecycle state, scheduler state and
+   template capability;
+2. it creates a random one-time grant whose code is carried only in a URL
+   fragment;
+3. the gateway consumes the grant once against the exact Origin and creates
+   HttpOnly, Secure, SameSite=Strict deployment/tool-scoped cookies plus a
+   bound CSRF token;
+4. every request or stream revalidates the commercial authorization record,
+   with a cache of no more than one second and fail-closed behavior;
+5. the gateway asks a narrow control-plane broker for a fresh ephemeral SSH
+   key for one deployment/tool;
+6. the host agent installs the public half only while that deployment is
+   READY, with source-IP and expiry restrictions, and removes it on revocation.
+
+The gateway never uses a host administrative private key or a universal
+workload key. It derives the destination entirely from the authoritative
+deployment, verifies the deployment's unique Ed25519 host key with
+`StrictHostKeyChecking=yes`, and uses the existing private Tailscale path.
+Terminal, files and Jupyter are fixed tool kinds rather than arbitrary proxy
+destinations.
+
+WebSocket and terminal controls include exact Origin validation, masked-frame
+and version checks, a 64 KiB frame cap, per-account/per-deployment WebSocket
+quotas, bounded upload/HTTP concurrency, PTY backpressure and a 4 MiB client
+rendering budget. Terminal input/output is not recorded. Audit records contain
+connection and authorization metadata rather than customer terminal or file
+content.
+
+File Manager runs through a fixed forced command inside the workload. The
+container helper is rooted at `/workspace`, opens every component relative to
+a directory descriptor with `O_NOFOLLOW`, rejects traversal/symlinks and
+reserves `.coresome-transfers` from browser operations. Uploads are streamed
+in at most 8 MiB chunks into the quota-controlled encrypted filesystem,
+resumable by verified offset, SHA-256 checked and atomically renamed. The VPS
+does not mount customer volumes or keep a permanent customer staging area.
+
+JupyterLab remains loopback-only on port 8888 inside the workload. A
+per-deployment token file supplies a container-side identity provider; the
+fixed container bridge inserts the token header only after gateway
+authorization. The reusable token is never sent to the browser, placed in a
+URL or logged. Jupyter uses a separate origin/port and path-scoped cookies so
+customer notebooks cannot read dashboard cookies, administrative endpoints or
+another deployment's Jupyter session.
+
+Logout, suspension, Stop, Restart and Terminate revoke browser sessions and
+close active WebSockets/transfers. Push revocation is backed by polling;
+gateway authorization-service failure is treated as inactive rather than
+allowing an existing session to continue.
+
+The private file path still traverses the VPS gateway and is not approved as
+the public bulk-transfer data plane. See
+[`ACCESS_GATEWAY.md`](ACCESS_GATEWAY.md),
+[`PHASE_2C_REPORT.md`](PHASE_2C_REPORT.md) and
+[`PUBLIC_LAUNCH_CHECKLIST.md`](PUBLIC_LAUNCH_CHECKLIST.md).
+
 ### Workload isolation decision
 
 Native Docker remains for trusted internal testing only. The gVisor
@@ -233,6 +310,9 @@ following must be implemented before public launch:
 - per-tenant firewall and egress policy, including metadata and control-plane
   denial;
 - customer SSH ingress through controlled gateways or isolated addresses;
+- independent review and public capacity design for the browser/file/Jupyter
+  ingress, including a data path that does not make the control VPS the
+  permanent bulk-transfer bottleneck;
 - image registry authentication, immutable digests, signing, scanning, and
   admission policy;
 - certificate rotation, revocation, device enrollment, and key recovery;

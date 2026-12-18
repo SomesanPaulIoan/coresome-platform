@@ -98,8 +98,9 @@ overridden by a client request.
   commercially quarantined and cannot be selected.
 - Rig 1 has one RTX 4080 and three RTX 4080 SUPER GPUs; requests beyond the
   hardware or guaranteed package count are rejected.
-- Jupyter browser ingress remains disabled; no unauthenticated Jupyter server
-  is exposed.
+- Jupyter has no direct browser ingress and no unauthenticated listener. For
+  approved private accounts it is reachable only through the authenticated,
+  isolated Coresome Jupyter gateway; public exposure remains disabled.
 - The experimental ComfyUI entry has no image and remains pending.
 - Legacy Phase 1 catalog rows are inactive. Their images remain cached only
   for rollback.

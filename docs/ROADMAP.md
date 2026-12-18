@@ -97,10 +97,25 @@ Completed for approved internal accounts:
   relative CPU telemetry, honest GPU utilization diagnostics and consistent
   pricing/lifecycle UX.
 
-Jupyter browser ingress, shared model-cache rollout and public launch remain
-gated.
+Jupyter browser ingress, `coresome-gateway`, and the approved-account Phase 2C
+browser workspace are complete for private operation. Shared model-cache
+rollout and public launch remain gated.
 
 ## Phase 2C — commercial billing and production readiness
+
+Completed for the approved private environment:
+
+- real PTY Web Terminal, graphical File Manager and authenticated JupyterLab
+  over a separate TLS gateway;
+- browser-only deployments without a personal SSH key;
+- deployment/tool-scoped grants, ephemeral SSH credentials and lifecycle
+  revocation;
+- bounded streamed file operations, resumable checksum-verified uploads and
+  isolated Jupyter origins;
+- controlled RTX 5080 same-NUMA NCCL/NUMA characterization without widening
+  the qualification restriction.
+
+Remaining Phase 2C public-production work:
 
 - PostgreSQL migration with equivalent claims, fences, idempotency, and
   transaction semantics;

@@ -61,8 +61,9 @@ The wizard:
    enabled and shows a clear reason on unavailable entries;
 3. reads included CPU/RAM/SSD and the maximum additional SSD from the current
    scheduler snapshot;
-4. accepts an instance name, SSH public key, and optional non-secret
-   environment variables;
+4. accepts an instance name, an optional personal SSH public key (or the
+   browser-workspace-only option), and optional non-secret environment
+   variables;
 5. shows an itemized backend quote for GPU rental, included CPU/RAM/SSD,
    additional SSD, and totals per minute, hour, 24 hours, and 30 days;
 6. submits an idempotent request with the accepted quote versions.
@@ -103,7 +104,18 @@ Product-level environment details are in [`AI_TEMPLATES.md`](AI_TEMPLATES.md).
 
 ## Connect
 
-The instance page provides:
+For an approved private-test customer, the `READY` instance page provides
+browser access to the existing deployment:
+
+- **Open Terminal** — a real PTY shell in `/workspace`;
+- **File Manager** — graphical upload, download and workspace organization;
+- **Open JupyterLab** — when the selected template is JupyterLab.
+
+No personal SSH key is required. Closing a browser tool tab does not stop the
+deployment or change its price. See
+[`BROWSER_WORKSPACE.md`](BROWSER_WORKSPACE.md).
+
+When a personal SSH key was attached, the instance page also provides:
 
 - `ssh`;
 - `scp`;
@@ -129,8 +141,10 @@ supported.
 
 SSH terminates inside the workload container. Public SSH is disabled. SSH
 port forwarding, agent forwarding, X11 forwarding, and tunnel devices are
-intentionally disabled. Keep high-volume transfers on the private per-rig
-Tailscale data path; they do not route through the shared Hostinger VPS.
+intentionally disabled. Conventional SSH/SCP/SFTP use the direct private
+per-rig Tailscale data path. Browser File Manager transfers currently traverse
+the private VPS gateway and are intended for the approved-account phase; a
+separate bulk-data gateway is required before public scale.
 
 ## Storage
 
@@ -207,7 +221,8 @@ release capacity and stop charges.
 
 - not a public commercial service;
 - trusted internal workloads only;
-- no public SSH or public browser ingress;
+- no public SSH or public browser ingress; approved accounts can use the
+  private tailnet browser workspace;
 - no SSH port or agent forwarding;
 - no persistent cloud storage or NAS;
 - no custom image ingestion;

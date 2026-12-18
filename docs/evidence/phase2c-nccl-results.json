@@ -1,0 +1,45 @@
+{
+  "tested_at": "2026-12-18T18:24:00Z",
+  "runtime": {
+    "torch": "2.10.0+cu128",
+    "nccl": "2.25.1-1",
+    "buffer_bytes": 67108864,
+    "iterations": 30
+  },
+  "topology": {
+    "cpu": "AMD EPYC 7402",
+    "logical_cpus": 48,
+    "numa_nodes": 4,
+    "numa_2_cpus": "12-17,36-41",
+    "nvidia_smi_p2p": "CNS for every RTX 5080 pair",
+    "cuda_peer_access": false,
+    "rig3_shared_iommu_gpus": [
+      "0000:42:00.0",
+      "0000:43:00.0"
+    ],
+    "rig3_shared_iommu_group": 32
+  },
+  "rig4_two_gpu_all_reduce_gib_s": {
+    "default": 3.58,
+    "p2p_disabled": 3.57,
+    "shm_disabled_net_socket": 1.39,
+    "ring_simple": 3.57,
+    "tree_simple": 3.60,
+    "p2p_disabled_ring_simple": 3.57,
+    "numa2_affinity": 3.57,
+    "numa2_affinity_p2p_disabled": 3.59
+  },
+  "rig3_three_gpu_all_reduce_gib_s": {
+    "default": 3.04,
+    "p2p_disabled": 3.02,
+    "shm_disabled_net_socket": 0.83,
+    "ring_simple": 3.03,
+    "tree_simple": 2.40,
+    "p2p_disabled_ring_simple": 3.04,
+    "numa2_affinity": 2.99,
+    "numa2_affinity_p2p_disabled": 3.04
+  },
+  "all_16_variants_exit_zero": true,
+  "cross_numa_tested": false,
+  "require_same_numa_remaining": true
+}

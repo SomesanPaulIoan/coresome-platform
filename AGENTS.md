@@ -433,3 +433,69 @@
   Ubuntu + CUDA, PyTorch + CUDA, JupyterLab and vLLM. Keep Phase 1 images
   cached for rollback, but do not reactivate their catalog qualification rows.
 
+## Phase 2C browser workspace invariants
+
+- Browser workspace tools are available only to explicitly approved accounts
+  through the private tailnet. Do not add public DNS, Funnel, a public gateway
+  listener, public registration, real payments or direct Jupyter ingress until
+  the public-launch blockers are independently reviewed and explicitly closed.
+- Run the browser access gateway as a separate sandboxed service/release with
+  its own user, database and narrow service credentials. It must never receive
+  the administrative token, Docker socket, host filesystem, host devices,
+  mining credentials or unrestricted access to scheduler/control-plane APIs.
+- Never accept a destination IP, hostname, port, container ID, remote command
+  or arbitrary upstream URL from a browser as routing authority. Resolve only
+  the authoritative deployment record and an allowlisted tool or future
+  application capability.
+- Keep one-time connect codes in URL fragments and consume them exactly once.
+  Use HttpOnly Secure SameSite=Strict deployment/tool-scoped cookies, exact
+  Origin checks, CSRF validation for mutations and bounded WebSocket/HTTP
+  quotas. A reusable credential must not appear in a URL or access log.
+- Every gateway SSH credential must be freshly generated, deployment/tool and
+  source-IP constrained, and expires quickly. Never use a universal private
+  key or a host administrative key. Verify the deployment's unique SSH host
+  key with StrictHostKeyChecking=yes before every connection type.
+- Keep the existing hardened OpenSSH profile and DisableForwarding policy.
+  Files and Jupyter use fixed server-owned forced commands; terminal sessions
+  may allocate a PTY only through the normal workload login. Do not turn the
+  gateway into a generic SSH proxy or remote-command API.
+- Do not record terminal input/output, pasted content, Jupyter traffic or
+  customer file data. Audit connection/authorization metadata without secrets.
+- Keep File Manager rooted at the encrypted per-instance `/workspace`. Use
+  fd-relative, no-follow operations; reject traversal, symlinks and the
+  reserved `.coresome-transfers` path; never mount customer workspaces on the
+  VPS or stage unrestricted customer files on it. Temporary and completed
+  files must consume the same quota and must be destroyed on termination.
+- Stream large transfers with bounded memory and bounded chunks. Do not buffer
+  whole files in VPS memory. Do not make the one-vCPU control-plane VPS the
+  permanent public bulk-data bottleneck: public scale requires a reviewed
+  separated data gateway or authenticated per-rig ingress that preserves
+  short-lived authorization.
+- Run Jupyter only inside the workload container on loopback with
+  authentication enabled. The per-instance Jupyter secret stays inside the
+  container and is injected only by the fixed bridge; it must never be exposed
+  to browser JavaScript, URLs, logs or screenshots. Block token query values
+  and unsafe cookies/redirects.
+- Isolate Jupyter from the dashboard with a distinct origin/port and
+  path-scoped cookies. Customer notebooks may not access Coresome account
+  cookies, administration endpoints or another customer's Jupyter session.
+- Opening, closing or reconnecting a browser tool must never create another
+  GPU reservation, storage claim or price record. The tool connects to the
+  existing READY deployment and closing a tab must not stop or rebill it.
+  Dashboard polling must not steal terminal focus, reset File Manager state or
+  interrupt an active transfer.
+- Revoke browser sessions and ephemeral SSH keys on logout, account
+  suspension, Stop, Restart, Terminate, non-READY transition, session expiry
+  and service failure. Authorization polling must fail closed even when the
+  gateway's push revocation path is unavailable.
+- Preserve `require_same_numa=1` for PyTorch, JupyterLab and vLLM on Rigs 3 and
+  4. The Phase 2C measurements confirmed RTX 5080 CUDA peer access is
+  unavailable (`CNS`) and same-NUMA NCCL uses shared memory; they did not
+  qualify cross-NUMA execution. Never widen four- or five-GPU RTX 5080
+  allocations without a separate approved measured qualification.
+- Browser functionality, internal automated tests or a successful penetration
+  attempt do not complete an independent security review. Do not remove the
+  shared-kernel/NVIDIA TCB, GPU sanitization, stronger-isolation, registry ACL,
+  public-ingress, egress/abuse, external-paging, PostgreSQL/HA or real-payment
+  launch blockers without separate evidence and explicit owner approval.
+

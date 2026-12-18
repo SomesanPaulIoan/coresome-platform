@@ -37,7 +37,12 @@ Internet
   v
 Hosting VPS
   |- zle-prod: app + private postgres + Caddy
-  `- isolated Coresome controller + SQLite
+  |- isolated Coresome controller + SQLite
+  |- isolated commercial service + SQLite
+  `- isolated browser access gateway + SQLite
+       |- Tailscale-only ingress (:9444 terminal/files, :9445 Jupyter)
+       |- fixed deployment lookup + ephemeral workload SSH keys
+       `- no Docker socket, host devices or administrative API authority
           ^
           | outbound agent mTLS + nonce
           |
@@ -64,6 +69,8 @@ Alerts: Rig 2 external monitor -> local alert spool -> optional HTTPS webhook.
 | Unauthenticated Internet user | Scans public addresses; can reach only explicitly exposed services |
 | Approved tenant | Root inside one assigned container, arbitrary code, Internet on 80/443 |
 | Malicious tenant | Attempts escape, GPU overreach, denial of service, abuse, data leakage |
+| Malicious browser session | Forges origins, deployment/tool IDs, grants or WebSockets; attempts CSRF, cross-account access or exhaustion |
+| Customer Jupyter/application code | Runs arbitrary JavaScript in a non-dashboard origin and attempts cookie, token, redirect or upstream escape |
 | Compromised customer image | Runs with same container privileges and can attempt supply-chain attacks |
 | Compromised rig user/operator | Host root unless contained by operational controls and audit |
 | Compromised VPS | Can affect Coresome controller and potentially zle-prod through shared VPS |
@@ -223,6 +230,56 @@ optional authenticated HTTPS webhook, cooldown, backup/integrity checks.
 **Residual:** no third-party alert destination has been configured; an
 incident-response owner and escalation contact still require approval.
 
+### T13 — Browser gateway becomes a general proxy or leaks credentials
+
+**Path:** browser supplies a destination/command, steals a one-time grant,
+replays a cookie, triggers cross-site requests or WebSockets, reads a reusable
+token or compromises the gateway.
+
+**Controls:** one-time fragment grant, exact Origin, tool/deployment-scoped
+HttpOnly SameSite=Strict cookies, CSRF pair, fixed tool routes, authoritative
+deployment lookup, fresh per-session ED25519 keys, exact workload host-key
+verification, narrow broker/service tokens, systemd sandbox, concurrency and
+rate limits, fail-closed authorization polling and connection-metadata audit.
+
+**Residual:** the gateway is browser-facing code and needs independent review
+and public load/denial-of-service qualification. The VPS is in the current
+private file path; public scale requires a separated bulk-data path. A gateway
+compromise must not grant scheduler or Docker authority, but it can expose
+currently authorized workload sessions until revoked.
+
+### T14 — Customer notebook reaches Coresome identity or another Jupyter session
+
+**Path:** notebook JavaScript reads dashboard cookies, reuses a Jupyter token,
+opens a cross-origin write/WebSocket, follows an upstream redirect or accesses
+another deployment.
+
+**Controls:** Jupyter on a separate listener/port and origin from the
+dashboard; path-scoped gateway cookies; exact Jupyter Origin on writes and
+WebSockets; stripping `token` from query strings and responses; token-cookie
+removal; redirect confinement; container-side identity provider with a
+per-deployment secret inserted only by the fixed bridge.
+
+**Residual:** arbitrary customer Python remains trusted only inside its own
+container security domain. Public launch still needs independent
+origin/cookie/proxy review and stronger workload isolation.
+
+### T15 — File transfer escapes workspace, exhausts quota or amplifies memory
+
+**Path:** traversal, absolute path, symlink race, internal transfer-path
+manipulation, cross-instance request, oversized chunk, whole-file buffering,
+temporary-file quota bypass or residue from interrupted transfers.
+
+**Controls:** forced container bridge, fd-relative operations, `O_NOFOLLOW`,
+traversal and reserved-path denial, per-deployment SSH key, fixed bridge
+operations, 8 MiB chunk cap, bounded readers, transfer locking, encrypted
+filesystem quota for temporary and completed data, checksum verification,
+atomic rename, cancellation cleanup and age-based receipt cleanup.
+
+**Residual:** the central VPS remains a bandwidth/latency bottleneck for the
+private phase. A separate authenticated data plane and external
+abuse/bandwidth controls are launch requirements.
+
 ## Commercial tiers
 
 ### Coresome Compute
@@ -266,6 +323,10 @@ This tier is not implemented or enabled.
 - no independent audit/owner approval for shared-kernel native Docker;
 - no verified per-GPU sanitization workflow;
 - no production-grade VM isolation for hostile tenants;
+- no independent security review of the browser gateway, file bridge and
+  Jupyter origin/token integration;
+- no public-scale bulk-transfer data path; the control-plane VPS remains in
+  the customer file path;
 - no fine-grained registry identity/signing-key rotation/HSM;
 - no production egress proxy and automated abuse enforcement;
 - backup data remains only on Rig 2 even though keys are escrowed;

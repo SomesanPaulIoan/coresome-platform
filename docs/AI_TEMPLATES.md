@@ -123,9 +123,11 @@ This image builds on the signed PyTorch image and adds:
 - example notebooks that check CUDA visibility and run a GPU computation.
 
 Jupyter binds only to `127.0.0.1`, opens no browser and disables remote
-access. SSH forwarding is disabled by the workload profile, so there is no
-browser ingress in this phase. Customers use the notebook execution tools
-from the terminal; unauthenticated Jupyter serving is never exposed.
+access. SSH forwarding remains disabled by the workload profile. Approved
+private customers reach it only through the isolated Coresome Jupyter gateway,
+which authenticates the browser and injects a per-instance container secret
+inside the fixed bridge. The direct port is never exposed; full details are
+in [`JUPYTER_ACCESS.md`](JUPYTER_ACCESS.md).
 
 Signed registry reference:
 

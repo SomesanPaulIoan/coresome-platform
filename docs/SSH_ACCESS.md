@@ -34,8 +34,10 @@ sftp -P PORT -i ~/.ssh/KEY root@HOST
 ```
 
 SCP and SFTP remain enabled. TCP, stream-local, agent, X11 and tunnel
-forwarding are disabled. Jupyter and model-serving browsers are not exposed
-through SSH forwarding.
+forwarding are disabled. SSH forwarding does not expose Jupyter or
+model-serving ports. Approved private customers reach the JupyterLab template
+only through the separate authenticated Coresome gateway; vLLM remains
+shell/local-only.
 
 ## Known-host verification
 

@@ -1,5 +1,30 @@
 # Coresome.ai Phase 1 Architecture
 
+## Phase 2C browser workspace update
+
+Browser access is provided by an independent `coresome-gateway` systemd
+service on the VPS. It binds three loopback listeners and is published only as
+Tailscale Serve ports `9444` (Terminal/File Manager) and `9445` (isolated
+JupyterLab). The privileged commercial UI remains on `8443`, and the mTLS
+agent API remains on `9443`.
+
+The gateway owns authorization-session state and never becomes a scheduler.
+The commercial service authorizes account/deployment/tool scope; a narrow
+control-plane broker installs a fresh ephemeral SSH key only on the READY
+deployment; the gateway verifies the deployment host key and reaches the
+existing workload container over Tailscale. The browser supplies no network
+destination or command.
+
+Terminal sessions use a real PTY. Files use an fd-relative container bridge
+rooted at encrypted `/workspace`. Jupyter remains loopback-only inside the
+container and is authenticated by a per-deployment bridge secret that never
+reaches the browser. See [`ACCESS_GATEWAY.md`](ACCESS_GATEWAY.md) and
+[`BROWSER_WORKSPACE.md`](BROWSER_WORKSPACE.md).
+
+This remains a private, approved-account architecture. Public ingress,
+independent security review, stronger isolation, sanitization, public-scale
+data transfer, external paging and PostgreSQL/HA remain launch blockers.
+
 ## Phase 2B.1 commercial update
 
 The customer-facing platform is a separate `coresome-commercial` systemd

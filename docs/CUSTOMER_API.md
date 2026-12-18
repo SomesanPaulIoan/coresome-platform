@@ -302,6 +302,20 @@ reading returns `utilization_percent: null` with
 Fetches bounded, redacted container logs on demand through the existing agent
 command path.
 
+### `POST /api/v1/instances/<deployment-id>/workspace/grants`
+
+Body: `{"tool": "terminal" | "files" | "jupyter"}`.
+
+Creates a one-time, account/deployment/tool-scoped browser grant only while
+the caller owns the deployment, the live scheduler state is `READY`, and the
+template capability allows the tool. The response contains a short-lived
+`connect_url` whose random code is in the URL fragment, not a query string.
+
+The grant does not create a GPU reservation, storage allocation, lifecycle
+transition or price record. The gateway must exchange it once before the
+tool opens. Stop, Restart, Terminate, logout and account suspension revoke the
+underlying browser authorization. A cross-account deployment receives `404`.
+
 ## Billing endpoints
 
 All billing responses include `simulated: true`.
