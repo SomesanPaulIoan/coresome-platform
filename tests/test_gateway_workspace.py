@@ -428,7 +428,7 @@ class GatewayWebSocketTests(unittest.TestCase):
             ),
             "instance-jupyter-token",
         )
-        self.assertIn(b"Connection: keep-alive, Upgrade", upgrade)
+        self.assertIn(b"Connection: Upgrade", upgrade)
         self.assertNotIn(b"Connection: close", upgrade)
         self.assertIn(b"Upgrade: websocket", upgrade)
 

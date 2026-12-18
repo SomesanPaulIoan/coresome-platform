@@ -99,15 +99,24 @@ def _prepare_headers(raw: bytes, token: str) -> bytes:
                     ("Cookie: " + filtered).encode("latin-1")
                 )
             continue
-        if lower in {"connection", "upgrade", "sec-websocket-key", "sec-websocket-version", "sec-websocket-protocol", "sec-websocket-extensions"}:
+        if lower in {
+            "connection",
+            "upgrade",
+            "sec-websocket-key",
+            "sec-websocket-version",
+            "sec-websocket-protocol",
+            "sec-websocket-extensions",
+        }:
             if lower in {"connection", "upgrade"} and "upgrade" in value.casefold():
                 upgrade_requested = True
-            output.append(f"{name}: {value}".encode("latin-1"))
+            if lower != "connection":
+                output.append(f"{name}: {value}".encode("latin-1"))
             continue
         output.append(f"{name}: {value}".encode("latin-1"))
     output.append(f"Authorization: token {token}".encode("ascii"))
-    if not upgrade_requested:
-        output.append(b"Connection: close")
+    output.append(
+        b"Connection: Upgrade" if upgrade_requested else b"Connection: close"
+    )
     return b"\r\n".join(output) + b"\r\n\r\n"
 
 
@@ -143,11 +152,6 @@ def _proxy(sock: socket.socket) -> None:
             sock.sendall(chunk)
     except OSError:
         pass
-    finally:
-        try:
-            sock.shutdown(socket.SHUT_WR)
-        except OSError:
-            pass
     reader.join()
 
 
