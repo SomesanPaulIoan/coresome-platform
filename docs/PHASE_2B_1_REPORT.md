@@ -355,8 +355,9 @@ price, minute/hour/day/month totals, mobile stacking, the administration
 policy editor, and the per-host standard-package capacity audit. Review also
 found and corrected a mobile grid overflow caused by wide admin tables; cards
 and responsive table wrappers now constrain their minimum width and scroll
-inside their own container. The live browser suite asserts that `/admin`
-document width does not exceed a 390-pixel viewport.
+inside their own container. The multi-tab navigation also scrolls inside its
+own width instead of widening the document. The live browser suite asserts
+that `/admin` document width does not exceed a 390-pixel viewport.
 
 ## Remaining limitations and launch blockers
 

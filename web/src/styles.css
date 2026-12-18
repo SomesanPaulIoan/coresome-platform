@@ -2720,13 +2720,17 @@ input[type="range"] {
 
 .tabs {
   display: flex;
+  min-width: 0;
+  max-width: 100%;
   gap: 4px;
   margin: 24px 0 20px;
   border-bottom: 1px solid var(--border);
+  overflow-x: auto;
 }
 
 .tabs button {
   display: flex;
+  flex: 0 0 auto;
   align-items: center;
   gap: 6px;
   padding: 10px 14px;
@@ -2737,6 +2741,7 @@ input[type="range"] {
   cursor: pointer;
   font-size: 0.8rem;
   font-weight: 620;
+  white-space: nowrap;
 }
 
 .tabs button.active {
