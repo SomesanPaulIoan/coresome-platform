@@ -1025,6 +1025,7 @@ def qualify_case(
     gpu_count: int,
     exact_gpu_uuids: list[str] | None = None,
     cuda_version: str = "12.8.1",
+    require_same_numa: bool = False,
     keep_case: bool = False,
 ) -> dict:
     overview = request_ok(bridge, "GET", "/api/v1/overview")[1]
@@ -1084,6 +1085,7 @@ def qualify_case(
         "driver_max_exclusive": "581.0.0",
         "allow_shared_pcie": True,
         "allow_shared_iommu": True,
+        "require_same_numa": require_same_numa,
         "signature_required": True,
         "sbom_required": True,
     }
@@ -1245,6 +1247,7 @@ def main() -> int:
         help="Exact qualified GPU UUID to include; may be repeated",
     )
     parser.add_argument("--cuda-version", default="12.8.1")
+    parser.add_argument("--require-same-numa", action="store_true")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument(
         "--audit-key",
@@ -1304,6 +1307,7 @@ def main() -> int:
                 gpu_count=args.gpu_count,
                 exact_gpu_uuids=args.gpu_uuids,
                 cuda_version=args.cuda_version,
+                require_same_numa=args.require_same_numa,
             )
         finally:
             bridge.close()

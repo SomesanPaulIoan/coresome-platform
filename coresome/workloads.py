@@ -17,6 +17,7 @@ from pathlib import Path
 from typing import Any
 
 from .common import redact, run, utc_now
+from .inventory import pcie_topology
 from .network_policy import (
     ensure_container_egress_policy,
     ensure_instance_rate_limit,
@@ -387,20 +388,21 @@ class InstancesManager:
                 "qualified GPU count differs from the allocated GPU set"
             )
         expected_model = str(contract.get("gpu_model") or "")
+        topologies: list[dict[str, Any]] = []
         for gpu_uuid in gpu_uuids:
             details = self._cmd(
                 [
                     "nvidia-smi",
                     "-i",
                     gpu_uuid,
-                    "--query-gpu=name,driver_version",
+                    "--query-gpu=name,driver_version,pci.bus_id",
                     "--format=csv,noheader,nounits",
                 ],
                 timeout=15,
             ).stdout.strip()
             try:
-                model, driver = [
-                    item.strip() for item in details.split(",", 1)
+                model, driver, bus_id = [
+                    item.strip() for item in details.split(",", 2)
                 ]
             except ValueError as error:
                 raise WorkloadError(
@@ -417,6 +419,24 @@ class InstancesManager:
             ):
                 raise WorkloadError(
                     "allocated GPU driver is outside the qualified template range"
+                )
+            if contract.get("require_same_numa"):
+                topologies.append(pcie_topology(bus_id))
+        if contract.get("require_same_numa"):
+            nodes = [
+                topology.get("numa_node") for topology in topologies
+            ]
+            if (
+                any(
+                    isinstance(node, bool)
+                    or not isinstance(node, int)
+                    or node < 0
+                    for node in nodes
+                )
+                or len(set(nodes)) != 1
+            ):
+                raise WorkloadError(
+                    "allocated GPUs are not on one NUMA node as required by the qualification"
                 )
 
     @_serialized_lifecycle

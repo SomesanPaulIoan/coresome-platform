@@ -224,6 +224,7 @@ export type Template = {
     template_version: string | null;
     image_digest_qualified: boolean;
     registry_digest: string | null;
+    require_same_numa: boolean;
     topology: Array<{ kind: string; value: string }>;
   } | null;
   available_for_internal_testing: boolean;
@@ -541,6 +542,7 @@ export type AdminOverview = {
       image_digest: string | null;
       signature_required: boolean;
       sbom_required: boolean;
+      require_same_numa: boolean;
       qualification_state: string;
       evidence: Record<string, unknown>;
     }>;

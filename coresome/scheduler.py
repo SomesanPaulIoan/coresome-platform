@@ -932,6 +932,22 @@ class Scheduler:
             raise SchedulingError(
                 "selected GPU topology shares an IOMMU group and is not qualified"
             )
+        if contract.get("require_same_numa"):
+            nodes = [
+                topology.get("numa_node") for topology in topologies
+            ]
+            if (
+                any(
+                    isinstance(node, bool)
+                    or not isinstance(node, int)
+                    or node < 0
+                    for node in nodes
+                )
+                or len(set(nodes)) != 1
+            ):
+                raise SchedulingError(
+                    "selected GPUs are not on one NUMA node as required by the qualification"
+                )
 
     def _enqueue(
         self,

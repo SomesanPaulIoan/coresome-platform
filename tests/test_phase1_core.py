@@ -495,6 +495,46 @@ class SchedulerAndLifecycleTests(unittest.TestCase):
         ):
             self.fixture.core.scheduler.create_instance(signed_wrong_registry)
 
+    def test_scheduler_rejects_cross_numa_qualified_placement(self) -> None:
+        uuids = self.fixture.add_host("numa-rig", "numa", 2)
+        connection = self.fixture.database.connect()
+        try:
+            for index, gpu_uuid in enumerate(uuids):
+                connection.execute(
+                    "UPDATE gpus SET topology_json = ? WHERE gpu_uuid = ?",
+                    (json.dumps({"numa_node": index}), gpu_uuid),
+                )
+        finally:
+            connection.close()
+        contract = {
+            "qualification_id": "qual-numa",
+            "template_id": "pytorch-cuda",
+            "template_version": "phase2b2",
+            "cuda_version": "12.8",
+            "image": "coresome/pytorch-cuda:phase2b2",
+            "image_digest": None,
+            "gpu_model": "Test GPU",
+            "gpu_count": 2,
+            "driver_min": "580.0.0",
+            "driver_max_exclusive": "581.0.0",
+            "allow_shared_pcie": True,
+            "allow_shared_iommu": True,
+            "require_same_numa": True,
+        }
+        request = {
+            "name": "cross-numa",
+            "image": "coresome/pytorch-cuda:phase2b2",
+            "gpu_count": 2,
+            "gpu_uuids": uuids,
+            "preferred_host": "numa-rig",
+            "same_model_only": True,
+            "ssh_public_key": SSH_KEY,
+            "idempotency_key": "cross-numa",
+            "template_qualification": contract,
+        }
+        with self.assertRaisesRegex(SchedulingError, "one NUMA node"):
+            self.fixture.core.scheduler.create_instance(request)
+
     def test_standard_package_policy_update_recomputes_rentable_capacity(self) -> None:
         self.fixture.add_host("rig-policy", "efef1111", 6)
         initial = self.fixture.core.standard_package_policy()
@@ -1366,6 +1406,142 @@ class StaticIndependenceTests(unittest.TestCase):
                 {item[1]["env"]["SSL_CERT_FILE"] for item in calls},
                 {str(registry_ca)},
             )
+
+    def test_qualification_topology_fails_closed_and_agent_rechecks_numa(self) -> None:
+        from coresome.state import AgentState
+        from coresome.template_qualification import (
+            evaluate_template_qualification,
+        )
+        from coresome.workloads import InstancesManager, WorkloadError
+
+        template = {
+            "id": "pytorch-cuda",
+            "active": True,
+            "qualification": "internal-qualified",
+            "template_version": "phase2b2",
+            "cuda_version": "12.8",
+            "image": "coresome/pytorch-cuda:phase2b2",
+            "image_digest": None,
+        }
+        rule = {
+            "id": "qual-numa",
+            "active": True,
+            "host_id": "rig-test",
+            "gpu_model": "Test GPU",
+            "min_gpu_count": 2,
+            "max_gpu_count": 2,
+            "driver_min": "580.0.0",
+            "driver_max_exclusive": "581.0.0",
+            "cuda_version": "12.8",
+            "template_version": "phase2b2",
+            "image_digest": None,
+            "signature_required": 0,
+            "sbom_required": 0,
+            "allow_shared_pcie": 1,
+            "allow_shared_iommu": 1,
+            "require_same_numa": 1,
+            "min_vcpus": 16,
+            "min_memory_mb": 32768,
+            "min_storage_bytes": 40 * 1024**3,
+            "qualification_state": "internal-qualified",
+        }
+        gpus = [
+            {
+                "uuid": "GPU-numa-0",
+                "model": "Test GPU",
+                "driver_version": "580.178.04",
+                "topology": {"numa_node": 0},
+            },
+            {
+                "uuid": "GPU-numa-1",
+                "model": "Test GPU",
+                "driver_version": "580.178.04",
+                "topology": {"numa_node": 1},
+            },
+        ]
+        kwargs = {
+            "template": template,
+            "rules": [rule],
+            "host": {"host_id": "rig-test", "status": "ONLINE"},
+            "eligible_gpus": gpus,
+            "gpu_model": "Test GPU",
+            "gpu_count": 2,
+            "capacity": {
+                "available_rentable_gpu_uuids": [
+                    "GPU-numa-0",
+                    "GPU-numa-1",
+                ]
+            },
+            "vcpus": 16,
+            "memory_mb": 32768,
+            "storage_bytes": 40 * 1024**3,
+        }
+        rejected = evaluate_template_qualification(**kwargs)
+        self.assertFalse(rejected.qualified)
+        self.assertEqual(rejected.code, "GPU_TOPOLOGY_UNQUALIFIED")
+        self.assertIn("one NUMA node", rejected.reason)
+
+        same_numa_gpus = [
+            {**gpus[0]},
+            {**gpus[1], "topology": {"numa_node": 0}},
+        ]
+        accepted = evaluate_template_qualification(
+            **{**kwargs, "eligible_gpus": same_numa_gpus}
+        )
+        self.assertTrue(accepted.qualified)
+        self.assertEqual(accepted.details["selected_numa_node"], 0)
+
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            manager = InstancesManager(
+                {"instances_dir": str(root / "instances")},
+                AgentState(root / "agent-state.json"),
+            )
+            contract = {
+                "qualification_id": "qual-numa",
+                "gpu_model": "Test GPU",
+                "gpu_count": 2,
+                "driver_min": "580.0.0",
+                "driver_max_exclusive": "581.0.0",
+                "require_same_numa": True,
+            }
+
+            def fake_cmd(args, **kwargs):
+                gpu_uuid = args[args.index("-i") + 1]
+                suffix = "0" if gpu_uuid.endswith("0") else "1"
+                return subprocess.CompletedProcess(
+                    args,
+                    0,
+                    stdout=f"Test GPU, 580.178.04, 0000:0{suffix}:00.0\n",
+                    stderr="",
+                )
+
+            manager._cmd = fake_cmd
+            with mock.patch(
+                "coresome.workloads.pcie_topology",
+                side_effect=[
+                    {"numa_node": 0},
+                    {"numa_node": 1},
+                ],
+            ):
+                with self.assertRaisesRegex(WorkloadError, "one NUMA node"):
+                    manager._validate_template_qualification(
+                        contract,
+                        ["GPU-numa-0", "GPU-numa-1"],
+                        "sha256:" + "a" * 64,
+                    )
+            with mock.patch(
+                "coresome.workloads.pcie_topology",
+                side_effect=[
+                    {"numa_node": 0},
+                    {"numa_node": 0},
+                ],
+            ):
+                manager._validate_template_qualification(
+                    contract,
+                    ["GPU-numa-0", "GPU-numa-1"],
+                    "sha256:" + "a" * 64,
+                )
 
     def test_ssh_environment_preserves_literal_percent_values(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:

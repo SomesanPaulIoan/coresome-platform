@@ -1533,6 +1533,11 @@ class CommercialService:
                             "registry_digest": decision.details.get(
                                 "registry_digest"
                             ),
+                            "require_same_numa": bool(
+                                decision.details.get(
+                                    "require_same_numa"
+                                )
+                            ),
                             "topology": decision.details.get(
                                 "shared_topology", []
                             ),
@@ -4316,6 +4321,9 @@ class CommercialService:
                             scope["signature_required"]
                         ),
                         "sbom_required": bool(scope["sbom_required"]),
+                        "require_same_numa": bool(
+                            scope["require_same_numa"]
+                        ),
                         "qualification_state": scope[
                             "qualification_state"
                         ],

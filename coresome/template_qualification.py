@@ -85,6 +85,9 @@ class TemplateQualificationDecision:
             "allow_shared_iommu": bool(
                 self.details.get("allow_shared_iommu")
             ),
+            "require_same_numa": bool(
+                self.details.get("require_same_numa")
+            ),
             "validated_at": self.details.get("validated_at"),
             "updated_at": self.details.get("updated_at"),
         }
@@ -363,6 +366,8 @@ def evaluate_template_qualification(
 
         selected_uuids: tuple[str, ...] | None = None
         selected_topologies: set[tuple[str, str]] = set()
+        selected_numa_node: int | None = None
+        numa_blocked = False
         for candidate in itertools.combinations(model_gpus, gpu_count):
             shared = _gpu_topologies(candidate)
             shared_pcie = any(
@@ -374,12 +379,34 @@ def evaluate_template_qualification(
                 continue
             if shared_iommu and not bool(rule.get("allow_shared_iommu")):
                 continue
+            if bool(rule.get("require_same_numa")):
+                nodes = [
+                    (gpu.get("topology") or {}).get("numa_node")
+                    for gpu in candidate
+                ]
+                if (
+                    any(
+                        isinstance(node, bool)
+                        or not isinstance(node, int)
+                        or node < 0
+                        for node in nodes
+                    )
+                    or len(set(nodes)) != 1
+                ):
+                    numa_blocked = True
+                    continue
+                selected_numa_node = int(nodes[0])
             selected_uuids = tuple(
                 sorted(str(gpu["uuid"]) for gpu in candidate)
             )
             selected_topologies = shared
             break
         topology_match = selected_uuids is not None
+        topology_failure_message = (
+            "The selected GPU count requires every GPU to be on one NUMA node"
+            if numa_blocked and bool(rule.get("require_same_numa"))
+            else "No qualified same-host GPU topology is available"
+        )
         _check(
             rule_checks,
             "gpu_topology",
@@ -387,14 +414,14 @@ def evaluate_template_qualification(
             (
                 "Selected GPU topology is qualified for this workload"
                 if topology_match
-                else "No qualified same-host GPU topology is available"
+                else topology_failure_message
             ),
         )
         if not topology_match:
             failures.append(
                 (
                     "GPU_TOPOLOGY_UNQUALIFIED",
-                    "No available combination matches the qualified GPU topology.",
+                    topology_failure_message,
                     {"rule": rule, "checks": rule_checks},
                 )
             )
@@ -498,6 +525,8 @@ def evaluate_template_qualification(
             "sbom_required": bool(rule.get("sbom_required")),
             "allow_shared_pcie": bool(rule.get("allow_shared_pcie")),
             "allow_shared_iommu": bool(rule.get("allow_shared_iommu")),
+            "require_same_numa": bool(rule.get("require_same_numa")),
+            "selected_numa_node": selected_numa_node,
             "validated_at": rule.get("validated_at"),
             "updated_at": rule.get("updated_at"),
             "evidence": rule.get("evidence") or {},
