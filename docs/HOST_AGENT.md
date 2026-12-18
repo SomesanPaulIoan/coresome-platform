@@ -2,7 +2,7 @@
 
 ## Phase 2A protocol and egress
 
-The Phase 2B.2 source agent is version `0.2.10`. The Phase 2A protocol
+The Phase 2B.2 source agent is version `0.2.11`. The Phase 2A protocol
 introduced a unique nonce and UTC timestamp on every authenticated POST so the
 controller can reject stale or repeated requests.
 `scripts/phase2a/rotate-agent-certificate.py` rotates the client

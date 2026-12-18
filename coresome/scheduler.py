@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import math
+import re
 import secrets
 import sqlite3
 import time
@@ -19,7 +20,10 @@ from .common import (
 )
 from .database import Database
 from .state_machine import add_event, transition_gpu
-from .template_qualification import version_in_range
+from .template_qualification import (
+    registry_digest_from_reference,
+    version_in_range,
+)
 
 
 class SchedulingError(RuntimeError):
@@ -134,6 +138,34 @@ class Scheduler:
                 raise SchedulingError(
                     "template qualification GPU count does not match request"
                 )
+            if str(qualification.get("image") or "") != image:
+                raise SchedulingError(
+                    "template qualification image does not match request"
+                )
+            if qualification.get("signature_required"):
+                registry_digest = registry_digest_from_reference(image)
+                if registry_digest is None:
+                    raise SchedulingError(
+                        "signature-qualified templates require an immutable registry digest"
+                    )
+                if (
+                    str(qualification.get("registry_digest") or "")
+                    != registry_digest
+                ):
+                    raise SchedulingError(
+                        "template qualification registry digest does not match request"
+                    )
+                expected_id = str(
+                    qualification.get("image_digest") or ""
+                )
+                if not re.fullmatch(r"sha256:[0-9a-f]{64}", expected_id):
+                    raise SchedulingError(
+                        "signature-qualified template lacks its expected local image ID"
+                    )
+                if not qualification.get("sbom_required"):
+                    raise SchedulingError(
+                        "signature-qualified templates must require SBOM verification"
+                    )
         return {
             "owner": str(payload.get("owner") or "internal"),
             "name": name,

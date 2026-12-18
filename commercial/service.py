@@ -1499,6 +1499,7 @@ class CommercialService:
                     "runtime_profile": row["runtime_profile"],
                     "template_version": row["template_version"],
                     "cuda_version": row["cuda_version"],
+                    "registry_digest": row["registry_digest"],
                     "catalog_tier": row["catalog_tier"],
                     "capabilities": template["capabilities"],
                     "qualification": row["qualification"],
@@ -1529,6 +1530,9 @@ class CommercialService:
                             "image_digest_qualified": bool(
                                 decision.details.get("image_digest")
                             ),
+                            "registry_digest": decision.details.get(
+                                "registry_digest"
+                            ),
                             "topology": decision.details.get(
                                 "shared_topology", []
                             ),
@@ -1548,10 +1552,20 @@ class CommercialService:
                         and qualified
                     ),
                     "commercial_supply_chain_qualified": False,
+                    "signed_internal_image": (
+                        row["supply_chain_state"] == "signed-internal"
+                    ),
                     "internal_supply_chain_note": (
-                        "Trusted-internal image qualification only. Digest-only "
-                        "registry publication, signature enforcement, SBOM, and "
-                        "vulnerability gates remain launch blockers."
+                        "Signed internal registry image with enforced SBOM "
+                        "attestation; production commercial qualification "
+                        "remains a launch blocker."
+                        if row["supply_chain_state"] == "signed-internal"
+                        else (
+                            "Trusted-internal legacy image only. Digest-only "
+                            "registry publication, signature enforcement, SBOM, "
+                            "and vulnerability gates are not active for this "
+                            "image."
+                        )
                     ),
                 }
             )
@@ -4296,7 +4310,12 @@ class CommercialService:
                         ],
                         "cuda_version": scope["cuda_version"],
                         "template_version": scope["template_version"],
+                        "registry_digest": scope["registry_digest"],
                         "image_digest": scope["image_digest"],
+                        "signature_required": bool(
+                            scope["signature_required"]
+                        ),
+                        "sbom_required": bool(scope["sbom_required"]),
                         "qualification_state": scope[
                             "qualification_state"
                         ],
@@ -4493,6 +4512,8 @@ class CommercialService:
                     "template_version": row["template_version"],
                     "cuda_version": row["cuda_version"],
                     "image_digest": row["image_digest"],
+                    "supply_chain_state": row["supply_chain_state"],
+                    "registry_digest": row["registry_digest"],
                     "min_gpu_count": row["min_gpu_count"],
                     "max_gpu_count": row["max_gpu_count"],
                     "qualification_note": row["qualification_note"],

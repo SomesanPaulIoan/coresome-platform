@@ -117,7 +117,7 @@ No public product is enabled and the launch blocker remains. See
   events, backup/monitor status, and launch blockers;
 - isolated `coresome-commercial` service, database, user, systemd sandbox,
   loopback listener, and narrow controller token;
-- agent `0.2.10` with profile `v3`, authenticated SSH session readiness,
+- agent `0.2.11` with profile `v3`, authenticated SSH session readiness,
   deployment host-key fingerprints, qualification-contract validation, and
   cross-checked GPU telemetry;
 - repeatable live browser suite covering single-GPU, four-GPU,

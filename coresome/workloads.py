@@ -24,7 +24,10 @@ from .network_policy import (
 )
 from .state import AgentState
 from .storage import LocalEncryptedStorage, StorageError
-from .template_qualification import version_in_range
+from .template_qualification import (
+    registry_digest_from_reference,
+    version_in_range,
+)
 
 
 class WorkloadError(RuntimeError):
@@ -190,8 +193,9 @@ class InstancesManager:
         *,
         timeout: float = 60,
         check: bool = True,
+        env: dict[str, str] | None = None,
     ):
-        result = run(args, timeout=timeout)
+        result = run(args, timeout=timeout, env=env)
         if check and result.returncode != 0:
             raise WorkloadError(
                 f"command failed ({result.returncode}): "
@@ -200,9 +204,15 @@ class InstancesManager:
             )
         return result
 
-    def _docker(self, *args: str, timeout: float = 60, check: bool = True):
+    def _docker(
+        self,
+        *args: str,
+        timeout: float = 60,
+        check: bool = True,
+        env: dict[str, str] | None = None,
+    ):
         return self._cmd(
-            [self.docker, *args], timeout=timeout, check=check
+            [self.docker, *args], timeout=timeout, check=check, env=env
         )
 
     def _miner_container(self, gpu_uuid: str) -> str:
@@ -336,15 +346,42 @@ class InstancesManager:
         contract: dict[str, Any] | None,
         gpu_uuids: list[str],
         image_id: str,
+        image_reference: str | None = None,
     ) -> None:
         """Recheck the scheduler's accepted qualification on real host state."""
         if not contract:
             return
+        if (
+            image_reference is not None
+            and str(contract.get("image") or "") != image_reference
+        ):
+            raise WorkloadError(
+                "container image reference differs from the qualified template"
+            )
         expected_digest = contract.get("image_digest")
         if expected_digest and image_id != expected_digest:
             raise WorkloadError(
                 "resolved image ID differs from the qualified immutable digest"
             )
+        if contract.get("signature_required"):
+            reference_digest = registry_digest_from_reference(
+                contract.get("image")
+            )
+            if (
+                reference_digest is None
+                or str(contract.get("registry_digest") or "")
+                != reference_digest
+                or not expected_digest
+                or not IMAGE_ID_RE.fullmatch(str(expected_digest))
+            ):
+                raise WorkloadError(
+                    "signed template qualification has an invalid registry "
+                    "or local image digest"
+                )
+            if not contract.get("sbom_required"):
+                raise WorkloadError(
+                    "signed template qualification does not require SBOM verification"
+                )
         if int(contract.get("gpu_count") or 0) != len(gpu_uuids):
             raise WorkloadError(
                 "qualified GPU count differs from the allocated GPU set"
@@ -851,8 +888,17 @@ class InstancesManager:
         )
         return args
 
-    def _verify_signed_image(self, image: str) -> dict[str, Any]:
-        if not self.config.get("image_signature_required", False):
+    def _verify_signed_image(
+        self,
+        image: str,
+        *,
+        required: bool = False,
+        sbom_required: bool = False,
+    ) -> dict[str, Any]:
+        require_signature = bool(
+            required or self.config.get("image_signature_required", False)
+        )
+        if not require_signature:
             return {"required": False}
         if not SIGNED_IMAGE_RE.fullmatch(image):
             raise WorkloadError(
@@ -914,7 +960,9 @@ class InstancesManager:
                 + redact(verify.stderr, 1000)
             )
         sbom_verified = False
-        if self.config.get("image_sbom_required", False):
+        if sbom_required or self.config.get(
+            "image_sbom_required", False
+        ):
             attestation = run(
                 [
                     str(cosign),
@@ -939,6 +987,29 @@ class InstancesManager:
             "required": True,
             "signature_verified": True,
             "sbom_verified": sbom_verified,
+        }
+
+    def _registry_client_environment(self) -> dict[str, str]:
+        docker_config = Path(
+            self.config.get(
+                "registry_docker_config",
+                "/etc/coresome-agent/registry-config/config.json",
+            )
+        )
+        registry_ca = Path(
+            self.config.get(
+                "registry_ca_file",
+                "/etc/coresome-agent/registry-ca.crt",
+            )
+        )
+        if not docker_config.is_file() or not registry_ca.is_file():
+            raise WorkloadError(
+                "private registry client credentials or CA are unavailable"
+            )
+        return {
+            **os.environ,
+            "DOCKER_CONFIG": str(docker_config.parent),
+            "SSL_CERT_FILE": str(registry_ca),
         }
 
     def _verify_runtime_ssh_profile(self, spec: dict[str, Any]) -> None:
@@ -1306,7 +1377,18 @@ class InstancesManager:
 
         before_containers, before_limits = self._unaffected_snapshot(gpu_uuids)
         self._ensure_network()
-        image_verification = self._verify_signed_image(payload["image"])
+        template_qualification = payload.get("template_qualification") or {}
+        signature_required = bool(
+            template_qualification.get("signature_required", False)
+        )
+        sbom_required = bool(
+            template_qualification.get("sbom_required", False)
+        )
+        image_verification = self._verify_signed_image(
+            payload["image"],
+            required=signature_required,
+            sbom_required=sbom_required,
+        )
 
         image_started = time.monotonic()
         cached = (
@@ -1320,6 +1402,11 @@ class InstancesManager:
                 "pull",
                 payload["image"],
                 timeout=float(self.config.get("image_pull_timeout_s", 1800)),
+                env=(
+                    self._registry_client_environment()
+                    if image_verification.get("required")
+                    else None
+                ),
             )
         image_id = self._docker(
             "image",
@@ -1331,9 +1418,11 @@ class InstancesManager:
         ).stdout.strip()
         if not IMAGE_ID_RE.fullmatch(image_id):
             raise WorkloadError("cached image did not resolve to a SHA-256 ID")
-        template_qualification = payload.get("template_qualification") or {}
         self._validate_template_qualification(
-            template_qualification, gpu_uuids, image_id
+            template_qualification,
+            gpu_uuids,
+            image_id,
+            payload["image"],
         )
         image_time = time.monotonic() - image_started
 
@@ -1548,6 +1637,7 @@ class InstancesManager:
                 provision_spec.get("template_qualification"),
                 list(record["gpu_uuids"]),
                 str(inspect.get("Image") or ""),
+                str(provision_spec.get("image") or ""),
             )
         port = int(record["ssh_port"])
         ssh_ready = self._wait_ssh(port)

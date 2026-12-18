@@ -9,6 +9,11 @@ from typing import Any, Iterable
 
 
 _VERSION_RE = re.compile(r"^(\d+)(?:\.(\d+))?(?:\.(\d+))?(?:[-.+].*)?$")
+_SIGNED_REGISTRY_IMAGE_RE = re.compile(
+    r"^[A-Za-z0-9][A-Za-z0-9._:-]*(?:/[A-Za-z0-9._:-]+)+"
+    r"@(sha256:[0-9a-f]{64})$"
+)
+_LOCAL_IMAGE_ID_RE = re.compile(r"^sha256:[0-9a-f]{64}$")
 
 
 def version_tuple(value: object) -> tuple[int, int, int] | None:
@@ -33,6 +38,12 @@ def version_in_range(
     )
 
 
+def registry_digest_from_reference(image: object) -> str | None:
+    """Return the manifest digest from an immutable registry reference."""
+    match = _SIGNED_REGISTRY_IMAGE_RE.fullmatch(str(image or ""))
+    return match.group(1) if match else None
+
+
 @dataclass(frozen=True)
 class TemplateQualificationDecision:
     qualified: bool
@@ -52,7 +63,16 @@ class TemplateQualificationDecision:
             "template_version": template.get("template_version"),
             "cuda_version": template.get("cuda_version"),
             "image": template.get("image"),
+            # Docker resolves an immutable registry reference to its local
+            # config image ID. Keep the signed manifest digest distinct.
+            "registry_digest": self.details.get("registry_digest"),
             "image_digest": self.details.get("image_digest"),
+            "signature_required": bool(
+                self.details.get("signature_required")
+            ),
+            "sbom_required": bool(
+                self.details.get("sbom_required")
+            ),
             "gpu_model": self.details.get("gpu_model"),
             "gpu_count": self.details.get("gpu_count"),
             "driver_min": self.details.get("driver_min"),
@@ -260,22 +280,36 @@ def evaluate_template_qualification(
 
         expected_digest = rule.get("image_digest")
         actual_digest = template.get("image_digest")
-        image_match = (
-            str(expected_digest) == str(actual_digest)
-            if expected_digest
-            else True
-        )
+        signature_required = bool(rule.get("signature_required"))
+        if signature_required:
+            # Docker's containerd image store reports the manifest/index
+            # digest as .Id, while classic overlay2 reports the config digest.
+            # Both are exact local identities for the same registry manifest,
+            # so the expected .Id is recorded per host in the rule.
+            image_match = bool(
+                _LOCAL_IMAGE_ID_RE.fullmatch(str(expected_digest or ""))
+            )
+        else:
+            image_match = (
+                str(expected_digest) == str(actual_digest)
+                if expected_digest
+                else True
+            )
         _check(
             rule_checks,
             "image_identity",
             image_match,
             (
-                "Immutable image identity matches the qualification"
-                if image_match and expected_digest
+                "Host-local image identity is recorded for the signed registry manifest"
+                if image_match and signature_required
                 else (
-                    "Internal qualification uses the pinned local image ID"
-                    if image_match
-                    else "Image digest differs from the qualified image"
+                    "Immutable image identity matches the qualification"
+                    if image_match and expected_digest
+                    else (
+                        "Internal qualification uses the pinned local image ID"
+                        if image_match
+                        else "Image digest differs from the qualified image"
+                    )
                 )
             ),
         )
@@ -284,6 +318,44 @@ def evaluate_template_qualification(
                 (
                     "IMAGE_VERSION_MISMATCH",
                     "The image changed after qualification and must be retested.",
+                    {"rule": rule, "checks": rule_checks},
+                )
+            )
+            continue
+
+        registry_digest = registry_digest_from_reference(template.get("image"))
+        expected_registry_digest = rule.get("registry_digest")
+        recorded_registry_digest = template.get("registry_digest")
+        supply_chain_match = True
+        if signature_required:
+            supply_chain_match = bool(
+                registry_digest
+                and expected_registry_digest
+                and recorded_registry_digest
+                and str(expected_registry_digest) == registry_digest
+                and str(recorded_registry_digest) == registry_digest
+                and _LOCAL_IMAGE_ID_RE.fullmatch(str(expected_digest or ""))
+                and bool(rule.get("sbom_required"))
+            )
+        _check(
+            rule_checks,
+            "signed_image_identity",
+            supply_chain_match,
+            (
+                "Signed registry manifest and local image ID match the qualification"
+                if supply_chain_match
+                else (
+                    "Legacy internal qualification does not enforce a registry manifest"
+                    if not signature_required
+                    else "Signed registry digest, local image ID, or SBOM contract does not match"
+                )
+            ),
+        )
+        if not supply_chain_match:
+            failures.append(
+                (
+                    "IMAGE_IDENTITY_MISMATCH",
+                    "The signed image identity changed after qualification and must be retested.",
                     {"rule": rule, "checks": rule_checks},
                 )
             )
@@ -415,6 +487,15 @@ def evaluate_template_qualification(
             "cuda_version": rule["cuda_version"],
             "template_version": rule["template_version"],
             "image_digest": expected_digest,
+            "registry_digest": (
+                registry_digest
+                if signature_required
+                else expected_registry_digest
+            ),
+            "signature_required": bool(
+                rule.get("signature_required")
+            ),
+            "sbom_required": bool(rule.get("sbom_required")),
             "allow_shared_pcie": bool(rule.get("allow_shared_pcie")),
             "allow_shared_iommu": bool(rule.get("allow_shared_iommu")),
             "validated_at": rule.get("validated_at"),

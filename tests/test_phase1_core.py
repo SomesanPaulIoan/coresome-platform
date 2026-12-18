@@ -387,6 +387,7 @@ class SchedulerAndLifecycleTests(unittest.TestCase):
             "template_id": "pytorch-cuda",
             "template_version": "phase1",
             "cuda_version": "12.8",
+            "image": "coresome/pytorch-cuda:phase2b2",
             "gpu_model": "Test GPU",
             "gpu_count": 1,
             "driver_min": "580.0.0",
@@ -443,6 +444,56 @@ class SchedulerAndLifecycleTests(unittest.TestCase):
         finally:
             connection.close()
         self.assertEqual(after, before)
+
+        signed_invalid = {
+            **request,
+            "name": "signed-tag-invalid",
+            "idempotency_key": "signed-tag-invalid",
+            "template_qualification": {
+                **contract,
+                "signature_required": True,
+                "sbom_required": True,
+                "image_digest": "sha256:" + "a" * 64,
+            },
+        }
+        with self.assertRaisesRegex(
+            SchedulingError, "immutable registry digest"
+        ):
+            self.fixture.core.scheduler.create_instance(signed_invalid)
+
+        registry_digest = "sha256:" + "b" * 64
+        local_image_id = "sha256:" + "c" * 64
+        signed_image = (
+            "100.106.202.56:9500/coresome/pytorch-cuda@" + registry_digest
+        )
+        signed_request = {
+            **request,
+            "name": "signed-digest-valid",
+            "idempotency_key": "signed-digest-valid",
+            "image": signed_image,
+            "template_qualification": {
+                **contract,
+                "image": signed_image,
+                "registry_digest": registry_digest,
+                "image_digest": local_image_id,
+                "signature_required": True,
+                "sbom_required": True,
+            },
+        }
+        self.fixture.core.scheduler.create_instance(signed_request)
+        signed_wrong_registry = {
+            **signed_request,
+            "name": "signed-wrong-registry",
+            "idempotency_key": "signed-wrong-registry",
+            "template_qualification": {
+                **signed_request["template_qualification"],
+                "registry_digest": "sha256:" + "e" * 64,
+            },
+        }
+        with self.assertRaisesRegex(
+            SchedulingError, "registry digest does not match"
+        ):
+            self.fixture.core.scheduler.create_instance(signed_wrong_registry)
 
     def test_standard_package_policy_update_recomputes_rentable_capacity(self) -> None:
         self.fixture.add_host("rig-policy", "efef1111", 6)
@@ -1132,12 +1183,133 @@ class StaticIndependenceTests(unittest.TestCase):
                 manager._verify_signed_image(
                     "coresome/cuda-ubuntu:phase1"
                 )
+            manager.config["image_signature_required"] = False
+            with self.assertRaisesRegex(WorkloadError, "immutable digest"):
+                manager._verify_signed_image(
+                    "coresome/cuda-ubuntu:phase1",
+                    required=True,
+                    sbom_required=True,
+                )
             with self.assertRaisesRegex(WorkloadError, "dependency"):
                 manager._verify_signed_image(
-                    "100.106.202.56:9500/coresome/test@sha256:" + "d" * 64
+                    "100.106.202.56:9500/coresome/test@sha256:" + "d" * 64,
+                    required=True,
+                    sbom_required=True,
                 )
         finally:
             fixture.close()
+
+    def test_signed_contract_keeps_registry_and_local_ids_distinct(self) -> None:
+        from coresome.state import AgentState
+        from coresome.template_qualification import (
+            evaluate_template_qualification,
+        )
+        from coresome.workloads import InstancesManager, WorkloadError
+
+        registry_digest = "sha256:" + "b" * 64
+        local_image_id = "sha256:" + "c" * 64
+        image = "100.106.202.56:9500/coresome/pytorch-cuda@" + registry_digest
+        template = {
+            "id": "pytorch-cuda",
+            "active": True,
+            "qualification": "internal-qualified",
+            "template_version": "phase2b2",
+            "cuda_version": "12.8",
+            "image": image,
+            "registry_digest": registry_digest,
+            "image_digest": None,
+            "supply_chain_state": "signed-internal",
+        }
+        rule = {
+            "id": "qual-signed",
+            "active": True,
+            "host_id": "rig-test",
+            "gpu_model": "Test GPU",
+            "min_gpu_count": 1,
+            "max_gpu_count": 1,
+            "driver_min": "580.0.0",
+            "driver_max_exclusive": "581.0.0",
+            "cuda_version": "12.8",
+            "template_version": "phase2b2",
+            "registry_digest": registry_digest,
+            "image_digest": local_image_id,
+            "signature_required": 1,
+            "sbom_required": 1,
+            "allow_shared_pcie": 1,
+            "allow_shared_iommu": 1,
+            "min_vcpus": 8,
+            "min_memory_mb": 16384,
+            "min_storage_bytes": 20 * 1024**3,
+            "qualification_state": "internal-qualified",
+        }
+        decision = evaluate_template_qualification(
+            template=template,
+            rules=[rule],
+            host={"host_id": "rig-test", "status": "ONLINE"},
+            eligible_gpus=[
+                {
+                    "uuid": "GPU-test",
+                    "model": "Test GPU",
+                    "driver_version": "580.178.04",
+                    "topology": {},
+                }
+            ],
+            gpu_model="Test GPU",
+            gpu_count=1,
+            capacity={"available_rentable_gpu_uuids": ["GPU-test"]},
+            vcpus=8,
+            memory_mb=16384,
+            storage_bytes=20 * 1024**3,
+        )
+        self.assertTrue(decision.qualified)
+        contract = decision.contract(template)
+        self.assertEqual(contract["registry_digest"], registry_digest)
+        self.assertEqual(contract["image_digest"], local_image_id)
+        self.assertTrue(contract["signature_required"])
+        self.assertTrue(contract["sbom_required"])
+
+        wrong_registry = {**rule, "registry_digest": "sha256:" + "d" * 64}
+        self.assertFalse(
+            evaluate_template_qualification(
+                template=template,
+                rules=[wrong_registry],
+                host={"host_id": "rig-test", "status": "ONLINE"},
+                eligible_gpus=[
+                    {
+                        "uuid": "GPU-test",
+                        "model": "Test GPU",
+                        "driver_version": "580.178.04",
+                        "topology": {},
+                    }
+                ],
+                gpu_model="Test GPU",
+                gpu_count=1,
+                capacity={"available_rentable_gpu_uuids": ["GPU-test"]},
+                vcpus=8,
+                memory_mb=16384,
+                storage_bytes=20 * 1024**3,
+            ).qualified
+        )
+
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            manager = InstancesManager(
+                {"instances_dir": str(root / "instances")},
+                AgentState(root / "agent-state.json"),
+            )
+            with self.assertRaisesRegex(
+                WorkloadError, "invalid registry or local image digest"
+            ):
+                manager._validate_template_qualification(
+                    {
+                        **contract,
+                        "gpu_count": 0,
+                        "registry_digest": "sha256:" + "d" * 64,
+                    },
+                    [],
+                    local_image_id,
+                    image,
+                )
 
     def test_ssh_environment_preserves_literal_percent_values(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:

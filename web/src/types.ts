@@ -202,6 +202,7 @@ export type Template = {
   runtime_profile: string;
   template_version: string;
   cuda_version: string | null;
+  registry_digest: string | null;
   catalog_tier: "experimental" | "internal" | "production";
   capabilities: string[];
   qualification: "internal-qualified" | "pending";
@@ -222,11 +223,13 @@ export type Template = {
     cuda_version: string | null;
     template_version: string | null;
     image_digest_qualified: boolean;
+    registry_digest: string | null;
     topology: Array<{ kind: string; value: string }>;
   } | null;
   available_for_internal_testing: boolean;
   deployable_for_current_account: boolean;
   commercial_supply_chain_qualified: boolean;
+  signed_internal_image: boolean;
   internal_supply_chain_note: string;
 };
 
@@ -534,13 +537,18 @@ export type AdminOverview = {
       driver_max_exclusive: string;
       cuda_version: string;
       template_version: string;
+      registry_digest: string | null;
       image_digest: string | null;
+      signature_required: boolean;
+      sbom_required: boolean;
       qualification_state: string;
       evidence: Record<string, unknown>;
     }>;
     template_version: string;
     cuda_version: string | null;
+    registry_digest: string | null;
     image_digest: string | null;
+    supply_chain_state: string;
     min_gpu_count: number;
     max_gpu_count: number;
     qualification_note: string;
