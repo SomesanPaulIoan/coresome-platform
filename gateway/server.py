@@ -658,6 +658,9 @@ class Handler(BaseHTTPRequestHandler):
             if self.role == "workspace" and path.startswith("/w/"):
                 self._handle_workspace_write(method, path)
                 return
+            if self.role == "jupyter" and path.startswith("/workspace/"):
+                self._handle_jupyter(urllib.parse.urlsplit(self.path))
+                return
             raise ServiceClientError(404, "Resource not found")
         except ServiceClientError as error:
             self.send_error_json(error.status, "REQUEST_DENIED", str(error))

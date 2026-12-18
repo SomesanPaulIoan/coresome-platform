@@ -123,7 +123,7 @@ class SshLease:
                 "-tt",
                 f"root@{self.endpoint.ssh_host}",
             ]
-        if self.master_alive():
+        if self.tool != "jupyter" and self.master_alive():
             return [
                 "/usr/bin/ssh",
                 "-S",
@@ -277,7 +277,8 @@ class LeaseManager:
             control_socket=socket_path,
             socks5_proxy=self.socks5_proxy,
         )
-        self._start_master(lease)
+        if lease.tool != "jupyter":
+            self._start_master(lease)
         with self._lock:
             previous = self._leases.get(browser_session_id)
             if previous is not None:

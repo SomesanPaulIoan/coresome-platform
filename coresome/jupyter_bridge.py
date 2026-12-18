@@ -133,7 +133,7 @@ def _proxy(sock: socket.socket) -> None:
     stdin_open = True
     upstream_open = True
     stdout_open = True
-    while stdin_open or upstream_open:
+    while stdin_open or upstream_open or pending_in or pending_out:
         stdin_mask = (
             selectors.EVENT_READ
             if stdin_open and len(pending_in) < 262_144

@@ -472,6 +472,21 @@ class GatewayConfigTests(unittest.TestCase):
             lease.command_argv()[-1],
             "/usr/bin/python3 -I /run/coresome/workspace_bridge.py serve",
         )
+        jupyter = SshLease(
+            browser_session_id="test-jupyter",
+            tool="jupyter",
+            endpoint=lease.endpoint,
+            directory=lease.directory,
+            private_key_path=lease.private_key_path,
+            known_hosts_path=lease.known_hosts_path,
+            control_socket=lease.control_socket,
+            socks5_proxy="127.0.0.1:11055",
+        )
+        self.assertEqual(
+            jupyter.command_argv()[-1],
+            "/usr/bin/python3 -I /run/coresome/jupyter_bridge.py",
+        )
+        self.assertNotIn("-S", jupyter.command_argv())
 
     def test_jupyter_requires_a_distinct_hostname_origin(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
