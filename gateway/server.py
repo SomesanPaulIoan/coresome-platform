@@ -1879,12 +1879,13 @@ class Handler(BaseHTTPRequestHandler):
             lease.command_argv(),
             stdin=subprocess.PIPE,
             stdout=subprocess.PIPE,
-            stderr=subprocess.DEVNULL,
+            stderr=subprocess.PIPE,
             close_fds=True,
             env=ssh_environment(),
         )
         assert process.stdin is not None
         assert process.stdout is not None
+        assert process.stderr is not None
         closer = {"process": process, "socket": self.connection}
         jupyter_connected = False
 
@@ -1927,6 +1928,10 @@ class Handler(BaseHTTPRequestHandler):
             first_line = bytes(response_header).split(b"\r\n", 1)[0]
             parts = first_line.decode("latin-1").split(" ", 2)
             if len(parts) < 2 or parts[1] != "101":
+                LOG.warning(
+                    "Jupyter WebSocket handshake rejected status=%s",
+                    parts[1] if len(parts) > 1 else "invalid",
+                )
                 self.connection.sendall(bytes(response_header))
                 return
             cleaned = self._clean_upgrade_response(

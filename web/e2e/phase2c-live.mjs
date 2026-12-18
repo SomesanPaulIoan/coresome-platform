@@ -800,7 +800,8 @@ try {
               username: "phase2c",
               session: sessionId,
               msg_type: "execute_request",
-              version: "5.3"
+              version: "5.3",
+              date: new Date().toISOString()
             },
             parent_header: {},
             metadata: {},
@@ -834,6 +835,16 @@ try {
       socket.onerror = () => {
         clearTimeout(timeout);
         reject(new Error("Jupyter kernel WebSocket failed"));
+      };
+      socket.onclose = (event) => {
+        if (!output) {
+          clearTimeout(timeout);
+          reject(
+            new Error(
+              `Jupyter kernel WebSocket closed before execution: ${event.code} ${event.reason}`
+            )
+          );
+        }
       };
     });
 
