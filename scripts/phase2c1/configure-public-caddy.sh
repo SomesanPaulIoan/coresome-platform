@@ -77,15 +77,6 @@ ${end_marker}
 EOF
 )
 
-timestamp=$(date -u +%Y%m%dT%H%M%SZ)
-backup_dir=/var/backups/coresome-public-ingress/${timestamp}
-install -d -m 0700 /var/backups/coresome-public-ingress "${backup_dir}"
-cp -a "${caddyfile}" "${backup_dir}/Caddyfile"
-sha256sum "${caddyfile}" | awk '{print $1}' > "${backup_dir}/Caddyfile.sha256"
-docker inspect --format 'id={{.Id}} started_at={{.State.StartedAt}}' \
-  "${caddy_container}" > "${backup_dir}/container-state.txt"
-docker ps -q | sort > "${backup_dir}/docker-ids-before.txt"
-
 initial_zecela=$(curl -sS -o /dev/null --max-time 15 \
   -w '%{http_code}' https://zecelaexamene.ro/ || true)
 [[ ${initial_zecela} == 200 ]] || {
@@ -106,9 +97,18 @@ if grep -Fq "${start_marker}" "${caddyfile}"; then
   fi
   docker exec "${caddy_container}" \
     caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
-  printf 'PUBLIC_CADDY_ALREADY_CONFIGURED backup=%s\n' "${backup_dir}"
+  printf 'PUBLIC_CADDY_ALREADY_CONFIGURED\n'
   exit 0
 fi
+
+timestamp=$(date -u +%Y%m%dT%H%M%SZ)
+backup_dir=/var/backups/coresome-public-ingress/${timestamp}
+install -d -m 0700 /var/backups/coresome-public-ingress "${backup_dir}"
+cp -a "${caddyfile}" "${backup_dir}/Caddyfile"
+sha256sum "${caddyfile}" | awk '{print $1}' > "${backup_dir}/Caddyfile.sha256"
+docker inspect --format 'id={{.Id}} started_at={{.State.StartedAt}}' \
+  "${caddy_container}" > "${backup_dir}/container-state.txt"
+docker ps -q | sort > "${backup_dir}/docker-ids-before.txt"
 
 cp "${caddyfile}" "${temporary}/Caddyfile.original"
 python3 - "${temporary}/Caddyfile.original" "${temporary}/Caddyfile.candidate" \
@@ -179,8 +179,16 @@ diff -u "${backup_dir}/docker-ids-before.txt" \
 wait_https() {
   local url=$1
   local label=$2
+  local resolve=${3:-}
   for _ in $(seq 1 90); do
-    if curl -fsS --max-time 10 --noproxy '*' "${url}" >/dev/null 2>&1; then
+    if [[ -n ${resolve} ]]; then
+      if curl -fsS --max-time 10 --noproxy '*' \
+        --resolve "${resolve}" "${url}" >/dev/null 2>&1; then
+        printf '%s_READY url=%s\n' "${label}" "${url}"
+        return 0
+      fi
+    elif curl -fsS --max-time 10 --noproxy '*' \
+      "${url}" >/dev/null 2>&1; then
       printf '%s_READY url=%s\n' "${label}" "${url}"
       return 0
     fi
@@ -192,8 +200,10 @@ wait_https() {
 
 wait_https https://zecelaexamene.ro/ ZECELA
 wait_https "https://${public_ipv4}:8443/healthz" CORESOME_PUBLIC_IPV4
-wait_https "https://${public_jupyter_host}:${public_jupyter_port}/healthz" \
-  CORESOME_PUBLIC_JUPYTER
+wait_https \
+  "https://${public_jupyter_host}:${public_jupyter_port}/healthz" \
+  CORESOME_PUBLIC_JUPYTER \
+  "${public_jupyter_host}:${public_jupyter_port}:${public_ipv4}"
 
 python3 - "${public_ipv4}" "${public_jupyter_host}" \
   "${public_jupyter_port}" <<'PY'
@@ -205,14 +215,17 @@ public_ip = sys.argv[1]
 jupyter_host = sys.argv[2]
 jupyter_port = int(sys.argv[3])
 context = ssl.create_default_context()
-for host, port in ((public_ip, 8443), (jupyter_host, jupyter_port)):
-    with socket.create_connection((host, port), timeout=10) as raw:
+for host, address, port in (
+    (public_ip, public_ip, 8443),
+    (jupyter_host, public_ip, jupyter_port),
+):
+    with socket.create_connection((address, port), timeout=10) as raw:
         with context.wrap_socket(raw, server_hostname=host) as tls:
             certificate = tls.getpeercert()
             if not certificate:
                 raise SystemExit(f"missing certificate for {host}")
             print(
-                f"PUBLIC_TLS_VERIFIED host={host} port={port} "
+                f"PUBLIC_TLS_VERIFIED host={host} connect={address} port={port} "
                 f"not_after={certificate['notAfter']}"
             )
 PY

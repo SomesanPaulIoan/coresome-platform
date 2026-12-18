@@ -14,9 +14,19 @@ caddy_container=zle-prod-caddy-1
 caddyfile=/root/zecelaexamene-app/Caddyfile
 backup_dir=${1:-}
 if [[ -z ${backup_dir} ]]; then
-  backup_dir=$(find /var/backups/coresome-public-ingress \
-    -mindepth 1 -maxdepth 1 -type d -printf '%T@ %p\n' 2>/dev/null \
-    | sort -nr | head -n 1 | cut -d' ' -f2-)
+  backup_dir=$(
+    find /var/backups/coresome-public-ingress \
+      -mindepth 1 -maxdepth 1 -type d -printf '%T@ %p\n' 2>/dev/null \
+      | sort -nr \
+      | while read -r _ candidate; do
+          if [[ -f ${candidate}/Caddyfile ]] &&
+             ! grep -Fq '# BEGIN CORESOME PUBLIC INGRESS' \
+               "${candidate}/Caddyfile"; then
+            printf '%s\n' "${candidate}"
+            break
+          fi
+        done
+  )
 fi
 [[ -n ${backup_dir} && -s ${backup_dir}/Caddyfile ]] || {
   echo "a Caddy backup directory is required" >&2

@@ -155,7 +155,15 @@ systemctl start coresome-gateway.service
 systemctl is-active --quiet coresome-commercial.service
 systemctl is-active --quiet coresome-gateway.service
 
-curl -fsS --max-time 10 http://127.0.0.3:29480/healthz >/dev/null
+commercial_ready=false
+for _ in $(seq 1 30); do
+  if curl -fsS --max-time 5 http://127.0.0.3:29480/healthz >/dev/null 2>&1; then
+    commercial_ready=true
+    break
+  fi
+  sleep 1
+done
+[[ ${commercial_ready} == true ]]
 tailscale_dns=$(python3 - <<'PY'
 import json
 from pathlib import Path
@@ -164,14 +172,22 @@ config = json.loads(Path("/etc/coresome-gateway/config.json").read_text())
 print(urlsplit(config["workspace_origin"]).hostname)
 PY
 )
-curl -fsS --max-time 10 \
-  --resolve "${tailscale_dns}:29481:127.0.0.7" \
-  --cacert /etc/ssl/certs/ca-certificates.crt \
-  "https://${tailscale_dns}:29481/healthz" >/dev/null
-curl -fsS --max-time 10 \
-  --resolve "${tailscale_dns}:29482:127.0.0.8" \
-  --cacert /etc/ssl/certs/ca-certificates.crt \
-  "https://${tailscale_dns}:29482/healthz" >/dev/null
+for port_address in 29481:127.0.0.7 29482:127.0.0.8; do
+  port=${port_address%%:*}
+  address=${port_address#*:}
+  ready=false
+  for _ in $(seq 1 30); do
+    if curl -fsS --max-time 5 \
+      --resolve "${tailscale_dns}:${port}:${address}" \
+      --cacert /etc/ssl/certs/ca-certificates.crt \
+      "https://${tailscale_dns}:${port}/healthz" >/dev/null 2>&1; then
+      ready=true
+      break
+    fi
+    sleep 1
+  done
+  [[ ${ready} == true ]]
+done
 
 trap - ERR
 printf 'PUBLIC_CONFIG_READY public_origin=%s jupyter_origin=%s private_origins_preserved=true backup=%s\n' \

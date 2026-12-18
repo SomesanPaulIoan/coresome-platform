@@ -47,11 +47,11 @@ if v4.version != 4 or not v4.is_global:
 if v6.version != 6 or not v6.is_global:
     raise SystemExit("public IPv6 is invalid")
 PY
-ip -4 -o addr show | grep -Fq " ${public_ipv4}/" || {
+ip -4 -o addr show | grep -F " ${public_ipv4}/" >/dev/null || {
   echo "public IPv4 is not assigned to this VPS" >&2
   exit 1
 }
-ip -6 -o addr show | grep -Fq "${public_ipv6}/" || {
+ip -6 -o addr show | grep -F "${public_ipv6}/" >/dev/null || {
   echo "public IPv6 is not assigned to this VPS" >&2
   exit 1
 }
