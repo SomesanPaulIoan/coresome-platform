@@ -250,6 +250,12 @@ An interrupted Qwen2.5-0.5B download left 23,013,855 bytes in the workspace
 cache and resumed to 10 verified files totaling 999,604,126 bytes in 10.796 s.
 HTTPS verification stayed enabled and no token was required.
 
+Storage enforcement was tested live on a 20 GiB encrypted workspace: the
+mounted ext4 filesystem exposed 20,940,668,928 bytes total (about 19.50 GiB
+after filesystem metadata), and a 21 GiB `fallocate` failed with
+`No space left on device`. Termination removed the LUKS mapping, host key and
+workspace.
+
 ### vLLM
 
 The final vLLM image passed single-GPU and TP2/NCCL serving on all four GPU

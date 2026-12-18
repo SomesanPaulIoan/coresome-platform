@@ -89,6 +89,14 @@ completed successfully in 10.796 s, producing 10 verified files totaling
 999,604,126 bytes. HTTPS certificate verification remained enabled and no
 Hugging Face token was used.
 
+### Storage hard cap
+
+A one-GPU allocation with the standard 20 GiB encrypted volume exposed
+20,940,668,928 bytes total filesystem capacity (about 19.50 GiB after ext4
+metadata) and 20,923,781,120 bytes available. A 21 GiB `fallocate` failed with
+`No space left on device`, exit code 1. Termination removed the encrypted
+mapping and workspace directory.
+
 ## vLLM inference
 
 Actual Qwen2.5-0.5B-Instruct serving through the signed vLLM image used a
