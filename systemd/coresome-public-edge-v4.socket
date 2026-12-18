@@ -1,0 +1,12 @@
+[Unit]
+Description=Coresome public HTTPS HTTPS ingress on IPv4
+After=network-online.target
+
+[Socket]
+ListenStream=31.97.46.227:8443
+NoDelay=true
+KeepAlive=true
+Service=coresome-public-proxyd@public-edge-v4.service
+
+[Install]
+WantedBy=sockets.target

@@ -3,11 +3,14 @@ __pycache__/
 .pytest_cache/
 web/node_modules/
 web/dist/
+web/workspace-dist/
 web/test-results/
 web/playwright-report/
 web/*.tsbuildinfo
 web/vite.config.js
 web/vite.config.d.ts
+web/vite.workspace.config.js
+web/vite.workspace.config.d.ts
 screenshots/
 *.log
 .env

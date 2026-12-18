@@ -1,7 +1,7 @@
 {
   "database": "/var/lib/coresome-gateway/gateway.db",
   "migrations_dir": "/opt/coresome-gateway/current/gateway/migrations",
-  "static_dir": "/opt/coresome-gateway/current/web/dist",
+  "static_dir": "/opt/coresome-gateway/current/web/workspace-dist",
   "service_token_file": "/etc/coresome-gateway/inbound-service.token",
   "workspace_bind": "127.0.0.7",
   "workspace_port": 29481,
@@ -11,6 +11,15 @@
   "internal_port": 29483,
   "workspace_origin": "https://TAILSCALE_DNS_NAME:9444",
   "jupyter_origin": "https://TAILSCALE_DNS_NAME:9445",
+  "workspace_origins": [
+    "https://TAILSCALE_DNS_NAME:9444",
+    "https://31.97.46.227:8443"
+  ],
+  "jupyter_origins": [
+    "https://TAILSCALE_DNS_NAME:9445",
+    "https://srv1988733.hstgr.cloud:9445"
+  ],
+  "allow_public_origins": true,
   "commercial_origin": "https://100.119.169.43:8443",
   "tls_cert_file": "/etc/coresome-gateway/tls/access.crt",
   "tls_key_file": "/etc/coresome-gateway/tls/access.key",

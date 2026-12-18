@@ -27,8 +27,10 @@ jupyter_port=${CORESOME_JUPYTER_TAILNET_PORT:-9445}
   echo "invalid release id" >&2; exit 1
 }
 [[ -d ${source_dir}/gateway && -d ${source_dir}/coresome &&
-   -d ${source_dir}/web/dist && -d ${source_dir}/docs ]] || {
-  echo "release source is incomplete (build web/dist first)" >&2; exit 1
+   -d ${source_dir}/web/dist && -d ${source_dir}/web/workspace-dist &&
+   -d ${source_dir}/docs ]] || {
+  echo "release source is incomplete (build both web bundles first)" >&2
+  exit 1
 }
 [[ -x ${tailscale_bin} && -S ${tailscale_socket} ]] || {
   echo "existing Tailscale daemon is unavailable" >&2; exit 1
@@ -74,8 +76,11 @@ cp -a "${source_dir}/gateway" "${release_dir}/gateway"
 cp -a "${source_dir}/coresome" "${release_dir}/coresome"
 cp -a "${source_dir}/docs" "${release_dir}/docs"
 install -d -m 0750 -o root -g "${service_group}" \
-  "${release_dir}/web" "${release_dir}/web/dist"
+  "${release_dir}/web" "${release_dir}/web/dist" \
+  "${release_dir}/web/workspace-dist"
 cp -a "${source_dir}/web/dist/." "${release_dir}/web/dist/"
+cp -a "${source_dir}/web/workspace-dist/." \
+  "${release_dir}/web/workspace-dist/"
 find "${release_dir}" -type d -exec chmod 0750 {} +
 find "${release_dir}" -type f -exec chmod 0640 {} +
 chown -R root:"${service_group}" "${release_dir}"
@@ -174,7 +179,7 @@ if not path.exists():
     config = {
         "database": "/var/lib/coresome-gateway/gateway.db",
         "migrations_dir": "/opt/coresome-gateway/current/gateway/migrations",
-        "static_dir": "/opt/coresome-gateway/current/web/dist",
+        "static_dir": "/opt/coresome-gateway/current/web/workspace-dist",
         "service_token_file": "/etc/coresome-gateway/inbound-service.token",
         "workspace_bind": "127.0.0.7",
         "workspace_port": 29481,

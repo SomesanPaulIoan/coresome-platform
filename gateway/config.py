@@ -17,6 +17,9 @@ DEFAULTS: dict[str, Any] = {
     "workspace_origin": "https://100.119.169.43:9444",
     "jupyter_origin": "https://coresome-jupyter.example.invalid:9445",
     "commercial_origin": "https://100.119.169.43:8443",
+    "workspace_origins": [],
+    "jupyter_origins": [],
+    "allow_public_origins": False,
     "cookie_secure": True,
     "connect_code_ttl_s": 60,
     "workspace_session_max_s": 28_800,
@@ -37,11 +40,54 @@ DEFAULTS: dict[str, Any] = {
 }
 
 
-def _hostname(origin: str) -> str:
+def _origin(origin: str, label: str) -> str:
     parsed = urlsplit(origin)
-    if parsed.scheme != "https" or not parsed.hostname:
-        raise RuntimeError("gateway origins must be absolute HTTPS URLs")
-    return parsed.hostname.casefold()
+    if (
+        parsed.scheme != "https"
+        or not parsed.hostname
+        or parsed.username is not None
+        or parsed.password is not None
+        or parsed.path not in {"", "/"}
+        or parsed.query
+        or parsed.fragment
+    ):
+        raise RuntimeError(
+            f"{label} must be an absolute HTTPS origin without a path"
+        )
+    return f"https://{parsed.netloc}".rstrip("/")
+
+
+def _hostname(origin: str, label: str = "gateway origin") -> str:
+    normalized = _origin(origin, label)
+    return str(urlsplit(normalized).hostname or "").casefold()
+
+
+def _is_private_host(host: str) -> bool:
+    if host.endswith((".ts.net", ".internal", ".local")):
+        return True
+    try:
+        return not ipaddress.ip_address(host).is_global
+    except ValueError:
+        return False
+
+
+def _configured_origins(
+    merged: dict[str, Any],
+    *,
+    base_key: str,
+    list_key: str,
+) -> list[str]:
+    raw = [merged[base_key]]
+    values = merged.get(list_key, [])
+    if not isinstance(values, list):
+        raise RuntimeError(f"{list_key} must be a list of HTTPS origins")
+    raw.extend(values)
+    origins: list[str] = []
+    for item in raw:
+        normalized = _origin(str(item), list_key)
+        if normalized not in origins:
+            origins.append(normalized)
+    return origins
 
 
 def load_config(path: str | Path) -> dict[str, Any]:
@@ -63,32 +109,45 @@ def load_config(path: str | Path) -> dict[str, Any]:
         raise RuntimeError(
             f"gateway config is missing: {', '.join(missing)}"
         )
-    workspace_host = _hostname(str(merged["workspace_origin"]))
+    workspace_origins = _configured_origins(
+        merged,
+        base_key="workspace_origin",
+        list_key="workspace_origins",
+    )
+    jupyter_origins = _configured_origins(
+        merged,
+        base_key="jupyter_origin",
+        list_key="jupyter_origins",
+    )
+    merged["workspace_origins"] = workspace_origins
+    merged["jupyter_origins"] = jupyter_origins
     jupyter_host = _hostname(str(merged["jupyter_origin"]))
-    commercial_host = _hostname(str(merged["commercial_origin"]))
+    commercial_host = _hostname(
+        str(merged["commercial_origin"]), "commercial_origin"
+    )
     if jupyter_host == commercial_host:
         raise RuntimeError(
             "Jupyter origin must use a distinct hostname from the privileged "
             "account dashboard origin"
         )
     if merged.get("private_only", True):
-        for origin_key in (
-            "workspace_origin",
-            "jupyter_origin",
-            "commercial_origin",
-        ):
-            host = _hostname(str(merged[origin_key]))
-            private_name = host.endswith((".ts.net", ".internal", ".local"))
-            try:
-                address = ipaddress.ip_address(host)
-                private_address = not address.is_global
-            except ValueError:
-                private_address = False
-            if not (private_name or private_address):
+        for origin_key in ("workspace_origin", "jupyter_origin", "commercial_origin"):
+            host = _hostname(str(merged[origin_key]), origin_key)
+            if not _is_private_host(host):
                 raise RuntimeError(
                     f"{origin_key} must use a private/Tailscale hostname "
                     "until public launch approval is recorded"
                 )
+        for origin_key in ("workspace_origins", "jupyter_origins"):
+            for origin in merged[origin_key]:
+                host = _hostname(origin, origin_key)
+                if not _is_private_host(host) and not merged.get(
+                    "allow_public_origins", False
+                ):
+                    raise RuntimeError(
+                        f"{origin_key} contains a public origin without "
+                        "allow_public_origins"
+                    )
     for key in ("workspace_bind", "jupyter_bind", "internal_bind"):
         bind = str(merged[key])
         if not bind.startswith("127."):

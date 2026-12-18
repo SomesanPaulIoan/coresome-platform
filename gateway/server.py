@@ -350,6 +350,24 @@ class Handler(BaseHTTPRequestHandler):
             return str(self.config["jupyter_origin"]).rstrip("/")
         return str(self.config["workspace_origin"]).rstrip("/")
 
+    @property
+    def allowed_origins(self) -> set[str]:
+        key = "jupyter_origins" if self.role == "jupyter" else "workspace_origins"
+        values = self.config.get(key) or [self.expected_origin]
+        return {str(value).rstrip("/") for value in values}
+
+    def _request_origin(self) -> str:
+        origin = self.headers.get("Origin", "").rstrip("/")
+        if origin in self.allowed_origins:
+            return origin
+        forwarded = self.headers.get("X-Forwarded-Proto", "").casefold()
+        host = self.headers.get("Host", "")
+        if forwarded in {"http", "https"} and host:
+            candidate = f"{forwarded}://{host}".rstrip("/")
+            if candidate in self.allowed_origins:
+                return candidate
+        return self.expected_origin
+
     def log_message(self, _fmt: str, *_args: object) -> None:
         # Customer file names and Jupyter paths can contain private data.
         LOG.info("gateway %s request", self.command)
@@ -447,7 +465,7 @@ class Handler(BaseHTTPRequestHandler):
         origin = self.headers.get("Origin", "")
         if not origin and not required:
             return
-        if origin.rstrip("/") != self.expected_origin:
+        if origin.rstrip("/") not in self.allowed_origins:
             raise ServiceClientError(
                 403, "Request origin is not allowed"
             )
@@ -612,6 +630,9 @@ class Handler(BaseHTTPRequestHandler):
                 self._serve_gateway_static("connect.js")
                 return
             if self.role == "workspace":
+                if path.startswith("/workspace-ui/"):
+                    self._serve_ui(path.removeprefix("/workspace-ui/"))
+                    return
                 if path.startswith("/assets/"):
                     self._serve_ui(path)
                     return
@@ -881,11 +902,24 @@ class Handler(BaseHTTPRequestHandler):
                 400, "Workspace path identifier is invalid"
             )
         origin_role = "jupyter" if tool == "jupyter" else "workspace"
-        origin = (
+        default_origin = (
             str(self.config["jupyter_origin"])
             if origin_role == "jupyter"
             else str(self.config["workspace_origin"])
         ).rstrip("/")
+        origin = str(body.get("grant_origin") or default_origin).rstrip("/")
+        configured_origins = (
+            self.config.get("jupyter_origins")
+            if origin_role == "jupyter"
+            else self.config.get("workspace_origins")
+        ) or [default_origin]
+        allowed = {
+            str(item).rstrip("/") for item in configured_origins
+        }
+        if origin not in allowed:
+            raise ServiceClientError(
+                400, "Workspace grant origin is not allowed"
+            )
         try:
             code, grant = self.store.create_grant(
                 body,
@@ -1354,7 +1388,7 @@ class Handler(BaseHTTPRequestHandler):
         self, deployment_id: str
     ) -> None:
         try:
-            key = validate_upgrade(self.headers, self.expected_origin)
+            key = validate_upgrade(self.headers, self.allowed_origins)
         except WebSocketError as error:
             raise ServiceClientError(403, str(error)) from error
         session = self._authenticate_session(
@@ -1644,7 +1678,7 @@ class Handler(BaseHTTPRequestHandler):
         )
         if upgrade:
             try:
-                validate_upgrade(self.headers, self.expected_origin)
+                validate_upgrade(self.headers, self.allowed_origins)
             except WebSocketError as error:
                 raise ServiceClientError(403, str(error)) from error
         else:
@@ -1838,7 +1872,7 @@ class Handler(BaseHTTPRequestHandler):
             )
         if parsed.scheme in {"http", "https"} and parsed.netloc:
             # Never let an upstream redirect escape the isolated Jupyter origin.
-            return str(self.config["jupyter_origin"]).rstrip("/") + "/"
+            return self._request_origin() + "/"
         if parsed.netloc:
             return "/"
         return urllib.parse.urlunsplit(

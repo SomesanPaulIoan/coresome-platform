@@ -8,14 +8,17 @@ import ssl
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 import unittest
 import urllib.request
 import uuid
 from pathlib import Path
 
+from commercial.config import load_config
 from commercial.infra import InfraError
 from commercial.security import token_hash
+from commercial.server import CommercialHTTPServer, Handler
 from commercial.service import CommercialService, ServiceError
 
 
@@ -327,6 +330,55 @@ class FakeGateway:
     def revoke_scope(self, **payload) -> dict:
         self.revocations.append(payload)
         return {"revoked_sessions": 1}
+
+
+class CommercialPublicConfigTests(unittest.TestCase):
+    def test_public_origins_and_workspace_map_are_validated(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            path = root / "config.json"
+            payload = {
+                "database": str(root / "commercial.db"),
+                "migrations_dir": str(root / "migrations"),
+                "static_dir": str(root / "static"),
+                "public_origin": "http://100.119.169.43:8443",
+                "allowed_origins": ["https://31.97.46.227:8443"],
+                "secure_origins": ["https://31.97.46.227:8443"],
+                "trusted_forwarded_hosts": ["31.97.46.227:8443"],
+                "workspace_origin_map": {
+                    "http://100.119.169.43:8443": {
+                        "terminal": "https://gateway.private.ts.net:9444",
+                        "files": "https://gateway.private.ts.net:9444",
+                        "jupyter": "https://gateway.private.ts.net:9445",
+                    },
+                    "https://31.97.46.227:8443": {
+                        "terminal": "https://31.97.46.227:8443",
+                        "files": "https://31.97.46.227:8443",
+                        "jupyter": "https://srv1988733.hstgr.cloud:9445",
+                    },
+                },
+                "infra": {
+                    "base_url": "https://127.0.0.2:29444",
+                    "ca_cert": "/tmp/ca",
+                    "token_file": "/tmp/token",
+                },
+            }
+            path.write_text(json.dumps(payload), encoding="utf-8")
+            loaded = load_config(path)
+            self.assertEqual(
+                loaded["secure_origins"],
+                ["https://31.97.46.227:8443"],
+            )
+            self.assertEqual(
+                loaded["workspace_origin_map"][
+                    "https://31.97.46.227:8443"
+                ]["jupyter"],
+                "https://srv1988733.hstgr.cloud:9445",
+            )
+            payload["secure_origins"] = ["https://not-allowed.example"]
+            path.write_text(json.dumps(payload), encoding="utf-8")
+            with self.assertRaisesRegex(RuntimeError, "allowed_origins"):
+                load_config(path)
 
 
 class CommercialFixture:
@@ -691,6 +743,58 @@ class CommercialPlatformTests(unittest.TestCase):
             )
         )
 
+    def test_public_origin_mapping_selects_grant_origin_and_fails_closed(self) -> None:
+        gateway = FakeGateway()
+        self.f.service.gateway = gateway
+        public_origin = "https://31.97.46.227:8443"
+        jupyter_origin = "https://srv1988733.hstgr.cloud:9445"
+        private_origin = "https://100.119.169.43:8443"
+        self.f.service.config["workspace_origin_map"] = {
+            private_origin: {
+                "terminal": "https://gateway.private.ts.net:9444",
+                "files": "https://gateway.private.ts.net:9444",
+                "jupyter": "https://gateway.private.ts.net:9445",
+            },
+            public_origin: {
+                "terminal": public_origin,
+                "jupyter": jupyter_origin,
+            },
+        }
+        deployed = self._deploy(
+            self.f.customer_auth,
+            self._offer(),
+            {"id": ""},
+            name="public-origin-instance",
+        )
+        infra_id = next(iter(self.f.infra.instances))
+        self.f.infra.make_ready(infra_id, gpu_seconds=10)
+        grant = self.f.service.create_workspace_grant(
+            self.f.customer_auth,
+            deployed["id"],
+            {"tool": "terminal"},
+            browser_origin=public_origin,
+        )
+        self.assertTrue(grant["single_use"])
+        self.assertEqual(gateway.grants[-1]["grant_origin"], public_origin)
+        with self.assertRaises(ServiceError) as raised:
+            self.f.service.create_workspace_grant(
+                self.f.customer_auth,
+                deployed["id"],
+                {"tool": "files"},
+                browser_origin=public_origin,
+            )
+        self.assertEqual(
+            raised.exception.code, "WORKSPACE_ORIGIN_UNAVAILABLE"
+        )
+        with self.assertRaises(ServiceError) as raised:
+            self.f.service.create_workspace_grant(
+                self.f.customer_auth,
+                deployed["id"],
+                {"tool": "terminal"},
+                browser_origin="https://evil.example",
+            )
+        self.assertEqual(raised.exception.code, "INVALID_ORIGIN")
+
     def test_ready_usage_creates_authoritative_simulated_charge(self) -> None:
         key = self._add_key(self.f.customer_auth)
         offer = self._offer()
@@ -940,6 +1044,77 @@ class CommercialPlatformTests(unittest.TestCase):
                     process.wait(timeout=2)
                 if process.stderr is not None:
                     process.stderr.close()
+
+    def test_public_https_cookies_are_secure_without_changing_private_http(self) -> None:
+        public_origin = "https://31.97.46.227:8443"
+        private_origin = "http://100.119.169.43:8443"
+        self.f.config.update(
+            {
+                "allowed_origins": [public_origin, private_origin],
+                "secure_origins": [public_origin],
+                "trusted_forwarded_hosts": ["31.97.46.227:8443"],
+                "cookie_secure": False,
+                "session_cookie": "coresome_session",
+                "csrf_cookie": "coresome_csrf",
+            }
+        )
+        server = CommercialHTTPServer(
+            ("127.0.0.1", 0),
+            Handler,
+            {"service": self.f.service, "config": self.f.config},
+        )
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            port = server.server_address[1]
+            body = json.dumps(
+                {
+                    "email": "customer-a@coresome.test",
+                    "password": "Customer-A-Password-42!",
+                }
+            ).encode("utf-8")
+
+            def login(headers: dict[str, str]) -> object:
+                request = urllib.request.Request(
+                    f"http://127.0.0.1:{port}/api/v1/auth/login",
+                    data=body,
+                    headers={"Content-Type": "application/json", **headers},
+                    method="POST",
+                )
+                with urllib.request.urlopen(request, timeout=5) as response:
+                    return response.headers
+
+            public_headers = login(
+                {
+                    "Host": "31.97.46.227:8443",
+                    "Origin": public_origin,
+                    "X-Forwarded-Proto": "https",
+                    "X-Forwarded-For": "203.0.113.10",
+                }
+            )
+            public_cookies = public_headers.get_all("Set-Cookie") or []
+            self.assertTrue(public_cookies)
+            self.assertTrue(all("; Secure" in value for value in public_cookies))
+            self.assertIn(
+                "max-age=31536000",
+                str(public_headers.get("Strict-Transport-Security", "")).casefold(),
+            )
+            private_headers = login(
+                {
+                    "Host": "100.119.169.43:8443",
+                    "Origin": private_origin,
+                }
+            )
+            private_cookies = private_headers.get_all("Set-Cookie") or []
+            self.assertTrue(private_cookies)
+            self.assertTrue(all("; Secure" not in value for value in private_cookies))
+            self.assertIsNone(
+                private_headers.get("Strict-Transport-Security")
+            )
+        finally:
+            server.shutdown()
+            server.server_close()
+            thread.join(timeout=3)
 
     def test_admin_standard_package_and_additional_storage_are_versioned(self) -> None:
         key = self._add_key(self.f.customer_auth)

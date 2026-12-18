@@ -1,0 +1,12 @@
+[Unit]
+Description=Coresome commercial bridge for public Caddy
+After=network-online.target
+
+[Socket]
+ListenStream=172.18.0.1:29484
+NoDelay=true
+KeepAlive=true
+Service=coresome-public-proxyd@commercial.service
+
+[Install]
+WantedBy=sockets.target

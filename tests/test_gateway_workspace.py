@@ -130,10 +130,20 @@ class GatewayHttpTests(unittest.TestCase):
         token_path = root / "service.token"
         token_path.write_text("s" * 48, encoding="utf-8")
         os.chmod(token_path, 0o600)
+        static_root = root / "static"
+        (static_root / "assets").mkdir(parents=True)
+        (static_root / "assets" / "workspace.js").write_text(
+            "console.log('workspace');",
+            encoding="utf-8",
+        )
+        (static_root / "index.html").write_text(
+            "<!doctype html><title>workspace</title>",
+            encoding="utf-8",
+        )
         self.config = {
             "database": str(root / "gateway.db"),
             "migrations_dir": str(ROOT / "gateway" / "migrations"),
-            "static_dir": str(ROOT / "web" / "dist"),
+            "static_dir": str(static_root),
             "service_token_file": str(token_path),
             "workspace_origin": "https://workspace.example.test",
             "jupyter_origin": "https://jupyter.example.test",
@@ -253,6 +263,57 @@ class GatewayHttpTests(unittest.TestCase):
         )
         self.assertEqual(status, 200)
         self.assertEqual(revoked["revoked_sessions"], 1)
+
+    def test_grant_origin_is_scoped_to_configured_public_origins(self) -> None:
+        public_origin = "https://31.97.46.227:8443"
+        self.config["workspace_origins"] = [
+            self.config["workspace_origin"],
+            public_origin,
+        ]
+        payload = {
+            "authorization_id": "auth-public",
+            "user_id": "usr-public",
+            "session_hash": "login-public",
+            "deployment_id": "dep-public",
+            "infra_instance_id": "inst-public",
+            "workspace_path_id": "d" * 32,
+            "tool": "files",
+            "grant_origin": public_origin,
+            "expires_at": time.time() + 3600,
+        }
+        status, grant, _headers = self._post(
+            "/internal/v1/grants", payload, token="s" * 48
+        )
+        self.assertEqual(status, 201)
+        self.assertTrue(grant["url"].startswith(f"{public_origin}/connect#"))
+        code = grant["url"].split("#", 1)[1]
+        status, _body, _headers = self._post(
+            "/session/consume",
+            {"code": code},
+            origin=public_origin,
+        )
+        self.assertEqual(status, 201)
+        disallowed = {
+            **payload,
+            "authorization_id": "auth-disallowed",
+            "grant_origin": "https://evil.example",
+        }
+        status, _body, _headers = self._post(
+            "/internal/v1/grants", disallowed, token="s" * 48
+        )
+        self.assertEqual(status, 400)
+
+    def test_public_workspace_assets_are_served_under_the_dedicated_prefix(self) -> None:
+        request = urllib.request.Request(
+            f"{self.config['workspace_origin']}/workspace-ui/assets/workspace.js"
+        )
+        with urllib.request.urlopen(request, timeout=5) as response:
+            self.assertEqual(response.status, 200)
+            self.assertIn(b"workspace", response.read())
+            self.assertIn(
+                "public, max-age=31536000, immutable",
+                response.headers.get("Cache-Control", ""),
+            )
 
     def test_file_api_requires_exact_instance_cookie_and_csrf(self) -> None:
         payload = {
@@ -378,6 +439,17 @@ class GatewayWebSocketTests(unittest.TestCase):
         )
         with self.assertRaisesRegex(Exception, "origin"):
             validate_upgrade(headers, "https://evil.example.test")
+        headers.replace_header("Origin", "https://31.97.46.227:8443")
+        self.assertEqual(
+            validate_upgrade(
+                headers,
+                {
+                    "https://workspace.example.test",
+                    "https://31.97.46.227:8443",
+                },
+            ),
+            "dGhlIHNhbXBsZSBub25jZQ==",
+        )
 
         client, server_socket = socket.socketpair()
         try:
@@ -518,6 +590,50 @@ class GatewayConfigTests(unittest.TestCase):
             )
             with self.assertRaisesRegex(RuntimeError, "distinct hostname"):
                 load_config(config)
+
+    def test_public_origins_require_explicit_configuration(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            token = root / "token"
+            token.write_text("t" * 48, encoding="utf-8")
+            config = root / "config.json"
+            payload = {
+                "database": str(root / "gateway.db"),
+                "migrations_dir": str(root / "migrations"),
+                "static_dir": str(root / "static"),
+                "service_token_file": str(token),
+                "commercial": {"base_url": "http://x"},
+                "control_plane": {"base_url": "https://x"},
+                "commercial_origin": "https://100.119.169.43:8443",
+                "workspace_origin": "https://gateway.private.ts.net:9444",
+                "jupyter_origin": "https://gateway.private.ts.net:9445",
+                "workspace_origins": ["https://31.97.46.227:8443"],
+                "jupyter_origins": [
+                    "https://srv1988733.hstgr.cloud:9445"
+                ],
+                "allow_insecure_loopback": True,
+                "allow_public_origins": False,
+            }
+            config.write_text(json.dumps(payload), encoding="utf-8")
+            with self.assertRaisesRegex(RuntimeError, "allow_public_origins"):
+                load_config(config)
+            payload["allow_public_origins"] = True
+            config.write_text(json.dumps(payload), encoding="utf-8")
+            loaded = load_config(config)
+            self.assertEqual(
+                loaded["workspace_origins"],
+                [
+                    "https://gateway.private.ts.net:9444",
+                    "https://31.97.46.227:8443",
+                ],
+            )
+            self.assertEqual(
+                loaded["jupyter_origins"],
+                [
+                    "https://gateway.private.ts.net:9445",
+                    "https://srv1988733.hstgr.cloud:9445",
+                ],
+            )
 
 
 class JupyterBridgeTransportTests(unittest.TestCase):

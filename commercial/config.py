@@ -3,12 +3,17 @@ from __future__ import annotations
 import json
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit
 
 
 DEFAULTS: dict[str, Any] = {
     "bind": "127.0.0.3",
     "port": 29480,
     "public_origin": "https://100.119.169.43:8443",
+    "allowed_origins": [],
+    "secure_origins": [],
+    "trusted_forwarded_hosts": [],
+    "workspace_origin_map": {},
     "session_cookie": "coresome_session",
     "csrf_cookie": "coresome_csrf",
     "cookie_secure": True,
@@ -36,6 +41,24 @@ DEFAULTS: dict[str, Any] = {
         "Configured external paging destination and on-call owner",
     ],
 }
+
+
+def _origin(value: object, label: str) -> str:
+    text = str(value or "").strip()
+    parsed = urlsplit(text)
+    if (
+        parsed.scheme not in {"http", "https"}
+        or not parsed.hostname
+        or parsed.username is not None
+        or parsed.password is not None
+        or parsed.path not in {"", "/"}
+        or parsed.query
+        or parsed.fragment
+    ):
+        raise RuntimeError(
+            f"{label} must be an absolute HTTP(S) origin without a path"
+        )
+    return f"{parsed.scheme}://{parsed.netloc}".rstrip("/")
 
 
 def load_config(path: str | Path) -> dict[str, Any]:
@@ -72,6 +95,59 @@ def load_config(path: str | Path) -> dict[str, Any]:
                 raise RuntimeError(
                     f"commercial config gateway.{key} is required"
                 )
-    if not str(merged["public_origin"]).startswith(("https://", "http://")):
-        raise RuntimeError("commercial public_origin must be an absolute URL")
+    public_origin = _origin(merged["public_origin"], "commercial public_origin")
+    allowed_raw = merged.get("allowed_origins", [])
+    if not isinstance(allowed_raw, list):
+        raise RuntimeError("commercial allowed_origins must be a list")
+    allowed_origins = [public_origin]
+    for item in allowed_raw:
+        normalized = _origin(item, "commercial allowed_origins")
+        if normalized not in allowed_origins:
+            allowed_origins.append(normalized)
+    secure_raw = merged.get("secure_origins", [])
+    if not isinstance(secure_raw, list):
+        raise RuntimeError("commercial secure_origins must be a list")
+    secure_origins = [
+        _origin(item, "commercial secure_origins") for item in secure_raw
+    ]
+    if any(item not in allowed_origins for item in secure_origins):
+        raise RuntimeError(
+            "commercial secure_origins must be included in allowed_origins"
+        )
+    trusted_hosts = merged.get("trusted_forwarded_hosts", [])
+    if not isinstance(trusted_hosts, list) or any(
+        not isinstance(item, str) or not item for item in trusted_hosts
+    ):
+        raise RuntimeError(
+            "commercial trusted_forwarded_hosts must be a list of hosts"
+        )
+    origin_map = merged.get("workspace_origin_map", {})
+    if not isinstance(origin_map, dict):
+        raise RuntimeError("commercial workspace_origin_map must be an object")
+    normalized_map: dict[str, dict[str, str | None]] = {}
+    for raw_origin, tools in origin_map.items():
+        origin = _origin(raw_origin, "workspace_origin_map origin")
+        if origin not in allowed_origins:
+            raise RuntimeError(
+                "workspace_origin_map origins must be allowed browser origins"
+            )
+        if not isinstance(tools, dict):
+            raise RuntimeError(
+                "workspace_origin_map values must be tool objects"
+            )
+        mapped: dict[str, str | None] = {}
+        for tool, target in tools.items():
+            if tool not in {"terminal", "files", "jupyter"}:
+                raise RuntimeError(
+                    f"workspace_origin_map has an unsupported tool: {tool}"
+                )
+            mapped[tool] = (
+                None if target is None else _origin(target, f"workspace_origin_map.{tool}")
+            )
+        normalized_map[origin] = mapped
+    merged["public_origin"] = public_origin
+    merged["allowed_origins"] = allowed_origins
+    merged["secure_origins"] = secure_origins
+    merged["trusted_forwarded_hosts"] = trusted_hosts
+    merged["workspace_origin_map"] = normalized_map
     return merged

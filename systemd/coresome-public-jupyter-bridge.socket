@@ -1,0 +1,12 @@
+[Unit]
+Description=Coresome Jupyter bridge for public Caddy
+After=network-online.target
+
+[Socket]
+ListenStream=172.18.0.1:29486
+NoDelay=true
+KeepAlive=true
+Service=coresome-public-proxyd@jupyter.service
+
+[Install]
+WantedBy=sockets.target

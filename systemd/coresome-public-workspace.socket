@@ -1,0 +1,12 @@
+[Unit]
+Description=Coresome workspace bridge for public Caddy
+After=network-online.target
+
+[Socket]
+ListenStream=172.18.0.1:29485
+NoDelay=true
+KeepAlive=true
+Service=coresome-public-proxyd@workspace.service
+
+[Install]
+WantedBy=sockets.target

@@ -5,7 +5,7 @@ import hashlib
 import socket
 import struct
 import threading
-from typing import Any
+from typing import Any, Iterable
 
 
 class WebSocketError(RuntimeError):
@@ -18,7 +18,10 @@ def accept_key(value: str) -> str:
     return base64.b64encode(digest).decode("ascii")
 
 
-def validate_upgrade(headers: Any, expected_origin: str) -> str:
+def validate_upgrade(
+    headers: Any,
+    expected_origins: str | Iterable[str],
+) -> str:
     if headers.get("Upgrade", "").casefold() != "websocket":
         raise WebSocketError("WebSocket Upgrade header is required")
     connection = {
@@ -29,7 +32,11 @@ def validate_upgrade(headers: Any, expected_origin: str) -> str:
         raise WebSocketError("WebSocket Connection header is invalid")
     if headers.get("Sec-WebSocket-Version", "") != "13":
         raise WebSocketError("WebSocket version 13 is required")
-    if headers.get("Origin", "").rstrip("/") != expected_origin.rstrip("/"):
+    if isinstance(expected_origins, str):
+        allowed = {expected_origins.rstrip("/")}
+    else:
+        allowed = {str(item).rstrip("/") for item in expected_origins}
+    if headers.get("Origin", "").rstrip("/") not in allowed:
         raise WebSocketError("WebSocket origin is not allowed")
     key = headers.get("Sec-WebSocket-Key", "").strip()
     try:

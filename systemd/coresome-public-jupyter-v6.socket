@@ -1,0 +1,12 @@
+[Unit]
+Description=Coresome public Jupyter ingress on IPv6
+After=network-online.target
+
+[Socket]
+ListenStream=[2a02:4780:41:78d::1]:9445
+NoDelay=true
+KeepAlive=true
+Service=coresome-public-proxyd@public-jupyter-v6.service
+
+[Install]
+WantedBy=sockets.target

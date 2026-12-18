@@ -2775,6 +2775,7 @@ class CommercialService:
         deployment_id: str,
         payload: dict[str, Any],
         *,
+        browser_origin: str = "",
         ip_hash: str = "",
         user_agent: str = "",
     ) -> dict[str, Any]:
@@ -2810,6 +2811,31 @@ class CommercialService:
                 "INSTANCE_NOT_PROVISIONED",
                 "The deployment has no running infrastructure identity",
             )
+        grant_origin: str | None = None
+        origin_map = self.config.get("workspace_origin_map") or {}
+        if origin_map:
+            browser_origin = browser_origin.rstrip("/")
+            mapped = origin_map.get(browser_origin)
+            if not isinstance(mapped, dict):
+                raise ServiceError(
+                    403,
+                    "INVALID_ORIGIN",
+                    "This browser origin is not configured for workspace access",
+                )
+            grant_origin = mapped.get(tool)
+            if not grant_origin:
+                if tool == "jupyter":
+                    message = (
+                        "JupyterLab external access requires a separately "
+                        "isolated browser origin."
+                    )
+                else:
+                    message = "This browser origin does not expose that workspace tool."
+                raise ServiceError(
+                    409,
+                    "WORKSPACE_ORIGIN_UNAVAILABLE",
+                    message,
+                )
         now = self._now()
         connection = self._connection()
         try:
@@ -2866,18 +2892,19 @@ class CommercialService:
         finally:
             connection.close()
         try:
-            grant = self.gateway.create_grant(
-                {
-                    "authorization_id": authorization_id,
-                    "user_id": user["id"],
-                    "session_hash": auth["session_hash"],
-                    "deployment_id": deployment_id,
-                    "infra_instance_id": row["infra_instance_id"],
-                    "workspace_path_id": row["workspace_path_id"],
-                    "tool": tool,
-                    "expires_at": expires_at,
-                }
-            )
+            grant_payload = {
+                "authorization_id": authorization_id,
+                "user_id": user["id"],
+                "session_hash": auth["session_hash"],
+                "deployment_id": deployment_id,
+                "infra_instance_id": row["infra_instance_id"],
+                "workspace_path_id": row["workspace_path_id"],
+                "tool": tool,
+                "expires_at": expires_at,
+            }
+            if grant_origin:
+                grant_payload["grant_origin"] = grant_origin
+            grant = self.gateway.create_grant(grant_payload)
         except GatewayError as error:
             connection = self._connection()
             try:

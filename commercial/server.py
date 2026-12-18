@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hmac
 import html
+import ipaddress
 import json
 import logging
 import mimetypes
@@ -71,7 +72,7 @@ class Handler(BaseHTTPRequestHandler):
             "connect-src 'self'; object-src 'none'; base-uri 'self'; "
             "frame-ancestors 'none'; form-action 'self'",
         )
-        if self.config.get("cookie_secure", True):
+        if self._is_secure_request():
             self.send_header("Strict-Transport-Security", "max-age=31536000")
 
     def send_json(self, status: int, payload: object) -> None:
@@ -123,12 +124,42 @@ class Handler(BaseHTTPRequestHandler):
             raise ServiceError(401, "AUTH_REQUIRED", "Sign in to continue")
         return auth
 
+    def _allowed_origins(self) -> set[str]:
+        values = [
+            str(self.config.get("public_origin") or "").rstrip("/"),
+            *(
+                str(item).rstrip("/")
+                for item in self.config.get("allowed_origins", [])
+            ),
+        ]
+        return {item for item in values if item}
+
+    def _request_origin(self) -> str:
+        origin = self.headers.get("Origin", "").rstrip("/")
+        if origin:
+            return origin
+        host = self.headers.get("Host", "").strip()
+        forwarded = self.headers.get("X-Forwarded-Proto", "").strip().casefold()
+        scheme = forwarded if forwarded in {"http", "https"} else "http"
+        return f"{scheme}://{host}".rstrip("/") if host else ""
+
+    def _is_secure_request(self) -> bool:
+        origin = self._request_origin()
+        secure_origins = {
+            str(item).rstrip("/")
+            for item in self.config.get("secure_origins", [])
+        }
+        if origin and origin in secure_origins:
+            return True
+        if secure_origins:
+            return False
+        return bool(self.config.get("cookie_secure", True))
+
     def _check_origin(self) -> None:
         origin = self.headers.get("Origin")
         if not origin:
             return
-        expected = str(self.config["public_origin"]).rstrip("/")
-        if origin.rstrip("/") != expected:
+        if origin.rstrip("/") not in self._allowed_origins():
             raise ServiceError(403, "INVALID_ORIGIN", "Request origin is not allowed")
 
     def _check_csrf(self, auth: dict[str, Any] | None) -> None:
@@ -152,15 +183,28 @@ class Handler(BaseHTTPRequestHandler):
             )
 
     def _client_ip_hash(self) -> str:
-        # Tailscale Serve connects over loopback. We deliberately do not trust
-        # arbitrary forwarded headers for authorization decisions.
+        host = self.headers.get("Host", "").strip()
+        trusted_hosts = {
+            str(item) for item in self.config.get("trusted_forwarded_hosts", [])
+        }
+        if (
+            host in trusted_hosts
+            and self.headers.get("X-Forwarded-Proto", "").casefold() == "https"
+        ):
+            forwarded = self.headers.get("X-Forwarded-For", "").split(",", 1)[0].strip()
+            try:
+                return privacy_hash(str(ipaddress.ip_address(forwarded)))
+            except ValueError:
+                pass
+        # Tailscale Serve and local probes connect over loopback. We do not
+        # trust forwarded headers outside the explicitly public proxy host.
         return privacy_hash(self.client_address[0])
 
     def _user_agent(self) -> str:
         return self.headers.get("User-Agent", "")[:240]
 
     def _set_login_cookies(self, login: dict[str, Any]) -> None:
-        secure = bool(self.config.get("cookie_secure", True))
+        secure = self._is_secure_request()
         max_age = max(
             0, int(float(login["expires_at"]) - time.time())
         )
@@ -177,7 +221,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Set-Cookie", csrf_cookie)
 
     def _clear_login_cookies(self) -> None:
-        suffix = "; Secure" if self.config.get("cookie_secure", True) else ""
+        suffix = "; Secure" if self._is_secure_request() else ""
         for name in (
             self.config["session_cookie"],
             self.config["csrf_cookie"],
@@ -473,6 +517,7 @@ class Handler(BaseHTTPRequestHandler):
                             self._auth(True),
                             parts[4],
                             body,
+                            browser_origin=self._request_origin(),
                             ip_hash=self._client_ip_hash(),
                             user_agent=self._user_agent(),
                         ),
