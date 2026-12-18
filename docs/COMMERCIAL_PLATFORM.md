@@ -239,8 +239,11 @@ TLS listener is created.
   reserves;
 - native containers remain trusted-internal, not a public hostile-tenant
   boundary;
-- image templates are `internal-qualified`, not commercially supply-chain
-  qualified with enforced registry signatures/SBOM;
+- Ubuntu, PyTorch, JupyterLab and vLLM use signed registry manifests and
+  enforced SPDX attestations, but remain trusted-internal images rather than
+  independently reviewed public commercial supply-chain releases;
+- PyTorch, JupyterLab and vLLM on Rigs 3 and 4 require same-NUMA GPU sets;
+  Rig 3 advertises at most 3 GPUs and Rig 4 at most 2 for those templates;
 - simulated credit is not a payment or financial ledger;
 - SQLite remains the single-authority phase database;
 - public SSH ingress remains disabled.

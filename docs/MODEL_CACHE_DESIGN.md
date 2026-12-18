@@ -7,6 +7,12 @@ into customer containers and no large models are being downloaded
 automatically. Enabling a cache requires a runtime/security change and a
 measured rig-by-rig disk budget.
 
+In Phase 2B.2, clean per-customer downloads were validated without a shared
+cache: Qwen2.5-7B-Instruct downloaded and ran in BF16 on two RTX 5080 GPUs,
+and an interrupted Qwen2.5-0.5B-Instruct download resumed successfully from
+23,013,855 partial bytes. Those files remained inside that customer's
+encrypted workspace and were destroyed at termination.
+
 ## Goals
 
 - reduce repeated public-model downloads on a physical host;

@@ -2,81 +2,120 @@
 
 Date: 2026-12-18 UTC
 
-## Rules
+## Acceptance rule
 
-A template is selectable only when one active record matches all of:
+A template is selectable only when one active `internal-qualified` record
+matches all of:
 
 - physical host;
 - exact NVIDIA GPU model;
 - requested GPU count;
-- allowed shared-PCIe and shared-IOMMU topology;
-- host online state;
+- shared-PCIe and shared-IOMMU topology allowances;
+- same-NUMA requirement when recorded;
+- host online state and current guaranteed package capacity;
 - NVIDIA driver range;
 - CUDA and template version;
-- immutable image digest when recorded;
-- current scheduler capacity for CPU, RAM and local storage.
+- signed registry manifest digest;
+- host-local resolved Docker image ID;
+- CPU, RAM and local encrypted SSD package.
 
-The catalog, configuration endpoint, pricing quote, deploy transaction,
-scheduler and host agent consume the same accepted qualification contract.
-Unknown combinations fail closed. A compatibility result learned on another
-host or GPU count cannot enable a template.
+The catalog, compatibility endpoint, quote service, deploy transaction,
+scheduler and host agent call the same rule evaluator. Unknown or unmeasured
+combinations fail closed.
 
-## Current measured internal scopes
+## Signed image identities
 
-These are the persisted Phase 1/2B evidence records used by the deployed
-private testing catalog. All are `internal-qualified`, not public commercial
-qualifications.
+| Template | Registry manifest digest | Rig 1–2 containerd `.Id` | Rig 3–4 overlay2 `.Id` |
+|---|---|---|---|
+| Ubuntu + CUDA | `sha256:460aa13f0c7a0d0f45b5dcfc16f60cea8f2a41e626ec94d743a3f01c522a1e66` | same manifest ID | `sha256:5f6fe5c90d9aee0e3b79607565fd458544c2f9c0f2cdc4a8d35852e00e07e46d` |
+| PyTorch + CUDA | `sha256:7da3a5426adccea0607f0b8f360e066cab44aa18cfc7b25047b64cd3ba46fd70` | same manifest ID | `sha256:b881ee271be481c1d9bee8d59c320c1ff636471722673262f700e609a6e063ea` |
+| JupyterLab | `sha256:5c672f53c5b5a4acdd575f0d4ec640cd7c9203e53f1df4fafc19d65a61b1488d` | same manifest ID | `sha256:d291a76bea0c769612cc56d684d7cd989789d94b9e3785d17d6b37e9fa4e9b53` |
+| vLLM | `sha256:344e2e2e7f68c13c34ca6639b94a60eb5c17053afa2365ef0e202916ee9d1929` | same manifest ID | `sha256:5f47e78b6daea564906b18c2dbc4a362cd0d438d15f72b2cf6f78f7c0370a8b7` |
 
-| Template | Host | GPU family | Count | Driver range | CUDA/template | Evidence |
-|---|---|---|---:|---|---|---|
-| Ubuntu + CUDA | Rig 1 | RTX 4080 | 1–2 | >=550.54.15 <581 | 12.4.1 / phase1 | CUDA probe and two-GPU container |
-| Ubuntu + CUDA | Rig 1 | RTX 4080 SUPER | 1–2 | >=550.54.15 <581 | 12.4.1 / phase1 | CUDA probe and two-GPU container |
-| Ubuntu + CUDA | Rig 2 | RTX 4090 | 1–2 | >=550.54.15 <581 | 12.4.1 / phase1 | CUDA probe and two-GPU container |
-| Ubuntu + CUDA | Rig 3 | RTX 5080 | 1–2 | >=550.54.15 <581 | 12.4.1 / phase1 | CUDA probe and two-GPU container |
-| Ubuntu + CUDA | Rig 4 | RTX 5080 | 1–2 | >=550.54.15 <581 | 12.4.1 / phase1 | CUDA probe and two-GPU container |
-| PyTorch + CUDA | Rig 2 | RTX 4090 | 1–4 | >=580.178.04 <581 | 12.8 / phase1 | Single/four-GPU CUDA, NCCL, DDP, miner preservation |
-| PyTorch + CUDA | Rig 3 | RTX 5080 | 1–2 | >=580.178.04 <581 | 12.8 / phase1 | Single/two-GPU CUDA, NCCL, DDP, miner preservation |
-| JupyterLab | Rig 2 | RTX 4090 | 1 | >=580.178.04 <581 | 12.8 / phase1 | Startup and PyTorch CUDA; browser ingress disabled |
-| vLLM | Rig 2 | RTX 4090 | 1–2 | >=580.178.04 <581 | 13.0 / phase1 | Single and two-GPU generation |
+All are signed with the Coresome local verification key and have verified SPDX
+SBOM attestations.
 
-## Important unsupported combinations
+## Current measured scopes
 
-- PyTorch + CUDA is not enabled on Rig 4 RTX 5080, even though RTX 5080
-  passed on Rig 3. This exact cross-host mismatch caused the Phase 2B.2
-  customer report.
-- PyTorch + CUDA is not enabled on Rig 1 RTX 4080/4080 SUPER.
-- PyTorch + CUDA above two RTX 5080 GPUs on Rig 3 is not enabled because
-  only a two-GPU live scope was measured.
-- JupyterLab above one GPU and vLLM above two RTX 4090 GPUs are not enabled.
-- vLLM on RTX 5080 is not enabled.
-- ComfyUI and the other experimental entries have no deployable image.
+All rows below are active `internal-qualified` scopes. The driver qualification
+bound is `>=580.178.04 <581.0.0`; Rigs 1–3 run `580.178.04`, Rig 4 runs
+`580.196.07`.
 
-## Image identity caveat
+| Template | Host | GPU family | Count | CUDA/template | Topology / max evidence |
+|---|---|---|---:|---|---|
+| Ubuntu + CUDA | Rig 1 | RTX 4080 | 1 | 12.8.1 / phase2b2 | Single package; only one RTX 4080 installed |
+| Ubuntu + CUDA | Rig 1 | RTX 4080 SUPER | 1–3 | 12.8.1 / phase2b2 | Single, dual and three-GPU packages |
+| Ubuntu + CUDA | Rig 2 | RTX 4090 | 1–4 | 12.8.1 / phase2b2 | Single, dual and four-GPU packages; GPU 81 excluded |
+| Ubuntu + CUDA | Rig 3 | RTX 5080 | 1–5 | 12.8.1 / phase2b2 | Single, dual, shared-IOMMU pair and five-GPU packages |
+| Ubuntu + CUDA | Rig 4 | RTX 5080 | 1–5 | 12.8.1 / phase2b2 | Single, dual and five-GPU packages |
+| PyTorch + CUDA | Rig 1 | RTX 4080 | 1 | 12.8 / phase2b2 | Full library, CUDA arithmetic and workspace venv |
+| PyTorch + CUDA | Rig 1 | RTX 4080 SUPER | 1–3 | 12.8 / phase2b2 | Single, dual and three-GPU NCCL packages |
+| PyTorch + CUDA | Rig 2 | RTX 4090 | 1–4 | 12.8 / phase2b2 | Single, dual and four-GPU NCCL packages |
+| PyTorch + CUDA | Rig 3 | RTX 5080 | 1–3 | 12.8 / phase2b2 | Same-NUMA required; dual and three-GPU NUMA 2 passed; shared-IOMMU pair passed |
+| PyTorch + CUDA | Rig 4 | RTX 5080 | 1–2 | 12.8 / phase2b2 | Same-NUMA required; NUMA 2 pair passed |
+| JupyterLab | Rig 1 | RTX 4080 | 1 | 12.8 / phase2b2 | Notebook, library imports and pip check passed |
+| JupyterLab | Rig 1 | RTX 4080 SUPER | 1–3 | 12.8 / phase2b2 | Notebook plus multi-GPU NCCL passed |
+| JupyterLab | Rig 2 | RTX 4090 | 1–4 | 12.8 / phase2b2 | Notebook plus multi-GPU NCCL passed |
+| JupyterLab | Rig 3 | RTX 5080 | 1–3 | 12.8 / phase2b2 | Same-NUMA required; NUMA 2 scopes passed |
+| JupyterLab | Rig 4 | RTX 5080 | 1–2 | 12.8 / phase2b2 | Same-NUMA required; NUMA 2 scopes passed |
+| vLLM | Rig 1 | RTX 4080 | 1 | 13.0 / phase2b2 | Qwen inference and authenticated loopback server |
+| vLLM | Rig 1 | RTX 4080 SUPER | 1–2 | 13.0 / phase2b2 | Single and TP2/NCCL Qwen inference |
+| vLLM | Rig 2 | RTX 4090 | 1–2 | 13.0 / phase2b2 | Single and TP2/NCCL Qwen inference |
+| vLLM | Rig 3 | RTX 5080 | 1–2 | 13.0 / phase2b2 | Same-NUMA required; single and TP2/NCCL passed |
+| vLLM | Rig 4 | RTX 5080 | 1–2 | 13.0 / phase2b2 | Same-NUMA required; single and TP2/NCCL passed |
 
-Most existing Phase 1 template rows use a pinned local tag, not a registry
-manifest digest, because the private commercial publication process is still
-a launch gate. The vLLM row records its measured local image ID. Every launch
-still resolves the tag to a local `sha256:` image ID and pins that ID for the
-container lifetime, but an unrecorded tag can change on a future image load.
-Therefore:
+## Topology safety finding
 
-- only `internal-qualified` testing is allowed;
-- the new Phase 2B.2 developer images remain disabled until loaded and
-  qualified on each rig;
-- production qualification must record an immutable digest and SBOM/signature
-  verification.
+Rig 3 and Rig 4 contain multi-NUMA RTX 5080 systems. Live testing found:
 
-## Required Phase 2B.2 live expansion
+- Rig 3 cross-NUMA pair (`GPU-15f5...` + `GPU-2804...`) caused rank 0 to
+  segfault inside the NVIDIA driver during NCCL `all_reduce`; kernel logs show
+  NVRM allocation failure and `libcuda.so.580.178.04`.
+- The same failure reproduced with the legacy PyTorch `2.9.1` image, so it is
+  a host/topology/driver constraint rather than a regression from PyTorch
+  `2.10.0`.
+- Rig 3 same-NUMA 2- and 3-GPU sets passed NCCL at 3.87–4.41 GB/s.
+- Rig 3's shared-IOMMU pair on NUMA 2 passed at 3.83 GB/s.
+- Rig 4's same-NUMA pair passed at 3.88 GB/s; its forced five-GPU cross-NUMA
+  set failed.
+- Rig 1 and Rig 2 multi-GPU NCCL passed at their maximum feasible package
+  counts.
 
-The following still require controlled live allocations when rig access and
-the new immutable images are available:
+The qualification record therefore sets `require_same_numa=1` for PyTorch,
+Jupyter and vLLM on Rigs 3 and 4. The commercial catalog evaluator,
+deploy-time scheduler and host agent all enforce the flag. It cannot be
+overridden by a client request.
 
-1. Ubuntu and PyTorch Phase 2B.2 images on RTX 4080, RTX 4080 SUPER, RTX 4090
-   and RTX 5080.
-2. Single-GPU and maximum same-host package counts for every host.
-3. Shared-PCIe and shared-IOMMU pairs with NCCL and mining-preservation checks.
-4. The full tool/library/venv checks under the production security profile.
-5. Data-plane teardown, return to 20/20 mining and unchanged unrelated miner
-   IDs.
+## Explicitly unsupported or unqualified combinations
 
-No matrix cell is promoted from this document alone.
+- Ubuntu remains available up to five GPUs on Rigs 3 and 4 because its full
+  base/CUDA probes passed; it does not promise distributed NCCL for five GPUs.
+- PyTorch and Jupyter are disabled above three GPUs on Rig 3 and above two
+  GPUs on Rig 4 because no measured same-NUMA set exists.
+- vLLM is disabled above two GPUs; TP above two was not qualified.
+- Quantized vLLM serving is not enabled or advertised as qualified.
+- Rig 2 GPU `81` (`GPU-4d894d9b-859c-f833-0513-6f42e8c491be`) remains
+  commercially quarantined and cannot be selected.
+- Rig 1 has one RTX 4080 and three RTX 4080 SUPER GPUs; requests beyond the
+  hardware or guaranteed package count are rejected.
+- Jupyter browser ingress remains disabled; no unauthenticated Jupyter server
+  is exposed.
+- The experimental ComfyUI entry has no image and remains pending.
+- Legacy Phase 1 catalog rows are inactive. Their images remain cached only
+  for rollback.
+
+## Qualification evidence
+
+The 2026-12-18 acceptance run executed 48 controlled allocations through the
+real control API: 14 Ubuntu cases, 13 final PyTorch cases, 12 JupyterLab cases
+and 9 vLLM cases. Each checked exact allocated GPU count, driver/model match,
+preinstalled tools/libraries, required computation, cleanup and unaffected
+mining-container identities/power limits.
+
+Additional live evidence:
+
+- a clean Qwen2.5-7B-Instruct BF16 dual-GPU inference run on Rig 4;
+- interrupted-download recovery using Qwen2.5-0.5B-Instruct;
+- a commercial-dashboard Site D two-GPU journey with the new PyTorch image,
+  workspace persistence, exact pricing, SCP/SFTP, Qwen inference and
+  termination.

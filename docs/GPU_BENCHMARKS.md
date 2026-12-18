@@ -1,111 +1,165 @@
-# GPU Benchmarks
+# Coresome GPU Benchmarks and Qualification Measurements
 
 Date: 2026-12-18 UTC
 
-These are qualification measurements, not marketing claims. Results depend on
-GPU topology, clocks, power limits and concurrent work. All reference runs
-used exact NVIDIA UUID allocation with unrelated mining containers preserved.
+These are controlled qualification measurements, not marketing claims. All
+allocations used exact NVIDIA UUID injection, the production read-only
+container profile and unrelated mining-container/power-limit verification.
 
-## Hardware and software
+## Platform
 
-- Host driver: NVIDIA 580.178.04 on Rigs 1–3; 580.196.07 on Rig 4.
+- Host driver: NVIDIA `580.178.04` on Rigs 1–3; `580.196.07` on Rig 4.
 - GPU families: RTX 4080, RTX 4080 SUPER, RTX 4090 and RTX 5080.
-- PyTorch qualification stack: PyTorch 2.9.1, CUDA 12.8, NCCL 2.27.5.
-- Container runtime: native Docker/runc with exact native CDI device names.
+- PyTorch image: `2.10.0+cu128`, TorchVision `0.25.0+cu128`,
+  TorchAudio `2.10.0+cu128`, NCCL `2.27.5`, Triton `3.6.0`.
+- vLLM image: vLLM `0.33.0`, PyTorch `2.14.0+cu130`, CUDA `13.0`,
+  NCCL `2.30.7`, Transformers `5.20.2`.
+- Runtime: native Docker/runc with explicit CDI device names, read-only root,
+  no added host capabilities and exact GPU UUID authorization.
 - Normal GPU power limit: 320 W where configured.
-- Aggregate GPU VRAM is physically distributed; it is not one pooled address
-  space.
+- GPU VRAM remains physically distributed; aggregate VRAM does not imply one
+  pooled address space.
 
-## Owner validation on two RTX 5080 GPUs
+## PyTorch arithmetic and NCCL
 
-The owner ran this workload without administrative infrastructure access:
+FP16/BF16 figures are independent 4096×4096 matrix multiplications on each
+allocated GPU. The aggregate is the sum of independent per-GPU arithmetic and
+must not be read as distributed-model scaling.
+
+| Host / configuration | GPUs | FP16 per GPU (TFLOPS) | BF16 per GPU (TFLOPS) | NCCL all-reduce |
+|---|---:|---|---|---|
+| Rig 1 RTX 4080 | 1 | 94.9 | 94.8 | single GPU |
+| Rig 1 RTX 4080 SUPER | 3 | 93.5–94.9 | 93.4–94.9 | 4.64 GB/s (world 3) |
+| Rig 1 RTX 4080 SUPER | 2 | 94.6–94.9 | 94.5–94.9 | 3.96 GB/s |
+| Rig 2 RTX 4090 | 4 | 158.2–164.2 | 145.9–154.0 | 2.91 GB/s (world 4) |
+| Rig 3 RTX 5080 | 1 | 113.4 | 103.6 | single GPU |
+| Rig 3 RTX 5080 same-NUMA pair | 2 | 112.9–113.5 | 103.1–104.7 | 3.87 GB/s |
+| Rig 3 RTX 5080 shared-IOMMU pair | 2 | 112.0–114.0 | 102.5–104.5 | 3.83 GB/s |
+| Rig 3 RTX 5080 same-NUMA | 3 | 111.6–114.6 | 102.2–105.3 | 4.41 GB/s |
+| Rig 4 RTX 5080 | 1 | 115.5 | 105.8 | single GPU |
+| Rig 4 RTX 5080 same-NUMA pair | 2 | 113.8–119.1 | 104.2–108.9 | 3.88 GB/s |
+
+Rig 2’s quarantined fifth GPU remained in mining throughout the four-GPU
+test. All unrelated mining containers retained their exact container IDs and
+320 W power limits.
+
+## CUDA memory copies
+
+Representative CUDA driver API measurements from the Ubuntu image:
+
+| Host / GPU | H2D GB/s | D2H GB/s | D2D GB/s |
+|---|---:|---:|---:|
+| Rig 1 RTX 4080 | 7.8 | 8.6 | 609.5 |
+| Rig 1 RTX 4080 SUPER | 6.1 | 6.4 | 633.5 |
+| Rig 2 RTX 4090 | 15.1 | 10.1 | 927.0 |
+| Rig 3 RTX 5080 | 10.6 | 9.4 | 821.8 |
+| Rig 4 RTX 5080 | 7.0 | 7.3 | 822.2 |
+
+Five-GPU CUDA probes passed on both Rig 3 and Rig 4; per-device D2D ranged
+from about 819–823 GB/s for the RTX 5080 systems.
+
+## Qwen2.5-7B-Instruct on two RTX 5080 GPUs
+
+Measured on Rig 4 with 2 × RTX 5080 on NUMA 2 in the signed PyTorch
+`2.10.0+cu128` image, using a fresh encrypted workspace:
 
 | Measurement | Result |
 |---|---:|
-| Allocated GPUs | 2 × RTX 5080 |
-| Independent FP16 matmul GPU 0 | 110.59 TFLOPS |
-| Independent FP16 matmul GPU 1 | 110.58 TFLOPS |
-| Aggregate independent arithmetic | 221.17 TFLOPS |
-| Model | Qwen2.5-7B-Instruct, about 15.23 GB |
-| Download | about 119 s |
-| Loading | BF16 distributed across both GPUs |
-| Measured terminal generation | up to 30.13 tokens/s |
-| PyTorch VRAM allocation | 6.22 GiB and 7.96 GiB |
+| Hugging Face revision | `a09a35458c702b33eeacc393d103063234e8bc28` |
+| Downloaded model size | 15,242,807,270 bytes (14.20 GiB) |
+| Clean download | 122.28 s at 118.88 MiB/s |
+| Model dtype | BF16, distributed across both GPUs |
+| PyTorch VRAM allocation | 7,271.94 MiB and 7,271.95 MiB |
+| Generated tokens | 45 |
+| Generation time | 2.305 s |
+| Time to first token | 0.690 s |
+| End-to-end generation | 19.52 tokens/s |
 
-The aggregate TFLOPS is the sum of separate per-GPU matrix multiplications.
-The 30.13 tokens/s result is a distributed-model end-to-end measurement.
-They are different workloads and must not be compared as equivalent scaling.
+The browser customer journey used the same public model through the commercial
+dashboard and generated 24 tokens at 15.26 tokens/s. The shorter run includes
+a larger first-token/tokenizer overhead share, which explains the lower
+sample rate.
 
-## Phase 1 CUDA and NCCL qualification
+### Interrupted-download recovery
 
-- Rig 2, four RTX 4090:
-  - CUDA D2D: 922.07–927.78 GB/s;
-  - NCCL all-reduce: 2.92 GB/s;
-  - DDP training: 101,220 aggregate samples/s;
-  - the quarantined fifth GPU retained its miner container and was excluded.
-- Rig 3, two shared-PCIe/shared-IOMMU RTX 5080:
-  - CUDA D2D: about 821–823 GB/s;
-  - NCCL all-reduce: 3.84–3.85 GB/s;
-  - DDP training: about 99,921–101,742 aggregate samples/s;
-  - exact two-GPU CDI visibility on the shared-IOMMU pair.
-- Rig 1 RTX 4080/4080 SUPER:
-  - H2D about 6.1–7.8 GB/s;
-  - D2H about 6.4–8.5 GB/s;
-  - CUDA D2D about 610–635 GB/s.
-- Rig 4 RTX 5080:
-  - H2D about 6.9–10.7 GB/s;
-  - D2H about 7.1–9.4 GB/s;
-  - CUDA D2D about 821–823 GB/s.
+A second public model, Qwen2.5-0.5B-Instruct revision
+`7ae557604adf67be50417f59c2c2f167def9a775`, was interrupted after 1.018 s
+with 23,013,855 bytes in the workspace cache. Re-running the pinned download
+completed successfully in 10.796 s, producing 10 verified files totaling
+999,604,126 bytes. HTTPS certificate verification remained enabled and no
+Hugging Face token was used.
 
-Detailed per-UUID values and PCIe links are in `docs/GPU_INVENTORY.md`.
+## vLLM inference
 
-## vLLM qualification
+Actual Qwen2.5-0.5B-Instruct serving through the signed vLLM image used a
+loopback-only API with a required API key. The harness verified HTTP 401 for
+unauthenticated access, then ran one cold request followed by three warmed
+requests of 48 tokens each.
 
-The prior internal vLLM run used vLLM 0.33.0, PyTorch 2.14.0+cu130 and CUDA
-13.0:
+| Host / GPU | Mode | Server ready | Cold first request | Warmed tokens/s | NCCL |
+|---|---|---:|---:|---:|---|
+| Rig 1 RTX 4080 | 1 GPU | 41.2 s | 0.90 s | 71.02 | single |
+| Rig 1 RTX 4080 SUPER | 1 GPU | 41.1 s | 0.92 s | 72.42 | single |
+| Rig 1 RTX 4080 SUPER | TP2 | 51.1 s | 0.90 s | 53.62 | passed |
+| Rig 2 RTX 4090 | 1 GPU | 45.1 s | 1.08 s | 72.91 | single |
+| Rig 2 RTX 4090 | TP2 | 56.1 s | 1.06 s | 58.11 | passed |
+| Rig 3 RTX 5080 | 1 GPU | 102.2 s | 42.18 s | 70.90 | single |
+| Rig 3 RTX 5080 | TP2 | 114.1 s | 41.65 s | 57.23 | passed |
+| Rig 4 RTX 5080 | 1 GPU | 103.1 s | 42.19 s | 73.05 | single |
+| Rig 4 RTX 5080 | TP2 | 114.1 s | 41.63 s | 56.60 | passed |
 
-- one RTX 4090: generation passed;
-- two RTX 4090 tensor-parallel ranks: generation passed and both devices were
-  visible;
-- provisioning with the cached image took about 8.5 seconds after GPU release.
+The first RTX 5080 request performs one-time backend kernel compilation;
+subsequent requests are normal. This cold-start cost is reported separately
+and is not used as the sustained throughput figure. GPU snapshots after
+inference showed about 5.4–8.5 GiB used per GPU, 35–47 °C and 54–97 W for the
+small validation model.
 
-Peak temperature and sustained throughput for this exact image are not stored
-in the earlier report and are therefore not claimed here. RTX 5080 vLLM
-qualification is pending.
+## Images and distribution
 
-## Reproducible customer benchmark
+Docker image-list sizes and cold pull times through the private Registry:
 
-`examples/gpu_benchmark.py` measures independent per-GPU matrix multiplication
-and reports dtype, size, repeats, elapsed time, TFLOPS and VRAM. Run it inside
-an allocated instance:
+| Image | Docker list size | Rig 1 | Rig 2 | Rig 3 | Rig 4 |
+|---|---:|---:|---:|---:|---:|
+| Ubuntu + CUDA | 15.8 GB | 377.4 s | source/cached | 87.0 s | 355.0 s |
+| PyTorch + CUDA | 29.3 GB | 424.2 s | source/cached | 365.0 s | 366.3 s |
+| JupyterLab | 29.3 GB | 26.0 s | source/cached | 19.2 s | 19.9 s |
+| vLLM | 37.1 GB | 660.9 s | source/cached | 822.4 s | 832.5 s |
 
-```bash
-python examples/gpu_benchmark.py --size 4096 --repeats 20 --dtype float16
-```
+Jupyter pulls reused layers already present from PyTorch, which explains the
+short times. The first Ubuntu pull measurements ran concurrently and therefore
+show substantial bandwidth variance.
 
-Use the same image, driver, power limit and matrix size when comparing hosts.
-Record peak temperature and power from the dashboard during the run.
+Provisioning in the controlled qualification runs took approximately
+66–173 seconds with the image cached. Signed registry/signature/SBOM
+verification dominates that duration and occasionally runs concurrently with
+large image distribution; the agent allows up to 300 seconds per verification
+step.
 
-## Template images and startup
+## Telemetry validation
 
-- Existing cached Phase 1 image provisioning completed in roughly 8.2–9.0
-  seconds after GPU release in prior tests.
-- The new developer-base image has a local size reported by Docker of about
-  11.8 GB in image-list terms; the uncompressed image metadata reports
-  4,209,281,633 bytes of content layers. It is not yet measured as cached or
-  uncached on each rig.
-- The PyTorch and Jupyter Phase 2B.2 images each have a Docker image-list size
-  of about 27.9 GB because they include the CUDA development toolchain and
-  CUDA 12.8/PyTorch libraries. They are not yet loaded on the rigs.
-- Uncached large-image pull time is not qualified and must use the approved
-  private path before catalog enablement.
+The final two-GPU browser journey reported:
+
+- idle: both allocated GPUs 0% reported utilization, 1 MiB VRAM, 0 compute
+  processes and low power;
+- active independent workload: 100% / 97% utilization, 448 / 713 MiB VRAM,
+  320.00 / 319.77 W, 64 / 69 °C and 1 / 2 compute processes;
+- CPU: two busy logical CPUs on a 16-vCPU entitlement reported 12.500625%,
+  rather than raw Docker 200%;
+- RAM limit: 32,768 MiB;
+- encrypted SSD limit: 100 GiB for the pricing-case allocation.
+
+Earlier sampling also observed a driver-reported 100% utilization with
+2 MiB VRAM, 0 processes and 53–63 W. The agent preserves the raw value and
+reports utilization as unavailable when that contradiction is present; it
+never fabricates zero utilization.
 
 ## Measurement limitations
 
-- Synthetic matrix multiplication does not predict every model.
-- Independent aggregate TFLOPS is not distributed scaling.
-- PCIe generation affects transfers more than resident arithmetic.
-- Power and thermal results vary with ambient conditions and concurrent
-  workloads.
-- The current native shared-kernel Docker runtime is trusted-internal and is
-  not a hostile multi-tenant benchmark boundary.
+- Synthetic matmul does not predict every model or library.
+- Aggregate independent TFLOPS is not distributed scaling.
+- Short generation samples include a larger first-token fraction.
+- RTX 5080 CUDA/NCCL behavior depends on NUMA placement; cross-NUMA sets are
+  excluded by qualification.
+- Temperatures, power and throughput vary with clocks and ambient conditions.
+- Native shared-kernel Docker remains a trusted-internal boundary and is not a
+  hostile multi-tenant security benchmark.

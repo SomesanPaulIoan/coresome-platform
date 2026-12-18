@@ -1,5 +1,11 @@
 # Customer SSH Access
 
+Validated in the 2026-12-18 Phase 2B.2 acceptance run: each new deployment
+received a unique ED25519 host key, its dashboard fingerprint matched an
+independent `ssh-keyscan`, and the identity stayed unchanged across
+Stop/Start and Restart while interactive SSH, non-interactive commands, SCP
+and SFTP all succeeded.
+
 ## Identity per deployment
 
 The host agent generates an ED25519 SSH host key inside the deployment's
@@ -66,6 +72,8 @@ lifecycle actions remain in Coresome's audit trail.
 
 This workaround preserves the capability boundary but still requires
 independent security review before public multi-tenant launch.
+It does not add `CAP_AUDIT_WRITE`, weaken seccomp/AppArmor, or alter host
+audit state.
 
 ## Host certificates
 

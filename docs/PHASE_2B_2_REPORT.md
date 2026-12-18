@@ -1,254 +1,342 @@
-# Coresome.ai Phase 2B.2 Report
+# Coresome.ai Phase 2B.2 Final Report
 
 Date: 2026-12-18 UTC
 
-## Executive status
+## Executive result
 
-Phase 2B.2 implemented and deployed the customer-experience, template
-qualification, developer-environment, SSH identity, telemetry and pricing
-corrections. The live customer journey passed three times using isolated
-test accounts and a separate Rig 3 RTX 5080 deployment.
+Phase 2B.2 is complete for the internal, approved-account product. The
+commercial catalog no longer points to Phase 1 images. Ubuntu + CUDA,
+PyTorch + CUDA, JupyterLab and vLLM now use signed, SBOM-attested,
+vulnerability-gated Phase 2B.2 images that were distributed to and
+live-qualified on all four production rigs.
 
-Implementation commits:
+The final browser customer journey passed on a two-RTX-5080 Site D deployment:
+Site D PyTorch became selectable at two GPUs, five-GPU PyTorch failed closed
+with a clear topology/count reason, immediate Python/pip/venv/library checks
+passed, Qwen2.5-7B ran in BF16 across both GPUs, pricing matched
+$0.5425/hour, telemetry was entitlement-relative, Stop/Start and Restart
+preserved files, environments, model cache and SSH identity, and termination
+removed the deployment.
 
-- `9d9eb1a` — public model-cache manifest validation;
-- `335bd88` — exact template qualification, developer images, SSH identity,
-  telemetry normalization and lifecycle UX;
-- `464fbcb` — reject inconsistent idle GPU utilization;
-- `20ab40b` — correct the idle-telemetry diagnostic wording;
-- `a92e41a` — package customer examples in the AI runtime image;
-- `637afe5` — quiet release health polling;
-- `095285f` — add the repeatable live customer-journey browser test.
+This is not a public-launch declaration. Shared-kernel native Docker, GPU
+sanitization, independent security review, supply-chain ACLs, PostgreSQL/HA,
+real payments, browser ingress and external paging remain launch blockers.
 
-The deployed VPS runtime is release `phase2b2-335bd88` for the control plane
-and commercial service. All four agents are on `0.2.10`, including the live
-telemetry correction.
+## Commits and deployed state
 
-This is not a declaration of public-launch readiness. The existing
-shared-kernel/rootful-Docker, GPU sanitization, independent security review,
-PostgreSQL/HA, payments, supply-chain and public-ingress blockers remain.
+Implementation commits in this closure:
 
-## Template availability root cause and fix
+- `c7e9b16` — build hardened developer images and publication vulnerability
+  gate;
+- `44a5309` — enforce signed image qualification contracts;
+- `c43ad32` — remediate vLLM runtime dependencies;
+- `63b5e2e` — extend signed-image verification timeout;
+- `b3b6faf` — harden live qualification cleanup/restoration checks;
+- `b600a1f` — retain the qualified NCCL stack with PyTorch 2.10;
+- `1e246cf` — serialize signed image publication scans;
+- `09c8b0b` — enforce NUMA-safe template qualification;
+- `3a55743` — validate interrupted model download recovery;
+- `153db4a` — expand live NUMA and Jupyter qualification;
+- `8229975` — separate vLLM cold-start and warmed inference;
+- `ac15213` — keep Transformers loading image-local;
+- `32f35cd` — promote the signed Phase 2B.2 commercial catalog.
 
-The owner selected two RTX 5080 GPUs on Site D (Rig 4) and could select
-PyTorch + CUDA before Step 3 rejected it. The frontend inferred compatibility
-from `qualified_models`: RTX 5080 looked compatible because Rig 3 was
-qualified, even though the selected offer was on Rig 4.
+The final documentation commit is the commit containing this report.
 
-The replacement rule is exact-scope and versioned per:
+Deployed state:
+
+- VPS control plane: `/opt/coresome/releases/phase2b2-32f35cd`;
+- VPS commercial service:
+  `/opt/coresome-commercial/releases/phase2b2-32f35cd`;
+- all four agents: `0.2.14`;
+- commercial catalog: `phase2b2` signed images;
+- fleet after all tests: 4/4 hosts online, 20/20 GPUs mining, zero active
+  instances, zero GPU claims and no active allocation ports.
+
+The VPS release installer snapshotted both SQLite databases before each
+deployment, verified health, and confirmed the non-Coresome Docker container
+identity set was unchanged. `zecelaexamene.ro` remained HTTP 200.
+
+## Infrastructure access restoration
+
+Direct rig SSH was initially attempted as `root`. The documented working
+configuration uses the rig-specific system users:
+
+- Rig 1: `paul-ioan-somesan-rig-ai-1@100.121.132.6`;
+- Rig 2: local workstation with `sudo`;
+- Rig 3: `paul-ioan-somesan-rig-ai-3@100.123.210.104`;
+- Rig 4: `paul-ioan-somesan-rig-ai-4@100.80.13.40`;
+- audit identity: `~/.ssh/pcg-rig-audit-ed25519`;
+- VPS identity: `~/.ssh/pcg-hostinger-edge-ed25519`.
+
+No credential was regenerated, no SSH trust was bypassed and StrictHostKeyChecking remained enabled.
+
+## Supply-chain publication
+
+The private registry remained TLS/authentication protected with tag deletion
+disabled. Every final image was:
+
+1. scanned for HIGH/CRITICAL findings;
+2. blocked on every fixable or non-header finding;
+3. pushed by immutable digest;
+4. signed with the Coresome local Cosign key;
+5. attested with an SPDX JSON SBOM;
+6. verified again at publication and again by each agent before deployment.
+
+| Image | Signed registry manifest | Docker list size |
+|---|---|---:|
+| Ubuntu + CUDA | `phase2b2/cuda-ubuntu@sha256:460aa13f0c7a0d0f45b5dcfc16f60cea8f2a41e626ec94d743a3f01c522a1e66` | 15.8 GB |
+| PyTorch + CUDA | `phase2b2/pytorch-cuda@sha256:7da3a5426adccea0607f0b8f360e066cab44aa18cfc7b25047b64cd3ba46fd70` | 29.3 GB |
+| JupyterLab | `phase2b2/jupyterlab@sha256:5c672f53c5b5a4acdd575f0d4ec640cd7c9203e53f1df4fafc19d65a61b1488d` | 29.3 GB |
+| vLLM | `phase2b2/vllm-cuda@sha256:344e2e2e7f68c13c34ca6639b94a60eb5c17053afa2365ef0e202916ee9d1929` | 37.1 GB |
+
+All four scans had 586 HIGH/CRITICAL raw findings mapped exclusively to
+unfixed kernel advisories on Ubuntu's `linux-libc-dev` package. The
+checked-in content policy proved that the package contained only 1,043 header
+and documentation files, no executable/ELF content and no kernel/module
+artifact. The raw scan and assessment remain beside each signed artifact.
+All fixable and application findings blocked publication.
+
+The first rebuilt vLLM candidate was correctly blocked on six fixable Python
+findings and an embedded pip SBOM false-positive problem. The final image
+upgraded `dnspython`, aligned NCCL with PyTorch's requirement, removed two
+unused inconsistent OpenTelemetry beta distributions, and returned pip to the
+reviewed `25.1.1` release. The final policy result was zero blocked findings
+and `pip check` passed.
+
+Publication jobs now take a shared lock and allow a 20-minute scan timeout;
+concurrent scanner-cache contention can no longer misclassify a valid image.
+
+## Image distribution
+
+Cold pull measurements through the private Tailscale registry:
+
+| Image | Rig 1 | Rig 2 | Rig 3 | Rig 4 |
+|---|---:|---:|---:|---:|
+| Ubuntu | 377.4 s | source/cached | 87.0 s | 355.0 s |
+| PyTorch | 424.2 s | source/cached | 365.0 s | 366.3 s |
+| JupyterLab | 26.0 s | source/cached | 19.2 s | 19.9 s |
+| vLLM | 660.9 s | source/cached | 822.4 s | 832.5 s |
+
+Jupyter reused local layers already present from PyTorch. The old Phase 1
+images remain on the rigs and in the registry for rollback.
+
+## Qualification mechanism and root causes
+
+The owner's Site D failure was a qualification-scope bug, not GPU
+incompatibility. The old frontend inferred RTX 5080 support from Rig 3 and
+allowed PyTorch before checking the exact Site D host. The final evaluator
+matches:
 
 - physical host;
 - exact GPU model and count;
-- shared-PCIe/shared-IOMMU topology;
-- NVIDIA driver range;
+- shared-PCIe and shared-IOMMU allowances;
+- required same-NUMA placement;
+- current host state and guaranteed CPU/RAM/SSD capacity;
+- driver range;
 - CUDA and template version;
-- image identity;
-- current online state and guaranteed CPU/RAM/SSD capacity.
+- signed registry manifest digest;
+- per-host resolved Docker image ID;
+- signature and SBOM requirements.
 
-The catalog, configuration endpoint, quote service, deploy transaction,
-scheduler and host agent use the same accepted qualification contract. The
-catalog no longer returns a model-global compatibility claim. Disabled
-entries show a concrete reason. A template/qualification change between quote
-and submission returns a conflict rather than deploying the stale choice.
+The catalog, compatibility API, quote service, deploy transaction, scheduler
+and agent use the same rule set. Stale selection/quote changes require
+reconfirmation, and the UI disables unavailable templates with a concrete
+reason.
 
-Live deployed result:
+### Registry digest versus local image ID
 
-- Site D, two RTX 5080: PyTorch is disabled with
-  “This template has not been qualified on this exact host, GPU family, and
-  GPU count.”
-- Site C, one or two RTX 5080: PyTorch is enabled from the measured Rig 3
-  scope.
+Rigs 1–2 use Docker's containerd image store and report the manifest/index
+digest as `.Id`; Rigs 3–4 use classic overlay2 and report the image config
+digest. The contract now carries both:
 
-The conservative matrix remains in
-`docs/TEMPLATE_QUALIFICATION_MATRIX.md`. Unknown combinations fail closed.
+- one fleet-wide signed registry manifest digest;
+- one measured host-local `.Id` per qualification scope.
 
-## Developer images
+The agent verifies the signature and SBOM against the registry manifest, pulls
+by that exact digest and then verifies the resolved local ID and container
+image.
 
-New reproducible definitions are provided for Ubuntu + CUDA, PyTorch + CUDA
-and JupyterLab. They add the requested Python aliases, `pip`, `venv`,
-`ensurepip`, compilers, CMake/Ninja, Git/LFS, networking tools, AI libraries,
-Jupyter examples and workspace-backed caches without making `/root` or `/etc`
-writable.
+### NUMA/NCCL finding
 
-Locally built and inspected images:
+PyTorch `2.11.0` with NCCL `2.28.9` failed on Rig 3's cross-NUMA RTX 5080
+pair. Investigation showed NVIDIA RM allocation failure and a `libcuda` crash
+during `all_reduce`; the legacy PyTorch `2.9.1` image reproduced the same
+failure on the same cross-NUMA pair. PyTorch `2.10.0` was selected because it
+retains the security fix while returning to NCCL `2.27.5`.
 
-| Image | Image ID | Docker image-list size |
-|---|---|---:|
-| Ubuntu + CUDA base | `sha256:d86bb2ccc1b044b7c478ae0e45778765c07c6489f472fdd7099464933073b8ca` | 11.8 GB |
-| PyTorch + CUDA | `sha256:6469be93a64eebb75006d15ae8d8a4932c7f4c41761bba6d68e2e1388f09963b` | 27.9 GB |
-| JupyterLab | `sha256:d35c35414181f0d7d3d5e616c57354aeecce87fd8febb42b44eb67aeb84d63f9` | 27.9 GB |
+Same-NUMA RTX 5080 sets pass:
 
-The PyTorch image passed a read-only, network-disabled runtime check. All
-requested libraries imported; TorchVision/TorchAudio/PyTorch versions matched;
-a `/workspace/ai-env` using `--system-site-packages` inherited the CUDA/Python
-libraries; and `python -m pip check` found no broken requirements.
+- Rig 3: 2 and 3 GPUs on NUMA 2, including the shared-IOMMU pair;
+- Rig 4: the NUMA 2 pair;
+- Rigs 1 and 2: maximum qualified package counts.
 
-The images are built locally but are not loaded onto the rigs. Direct rig SSH
-credentials are not available from this workspace, and the approved private
-registry publication flow is not part of the deployed internal image path.
-Therefore the live catalog continues to use the existing Phase 1 image tags;
-these new image IDs are not claimed as live GPU-qualified yet. The live old
-image emitted the expected `No module named 'numpy'` warning, confirming the
-remaining rollout gap.
+The catalog therefore enforces `require_same_numa=1` for PyTorch, Jupyter and
+vLLM on Rigs 3 and 4. Cross-NUMA and oversized requests are rejected in the
+UI, quote path, scheduler and agent. Full details are in
+`docs/TEMPLATE_QUALIFICATION_MATRIX.md`.
 
-## SSH identity
+## Live qualification results
 
-Each deployment already had a distinct runtime host-key path. Phase 2B.2 now:
+The final run executed 48 controlled allocations through the real control API:
 
-- computes and returns its OpenSSH SHA-256 fingerprint;
-- stores only the public fingerprint in control-plane state;
-- displays it to the owning customer with host-key verification guidance;
-- preserves it across Stop/Start and Restart;
-- overwrites/unlinks the private host key during permanent cleanup before
-  deleting the exact deployment directory;
-- never presents the value as live until the agent confirms it.
+- 14 Ubuntu cases;
+- 13 final PyTorch cases;
+- 12 JupyterLab cases;
+- 9 vLLM cases.
 
-The live browser test independently ran `ssh-keyscan`, computed the OpenSSH
-fingerprint and matched it to the dashboard. Strict host-key checking passed.
-The key remained unchanged across Stop/Start and Restart.
+Each case verified exact GPU count/model/driver/UUID allocation, required
+software behavior, then termination. Direct host inspection confirmed selected
+miners stopped, unrelated mining-container IDs remained byte-for-byte
+unchanged, and 320 W power limits were unchanged. After termination, the
+selected GPU returned to mining with a new container ID while unrelated IDs
+remained unchanged.
 
-The host-certificate CA design is documented in `docs/SSH_ACCESS.md`; it is
-not enabled.
+Results by template:
 
-## Telemetry findings
+- Ubuntu: Python/pip/ensurepip, direct `python -m venv`, workspace package
+  install, required CLI tools, CUDA memcpy and single/dual/maximum allocations
+  passed on every marketed GPU family.
+- PyTorch `2.10.0`: all required imports, exact versions, `pip check`,
+  workspace `--system-site-packages` venv, additional package install,
+  FP16/BF16 matrix multiplication and NCCL passed. Maximum qualified counts:
+  Rig 1 1×4080 or 3×4080 SUPER, Rig 2 4×4090, Rig 3 3×5080 same-NUMA, Rig 4
+  2×5080 same-NUMA.
+- JupyterLab: notebook execution, Jupyter/library imports, `pip check` and
+  multi-GPU NCCL passed on the same scopes.
+- vLLM: actual Qwen inference, HTTP 401 rejection without the API key,
+  loopback-only binding and NCCL TP2 passed for RTX 4080, 4080 SUPER, 4090
+  and 5080.
 
-The host driver reported idle allocated GPUs at:
+Detailed arithmetic, NCCL, memory, inference and image-transfer numbers are in
+`docs/GPU_BENCHMARKS.md`.
 
-- utilization: 100%;
-- VRAM used: 2 MiB;
-- power: 62–63 W;
-- allocated-GPU compute processes: 0.
+## Developer environment and model workloads
 
-The agent now preserves the raw driver reading and records process count,
-performance state, clocks, memory utilization, VRAM and power. When high
-reported utilization contradicts zero compute processes, very low VRAM and low
-power, the response marks utilization `unreliable` and `utilization_percent:
-null`. It does not rewrite the value to zero.
+The final PyTorch image provides immediately:
 
-Final live measurements:
+```text
+python --version        Python 3.12.3
+python3 --version       Python 3.12.3
+pip --version           pip 25.1.1
+python -m pip check     No broken requirements found.
+torch                   2.10.0+cu128
+torchvision             0.25.0+cu128
+torchaudio              2.10.0+cu128
+transformers            5.27.1
+accelerate              1.16.0
+numpy                   2.5.5
+```
 
-| State | Customer utilization | Raw driver | VRAM | Power | Process count |
-|---|---:|---:|---:|---:|---:|
-| Idle | unavailable (`unreliable`) | 100% | 2 MiB | 62.36 W | 0 |
-| Sustained FP16 CUDA matmul | 98% (`measured`) | 98% | 440 MiB | 320.11 W | 1 |
+The full installed package catalog is in `docs/AI_LIBRARY_CATALOG.md`. A
+workspace virtual environment using `--system-site-packages` inherited the
+CUDA stack and successfully installed and imported `cowsay==6.1`.
 
-Two fully busy logical CPUs on an 8-vCPU allocation were displayed as
-25.011% of entitlement, rather than the raw Docker 200%. The response includes
-vCPU/RAM/SSD limits, explicit sample timestamps and stale/current state.
+Runtime `USE_HUB_KERNELS=NO` keeps Transformers on the reviewed image
+implementations; it cannot be overridden by customer environment variables.
+
+### Qwen2.5-7B-Instruct
+
+On two same-NUMA Rig 4 RTX 5080 GPUs in a fresh workspace:
+
+- model revision:
+  `a09a35458c702b33eeacc393d103063234e8bc28`;
+- 15,242,807,270 bytes (14.20 GiB) downloaded in 122.28 s at 118.88 MiB/s;
+- BF16 allocated 7,271.94 MiB on GPU 0 and 7,271.95 MiB on GPU 1;
+- 45 generated tokens in 2.305 s, 19.52 tokens/s, 0.690 s time to first
+  token.
+
+An interrupted Qwen2.5-0.5B download left 23,013,855 bytes in the workspace
+cache and resumed to 10 verified files totaling 999,604,126 bytes in 10.796 s.
+HTTPS verification stayed enabled and no token was required.
+
+### vLLM
+
+The final vLLM image passed single-GPU and TP2/NCCL serving on all four GPU
+families:
+
+- authenticated `/v1/chat/completions` returned generated tokens;
+- unauthenticated requests returned HTTP 401;
+- warmed throughput was approximately 71–73 tokens/s single-GPU and
+  53.6–58.1 tokens/s TP2 for Qwen2.5-0.5B-Instruct;
+- RTX 5080 incurs one-time kernel compilation of about 42 seconds on its
+  first request; warmed throughput is normal.
+
+Quantized serving remains unqualified and is not advertised.
 
 ## Pricing
 
-The existing single backend pricing engine was retained. The deployed quote
-for the owner configuration is:
+The authoritative backend quote remained unchanged:
 
-- 2 × RTX 5080: $0.5400/hour;
-- 100 GiB total SSD: 40 GiB included, 60 GiB additional;
-- additional SSD: $0.0025/hour and $1.80 per 720-hour equivalent month;
-- authoritative total: $0.5425/hour;
-- per minute: $0.0090416667;
-- per 24 hours: $13.0200;
-- continuous 720-hour equivalent: $390.6000.
+- 2 × RTX 5080 at $0.27/GPU-hour = $0.54/hour;
+- included package: 16 vCPU, 32 GiB RAM, 40 GiB SSD;
+- 60 GiB additional SSD at $0.03/GiB-month = $1.80/720-hour month;
+- total: $0.5425/hour;
+- per minute: $0.00904167;
+- per 24 hours: $13.02;
+- continuous 720-hour equivalent: $390.60.
 
-The marketplace, wizard, final review, instance page, billing and transaction
-records continue to use one backend quote/snapshot path. Stop/start retains
-resources and simulated charges; provisioning before `READY` and post-
-termination time are not charged.
+The browser journey asserted every value through the commercial pricing API.
+Stop retains resources and simulated charges; provisioning before `READY` and
+post-termination time are not billed. Real money remains disabled.
 
-## Live customer journey
+## Browser customer journey
 
-Three isolated live deployments were run through the actual private customer
-dashboard and commercial API, not administrative scheduler commands.
+`web/e2e/phase2b2-journey.mjs` passed against the live commercial service.
+The journey verified:
 
-The repeatable browser test is `web/e2e/phase2b2-journey.mjs`. It verifies:
+- Site D five-GPU PyTorch disabled with the exact-scope reason;
+- Site D two-GPU PyTorch enabled with `phase2b2`;
+- exact price/resource quote;
+- real provisioning, dashboard host-key fingerprint equal to `ssh-keyscan`;
+- immediate `python`, `python3`, pip, `pip check`, required imports and exact
+  versions;
+- a workspace venv installing and importing an additional package;
+- interactive SSH and non-interactive commands;
+- SCP and SFTP checksum round trips;
+- two-GPU active telemetry and entitlement-relative CPU percentage;
+- Qwen2.5-7B BF16 inference using both GPUs;
+- SSH host-key and workspace/venv/model-cache persistence across Stop/Start
+  and Restart;
+- explicit destructive confirmation and termination.
 
-- the exact Site D disabled reason and Site C selection;
-- login with an approved, verified isolated account;
-- SSH public-key creation and selection;
-- backend quote/deploy and real provisioning;
-- dashboard fingerprint equals independently scanned SSH host key;
-- interactive SSH, remote command, SCP and SFTP checksums;
-- PyTorch and exact-one-GPU CUDA visibility;
-- entitlement-relative CPU and GPU telemetry;
-- workspace persistence and stable host identity across Stop/Start and Restart;
-- UI-confirmed permanent termination.
+Observed browser metrics:
 
-Latest live browser output:
+- CPU: two busy cores on 16 vCPU reported 12.500625%;
+- RAM/SSD limits: 32,768 MiB and 100 GiB;
+- active GPUs: 100% / 97%, 448 / 713 MiB VRAM, 320.00 / 319.77 W,
+  64 / 69 °C;
+- Qwen: 24 tokens, BF16, 15.26 tokens/s, about 7.27 GiB allocated per GPU;
+- host key:
+  `SHA256:z1FkIdsOaCtFHYf1X8viuucUaDXTcre9h6bk+7tWG5s`.
 
-```text
-Site D PyTorch: disabled, exact-host/model/count reason
-Rig 3 deployment: READY
-SSH fingerprint: dashboard == ssh-keyscan
-CPU: 25.01125% of 8 vCPU under two busy cores
-RAM limit: 16,384 MiB
-SSD limit: 20 GiB
-idle GPU: unreliable / unavailable (raw 100%, 2 MiB, 62.36 W, 0 processes)
-active GPU: measured 98%, 440 MiB, 320.11 W, 66 C, 1 process
-Stop/Start: workspace preserved, host key stable
-Restart: READY, host key stable
-Terminate: TERMINATED
-```
+The idle sample on this run reported 0% driver utilization and low power.
+Earlier Phase 2B.2 sampling observed the known contradictory 100% idle value;
+the agent continues to mark contradictory readings unavailable rather than
+rewriting them.
 
-Cached provisioning completed in 8.48–8.49 seconds in the three observed
-provisions. Each agent reported five unaffected containers verified around
-the target GPU lifecycle. The exact GPU count and unrelated-miner
-preservation were also enforced by the scheduler and agent.
+## Automated validation
 
-The current old image has no NumPy; the new image contains it but has not yet
-been rolled out. NCCL, Qwen inference and model downloading were not repeated
-on the new image during this pass. Existing owner measurements remain
-documented separately in `docs/GPU_BENCHMARKS.md`.
-
-## Deployment and validation
-
-The VPS release installer snapshots the SQLite database, installs an immutable
-release, starts only the selected Coresome service, verifies health and Docker
-container identity, and restores the database and previous symlink on failure.
-It never restarts Docker, Tailscale, `zle-prod` or another VPS service.
-
-Before and after:
-
-- `zecelaexamene.ro`: HTTP 200;
-- VPS Docker `ps` ID hash before and after: unchanged;
-- control plane: active;
-- commercial service: active;
-- monitor: fixed and completed with database integrity `ok`, 4/4 hosts,
-  20/20 mining GPUs and production-site HTTP 200;
-- hosts: 4/4 online, agent `0.2.10`;
-- GPUs: 20/20 mining;
-- active instances, GPU claims, allocation ports, agent local claims and
-  active allocations: zero.
-
-The owner deployment `dep-f1a1ee8e-ba42-462d-923a-30195afba22d` was already
-`TERMINATED` with reason `allocation_released` before this work began. It was
-not restarted, modified or recreated.
-
-Automated validation:
-
-- backend unit/integration suite passes, including new qualification,
-  scheduler contract, SSH fingerprint, telemetry, pricing and model-cache
-  tests;
-- strict TypeScript build and Vite production build pass;
-- base and PyTorch images passed read-only runtime checks.
+- `python3 -m unittest discover -v`: 92 tests passed;
+- strict TypeScript (`tsc -b`) and Vite production build passed;
+- browser journey passed as described above;
+- image publication policy, signed contract, scheduler, agent, pricing,
+  lifecycle, concurrency, model-cache, NUMA and vulnerability-policy
+  regression tests are included.
 
 ## Remaining limitations and launch blockers
 
-- New Phase 2B.2 images are not yet loaded and live-qualified on all four rigs;
-  the currently deployed catalog still uses Phase 1 images.
-- Exact unrelated mining-container IDs could not be inspected directly from
-  this workspace because direct rig SSH is unavailable. The agents performed
-  the before/after ID and power-limit checks and reported five unaffected
-  containers per observed provision; independent rig inspection remains.
-- The 27.9 GB PyTorch/Jupyter image size requires an explicit disk/transfer
-  budget and cached-image preload before rollout.
-- Shared model cache remains design/validator only; no shared cache is
-  mounted and no large model was downloaded during this phase.
-- Full transitive Python lockfile, signed image manifests, SBOM admission and
-  vulnerability gates remain required for commercial supply-chain
-  qualification.
-- Jupyter browser ingress remains disabled; only its loopback configuration is
-  packaged.
-- vLLM remains qualified only by the prior Rig 2 RTX 4090 runs; RTX 5080
-  inference, quantization and current-image revalidation remain open.
-- Native Docker remains a shared-kernel trust boundary. Verified hardware
-  reset/sanitization, independent security review, hostile-tenant evaluation,
-  PostgreSQL/HA, real payments and public ingress all remain launch blockers.
+- Native shared-kernel Docker remains a trusted-internal security boundary;
+  it is not a hostile multi-tenant launch platform.
+- NVIDIA hardware sanitization/reset remains unqualified on production mining
+  hardware.
+- Independent security review, explicit owner risk acceptance, PostgreSQL/HA,
+  real payment/tax/refund reconciliation and external paging remain required.
+- Jupyter has no browser ingress; it remains loopback-only with SSH forwarding
+  disabled.
+- The shared public model-cache design remains unimplemented on hosts; no
+  large shared cache was downloaded.
+- Quantized vLLM serving and vLLM TP above two GPUs are not qualified.
+- Cross-NUMA RTX 5080 PyTorch/Jupyter/vLLM is not qualified and is rejected.
+- Certificate-signed SSH host identities remain a future design; customers
+  continue to verify dashboard fingerprints.

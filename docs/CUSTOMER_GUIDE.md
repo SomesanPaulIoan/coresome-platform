@@ -88,8 +88,14 @@ Current internal templates are:
 - vLLM.
 
 ComfyUI and custom images are disabled until qualification. Internal templates
-are not yet commercially supply-chain qualified with enforced registry
-signatures, SBOM admission, and vulnerability gates.
+now use signed private-registry manifests, verified SPDX attestations and
+vulnerability gates. They remain trusted-internal rather than independently
+reviewed public commercial images.
+
+PyTorch, JupyterLab and vLLM on the multi-NUMA RTX 5080 hosts are limited to
+verified same-NUMA sets: Rig 3 supports up to 3 PyTorch/Jupyter GPUs and 2
+vLLM GPUs; Rig 4 supports 2 PyTorch/Jupyter/vLLM GPUs. Unsupported selections
+are shown disabled with the exact reason.
 
 The current exact compatibility matrix is in
 [`TEMPLATE_QUALIFICATION_MATRIX.md`](TEMPLATE_QUALIFICATION_MATRIX.md).

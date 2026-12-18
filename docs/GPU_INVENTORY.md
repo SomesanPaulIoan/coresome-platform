@@ -170,9 +170,11 @@ qualified.
   - Quarantined GPU 81 retained the same mining container ID and start
     timestamp before, during, and after the allocation.
 
-PyTorch 2.9.1 with CUDA 12.8 and NCCL 2.27.5 is the validated internal image
-stack. PyTorch 2.7.0 with NCCL 2.26.2 was rejected after deterministic NCCL
-communicator stalls on RTX 5080; NCCL 2.27.5 completed both all-reduce and DDP.
+PyTorch 2.9.1 with CUDA 12.8 and NCCL 2.27.5 was the Phase 1 validated stack.
+PyTorch 2.7.0 with NCCL 2.26.2 was rejected after deterministic NCCL
+communicator stalls on RTX 5080. Phase 2B.2 retains the qualified NCCL 2.27.5
+ABI with PyTorch 2.10.0 and adds exact same-NUMA placement for distributed
+RTX 5080 workloads; see `docs/PHASE_2B_2_REPORT.md`.
 
 ### Host performance
 

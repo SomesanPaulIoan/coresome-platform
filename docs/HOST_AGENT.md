@@ -2,7 +2,7 @@
 
 ## Phase 2A protocol and egress
 
-The Phase 2B.2 source agent is version `0.2.11`. The Phase 2A protocol
+The Phase 2B.2 source agent is version `0.2.14`. The Phase 2A protocol
 introduced a unique nonce and UTC timestamp on every authenticated POST so the
 controller can reject stale or repeated requests.
 `scripts/phase2a/rotate-agent-certificate.py` rotates the client
@@ -82,8 +82,12 @@ For a provisioned instance the agent:
 - starts one Docker container with an explicit NVIDIA UUID list, CPU, RAM,
   PID limits, read-only root, bounded tmpfs, and the instance workspace;
 - verifies the container sees exactly the allocated NVIDIA UUIDs;
-- revalidates the scheduler's accepted template qualification against the
-  actual GPU model, driver range, image ID and allocated count;
+- verifies signed registry manifests and signed SPDX attestations with
+  configurable long timeouts, then revalidates the accepted qualification
+  against the actual GPU model, driver range, per-host local image ID,
+  allocated count and same-NUMA/shared-topology constraints;
+- sets `USE_HUB_KERNELS=NO` for customer containers so Transformers model
+  loading uses the PyTorch implementations in the reviewed image;
 - returns the deployment host key's SHA-256 fingerprint for customer
   verification;
 - appends a temporary ED25519 probe key, authenticates with `ssh -tt`, executes

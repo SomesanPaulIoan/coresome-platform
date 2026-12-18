@@ -83,6 +83,18 @@ file outside its documented include and documentation paths. Every other
 HIGH/CRITICAL finding still blocks publication, and the raw scan and
 assessment are retained as signed-publication artifacts.
 
+Phase 2B.2's four commercial catalog images now use signed registry manifest
+digests and signed SPDX attestations. The scheduler requires the immutable
+manifest and a per-host local Docker ID; the agent verifies both before
+provisioning. Publication scans are serialized to avoid shared Trivy-cache
+contention, and customer containers set `USE_HUB_KERNELS=NO` so model loading
+cannot fetch unreviewed kernel packages at runtime.
+
+RTX 5080 distributed qualification also records `require_same_numa=1` on Rigs
+3 and 4. This is a measured safety constraint: cross-NUMA NCCL failed in the
+NVIDIA driver on both the current and legacy images. It is enforced by the
+catalog, scheduler and agent rather than left to customer configuration.
+
 Read-only reset assessment found FLR advertised on all 20 GPUs, but no live
 reset was executed without an isolated canary. A shared-IOMMU pair and bus
 reset dependencies remain. GPU memory sanitization is therefore still open

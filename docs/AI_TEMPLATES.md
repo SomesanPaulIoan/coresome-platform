@@ -2,127 +2,209 @@
 
 Date: 2026-12-18 UTC
 
-## Catalog model
+## Catalog model and signed images
 
-Coresome templates are versioned environments, not arbitrary base images.
-Each deployment stores the template ID, template version, image identity and
-accepted qualification contract. The scheduler and host agent revalidate that
-contract before a container can run.
+Coresome deployments use maintained, versioned environments rather than empty
+Linux containers or customer-supplied images. Each deployment stores the
+template ID, version, signed registry digest, resolved host-local image ID,
+accepted qualification contract and pricing snapshot.
 
-The current public platform remains private internal testing. A template
-marked `internal-qualified` is not a public hostile-tenant or supply-chain
-approval.
+All four production templates now use signed private-registry manifests under
+`100.106.202.56:9500/phase2b2/`. The catalog, quote service, scheduler and
+agent enforce the exact registry digest, resolved local image ID and signed
+SPDX attestation. Docker's containerd image store reports the manifest/index
+digest as `.Id`; classic overlay2 reports the config digest. Both identities
+are recorded per host, so one signed manifest can be verified across the
+fleet without conflating the two values.
+
+The old Phase 1 images remain cached on the hosts and in the registry as a
+rollback path. Docker tag deletion remains disabled.
 
 ## Ubuntu + CUDA developer base
 
-The Phase 2B.2 definition is `containers/base/Dockerfile`. It is built from a
-digest-pinned NVIDIA Ubuntu 22.04 CUDA image and includes:
+Definition: `containers/base/Dockerfile`.
 
-- Ubuntu 22.04, CUDA 12.4.1 development tools and the matching compiler
-  toolchain;
-- Python 3.10 with working `python`, `python3`, `pip`, `pip3`,
-  `python3 -m venv`, `ensurepip`, setuptools and wheel;
-- Git, Git LFS, OpenSSH client/server, SCP/SFTP, bash, tmux, nano/vim,
-  curl, wget, rsync, tar, zip/unzip and jq;
-- GCC, G++, make, CMake, Ninja, pkg-config and common build headers;
-- networking and diagnostic utilities (`ip`, ping, traceroute, DNS tools,
-  nc, less, file and logs through Docker).
+- Ubuntu 24.04 and digest-pinned NVIDIA CUDA `12.8.1` development base;
+- Python `3.12.3`, working `python`, `python3`, `pip`, `pip3`,
+  `python3 -m venv`, `ensurepip`, setuptools `81.0.0` and wheel `0.48.0`;
+- bash, OpenSSH client/server, SCP/SFTP, Git, Git LFS, curl, wget, rsync,
+  tar, zip/unzip, jq, tmux, nano and vim;
+- GCC/G++, make, CMake, Ninja, pkg-config and zlib development headers;
+- ping, traceroute, DNS tools, `nc`, `ss`, `file`, `less` and procps;
+- `/usr/local/bin/coresome-new-env`, which creates a workspace virtual
+  environment with `--system-site-packages`.
 
-The image creates `/usr/local/bin/coresome-new-env`. It only creates
-environments below `/workspace`, using `--system-site-packages` so a customer
-does not duplicate the preinstalled CUDA libraries.
+The root filesystem, `/root` and `/etc` remain read-only. Durable work and
+caches live in quota-controlled encrypted `/workspace`; bounded tmpfs is used
+for `/tmp` and framework fallback caches.
 
-The locally validated build has image ID:
+Signed registry reference:
 
 ```text
-sha256:d86bb2ccc1b044b7c478ae0e45778765c07c6489f472fdd7099464933073b8ca
+100.106.202.56:9500/phase2b2/cuda-ubuntu@sha256:460aa13f0c7a0d0f45b5dcfc16f60cea8f2a41e626ec94d743a3f01c522a1e66
 ```
 
-The image was tested with a read-only root, tmpfs `/tmp`, tmpfs `/workspace`,
-`python`, both pip commands, `ensurepip`, compilers, CMake, Ninja and virtual
-environment creation. It is not yet loaded onto all rigs.
+Local Docker IDs:
+
+- containerd store (Rigs 1 and 2):
+  `sha256:460aa13f0c7a0d0f45b5dcfc16f60cea8f2a41e626ec94d743a3f01c522a1e66`;
+- overlay2 (Rigs 3 and 4):
+  `sha256:5f6fe5c90d9aee0e3b79607565fd458544c2f9c0f2cdc4a8d35852e00e07e46d`.
+
+Image-list size is 15.8 GB. Single, dual and maximum-package live tests passed
+for every marketed GPU family, including five GPUs on Rigs 3 and 4.
 
 ## PyTorch + CUDA AI developer
 
-The Phase 2B.2 definition is `containers/pytorch/Dockerfile`. It keeps the
-validated PyTorch/CUDA combination:
+Definition: `containers/pytorch/Dockerfile`.
 
-- PyTorch 2.9.1;
-- TorchVision 0.24.1;
-- TorchAudio 2.9.1;
-- CUDA 12.8 wheel runtime and NCCL supplied by the validated PyTorch stack.
+The image deliberately retains the PyTorch/CUDA/NCCL stack qualified on the
+RTX 5080 fleet:
 
-The normal image adds the requested developer libraries:
+- PyTorch `2.10.0+cu128`;
+- TorchVision `0.25.0+cu128`;
+- TorchAudio `2.10.0+cu128`;
+- NCCL `2.27.5`;
+- Triton `3.6.0`.
 
-- NumPy, SciPy, Pandas, scikit-learn, Matplotlib, Seaborn, Pillow and OpenCV
-  headless;
-- Transformers, Accelerate, Hugging Face Hub, Datasets, Tokenizers,
-  Safetensors, SentencePiece, Sentence Transformers, PEFT, TRL, einops and
-  tiktoken;
-- TensorBoard, tqdm, psutil, PyYAML, requests and httpx;
-- JupyterLab, Notebook, IPython, ipykernel and ipywidgets.
+The complete pinned library set is in `containers/pytorch/requirements.txt`
+and the verified installed package list is in
+`docs/AI_LIBRARY_CATALOG.md`. It includes the requested CUDA development
+tooling and pinned NumPy, SciPy, Pandas, scikit-learn, plotting/vision,
+Transformers, Accelerate, Hugging Face Hub, Datasets, Tokenizers, Safetensors,
+SentencePiece, Sentence Transformers, PEFT, TRL, einops, tiktoken,
+TensorBoard, Jupyter, IPython, ipywidgets, Plotly, requests and httpx
+packages.
 
-Direct dependencies are pinned in `containers/pytorch/requirements.txt`. The
-build executes import and virtual-environment checks. A full transitive
-lockfile and vulnerability/SBOM publication remain required before public
-commercial use.
+`python -m pip check` is clean. The runtime sets `USE_HUB_KERNELS=NO`, keeping
+model loading on the PyTorch implementations shipped in the reviewed image
+instead of fetching unqualified kernel repositories at model-load time.
 
-The locally built Phase 2B.2 image has image ID
-`sha256:6469be93a64eebb75006d15ae8d8a4932c7f4c41761bba6d68e2e1388f09963b`
-and Docker image-list size `27.9 GB`. A read-only, network-disabled container
-imported the requested libraries, reported PyTorch `2.9.1+cu128`, created a
-workspace virtual environment that inherited system packages, and passed
-`python -m pip check`.
+Signed registry reference:
+
+```text
+100.106.202.56:9500/phase2b2/pytorch-cuda@sha256:7da3a5426adccea0607f0b8f360e066cab44aa18cfc7b25047b64cd3ba46fd70
+```
+
+Local Docker IDs:
+
+- containerd store (Rigs 1 and 2):
+  `sha256:7da3a5426adccea0607f0b8f360e066cab44aa18cfc7b25047b64cd3ba46fd70`;
+- overlay2 (Rigs 3 and 4):
+  `sha256:b881ee271be481c1d9bee8d59c320c1ff636471722673262f700e609a6e063ea`.
+
+Image-list size is 29.3 GB. FP16/BF16 matrix multiplication, NCCL all-reduce,
+all preinstalled imports, a workspace virtual environment, an additional
+package install and no-broken-requirements checks passed.
+
+Rig 3 and Rig 4 RTX 5080 multi-GPU qualification requires all selected GPUs to
+be on one NUMA node. Cross-NUMA PyTorch NCCL pairs failed with a driver/NCCL
+segmentation fault even on the legacy image, so the catalog fails closed:
+
+- Rig 3: 1–3 same-NUMA RTX 5080 GPUs qualified;
+- Rig 4: 1–2 same-NUMA RTX 5080 GPUs qualified;
+- Rig 1: maximum three 4080 SUPER or one 4080 qualified;
+- Rig 2: maximum four qualified RTX 4090 GPUs, excluding quarantined GPU 81.
 
 Optional acceleration packages (`bitsandbytes`, FlashAttention, xFormers,
-DeepSpeed and custom Triton extensions) are intentionally not installed.
-They require separate architecture, wheel-source, CUDA and vulnerability
-qualification for both Ada and Blackwell GPUs. A package passing a basic
-import is not sufficient to enable it.
+DeepSpeed and unreviewed Triton extensions) remain unqualified and are not
+installed in the developer image.
 
 ## JupyterLab
 
-The Jupyter template builds on the qualified PyTorch environment and adds an
-example CUDA notebook. Jupyter is configured to bind only to `127.0.0.1`,
-disable remote access and use its normal token mechanism.
+Definition: `containers/jupyter/Dockerfile`.
 
-There is no browser ingress. SSH port forwarding is disabled by the hardened
-SSH profile, and no Jupyter listener is published. The image is therefore a
-Jupyter development environment operated from the terminal, not a browser
-service. Browser access stays disabled until an authenticated private ingress
-is designed and approved.
+This image builds on the signed PyTorch image and adds:
 
-The locally built Jupyter image has image ID
-`sha256:d35c35414181f0d7d3d5e616c57354aeecce87fd8febb42b44eb67aeb84d63f9`.
+- JupyterLab `4.7.0`, Notebook `7.7.0`, IPython `9.19.1` and ipywidgets
+  `8.1.9`;
+- Plotly, Matplotlib, Pandas, NumPy, PyTorch and the rest of the inherited
+  developer stack;
+- example notebooks that check CUDA visibility and run a GPU computation.
 
-## vLLM inference
+Jupyter binds only to `127.0.0.1`, opens no browser and disables remote
+access. SSH forwarding is disabled by the workload profile, so there is no
+browser ingress in this phase. Customers use the notebook execution tools
+from the terminal; unauthenticated Jupyter serving is never exposed.
 
-The existing vLLM template is based on
-`vllm/vllm-openai@sha256:d825baf9ce4b1b6bfc5ecc7b79880c7e6748c65a72d697ce3d47607aafa84c6e`.
-The derived internal image digest recorded by the prior live test is
-`sha256:532ac6c770d0c5fb12333dfc3e04094e58175ddeaaa6217a829246903c06a4d0`.
+Signed registry reference:
 
-That image reported vLLM 0.33.0, PyTorch 2.14.0+cu130 and CUDA 13.0. Single
-RTX 4090 and two-GPU RTX 4090 tensor-parallel generation passed in the prior
-qualification. It has not yet been qualified on RTX 5080.
+```text
+100.106.202.56:9500/phase2b2/jupyterlab@sha256:5c672f53c5b5a4acdd575f0d4ec640cd7c9203e53f1df4fafc19d65a61b1488d
+```
 
-The template starts an SSH environment, not a public model server. A customer
-may start a loopback-bound vLLM server with an API key, but no unauthenticated
-serving port is exposed. The same-host multi-GPU qualification is limited to
-the recorded Rig 2 RTX 4090 pair.
+Local Docker IDs:
 
-## Experimental entries
+- containerd store (Rigs 1 and 2):
+  `sha256:5c672f53c5b5a4acdd575f0d4ec640cd7c9203e53f1df4fafc19d65a61b1488d`;
+- overlay2 (Rigs 3 and 4):
+  `sha256:d291a76bea0c769612cc56d684d7cd989789d94b9e3785d17d6b37e9fa4e9b53`.
 
-TensorFlow, Ollama, Open WebUI, ComfyUI and Blender are planned experimental
-catalog entries. ComfyUI remains `pending` with no image. No experimental
-entry is enabled merely because a definition exists. Promotion requires an
-immutable image digest, measured host/GPU/count compatibility, security
-testing and supply-chain artifacts.
+Image-list size is 29.3 GB. Notebook execution, imported library versions,
+`pip check` and multi-GPU NCCL passed for every catalog scope. Jupyter follows
+the same same-NUMA limits as PyTorch on Rigs 3 and 4.
 
-## Phase 2B.2 rollout status
+## vLLM Inference
 
-The image definitions and build script are in the repository. The base image
-has been built and tested locally. The existing fleet still uses the qualified
-Phase 1 image tags until the new images pass an architecture-specific live
-matrix, are copied or pulled through the approved private path, and their
-immutable IDs are entered into qualification records.
+Definition: `containers/vllm/Dockerfile`.
+
+The signed image is derived from the digest-pinned
+`vllm/vllm-openai:v0.33.0` image. It contains:
+
+- vLLM `0.33.0`;
+- PyTorch `2.14.0+cu130`, CUDA `13.0`, NCCL `2.30.7`;
+- Transformers `5.20.2` and Hugging Face Hub `2.4.0`;
+- compressed-tensors `0.17.0`, FlashInfer `0.7.2.post1` and Safetensors
+  `0.8.0`;
+- pip `25.1.1` with `python3 -m pip check` passing.
+
+The serving process binds to `127.0.0.1` and requires an API key. No
+unauthenticated model-serving endpoint is published. Customers may start a
+loopback server inside the hardened workload and use it from the same
+container.
+
+Signed registry reference:
+
+```text
+100.106.202.56:9500/phase2b2/vllm-cuda@sha256:344e2e2e7f68c13c34ca6639b94a60eb5c17053afa2365ef0e202916ee9d1929
+```
+
+Local Docker IDs:
+
+- containerd store (Rigs 1 and 2):
+  `sha256:344e2e2e7f68c13c34ca6639b94a60eb5c17053afa2365ef0e202916ee9d1929`;
+- overlay2 (Rigs 3 and 4):
+  `sha256:5f47e78b6daea564906b18c2dbc4a362cd0d438d15f72b2cf6f78f7c0370a8b7`.
+
+Image-list size is 37.1 GB. Actual Qwen2.5-0.5B-Instruct inference passed on
+RTX 4080, RTX 4080 SUPER, RTX 4090 and RTX 5080:
+
+- single-GPU and TP2/NCCL modes;
+- unauthenticated requests returned HTTP 401;
+- warmed throughput was approximately 71–73 tokens/s for one GPU and
+  53.6–58.1 tokens/s for TP2;
+- RTX 5080 incurs approximately 42 seconds of one-time kernel compilation on
+  the first request, while warmed requests run normally;
+- RTX 5080 multi-GPU is restricted to 1–2 same-NUMA GPUs; larger or
+  cross-NUMA sets remain disabled.
+
+Quantized serving has not been live-qualified in this phase. The image carries
+vLLM's supported quantized-kernel library stack, but no quantized model is
+advertised as qualified until architecture-specific serving tests pass.
+
+## Experimental future templates
+
+TensorFlow, Ollama, Open WebUI, ComfyUI and Blender remain planned experimental
+entries. ComfyUI remains `pending` with no deployable image. None is enabled
+merely because a placeholder definition exists. Promotion requires an
+immutable signed image, measured host/GPU/count/topology compatibility,
+security testing, SBOM, vulnerability gates and live acceptance evidence.
+
+## Rollout status
+
+The final signed catalog was promoted only after all four images were
+distributed and live-qualified. The browser customer journey exercised the new
+PyTorch image through the commercial UI, including a two-GPU Site D
+deployment, immediate imports, workspace virtual environments, Qwen2.5-7B
+inference, lifecycle persistence and termination. No Phase 1 image remains
+active in the commercial catalog.

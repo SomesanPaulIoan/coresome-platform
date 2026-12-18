@@ -116,9 +116,11 @@ Query:
 
 Returns the catalog evaluated against that exact opaque offer and count. Each
 entry includes `compatible`, `disabled_reason`, qualification checks, template
-version, CUDA version, capability list and a public qualification summary.
-Host IDs and GPU UUIDs are never returned. The landing-page catalog may omit
-the query; deployment selection must include it.
+version, CUDA version, signed registry digest, capability list and a public
+qualification summary including any same-NUMA requirement. Host IDs and GPU
+UUIDs are never returned. The landing-page catalog may omit the query;
+deployment selection must include it. A disabled template always carries an
+actionable qualification reason.
 
 ### `GET /api/v1/public/configuration`
 

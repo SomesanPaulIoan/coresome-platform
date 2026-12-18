@@ -137,6 +137,17 @@ cannot promote a `pending` template. Changing an image or host qualification
 requires code/configuration review and measured evidence.
 
 Current templates do not satisfy the public commercial image-supply-chain gate.
+The Phase 2B.2 internal catalog uses signed immutable registry digests and
+verified SPDX attestations for Ubuntu, PyTorch, JupyterLab and vLLM. The
+remaining public supply-chain gates are independent review, separate
+read/publish ACLs and production qualification; do not re-enable the legacy
+Phase 1 rows as a shortcut.
+
+Template qualification is exact and includes `require_same_numa` for
+distributed software on multi-NUMA RTX 5080 hosts. Rig 3 allows up to 3 and
+Rig 4 up to 2 PyTorch/Jupyter GPUs; vLLM is limited to 2. These limits are
+measured safety constraints and must not be raised in the database without
+new live NCCL evidence.
 
 ## Infrastructure actions
 

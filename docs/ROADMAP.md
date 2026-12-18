@@ -79,6 +79,27 @@ Completed and deployed:
 
 Public access and all launch blockers remain unchanged.
 
+## Phase 2B.2 — customer experience and productive AI runtimes
+
+Completed for approved internal accounts:
+
+- signed, SBOM-attested and vulnerability-gated Phase 2B.2 images for Ubuntu +
+  CUDA, PyTorch + CUDA, JupyterLab and vLLM, distributed to all four rigs;
+- exact host/model/count/topology/driver/digest qualification shared by the
+  catalog, quote path, scheduler and agent;
+- same-NUMA RTX 5080 placement limits on Rigs 3 and 4 after measured
+  cross-NUMA NCCL failures;
+- working Python/pip/venv/toolchain environments, workspace caches and
+  preinstalled AI libraries without privileged containers;
+- verified Qwen2.5-7B BF16 inference, model-download recovery and vLLM
+  single/TP2 inference;
+- authoritative SSH fingerprints, stable deployment identity, entitlement-
+  relative CPU telemetry, honest GPU utilization diagnostics and consistent
+  pricing/lifecycle UX.
+
+Jupyter browser ingress, shared model-cache rollout and public launch remain
+gated.
+
 ## Phase 2C — commercial billing and production readiness
 
 - PostgreSQL migration with equivalent claims, fences, idempotency, and

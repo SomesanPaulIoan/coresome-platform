@@ -418,4 +418,18 @@
   paths. Every fixable finding and every finding in any other package remains
   a publication blocker, and the raw scan plus assessment stay alongside the
   signed image artifacts.
+- Keep the signed registry manifest digest separate from each host's resolved
+  Docker `.Id`: containerd reports the manifest/index digest while classic
+  overlay2 reports the config digest. Qualification rules record the expected
+  local ID per host; scheduler and agent must verify both identities.
+- Keep `require_same_numa=1` for PyTorch, JupyterLab and vLLM on Rigs 3 and 4.
+  Cross-NUMA RTX 5080 NCCL failed in NVIDIA RM/libcuda on both the Phase 2B.2
+  and legacy Phase 1 images. Never remove this rule or widen the advertised
+  count without a new measured hardware/driver qualification.
+- Do not allow Transformers to fetch unreviewed hub kernel packages at runtime.
+  Customer containers set `USE_HUB_KERNELS=NO`, and customer environment
+  variables cannot override it.
+- The commercial catalog must reference immutable signed registry digests for
+  Ubuntu + CUDA, PyTorch + CUDA, JupyterLab and vLLM. Keep Phase 1 images
+  cached for rollback, but do not reactivate their catalog qualification rows.
 
