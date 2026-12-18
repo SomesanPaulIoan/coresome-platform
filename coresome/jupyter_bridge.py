@@ -27,6 +27,7 @@ STRIPPED_HEADERS = {
     "x-coresome-session",
     "x-coresome-csrf",
 }
+JUPYTER_HEADER = "X-Coresome-Jupyter-Token"
 
 
 class BridgeError(RuntimeError):
@@ -113,7 +114,7 @@ def _prepare_headers(raw: bytes, token: str) -> bytes:
                 output.append(f"{name}: {value}".encode("latin-1"))
             continue
         output.append(f"{name}: {value}".encode("latin-1"))
-    output.append(f"Authorization: token {token}".encode("ascii"))
+    output.append(f"{JUPYTER_HEADER}: {token}".encode("ascii"))
     output.append(
         b"Connection: Upgrade" if upgrade_requested else b"Connection: close"
     )

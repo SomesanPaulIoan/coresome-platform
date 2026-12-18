@@ -883,6 +883,7 @@ class InstancesManager:
             ("runtime_supervisor.py", "runtime_supervisor.py"),
             ("workspace_bridge.py", "workspace_bridge.py"),
             ("jupyter_bridge.py", "jupyter_bridge.py"),
+            ("jupyter_identity.py", "jupyter_identity.py"),
         ):
             source = Path(__file__).with_name(source_name)
             if not source.is_file():
@@ -905,6 +906,9 @@ class InstancesManager:
                 )
             token = token_path.read_text(encoding="utf-8").strip()
             config_text = (
+                'import sys\n'
+                'sys.path.insert(0, "/run/coresome")\n'
+                'from jupyter_identity import CoresomeIdentityProvider\n'
                 'c = get_config()  # noqa: F821\n'
                 'c.ServerApp.ip = "127.0.0.1"\n'
                 "c.ServerApp.port = 8888\n"
@@ -912,7 +916,8 @@ class InstancesManager:
                 'c.ServerApp.root_dir = "/workspace"\n'
                 "c.ServerApp.open_browser = False\n"
                 "c.ServerApp.allow_remote_access = False\n"
-                f"c.IdentityProvider.token = {token!r}\n"
+                "c.ServerApp.identity_provider_class = "
+                "CoresomeIdentityProvider\n"
             )
             self._atomic_runtime_write(
                 runtime / "jupyter_server_config.py",
@@ -1247,6 +1252,7 @@ class InstancesManager:
                 "runtime_supervisor.py",
                 "workspace_bridge.py",
                 "jupyter_bridge.py",
+                "jupyter_identity.py",
             ):
                 expected = Path(__file__).with_name(name).read_bytes()
                 actual = (runtime / name).read_bytes()

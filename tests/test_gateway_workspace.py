@@ -409,7 +409,11 @@ class GatewayWebSocketTests(unittest.TestCase):
         )
         self.assertIn(b"Host: 127.0.0.1:8888", prepared)
         self.assertIn(b"Origin: http://127.0.0.1:8888", prepared)
-        self.assertIn(b"Authorization: token instance-jupyter-token", prepared)
+        self.assertIn(
+            b"X-Coresome-Jupyter-Token: instance-jupyter-token",
+            prepared,
+        )
+        self.assertNotIn(b"Authorization:", prepared)
         self.assertIn(b"_xsrf=keep-me", prepared)
         self.assertNotIn(b"coresome_ws_session", prepared)
         self.assertNotIn(b"browser-supplied", prepared)

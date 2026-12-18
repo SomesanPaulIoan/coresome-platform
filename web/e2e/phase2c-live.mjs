@@ -188,9 +188,13 @@ async function clickWorkspaceAction(page, name) {
     popupPromise,
     grantResponse
   ]);
+  let popupErrors = 0;
   popup.on("console", (message) => {
     if (message.type() === "error") {
-      console.error("POPUP_CONSOLE", message.text());
+      popupErrors += 1;
+      if (popupErrors <= 12) {
+        console.error("POPUP_CONSOLE", message.text());
+      }
     }
   });
   popup.on("pageerror", (error) => {
@@ -207,7 +211,7 @@ async function waitGatewayNavigation(popup, prefix) {
   try {
     await popup.waitForURL(
       (url) => url.pathname.startsWith(prefix),
-      { timeout: 30_000 }
+      { timeout: 30_000, waitUntil: "domcontentloaded" }
     );
   } catch (error) {
     console.error(
@@ -737,8 +741,17 @@ try {
   const jupyterAction = "Open JupyterLab";
   const { popup: jupyterPage, grant: jupyterGrant } =
     await clickWorkspaceAction(pageB, jupyterAction);
+  let jupyterAuthorizationLeak = false;
+  jupyterPage.on("request", (request) => {
+    if (
+      /^(token|bearer)\s+/i.test(request.headers().authorization ?? "")
+    ) {
+      jupyterAuthorizationLeak = true;
+    }
+  });
   await waitGatewayNavigation(jupyterPage, "/workspace/");
   assert.ok(!jupyterPage.url().includes("token="));
+  assert.equal(jupyterAuthorizationLeak, false);
   await jupyterPage.locator(".jp-LabShell").waitFor({ timeout: 60_000 });
   summary.tests.jupyter_gateway_authenticated_without_token_url = true;
   await jupyterPage.screenshot({
@@ -822,9 +835,10 @@ try {
       socket.onmessage = (event) => {
         const message = JSON.parse(event.data);
         if (message.parent_header?.msg_id !== messageId) return;
-        if (message.msg_type === "stream") output += message.content.text;
+        const messageType = message.header?.msg_type;
+        if (messageType === "stream") output += message.content.text;
         if (
-          message.msg_type === "execute_reply" &&
+          messageType === "execute_reply" &&
           message.content.status === "ok"
         ) {
           clearTimeout(timeout);
