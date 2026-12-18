@@ -1662,12 +1662,13 @@ class Handler(BaseHTTPRequestHandler):
             lease.command_argv(),
             stdin=subprocess.PIPE,
             stdout=subprocess.PIPE,
-            stderr=subprocess.DEVNULL,
+            stderr=subprocess.PIPE,
             close_fds=True,
             env=ssh_environment(),
         )
         assert process.stdin is not None
         assert process.stdout is not None
+        assert process.stderr is not None
         active = True
 
         def close_request() -> None:
@@ -1687,6 +1688,19 @@ class Handler(BaseHTTPRequestHandler):
             process.stdin.close()
             status_line = process.stdout.readline(8193)
             if not status_line or len(status_line) > 8192:
+                try:
+                    process.wait(timeout=3)
+                except subprocess.TimeoutExpired:
+                    process.kill()
+                    process.wait(timeout=2)
+                detail = process.stderr.read(400).decode(
+                    "utf-8", "replace"
+                )
+                LOG.warning(
+                    "Jupyter bridge returned no status line rc=%s detail=%s",
+                    process.returncode,
+                    detail.replace("\n", " ")[:300],
+                )
                 raise ServiceClientError(
                     502, "Jupyter returned an invalid response"
                 )
