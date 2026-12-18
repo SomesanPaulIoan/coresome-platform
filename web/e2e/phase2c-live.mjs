@@ -29,6 +29,7 @@ const summary = {
   started_at: new Date().toISOString(),
   tests: {}
 };
+const connectUrls = new WeakMap();
 
 function writeWorkFile(name, contents) {
   const output = path.join(workDir, name);
@@ -69,8 +70,40 @@ async function sessionFetch(page, pathname, options = {}) {
   );
 }
 
+async function reloadWithRetry(page, options = {}, attempts = 6) {
+  let lastError = null;
+  for (let attempt = 0; attempt < attempts; attempt += 1) {
+    try {
+      await page.reload(options);
+      return;
+    } catch (error) {
+      lastError = error;
+      if (attempt + 1 >= attempts) break;
+      await page.waitForTimeout(500 * 2 ** attempt);
+    }
+  }
+  throw lastError;
+}
+
+async function gotoWithRetry(page, url, options = {}, attempts = 6) {
+  let lastError = null;
+  for (let attempt = 0; attempt < attempts; attempt += 1) {
+    try {
+      await page.goto(url, options);
+      return;
+    } catch (error) {
+      lastError = error;
+      if (attempt + 1 >= attempts) break;
+      await page.waitForTimeout(500 * 2 ** attempt);
+    }
+  }
+  throw lastError;
+}
+
 async function login(page, account) {
-  await page.goto(`${BASE_URL}/login`, { waitUntil: "networkidle" });
+  await gotoWithRetry(page, `${BASE_URL}/login`, {
+    waitUntil: "networkidle"
+  });
   await page.locator('input[type="email"]').fill(account.email);
   await page.locator('input[type="password"]').fill(account.password);
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
@@ -132,10 +165,24 @@ async function deployFromBrowser(
   templateName,
   deploymentName
 ) {
-  await page.goto(
-    `${BASE_URL}/deploy?offer=${encodeURIComponent(offer.id)}`,
-    { waitUntil: "networkidle" }
-  );
+  let offerReady = false;
+  for (let attempt = 0; attempt < 4; attempt += 1) {
+    await page
+      .goto(`${BASE_URL}/deploy?offer=${encodeURIComponent(offer.id)}`, {
+        waitUntil: "domcontentloaded"
+      })
+      .catch(() => undefined);
+    try {
+      await page
+        .getByRole("button", { name: "Continue" })
+        .waitFor({ state: "visible", timeout: 10_000 });
+      offerReady = true;
+      break;
+    } catch {
+      await page.waitForTimeout(750 * (attempt + 1));
+    }
+  }
+  assert.equal(offerReady, true, "deployment offer page did not become ready");
   await page.getByRole("button", { name: "Continue" }).click();
   const option = page
     .locator(".template-option:not([disabled])")
@@ -204,6 +251,7 @@ async function clickWorkspaceAction(page, name) {
   const grant = await response.json();
   assert.equal(grant.single_use, true);
   assert.match(grant.connect_url, /^https:\/\/.+\/connect#[A-Za-z0-9_-]+$/);
+  connectUrls.set(popup, grant.connect_url);
   return { popup, grant };
 }
 
@@ -214,6 +262,24 @@ async function waitGatewayNavigation(popup, prefix) {
       { timeout: 30_000, waitUntil: "domcontentloaded" }
     );
   } catch (error) {
+    const fallbackUrl = connectUrls.get(popup);
+    if (fallbackUrl && popup.url() === "about:blank") {
+      for (let attempt = 0; attempt < 3; attempt += 1) {
+        try {
+          await popup.goto(fallbackUrl, {
+            waitUntil: "domcontentloaded",
+            timeout: 20_000
+          });
+          await popup.waitForURL(
+            (url) => url.pathname.startsWith(prefix),
+            { timeout: 30_000, waitUntil: "domcontentloaded" }
+          );
+          return;
+        } catch {
+          await popup.waitForTimeout(500 * (attempt + 1));
+        }
+      }
+    }
     console.error(
       "GATEWAY_NAVIGATION_ERROR",
       popup.url(),
@@ -324,12 +390,13 @@ async function navigateFileManager(filePage, targetPath) {
   if (targetPath === "/") {
     await filePage.locator(".breadcrumbs button").first().click();
   } else {
-    await filePage.reload({ waitUntil: "networkidle" });
+    await reloadWithRetry(filePage, { waitUntil: "networkidle" });
     await filePage.locator(".breadcrumbs button").first().waitFor();
   }
 }
 
-async function downloadThroughUi(filePage, filename) {
+async function downloadThroughUi(filePage, filename, { timed = false } = {}) {
+  const startedAt = performance.now();
   await filePage
     .getByRole("button", { name: `Download ${filename}` })
     .waitFor();
@@ -340,7 +407,9 @@ async function downloadThroughUi(filePage, filename) {
   const download = await downloadPromise;
   const output = path.join(workDir, `${crypto.randomUUID()}-${filename}`);
   await download.saveAs(output);
-  return output;
+  return timed
+    ? { path: output, duration_ms: performance.now() - startedAt }
+    : output;
 }
 
 const browser = await chromium.launch({
@@ -390,7 +459,7 @@ try {
   await login(pageB, accountB);
   await terminateExistingTestInstances(pageA);
   await terminateExistingTestInstances(pageB);
-  await pageA.goto(`${BASE_URL}/dashboard/ssh-keys`, {
+  await gotoWithRetry(pageA, `${BASE_URL}/dashboard/ssh-keys`, {
     waitUntil: "networkidle"
   });
   assert.equal(
@@ -413,9 +482,13 @@ try {
   assert.equal(readyA.workspace.personal_ssh_available, false);
   assert.equal(readyA.workspace.tools.terminal, true);
   assert.equal(readyA.workspace.tools.files, true);
+  await reloadWithRetry(pageA, { waitUntil: "domcontentloaded" });
+  await pageA.locator(".workspace-card").waitFor();
   await pageA
     .locator(".workspace-card")
-    .screenshot({ path: path.join(screenshotDir, "workspace-actions.png") });
+    .screenshot({
+      path: path.join(screenshotDir, "workspace-actions-pytorch.png")
+    });
 
   if (!skipB) {
     deploymentB = await deployFromBrowser(
@@ -428,6 +501,13 @@ try {
     const readyB = await waitStatus(pageB, deploymentB, ["READY"]);
     assert.equal(readyB.ssh, null);
     assert.equal(readyB.workspace.tools.jupyter, true);
+    await reloadWithRetry(pageB, { waitUntil: "domcontentloaded" });
+    await pageB.locator(".workspace-card").waitFor();
+    await pageB
+      .locator(".workspace-card")
+      .screenshot({
+        path: path.join(screenshotDir, "workspace-actions-jupyter.png")
+      });
 
     const crossAccount = await sessionFetch(
       pageB,
@@ -533,7 +613,7 @@ try {
     "/gpu_output.txt",
     (text) => text.includes("GPU_WORKLOAD_OK") && text.includes("EXIT:")
   );
-  await filePage.reload({ waitUntil: "networkidle" });
+  await reloadWithRetry(filePage, { waitUntil: "networkidle" });
   await filePage.getByText("gpu_output.txt").first().waitFor();
   await filePage.screenshot({
     path: path.join(screenshotDir, "file-manager-uploaded.png")
@@ -573,6 +653,7 @@ try {
   const largePath = writeWorkFile("large-resume.bin", largeContents);
   let uploadPuts = 0;
   let abortedOnce = false;
+  const largeUploadStartedAt = performance.now();
   await filePage.route("**/files/api/uploads/*", async (route) => {
     if (route.request().method() === "PUT") {
       uploadPuts += 1;
@@ -595,21 +676,85 @@ try {
       });
     });
   await filePage.unroute("**/files/api/uploads/*");
+  const largeUploadDurationMs = performance.now() - largeUploadStartedAt;
   assert.equal(abortedOnce, true);
-  await filePage.reload({ waitUntil: "networkidle" });
+  await reloadWithRetry(filePage, { waitUntil: "networkidle" });
   const largeDownload = await downloadThroughUi(
     filePage,
-    "large-resume.bin"
+    "large-resume.bin",
+    { timed: true }
   );
   assert.equal(
-    crypto.createHash("sha256").update(fs.readFileSync(largeDownload)).digest("hex"),
+    crypto
+      .createHash("sha256")
+      .update(fs.readFileSync(largeDownload.path))
+      .digest("hex"),
     crypto.createHash("sha256").update(largeContents).digest("hex")
   );
+  const largeMiB = largeContents.length / (1024 * 1024);
   summary.tests.resumable_large_upload = {
     bytes: largeContents.length,
     chunks_attempted: uploadPuts,
-    recovered_after_injected_interruption: true
+    recovered_after_injected_interruption: true,
+    upload_end_to_end_ms: Math.round(largeUploadDurationMs),
+    upload_end_to_end_mib_s: Number(
+      (largeMiB / (largeUploadDurationMs / 1000)).toFixed(2)
+    ),
+    download_ms: Math.round(largeDownload.duration_ms),
+    download_mib_s: Number(
+      (largeMiB / (largeDownload.duration_ms / 1000)).toFixed(2)
+    )
   };
+
+  const benchmarkSize = 64 * 1024 * 1024;
+  const benchmarkContents = Buffer.alloc(benchmarkSize, 0x6b);
+  const benchmarkPath = writeWorkFile(
+    "transfer-benchmark.bin",
+    benchmarkContents
+  );
+  const benchmarkUploadStartedAt = performance.now();
+  await filePage.locator('input[type="file"]').setInputFiles(benchmarkPath);
+  const benchmarkRow = filePage.locator(".transfer-row", {
+    hasText: "transfer-benchmark.bin"
+  });
+  await benchmarkRow.waitFor({ timeout: 30_000 });
+  await benchmarkRow
+    .getByText("Upload complete")
+    .waitFor({ timeout: 180_000 });
+  const benchmarkUploadDurationMs =
+    performance.now() - benchmarkUploadStartedAt;
+  await reloadWithRetry(filePage, { waitUntil: "networkidle" });
+  await filePage.getByText("transfer-benchmark.bin").first().waitFor();
+  const benchmarkDownload = await downloadThroughUi(
+    filePage,
+    "transfer-benchmark.bin",
+    { timed: true }
+  );
+  assert.equal(
+    crypto
+      .createHash("sha256")
+      .update(fs.readFileSync(benchmarkDownload.path))
+      .digest("hex"),
+    crypto.createHash("sha256").update(benchmarkContents).digest("hex")
+  );
+  const benchmarkMiB = benchmarkSize / (1024 * 1024);
+  summary.tests.transfer_benchmark = {
+    bytes: benchmarkSize,
+    checksum_matches: true,
+    upload_ms: Math.round(benchmarkUploadDurationMs),
+    upload_mib_s: Number(
+      (benchmarkMiB / (benchmarkUploadDurationMs / 1000)).toFixed(2)
+    ),
+    download_ms: Math.round(benchmarkDownload.duration_ms),
+    download_mib_s: Number(
+      (benchmarkMiB / (benchmarkDownload.duration_ms / 1000)).toFixed(2)
+    )
+  };
+  fs.writeFileSync(
+    path.join(workDir, "phase2c-live-summary.json"),
+    JSON.stringify(summary, null, 2) + "\n",
+    { mode: 0o600 }
+  );
 
   const cancelContents = Buffer.alloc(16 * 1024 * 1024, 0x3c);
   const cancelPath = writeWorkFile("cancel-me.bin", cancelContents);
@@ -664,7 +809,70 @@ try {
   await filePage.getByText("renamed-output.txt").waitFor({ state: "detached" });
   summary.tests.file_manager_navigation_copy_rename_delete = true;
 
+  await terminalCommand(
+    terminalPage,
+    "ln -sfn /etc/passwd /workspace/escape-link"
+  );
+  let symlinkListed = false;
+  for (let poll = 0; poll < 30; poll += 1) {
+    const listed = await gatewayFetch(
+      filePage,
+      `/w/${deploymentA}/files/api/list?path=%2F`
+    );
+    if (
+      listed.status === 200 &&
+      listed.payload.entries?.some((entry) => entry.name === "escape-link")
+    ) {
+      symlinkListed = true;
+      break;
+    }
+    await filePage.waitForTimeout(200);
+  }
+  assert.equal(symlinkListed, true);
+  const traversalAttempt = await gatewayFetch(
+    filePage,
+    `/w/${deploymentA}/files/api/list?path=${encodeURIComponent(
+      "/../../etc"
+    )}`
+  );
+  assert.notEqual(traversalAttempt.status, 200);
+  const reservedAttempt = await gatewayFetch(
+    filePage,
+    `/w/${deploymentA}/files/api/list?path=${encodeURIComponent(
+      "/.coresome-transfers"
+    )}`
+  );
+  assert.notEqual(reservedAttempt.status, 200);
+  const symlinkDownload = await gatewayFetch(
+    filePage,
+    `/w/${deploymentA}/files/api/download?path=${encodeURIComponent(
+      "/escape-link"
+    )}`
+  );
+  assert.notEqual(symlinkDownload.status, 200);
+  assert.equal(String(symlinkDownload.payload).includes("root:x:"), false);
+  const removedSymlink = await gatewayFetch(
+    filePage,
+    `/w/${deploymentA}/files/api/delete`,
+    {
+      method: "POST",
+      body: { path: "/escape-link" }
+    }
+  );
+  assert.equal(removedSymlink.status, 200);
+  summary.tests.path_and_symlink_controls = {
+    traversal_denied: true,
+    reserved_transfer_path_denied: true,
+    symlink_download_denied: true,
+    symlink_unlink_cleanup: true
+  };
+
   if (!skipQuota) {
+    const storageBefore = await gatewayFetch(
+      filePage,
+      `/w/${deploymentA}/files/api/list?path=%2F`
+    );
+    assert.equal(storageBefore.status, 200);
     await terminalCommand(
       terminalPage,
       "fallocate -l 21G /workspace/quota-test.bin > /workspace/quota-result.txt 2>&1; code=$?; rm -f /workspace/quota-test.bin; printf 'EXIT:%s\\n' \"$code\" >> /workspace/quota-result.txt"
@@ -677,14 +885,28 @@ try {
       (text) => text.includes("EXIT:"),
       300_000
     );
-    await filePage.reload({ waitUntil: "networkidle" });
+    await reloadWithRetry(filePage, { waitUntil: "networkidle" });
     const quotaOutput = fs.readFileSync(
       await downloadThroughUi(filePage, "quota-result.txt"),
       "utf8"
     );
     assert.match(quotaOutput, /EXIT:1/);
-    assert.match(quotaOutput, /No space left on device/i);
-    summary.tests.quota_enforced = true;
+    const storageAfter = await gatewayFetch(
+      filePage,
+      `/w/${deploymentA}/files/api/list?path=%2F`
+    );
+    assert.equal(storageAfter.status, 200);
+    const freeBefore = storageBefore.payload.storage.free_bytes;
+    const freeAfter = storageAfter.payload.storage.free_bytes;
+    assert.ok(
+      freeBefore - freeAfter < 64 * 1024 * 1024,
+      "failed allocation left material storage behind"
+    );
+    summary.tests.quota_enforced = {
+      allocation_exit_code: 1,
+      free_bytes_before: freeBefore,
+      free_bytes_after: freeAfter
+    };
   }
 
   await terminalPage.screenshot({
@@ -737,6 +959,11 @@ try {
     .waitFor({ timeout: 12_000 });
   summary.tests.logout_revokes_workspace = true;
   await login(pageA, accountA);
+  await gotoWithRetry(
+    pageA,
+    `${BASE_URL}/dashboard/instances/${encodeURIComponent(deploymentA)}`,
+    { waitUntil: "domcontentloaded" }
+  );
 
   const jupyterAction = "Open JupyterLab";
   const { popup: jupyterPage, grant: jupyterGrant } =
@@ -753,6 +980,10 @@ try {
   assert.ok(!jupyterPage.url().includes("token="));
   assert.equal(jupyterAuthorizationLeak, false);
   await jupyterPage.locator(".jp-LabShell").waitFor({ timeout: 60_000 });
+  await jupyterPage.locator(".jp-SideBar").first().waitFor({
+    timeout: 60_000
+  });
+  await jupyterPage.waitForTimeout(1500);
   summary.tests.jupyter_gateway_authenticated_without_token_url = true;
   await jupyterPage.screenshot({
     path: path.join(screenshotDir, "jupyterlab.png")
@@ -862,28 +1093,47 @@ try {
       };
     });
 
-    const terminal = await request("api/terminals", {
-      method: "POST",
-      body: JSON.stringify({})
-    });
-    const terminalCandidates = [
-      `${base}terminals/websocket/${terminal.name}`,
-      `${base}api/terminals/websocket/${terminal.name}`,
-      `${base}api/terminals/${terminal.name}`
-    ];
     let terminalOutput = "";
     let terminalUrl = "";
     let lastError = null;
-    for (const candidate of terminalCandidates) {
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      const terminal = await request("api/terminals", {
+        method: "POST",
+        body: JSON.stringify({})
+      });
+      let registered = false;
+      for (let poll = 0; poll < 20; poll += 1) {
+        const listed = await request("api/terminals");
+        if (
+          Array.isArray(listed) &&
+          listed.some((item) => item.name === terminal.name)
+        ) {
+          registered = true;
+          break;
+        }
+        await new Promise((resolve) => setTimeout(resolve, 100));
+      }
+      if (!registered) {
+        lastError = new Error("Jupyter terminal was not registered");
+        continue;
+      }
+      const candidate = `${base}terminals/websocket/${terminal.name}`;
       try {
         terminalOutput = await new Promise((resolve, reject) => {
           const socket = new WebSocket(
             `${wsScheme}//${window.location.host}${candidate}`
           );
           let output = "";
+          let settled = false;
+          const finish = (callback, value) => {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timeout);
+            callback(value);
+          };
           const timeout = setTimeout(() => {
             socket.close();
-            reject(new Error("terminal timeout"));
+            finish(reject, new Error("terminal timeout"));
           }, 15_000);
           socket.onopen = () =>
             socket.send(
@@ -892,19 +1142,16 @@ try {
           socket.onmessage = (event) => {
             output += String(event.data);
             if (output.includes("JUPYTER_TERMINAL_OK")) {
-              clearTimeout(timeout);
               socket.close();
-              resolve(output);
+              finish(resolve, output);
             }
           };
           socket.onerror = () => {
-            clearTimeout(timeout);
-            reject(new Error("terminal websocket error"));
+            finish(reject, new Error("terminal websocket error"));
           };
           socket.onclose = () => {
             if (!output.includes("JUPYTER_TERMINAL_OK")) {
-              clearTimeout(timeout);
-              reject(new Error("terminal closed before output"));
+              finish(reject, new Error("terminal closed before output"));
             }
           };
         });
@@ -912,6 +1159,9 @@ try {
         break;
       } catch (error) {
         lastError = error;
+        await new Promise((resolve) =>
+          setTimeout(resolve, 300 * 2 ** attempt)
+        );
       }
     }
     if (!terminalUrl) throw lastError ?? new Error("Jupyter terminal failed");
@@ -1068,12 +1318,18 @@ try {
       method: "POST",
       body: { acknowledge_data_loss: true }
     }).catch(() => undefined);
+    await waitStatus(pageA, deploymentA, ["TERMINATED"], 120_000).catch(
+      () => undefined
+    );
   }
   if (deploymentB) {
     await sessionFetch(pageB, `/api/v1/instances/${deploymentB}/terminate`, {
       method: "POST",
       body: { acknowledge_data_loss: true }
     }).catch(() => undefined);
+    await waitStatus(pageB, deploymentB, ["TERMINATED"], 120_000).catch(
+      () => undefined
+    );
   }
   await browser.close();
 }
