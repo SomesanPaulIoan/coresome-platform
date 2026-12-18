@@ -36,6 +36,7 @@ from .ssh import (
     LeaseManager,
     SshLease,
     SshTransportError,
+    ssh_environment,
     spawn_workspace_command,
     start_download,
 )
@@ -1398,7 +1399,7 @@ class Handler(BaseHTTPRequestHandler):
             if child_pid == 0:
                 argv = lease.command_argv(allocate_pty=True)
                 environment = {
-                    **os.environ,
+                    **ssh_environment(),
                     "TERM": "xterm-256color",
                     "COLORTERM": "truecolor",
                     "LANG": "C.UTF-8",
@@ -1653,6 +1654,7 @@ class Handler(BaseHTTPRequestHandler):
             stdout=subprocess.PIPE,
             stderr=subprocess.DEVNULL,
             close_fds=True,
+            env=ssh_environment(),
         )
         assert process.stdin is not None
         assert process.stdout is not None
@@ -1824,6 +1826,7 @@ class Handler(BaseHTTPRequestHandler):
             stdout=subprocess.PIPE,
             stderr=subprocess.DEVNULL,
             close_fds=True,
+            env=ssh_environment(),
         )
         assert process.stdin is not None
         assert process.stdout is not None

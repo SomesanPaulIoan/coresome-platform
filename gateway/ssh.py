@@ -23,6 +23,12 @@ class SshTransportError(RuntimeError):
     pass
 
 
+def ssh_environment() -> dict[str, str]:
+    # OpenSSH runs ProxyCommand through the account shell. The gateway service
+    # intentionally has /usr/sbin/nologin as its login shell.
+    return {**os.environ, "SHELL": "/bin/sh"}
+
+
 @dataclass
 class SshLease:
     browser_session_id: str
@@ -210,6 +216,7 @@ class LeaseManager:
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
             close_fds=True,
+            env=ssh_environment(),
         )
         deadline = time.monotonic() + self.connect_timeout_s
         while time.monotonic() < deadline:
@@ -319,6 +326,7 @@ def spawn_workspace_command(
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
         close_fds=True,
+        env=ssh_environment(),
     )
     assert process.stdin is not None
     assert process.stdout is not None
@@ -372,6 +380,7 @@ def start_download(
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
         close_fds=True,
+        env=ssh_environment(),
     )
     assert process.stdin is not None
     assert process.stdout is not None

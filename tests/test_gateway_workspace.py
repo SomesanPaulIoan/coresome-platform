@@ -17,7 +17,7 @@ from unittest import mock
 
 from gateway.config import load_config
 from gateway.server import GatewayHTTPServer
-from gateway.ssh import SshLease
+from gateway.ssh import SshLease, ssh_environment
 from gateway.clients import AccessEndpoint
 from gateway.store import GatewayStore
 from gateway.websocket import (
@@ -443,6 +443,7 @@ class GatewayWebSocketTests(unittest.TestCase):
 
 class GatewayConfigTests(unittest.TestCase):
     def test_tailscale_userspace_socks_proxy_is_used_for_workload_ssh(self) -> None:
+        self.assertEqual(ssh_environment()["SHELL"], "/bin/sh")
         lease = SshLease(
             browser_session_id="test",
             tool="terminal",
