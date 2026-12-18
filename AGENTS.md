@@ -363,3 +363,50 @@
   new rental. Pricing-policy changes apply only to new quotes and deployments;
   existing rentals retain their original snapshot and stop/start terms.
 
+## Phase 2B.2 customer experience and template invariants
+
+- Template compatibility is exact-scope: physical host, GPU family, GPU
+  count, topology, driver range, CUDA/template version, image identity and
+  current CPU/RAM/storage capacity. Never project a GPU-model match from one
+  host onto another host as deployability. The catalog, quote, deploy
+  transaction, scheduler and host agent must enforce the same accepted
+  qualification contract.
+- Store the accepted template version, image digest when available, and
+  qualification snapshot on every new deployment. If the template or
+  qualification changes between quote and submission, return a conflict and
+  require the customer to review the current selection.
+- Display unavailable templates with an actionable reason or omit them. Never
+  let the wizard select an entry that the authoritative quote/configuration
+  endpoint will reject. Revalidate offer and GPU-count changes and do not
+  reuse stale catalog, constraint or quote responses.
+- Developer images must provide working `python`, `python3`, `pip` and `pip3`,
+  a functional `python3 -m venv`, and the pinned developer toolchain. Support
+  optional environments with `--system-site-packages` under `/workspace` so
+  customers do not duplicate preinstalled CUDA/PyTorch libraries.
+- Keep durable customer files and caches under quota-controlled
+  `/workspace`. Keep `/root`, `/etc`, base-image files and the container root
+  read-only. Do not add capabilities or writable host mounts to make package
+  installation work.
+- Optional acceleration packages such as bitsandbytes, FlashAttention, xFormers,
+  DeepSpeed and custom Triton extensions require separate measured
+  architecture-specific qualification. Do not include them in the main
+  template or claim support from import-only tests.
+- Jupyter and model-serving applications must bind to a private/loopback
+  interface with authentication unless an explicitly reviewed customer ingress
+  exists. Browser ingress remains disabled under the current SSH forwarding
+  policy.
+- Generate one ED25519 SSH host key per deployment, retain it across
+  stop/start/restart, never share it between deployments, expose its SHA-256
+  fingerprint only to the owning account, and destroy it during permanent
+  termination. Never recommend disabling host-key checking or blindly
+  rewriting known hosts.
+- Do not present host-driver `utilization.gpu` as live load when independent
+  evidence is internally inconsistent. Preserve the raw reading as a
+  diagnostic, mark the customer value unavailable/unreliable, and never
+  replace it with a fabricated zero. Normalize container CPU percentage to the
+  deployment's vCPU entitlement and show limits and sample timestamps.
+- Cache model data only through the reviewed shared-cache design: public
+  explicitly redistributable models, immutable revisions, exact manifests,
+  read-only mounts, explicit disk budgets and no credentials/private customer
+  models. A cache may never consume storage reserved for customer packages.
+

@@ -2,7 +2,7 @@
 
 ## Phase 2A protocol and egress
 
-The installed Phase 2B.1 agent is version `0.2.7`. The Phase 2A protocol
+The Phase 2B.2 source agent is version `0.2.10`. The Phase 2A protocol
 introduced a unique nonce and UTC timestamp on every authenticated POST so the
 controller can reject stale or repeated requests.
 `scripts/phase2a/rotate-agent-certificate.py` rotates the client
@@ -57,7 +57,8 @@ Each heartbeat reports:
   detect unknowns or mismatches;
 - Tailscale IPv4 address;
 - each NVIDIA GPU's UUID, model, PCI address, driver, VRAM, temperature,
-  power draw/limit, PCIe generation/width, mining counters, and health;
+  power draw/limit, performance state, clocks, utilization diagnostics, PCIe
+  generation/width, mining counters, and health;
 - PCIe ancestry, root/root port, IOMMU group, NUMA node, CPU affinity, and
   derived physical-slot group;
 - recent NVIDIA Xid and row-remapping health.
@@ -81,6 +82,10 @@ For a provisioned instance the agent:
 - starts one Docker container with an explicit NVIDIA UUID list, CPU, RAM,
   PID limits, read-only root, bounded tmpfs, and the instance workspace;
 - verifies the container sees exactly the allocated NVIDIA UUIDs;
+- revalidates the scheduler's accepted template qualification against the
+  actual GPU model, driver range, image ID and allocated count;
+- returns the deployment host key's SHA-256 fingerprint for customer
+  verification;
 - appends a temporary ED25519 probe key, authenticates with `ssh -tt`, executes
   a bounded marker command through the real session path, and restores the
   exact customer `authorized_keys` bytes;
@@ -89,6 +94,11 @@ For a provisioned instance the agent:
 
 The Docker socket, host root filesystem, mining configuration, private agent
 key, and other customer volumes are never mounted into an instance.
+
+Public GPU utilization is cross-checked against compute-process count, VRAM,
+power and performance state. An idle-inconsistent driver reading is preserved
+as a diagnostic and returned to the customer as unavailable rather than as a
+fabricated zero or false 100 percent.
 
 The customer container still receives only the eight Phase 2A.1 capabilities
 and no `CAP_AUDIT_WRITE`. The audit shim is trusted runtime code selected by

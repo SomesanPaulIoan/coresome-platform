@@ -57,7 +57,8 @@ concurrently while preserving infrastructure safety reserves.
 The wizard:
 
 1. selects the offer and GPU quantity;
-2. selects an internally qualified container template;
+2. loads the catalog for that exact offer and count, keeps qualified entries
+   enabled and shows a clear reason on unavailable entries;
 3. reads included CPU/RAM/SSD and the maximum additional SSD from the current
    scheduler snapshot;
 4. accepts an instance name, SSH public key, and optional non-secret
@@ -90,13 +91,21 @@ ComfyUI and custom images are disabled until qualification. Internal templates
 are not yet commercially supply-chain qualified with enforced registry
 signatures, SBOM admission, and vulnerability gates.
 
+The current exact compatibility matrix is in
+[`TEMPLATE_QUALIFICATION_MATRIX.md`](TEMPLATE_QUALIFICATION_MATRIX.md).
+Product-level environment details are in [`AI_TEMPLATES.md`](AI_TEMPLATES.md).
+
 ## Connect
 
 The instance page provides:
 
 - `ssh`;
 - `scp`;
-- `sftp`.
+- `sftp`;
+- the authoritative deployment SSH host-key SHA-256 fingerprint.
+
+Compare the fingerprint shown by OpenSSH with the dashboard before accepting a
+new host key. See [`SSH_ACCESS.md`](SSH_ACCESS.md).
 
 Replace `<private-key-file>` with the local private key matching the public key
 selected for the deployment.

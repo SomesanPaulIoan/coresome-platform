@@ -94,6 +94,23 @@ through the real SSH session path. It restores the original
 `authorized_keys` bytes after the probe. A TCP accept alone is not accepted as
 readiness evidence.
 
+### Phase 2B.2 developer-runtime update
+
+The developer-image work keeps the read-only root and the same eight
+capabilities. Durable Python environments, pip/Hugging Face/PyTorch/Triton/CUDA
+caches, temporary files and examples live under the encrypted, quota-limited
+`/workspace`. The runtime entrypoint creates only those workspace directories
+and does not make system paths writable.
+
+Each deployment continues to have its own ED25519 SSH host key. Its public-key
+SHA-256 fingerprint is returned through the authenticated control plane for
+customer verification. On termination the agent shreds that private key
+before deleting the exact deployment directory and destroying the LUKS key.
+No host-key private material enters the workspace or commercial database.
+
+Jupyter configuration binds to loopback and disables remote access. SSH
+forwarding remains disabled, so this is not an exposed browser ingress.
+
 ## Actual authorization and isolation results
 
 ### GPU device authorization

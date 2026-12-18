@@ -109,8 +109,16 @@ Storage below the included package is rejected with `INVALID_STORAGE`.
 
 ### `GET /api/v1/public/templates`
 
-Returns deployable internal templates and explicitly disabled pending entries.
-Each entry includes the model compatibility derived from host qualification.
+Query:
+
+- `offer_id`;
+- `gpu_count`.
+
+Returns the catalog evaluated against that exact opaque offer and count. Each
+entry includes `compatible`, `disabled_reason`, qualification checks, template
+version, CUDA version, capability list and a public qualification summary.
+Host IDs and GPU UUIDs are never returned. The landing-page catalog may omit
+the query; deployment selection must include it.
 
 ### `GET /api/v1/public/configuration`
 
@@ -279,6 +287,13 @@ container/storage/key cleanup and mining restoration.
 
 Returns the last 120 instance metric observations, derived upload/download
 rates, and current telemetry only for that deployment's allocated GPUs.
+`cpu_percent` is relative to the deployment's vCPU entitlement, while
+`cpu_raw_percent` preserves Docker's single-logical-CPU percentage. The
+response includes vCPU, RAM and SSD limits, network units, explicit sample
+times, and per-GPU utilization quality. An internally inconsistent idle GPU
+reading returns `utilization_percent: null` with
+`utilization_status: "unreliable"` and retains
+`utilization_reported_percent` plus the diagnostic reason.
 
 ### `GET /api/v1/instances/<deployment-id>/logs?tail=200`
 

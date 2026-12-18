@@ -117,7 +117,12 @@ The frontend distinguishes:
 - insufficient simulated balance;
 - account approval or suspension;
 - stopped versus terminated resources;
-- internal-test template versus pending qualification.
+- exact offer/GPU-count template compatibility, with a disabled reason for
+  every unavailable displayed entry;
+- stale catalog, configuration and quote responses keyed to the request path
+  so a previous offer or GPU count cannot remain actionable;
+- telemetry freshness, entitlement-relative CPU use, and unavailable GPU
+  utilization with its diagnostic reason.
 
 Server errors are never converted into optimistic success. The scheduler's
 response remains the lifecycle authority.

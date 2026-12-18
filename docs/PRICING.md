@@ -53,6 +53,18 @@ storage is prorated by reservation duration:
 additional_storage_hour = additional_gib * $0.03 / 720
 ```
 
+For the owner validation deployment, 2 × RTX 5080 with 100 GiB total SSD
+means 40 GiB included and 60 GiB additional:
+
+| Item | Per hour | 24 hours | 720 hours |
+|---|---:|---:|---:|
+| GPUs | $0.5400 | $12.9600 | $388.8000 |
+| Additional SSD | $0.0025 | $0.0600 | $1.8000 |
+| **Authoritative total** | **$0.5425** | **$13.0200** | **$390.6000** |
+
+The per-minute equivalent is `$0.0090416667`. The 720-hour column is a
+continuous 30-day usage equivalent, not a recurring invoice.
+
 The administration dashboard configures model GPU rates, vCPU per GPU, the
 RAM multiplier relative to nominal VRAM, included SSD per GPU, and the
 additional-SSD monthly rate. Every change is audited, increments a policy or

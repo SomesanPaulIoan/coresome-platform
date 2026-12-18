@@ -117,11 +117,17 @@ No public product is enabled and the launch blocker remains. See
   events, backup/monitor status, and launch blockers;
 - isolated `coresome-commercial` service, database, user, systemd sandbox,
   loopback listener, and narrow controller token;
-- agent `0.2.7` with profile `v3`, authenticated SSH session readiness, and
-  GPU utilization/used-VRAM telemetry;
+- agent `0.2.10` with profile `v3`, authenticated SSH session readiness,
+  deployment host-key fingerprints, qualification-contract validation, and
+  cross-checked GPU telemetry;
 - repeatable live browser suite covering single-GPU, four-GPU,
   concurrent-customer, cross-account, storage, CUDA, telemetry, billing, and
   mining-recovery scenarios.
+
+Phase 2B.2 adds exact host/GPU-model/count/driver/topology/template
+qualification, developer toolchains and workspace-backed Python environments,
+authoritative SSH host fingerprints, entitlement-relative CPU metrics and
+honest GPU utilization diagnostics. See `docs/PHASE_2B_2_REPORT.md`.
 
 ## Phase 2B.1 acceptance remediation
 

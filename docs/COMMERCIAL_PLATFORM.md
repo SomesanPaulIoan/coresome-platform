@@ -121,12 +121,18 @@ advertising or scheduling GPUs. If the host cannot guarantee the package for
 every hardware-qualified GPU while preserving infrastructure reserves, the
 rentable capacity is reduced and the mismatch is exposed to administrators.
 
+Template qualification is also exact-scope. It evaluates the physical host,
+GPU family, GPU count, topology, driver range, CUDA/template version, image
+identity and current package capacity. The public catalog cannot enable a
+template from a model-level match learned on another host.
+
 ## Scheduling and resource configuration
 
 At deploy time the backend:
 
 1. requires an approved, verified account;
-2. validates the selected template and its measured host qualification;
+2. evaluates the exact template qualification and stores its accepted
+   version/contract in the deployment transaction;
 3. loads the current pricing and standard-package versions and derives vCPU,
    RAM, included SSD, additional SSD, and an itemized quote;
 4. compares them with the pricing/policy versions and hourly total accepted
@@ -198,8 +204,12 @@ utilization, used VRAM, temperature, power, and state are joined only for GPU
 UUIDs stored against the authenticated customer deployment.
 
 The customer response omits GPU UUIDs, private host IDs, unrelated GPUs,
-host-wide mining data, and other customers' containers. Logs use the existing
-redaction/limit path.
+host-wide mining data, and other customers' containers. CPU utilization is
+relative to the deployment's vCPU entitlement. Sample time, RAM/SSD limits and
+network units are explicit. GPU utilization is cross-checked against compute
+process count, VRAM, power and performance state; an idle-inconsistent driver
+reading is retained as a diagnostic but reported as unavailable. Logs use the
+existing redaction/limit path.
 
 ## Tailscale exposure
 

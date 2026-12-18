@@ -49,7 +49,9 @@ illegal moves and writes an attributed audit event.
    no compute process remains, and VRAM falls below the release threshold. Each
    selected systemd miner unit is runtime-masked.
 3. The control plane confirms release and enqueues provisioning.
-4. The agent pulls an uncached public image or uses the cached image, allocates
+4. The agent validates the accepted template qualification against actual GPU
+   model, driver range and resolved image ID, pulls an uncached image through
+   the approved path or uses the cached image, allocates
    and formats the LUKS2 volume, opens it, builds ext4, mounts it at the
    instance workspace, and prepares read-only SSH runtime files, including the
    pinned audit compatibility shim and forced session wrapper.
@@ -65,7 +67,12 @@ illegal moves and writes an attributed audit event.
 
 ## Customer access
 
-- SSH uses one generated host key and one authorized public key.
+- SSH uses one generated ED25519 host key per deployment and one authorized
+  public key. The key survives Stop/Start and Restart, is never shared with
+  another deployment, and is overwritten/unlinked during permanent cleanup
+  after the encrypted workspace is closed.
+- The agent reports the public host-key SHA-256 fingerprint through the
+  authenticated control plane and the owning customer's dashboard displays it.
 - Authentication is public-key only; password and keyboard-interactive login
   are disabled.
 - The container runs OpenSSH without `CAP_AUDIT_WRITE`. Profile v3 supplies a
