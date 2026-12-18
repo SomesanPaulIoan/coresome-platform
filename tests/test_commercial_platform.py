@@ -465,11 +465,8 @@ class CommercialPlatformTests(unittest.TestCase):
             gpu_count=2,
         )
         two_templates = {item["id"]: item for item in two_gpu["templates"]}
-        self.assertFalse(two_templates["jupyterlab"]["compatible"])
-        self.assertEqual(
-            two_templates["jupyterlab"]["disabled_reason"],
-            "This template has not been qualified on this exact host, GPU family, and GPU count.",
-        )
+        self.assertTrue(two_templates["jupyterlab"]["compatible"])
+        self.assertTrue(two_templates["jupyterlab"]["deployable_for_current_account"])
 
         for gpu in self.f.infra.overview_data["gpus"]:
             gpu["model"] = "NVIDIA GeForce RTX 5080"
@@ -568,7 +565,7 @@ class CommercialPlatformTests(unittest.TestCase):
         self.assertEqual(len(create_calls), 1)
         self.assertEqual(
             create_calls[0][1]["template_qualification"]["qualification_id"],
-            "qual-pytorch-rig2-4090",
+            "qual-pytorch-rig2-4090-p2b2",
         )
         self.assertTrue(
             create_calls[0][1]["owner"].startswith("customer:")

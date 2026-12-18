@@ -3250,6 +3250,10 @@ class CommercialService:
                     "price_change_confirmed": pricing_changed
                     and confirm_price_change,
                 }
+                accepted_image_digest = (
+                    current_decision.details.get("registry_digest")
+                    or current_template["image_digest"]
+                )
                 connection.execute(
                     """
                     INSERT INTO deployments(
@@ -3280,7 +3284,7 @@ class CommercialService:
                         infra_idempotency,
                         json.dumps(accepted_snapshot, sort_keys=True),
                         current_template["template_version"],
-                        current_template["image_digest"],
+                        accepted_image_digest,
                         json.dumps(
                             current_decision.contract(dict(current_template)),
                             sort_keys=True,
