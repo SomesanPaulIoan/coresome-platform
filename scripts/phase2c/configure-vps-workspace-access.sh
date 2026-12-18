@@ -99,16 +99,47 @@ PY
 }
 
 health_https_loopback() {
-  python3 - "$1" "$2" <<'PY'
+  local url=$1 ca=$2 attempt
+  for attempt in $(seq 1 30); do
+    if python3 - "${url}" "${ca}" <<'PY'
 import ssl
 import sys
 import urllib.request
 url = sys.argv[1]
 context = ssl.create_default_context(cafile=sys.argv[2])
 context.check_hostname = False
-with urllib.request.urlopen(url, context=context, timeout=3) as response:
-    raise SystemExit(0 if response.status == 200 else 1)
+try:
+    with urllib.request.urlopen(url, context=context, timeout=2) as response:
+        raise SystemExit(0 if response.status == 200 else 1)
+except Exception:
+    raise SystemExit(1)
 PY
+    then
+      return 0
+    fi
+    sleep 0.5
+  done
+  return 1
+}
+
+health_http_loopback() {
+  local url=$1 attempt
+  for attempt in $(seq 1 30); do
+    if python3 - "${url}" <<'PY'
+import sys
+import urllib.request
+try:
+    with urllib.request.urlopen(sys.argv[1], timeout=2) as response:
+        raise SystemExit(0 if response.status == 200 else 1)
+except Exception:
+    raise SystemExit(1)
+PY
+    then
+      return 0
+    fi
+    sleep 0.5
+  done
+  return 1
 }
 
 control_config=/etc/coresome/config.json
@@ -184,11 +215,7 @@ temporary.replace(path)
 PY
 if ! systemctl start coresome-commercial.service ||
    ! systemctl is-active --quiet coresome-commercial.service ||
-   ! python3 - <<'PY'
-import urllib.request
-with urllib.request.urlopen("http://127.0.0.3:29480/healthz", timeout=3) as response:
-    raise SystemExit(0 if response.status == 200 else 1)
-PY
+   ! health_http_loopback http://127.0.0.3:29480/healthz
 then
   false
 fi

@@ -239,18 +239,33 @@ python3 - "${tailnet_dns}" <<'PY'
 import socket
 import ssl
 import sys
+import time
 
 hostname = sys.argv[1]
 context = ssl.create_default_context()
 for port in (29481, 29482):
-    raw = socket.create_connection(("127.0.0.7" if port == 29481 else "127.0.0.8", port), timeout=5)
-    with context.wrap_socket(raw, server_hostname=hostname) as tls:
-        tls.sendall(
-            f"GET /healthz HTTP/1.1\r\nHost: {hostname}\r\nConnection: close\r\n\r\n".encode()
+    last_error = None
+    for attempt in range(30):
+        try:
+            raw = socket.create_connection(
+                ("127.0.0.7" if port == 29481 else "127.0.0.8", port),
+                timeout=2,
+            )
+            with context.wrap_socket(raw, server_hostname=hostname) as tls:
+                tls.sendall(
+                    f"GET /healthz HTTP/1.1\r\nHost: {hostname}\r\nConnection: close\r\n\r\n".encode()
+                )
+                line = tls.recv(128)
+                if b" 200 " in line:
+                    break
+                last_error = f"unexpected response {line[:80]!r}"
+        except OSError as error:
+            last_error = str(error)
+        time.sleep(0.5)
+    else:
+        raise SystemExit(
+            f"gateway health check failed on {port}: {last_error}"
         )
-        line = tls.recv(128)
-        if b" 200 " not in line:
-            raise SystemExit(f"gateway health check failed on {port}")
 PY
 
 printf 'GATEWAY_RELEASE_ACTIVE release=%s tls_dns=%s workspace_port=%s jupyter_port=%s\n' \
