@@ -39,7 +39,7 @@ Docker is safe against a hostile tenant with a kernel or NVIDIA zero-day.
 
 ## Hardened native Docker profile delivered in Phase 2A.1
 
-Agent `0.2.3` now creates each customer container with:
+The Phase 2A.1 base profile created each customer container with:
 
 - native `runc`, never privileged mode;
 - explicit NVIDIA CDI devices by exact UUID:
@@ -66,6 +66,33 @@ Before instance readiness, and again after start, the agent inspects the
 created container and rejects drift in image ID, runtime, privileges, root
 filesystem, namespaces, capabilities, security options, mounts, CPU/RAM swap,
 PIDs, OOM priority, tmpfs limits, or network.
+
+### Phase 2B.1 SSH profile v3 update
+
+The pinned Ubuntu OpenSSH build links `libaudit.so.1`. With `CAP_AUDIT_WRITE`
+removed, its post-authentication `audit_session_open()` path fails and closes
+the session after PTY allocation. Adding `CAP_AUDIT_WRITE` would let customer
+code write forged records into the host-global audit stream, so profile `v3`
+does not restore that capability.
+
+Instead, the agent mounts a checksum-pinned runtime shim that overrides only
+`audit_open()` to return `EPROTONOSUPPORT`, which OpenSSH treats as a kernel
+without audit support. The container retains the exact eight-capability
+allowlist, seccomp, AppArmor, no-new-privileges, namespaces, mounts, read-only
+root, and cgroup limits. The effective capability mask remains
+`00000000000404eb`; bit 29 (`CAP_AUDIT_WRITE`) is absent.
+
+The trusted entrypoint selects the pinned shim. A forced session wrapper
+removes `LD_PRELOAD` before running customer shells, remote commands, or SFTP.
+Reserved environment keys reject `LD_PRELOAD`, `LD_LIBRARY_PATH`, `LD_AUDIT`,
+and `CORESOME_SSH_*`. OpenSSH is configured with `DisableForwarding=yes` plus
+explicit TCP, stream-local, agent, X11, and tunnel denial.
+
+Before declaring `READY` or opening billing, the agent authenticates with a
+temporary ED25519 probe key, allocates a PTY, and executes a marker command
+through the real SSH session path. It restores the original
+`authorized_keys` bytes after the probe. A TCP accept alone is not accepted as
+readiness evidence.
 
 ## Actual authorization and isolation results
 
@@ -308,7 +335,8 @@ not claimed measurements.
 Do not remove the public-launch blocker.
 
 1. **Trusted/internal workloads:** retain hardened native Docker with exact
-   CDI UUIDs, pinned image IDs, the Phase 2A.1 container profile, encrypted
+   CDI UUIDs, pinned image IDs, current runtime profile `v3` (including the
+   audit shim and disabled forwarding, without `CAP_AUDIT_WRITE`), encrypted
    local storage, and continuous drift checks.
 2. **Controlled commercial workloads:** native Docker is a viable low-cost
    option only after an independent security review and explicit owner

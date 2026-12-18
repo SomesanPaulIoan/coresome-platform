@@ -7,8 +7,8 @@ mining, and a distributed GPU marketplace.
 
 The repository contains the Phase 0 operational baseline, the Phase 1 GPU
 orchestration implementation, the Phase 2A production-control migration, and
-the Phase 2B private commercial platform for four self-operated Linux rigs
-with 20 NVIDIA GPUs.
+the Phase 2B/2B.1 private commercial platform for four self-operated Linux
+rigs with 20 NVIDIA GPUs.
 
 ## Phase 0 baseline
 
@@ -107,25 +107,53 @@ No public product is enabled and the launch blocker remains. See
   CSRF, login rate limiting, approval states, security history, and SSH
   public-key management;
 - scheduler-backed same-host GPU offers, dynamic fair-share resource limits,
-  configurable test pricing, and qualified-template catalog;
-- real deploy, SSH/SCP/SFTP details, live scoped monitoring, stop, start,
-  restart, and acknowledged permanent termination;
+  a versioned standard GPU package, configurable test pricing, and a
+  qualified-template catalog;
+- real deploy, authenticated-PTY-validated SSH/SCP/SFTP, live scoped
+  monitoring, stop, start, restart, and acknowledged permanent termination;
 - usage intervals, simulated test credit and transaction history, and
   balance-exhaustion stop without releasing resources;
 - separate protected administration for fleet, accounts, pricing, templates,
   events, backup/monitor status, and launch blockers;
 - isolated `coresome-commercial` service, database, user, systemd sandbox,
   loopback listener, and narrow controller token;
-- agent `0.2.6` GPU utilization/used-VRAM telemetry rollout preserving every
-  unrelated Pearl container ID;
-- 61 automated backend tests and a repeatable live browser suite covering
-  single-GPU, four-GPU, concurrent-customer, cross-account, storage, CUDA,
-  telemetry, billing, and mining-recovery scenarios.
+- agent `0.2.7` with profile `v3`, authenticated SSH session readiness, and
+  GPU utilization/used-VRAM telemetry;
+- repeatable live browser suite covering single-GPU, four-GPU,
+  concurrent-customer, cross-account, storage, CUDA, telemetry, billing, and
+  mining-recovery scenarios.
+
+## Phase 2B.1 acceptance remediation
+
+- corrected the OpenSSH audit-session failure without adding
+  `CAP_AUDIT_WRITE`; profile `v3` uses a checksum-pinned compatibility shim,
+  preserves the original eight-capability policy, and disables customer SSH
+  forwarding;
+- made `READY` require a real authenticated PTY session probe instead of a
+  TCP listener check, and validated interactive shell, remote command, SCP,
+  SFTP, environment propagation, and CUDA/PyTorch access;
+- replaced customer CPU/RAM selection and duplicated pricing formulas with
+  one versioned backend engine. Every GPU includes 8 vCPU, RAM equal to nominal
+  GPU VRAM, and 20 GiB encrypted local SSD; additional SSD is
+  `$0.03/GiB/720-hour month` and remains billable while reserved;
+- added itemized minute/hour/24-hour/30-day quotes, explicit confirmation when
+  pricing changes before deployment, and immutable per-instance pricing
+  snapshots;
+- qualified guaranteed standard-package capacity per host. The fleet has 19
+  hardware-qualified GPUs and 17 standard-package rentable GPUs: Rig 1 can
+  guarantee 3 of 4 and Rig 3 can guarantee 5 of 6 without weakening host
+  reserves;
+- fixed the destructive-confirmation focus loss caused by telemetry polling
+  resetting dialog focus, with a browser regression at an 80 ms poll interval;
+- 71 automated backend tests, the strict TypeScript/Vite build, and the live
+  single-GPU, four-GPU, security, SSH, storage, pricing, and mining tests
+  passed.
 
 The application is deployed privately at `http://100.119.169.43:8443` through
 Tailscale. Public access, public registration, real billing, hostile-tenant
 isolation, verified GPU sanitization, and the other launch gates remain
-disabled. See [`docs/PHASE_2B_REPORT.md`](docs/PHASE_2B_REPORT.md) and
+disabled. See [`docs/PHASE_2B_REPORT.md`](docs/PHASE_2B_REPORT.md),
+[`docs/PHASE_2B_1_REPORT.md`](docs/PHASE_2B_1_REPORT.md), and
 [`docs/COMMERCIAL_PLATFORM.md`](docs/COMMERCIAL_PLATFORM.md).
 
 ## Documentation
@@ -167,6 +195,9 @@ disabled. See [`docs/PHASE_2B_REPORT.md`](docs/PHASE_2B_REPORT.md) and
 - [`docs/PHASE_2B_REPORT.md`](docs/PHASE_2B_REPORT.md): implementation,
   screenshots, measured provisioning times, automated/live validation, and
   remaining blockers.
+- [`docs/PHASE_2B_1_REPORT.md`](docs/PHASE_2B_1_REPORT.md): SSH root cause and
+  profile v3 remediation, standard-package pricing, capacity qualification,
+  dialog-focus fix, and Phase 2B.1 live evidence.
 - [`docs/SECURITY.md`](docs/SECURITY.md): current trust boundary and public
   launch requirements.
 - [`docs/API.md`](docs/API.md): internal agent/admin API and CLI.

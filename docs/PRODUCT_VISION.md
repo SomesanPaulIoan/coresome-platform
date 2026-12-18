@@ -50,12 +50,16 @@ the allocation, isolation, accounting, and recovery foundations are reliable.
 
 ## Near-term customer promise
 
-A customer selects a GPU count, CPU, memory, local ephemeral storage, image,
-environment variables, and SSH public key. Coresome atomically reserves all
-resources on one physical host, stops mining only on the selected GPU UUIDs,
-provisions an isolated container and storage volume, and returns SSH details.
-Stop/start preserves the instance data. Permanent termination destroys the
-storage and returns the GPUs to mining independently.
+A customer selects a GPU model and quantity, a qualified image, and any
+additional local ephemeral storage beyond the included package, then supplies
+an instance name, optional non-secret environment, and an SSH public key.
+Coresome derives the standard allocation automatically: 8 vCPU, system RAM
+equal to nominal GPU VRAM, and 20 GiB of local encrypted SSD per rented GPU.
+It atomically reserves those resources on one physical host, stops mining only
+on the selected GPU UUIDs, provisions the workload and storage, and returns
+private SSH details. Stop/start preserves the instance data and reservation.
+Permanent termination destroys the storage and returns the GPUs to mining
+independently.
 
 Customers are explicitly told that local instance storage is ephemeral. It
 does not survive permanent termination or physical storage failure, and it is
@@ -68,10 +72,16 @@ connects an authenticated customer application to the existing authoritative
 scheduler rather than creating a second orchestration path.
 
 An approved internal customer can create an account, inspect real same-host
-GPU offers, configure scheduler-bounded CPU/RAM/SSD resources, select an
-internally qualified template, manage SSH public keys, deploy a real instance,
-connect over the private path, monitor scoped telemetry, stop/start/restart or
-terminate it, and review usage with clearly labeled simulated test billing.
+GPU offers, choose a GPU quantity and total local SSD capacity within the
+scheduler limit, select an internally qualified template, manage SSH public
+keys, review an itemized backend quote, deploy a real instance, connect over
+the private path, monitor scoped telemetry, stop/start/restart or terminate it,
+and review usage with clearly labeled simulated test billing.
+
+CPU and RAM are not separate customer choices. The standard package is derived
+from versioned configuration and shown as included in the GPU price. Host
+capacity is reduced when a rig cannot guarantee that package for every
+hardware-qualified GPU concurrently, without lowering safety reserves.
 
 The product continuously distinguishes hardware-qualified capacity, currently
 available capacity, reserved/rented capacity, and internal-only hardware. The

@@ -104,14 +104,31 @@ needed. Do not put passwords on command lines or in shell history.
 
 ## Pricing
 
-The admin Pricing tab edits GPU, vCPU, RAM, and SSD test rates. Every update:
+The admin Pricing tab has two versioned controls:
 
-- validates $0–$100 per unit-hour;
+1. the simulated GPU rate per GPU-hour for each model;
+2. the standard-package policy: vCPU per GPU, RAM multiplier relative to
+   nominal GPU VRAM, included local SSD GiB per GPU, and additional-SSD price
+   per GiB per 30-day (720-hour) month.
+
+CPU and RAM are included in the GPU price and are not independently priced or
+customer-selectable. The initial standard package is 8 vCPU, RAM equal to
+nominal VRAM, and 20 GiB SSD per GPU; additional SSD starts at
+`$0.03/GiB/720-hour month`.
+
+Every update:
+
+- validates the configured bounds before committing;
 - stores the old and new values;
 - audits the actor;
-- affects only new deployments and their price snapshots.
+- increments pricing or policy versioning;
+- updates scheduler capacity qualification atomically;
+- affects only new quotes and deployments, never existing snapshots.
 
 Existing deployments retain their accepted snapshot.
+
+If the price or policy changes between quote and deployment, the customer sees
+`PRICE_CHANGED` and must explicitly confirm the updated quote.
 
 ## Templates
 
@@ -135,6 +152,8 @@ first.
 The fleet view includes:
 
 - host status, CPU/RAM, and storage;
+- guaranteed standard-package capacity per host, hardware-qualified count,
+  rentable count, and reduced capacity;
 - all GPU UUIDs, state, qualification, health, and telemetry;
 - reservations through instance/GPU state;
 - customer and instance records;
@@ -142,6 +161,22 @@ The fleet view includes:
 - controller SQLite integrity;
 - explicit open gate for unconfigured external paging;
 - public launch blockers.
+
+The “Available GPUs” statistic uses standard-package availability, not raw
+hardware qualification. At the Phase 2B.1 baseline it shows 17 rentable GPUs
+from 19 qualified hardware GPUs. Rig 1 is limited to 3 of 4 and Rig 3 to 5 of
+6 because their usable CPU cannot guarantee the package for every qualified
+GPU concurrently while preserving host reserves. Do not bypass the scheduler
+or lower reserves to make those numbers match.
+
+`READY` now requires a successful authenticated SSH PTY probe in addition to
+the exact GPU and container-security checks. A listening TCP port alone is not
+evidence that the customer session is usable.
+
+Profile `v3` uses the checksum-pinned audit compatibility shim without adding
+`CAP_AUDIT_WRITE`. Customer SSH forwarding is disabled. A pre-v3 container
+must be upgraded through an explicit, owner-approved Restart to preserve the
+container, workspace, and reservation.
 
 “Configured” in a file is not proof of external delivery. Page/alert success
 requires an externally delivered test.
@@ -168,7 +203,9 @@ Rollback is intentionally manual:
 ## Safety checks after any change
 
 - four hosts online and four agents on the expected version;
-- 20 GPUs present, 19 qualified, GPU 81 still excluded;
+- 20 GPUs present, 19 hardware-qualified, 17 standard-package rentable, with
+  one-GPU shortfalls on Rig 1 and Rig 3 until capacity changes;
+- GPU 81 still excluded;
 - zero claims/active instances when expected;
 - each non-target Pearl container retains its ID;
 - `zecelaexamene.ro` returns HTTP 200 with unchanged container IDs;

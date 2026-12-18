@@ -38,11 +38,11 @@ It uses explicit CDI UUID devices, a pinned local SHA-256 image ID, native
 `no-new-privileges`, built-in seccomp, enforcing AppArmor, hard cgroup/tmpfs
 limits, bounded logs, scoped egress, and encrypted local storage.
 
-The agent inspects every v2 container after creation and start and rejects
-drift. The CUDA Driver API and device-cgroup probes showed exact requested GPU
-access; generic and unallocated device opens returned `EPERM`. Root in the
-container could not see host processes, credentials, Docker socket, Tailscale
-management, residential LAN, metadata, or another tenant.
+The agent inspects every profile-v3 container after creation and start and
+rejects drift. The CUDA Driver API and device-cgroup probes showed exact
+requested GPU access; generic and unallocated device opens returned `EPERM`.
+Root in the container could not see host processes, credentials, Docker
+socket, Tailscale management, residential LAN, metadata, or another tenant.
 
 This does not establish a public multi-tenant boundary. Rootful Docker and
 every native container share the host kernel, NVIDIA driver, and Docker daemon
@@ -160,6 +160,30 @@ Each compute container:
 
 The hard workspace quota is the ext4 filesystem inside that instance's LUKS2
 volume. Container stdout/stderr is bounded by Docker's local log driver.
+
+## Phase 2B.1 SSH security controls
+
+Ubuntu OpenSSH in the pinned workload image links Linux audit support and
+aborts session setup when `CAP_AUDIT_WRITE` is unavailable. Customer
+containers do not receive that capability, because it permits writing forged
+records to the host-global kernel audit stream.
+
+Runtime profile `v3` adds a checksum-pinned compatibility shim that makes only
+`audit_open()` return `EPROTONOSUPPORT`. The original eight-capability
+allowlist, built-in seccomp, `docker-default` AppArmor,
+`no-new-privileges`, read-only root, private namespaces, mount restrictions,
+and cgroup limits are unchanged. The trusted entrypoint selects the shim; the
+forced session wrapper removes loader variables before customer code runs.
+
+Customer SSH forwarding is disabled at the server (`DisableForwarding=yes`
+plus explicit TCP, stream-local, agent, X11, and tunnel denials). This prevents
+using SSH to bypass the container egress/host-input policy or create a listener
+through the rig. Shell, remote command, SCP, and SFTP remain usable.
+
+Readiness requires the agent to authenticate with a temporary probe key,
+allocate a PTY, execute a bounded marker command, and restore the exact
+customer `authorized_keys`. A TCP port accept alone cannot mark an instance
+`READY` or start billable usage.
 
 ## Mining protection
 

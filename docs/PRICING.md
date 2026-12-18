@@ -2,75 +2,143 @@
 
 ## Status
 
-Phase 2B pricing is illustrative internal test data. It is not a commercial
+Phase 2B.1 pricing is illustrative internal test data. It is not a commercial
 offer, invoice, or financial ledger. No real payment method or payment
 provider is integrated.
 
-Prices and usage calculations live in the isolated commercial database and
-service. They are not hardcoded in the React application.
+Prices, standard-package policy, and quote calculations are owned by the
+isolated commercial database and backend. `commercial/pricing.py`, engine
+version 3, is the single authoritative pricing engine. The React application
+renders backend quotes and does not implement an independent pricing formula.
 
-## Initial test rates
+## Standard GPU package
+
+Every rented GPU includes:
+
+| Included resource | Default allocation |
+|---|---:|
+| vCPU | 8 per GPU |
+| System RAM | Nominal GPU VRAM per GPU |
+| Local encrypted SSD | 20 GiB per GPU |
+
+The allocation scales linearly with GPU quantity. For example, 3 × RTX 5080
+includes 24 vCPU, 48 GiB RAM, and 60 GiB encrypted SSD; 4 × RTX 4090 includes
+32 vCPU, 96 GiB RAM, and 80 GiB encrypted SSD.
+
+CPU and RAM are included in the GPU price and have no separate customer
+charge or selection control. The included SSD is also part of the GPU price.
+Customers may buy additional local SSD within the scheduler-defined limit.
+
+## Initial configurable rates
 
 GPU rate per GPU-hour:
 
-| GPU | Test rate |
+| GPU | Simulated test rate |
 |---|---:|
 | NVIDIA GeForce RTX 4080 | $0.18 |
 | NVIDIA GeForce RTX 4080 SUPER | $0.20 |
 | NVIDIA GeForce RTX 4090 | $0.35 |
 | NVIDIA GeForce RTX 5080 | $0.27 |
 
-Configurable resource rates:
+Additional local SSD is initially:
 
-| Resource | Test rate |
-|---|---:|
-| vCPU | $0.006 per vCPU-hour |
-| RAM | $0.0010 per GiB-hour |
-| Local encrypted SSD | $0.0004 per GiB-hour |
+```text
+$0.03 per GiB per 30-day month
+```
 
-Every price is stored in `pricing`; changes create `pricing_events` and an
-audit event.
+The documented reference month is exactly 720 hours (30 × 24). Additional
+storage is prorated by reservation duration:
 
-## Price snapshot
+```text
+additional_storage_hour = additional_gib * $0.03 / 720
+```
 
-When a deployment is accepted, the backend copies the current model/resource
-rates into that deployment. Later pricing changes do not rewrite existing
-usage costs.
+The administration dashboard configures model GPU rates, vCPU per GPU, the
+RAM multiplier relative to nominal VRAM, included SSD per GPU, and the
+additional-SSD monthly rate. Every change is audited, increments a policy or
+pricing version, updates scheduler capacity qualification, and applies only to
+new quotes and rentals.
+
+## Itemized quote
+
+The backend returns one itemized quote for the selected model, GPU count, and
+total SSD capacity:
+
+- GPU rental;
+- included CPU, marked `Included`;
+- included system RAM, marked `Included`;
+- included SSD, marked `Included`;
+- additional SSD quantity and its `GiB-month` unit rate;
+- additional SSD cost;
+- total cost per minute, hour, 24 hours, and 30 days.
+
+The quote ID is derived from the pricing engine version, pricing version,
+policy version, model rates, standard package, GPU count, and storage. The
+same engine calculates the deployment quote, instance detail, and usage
+charges.
+
+## Quotation, confirmation, and immutable snapshots
+
+Deployment requests carry the accepted pricing version, standard-policy
+version, and quoted hourly total. Before reserving resources, the commercial
+backend reloads current pricing and standard-package policy.
+
+If a price or policy changed after the customer loaded the quote, the request
+returns `409 PRICE_CHANGED` with the updated quote. The customer must review
+and explicitly confirm the new amount before deployment continues.
+
+Every accepted deployment stores an immutable versioned snapshot containing:
+
+- pricing engine and pricing version;
+- standard-package policy version;
+- nominal VRAM and derived CPU/RAM/storage allocation;
+- GPU and additional-storage rates;
+- accepted quote ID and total;
+- stopped-reservation policy.
+
+Later configuration changes do not rewrite an existing rental. Grandfathered
+legacy snapshots retain their original itemized rates and stopped-instance
+terms.
 
 ## Usage authority
 
-The control plane owns usage intervals:
+The control plane remains authoritative for instance usage intervals:
 
-- an interval opens only when the instance reaches `READY`;
+- an interval opens only after the instance reaches `READY`, including the
+  authenticated PTY readiness probe and GPU/security validation;
 - failed or still-provisioning allocations have no billable usage;
-- stop/restart closes and later opens intervals;
+- stop/restart closes the running interval and start opens another;
 - each interval records GPU seconds, GPU count/models, vCPU, memory, storage,
   start, stop, and reason.
 
-The commercial service maps those intervals to the deployment's price snapshot
-and stores a `usage_snapshots` row.
+The commercial service maps those intervals to the deployment's immutable
+snapshot and stores idempotent `usage_snapshots` rows. For new standard-package
+rentals, billing consists of:
+
+1. **Compute-running charge:** GPU rate × billable GPU-seconds / 3600, plus
+   additional SSD accrued continuously from first `READY`;
+2. **Stopped-reservation charge:** while the instance is stopped but still
+   reserved, the GPU package continues to accrue at the same GPU rate;
+3. **Additional SSD charge:** additional GiB continues to accrue at
+   `$0.03 / 720` per hour while the reservation exists, including stop/start;
+4. **Permanent termination:** closes reservation and storage accrual.
+
+Included CPU, RAM, and included SSD are part of the GPU package and are not
+charged again. The customer-facing policy states that GPU, CPU, RAM, local
+SSD, and the SSH port remain reserved while stopped, so continued reservation
+charges prevent indefinite idle claims on scarce GPUs.
 
 ## Balance and charges
 
-- simulated credits are shown in USD;
+- simulated credits are shown in USD and clearly labeled as test data;
 - top-ups are limited to $10, $25, or $50 per action and $500 per account per
   rolling day;
 - deploy requires enough simulated balance for at least one estimated hour;
 - start applies the same minimum check;
 - open usage is shown separately from finalized ledger entries;
-- when an interval closes, one negative `USAGE` transaction is inserted
-  idempotently using the usage interval ID;
-- a daily reconciliation worker updates open estimates and closes charges
-  without creating duplicates.
-
-Estimation formula:
-
-```text
-gpu price * billable GPU-seconds / 3600
-+ vCPU rate * billable seconds / 3600
-+ RAM GiB rate * billable seconds / 3600
-+ SSD GiB rate * billable seconds / 3600
-```
+- usage snapshots and transactions are inserted idempotently by snapshot ID;
+- a periodic reconciliation worker updates open estimates and closes charges
+  without duplicates.
 
 ## Balance exhaustion
 
@@ -78,12 +146,24 @@ The commercial reconciler compares simulated balance with open usage:
 
 1. if balance minus open usage is above zero, nothing happens;
 2. if exhausted, it requests scheduler stop for the active deployment;
-3. the stop preserves GPU, CPU, RAM, SSD, and data;
-4. a `balance_exhausted_stop` deployment event and audit event are written;
-5. the customer can add test credit and start again, subject to the minimum
-   balance check.
+3. the stop preserves the GPU, CPU, RAM, SSD, SSH port, and data;
+4. stopped GPU-package and additional-storage reservation charges continue, so
+   the customer must add test credit or terminate to release the resources;
+5. a `balance_exhausted_stop` deployment event and audit event are written.
 
 The reconciler never releases resources or deletes data on balance exhaustion.
+
+## Capacity qualification
+
+The backend and scheduler qualify hosts against the standard package before
+advertising capacity. A GPU is standard-package rentable only when the host
+can concurrently guarantee 8 vCPU, RAM equal to nominal VRAM, 20 GiB SSD, and
+the existing infrastructure safety reserve.
+
+At the Phase 2B.1 live baseline, 19 GPUs are hardware-qualified and 17 are
+standard-package rentable. Rig 1 can guarantee 3 of 4 and Rig 3 can guarantee
+5 of 6; Rig 2 and Rig 4 can guarantee all qualified GPUs. Their safety
+reserves are not reduced to meet the package.
 
 ## Phase 2C boundary
 

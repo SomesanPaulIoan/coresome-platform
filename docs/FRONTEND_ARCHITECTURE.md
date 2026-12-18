@@ -32,6 +32,7 @@ web/
     AdminPage.tsx           fleet, accounts, instances, pricing, templates
     styles.css              design system and responsive layouts
   e2e/
+    confirmation-focus.mjs  live-polling dialog focus regression
     live-validation.mjs     real infrastructure/browser scenarios
 ```
 
@@ -75,6 +76,7 @@ The public marketing and marketplace pages call:
 - `/api/v1/public/status`;
 - `/api/v1/public/offers`;
 - `/api/v1/public/pricing`;
+- `/api/v1/public/pricing/quote`;
 - `/api/v1/public/templates`;
 - `/api/v1/public/configuration`.
 
@@ -86,6 +88,22 @@ The instance page refreshes state every 15 seconds and refreshes telemetry only
 for a running instance. Network counters are converted to rates by the
 backend. There is no per-second polling of the VPS or host agents.
 
+The deployment wizard gets all CPU, RAM, SSD, availability, and price values
+from the backend. It renders the server's itemized quote for GPU rental,
+included CPU/RAM/SSD, additional SSD, and totals per minute, hour, 24 hours,
+and 30 days. There is no independent frontend pricing formula. CPU and RAM
+are shown as included package resources rather than editable controls.
+
+Price changes are not applied silently. If the backend returns
+`PRICE_CHANGED`, the wizard replaces the visible quote with the authoritative
+updated quote and requires explicit confirmation before resubmitting the
+deployment.
+
+The instance page retains its last successful data during background refresh.
+Its confirmation dialog keeps the `onClose` callback in a ref and runs focus
+setup only when the dialog opens, so telemetry polling cannot remount the
+dialog or move focus away from the instance-name input.
+
 ## Error and state handling
 
 The frontend distinguishes:
@@ -95,6 +113,7 @@ The frontend distinguishes:
 - API error with retry;
 - offline/network error;
 - unavailable offer after capacity changes;
+- `PRICE_CHANGED` with an updated quote requiring confirmation;
 - insufficient simulated balance;
 - account approval or suspension;
 - stopped versus terminated resources;
@@ -129,6 +148,11 @@ under `/opt/coresome-commercial/releases/<release-id>/web/dist`.
 
 Build metadata, screenshots, test reports, and `node_modules` are ignored by
 Git. The source, lockfile, and live-validation script are versioned.
+
+`npm run test:focus` runs the browser regression against an accelerated
+telemetry interval. It types an instance name one character at a time while
+25 background poll responses arrive, verifies focus and cursor position after
+each character, and validates paste-style entry.
 
 ## Live browser test
 

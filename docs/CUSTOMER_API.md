@@ -48,8 +48,10 @@ Process liveness only.
 Returns:
 
 - current fleet counts;
-- hardware-qualified, available, reserved/rented, and internal-only GPU
-  counts;
+- hardware-qualified, standard-package rentable, currently available,
+  reserved/rented, and internal-only GPU counts;
+- standard-package capacity shortfall when a host cannot guarantee the package
+  for every hardware-qualified GPU;
 - aggregate available local SSD bytes;
 - controller/agent/API health;
 - explicit `private-internal-testing` state and launch blockers.
@@ -69,16 +71,41 @@ Returns same-host GPU offers with optional filters:
 - `sort=recommended|price|vram|capacity`.
 
 Offer fields include opaque ID, model, VRAM per GPU, available/qualified/
-reserved/internal counts, supported GPU counts, aggregate available VRAM,
-location label, CPU/RAM/SSD capacity, current PCIe links, benchmark summary,
-test price, and availability.
+standard-package rentable/reserved/internal counts, supported GPU counts,
+aggregate available VRAM, location label, host CPU/RAM/SSD capacity, included
+per-GPU standard package, capacity shortfall, current PCIe links, benchmark
+summary, test price, and availability.
 
 Private host IDs and GPU UUIDs are not returned.
 
 ### `GET /api/v1/public/pricing`
 
-Returns configurable model and resource prices plus an explicit simulated-test
-notice.
+Returns configurable GPU-hour rates, the versioned standard-package policy
+(8 vCPU, RAM equal to nominal VRAM, 20 GiB SSD per GPU by default), the
+additional-SSD rate per GiB per 720-hour month, stopped-reservation policy,
+and an explicit simulated-test notice. CPU and RAM do not have independent
+customer prices.
+
+### `GET /api/v1/public/pricing/quote`
+
+Query:
+
+- `offer_id`;
+- `template_id`;
+- `gpu_count` (1–6);
+- `storage_gb` (total local SSD, including the per-GPU included amount).
+
+Returns the authoritative itemized quote:
+
+- model, pricing version, policy version, and pricing engine version;
+- derived vCPU, RAM, included SSD, and additional SSD for the configuration;
+- GPU, included CPU, included RAM, included SSD, and additional-SSD components;
+- component cost per minute, hour, 24 hours, and 30 days;
+- total cost per minute, hour, 24 hours, and 30 days;
+- stopped-reservation totals and the explicit stopped policy;
+- opaque quote ID derived from the complete pricing state.
+
+Storage below the included package is rejected with `INVALID_STORAGE`.
 
 ### `GET /api/v1/public/templates`
 
@@ -94,7 +121,9 @@ Query:
 - `gpu_count`.
 
 Returns minimum/maximum CPU/RAM/SSD, suggested values, time-of-check estimate,
-aggregate VRAM, and a reminder that the scheduler revalidates atomically.
+included standard package, a sample quote, aggregate VRAM, and a reminder that
+the scheduler revalidates atomically. CPU and RAM values are derived and
+read-only; only GPU count, template, and total SSD are configurable.
 
 ## Authentication endpoints
 
@@ -191,27 +220,40 @@ Body:
   "offer_id": "off_...",
   "template_id": "pytorch-cuda",
   "gpu_count": 1,
-  "vcpus": 4,
-  "memory_mb": 8192,
   "storage_gb": 20,
   "ssh_key_id": "key-...",
-  "env": {"OMP_NUM_THREADS": "8"}
+  "env": {"OMP_NUM_THREADS": "8"},
+  "expected_pricing_version": 1,
+  "expected_policy_version": 1,
+  "expected_hourly_usd": 0.27,
+  "confirm_price_change": false
 }
 ```
 
-The backend replaces owner, price, image, host, GPU UUIDs, availability, and
-idempotency authority with values it derives itself.
+The backend derives vCPU, RAM, included SSD, price, owner, image, host, GPU
+UUIDs, availability, and idempotency authority itself. If current pricing or
+policy differs from the accepted quote, the response is `409 PRICE_CHANGED`
+with `updated_quote`; the caller must obtain user confirmation and resubmit
+with `confirm_price_change: true`.
+
+Accepted deployments store an immutable versioned pricing and
+standard-package snapshot. Later configuration changes do not alter the
+rental.
 
 ### `GET /api/v1/instances/<deployment-id>`
 
 Returns safe configuration, lifecycle status, scoped SSH details, estimated
-cost, progress, actual confirmations, and events. Another account receives
-`404`.
+cost, the itemized quote and immutable pricing snapshot, stopped-resource
+policy, progress, actual confirmations, and events. Another account receives
+`404`. SSH details are shown only after the agent has validated an
+authenticated PTY session.
 
 ### `POST /api/v1/instances/<deployment-id>/stop`
 
 Requests an idempotent scheduler stop. GPU, CPU, RAM, SSD, and SSH port remain
-reserved.
+reserved. New standard-package rentals continue to accrue GPU-package and
+additional-SSD reservation charges while stopped; the workload and compute
+usage interval stop. Legacy snapshots retain their original stopped terms.
 
 ### `POST /api/v1/instances/<deployment-id>/start`
 
@@ -267,7 +309,9 @@ All require an administrator role and CSRF-bound session.
 - `POST /api/v1/admin/invites`;
 - `POST /api/v1/admin/accounts/<id>/status`;
 - `POST /api/v1/admin/accounts/<id>/credit`;
-- `PUT /api/v1/admin/pricing/<model>`;
+- `PUT /api/v1/admin/pricing/<model>` for the GPU-hour rate;
+- `PUT /api/v1/admin/standard-package-policy` for vCPU per GPU, RAM ratio,
+  included SSD per GPU, and additional-SSD monthly rate;
 - `POST /api/v1/admin/templates/<id>/toggle`;
 - `POST /api/v1/admin/instances/<id>/stop|start|terminate`.
 

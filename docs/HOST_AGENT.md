@@ -2,11 +2,11 @@
 
 ## Phase 2A protocol and egress
 
-The installed Phase 2A agent is version `0.2.2`. It adds a unique nonce and
-UTC timestamp to every authenticated POST, so the controller can reject
-stale or repeated requests. `scripts/phase2a/rotate-agent-certificate.py`
-rotates the client key/certificate with rollback and a quarterly systemd
-timer.
+The installed Phase 2B.1 agent is version `0.2.7`. The Phase 2A protocol
+introduced a unique nonce and UTC timestamp on every authenticated POST so the
+controller can reject stale or repeated requests.
+`scripts/phase2a/rotate-agent-certificate.py` rotates the client
+key/certificate with rollback and a quarterly systemd timer.
 
 Before provisioning or local reconciliation, the agent verifies
 `CORESOME-EGRESS` and `CORESOME-HOST-INPUT`. These chains are scoped to the
@@ -75,14 +75,26 @@ For a provisioned instance the agent:
   while the GPU is claimed;
 - verifies their mining containers/processes and VRAM are released;
 - prepares a LUKS2/ext4 workspace with a hard capacity;
-- creates a read-only runtime bind containing SSH host key, authorized key,
-  entrypoint, and environment;
+- creates a read-only runtime bind containing the SSH host key, authorized
+  keys, profile-v3 entrypoint, checksum-pinned audit compatibility shim,
+  forced session wrapper, and environment;
 - starts one Docker container with an explicit NVIDIA UUID list, CPU, RAM,
   PID limits, read-only root, bounded tmpfs, and the instance workspace;
-- verifies the container sees exactly the allocated NVIDIA UUIDs.
+- verifies the container sees exactly the allocated NVIDIA UUIDs;
+- appends a temporary ED25519 probe key, authenticates with `ssh -tt`, executes
+  a bounded marker command through the real session path, and restores the
+  exact customer `authorized_keys` bytes;
+- rejects provisioning or start if profile-v3 runtime files drift or if the
+  authenticated PTY session fails.
 
 The Docker socket, host root filesystem, mining configuration, private agent
 key, and other customer volumes are never mounted into an instance.
+
+The customer container still receives only the eight Phase 2A.1 capabilities
+and no `CAP_AUDIT_WRITE`. The audit shim is trusted runtime code selected by
+the container entrypoint; the forced session wrapper removes `LD_PRELOAD` and
+the other reserved loader variables before customer processes run. Forwarding
+is disabled in the generated `sshd_config`.
 
 ## Mining independence
 
@@ -106,9 +118,13 @@ The agent persists:
 
 At startup it disables miners for claimed UUIDs first, then repairs/reopens
 claimed storage, starts or stops customer containers as indicated, and verifies
-SSH. During a control-plane outage it still performs local running-container
-reconciliation, but never starts mining on a claimed GPU or removes an
-allocation.
+the authenticated SSH session, not only the TCP listener. During a
+control-plane outage it still performs local running-container reconciliation,
+but never starts mining on a claimed GPU or removes an allocation.
+
+A pre-v3 running container requires an explicit start/restart to rewrite the
+runtime files and reload `sshd` in place. The reconciliation path does not
+recreate the container or release its GPU, CPU, RAM, storage, or port.
 
 The heartbeat loop also reasserts the stop and runtime mask. A manually
 started mining process cannot remain active on a claimed GPU. Cleanup unmaskes

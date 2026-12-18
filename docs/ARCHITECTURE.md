@@ -1,5 +1,26 @@
 # Coresome.ai Phase 1 Architecture
 
+## Phase 2B.1 commercial update
+
+The customer-facing platform is a separate `coresome-commercial` systemd
+service and SQLite database on the VPS. It binds only to `127.0.0.3`, is
+published only through the private Tailscale Serve mapping on port 8443, and
+uses a narrow bearer token for scheduler inventory and compute lifecycle. It
+does not expose the control-plane admin API to the browser.
+
+The control plane remains the only GPU/resource scheduler. Customer requests
+use a versioned standard package of 8 vCPU, RAM equal to nominal GPU VRAM, and
+20 GiB encrypted local SSD per GPU, plus scheduler-bounded additional SSD.
+CPU and RAM are derived rather than customer-supplied. One backend pricing
+engine produces immutable deployment quotes; policy changes require explicit
+re-confirmation and never rewrite an existing rental.
+
+New containers use runtime profile `v3`, which preserves the hardened
+native-Docker baseline while adding a checksum-pinned SSH audit compatibility
+shim, disabled SSH forwarding, and authenticated PTY readiness validation.
+Public access, real billing, hostile-tenant isolation, and GPU sanitization
+remain outside the current trust boundary.
+
 ## Phase 2A production update
 
 Phase 2A supersedes the Phase 1 deployment addresses and trust boundary. The

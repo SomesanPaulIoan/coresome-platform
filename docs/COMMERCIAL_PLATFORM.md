@@ -84,7 +84,7 @@ The commercial database owns:
 - invitation hashes and one-time use;
 - customer SSH public keys and fingerprints;
 - public offer identifiers mapped to private physical host/model pairs;
-- pricing and pricing audit events;
+- GPU pricing, standard-package policy, versioned pricing audit events;
 - deployment ownership and customer-facing lifecycle metadata;
 - simulated credit accounts, usage snapshots, and transaction entries;
 - commercial security and administrative audit events.
@@ -102,11 +102,24 @@ backend derives:
 - aggregate VRAM as a sum of physically separate memory, never a memory pool;
 - PCIe generation/width strings from current GPU heartbeats;
 - validated benchmark summaries by model;
+- hardware-qualified count and standard-package rentable count separately;
 - CPU, memory, and uncommitted storage from the current host snapshot;
-- configurable GPU, vCPU, RAM, and storage prices.
+- the versioned standard package included per GPU;
+- configurable GPU rates and additional-SSD GiB-month pricing.
 
 Private host IDs and GPU UUIDs are retained by the backend. Customers receive
 opaque offer IDs and, only for their own instance, SSH connection details.
+
+Every rented GPU includes 8 vCPU, system RAM equal to nominal GPU VRAM, and
+20 GiB encrypted local SSD. The package scales linearly with GPU quantity and
+is included in the GPU price. CPU and RAM are not customer-selectable or
+separately priced. Customers may configure total local SSD above the included
+amount within scheduler limits.
+
+The backend qualifies a host's concurrent standard-package capacity before
+advertising or scheduling GPUs. If the host cannot guarantee the package for
+every hardware-qualified GPU while preserving infrastructure reserves, the
+rentable capacity is reduced and the mismatch is exposed to administrators.
 
 ## Scheduling and resource configuration
 
@@ -114,17 +127,23 @@ At deploy time the backend:
 
 1. requires an approved, verified account;
 2. validates the selected template and its measured host qualification;
-3. reads a fresh scheduler snapshot;
-4. computes the same GPU-proportional fair-share upper bounds exposed by the
-   configuration API;
-5. checks the simulated test balance;
-6. sends exact eligible GPU UUIDs for the selected same-host offer;
-7. uses a server-derived idempotency key;
-8. lets the scheduler atomically revalidate and claim GPU, CPU, RAM, storage,
-   and SSH port.
+3. loads the current pricing and standard-package versions and derives vCPU,
+   RAM, included SSD, additional SSD, and an itemized quote;
+4. compares them with the pricing/policy versions and hourly total accepted
+   by the customer, returning `PRICE_CHANGED` with a refreshed quote if they
+   differ;
+5. reads a fresh scheduler snapshot and computes the total-SSD fair-share
+   upper bound;
+6. checks the simulated test balance;
+7. sends exact eligible GPU UUIDs for the selected same-host offer;
+8. uses a server-derived idempotency key;
+9. lets the scheduler atomically revalidate the standard package and claim
+   GPU, CPU, RAM, storage, and SSH port.
 
 If capacity changes after the page was loaded, the scheduler conflict is
 returned as an explicit refresh error. The frontend never allocates hardware.
+The backend never accepts customer-supplied CPU, RAM, GPU UUIDs, host IDs,
+prices, account status, or ownership as authority.
 
 ## Lifecycle and events
 
@@ -145,8 +164,32 @@ reservation, GPU release, combined storage/image/workload/GPU/SSH provisioning,
 and ready. It uses controller confirmations such as `gpu_release_confirmed` and
 `instance_ready`; there are no timer-driven fake completion states.
 
-Stop preserves resources and data. Permanent termination requires explicit
-data-loss acknowledgement and the exact instance name in the browser dialog.
+An instance cannot become `READY` merely because its SSH TCP port accepts a
+connection. The agent authenticates with a temporary probe key, allocates a
+PTY, executes a bounded marker command, and restores the exact customer key
+list before readiness is confirmed.
+
+Stop preserves the container, encrypted workspace, exact GPU reservation, CPU,
+RAM, local SSD, and SSH port. For new standard-package rentals, the GPU
+package and additional SSD remain reserved and continue accruing simulated
+charges until termination. Permanent termination requires explicit data-loss
+acknowledgement and the exact instance name in the browser dialog.
+
+## Customer SSH runtime
+
+The current container profile is `v3`. Ubuntu OpenSSH in the pinned image
+links Linux audit support, and without `CAP_AUDIT_WRITE` its session-open path
+terminates a shell after successful authentication and PTY allocation.
+Adding that capability to tenants would permit forged host-global audit
+records, so profile `v3` instead mounts a checksum-pinned compatibility shim
+that makes only `audit_open()` report an unsupported kernel audit interface.
+
+The original eight-capability allowlist, seccomp, AppArmor,
+no-new-privileges, read-only root, namespaces, mounts, and resource limits are
+unchanged. The forced session wrapper removes loader variables before
+customer commands. `DisableForwarding=yes` and explicit denial directives
+block TCP, stream-local, agent, X11, and tunnel forwarding while preserving
+normal shell, remote command, SCP, and SFTP channels.
 
 ## Telemetry privacy
 
@@ -181,6 +224,9 @@ TLS listener is created.
 ## Current limits
 
 - private internal testing only;
+- 19 hardware-qualified GPUs but 17 standard-package rentable GPUs: Rig 1 is
+  limited to 3 of 4 and Rig 3 to 5 of 6 by usable CPU and preserved safety
+  reserves;
 - native containers remain trusted-internal, not a public hostile-tenant
   boundary;
 - image templates are `internal-qualified`, not commercially supply-chain

@@ -111,12 +111,21 @@ Command kinds:
 ## Usage metering
 
 An interval opens when an instance becomes `READY`, not when the request is
-created. Stop closes the interval. Start opens a new interval. Termination and
-unexpected interruption close it with a reason. Each interval records GPU
-count/models, CPU, RAM, storage reservation, start, stop, and billable status.
+created. `READY` requires the agent's authenticated SSH PTY probe and GPU/security
+confirmations. Stop closes the compute interval. Start opens a new interval.
+Termination and unexpected interruption close it with a reason. Each interval
+records GPU count/models, CPU, RAM, storage reservation, start, stop, and
+billable status.
 
 Provisioning failures have no open interval and therefore zero billable GPU
 seconds.
+
+The isolated commercial service maps these intervals to each deployment's
+immutable pricing snapshot. Under new standard-package snapshots, stopped time
+still produces a GPU-reservation charge and continuous additional-SSD charge
+until permanent termination, even though the compute interval is closed. The
+control plane remains the usage authority; the commercial layer does not
+create a second scheduler or release reservations.
 
 ## Maintenance loop
 

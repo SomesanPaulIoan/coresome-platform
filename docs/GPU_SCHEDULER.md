@@ -2,7 +2,7 @@
 
 ## Request model
 
-An instance request specifies:
+An internal or legacy scheduler request specifies:
 
 - name, owner, image, and optional preferred host/location;
 - GPU count from 1 through 6;
@@ -11,6 +11,14 @@ An instance request specifies:
 - local ephemeral storage in GiB;
 - SSH public key and optional environment map;
 - optional `same_model_only`.
+
+Customer-originated commercial requests are narrower. The commercial backend
+does not accept customer vCPU, RAM, GPU UUIDs, host IDs, prices, or ownership
+as authority. It derives GPU model/count, total SSD, template, SSH key,
+environment, and standard-package resources from the immutable offer, current
+policy, and authenticated account. Because the owner starts with `customer:`,
+the scheduler rejects a request whose vCPU, RAM, or included storage does not
+exactly match the versioned standard package.
 
 The scheduler converts storage to integer bytes and returns the idempotent
 allocation. All GPUs in a request must reside on one physical host.
@@ -71,6 +79,19 @@ reservations reduce the remaining pool before the next request is evaluated.
 The policy is configuration, not a physical partition. A GPU can use more than
 its initial share only after other GPUs are no longer available and the new
 request still passes the policy.
+
+For customer capacity, the scheduler first computes the number of complete
+standard packages a host can guarantee concurrently. It orders qualified GPUs,
+then reserves 8 vCPU, nominal-VRAM-matched RAM, and 20 GiB uncommitted SSD per
+rentable GPU until another package would violate usable host capacity. This
+guaranteed count replaces the raw qualified count as the customer denominator.
+It is why the live fleet advertises 17 standard-package rentable GPUs from 19
+hardware-qualified GPUs: Rig 1 can guarantee 3 of 4 and Rig 3 can guarantee 5
+of 6 while keeping host safety reserves.
+
+Customer vCPU and RAM cannot be reduced or overridden in the UI. Additional
+SSD above the included 20 GiB per GPU remains bounded by the
+GPU-proportional storage limit and current uncommitted storage.
 
 Usable CPU starts from total threads minus the host reserve and one-minute load
 pressure. Usable RAM is the lower of total RAM minus reserve and agent-reported

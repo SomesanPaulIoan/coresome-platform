@@ -45,16 +45,39 @@ Completed for private internal testing:
 - premium dark-first marketing site and responsive GPU marketplace;
 - invitation/approval accounts, sessions, CSRF, rate limiting, security
   history, and SSH public key management;
-- scheduler-backed 1–6 GPU offer filtering and dynamic fair-share
-  configuration;
+- scheduler-backed 1–6 GPU offer filtering, guaranteed standard-package
+  allocations, and scheduler-bounded additional SSD configuration;
 - real deploy, SSH, monitoring, stop, start, restart, and permanent
   termination through the existing orchestrator;
-- scoped telemetry, lifecycle events, and simulated test pricing/credit/usage;
+- scoped telemetry, lifecycle events, and one authoritative simulated pricing,
+  quote, credit, and usage engine;
 - separate protected administration area for fleet, accounts, pricing,
   templates, events, backup/monitor state, and launch blockers;
 - repeatable browser end-to-end validation and current live evidence.
 
 Public access remains disabled. Native Docker remains trusted-internal only.
+
+## Phase 2B.1 — acceptance remediation
+
+Completed and deployed:
+
+- OpenSSH audit-session failure fixed with runtime profile `v3`, no added
+  container capabilities, forwarding disabled, and an authenticated PTY
+  readiness probe;
+- interactive SSH, remote commands, SCP, SFTP, environment propagation, and
+  CUDA/PyTorch validated on live allocated GPUs;
+- standard package of 8 vCPU, RAM equal to nominal VRAM, and 20 GiB SSD per
+  GPU enforced by the commercial backend and scheduler;
+- additional SSD priced per GiB per 720-hour month and billed while reserved;
+- itemized quotes, versioned pricing snapshots, and explicit confirmation of
+  price changes before deployment;
+- guaranteed standard-package capacity qualification: 17 rentable GPUs from
+  19 hardware-qualified, with Rig 1 at 3/4 and Rig 3 at 5/6 until host CPU
+  capacity changes;
+- confirmation-dialog focus and cursor position preserved during telemetry
+  polling.
+
+Public access and all launch blockers remain unchanged.
 
 ## Phase 2C — commercial billing and production readiness
 

@@ -52,6 +52,17 @@ Reusable React primitives include:
 - inline SVG trend charts;
 - responsive data tables with horizontal scrolling.
 
+Destructive dialogs focus the explicit confirmation input when one is present.
+Their open effect is isolated from callback identity changes, so background
+telemetry refreshes cannot reset focus or cursor position. Pasted text,
+ordinary typing, keyboard navigation, Escape handling, and focus restoration
+remain supported.
+
+Pricing is presented as an itemized quote rather than a single opaque amount:
+GPU rental, included CPU, included RAM, included SSD, additional SSD quantity,
+additional-SSD unit rate, and additional-SSD cost. Totals are shown per
+minute, hour, 24 hours, and 30 days, with an explicit `SIMULATED TEST` label.
+
 ## Interaction and accessibility
 
 - every actionable control is a real button or link;
@@ -82,7 +93,8 @@ for visual review.
 ## Status language
 
 - `READY`: running workload and billable usage;
-- `STOPPED`: resources and encrypted data remain reserved;
+- `STOPPED`: resources and encrypted data remain reserved; compute stops, but
+  the GPU package and additional SSD continue accruing reservation charges;
 - `TERMINATED`: irreversible cleanup and resource release;
 - `FAILED`: no ready usage, resources remain fenced until cleanup
   acknowledgement;

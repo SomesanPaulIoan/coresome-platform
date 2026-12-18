@@ -41,11 +41,16 @@ Read the availability distinctions:
 - **Internal-only**: installed hardware excluded from customer placement.
 
 The offer shows VRAM per GPU, aggregate available VRAM, supported same-host
-quantities, location label, CPU/RAM/local SSD capacity, PCIe links, measured
-benchmark summaries, and current test price.
+quantities, location label, the included standard package (8 vCPU, RAM equal
+to nominal VRAM, and 20 GiB local SSD per GPU), available additional SSD,
+PCIe links, measured benchmark summaries, and current test price.
 
 Aggregate VRAM is physically distributed. Multi-GPU software must be
 compatibility-aware.
+
+Standard-package rentable capacity can be lower than hardware-qualified
+capacity when a host cannot guarantee the complete package for every GPU
+concurrently while preserving infrastructure safety reserves.
 
 ## Configure and deploy
 
@@ -53,13 +58,21 @@ The wizard:
 
 1. selects the offer and GPU quantity;
 2. selects an internally qualified container template;
-3. reads CPU, RAM, and local SSD limits from the current scheduler snapshot;
-4. accepts a name, SSH key, and optional non-secret environment variables;
-5. shows the current test hourly/daily estimate;
-6. submits an idempotent request.
+3. reads included CPU/RAM/SSD and the maximum additional SSD from the current
+   scheduler snapshot;
+4. accepts an instance name, SSH public key, and optional non-secret
+   environment variables;
+5. shows an itemized backend quote for GPU rental, included CPU/RAM/SSD,
+   additional SSD, and totals per minute, hour, 24 hours, and 30 days;
+6. submits an idempotent request with the accepted quote versions.
 
-The scheduler revalidates everything atomically. If availability or fair-share
-limits changed, refresh and try again.
+There are no customer CPU or RAM selectors. Coresome derives and reserves the
+standard package automatically from the GPU model and quantity.
+
+The scheduler revalidates everything atomically. If availability or the
+additional-storage limit changed, refresh and try again. If pricing or the
+standard-package policy changed, the application shows the updated quote and
+requires explicit confirmation before deployment.
 
 Do not put passwords, API tokens, or private keys in environment variables.
 Phase 2B environment values are non-secret configuration.
@@ -88,15 +101,31 @@ The instance page provides:
 Replace `<private-key-file>` with the local private key matching the public key
 selected for the deployment.
 
-SSH terminates inside the workload container. Public SSH is disabled. Keep
-high-volume transfers on the private per-rig Tailscale data path; they do not
-route through the shared Hostinger VPS.
+The generated interactive command has this form:
+
+```bash
+ssh -p <allocated-port> -i ~/.ssh/<private-key-file> \
+  root@<rig-tailscale-address>
+```
+
+An interactive `ssh` session allocates a PTY; add `-tt` when you want to force
+PTY allocation for a remote command test. Remote commands, SCP, and SFTP are
+supported.
+
+SSH terminates inside the workload container. Public SSH is disabled. SSH
+port forwarding, agent forwarding, X11 forwarding, and tunnel devices are
+intentionally disabled. Keep high-volume transfers on the private per-rig
+Tailscale data path; they do not route through the shared Hostinger VPS.
 
 ## Storage
 
 The writable path is `/workspace` inside an encrypted LUKS2/ext4 volume local
 to the host. The filesystem capacity is the hard quota. The container root is
 read-only.
+
+Each rented GPU includes 20 GiB of local SSD. Additional capacity is selected
+in the deployment wizard within the scheduler-defined maximum, with no
+storage overcommitment.
 
 Storage is ephemeral and local:
 
@@ -109,13 +138,16 @@ Storage is ephemeral and local:
 
 ### Stop
 
-Stops the workload and closes usage billing. GPU, CPU, RAM, SSD, and SSH port
-remain reserved. Data remains available after start.
+Stops the workload while preserving the container, data, exact GPUs, CPU, RAM,
+local SSD, and SSH port. For new standard-package rentals, the GPU reservation
+and additional SSD remain reserved and continue accruing simulated charges
+until permanent termination. Provisioning before `READY` is not charged.
 
 ### Start
 
 Starts the preserved container and storage, verifies the security profile and
-exact GPU set, and opens a new usage interval when ready.
+exact GPU set, validates an authenticated SSH session, and opens a new compute
+usage interval when ready. The original pricing snapshot remains in force.
 
 ### Restart
 
@@ -149,15 +181,19 @@ mining telemetry.
 Balances, top-ups, costs, usage history, and transactions are simulated.
 No real payment occurs.
 
-Usage begins only after `READY` and closes when the workload stops. If
-simulated balance is exhausted, Coresome requests a stop while preserving
-resources and data. Add test credit and start again.
+Usage begins only after `READY`. The GPU package and additional SSD are
+itemized in the quote; included CPU, RAM, and SSD have no separate charge.
+If simulated balance is exhausted, Coresome requests a stop while preserving
+resources and data. The GPU reservation and additional SSD continue to accrue
+while stopped, so add test credit to continue or permanently terminate to
+release capacity and stop charges.
 
 ## Current limitations
 
 - not a public commercial service;
 - trusted internal workloads only;
 - no public SSH or public browser ingress;
+- no SSH port or agent forwarding;
 - no persistent cloud storage or NAS;
 - no custom image ingestion;
 - no real payments, invoices, or tax;

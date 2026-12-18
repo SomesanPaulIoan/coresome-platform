@@ -179,10 +179,11 @@
 - Resolve every requested image to its local `sha256:` image ID after cache or
   pull validation, and run that ID. Keep `--pull=never`. A tag may select a
   preloaded image, but a mutable tag must not be the runtime identity.
-- Maintain `CONTAINER_SECURITY_PROFILE = "v2"` and reject drift in runtime,
+- Maintain `CONTAINER_SECURITY_PROFILE = "v3"` and reject drift in runtime,
   image ID, privileges, read-only root, namespaces, capabilities, seccomp,
   AppArmor, no-new-privileges, mounts, CPU/RAM/swap/PIDs, OOM priority, tmpfs,
-  and network before an instance is declared ready or started.
+  network, pinned SSH audit shim, forced session wrapper, and forwarding
+  denials before an instance is declared ready or started.
 - Native customer containers keep only:
   `CHOWN`, `DAC_OVERRIDE`, `FOWNER`, `KILL`, `SETGID`, `SETUID`,
   `SYS_CHROOT`, and `NET_BIND_SERVICE`. Never grant `CAP_SYS_ADMIN`,
@@ -307,4 +308,58 @@
 - After live validation, terminate every test allocation and verify zero active
   instances, zero GPU claims, 20/20 mining, and unchanged unrelated mining
   container IDs before reporting completion.
+
+## Phase 2B.1 SSH and pricing invariants
+
+- Never mark a customer instance `READY` from a successful TCP connection
+  alone. The host agent must authenticate with a temporary probe key, allocate
+  a PTY, execute a bounded marker command through the real session path, and
+  restore the exact customer `authorized_keys` before the scheduler opens
+  billable usage.
+- Ubuntu OpenSSH is compiled with Linux audit support. With `CAP_AUDIT_WRITE`
+  removed, `audit_session_open()` is fatal even though key authentication and
+  PTY allocation succeeded. Do not broadly add `CAP_AUDIT_WRITE` or other host
+  capabilities to customer containers.
+- SSH runtime profile `v3` uses a checksum-pinned compatibility shim that makes
+  only `audit_open()` return `EPROTONOSUPPORT`, which OpenSSH treats as a
+  kernel without audit support. The original eight-capability allowlist,
+  seccomp, AppArmor, no-new-privileges, namespaces, mounts, and resource limits
+  remain unchanged.
+- Reserve customer loader variables (`LD_PRELOAD`, `LD_LIBRARY_PATH`,
+  `LD_AUDIT`) and `CORESOME_SSH_*`. The trusted entrypoint selects the pinned
+  shim; the forced session wrapper removes it before executing customer
+  commands, shells, or SFTP.
+- Customer SSH forwarding is intentionally disabled. Keep
+  `DisableForwarding=yes` and the explicit TCP, stream-local, agent, X11, and
+  tunnel denials. Do not enable forwarding without a reviewed tenant network
+  policy.
+- A pre-v3 running container cannot acquire the new runtime automatically.
+  Its runtime files may be upgraded only through an explicit start/restart that
+  preserves the container, encrypted workspace, exact GPU claims, CPU/RAM/
+  storage, and SSH port. Never terminate the instance to apply the SSH fix.
+- Every rented GPU includes the configurable standard package: 8 vCPU, RAM
+  equal to nominal GPU VRAM, and 20 GiB local encrypted SSD by default. These
+  resources scale linearly with GPU count and are included in the GPU price.
+  Customers configure only GPU model/count, template, SSD capacity, SSH key,
+  name, and optional non-secret environment.
+- Do not expose customer CPU or RAM selectors or independent CPU/RAM prices.
+  Derive those allocations from the versioned standard-package policy in both
+  the commercial backend and the authoritative scheduler.
+- Additional local SSD is billed per GiB per documented 720-hour (30-day)
+  month and stays reserved/billable across stop/start until termination. The
+  GPU package also remains reserved and charged while stopped. Provisioning
+  before `READY` is not charged.
+- Host qualification must reserve enough commercially allocatable CPU, RAM,
+  local SSD, and infrastructure margin for every advertised concurrent
+  standard package. If a host cannot guarantee all hardware-qualified GPUs
+  concurrently, reduce its rentable capacity and expose the capacity mismatch;
+  never silently reduce a promised package or safety reserve.
+- Pricing quotes, deployment snapshots, instance detail, and simulated billing
+  must use one authoritative backend pricing engine. Do not duplicate pricing
+  formulas in frontend components. A pricing or standard-policy version change
+  between quote and deploy must return the updated quote and require explicit
+  confirmation.
+- Store a versioned immutable pricing and standard-package snapshot on every
+  new rental. Pricing-policy changes apply only to new quotes and deployments;
+  existing rentals retain their original snapshot and stop/start terms.
 

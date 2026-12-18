@@ -2,6 +2,14 @@
 
 Date: 2026-12-17 UTC
 
+> **Phase 2B.1 supersession:** This report records the initial Phase 2B
+> baseline. Phase 2B.1 later repaired interactive SSH with runtime profile
+> `v3`, replaced customer CPU/RAM selection and per-resource pricing with the
+> standard GPU package and additional-SSD model, changed stopped-instance
+> billing, and reduced advertised capacity to guaranteed standard-package
+> capacity. Where this historical report differs, see
+> [`PHASE_2B_1_REPORT.md`](PHASE_2B_1_REPORT.md).
+
 ## Executive result
 
 Phase 2B delivered and deployed the first complete customer-facing Coresome
@@ -248,7 +256,9 @@ Final result: **all live scenarios passed**.
   temperature **59°C**, used VRAM and power in live monitoring;
 - authoritative usage opened after `READY`;
 - UI usage history showed billable seconds and simulated cost;
-- stop closed billing while preserving resources;
+- stop closed the compute interval while preserving resources; Phase 2B.1
+  standard-package rentals continue GPU and additional-SSD reservation charges
+  while stopped (see the supersession report);
 - start restored the workload;
 - restart performed stop then start and returned to `READY`;
 - a file in `/workspace` survived stop/start and restart;
@@ -395,6 +405,29 @@ Screenshots were captured from the live deployment and reviewed at desktop and
 Visual review found and corrected an oversized direct-card heading on instance
 and administration details. The corrected frontend was rebuilt, redeployed,
 and re-captured.
+
+## Phase 2B.1 follow-up
+
+The deployed Phase 2B.1 release supersedes the initial resource and SSH
+behavior:
+
+- runtime profile `v3` restores usable interactive SSH, remote commands, SCP,
+  and SFTP without restoring `CAP_AUDIT_WRITE`, and disables all SSH
+  forwarding;
+- instance readiness requires an authenticated PTY probe rather than a TCP
+  listener check;
+- every GPU includes 8 vCPU, RAM equal to nominal VRAM, and 20 GiB local SSD;
+- additional storage is `$0.03/GiB/720-hour month`, prorated and charged while
+  reserved, including stopped;
+- one backend pricing engine produces all quotes, snapshots, instance rates,
+  and simulated charges;
+- live standard-package qualification is 17 rentable GPUs from 19
+  hardware-qualified GPUs, with Rig 1 at 3/4 and Rig 3 at 5/6;
+- 71 backend tests and the live browser scenarios passed on agent `0.2.7`.
+
+The detailed root cause, measured provisioning, live validation, screenshots,
+and current final state are in
+[`PHASE_2B_1_REPORT.md`](PHASE_2B_1_REPORT.md).
 
 ## Internal accounts
 
