@@ -56,6 +56,22 @@ class LiveQualificationToolTests(unittest.TestCase):
         ):
             self.assertIn(required, script)
 
+    def test_vllm_qualification_requires_auth_nccl_and_tensor_parallelism(self) -> None:
+        script = workload_script("vllm", 2)
+        compile(script, "live-vllm-qualification", "exec")
+        for required in (
+            "Qwen/Qwen2.5-0.5B-Instruct",
+            '"--tensor-parallel-size"',
+            '"--api-key"',
+            '"--host"',
+            '"127.0.0.1"',
+            '"unauthenticated_api_status"',
+            '"nccl_probe_seconds"',
+            "torch.distributed.run",
+            '"tokens_per_second"',
+        ):
+            self.assertIn(required, script)
+
 
 if __name__ == "__main__":
     unittest.main()

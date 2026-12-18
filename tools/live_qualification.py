@@ -581,6 +581,267 @@ print("CORESOME_QUALIFICATION_JSON=" + json.dumps({
     "device_count": __import__("torch").cuda.device_count(),
 }))
 """
+    elif suite == "vllm":
+        body = r"""
+import os
+import secrets
+import signal
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+import torch
+
+if not torch.cuda.is_available():
+    raise RuntimeError("CUDA unavailable")
+count = torch.cuda.device_count()
+if count != EXPECTED_GPU_COUNT:
+    raise RuntimeError(f"expected {EXPECTED_GPU_COUNT} GPUs, found {count}")
+
+nccl_script = Path("/workspace/nccl_probe.py")
+nccl_script.write_text(
+    '''import os, torch, torch.distributed as dist
+rank = int(os.environ["RANK"])
+world = int(os.environ["WORLD_SIZE"])
+torch.cuda.set_device(rank)
+dist.init_process_group("nccl", init_method="env://")
+tensor = torch.ones(32 * 1024 * 1024, device=f"cuda:{rank}")
+dist.all_reduce(tensor)
+torch.cuda.synchronize(rank)
+assert float(tensor[0]) == world
+dist.destroy_process_group()
+''',
+    encoding="utf-8",
+)
+nccl_env = {**os.environ, "OMP_NUM_THREADS": "1"}
+nccl_started = time.perf_counter()
+nccl_run = subprocess.run(
+    [
+        "python3", "-m", "torch.distributed.run",
+        "--standalone", "--nproc_per_node", str(count),
+        str(nccl_script),
+    ],
+    env=nccl_env,
+    text=True,
+    stdout=subprocess.PIPE,
+    stderr=subprocess.PIPE,
+    timeout=300,
+    check=False,
+)
+if nccl_run.returncode != 0:
+    raise RuntimeError("NCCL probe failed: " + nccl_run.stderr[-4000:])
+nccl_seconds = time.perf_counter() - nccl_started
+
+model_id = "Qwen/Qwen2.5-0.5B-Instruct"
+cache_root = Path("/workspace/.cache/huggingface")
+cache_root.mkdir(parents=True, exist_ok=True)
+os.environ["HF_HOME"] = str(cache_root)
+os.environ["HF_HUB_CACHE"] = str(cache_root / "hub")
+from huggingface_hub import HfApi, snapshot_download
+
+model_info = HfApi().model_info(model_id)
+revision = model_info.sha
+download_started = time.perf_counter()
+snapshot = str(
+    snapshot_download(
+        repo_id=model_id,
+        revision=revision,
+        cache_dir=str(cache_root / "hub"),
+    )
+)
+download_seconds = time.perf_counter() - download_started
+model_files = [
+    path for path in Path(snapshot).rglob("*") if path.is_file()
+]
+model_bytes = sum(path.stat().st_size for path in model_files)
+
+api_key = secrets.token_hex(24)
+log_path = Path("/workspace/vllm-server.log")
+log_handle = log_path.open("w", encoding="utf-8")
+server_environment = {
+    **os.environ,
+    "HF_HOME": str(cache_root),
+    "HF_HUB_CACHE": str(cache_root / "hub"),
+    "HF_HUB_OFFLINE": "1",
+    "TRANSFORMERS_OFFLINE": "1",
+    "VLLM_USAGE_SOURCE": "coresome-qualification",
+    "VLLM_LOGGING_LEVEL": "WARNING",
+}
+server_command = [
+    "vllm",
+    "serve",
+    snapshot,
+    "--served-model-name",
+    model_id,
+    "--host",
+    "127.0.0.1",
+    "--port",
+    "18000",
+    "--api-key",
+    api_key,
+    "--tensor-parallel-size",
+    str(count),
+    "--dtype",
+    "bfloat16",
+    "--max-model-len",
+    "1024",
+    "--gpu-memory-utilization",
+    "0.35",
+    "--enforce-eager",
+]
+server_started = time.perf_counter()
+server = subprocess.Popen(
+    server_command,
+    env=server_environment,
+    stdout=log_handle,
+    stderr=subprocess.STDOUT,
+    start_new_session=True,
+)
+base_url = "http://127.0.0.1:18000"
+
+
+def request_json(path, *, method="GET", body=None, authorized=True):
+    data = json.dumps(body).encode("utf-8") if body is not None else None
+    headers = {}
+    if data is not None:
+        headers["Content-Type"] = "application/json"
+    if authorized:
+        headers["Authorization"] = "Bearer " + api_key
+    request = urllib.request.Request(
+        base_url + path,
+        data=data,
+        headers=headers,
+        method=method,
+    )
+    with urllib.request.urlopen(request, timeout=180) as response:
+        return response.status, json.loads(response.read().decode("utf-8"))
+
+
+try:
+    deadline = time.monotonic() + 600
+    unauth_status = None
+    while time.monotonic() < deadline:
+        if server.poll() is not None:
+            log_handle.flush()
+            raise RuntimeError(
+                "vLLM server exited before ready: "
+                + log_path.read_text(encoding="utf-8", errors="replace")[-5000:]
+            )
+        try:
+            with urllib.request.urlopen(base_url + "/health", timeout=2) as response:
+                if response.status == 200:
+                    break
+        except Exception:
+            pass
+        time.sleep(1)
+    else:
+        raise RuntimeError("timed out waiting for vLLM readiness")
+    server_ready_seconds = time.perf_counter() - server_started
+
+    try:
+        request_json("/v1/models", authorized=False)
+        unauth_status = 200
+    except urllib.error.HTTPError as error:
+        unauth_status = error.code
+    if unauth_status != 401:
+        raise RuntimeError(
+            f"vLLM API did not reject an unauthenticated request ({unauth_status})"
+        )
+
+    models_status, models_payload = request_json("/v1/models")
+    if models_status != 200 or not models_payload.get("data"):
+        raise RuntimeError("vLLM model listing failed")
+
+    gpu_snapshot = subprocess.check_output(
+        [
+            "nvidia-smi",
+            "--query-gpu=index,uuid,memory.used,temperature.gpu,power.draw",
+            "--format=csv,noheader,nounits",
+        ],
+        text=True,
+    )
+
+    inference_started = time.perf_counter()
+    completion_status, completion = request_json(
+        "/v1/chat/completions",
+        method="POST",
+        authorized=True,
+        body={
+            "model": model_id,
+            "messages": [
+                {
+                    "role": "user",
+                    "content": "State one benefit of GPU tensor parallelism.",
+                }
+            ],
+            "temperature": 0,
+            "max_tokens": 48,
+        },
+    )
+    inference_seconds = time.perf_counter() - inference_started
+    if completion_status != 200:
+        raise RuntimeError(f"vLLM completion returned HTTP {completion_status}")
+    usage = completion.get("usage") or {}
+    completion_tokens = int(usage.get("completion_tokens") or 0)
+    if completion_tokens <= 0:
+        raise RuntimeError("vLLM returned no generated tokens")
+    message = completion["choices"][0]["message"]["content"]
+    versions = packages(
+        [
+            "vllm",
+            "torch",
+            "transformers",
+            "huggingface_hub",
+            "compressed-tensors",
+            "flashinfer-python",
+            "safetensors",
+        ]
+    )
+    pip_check = subprocess.run(
+        ["python3", "-m", "pip", "check"],
+        text=True,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        check=False,
+    )
+    print("CORESOME_QUALIFICATION_JSON=" + json.dumps({
+        "suite": "vllm",
+        "model": model_id,
+        "model_revision": revision,
+        "model_bytes": model_bytes,
+        "model_gib": model_bytes / 1024**3,
+        "download_seconds": download_seconds,
+        "download_mib_per_second": (
+            model_bytes / 1024**2 / download_seconds
+            if download_seconds
+            else None
+        ),
+        "device_count": count,
+        "tensor_parallel_size": count,
+        "nccl_probe_seconds": nccl_seconds,
+        "nccl": "passed" if count > 1 else "single-gpu",
+        "versions": versions,
+        "pip_check_exit_code": pip_check.returncode,
+        "pip_check_output": pip_check.stdout[-2000:],
+        "server_ready_seconds": server_ready_seconds,
+        "unauthenticated_api_status": unauth_status,
+        "gpu_snapshot": gpu_snapshot.splitlines(),
+        "inference_seconds": inference_seconds,
+        "completion_tokens": completion_tokens,
+        "tokens_per_second": completion_tokens / inference_seconds,
+        "response_preview": message[:500],
+    }))
+finally:
+    if server.poll() is None:
+        os.killpg(server.pid, signal.SIGTERM)
+        try:
+            server.wait(timeout=30)
+        except subprocess.TimeoutExpired:
+            os.killpg(server.pid, signal.SIGKILL)
+            server.wait(timeout=10)
+    log_handle.close()
+"""
+        body = body.replace("EXPECTED_GPU_COUNT", str(gpu_count))
     else:
         raise ValueError(f"unsupported suite: {suite}")
     return common + "\n" + body
@@ -607,29 +868,61 @@ def terminate_and_verify(
     deployment_id: str,
     rig: str,
     selected_miners: set[str],
+    selected_uuids: set[str],
     baseline: dict[str, Any],
     audit_key: Path,
 ) -> dict:
-    request_ok(
-        bridge,
-        "POST",
-        f"/api/v1/instances/{deployment_id}/terminate",
-        body={},
+    _, current_instance = request_ok(
+        bridge, "GET", f"/api/v1/instances/{deployment_id}"
     )
+    if current_instance["status"] not in {"TERMINATED", "FAILED"}:
+        request_ok(
+            bridge,
+            "POST",
+            f"/api/v1/instances/{deployment_id}/terminate",
+            body={},
+        )
     wait_for(
         lambda: request_ok(
             bridge, "GET", f"/api/v1/instances/{deployment_id}"
         )[1]["status"]
-        == "TERMINATED",
+        in {"TERMINATED", "FAILED"},
         timeout=180,
         label=f"{deployment_id} termination",
     )
 
     def restored() -> bool:
         current = host_snapshot(rig, audit_key)
-        return (
-            current["miners"] == baseline["miners"]
-            and current["power_limits"] == baseline["power_limits"]
+        if current["power_limits"] != baseline["power_limits"]:
+            return False
+        if set(current["miners"]) != set(baseline["miners"]):
+            return False
+        # The released fixture is intentionally recreated by systemd and
+        # therefore receives a new container ID. Every unrelated miner must
+        # retain its exact pre-test identity.
+        host_restored = all(
+            current["miners"][name] == container_id
+            for name, container_id in baseline["miners"].items()
+            if name not in selected_miners
+        )
+        if not host_restored:
+            return False
+        # Preserve the scheduler's conservative fencing: agent-local claim
+        # reconciliation happens on the next heartbeat, which can be a few
+        # seconds after the mining container is visible again.
+        _, overview = request_ok(
+            bridge, "GET", "/api/v1/overview"
+        )
+        control_gpus = {
+            gpu["uuid"]: gpu
+            for gpu in overview.get("gpus", [])
+            if gpu.get("uuid") in selected_uuids
+        }
+        return len(control_gpus) == len(selected_uuids) and all(
+            gpu.get("state") == "MINING"
+            and not gpu.get("instance_id")
+            and not gpu.get("orphaned_local_claim")
+            for gpu in control_gpus.values()
         )
 
     wait_for(restored, timeout=180, label=f"{rig} mining restoration")
@@ -665,6 +958,7 @@ def qualify_case(
             and gpu["commercial_qualified"]
             and gpu["state"] == "MINING"
             and not gpu.get("instance_id")
+            and not gpu.get("orphaned_local_claim")
         ],
         key=lambda item: item["uuid"],
     )
@@ -721,7 +1015,10 @@ def qualify_case(
         "/api/v1/instances",
         idempotency=f"phase2b2-qual:{uuid.uuid4()}",
         body={
-            "owner": "phase2b2-qualification",
+            # Use the commercial customer owner shape so the scheduler applies
+            # the same guaranteed standard-package capacity qualification as
+            # a real customer deployment.
+            "owner": "customer:phase2b2-qualification",
             "name": name,
             "image": image_ref,
             "gpu_count": gpu_count,
@@ -742,7 +1039,15 @@ def qualify_case(
             _, item = request_ok(
                 bridge, "GET", f"/api/v1/instances/{deployment_id}"
             )
-            return item if item["status"] == "READY" else None
+            if item["status"] == "READY":
+                return item
+            if item["status"] in {"FAILED", "TERMINATED", "INTERRUPTED"}:
+                raise RuntimeError(
+                    f"{name} terminated during provisioning: "
+                    f"{item['status']} ({item.get('status_reason')}): "
+                    f"{item.get('error') or item.get('error_message') or ''}"
+                )
+            return None
 
         deployment = wait_for(
             ready_instance,
@@ -773,7 +1078,11 @@ def qualify_case(
             deployment,
             workload_script(suite, gpu_count),
             known_hosts,
-            timeout=1800 if suite == "pytorch-qwen" else 600,
+            timeout=(
+                1800
+                if suite in {"pytorch-qwen", "vllm"}
+                else 600
+            ),
         )
         result = {
             "name": name,
@@ -783,6 +1092,16 @@ def qualify_case(
             "gpu_model": model,
             "gpu_count": gpu_count,
             "gpu_uuids": selected,
+            "gpu_driver_versions": {
+                item["uuid"]: item.get("driver_version")
+                for item in gpus
+                if item["uuid"] in selected
+            },
+            "gpu_topologies": {
+                item["uuid"]: item.get("topology") or {}
+                for item in gpus
+                if item["uuid"] in selected
+            },
             "image_ref": image_ref,
             "registry_digest": registry_digest,
             "image_id": image_id,
@@ -800,6 +1119,7 @@ def qualify_case(
             deployment_id,
             rig,
             selected_miners,
+            set(selected),
             baseline,
             audit_key,
         )
@@ -815,6 +1135,7 @@ def qualify_case(
                 deployment_id,
                 rig,
                 selected_miners,
+                set(selected),
                 baseline,
                 audit_key,
             )
