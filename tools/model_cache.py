@@ -1,0 +1,185 @@
+#!/usr/bin/env python3
+"""Validate an optional host-local public model cache manifest.
+
+This tool never downloads models and never handles private credentials. It
+enforces the budget, immutable revision, redistribution and file-hash rules
+before a cache directory may be exposed read-only to workloads.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import re
+from pathlib import Path, PurePosixPath
+from typing import Any
+
+
+REVISION_RE = re.compile(r"^[0-9a-f]{40}$")
+SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
+
+
+class CacheManifestError(ValueError):
+    pass
+
+
+def _required_text(value: object, field: str) -> str:
+    text = str(value or "").strip()
+    if not text:
+        raise CacheManifestError(f"{field} is required")
+    return text
+
+
+def validate_manifest(
+    manifest: dict[str, Any],
+    *,
+    budget_bytes: int,
+    cache_root: Path | None = None,
+) -> dict[str, Any]:
+    if budget_bytes <= 0:
+        raise CacheManifestError(
+            "an explicit positive byte budget is required"
+        )
+    if manifest.get("schema_version") != 1:
+        raise CacheManifestError("unsupported model cache schema version")
+    model_id = _required_text(manifest.get("model_id"), "model_id")
+    if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", model_id):
+        raise CacheManifestError("model_id must use owner/name form")
+    if manifest.get("visibility") != "public":
+        raise CacheManifestError(
+            "shared model cache accepts only explicitly public models"
+        )
+    if manifest.get("requires_token") is not False:
+        raise CacheManifestError(
+            "shared model cache must not contain token-gated models"
+        )
+    revision = _required_text(manifest.get("revision"), "revision")
+    if not REVISION_RE.fullmatch(revision):
+        raise CacheManifestError(
+            "revision must be an immutable 40-character commit hash"
+        )
+
+    license_record = manifest.get("license") or {}
+    if not isinstance(license_record, dict):
+        raise CacheManifestError("license must be an object")
+    _required_text(license_record.get("spdx"), "license.spdx")
+    if license_record.get("redistribution_allowed") is not True:
+        raise CacheManifestError(
+            "model license must explicitly allow cache redistribution"
+        )
+    reviewer = _required_text(
+        license_record.get("reviewed_by"), "license.reviewed_by"
+    )
+
+    files = manifest.get("files")
+    if not isinstance(files, list) or not files:
+        raise CacheManifestError("files must contain validated model artifacts")
+    seen: set[str] = set()
+    total = 0
+    verified = 0
+    for index, item in enumerate(files):
+        if not isinstance(item, dict):
+            raise CacheManifestError(f"files[{index}] must be an object")
+        relative = PurePosixPath(
+            _required_text(item.get("path"), f"files[{index}].path")
+        )
+        if (
+            relative.is_absolute()
+            or ".." in relative.parts
+            or str(relative) != item["path"]
+        ):
+            raise CacheManifestError(
+                f"files[{index}].path must be a normalized relative path"
+            )
+        if relative.parts[0] == ".cache":
+            raise CacheManifestError(
+                "model artifacts must not include cache metadata"
+            )
+        key = str(relative)
+        if key in seen:
+            raise CacheManifestError(f"duplicate cache file: {key}")
+        seen.add(key)
+        size = item.get("size_bytes")
+        if not isinstance(size, int) or size < 0:
+            raise CacheManifestError(
+                f"files[{index}].size_bytes must be nonnegative"
+            )
+        digest = _required_text(
+            item.get("sha256"), f"files[{index}].sha256"
+        )
+        if not SHA256_RE.fullmatch(digest):
+            raise CacheManifestError(
+                f"files[{index}].sha256 must be lowercase hexadecimal"
+            )
+        total += size
+        if total > budget_bytes:
+            raise CacheManifestError(
+                f"cache manifest exceeds its {budget_bytes}-byte budget"
+            )
+        if cache_root is not None:
+            root = cache_root.resolve()
+            candidate = root / relative
+            if candidate.is_symlink():
+                raise CacheManifestError(
+                    f"cache files must not be symlinks: {key}"
+                )
+            path = candidate.resolve()
+            if root not in path.parents:
+                raise CacheManifestError(
+                    f"cache path escapes the configured root: {key}"
+                )
+            if not path.is_file():
+                raise CacheManifestError(
+                    f"expected regular cache file is missing: {key}"
+                )
+            if path.stat().st_size != size:
+                raise CacheManifestError(
+                    f"cache file size mismatch: {key}"
+                )
+            digest_builder = hashlib.sha256()
+            with path.open("rb") as handle:
+                for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+                    digest_builder.update(chunk)
+            if digest_builder.hexdigest() != digest:
+                raise CacheManifestError(
+                    f"cache file checksum mismatch: {key}"
+                )
+            verified += 1
+
+    declared = manifest.get("total_bytes")
+    if declared is not None and declared != total:
+        raise CacheManifestError(
+            "total_bytes does not match the file manifest"
+        )
+    return {
+        "model_id": model_id,
+        "revision": revision,
+        "license": license_record["spdx"],
+        "license_reviewed_by": reviewer,
+        "files": len(files),
+        "total_bytes": total,
+        "verified_files": verified,
+        "budget_bytes": budget_bytes,
+        "within_budget": True,
+    }
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--manifest", type=Path, required=True)
+    parser.add_argument("--budget-gib", type=int, required=True)
+    parser.add_argument("--cache-root", type=Path)
+    args = parser.parse_args()
+    manifest = json.loads(args.manifest.read_text(encoding="utf-8"))
+    result = validate_manifest(
+        manifest,
+        budget_bytes=args.budget_gib * 1024**3,
+        cache_root=args.cache_root,
+    )
+    print(json.dumps(result, indent=2, sort_keys=True))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
