@@ -282,7 +282,7 @@ It verified:
 ### Automated backend
 
 ```text
-Ran 71 tests
+Ran 72 tests
 OK
 ```
 
@@ -297,7 +297,9 @@ New/covered regression areas:
 - price/policy change confirmation;
 - immutable snapshots;
 - additional SSD billing during stop/start;
-- host capacity shortfall and 16-vCPU two-GPU admission.
+- host capacity shortfall and 16-vCPU two-GPU admission;
+- clean commercial-service shutdown on SIGTERM without waiting for systemd's
+  forced-kill timeout.
 
 ### Live browser suite
 

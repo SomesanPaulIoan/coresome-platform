@@ -758,12 +758,31 @@ def run_server(config_path: str) -> None:
 
     signal.signal(signal.SIGTERM, handle_signal)
     signal.signal(signal.SIGINT, handle_signal)
+    server_failure: list[BaseException] = []
+
+    def serve_http() -> None:
+        try:
+            server.serve_forever(poll_interval=0.25)
+        except BaseException as error:
+            server_failure.append(error)
+            stop.set()
+
+    http_thread = threading.Thread(
+        target=serve_http,
+        name="coresome-commercial-http",
+        daemon=True,
+    )
+    http_thread.start()
     try:
-        server.serve_forever(poll_interval=0.25)
+        stop.wait()
     finally:
         stop.set()
+        server.shutdown()
         server.server_close()
+        http_thread.join(timeout=5)
         worker.join(timeout=5)
+    if server_failure:
+        raise server_failure[0]
 
 
 def main() -> int:

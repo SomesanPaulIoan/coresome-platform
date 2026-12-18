@@ -145,7 +145,7 @@ No public product is enabled and the launch blocker remains. See
   reserves;
 - fixed the destructive-confirmation focus loss caused by telemetry polling
   resetting dialog focus, with a browser regression at an 80 ms poll interval;
-- 71 automated backend tests, the strict TypeScript/Vite build, and the live
+- 72 automated backend tests, the strict TypeScript/Vite build, and the live
   single-GPU, four-GPU, security, SSH, storage, pricing, and mining tests
   passed.
 

@@ -1,9 +1,16 @@
 from __future__ import annotations
 
 import json
+import os
+import signal
+import socket
+import ssl
+import subprocess
+import sys
 import tempfile
 import time
 import unittest
+import urllib.request
 import uuid
 from pathlib import Path
 
@@ -664,6 +671,87 @@ class CommercialPlatformTests(unittest.TestCase):
                 }
             ],
         )
+
+    def test_commercial_server_exits_cleanly_on_sigterm(self) -> None:
+        ca_file = ssl.get_default_verify_paths().cafile
+        self.assertIsNotNone(ca_file)
+        self.assertTrue(Path(str(ca_file)).is_file())
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            static = root / "static"
+            static.mkdir()
+            token = root / "control.token"
+            token.write_text("test-token-" + "x" * 48, encoding="utf-8")
+            with socket.socket() as listener:
+                listener.bind(("127.0.0.1", 0))
+                port = int(listener.getsockname()[1])
+            config_path = root / "config.json"
+            config_path.write_text(
+                json.dumps(
+                    {
+                        "bind": "127.0.0.1",
+                        "port": port,
+                        "public_origin": "http://127.0.0.1",
+                        "database": str(root / "commercial.db"),
+                        "migrations_dir": str(
+                            ROOT / "commercial" / "migrations"
+                        ),
+                        "static_dir": str(static),
+                        "infra": {
+                            "base_url": "https://127.0.0.1:1",
+                            "ca_cert": str(ca_file),
+                            "token_file": str(token),
+                        },
+                    }
+                ),
+                encoding="utf-8",
+            )
+            environment = {
+                **os.environ,
+                "CORESOME_COMMERCIAL_CONFIG": str(config_path),
+                "PYTHONPATH": str(ROOT),
+            }
+            process = subprocess.Popen(
+                [sys.executable, "-m", "commercial.server"],
+                cwd=ROOT,
+                env=environment,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.PIPE,
+                text=True,
+            )
+            try:
+                deadline = time.monotonic() + 8
+                ready = False
+                while time.monotonic() < deadline:
+                    if process.poll() is not None:
+                        break
+                    try:
+                        with urllib.request.urlopen(
+                            f"http://127.0.0.1:{port}/healthz",
+                            timeout=0.5,
+                        ) as response:
+                            ready = response.status == 200
+                            if ready:
+                                break
+                    except Exception:
+                        time.sleep(0.05)
+                self.assertTrue(
+                    ready,
+                    "commercial test server did not become healthy",
+                )
+                process.send_signal(signal.SIGTERM)
+                returncode = process.wait(timeout=5)
+                if returncode != 0:
+                    detail = process.stderr.read() if process.stderr else ""
+                    self.fail(
+                        f"commercial server exited {returncode}: {detail[-500:]}"
+                    )
+            finally:
+                if process.poll() is None:
+                    process.kill()
+                    process.wait(timeout=2)
+                if process.stderr is not None:
+                    process.stderr.close()
 
     def test_admin_standard_package_and_additional_storage_are_versioned(self) -> None:
         key = self._add_key(self.f.customer_auth)

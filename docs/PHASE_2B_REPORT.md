@@ -423,7 +423,7 @@ behavior:
   and simulated charges;
 - live standard-package qualification is 17 rentable GPUs from 19
   hardware-qualified GPUs, with Rig 1 at 3/4 and Rig 3 at 5/6;
-- 71 backend tests and the live browser scenarios passed on agent `0.2.7`.
+- 72 backend tests and the live browser scenarios passed on agent `0.2.7`.
 
 The detailed root cause, measured provisioning, live validation, screenshots,
 and current final state are in
