@@ -172,8 +172,11 @@ import urllib.request
 
 url = sys.argv[1]
 context = ssl._create_unverified_context()
-with urllib.request.urlopen(url, context=context, timeout=2) as response:
-    raise SystemExit(0 if response.status == 200 else 1)
+try:
+    with urllib.request.urlopen(url, context=context, timeout=2) as response:
+        raise SystemExit(0 if response.status == 200 else 1)
+except Exception:
+    raise SystemExit(1)
 PY
   then
     healthy=true
