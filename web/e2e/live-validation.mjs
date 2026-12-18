@@ -749,7 +749,35 @@ try {
 
   await stableGoto(owner.page, `${BASE_URL}/admin`, { waitUntil: "networkidle" });
   await owner.page.getByText("Fleet & health", { exact: true }).waitFor();
+  await owner.page.getByRole("heading", {
+    name: "Standard package capacity audit"
+  }).waitFor();
   await screenshot(owner.page, "admin-overview");
+  const ownerMobile = await login(
+    OWNER_EMAIL,
+    process.env.CORESOME_E2E_OWNER_PASSWORD,
+    { width: 390, height: 844 }
+  );
+  await stableGoto(ownerMobile.page, `${BASE_URL}/admin`, {
+    waitUntil: "networkidle"
+  });
+  await ownerMobile.page.getByRole("heading", {
+    name: "Standard package capacity audit"
+  }).waitFor();
+  const adminMobileWidth = await ownerMobile.page.evaluate(() => ({
+    viewport: window.innerWidth,
+    document: document.documentElement.scrollWidth
+  }));
+  assert.ok(
+    adminMobileWidth.document <= adminMobileWidth.viewport + 1,
+    `admin page overflowed mobile viewport: ${JSON.stringify(adminMobileWidth)}`
+  );
+  await screenshot(
+    ownerMobile.page,
+    "admin-capacity-audit-mobile",
+    true
+  );
+  await ownerMobile.context.close();
   await stableGoto(customerA.page, `${BASE_URL}/dashboard`, {
     waitUntil: "networkidle"
   });
