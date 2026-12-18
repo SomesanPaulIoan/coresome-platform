@@ -49,8 +49,14 @@ async function login() {
 
 async function waitStatus(id, accepted) {
   for (let i = 0; i < 240; i += 1) {
-    const result = await sessionFetch(`/api/v1/instances/${id}`);
-    if (result.status === 200 && accepted.includes(result.payload.status)) return result.payload;
+    try {
+      const result = await sessionFetch(`/api/v1/instances/${id}`);
+      if (result.status === 200 && accepted.includes(result.payload.status)) {
+        return result.payload;
+      }
+    } catch {
+      // Public WAN/TLS connections can reset while the deployment transitions.
+    }
     await page.waitForTimeout(1000);
   }
   throw new Error("status timeout");
@@ -71,6 +77,18 @@ if (cleanupOnly) {
   console.log("SUSPENSION_PROBE_CLEANUP_OK");
   await browser.close();
   process.exit(0);
+}
+for (const item of listed.payload.instances ?? []) {
+  if (
+    !["TERMINATED", "FAILED"].includes(item.status) &&
+    item.name.startsWith("phase2c-")
+  ) {
+    await sessionFetch(`/api/v1/instances/${item.id}/terminate`, {
+      method: "POST",
+      body: { acknowledge_data_loss: true }
+    });
+    await waitStatus(item.id, ["TERMINATED"]);
+  }
 }
 
 let deploymentId = null;
@@ -102,18 +120,39 @@ try {
   if (deployed.status !== 202) throw new Error(JSON.stringify(deployed));
   deploymentId = deployed.payload.id;
   await waitStatus(deploymentId, ["READY"]);
-  await page.goto(`${base}/dashboard/instances/${deploymentId}`, {
-    waitUntil: "domcontentloaded"
+  const grant = await sessionFetch(
+    `/api/v1/instances/${deploymentId}/workspace/grants`,
+    { method: "POST", body: { tool: "terminal" } }
+  );
+  if (grant.status !== 201) throw new Error(JSON.stringify(grant));
+  const popup = await context.newPage();
+  popup.on("console", (message) => {
+    if (message.type() === "error") {
+      console.error("SUSPEND_POPUP_CONSOLE", message.text());
+    }
   });
-  const [popup] = await Promise.all([
-    page.waitForEvent("popup"),
-    page.getByRole("button", { name: "Open Terminal" }).click()
-  ]);
+  popup.on("pageerror", (error) => {
+    console.error("SUSPEND_POPUP_ERROR", error.message);
+  });
+  await popup.goto(grant.payload.connect_url, {
+    waitUntil: "domcontentloaded",
+    timeout: 30_000
+  });
   await popup.waitForURL((url) => url.pathname.startsWith("/w/"), {
     timeout: 30_000,
     waitUntil: "domcontentloaded"
   });
-  await popup.locator(".connection-state.connected").waitFor({ timeout: 30_000 });
+  try {
+    await popup
+      .locator(".connection-state.connected")
+      .waitFor({ timeout: 30_000 });
+  } catch (error) {
+    console.error(
+      "SUSPEND_POPUP_BODY",
+      (await popup.locator("body").innerText()).slice(0, 1000)
+    );
+    throw error;
+  }
   fs.writeFileSync(path.join(workDir, "terminal-ready"), "connected\n");
   await popup
     .locator(".connection-state.disconnected")
@@ -129,5 +168,14 @@ try {
   );
   console.log(JSON.stringify(report));
 } finally {
+  if (deploymentId) {
+    await sessionFetch(`/api/v1/instances/${deploymentId}/terminate`, {
+      method: "POST",
+      body: { acknowledge_data_loss: true }
+    }).catch(() => undefined);
+    await waitStatus(deploymentId, ["TERMINATED"], 120_000).catch(
+      () => undefined
+    );
+  }
   await browser.close();
 }
