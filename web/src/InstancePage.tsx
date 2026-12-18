@@ -8,9 +8,12 @@ import {
   Clock3,
   Copy,
   Cpu,
+  ExternalLink,
   FileTerminal,
+  FolderOpen,
   Gauge,
   HardDrive,
+  KeyRound,
   MemoryStick,
   Play,
   Power,
@@ -66,6 +69,7 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
   const [logs, setLogs] = useState("");
   const [logsLoading, setLogsLoading] = useState(false);
   const [copied, setCopied] = useState("");
+  const [workspaceBusy, setWorkspaceBusy] = useState("");
 
   useEffect(() => {
     const timer = window.setInterval(() => {
@@ -125,6 +129,49 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
     } finally {
       setLogsLoading(false);
     }
+  }
+
+  function openWorkspace(tool: "terminal" | "files" | "jupyter") {
+    if (!instance?.workspace.available || !instance.workspace.tools[tool]) {
+      return;
+    }
+    const popup = window.open("", "_blank");
+    if (!popup) {
+      setActionError(
+        "Allow pop-ups for Coresome so the browser workspace can open in a protected tab."
+      );
+      return;
+    }
+    popup.opener = null;
+    popup.document.title = "Opening Coresome workspace";
+    popup.document.body.textContent = "Authorizing your browser workspace session…";
+    setWorkspaceBusy(tool);
+    setActionError("");
+    api<{ connect_url: string }>(
+      `/api/v1/instances/${encodeURIComponent(deploymentId)}/workspace/grants`,
+      { method: "POST", body: { tool } }
+    )
+      .then((grant) => {
+        popup.location.replace(grant.connect_url);
+      })
+      .catch((caught) => {
+        popup.close();
+        setActionError(
+          caught instanceof ApiError
+            ? caught.message
+            : "The browser workspace could not be opened."
+        );
+      })
+      .finally(() => setWorkspaceBusy(""));
+  }
+
+  function showSshConnection() {
+    setTab("overview");
+    window.setTimeout(() => {
+      document
+        .querySelector(".ssh-card")
+        ?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 0);
   }
 
   if (detail.loading && !detail.data) {
@@ -258,6 +305,118 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
             {instance.terminated_data_policy}
           </Notice>
         )}
+
+        <Card className="workspace-card">
+          <div className="card-heading">
+            <div>
+              <p className="eyebrow">Browser workspace</p>
+              <h2>Work inside this rented instance</h2>
+              <p>
+                No local installation or personal SSH key is required. Every
+                tool connects to this existing deployment and is included in
+                its instance price.
+              </p>
+            </div>
+            <Badge tone={instance.workspace.available ? "green" : "neutral"}>
+              {instance.workspace.available ? "AVAILABLE" : status}
+            </Badge>
+          </div>
+          <div className="workspace-actions">
+            {instance.workspace.supported_tools.terminal && (
+              <button
+                type="button"
+                className="workspace-action"
+                disabled={
+                  !instance.workspace.tools.terminal ||
+                  Boolean(workspaceBusy)
+                }
+                onClick={() => openWorkspace("terminal")}
+              >
+                <SquareTerminal size={20} />
+                <span>
+                  <strong>
+                    {workspaceBusy === "terminal"
+                      ? "Opening…"
+                      : "Open Terminal"}
+                  </strong>
+                  <small>Interactive Linux shell, tabs and fullscreen</small>
+                </span>
+                <ExternalLink size={15} />
+              </button>
+            )}
+            {instance.workspace.supported_tools.files && (
+              <button
+                type="button"
+                className="workspace-action"
+                disabled={
+                  !instance.workspace.tools.files ||
+                  Boolean(workspaceBusy)
+                }
+                onClick={() => openWorkspace("files")}
+              >
+                <FolderOpen size={20} />
+                <span>
+                  <strong>
+                    {workspaceBusy === "files"
+                      ? "Opening…"
+                      : "File Manager"}
+                  </strong>
+                  <small>Upload, download, organize and search /workspace</small>
+                </span>
+                <ExternalLink size={15} />
+              </button>
+            )}
+            {instance.workspace.supported_tools.jupyter && (
+              <button
+                type="button"
+                className="workspace-action"
+                disabled={
+                  !instance.workspace.tools.jupyter ||
+                  Boolean(workspaceBusy)
+                }
+                onClick={() => openWorkspace("jupyter")}
+              >
+                <FileTerminal size={20} />
+                <span>
+                  <strong>
+                    {workspaceBusy === "jupyter"
+                      ? "Opening…"
+                      : "Open JupyterLab"}
+                  </strong>
+                  <small>Isolated notebook origin with GPU examples</small>
+                </span>
+                <ExternalLink size={15} />
+              </button>
+            )}
+            {instance.workspace.personal_ssh_available && instance.ssh && (
+              <button
+                type="button"
+                className="workspace-action"
+                onClick={showSshConnection}
+              >
+                <KeyRound size={20} />
+                <span>
+                  <strong>Connect via SSH</strong>
+                  <small>Advanced access with your personal key</small>
+                </span>
+                <ExternalLink size={15} />
+              </button>
+            )}
+          </div>
+          {!instance.workspace.available && instance.workspace.reason && (
+            <Notice tone="info">{instance.workspace.reason}</Notice>
+          )}
+          {instance.workspace.available &&
+            !instance.workspace.personal_ssh_available && (
+              <p className="workspace-note">
+                This deployment was created in browser-only mode. Add a
+                personal SSH key before a future deployment if you also need
+                conventional <code>ssh</code>, <code>scp</code>, or{" "}
+                <code>sftp</code>.
+              </p>
+            )}
+          <p className="workspace-note">{instance.workspace.closing_note}</p>
+        </Card>
 
         <div className="stat-grid four">
           <Stat

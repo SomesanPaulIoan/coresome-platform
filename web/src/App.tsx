@@ -24,9 +24,17 @@ import {
   TermsPage
 } from "./MarketingPages";
 import { RouterProvider, useRouter } from "./router";
+import { WorkspacePage } from "./WorkspacePage";
 import type { SessionResponse, User } from "./types";
 
 export function App() {
+  if (window.location.pathname.startsWith("/w/")) {
+    return (
+      <RouterProvider>
+        <WorkspacePage />
+      </RouterProvider>
+    );
+  }
   return (
     <RouterProvider>
       <AppFrame />

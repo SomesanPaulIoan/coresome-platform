@@ -50,7 +50,7 @@ export function DeployPage({ user }: { user: User }) {
   const [gpuCount, setGpuCount] = useState(1);
   const [templateId, setTemplateId] = useState("");
   const [name, setName] = useState("");
-  const [sshKeyId, setSshKeyId] = useState("");
+  const [sshKeyId, setSshKeyId] = useState("browser-only");
   const [storageGb, setStorageGb] = useState(20);
   const [envText, setEnvText] = useState("");
   const [busy, setBusy] = useState(false);
@@ -129,11 +129,6 @@ export function DeployPage({ user }: { user: User }) {
   ]);
 
   useEffect(() => {
-    if (sshKeyId || !keys.data?.ssh_keys.length) return;
-    setSshKeyId(keys.data.ssh_keys[0].id);
-  }, [keys.data, sshKeyId]);
-
-  useEffect(() => {
     setPriceChangeQuote(null);
     setPriceChangedFrom(null);
     setPriceConfirmed(false);
@@ -188,7 +183,7 @@ export function DeployPage({ user }: { user: User }) {
 
   async function deploy() {
     if (!selectedOffer || !selectedTemplate?.compatible || !sshKeyId) {
-      setError("Complete the offer, template, and SSH key selections first.");
+      setError("Complete the offer and template selections first.");
       return;
     }
     if (!name.trim()) {
@@ -222,7 +217,7 @@ export function DeployPage({ user }: { user: User }) {
           template_id: templateId,
           gpu_count: gpuCount,
           storage_gb: storageGb,
-          ssh_key_id: sshKeyId,
+          ssh_key_id: sshKeyId === "browser-only" ? "" : sshKeyId,
           expected_pricing_version: activeQuote.pricing_version,
           expected_policy_version: activeQuote.policy_version,
           expected_hourly_usd: activeQuote.totals.per_hour_usd,
@@ -554,9 +549,9 @@ export function DeployPage({ user }: { user: User }) {
                       />
                     </Field>
                     <Field
-                      label="SSH public key"
+                      label="SSH access"
                       htmlFor="instance-key"
-                      hint="You can add another public key from Account → SSH keys."
+                      hint="Browser Terminal, File Manager, and JupyterLab work without a personal key. Select one only if you also need conventional SSH, SCP, or SFTP."
                     >
                       <select
                         id="instance-key"
@@ -564,7 +559,9 @@ export function DeployPage({ user }: { user: User }) {
                         required
                         onChange={(event) => setSshKeyId(event.target.value)}
                       >
-                        <option value="">Select a key</option>
+                        <option value="browser-only">
+                          Browser workspace only (no personal SSH key)
+                        </option>
                         {keys.data?.ssh_keys.map((key) => (
                           <option key={key.id} value={key.id}>
                             {key.name} · {key.fingerprint}
@@ -573,10 +570,11 @@ export function DeployPage({ user }: { user: User }) {
                       </select>
                     </Field>
                     {!keys.loading && keys.data?.ssh_keys.length === 0 && (
-                      <Notice tone="warning">
-                        Add an SSH public key in{" "}
+                      <Notice tone="info">
+                        No personal SSH key is needed. You can still add one
+                        later in{" "}
                         <Link to="/dashboard/ssh-keys">Account settings</Link>{" "}
-                        before deploying.
+                        for a future deployment.
                       </Notice>
                     )}
                     <Field

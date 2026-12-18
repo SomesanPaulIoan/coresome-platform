@@ -314,6 +314,25 @@ export type SshConnection = {
   publicly_exposed: false;
 };
 
+export type WorkspaceAccess = {
+  available: boolean;
+  reason: string;
+  supported_tools: {
+    terminal: boolean;
+    files: boolean;
+    jupyter: boolean;
+  };
+  tools: {
+    terminal: boolean;
+    files: boolean;
+    jupyter: boolean;
+  };
+  personal_ssh_available: boolean;
+  closing_note: string;
+  storage_note: string;
+  included_in_instance: true;
+};
+
 export type Deployment = {
   id: string;
   name: string;
@@ -346,6 +365,7 @@ export type Deployment = {
   pricing: PricingQuote;
   pricing_test_data: boolean;
   ssh: SshConnection | null;
+  workspace: WorkspaceAccess;
   stopped_resource_policy: string;
   terminated_data_policy: string;
   progress: ProgressStep[];
