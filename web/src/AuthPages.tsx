@@ -117,12 +117,12 @@ export function AuthPage({
     login: {
       eyebrow: "Welcome back",
       title: "Sign in to Coresome",
-      description: "Access the private internal testing dashboard.",
+      description: "Access your approved Coresome customer dashboard.",
       button: "Sign in"
     },
     register: {
-      eyebrow: "Private access",
-      title: "Create an internal account",
+      eyebrow: "Invitation access",
+      title: "Create a customer account",
       description:
         "Registration requires an invitation. New accounts remain pending until an administrator approves them.",
       button: "Create account"

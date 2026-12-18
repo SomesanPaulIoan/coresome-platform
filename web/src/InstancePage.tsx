@@ -498,11 +498,12 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
                     <div>
                       <h2>SSH connection</h2>
                       <p>
-                        Private Tailscale test path. SSH ends inside the workload
-                        container, not the administrative host.
+                        Private Tailscale infrastructure path. SSH ends inside
+                        the workload container, not the administrative host. A
+                        public conventional SSH gateway is not enabled.
                       </p>
                     </div>
-                    <Badge tone="blue">Private only</Badge>
+                    <Badge tone="blue">Internal path</Badge>
                   </div>
                   <ConnectionRow
                     label="SSH command"

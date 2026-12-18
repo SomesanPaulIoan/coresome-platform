@@ -512,7 +512,7 @@ export function SiteFooter() {
             European GPU cloud infrastructure for serious compute.
           </p>
           <p className="footer-status">
-            <span className="status-dot" /> Private internal testing
+            <span className="status-dot" /> Public site · approved accounts
           </p>
         </div>
         <div>

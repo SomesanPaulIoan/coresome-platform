@@ -94,7 +94,7 @@ export function LandingPage() {
         <div className="container hero-inner">
           <div className="hero-copy">
             <Badge tone="blue" className="hero-badge">
-              <span className="pulse-dot" /> Private internal testing
+              <span className="pulse-dot" /> Public site · approved accounts
             </Badge>
             <h1>
               Dedicated GPU compute.
@@ -284,9 +284,9 @@ export function LandingPage() {
             />
             <MetricCard
               icon={<Network />}
-              label="Private access"
-              value="Tailscale only"
-              detail="No public customer SSH or API exposure in Phase 2B"
+              label="Public interface"
+              value="Trusted HTTPS"
+              detail="Public website; compute remains invitation-only and approved"
             />
           </div>
         </div>
@@ -360,8 +360,8 @@ export function LandingPage() {
             <p className="eyebrow">Coresome.ai</p>
             <h2>Power something awesome.</h2>
             <p>
-              Explore the live fleet, or sign in to the private internal testing
-              dashboard if you have been invited.
+              Explore the live fleet, or sign in to the approved customer
+              dashboard with your invitation.
             </p>
           </div>
           <div className="hero-actions">
@@ -466,9 +466,10 @@ export function GpuMarketplacePage() {
             </LinkButton>
           }
         />
-        <Notice tone="warning" title="Private internal testing">
-          Capacity shown here is not public commercial availability. Deployment
-          requires an approved internal test account.
+        <Notice tone="warning" title="Invitation-only compute access">
+          The marketplace is public. Deploying requires an invitation and
+          explicit administrator approval; public registration and real
+          payments remain disabled.
         </Notice>
         <Card className="filter-bar">
           <div className="filter-search">
@@ -638,12 +639,12 @@ export function PricingPage() {
         <PageHeader
           eyebrow="Pricing"
           title="Transparent, configurable compute pricing."
-          description="GPU and resource rates are stored as platform configuration. The values below are illustrative internal test pricing."
+          description="GPU and resource rates are stored as versioned platform configuration. Values below are simulated test pricing."
         />
-        <Notice tone="warning" title="Temporary test pricing">
+        <Notice tone="warning" title="Simulated pricing">
           No real payment is accepted. Charges affect only simulated test credit
-          balances. Production billing, invoices, tax, and payment reconciliation
-          belong to Phase 2C.
+          balances. Production billing, invoices, tax, and payment
+          reconciliation remain disabled.
         </Notice>
         {pricing.loading && <LoadingBlock />}
         {pricing.error && (
@@ -662,7 +663,7 @@ export function PricingPage() {
                 <li><Check size={16} /> {model.standard_package.vcpus_per_gpu} vCPU included</li>
                 <li><Check size={16} /> RAM equal to nominal GPU VRAM</li>
                 <li><Check size={16} /> {model.standard_package.included_storage_gib_per_gpu} GiB encrypted SSD included</li>
-                <li><Check size={16} /> Private Tailscale SSH path</li>
+                <li><Check size={16} /> Browser Terminal, File Manager &amp; JupyterLab</li>
                 <li><Check size={16} /> Provisioning is not charged before READY</li>
               </ul>
               <LinkButton to="/gpus" variant="secondary">
@@ -714,21 +715,21 @@ export function DocsPage() {
           <PageHeader
             eyebrow="Documentation"
             title="Coresome GPU Compute"
-            description="Essential guidance for approved internal test customers."
+            description="Essential guidance for approved customers using the public Coresome website."
           />
-          <Notice tone="warning" title="Internal testing only">
-            Coresome Compute is not publicly available. Native containers remain
-            trusted-internal workloads until isolation, sanitization, and
-            independent review gates close.
+          <Notice tone="warning" title="Approved compute access">
+            The website is public, but compute deployment remains invitation-only
+            and subject to administrator approval. Shared-host isolation,
+            sanitization, and independent security review remain launch gates.
           </Notice>
           <section id="quickstart">
             <h2>Quickstart</h2>
             <ol className="docs-steps">
-              <li>Sign in with an approved internal account and add an SSH public key.</li>
-              <li>Browse a live GPU offer and selected a supported same-host quantity.</li>
+              <li>Sign in with an approved account; no personal SSH key is required.</li>
+              <li>Browse a live GPU offer and select a supported same-host quantity.</li>
               <li>Choose a qualified template and configure scheduler-bounded CPU, RAM, and SSD.</li>
               <li>Review the hourly estimate and deploy. The existing scheduler owns the reservation.</li>
-              <li>Use the connection details on the instance page after the state becomes Running.</li>
+              <li>Use Terminal, File Manager, or JupyterLab after the state becomes READY.</li>
             </ol>
           </section>
           <section id="lifecycle">
@@ -748,11 +749,17 @@ export function DocsPage() {
             </p>
           </section>
           <section id="ssh">
-            <h2>SSH and file transfer</h2>
+            <h2>Browser workspace and SSH</h2>
             <p>
-              Customer SSH terminates inside the assigned workload container, not
-              at the administrative host SSH service. It is published only on the
-              rig's private Tailscale address. Public customer SSH is disabled.
+              Approved customers use a real PTY Web Terminal, graphical File
+              Manager, and isolated JupyterLab from the public website without
+              client-side Tailscale.
+            </p>
+            <p>
+              Conventional customer SSH terminates inside the assigned workload
+              container, never at host administrative SSH. Its current private
+              Tailscale path is retained for infrastructure administration and
+              rollback; a public SSH gateway has not yet been qualified.
             </p>
             <pre><code>{`ssh -p <port> -i <private-key-file> root@<private-host>
 scp -P <port> -i <private-key-file> model.py root@<private-host>:/workspace/
@@ -768,7 +775,7 @@ sftp -P <port> -i <private-key-file> root@<private-host>`}</code></pre>
             <p>
               Storage is ephemeral. It survives normal stop/start and temporary
               container restarts, and is permanently destroyed on termination.
-              There is no NAS or persistent cloud storage in Phase 2B.
+              There is no NAS or persistent cloud storage at this stage.
             </p>
           </section>
           <section id="limits">
@@ -864,15 +871,15 @@ export function ContactPage() {
         <PageHeader
           eyebrow="Support"
           title="Talk to the people building it."
-          description="Internal test access and support details are issued privately with each approved account."
+          description="Account approval and support details are issued privately with each approved account."
         />
         <Card className="support-card">
           <ShieldCheck size={28} />
-          <h2>Private internal support</h2>
+          <h2>Approved-customer support</h2>
           <p>
-            There is no public support queue or public sales phone line during
-            Phase 2B. Approved test customers receive their support contact and
-            incident escalation path with account approval.
+            There is no public sales phone line. Approved customers receive
+            their support contact and incident escalation path with account
+            approval.
           </p>
           <p>
             For urgent infrastructure incidents, include the instance ID,
@@ -910,8 +917,9 @@ export function StatusPage() {
                   : "Infrastructure status is degraded"
               }
             >
-              Checked {status.data.checked_at}. Public launch remains blocked
-              by documented controls.
+              Checked {status.data.checked_at}. The public website is available;
+              general commercial and hostile-multi-tenant launch remains gated
+              by the documented controls.
             </Notice>
             {status.data.fleet.standard_package_capacity_shortfall > 0 && (
               <Notice
@@ -945,7 +953,7 @@ export function StatusPage() {
               <StatusItem
                 name="Customer API"
                 ok={status.data.services.customer_api}
-                detail="Private Tailscale ingress"
+                detail="Public HTTPS via the isolated ingress"
               />
             </div>
             <Card className="status-capacity">
@@ -1002,12 +1010,14 @@ function LegalPage({ type }: { type: "privacy" | "terms" }) {
             pending legal review. This placeholder records the intended scope and
             does not create binding public-service terms.
           </p>
-          <h2>Current Phase 2B boundary</h2>
+          <h2>Current service boundary</h2>
           <p>
-            Coresome is operating a private internal test with approved accounts.
-            No real payments are accepted, no public customer ingress is exposed,
-            and no uptime, security certification, or data-sanitization claim is
-            made beyond documented measured controls.
+            The Coresome website and approved-customer browser workspace are
+            publicly reachable over trusted HTTPS. Registration and compute
+            access remain invitation-only and subject to administrator approval.
+            No real payments are accepted, and no security certification or
+            hardware-sanitization claim is made beyond documented measured
+            controls.
           </p>
           <h2>Data handling</h2>
           <p>

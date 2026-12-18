@@ -119,7 +119,7 @@ async function workspaceRequest<T>(
     });
   } catch {
     throw new Error(
-      "The browser workspace gateway could not be reached. Check Tailscale and your connection."
+      "The browser workspace gateway could not be reached. Check your Internet connection."
     );
   }
   const payload = await response.json().catch(() => ({}));
