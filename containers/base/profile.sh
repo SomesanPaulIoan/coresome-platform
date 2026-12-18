@@ -1,0 +1,15 @@
+# Predictable interactive and non-interactive environment for Coresome jobs.
+# Durable caches are placed on the quota-controlled encrypted workspace.
+export PATH="/usr/local/bin:/workspace/.local/bin:${PATH}"
+export PIP_CACHE_DIR="/workspace/.cache/pip"
+export HF_HOME="/workspace/.cache/huggingface"
+export TORCH_HOME="/workspace/.cache/torch"
+export TORCH_EXTENSIONS_DIR="/workspace/.cache/torch_extensions"
+export CUDA_CACHE_PATH="/workspace/.cache/cuda"
+export TRITON_CACHE_DIR="/workspace/.cache/triton"
+export TORCHINDUCTOR_CACHE_DIR="/workspace/.cache/torchinductor"
+export MPLCONFIGDIR="/workspace/.config/matplotlib"
+export JUPYTER_CONFIG_DIR="/workspace/.config/jupyter"
+export JUPYTER_DATA_DIR="/workspace/.local/share/jupyter"
+export JUPYTER_RUNTIME_DIR="/workspace/.runtime/jupyter"
+export TMPDIR="/workspace/.tmp"

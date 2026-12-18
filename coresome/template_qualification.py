@@ -1,0 +1,449 @@
+from __future__ import annotations
+
+"""Shared, pure template qualification rules for commercial APIs and hosts."""
+
+import itertools
+import re
+from dataclasses import dataclass, field
+from typing import Any, Iterable
+
+
+_VERSION_RE = re.compile(r"^(\d+)(?:\.(\d+))?(?:\.(\d+))?(?:[-.+].*)?$")
+
+
+def version_tuple(value: object) -> tuple[int, int, int] | None:
+    """Parse a comparable numeric prefix from a driver/CUDA version."""
+    match = _VERSION_RE.fullmatch(str(value or "").strip())
+    if not match:
+        return None
+    return tuple(int(part or 0) for part in match.groups())  # type: ignore[return-value]
+
+
+def version_in_range(
+    value: object, minimum: object, maximum_exclusive: object
+) -> bool:
+    current = version_tuple(value)
+    lower = version_tuple(minimum)
+    upper = version_tuple(maximum_exclusive)
+    return (
+        current is not None
+        and lower is not None
+        and upper is not None
+        and lower <= current < upper
+    )
+
+
+@dataclass(frozen=True)
+class TemplateQualificationDecision:
+    qualified: bool
+    code: str
+    reason: str
+    selected_gpu_uuids: tuple[str, ...] = ()
+    qualification_id: str | None = None
+    details: dict[str, Any] = field(default_factory=dict)
+    checks: tuple[dict[str, Any], ...] = ()
+
+    def contract(self, template: dict[str, Any]) -> dict[str, Any]:
+        if not self.qualified:
+            raise ValueError("an unqualified template has no deployment contract")
+        return {
+            "qualification_id": self.qualification_id,
+            "template_id": template["id"],
+            "template_version": template.get("template_version"),
+            "cuda_version": template.get("cuda_version"),
+            "image": template.get("image"),
+            "image_digest": self.details.get("image_digest"),
+            "gpu_model": self.details.get("gpu_model"),
+            "gpu_count": self.details.get("gpu_count"),
+            "driver_min": self.details.get("driver_min"),
+            "driver_max_exclusive": self.details.get(
+                "driver_max_exclusive"
+            ),
+            "allow_shared_pcie": bool(
+                self.details.get("allow_shared_pcie")
+            ),
+            "allow_shared_iommu": bool(
+                self.details.get("allow_shared_iommu")
+            ),
+            "validated_at": self.details.get("validated_at"),
+            "updated_at": self.details.get("updated_at"),
+        }
+
+
+def _check(
+    checks: list[dict[str, Any]], code: str, passed: bool, message: str
+) -> None:
+    checks.append(
+        {"code": code, "passed": bool(passed), "message": message}
+    )
+
+
+def _gpu_topologies(gpus: Iterable[dict[str, Any]]) -> set[tuple[str, str]]:
+    shared: set[tuple[str, str]] = set()
+    rows = list(gpus)
+    for left, right in itertools.combinations(rows, 2):
+        left_topology = left.get("topology") or {}
+        right_topology = right.get("topology") or {}
+        if (
+            left_topology.get("pcie_parent")
+            and left_topology.get("pcie_parent")
+            == right_topology.get("pcie_parent")
+        ):
+            shared.add(("shared_pcie", str(left_topology["pcie_parent"])))
+        if (
+            left_topology.get("pcie_root_port")
+            and left_topology.get("pcie_root_port")
+            == right_topology.get("pcie_root_port")
+        ):
+            shared.add(
+                ("shared_root_port", str(left_topology["pcie_root_port"]))
+            )
+        if (
+            left_topology.get("iommu_group") is not None
+            and left_topology.get("iommu_group")
+            == right_topology.get("iommu_group")
+        ):
+            shared.add(("shared_iommu", str(left_topology["iommu_group"])))
+    return shared
+
+
+def evaluate_template_qualification(
+    *,
+    template: dict[str, Any],
+    rules: Iterable[dict[str, Any]],
+    host: dict[str, Any] | None,
+    eligible_gpus: Iterable[dict[str, Any]],
+    gpu_model: str,
+    gpu_count: int,
+    capacity: dict[str, Any] | None,
+    vcpus: int | None = None,
+    memory_mb: int | None = None,
+    storage_bytes: int | None = None,
+) -> TemplateQualificationDecision:
+    """Evaluate one exact template offer using persisted, measured evidence.
+
+    This function is intentionally pure. The commercial catalog, quote,
+    configuration, deployment transaction and tests all call it so the same
+    exact-host/model/count/topology rule cannot drift between screens and APIs.
+    """
+    checks: list[dict[str, Any]] = []
+    if not template.get("active"):
+        _check(checks, "template_active", False, "Template is disabled")
+        return TemplateQualificationDecision(
+            False,
+            "TEMPLATE_DISABLED",
+            "This template is currently disabled by an administrator.",
+            checks=tuple(checks),
+        )
+    if template.get("qualification") != "internal-qualified":
+        _check(
+            checks,
+            "template_state",
+            False,
+            "Template has not passed image qualification",
+        )
+        return TemplateQualificationDecision(
+            False,
+            "TEMPLATE_UNAVAILABLE",
+            "This template has not passed image and runtime qualification.",
+            checks=tuple(checks),
+        )
+    if host is None:
+        return TemplateQualificationDecision(
+            False,
+            "OFFER_UNAVAILABLE",
+            "The selected physical host is unavailable.",
+            checks=(
+                {
+                    "code": "host_online",
+                    "passed": False,
+                    "message": "Physical host is unavailable",
+                },
+            ),
+        )
+    online = host.get("status") == "ONLINE"
+    _check(
+        checks,
+        "host_online",
+        online,
+        "Physical host is online"
+        if online
+        else "Physical host is offline or unavailable",
+    )
+    if not online:
+        return TemplateQualificationDecision(
+            False,
+            "HOST_OFFLINE",
+            "The selected physical host is offline.",
+            checks=tuple(checks),
+        )
+
+    matching = [
+        dict(rule)
+        for rule in rules
+        if rule.get("active")
+        and str(rule.get("host_id")) == str(host.get("host_id"))
+        and str(rule.get("gpu_model")) == str(gpu_model)
+        and int(rule.get("min_gpu_count") or 0)
+        <= gpu_count
+        <= int(rule.get("max_gpu_count") or 0)
+    ]
+    if not matching:
+        _check(
+            checks,
+            "exact_scope",
+            False,
+            "No measured qualification exists for this host, GPU family, and count",
+        )
+        return TemplateQualificationDecision(
+            False,
+            "TEMPLATE_NOT_QUALIFIED_ON_OFFER",
+            (
+                "This template has not been qualified on this exact host, "
+                "GPU family, and GPU count."
+            ),
+            checks=tuple(checks),
+        )
+
+    models: dict[str, list[dict[str, Any]]] = {}
+    for gpu in eligible_gpus:
+        models.setdefault(str(gpu.get("model")), []).append(dict(gpu))
+
+    failures: list[tuple[str, str, dict[str, Any]]] = []
+    for rule in matching:
+        model = str(rule["gpu_model"])
+        model_gpus = models.get(model, [])
+        rule_checks = list(checks)
+        _check(
+            rule_checks,
+            "gpu_count_scope",
+            len(model_gpus) >= gpu_count,
+            (
+                f"{len(model_gpus)} eligible {model} GPUs; "
+                f"{gpu_count} required"
+            ),
+        )
+        if len(model_gpus) < gpu_count:
+            failures.append(
+                (
+                    "OFFER_CHANGED",
+                    "The selected offer no longer has enough eligible GPUs.",
+                    {"rule": rule, "checks": rule_checks},
+                )
+            )
+            continue
+
+        version_match = str(rule.get("template_version") or "") == str(
+            template.get("template_version") or ""
+        ) and str(rule.get("cuda_version") or "") == str(
+            template.get("cuda_version") or ""
+        )
+        _check(
+            rule_checks,
+            "template_version",
+            version_match,
+            (
+                "Template, CUDA, and qualification versions match"
+                if version_match
+                else "Template or CUDA version changed after qualification"
+            ),
+        )
+        if not version_match:
+            failures.append(
+                (
+                    "TEMPLATE_VERSION_MISMATCH",
+                    "The template changed after its qualification evidence was recorded.",
+                    {"rule": rule, "checks": rule_checks},
+                )
+            )
+            continue
+
+        expected_digest = rule.get("image_digest")
+        actual_digest = template.get("image_digest")
+        image_match = (
+            str(expected_digest) == str(actual_digest)
+            if expected_digest
+            else True
+        )
+        _check(
+            rule_checks,
+            "image_identity",
+            image_match,
+            (
+                "Immutable image identity matches the qualification"
+                if image_match and expected_digest
+                else (
+                    "Internal qualification uses the pinned local image ID"
+                    if image_match
+                    else "Image digest differs from the qualified image"
+                )
+            ),
+        )
+        if not image_match:
+            failures.append(
+                (
+                    "IMAGE_VERSION_MISMATCH",
+                    "The image changed after qualification and must be retested.",
+                    {"rule": rule, "checks": rule_checks},
+                )
+            )
+            continue
+
+        selected_uuids: tuple[str, ...] | None = None
+        selected_topologies: set[tuple[str, str]] = set()
+        for candidate in itertools.combinations(model_gpus, gpu_count):
+            shared = _gpu_topologies(candidate)
+            shared_pcie = any(
+                kind in {"shared_pcie", "shared_root_port"}
+                for kind, _ in shared
+            )
+            shared_iommu = any(kind == "shared_iommu" for kind, _ in shared)
+            if shared_pcie and not bool(rule.get("allow_shared_pcie")):
+                continue
+            if shared_iommu and not bool(rule.get("allow_shared_iommu")):
+                continue
+            selected_uuids = tuple(
+                sorted(str(gpu["uuid"]) for gpu in candidate)
+            )
+            selected_topologies = shared
+            break
+        topology_match = selected_uuids is not None
+        _check(
+            rule_checks,
+            "gpu_topology",
+            topology_match,
+            (
+                "Selected GPU topology is qualified for this workload"
+                if topology_match
+                else "No qualified same-host GPU topology is available"
+            ),
+        )
+        if not topology_match:
+            failures.append(
+                (
+                    "GPU_TOPOLOGY_UNQUALIFIED",
+                    "No available combination matches the qualified GPU topology.",
+                    {"rule": rule, "checks": rule_checks},
+                )
+            )
+            continue
+
+        assert selected_uuids is not None
+        selected_map = {str(gpu["uuid"]): gpu for gpu in model_gpus}
+        selected = [selected_map[item] for item in selected_uuids]
+        drivers_ok = bool(selected) and all(
+            version_in_range(
+                gpu.get("driver_version"),
+                rule.get("driver_min"),
+                rule.get("driver_max_exclusive"),
+            )
+            for gpu in selected
+        )
+        _check(
+            rule_checks,
+            "driver_version",
+            drivers_ok,
+            (
+                "Host NVIDIA driver is inside the qualified range"
+                if drivers_ok
+                else "Host NVIDIA driver is outside the qualified range"
+            ),
+        )
+        if not drivers_ok:
+            failures.append(
+                (
+                    "DRIVER_UNQUALIFIED",
+                    (
+                        "The host NVIDIA driver is outside the qualified range "
+                        f"{rule['driver_min']} to below "
+                        f"{rule['driver_max_exclusive']}."
+                    ),
+                    {"rule": rule, "checks": rule_checks},
+                )
+            )
+            continue
+
+        resource_ok = True
+        if vcpus is not None:
+            resource_ok = resource_ok and vcpus >= int(rule["min_vcpus"])
+        if memory_mb is not None:
+            resource_ok = resource_ok and memory_mb >= int(
+                rule["min_memory_mb"]
+            )
+        if storage_bytes is not None:
+            resource_ok = resource_ok and storage_bytes >= int(
+                rule["min_storage_bytes"]
+            )
+        if capacity is not None:
+            available = set(
+                capacity.get("available_rentable_gpu_uuids") or []
+            )
+            resource_ok = resource_ok and all(
+                uuid in available for uuid in selected_uuids
+            )
+        _check(
+            rule_checks,
+            "host_resources",
+            resource_ok,
+            (
+                "CPU, RAM, storage, and current host capacity satisfy the package"
+                if resource_ok
+                else "Current host CPU, RAM, or storage cannot satisfy the package"
+            ),
+        )
+        if not resource_ok:
+            failures.append(
+                (
+                    "RESOURCE_UNAVAILABLE",
+                    (
+                        "The host cannot guarantee the selected CPU, RAM, and "
+                        "storage package right now."
+                    ),
+                    {"rule": rule, "checks": rule_checks},
+                )
+            )
+            continue
+
+        details = {
+            "qualification_id": rule["id"],
+            "qualification_state": rule["qualification_state"],
+            "host_id": host["host_id"],
+            "gpu_model": model,
+            "gpu_count": gpu_count,
+            "driver_min": rule["driver_min"],
+            "driver_max_exclusive": rule["driver_max_exclusive"],
+            "cuda_version": rule["cuda_version"],
+            "template_version": rule["template_version"],
+            "image_digest": expected_digest,
+            "allow_shared_pcie": bool(rule.get("allow_shared_pcie")),
+            "allow_shared_iommu": bool(rule.get("allow_shared_iommu")),
+            "validated_at": rule.get("validated_at"),
+            "updated_at": rule.get("updated_at"),
+            "evidence": rule.get("evidence") or {},
+            "shared_topology": [
+                {"kind": kind, "value": value}
+                for kind, value in sorted(selected_topologies)
+            ],
+        }
+        return TemplateQualificationDecision(
+            True,
+            "QUALIFIED",
+            "Template is compatible with this exact host, GPU family, and count.",
+            selected_gpu_uuids=selected_uuids,
+            qualification_id=str(rule["id"]),
+            details=details,
+            checks=tuple(rule_checks),
+        )
+
+    first = failures[0] if failures else (
+        "TEMPLATE_NOT_QUALIFIED_ON_OFFER",
+        "This template has not been qualified for the selected configuration.",
+        {"checks": checks},
+    )
+    return TemplateQualificationDecision(
+        False,
+        first[0],
+        first[1],
+        checks=tuple(first[2].get("checks") or checks),
+        details={"rule": first[2].get("rule")} if first[2].get("rule") else {},
+    )

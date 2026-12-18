@@ -2573,6 +2573,15 @@ td small {
   gap: 9px;
 }
 
+.template-options-disabled {
+  margin-top: 10px;
+}
+
+.template-options-disabled .template-option {
+  cursor: not-allowed;
+  opacity: 0.68;
+}
+
 .template-option {
   grid-template-columns: auto 1fr auto;
 }

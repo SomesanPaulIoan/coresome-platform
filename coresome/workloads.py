@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import base64
 import concurrent.futures
 import hashlib
 import json
@@ -23,6 +24,7 @@ from .network_policy import (
 )
 from .state import AgentState
 from .storage import LocalEncryptedStorage, StorageError
+from .template_qualification import version_in_range
 
 
 class WorkloadError(RuntimeError):
@@ -32,6 +34,23 @@ class WorkloadError(RuntimeError):
 ENTRYPOINT = """#!/bin/sh
 set -eu
 mkdir -p /run/sshd
+mkdir -p \\
+  /workspace/.cache/pip \\
+  /workspace/.cache/huggingface \\
+  /workspace/.cache/torch \\
+  /workspace/.cache/torch_extensions \\
+  /workspace/.cache/triton \\
+  /workspace/.cache/torchinductor \\
+  /workspace/.cache/cuda \\
+  /workspace/.cache/vllm \\
+  /workspace/.cache/flashinfer \\
+  /workspace/.config/jupyter \\
+  /workspace/.config/matplotlib \\
+  /workspace/.local/share/jupyter \\
+  /workspace/.runtime/jupyter \\
+  /workspace/.tmp \\
+  /workspace/projects \\
+  /workspace/notebooks
 chmod 0755 /run/sshd
 export LD_PRELOAD=/run/coresome/sshd-audit-compat.so
 exec /usr/sbin/sshd -D -e \\
@@ -73,11 +92,21 @@ SIGNED_IMAGE_RE = re.compile(
 CONTAINER_CACHE_ENV = {
     "XDG_CONFIG_HOME": "/workspace/.config",
     "XDG_CACHE_HOME": "/workspace/.cache",
+    "XDG_DATA_HOME": "/workspace/.local/share",
     "HF_HOME": "/workspace/.cache/huggingface",
+    "PIP_CACHE_DIR": "/workspace/.cache/pip",
+    "TORCH_HOME": "/workspace/.cache/torch",
+    "TORCH_EXTENSIONS_DIR": "/workspace/.cache/torch_extensions",
+    "CUDA_CACHE_PATH": "/workspace/.cache/cuda",
     "VLLM_CACHE_ROOT": "/workspace/.cache/vllm",
     "FLASHINFER_WORKSPACE_DIR": "/workspace/.cache/flashinfer",
     "TRITON_CACHE_DIR": "/workspace/.cache/triton",
     "TORCHINDUCTOR_CACHE_DIR": "/workspace/.cache/torchinductor",
+    "JUPYTER_CONFIG_DIR": "/workspace/.config/jupyter",
+    "JUPYTER_DATA_DIR": "/workspace/.local/share/jupyter",
+    "JUPYTER_RUNTIME_DIR": "/workspace/.runtime/jupyter",
+    "MPLCONFIGDIR": "/workspace/.config/matplotlib",
+    "TMPDIR": "/workspace/.tmp",
     "VLLM_NO_USAGE_STATS": "1",
 }
 CONTAINER_CAPABILITIES = (
@@ -301,6 +330,57 @@ class InstancesManager:
             timeout=15,
         ).stdout.strip()
         return float(output)
+
+    def _validate_template_qualification(
+        self,
+        contract: dict[str, Any] | None,
+        gpu_uuids: list[str],
+        image_id: str,
+    ) -> None:
+        """Recheck the scheduler's accepted qualification on real host state."""
+        if not contract:
+            return
+        expected_digest = contract.get("image_digest")
+        if expected_digest and image_id != expected_digest:
+            raise WorkloadError(
+                "resolved image ID differs from the qualified immutable digest"
+            )
+        if int(contract.get("gpu_count") or 0) != len(gpu_uuids):
+            raise WorkloadError(
+                "qualified GPU count differs from the allocated GPU set"
+            )
+        expected_model = str(contract.get("gpu_model") or "")
+        for gpu_uuid in gpu_uuids:
+            details = self._cmd(
+                [
+                    "nvidia-smi",
+                    "-i",
+                    gpu_uuid,
+                    "--query-gpu=name,driver_version",
+                    "--format=csv,noheader,nounits",
+                ],
+                timeout=15,
+            ).stdout.strip()
+            try:
+                model, driver = [
+                    item.strip() for item in details.split(",", 1)
+                ]
+            except ValueError as error:
+                raise WorkloadError(
+                    "could not read model and driver for an allocated GPU"
+                ) from error
+            if model != expected_model:
+                raise WorkloadError(
+                    "allocated GPU model differs from the qualified template scope"
+                )
+            if not version_in_range(
+                driver,
+                contract.get("driver_min"),
+                contract.get("driver_max_exclusive"),
+            ):
+                raise WorkloadError(
+                    "allocated GPU driver is outside the qualified template range"
+                )
 
     @_serialized_lifecycle
     def prepare_gpus(self, payload: dict[str, Any]) -> dict[str, Any]:
@@ -564,7 +644,7 @@ class InstancesManager:
         ssh_public_key: str,
         env: dict[str, str],
         instance_id: str,
-    ) -> None:
+    ) -> str:
         runtime = Path(paths["runtime_dir"])
         runtime.mkdir(mode=0o700, exist_ok=True, parents=False)
         authorized = runtime / "authorized_keys"
@@ -618,6 +698,25 @@ class InstancesManager:
         ]
         environment.write_text("\n".join(lines) + "\n", encoding="utf-8")
         os.chmod(environment, 0o600)
+        return self._ssh_host_key_fingerprint(runtime)
+
+    @staticmethod
+    def _ssh_host_key_fingerprint(runtime: Path) -> str:
+        public_key = runtime / "ssh_host_ed25519_key.pub"
+        try:
+            parts = public_key.read_text(encoding="utf-8").strip().split()
+        except OSError as error:
+            raise WorkloadError("SSH host public key is unavailable") from error
+        if len(parts) < 2 or parts[0] != "ssh-ed25519":
+            raise WorkloadError("SSH host public key has an unexpected format")
+        try:
+            raw = base64.b64decode(parts[1], validate=True)
+        except ValueError as error:
+            raise WorkloadError("SSH host public key is malformed") from error
+        digest = base64.b64encode(hashlib.sha256(raw).digest()).decode(
+            "ascii"
+        ).rstrip("=")
+        return "SHA256:" + digest
 
     def _container_environment(
         self,
@@ -1175,10 +1274,19 @@ class InstancesManager:
                 except WorkloadError:
                     ssh_session = None
                 if ssh_session is not None:
+                    runtime_dir = str(
+                        (provision_spec.get("paths") or {}).get("runtime_dir")
+                        or ""
+                    )
                     return {
                         "ready_at": utc_now(),
                         "ssh_host": self.tailscale_ip,
                         "ssh_port": port,
+                        "ssh_host_key_fingerprint": (
+                            self._ssh_host_key_fingerprint(
+                                Path(runtime_dir)
+                            )
+                        ),
                         "container_name": container_name,
                         "container_id": existing_container.stdout.split()[0],
                         "image_cached": True,
@@ -1223,6 +1331,10 @@ class InstancesManager:
         ).stdout.strip()
         if not IMAGE_ID_RE.fullmatch(image_id):
             raise WorkloadError("cached image did not resolve to a SHA-256 ID")
+        template_qualification = payload.get("template_qualification") or {}
+        self._validate_template_qualification(
+            template_qualification, gpu_uuids, image_id
+        )
         image_time = time.monotonic() - image_started
 
         paths = record.get("paths") or self.storage.paths(
@@ -1242,6 +1354,7 @@ class InstancesManager:
             "image": payload["image"],
             "image_id": image_id,
             "image_verification": image_verification,
+            "template_qualification": template_qualification,
             "security_profile_version": CONTAINER_SECURITY_PROFILE,
             "runtime_ssh_profile_version": CONTAINER_SECURITY_PROFILE,
             "gpu_uuids": gpu_uuids,
@@ -1283,7 +1396,7 @@ class InstancesManager:
         record["paths"] = paths
         record["provision_spec"]["paths"] = paths
         self.state.put_allocation(allocation_id, record)
-        self._prepare_runtime(
+        ssh_host_key_fingerprint = self._prepare_runtime(
             paths,
             payload["ssh_public_key"],
             payload.get("env") or {},
@@ -1326,6 +1439,7 @@ class InstancesManager:
             "ready_at": ready_at,
             "ssh_host": self.tailscale_ip,
             "ssh_port": port,
+            "ssh_host_key_fingerprint": ssh_host_key_fingerprint,
             "container_name": container_name,
             "container_id": container_id,
             "image_cached": cached,
@@ -1405,7 +1519,7 @@ class InstancesManager:
         paths = record.get("paths") or provision_spec.get("paths") or {}
         if not paths.get("runtime_dir") or not provision_spec.get("ssh_public_key"):
             raise WorkloadError("instance runtime metadata is incomplete")
-        self._prepare_runtime(
+        ssh_host_key_fingerprint = self._prepare_runtime(
             paths,
             provision_spec["ssh_public_key"],
             provision_spec.get("env") or {},
@@ -1428,6 +1542,13 @@ class InstancesManager:
         visible = self._verify_container_gpus(
             container, record["gpu_uuids"]
         )
+        inspect = self._inspect_container(container)
+        if inspect:
+            self._validate_template_qualification(
+                provision_spec.get("template_qualification"),
+                list(record["gpu_uuids"]),
+                str(inspect.get("Image") or ""),
+            )
         port = int(record["ssh_port"])
         ssh_ready = self._wait_ssh(port)
         ssh_session = self._verify_ssh_session(
@@ -1443,6 +1564,7 @@ class InstancesManager:
             "started_at": utc_now(),
             "ssh_host": self.tailscale_ip,
             "ssh_port": port,
+            "ssh_host_key_fingerprint": ssh_host_key_fingerprint,
             "rate_limit": rate_policy,
             "latencies_s": {
                 "start_total": time.monotonic() - started,

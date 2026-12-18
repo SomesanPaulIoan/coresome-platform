@@ -227,6 +227,12 @@ class LocalEncryptedStorage:
         if instance_dir.exists():
             if instance_dir.parent != self.root:
                 raise StorageError("refusing unexpected storage directory removal")
+            host_key = instance_dir / "runtime" / "ssh_host_ed25519_key"
+            if host_key.exists() and not host_key.is_symlink():
+                self._command(
+                    ["shred", "-u", "-z", str(host_key)],
+                    timeout=30,
+                )
             shutil.rmtree(instance_dir)
 
     def usage_bytes(self, attachment: dict[str, Any]) -> int:

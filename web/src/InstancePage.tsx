@@ -165,6 +165,13 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
   ].includes(status);
   const points = metrics.data?.metrics ?? [];
   const latest = metrics.data?.latest;
+  const telemetrySampledAt = metrics.data?.sampled_at
+    ? new Date(metrics.data.sampled_at).getTime()
+    : null;
+  const telemetryFresh =
+    telemetrySampledAt !== null &&
+    Date.now() - telemetrySampledAt <=
+      Math.max(60_000, (metrics.data?.refresh_after_s ?? 15) * 4 * 1000);
   const runtimeSeconds =
     running && instance.ready_at
       ? Math.max(0, (Date.now() - new Date(instance.ready_at).getTime()) / 1000)
@@ -356,12 +363,36 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
                     onCopy={setCopied}
                     copied={copied}
                   />
+                  <Notice tone="info" title="Verify the SSH host identity">
+                    <p>
+                      Authoritative {instance.ssh.host_key_algorithm} host key
+                      fingerprint:
+                    </p>
+                    <ConnectionRow
+                      label="Host key fingerprint"
+                      value={
+                        instance.ssh.host_key_fingerprint ??
+                        "Fingerprint is still being confirmed by the host agent."
+                      }
+                      onCopy={setCopied}
+                      copied={copied}
+                    />
+                    <small>{instance.ssh.host_key_verification}</small>
+                  </Notice>
                 </Card>
               )}
               <Card className="configuration-card">
                 <h2>Configuration</h2>
                 <dl className="detail-grid">
-                  <div><dt>Template</dt><dd>{instance.template_id}</dd></div>
+                  <div>
+                    <dt>Template</dt>
+                    <dd>
+                      {instance.template_id}
+                      {instance.template_version
+                        ? ` · ${instance.template_version}`
+                        : ""}
+                    </dd>
+                  </div>
                   <div><dt>Location</dt><dd>{instance.location}</dd></div>
                   <div><dt>Storage</dt><dd>{instance.resources.storage_type}</dd></div>
                   <div><dt>Created</dt><dd>{formatDate(instance.created_at)}</dd></div>
@@ -375,10 +406,25 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
                 <div className="card-heading">
                   <div>
                     <h2>Live snapshot</h2>
-                    <p>Refreshes every {metrics.data?.refresh_after_s ?? 15}s.</p>
+                    <p>
+                      Refreshes every {metrics.data?.refresh_after_s ?? 15}s ·
+                      sampled {formatDate(metrics.data?.sampled_at ?? null)}
+                    </p>
                   </div>
-                  <Badge tone={running ? "green" : "neutral"}>
-                    {running ? "LIVE" : status}
+                  <Badge
+                    tone={
+                      running && telemetryFresh
+                        ? "green"
+                        : running
+                          ? "amber"
+                          : "neutral"
+                    }
+                  >
+                    {running
+                      ? telemetryFresh
+                        ? "LIVE"
+                        : "STALE"
+                      : status}
                   </Badge>
                 </div>
                 {metrics.loading && !metrics.data && <LoadingBlock />}
@@ -391,13 +437,21 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
                       {metrics.data.gpu.map((gpu, index) => (
                         <div key={index} className="live-gpu">
                           <span>GPU {index + 1}</span>
-                          <strong>{gpu.utilization_percent ?? "—"}%</strong>
-                          <small>utilization</small>
+                          <strong>
+                            {gpu.utilization_percent === null
+                              ? "Unavailable"
+                              : `${gpu.utilization_percent.toFixed(1)}%`}
+                          </strong>
+                          <small>
+                            {gpu.utilization_status === "unreliable"
+                              ? "driver reading rejected"
+                              : "utilization"}
+                          </small>
                           <div>
                             <span>{gpu.temperature_c ?? "—"}°C</span>
                             <span>{gpu.power_draw_w?.toFixed(0) ?? "—"} W</span>
                             <span>
-                              {gpu.vram_used_mb
+                              {gpu.vram_used_mb !== null
                                 ? `${(gpu.vram_used_mb / 1024).toFixed(1)} / ${(gpu.vram_total_mb / 1024).toFixed(1)} GB`
                                 : "VRAM pending"}
                             </span>
@@ -406,11 +460,38 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
                       ))}
                     </div>
                     <dl className="live-resource-list">
-                      <div><dt><Cpu size={15} /> CPU</dt><dd>{latest?.cpu_percent?.toFixed(1) ?? "—"}%</dd></div>
-                      <div><dt><MemoryStick size={15} /> RAM</dt><dd>{latest?.memory_mb?.toFixed(0) ?? "—"} MiB</dd></div>
-                      <div><dt><HardDrive size={15} /> SSD</dt><dd>{formatBytes(latest?.storage_used_bytes)}</dd></div>
+                      <div>
+                        <dt><Cpu size={15} /> CPU</dt>
+                        <dd>
+                          {latest?.cpu_percent?.toFixed(1) ?? "—"}% of{" "}
+                          {latest?.cpu_vcpus_entitled ?? instance.resources.vcpus} vCPU
+                        </dd>
+                      </div>
+                      <div>
+                        <dt><MemoryStick size={15} /> RAM</dt>
+                        <dd>
+                          {latest?.memory_mb?.toFixed(0) ?? "—"} /{" "}
+                          {latest
+                            ? Math.round(latest.memory_limit_mb / 1024)
+                            : Math.round(instance.resources.memory_mb / 1024)}{" "}
+                          GiB
+                        </dd>
+                      </div>
+                      <div>
+                        <dt><HardDrive size={15} /> SSD</dt>
+                        <dd>
+                          {formatBytes(latest?.storage_used_bytes)} /{" "}
+                          {formatBytes(
+                            latest?.storage_limit_bytes ??
+                              instance.resources.storage_gb * 1024 ** 3
+                          )}
+                        </dd>
+                      </div>
                       <div><dt><Wifi size={15} /> Network</dt><dd>↓ {latest?.download_mbps ?? "—"} Mb/s · ↑ {latest?.upload_mbps ?? "—"} Mb/s</dd></div>
                     </dl>
+                    {latest?.network_rate_reason && (
+                      <small>{latest.network_rate_reason}</small>
+                    )}
                   </>
                 )}
               </Card>
@@ -472,7 +553,7 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
                   <Card>
                     <SimpleLineChart
                       values={points.map((point) => point.cpu_percent ?? 0)}
-                      label="CPU utilization"
+                      label="CPU utilization (% of vCPU entitlement)"
                       suffix="%"
                     />
                   </Card>
@@ -513,11 +594,44 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
                         </Badge>
                       </div>
                       <div className="gpu-metrics-grid">
-                        <div><span>Utilization</span><strong>{gpu.utilization_percent ?? "—"}%</strong></div>
-                        <div><span>VRAM used</span><strong>{gpu.vram_used_mb ? `${gpu.vram_used_mb} MiB` : "—"}</strong></div>
+                        <div>
+                          <span>Utilization</span>
+                          <strong>
+                            {gpu.utilization_percent === null
+                              ? "Unavailable"
+                              : `${gpu.utilization_percent.toFixed(1)}%`}
+                          </strong>
+                        </div>
+                        <div>
+                          <span>VRAM used</span>
+                          <strong>
+                            {gpu.vram_used_mb !== null
+                              ? `${gpu.vram_used_mb} / ${gpu.vram_total_mb} MiB`
+                              : "—"}
+                          </strong>
+                        </div>
                         <div><span>Temperature</span><strong>{gpu.temperature_c ?? "—"}°C</strong></div>
                         <div><span>Power</span><strong>{gpu.power_draw_w?.toFixed(0) ?? "—"} W</strong></div>
                       </div>
+                      {gpu.utilization_status === "unreliable" && (
+                        <Notice tone="warning" title="GPU utilization unavailable">
+                          {gpu.utilization_reason}. The driver reported{" "}
+                          {gpu.utilization_reported_percent?.toFixed(1) ?? "—"}%,
+                          but that value is not shown as live load.
+                        </Notice>
+                      )}
+                      <small>
+                        Sampled {formatDate(gpu.collected_at)}
+                        {gpu.age_seconds !== null
+                          ? ` · ${gpu.age_seconds.toFixed(0)}s ago`
+                          : ""}
+                        {gpu.performance_state
+                          ? ` · ${gpu.performance_state}`
+                          : ""}
+                        {gpu.compute_process_count !== null
+                          ? ` · ${gpu.compute_process_count} compute process${gpu.compute_process_count === 1 ? "" : "es"}`
+                          : ""}
+                      </small>
                     </Card>
                   ))}
                 </div>

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -37,14 +37,13 @@ import type {
   OffersResponse,
   PricingQuote,
   SshKey,
-  Template,
+  TemplateCatalogResponse,
   User
 } from "./types";
 
 export function DeployPage({ user }: { user: User }) {
   const { query, navigate } = useRouter();
   const offers = useApi<OffersResponse>("/api/v1/public/offers");
-  const templates = useApi<{ templates: Template[] }>("/api/v1/public/templates");
   const keys = useApi<{ ssh_keys: SshKey[] }>("/api/v1/account/ssh-keys");
   const [step, setStep] = useState(1);
   const [offerId, setOfferId] = useState(query.get("offer") ?? "");
@@ -66,10 +65,18 @@ export function DeployPage({ user }: { user: User }) {
     useState<PricingQuote | null>(null);
   const [priceChangedFrom, setPriceChangedFrom] = useState<number | null>(null);
   const [priceConfirmed, setPriceConfirmed] = useState(false);
+  const templates = useApi<TemplateCatalogResponse>(
+    offerId
+      ? `/api/v1/public/templates?offer_id=${encodeURIComponent(offerId)}&gpu_count=${gpuCount}`
+      : null
+  );
   const selectedOffer = offers.data?.offers.find((offer) => offer.id === offerId);
   const selectedTemplate = templates.data?.templates.find(
     (template) => template.id === templateId
   );
+  const templateCatalogMatches =
+    templates.data?.offer_id === offerId &&
+    templates.data?.gpu_count === gpuCount;
   const constraintPath =
     offerId && templateId && gpuCount
       ? `/api/v1/public/configuration?offer_id=${encodeURIComponent(offerId)}&template_id=${encodeURIComponent(templateId)}&gpu_count=${gpuCount}`
@@ -106,12 +113,14 @@ export function DeployPage({ user }: { user: User }) {
   }, [offerId]);
 
   useEffect(() => {
-    setTemplateId("");
-  }, [gpuCount]);
-
-  useEffect(() => {
     if (!constraints.data) return;
-    setStorageGb(constraints.data.suggested.storage_gb);
+    setStorageGb((current) => {
+      const minimum = constraints.data!.limits.min_storage_gb;
+      const maximum = constraints.data!.limits.max_storage_gb;
+      return current >= minimum && current <= maximum
+        ? current
+        : minimum;
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     constraints.data?.offer_id,
@@ -139,27 +148,24 @@ export function DeployPage({ user }: { user: User }) {
     return () => window.clearTimeout(timer);
   }, [gpuCount, storageGb]);
 
-  const compatibleTemplates = useMemo(
-    () =>
-      templates.data?.templates.filter(
-        (template) =>
-          template.available_for_internal_testing &&
-          template.min_gpu_count <= gpuCount &&
-          template.max_gpu_count >= gpuCount &&
-          (!selectedOffer ||
-            template.qualified_models.includes(selectedOffer.model))
-      ) ?? [],
-    [templates.data, gpuCount, selectedOffer]
-  );
-
   useEffect(() => {
-    if (
-      templateId &&
-      !compatibleTemplates.some((template) => template.id === templateId)
-    ) {
+    if (!templateCatalogMatches) return;
+    const selected = templates.data?.templates.find(
+      (template) => template.id === templateId
+    );
+    if (templateId && (!selected || !selected.compatible)) {
       setTemplateId("");
     }
-  }, [compatibleTemplates, templateId]);
+  }, [templateCatalogMatches, templates.data, templateId]);
+
+  const availableTemplates =
+    templateCatalogMatches
+      ? templates.data?.templates.filter((template) => template.compatible) ?? []
+      : [];
+  const unavailableTemplates =
+    templateCatalogMatches
+      ? templates.data?.templates.filter((template) => !template.compatible) ?? []
+      : [];
 
   function parseEnv(): Record<string, string> {
     const result: Record<string, string> = {};
@@ -181,7 +187,7 @@ export function DeployPage({ user }: { user: User }) {
   }
 
   async function deploy() {
-    if (!selectedOffer || !selectedTemplate || !sshKeyId) {
+    if (!selectedOffer || !selectedTemplate?.compatible || !sshKeyId) {
       setError("Complete the offer, template, and SSH key selections first.");
       return;
     }
@@ -313,13 +319,12 @@ export function DeployPage({ user }: { user: User }) {
             {limitNotice}
           </Notice>
         )}
-        {(offers.loading || templates.loading) && <LoadingBlock />}
-        {(offers.error || templates.error) && (
+        {offers.loading && <LoadingBlock />}
+        {offers.error && (
           <ErrorState
-            message={offers.error?.message ?? templates.error?.message ?? ""}
+            message={offers.error.message}
             retry={() => {
               offers.reload();
-              templates.reload();
             }}
           />
         )}
@@ -397,7 +402,14 @@ export function DeployPage({ user }: { user: User }) {
                     </div>
                   </div>
                   <div className="template-options">
-                    {compatibleTemplates.map((template) => (
+                    {templates.loading && <LoadingBlock />}
+                    {templates.error && (
+                      <ErrorState
+                        message={templates.error.message}
+                        retry={templates.reload}
+                      />
+                    )}
+                    {availableTemplates.map((template) => (
                       <button
                         key={template.id}
                         type="button"
@@ -409,14 +421,40 @@ export function DeployPage({ user }: { user: User }) {
                           <strong>{template.name}</strong>
                           <small>{template.description}</small>
                         </span>
-                        <Badge tone="green">Qualified internally</Badge>
+                        <Badge tone="green">
+                          Qualified · v{template.template_version}
+                        </Badge>
                       </button>
                     ))}
                   </div>
-                  {compatibleTemplates.length === 0 && (
+                  {!templates.loading &&
+                    !templates.error &&
+                    availableTemplates.length === 0 && (
                     <Notice tone="warning">
                       No template is qualified for this offer and GPU count.
                     </Notice>
+                  )}
+                  {unavailableTemplates.length > 0 && (
+                    <div className="template-options template-options-disabled">
+                      {unavailableTemplates.map((template) => (
+                        <button
+                          key={template.id}
+                          type="button"
+                          className="template-option"
+                          disabled
+                          title={template.disabled_reason}
+                        >
+                          <span className="icon-tile">
+                            <ShieldCheck size={19} />
+                          </span>
+                          <span>
+                            <strong>{template.name}</strong>
+                            <small>{template.disabled_reason}</small>
+                          </span>
+                          <Badge tone="amber">Unavailable</Badge>
+                        </button>
+                      ))}
+                    </div>
                   )}
                   {selectedTemplate && (
                     <Notice tone="info" title="Qualification scope">
@@ -656,6 +694,8 @@ export function DeployPage({ user }: { user: User }) {
                     <PriceCalculator
                       quote={activeQuote}
                       loading={liveQuote.loading && !activeQuote}
+                      error={liveQuote.error}
+                      onRetry={liveQuote.reload}
                     />
                     <p className="summary-note">
                       <ShieldCheck size={15} /> Pricing and resource limits are
@@ -683,15 +723,37 @@ export function DeployPage({ user }: { user: User }) {
 
 function PriceCalculator({
   quote,
-  loading
+  loading,
+  error,
+  onRetry
 }: {
   quote: PricingQuote | null;
   loading: boolean;
+  error: ApiError | null;
+  onRetry: () => void;
 }) {
-  if (loading || !quote) {
+  if (error && !quote) {
+    return (
+      <div className="pricing-calculator pricing-calculator-loading" role="alert">
+        <p>Pricing or template qualification is unavailable.</p>
+        <small>{error.message}</small>
+        <Button variant="secondary" onClick={onRetry}>
+          Refresh quote
+        </Button>
+      </div>
+    );
+  }
+  if (loading) {
     return (
       <div className="pricing-calculator pricing-calculator-loading">
         <p>Updating the authoritative price quote…</p>
+      </div>
+    );
+  }
+  if (!quote) {
+    return (
+      <div className="pricing-calculator pricing-calculator-loading">
+        <p>Select a compatible template to calculate the authoritative quote.</p>
       </div>
     );
   }

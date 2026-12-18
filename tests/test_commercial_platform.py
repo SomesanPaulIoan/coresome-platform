@@ -52,9 +52,19 @@ class FakeInfra:
                     "alias": str(index),
                     "pci_bus_id": f"0000:0{index}:00.0",
                     "model": MODEL,
+                    "driver_version": "580.178.04",
                     "vram_mb": 24564,
                     "vram_used_mb": 512 if index == 1 else 1,
                     "gpu_utilization_percent": 37 if index == 1 else 0,
+                    "gpu_utilization_reported_percent": 37
+                    if index == 1
+                    else 0,
+                    "gpu_utilization_quality": "measured",
+                    "gpu_utilization_reason": None,
+                    "gpu_performance_state": "P2" if index == 1 else "P8",
+                    "gpu_compute_process_count": 1 if index == 1 else 0,
+                    "telemetry_collected_at": "2026-12-18T00:00:00Z",
+                    "last_seen": "2026-12-18T00:00:00Z",
                     "state": "RENTED" if index == 1 else "MINING",
                     "commercial_qualified": index != 5,
                     "qualification_reason": (
@@ -278,6 +288,7 @@ class FakeInfra:
             "port": 22001,
             "user": "root",
             "command": "ssh -p 22001 -i <private-key-file> root@100.106.202.56",
+            "host_key_fingerprint": "SHA256:test-host-fingerprint",
         }
         instance["billable_gpu_seconds"] = gpu_seconds
         started = time.time() - gpu_seconds / max(1, instance["gpu_count"])
@@ -429,6 +440,72 @@ class CommercialPlatformTests(unittest.TestCase):
         self.assertNotIn("host_id", json.dumps(offer))
         self.assertNotIn("GPU-fake", json.dumps(offer))
 
+    def test_template_catalog_uses_exact_host_model_count_and_driver_scope(self) -> None:
+        offer = self._offer()
+        catalog = self.f.service.public_templates(
+            self.f.customer_auth,
+            offer_id=offer["id"],
+            gpu_count=1,
+        )
+        templates = {item["id"]: item for item in catalog["templates"]}
+        self.assertTrue(templates["pytorch-cuda"]["compatible"])
+        self.assertTrue(templates["pytorch-cuda"]["deployable_for_current_account"])
+        self.assertTrue(
+            next(
+                check
+                for check in templates["pytorch-cuda"]["qualification_checks"]
+                if check["code"] == "host_resources"
+            )["passed"]
+        )
+        self.assertNotIn("GPU-fake", json.dumps(catalog))
+
+        two_gpu = self.f.service.public_templates(
+            self.f.customer_auth,
+            offer_id=offer["id"],
+            gpu_count=2,
+        )
+        two_templates = {item["id"]: item for item in two_gpu["templates"]}
+        self.assertFalse(two_templates["jupyterlab"]["compatible"])
+        self.assertEqual(
+            two_templates["jupyterlab"]["disabled_reason"],
+            "This template has not been qualified on this exact host, GPU family, and GPU count.",
+        )
+
+        for gpu in self.f.infra.overview_data["gpus"]:
+            gpu["model"] = "NVIDIA GeForce RTX 5080"
+        offers = self.f.service.public_offers()["offers"]
+        rig2_5080 = next(
+            item
+            for item in offers
+            if item["model"] == "NVIDIA GeForce RTX 5080"
+        )
+        exact_offer = self.f.service.public_templates(
+            self.f.customer_auth,
+            offer_id=rig2_5080["id"],
+            gpu_count=1,
+        )
+        exact = {item["id"]: item for item in exact_offer["templates"]}
+        self.assertFalse(exact["pytorch-cuda"]["compatible"])
+        self.assertEqual(
+            exact["pytorch-cuda"]["disabled_reason"],
+            "This template has not been qualified on this exact host, GPU family, and GPU count.",
+        )
+
+        for gpu in self.f.infra.overview_data["gpus"]:
+            gpu["model"] = MODEL
+            gpu["driver_version"] = "570.0.0"
+        driver_catalog = self.f.service.public_templates(
+            self.f.customer_auth,
+            offer_id=offer["id"],
+            gpu_count=1,
+        )
+        driver_templates = {item["id"]: item for item in driver_catalog["templates"]}
+        self.assertFalse(driver_templates["pytorch-cuda"]["compatible"])
+        self.assertIn(
+            "outside the qualified range",
+            driver_templates["pytorch-cuda"]["disabled_reason"],
+        )
+
     def test_invite_registration_stays_pending_until_operator_approval(self) -> None:
         invite = self.f.service.admin_create_invite(
             self.f.admin_auth,
@@ -489,6 +566,10 @@ class CommercialPlatformTests(unittest.TestCase):
             call for call in self.f.infra.calls if call[0] == "create"
         ]
         self.assertEqual(len(create_calls), 1)
+        self.assertEqual(
+            create_calls[0][1]["template_qualification"]["qualification_id"],
+            "qual-pytorch-rig2-4090",
+        )
         self.assertTrue(
             create_calls[0][1]["owner"].startswith("customer:")
         )
@@ -546,6 +627,14 @@ class CommercialPlatformTests(unittest.TestCase):
         )
         self.assertEqual(detail["status"], "READY")
         self.assertIsNotNone(detail["ssh"])
+        self.assertEqual(
+            detail["ssh"]["host_key_fingerprint"],
+            "SHA256:test-host-fingerprint",
+        )
+        self.assertIn(
+            "Never disable host-key checking",
+            detail["ssh"]["host_key_verification"],
+        )
         summary = self.f.service.billing_summary(self.f.customer_auth)
         self.assertEqual(len(summary["usage"]), 1)
         compute = next(
@@ -617,7 +706,31 @@ class CommercialPlatformTests(unittest.TestCase):
         self.assertEqual(len(metrics["metrics"]), 2)
         self.assertEqual(metrics["metrics"][-1]["download_mbps"], 0.001)
         self.assertEqual(metrics["metrics"][-1]["upload_mbps"], 0.0)
+        self.assertEqual(metrics["metrics"][-1]["cpu_percent"], 3.125)
+        self.assertEqual(metrics["metrics"][-1]["cpu_raw_percent"], 25)
+        self.assertEqual(metrics["metrics"][-1]["cpu_vcpus_entitled"], 8)
+        self.assertEqual(metrics["metrics"][-1]["memory_limit_mb"], 24576)
+        self.assertEqual(
+            metrics["metrics"][-1]["storage_limit_bytes"], 20 * 1024**3
+        )
         self.assertEqual(metrics["gpu"][0]["utilization_percent"], 0)
+        for gpu in self.f.infra.overview_data["gpus"]:
+            gpu["gpu_utilization_percent"] = None
+            gpu["gpu_utilization_reported_percent"] = 100
+            gpu["gpu_utilization_quality"] = "unreliable"
+            gpu["gpu_utilization_reason"] = (
+                "Driver reported high utilization while all idle indicators matched"
+            )
+        unreliable = self.f.service.instance_metrics(
+            self.f.customer_auth, deployed["id"]
+        )
+        self.assertIsNone(unreliable["gpu"][0]["utilization_percent"])
+        self.assertEqual(
+            unreliable["gpu"][0]["utilization_reported_percent"], 100
+        )
+        self.assertEqual(
+            unreliable["gpu"][0]["utilization_status"], "unreliable"
+        )
         with self.assertRaises(ServiceError) as raised:
             self.f.service.instance_metrics(
                 self.f.other_auth, deployed["id"]
@@ -940,6 +1053,44 @@ class CommercialPlatformTests(unittest.TestCase):
                 storage_gb=39,
             )
         self.assertEqual(raised.exception.code, "INVALID_STORAGE")
+
+    def test_owner_two_rtx_5080_quote_matches_authoritative_policy(self) -> None:
+        from commercial.pricing import quote_snapshot, snapshot_from_pricing_row
+
+        connection = self.f.service._connection()
+        try:
+            pricing = connection.execute(
+                "SELECT * FROM pricing WHERE model = ?",
+                ("NVIDIA GeForce RTX 5080",),
+            ).fetchone()
+            policy = self.f.service._standard_policy(connection)
+            snapshot = snapshot_from_pricing_row(
+                pricing,
+                policy,
+                now=1797580000.0,
+                nominal_vram_mb=16303,
+            )
+        finally:
+            connection.close()
+        quote = quote_snapshot(snapshot, gpu_count=2, storage_gb=100)
+        self.assertEqual(quote["configuration"]["vcpus"], 16)
+        self.assertEqual(quote["configuration"]["memory_gib"], 32)
+        self.assertEqual(quote["configuration"]["included_storage_gib"], 40)
+        self.assertEqual(quote["configuration"]["additional_storage_gib"], 60)
+        self.assertAlmostEqual(
+            quote["totals"]["per_hour_usd"], 0.5425, places=6
+        )
+        self.assertAlmostEqual(
+            quote["totals"]["per_minute_usd"],
+            0.5425 / 60,
+            places=7,
+        )
+        self.assertAlmostEqual(
+            quote["totals"]["per_24h_usd"], 13.02, places=6
+        )
+        self.assertAlmostEqual(
+            quote["totals"]["per_30d_usd"], 390.60, places=6
+        )
 
     def test_price_change_after_quote_requires_explicit_confirmation(self) -> None:
         key = self._add_key(self.f.customer_auth)

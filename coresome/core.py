@@ -800,6 +800,24 @@ class Orchestrator:
             "vram_mb": int(gpu.get("vram_mb") or 0),
             "vram_used_mb": gpu.get("vram_used_mb"),
             "gpu_utilization_percent": gpu.get("gpu_utilization_percent"),
+            "gpu_utilization_reported_percent": gpu.get(
+                "gpu_utilization_reported_percent"
+            ),
+            "gpu_utilization_quality": str(
+                gpu.get("gpu_utilization_quality") or "unknown"
+            ),
+            "gpu_utilization_reason": gpu.get(
+                "gpu_utilization_reason"
+            ),
+            "gpu_memory_utilization_percent": gpu.get(
+                "gpu_memory_utilization_percent"
+            ),
+            "gpu_performance_state": gpu.get("gpu_performance_state"),
+            "gpu_sm_clock_mhz": gpu.get("gpu_sm_clock_mhz"),
+            "gpu_memory_clock_mhz": gpu.get("gpu_memory_clock_mhz"),
+            "gpu_compute_process_count": gpu.get(
+                "gpu_compute_process_count"
+            ),
             "driver_version": gpu.get("driver_version"),
             "mining_enabled": mining_enabled,
             "mining_active": mining_active,
@@ -821,6 +839,7 @@ class Orchestrator:
                 quarantine[gpu_uuid] if is_quarantined else health_detail
             ),
             "last_seen": now,
+            "telemetry_collected_at": now,
             "updated_at": now,
         }
         if existing is None:
@@ -1459,6 +1478,9 @@ class Orchestrator:
                 "env": json.loads(instance["env_json"] or "{}"),
                 "tailscale_ip": network.get("tailscale_ip"),
                 "ssh_port": instance["ssh_port"],
+                "template_qualification": json.loads(
+                    allocation["template_qualification_json"] or "{}"
+                ),
             },
             now=now,
         )
@@ -1548,13 +1570,15 @@ class Orchestrator:
             """
             UPDATE instances SET status = 'READY', status_reason = 'ready',
                 ready_at = ?, ssh_host = ?, ssh_port = ?,
-                container_name = ?, updated_at = ?, error = NULL
+                ssh_host_key_fingerprint = ?, container_name = ?,
+                updated_at = ?, error = NULL
             WHERE id = ?
             """,
             (
                 ready_at,
                 result.get("ssh_host"),
                 result.get("ssh_port") or instance["ssh_port"],
+                result.get("ssh_host_key_fingerprint"),
                 result.get("container_name"),
                 now,
                 instance["id"],
@@ -2012,10 +2036,18 @@ class Orchestrator:
         connection.execute(
             """
             UPDATE instances SET status = 'READY', status_reason = 'running',
-                ready_at = ?, stopped_at = NULL, updated_at = ?, error = NULL
+                ready_at = ?, stopped_at = NULL,
+                ssh_host_key_fingerprint =
+                    COALESCE(?, ssh_host_key_fingerprint),
+                updated_at = ?, error = NULL
             WHERE id = ?
             """,
-            (started_at, now, instance["id"]),
+            (
+                started_at,
+                result.get("ssh_host_key_fingerprint"),
+                now,
+                instance["id"],
+            ),
         )
         updated = connection.execute(
             "SELECT * FROM instances WHERE id = ?", (instance["id"],)
@@ -3032,9 +3064,36 @@ class Orchestrator:
                     "alias": row["alias"],
                     "pci_bus_id": row["pci_bus_id"],
                     "model": row["model"],
+                    "driver_version": row["driver_version"],
                     "vram_mb": row["vram_mb"],
                     "vram_used_mb": row["vram_used_mb"],
                     "gpu_utilization_percent": row["gpu_utilization_percent"],
+                    "gpu_utilization_reported_percent": row[
+                        "gpu_utilization_reported_percent"
+                    ],
+                    "gpu_utilization_quality": row[
+                        "gpu_utilization_quality"
+                    ],
+                    "gpu_utilization_reason": row[
+                        "gpu_utilization_reason"
+                    ],
+                    "gpu_memory_utilization_percent": row[
+                        "gpu_memory_utilization_percent"
+                    ],
+                    "gpu_performance_state": row[
+                        "gpu_performance_state"
+                    ],
+                    "gpu_sm_clock_mhz": row["gpu_sm_clock_mhz"],
+                    "gpu_memory_clock_mhz": row[
+                        "gpu_memory_clock_mhz"
+                    ],
+                    "gpu_compute_process_count": row[
+                        "gpu_compute_process_count"
+                    ],
+                    "telemetry_collected_at": utc_iso(
+                        row["telemetry_collected_at"]
+                    ),
+                    "last_seen": utc_iso(row["last_seen"]),
                     "state": row["state"],
                     "commercial_qualified": bool(row["commercial_qualified"]),
                     "qualification_reason": row["qualification_reason"],

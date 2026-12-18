@@ -22,9 +22,13 @@ GPU_QUERY_FIELDS = ",".join(
         "memory.total",
         "memory.used",
         "utilization.gpu",
+        "utilization.memory",
         "temperature.gpu",
         "power.draw",
         "power.limit",
+        "pstate",
+        "clocks.current.sm",
+        "clocks.current.memory",
         "pcie.link.gen.current",
         "pcie.link.gen.max",
         "pcie.link.width.current",
@@ -112,6 +116,69 @@ def _xids_by_bdf() -> dict[str, list[str]]:
         if match:
             findings.setdefault(match.group("bdf").lower(), []).append(line[-300:])
     return {bdf: lines[-10:] for bdf, lines in findings.items()}
+
+
+def _compute_process_counts() -> dict[str, int]:
+    result = run(
+        [
+            "nvidia-smi",
+            "--query-compute-apps=gpu_uuid",
+            "--format=csv,noheader",
+        ],
+        timeout=15,
+    )
+    if result.returncode != 0:
+        return {}
+    counts: dict[str, int] = {}
+    for line in result.stdout.splitlines():
+        gpu_uuid = line.strip()
+        if gpu_uuid:
+            counts[gpu_uuid] = counts.get(gpu_uuid, 0) + 1
+    return counts
+
+
+def _utilization_quality(
+    *,
+    reported: float | None,
+    vram_used_mb: int | None,
+    power_draw_w: float | None,
+    power_limit_w: float | None,
+    performance_state: str | None,
+    compute_processes: int,
+) -> tuple[float | None, str, str]:
+    """Reject known-idle driver readings that look like false 100% load.
+
+    The raw value remains in diagnostics. We never turn a high reported value
+    into zero; instead an internally inconsistent reading is marked unavailable.
+    """
+    if reported is None:
+        return None, "unavailable", "Driver did not report GPU utilization"
+    idle_power_limit = (
+        max(80.0, power_limit_w * 0.25)
+        if power_limit_w is not None
+        else 80.0
+    )
+    idle_pstate = (
+        performance_state in {"P8", "P12", "P15"}
+        if performance_state
+        else True
+    )
+    idle_evidence = (
+        compute_processes == 0
+        and (vram_used_mb is not None and vram_used_mb <= 128)
+        and (power_draw_w is not None and power_draw_w <= idle_power_limit)
+        and idle_pstate
+    )
+    if reported >= 95.0 and idle_evidence:
+        return (
+            None,
+            "unreliable",
+            (
+                "Driver reported high utilization while compute-process count, "
+                "VRAM use, power, and performance state all indicated idle"
+            ),
+        )
+    return reported, "measured", ""
 
 
 def pcie_topology(bdf: str) -> dict[str, Any]:
@@ -215,7 +282,12 @@ def collect_gpu_inventory() -> list[dict[str, Any]]:
     except (FileNotFoundError, json.JSONDecodeError, OSError):
         pass
     xids = _xids_by_bdf()
-    raw_rows = [row for row in csv.reader(mine_result.stdout.splitlines()) if len(row) == 15]
+    process_counts = _compute_process_counts()
+    raw_rows = [
+        row
+        for row in csv.reader(mine_result.stdout.splitlines())
+        if len(row) == 19
+    ]
     for row in raw_rows:
         parts = row[2].strip().lower().split(":")
         if len(parts) == 3:
@@ -259,7 +331,7 @@ def collect_gpu_inventory() -> list[dict[str, Any]]:
             )
     gpus: list[dict[str, Any]] = []
     for row in raw_rows:
-        if len(row) != 15:
+        if len(row) != 19:
             continue
         (
             index,
@@ -270,9 +342,13 @@ def collect_gpu_inventory() -> list[dict[str, Any]]:
             memory_total,
             memory_used,
             utilization,
+            utilization_memory,
             temperature,
             power_draw,
             power_limit,
+            performance_state,
+            sm_clock_mhz,
+            memory_clock_mhz,
             pcie_gen_current,
             pcie_gen_max,
             pcie_width_current,
@@ -297,6 +373,21 @@ def collect_gpu_inventory() -> list[dict[str, Any]]:
             suffix = f"kernel Xid events={len(xids[bdf_lower])}"
             health_detail = f"{health_detail}; {suffix}".strip("; ")
         mining = mining_status.get(uuid, {})
+        reported_utilization = _float(utilization)
+        vram_used = _int(memory_used)
+        power_draw_value = _float(power_draw)
+        power_limit_value = _float(power_limit)
+        processes = process_counts.get(uuid, 0)
+        effective_utilization, utilization_quality, utilization_reason = (
+            _utilization_quality(
+                reported=reported_utilization,
+                vram_used_mb=vram_used,
+                power_draw_w=power_draw_value,
+                power_limit_w=power_limit_value,
+                performance_state=performance_state.strip() or None,
+                compute_processes=processes,
+            )
+        )
         gpus.append(
             {
                 "index": _int(index),
@@ -306,11 +397,21 @@ def collect_gpu_inventory() -> list[dict[str, Any]]:
                 "model": name,
                 "driver_version": driver_version,
                 "vram_mb": _int(memory_total) or 0,
-                "vram_used_mb": _int(memory_used),
-                "gpu_utilization_percent": _float(utilization),
+                "vram_used_mb": vram_used,
+                "gpu_utilization_percent": effective_utilization,
+                "gpu_utilization_reported_percent": reported_utilization,
+                "gpu_utilization_quality": utilization_quality,
+                "gpu_utilization_reason": utilization_reason,
+                "gpu_memory_utilization_percent": _float(
+                    utilization_memory
+                ),
+                "gpu_performance_state": performance_state.strip() or None,
+                "gpu_sm_clock_mhz": _int(sm_clock_mhz),
+                "gpu_memory_clock_mhz": _int(memory_clock_mhz),
+                "gpu_compute_process_count": processes,
                 "temperature_c": temp,
-                "power_draw_w": _float(power_draw),
-                "power_limit_w": _float(power_limit),
+                "power_draw_w": power_draw_value,
+                "power_limit_w": power_limit_value,
                 "pcie_gen_current": _int(pcie_gen_current),
                 "pcie_gen_max": _int(pcie_gen_max),
                 "pcie_width_current": _int(pcie_width_current),

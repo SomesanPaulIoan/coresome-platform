@@ -10,8 +10,11 @@ export function useApi<T>(
   loading: boolean;
   reload: () => void;
 } {
-  const [data, setData] = useState<T | null>(null);
-  const [error, setError] = useState<ApiError | null>(null);
+  const [result, setResult] = useState<{
+    path: string;
+    data: T | null;
+    error: ApiError | null;
+  } | null>(null);
   const [loading, setLoading] = useState(Boolean(path));
   const [revision, setRevision] = useState(0);
 
@@ -22,18 +25,22 @@ export function useApi<T>(
     }
     let active = true;
     setLoading(true);
-    setError(null);
     api<T>(path)
       .then((value) => {
-        if (active) setData(value);
+        if (active) {
+          setResult({ path, data: value, error: null });
+        }
       })
       .catch((caught: unknown) => {
         if (!active) return;
-        setError(
-          caught instanceof ApiError
-            ? caught
-            : new ApiError(0, "UNKNOWN", "Unexpected application error")
-        );
+        setResult({
+          path,
+          data: null,
+          error:
+            caught instanceof ApiError
+              ? caught
+              : new ApiError(0, "UNKNOWN", "Unexpected application error")
+        });
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -46,5 +53,11 @@ export function useApi<T>(
   }, [path, revision, ...dependencies]);
 
   const reload = useCallback(() => setRevision((value) => value + 1), []);
-  return { data, error, loading, reload };
+  const current = result?.path === path ? result : null;
+  return {
+    data: path ? current?.data ?? null : null,
+    error: path ? current?.error ?? null : null,
+    loading: Boolean(path) && (!current || loading),
+    reload
+  };
 }

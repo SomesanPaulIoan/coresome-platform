@@ -11,6 +11,7 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Any, Iterable
 
+from coresome.common import utc_iso
 from coresome.database import Database
 
 from .infra import InfraClient, InfraError
@@ -24,6 +25,10 @@ from .pricing import (
     quote_snapshot,
     snapshot_from_pricing_row,
     standard_resources,
+)
+from .qualification import (
+    TemplateQualificationDecision,
+    evaluate_template_qualification,
 )
 from .security import (
     ValidationError,
@@ -1405,24 +1410,42 @@ class CommercialService:
         }
 
     def public_templates(
-        self, auth: dict[str, Any] | None = None
+        self,
+        auth: dict[str, Any] | None = None,
+        *,
+        offer_id: str = "",
+        gpu_count: int | None = None,
     ) -> dict[str, Any]:
         overview = self._overview()
         connection = self._connection()
         try:
             with self.database.transaction(connection):
                 self._sync_offer_ids(connection, overview, self._now())
+            offer = (
+                self._offer_record(connection, offer_id) if offer_id else None
+            )
+            policy_row = self._standard_policy(connection)
             rows = connection.execute(
                 "SELECT * FROM templates ORDER BY active DESC, name"
             ).fetchall()
-            offer_rows = connection.execute(
-                "SELECT host_id, model FROM offers"
-            ).fetchall()
+            rules_by_template: dict[str, list[dict[str, Any]]] = defaultdict(list)
+            for rule in connection.execute(
+                "SELECT * FROM template_qualifications WHERE active = 1"
+            ).fetchall():
+                payload = dict(rule)
+                payload["evidence"] = json.loads(
+                    payload.pop("evidence_json") or "{}"
+                )
+                payload["validated_at"] = self._iso(
+                    payload.get("validated_at")
+                )
+                rules_by_template[str(payload["template_id"])].append(payload)
         finally:
             connection.close()
-        models_by_host: dict[str, set[str]] = defaultdict(set)
-        for offer in offer_rows:
-            models_by_host[offer["host_id"]].add(offer["model"])
+        if gpu_count is not None and not (1 <= gpu_count <= 6):
+            raise ServiceError(
+                400, "INVALID_GPU_COUNT", "Choose between one and six GPUs"
+            )
         approved = bool(
             auth
             and (
@@ -1433,15 +1456,40 @@ class CommercialService:
                 )
             )
         )
+        capacity_index = self._standard_capacity_index(
+            overview, policy_row
+        )
         templates = []
         for row in rows:
-            hosts = json.loads(row["qualified_hosts_json"] or "[]")
-            qualified_models = sorted(
-                {
-                    model
-                    for host_id in hosts
-                    for model in models_by_host.get(host_id, set())
-                }
+            template = dict(row)
+            template["active"] = bool(template["active"])
+            template["template_version"] = template.get("template_version")
+            template["cuda_version"] = template.get("cuda_version")
+            template["image_digest"] = template.get("image_digest")
+            template["capabilities"] = json.loads(
+                template.get("capabilities_json") or "[]"
+            )
+            decision: TemplateQualificationDecision | None = None
+            if offer is not None and gpu_count is not None:
+                decision = self._evaluate_template_decision(
+                    connection=None,
+                    overview=overview,
+                    offer=offer,
+                    template=template,
+                    rules=rules_by_template.get(template["id"], []),
+                    gpu_count=gpu_count,
+                    policy_row=policy_row,
+                    capacity_index=capacity_index,
+                )
+            qualified = bool(decision and decision.qualified)
+            disabled_reason = (
+                decision.reason
+                if decision and not decision.qualified
+                else (
+                    ""
+                    if decision
+                    else "Select a GPU offer and quantity to check compatibility."
+                )
             )
             templates.append(
                 {
@@ -1449,19 +1497,55 @@ class CommercialService:
                     "name": row["name"],
                     "description": row["description"],
                     "runtime_profile": row["runtime_profile"],
+                    "template_version": row["template_version"],
+                    "cuda_version": row["cuda_version"],
+                    "catalog_tier": row["catalog_tier"],
+                    "capabilities": template["capabilities"],
                     "qualification": row["qualification"],
                     "qualification_note": row["qualification_note"],
                     "min_gpu_count": row["min_gpu_count"],
                     "max_gpu_count": row["max_gpu_count"],
-                    "qualified_models": qualified_models,
+                    "compatible": qualified,
+                    "disabled_reason": disabled_reason,
+                    "qualification_checks": (
+                        list(decision.checks) if decision else []
+                    ),
+                    "qualification_summary": (
+                        {
+                            "gpu_model": decision.details.get("gpu_model"),
+                            "gpu_count": decision.details.get("gpu_count"),
+                            "driver_range": (
+                                f">={decision.details.get('driver_min')} "
+                                f"<{decision.details.get('driver_max_exclusive')}"
+                                if decision.details.get("driver_min")
+                                else None
+                            ),
+                            "cuda_version": decision.details.get(
+                                "cuda_version"
+                            ),
+                            "template_version": decision.details.get(
+                                "template_version"
+                            ),
+                            "image_digest_qualified": bool(
+                                decision.details.get("image_digest")
+                            ),
+                            "topology": decision.details.get(
+                                "shared_topology", []
+                            ),
+                        }
+                        if decision and decision.qualified
+                        else None
+                    ),
                     "available_for_internal_testing": bool(
                         row["active"]
                         and row["qualification"] == "internal-qualified"
+                        and qualified
                     ),
                     "deployable_for_current_account": bool(
                         approved
                         and row["active"]
                         and row["qualification"] == "internal-qualified"
+                        and qualified
                     ),
                     "commercial_supply_chain_qualified": False,
                     "internal_supply_chain_note": (
@@ -1472,6 +1556,9 @@ class CommercialService:
                 }
             )
         return {
+            "offer_id": offer_id or None,
+            "gpu_count": gpu_count,
+            "generated_at": overview.get("generated_at"),
             "templates": templates,
             "custom_images_enabled": False,
         }
@@ -1486,6 +1573,107 @@ class CommercialService:
         if row is None:
             raise ServiceError(404, "OFFER_NOT_FOUND", "This GPU offer is unavailable")
         return row
+
+    @staticmethod
+    def _template_rules(
+        connection: sqlite3.Connection, template_id: str
+    ) -> list[dict[str, Any]]:
+        rules = []
+        for row in connection.execute(
+            """
+            SELECT * FROM template_qualifications
+            WHERE template_id = ? AND active = 1
+            ORDER BY id
+            """,
+            (template_id,),
+        ).fetchall():
+            rule = dict(row)
+            rule["evidence"] = json.loads(
+                rule.pop("evidence_json") or "{}"
+            )
+            rule["validated_at"] = utc_iso(
+                rule.get("validated_at")
+            )
+            rules.append(rule)
+        return rules
+
+    def _evaluate_template_decision(
+        self,
+        *,
+        connection: sqlite3.Connection | None,
+        overview: dict[str, Any],
+        offer: sqlite3.Row | dict[str, Any],
+        template: sqlite3.Row | dict[str, Any],
+        rules: list[dict[str, Any]] | None,
+        gpu_count: int,
+        policy_row: sqlite3.Row,
+        capacity_index: dict[str, dict[str, Any]] | None = None,
+        vcpus: int | None = None,
+        memory_mb: int | None = None,
+        storage_bytes: int | None = None,
+    ) -> TemplateQualificationDecision:
+        host_id = str(offer["host_id"])
+        model = str(offer["model"])
+        if rules is None:
+            if connection is None:
+                raise ValueError("template rules require a database connection")
+            rules = self._template_rules(connection, str(template["id"]))
+        if capacity_index is None:
+            capacity_index = self._standard_capacity_index(
+                overview, policy_row
+            )
+        capacity = capacity_index.get(host_id) or {}
+        available_rentable = set(
+            capacity.get("available_rentable_gpu_uuids") or []
+        )
+        eligible_gpus = [
+            gpu
+            for gpu in overview.get("gpus", [])
+            if gpu.get("host_id") == host_id
+            and gpu.get("model") == model
+            and gpu.get("uuid") in available_rentable
+        ]
+        host = next(
+            (
+                item
+                for item in overview.get("hosts", [])
+                if item.get("host_id") == host_id
+            ),
+            None,
+        )
+        template_payload = dict(template)
+        template_payload["active"] = bool(template_payload.get("active"))
+        return evaluate_template_qualification(
+            template=template_payload,
+            rules=rules,
+            host=host,
+            eligible_gpus=eligible_gpus,
+            gpu_model=model,
+            gpu_count=gpu_count,
+            capacity=capacity,
+            vcpus=vcpus,
+            memory_mb=memory_mb,
+            storage_bytes=storage_bytes,
+        )
+
+    @staticmethod
+    def _raise_unqualified_template(
+        decision: TemplateQualificationDecision,
+    ) -> None:
+        status = 400 if decision.code == "INVALID_GPU_COUNT" else 409
+        raise ServiceError(
+            status,
+            decision.code,
+            decision.reason,
+            details={
+                "qualification_checks": list(decision.checks),
+                "retryable": decision.code in {
+                    "OFFER_CHANGED",
+                    "RESOURCE_UNAVAILABLE",
+                    "HOST_OFFLINE",
+                },
+            },
+        )
 
     @staticmethod
     def _sha256_host_usage(
@@ -1609,6 +1797,7 @@ class CommercialService:
                 (offer["model"],),
             ).fetchone()
             policy_row = self._standard_policy(connection)
+            rules = self._template_rules(connection, template["id"]) if template else []
         finally:
             connection.close()
         if template is None:
@@ -1616,13 +1805,6 @@ class CommercialService:
                 409,
                 "TEMPLATE_UNAVAILABLE",
                 "This template is not qualified for deployment",
-            )
-        hosts = json.loads(template["qualified_hosts_json"] or "[]")
-        if offer["host_id"] not in hosts:
-            raise ServiceError(
-                409,
-                "TEMPLATE_NOT_QUALIFIED_ON_OFFER",
-                "This template has not been qualified on the selected GPU offer",
             )
         if not (
             int(template["min_gpu_count"])
@@ -1634,28 +1816,21 @@ class CommercialService:
                 "INVALID_GPU_COUNT",
                 "The selected template does not support that GPU count",
             )
+        decision = self._evaluate_template_decision(
+            connection=None,
+            overview=overview,
+            offer=offer,
+            template=template,
+            rules=rules,
+            gpu_count=gpu_count,
+            policy_row=policy_row,
+        )
+        if not decision.qualified:
+            self._raise_unqualified_template(decision)
         capacity = self._standard_capacity_index(
             overview, policy_row
         ).get(offer["host_id"], {})
-        available_rentable = set(
-            capacity.get("available_rentable_gpu_uuids") or []
-        )
-        eligible = [
-            uuid
-            for uuid in self._offer_eligible_gpu_uuids(
-                overview, offer["host_id"], offer["model"]
-            )
-            if uuid in available_rentable
-        ]
-        if len(eligible) < gpu_count:
-            raise ServiceError(
-                409,
-                "OFFER_CHANGED",
-                (
-                    "The selected offer cannot guarantee that many standard "
-                    "GPU resource packages"
-                ),
-            )
+        eligible = list(decision.selected_gpu_uuids)
         limits = self._host_fair_share_limits(
             overview, offer["host_id"], gpu_count, policy_row
         )
@@ -1755,6 +1930,7 @@ class CommercialService:
                 (offer["model"],),
             ).fetchone()
             policy_row = self._standard_policy(connection)
+            rules = self._template_rules(connection, template["id"]) if template else []
         finally:
             connection.close()
         if template is None:
@@ -1762,13 +1938,6 @@ class CommercialService:
                 409,
                 "TEMPLATE_UNAVAILABLE",
                 "This container template is not qualified for deployment",
-            )
-        hosts = json.loads(template["qualified_hosts_json"] or "[]")
-        if offer["host_id"] not in hosts:
-            raise ServiceError(
-                409,
-                "TEMPLATE_NOT_QUALIFIED_ON_OFFER",
-                "This template is not qualified on the selected GPU offer",
             )
         if not (
             int(template["min_gpu_count"])
@@ -1780,6 +1949,18 @@ class CommercialService:
                 "INVALID_GPU_COUNT",
                 "The selected template does not support that GPU count",
             )
+        overview = self._overview()
+        decision = self._evaluate_template_decision(
+            connection=None,
+            overview=overview,
+            offer=offer,
+            template=template,
+            rules=rules,
+            gpu_count=gpu_count,
+            policy_row=policy_row,
+        )
+        if not decision.qualified:
+            self._raise_unqualified_template(decision)
         if pricing_row is None:
             raise ServiceError(
                 503,
@@ -2466,6 +2647,15 @@ class CommercialService:
                 "port": ssh.get("port"),
                 "user": ssh.get("user") or "root",
                 "command": ssh.get("command"),
+                "host_key_fingerprint": ssh.get(
+                    "host_key_fingerprint"
+                ),
+                "host_key_algorithm": "ssh-ed25519",
+                "host_key_verification": (
+                    "On the first connection, compare the SHA256 fingerprint "
+                    "shown by OpenSSH with this authoritative dashboard value "
+                    "before accepting it. Never disable host-key checking."
+                ),
                 "scp_example": (
                     "scp -P "
                     f"{ssh.get('port')} -i <private-key-file> "
@@ -2547,6 +2737,11 @@ class CommercialService:
                 "storage_type": "local encrypted ephemeral SSD",
             },
             "template_id": row["template_id"],
+            "template_version": row["template_version"],
+            "image_digest_qualified": bool(row["image_digest"]),
+            "qualification_id": json.loads(
+                row["qualification_json"] or "{}"
+            ).get("qualification_id"),
             "location": (self.config.get("location_labels") or {}).get(
                 row["host_id"], "EU private cloud"
             ),
@@ -2806,6 +3001,11 @@ class CommercialService:
                     "Pricing is not configured for this GPU",
                 )
             policy_row = self._standard_policy(connection)
+            template_rules = (
+                self._template_rules(connection, template["id"])
+                if template
+                else []
+            )
             pricing = snapshot_from_pricing_row(
                 pricing_row,
                 policy_row,
@@ -2839,13 +3039,6 @@ class CommercialService:
                 "SSH_KEY_REQUIRED",
                 "Select an SSH public key owned by this account",
             )
-        qualified_hosts = json.loads(template["qualified_hosts_json"] or "[]")
-        if offer["host_id"] not in qualified_hosts:
-            raise ServiceError(
-                409,
-                "TEMPLATE_NOT_QUALIFIED_ON_OFFER",
-                "This template is not qualified on the selected GPU offer",
-            )
         if not (
             int(template["min_gpu_count"])
             <= gpu_count
@@ -2856,25 +3049,22 @@ class CommercialService:
                 "INVALID_GPU_COUNT",
                 "The selected template does not support that GPU count",
             )
-        capacity = self._standard_capacity_index(
-            overview, policy_row
-        ).get(offer["host_id"], {})
-        available_rentable = set(
-            capacity.get("available_rentable_gpu_uuids") or []
+        decision = self._evaluate_template_decision(
+            connection=None,
+            overview=overview,
+            offer=offer,
+            template=template,
+            rules=template_rules,
+            gpu_count=gpu_count,
+            policy_row=policy_row,
+            vcpus=int(resources["vcpus"]),
+            memory_mb=int(resources["memory_mb"]),
+            storage_bytes=storage_gb * 1024**3,
         )
-        eligible = [
-            uuid
-            for uuid in self._offer_eligible_gpu_uuids(
-                overview, offer["host_id"], offer["model"]
-            )
-            if uuid in available_rentable
-        ]
-        if len(eligible) < gpu_count:
-            raise ServiceError(
-                409,
-                "OFFER_CHANGED",
-                "Availability changed. Refresh the GPU offer and try again.",
-            )
+        if not decision.qualified:
+            self._raise_unqualified_template(decision)
+        eligible = list(decision.selected_gpu_uuids)
+        qualification_contract = decision.contract(dict(template))
         limits = self._host_fair_share_limits(
             overview, offer["host_id"], gpu_count, policy_row
         )
@@ -2921,6 +3111,51 @@ class CommercialService:
                         "Pricing is not configured for this GPU",
                     )
                 current_policy_row = self._standard_policy(connection)
+                current_template = connection.execute(
+                    "SELECT * FROM templates WHERE id = ?",
+                    (template_id,),
+                ).fetchone()
+                if current_template is None:
+                    raise ServiceError(
+                        409,
+                        "TEMPLATE_UNAVAILABLE",
+                        "This template is no longer available. Refresh and choose again.",
+                    )
+                current_rules = self._template_rules(
+                    connection, current_template["id"]
+                )
+                current_decision = self._evaluate_template_decision(
+                    connection=None,
+                    overview=overview,
+                    offer=offer,
+                    template=current_template,
+                    rules=current_rules,
+                    gpu_count=gpu_count,
+                    policy_row=current_policy_row,
+                    vcpus=int(resources["vcpus"]),
+                    memory_mb=int(resources["memory_mb"]),
+                    storage_bytes=storage_gb * 1024**3,
+                )
+                current_contract = (
+                    current_decision.contract(dict(current_template))
+                    if current_decision.qualified
+                    else None
+                )
+                if (
+                    not current_decision.qualified
+                    or current_contract != qualification_contract
+                ):
+                    if not current_decision.qualified:
+                        self._raise_unqualified_template(current_decision)
+                    raise ServiceError(
+                        409,
+                        "TEMPLATE_CHANGED",
+                        (
+                            "This template or its qualification changed while "
+                            "you were configuring the instance. Review the "
+                            "current template before deploying."
+                        ),
+                    )
                 accepted_snapshot = snapshot_from_pricing_row(
                     current_pricing_row,
                     current_policy_row,
@@ -3002,11 +3237,11 @@ class CommercialService:
                         id, user_id, offer_public_id, host_id, model,
                         template_id, name, gpu_count, vcpus, memory_mb,
                         storage_gb, image, ssh_key_id, status, status_reason,
-                        infra_idempotency_key, pricing_json, created_at,
-                        updated_at
+                        infra_idempotency_key, pricing_json, template_version,
+                        image_digest, qualification_json, created_at, updated_at
                     ) VALUES (
                         ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
-                        'REQUESTING', 'contacting_scheduler', ?, ?, ?, ?
+                        'REQUESTING', 'contacting_scheduler', ?, ?, ?, ?, ?, ?, ?
                     )
                     """,
                     (
@@ -3025,6 +3260,12 @@ class CommercialService:
                         ssh_key["id"],
                         infra_idempotency,
                         json.dumps(accepted_snapshot, sort_keys=True),
+                        current_template["template_version"],
+                        current_template["image_digest"],
+                        json.dumps(
+                            current_decision.contract(dict(current_template)),
+                            sort_keys=True,
+                        ),
                         now,
                         now,
                     ),
@@ -3081,6 +3322,7 @@ class CommercialService:
             "env": env,
             "preferred_host": offer["host_id"],
             "same_model_only": True,
+            "template_qualification": qualification_contract,
         }
         try:
             created = self.infra.create_instance(request, infra_idempotency)
@@ -3324,12 +3566,14 @@ class CommercialService:
         )[-120:]
         output = []
         previous = None
+        entitled_vcpus = max(1, int(row["vcpus"] or 1))
         for item in rows:
             detail = item.get("detail") or {}
             rx = detail.get("network_rx_bytes")
             tx = detail.get("network_tx_bytes")
             upload_mbps = None
             download_mbps = None
+            network_rate_reason = None
             if previous is not None:
                 elapsed = float(item["collected_at"]) - float(
                     previous["collected_at"]
@@ -3340,32 +3584,51 @@ class CommercialService:
                         rx is not None
                         and previous_detail.get("network_rx_bytes") is not None
                     ):
-                        download_mbps = max(
-                            0.0,
-                            (float(rx) - float(previous_detail["network_rx_bytes"]))
-                            * 8
-                            / elapsed
-                            / 1_000_000,
+                        delta = float(rx) - float(
+                            previous_detail["network_rx_bytes"]
                         )
+                        if delta >= 0:
+                            download_mbps = (
+                                delta * 8 / elapsed / 1_000_000
+                            )
+                        else:
+                            network_rate_reason = (
+                                "Network counter reset; the next interval will "
+                                "establish a fresh rate."
+                            )
                     if (
                         tx is not None
                         and previous_detail.get("network_tx_bytes") is not None
                     ):
-                        upload_mbps = max(
-                            0.0,
-                            (float(tx) - float(previous_detail["network_tx_bytes"]))
-                            * 8
-                            / elapsed
-                            / 1_000_000,
+                        delta = float(tx) - float(
+                            previous_detail["network_tx_bytes"]
                         )
+                        if delta >= 0:
+                            upload_mbps = delta * 8 / elapsed / 1_000_000
+                        else:
+                            network_rate_reason = (
+                                "Network counter reset; the next interval will "
+                                "establish a fresh rate."
+                            )
+            raw_cpu_percent = item.get("cpu_percent")
+            normalized_cpu_percent = (
+                max(0.0, float(raw_cpu_percent) / entitled_vcpus)
+                if raw_cpu_percent is not None
+                else None
+            )
             output.append(
                 {
                     "collected_at": self._iso(item["collected_at"]),
                     "container_state": item.get("container_state"),
                     "running": bool(item.get("running")),
-                    "cpu_percent": item.get("cpu_percent"),
+                    "cpu_percent": normalized_cpu_percent,
+                    "cpu_raw_percent": raw_cpu_percent,
+                    "cpu_vcpus_entitled": entitled_vcpus,
                     "memory_mb": item.get("memory_mb"),
+                    "memory_limit_mb": int(row["memory_mb"]),
                     "storage_used_bytes": item.get("storage_used_bytes"),
+                    "storage_limit_bytes": int(row["storage_gb"])
+                    * 1024**3,
                     "pids": item.get("pids"),
                     "network_rx_bytes": rx,
                     "network_tx_bytes": tx,
@@ -3379,31 +3642,103 @@ class CommercialService:
                         if download_mbps is not None
                         else None
                     ),
+                    "network_rate_reason": network_rate_reason,
                 }
             )
             previous = item
         overview = self._overview()
         gpu_uuids = set(json.loads(row["gpu_uuids_json"] or "[]"))
-        gpu_telemetry = [
-            {
-                "model": gpu.get("model"),
-                "utilization_percent": gpu.get("gpu_utilization_percent"),
-                "vram_used_mb": gpu.get("vram_used_mb"),
-                "vram_total_mb": gpu.get("vram_mb"),
-                "temperature_c": gpu.get("temperature_c"),
-                "power_draw_w": gpu.get("power_draw_w"),
-                "power_limit_w": gpu.get("power_limit_w"),
-                "state": gpu.get("state"),
-            }
-            for gpu in overview.get("gpus", [])
-            if gpu.get("uuid") in gpu_uuids
+        now = self._now()
+        gpu_telemetry = []
+        for gpu in overview.get("gpus", []):
+            if gpu.get("uuid") not in gpu_uuids:
+                continue
+            collected_value = (
+                gpu.get("telemetry_collected_at")
+                or gpu.get("last_seen")
+            )
+            collected_at = self._timestamp(collected_value)
+            age_seconds = (
+                max(0.0, now - collected_at)
+                if collected_at is not None
+                else None
+            )
+            quality = str(
+                gpu.get("gpu_utilization_quality") or "unverified"
+            )
+            effective_utilization = gpu.get("gpu_utilization_percent")
+            if quality in {"unreliable", "unavailable"}:
+                effective_utilization = None
+            gpu_telemetry.append(
+                {
+                    "model": gpu.get("model"),
+                    "utilization_percent": effective_utilization,
+                    "utilization_reported_percent": gpu.get(
+                        "gpu_utilization_reported_percent"
+                    ),
+                    "utilization_status": quality,
+                    "utilization_reason": gpu.get(
+                        "gpu_utilization_reason"
+                    ),
+                    "memory_utilization_percent": gpu.get(
+                        "gpu_memory_utilization_percent"
+                    ),
+                    "vram_used_mb": gpu.get("vram_used_mb"),
+                    "vram_total_mb": gpu.get("vram_mb"),
+                    "temperature_c": gpu.get("temperature_c"),
+                    "power_draw_w": gpu.get("power_draw_w"),
+                    "power_limit_w": gpu.get("power_limit_w"),
+                    "performance_state": gpu.get(
+                        "gpu_performance_state"
+                    ),
+                    "sm_clock_mhz": gpu.get("gpu_sm_clock_mhz"),
+                    "memory_clock_mhz": gpu.get(
+                        "gpu_memory_clock_mhz"
+                    ),
+                    "compute_process_count": gpu.get(
+                        "gpu_compute_process_count"
+                    ),
+                    "state": gpu.get("state"),
+                    "collected_at": collected_value,
+                    "age_seconds": (
+                        round(age_seconds, 3)
+                        if age_seconds is not None
+                        else None
+                    ),
+                    "current": (
+                        age_seconds is not None and age_seconds <= 60.0
+                    ),
+                }
+            )
+        gpu_sample_times = [
+            self._timestamp(item.get("collected_at"))
+            for item in gpu_telemetry
         ]
+        gpu_sample_times = [
+            value for value in gpu_sample_times if value is not None
+        ]
+        metric_sample_times = [
+            value
+            for value in (
+                self._timestamp(item.get("collected_at"))
+                for item in output
+            )
+            if value is not None
+        ]
+        sampled_at = max(
+            metric_sample_times + gpu_sample_times or [now]
+        )
         return {
             "deployment_id": deployment_id,
             "metrics": output,
             "gpu": gpu_telemetry,
             "latest": output[-1] if output else None,
-            "sampled_at": self._iso(self._now()),
+            "sampled_at": self._iso(sampled_at),
+            "limits": {
+                "vcpus": entitled_vcpus,
+                "memory_mb": int(row["memory_mb"]),
+                "storage_bytes": int(row["storage_gb"]) * 1024**3,
+            },
             "refresh_after_s": 15,
         }
 
@@ -3939,6 +4274,37 @@ class CommercialService:
             templates = connection.execute(
                 "SELECT * FROM templates ORDER BY id"
             ).fetchall()
+            qualification_scopes: dict[str, list[dict[str, Any]]] = defaultdict(
+                list
+            )
+            for scope in connection.execute(
+                """
+                SELECT * FROM template_qualifications
+                WHERE active = 1 ORDER BY template_id, host_id, gpu_model
+                """
+            ).fetchall():
+                qualification_scopes[scope["template_id"]].append(
+                    {
+                        "id": scope["id"],
+                        "host_id": scope["host_id"],
+                        "gpu_model": scope["gpu_model"],
+                        "min_gpu_count": scope["min_gpu_count"],
+                        "max_gpu_count": scope["max_gpu_count"],
+                        "driver_min": scope["driver_min"],
+                        "driver_max_exclusive": scope[
+                            "driver_max_exclusive"
+                        ],
+                        "cuda_version": scope["cuda_version"],
+                        "template_version": scope["template_version"],
+                        "image_digest": scope["image_digest"],
+                        "qualification_state": scope[
+                            "qualification_state"
+                        ],
+                        "evidence": json.loads(
+                            scope["evidence_json"] or "{}"
+                        ),
+                    }
+                )
             audits = connection.execute(
                 """
                 SELECT * FROM audit_events
@@ -4121,6 +4487,12 @@ class CommercialService:
                     "qualified_hosts": json.loads(
                         row["qualified_hosts_json"] or "[]"
                     ),
+                    "qualification_scopes": qualification_scopes[
+                        row["id"]
+                    ],
+                    "template_version": row["template_version"],
+                    "cuda_version": row["cuda_version"],
+                    "image_digest": row["image_digest"],
                     "min_gpu_count": row["min_gpu_count"],
                     "max_gpu_count": row["max_gpu_count"],
                     "qualification_note": row["qualification_note"],

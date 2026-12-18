@@ -200,15 +200,42 @@ export type Template = {
   name: string;
   description: string;
   runtime_profile: string;
+  template_version: string;
+  cuda_version: string | null;
+  catalog_tier: "experimental" | "internal" | "production";
+  capabilities: string[];
   qualification: "internal-qualified" | "pending";
   qualification_note: string;
   min_gpu_count: number;
   max_gpu_count: number;
-  qualified_models: string[];
+  compatible: boolean;
+  disabled_reason: string;
+  qualification_checks: Array<{
+    code: string;
+    passed: boolean;
+    message: string;
+  }>;
+  qualification_summary: {
+    gpu_model: string | null;
+    gpu_count: number | null;
+    driver_range: string | null;
+    cuda_version: string | null;
+    template_version: string | null;
+    image_digest_qualified: boolean;
+    topology: Array<{ kind: string; value: string }>;
+  } | null;
   available_for_internal_testing: boolean;
   deployable_for_current_account: boolean;
   commercial_supply_chain_qualified: boolean;
   internal_supply_chain_note: string;
+};
+
+export type TemplateCatalogResponse = {
+  offer_id: string | null;
+  gpu_count: number | null;
+  generated_at: string | null;
+  templates: Template[];
+  custom_images_enabled: false;
 };
 
 export type ConfigurationConstraints = {
@@ -274,6 +301,9 @@ export type SshConnection = {
   port: number;
   user: string;
   command: string;
+  host_key_fingerprint: string | null;
+  host_key_algorithm: string;
+  host_key_verification: string;
   scp_example: string;
   sftp_command: string;
   private_path: string;
@@ -299,6 +329,9 @@ export type Deployment = {
     storage_type: string;
   };
   template_id: string;
+  template_version?: string;
+  image_digest_qualified?: boolean;
+  qualification_id?: string | null;
   location: string;
   created_at: string;
   updated_at: string;
@@ -325,24 +358,45 @@ export type MetricPoint = {
   container_state: string | null;
   running: boolean;
   cpu_percent: number | null;
+  cpu_raw_percent: number | null;
+  cpu_vcpus_entitled: number;
   memory_mb: number | null;
+  memory_limit_mb: number;
   storage_used_bytes: number | null;
+  storage_limit_bytes: number;
   pids: number | null;
   network_rx_bytes: number | null;
   network_tx_bytes: number | null;
   upload_mbps: number | null;
   download_mbps: number | null;
+  network_rate_reason: string | null;
 };
 
 export type GpuTelemetry = {
   model: string;
   utilization_percent: number | null;
+  utilization_reported_percent: number | null;
+  utilization_status:
+    | "measured"
+    | "unreliable"
+    | "unavailable"
+    | "unverified"
+    | "unknown";
+  utilization_reason: string | null;
+  memory_utilization_percent: number | null;
   vram_used_mb: number | null;
   vram_total_mb: number;
   temperature_c: number | null;
   power_draw_w: number | null;
   power_limit_w: number | null;
+  performance_state: string | null;
+  sm_clock_mhz: number | null;
+  memory_clock_mhz: number | null;
+  compute_process_count: number | null;
   state: string;
+  collected_at: string | null;
+  age_seconds: number | null;
+  current: boolean;
 };
 
 export type MetricsResponse = {
@@ -351,6 +405,11 @@ export type MetricsResponse = {
   gpu: GpuTelemetry[];
   latest: MetricPoint | null;
   sampled_at: string;
+  limits: {
+    vcpus: number;
+    memory_mb: number;
+    storage_bytes: number;
+  };
   refresh_after_s: number;
 };
 
@@ -465,6 +524,23 @@ export type AdminOverview = {
     image: string;
     qualification: string;
     qualified_hosts: string[];
+    qualification_scopes: Array<{
+      id: string;
+      host_id: string;
+      gpu_model: string;
+      min_gpu_count: number;
+      max_gpu_count: number;
+      driver_min: string;
+      driver_max_exclusive: string;
+      cuda_version: string;
+      template_version: string;
+      image_digest: string | null;
+      qualification_state: string;
+      evidence: Record<string, unknown>;
+    }>;
+    template_version: string;
+    cuda_version: string | null;
+    image_digest: string | null;
     min_gpu_count: number;
     max_gpu_count: number;
     qualification_note: string;

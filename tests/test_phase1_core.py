@@ -380,6 +380,70 @@ class SchedulerAndLifecycleTests(unittest.TestCase):
                 storage_gb=120,
             )
 
+    def test_scheduler_revalidates_template_qualification_contract(self) -> None:
+        self.fixture.add_host("template-rig", "template", 2)
+        contract = {
+            "qualification_id": "qual-template",
+            "template_id": "pytorch-cuda",
+            "template_version": "phase1",
+            "cuda_version": "12.8",
+            "gpu_model": "Test GPU",
+            "gpu_count": 1,
+            "driver_min": "580.0.0",
+            "driver_max_exclusive": "581.0.0",
+            "image_digest": None,
+            "allow_shared_pcie": True,
+            "allow_shared_iommu": True,
+        }
+        request = {
+            "name": "qualified-template",
+            "image": "coresome/pytorch-cuda:phase2b2",
+            "gpu_count": 1,
+            "ssh_public_key": SSH_KEY,
+            "idempotency_key": "qualified-template",
+            "template_qualification": contract,
+        }
+        created = self.fixture.core.scheduler.create_instance(request)
+        connection = self.fixture.database.connect()
+        try:
+            stored = connection.execute(
+                """
+                SELECT template_qualification_json
+                FROM allocations WHERE instance_id = ?
+                """,
+                (created["id"],),
+            ).fetchone()
+            self.assertEqual(
+                json.loads(stored[0])["qualification_id"], "qual-template"
+            )
+            before = connection.execute(
+                "SELECT count(*) FROM allocations"
+            ).fetchone()[0]
+        finally:
+            connection.close()
+
+        invalid = {
+            **request,
+            "name": "unqualified-driver",
+            "idempotency_key": "unqualified-driver",
+            "template_qualification": {
+                **contract,
+                "qualification_id": "qual-wrong-driver",
+                "driver_min": "590.0.0",
+            },
+        }
+        with self.assertRaises(SchedulingError) as raised:
+            self.fixture.core.scheduler.create_instance(invalid)
+        self.assertIn("qualified template range", str(raised.exception))
+        connection = self.fixture.database.connect()
+        try:
+            after = connection.execute(
+                "SELECT count(*) FROM allocations"
+            ).fetchone()[0]
+        finally:
+            connection.close()
+        self.assertEqual(after, before)
+
     def test_standard_package_policy_update_recomputes_rentable_capacity(self) -> None:
         self.fixture.add_host("rig-policy", "efef1111", 6)
         initial = self.fixture.core.standard_package_policy()
@@ -882,12 +946,25 @@ class StaticIndependenceTests(unittest.TestCase):
                 },
                 AgentState(root / "state.json"),
             )
-            manager._prepare_runtime(
+            fingerprint = manager._prepare_runtime(
                 paths,
                 SSH_KEY,
                 {"CUSTOM_VALUE": "inside"},
                 "inst-ssh-profile",
             )
+            self.assertTrue(fingerprint.startswith("SHA256:"))
+            host_key = runtime / "ssh_host_ed25519_key"
+            original_host_key = host_key.read_bytes()
+            self.assertEqual(
+                manager._prepare_runtime(
+                    paths,
+                    SSH_KEY,
+                    {"CUSTOM_VALUE": "inside"},
+                    "inst-ssh-profile",
+                ),
+                fingerprint,
+            )
+            self.assertEqual(host_key.read_bytes(), original_host_key)
             spec = {
                 "runtime_ssh_profile_version": "v3",
                 "paths": paths,
@@ -1377,6 +1454,33 @@ class NetworkPolicyTests(unittest.TestCase):
 
 
 class InventoryTests(unittest.TestCase):
+    def test_gpu_utilization_rejects_internally_inconsistent_idle_reading(self) -> None:
+        from coresome.inventory import _utilization_quality
+
+        effective, quality, reason = _utilization_quality(
+            reported=100.0,
+            vram_used_mb=2,
+            power_draw_w=58.0,
+            power_limit_w=320.0,
+            performance_state="P8",
+            compute_processes=0,
+        )
+        self.assertIsNone(effective)
+        self.assertEqual(quality, "unreliable")
+        self.assertIn("all indicated idle", reason)
+
+        effective, quality, reason = _utilization_quality(
+            reported=100.0,
+            vram_used_mb=7000,
+            power_draw_w=310.0,
+            power_limit_w=320.0,
+            performance_state="P0",
+            compute_processes=2,
+        )
+        self.assertEqual(effective, 100.0)
+        self.assertEqual(quality, "measured")
+        self.assertEqual(reason, "")
+
     def test_host_inventory_reports_actual_pressure_metrics(self) -> None:
         from types import SimpleNamespace
         from unittest import mock

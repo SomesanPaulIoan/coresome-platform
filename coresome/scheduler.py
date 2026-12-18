@@ -19,6 +19,7 @@ from .common import (
 )
 from .database import Database
 from .state_machine import add_event, transition_gpu
+from .template_qualification import version_in_range
 
 
 class SchedulingError(RuntimeError):
@@ -105,6 +106,34 @@ class Scheduler:
         )
         if len(key) > 200:
             raise SchedulingError("idempotency key is too long")
+        qualification = payload.get("template_qualification") or {}
+        if not isinstance(qualification, dict):
+            raise SchedulingError(
+                "template_qualification must be an object"
+            )
+        if qualification:
+            required = {
+                "qualification_id",
+                "template_id",
+                "template_version",
+                "cuda_version",
+                "gpu_model",
+                "gpu_count",
+                "driver_min",
+                "driver_max_exclusive",
+            }
+            missing = sorted(
+                key for key in required if qualification.get(key) in (None, "")
+            )
+            if missing:
+                raise SchedulingError(
+                    "template qualification contract is incomplete: "
+                    + ", ".join(missing)
+                )
+            if int(qualification["gpu_count"]) != gpu_count:
+                raise SchedulingError(
+                    "template qualification GPU count does not match request"
+                )
         return {
             "owner": str(payload.get("owner") or "internal"),
             "name": name,
@@ -121,6 +150,7 @@ class Scheduler:
             "preferred_host": payload.get("preferred_host"),
             "location": payload.get("location"),
             "same_model_only": bool(payload.get("same_model_only", False)),
+            "template_qualification": qualification,
             "idempotency_key": key,
         }
 
@@ -141,6 +171,9 @@ class Scheduler:
                     )
 
                 placement = self._select_placement(connection, request)
+                self._validate_template_qualification(
+                    connection, request, placement
+                )
                 self._validate_customer_standard_package(
                     connection, request, placement
                 )
@@ -160,9 +193,10 @@ class Scheduler:
                     INSERT INTO allocations(
                         id, instance_id, host_id, requested_gpu_count,
                         vcpus, memory_mb, disk_gb, storage_bytes, image, status,
-                        fence_token, idempotency_key, created_at,
+                        fence_token, idempotency_key,
+                        template_qualification_json, created_at,
                         reservation_expires_at
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'RESERVED', ?, ?, ?, ?)
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'RESERVED', ?, ?, ?, ?, ?)
                     """,
                     (
                         allocation_id,
@@ -176,6 +210,10 @@ class Scheduler:
                         request["image"],
                         fence_token,
                         request["idempotency_key"],
+                        json.dumps(
+                            request["template_qualification"],
+                            sort_keys=True,
+                        ),
                         now,
                         reservation_expires_at,
                     ),
@@ -790,6 +828,79 @@ class Scheduler:
                 f"{gpu_count * int(policy['included_storage_gib_per_gpu'])} GiB storage"
             )
 
+    def _validate_template_qualification(
+        self,
+        connection: sqlite3.Connection,
+        request: dict[str, Any],
+        placement: Placement,
+    ) -> None:
+        contract = request.get("template_qualification") or {}
+        if not contract:
+            return
+        if int(contract.get("gpu_count") or 0) != len(placement.gpu_uuids):
+            raise SchedulingError(
+                "template qualification GPU count does not match placement"
+            )
+        placeholders = ",".join("?" for _ in placement.gpu_uuids)
+        rows = connection.execute(
+            f"""
+            SELECT gpu_uuid, model, driver_version, topology_json
+            FROM gpus
+            WHERE gpu_uuid IN ({placeholders})
+            """,
+            placement.gpu_uuids,
+        ).fetchall()
+        if len(rows) != len(placement.gpu_uuids):
+            raise SchedulingError(
+                "template qualification could not resolve every selected GPU"
+            )
+        expected_model = str(contract["gpu_model"])
+        if any(str(row["model"]) != expected_model for row in rows):
+            raise SchedulingError(
+                "selected GPU family differs from the qualified template scope"
+            )
+        for row in rows:
+            if not version_in_range(
+                row["driver_version"],
+                contract["driver_min"],
+                contract["driver_max_exclusive"],
+            ):
+                raise SchedulingError(
+                    "selected NVIDIA driver is outside the qualified template range"
+                )
+        shared_pcie = False
+        shared_iommu = False
+        topologies = [
+            json.loads(row["topology_json"] or "{}") for row in rows
+        ]
+        seen_parents: set[str] = set()
+        seen_roots: set[str] = set()
+        seen_iommu: set[str] = set()
+        for topology in topologies:
+            parent = str(topology.get("pcie_parent") or "")
+            root = str(topology.get("pcie_root_port") or "")
+            iommu = topology.get("iommu_group")
+            if parent and parent in seen_parents:
+                shared_pcie = True
+            if root and root in seen_roots:
+                shared_pcie = True
+            if iommu is not None and str(iommu) in seen_iommu:
+                shared_iommu = True
+            if parent:
+                seen_parents.add(parent)
+            if root:
+                seen_roots.add(root)
+            if iommu is not None:
+                seen_iommu.add(str(iommu))
+        if shared_pcie and not bool(contract.get("allow_shared_pcie")):
+            raise SchedulingError(
+                "selected GPU topology shares PCIe ancestry and is not qualified"
+            )
+        if shared_iommu and not bool(contract.get("allow_shared_iommu")):
+            raise SchedulingError(
+                "selected GPU topology shares an IOMMU group and is not qualified"
+            )
+
     def _enqueue(
         self,
         connection: sqlite3.Connection,
@@ -906,6 +1017,9 @@ class Scheduler:
                 "port": ssh_port,
                 "user": "root",
                 "command": ssh_command,
+                "host_key_fingerprint": row[
+                    "ssh_host_key_fingerprint"
+                ],
             },
             "container_name": row["container_name"],
             "created_at": utc_iso(row["created_at"]),

@@ -226,8 +226,25 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_json(HTTPStatus.OK, self.service.public_pricing())
                 return
             if path == "/api/v1/public/templates":
+                try:
+                    template_gpu_count = (
+                        int(query["gpu_count"])
+                        if query.get("gpu_count")
+                        else None
+                    )
+                except ValueError as error:
+                    raise ServiceError(
+                        400,
+                        "INVALID_INPUT",
+                        "gpu_count must be an integer",
+                    ) from error
                 self.send_json(
-                    HTTPStatus.OK, self.service.public_templates(auth)
+                    HTTPStatus.OK,
+                    self.service.public_templates(
+                        auth,
+                        offer_id=query.get("offer_id", ""),
+                        gpu_count=template_gpu_count,
+                    ),
                 )
                 return
             if path == "/api/v1/public/configuration":

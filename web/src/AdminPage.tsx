@@ -543,8 +543,23 @@ export function AdminPage({ user }: { user: User }) {
                 </div>
                 <p>{template.qualification_note}</p>
                 <dl>
-                  <div><dt>Hosts</dt><dd>{template.qualified_hosts.join(", ") || "None"}</dd></div>
-                  <div><dt>GPU range</dt><dd>{template.min_gpu_count}–{template.max_gpu_count}</dd></div>
+                  <div>
+                    <dt>Template version</dt>
+                    <dd>{template.template_version}</dd>
+                  </div>
+                  <div>
+                    <dt>Qualification scopes</dt>
+                    <dd>
+                      {template.qualification_scopes.length === 0
+                        ? "None"
+                        : template.qualification_scopes
+                            .map(
+                              (scope) =>
+                                `${scope.host_id} · ${scope.gpu_model.replace("NVIDIA GeForce ", "")} · ${scope.min_gpu_count}–${scope.max_gpu_count} GPU · driver ${scope.driver_min}`
+                            )
+                            .join("; ")}
+                    </dd>
+                  </div>
                 </dl>
                 <Button
                   variant={template.active ? "danger" : "secondary"}
