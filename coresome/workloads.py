@@ -112,6 +112,10 @@ CONTAINER_CACHE_ENV = {
     "MPLCONFIGDIR": "/workspace/.config/matplotlib",
     "TMPDIR": "/workspace/.tmp",
     "VLLM_NO_USAGE_STATS": "1",
+    # Transformers 5 can fetch arbitrary remote kernel packages while loading
+    # a model. Keep qualified workloads on the PyTorch implementations shipped
+    # in the reviewed image and cached model snapshot.
+    "USE_HUB_KERNELS": "NO",
 }
 CONTAINER_CAPABILITIES = (
     "CHOWN",

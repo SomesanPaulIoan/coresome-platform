@@ -137,6 +137,7 @@ def validate_env(env: Any) -> dict[str, str]:
                 "LD_PRELOAD",
                 "LD_LIBRARY_PATH",
                 "LD_AUDIT",
+                "USE_HUB_KERNELS",
             }
         ):
             raise ValueError(f"environment variable is reserved: {key}")

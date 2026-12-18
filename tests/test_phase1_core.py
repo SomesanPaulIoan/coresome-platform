@@ -1577,6 +1577,11 @@ class StaticIndependenceTests(unittest.TestCase):
                 "CORESOME_INSTANCE_ID=inst-aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee\n",
                 environment,
             )
+            self.assertIn("USE_HUB_KERNELS=NO\n", environment)
+            from coresome.common import validate_env
+
+            with self.assertRaisesRegex(ValueError, "reserved"):
+                validate_env({"USE_HUB_KERNELS": "YES"})
 
     def test_agent_reconciles_local_customer_workloads_during_control_outage(
         self,
