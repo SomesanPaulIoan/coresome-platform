@@ -168,6 +168,11 @@ class GatewayApplicationProxyTests(unittest.TestCase):
             ROOT / "gateway/static/application-theme-init.js"
         ).read_text(encoding="utf-8")
         self.assertIn("document.documentElement.dataset.theme", script)
+        application = (
+            ROOT / "gateway/static/application.js"
+        ).read_text(encoding="utf-8")
+        self.assertIn('image.addEventListener("error"', application)
+        self.assertIn("previewAttempts >= 2", application)
 
     def test_proxy_strips_credentials_and_rejects_traversal(self) -> None:
         headers = Message()

@@ -684,6 +684,14 @@
         image.loading = "lazy";
         image.decoding = "async";
         image.alt = entry.display_name || entry.name;
+        let previewAttempts = 0;
+        image.addEventListener("error", () => {
+          if (previewAttempts >= 2) return;
+          previewAttempts += 1;
+          window.setTimeout(() => {
+            image.src = fileDownloadUrl(entry.path, true, true);
+          }, 350 * previewAttempts);
+        });
         image.src = inline;
         preview.appendChild(image);
       } else if (videoExtension(entry.name)) {
