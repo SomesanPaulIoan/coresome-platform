@@ -248,6 +248,32 @@ browser evidence is in [`docs/PHASE_3C_REPORT.md`](docs/PHASE_3C_REPORT.md),
 [`docs/MODEL_CATALOG.md`](docs/MODEL_CATALOG.md), and
 [`docs/MODEL_QUALIFICATION_MATRIX.md`](docs/MODEL_QUALIFICATION_MATRIX.md).
 
+## Phase 3D advanced models and public SSH
+
+- a substantially expanded AI catalog with exact model configurations for
+  Qwen3 14B/32B AWQ, Qwen 2.5 72B AWQ (TP4 and PP4), Qwen3 Coder 30B FP8,
+  five shared-cache Ollama models, FLUX.2 Klein 4B, Wan 2.2 TI2V 5B and
+  Whisper Large v3;
+- genuine measured multi-GPU execution across 2–6 GPUs, including bounded
+  CPU thread pools, capacity-balanced CPU/RAM packages and a separate hidden
+  independent-replica profile that preserves the same-NUMA rule for
+  tensor/pipeline vLLM on the RTX 5080 hosts;
+- working LoRA, QLoRA and JupyterLab fine-tuning with read-only shared base
+  weights, customer-owned checkpoints and resume verified on real GPUs;
+- conventional public SSH at `31.97.46.227:2222`, with public-key-only
+  authentication, server-side opaque routing, per-deployment host-key
+  verification, SCP/SFTP, lifecycle revocation and disabled forwarding;
+- model-first recommendations showing exact qualified GPU count, VRAM,
+  CPU/RAM, location, availability, price and measured performance.
+
+The complete evidence and deployment record are in
+[`docs/PHASE_3D_REPORT.md`](docs/PHASE_3D_REPORT.md),
+[`docs/ADVANCED_MODEL_CATALOG.md`](docs/ADVANCED_MODEL_CATALOG.md),
+[`docs/MULTI_GPU_BENCHMARKS.md`](docs/MULTI_GPU_BENCHMARKS.md),
+[`docs/PUBLIC_SSH_ARCHITECTURE.md`](docs/PUBLIC_SSH_ARCHITECTURE.md),
+[`docs/PUBLIC_SSH_SECURITY.md`](docs/PUBLIC_SSH_SECURITY.md) and
+[`docs/DEVELOPER_QUICKSTART.md`](docs/DEVELOPER_QUICKSTART.md).
+
 ## Documentation
 
 - [`AGENTS.md`](AGENTS.md): permanent engineering, safety, GPU, and storage

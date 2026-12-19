@@ -147,28 +147,34 @@ Manifest verification against upstream LFS metadata is recorded in
 recorded in
 [`evidence/phase3d-ollama-cache-manifest-verification.json`](evidence/phase3d-ollama-cache-manifest-verification.json).
 
-## Phase 3C rollout state
+## Phase 3D rollout state
 
 | Host | Verified ready artifacts | Used cache bytes | Budget |
 |---|---|---:|---:|
-| Rig 1 | SDXL Base 1.0, Qwen 2.5 7B Instruct, DeepSeek R1 Distill Qwen 7B | at least 37.4 GB | 200 GiB |
-| Rig 2 | SDXL Base 1.0, DeepSeek R1 Distill Qwen 7B | about 22.2 GB | 200 GiB |
-| Rig 3 | SDXL Base 1.0 | 6.94 GB | 200 GiB |
-| Rig 4 | SDXL Base 1.0 | 6.94 GB | 200 GiB |
+| Rig 1 | 14 ready (including SDXL, FLUX.2, five Ollama stores, Qwen3 0.6B/14B/32B, Qwen 2.5 7B, DeepSeek R1, Whisper) | 110.3 GiB | 200 GiB, 89.7 GiB budget free |
+| Rig 2 | 14 ready (including SDXL, Wan 2.2, five Ollama stores, Qwen2.5 72B, Qwen3 0.6B/14B/32B, Qwen3 Coder 30B, Whisper) | 155.0 GiB | 200 GiB, 45.0 GiB budget free |
+| Rig 3 | 10 ready (SDXL, FLUX.2, five Ollama stores, Qwen3 0.6B/14B, Whisper) | 49.7 GiB | 200 GiB, 150.3 GiB budget free |
+| Rig 4 | 9 ready (SDXL, five Ollama stores, Qwen3 0.6B/14B, Whisper) | 38.1 GiB | 200 GiB, 161.9 GiB budget free |
 
-The transfers used the host agents' background workers, preserved interrupted
-partial files, avoided active customer compute, and published only after exact
-size and SHA-256 verification. Rig 1 also retained the optional Qwen 2.5 Coder
-7B partial download for a later controlled sync; a partial artifact is never
-mounted or advertised as ready.
+At qualification time every host also retained at least 1.2 TB of usable
+local disk after the cache, runtime images and customer/infrastructure
+reserves. Partial or missing artifacts remain undisclosed in customer
+recommendations; the UI reports `Cached and ready`, `Loading into GPU
+memory`, `Preparing model` or `Temporarily unavailable` as separate states.
 
 Qualified shared-cache uses in the current release are:
 
 - SDXL Base 1.0 on every marketed single-GPU scope;
+- FLUX.2 Klein 4B on Rig 3 RTX 5080;
+- Wan 2.2 TI2V 5B on Rig 2 RTX 4090;
+- Whisper Large v3 on every marketed GPU family;
+- five Ollama stores on the hosts where their exact live scopes passed;
 - Qwen 2.5 7B Instruct with vLLM TP2 on two Rig 1 RTX 4080 SUPER GPUs;
-- DeepSeek R1 Distill Qwen 7B with single-GPU vLLM on Rig 2 RTX 4090.
+- Qwen3 14B/32B AWQ, Qwen 2.5 72B AWQ and Qwen3 Coder 30B FP8 on the exact
+  measured multi-GPU scopes;
+- Qwen3 0.6B as the read-only base for LoRA, QLoRA and the Jupyter notebook.
 
-The live checks proved the mounted weights were not writable, no base weights
-were copied into `/workspace`, and customer model storage remained zero for
-SDXL and for vLLM `.safetensors` files. Active-use eviction protection is
-covered by the model-cache unit/integration suite.
+The live checks proved mounted weights were not writable, no base weights were
+copied into `/workspace`, and customer model storage remained zero for every
+qualified experiment. Active-use eviction protection is covered by the
+model-cache unit/integration suite.

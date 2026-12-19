@@ -85,8 +85,9 @@ Phase 2B environment values are non-secret configuration.
 Current qualified application templates are:
 
 - Ubuntu + CUDA;
-- PyTorch + CUDA and JupyterLab, now with LoRA/QLoRA examples and
-  `bitsandbytes` for Training & Fine-Tuning;
+- PyTorch + CUDA and JupyterLab for general development, plus dedicated
+  PyTorch Fine-Tuning and JupyterLab Fine-Tuning profiles with LoRA/QLoRA
+  examples and `bitsandbytes`;
 - vLLM, with exact single-GPU, tensor, pipeline and independent-replica
   configurations listed by the model-first wizard;
 - ComfyUI Image and ComfyUI Video;

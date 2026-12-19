@@ -211,3 +211,36 @@ Never deploy two controllers, restart the VPS Docker daemon, prune containers,
 or place an agent-release private key, database credential, model-cache token
 or decrypted backup into a release or report. Roll back only the affected
 component and retain the failed release/database evidence for diagnosis.
+
+## Phase 3D production release record
+
+The final Phase 3D rollout used commit `07e7171` and immutable releases:
+
+| Component | Release / state |
+|---|---|
+| Commercial | `phase3d-07e7171-commercial` |
+| Browser gateway | `phase3d-07e7171-gateway` |
+| Control plane | existing `phase3d-b33b005-control` retained |
+| Public SSH ingress | existing `phase3d-10b8f39-public-ssh` retained |
+| Host agents | `0.4.13` on all four rigs |
+
+Before either release was activated, the encrypted control-plane backup and
+live restore drill passed (4 hosts, 20 GPUs, integrity `ok`, zero active
+claims). Consistent commercial and gateway SQLite snapshots were written with
+mode `0600` under `/var/backups/coresome-phase3d/20261219T230329Z/` and checked
+with `PRAGMA integrity_check`. The installer additionally captured its own
+commercial pre-release database snapshot and Docker identity baseline, and
+would have restored the previous commercial release on failed health or
+changed Docker IDs.
+
+After activation the services reported active, the public catalog reported
+26 model rows (20 deployable) in 10 applications across five categories, and
+the browser run passed with zero CSP violations. A post-deploy external SSH
+run created two fresh approved accounts, deployed/restarted/stopped terminal
+instances, verified strict host keys, CUDA, SCP/SFTP, forwarding denials,
+isolation and termination, and finished with zero active grants or leases.
+All four rigs returned to agent `0.4.13`, zero active instances and 20/20
+independent mining containers. The protected `zle-prod` container IDs and
+`zecelaexamene.ro` HTTP 200 were unchanged.
+
+Evidence: [`evidence/phase3d-production-rollout.json`](evidence/phase3d-production-rollout.json).

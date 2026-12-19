@@ -145,9 +145,11 @@ Phase 1 rows as a shortcut.
 
 Template qualification is exact and includes `require_same_numa` for
 distributed software on multi-NUMA RTX 5080 hosts. Rig 3 allows up to 3 and
-Rig 4 up to 2 PyTorch/Jupyter GPUs; vLLM is limited to 2. These limits are
-measured safety constraints and must not be raised in the database without
-new live NCCL evidence.
+Rig 4 up to 2 same-NUMA PyTorch/Jupyter GPUs. The generic `vllm-cuda` profile
+keeps its same-NUMA restriction. Independent vLLM replicas are represented
+only by the hidden `vllm-dp-cuda` profile and the exact measured counts in
+migration `019`; they do not claim inter-GPU NCCL. These limits are measured
+safety constraints and must not be raised without new live evidence.
 
 ## Infrastructure actions
 
@@ -239,11 +241,13 @@ hand into a customer workspace or bypass checksum publication. The fleet may
 contain partial downloads in root-only staging, but only `ready` entries are
 mounted or advertised. Eviction refuses an in-use revision.
 
-Phase 3C commercially qualified SDXL Base 1.0 on all marketed single-GPU
-scopes, Qwen 2.5 7B Instruct TP2 on two Rig 1 RTX 4080 SUPER GPUs, and
-DeepSeek R1 Distill Qwen 7B on one Rig 2 RTX 4090. Pending FLUX, Wan 2.2,
-Qwen Coder, larger Qwen and Mistral rows are not deployable. The exact scopes,
-peak VRAM and throughput are in `MODEL_QUALIFICATION_MATRIX.md`.
+Phase 3D adds exact model configurations in migration `019` for FLUX.2 Klein
+4B, Wan 2.2 TI2V 5B, Whisper Large v3, five Ollama models, Qwen3 14B/32B AWQ,
+Qwen 2.5 72B AWQ, Qwen3 Coder 30B FP8, PyTorch LoRA/QLoRA and the JupyterLab
+fine-tuning notebook. The hidden `vllm-dp-cuda` and `vllm-multigpu-cuda`
+profiles are referenced only by exact model configurations and must not be
+added to the Apps catalog. The exact scopes, peak VRAM and throughput are in
+`MODEL_QUALIFICATION_MATRIX.md` and `MULTI_GPU_BENCHMARKS.md`.
 
 ## Unified workspace and stopped storage
 

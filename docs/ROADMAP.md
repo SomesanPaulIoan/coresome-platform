@@ -140,6 +140,32 @@ Remaining Phase 2C public-production work:
 - independent review, owner risk acceptance, managed GPU sanitization, and
   production VM/microVM isolation qualification.
 
+## Phase 3 — local storage, advanced models and public SSH
+
+Completed in Phase 3A–3D:
+
+- encrypted local per-instance storage with storage-only Stop and File
+  Manager without a GPU;
+- shared host-local read-only model cache for approved public artifacts;
+- unified browser workspace with terminal, File Manager, JupyterLab and
+  guided Creative, Ollama and audio applications;
+- measured advanced model catalog with exact configurations for FLUX.2 Klein
+  4B, Wan 2.2 TI2V 5B, Whisper Large v3, Qwen3 14B/32B AWQ, Qwen 2.5 72B AWQ,
+  Qwen3 Coder 30B FP8, five Ollama models and LoRA/QLoRA fine-tuning;
+- genuine multi-GPU qualification across 2–6 GPUs, including TP/PP and
+  explicitly labelled independent data-parallel replicas;
+- conventional authenticated public SSH, SCP/SFTP and headless Remote-SSH
+  transport at `31.97.46.227:2222` without Tailscale or VPN.
+
+The following remain launch gates and are not completed by Phase 3D:
+
+- independent hostile multi-tenant security review and owner risk acceptance;
+- NVIDIA-supported GPU reset/sanitization for workloads that require verified
+  hardware erase;
+- PostgreSQL/HA migration and production payments/reconciliation;
+- public-scale data-ingress separation and DDoS/edge protection;
+- cross-host model sharding or distributed training beyond one physical host.
+
 ## Phase 2 — market expansion prerequisites
 
 - public identity, billing accounts, quotas, and abuse controls;

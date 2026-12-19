@@ -1,0 +1,127 @@
+{
+  "applications": {
+    "categories": {
+      "ai_development": "AI Development",
+      "audio": "Audio & Transcription",
+      "image_video": "Image & Video Generation",
+      "language_models": "Language Models",
+      "training": "Training & Fine-Tuning"
+    },
+    "count": 10,
+    "deployable": 10
+  },
+  "backups": {
+    "commercial": {
+      "integrity": "ok",
+      "path": "/var/backups/coresome-phase3d/20261219T230329Z/commercial.db",
+      "sha256": "cc464650079f6bc57418aef57d79d6abb87785dbe7928bc5b0bd4e915315bacc"
+    },
+    "control": {
+      "bytes": 2310264,
+      "path": "/var/backups/coresome/vps/control-plane-20261219T225922Z.tar.gz.gpg",
+      "restore_drill": "passed",
+      "sha256": "2e96a9baa07d3738cfeb5dc749bb9b0f5e8e0cf6e4885bf89dc4670b0a64765b"
+    },
+    "gateway": {
+      "integrity": "ok",
+      "path": "/var/backups/coresome-phase3d/20261219T230329Z/gateway.db",
+      "sha256": "613133094041e0f28e1e86c31a5002a59158a798cbfac96acf6cbd1f35fff56f"
+    }
+  },
+  "browser_acceptance": {
+    "csp_violations": 0,
+    "passed": true,
+    "screenshots": 23
+  },
+  "commit": "07e7171",
+  "credentials_recorded": false,
+  "fleet": {
+    "gpus_mining": 20,
+    "gpus_rented": 0,
+    "gpus_total": 20,
+    "hosts_online": 4,
+    "hosts_total": 4,
+    "instances_active": 0,
+    "stopped_workspaces": 0
+  },
+  "host_agents": {
+    "rig1": {
+      "status": "ONLINE",
+      "version": "0.4.13"
+    },
+    "rig2": {
+      "status": "ONLINE",
+      "version": "0.4.13"
+    },
+    "rig3": {
+      "status": "ONLINE",
+      "version": "0.4.13"
+    },
+    "rig4": {
+      "status": "ONLINE",
+      "version": "0.4.13"
+    }
+  },
+  "host_storage_headroom": {
+    "rig1": {
+      "usable_disk_gb": 1471.1,
+      "usable_memory_mb": 115522,
+      "usable_vcpus": 31
+    },
+    "rig2": {
+      "usable_disk_gb": 1231.1,
+      "usable_memory_mb": 112009,
+      "usable_vcpus": 43
+    },
+    "rig3": {
+      "usable_disk_gb": 1561.4,
+      "usable_memory_mb": 112932,
+      "usable_vcpus": 43
+    },
+    "rig4": {
+      "usable_disk_gb": 1608.8,
+      "usable_memory_mb": 113722,
+      "usable_vcpus": 43
+    }
+  },
+  "model_catalog": {
+    "configured_models": 21,
+    "count": 26,
+    "deployable_count": 20,
+    "exact_model_configurations": 31,
+    "qualified_model_rows_with_configurations": 13
+  },
+  "phase": "3D-production-rollout",
+  "protected_containers": [
+    "27f3c9f251b1 zle-prod-app-1",
+    "66e392389e1f zle-prod-caddy-1",
+    "d9ae6154d8f2 zle-prod-postgres-1"
+  ],
+  "public_ssh": {
+    "active_grants_after_cleanup": 0,
+    "active_leases_after_cleanup": 0,
+    "endpoint": "31.97.46.227:2222",
+    "host_key_fingerprint": "SHA256:Vbg88RcVOIZkrmitYPiandl5J81QOfz4J90aIQZdtUs",
+    "postdeploy_acceptance": true,
+    "postdeploy_evidence": "docs/evidence/phase3d-public-ssh-postdeploy.json"
+  },
+  "releases": {
+    "commercial": "phase3d-07e7171-commercial",
+    "control": "phase3d-b33b005-control",
+    "gateway": "phase3d-07e7171-gateway",
+    "public_ssh": "phase3d-10b8f39-public-ssh"
+  },
+  "services": {
+    "coresome-commercial": "active",
+    "coresome-control-plane": "active",
+    "coresome-gateway": "active",
+    "coresome-public-ssh": "active"
+  },
+  "tests": {
+    "python_unittest_count": 230,
+    "python_unittest_result": "passed",
+    "web_build": "passed"
+  },
+  "verified_at": "2026-12-19T23:14:05Z",
+  "zecelaexamene_http": 200
+}

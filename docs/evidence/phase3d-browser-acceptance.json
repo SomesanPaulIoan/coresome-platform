@@ -1,0 +1,59 @@
+{
+  "phase": "3D-browser-acceptance",
+  "started_at": 1797721454,
+  "completed_at": 1797721563,
+  "passed": true,
+  "screenshots": [
+    "apps-public-light-1440.png",
+    "apps-public-dark-1440.png",
+    "apps-public-light-390.png",
+    "apps-public-dark-390.png",
+    "apps-catalog-light-1440.png",
+    "apps-catalog-dark-1440.png",
+    "apps-catalog-light-390.png",
+    "vllm-model-first-light-1440.png",
+    "vllm-model-first-dark-1440.png",
+    "vllm-model-configs-light-1440.png",
+    "vllm-model-configs-dark-1440.png",
+    "vllm-model-configs-light-390.png",
+    "audio-model-configs-light-1440.png",
+    "audio-model-configs-dark-1440.png",
+    "flux2-model-configs-light-1440.png",
+    "flux2-model-configs-dark-1440.png",
+    "finetune-jupyter-light-1440.png",
+    "finetune-jupyter-dark-1440.png",
+    "ssh-keys-light-1440.png",
+    "ssh-keys-dark-1440.png",
+    "instance-connect-light-1440.png",
+    "instance-connect-dark-1440.png",
+    "instance-connect-light-390.png"
+  ],
+  "credentials_recorded": false,
+  "one_time_connect_urls_recorded": false,
+  "browser_only_deployment": {
+    "ready": true,
+    "gpu_count": 1,
+    "gpu_model": "NVIDIA GeForce RTX 4090"
+  },
+  "ssh_key_registration": {
+    "fingerprint_shown": true,
+    "private_key_uploaded": false,
+    "added_after_instance_ready": true
+  },
+  "ssh_connect_ui": {
+    "host": "31.97.46.227",
+    "port": 2222,
+    "public_route_redacted": true,
+    "host_key_fingerprint": "SHA256:Vbg88RcVOIZkrmitYPiandl5J81QOfz4J90aIQZdtUs",
+    "workload_host_key_fingerprint_present": true,
+    "command_rendered": true,
+    "scp_rendered": true,
+    "sftp_rendered": true,
+    "vs_code_rendered": true
+  },
+  "cleanup": {
+    "deployment_terminated": true,
+    "temporary_key_revoked": true
+  },
+  "csp_violations": 0
+}
