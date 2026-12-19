@@ -573,8 +573,9 @@ def app_request(path, *, method="GET", body=None, timeout=120):
     if body is not None:
         data = json.dumps(body, separators=(",", ":")).encode("utf-8")
         headers["Content-Type"] = "application/json"
+    relative = path if path.startswith("/") else "/" + path
     request = urllib.request.Request(
-        BASE + path, data=data, headers=headers, method=method
+        BASE + relative, data=data, headers=headers, method=method
     )
     try:
         with urllib.request.urlopen(request, timeout=timeout) as response:

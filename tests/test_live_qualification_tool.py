@@ -166,6 +166,7 @@ class LiveQualificationToolTests(unittest.TestCase):
             '"workflow": "image_to_image"',
             '"selected_model_id"',
             'width != 1024',
+            'path if path.startswith("/") else "/" + path',
         ):
             self.assertIn(required, sdxl)
 
