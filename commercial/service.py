@@ -1797,6 +1797,7 @@ class CommercialService:
                     "cuda_version": row["cuda_version"],
                     "registry_digest": row["registry_digest"],
                     "catalog_tier": row["catalog_tier"],
+                    "browser_mode": row["application_browser_mode"],
                     "capabilities": template["capabilities"],
                     "qualification": row["qualification"],
                     "qualification_note": row["qualification_note"],

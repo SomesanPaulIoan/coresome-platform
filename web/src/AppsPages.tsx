@@ -231,6 +231,8 @@ export function AppDeployPage({ user }: { user: User }) {
     liveQuote.data?.configuration.gpu_count === selectedConfig?.gpu_count &&
     liveQuote.data?.configuration.storage_gib === storageGb;
   const activeQuote = priceChangeQuote ?? (quoteMatches ? liveQuote.data : null);
+  const guidedModelSelection =
+    app?.browser_mode === "guided" && Boolean(app.models.length);
 
   async function deploy() {
     if (!app || !selectedConfig || !exactTemplate?.compatible || !constraints.data || !activeQuote) return;
@@ -318,7 +320,7 @@ export function AppDeployPage({ user }: { user: User }) {
                   {app.compatible_configurations.map((configuration, index) => (
                     <button key={`${configuration.offer_id}-${configuration.gpu_count}`} type="button" className={configId === configuration.offer_id ? "app-gpu-option selected" : "app-gpu-option"} aria-pressed={configId === configuration.offer_id} onClick={() => { setConfigId(configuration.offer_id); setStep(1); }}>
                       <span className="app-gpu-option-icon"><Cpu size={19} /></span>
-                      <span><strong>{configuration.gpu_count} × {configuration.gpu_model.replace("NVIDIA GeForce ", "")}</strong><small>{configuration.location} · {configuration.vram_per_gpu_gb} GB VRAM per GPU</small></span>
+                      <span><strong>{configuration.gpu_count} × {configuration.gpu_model.replace("NVIDIA GeForce ", "")}</strong><small>{configuration.location} · {configuration.vram_per_gpu_gb} GB VRAM per GPU · {configuration.available_count} available</small></span>
                       <span className="app-gpu-price"><strong>{formatUsd(configuration.hourly_usd, 4)}</strong><small>/ hour</small></span>
                       {configuration.recommended && <Badge tone="blue">Recommended</Badge>}
                     </button>
@@ -330,7 +332,7 @@ export function AppDeployPage({ user }: { user: User }) {
             {step === 2 && (
               <Card className="wizard-card">
                 <div className="card-heading"><div><p className="eyebrow">Step 2</p><h2>Choose a model or workflow</h2><p>Models are downloaded after deployment into encrypted local storage, so you only fetch what you need.</p></div></div>
-                {app.models.length ? (
+                {guidedModelSelection ? (
                   <div className="app-model-options">
                     {app.models.map((model) => (
                       <button key={model.id} type="button" className={modelId === model.id ? "template-option selected" : "template-option"} aria-pressed={modelId === model.id} onClick={() => setModelId(model.id)}>
@@ -341,7 +343,7 @@ export function AppDeployPage({ user }: { user: User }) {
                     ))}
                   </div>
                 ) : (
-                  <Notice tone="success" title="No additional model download">This environment is ready after its health check passes. Your source files stay in the encrypted workspace.</Notice>
+                  <Notice tone="success" title="No automatic model download">This environment starts with its preinstalled tools. Any model or dataset you choose stays manual inside the encrypted workspace.</Notice>
                 )}
                 <Notice tone="warning" title="Model downloads are customer-initiated">The instance becomes billable when it reaches READY. Downloading models after READY occurs while the instance is running and consumes its reserved SSD quota.</Notice>
               </Card>
@@ -381,7 +383,7 @@ export function AppDeployPage({ user }: { user: User }) {
                     <div><span>Environment</span><strong>{exactTemplate?.compatible ? `Qualified · ${exactTemplate.template_version}` : "Revalidating compatibility"}</strong></div>
                     <div><span>GPU</span><strong>{selectedConfig?.gpu_count} × {selectedConfig?.gpu_model.replace("NVIDIA GeForce ", "")}</strong></div>
                     <div><span>Location</span><strong>{selectedConfig?.location}</strong></div>
-                    <div><span>Model / workflow</span><strong>{app.models.find((item) => item.id === modelId)?.name ?? "Built-in workflow"}</strong></div>
+                    <div><span>Model / workflow</span><strong>{guidedModelSelection ? app.models.find((item) => item.id === modelId)?.name : "Manual in workspace"}</strong></div>
                     <div><span>Encrypted SSD</span><strong>{storageGb} GiB</strong></div>
                   </div>
                   {priceChangeQuote && <Notice tone="warning" title="Price changed before deployment">Review the updated authoritative quote and confirm below.<label className="confirm-check price-confirm"><input type="checkbox" checked={priceConfirmed} onChange={(event) => setPriceConfirmed(event.target.checked)} /> I reviewed and accept the updated price.</label></Notice>}
@@ -394,7 +396,7 @@ export function AppDeployPage({ user }: { user: User }) {
             <div className="wizard-nav">
               <Button variant="secondary" disabled={step === 1 || busy} onClick={() => setStep(step - 1)}><ArrowLeft size={15}/> Back</Button>
               {step < 4 ? (
-                <Button disabled={(step === 1 && !selectedConfig) || (step === 2 && !modelId && app.models.length > 0) || (step === 3 && (!constraints.data || !storageValid)) || (step === 2 && Boolean(templates.data && !exactTemplate?.compatible))} onClick={() => setStep(step + 1)}>Continue <ArrowRight size={15}/></Button>
+                <Button disabled={(step === 1 && !selectedConfig) || (step === 2 && guidedModelSelection && !modelId) || (step === 3 && (!constraints.data || !storageValid)) || (step === 2 && Boolean(templates.data && !exactTemplate?.compatible))} onClick={() => setStep(step + 1)}>Continue <ArrowRight size={15}/></Button>
               ) : (
                 <Button disabled={busy || !activeQuote || !exactTemplate?.compatible || !constraints.data || !name.trim() || Boolean(priceChangeQuote && !priceConfirmed)} onClick={deploy}><AppWindow size={16}/> {busy ? "Reserving resources…" : "Deploy application"}</Button>
               )}
@@ -408,7 +410,7 @@ export function AppDeployPage({ user }: { user: User }) {
               <dl>
                 <div><dt>GPU</dt><dd>{selectedConfig ? `${selectedConfig.gpu_count} × ${selectedConfig.gpu_model.replace("NVIDIA GeForce ", "")}` : "Not selected"}</dd></div>
                 <div><dt>Location</dt><dd>{selectedConfig?.location ?? "—"}</dd></div>
-                <div><dt>Model</dt><dd>{app.models.find((item) => item.id === modelId)?.name ?? "Built-in"}</dd></div>
+                <div><dt>Model</dt><dd>{guidedModelSelection ? app.models.find((item) => item.id === modelId)?.name : "Manual"}</dd></div>
                 <div><dt>Storage</dt><dd>{storageGb} GiB encrypted SSD</dd></div>
               </dl>
               {activeQuote ? (

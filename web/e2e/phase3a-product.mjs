@@ -464,6 +464,7 @@ try {
 
   await page.goto(`${BASE_URL}/dashboard/security`);
   await page.getByRole("heading", { name: "Security activity" }).waitFor();
+  await page.getByText("Successful sign-in", { exact: true }).waitFor();
   const securityText = await page.locator(".security-page").innerText();
   assert.match(securityText, /Successful sign-in/);
   assert.match(securityText, /Signed out/);

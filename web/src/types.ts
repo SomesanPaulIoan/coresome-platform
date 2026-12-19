@@ -289,6 +289,7 @@ export type Template = {
   cuda_version: string | null;
   registry_digest: string | null;
   catalog_tier: "experimental" | "internal" | "production";
+  browser_mode?: "terminal" | "jupyter" | "guided" | "none";
   capabilities: string[];
   qualification: "internal-qualified" | "pending";
   qualification_note: string;

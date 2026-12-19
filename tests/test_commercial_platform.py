@@ -700,6 +700,7 @@ class CommercialPlatformTests(unittest.TestCase):
             4, templates["pytorch-cuda"]["compatible_gpu_counts"]
         )
         self.assertTrue(templates["ubuntu-cuda"]["compatible"])
+        self.assertEqual(templates["ubuntu-cuda"]["browser_mode"], "terminal")
         self.assertIn(4, templates["ubuntu-cuda"]["compatible_gpu_counts"])
         with self.assertRaises(ServiceError) as raised:
             self.f.service.pricing_quote(
@@ -720,68 +721,6 @@ class CommercialPlatformTests(unittest.TestCase):
         self.assertTrue(jupyter["deployable"])
         self.assertTrue(jupyter["compatible_configurations"])
         self.assertNotIn("host_id", json.dumps(jupyter))
-
-        image_digest = "sha256:" + "a" * 64
-        connection = self.f.service._connection()
-        try:
-            with self.f.service.database.transaction(connection):
-                connection.execute(
-                    """
-                    INSERT INTO templates(
-                        id, name, description, image, runtime_profile,
-                        qualification, qualified_hosts_json, min_gpu_count,
-                        max_gpu_count, qualification_note, active,
-                        created_at, updated_at, template_version,
-                        cuda_version, image_digest, catalog_tier,
-                        capabilities_json, supply_chain_state,
-                        registry_digest, application_category,
-                        application_summary, application_action_label,
-                        application_browser_mode, application_kind,
-                        application_port, application_health_path,
-                        model_options_json, application_order,
-                        application_featured
-                    ) VALUES (
-                        'ollama', 'Ollama', 'Local Ollama runtime',
-                        ?, 'v3', 'internal-qualified', '["rig2"]',
-                        1, 1, 'Qualified on Rig 2.', 1, ?, ?,
-                        'phase3b', '12.8.1', ?, 'internal',
-                        '["ssh","python","cuda","ollama","application-proxy"]',
-                        'signed-internal', ?, 'language_models',
-                        'Local language models in an encrypted workspace.',
-                        'Open Ollama', 'guided', 'ollama', 11434,
-                        '/api/version', '[]', 1, 1
-                    )
-                    """,
-                    (
-                        "registry.example.test/phase3b/ollama@" + image_digest,
-                        time.time(),
-                        time.time(),
-                        image_digest,
-                        image_digest,
-                    ),
-                )
-                connection.execute(
-                    """
-                    INSERT INTO template_qualifications(
-                        id, template_id, host_id, gpu_model, min_gpu_count,
-                        max_gpu_count, driver_min, driver_max_exclusive,
-                        cuda_version, template_version, image_digest,
-                        allow_shared_pcie, allow_shared_iommu, min_vcpus,
-                        min_memory_mb, min_storage_bytes,
-                        qualification_state, evidence_json, active,
-                        validated_at, updated_at, signature_required,
-                        sbom_required, registry_digest, require_same_numa
-                    ) VALUES (
-                        'qual-ollama-rig2', 'ollama', 'rig2', ?, 1, 1,
-                        '580.178.04', '581.0.0', '12.8.1', 'phase3b',
-                        ?, 1, 1, 8, 24576, 21474836480,
-                        'internal-qualified', '{}', 1, ?, ?, 0, 0, ?, 0
-                    )
-                    """,
-                    (MODEL, image_digest, time.time(), time.time(), image_digest),
-                )
-        finally:
-            connection.close()
 
         catalog = self.f.service.public_apps()
         ollama = next(item for item in catalog["apps"] if item["id"] == "ollama")

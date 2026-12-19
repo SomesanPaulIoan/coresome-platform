@@ -97,7 +97,9 @@ export function LandingPage() {
     .map((o) => o.price.gpu_hour_usd);
   const environments =
     templates.data?.templates.filter(
-      (template) => template.qualification === "internal-qualified",
+      (template) =>
+        template.qualification === "internal-qualified" &&
+        template.browser_mode === "terminal",
     ) ?? [];
   const featuredApps = (
     applications.data?.apps.filter((app) => app.deployable) ?? []
@@ -245,7 +247,7 @@ export function LandingPage() {
             </li>
             <li>
               <span>04</span>
-              <div><strong>Connect in the browser</strong><p>After the instance reaches READY, open a terminal, manage files, or use a supported JupyterLab or vLLM environment from the console.</p></div>
+              <div><strong>Connect in the browser</strong><p>After the instance reaches READY, open a ready-to-use app, terminal, File Manager, or a supported JupyterLab workspace.</p></div>
             </li>
           </ol>
         </div>
@@ -256,11 +258,12 @@ export function LandingPage() {
           <div className="home-section-head split">
             <div>
               <p className="eyebrow">Supported AI environments</p>
-              <h2>Preconfigured, versioned, and qualified.</h2>
+              <h2>Versioned environments for GPU-first teams.</h2>
             </div>
             <p>
-              The catalog reads the same qualification records used by the
-              deployment wizard. Custom images remain disabled.
+              For technical workflows that need a terminal, local model
+              serving, or their own libraries. Every entry uses the same exact
+              qualification records as the deployment wizard.
             </p>
           </div>
           {templates.loading && <LoadingBlock label="Loading environments" />}
