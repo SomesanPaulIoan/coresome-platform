@@ -15,6 +15,7 @@ from commercial.pricing import (
     quote_snapshot,
     snapshot_from_pricing_row,
 )
+from commercial.service import CommercialService
 from coresome.model_cache import HostModelCache, ModelCacheError, validate_manifest
 from tests.test_commercial_platform import (
     MODEL,
@@ -566,6 +567,28 @@ class CommercialModelAndThemeTests(unittest.TestCase):
             {"tool": "terminal"},
         )
         self.assertEqual(gateway.grants[-1]["theme_preference"], "light")
+
+    def test_stopped_storage_only_frees_commercial_compute_capacity(self) -> None:
+        storage = 40 * 1024**3
+        stopped = [
+            {
+                "host_id": "rig2",
+                "status": "STOPPED",
+                "stop_mode": "storage_only",
+                "vcpus": 32,
+                "memory_mb": 98304,
+                "storage_bytes": storage,
+            }
+        ]
+        self.assertEqual(
+            CommercialService._active_instance_cpu_memory(stopped),
+            {"rig2": (0, 0, storage)},
+        )
+        legacy = [{**stopped[0], "stop_mode": "retained_compute"}]
+        self.assertEqual(
+            CommercialService._active_instance_cpu_memory(legacy),
+            {"rig2": (32, 98304, storage)},
+        )
 
 
 if __name__ == "__main__":

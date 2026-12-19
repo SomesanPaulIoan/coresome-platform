@@ -919,6 +919,11 @@ class CommercialService:
         for instance in overview.get("instances", []):
             if instance.get("status") not in ACTIVE_INSTANCE_STATUSES:
                 continue
+            if (
+                instance.get("status") == "STOPPED"
+                and instance.get("stop_mode") == "storage_only"
+            ):
+                continue
             host_id = str(instance.get("host_id") or "")
             allocated_by_host[host_id] += int(
                 instance.get("gpu_count")
@@ -1037,8 +1042,13 @@ class CommercialService:
             host_id = str(instance.get("host_id") or "")
             if not host_id:
                 continue
-            used[host_id][0] += int(instance.get("vcpus") or 0)
-            used[host_id][1] += int(instance.get("memory_mb") or 0)
+            storage_only_stopped = bool(
+                instance.get("status") == "STOPPED"
+                and instance.get("stop_mode") == "storage_only"
+            )
+            if not storage_only_stopped:
+                used[host_id][0] += int(instance.get("vcpus") or 0)
+                used[host_id][1] += int(instance.get("memory_mb") or 0)
             used[host_id][2] += int(
                 instance.get("storage_bytes")
                 or int(instance.get("disk_gb") or 0) * 1024**3
