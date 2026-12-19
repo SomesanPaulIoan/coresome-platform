@@ -1,0 +1,21 @@
+{
+  "error": "ssh -i /tmp/coresome-phase3d-key-ijsf9tyl/qualification_ed25519 -o failed (1): Traceback (most recent call last):\n  File \"<stdin>\", line 106, in <module>\n  File \"<stdin>\", line 102, in transcribe\nRuntimeError: open() got an unexpected keyword argument 'metadata_errors'\n",
+  "error_type": "RuntimeError",
+  "finished_at": 1797714691,
+  "gpu_count": 1,
+  "gpu_models": [
+    "NVIDIA GeForce RTX 4090"
+  ],
+  "gpu_uuids_requested": null,
+  "hourly_usd": 0.35,
+  "max_model_len": 2048,
+  "model_id": "faster-whisper-large-v3",
+  "parallel_size": 1,
+  "parallelism": "single",
+  "passed": false,
+  "phase": "3D",
+  "precision": "float16",
+  "requested_at": 1797714589,
+  "rig": "rig2",
+  "suite": "audio"
+}

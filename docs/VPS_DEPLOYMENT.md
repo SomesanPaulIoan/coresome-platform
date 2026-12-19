@@ -61,6 +61,40 @@ scripts/phase2c1/rollback-public-ingress.sh \
 The private loopback and Tailscale mappings remain in place for rollback and
 infrastructure administration.
 
+## Phase 3D public SSH ingress
+
+The approved-customer public SSH endpoint is `31.97.46.227:2222`. It is served
+by the dedicated unprivileged `coresome-public-ssh.service`, which binds only
+the configured port, has no administrative token or private-network route,
+and asks the existing gateway broker over a peer-UID-checked Unix socket.
+
+The gateway resolves the opaque deployment route through the commercial
+service and a short-lived control-plane access lease, then reaches only the
+owned workload through the VPS userspace Tailscale SOCKS5 endpoint. The
+public ingress rejects password/keyboard-interactive authentication,
+forwarding, arbitrary destinations and non-session channels. It has a
+port-scoped firewall chain and application-level connection/rate limits.
+
+The stable ingress host-key fingerprint is:
+
+```text
+SHA256:Vbg88RcVOIZkrmitYPiandl5J81QOfz4J90aIQZdtUs
+```
+
+Installation and controlled withdrawal use:
+
+```text
+scripts/phase3d/build-public-ssh.sh
+scripts/phase3d/install-public-ssh.sh
+scripts/phase3d/disable-public-ssh.sh
+scripts/phase3d/enable-public-ssh.sh
+scripts/phase3d/configure-public-ssh-firewall.sh
+```
+
+These operations never restart Docker, Tailscale, `zle-prod`, the control
+plane or a rig. The external reserved `50000-52999` rig ranges remain unused;
+`2222` is the separate gateway ingress port.
+
 ## Isolated Coresome layout
 
 ```text

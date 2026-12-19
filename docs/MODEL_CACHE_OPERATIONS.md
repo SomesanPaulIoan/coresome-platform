@@ -5,6 +5,8 @@
 Phase 3C implements an owner-managed cache on each physical rig. There is no
 NAS, cross-rig shared filesystem, customer upload cache, or cross-host move.
 Each rig keeps one verified local copy of an approved public artifact set.
+Phase 3D adds content-addressed Ollama OCI model stores while keeping the
+same host-local, read-only, no-NAS design.
 
 Layout:
 
@@ -59,6 +61,11 @@ approved manifest's public `model_id` and immutable revision.
    download; a completed file with a wrong checksum is deleted and never
    published.
 3. Every file is checked for exact size and SHA-256 before publication.
+   Hugging Face artifacts use the pinned commit revision in the repository
+   URL. Ollama OCI blobs use their immutable
+   `registry.ollama.ai/v2/library/.../blobs/sha256:...` content address; the
+   local Ollama manifest JSON is embedded and checksum-verified in the cache
+   manifest, so there is no mutable tag fetch during host sync.
 4. The complete revision is made read-only (`0555` directories, `0444` files)
    and atomically renamed to its immutable revision path.
 5. An existing dirty revision is detected by metadata checks during routine
@@ -117,14 +124,28 @@ never removed by cache cleanup.
 
 ## Current manifests
 
-The checked-in manifests cover Qwen 2.5 7B Instruct, Qwen 2.5 Coder 7B
-Instruct, DeepSeek R1 Distill Qwen 7B, and Stable Diffusion XL Base 1.0.
+The checked-in manifests cover:
+
+- Qwen 2.5 7B Instruct, Qwen 2.5 Coder 7B Instruct and DeepSeek R1 Distill
+  Qwen 7B;
+- Qwen3 0.6B, Qwen3 14B AWQ, Qwen3 32B AWQ, Qwen2.5 72B Instruct AWQ and
+  Qwen3 Coder 30B A3B Instruct FP8;
+- Stable Diffusion XL Base 1.0, FLUX.2 Klein 4B FP8 and Wan 2.2 TI2V 5B;
+- faster-whisper Large v3;
+- content-addressed Ollama stores for Qwen 2.5 0.5B, Qwen3 8B, Qwen 2.5 Coder
+  7B, DeepSeek R1 Distill 7B and Mistral 7B.
+
 Commercial activation remains separate from manifest presence: a model is
 deployable only after its exact runtime, GPU, topology, VRAM and output checks
-pass live qualification.
+pass live qualification. Ollama stores are merged into a read-only
+`/run/coresome/ollama-models` view of host-cache symlinks; the customer
+workspace receives no model weights.
 
 Manifest verification against upstream LFS metadata is recorded in
-[`evidence/phase3c-cache-manifest-verification.json`](evidence/phase3c-cache-manifest-verification.json).
+[`evidence/phase3d-cache-manifest-verification.json`](evidence/phase3d-cache-manifest-verification.json)
+(all 17 manifests). Ollama tag-to-digest and license-blob verification is
+recorded in
+[`evidence/phase3d-ollama-cache-manifest-verification.json`](evidence/phase3d-ollama-cache-manifest-verification.json).
 
 ## Phase 3C rollout state
 

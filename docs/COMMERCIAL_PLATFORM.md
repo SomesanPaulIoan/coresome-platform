@@ -247,8 +247,12 @@ Tailscale mapping remains for infrastructure administration/rollback.
 - Ubuntu, PyTorch, JupyterLab and vLLM use signed registry manifests and
   enforced SPDX attestations, but remain trusted-internal images rather than
   independently reviewed public commercial supply-chain releases;
-- PyTorch, JupyterLab and vLLM on Rigs 3 and 4 require same-NUMA GPU sets;
-  Rig 3 advertises at most 3 GPUs and Rig 4 at most 2 for those templates;
+- PyTorch, JupyterLab and tensor/pipeline vLLM on Rigs 3 and 4 require
+  measured same-NUMA GPU sets. Independent vLLM replicas are offered only for
+  the exact cross-NUMA counts that passed qualification;
 - simulated credit is not a payment or financial ledger;
 - SQLite remains the single-authority phase database;
-- public SSH ingress remains disabled.
+- public SSH is enabled at `31.97.46.227:2222` only for approved accounts and
+  owned READY instances, with public-key-only authentication, server-side
+  routing, session revocation and forwarding disabled; see
+  [`PUBLIC_SSH_SECURITY.md`](PUBLIC_SSH_SECURITY.md).

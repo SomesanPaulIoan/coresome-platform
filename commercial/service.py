@@ -2013,7 +2013,8 @@ class CommercialService:
             template_rows = connection.execute(
                 """
                 SELECT * FROM templates
-                WHERE active = 1 OR application_browser_mode <> 'none'
+                WHERE (active = 1 AND application_listed = 1)
+                   OR (active = 0 AND application_browser_mode <> 'none')
                 ORDER BY application_order, name
                 """
             ).fetchall()

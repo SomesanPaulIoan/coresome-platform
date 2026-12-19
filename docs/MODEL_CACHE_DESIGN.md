@@ -2,9 +2,11 @@
 
 ## Status
 
-Phase 3C implements the host-local, read-only shared cache, controlled
+Phase 3C implemented the host-local, read-only shared cache, controlled
 downloads, manifest publication, customer mounts, admin controls and
-integrity checks. Operational details are in
+integrity checks. Phase 3D extends the same cache to pinned Ollama OCI model
+stores and additional LLM, image, video, audio and training artifacts.
+Operational details are in
 [MODEL_CACHE_OPERATIONS.md](MODEL_CACHE_OPERATIONS.md). Commercial activation
 of a model remains separate from cache publication and requires live
 qualification for the exact runtime, precision, GPU, topology and workload.
@@ -137,6 +139,13 @@ files are read-only.
   heartbeats;
 - containers receive only exact read-only mounts at
   `/opt/coresome/models/<cache-id>`;
+- Ollama OCI manifests pin immutable manifest and blob SHA-256 values, embed
+  the small local Ollama manifest JSON, and never fetch a mutable model tag at
+  host-sync time;
+- when one or more Ollama models are selected, the host creates a root-owned
+  read-only symlink view under `/run/coresome/ollama-models`; the workloads
+  read that view with `OLLAMA_MODELS`, and the customer workspace remains free
+  of shared model copies;
 - downloads are rate-limited, resumable and run only while no customer compute
   workload is active;
 - cache use is reported separately from customer reserved storage;

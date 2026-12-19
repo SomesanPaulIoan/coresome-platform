@@ -22,8 +22,9 @@ After approval:
 
 1. sign in;
 2. open **Usage & billing** and add simulated test credit if needed;
-3. optionally open **SSH keys** and add an OpenSSH public key for the retained
-   private infrastructure path; a browser-only deployment needs no personal key;
+3. optionally open **SSH Keys** and add an OpenSSH public key for public SSH,
+   SCP, SFTP and VS Code Remote SSH; a browser-only deployment needs no
+   personal key;
 4. browse live GPU offers.
 
 Only a public key belongs in Coresome. The private key stays on your computer
@@ -81,22 +82,27 @@ Phase 2B environment values are non-secret configuration.
 
 ## Container templates
 
-Current internal templates are:
+Current qualified application templates are:
 
 - Ubuntu + CUDA;
-- PyTorch + CUDA;
-- JupyterLab;
-- vLLM.
+- PyTorch + CUDA and JupyterLab, now with LoRA/QLoRA examples and
+  `bitsandbytes` for Training & Fine-Tuning;
+- vLLM, with exact single-GPU, tensor, pipeline and independent-replica
+  configurations listed by the model-first wizard;
+- ComfyUI Image and ComfyUI Video;
+- Ollama, with a reviewed and pre-cached model selection;
+- Audio Transcription with Whisper Large v3.
 
-ComfyUI and custom images are disabled until qualification. Internal templates
-now use signed private-registry manifests, verified SPDX attestations and
+Internal templates use signed private-registry manifests, verified SPDX attestations and
 vulnerability gates. They remain trusted-internal rather than independently
 reviewed public commercial images.
 
-PyTorch, JupyterLab and vLLM on the multi-NUMA RTX 5080 hosts are limited to
-verified same-NUMA sets: Rig 3 supports up to 3 PyTorch/Jupyter GPUs and 2
-vLLM GPUs; Rig 4 supports 2 PyTorch/Jupyter/vLLM GPUs. Unsupported selections
-are shown disabled with the exact reason.
+On the multi-NUMA RTX 5080 hosts, PyTorch and JupyterLab remain limited to
+verified same-NUMA sets. vLLM advertises only the exact parallelization that
+passed on the selected host: tensor/pipeline configurations stay on measured
+same-NUMA sets, while multi-GPU data-parallel configurations use independent
+replicas only where that exact count was measured. Unsupported selections are
+shown disabled with the exact reason.
 
 The current exact compatibility matrix is in
 [`TEMPLATE_QUALIFICATION_MATRIX.md`](TEMPLATE_QUALIFICATION_MATRIX.md).
@@ -109,51 +115,54 @@ browser access to the existing deployment:
 
 - **Open Terminal** — a real PTY shell in `/workspace`;
 - **File Manager** — graphical upload, download and workspace organization;
-- **Open JupyterLab** — when the selected template is JupyterLab.
+- **Open JupyterLab** — when the selected template is JupyterLab;
+- **Open ComfyUI / Ollama / Audio** — for the corresponding guided apps;
+- **SSH** — public-key access to the isolated workload.
 
 No personal SSH key is required. Closing a browser tool tab does not stop the
 deployment or change its price. See
 [`BROWSER_WORKSPACE.md`](BROWSER_WORKSPACE.md).
 
-Conventional SSH currently remains on the internal private infrastructure
-path and is not exposed to ordinary Internet clients. A public SSH/SCP/SFTP
-gateway is not yet qualified. When a personal key is attached, the page
-provides:
-
-- `ssh`;
-- `scp`;
-- `sftp`;
-- the authoritative deployment SSH host-key SHA-256 fingerprint.
-
-Compare the fingerprint shown by OpenSSH with the dashboard before accepting a
-new host key. See [`SSH_ACCESS.md`](SSH_ACCESS.md).
-
-Replace `<private-key-file>` with the local private key matching the public key
-selected for the deployment.
-
-The generated interactive command has this form:
+Conventional public SSH is available at `31.97.46.227:2222` without a VPN or
+Tailscale. Generate an Ed25519 key locally, paste only its `.pub` file into
+**Account → SSH Keys**, and wait for the instance to reach **READY**. The
+instance page then provides the actual route and command:
 
 ```bash
-ssh -p <allocated-port> -i ~/.ssh/<private-key-file> \
-  root@<rig-tailscale-address>
+ssh -p 2222 -i ~/.ssh/coresome_customer cs-0123456789abcdef0123@31.97.46.227
 ```
 
-An interactive `ssh` session allocates a PTY; add `-tt` when you want to force
-PTY allocation for a remote command test. Remote commands, SCP, and SFTP are
-supported.
+The real `cs-...` username is unique to one deployment and is shown on the
+page. The same section displays SCP/SFTP examples and a VS Code SSH config
+snippet. The public ingress host-key fingerprint is
+`SHA256:Vbg88RcVOIZkrmitYPiandl5J81QOfz4J90aIQZdtUs`.
 
-SSH terminates inside the workload container. Public SSH is disabled. SSH
-port forwarding, agent forwarding, X11 forwarding, and tunnel devices are
-intentionally disabled. Conventional SSH/SCP/SFTP use the direct private
-per-rig Tailscale data path and must not be used as the ordinary public client
-flow. Browser File Manager transfers traverse the public VPS gateway; a
-separate bulk-data gateway is required before public commercial scale.
+Compare the fingerprint shown by OpenSSH with the dashboard before accepting a
+new host key. Never disable host-key checking. See
+[`PUBLIC_SSH_ARCHITECTURE.md`](PUBLIC_SSH_ARCHITECTURE.md) and
+[`DEVELOPER_QUICKSTART.md`](DEVELOPER_QUICKSTART.md).
+
+Public SSH terminates at the isolated ingress and routes only to the owned
+READY workload through the server-side gateway broker. Port forwarding,
+reverse tunnels, agent forwarding, X11 forwarding and arbitrary destinations
+are intentionally disabled. The workload host key is verified separately by
+the ingress; you can see both fingerprints on the instance page.
+
+Active sessions close when a key is revoked, the account is suspended, or the
+instance is stopped, restarted or terminated. Adding an SSH key after a
+browser-only deployment makes it usable on the next successful connection
+without recreating the instance.
 
 ## Storage
 
 The writable path is `/workspace` inside an encrypted LUKS2/ext4 volume local
 to the host. The filesystem capacity is the hard quota. The container root is
 read-only.
+
+Approved shared-cache models are mounted read-only and do not consume the
+customer SSD quota or create repeated downloads. Customer-authored adapters,
+datasets, generated outputs and custom models under `/workspace` do consume
+their reserved quota and are destroyed on termination.
 
 Each rented GPU includes 20 GiB of local SSD. Additional capacity is selected
 in the deployment wizard within the scheduler-defined maximum, with no
@@ -227,11 +236,13 @@ permanently terminate.
 
 ## Current limitations
 
-- not a public commercial service;
-- trusted internal workloads only;
-- no public SSH or public browser ingress; approved accounts can use the
-  private tailnet browser workspace;
+- invitation-only, approved internal launch; not approved for unrestricted
+  hostile multi-tenant workloads;
+- shared host kernel and NVIDIA/driver TCB still require independent security
+  review and GPU sanitization/reset work before that broader claim;
 - no SSH port or agent forwarding;
+- public SSH is an authenticated workload ingress, not a route to host or
+  private management networks;
 - no persistent cloud storage or NAS;
 - no custom image ingestion;
 - no real payments, invoices, or tax;

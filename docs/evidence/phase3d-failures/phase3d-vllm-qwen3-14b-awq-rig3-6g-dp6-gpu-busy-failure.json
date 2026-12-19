@@ -1,0 +1,24 @@
+{
+  "cpu_offload_gb": 0.0,
+  "cpu_threads": 2,
+  "data_parallel_replicas": 6,
+  "error": "POST /api/v1/instances returned 409: {'error': 'requested GPU(s) unavailable or not commercially qualified: GPU-15f5fa6c-2058-17c3-89f8-dc2075380927, GPU-2804e3f2-bcc7-950c-3c56-103474b7ae03, GPU-281bcb28-66ac-20fa-7a28-ac0a064b755f, GPU-5c86d729-b623-7d02-7b9f-dd6e25035c7d, GPU-8473b220-75da-33f4-79f5-a1c442d95226, GPU-8939991c-0fdf-e964-83bb-0350e4382890'}",
+  "error_type": "RuntimeError",
+  "finished_at": 1797720707,
+  "gpu_count": 6,
+  "gpu_models": [
+    "NVIDIA GeForce RTX 5080"
+  ],
+  "gpu_uuids_requested": null,
+  "hourly_usd": 1.62,
+  "max_model_len": 2048,
+  "model_id": "vllm-qwen3-14b-awq",
+  "parallel_size": 6,
+  "parallelism": "data_parallel",
+  "passed": false,
+  "phase": "3D",
+  "precision": "float16",
+  "requested_at": 1797720705,
+  "rig": "rig3",
+  "suite": "vllm"
+}

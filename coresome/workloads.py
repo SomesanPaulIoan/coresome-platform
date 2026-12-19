@@ -1201,7 +1201,10 @@ class InstancesManager:
     @staticmethod
     def _jupyter_enabled(spec: dict[str, Any]) -> bool:
         contract = spec.get("template_qualification") or {}
-        return str(contract.get("template_id") or "") == "jupyterlab"
+        return str(contract.get("template_id") or "") in {
+            "jupyterlab",
+            "jupyter-finetune",
+        }
 
     @staticmethod
     def _application_kind(spec: dict[str, Any]) -> str:

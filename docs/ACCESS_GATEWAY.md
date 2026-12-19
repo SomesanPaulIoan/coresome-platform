@@ -3,6 +3,14 @@
 Status: public website + approved-account browser workspace (Phase 2C.1,
 2026-12-18 UTC); private Tailscale route retained
 
+Phase 3D adds a separate public conventional SSH ingress
+(`31.97.46.227:2222`) that reuses the gateway's server-side authorization
+broker and ephemeral workload leases. It has its own unprivileged binary,
+systemd sandbox and firewall chain; see
+[`PUBLIC_SSH_ARCHITECTURE.md`](PUBLIC_SSH_ARCHITECTURE.md) and
+[`PUBLIC_SSH_SECURITY.md`](PUBLIC_SSH_SECURITY.md). The browser gateway's
+origin, cookie and revocation controls are unchanged.
+
 The browser access gateway is the only browser-facing Coresome service in
 Phase 2C. It is deployed on the Hostinger VPS as the independent
 `coresome-gateway.service`, with its own user, immutable release directory,

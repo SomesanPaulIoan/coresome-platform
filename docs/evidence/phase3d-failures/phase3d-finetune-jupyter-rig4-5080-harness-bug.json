@@ -1,0 +1,24 @@
+{
+  "cpu_offload_gb": 0.0,
+  "cpu_threads": 8,
+  "data_parallel_replicas": 1,
+  "error": "ssh -i /tmp/coresome-phase3d-key-9ys42i8l/qualification_ed25519 -o failed (1): Traceback (most recent call last):\n  File \"<stdin>\", line 106, in <module>\nTypeError: listdir: path should be string, bytes, os.PathLike, integer or None, not dict\n",
+  "error_type": "RuntimeError",
+  "finished_at": 1797720069,
+  "gpu_count": 1,
+  "gpu_models": [
+    "NVIDIA GeForce RTX 5080"
+  ],
+  "gpu_uuids_requested": null,
+  "hourly_usd": 0.27,
+  "max_model_len": 2048,
+  "model_id": "finetune-qwen3-0.6b-jupyter",
+  "parallel_size": 1,
+  "parallelism": "single",
+  "passed": false,
+  "phase": "3D",
+  "precision": "lora",
+  "requested_at": 1797719942,
+  "rig": "rig4",
+  "suite": "finetune"
+}

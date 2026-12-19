@@ -20,9 +20,10 @@ then use the application-first wizard:
 Browser-only access needs no personal SSH key. When the application health
 check passes, the instance page shows a template-specific action such as
 **Open ComfyUI**, **Open Ollama**, or **Open JupyterLab**. Models downloaded
-after `READY` stay in that instance's encrypted workspace and count against
-its SSD quota. Opening or reconnecting the app does not create another GPU
-reservation.
+by a customer into `/workspace` count against the encrypted workspace quota.
+Approved catalog models are mounted read-only from the verified host cache and
+do not consume the customer's SSD quota. Opening or reconnecting the app does
+not create another GPU reservation.
 
 ## 1. Launch an instance
 
@@ -56,17 +57,12 @@ monthly bill.
 
 ### Topology restrictions
 
-On multi-NUMA RTX 5080 hosts, distributed software must remain on one NUMA
-node. The commercial catalog selects only qualified combinations:
-
-- Site C (Rig 3): PyTorch, Jupyter and vLLM are qualified for 1–3, 1–3 and
-  1–2 GPUs respectively on NUMA 2.
-- Site D (Rig 4): PyTorch, Jupyter and vLLM are qualified for 1–2 GPUs on
-  NUMA 2.
-- Ubuntu + CUDA remains available through the full five-GPU package.
-
-Cross-NUMA PyTorch/NCCL combinations are intentionally disabled; the
-scheduler will not silently select them.
+On multi-NUMA RTX 5080 hosts, PyTorch, JupyterLab and tensor/pipeline vLLM
+configurations remain limited to measured same-NUMA scopes. Independent vLLM
+data-parallel replicas are offered for the exact counts that passed live
+qualification only. The model-first wizard always shows the exact qualified
+GPU count, parallelism, context and price; unavailable combinations show a
+reason and are never selected automatically.
 
 ## 2. Open the browser workspace
 
@@ -121,36 +117,41 @@ Notebooks and files are saved under `/workspace`. The example notebooks under
 `/opt/coresome/examples` cover CUDA checks, GPU matrix multiplication, PyTorch
 training, model download, LLM inference and qualified multi-GPU NCCL.
 
-## 3. Connect with conventional SSH, if configured
+## 3. Connect with conventional public SSH
 
-Conventional SSH currently uses the private infrastructure path and is not
-published through the public Internet gateway. A qualified public SSH/SCP/SFTP
-gateway is still pending. Use the public **Open Terminal** for an approved
-customer shell; do not install Tailscale on an ordinary client to work around
-this limitation.
-
-For an infrastructure operator using the private path, the instance page
-shows the exact Tailscale endpoint, SSH port and authoritative SHA-256
-host-key fingerprint:
+Public SSH is available directly over the Internet at
+`31.97.46.227:2222`; no Tailscale or VPN client is required. Generate an
+Ed25519 key on your computer and paste only the `.pub` file into
+**Account → SSH Keys**:
 
 ```bash
-ssh -p PORT -i ~/.ssh/KEY root@HOST
-scp -P PORT -i ~/.ssh/KEY ./file.bin root@HOST:/workspace/
-sftp -P PORT -i ~/.ssh/KEY root@HOST
+ssh-keygen -t ed25519 -f ~/.ssh/coresome_customer
+cat ~/.ssh/coresome_customer.pub
 ```
 
-Compare the fingerprint before accepting the host key. Never use
-`StrictHostKeyChecking=no`.
+When the deployment is **READY**, the instance page displays its actual
+single-deployment route and command:
 
-Each deployment has its own ED25519 host key. It remains unchanged across
-Stop/Start and Restart and is destroyed on permanent termination. If a new
-deployment reuses an old IP and port, OpenSSH has a new host identity. Verify
-the new fingerprint in the dashboard, confirm the old deployment is
-terminated, then remove only the old `[HOST]:PORT` known-hosts entry.
+```bash
+ssh -p 2222 -i ~/.ssh/coresome_customer cs-0123456789abcdef0123@31.97.46.227
+```
 
-See [`SSH_ACCESS.md`](SSH_ACCESS.md) for verification and host-certificate
-details. Browser-only deployments display no SSH credentials because the
-placeholder public key has no retained private half.
+The real `cs-...` username is unique to your deployment and is never reused or
+chosen by the client. Compare the ingress host-key fingerprint with
+`SHA256:Vbg88RcVOIZkrmitYPiandl5J81QOfz4J90aIQZdtUs` before accepting a new
+host key. Never use `StrictHostKeyChecking=no`.
+
+The ingress verifies the deployment's separate persisted ED25519 workload
+host key; the instance page displays that fingerprint too. Each deployment
+keeps its workload key across Stop/Start and Restart and destroys it on
+permanent termination. Browser-only deployments do not require a personal
+key. Adding a key later makes it usable on the next connection without
+recreating the instance.
+
+Revoking a key closes its active SSH sessions but does not log out a browser.
+Logout, suspension, Stop, Restart, failure and termination revoke the relevant
+access scopes independently. See [`DEVELOPER_QUICKSTART.md`](DEVELOPER_QUICKSTART.md)
+and [`PUBLIC_SSH_ARCHITECTURE.md`](PUBLIC_SSH_ARCHITECTURE.md).
 
 ## 4. Immediate development environment
 
@@ -257,13 +258,16 @@ implementations already present in the image.
 ### vLLM
 
 The vLLM template provides a terminal environment, not an exposed model
-server. Start any local server bound to `127.0.0.1` with `--api-key`, for
-example:
+server. Model-first deployments mount the exact approved shared-cache
+revision read-only and show the tested precision, context, GPU count and
+parallelism. Example for a qualified Qwen3 14B AWQ single-GPU configuration:
 
 ```bash
-vllm serve /workspace/models/MODEL \
-  --host 127.0.0.1 --port 8000 --api-key "$LOCAL_API_KEY" \
-  --tensor-parallel-size 2
+vllm serve /opt/coresome/models/qwen3-14b-awq \
+  --served-model-name qwen3-14b-awq \
+  --host 127.0.0.1 --port 8000 \
+  --api-key "$(python3 -c 'import secrets; print(secrets.token_hex(24))')" \
+  --dtype float16 --max-model-len 4096 --max-num-seqs 8
 ```
 
 Do not bind an unauthenticated vLLM API to all interfaces. vLLM is not exposed
@@ -271,15 +275,37 @@ through the browser gateway; reach it only from the workload shell. Jupyter is
 loopback-only inside the container and is reached only through its
 authenticated, isolated Coresome gateway origin.
 
+For multi-GPU vLLM, start from the exact command family and options in the
+model-first qualification details. The container defaults to bounded CPU
+thread pools (`OMP_NUM_THREADS=8`, `MKL_NUM_THREADS=8`) so multiple worker
+processes remain within the 512-PID security limit. A customer may explicitly
+override those variables inside the workload, but that may reduce stability.
+
+### ComfyUI, Ollama, audio and fine-tuning
+
+- **ComfyUI Image / Video:** use quality presets, drag-and-drop inputs,
+  shareable encrypted workspace files and direct browser downloads. Advanced
+  FLUX.2 and Wan 2.2 configurations appear only where qualified.
+- **Ollama:** choose from reviewed pre-cached models (Qwen, Qwen Coder,
+  DeepSeek R1 Distill and Mistral). The guided app does not download model
+  weights into your workspace.
+- **Audio Transcription:** upload an audio file and download timestamped TXT,
+  SRT and VTT output in Romanian, English or auto-detected language.
+- **Training & Fine-Tuning:** PyTorch and JupyterLab images include
+  `/opt/coresome/examples/finetune_lora.py` and the matching notebook. Run LoRA
+  or QLoRA, save checkpoints under `/workspace/finetune`, and resume from them.
+  Base weights stay read-only in the shared cache.
+
 ## 6. Transfer files
 
 Use File Manager for browser uploads and downloads. For automation or
-large-scale command-line transfers, attach a personal SSH key and use the
-dashboard's exact SCP/SFTP commands:
+command-line transfers, attach a personal SSH key and use the dashboard's
+exact public SCP/SFTP commands. The ingress port is `2222` and the route is
+the deployment-specific `cs-...` username:
 
 ```bash
-scp -P PORT -i ~/.ssh/KEY ./data.bin root@HOST:/workspace/
-sftp -P PORT -i ~/.ssh/KEY root@HOST
+scp -P 2222 -i ~/.ssh/coresome_customer ./data.bin cs-0123456789abcdef0123@31.97.46.227:/workspace/
+sftp -P 2222 -i ~/.ssh/coresome_customer cs-0123456789abcdef0123@31.97.46.227
 ```
 
 The File Manager also supports folders, rename, move, copy, delete,

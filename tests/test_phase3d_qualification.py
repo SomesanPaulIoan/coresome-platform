@@ -87,6 +87,16 @@ class Phase3DQualificationScriptTests(unittest.TestCase):
         ast.parse(source)
         self.assertIn("mode = 'qlora'", source)
 
+    def test_jupyter_finetune_script_executes_the_pinned_notebook(self) -> None:
+        source = finetune_script(
+            argparse.Namespace(precision="lora", template_id="jupyterlab")
+        )
+        ast.parse(source)
+        self.assertIn("run_notebook = True", source)
+        self.assertIn('"jupyter", "nbconvert", "--to", "notebook", "--execute"', source)
+        self.assertIn("executed fine-tuning notebook did not report both training runs", source)
+        self.assertIn("notebook_execution", source)
+
     def test_ollama_script_verifies_shared_readonly_cache(self) -> None:
         source = ollama_script(
             argparse.Namespace(

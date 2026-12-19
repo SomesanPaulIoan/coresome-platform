@@ -1,0 +1,24 @@
+{
+  "cpu_offload_gb": 0.0,
+  "cpu_threads": 2,
+  "data_parallel_replicas": 5,
+  "error": "POST /api/v1/instances returned 409: {'error': 'requested GPU(s) unavailable or not commercially qualified: GPU-06177836-e3bb-94f3-4a27-93c4de292fe6, GPU-1ec8e934-9f53-ad06-d20c-20b151963b46, GPU-26bda789-6e57-3c63-21b5-e09b564a35ca, GPU-4d894d9b-859c-f833-0513-6f42e8c491be, GPU-95d7455c-26bc-cbc8-90e6-0c6f79355311'}",
+  "error_type": "RuntimeError",
+  "finished_at": 1797719363,
+  "gpu_count": 5,
+  "gpu_models": [
+    "NVIDIA GeForce RTX 4090"
+  ],
+  "gpu_uuids_requested": null,
+  "hourly_usd": 1.75,
+  "max_model_len": 4096,
+  "model_id": "vllm-qwen3-14b-awq",
+  "parallel_size": 5,
+  "parallelism": "data_parallel",
+  "passed": false,
+  "phase": "3D",
+  "precision": "float16",
+  "requested_at": 1797719362,
+  "rig": "rig2",
+  "suite": "vllm"
+}

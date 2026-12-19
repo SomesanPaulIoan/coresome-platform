@@ -562,6 +562,10 @@ finally:
 
 def finetune_script(args: argparse.Namespace) -> str:
     mode = args.precision or "lora"
+    run_notebook = getattr(args, "template_id", "") in {
+        "jupyterlab",
+        "jupyter-finetune",
+    }
     manifest = json.loads(
         (ROOT / "models" / "cache" / "qwen3-0.6b.json").read_text(
             encoding="utf-8"
@@ -584,6 +588,7 @@ import subprocess
 from pathlib import Path
 
 mode = __MODE_JSON__
+run_notebook = __RUN_NOTEBOOK_PY__
 base_revision = __BASE_REVISION_JSON__
 base_license = __BASE_LICENSE_JSON__
 manifest_files = __MANIFEST_FILES_PY__
@@ -636,8 +641,48 @@ def run_training(steps, resume=False):
             return json.loads(line[len(marker):])
     raise RuntimeError("training command returned no result marker")
 
-first = run_training(8, resume=False)
-second = run_training(12, resume=True)
+notebook_result = None
+if run_notebook:
+    notebook_output = Path("/workspace/finetune/qwen3-lora-notebook.executed.ipynb")
+    notebook_output.parent.mkdir(parents=True, exist_ok=True)
+    completed = subprocess.run(
+        [
+            "jupyter", "nbconvert", "--to", "notebook", "--execute",
+            "--ExecutePreprocessor.timeout=900",
+            "--output-dir", str(notebook_output.parent),
+            "--output", notebook_output.name,
+            "/opt/coresome/examples/finetune_lora.ipynb",
+        ],
+        text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+        timeout=1200, check=False,
+    )
+    if completed.returncode != 0:
+        raise RuntimeError("fine-tuning notebook failed: " + completed.stderr[-2500:])
+    executed = json.loads(notebook_output.read_text(encoding="utf-8"))
+    markers = []
+    for cell in executed.get("cells") or []:
+        for cell_output in cell.get("outputs") or []:
+            text_value = "\n".join(cell_output.get("text") or [])
+            if not text_value:
+                continue
+            for line in text_value.splitlines():
+                if line.startswith("CORESOME_TRAINING_RESULT="):
+                    markers.append(json.loads(line[len("CORESOME_TRAINING_RESULT="):]))
+    if len(markers) < 2:
+        raise RuntimeError("executed fine-tuning notebook did not report both training runs")
+    first, second = markers[0], markers[-1]
+    notebook_result = {
+        "executed": True,
+        "notebook": "/opt/coresome/examples/finetune_lora.ipynb",
+        "output": str(notebook_output),
+        "cell_count": len(executed.get("cells") or []),
+        "training_runs_recorded": len(markers),
+        "first_global_step": int(first.get("global_step") or 0),
+        "resumed_global_step": int(second.get("global_step") or 0),
+    }
+else:
+    first = run_training(8, resume=False)
+    second = run_training(12, resume=True)
 checkpoints = sorted(
     name for name in os.listdir(output)
     if name.startswith("checkpoint-")
@@ -681,6 +726,7 @@ print("CORESOME_QUALIFICATION_JSON=" + json.dumps({
     "checkpoint_created": True,
     "resume_verified": True,
     "adapter_inference_verified": True,
+    "notebook_execution": notebook_result,
     "adapter_artifacts": {
         path.name: {"bytes": path.stat().st_size}
         for path in adapter_files
@@ -688,6 +734,8 @@ print("CORESOME_QUALIFICATION_JSON=" + json.dumps({
     "gpu_compute_processes": processes,
 }))
 '''.replace("__MODE_JSON__", repr(mode)).replace(
+        "__RUN_NOTEBOOK_PY__", repr(run_notebook)
+    ).replace(
         "__BASE_REVISION_JSON__", repr(str(manifest["revision"]))
     ).replace(
         "__BASE_LICENSE_JSON__", repr(str(manifest["license"]["spdx"]))

@@ -27,6 +27,11 @@ if [[ -d ${source_dir}/containers/jupyter/examples ]]; then
   cp -a "${source_dir}/containers/jupyter/examples" \
     "${temporary}/coresome/jupyter_examples"
 fi
+if [[ -f ${source_dir}/examples/finetune_lora.ipynb ]]; then
+  install -d -m 0755 "${temporary}/coresome/jupyter_examples"
+  install -m 0644 "${source_dir}/examples/finetune_lora.ipynb" \
+    "${temporary}/coresome/jupyter_examples/finetune_lora.ipynb"
+fi
 install -m 0755 "${source_dir}/packaging/agent-entrypoint.py" \
   "${temporary}/agent-entrypoint.py"
 find "${temporary}" -type d -exec chmod 0755 {} +

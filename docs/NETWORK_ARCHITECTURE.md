@@ -23,10 +23,12 @@ has no socket/port.
 
 ## Customer container network
 
-The native Phase 1 runtime uses Docker bridge `coresome-instances`, with
+The native runtime uses Docker bridge `coresome-instances`, with
 bridge interface `coresome-inst0` and `enable_icc=false`. Each container
-publishes SSH only on its rig's Tailscale IPv4 address. Phase 2A does not
-advertise or expose customer SSH publicly.
+publishes workload SSH only on its rig's Tailscale IPv4 address. Public SSH
+does not expose that listener directly; the Phase 3D ingress on the VPS
+routes an authorized connection through the gateway's loopback Tailscale
+SOCKS5 endpoint to the exact workload endpoint.
 
 Two dedicated iptables chains enforce egress without replacing global tables:
 
@@ -87,7 +89,30 @@ The same checks passed through a provisioned single-GPU instance and between
 two concurrent instances on Rig 3. Their `/workspace` files were not
 interchangeable.
 
-## Future customer ingress
+## Phase 3D public SSH ingress
+
+The public customer SSH listener is `31.97.46.227:2222`. It is a separate
+systemd-sandboxed Go service with no host SSH, Docker, database or private
+network access. The path is:
+
+```text
+Internet client -> coresome-public-ssh :2222
+  -> gateway Unix broker (peer UID checked)
+  -> commercial ownership/key/account check
+  -> control-plane ephemeral lease for one READY instance
+  -> VPS loopback userspace Tailscale SOCKS5
+  -> exact selected workload on its rig Tailscale address
+```
+
+The commercial route is an opaque `cs-<20 hex>` username, never a client
+supplied destination. Only session channels reach the workload; direct TCP,
+reverse tunnels, agent/X11 and stream-local forwarding are denied at both the
+ingress and the hardened workload `sshd`. Connections poll authorization and
+close on key revocation, suspension, Stop, Restart, termination or authority
+failure. The public ingress firewall has an additive `CORESOME-PUBLIC-SSH`
+chain and never replaces existing host, Tailscale or `zle-prod` rules.
+
+## Future direct per-rig ingress
 
 Phase 2A preserves these external port ranges for the future ingress layer:
 
@@ -101,12 +126,12 @@ Phase 2A preserves these external port ranges for the future ingress layer:
 These are reservations, not active listeners. The Phase 1 internal allocation
 range remains `22000-22999` and is not a public ingress design.
 
-Before public access, use dedicated authenticated SSH gateways and direct
+Before direct per-rig public data paths are introduced, use dedicated authenticated SSH gateways and direct
 per-rig data paths so high-volume SCP/SFTP does not transit the shared
 Hostinger VPS. Administrative SSH must remain separate from customer traffic.
 Browser services require an authenticated proxy with host-specific routing,
-TLS policy, rate limits, and audit logs. No such public ingress is enabled in
-Phase 2A.
+TLS policy, rate limits, and audit logs. Phase 3D's public SSH gateway is the
+current approved control path; direct per-rig bulk ingress remains disabled.
 
 ## Abuse-control limitation
 

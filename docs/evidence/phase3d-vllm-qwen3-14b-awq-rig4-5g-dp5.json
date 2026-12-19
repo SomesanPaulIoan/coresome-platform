@@ -1,0 +1,234 @@
+{
+  "cost_estimate_basis": {
+    "concurrent": "qualified concurrent request batch without changing max_num_seqs; aggregate generated tokens divided by concurrent wall time",
+    "hourly_usd": 1.35,
+    "single_request": "one streaming request; output tokens divided by total end-to-end generation seconds"
+  },
+  "cpu_offload_gb": 0.0,
+  "cpu_threads": 2,
+  "data_parallel_replicas": 5,
+  "estimated_cost_per_million_generated_tokens_concurrent_usd": 5.448848020296282,
+  "estimated_cost_per_million_generated_tokens_usd": 13.997495533203617,
+  "finished_at": 1797720707,
+  "gpu_count": 5,
+  "gpu_models": [
+    "NVIDIA GeForce RTX 5080"
+  ],
+  "gpu_uuids_requested": null,
+  "hourly_usd": 1.35,
+  "max_model_len": 2048,
+  "model_id": "vllm-qwen3-14b-awq",
+  "parallel_size": 5,
+  "parallelism": "data_parallel",
+  "passed": true,
+  "phase": "3D",
+  "precision": "float16",
+  "requested_at": 1797720271,
+  "result": {
+    "deployment_id": "inst-df7e93bb-c6e3-4e6e-812e-108d8ceaf55f",
+    "gpu_count": 5,
+    "gpu_driver_versions": {
+      "GPU-14adb696-1c6e-c7a8-e4f1-306bfb82118a": "580.196.07",
+      "GPU-56ecb253-e236-149b-015c-315783c66531": "580.196.07",
+      "GPU-665ab39b-4d12-ebd5-ebe4-08920b21dbc7": "580.196.07",
+      "GPU-771d085f-6921-12e9-2f44-df31e78fdec8": "580.196.07",
+      "GPU-bb8fe53c-aa4c-5a3d-ffa6-0377b25d678c": "580.196.07"
+    },
+    "gpu_model": "NVIDIA GeForce RTX 5080",
+    "gpu_models": [
+      "NVIDIA GeForce RTX 5080"
+    ],
+    "gpu_topologies": {
+      "GPU-14adb696-1c6e-c7a8-e4f1-306bfb82118a": {
+        "bdf": "0000:42:00.0",
+        "iommu_group": 32,
+        "local_cpulist": "12-17,36-41",
+        "numa_node": 2,
+        "pcie_parent": "0000:40:03.1",
+        "pcie_path": [
+          "0000:40:03.1"
+        ],
+        "pcie_root_complex": "0000:40",
+        "pcie_root_port": "0000:40:03.1",
+        "physical_slot_group": "pci0000:40:0000:40:03.1",
+        "shares_iommu_group_with_gpus": false,
+        "shares_pcie_parent_with_gpus": false,
+        "shares_pcie_root_with_gpus": false,
+        "sysfs_path": "/sys/devices/pci0000:40/0000:40:03.1/0000:42:00.0"
+      },
+      "GPU-56ecb253-e236-149b-015c-315783c66531": {
+        "bdf": "0000:41:00.0",
+        "iommu_group": 30,
+        "local_cpulist": "12-17,36-41",
+        "numa_node": 2,
+        "pcie_parent": "0000:40:01.1",
+        "pcie_path": [
+          "0000:40:01.1"
+        ],
+        "pcie_root_complex": "0000:40",
+        "pcie_root_port": "0000:40:01.1",
+        "physical_slot_group": "pci0000:40:0000:40:01.1",
+        "shares_iommu_group_with_gpus": false,
+        "shares_pcie_parent_with_gpus": false,
+        "shares_pcie_root_with_gpus": false,
+        "sysfs_path": "/sys/devices/pci0000:40/0000:40:01.1/0000:41:00.0"
+      },
+      "GPU-665ab39b-4d12-ebd5-ebe4-08920b21dbc7": {
+        "bdf": "0000:c1:00.0",
+        "iommu_group": 0,
+        "local_cpulist": "0-5,24-29",
+        "numa_node": 0,
+        "pcie_parent": "0000:c0:01.1",
+        "pcie_path": [
+          "0000:c0:01.1"
+        ],
+        "pcie_root_complex": "0000:c0",
+        "pcie_root_port": "0000:c0:01.1",
+        "physical_slot_group": "pci0000:c0:0000:c0:01.1",
+        "shares_iommu_group_with_gpus": false,
+        "shares_pcie_parent_with_gpus": false,
+        "shares_pcie_root_with_gpus": false,
+        "sysfs_path": "/sys/devices/pci0000:c0/0000:c0:01.1/0000:c1:00.0"
+      },
+      "GPU-771d085f-6921-12e9-2f44-df31e78fdec8": {
+        "bdf": "0000:01:00.0",
+        "iommu_group": 47,
+        "local_cpulist": "18-23,42-47",
+        "numa_node": 3,
+        "pcie_parent": "0000:00:01.1",
+        "pcie_path": [
+          "0000:00:01.1"
+        ],
+        "pcie_root_complex": "0000:00",
+        "pcie_root_port": "0000:00:01.1",
+        "physical_slot_group": "pci0000:00:0000:00:01.1",
+        "shares_iommu_group_with_gpus": false,
+        "shares_pcie_parent_with_gpus": false,
+        "shares_pcie_root_with_gpus": false,
+        "sysfs_path": "/sys/devices/pci0000:00/0000:00:01.1/0000:01:00.0"
+      },
+      "GPU-bb8fe53c-aa4c-5a3d-ffa6-0377b25d678c": {
+        "bdf": "0000:81:00.0",
+        "iommu_group": 15,
+        "local_cpulist": "6-11,30-35",
+        "numa_node": 1,
+        "pcie_parent": "0000:80:03.1",
+        "pcie_path": [
+          "0000:80:03.1"
+        ],
+        "pcie_root_complex": "0000:80",
+        "pcie_root_port": "0000:80:03.1",
+        "physical_slot_group": "pci0000:80:0000:80:03.1",
+        "shares_iommu_group_with_gpus": false,
+        "shares_pcie_parent_with_gpus": false,
+        "shares_pcie_root_with_gpus": false,
+        "sysfs_path": "/sys/devices/pci0000:80/0000:80:03.1/0000:81:00.0"
+      }
+    },
+    "gpu_uuids": [
+      "GPU-14adb696-1c6e-c7a8-e4f1-306bfb82118a",
+      "GPU-56ecb253-e236-149b-015c-315783c66531",
+      "GPU-665ab39b-4d12-ebd5-ebe4-08920b21dbc7",
+      "GPU-771d085f-6921-12e9-2f44-df31e78fdec8",
+      "GPU-bb8fe53c-aa4c-5a3d-ffa6-0377b25d678c"
+    ],
+    "host_key_fingerprint": "SHA256:9IQmYwkn0U85Un39gn+JzYopVW1MLqzWGMQbuiJAaQg",
+    "image_id": "sha256:5f47e78b6daea564906b18c2dbc4a362cd0d438d15f72b2cf6f78f7c0370a8b7",
+    "image_ref": "100.106.202.56:9500/phase2b2/vllm-cuda@sha256:344e2e2e7f68c13c34ca6639b94a60eb5c17053afa2365ef0e202916ee9d1929",
+    "model_cache_ids": [
+      "qwen3-14b-awq"
+    ],
+    "model_id": "vllm-qwen3-14b-awq",
+    "name": "qual-phase3d-vllm-rig4-5g-1797720272",
+    "power_limits_unchanged": true,
+    "provisioning_seconds": 131.953,
+    "registry_digest": "sha256:344e2e2e7f68c13c34ca6639b94a60eb5c17053afa2365ef0e202916ee9d1929",
+    "requested_resources": {
+      "memory_mb": 81920,
+      "storage_gb": 100,
+      "vcpus": 40
+    },
+    "rig": "rig4",
+    "suite": "phase3d-vllm",
+    "terminated": true,
+    "unrelated_miners_verified": 0,
+    "workload": {
+      "cache_ids": [
+        "qwen3-14b-awq"
+      ],
+      "completion_tokens": 192,
+      "concurrent_requests": 5,
+      "concurrent_successful": 5,
+      "concurrent_tokens_per_second": 68.82188649842529,
+      "concurrent_wall_seconds": 3.4872627329896204,
+      "configured_context_limit": 2048,
+      "cpu_offload_gb": 0.0,
+      "cpu_threads_per_worker": 2,
+      "data_parallel_size": 5,
+      "decode_tokens_per_second": 27.254892886654076,
+      "gpu_compute_processes": [
+        "511, VLLM::Worker, 14074",
+        "519, VLLM::Worker, 14074",
+        "507, VLLM::Worker, 14076",
+        "514, VLLM::Worker, 14074",
+        "497, VLLM::Worker, 14074"
+      ],
+      "gpu_count": 5,
+      "gpu_memory_utilization": 0.86,
+      "inference_seconds": 7.166717713000253,
+      "long_context_completion_tokens": 64,
+      "long_context_prompt_tokens_per_second": 1556.1927750990656,
+      "long_context_time_to_first_token_s": 1.1489579110057093,
+      "max_model_len": 2048,
+      "model_id": "vllm-qwen3-14b-awq",
+      "model_license": "Apache-2.0",
+      "model_manifest_files_verified": 10,
+      "model_placement": "independent_replicas",
+      "model_revision": "31c69efc29464b6bb0aee1398b5a7b50a99340c3",
+      "parallel_size": 5,
+      "parallelism": "data_parallel",
+      "peak_container_memory_bytes": 30616162304,
+      "peak_gpu_utilization_percent_by_gpu": {
+        "GPU-14adb696-1c6e-c7a8-e4f1-306bfb82118a": 100.0,
+        "GPU-56ecb253-e236-149b-015c-315783c66531": 100.0,
+        "GPU-665ab39b-4d12-ebd5-ebe4-08920b21dbc7": 100.0,
+        "GPU-771d085f-6921-12e9-2f44-df31e78fdec8": 100.0,
+        "GPU-bb8fe53c-aa4c-5a3d-ffa6-0377b25d678c": 100.0
+      },
+      "peak_power_w": 176.37,
+      "peak_temperature_c": 63.0,
+      "peak_vram_mb_by_gpu": {
+        "GPU-14adb696-1c6e-c7a8-e4f1-306bfb82118a": 14086,
+        "GPU-56ecb253-e236-149b-015c-315783c66531": 14084,
+        "GPU-665ab39b-4d12-ebd5-ebe4-08920b21dbc7": 14084,
+        "GPU-771d085f-6921-12e9-2f44-df31e78fdec8": 14084,
+        "GPU-bb8fe53c-aa4c-5a3d-ffa6-0377b25d678c": 14084
+      },
+      "precision": "float16",
+      "prompt_tokens": 45,
+      "prompt_tokens_per_second": 368.5170147353058,
+      "response_preview": "<think>\nOkay, the user wants a clear technical explanation of tensor parallelism, focusing on how it distributes model layers and attention heads across GPUs. They also want me to include memory, communication, and scheduling tradeoffs, and end with a summary. Let me start by recalling what tensor parallelism is. It's a technique used in distributed deep learning to split the model across multiple GPUs. \n\nFirst, I need to explain how the layers are distributed. I remember that in tensor parallel",
+      "server_ready_seconds": 130.10038729500957,
+      "shared_checkpoint_readonly": true,
+      "suite": "phase3d-vllm",
+      "sustained_requests": 6,
+      "sustained_seconds": [
+        2.5411118359770626,
+        2.410487950022798,
+        2.4594973269850016,
+        2.4793290210072882,
+        2.3123081579688005,
+        2.4858645159984007
+      ],
+      "sustained_tokens_per_second": 26.142725049575244,
+      "tested_context_tokens": 1788,
+      "time_to_first_token_s": 0.1221110510523431,
+      "tokens_per_second": 26.790506852490736,
+      "unauthenticated_api_status": 401,
+      "warmup_seconds": 40.37808829097776,
+      "workspace_weight_files": 0
+    }
+  },
+  "rig": "rig4",
+  "suite": "vllm"
+}

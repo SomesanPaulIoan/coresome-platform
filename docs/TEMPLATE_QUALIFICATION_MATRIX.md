@@ -34,6 +34,9 @@ combinations fail closed.
 | ComfyUI — Image Generation | `sha256:396d1cb7b9704a86fde1bd1f256fd528d59806be5c156f8c5f79713ef4b1c9dc` | same manifest ID | `sha256:aa6380398b3d52b67e7f1ae2c4e15bef4679c2e1235236f37edcb7e34a856750` |
 | ComfyUI — Video Generation | `sha256:396d1cb7b9704a86fde1bd1f256fd528d59806be5c156f8c5f79713ef4b1c9dc` | same manifest ID | `sha256:aa6380398b3d52b67e7f1ae2c4e15bef4679c2e1235236f37edcb7e34a856750` |
 | Ollama | `sha256:2146e395126c088b8be21a8522828ec3c21a31cd737b7bc4e5d38e27ef55b8fc` | same manifest ID | `sha256:d8f4e6908cdc7ca692a6dff1417d87d88a343e133a3097cdcca7660558b6f547` |
+| Audio Transcription | `sha256:9bc5682b35b165d8e5dd534e18d839c24ce620619946cf13f273e7b181158816` | same manifest ID | `sha256:8712d9d0caa88e8f35c218baf4cc2c570214c582939c49d0d4cc4c2781ff6041` |
+| PyTorch — Fine-Tuning | `sha256:644e03ca22761a95bfa6ec818e11fbd59c14a60b433c54775629605c11cffed3` | same manifest ID | `sha256:8c661d298d3f8a93635f5cc99b2cd2f6f48d90f2b818eea02040a587865c5a00` |
+| JupyterLab — Fine-Tuning | `sha256:676ebd83f0a9f2effa2c58d2e7446dd39b1620de3ccee5733122180277b3a0fa` | same manifest ID | `sha256:fed858e3ed3a04298cddbb782031163c0c7fc95970f2a12c78d566b5a28d6e4d` |
 
 All are signed with the Coresome local verification key and have verified SPDX
 SBOM attestations.
@@ -96,10 +99,13 @@ Rig 3 and Rig 4 contain multi-NUMA RTX 5080 systems. Live testing found:
 - Rig 1 and Rig 2 multi-GPU NCCL passed at their maximum feasible package
   counts.
 
-The qualification record therefore sets `require_same_numa=1` for PyTorch,
-Jupyter and vLLM on Rigs 3 and 4. The commercial catalog evaluator,
-deploy-time scheduler and host agent all enforce the flag. It cannot be
-overridden by a client request.
+The qualification record therefore keeps `require_same_numa=1` for PyTorch,
+Jupyter and the generic `vllm-cuda` and distributed `vllm-multigpu-cuda`
+profiles on Rigs 3 and 4. Independent data-parallel replicas use the separate,
+hidden `vllm-dp-cuda` profile only for exact counts that were measured without
+inter-GPU NCCL. The commercial catalog evaluator, deploy-time scheduler and
+host agent enforce the exact template rule. It cannot be overridden by a
+client request.
 
 ## Explicitly unsupported or unqualified combinations
 
@@ -107,8 +113,11 @@ overridden by a client request.
   real physical maximum, but does not promise distributed NCCL.
 - PyTorch and Jupyter are disabled above three GPUs on Rig 3 and above two
   GPUs on Rig 4 because no measured same-NUMA set exists.
-- vLLM is disabled above two GPUs; TP above two was not qualified.
-- Quantized vLLM serving is not enabled or advertised as qualified.
+- Generic vLLM on Rigs 3–4 remains limited to same-NUMA sets. The measured
+  `vllm-dp-cuda` counts are explicit independent replicas and never distribute
+  one model across GPUs.
+- AWQ and FP8 vLLM serving are enabled only on the exact host/GPU/count rows
+  in migration `019`; other quantizations are not inferred.
 - Rig 2 GPU `81` (`GPU-4d894d9b-859c-f833-0513-6f42e8c491be`) passed the
   Phase 3C sustained canary and is commercially qualified; its historical
   Remapped Rows counter remains a monitored diagnostic.
@@ -155,3 +164,12 @@ five SDXL scopes, Qwen 7B TP2, DeepSeek R1, SD1.5/Wan image smokes, the
 four-host commercial lifecycle matrix, two-account storage isolation and the
 real browser acceptance. See [`PHASE_3C_REPORT.md`](PHASE_3C_REPORT.md) and
 [`FLEET_QUALIFICATION_MATRIX.md`](FLEET_QUALIFICATION_MATRIX.md).
+
+Phase 3D adds exact model configurations in migration `019` for FLUX.2 Klein
+4B, Wan 2.2 TI2V 5B, Whisper Large v3, five Ollama models, Qwen3 14B/32B AWQ,
+Qwen 2.5 72B AWQ, Qwen3 Coder 30B FP8, PyTorch LoRA/QLoRA and the JupyterLab
+fine-tuning notebook. Multi-GPU evidence includes DP2/DP3/DP5 on RTX 4090,
+TP2/TP4/PP4 on RTX 4090, DP2/DP3 on RTX 4080 SUPER, and DP2/DP3/DP4/DP5/DP6 on
+RTX 5080. All 20 GPUs remained independently eligible for generic rental. See
+[`PHASE_3D_REPORT.md`](PHASE_3D_REPORT.md) and
+[`MULTI_GPU_BENCHMARKS.md`](MULTI_GPU_BENCHMARKS.md).

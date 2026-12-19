@@ -198,8 +198,8 @@ export function AppDeployPage({ user }: { user: User }) {
 
   const selectedModel = appModels.find((model) => model.id === modelId) ?? null;
   const modelConfigurations = useMemo(
-    () => (selectedModel?.configurations ?? []).filter((configuration) => !configuration.template_id || configuration.template_id === appId),
-    [selectedModel, appId],
+    () => selectedModel?.configurations ?? [],
+    [selectedModel],
   );
   const selectedConfig = modelConfigurations.find((item) => item.id === configId) ?? null;
   const selectedTemplateId = selectedConfig?.template_id || appId;

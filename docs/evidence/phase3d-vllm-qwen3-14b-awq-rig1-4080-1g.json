@@ -1,0 +1,146 @@
+{
+  "cost_estimate_basis": {
+    "concurrent": "qualified concurrent request batch without changing max_num_seqs; aggregate generated tokens divided by concurrent wall time",
+    "hourly_usd": 0.18,
+    "single_request": "one streaming request; output tokens divided by total end-to-end generation seconds"
+  },
+  "cpu_offload_gb": 0.0,
+  "cpu_threads": 8,
+  "data_parallel_replicas": 1,
+  "estimated_cost_per_million_generated_tokens_concurrent_usd": 0.20663397760169272,
+  "estimated_cost_per_million_generated_tokens_usd": 0.7153451333351767,
+  "finished_at": 1797718925,
+  "gpu_count": 1,
+  "gpu_models": [
+    "NVIDIA GeForce RTX 4080"
+  ],
+  "gpu_uuids_requested": null,
+  "hourly_usd": 0.18,
+  "max_model_len": 2048,
+  "model_id": "vllm-qwen3-14b-awq",
+  "parallel_size": 1,
+  "parallelism": "single",
+  "passed": true,
+  "phase": "3D",
+  "precision": "float16",
+  "requested_at": 1797718703,
+  "result": {
+    "deployment_id": "inst-306f9b07-347f-4835-a6fc-6936382692bd",
+    "gpu_count": 1,
+    "gpu_driver_versions": {
+      "GPU-c4883078-f9cb-def5-46a3-559bfc229111": "580.178.04"
+    },
+    "gpu_model": "NVIDIA GeForce RTX 4080",
+    "gpu_models": [
+      "NVIDIA GeForce RTX 4080"
+    ],
+    "gpu_topologies": {
+      "GPU-c4883078-f9cb-def5-46a3-559bfc229111": {
+        "bdf": "0000:17:00.0",
+        "iommu_group": 7,
+        "local_cpulist": "0-35",
+        "numa_node": 0,
+        "pcie_parent": "0000:16:00.0",
+        "pcie_path": [
+          "0000:16:00.0"
+        ],
+        "pcie_root_complex": "0000:16",
+        "pcie_root_port": "0000:16:00.0",
+        "physical_slot_group": "pci0000:16:0000:16:00.0",
+        "shares_iommu_group_with_gpus": false,
+        "shares_pcie_parent_with_gpus": false,
+        "shares_pcie_root_with_gpus": false,
+        "sysfs_path": "/sys/devices/pci0000:16/0000:16:00.0/0000:17:00.0"
+      }
+    },
+    "gpu_uuids": [
+      "GPU-c4883078-f9cb-def5-46a3-559bfc229111"
+    ],
+    "host_key_fingerprint": "SHA256:uEmKiUol1HFiI4wHHJLnmnmANRSeFpcaneO8M0hK17E",
+    "image_id": "sha256:344e2e2e7f68c13c34ca6639b94a60eb5c17053afa2365ef0e202916ee9d1929",
+    "image_ref": "100.106.202.56:9500/phase2b2/vllm-cuda@sha256:344e2e2e7f68c13c34ca6639b94a60eb5c17053afa2365ef0e202916ee9d1929",
+    "model_cache_ids": [
+      "qwen3-14b-awq"
+    ],
+    "model_id": "vllm-qwen3-14b-awq",
+    "name": "qual-phase3d-vllm-rig1-1g-1797718705",
+    "power_limits_unchanged": true,
+    "provisioning_seconds": 110.131,
+    "registry_digest": "sha256:344e2e2e7f68c13c34ca6639b94a60eb5c17053afa2365ef0e202916ee9d1929",
+    "requested_resources": {
+      "memory_mb": 16384,
+      "storage_gb": 20,
+      "vcpus": 8
+    },
+    "rig": "rig1",
+    "suite": "phase3d-vllm",
+    "terminated": true,
+    "unrelated_miners_verified": 3,
+    "workload": {
+      "cache_ids": [
+        "qwen3-14b-awq"
+      ],
+      "completion_tokens": 192,
+      "concurrent_requests": 4,
+      "concurrent_successful": 4,
+      "concurrent_tokens_per_second": 241.9737575607237,
+      "concurrent_wall_seconds": 0.7934744739905,
+      "configured_context_limit": 2048,
+      "cpu_offload_gb": 0.0,
+      "cpu_threads_per_worker": 8,
+      "data_parallel_size": 1,
+      "decode_tokens_per_second": 71.99791862118397,
+      "gpu_compute_processes": [
+        "3312414, [Not Found], 13778"
+      ],
+      "gpu_count": 1,
+      "gpu_memory_utilization": 0.92,
+      "inference_seconds": 2.746925312007079,
+      "long_context_completion_tokens": 64,
+      "long_context_prompt_tokens_per_second": 3100.0448019633986,
+      "long_context_time_to_first_token_s": 0.5767658579861745,
+      "max_model_len": 2048,
+      "model_id": "vllm-qwen3-14b-awq",
+      "model_license": "Apache-2.0",
+      "model_manifest_files_verified": 10,
+      "model_placement": "single_gpu",
+      "model_revision": "31c69efc29464b6bb0aee1398b5a7b50a99340c3",
+      "parallel_size": 1,
+      "parallelism": "single",
+      "peak_container_memory_bytes": 6491369472,
+      "peak_gpu_utilization_percent_by_gpu": {
+        "GPU-c4883078-f9cb-def5-46a3-559bfc229111": 100.0
+      },
+      "peak_power_w": 250.9,
+      "peak_temperature_c": 63.0,
+      "peak_vram_mb_by_gpu": {
+        "GPU-c4883078-f9cb-def5-46a3-559bfc229111": 15927
+      },
+      "precision": "float16",
+      "prompt_tokens": 45,
+      "prompt_tokens_per_second": 561.226331863275,
+      "response_preview": "<think>\nOkay, the user wants a clear technical explanation of tensor parallelism, focusing on how it distributes model layers and attention heads across GPUs. They also want me to include memory, communication, and scheduling tradeoffs, and end with a summary. Let me start by recalling what tensor parallelism is. It's a technique used in distributed deep learning to split the model across multiple GPUs. \n\nFirst, I need to explain how the layers are distributed. I remember that in tensor parallel",
+      "server_ready_seconds": 85.0728699839965,
+      "shared_checkpoint_readonly": true,
+      "suite": "phase3d-vllm",
+      "sustained_requests": 6,
+      "sustained_seconds": [
+        0.9593415800190996,
+        0.9584562569798436,
+        0.95844085898716,
+        0.9579683289921377,
+        0.9583845020097215,
+        0.9580372289929073
+      ],
+      "sustained_tokens_per_second": 66.77530689155087,
+      "tested_context_tokens": 1788,
+      "time_to_first_token_s": 0.08018155500758439,
+      "tokens_per_second": 69.89633069408522,
+      "unauthenticated_api_status": 401,
+      "warmup_seconds": 0.5129006589995697,
+      "workspace_weight_files": 0
+    }
+  },
+  "rig": "rig1",
+  "suite": "vllm"
+}

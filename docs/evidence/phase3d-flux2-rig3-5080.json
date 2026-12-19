@@ -1,0 +1,116 @@
+{
+  "cache_id": "flux2-klein-4b-fp8",
+  "finished_at": 1797715466,
+  "gpu_count": 1,
+  "gpu_models": [
+    "NVIDIA GeForce RTX 5080"
+  ],
+  "gpu_uuids_requested": null,
+  "hourly_usd": 0.27,
+  "model_id": "flux2-klein-4b",
+  "passed": true,
+  "phase": "3D",
+  "requested_at": 1797715292,
+  "result": {
+    "deployment_id": "inst-ba7f5b47-ce2f-4cdd-9a89-24c4c68737f0",
+    "gpu_count": 1,
+    "gpu_driver_versions": {
+      "GPU-8939991c-0fdf-e964-83bb-0350e4382890": "580.178.04"
+    },
+    "gpu_model": "NVIDIA GeForce RTX 5080",
+    "gpu_models": [
+      "NVIDIA GeForce RTX 5080"
+    ],
+    "gpu_topologies": {
+      "GPU-8939991c-0fdf-e964-83bb-0350e4382890": {
+        "bdf": "0000:c1:00.0",
+        "iommu_group": 0,
+        "local_cpulist": "0-5,24-29",
+        "numa_node": 0,
+        "pcie_parent": "0000:c0:01.1",
+        "pcie_path": [
+          "0000:c0:01.1"
+        ],
+        "pcie_root_complex": "0000:c0",
+        "pcie_root_port": "0000:c0:01.1",
+        "physical_slot_group": "pci0000:c0:0000:c0:01.1",
+        "shares_iommu_group_with_gpus": false,
+        "shares_pcie_parent_with_gpus": false,
+        "shares_pcie_root_with_gpus": false,
+        "sysfs_path": "/sys/devices/pci0000:c0/0000:c0:01.1/0000:c1:00.0"
+      }
+    },
+    "gpu_uuids": [
+      "GPU-8939991c-0fdf-e964-83bb-0350e4382890"
+    ],
+    "host_key_fingerprint": "SHA256:Shi7ObfZpXy8vwX2AK+McnenfS4b28fYrmdkxefYNE8",
+    "image_id": "sha256:aa6380398b3d52b67e7f1ae2c4e15bef4679c2e1235236f37edcb7e34a856750",
+    "image_ref": "100.106.202.56:9500/phase3b/comfyui@sha256:396d1cb7b9704a86fde1bd1f256fd528d59806be5c156f8c5f79713ef4b1c9dc",
+    "model_cache_ids": [
+      "flux2-klein-4b-fp8"
+    ],
+    "model_id": "flux2-klein-4b",
+    "name": "qual-phase3d-flux2-rig3-1g-1797715293",
+    "power_limits_unchanged": true,
+    "provisioning_seconds": 137.658,
+    "registry_digest": "sha256:396d1cb7b9704a86fde1bd1f256fd528d59806be5c156f8c5f79713ef4b1c9dc",
+    "requested_resources": {
+      "memory_mb": 16384,
+      "storage_gb": 20,
+      "vcpus": 8
+    },
+    "rig": "rig3",
+    "suite": "phase3d-flux2",
+    "terminated": true,
+    "unrelated_miners_verified": 5,
+    "workload": {
+      "application_ready_seconds": 0.02932950301328674,
+      "cache_id": "flux2-klein-4b-fp8",
+      "gpu_compute_processes": [
+        "65, /usr/bin/python3, 12234"
+      ],
+      "image_edit": {
+        "bytes": 1662568,
+        "height": 1024,
+        "seconds": 5.023084430984454,
+        "sha256": "2d5e107b76538cc1af915583dee40f0cd97b410bc787978272952190910b99ee",
+        "steps": 4,
+        "width": 1024
+      },
+      "model_id": "flux2-klein-4b",
+      "peak_gpu_memory_mb": 14836,
+      "presets": {
+        "balanced": {
+          "bytes": 1528308,
+          "height": 768,
+          "seconds": 3.5121356720046606,
+          "sha256": "7dc38a7d5d0e53543483a9dd4e029dbac654a73f18d13efab6893df014464810",
+          "steps": 8,
+          "width": 1344
+        },
+        "fast": {
+          "bytes": 1710035,
+          "height": 1024,
+          "seconds": 6.524275028001284,
+          "sha256": "05d5c520a54804fc0bcedffc7f7f405d5b00157c00e1698f45a4578addddcdb6",
+          "steps": 4,
+          "width": 1024
+        },
+        "high": {
+          "bytes": 1645662,
+          "height": 1344,
+          "seconds": 4.5154016420128755,
+          "sha256": "f36362a72967fe57c861130d685c586b265c4c7cf993b17dba2789845aee0012",
+          "steps": 12,
+          "width": 768
+        }
+      },
+      "shared_checkpoint_readonly": true,
+      "shared_source": "shared-cache",
+      "suite": "phase3d-flux2-klein-4b",
+      "workspace_model_bytes": 0
+    }
+  },
+  "rig": "rig3",
+  "suite": "phase3d-flux2"
+}

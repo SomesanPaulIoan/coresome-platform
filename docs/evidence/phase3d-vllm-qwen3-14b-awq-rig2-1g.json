@@ -1,0 +1,123 @@
+{
+  "estimated_cost_per_million_generated_tokens_usd": 1.040959367830712,
+  "finished_at": 1797715386,
+  "gpu_count": 1,
+  "gpu_models": [
+    "NVIDIA GeForce RTX 4090"
+  ],
+  "gpu_uuids_requested": null,
+  "hourly_usd": 0.35,
+  "max_model_len": 4096,
+  "model_id": "vllm-qwen3-14b-awq",
+  "parallel_size": 1,
+  "parallelism": "single",
+  "passed": true,
+  "phase": "3D",
+  "precision": "float16",
+  "requested_at": 1797715156,
+  "result": {
+    "deployment_id": "inst-fccbd4b5-649e-48bc-850a-144ff8e91210",
+    "gpu_count": 1,
+    "gpu_driver_versions": {
+      "GPU-06177836-e3bb-94f3-4a27-93c4de292fe6": "580.178.04"
+    },
+    "gpu_model": "NVIDIA GeForce RTX 4090",
+    "gpu_models": [
+      "NVIDIA GeForce RTX 4090"
+    ],
+    "gpu_topologies": {
+      "GPU-06177836-e3bb-94f3-4a27-93c4de292fe6": {
+        "bdf": "0000:c1:00.0",
+        "iommu_group": 0,
+        "local_cpulist": "0-47",
+        "numa_node": -1,
+        "pcie_parent": "0000:c0:01.1",
+        "pcie_path": [
+          "0000:c0:01.1"
+        ],
+        "pcie_root_complex": "0000:c0",
+        "pcie_root_port": "0000:c0:01.1",
+        "physical_slot_group": "pci0000:c0:0000:c0:01.1",
+        "shares_iommu_group_with_gpus": false,
+        "shares_pcie_parent_with_gpus": false,
+        "shares_pcie_root_with_gpus": false,
+        "sysfs_path": "/sys/devices/pci0000:c0/0000:c0:01.1/0000:c1:00.0"
+      }
+    },
+    "gpu_uuids": [
+      "GPU-06177836-e3bb-94f3-4a27-93c4de292fe6"
+    ],
+    "host_key_fingerprint": "SHA256:T2+EJeSUAd0e8FbCy1Xfmx0951aG+CoW4/HqvSqoTQc",
+    "image_id": "sha256:344e2e2e7f68c13c34ca6639b94a60eb5c17053afa2365ef0e202916ee9d1929",
+    "image_ref": "100.106.202.56:9500/phase2b2/vllm-cuda@sha256:344e2e2e7f68c13c34ca6639b94a60eb5c17053afa2365ef0e202916ee9d1929",
+    "model_cache_ids": [
+      "qwen3-14b-awq"
+    ],
+    "model_id": "vllm-qwen3-14b-awq",
+    "name": "qual-phase3d-vllm-rig2-1g-1797715157",
+    "power_limits_unchanged": true,
+    "provisioning_seconds": 105.498,
+    "registry_digest": "sha256:344e2e2e7f68c13c34ca6639b94a60eb5c17053afa2365ef0e202916ee9d1929",
+    "requested_resources": {
+      "memory_mb": 24576,
+      "storage_gb": 20,
+      "vcpus": 8
+    },
+    "rig": "rig2",
+    "suite": "phase3d-vllm",
+    "terminated": true,
+    "unrelated_miners_verified": 4,
+    "workload": {
+      "cache_ids": [
+        "qwen3-14b-awq"
+      ],
+      "completion_tokens": 192,
+      "concurrent_requests": 4,
+      "concurrent_successful": 4,
+      "concurrent_tokens_per_second": 319.20972986071314,
+      "concurrent_wall_seconds": 0.601485424907878,
+      "decode_tokens_per_second": 96.18205016320123,
+      "gpu_compute_processes": [
+        "598, VLLM::EngineCore, 19696"
+      ],
+      "gpu_count": 1,
+      "gpu_memory_utilization": 0.86,
+      "inference_seconds": 2.055746042984538,
+      "max_model_len": 4096,
+      "model_id": "vllm-qwen3-14b-awq",
+      "model_revision_path": "/opt/coresome/models/qwen3-14b-awq",
+      "parallel_size": 1,
+      "parallelism": "single",
+      "peak_container_memory_bytes": 12864344064,
+      "peak_power_w": 308.63,
+      "peak_temperature_c": 50.0,
+      "peak_vram_mb_by_gpu": {
+        "GPU-06177836-e3bb-94f3-4a27-93c4de292fe6": 19706
+      },
+      "precision": "float16",
+      "prompt_tokens": 45,
+      "prompt_tokens_per_second": 755.9013724058569,
+      "response_preview": "<think>\nOkay, the user wants a clear technical explanation of tensor parallelism, focusing on how it distributes model layers and attention heads across GPUs. They also want me to include memory, communication, and scheduling tradeoffs, and end with a summary. Let me start by recalling what tensor parallelism is. It's a technique used in distributed deep learning to split the model across multiple GPUs. \n\nFirst, I need to explain how the layers are distributed. I remember that in tensor parallel",
+      "server_ready_seconds": 96.08111574093346,
+      "shared_checkpoint_readonly": true,
+      "suite": "phase3d-vllm",
+      "sustained_requests": 6,
+      "sustained_seconds": [
+        0.7178579029859975,
+        0.716470557032153,
+        0.7185300380224362,
+        0.7169585879892111,
+        0.7157513670390472,
+        0.7161702170269564
+      ],
+      "sustained_tokens_per_second": 89.266231505283,
+      "time_to_first_token_s": 0.05953157600015402,
+      "tokens_per_second": 93.39675036963898,
+      "unauthenticated_api_status": 401,
+      "warmup_seconds": 0.3856165331089869,
+      "workspace_weight_files": 0
+    }
+  },
+  "rig": "rig2",
+  "suite": "vllm"
+}

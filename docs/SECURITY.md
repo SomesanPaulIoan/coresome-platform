@@ -211,10 +211,13 @@ renewed by Caddy. A five-minute monitor checks expiry, both public endpoints,
 IPv4/IPv6 Jupyter reachability and `zecelaexamene.ro`.
 
 This public website release does not approve hostile public multi-tenancy,
-real payments, public registration or a public conventional SSH gateway. The
-shared-kernel/NVIDIA TCB, sanitization, VM isolation, independent gateway
-review, public-scale data path, WAF/DDoS/abuse controls and remaining
-operating-company blockers remain open.
+real payments or public registration. Phase 3D adds an explicitly scoped
+public conventional SSH ingress for approved account keys and owned READY
+instances; it is documented in [`PUBLIC_SSH_SECURITY.md`](PUBLIC_SSH_SECURITY.md)
+and does not weaken the browser gateway or expose host/private-network
+services. The shared-kernel/NVIDIA TCB, sanitization, VM isolation,
+independent security review, public-scale data path, WAF/DDoS/abuse controls
+and remaining operating-company blockers remain open.
 
 ### Workload isolation decision
 
