@@ -621,6 +621,12 @@ class CommercialPlatformTests(unittest.TestCase):
         two_templates = {item["id"]: item for item in two_gpu["templates"]}
         self.assertTrue(two_templates["jupyterlab"]["compatible"])
         self.assertTrue(two_templates["jupyterlab"]["deployable_for_current_account"])
+        self.assertEqual(
+            two_templates["jupyterlab"]["max_compatible_gpu_count"], 3
+        )
+        self.assertEqual(
+            two_templates["jupyterlab"]["compatible_gpu_counts"], [1, 2, 3]
+        )
 
         for gpu in self.f.infra.overview_data["gpus"]:
             gpu["model"] = "NVIDIA GeForce RTX 5080"
@@ -909,6 +915,12 @@ class CommercialPlatformTests(unittest.TestCase):
         self.assertEqual(summary["balance_usd"], 50)
         self.assertLess(summary["available_after_open_usage_usd"], 50)
         self.assertEqual(summary["current_spending_rate_usd"], 0.35)
+        self.assertEqual(
+            summary["current_spending_totals"]["per_hour_usd"], 0.35
+        )
+        self.assertEqual(
+            summary["current_spending_totals"]["per_24h_usd"], 8.4
+        )
         self.assertEqual(summary["billable_reservation_count"], 1)
         self.assertGreater(summary["estimated_remaining_seconds"], 0)
         self.assertAlmostEqual(

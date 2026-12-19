@@ -1562,6 +1562,7 @@ class CommercialService:
                 template.get("capabilities_json") or "[]"
             )
             decision: TemplateQualificationDecision | None = None
+            compatible_gpu_counts: list[int] = []
             if offer is not None and gpu_count is not None:
                 decision = self._evaluate_template_decision(
                     connection=None,
@@ -1573,6 +1574,31 @@ class CommercialService:
                     policy_row=policy_row,
                     capacity_index=capacity_index,
                 )
+            if offer is not None:
+                available_slots = len(
+                    (capacity_index.get(offer["host_id"]) or {}).get(
+                        "available_rentable_gpu_uuids"
+                    )
+                    or []
+                )
+                lower = max(1, int(row["min_gpu_count"]))
+                upper = min(6, int(row["max_gpu_count"]), available_slots)
+                for candidate_count in range(lower, upper + 1):
+                    if candidate_count == gpu_count and decision is not None:
+                        candidate_decision = decision
+                    else:
+                        candidate_decision = self._evaluate_template_decision(
+                            connection=None,
+                            overview=overview,
+                            offer=offer,
+                            template=template,
+                            rules=rules_by_template.get(template["id"], []),
+                            gpu_count=candidate_count,
+                            policy_row=policy_row,
+                            capacity_index=capacity_index,
+                        )
+                    if candidate_decision.qualified:
+                        compatible_gpu_counts.append(candidate_count)
             qualified = bool(decision and decision.qualified)
             disabled_reason = (
                 decision.reason
@@ -1663,6 +1689,12 @@ class CommercialService:
                             "and vulnerability gates are not active for this "
                             "image."
                         )
+                    ),
+                    "compatible_gpu_counts": compatible_gpu_counts,
+                    "max_compatible_gpu_count": (
+                        max(compatible_gpu_counts)
+                        if compatible_gpu_counts
+                        else None
                     ),
                 }
             )
@@ -2869,6 +2901,13 @@ class CommercialService:
         user = self._support_user(auth)
         connection = self._connection()
         try:
+            unread_count = connection.execute(
+                """
+                SELECT COUNT(*) FROM support_tickets
+                WHERE user_id = ? AND customer_unread > 0
+                """,
+                (user["id"],),
+            ).fetchone()[0]
             rows = connection.execute(
                 """
                 SELECT id, subject, status, updated_at
@@ -2881,7 +2920,7 @@ class CommercialService:
         finally:
             connection.close()
         return {
-            "unread_count": len(rows),
+            "unread_count": int(unread_count),
             "items": [
                 {
                     "id": row["id"],
@@ -5842,7 +5881,12 @@ class CommercialService:
             ).fetchall()
         finally:
             connection.close()
-        current_spending_rate = 0.0
+        current_spending_totals = {
+            "per_minute_usd": 0.0,
+            "per_hour_usd": 0.0,
+            "per_24h_usd": 0.0,
+            "per_30d_usd": 0.0,
+        }
         for deployment in billable_rows:
             quote = self._deployment_quote(deployment)
             totals = (
@@ -5850,8 +5894,13 @@ class CommercialService:
                 if deployment["status"] == "STOPPED"
                 else quote["totals"]
             )
-            current_spending_rate += float(totals["per_hour_usd"])
-        current_spending_rate = round(current_spending_rate, 8)
+            for key in current_spending_totals:
+                current_spending_totals[key] += float(totals[key])
+        current_spending_totals = {
+            key: round(value, 8)
+            for key, value in current_spending_totals.items()
+        }
+        current_spending_rate = current_spending_totals["per_hour_usd"]
         available_after_open = float(balance) - float(open_cost or 0)
         estimated_remaining_seconds: float | None = None
         if billable_rows and current_spending_rate > 0:
@@ -5873,6 +5922,7 @@ class CommercialService:
             ),
             "open_usage_usd": round(float(open_cost or 0), 6),
             "current_spending_rate_usd": current_spending_rate,
+            "current_spending_totals": current_spending_totals,
             "billable_reservation_count": len(billable_rows),
             "estimated_remaining_seconds": estimated_remaining_seconds,
             "estimated_remaining_hours": (
