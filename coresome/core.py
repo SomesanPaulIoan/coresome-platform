@@ -3,6 +3,7 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+import re
 import secrets
 import sqlite3
 import threading
@@ -3305,7 +3306,7 @@ class Orchestrator:
                     command_payload["full"] = bool(
                         payload.get("full_checksum") or False
                     )
-                self._enqueue(
+                enqueued_command_id = self._enqueue(
                     connection,
                     host_id,
                     kind,
@@ -3318,7 +3319,8 @@ class Orchestrator:
                     f"Requested model cache {action} on {host_id}",
                     host_id=host_id,
                     detail={
-                        "command_id": command_id,
+                        "command_id": enqueued_command_id,
+                        "request_id": command_id,
                         "action": action,
                         "cache_ids": cache_ids,
                     },
@@ -3326,7 +3328,7 @@ class Orchestrator:
                 return {
                     "host_id": host_id,
                     "action": action,
-                    "command_id": command_id,
+                    "command_id": enqueued_command_id,
                     "state": "pending",
                 }
         finally:

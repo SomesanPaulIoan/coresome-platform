@@ -25,6 +25,7 @@ from tests.test_commercial_platform import (
 )
 from tests.test_phase1_core import CoreFixture, SSH_KEY
 from coresome.common import utc_now
+from coresome.core import CoreError
 from coresome.scheduler import NoCapacityError
 
 
@@ -467,6 +468,33 @@ class MixedFleetContractTests(unittest.TestCase):
 
 
 class HostModelCacheTests(unittest.TestCase):
+    def test_control_plane_cache_action_validates_ids_and_enqueues(self) -> None:
+        fixture = CoreFixture()
+        try:
+            fixture.add_host("rig-cache", "cace1111", 1)
+            requested = fixture.core.request_model_cache_action(
+                "rig-cache",
+                "verify",
+                {"cache_ids": ["sdxl-base-1.0"], "full_checksum": True},
+            )
+            command = fixture.core.claim_command("rig-cache")
+            self.assertIsNotNone(command)
+            assert command is not None
+            self.assertEqual(command["id"], requested["command_id"])
+            self.assertEqual(command["kind"], "model_cache_verify")
+            self.assertEqual(
+                command["payload"]["cache_ids"], ["sdxl-base-1.0"]
+            )
+            self.assertTrue(command["payload"]["full"])
+            with self.assertRaisesRegex(CoreError, "invalid identifier"):
+                fixture.core.request_model_cache_action(
+                    "rig-cache",
+                    "verify",
+                    {"cache_ids": ["../not-allowed"]},
+                )
+        finally:
+            fixture.close()
+
     def manifest(self, payload: bytes) -> dict:
         return {
             "schema_version": 1,
