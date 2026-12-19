@@ -82,6 +82,19 @@ class StorageOnlyLifecycleTests(unittest.TestCase):
                 compute_generation=2,
                 resume=False,
             )
+        manager._accept_release_fence(
+            record,
+            fence_token="new-fence",
+            compute_generation=2,
+            release_compute=True,
+        )
+        with self.assertRaisesRegex(WorkloadError, "stale or unknown"):
+            manager._accept_release_fence(
+                record,
+                fence_token="new-fence",
+                compute_generation=3,
+                release_compute=True,
+            )
 
     def setUp(self) -> None:
         self.fixture = CoreFixture()

@@ -996,6 +996,25 @@ class InstancesManager:
             return
         raise WorkloadError("stale fence token for allocation")
 
+    @staticmethod
+    def _accept_release_fence(
+        existing: dict[str, Any],
+        *,
+        fence_token: str,
+        compute_generation: int,
+        release_compute: bool,
+    ) -> None:
+        if existing.get("fence_token") == fence_token:
+            return
+        previous_generation = int(existing.get("compute_generation") or 1)
+        if (
+            release_compute
+            and existing.get("desired_state") == "STOPPED_STORAGE"
+            and compute_generation == previous_generation + 1
+        ):
+            return
+        raise WorkloadError("stale or unknown allocation")
+
     def _ensure_network(self) -> None:
         result = self._docker(
             "network", "inspect", self.network, check=False, timeout=20
@@ -2731,8 +2750,14 @@ class InstancesManager:
     def stop_instance(self, payload: dict[str, Any]) -> dict[str, Any]:
         allocation_id = str(payload["allocation_id"])
         record = self.state.allocation(allocation_id)
-        if not record or record.get("fence_token") != payload.get("fence_token"):
+        if not record:
             raise WorkloadError("stale or unknown allocation")
+        self._accept_release_fence(
+            record,
+            fence_token=str(payload.get("fence_token") or ""),
+            compute_generation=int(payload.get("compute_generation") or 1),
+            release_compute=bool(payload.get("release_compute")),
+        )
         if payload.get("release_compute"):
             return self._release_compute_keep_storage(record, payload)
         container = record.get("container_name") or self._container_name(
@@ -2806,6 +2831,14 @@ class InstancesManager:
         record.update(
             {
                 "desired_state": "STOPPED_STORAGE",
+                "fence_token": str(
+                    payload.get("fence_token") or record.get("fence_token") or ""
+                ),
+                "compute_generation": int(
+                    payload.get("compute_generation")
+                    or record.get("compute_generation")
+                    or 1
+                ),
                 "compute_released_at": released_at,
                 "prepared": False,
                 "access_sessions": {},

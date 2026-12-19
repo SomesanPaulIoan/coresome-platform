@@ -1807,6 +1807,9 @@ class Orchestrator:
                     "instance_id": instance["id"],
                     "allocation_id": allocation["id"],
                     "fence_token": allocation["fence_token"],
+                    "compute_generation": int(
+                        instance["compute_generation"] or 1
+                    ),
                     "container_name": instance["container_name"],
                     "release_compute": True,
                     "restart_mining_by_gpu": restart_map,
@@ -2635,6 +2638,9 @@ class Orchestrator:
                         "instance_id": instance_id,
                         "allocation_id": allocation["id"],
                         "fence_token": allocation["fence_token"],
+                        "compute_generation": int(
+                            allocation["compute_generation"] or 1
+                        ),
                         "container_name": instance["container_name"],
                         "release_compute": True,
                         "restart_mining_by_gpu": restart_map,
