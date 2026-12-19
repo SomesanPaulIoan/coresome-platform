@@ -12,13 +12,15 @@ import threading
 import time
 import unittest
 import urllib.error
+import urllib.parse
 import urllib.request
 from email.message import Message
 from pathlib import Path
+from types import SimpleNamespace
 from unittest import mock
 
 from gateway.config import load_config
-from gateway.server import GatewayHTTPServer
+from gateway.server import GatewayHTTPServer, Handler, ServiceClientError
 from gateway.ssh import SshLease, ssh_environment
 from gateway.clients import AccessEndpoint
 from gateway.store import GatewayStore
@@ -138,6 +140,53 @@ class GatewayStoreTests(unittest.TestCase):
         self.assertEqual(session["application_kind"], "comfyui")
         stored = self.store.authenticate_session(session["browser_token"])
         self.assertEqual(stored["application_kind"], "comfyui")
+
+
+class GatewayApplicationProxyTests(unittest.TestCase):
+    def test_proxy_strips_credentials_and_rejects_traversal(self) -> None:
+        headers = Message()
+        headers["Host"] = "public.example"
+        headers["Cookie"] = "coresome_session=secret; app=value"
+        headers["Authorization"] = "Bearer secret"
+        headers["X-Coresome-CSRF"] = "secret"
+        headers["Origin"] = "https://public.example"
+        headers["Referer"] = "https://public.example/dashboard"
+        headers["Range"] = "bytes=0-99"
+        handler = SimpleNamespace(command="GET", headers=headers)
+        session = {
+            "workspace_path_id": "a" * 32,
+            "infra_instance_id": "inst-1",
+        }
+        request = Handler._application_request_bytes(
+            handler,
+            session,
+            urllib.parse.urlsplit(
+                f"/workspace/{'a' * 32}/proxy/api/output?filename=result.png&token=secret"
+            ),
+            upgrade=False,
+            body=b"",
+        )
+        self.assertIn(
+            b"GET /api/output?filename=result.png HTTP/1.1", request
+        )
+        self.assertIn(b"Host: 127.0.0.1:8899", request)
+        self.assertIn(b"Origin: http://127.0.0.1:8899", request)
+        self.assertIn(b"Range: bytes=0-99", request)
+        self.assertNotIn(b"coresome_", request)
+        self.assertNotIn(b"Authorization", request)
+        self.assertNotIn(b"Referer", request)
+        self.assertNotIn(b"token=secret", request)
+        with self.assertRaises(ServiceClientError) as raised:
+            Handler._application_request_bytes(
+                handler,
+                session,
+                urllib.parse.urlsplit(
+                    f"/workspace/{'a' * 32}/proxy/api/%2e%2e/secret"
+                ),
+                upgrade=False,
+                body=b"",
+            )
+        self.assertEqual(raised.exception.status, 400)
 
 
 class GatewayHttpTests(unittest.TestCase):

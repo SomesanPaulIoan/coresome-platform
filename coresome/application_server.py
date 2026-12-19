@@ -376,24 +376,6 @@ def _ollama_models() -> list[dict[str, Any]]:
                 "error": state.get("error"),
             }
         )
-    known = set(OLLAMA_MODELS) | {model + ":latest" for model in OLLAMA_MODELS}
-    for name, item in sorted(by_name.items()):
-        if name in known:
-            continue
-        result.append(
-            {
-                "id": str(item.get("model") or name),
-                "name": str(item.get("model") or name),
-                "description": "Installed locally in the encrypted workspace.",
-                "license": "See local model metadata",
-                "required_vram_gb": 2,
-                "state": "ready",
-                "bytes_downloaded": int(item.get("size") or 0),
-                "total_bytes": int(item.get("size") or 0),
-                "size_bytes": int(item.get("size") or 0),
-                "installed_elsewhere": True,
-            }
-        )
     return result
 
 

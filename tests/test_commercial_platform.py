@@ -713,6 +713,7 @@ class CommercialPlatformTests(unittest.TestCase):
     def test_application_catalog_and_guided_workspace_grant(self) -> None:
         catalog = self.f.service.public_apps()
         self.assertTrue(catalog["owned_infrastructure"])
+        self.assertNotIn("comfyui", {item["id"] for item in catalog["apps"]})
         jupyter = next(
             item for item in catalog["apps"] if item["id"] == "jupyterlab"
         )
@@ -813,11 +814,13 @@ class CommercialPlatformTests(unittest.TestCase):
         self.f.infra.make_ready(infra_id)
         self.f.service.instance_detail(self.f.customer_auth, deployed["id"])
         self.f.service.gateway = FakeGateway()
+        infra_before_grant = len(self.f.infra.instances)
         grant = self.f.service.create_workspace_grant(
             self.f.customer_auth,
             deployed["id"],
             {"tool": "application"},
         )
+        self.assertEqual(len(self.f.infra.instances), infra_before_grant)
         self.assertEqual(grant["tool"], "application")
         gateway_payload = self.f.service.gateway.grants[-1]
         self.assertEqual(gateway_payload["tool"], "jupyter")

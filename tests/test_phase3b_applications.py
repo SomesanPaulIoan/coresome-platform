@@ -209,6 +209,24 @@ class ApplicationServerTests(unittest.TestCase):
         self.assertEqual(model_id, "sd15")
         self.assertEqual(graph["11"]["class_type"], "ImageScaleBy")
 
+    def test_ollama_guided_catalog_only_exposes_approved_models(self) -> None:
+        with mock.patch.object(
+            application_server,
+            "_upstream_json",
+            return_value=(
+                200,
+                {
+                    "models": [
+                        {"name": "qwen2.5:0.5b", "size": 397000000},
+                        {"name": "unreviewed:70b", "size": 40000000000},
+                    ]
+                },
+            ),
+        ):
+            models = application_server._ollama_models()
+        self.assertEqual([item["id"] for item in models], ["qwen2.5:0.5b"])
+        self.assertEqual(models[0]["state"], "ready")
+
     def test_input_name_rejects_path_components_even_when_file_exists(self) -> None:
         (self.root / "input" / "owned.png").write_bytes(b"png")
         self.assertEqual(
