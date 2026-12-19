@@ -51,8 +51,9 @@ image ID.
 
 The storage container has no GPU device, a read-only root, no external route,
 no shell, no PTY, no forwarding, a 64-PID limit, 256 MiB hard memory limit,
-0.25 CPU default, dropped capabilities, only `CHOWN`, `DAC_OVERRIDE`, `SETGID`
-and `SETUID`, Docker's built-in seccomp profile, `docker-default` AppArmor and
+0.25 CPU default, dropped capabilities, only `CHOWN`, `DAC_OVERRIDE`, `SETGID`,
+`SETUID` and `SYS_CHROOT` (required by OpenSSH privilege separation), Docker's
+built-in seccomp profile, `docker-default` AppArmor and
 `no-new-privileges`. OpenSSH is forced to execute only the fd-relative,
 no-follow `workspace_bridge.py` service. It accepts no arbitrary command.
 

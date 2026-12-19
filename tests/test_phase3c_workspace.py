@@ -28,7 +28,11 @@ from tests.test_phase1_core import CoreFixture, SSH_KEY
 from coresome.common import utc_now
 from coresome.core import CoreError
 from coresome.scheduler import NoCapacityError
-from coresome.workloads import InstancesManager, WorkloadError
+from coresome.workloads import (
+    STORAGE_ONLY_CAPABILITIES,
+    InstancesManager,
+    WorkloadError,
+)
 
 
 def _capture_exception(callback, failures: list[BaseException]) -> None:
@@ -39,6 +43,18 @@ def _capture_exception(callback, failures: list[BaseException]) -> None:
 
 
 class StorageOnlyLifecycleTests(unittest.TestCase):
+    def test_storage_only_openssh_capability_allowlist_is_minimal(self) -> None:
+        self.assertEqual(
+            set(STORAGE_ONLY_CAPABILITIES),
+            {
+                "CHOWN",
+                "DAC_OVERRIDE",
+                "SETGID",
+                "SETUID",
+                "SYS_CHROOT",
+            },
+        )
+
     def setUp(self) -> None:
         self.fixture = CoreFixture()
         self.fixture.add_host("rig-a", "phase3c", 2)

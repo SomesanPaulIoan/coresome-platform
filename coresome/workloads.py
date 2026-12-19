@@ -95,6 +95,7 @@ STORAGE_ONLY_CAPABILITIES = (
     "DAC_OVERRIDE",
     "SETGID",
     "SETUID",
+    "SYS_CHROOT",
 )
 
 MINER_CONTAINER_RE = re.compile(r"^coresome-pearl-")
