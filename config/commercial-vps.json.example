@@ -52,10 +52,10 @@
     "timeout_s": 8
   },
   "location_labels": {
-    "rig1": "EU West · Site A",
-    "rig2": "EU West · Site B",
-    "rig3": "EU West · Site C",
-    "rig4": "EU West · Site D"
+    "rig1": "Europe · Romania · Site A",
+    "rig2": "Europe · Romania · Site B",
+    "rig3": "Europe · Romania · Site C",
+    "rig4": "Europe · Romania · Site D"
   },
   "launch_blockers": [
     "Independent security review for shared-kernel native Docker",

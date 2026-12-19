@@ -346,6 +346,12 @@ class Handler(BaseHTTPRequestHandler):
                     },
                 )
                 return
+            if path == "/api/v1/dashboard":
+                self.send_json(
+                    HTTPStatus.OK,
+                    self.service.account_overview(self._auth(True)),
+                )
+                return
             if path == "/api/v1/instances":
                 self.send_json(
                     HTTPStatus.OK,

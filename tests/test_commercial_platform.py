@@ -400,7 +400,7 @@ class CommercialFixture:
             "login_window_s": 900,
             "login_lockout_s": 900,
             "balance_enforcement": True,
-            "location_labels": {"rig2": "EU West · Site B"},
+            "location_labels": {"rig2": "Europe · Romania · Site B"},
             "launch_blockers": ["test blocker"],
         }
         self.service = CommercialService(self.config, infra=self.infra)
@@ -507,8 +507,38 @@ class CommercialPlatformTests(unittest.TestCase):
         self.assertEqual(offer["hardware_qualified_count"], 4)
         self.assertEqual(offer["internal_only_count"], 1)
         self.assertEqual(offer["supported_gpu_counts"], [1, 2, 3])
+        self.assertEqual(offer["capacity_shortfall"], 0)
+        self.assertEqual(
+            offer["availability_details"]["standard_package_rentable"], 4
+        )
+        self.assertEqual(
+            offer["availability_details"]["internal_only"], 1
+        )
+        self.assertEqual(offer["location"], "Europe · Romania · Site B")
+        self.assertTrue(
+            any("reserved or rented" in reason for reason in offer["availability_reasons"])
+        )
         self.assertNotIn("host_id", json.dumps(offer))
         self.assertNotIn("GPU-fake", json.dumps(offer))
+
+    def test_marketplace_exposes_standard_package_capacity_shortfall(self) -> None:
+        self.f.infra.overview_data["hosts"][0]["usable_vcpus"] = 24
+        offer = self.f.service.public_offers()["offers"][0]
+        self.assertEqual(offer["hardware_qualified_count"], 4)
+        self.assertEqual(offer["capacity_shortfall"], 1)
+        self.assertEqual(
+            offer["availability_details"][
+                "standard_package_capacity_shortfall"
+            ],
+            1,
+        )
+        self.assertTrue(
+            any(
+                "cannot guarantee the standard 8 vCPU / 24 GiB RAM package"
+                in reason
+                for reason in offer["availability_reasons"]
+            )
+        )
 
     def test_timestamps_are_serialized_and_legacy_formats_are_normalized(self) -> None:
         service = self.f.service
@@ -850,6 +880,21 @@ class CommercialPlatformTests(unittest.TestCase):
         self.assertAlmostEqual(compute["cost_usd"], 0.35, places=6)
         self.assertEqual(summary["balance_usd"], 50)
         self.assertLess(summary["available_after_open_usage_usd"], 50)
+        self.assertEqual(summary["current_spending_rate_usd"], 0.35)
+        self.assertEqual(summary["billable_reservation_count"], 1)
+        self.assertGreater(summary["estimated_remaining_seconds"], 0)
+        self.assertAlmostEqual(
+            summary["additional_storage_rates"]["per_gib_hour_usd"],
+            0.00004167,
+            places=8,
+        )
+        overview = self.f.service.account_overview(self.f.customer_auth)
+        self.assertEqual(overview["summary"]["running_instances"], 1)
+        self.assertEqual(overview["summary"]["reserved_gpus"], 1)
+        self.assertEqual(
+            overview["summary"]["current_spending_rate_usd"], 0.35
+        )
+        self.assertEqual(overview["recent_instances"][0]["id"], deployed["id"])
         # The interval is still open, so it is estimated but not finalized.
         self.assertNotIn(
             "USAGE",
@@ -1474,6 +1519,8 @@ class CommercialPlatformTests(unittest.TestCase):
         self.assertGreater(kinds["STOPPED_RESERVATION"]["cost_usd"], 0)
         self.assertGreater(kinds["STORAGE"]["cost_usd"], 0)
         self.assertGreater(summary["open_usage_usd"], 0)
+        self.assertGreater(summary["current_spending_rate_usd"], 0.35)
+        self.assertIsNotNone(summary["estimated_remaining_seconds"])
         self.assertTrue(
             any(
                 entry["kind"] == "USAGE"

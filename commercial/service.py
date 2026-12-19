@@ -26,6 +26,7 @@ from .pricing import (
     quote_snapshot,
     snapshot_from_pricing_row,
     standard_resources,
+    storage_rate_breakdown,
 )
 from .qualification import (
     TemplateQualificationDecision,
@@ -1206,7 +1207,56 @@ class CommercialService:
                 }
             )
             max_quantity = min(6, len(available))
+            model_rentable_count = sum(
+                1
+                for gpu in qualified
+                if str(gpu.get("uuid")) in rentable_set
+            )
+            model_capacity_shortfall = max(
+                0, len(qualified) - model_rentable_count
+            )
+            capacity_shortfall = model_capacity_shortfall
             price = self._pricing_public(price_row, policy_row)
+            availability_details = {
+                "host_online": online,
+                "hardware_qualified": len(qualified),
+                "standard_package_rentable": model_rentable_count,
+                "available_now": len(available),
+                "reserved_or_rented": occupied,
+                "internal_only": internal_only,
+                "standard_package_capacity_shortfall": (
+                    model_capacity_shortfall
+                ),
+            }
+            availability_reasons: list[str] = []
+            if not online:
+                availability_reasons.append("The host agent is offline.")
+            if occupied:
+                availability_reasons.append(
+                    f"{occupied} qualified GPU"
+                    f"{'s are' if occupied != 1 else ' is'} currently "
+                    "reserved or rented."
+                )
+            if internal_only:
+                availability_reasons.append(
+                    f"{internal_only} GPU"
+                    f"{'s are' if internal_only != 1 else ' is'} excluded "
+                    "from commercial offers by health or qualification."
+                )
+            if model_capacity_shortfall:
+                availability_reasons.append(
+                    f"{model_capacity_shortfall} qualified GPU"
+                    f"{'s are' if model_capacity_shortfall != 1 else ' is'} "
+                    "not advertised because the host cannot guarantee the "
+                    f"standard {int(policy_row['vcpus_per_gpu'])} vCPU / "
+                    f"{int(math.ceil(nominal_vram_gib(vram_mb) * float(policy_row['ram_ratio_to_nominal_vram'])))} GiB "
+                    "RAM package for every advertised GPU."
+                )
+            if online and not availability_reasons:
+                availability_reasons.append(
+                    f"{len(available)} qualified GPU"
+                    f"{'s are' if len(available) != 1 else ' is'} available now."
+                )
             offer = {
                 "id": public_id,
                 "model": model,
@@ -1223,9 +1273,12 @@ class CommercialService:
                 "internal_only_count": internal_only,
                 "max_gpu_count": max_quantity,
                 "supported_gpu_counts": list(range(1, max_quantity + 1)),
-                "capacity_shortfall": int(
+                "capacity_shortfall": capacity_shortfall,
+                "host_capacity_shortfall": int(
                     host_capacity.get("capacity_shortfall") or 0
                 ),
+                "availability_details": availability_details,
+                "availability_reasons": availability_reasons,
                 "aggregate_vram_available_mb": len(available) * vram_mb,
                 "aggregate_vram_available_gb": round(
                     len(available) * vram_mb / 1024, 1
@@ -1234,7 +1287,9 @@ class CommercialService:
                     "VRAM remains physically distributed across individual "
                     "GPUs and requires compatible multi-GPU software."
                 ),
-                "location": labels.get(row["host_id"], "EU private cloud"),
+                "location": labels.get(
+                    row["host_id"], "Europe · Romania"
+                ),
                 "availability": (
                     "AVAILABLE"
                     if online and len(available) > 0
@@ -2213,6 +2268,121 @@ class CommercialService:
             "billing": self.billing_summary(auth),
         }
 
+    def account_overview(self, auth: dict[str, Any]) -> dict[str, Any]:
+        """Back one first-class customer overview with authoritative data."""
+        user = self._require_user(auth)
+        instances = self.list_instances(auth)["instances"]
+        billing = self.billing_summary(auth)
+        activity = self.account_events(auth, limit=8)
+        active = [
+            instance
+            for instance in instances
+            if instance["status"] in ACTIVE_INSTANCE_STATUSES
+        ]
+        running = [
+            instance for instance in instances if instance["status"] == "READY"
+        ]
+        stopped = [
+            instance
+            for instance in instances
+            if instance["status"] == "STOPPED"
+        ]
+        notifications: list[dict[str, str]] = []
+        if user["status"] == "SUSPENDED":
+            notifications.append(
+                {
+                    "tone": "danger",
+                    "title": "Account suspended",
+                    "message": (
+                        "Infrastructure actions are disabled until an "
+                        "administrator restores the account."
+                    ),
+                    "href": "/dashboard/security",
+                }
+            )
+        elif not user["can_deploy"]:
+            notifications.append(
+                {
+                    "tone": "warning",
+                    "title": "Approval required",
+                    "message": (
+                        "Deployment remains disabled until the account is "
+                        "approved and the email address is verified."
+                    ),
+                    "href": "/dashboard/security",
+                }
+            )
+        if stopped:
+            notifications.append(
+                {
+                    "tone": "warning",
+                    "title": "Stopped resources remain reserved",
+                    "message": (
+                        f"{len(stopped)} stopped instance"
+                        f"{'s retain' if len(stopped) != 1 else ' retains'} "
+                        "GPUs and storage and can continue simulated billing "
+                        "under the accepted rental terms. Terminate to release "
+                        "them."
+                    ),
+                    "href": "/dashboard/instances",
+                }
+            )
+        if billing["available_after_open_usage_usd"] <= 0 and active:
+            notifications.append(
+                {
+                    "tone": "danger",
+                    "title": "Simulated balance exhausted",
+                    "message": (
+                        "Running workloads stop automatically, while their "
+                        "reserved resources and charges remain until you add "
+                        "test credit or terminate them."
+                    ),
+                    "href": "/dashboard/billing",
+                }
+            )
+        remaining = billing["estimated_remaining_seconds"]
+        if (
+            remaining is not None
+            and remaining <= 24 * 3600
+            and billing["current_spending_rate_usd"] > 0
+        ):
+            notifications.append(
+                {
+                    "tone": "warning",
+                    "title": "Simulated balance is running low",
+                    "message": (
+                        "At the current reserved spending rate, test credit "
+                        "covers less than 24 hours. The estimate excludes "
+                        "usage that has not yet been recorded."
+                    ),
+                    "href": "/dashboard/billing",
+                }
+            )
+        return {
+            "generated_at": self._iso(self._now()),
+            "summary": {
+                "account_status": user["status"],
+                "can_deploy": user["can_deploy"],
+                "running_instances": len(running),
+                "active_instances": len(active),
+                "reserved_gpus": sum(
+                    int(instance["gpu"]["count"]) for instance in active
+                ),
+                "balance_usd": billing["balance_usd"],
+                "open_usage_usd": billing["open_usage_usd"],
+                "available_after_open_usage_usd": billing[
+                    "available_after_open_usage_usd"
+                ],
+                "current_spending_rate_usd": billing[
+                    "current_spending_rate_usd"
+                ],
+                "estimated_remaining_seconds": remaining,
+            },
+            "recent_instances": instances[:5],
+            "recent_activity": activity,
+            "notifications": notifications,
+        }
+
     @staticmethod
     def _timestamp(value: float | int | str | None) -> float | None:
         """Normalize legacy Unix seconds, Unix milliseconds and ISO values."""
@@ -3058,6 +3228,23 @@ class CommercialService:
             )
         return ready
 
+    @staticmethod
+    def _deployment_quote(row: sqlite3.Row) -> dict[str, Any]:
+        pricing = normalize_snapshot(json.loads(row["pricing_json"]))
+        if int(pricing.get("engine_version") or 1) >= PRICING_ENGINE_VERSION:
+            return quote_snapshot(
+                pricing,
+                gpu_count=row["gpu_count"],
+                storage_gb=row["storage_gb"],
+            )
+        return legacy_quote_snapshot(
+            pricing,
+            gpu_count=row["gpu_count"],
+            vcpus=row["vcpus"],
+            memory_mb=row["memory_mb"],
+            storage_gb=row["storage_gb"],
+        )
+
     def _deployment_public(
         self,
         connection: sqlite3.Connection,
@@ -3110,23 +3297,7 @@ class CommercialService:
                 "private_path": "Coresome Tailscale test path",
                 "publicly_exposed": False,
             }
-        pricing = normalize_snapshot(json.loads(row["pricing_json"]))
-        pricing_quote = (
-            quote_snapshot(
-                pricing,
-                gpu_count=row["gpu_count"],
-                storage_gb=row["storage_gb"],
-            )
-            if int(pricing.get("engine_version") or 1)
-            >= PRICING_ENGINE_VERSION
-            else legacy_quote_snapshot(
-                pricing,
-                gpu_count=row["gpu_count"],
-                vcpus=row["vcpus"],
-                memory_mb=row["memory_mb"],
-                storage_gb=row["storage_gb"],
-            )
-        )
+        pricing_quote = self._deployment_quote(row)
         ready_at = live.get("ready_at")
         if ready_at and row["ready_at"] is None:
             # SQLite rows are read-only; the caller persists the timestamp.
@@ -3258,7 +3429,7 @@ class CommercialService:
                 row["qualification_json"] or "{}"
             ).get("qualification_id"),
             "location": (self.config.get("location_labels") or {}).get(
-                row["host_id"], "EU private cloud"
+                row["host_id"], "Europe · Romania"
             ),
             "created_at": self._iso(row["created_at"]),
             "updated_at": self._iso(row["updated_at"]),
@@ -3289,7 +3460,7 @@ class CommercialService:
                 "an instance is stopped. Under this pricing snapshot, "
                 "the GPU package and additional SSD continue to accrue their "
                 "configured charges until permanent termination."
-                if pricing.get("policy", {}).get(
+                if pricing_quote.get("policy", {}).get(
                     "gpu_rental_charged_while_stopped"
                 )
                 else (
@@ -4671,6 +4842,7 @@ class CommercialService:
         connection = self._connection()
         try:
             balance = self._balance(connection, user["id"])
+            policy_row = self._standard_policy(connection)
             entries = connection.execute(
                 """
                 SELECT * FROM billing_entries
@@ -4695,8 +4867,37 @@ class CommercialService:
                 """,
                 (user["id"],),
             ).fetchone()[0]
+            billable_rows = connection.execute(
+                """
+                SELECT * FROM deployments
+                WHERE user_id = ?
+                  AND status IN (
+                      'READY', 'STOPPING', 'STOPPED', 'STARTING', 'INTERRUPTED'
+                  )
+                """,
+                (user["id"],),
+            ).fetchall()
         finally:
             connection.close()
+        current_spending_rate = 0.0
+        for deployment in billable_rows:
+            quote = self._deployment_quote(deployment)
+            totals = (
+                quote["stopped_totals"]
+                if deployment["status"] == "STOPPED"
+                else quote["totals"]
+            )
+            current_spending_rate += float(totals["per_hour_usd"])
+        current_spending_rate = round(current_spending_rate, 8)
+        available_after_open = float(balance) - float(open_cost or 0)
+        estimated_remaining_seconds: float | None = None
+        if billable_rows and current_spending_rate > 0:
+            estimated_remaining_seconds = round(
+                max(0.0, available_after_open)
+                / current_spending_rate
+                * 3600,
+                3,
+            )
         return {
             "simulated": True,
             "notice": (
@@ -4705,9 +4906,20 @@ class CommercialService:
             ),
             "balance_usd": round(balance, 6),
             "available_after_open_usage_usd": round(
-                balance - float(open_cost or 0), 6
+                available_after_open, 6
             ),
             "open_usage_usd": round(float(open_cost or 0), 6),
+            "current_spending_rate_usd": current_spending_rate,
+            "billable_reservation_count": len(billable_rows),
+            "estimated_remaining_seconds": estimated_remaining_seconds,
+            "estimated_remaining_hours": (
+                round(estimated_remaining_seconds / 3600, 6)
+                if estimated_remaining_seconds is not None
+                else None
+            ),
+            "additional_storage_rates": storage_rate_breakdown(
+                policy_row["additional_storage_gib_month_usd"]
+            ),
             "transactions": [
                 {
                     "id": row["id"],

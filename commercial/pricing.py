@@ -162,6 +162,9 @@ def public_rate_card(row: Any, policy_row: Any) -> dict[str, Any]:
         "additional_storage_gib_month_usd": snapshot["rates"][
             "additional_storage_gib_month_usd"
         ],
+        "additional_storage_rates": storage_rate_breakdown(
+            snapshot["rates"]["additional_storage_gib_month_usd"]
+        ),
         "standard_package": {
             "vcpus_per_gpu": package["vcpus_per_gpu"],
             "ram_ratio_to_nominal_vram": package[
@@ -175,6 +178,23 @@ def public_rate_card(row: Any, policy_row: Any) -> dict[str, Any]:
         "test_pricing": True,
         "units": snapshot["units"],
         "policy": snapshot["policy"],
+    }
+
+
+def storage_rate_breakdown(month_usd: Any) -> dict[str, float | int]:
+    """Return one authoritative prorated view of the additional SSD rate."""
+    month = _decimal(month_usd)
+    return {
+        "per_gib_month_usd": _usd(month),
+        "per_gib_30d_usd": _usd(month),
+        "per_gib_720h_usd": _usd(month),
+        "per_gib_24h_usd": _usd(month / DAYS_PER_MONTH),
+        "per_gib_hour_usd": _usd(month / HOURS_PER_MONTH),
+        "per_gib_minute_usd": _usd(
+            month / (HOURS_PER_MONTH * MINUTES_PER_HOUR)
+        ),
+        "hours_per_month": int(HOURS_PER_MONTH),
+        "days_per_month": int(DAYS_PER_MONTH),
     }
 
 
