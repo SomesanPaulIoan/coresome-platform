@@ -195,3 +195,26 @@ each character, and validates paste-style entry.
 The runner fetches no credentials itself. It uses an explicitly configured
 Tailscale URL and a local Chrome binary. Results and screenshots are written
 outside Git.
+
+## Phase 3A application shell
+
+`AppShell.tsx` provides the authenticated application frame: collapsible
+sidebar, compact header, theme control, documentation link, support
+notification bell, account menu, and an administration-specific navigation
+variant. Protected routes plus authenticated GPU Cloud and documentation keep
+the application shell; public visitors keep the marketing header and footer.
+
+`DashboardPages.tsx` implements Overview, Instances, Usage & Billing, SSH Keys,
+and Security activity. `SupportPages.tsx` implements customer ticket creation,
+conversation, closure, and the administrator queue/detail workflow. The
+Support navigation and bell are driven by `/api/v1/account/notifications`.
+
+Dates are parsed by `datetime.ts`, which accepts Unix seconds, Unix
+milliseconds, and ISO offsets and fails closed for null or invalid input.
+`api.ts` exposes the shared UTC formatter. `Location` display comes from the
+commercial API, never from host IDs or client-side mapping.
+
+`npm run test:phase3a-ui` runs the mocked responsive product regression. The
+live helpers are `test:phase3a-live`, `phase3a-screenshots.mjs`, and
+`phase3a-workspace-evidence.mjs`; credentials are supplied only through
+root-only files outside Git.

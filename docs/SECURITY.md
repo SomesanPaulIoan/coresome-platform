@@ -378,3 +378,21 @@ therefore created swapped UUID-to-GPU mappings after reboot. The fleet now
 regenerates `/var/run/cdi/nvidia.yaml` before Docker starts and verifies that
 the UUID visible in every container equals the UUID requested by the workload.
 See `PHASE_1_REPORT.md` for the incident evidence and remediation.
+
+## Phase 3A support and timestamp security
+
+Support tickets are isolated in the commercial database. Customer reads,
+replies, closes, and instance associations are authorized against the session
+owner on the server. Cross-account ticket and deployment requests return 404.
+Administrator support endpoints remain under the Caddy-denied `/api/v1/admin*`
+namespace and require the administrator role on the private route.
+
+Message bodies are stored as bounded text and rendered only as React text.
+Content limits, per-account rate limits, and rejection of obvious private-key
+blocks reduce abuse and accidental secret submission. Audit events record
+metadata rather than message bodies.
+
+API timestamps are normalized before display: SQLite Unix seconds, legacy Unix
+milliseconds, ISO strings with offsets, null, and invalid values are handled
+explicitly in UTC. This fixes historical security events that had rendered as
+January 1970.

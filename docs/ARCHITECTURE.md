@@ -253,3 +253,28 @@ partial rows.
 - control-plane high availability;
 - payment processing;
 - unauthenticated Docker access.
+
+## Phase 3A customer application layer
+
+The commercial service remains the application authority above the existing
+scheduler. It owns customers, support tickets, account activity, simulated
+billing, pricing snapshots, and presentation of infrastructure locations.
+
+Physical placement is separated from host identity by
+`infrastructure_locations` and `host_locations`. The current mapping is:
+
+- `loc_bistrita` → Rigs 1, 2, and 3;
+- `loc_nasaud` → Rig 4.
+
+Offers and customer deployments expose location IDs and city/country labels.
+The scheduler continues to use private host IDs and exact GPU UUIDs. Location
+metadata never replaces scheduler placement, qualification, or fencing.
+
+The authenticated React application consumes the same commercial API as the
+public site. Support tickets and messages are account-scoped rows in the
+commercial database; unread counters drive in-app notifications. No support
+data is stored in the control-plane scheduler database and no second scheduler
+is introduced.
+
+See `PHASE_3A_REPORT.md`, `SUPPORT_SYSTEM.md`, and
+`CUSTOMER_EXPERIENCE.md`.

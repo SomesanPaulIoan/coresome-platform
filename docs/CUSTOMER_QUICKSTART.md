@@ -285,3 +285,29 @@ Download important models, outputs and customer files before termination.
 Provisioning is not billed before the instance becomes `READY`. Termination
 ends future billing under the existing simulated policy. Local workspace
 storage is not backed up or fault-tolerant.
+
+## 8. Dashboard, billing and support
+
+After sign-in, the application shell separates Compute, Account, and Help.
+Overview summarizes actual running/reserved resources, simulated balance,
+current reserved hourly rate, estimated remaining runtime, recent instances,
+recent activity, and real notifications.
+
+GPU Cloud uses city-level locations: Bistrița, Romania for Rigs 1–3 and
+Năsăud, Romania for Rig 4. Availability excludes unhealthy, internal-only, and
+standard-package capacity-shortfall GPUs; the UI explains those exclusions.
+
+Use **Usage & Billing** for simulated credit, current rates, per-minute/hour/
+24-hour/720-hour estimates, additional SSD prices, instance usage, and
+transactions. Stopping preserves resources and applicable charges until
+termination. If simulated credit reaches zero, the running workload is stopped
+automatically while its reservation remains fenced; add credit or terminate.
+
+Use **Support** to create an owner-scoped ticket, optionally attach one of your
+instances, and continue a conversation. Administrator replies appear in the
+notification bell. Email notifications are not configured. Never paste
+passwords, access tokens, or private keys into a ticket.
+
+Personal SSH keys are optional for browser-only deployments. The OpenSSH
+compatibility shim, browser session controls, File Manager, and JupyterLab
+remain the qualified public customer paths.

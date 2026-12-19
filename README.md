@@ -1,9 +1,9 @@
 # Coresome.ai
 
 Coresome.ai is an international GPU-cloud infrastructure platform under
-controlled development. The long-term product includes GPU compute, local and
-persistent cloud storage, cloud editing, AI inference/training, idle-GPU
-mining, and a distributed GPU marketplace.
+controlled development. The product is an owned GPU cloud for GPU compute,
+local encrypted workspace storage, AI inference/training, browser workspaces,
+and independent idle-GPU mining.
 
 The repository contains the Phase 0 operational baseline, the Phase 1 GPU
 orchestration implementation, the Phase 2A production-control migration, and
@@ -101,7 +101,7 @@ No public product is enabled and the launch blocker remains. See
 
 ## Phase 2B private commercial platform
 
-- premium React/TypeScript marketing site, GPU marketplace, docs, pricing,
+- premium React/TypeScript marketing site, GPU Cloud, docs, pricing,
   status, legal placeholders, and responsive dark/light design;
 - invitation-only customer accounts with scrypt passwords, hashed sessions,
   CSRF, login rate limiting, approval states, security history, and SSH

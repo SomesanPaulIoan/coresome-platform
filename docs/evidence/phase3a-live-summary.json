@@ -1,0 +1,159 @@
+{
+  "phase": "3A",
+  "checked_at": "2026-12-19T10:20:00Z",
+  "deployment": {
+    "commercial": "phase3a-1270727",
+    "gateway_web": "ui-phase3a-5ed72a7",
+    "database_backups": [
+      "/var/backups/coresome-commercial/phase3a-5ed72a7-before.db",
+      "/var/backups/coresome-commercial/phase3a-1270727-before.db"
+    ],
+    "zle_prod_container_ids_unchanged": true,
+    "zecelaexamene_http": 200
+  },
+  "locations": [
+    {
+      "name": "Bistrița, Romania",
+      "hosts_online": 3,
+      "hosts_total": 3,
+      "gpus_installed": 15,
+      "hardware_qualified": 14,
+      "currently_available": 12
+    },
+    {
+      "name": "Năsăud, Romania",
+      "hosts_online": 1,
+      "hosts_total": 1,
+      "gpus_installed": 5,
+      "hardware_qualified": 5,
+      "currently_available": 5
+    }
+  ],
+  "scenario_a_first_time": {
+    "gpu": "RTX 4080",
+    "gpu_count": 1,
+    "vcpus": 8,
+    "memory_mb": 16384,
+    "storage_gb": 20,
+    "template": "PyTorch + CUDA",
+    "browser_only": true,
+    "cuda_devices": 1,
+    "pytorch": "2.10.0+cu128",
+    "file_round_trip_sha256_verified": true,
+    "stop_start_restart_persistence": true,
+    "terminated": true
+  },
+  "scenario_b_two_rtx_5080": {
+    "gpu_count": 2,
+    "vcpus": 16,
+    "memory_mb": 32768,
+    "storage_gb": 50,
+    "included_storage_gb": 40,
+    "additional_storage_gb": 10,
+    "hourly_usd": 0.54041667,
+    "simultaneous_cuda": true,
+    "monitoring": "Both allocated GPU records returned workload evidence from the live metrics endpoint.",
+    "qwen_model": "Qwen/Qwen2.5-7B-Instruct",
+    "qwen_revision": "a09a35458c702b33eeacc393d103063234e8bc28",
+    "qwen_dtype": "bfloat16",
+    "qwen_download_seconds": 119.0,
+    "qwen_generated_tokens": 16,
+    "qwen_generation_seconds": 1.2640224479837343,
+    "qwen_tokens_per_second": 12.658003048539127,
+    "qwen_time_to_first_token_seconds": 0.6915198570059147,
+    "qwen_vram_allocated_mib": [
+      7271.9404296875,
+      7271.947265625
+    ],
+    "stopped_storage_charges_verified": true,
+    "terminated": true
+  },
+  "scenario_c_rtx_4090": {
+    "four_gpu_template": "Ubuntu + CUDA",
+    "four_gpu_vcpus": 32,
+    "four_gpu_memory_mb": 98304,
+    "four_gpu_storage_gb": 80,
+    "four_gpu_cuda_devices": 4,
+    "four_gpu_pytorch_qualified": false,
+    "four_gpu_pytorch_reason": "Choose 1–3 GPUs for this environment, or select a different template.",
+    "quarantined_gpu_excluded": true,
+    "qualifying_miner_container_id": "7339f8fef70c",
+    "quarantined_miner_unchanged_before_during_after": true,
+    "three_gpu_pytorch": {
+      "vcpus": 24,
+      "memory_mb": 73728,
+      "storage_gb": 60,
+      "hourly_usd": 1.05,
+      "nccl_all_reduce": true,
+      "nccl_ddp": true
+    },
+    "terminated": true
+  },
+  "scenario_d_isolation": {
+    "customers": 2,
+    "gpus_each": 1,
+    "atomic_conflicts_rejected_then_retried": 1,
+    "duplicate_idempotency": true,
+    "over_allocation_rejected": true,
+    "cross_account_instance_workspace_support_denied": true,
+    "terminated": true
+  },
+  "scenario_e_support": {
+    "owned_instance_association": true,
+    "administrator_reply": true,
+    "customer_unread_indicator": true,
+    "customer_reply": true,
+    "resolved_and_closed": true,
+    "cross_account_ticket_denied": true
+  },
+  "scenario_f_billing": {
+    "zero_balance_rejected": true,
+    "stopped_resources_retained_and_charged": true,
+    "balance_exhaustion_auto_stopped_only": true,
+    "topup_ui_restored_credit": true,
+    "restart_after_topup": true,
+    "terminated": true
+  },
+  "public_workspace_acceptance": {
+    "started_at": "2026-12-19T09:21:47.958Z",
+    "finished_at": "2026-12-19T09:28:10.796Z",
+    "all_groups_passed": true,
+    "resumable_upload_bytes": 25165824,
+    "resumable_upload_ms": 5277,
+    "resumable_upload_mib_s": 4.55,
+    "resumable_download_ms": 2276,
+    "resumable_download_mib_s": 10.54,
+    "terminal_tabs_ctrl_c_fullscreen_resize": true,
+    "jupyter_origin_and_cookie_isolation": true,
+    "logout_revokes_terminal_websocket": true
+  },
+  "fleet_after": {
+    "gpus_installed": 20,
+    "mining_containers_running": 20,
+    "advertised_available": 17,
+    "gpu_claims": 0,
+    "allocation_ports": 0,
+    "active_deployments": 0,
+    "active_workspace_sessions": 0,
+    "control_allocations": {
+      "RELEASED": 316
+    },
+    "databases_integrity": "ok",
+    "power_limits_w": 320,
+    "observed_mining_utilization_percent": [
+      96,
+      100
+    ],
+    "unchanged_unrelated_miner_ids": 12,
+    "expected_restarted_test_gpu_miners": 8
+  },
+  "tls": {
+    "public_ip": "31.97.46.227:8443",
+    "issuer": "Let's Encrypt YE1",
+    "san": "IP Address:31.97.46.227",
+    "not_after": "2026-12-25T10:30:44Z",
+    "verify_return_code": 0,
+    "monitor_status": "success",
+    "cloud_browser_error_reproduced_on_normal_wan_route": false
+  }
+}
