@@ -253,6 +253,23 @@ class InstancesManager:
     def _storage_container_name(self, instance_id: str) -> str:
         return f"coresome-storage-{instance_id.removeprefix('inst-')[:16]}"
 
+    def _owned_container_names(
+        self,
+        record: dict[str, Any] | None,
+        *,
+        instance_id: str = "",
+    ) -> set[str]:
+        resolved_instance = str(
+            (record or {}).get("instance_id") or instance_id or ""
+        )
+        if not resolved_instance:
+            return set()
+        compute = str(
+            (record or {}).get("container_name")
+            or self._container_name(resolved_instance)
+        )
+        return {compute, self._storage_container_name(resolved_instance)}
+
     def _choose_storage_port(self, record: dict[str, Any]) -> int:
         existing = record.get("storage_port")
         if existing and self.config.get("storage_port_min", 23000) <= int(existing) <= self.config.get("storage_port_max", 23999):
@@ -2694,7 +2711,8 @@ class InstancesManager:
         )
         self.state.set_desired_state(allocation_id, "STOPPED")
         before_containers, before_limits = self._unaffected_snapshot(
-            record["gpu_uuids"], exclude_names={container}
+            record["gpu_uuids"],
+            exclude_names=self._owned_container_names(record),
         )
         started = time.monotonic()
         runtime = Path(
@@ -2729,7 +2747,8 @@ class InstancesManager:
         record["updated_at"] = utc_now()
         self.state.put_allocation(allocation_id, record)
         before_containers, before_limits = self._unaffected_snapshot(
-            record["gpu_uuids"], exclude_names={container}
+            record["gpu_uuids"],
+            exclude_names=self._owned_container_names(record),
         )
         runtime = Path(
             (record.get("paths") or {}).get("runtime_dir") or ""
@@ -2981,14 +3000,13 @@ class InstancesManager:
         )
         if not gpu_uuids:
             raise WorkloadError("cleanup has no GPU UUIDs")
-        target_container = (
-            record.get("container_name")
-            if record
-            else self._container_name(payload.get("instance_id", "missing"))
+        owned_containers = self._owned_container_names(
+            record,
+            instance_id=str(payload.get("instance_id") or ""),
         )
         before_containers, before_limits = self._unaffected_snapshot(
             gpu_uuids,
-            exclude_names={target_container} if target_container else set(),
+            exclude_names=owned_containers,
         )
         started = time.monotonic()
         if record:

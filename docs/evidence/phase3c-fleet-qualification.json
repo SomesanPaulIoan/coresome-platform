@@ -1,0 +1,2642 @@
+{
+  "cases": [
+    {
+      "case": "rig1-count-2",
+      "cuda_driver_ok": true,
+      "gpu_count": 2,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 4080",
+        "NVIDIA GeForce RTX 4080 SUPER"
+      ],
+      "gpu_uuids": [
+        "GPU-c4883078-f9cb-def5-46a3-559bfc229111",
+        "GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae"
+      ],
+      "peer_transfers": [
+        {
+          "peer_access": false,
+          "source": 0,
+          "status": 217,
+          "target": 1
+        },
+        {
+          "peer_access": false,
+          "source": 1,
+          "status": 217,
+          "target": 0
+        }
+      ],
+      "power_limits_unchanged": true,
+      "provisioning_seconds": 118.268,
+      "python": "3.12.3",
+      "requested_resources": {
+        "memory_mb": 32768,
+        "storage_gb": 40,
+        "vcpus": 16
+      },
+      "rig": "rig1",
+      "terminated": true,
+      "unrelated_miners_verified": 2,
+      "visible_devices": [
+        {
+          "cuda_memcpy_ok": true,
+          "device_memory_copy_gbps": 632.8812070934541,
+          "device_to_host_gbps": 6.263775866905026,
+          "host_to_device_gbps": 6.137121204308853,
+          "name": "NVIDIA GeForce RTX 4080 SUPER",
+          "ordinal": 0
+        },
+        {
+          "cuda_memcpy_ok": true,
+          "device_memory_copy_gbps": 613.4609803609468,
+          "device_to_host_gbps": 8.56113619654131,
+          "host_to_device_gbps": 7.755516914442623,
+          "name": "NVIDIA GeForce RTX 4080",
+          "ordinal": 1
+        }
+      ]
+    },
+    {
+      "case": "rig1-count-3",
+      "cuda_driver_ok": true,
+      "gpu_count": 3,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 4080",
+        "NVIDIA GeForce RTX 4080 SUPER"
+      ],
+      "gpu_uuids": [
+        "GPU-c4883078-f9cb-def5-46a3-559bfc229111",
+        "GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae",
+        "GPU-e2a3a153-00dc-ac83-badb-ce72f77e37bd"
+      ],
+      "peer_transfers": [
+        {
+          "peer_access": false,
+          "source": 0,
+          "status": 217,
+          "target": 1
+        },
+        {
+          "peer_access": false,
+          "source": 0,
+          "status": 217,
+          "target": 2
+        },
+        {
+          "peer_access": false,
+          "source": 1,
+          "status": 217,
+          "target": 0
+        },
+        {
+          "peer_access": false,
+          "source": 1,
+          "status": 217,
+          "target": 2
+        },
+        {
+          "peer_access": false,
+          "source": 2,
+          "status": 217,
+          "target": 0
+        },
+        {
+          "peer_access": false,
+          "source": 2,
+          "status": 217,
+          "target": 1
+        }
+      ],
+      "power_limits_unchanged": true,
+      "provisioning_seconds": 108.88,
+      "python": "3.12.3",
+      "requested_resources": {
+        "memory_mb": 49152,
+        "storage_gb": 60,
+        "vcpus": 24
+      },
+      "rig": "rig1",
+      "terminated": true,
+      "unrelated_miners_verified": 1,
+      "visible_devices": [
+        {
+          "cuda_memcpy_ok": true,
+          "device_memory_copy_gbps": 633.2291548576285,
+          "device_to_host_gbps": 8.540567073830097,
+          "host_to_device_gbps": 7.747787133662055,
+          "name": "NVIDIA GeForce RTX 4080 SUPER",
+          "ordinal": 0
+        },
+        {
+          "cuda_memcpy_ok": true,
+          "device_memory_copy_gbps": 634.5310293730869,
+          "device_to_host_gbps": 6.264615804306766,
+          "host_to_device_gbps": 6.1312782364666525,
+          "name": "NVIDIA GeForce RTX 4080 SUPER",
+          "ordinal": 1
+        },
+        {
+          "cuda_memcpy_ok": true,
+          "device_memory_copy_gbps": 610.5308492006208,
+          "device_to_host_gbps": 8.520965995000438,
+          "host_to_device_gbps": 7.761345066471508,
+          "name": "NVIDIA GeForce RTX 4080",
+          "ordinal": 2
+        }
+      ]
+    },
+    {
+      "case": "rig1-count-4",
+      "cuda_driver_ok": true,
+      "gpu_count": 4,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 4080",
+        "NVIDIA GeForce RTX 4080 SUPER"
+      ],
+      "gpu_uuids": [
+        "GPU-c4883078-f9cb-def5-46a3-559bfc229111",
+        "GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae",
+        "GPU-e2a3a153-00dc-ac83-badb-ce72f77e37bd",
+        "GPU-efdf3787-4161-781d-77eb-2a325347a6bd"
+      ],
+      "peer_transfers": [
+        {
+          "peer_access": false,
+          "source": 0,
+          "status": 217,
+          "target": 1
+        },
+        {
+          "peer_access": false,
+          "source": 0,
+          "status": 217,
+          "target": 2
+        },
+        {
+          "peer_access": false,
+          "source": 0,
+          "status": 217,
+          "target": 3
+        },
+        {
+          "peer_access": false,
+          "source": 1,
+          "status": 217,
+          "target": 0
+        },
+        {
+          "peer_access": false,
+          "source": 1,
+          "status": 217,
+          "target": 2
+        },
+        {
+          "peer_access": false,
+          "source": 1,
+          "status": 217,
+          "target": 3
+        },
+        {
+          "peer_access": false,
+          "source": 2,
+          "status": 217,
+          "target": 0
+        },
+        {
+          "peer_access": false,
+          "source": 2,
+          "status": 217,
+          "target": 1
+        },
+        {
+          "peer_access": false,
+          "source": 2,
+          "status": 217,
+          "target": 3
+        },
+        {
+          "peer_access": false,
+          "source": 3,
+          "status": 217,
+          "target": 0
+        },
+        {
+          "peer_access": false,
+          "source": 3,
+          "status": 217,
+          "target": 1
+        },
+        {
+          "peer_access": false,
+          "source": 3,
+          "status": 217,
+          "target": 2
+        }
+      ],
+      "power_limits_unchanged": true,
+      "provisioning_seconds": 101.84,
+      "python": "3.12.3",
+      "requested_resources": {
+        "memory_mb": 65536,
+        "storage_gb": 80,
+        "vcpus": 28
+      },
+      "rig": "rig1",
+      "terminated": true,
+      "unrelated_miners_verified": 0,
+      "visible_devices": [
+        {
+          "cuda_memcpy_ok": true,
+          "device_memory_copy_gbps": 633.3630621151082,
+          "device_to_host_gbps": 8.549790215457403,
+          "host_to_device_gbps": 7.791075455177058,
+          "name": "NVIDIA GeForce RTX 4080 SUPER",
+          "ordinal": 0
+        },
+        {
+          "cuda_memcpy_ok": true,
+          "device_memory_copy_gbps": 634.4447960287804,
+          "device_to_host_gbps": 6.2705865269193,
+          "host_to_device_gbps": 6.1380773923292615,
+          "name": "NVIDIA GeForce RTX 4080 SUPER",
+          "ordinal": 1
+        },
+        {
+          "cuda_memcpy_ok": true,
+          "device_memory_copy_gbps": 634.0108917794195,
+          "device_to_host_gbps": 6.413184587986381,
+          "host_to_device_gbps": 6.151742613994231,
+          "name": "NVIDIA GeForce RTX 4080 SUPER",
+          "ordinal": 2
+        },
+        {
+          "cuda_memcpy_ok": true,
+          "device_memory_copy_gbps": 610.3754512107749,
+          "device_to_host_gbps": 8.54974191338932,
+          "host_to_device_gbps": 7.761438223489304,
+          "name": "NVIDIA GeForce RTX 4080",
+          "ordinal": 3
+        }
+      ]
+    },
+    {
+      "case": "rig1-gpu-1-84b322ae",
+      "cuda_driver_ok": true,
+      "gpu_count": 1,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 4080 SUPER"
+      ],
+      "gpu_uuids": [
+        "GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae"
+      ],
+      "peer_transfers": [],
+      "power_limits_unchanged": true,
+      "provisioning_seconds": 117.892,
+      "python": "3.12.3",
+      "requested_resources": {
+        "memory_mb": 16384,
+        "storage_gb": 20,
+        "vcpus": 8
+      },
+      "rig": "rig1",
+      "terminated": true,
+      "unrelated_miners_verified": 3,
+      "visible_devices": [
+        {
+          "cuda_memcpy_ok": true,
+          "device_memory_copy_gbps": 634.163668663813,
+          "device_to_host_gbps": 6.2530040252444135,
+          "host_to_device_gbps": 6.1393939145911425,
+          "name": "NVIDIA GeForce RTX 4080 SUPER",
+          "ordinal": 0
+        }
+      ]
+    },
+    {
+      "case": "rig1-gpu-2-fc229111",
+      "cuda_driver_ok": true,
+      "gpu_count": 1,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 4080"
+      ],
+      "gpu_uuids": [
+        "GPU-c4883078-f9cb-def5-46a3-559bfc229111"
+      ],
+      "peer_transfers": [],
+      "power_limits_unchanged": true,
+      "provisioning_seconds": 115.947,
+      "python": "3.12.3",
+      "requested_resources": {
+        "memory_mb": 16384,
+        "storage_gb": 20,
+        "vcpus": 8
+      },
+      "rig": "rig1",
+      "terminated": true,
+      "unrelated_miners_verified": 3,
+      "visible_devices": [
+        {
+          "cuda_memcpy_ok": true,
+          "device_memory_copy_gbps": 612.3984740373154,
+          "device_to_host_gbps": 8.534376619073033,
+          "host_to_device_gbps": 7.771509412856838,
+          "name": "NVIDIA GeForce RTX 4080",
+          "ordinal": 0
+        }
+      ]
+    },
+    {
+      "case": "rig1-gpu-3-f77e37bd",
+      "cuda_driver_ok": true,
+      "gpu_count": 1,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 4080 SUPER"
+      ],
+      "gpu_uuids": [
+        "GPU-e2a3a153-00dc-ac83-badb-ce72f77e37bd"
+      ],
+      "peer_transfers": [],
+      "power_limits_unchanged": true,
+      "provisioning_seconds": 119.265,
+      "python": "3.12.3",
+      "requested_resources": {
+        "memory_mb": 16384,
+        "storage_gb": 20,
+        "vcpus": 8
+      },
+      "rig": "rig1",
+      "terminated": true,
+      "unrelated_miners_verified": 3,
+      "visible_devices": [
+        {
+          "cuda_memcpy_ok": true,
+          "device_memory_copy_gbps": 635.4361060043883,
+          "device_to_host_gbps": 8.513662527950746,
+          "host_to_device_gbps": 7.765513060070855,
+          "name": "NVIDIA GeForce RTX 4080 SUPER",
+          "ordinal": 0
+        }
+      ]
+    },
+    {
+      "case": "rig1-gpu-4-5347a6bd",
+      "cuda_driver_ok": true,
+      "gpu_count": 1,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 4080 SUPER"
+      ],
+      "gpu_uuids": [
+        "GPU-efdf3787-4161-781d-77eb-2a325347a6bd"
+      ],
+      "peer_transfers": [],
+      "power_limits_unchanged": true,
+      "provisioning_seconds": 108.657,
+      "python": "3.12.3",
+      "requested_resources": {
+        "memory_mb": 16384,
+        "storage_gb": 20,
+        "vcpus": 8
+      },
+      "rig": "rig1",
+      "terminated": true,
+      "unrelated_miners_verified": 3,
+      "visible_devices": [
+        {
+          "cuda_memcpy_ok": true,
+          "device_memory_copy_gbps": 633.2573518800709,
+          "device_to_host_gbps": 6.396933613948532,
+          "host_to_device_gbps": 6.137196814523148,
+          "name": "NVIDIA GeForce RTX 4080 SUPER",
+          "ordinal": 0
+        }
+      ]
+    },
+    {
+      "case": "rig2-count-2",
+      "cuda_driver_ok": true,
+      "gpu_count": 2,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "gpu_uuids": [
+        "GPU-06177836-e3bb-94f3-4a27-93c4de292fe6",
+        "GPU-1ec8e934-9f53-ad06-d20c-20b151963b46"
+      ],
+      "peer_transfers": [
+        {
+          "peer_access": false,
+          "source": 0,
+          "status": 217,
+          "target": 1
+        },
+        {
+          "peer_access": false,
+          "source": 1,
+          "status": 217,
+          "target": 0
+        }
+      ],
+      "power_limits_unchanged": true,
+      "provisioning_seconds": 108.634,
+      "python": "3.12.3",
+      "requested_resources": {
+        "memory_mb": 49152,
+        "storage_gb": 40,
+        "vcpus": 16
+      },
+      "rig": "rig2",
+      "terminated": true,
+      "unrelated_miners_verified": 3,
+      "visible_devices": [
+        {
+          "cuda_memcpy_ok": true,
+          "device_memory_copy_gbps": 927.5964436217018,
+          "device_to_host_gbps": 10.354858958824066,
+          "host_to_device_gbps": 12.719489332033499,
+          "name": "NVIDIA GeForce RTX 4090",
+          "ordinal": 0
+        },
+        {
+          "cuda_memcpy_ok": true,
+          "device_memory_copy_gbps": 926.9816366048177,
+          "device_to_host_gbps": 10.46323497526255,
+          "host_to_device_gbps": 15.036956164786986,
+          "name": "NVIDIA GeForce RTX 4090",
+          "ordinal": 1
+        }
+      ]
+    },
+    {
+      "case": "rig2-count-3",
+      "cuda_driver_ok": true,
+      "gpu_count": 3,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "gpu_uuids": [
+        "GPU-06177836-e3bb-94f3-4a27-93c4de292fe6",
+        "GPU-1ec8e934-9f53-ad06-d20c-20b151963b46",
+        "GPU-26bda789-6e57-3c63-21b5-e09b564a35ca"
+      ],
+      "peer_transfers": [
+        {
+          "peer_access": false,
+          "source": 0,
+          "status": 217,
+          "target": 1
+        },
+        {
+          "peer_access": false,
+          "source": 0,
+          "status": 217,
+          "target": 2
+        },
+        {
+          "peer_access": false,
+          "source": 1,
+          "status": 217,
+          "target": 0
+        },
+        {
+          "peer_access": false,
+          "source": 1,
+          "status": 217,
+          "target": 2
+        },
+        {
+          "peer_access": false,
+          "source": 2,
+          "status": 217,
+          "target": 0
+        },
+        {
+          "peer_access": false,
+          "source": 2,
+          "status": 217,
+          "target": 1
+        }
+      ],
+      "power_limits_unchanged": true,
+      "provisioning_seconds": 109.465,
+      "python": "3.12.3",
+      "requested_resources": {
+        "memory_mb": 73728,
+        "storage_gb": 60,
+        "vcpus": 24
+      },
+      "rig": "rig2",
+      "terminated": true,
+      "unrelated_miners_verified": 2,
+      "visible_devices": [
+        {
+          "cuda_memcpy_ok": true,
+          "device_memory_copy_gbps": 928.045215386101,
+          "device_to_host_gbps": 10.438424142559482,
+          "host_to_device_gbps": 12.717748601131694,
+          "name": "NVIDIA GeForce RTX 4090",
+          "ordinal": 0
+        },
+        {
+          "cuda_memcpy_ok": true,
+          "device_memory_copy_gbps": 927.5181111628583,
+          "device_to_host_gbps": 10.45982285939589,
+          "host_to_device_gbps": 12.774590487227185,
+          "name": "NVIDIA GeForce RTX 4090",
+          "ordinal": 1
+        },
+        {
+          "cuda_memcpy_ok": true,
+          "device_memory_copy_gbps": 926.7034131517125,
+          "device_to_host_gbps": 10.473211885597658,
+          "host_to_device_gbps": 15.241829042769757,
+          "name": "NVIDIA GeForce RTX 4090",
+          "ordinal": 2
+        }
+      ]
+    },
+    {
+      "case": "rig2-count-4",
+      "cuda_driver_ok": true,
+      "gpu_count": 4,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "gpu_uuids": [
+        "GPU-06177836-e3bb-94f3-4a27-93c4de292fe6",
+        "GPU-1ec8e934-9f53-ad06-d20c-20b151963b46",
+        "GPU-26bda789-6e57-3c63-21b5-e09b564a35ca",
+        "GPU-4d894d9b-859c-f833-0513-6f42e8c491be"
+      ],
+      "peer_transfers": [
+        {
+          "peer_access": false,
+          "source": 0,
+          "status": 217,
+          "target": 1
+        },
+        {
+          "peer_access": false,
+          "source": 0,
+          "status": 217,
+          "target": 2
+        },
+        {
+          "peer_access": false,
+          "source": 0,
+          "status": 217,
+          "target": 3
+        },
+        {
+          "peer_access": false,
+          "source": 1,
+          "status": 217,
+          "target": 0
+        },
+        {
+          "peer_access": false,
+          "source": 1,
+          "status": 217,
+          "target": 2
+        },
+        {
+          "peer_access": false,
+          "source": 1,
+          "status": 217,
+          "target": 3
+        },
+        {
+          "peer_access": false,
+          "source": 2,
+          "status": 217,
+          "target": 0
+        },
+        {
+          "peer_access": false,
+          "source": 2,
+          "status": 217,
+          "target": 1
+        },
+        {
+          "peer_access": false,
+          "source": 2,
+          "status": 217,
+          "target": 3
+        },
+        {
+          "peer_access": false,
+          "source": 3,
+          "status": 217,
+          "target": 0
+        },
+        {
+          "peer_access": false,
+          "source": 3,
+          "status": 217,
+          "target": 1
+        },
+        {
+          "peer_access": false,
+          "source": 3,
+          "status": 217,
+          "target": 2
+        }
+      ],
+      "power_limits_unchanged": true,
+      "provisioning_seconds": 95.15,
+      "python": "3.12.3",
+      "requested_resources": {
+        "memory_mb": 98304,
+        "storage_gb": 80,
+        "vcpus": 32
+      },
+      "rig": "rig2",
+      "terminated": true,
+      "unrelated_miners_verified": 1,
+      "visible_devices": [
+        {
+          "cuda_memcpy_ok": true,
+          "device_memory_copy_gbps": 928.0071183771604,
+          "device_to_host_gbps": 10.414534398238803,
+          "host_to_device_gbps": 12.716382131762593,
+          "name": "NVIDIA GeForce RTX 4090",
+          "ordinal": 0
+        },
+        {
+          "cuda_memcpy_ok": true,
+          "device_memory_copy_gbps": 927.6964364214515,
+          "device_to_host_gbps": 10.438297957729478,
+          "host_to_device_gbps": 15.057103433657973,
+          "name": "NVIDIA GeForce RTX 4090",
+          "ordinal": 1
+        },
+        {
+          "cuda_memcpy_ok": true,
+          "device_memory_copy_gbps": 927.3939583524883,
+          "device_to_host_gbps": 10.435737861492978,
+          "host_to_device_gbps": 12.769291758604524,
+          "name": "NVIDIA GeForce RTX 4090",
+          "ordinal": 2
+        },
+        {
+          "cuda_memcpy_ok": true,
+          "device_memory_copy_gbps": 927.6343203265543,
+          "device_to_host_gbps": 10.448601037670054,
+          "host_to_device_gbps": 14.949427411205768,
+          "name": "NVIDIA GeForce RTX 4090",
+          "ordinal": 3
+        }
+      ]
+    },
+    {
+      "case": "rig2-count-5",
+      "cuda_driver_ok": true,
+      "gpu_count": 5,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "gpu_uuids": [
+        "GPU-06177836-e3bb-94f3-4a27-93c4de292fe6",
+        "GPU-1ec8e934-9f53-ad06-d20c-20b151963b46",
+        "GPU-26bda789-6e57-3c63-21b5-e09b564a35ca",
+        "GPU-4d894d9b-859c-f833-0513-6f42e8c491be",
+        "GPU-95d7455c-26bc-cbc8-90e6-0c6f79355311"
+      ],
+      "peer_transfers": [
+        {
+          "peer_access": false,
+          "source": 0,
+          "status": 217,
+          "target": 1
+        },
+        {
+          "peer_access": false,
+          "source": 0,
+          "status": 217,
+          "target": 2
+        },
+        {
+          "peer_access": false,
+          "source": 0,
+          "status": 217,
+          "target": 3
+        },
+        {
+          "peer_access": false,
+          "source": 0,
+          "status": 217,
+          "target": 4
+        },
+        {
+          "peer_access": false,
+          "source": 1,
+          "status": 217,
+          "target": 0
+        },
+        {
+          "peer_access": false,
+          "source": 1,
+          "status": 217,
+          "target": 2
+        },
+        {
+          "peer_access": false,
+          "source": 1,
+          "status": 217,
+          "target": 3
+        },
+        {
+          "peer_access": false,
+          "source": 1,
+          "status": 217,
+          "target": 4
+        },
+        {
+          "peer_access": false,
+          "source": 2,
+          "status": 217,
+          "target": 0
+        },
+        {
+          "peer_access": false,
+          "source": 2,
+          "status": 217,
+          "target": 1
+        },
+        {
+          "peer_access": false,
+          "source": 2,
+          "status": 217,
+          "target": 3
+        },
+        {
+          "peer_access": false,
+          "source": 2,
+          "status": 217,
+          "target": 4
+        },
+        {
+          "peer_access": false,
+          "source": 3,
+          "status": 217,
+          "target": 0
+        },
+        {
+          "peer_access": false,
+          "source": 3,
+          "status": 217,
+          "target": 1
+        },
+        {
+          "peer_access": false,
+          "source": 3,
+          "status": 217,
+          "target": 2
+        },
+        {
+          "peer_access": false,
+          "source": 3,
+          "status": 217,
+          "target": 4
+        },
+        {
+          "peer_access": false,
+          "source": 4,
+          "status": 217,
+          "target": 0
+        },
+        {
+          "peer_access": false,
+          "source": 4,
+          "status": 217,
+          "target": 1
+        },
+        {
+          "peer_access": false,
+          "source": 4,
+          "status": 217,
+          "target": 2
+        },
+        {
+          "peer_access": false,
+          "source": 4,
+          "status": 217,
+          "target": 3
+        }
+      ],
+      "power_limits_unchanged": true,
+      "provisioning_seconds": 122.67,
+      "python": "3.12.3",
+      "requested_resources": {
+        "memory_mb": 112640,
+        "storage_gb": 100,
+        "vcpus": 40
+      },
+      "rig": "rig2",
+      "terminated": true,
+      "unrelated_miners_verified": 0,
+      "visible_devices": [
+        {
+          "cuda_memcpy_ok": true,
+          "device_memory_copy_gbps": 928.2237200509246,
+          "device_to_host_gbps": 10.426618473766288,
+          "host_to_device_gbps": 12.720977563147848,
+          "name": "NVIDIA GeForce RTX 4090",
+          "ordinal": 0
+        },
+        {
+          "cuda_memcpy_ok": true,
+          "device_memory_copy_gbps": 926.4577402926466,
+          "device_to_host_gbps": 10.453819856164886,
+          "host_to_device_gbps": 15.148328014616911,
+          "name": "NVIDIA GeForce RTX 4090",
+          "ordinal": 1
+        },
+        {
+          "cuda_memcpy_ok": true,
+          "device_memory_copy_gbps": 928.0331696701327,
+          "device_to_host_gbps": 10.43084035308907,
+          "host_to_device_gbps": 12.761602726228272,
+          "name": "NVIDIA GeForce RTX 4090",
+          "ordinal": 2
+        },
+        {
+          "cuda_memcpy_ok": true,
+          "device_memory_copy_gbps": 927.7325016286366,
+          "device_to_host_gbps": 10.483484552763361,
+          "host_to_device_gbps": 15.00327516167705,
+          "name": "NVIDIA GeForce RTX 4090",
+          "ordinal": 3
+        },
+        {
+          "cuda_memcpy_ok": true,
+          "device_memory_copy_gbps": 909.1138025102895,
+          "device_to_host_gbps": 10.500053813712812,
+          "host_to_device_gbps": 15.016165609436216,
+          "name": "NVIDIA GeForce RTX 4090",
+          "ordinal": 4
+        }
+      ]
+    },
+    {
+      "case": "rig2-gpu-1-de292fe6",
+      "cuda_driver_ok": true,
+      "gpu_count": 1,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "gpu_uuids": [
+        "GPU-06177836-e3bb-94f3-4a27-93c4de292fe6"
+      ],
+      "peer_transfers": [],
+      "power_limits_unchanged": true,
+      "provisioning_seconds": 120.069,
+      "python": "3.12.3",
+      "requested_resources": {
+        "memory_mb": 24576,
+        "storage_gb": 20,
+        "vcpus": 8
+      },
+      "rig": "rig2",
+      "terminated": true,
+      "unrelated_miners_verified": 4,
+      "visible_devices": [
+        {
+          "cuda_memcpy_ok": true,
+          "device_memory_copy_gbps": 908.3357083262676,
+          "device_to_host_gbps": 10.378584598443851,
+          "host_to_device_gbps": 15.31706518517375,
+          "name": "NVIDIA GeForce RTX 4090",
+          "ordinal": 0
+        }
+      ]
+    },
+    {
+      "case": "rig2-gpu-2-51963b46",
+      "cuda_driver_ok": true,
+      "gpu_count": 1,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "gpu_uuids": [
+        "GPU-1ec8e934-9f53-ad06-d20c-20b151963b46"
+      ],
+      "peer_transfers": [],
+      "power_limits_unchanged": true,
+      "provisioning_seconds": 117.095,
+      "python": "3.12.3",
+      "requested_resources": {
+        "memory_mb": 24576,
+        "storage_gb": 20,
+        "vcpus": 8
+      },
+      "rig": "rig2",
+      "terminated": true,
+      "unrelated_miners_verified": 4,
+      "visible_devices": [
+        {
+          "cuda_memcpy_ok": true,
+          "device_memory_copy_gbps": 927.8190602345378,
+          "device_to_host_gbps": 10.455102859391255,
+          "host_to_device_gbps": 12.719915903736462,
+          "name": "NVIDIA GeForce RTX 4090",
+          "ordinal": 0
+        }
+      ]
+    },
+    {
+      "case": "rig2-gpu-3-564a35ca",
+      "cuda_driver_ok": true,
+      "gpu_count": 1,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "gpu_uuids": [
+        "GPU-26bda789-6e57-3c63-21b5-e09b564a35ca"
+      ],
+      "peer_transfers": [],
+      "power_limits_unchanged": true,
+      "provisioning_seconds": 118.132,
+      "python": "3.12.3",
+      "requested_resources": {
+        "memory_mb": 24576,
+        "storage_gb": 20,
+        "vcpus": 8
+      },
+      "rig": "rig2",
+      "terminated": true,
+      "unrelated_miners_verified": 4,
+      "visible_devices": [
+        {
+          "cuda_memcpy_ok": true,
+          "device_memory_copy_gbps": 928.3946772261078,
+          "device_to_host_gbps": 10.452647053804853,
+          "host_to_device_gbps": 12.74501330753411,
+          "name": "NVIDIA GeForce RTX 4090",
+          "ordinal": 0
+        }
+      ]
+    },
+    {
+      "case": "rig2-gpu-4-e8c491be",
+      "cuda_driver_ok": true,
+      "gpu_count": 1,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "gpu_uuids": [
+        "GPU-4d894d9b-859c-f833-0513-6f42e8c491be"
+      ],
+      "peer_transfers": [],
+      "power_limits_unchanged": true,
+      "provisioning_seconds": 108.857,
+      "python": "3.12.3",
+      "requested_resources": {
+        "memory_mb": 24576,
+        "storage_gb": 20,
+        "vcpus": 8
+      },
+      "rig": "rig2",
+      "terminated": true,
+      "unrelated_miners_verified": 4,
+      "visible_devices": [
+        {
+          "cuda_memcpy_ok": true,
+          "device_memory_copy_gbps": 919.6335500209323,
+          "device_to_host_gbps": 10.454163465600917,
+          "host_to_device_gbps": 15.035360977828834,
+          "name": "NVIDIA GeForce RTX 4090",
+          "ordinal": 0
+        }
+      ]
+    },
+    {
+      "case": "rig2-gpu-5-79355311",
+      "cuda_driver_ok": true,
+      "gpu_count": 1,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "gpu_uuids": [
+        "GPU-95d7455c-26bc-cbc8-90e6-0c6f79355311"
+      ],
+      "peer_transfers": [],
+      "power_limits_unchanged": true,
+      "provisioning_seconds": 118.952,
+      "python": "3.12.3",
+      "requested_resources": {
+        "memory_mb": 24576,
+        "storage_gb": 20,
+        "vcpus": 8
+      },
+      "rig": "rig2",
+      "terminated": true,
+      "unrelated_miners_verified": 4,
+      "visible_devices": [
+        {
+          "cuda_memcpy_ok": true,
+          "device_memory_copy_gbps": 928.3400827455309,
+          "device_to_host_gbps": 10.49124772234383,
+          "host_to_device_gbps": 14.564574392518706,
+          "name": "NVIDIA GeForce RTX 4090",
+          "ordinal": 0
+        }
+      ]
+    },
+    {
+      "case": "rig3-count-2",
+      "cuda_driver_ok": true,
+      "gpu_count": 2,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 5080"
+      ],
+      "gpu_uuids": [
+        "GPU-15f5fa6c-2058-17c3-89f8-dc2075380927",
+        "GPU-2804e3f2-bcc7-950c-3c56-103474b7ae03"
+      ],
+      "peer_transfers": [
+        {
+          "peer_access": false,
+          "source": 0,
+          "status": 217,
+          "target": 1
+        },
+        {
+          "peer_access": false,
+          "source": 1,
+          "status": 217,
+          "target": 0
+        }
+      ],
+      "power_limits_unchanged": true,
+      "provisioning_seconds": 109.213,
+      "python": "3.12.3",
+      "requested_resources": {
+        "memory_mb": 32768,
+        "storage_gb": 40,
+        "vcpus": 16
+      },
+      "rig": "rig3",
+      "terminated": true,
+      "unrelated_miners_verified": 4,
+      "visible_devices": [
+        {
+          "cuda_memcpy_ok": true,
+          "device_memory_copy_gbps": 820.8985127976687,
+          "device_to_host_gbps": 9.227589682043158,
+          "host_to_device_gbps": 10.614377961651677,
+          "name": "NVIDIA GeForce RTX 5080",
+          "ordinal": 0
+        },
+        {
+          "cuda_memcpy_ok": true,
+          "device_memory_copy_gbps": 820.9753990725425,
+          "device_to_host_gbps": 7.128157324770129,
+          "host_to_device_gbps": 6.893719539810515,
+          "name": "NVIDIA GeForce RTX 5080",
+          "ordinal": 1
+        }
+      ]
+    },
+    {
+      "case": "rig3-count-3",
+      "cuda_driver_ok": true,
+      "gpu_count": 3,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 5080"
+      ],
+      "gpu_uuids": [
+        "GPU-15f5fa6c-2058-17c3-89f8-dc2075380927",
+        "GPU-2804e3f2-bcc7-950c-3c56-103474b7ae03",
+        "GPU-281bcb28-66ac-20fa-7a28-ac0a064b755f"
+      ],
+      "peer_transfers": [
+        {
+          "peer_access": false,
+          "source": 0,
+          "status": 217,
+          "target": 1
+        },
+        {
+          "peer_access": false,
+          "source": 0,
+          "status": 217,
+          "target": 2
+        },
+        {
+          "peer_access": false,
+          "source": 1,
+          "status": 217,
+          "target": 0
+        },
+        {
+          "peer_access": false,
+          "source": 1,
+          "status": 217,
+          "target": 2
+        },
+        {
+          "peer_access": false,
+          "source": 2,
+          "status": 217,
+          "target": 0
+        },
+        {
+          "peer_access": false,
+          "source": 2,
+          "status": 217,
+          "target": 1
+        }
+      ],
+      "power_limits_unchanged": true,
+      "provisioning_seconds": 87.689,
+      "python": "3.12.3",
+      "requested_resources": {
+        "memory_mb": 49152,
+        "storage_gb": 60,
+        "vcpus": 24
+      },
+      "rig": "rig3",
+      "terminated": true,
+      "unrelated_miners_verified": 3,
+      "visible_devices": [
+        {
+          "cuda_memcpy_ok": true,
+          "device_memory_copy_gbps": 819.0181645986308,
+          "device_to_host_gbps": 7.157244413944674,
+          "host_to_device_gbps": 10.507989373674697,
+          "name": "NVIDIA GeForce RTX 5080",
+          "ordinal": 0
+        },
+        {
+          "cuda_memcpy_ok": true,
+          "device_memory_copy_gbps": 820.8922386802575,
+          "device_to_host_gbps": 7.107772464712796,
+          "host_to_device_gbps": 7.041560039899597,
+          "name": "NVIDIA GeForce RTX 5080",
+          "ordinal": 1
+        },
+        {
+          "cuda_memcpy_ok": true,
+          "device_memory_copy_gbps": 820.0787545134876,
+          "device_to_host_gbps": 6.676770460250883,
+          "host_to_device_gbps": 6.80954774487296,
+          "name": "NVIDIA GeForce RTX 5080",
+          "ordinal": 2
+        }
+      ]
+    },
+    {
+      "case": "rig3-count-4",
+      "cuda_driver_ok": true,
+      "gpu_count": 4,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 5080"
+      ],
+      "gpu_uuids": [
+        "GPU-15f5fa6c-2058-17c3-89f8-dc2075380927",
+        "GPU-2804e3f2-bcc7-950c-3c56-103474b7ae03",
+        "GPU-281bcb28-66ac-20fa-7a28-ac0a064b755f",
+        "GPU-5c86d729-b623-7d02-7b9f-dd6e25035c7d"
+      ],
+      "peer_transfers": [
+        {
+          "peer_access": false,
+          "source": 0,
+          "status": 217,
+          "target": 1
+        },
+        {
+          "peer_access": false,
+          "source": 0,
+          "status": 217,
+          "target": 2
+        },
+        {
+          "peer_access": false,
+          "source": 0,
+          "status": 217,
+          "target": 3
+        },
+        {
+          "peer_access": false,
+          "source": 1,
+          "status": 217,
+          "target": 0
+        },
+        {
+          "peer_access": false,
+          "source": 1,
+          "status": 217,
+          "target": 2
+        },
+        {
+          "peer_access": false,
+          "source": 1,
+          "status": 217,
+          "target": 3
+        },
+        {
+          "peer_access": false,
+          "source": 2,
+          "status": 217,
+          "target": 0
+        },
+        {
+          "peer_access": false,
+          "source": 2,
+          "status": 217,
+          "target": 1
+        },
+        {
+          "peer_access": false,
+          "source": 2,
+          "status": 217,
+          "target": 3
+        },
+        {
+          "peer_access": false,
+          "source": 3,
+          "status": 217,
+          "target": 0
+        },
+        {
+          "peer_access": false,
+          "source": 3,
+          "status": 217,
+          "target": 1
+        },
+        {
+          "peer_access": false,
+          "source": 3,
+          "status": 217,
+          "target": 2
+        }
+      ],
+      "power_limits_unchanged": true,
+      "provisioning_seconds": 104.344,
+      "python": "3.12.3",
+      "requested_resources": {
+        "memory_mb": 65536,
+        "storage_gb": 80,
+        "vcpus": 32
+      },
+      "rig": "rig3",
+      "terminated": true,
+      "unrelated_miners_verified": 2,
+      "visible_devices": [
+        {
+          "cuda_memcpy_ok": true,
+          "device_memory_copy_gbps": 819.7871405272532,
+          "device_to_host_gbps": 9.3055567717277,
+          "host_to_device_gbps": 8.072949887764178,
+          "name": "NVIDIA GeForce RTX 5080",
+          "ordinal": 0
+        },
+        {
+          "cuda_memcpy_ok": true,
+          "device_memory_copy_gbps": 818.542717989437,
+          "device_to_host_gbps": 9.304075091078813,
+          "host_to_device_gbps": 10.725666877021453,
+          "name": "NVIDIA GeForce RTX 5080",
+          "ordinal": 1
+        },
+        {
+          "cuda_memcpy_ok": true,
+          "device_memory_copy_gbps": 821.1942219706514,
+          "device_to_host_gbps": 6.7240645788327695,
+          "host_to_device_gbps": 7.042356983237945,
+          "name": "NVIDIA GeForce RTX 5080",
+          "ordinal": 2
+        },
+        {
+          "cuda_memcpy_ok": true,
+          "device_memory_copy_gbps": 823.4088594817598,
+          "device_to_host_gbps": 7.117581798701088,
+          "host_to_device_gbps": 6.894914291385595,
+          "name": "NVIDIA GeForce RTX 5080",
+          "ordinal": 3
+        }
+      ]
+    },
+    {
+      "case": "rig3-count-5",
+      "cuda_driver_ok": true,
+      "gpu_count": 5,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 5080"
+      ],
+      "gpu_uuids": [
+        "GPU-15f5fa6c-2058-17c3-89f8-dc2075380927",
+        "GPU-2804e3f2-bcc7-950c-3c56-103474b7ae03",
+        "GPU-281bcb28-66ac-20fa-7a28-ac0a064b755f",
+        "GPU-5c86d729-b623-7d02-7b9f-dd6e25035c7d",
+        "GPU-8473b220-75da-33f4-79f5-a1c442d95226"
+      ],
+      "peer_transfers": [
+        {
+          "peer_access": false,
+          "source": 0,
+          "status": 217,
+          "target": 1
+        },
+        {
+          "peer_access": false,
+          "source": 0,
+          "status": 217,
+          "target": 2
+        },
+        {
+          "peer_access": false,
+          "source": 0,
+          "status": 217,
+          "target": 3
+        },
+        {
+          "peer_access": false,
+          "source": 0,
+          "status": 217,
+          "target": 4
+        },
+        {
+          "peer_access": false,
+          "source": 1,
+          "status": 217,
+          "target": 0
+        },
+        {
+          "peer_access": false,
+          "source": 1,
+          "status": 217,
+          "target": 2
+        },
+        {
+          "peer_access": false,
+          "source": 1,
+          "status": 217,
+          "target": 3
+        },
+        {
+          "peer_access": false,
+          "source": 1,
+          "status": 217,
+          "target": 4
+        },
+        {
+          "peer_access": false,
+          "source": 2,
+          "status": 217,
+          "target": 0
+        },
+        {
+          "peer_access": false,
+          "source": 2,
+          "status": 217,
+          "target": 1
+        },
+        {
+          "peer_access": false,
+          "source": 2,
+          "status": 217,
+          "target": 3
+        },
+        {
+          "peer_access": false,
+          "source": 2,
+          "status": 217,
+          "target": 4
+        },
+        {
+          "peer_access": false,
+          "source": 3,
+          "status": 217,
+          "target": 0
+        },
+        {
+          "peer_access": false,
+          "source": 3,
+          "status": 217,
+          "target": 1
+        },
+        {
+          "peer_access": false,
+          "source": 3,
+          "status": 217,
+          "target": 2
+        },
+        {
+          "peer_access": false,
+          "source": 3,
+          "status": 217,
+          "target": 4
+        },
+        {
+          "peer_access": false,
+          "source": 4,
+          "status": 217,
+          "target": 0
+        },
+        {
+          "peer_access": false,
+          "source": 4,
+          "status": 217,
+          "target": 1
+        },
+        {
+          "peer_access": false,
+          "source": 4,
+          "status": 217,
+          "target": 2
+        },
+        {
+          "peer_access": false,
+          "source": 4,
+          "status": 217,
+          "target": 3
+        }
+      ],
+      "power_limits_unchanged": true,
+      "provisioning_seconds": 96.07,
+      "python": "3.12.3",
+      "requested_resources": {
+        "memory_mb": 81920,
+        "storage_gb": 100,
+        "vcpus": 40
+      },
+      "rig": "rig3",
+      "terminated": true,
+      "unrelated_miners_verified": 1,
+      "visible_devices": [
+        {
+          "cuda_memcpy_ok": true,
+          "device_memory_copy_gbps": 822.7671840734538,
+          "device_to_host_gbps": 9.396484261583408,
+          "host_to_device_gbps": 10.671526738993183,
+          "name": "NVIDIA GeForce RTX 5080",
+          "ordinal": 0
+        },
+        {
+          "cuda_memcpy_ok": true,
+          "device_memory_copy_gbps": 823.7079527298429,
+          "device_to_host_gbps": 9.450144170909956,
+          "host_to_device_gbps": 10.748693888123768,
+          "name": "NVIDIA GeForce RTX 5080",
+          "ordinal": 1
+        },
+        {
+          "cuda_memcpy_ok": true,
+          "device_memory_copy_gbps": 823.6351322410015,
+          "device_to_host_gbps": 7.130640369252708,
+          "host_to_device_gbps": 6.027636628045012,
+          "name": "NVIDIA GeForce RTX 5080",
+          "ordinal": 2
+        },
+        {
+          "cuda_memcpy_ok": true,
+          "device_memory_copy_gbps": 820.3629008248977,
+          "device_to_host_gbps": 7.131261495977815,
+          "host_to_device_gbps": 7.0425740995421595,
+          "name": "NVIDIA GeForce RTX 5080",
+          "ordinal": 3
+        },
+        {
+          "cuda_memcpy_ok": true,
+          "device_memory_copy_gbps": 820.961437361983,
+          "device_to_host_gbps": 7.1136232222958755,
+          "host_to_device_gbps": 6.4490668223170555,
+          "name": "NVIDIA GeForce RTX 5080",
+          "ordinal": 4
+        }
+      ]
+    },
+    {
+      "case": "rig3-count-6",
+      "cuda_driver_ok": true,
+      "gpu_count": 6,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 5080"
+      ],
+      "gpu_uuids": [
+        "GPU-15f5fa6c-2058-17c3-89f8-dc2075380927",
+        "GPU-2804e3f2-bcc7-950c-3c56-103474b7ae03",
+        "GPU-281bcb28-66ac-20fa-7a28-ac0a064b755f",
+        "GPU-5c86d729-b623-7d02-7b9f-dd6e25035c7d",
+        "GPU-8473b220-75da-33f4-79f5-a1c442d95226",
+        "GPU-8939991c-0fdf-e964-83bb-0350e4382890"
+      ],
+      "peer_transfers": [
+        {
+          "peer_access": false,
+          "source": 0,
+          "status": 217,
+          "target": 1
+        },
+        {
+          "peer_access": false,
+          "source": 0,
+          "status": 217,
+          "target": 2
+        },
+        {
+          "peer_access": false,
+          "source": 0,
+          "status": 217,
+          "target": 3
+        },
+        {
+          "peer_access": false,
+          "source": 0,
+          "status": 217,
+          "target": 4
+        },
+        {
+          "peer_access": false,
+          "source": 0,
+          "status": 217,
+          "target": 5
+        },
+        {
+          "peer_access": false,
+          "source": 1,
+          "status": 217,
+          "target": 0
+        },
+        {
+          "peer_access": false,
+          "source": 1,
+          "status": 217,
+          "target": 2
+        },
+        {
+          "peer_access": false,
+          "source": 1,
+          "status": 217,
+          "target": 3
+        },
+        {
+          "peer_access": false,
+          "source": 1,
+          "status": 217,
+          "target": 4
+        },
+        {
+          "peer_access": false,
+          "source": 1,
+          "status": 217,
+          "target": 5
+        },
+        {
+          "peer_access": false,
+          "source": 2,
+          "status": 217,
+          "target": 0
+        },
+        {
+          "peer_access": false,
+          "source": 2,
+          "status": 217,
+          "target": 1
+        },
+        {
+          "peer_access": false,
+          "source": 2,
+          "status": 217,
+          "target": 3
+        },
+        {
+          "peer_access": false,
+          "source": 2,
+          "status": 217,
+          "target": 4
+        },
+        {
+          "peer_access": false,
+          "source": 2,
+          "status": 217,
+          "target": 5
+        },
+        {
+          "peer_access": false,
+          "source": 3,
+          "status": 217,
+          "target": 0
+        },
+        {
+          "peer_access": false,
+          "source": 3,
+          "status": 217,
+          "target": 1
+        },
+        {
+          "peer_access": false,
+          "source": 3,
+          "status": 217,
+          "target": 2
+        },
+        {
+          "peer_access": false,
+          "source": 3,
+          "status": 217,
+          "target": 4
+        },
+        {
+          "peer_access": false,
+          "source": 3,
+          "status": 217,
+          "target": 5
+        },
+        {
+          "peer_access": false,
+          "source": 4,
+          "status": 217,
+          "target": 0
+        },
+        {
+          "peer_access": false,
+          "source": 4,
+          "status": 217,
+          "target": 1
+        },
+        {
+          "peer_access": false,
+          "source": 4,
+          "status": 217,
+          "target": 2
+        },
+        {
+          "peer_access": false,
+          "source": 4,
+          "status": 217,
+          "target": 3
+        },
+        {
+          "peer_access": false,
+          "source": 4,
+          "status": 217,
+          "target": 5
+        },
+        {
+          "peer_access": false,
+          "source": 5,
+          "status": 217,
+          "target": 0
+        },
+        {
+          "peer_access": false,
+          "source": 5,
+          "status": 217,
+          "target": 1
+        },
+        {
+          "peer_access": false,
+          "source": 5,
+          "status": 217,
+          "target": 2
+        },
+        {
+          "peer_access": false,
+          "source": 5,
+          "status": 217,
+          "target": 3
+        },
+        {
+          "peer_access": false,
+          "source": 5,
+          "status": 217,
+          "target": 4
+        }
+      ],
+      "power_limits_unchanged": true,
+      "provisioning_seconds": 97.964,
+      "python": "3.12.3",
+      "requested_resources": {
+        "memory_mb": 98304,
+        "storage_gb": 120,
+        "vcpus": 42
+      },
+      "rig": "rig3",
+      "terminated": true,
+      "unrelated_miners_verified": 0,
+      "visible_devices": [
+        {
+          "cuda_memcpy_ok": true,
+          "device_memory_copy_gbps": 820.8657231456798,
+          "device_to_host_gbps": 9.137874167141218,
+          "host_to_device_gbps": 10.432557726175782,
+          "name": "NVIDIA GeForce RTX 5080",
+          "ordinal": 0
+        },
+        {
+          "cuda_memcpy_ok": true,
+          "device_memory_copy_gbps": 821.3972830310302,
+          "device_to_host_gbps": 9.182513048157203,
+          "host_to_device_gbps": 10.403153474627224,
+          "name": "NVIDIA GeForce RTX 5080",
+          "ordinal": 1
+        },
+        {
+          "cuda_memcpy_ok": true,
+          "device_memory_copy_gbps": 821.1298499179115,
+          "device_to_host_gbps": 7.115638104424827,
+          "host_to_device_gbps": 7.042088382890224,
+          "name": "NVIDIA GeForce RTX 5080",
+          "ordinal": 2
+        },
+        {
+          "cuda_memcpy_ok": true,
+          "device_memory_copy_gbps": 820.296935477725,
+          "device_to_host_gbps": 7.116543430431517,
+          "host_to_device_gbps": 7.039911191163893,
+          "name": "NVIDIA GeForce RTX 5080",
+          "ordinal": 3
+        },
+        {
+          "cuda_memcpy_ok": true,
+          "device_memory_copy_gbps": 823.7855271490345,
+          "device_to_host_gbps": 7.1302140664703435,
+          "host_to_device_gbps": 6.893637682466253,
+          "name": "NVIDIA GeForce RTX 5080",
+          "ordinal": 4
+        },
+        {
+          "cuda_memcpy_ok": true,
+          "device_memory_copy_gbps": 822.8510459679244,
+          "device_to_host_gbps": 7.131218278494193,
+          "host_to_device_gbps": 6.903228066962164,
+          "name": "NVIDIA GeForce RTX 5080",
+          "ordinal": 5
+        }
+      ]
+    },
+    {
+      "case": "rig3-gpu-1-75380927",
+      "cuda_driver_ok": true,
+      "gpu_count": 1,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 5080"
+      ],
+      "gpu_uuids": [
+        "GPU-15f5fa6c-2058-17c3-89f8-dc2075380927"
+      ],
+      "peer_transfers": [],
+      "power_limits_unchanged": true,
+      "provisioning_seconds": 122.36,
+      "python": "3.12.3",
+      "requested_resources": {
+        "memory_mb": 16384,
+        "storage_gb": 20,
+        "vcpus": 8
+      },
+      "rig": "rig3",
+      "terminated": true,
+      "unrelated_miners_verified": 5,
+      "visible_devices": [
+        {
+          "cuda_memcpy_ok": true,
+          "device_memory_copy_gbps": 823.6371824397154,
+          "device_to_host_gbps": 9.211566707131842,
+          "host_to_device_gbps": 10.4975823889181,
+          "name": "NVIDIA GeForce RTX 5080",
+          "ordinal": 0
+        }
+      ]
+    },
+    {
+      "case": "rig3-gpu-2-74b7ae03",
+      "cuda_driver_ok": true,
+      "gpu_count": 1,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 5080"
+      ],
+      "gpu_uuids": [
+        "GPU-2804e3f2-bcc7-950c-3c56-103474b7ae03"
+      ],
+      "peer_transfers": [],
+      "power_limits_unchanged": true,
+      "provisioning_seconds": 112.87,
+      "python": "3.12.3",
+      "requested_resources": {
+        "memory_mb": 16384,
+        "storage_gb": 20,
+        "vcpus": 8
+      },
+      "rig": "rig3",
+      "terminated": true,
+      "unrelated_miners_verified": 5,
+      "visible_devices": [
+        {
+          "cuda_memcpy_ok": true,
+          "device_memory_copy_gbps": 821.0187167374218,
+          "device_to_host_gbps": 7.127935916593596,
+          "host_to_device_gbps": 6.88921111073325,
+          "name": "NVIDIA GeForce RTX 5080",
+          "ordinal": 0
+        }
+      ]
+    },
+    {
+      "case": "rig3-gpu-3-064b755f",
+      "cuda_driver_ok": true,
+      "gpu_count": 1,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 5080"
+      ],
+      "gpu_uuids": [
+        "GPU-281bcb28-66ac-20fa-7a28-ac0a064b755f"
+      ],
+      "peer_transfers": [],
+      "power_limits_unchanged": true,
+      "provisioning_seconds": 111.821,
+      "python": "3.12.3",
+      "requested_resources": {
+        "memory_mb": 16384,
+        "storage_gb": 20,
+        "vcpus": 8
+      },
+      "rig": "rig3",
+      "terminated": true,
+      "unrelated_miners_verified": 5,
+      "visible_devices": [
+        {
+          "cuda_memcpy_ok": true,
+          "device_memory_copy_gbps": 822.1449246728365,
+          "device_to_host_gbps": 7.13011127457442,
+          "host_to_device_gbps": 7.036354909364004,
+          "name": "NVIDIA GeForce RTX 5080",
+          "ordinal": 0
+        }
+      ]
+    },
+    {
+      "case": "rig3-gpu-4-25035c7d",
+      "cuda_driver_ok": true,
+      "gpu_count": 1,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 5080"
+      ],
+      "gpu_uuids": [
+        "GPU-5c86d729-b623-7d02-7b9f-dd6e25035c7d"
+      ],
+      "peer_transfers": [],
+      "power_limits_unchanged": true,
+      "provisioning_seconds": 103.571,
+      "python": "3.12.3",
+      "requested_resources": {
+        "memory_mb": 16384,
+        "storage_gb": 20,
+        "vcpus": 8
+      },
+      "rig": "rig3",
+      "terminated": true,
+      "unrelated_miners_verified": 5,
+      "visible_devices": [
+        {
+          "cuda_memcpy_ok": true,
+          "device_memory_copy_gbps": 822.0442132282038,
+          "device_to_host_gbps": 9.296137182289712,
+          "host_to_device_gbps": 10.64565192192009,
+          "name": "NVIDIA GeForce RTX 5080",
+          "ordinal": 0
+        }
+      ]
+    },
+    {
+      "case": "rig3-gpu-5-42d95226",
+      "cuda_driver_ok": true,
+      "gpu_count": 1,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 5080"
+      ],
+      "gpu_uuids": [
+        "GPU-8473b220-75da-33f4-79f5-a1c442d95226"
+      ],
+      "peer_transfers": [],
+      "power_limits_unchanged": true,
+      "provisioning_seconds": 117.121,
+      "python": "3.12.3",
+      "requested_resources": {
+        "memory_mb": 16384,
+        "storage_gb": 20,
+        "vcpus": 8
+      },
+      "rig": "rig3",
+      "terminated": true,
+      "unrelated_miners_verified": 5,
+      "visible_devices": [
+        {
+          "cuda_memcpy_ok": true,
+          "device_memory_copy_gbps": 823.2931631648053,
+          "device_to_host_gbps": 7.130581295932459,
+          "host_to_device_gbps": 7.041548633684589,
+          "name": "NVIDIA GeForce RTX 5080",
+          "ordinal": 0
+        }
+      ]
+    },
+    {
+      "case": "rig3-gpu-6-e4382890",
+      "cuda_driver_ok": true,
+      "gpu_count": 1,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 5080"
+      ],
+      "gpu_uuids": [
+        "GPU-8939991c-0fdf-e964-83bb-0350e4382890"
+      ],
+      "peer_transfers": [],
+      "power_limits_unchanged": true,
+      "provisioning_seconds": 107.298,
+      "python": "3.12.3",
+      "requested_resources": {
+        "memory_mb": 16384,
+        "storage_gb": 20,
+        "vcpus": 8
+      },
+      "rig": "rig3",
+      "terminated": true,
+      "unrelated_miners_verified": 5,
+      "visible_devices": [
+        {
+          "cuda_memcpy_ok": true,
+          "device_memory_copy_gbps": 822.4371141682363,
+          "device_to_host_gbps": 7.129668702467339,
+          "host_to_device_gbps": 6.9008059829681265,
+          "name": "NVIDIA GeForce RTX 5080",
+          "ordinal": 0
+        }
+      ]
+    },
+    {
+      "case": "rig4-count-2",
+      "cuda_driver_ok": true,
+      "gpu_count": 2,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 5080"
+      ],
+      "gpu_uuids": [
+        "GPU-14adb696-1c6e-c7a8-e4f1-306bfb82118a",
+        "GPU-56ecb253-e236-149b-015c-315783c66531"
+      ],
+      "peer_transfers": [
+        {
+          "peer_access": false,
+          "source": 0,
+          "status": 217,
+          "target": 1
+        },
+        {
+          "peer_access": false,
+          "source": 1,
+          "status": 217,
+          "target": 0
+        }
+      ],
+      "power_limits_unchanged": true,
+      "provisioning_seconds": 110.393,
+      "python": "3.12.3",
+      "requested_resources": {
+        "memory_mb": 32768,
+        "storage_gb": 40,
+        "vcpus": 16
+      },
+      "rig": "rig4",
+      "terminated": true,
+      "unrelated_miners_verified": 3,
+      "visible_devices": [
+        {
+          "cuda_memcpy_ok": true,
+          "device_memory_copy_gbps": 822.3794763168266,
+          "device_to_host_gbps": 9.089597588643462,
+          "host_to_device_gbps": 10.614761908891708,
+          "name": "NVIDIA GeForce RTX 5080",
+          "ordinal": 0
+        },
+        {
+          "cuda_memcpy_ok": true,
+          "device_memory_copy_gbps": 823.9506749094538,
+          "device_to_host_gbps": 7.14936487850467,
+          "host_to_device_gbps": 7.001549377117792,
+          "name": "NVIDIA GeForce RTX 5080",
+          "ordinal": 1
+        }
+      ]
+    },
+    {
+      "case": "rig4-count-3",
+      "cuda_driver_ok": true,
+      "gpu_count": 3,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 5080"
+      ],
+      "gpu_uuids": [
+        "GPU-14adb696-1c6e-c7a8-e4f1-306bfb82118a",
+        "GPU-56ecb253-e236-149b-015c-315783c66531",
+        "GPU-665ab39b-4d12-ebd5-ebe4-08920b21dbc7"
+      ],
+      "peer_transfers": [
+        {
+          "peer_access": false,
+          "source": 0,
+          "status": 217,
+          "target": 1
+        },
+        {
+          "peer_access": false,
+          "source": 0,
+          "status": 217,
+          "target": 2
+        },
+        {
+          "peer_access": false,
+          "source": 1,
+          "status": 217,
+          "target": 0
+        },
+        {
+          "peer_access": false,
+          "source": 1,
+          "status": 217,
+          "target": 2
+        },
+        {
+          "peer_access": false,
+          "source": 2,
+          "status": 217,
+          "target": 0
+        },
+        {
+          "peer_access": false,
+          "source": 2,
+          "status": 217,
+          "target": 1
+        }
+      ],
+      "power_limits_unchanged": true,
+      "provisioning_seconds": 109.203,
+      "python": "3.12.3",
+      "requested_resources": {
+        "memory_mb": 49152,
+        "storage_gb": 60,
+        "vcpus": 24
+      },
+      "rig": "rig4",
+      "terminated": true,
+      "unrelated_miners_verified": 2,
+      "visible_devices": [
+        {
+          "cuda_memcpy_ok": true,
+          "device_memory_copy_gbps": 824.4148651391638,
+          "device_to_host_gbps": 9.301452955797238,
+          "host_to_device_gbps": 10.617899655037055,
+          "name": "NVIDIA GeForce RTX 5080",
+          "ordinal": 0
+        },
+        {
+          "cuda_memcpy_ok": true,
+          "device_memory_copy_gbps": 819.5556262032346,
+          "device_to_host_gbps": 5.918069695707905,
+          "host_to_device_gbps": 6.99905528695299,
+          "name": "NVIDIA GeForce RTX 5080",
+          "ordinal": 1
+        },
+        {
+          "cuda_memcpy_ok": true,
+          "device_memory_copy_gbps": 819.7955928280312,
+          "device_to_host_gbps": 9.499413408341377,
+          "host_to_device_gbps": 10.692421644069281,
+          "name": "NVIDIA GeForce RTX 5080",
+          "ordinal": 2
+        }
+      ]
+    },
+    {
+      "case": "rig4-count-4",
+      "cuda_driver_ok": true,
+      "gpu_count": 4,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 5080"
+      ],
+      "gpu_uuids": [
+        "GPU-14adb696-1c6e-c7a8-e4f1-306bfb82118a",
+        "GPU-56ecb253-e236-149b-015c-315783c66531",
+        "GPU-665ab39b-4d12-ebd5-ebe4-08920b21dbc7",
+        "GPU-771d085f-6921-12e9-2f44-df31e78fdec8"
+      ],
+      "peer_transfers": [
+        {
+          "peer_access": false,
+          "source": 0,
+          "status": 217,
+          "target": 1
+        },
+        {
+          "peer_access": false,
+          "source": 0,
+          "status": 217,
+          "target": 2
+        },
+        {
+          "peer_access": false,
+          "source": 0,
+          "status": 217,
+          "target": 3
+        },
+        {
+          "peer_access": false,
+          "source": 1,
+          "status": 217,
+          "target": 0
+        },
+        {
+          "peer_access": false,
+          "source": 1,
+          "status": 217,
+          "target": 2
+        },
+        {
+          "peer_access": false,
+          "source": 1,
+          "status": 217,
+          "target": 3
+        },
+        {
+          "peer_access": false,
+          "source": 2,
+          "status": 217,
+          "target": 0
+        },
+        {
+          "peer_access": false,
+          "source": 2,
+          "status": 217,
+          "target": 1
+        },
+        {
+          "peer_access": false,
+          "source": 2,
+          "status": 217,
+          "target": 3
+        },
+        {
+          "peer_access": false,
+          "source": 3,
+          "status": 217,
+          "target": 0
+        },
+        {
+          "peer_access": false,
+          "source": 3,
+          "status": 217,
+          "target": 1
+        },
+        {
+          "peer_access": false,
+          "source": 3,
+          "status": 217,
+          "target": 2
+        }
+      ],
+      "power_limits_unchanged": true,
+      "provisioning_seconds": 97.112,
+      "python": "3.12.3",
+      "requested_resources": {
+        "memory_mb": 65536,
+        "storage_gb": 80,
+        "vcpus": 32
+      },
+      "rig": "rig4",
+      "terminated": true,
+      "unrelated_miners_verified": 1,
+      "visible_devices": [
+        {
+          "cuda_memcpy_ok": true,
+          "device_memory_copy_gbps": 822.9208827551353,
+          "device_to_host_gbps": 9.356384091280127,
+          "host_to_device_gbps": 10.65520861654745,
+          "name": "NVIDIA GeForce RTX 5080",
+          "ordinal": 0
+        },
+        {
+          "cuda_memcpy_ok": true,
+          "device_memory_copy_gbps": 822.0956672773332,
+          "device_to_host_gbps": 9.306157463931536,
+          "host_to_device_gbps": 10.706515650223368,
+          "name": "NVIDIA GeForce RTX 5080",
+          "ordinal": 1
+        },
+        {
+          "cuda_memcpy_ok": true,
+          "device_memory_copy_gbps": 823.1405834234091,
+          "device_to_host_gbps": 7.136033715925586,
+          "host_to_device_gbps": 7.002351879271838,
+          "name": "NVIDIA GeForce RTX 5080",
+          "ordinal": 2
+        },
+        {
+          "cuda_memcpy_ok": true,
+          "device_memory_copy_gbps": 825.5486702235396,
+          "device_to_host_gbps": 9.322683291047099,
+          "host_to_device_gbps": 10.757928282495584,
+          "name": "NVIDIA GeForce RTX 5080",
+          "ordinal": 3
+        }
+      ]
+    },
+    {
+      "case": "rig4-count-5",
+      "cuda_driver_ok": true,
+      "gpu_count": 5,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 5080"
+      ],
+      "gpu_uuids": [
+        "GPU-14adb696-1c6e-c7a8-e4f1-306bfb82118a",
+        "GPU-56ecb253-e236-149b-015c-315783c66531",
+        "GPU-665ab39b-4d12-ebd5-ebe4-08920b21dbc7",
+        "GPU-771d085f-6921-12e9-2f44-df31e78fdec8",
+        "GPU-bb8fe53c-aa4c-5a3d-ffa6-0377b25d678c"
+      ],
+      "peer_transfers": [
+        {
+          "peer_access": false,
+          "source": 0,
+          "status": 217,
+          "target": 1
+        },
+        {
+          "peer_access": false,
+          "source": 0,
+          "status": 217,
+          "target": 2
+        },
+        {
+          "peer_access": false,
+          "source": 0,
+          "status": 217,
+          "target": 3
+        },
+        {
+          "peer_access": false,
+          "source": 0,
+          "status": 217,
+          "target": 4
+        },
+        {
+          "peer_access": false,
+          "source": 1,
+          "status": 217,
+          "target": 0
+        },
+        {
+          "peer_access": false,
+          "source": 1,
+          "status": 217,
+          "target": 2
+        },
+        {
+          "peer_access": false,
+          "source": 1,
+          "status": 217,
+          "target": 3
+        },
+        {
+          "peer_access": false,
+          "source": 1,
+          "status": 217,
+          "target": 4
+        },
+        {
+          "peer_access": false,
+          "source": 2,
+          "status": 217,
+          "target": 0
+        },
+        {
+          "peer_access": false,
+          "source": 2,
+          "status": 217,
+          "target": 1
+        },
+        {
+          "peer_access": false,
+          "source": 2,
+          "status": 217,
+          "target": 3
+        },
+        {
+          "peer_access": false,
+          "source": 2,
+          "status": 217,
+          "target": 4
+        },
+        {
+          "peer_access": false,
+          "source": 3,
+          "status": 217,
+          "target": 0
+        },
+        {
+          "peer_access": false,
+          "source": 3,
+          "status": 217,
+          "target": 1
+        },
+        {
+          "peer_access": false,
+          "source": 3,
+          "status": 217,
+          "target": 2
+        },
+        {
+          "peer_access": false,
+          "source": 3,
+          "status": 217,
+          "target": 4
+        },
+        {
+          "peer_access": false,
+          "source": 4,
+          "status": 217,
+          "target": 0
+        },
+        {
+          "peer_access": false,
+          "source": 4,
+          "status": 217,
+          "target": 1
+        },
+        {
+          "peer_access": false,
+          "source": 4,
+          "status": 217,
+          "target": 2
+        },
+        {
+          "peer_access": false,
+          "source": 4,
+          "status": 217,
+          "target": 3
+        }
+      ],
+      "power_limits_unchanged": true,
+      "provisioning_seconds": 119.782,
+      "python": "3.12.3",
+      "requested_resources": {
+        "memory_mb": 81920,
+        "storage_gb": 100,
+        "vcpus": 40
+      },
+      "rig": "rig4",
+      "terminated": true,
+      "unrelated_miners_verified": 0,
+      "visible_devices": [
+        {
+          "cuda_memcpy_ok": true,
+          "device_memory_copy_gbps": 824.3246706190091,
+          "device_to_host_gbps": 9.243842653513818,
+          "host_to_device_gbps": 10.497008458727661,
+          "name": "NVIDIA GeForce RTX 5080",
+          "ordinal": 0
+        },
+        {
+          "cuda_memcpy_ok": true,
+          "device_memory_copy_gbps": 820.5205702432222,
+          "device_to_host_gbps": 9.334284731309769,
+          "host_to_device_gbps": 7.9706880449135715,
+          "name": "NVIDIA GeForce RTX 5080",
+          "ordinal": 1
+        },
+        {
+          "cuda_memcpy_ok": true,
+          "device_memory_copy_gbps": 821.2656699502227,
+          "device_to_host_gbps": 7.14904804702408,
+          "host_to_device_gbps": 7.001161377244031,
+          "name": "NVIDIA GeForce RTX 5080",
+          "ordinal": 2
+        },
+        {
+          "cuda_memcpy_ok": true,
+          "device_memory_copy_gbps": 820.8236725729814,
+          "device_to_host_gbps": 7.1180841676759785,
+          "host_to_device_gbps": 6.445625388025642,
+          "name": "NVIDIA GeForce RTX 5080",
+          "ordinal": 3
+        },
+        {
+          "cuda_memcpy_ok": true,
+          "device_memory_copy_gbps": 820.3619568245366,
+          "device_to_host_gbps": 8.481446006323937,
+          "host_to_device_gbps": 10.595035216341842,
+          "name": "NVIDIA GeForce RTX 5080",
+          "ordinal": 4
+        }
+      ]
+    },
+    {
+      "case": "rig4-gpu-1-fb82118a",
+      "cuda_driver_ok": true,
+      "gpu_count": 1,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 5080"
+      ],
+      "gpu_uuids": [
+        "GPU-14adb696-1c6e-c7a8-e4f1-306bfb82118a"
+      ],
+      "peer_transfers": [],
+      "power_limits_unchanged": true,
+      "provisioning_seconds": 122.248,
+      "python": "3.12.3",
+      "requested_resources": {
+        "memory_mb": 16384,
+        "storage_gb": 20,
+        "vcpus": 8
+      },
+      "rig": "rig4",
+      "terminated": true,
+      "unrelated_miners_verified": 4,
+      "visible_devices": [
+        {
+          "cuda_memcpy_ok": true,
+          "device_memory_copy_gbps": 819.5055818162552,
+          "device_to_host_gbps": 5.810756886529713,
+          "host_to_device_gbps": 7.000747195712052,
+          "name": "NVIDIA GeForce RTX 5080",
+          "ordinal": 0
+        }
+      ]
+    },
+    {
+      "case": "rig4-gpu-2-83c66531",
+      "cuda_driver_ok": true,
+      "gpu_count": 1,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 5080"
+      ],
+      "gpu_uuids": [
+        "GPU-56ecb253-e236-149b-015c-315783c66531"
+      ],
+      "peer_transfers": [],
+      "power_limits_unchanged": true,
+      "provisioning_seconds": 109.806,
+      "python": "3.12.3",
+      "requested_resources": {
+        "memory_mb": 16384,
+        "storage_gb": 20,
+        "vcpus": 8
+      },
+      "rig": "rig4",
+      "terminated": true,
+      "unrelated_miners_verified": 4,
+      "visible_devices": [
+        {
+          "cuda_memcpy_ok": true,
+          "device_memory_copy_gbps": 820.8801519136425,
+          "device_to_host_gbps": 9.373986195462349,
+          "host_to_device_gbps": 10.626754302159224,
+          "name": "NVIDIA GeForce RTX 5080",
+          "ordinal": 0
+        }
+      ]
+    },
+    {
+      "case": "rig4-gpu-3-0b21dbc7",
+      "cuda_driver_ok": true,
+      "gpu_count": 1,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 5080"
+      ],
+      "gpu_uuids": [
+        "GPU-665ab39b-4d12-ebd5-ebe4-08920b21dbc7"
+      ],
+      "peer_transfers": [],
+      "power_limits_unchanged": true,
+      "provisioning_seconds": 114.972,
+      "python": "3.12.3",
+      "requested_resources": {
+        "memory_mb": 16384,
+        "storage_gb": 20,
+        "vcpus": 8
+      },
+      "rig": "rig4",
+      "terminated": true,
+      "unrelated_miners_verified": 4,
+      "visible_devices": [
+        {
+          "cuda_memcpy_ok": true,
+          "device_memory_copy_gbps": 822.8072227842371,
+          "device_to_host_gbps": 9.137826965294373,
+          "host_to_device_gbps": 10.5137651177881,
+          "name": "NVIDIA GeForce RTX 5080",
+          "ordinal": 0
+        }
+      ]
+    },
+    {
+      "case": "rig4-gpu-4-e78fdec8",
+      "cuda_driver_ok": true,
+      "gpu_count": 1,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 5080"
+      ],
+      "gpu_uuids": [
+        "GPU-771d085f-6921-12e9-2f44-df31e78fdec8"
+      ],
+      "peer_transfers": [],
+      "power_limits_unchanged": true,
+      "provisioning_seconds": 108.533,
+      "python": "3.12.3",
+      "requested_resources": {
+        "memory_mb": 16384,
+        "storage_gb": 20,
+        "vcpus": 8
+      },
+      "rig": "rig4",
+      "terminated": true,
+      "unrelated_miners_verified": 4,
+      "visible_devices": [
+        {
+          "cuda_memcpy_ok": true,
+          "device_memory_copy_gbps": 820.5863981751364,
+          "device_to_host_gbps": 9.169733071175253,
+          "host_to_device_gbps": 10.461339719641133,
+          "name": "NVIDIA GeForce RTX 5080",
+          "ordinal": 0
+        }
+      ]
+    },
+    {
+      "case": "rig4-gpu-5-b25d678c",
+      "cuda_driver_ok": true,
+      "gpu_count": 1,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 5080"
+      ],
+      "gpu_uuids": [
+        "GPU-bb8fe53c-aa4c-5a3d-ffa6-0377b25d678c"
+      ],
+      "peer_transfers": [],
+      "power_limits_unchanged": true,
+      "provisioning_seconds": 112.101,
+      "python": "3.12.3",
+      "requested_resources": {
+        "memory_mb": 16384,
+        "storage_gb": 20,
+        "vcpus": 8
+      },
+      "rig": "rig4",
+      "terminated": true,
+      "unrelated_miners_verified": 4,
+      "visible_devices": [
+        {
+          "cuda_memcpy_ok": true,
+          "device_memory_copy_gbps": 822.3920701575458,
+          "device_to_host_gbps": 7.114676673805503,
+          "host_to_device_gbps": 6.892213051208356,
+          "name": "NVIDIA GeForce RTX 5080",
+          "ordinal": 0
+        }
+      ]
+    }
+  ],
+  "counts_per_host": {
+    "rig1": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "rig2": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "rig3": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "rig4": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ]
+  },
+  "generated_at": 1797695541,
+  "image": "100.106.202.56:9500/phase2b2/cuda-ubuntu@sha256:460aa13f0c7a0d0f45b5dcfc16f60cea8f2a41e626ec94d743a3f01c522a1e66",
+  "individually_tested_gpus": 20,
+  "passed": true,
+  "phase": "3C-fleet-live-qualification",
+  "tests_per_host": {
+    "rig1": 7,
+    "rig2": 9,
+    "rig3": 11,
+    "rig4": 9
+  },
+  "total_cases": 36
+}

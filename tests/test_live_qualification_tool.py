@@ -152,6 +152,41 @@ class LiveQualificationToolTests(unittest.TestCase):
         )
         self.assertEqual((vcpus, memory_mb, storage_gb), (40, 110 * 1024, 100))
 
+    def test_shared_cache_sdxl_and_vllm_qualification_scripts(self) -> None:
+        sdxl = workload_script(
+            "comfyui-sdxl",
+            1,
+            model_id="comfyui-image-sdxl-base-1.0",
+            model_cache_ids=["sdxl-base-1.0"],
+        )
+        compile(sdxl, "comfyui-sdxl-qualification", "exec")
+        for required in (
+            "/opt/coresome/models/sdxl-base-1.0/sd_xl_base_1.0.safetensors",
+            '"workflow": "text_to_image"',
+            '"workflow": "image_to_image"',
+            '"selected_model_id"',
+            'width != 1024',
+        ):
+            self.assertIn(required, sdxl)
+
+        vllm = workload_script(
+            "vllm-cache",
+            1,
+            model_id="vllm-deepseek-r1-distill-qwen-7b",
+            model_cache_ids=["deepseek-r1-distill-qwen-7b"],
+        )
+        compile(vllm, "vllm-cache-qualification", "exec")
+        for required in (
+            '"HF_HUB_OFFLINE": "1"',
+            '"TRANSFORMERS_OFFLINE": "1"',
+            '"--enforce-eager"',
+            '"--max-model-len"',
+            'unauthenticated_status != 401',
+            'shared_checkpoint_readonly',
+            'workspace_weights',
+        ):
+            self.assertIn(required, vllm)
+
 
 if __name__ == "__main__":
     unittest.main()

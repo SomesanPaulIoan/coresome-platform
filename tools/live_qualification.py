@@ -342,6 +342,8 @@ def workload_script(
     suite: str,
     gpu_count: int,
     expected_models: list[str] | None = None,
+    model_id: str | None = None,
+    model_cache_ids: list[str] | None = None,
 ) -> str:
     common = r"""
 import importlib.metadata, json, platform, shutil, subprocess, sys, time
@@ -537,6 +539,190 @@ print("CORESOME_QUALIFICATION_JSON=" + json.dumps({
 }))
 """
         body = body.replace("EXPECTED_GPU_COUNT", str(gpu_count))
+    elif suite == "comfyui-sdxl":
+        body = r"""
+import errno
+import hashlib
+import os
+import struct
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+if len(EXPECTED_CACHE_IDS_JSON) != 1 or EXPECTED_CACHE_IDS_JSON[0] != "sdxl-base-1.0":
+    raise RuntimeError("SDXL qualification requires the sdxl-base-1.0 cache mount")
+
+shared = Path("/opt/coresome/models/sdxl-base-1.0/sd_xl_base_1.0.safetensors")
+if not shared.is_file():
+    raise RuntimeError("SDXL shared cache checkpoint is missing")
+writable = False
+try:
+    with shared.open("r+b"):
+        writable = True
+except OSError as error:
+    if error.errno not in {errno.EROFS, errno.EACCES, errno.EPERM}:
+        raise
+if writable:
+    raise RuntimeError("shared SDXL checkpoint is writable")
+
+BASE = "http://127.0.0.1:8899"
+
+def app_request(path, *, method="GET", body=None, timeout=120):
+    data = None
+    headers = {}
+    if body is not None:
+        data = json.dumps(body, separators=(",", ":")).encode("utf-8")
+        headers["Content-Type"] = "application/json"
+    request = urllib.request.Request(
+        BASE + path, data=data, headers=headers, method=method
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=timeout) as response:
+            return response.read()
+    except urllib.error.HTTPError as error:
+        detail = error.read().decode("utf-8", "replace")[:500]
+        raise RuntimeError(
+            f"application {method} {path} returned HTTP {error.code}: {detail}"
+        ) from error
+
+def app_json(path, *, method="GET", body=None, timeout=120):
+    return json.loads(
+        app_request(path, method=method, body=body, timeout=timeout).decode("utf-8")
+    )
+
+server_started = time.perf_counter()
+meta = None
+deadline = time.monotonic() + 240
+while time.monotonic() < deadline:
+    try:
+        candidate = app_json("/api/meta", timeout=5)
+        models = {item.get("id"): item for item in candidate.get("models") or []}
+        sdxl = models.get("sdxl-base-1.0") or {}
+        if (
+            candidate.get("upstream_healthy") is True
+            and candidate.get("selected_model_id") == "sdxl-base-1.0"
+            and sdxl.get("state") == "ready"
+            and sdxl.get("source") == "shared-cache"
+        ):
+            meta = candidate
+            break
+    except Exception:
+        pass
+    time.sleep(1)
+if meta is None:
+    raise RuntimeError("ComfyUI SDXL application did not become ready")
+server_ready_seconds = time.perf_counter() - server_started
+
+def gpu_memory_used():
+    try:
+        output = subprocess.check_output(
+            ["nvidia-smi", "--query-gpu=memory.used", "--format=csv,noheader,nounits"],
+            text=True,
+            timeout=10,
+        )
+        return max(int(float(line.strip())) for line in output.splitlines() if line.strip())
+    except Exception:
+        return 0
+
+def run_job(body, *, timeout=1200):
+    submitted = app_json("/api/generate", method="POST", body=body, timeout=60)
+    job_id = str(submitted.get("id") or "")
+    if not job_id:
+        raise RuntimeError("ComfyUI did not return a job identifier")
+    started = time.perf_counter()
+    peak_memory_mb = gpu_memory_used()
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        job = app_json(f"/api/jobs/{job_id}", timeout=15)
+        peak_memory_mb = max(peak_memory_mb, gpu_memory_used())
+        if job.get("state") == "succeeded":
+            return job, time.perf_counter() - started, peak_memory_mb
+        if job.get("state") == "failed":
+            raise RuntimeError(str(job.get("error") or "SDXL generation failed"))
+        time.sleep(0.5)
+    raise RuntimeError("SDXL generation timed out")
+
+def png_size(payload, label):
+    if len(payload) < 24 or payload[:8] != b"\x89PNG\r\n\x1a\n":
+        raise RuntimeError(f"{label} output is not a PNG")
+    width, height = struct.unpack(">II", payload[16:24])
+    if width != 1024 or height != 1024:
+        raise RuntimeError(f"{label} returned {width}x{height}, expected 1024x1024")
+    return {"width": width, "height": height, "bytes": len(payload), "sha256": hashlib.sha256(payload).hexdigest()}
+
+t2i_job, t2i_seconds, t2i_peak_mb = run_job(
+    {
+        "model_id": "sdxl-base-1.0",
+        "workflow": "text_to_image",
+        "prompt": "A detailed studio photograph of a solar powered alpine research station at sunrise, realistic lighting, high detail",
+        "negative_prompt": "blurry, low quality, text, watermark",
+        "width": 1024,
+        "height": 1024,
+        "steps": 12,
+        "cfg": 7.0,
+        "seed": 20261219,
+    }
+)
+t2i_output = (t2i_job.get("outputs") or [None])[0]
+if not t2i_output or not t2i_output.get("url"):
+    raise RuntimeError("SDXL text-to-image returned no output")
+t2i_bytes = app_request(str(t2i_output["url"]))
+t2i_result = png_size(t2i_bytes, "SDXL text-to-image")
+
+input_dir = Path("/workspace/ComfyUI/input")
+input_dir.mkdir(parents=True, exist_ok=True)
+input_path = input_dir / "coresome-sdxl-input.png"
+input_path.write_bytes(t2i_bytes)
+i2i_job, i2i_seconds, i2i_peak_mb = run_job(
+    {
+        "model_id": "sdxl-base-1.0",
+        "workflow": "image_to_image",
+        "image_name": input_path.name,
+        "prompt": "A delicate watercolor painting of an alpine research station at sunrise",
+        "negative_prompt": "blurry, low quality, text, watermark",
+        "width": 1024,
+        "height": 1024,
+        "steps": 8,
+        "cfg": 7.0,
+        "denoise": 0.55,
+        "seed": 20261220,
+    }
+)
+i2i_output = (i2i_job.get("outputs") or [None])[0]
+if not i2i_output or not i2i_output.get("url"):
+    raise RuntimeError("SDXL image-to-image returned no output")
+i2i_bytes = app_request(str(i2i_output["url"]))
+i2i_result = png_size(i2i_bytes, "SDXL image-to-image")
+
+workspace_model_bytes = 0
+for root, directories, filenames in os.walk("/workspace/ComfyUI/models", followlinks=False):
+    for name in filenames:
+        path = Path(root) / name
+        if path.is_file() and not path.is_symlink():
+            workspace_model_bytes += path.stat().st_size
+if workspace_model_bytes > 64 * 1024**2:
+    raise RuntimeError(f"shared SDXL weights were copied into customer workspace: {workspace_model_bytes}")
+
+process_output = subprocess.check_output(
+    ["nvidia-smi", "--query-compute-apps=pid,process_name,used_memory", "--format=csv,noheader,nounits"],
+    text=True,
+    timeout=20,
+)
+print("CORESOME_QUALIFICATION_JSON=" + json.dumps({
+    "suite": "comfyui-sdxl",
+    "catalog_model_id": EXPECTED_MODEL_ID_JSON,
+    "application_model_id": "sdxl-base-1.0",
+    "cache_ids": EXPECTED_CACHE_IDS_JSON,
+    "shared_source": "shared-cache",
+    "shared_checkpoint_readonly": True,
+    "workspace_model_bytes": workspace_model_bytes,
+    "server_ready_seconds": server_ready_seconds,
+    "text_to_image": {**t2i_result, "seconds": t2i_seconds, "peak_gpu_memory_mb": t2i_peak_mb},
+    "image_to_image": {**i2i_result, "seconds": i2i_seconds, "peak_gpu_memory_mb": i2i_peak_mb},
+    "gpu_compute_processes": process_output.splitlines(),
+    "selected_model_id": meta.get("selected_model_id"),
+}))
+"""
     elif suite == "pytorch-qwen":
         body = r"""
 import os
@@ -1010,6 +1196,250 @@ finally:
     log_handle.close()
 """
         body = body.replace("EXPECTED_GPU_COUNT", str(gpu_count))
+    elif suite == "vllm-cache":
+        body = r"""
+import errno
+import os
+import secrets
+import signal
+import socket
+import threading
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+if EXPECTED_GPU_COUNT != 1:
+    raise RuntimeError("shared-cache LLM qualification currently supports one GPU")
+if len(EXPECTED_CACHE_IDS_JSON) != 1:
+    raise RuntimeError("exactly one approved cache model is required")
+
+cache_id = EXPECTED_CACHE_IDS_JSON[0]
+catalog_model_id = EXPECTED_MODEL_ID_JSON
+model_root = Path("/opt/coresome/models") / cache_id
+if not model_root.is_dir():
+    raise RuntimeError("shared model cache directory is missing")
+weight_files = sorted(model_root.glob("*.safetensors"))
+if not weight_files:
+    raise RuntimeError("shared model cache contains no safetensors weights")
+writable = False
+try:
+    with weight_files[0].open("r+b"):
+        writable = True
+except OSError as error:
+    if error.errno not in {errno.EROFS, errno.EACCES, errno.EPERM}:
+        raise
+if writable:
+    raise RuntimeError("shared model weights are writable")
+
+workspace_weights = [
+    path
+    for root, _, files in os.walk("/workspace", followlinks=False)
+    for name in files
+    if name.endswith(".safetensors")
+    for path in [Path(root) / name]
+    if path.is_file() and not path.is_symlink()
+]
+if workspace_weights:
+    raise RuntimeError("shared model weights were copied into customer workspace")
+
+api_key = secrets.token_hex(24)
+def free_port():
+    sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    try:
+        sock.bind(("127.0.0.1", 0))
+        return sock.getsockname()[1]
+    finally:
+        sock.close()
+
+port = free_port()
+log_path = Path("/workspace/vllm-cache-qualification.log")
+log_handle = log_path.open("w", encoding="utf-8")
+server_environment = {
+    **os.environ,
+    "HF_HUB_OFFLINE": "1",
+    "TRANSFORMERS_OFFLINE": "1",
+    "VLLM_USAGE_SOURCE": "coresome-qualification",
+    "VLLM_LOGGING_LEVEL": "WARNING",
+    "VLLM_NO_USAGE_STATS": "1",
+}
+server_command = [
+    "vllm",
+    "serve",
+    str(model_root),
+    "--served-model-name",
+    catalog_model_id,
+    "--host",
+    "127.0.0.1",
+    "--port",
+    str(port),
+    "--api-key",
+    api_key,
+    "--tensor-parallel-size",
+    "1",
+    "--dtype",
+    "bfloat16",
+    "--max-model-len",
+    "2048",
+    "--max-num-seqs",
+    "4",
+    "--gpu-memory-utilization",
+    "0.86",
+    "--enforce-eager",
+]
+server_started = time.perf_counter()
+server = subprocess.Popen(
+    server_command,
+    env=server_environment,
+    stdout=log_handle,
+    stderr=subprocess.STDOUT,
+    start_new_session=True,
+)
+base_url = f"http://127.0.0.1:{port}"
+
+monitor_stop = threading.Event()
+peak_memory = [0]
+
+def monitor_gpu():
+    while not monitor_stop.is_set():
+        try:
+            output = subprocess.check_output(
+                ["nvidia-smi", "--query-gpu=memory.used", "--format=csv,noheader,nounits"],
+                text=True,
+                timeout=5,
+            )
+            value = max(int(float(line.strip())) for line in output.splitlines() if line.strip())
+            if value > peak_memory[0]:
+                peak_memory[0] = value
+        except Exception:
+            pass
+        monitor_stop.wait(0.5)
+
+monitor = threading.Thread(target=monitor_gpu, daemon=True)
+monitor.start()
+
+def request_json(path, *, method="GET", body=None, authorized=True, timeout=300):
+    data = json.dumps(body).encode("utf-8") if body is not None else None
+    headers = {}
+    if data is not None:
+        headers["Content-Type"] = "application/json"
+    if authorized:
+        headers["Authorization"] = "Bearer " + api_key
+    request = urllib.request.Request(
+        base_url + path, data=data, headers=headers, method=method
+    )
+    with urllib.request.urlopen(request, timeout=timeout) as response:
+        return response.status, json.loads(response.read().decode("utf-8"))
+
+try:
+    deadline = time.monotonic() + 900
+    while time.monotonic() < deadline:
+        if server.poll() is not None:
+            log_handle.flush()
+            log_text = log_path.read_text(encoding="utf-8", errors="replace").replace(api_key, "[redacted]")
+            raise RuntimeError(
+                f"vLLM server exited before ready ({server.returncode}): "
+                + log_text[-2000:]
+            )
+        try:
+            with urllib.request.urlopen(base_url + "/health", timeout=2) as response:
+                if response.status == 200:
+                    break
+        except Exception:
+            pass
+        time.sleep(1)
+    else:
+        raise RuntimeError("timed out waiting for shared-cache vLLM readiness")
+    server_ready_seconds = time.perf_counter() - server_started
+
+    try:
+        request_json("/v1/models", authorized=False)
+        unauthenticated_status = 200
+    except urllib.error.HTTPError as error:
+        unauthenticated_status = error.code
+    if unauthenticated_status != 401:
+        raise RuntimeError(
+            f"vLLM API did not reject unauthenticated listing ({unauthenticated_status})"
+        )
+
+    models_status, models_payload = request_json("/v1/models")
+    if models_status != 200 or not models_payload.get("data"):
+        raise RuntimeError("vLLM model listing failed")
+    served = [item.get("id") for item in models_payload["data"]]
+    if catalog_model_id not in served:
+        raise RuntimeError(f"served model list mismatch: {served}")
+
+    def generate(prompt, max_tokens):
+        started = time.perf_counter()
+        status, payload = request_json(
+            "/v1/chat/completions",
+            method="POST",
+            body={
+                "model": catalog_model_id,
+                "messages": [{"role": "user", "content": prompt}],
+                "temperature": 0,
+                "max_tokens": max_tokens,
+            },
+        )
+        elapsed = time.perf_counter() - started
+        if status != 200:
+            raise RuntimeError(f"vLLM completion returned HTTP {status}")
+        usage = payload.get("usage") or {}
+        tokens = int(usage.get("completion_tokens") or 0)
+        message = ((payload.get("choices") or [{}])[0].get("message") or {})
+        text = str(message.get("content") or message.get("reasoning_content") or "")
+        if tokens <= 0 or not text.strip():
+            raise RuntimeError("vLLM returned no generated content")
+        return elapsed, tokens, text
+
+    warmup_seconds, warmup_tokens, _ = generate(
+        "Reply with one short sentence about GPU memory.", 48
+    )
+    inference_seconds, completion_tokens, response_text = generate(
+        "Write a short Python function that computes the SHA-256 of a byte string, then explain it in one sentence.",
+        256,
+    )
+    compute_processes = subprocess.check_output(
+        ["nvidia-smi", "--query-compute-apps=pid,process_name,used_memory", "--format=csv,noheader,nounits"],
+        text=True,
+        timeout=20,
+    )
+    versions = packages(["vllm", "torch", "transformers", "safetensors"])
+    print("CORESOME_QUALIFICATION_JSON=" + json.dumps({
+        "suite": "vllm-cache",
+        "catalog_model_id": catalog_model_id,
+        "cache_ids": EXPECTED_CACHE_IDS_JSON,
+        "weight_files": [path.name for path in weight_files],
+        "shared_checkpoint_readonly": True,
+        "workspace_weight_files": len(workspace_weights),
+        "device_count": 1,
+        "tensor_parallel_size": 1,
+        "max_model_len": 2048,
+        "gpu_memory_utilization": 0.86,
+        "server_ready_seconds": server_ready_seconds,
+        "peak_gpu_memory_mb": peak_memory[0],
+        "unauthenticated_api_status": unauthenticated_status,
+        "served_models": served,
+        "warmup_seconds": warmup_seconds,
+        "warmup_tokens": warmup_tokens,
+        "inference_seconds": inference_seconds,
+        "completion_tokens": completion_tokens,
+        "tokens_per_second": completion_tokens / inference_seconds,
+        "response_preview": response_text[:500],
+        "gpu_compute_processes": compute_processes.splitlines(),
+        "versions": versions,
+    }))
+finally:
+    monitor_stop.set()
+    monitor.join(timeout=5)
+    if server.poll() is None:
+        os.killpg(server.pid, signal.SIGTERM)
+        try:
+            server.wait(timeout=30)
+        except subprocess.TimeoutExpired:
+            os.killpg(server.pid, signal.SIGKILL)
+            server.wait(timeout=10)
+    log_handle.close()
+"""
     else:
         raise ValueError(f"unsupported suite: {suite}")
     script = common + "\n" + body
@@ -1022,6 +1452,16 @@ finally:
         ).replace(
             "EXPECTED_MODEL_COUNTS_JSON",
             json.dumps(model_counts if expected_models else None, sort_keys=True),
+        )
+    if suite in {"comfyui-sdxl", "vllm-cache"}:
+        script = script.replace(
+            "EXPECTED_GPU_COUNT", str(gpu_count)
+        ).replace(
+            "EXPECTED_MODEL_ID_JSON",
+            json.dumps(model_id or ""),
+        ).replace(
+            "EXPECTED_CACHE_IDS_JSON",
+            json.dumps(list(model_cache_ids or []), sort_keys=True),
         )
     return script
 
@@ -1129,6 +1569,9 @@ def qualify_case(
     vcpus: int | None = None,
     memory_mb: int | None = None,
     storage_gb: int | None = None,
+    model_id: str | None = None,
+    model_cache_ids: list[str] | None = None,
+    template_version: str = "phase2b2",
 ) -> dict:
     overview = request_ok(bridge, "GET", "/api/v1/overview")[1]
     host = next(item for item in overview["hosts"] if item["host_id"] == rig)
@@ -1215,7 +1658,7 @@ def qualify_case(
     contract = {
         "qualification_id": f"live-{template_id}-{image_id[:19]}",
         "template_id": template_id,
-        "template_version": "phase2b2",
+        "template_version": template_version,
         "cuda_version": cuda_version,
         "image": image_ref,
         "registry_digest": registry_digest,
@@ -1255,6 +1698,8 @@ def qualify_case(
             "preferred_host": rig,
             "same_model_only": not mixed_models,
             "template_qualification": contract,
+            "model_id": model_id,
+            "model_cache_ids": list(model_cache_ids or []),
         },
     )
     deployment_id = created["id"]
@@ -1306,11 +1751,13 @@ def qualify_case(
                 expected_models=[
                     str(item["model"]) for item in selected_rows
                 ],
+                model_id=model_id,
+                model_cache_ids=model_cache_ids,
             ),
             known_hosts,
             timeout=(
                 1800
-                if suite in {"pytorch-qwen", "vllm"}
+                if suite in {"pytorch-qwen", "vllm", "vllm-cache", "comfyui-sdxl"}
                 else 600
             ),
         )
@@ -1328,6 +1775,8 @@ def qualify_case(
                 "memory_mb": effective_memory_mb,
                 "storage_gb": effective_storage_gb,
             },
+            "model_id": model_id,
+            "model_cache_ids": list(model_cache_ids or []),
             "gpu_driver_versions": {
                 item["uuid"]: item.get("driver_version")
                 for item in gpus
@@ -1400,6 +1849,13 @@ def main() -> int:
     parser.add_argument("--vcpus", type=int)
     parser.add_argument("--memory-mb", type=int)
     parser.add_argument("--storage-gb", type=int)
+    parser.add_argument("--model-id")
+    parser.add_argument(
+        "--model-cache-id",
+        action="append",
+        dest="model_cache_ids",
+    )
+    parser.add_argument("--template-version", default="phase2b2")
     parser.add_argument(
         "--gpu-count", type=int, required=True
     )
@@ -1480,6 +1936,9 @@ def main() -> int:
                 vcpus=args.vcpus,
                 memory_mb=args.memory_mb,
                 storage_gb=args.storage_gb,
+                model_id=args.model_id,
+                model_cache_ids=args.model_cache_ids,
+                template_version=args.template_version,
             )
         finally:
             bridge.close()

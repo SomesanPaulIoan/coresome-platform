@@ -100,12 +100,13 @@ def find_offer(
     )
     if offer is None:
         raise RuntimeError(f"{scenario['name']} offer is missing from the public catalog")
-    if int(offer.get("max_gpu_count") or 0) < int(scenario["gpu_count"]):
-        raise RuntimeError(f"{scenario['name']} maximum GPU count is too low")
-    if require_available and int(offer.get("available_count") or 0) < int(
-        scenario["gpu_count"]
-    ):
-        raise RuntimeError(f"{scenario['name']} does not have all GPUs available")
+    if require_available:
+        if int(offer.get("max_gpu_count") or 0) < int(scenario["gpu_count"]):
+            raise RuntimeError(f"{scenario['name']} maximum GPU count is too low")
+        if int(offer.get("available_count") or 0) < int(
+            scenario["gpu_count"]
+        ):
+            raise RuntimeError(f"{scenario['name']} does not have all GPUs available")
     return offer
 
 
@@ -158,6 +159,11 @@ def wait_offer_available(
     while time.monotonic() < deadline:
         last = find_offer(account, scenario, require_available=False)
         if int(last.get("available_count") or 0) == expected:
+            if expected > 0 and int(last.get("max_gpu_count") or 0) < expected:
+                raise RuntimeError(
+                    f"{scenario['name']} returned {expected} available GPUs "
+                    "without advertising that count"
+                )
             return last
         time.sleep(2)
     raise RuntimeError(
@@ -193,7 +199,12 @@ def main() -> int:
     deployment = ""
     current_scenario: dict[str, Any] | None = None
     try:
-        for scenario in SCENARIOS:
+        # Validate the three hosts not performing an independent cache sync
+        # first; Rig 1's background DeepSeek sync can finish concurrently.
+        for scenario in sorted(
+            SCENARIOS,
+            key=lambda item: 1 if item["name"] == "rig1-mixed-four" else 0,
+        ):
             current_scenario = scenario
             offer = find_offer(account, scenario)
             if offer.get("supported_gpu_counts") != list(

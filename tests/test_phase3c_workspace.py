@@ -28,7 +28,7 @@ from tests.test_phase1_core import CoreFixture, SSH_KEY
 from coresome.common import utc_now
 from coresome.core import CoreError
 from coresome.scheduler import NoCapacityError
-from coresome.workloads import WorkloadError
+from coresome.workloads import InstancesManager, WorkloadError
 
 
 def _capture_exception(callback, failures: list[BaseException]) -> None:
@@ -199,6 +199,35 @@ class StorageOnlyLifecycleTests(unittest.TestCase):
         self.assertEqual(recovered["status"], "STOPPED")
         self.assertEqual(recovered["storage_state"], "RETAINED")
         self.assertEqual(recovered["storage_allocation"]["state"], "RETAINED")
+
+    def test_termination_excludes_its_stopped_storage_service_from_unaffected_check(self) -> None:
+        manager = object.__new__(InstancesManager)
+        record = {
+            "instance_id": "inst-9cae423a-6a90-4002-b4c4-42b113d973bf",
+            "container_name": "coresome-instance-9cae423a-6a90-40",
+        }
+        owned = manager._owned_container_names(record)
+        self.assertEqual(
+            owned,
+            {
+                "coresome-instance-9cae423a-6a90-40",
+                "coresome-storage-9cae423a-6a90-40",
+            },
+        )
+        running = {
+            "compute-id": "coresome-instance-9cae423a-6a90-40",
+            "storage-id": "coresome-storage-9cae423a-6a90-40",
+            "other-id": "unrelated-production-container",
+        }
+        with mock.patch.object(
+            manager, "_running_containers", return_value=running
+        ), mock.patch.object(manager, "_power_limits", return_value={}):
+            before, _ = manager._unaffected_snapshot(
+                [], exclude_names=owned
+            )
+        self.assertEqual(
+            before, {"other-id": "unrelated-production-container"}
+        )
 
     def test_running_termination_restores_mining_but_stopped_termination_does_not_claim_gpus(self) -> None:
         running = self.create_ready("running-termination")
