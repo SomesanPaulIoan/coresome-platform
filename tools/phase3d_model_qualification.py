@@ -944,6 +944,9 @@ from pathlib import Path
 CONFIG = __OLLAMA_CONFIG_PY__
 model_id = str(CONFIG["model_id"])
 cache_id = str(CONFIG["cache_id"])
+deepseek_reasoning = model_id.startswith("deepseek-r1:")
+primary_tokens = 2048 if deepseek_reasoning else 128
+long_tokens = 2048 if deepseek_reasoning else 192
 shared_store = Path("/run/coresome/ollama-models")
 manifest_files = CONFIG["manifest_files"]
 large_blobs = []
@@ -1093,10 +1096,15 @@ def generate(prompt, *, max_tokens, num_ctx):
     )
     elapsed = time.perf_counter() - began
     if int(result.get("eval_count") or 0) <= 0 or not str(result.get("response") or "").strip():
-        raise RuntimeError("Ollama returned no generated content")
+        raise RuntimeError(
+            "Ollama returned no generated content: "
+            f"eval_count={result.get('eval_count')} "
+            f"done_reason={result.get('done_reason')!r} "
+            f"response={str(result.get('response') or '')[:240]!r}"
+        )
     return {**result, "wall_seconds": elapsed}
 
-warmup = generate("Reply with one short sentence about GPU memory.", max_tokens=128, num_ctx=4096)
+warmup = generate("Reply with one short sentence about GPU memory.", max_tokens=primary_tokens, num_ctx=4096)
 load_seconds = float(warmup.get("load_duration_s") or 0)
 
 unit = (
@@ -1109,7 +1117,7 @@ long_prompt = (
 )
 long_context = generate(
     long_prompt,
-    max_tokens=192,
+    max_tokens=long_tokens,
     num_ctx=int(CONFIG["max_model_len"]),
 )
 
@@ -1117,7 +1125,7 @@ sustained = []
 for index in range(3):
     result = generate(
         f"Give one concise usefulness advantage of item {index + 1} in a GPU workspace.",
-        max_tokens=128,
+        max_tokens=primary_tokens,
         num_ctx=2048,
     )
     sustained.append(
@@ -1135,7 +1143,7 @@ with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
         pool.submit(
             generate,
             f"Return one short fact about GPU workload number {index + 1}.",
-            max_tokens=96,
+            max_tokens=primary_tokens,
             num_ctx=2048,
         )
         for index in range(2)
@@ -1233,6 +1241,8 @@ def main() -> int:
     parser.add_argument("--vps-key", type=Path, default=Path.home() / ".ssh/pcg-hostinger-edge-ed25519")
     parser.add_argument("--vps-host", default="100.119.169.43")
     args = parser.parse_args()
+    if args.parallelism == "data_parallel":
+        args.data_parallel_replicas = args.parallel_size
     args.served_model_name = args.served_model_name or args.model_id
     args.cache_id = (args.cache_ids or [""])[0]
     if args.suite == "vllm" and not args.cache_id:

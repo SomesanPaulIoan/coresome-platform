@@ -303,6 +303,18 @@
     $("comfy-height").value = String(height);
     updateResolutionLabel();
   }
+  function syncOllamaTokenLimit() {
+    const modelId = $("ollama-model").value || "";
+    const deepseekReasoning = modelId.startsWith("deepseek-r1:");
+    const input = $("ollama-tokens");
+    input.max = deepseekReasoning ? "2048" : "512";
+    if (deepseekReasoning) {
+      input.value = "2048";
+    } else {
+      const value = Number(input.value) || 128;
+      input.value = String(Math.max(1, Math.min(512, value)));
+    }
+  }
   function renderControls() {
     const isComfy = meta.kind === "comfyui";
     const isOllama = meta.kind === "ollama";
@@ -353,6 +365,7 @@
         option.value = "";
         select.appendChild(option);
       }
+      syncOllamaTokenLimit();
     } else if (isAudio) {
       const select = $("audio-model");
       select.replaceChildren();
@@ -987,6 +1000,7 @@
     void loadFiles();
   }
   $("comfy-workflow").addEventListener("change", () => syncComfyFields(true));
+  $("ollama-model").addEventListener("change", syncOllamaTokenLimit);
   $("comfy-model").addEventListener("change", () => {
     const model = modelById($("comfy-model").value);
     const workflow = $("comfy-workflow").value;

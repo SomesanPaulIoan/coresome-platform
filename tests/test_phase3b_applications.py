@@ -460,6 +460,13 @@ class ApplicationServerTests(unittest.TestCase):
             allow_thinking=True,
         )
         self.assertTrue(enabled["think"])
+        deepseek_full = application_server._ollama_chat_payload(
+            "deepseek-r1:7b",
+            "Give a concise answer.",
+            max_tokens=2048,
+            context_length=4096,
+        )
+        self.assertEqual(deepseek_full["options"]["num_predict"], 2048)
         nonthinking = application_server._ollama_chat_payload(
             "mistral:7b",
             "Hello",

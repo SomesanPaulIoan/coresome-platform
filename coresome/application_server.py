@@ -307,12 +307,13 @@ def _ollama_chat_payload(
     context_length: int,
     allow_thinking: bool = False,
 ) -> dict[str, Any]:
+    max_output_tokens = 2048 if model.startswith("deepseek-r1:") else 512
     payload: dict[str, Any] = {
         "model": model,
         "messages": [{"role": "user", "content": prompt}],
         "stream": False,
         "options": {
-            "num_predict": max(1, min(512, int(max_tokens))),
+            "num_predict": max(1, min(max_output_tokens, int(max_tokens))),
             "num_ctx": max(512, min(32768, int(context_length))),
         },
     }
