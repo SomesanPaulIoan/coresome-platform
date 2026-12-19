@@ -13,7 +13,6 @@ import json
 import os
 import re
 import shutil
-import tempfile
 import threading
 import time
 import urllib.error
@@ -156,6 +155,7 @@ class HostModelCache:
             int(float(config.get("model_cache_rate_mbps", 20)) * 1024 * 1024),
         )
         self._lock = threading.RLock()
+        self._download_lock = threading.Lock()
         self._states: dict[str, dict[str, Any]] = {}
         try:
             self.root.mkdir(parents=True, exist_ok=True, mode=0o711)
@@ -295,7 +295,7 @@ class HostModelCache:
         *,
         progress: Callable[[dict[str, Any]], None] | None = None,
     ) -> list[dict[str, Any]]:
-        with self._lock:
+        with self._download_lock:
             self.root.mkdir(parents=True, exist_ok=True, mode=0o711)
             manifests = self.manifests()
             requested = sorted(set(cache_ids))
@@ -343,12 +343,19 @@ class HostModelCache:
                     )
                 staging_root = self.root / ".staging"
                 staging_root.mkdir(mode=0o700, exist_ok=True)
-                staging = Path(
-                    tempfile.mkdtemp(
-                        prefix=f"{cache_id}-{manifest['revision'][:12]}-",
-                        dir=staging_root,
-                    )
-                )
+                staging = staging_root / f"{cache_id}-{manifest['revision']}"
+                if staging.exists():
+                    if staging.is_symlink() or not staging.is_dir():
+                        raise ModelCacheError("cache staging path is invalid")
+                    os.chmod(staging, 0o700)
+                    for parent, directories, files in os.walk(staging):
+                        os.chmod(parent, 0o700)
+                        for directory in directories:
+                            os.chmod(Path(parent) / directory, 0o700)
+                        for file_name in files:
+                            os.chmod(Path(parent) / file_name, 0o600)
+                else:
+                    staging.mkdir(mode=0o700)
                 completed = 0
                 total = int(manifest["total_bytes"])
                 try:
@@ -419,7 +426,8 @@ class HostModelCache:
             "total_bytes": total,
             "file": file_name,
         }
-        self._states[cache_id] = state
+        with self._lock:
+            self._states[cache_id] = state
         if callback:
             callback({"cache_id": cache_id, **state})
 
@@ -499,6 +507,14 @@ class HostModelCache:
             removed: list[str] = []
             refused: list[dict[str, str]] = []
             for cache_id in sorted(set(cache_ids)):
+                if (self._states.get(cache_id) or {}).get("state") in {
+                    "downloading",
+                    "verifying",
+                }:
+                    refused.append(
+                        {"cache_id": cache_id, "reason": "download_active"}
+                    )
+                    continue
                 if cache_id in active_cache_ids:
                     refused.append(
                         {"cache_id": cache_id, "reason": "in_use"}

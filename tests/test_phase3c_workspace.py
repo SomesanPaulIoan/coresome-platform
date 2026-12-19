@@ -4,6 +4,7 @@ import hashlib
 import json
 import os
 import tempfile
+import threading
 import time
 import unittest
 from pathlib import Path
@@ -23,6 +24,13 @@ from tests.test_commercial_platform import (
 from tests.test_phase1_core import CoreFixture, SSH_KEY
 from coresome.common import utc_now
 from coresome.scheduler import NoCapacityError
+
+
+def _capture_exception(callback, failures: list[BaseException]) -> None:
+    try:
+        callback()
+    except BaseException as error:  # pragma: no cover - surfaced by assertion
+        failures.append(error)
 
 
 class StorageOnlyLifecycleTests(unittest.TestCase):
@@ -387,6 +395,54 @@ class HostModelCacheTests(unittest.TestCase):
             self.assertEqual(refused["refused"][0]["reason"], "in_use")
             removed = cache.evict(["test-model-7b"], active_cache_ids=set())
             self.assertEqual(removed["removed"], ["test-model-7b"])
+
+    def test_heartbeat_report_remains_responsive_during_download(self) -> None:
+        payload = b"slow model"
+        manifest = self.manifest(payload)
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            manifests = root / "manifests"
+            manifests.mkdir()
+            (manifests / "slow.json").write_text(
+                json.dumps(manifest), encoding="utf-8"
+            )
+            cache = HostModelCache(
+                {
+                    "model_cache_dir": str(root / "cache"),
+                    "model_cache_manifest_dir": str(manifests),
+                    "model_cache_budget_gib": 1,
+                    "model_cache_min_free_gib": 0,
+                }
+            )
+            started = threading.Event()
+            finish = threading.Event()
+            failures: list[BaseException] = []
+
+            def slow_download(_manifest, _item, destination, progress):
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                destination.write_bytes(payload)
+                progress({"file": "model.safetensors", "bytes": 1})
+                started.set()
+                finish.wait(timeout=5)
+                progress({"file": "model.safetensors", "bytes": len(payload)})
+
+            with mock.patch.object(cache, "_download_file", side_effect=slow_download):
+                worker = threading.Thread(
+                    target=lambda: _capture_exception(
+                        lambda: cache.ensure(["test-model-7b"]), failures
+                    ),
+                    daemon=True,
+                )
+                worker.start()
+                self.assertTrue(started.wait(timeout=2))
+                begin = time.monotonic()
+                report = cache.verify(full=False)
+                elapsed = time.monotonic() - begin
+                finish.set()
+                worker.join(timeout=5)
+            self.assertEqual(failures, [])
+            self.assertLess(elapsed, 0.5)
+            self.assertEqual(report["entries"][0]["state"], "missing")
 
 
 class CommercialModelAndThemeTests(unittest.TestCase):
