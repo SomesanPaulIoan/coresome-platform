@@ -1,0 +1,91 @@
+{
+  "deployment_id": "inst-8e920186-7cf1-40f7-9dd0-6ebd8b6e6a09",
+  "gpu_count": 1,
+  "gpu_driver_versions": {
+    "GPU-06177836-e3bb-94f3-4a27-93c4de292fe6": "580.178.04"
+  },
+  "gpu_model": "NVIDIA GeForce RTX 4090",
+  "gpu_models": [
+    "NVIDIA GeForce RTX 4090"
+  ],
+  "gpu_topologies": {
+    "GPU-06177836-e3bb-94f3-4a27-93c4de292fe6": {
+      "bdf": "0000:c1:00.0",
+      "iommu_group": 0,
+      "local_cpulist": "0-47",
+      "numa_node": -1,
+      "pcie_parent": "0000:c0:01.1",
+      "pcie_path": [
+        "0000:c0:01.1"
+      ],
+      "pcie_root_complex": "0000:c0",
+      "pcie_root_port": "0000:c0:01.1",
+      "physical_slot_group": "pci0000:c0:0000:c0:01.1",
+      "shares_iommu_group_with_gpus": false,
+      "shares_pcie_parent_with_gpus": false,
+      "shares_pcie_root_with_gpus": false,
+      "sysfs_path": "/sys/devices/pci0000:c0/0000:c0:01.1/0000:c1:00.0"
+    }
+  },
+  "gpu_uuids": [
+    "GPU-06177836-e3bb-94f3-4a27-93c4de292fe6"
+  ],
+  "host_key_fingerprint": "SHA256:mmNPCuFgCoTvF0u+nW4YvABrKDC+0IyZTypZd+x9/6c",
+  "image_id": "sha256:344e2e2e7f68c13c34ca6639b94a60eb5c17053afa2365ef0e202916ee9d1929",
+  "image_ref": "100.106.202.56:9500/phase2b2/vllm-cuda@sha256:344e2e2e7f68c13c34ca6639b94a60eb5c17053afa2365ef0e202916ee9d1929",
+  "model_cache_ids": [
+    "deepseek-r1-distill-qwen-7b"
+  ],
+  "model_id": "vllm-deepseek-r1-distill-qwen-7b",
+  "name": "qual-vllm-cache-rig2-1g-1797700702",
+  "power_limits_unchanged": true,
+  "provisioning_seconds": 93.995,
+  "registry_digest": "sha256:344e2e2e7f68c13c34ca6639b94a60eb5c17053afa2365ef0e202916ee9d1929",
+  "requested_resources": {
+    "memory_mb": 24576,
+    "storage_gb": 20,
+    "vcpus": 8
+  },
+  "rig": "rig2",
+  "suite": "vllm-cache",
+  "terminated": true,
+  "unrelated_miners_verified": 4,
+  "workload": {
+    "cache_ids": [
+      "deepseek-r1-distill-qwen-7b"
+    ],
+    "catalog_model_id": "vllm-deepseek-r1-distill-qwen-7b",
+    "completion_tokens": 256,
+    "device_count": 1,
+    "gpu_compute_processes": [
+      "395, VLLM::EngineCore, 20918"
+    ],
+    "gpu_memory_utilization": 0.86,
+    "inference_seconds": 4.0715621140552685,
+    "max_model_len": 2048,
+    "peak_gpu_memory_mb": 20928,
+    "response_preview": "Okay, I need to write a Python function that computes the SHA-256 of a byte string and then explain it in one sentence. Let me think about how to approach this.\n\nFirst, I remember that SHA-256 is a cryptographic hash function that produces a 256-bit (32-byte) hash value. In Python, the hashlib library has a sha256 function that I can use. So I'll need to import hashlib.\n\nThe function should take a byte string as input. Let's name the parameter something like 'data'. Then, I'll create a sha256 ob",
+    "served_models": [
+      "vllm-deepseek-r1-distill-qwen-7b"
+    ],
+    "server_ready_seconds": 49.05199591291603,
+    "shared_checkpoint_readonly": true,
+    "suite": "vllm-cache",
+    "tensor_parallel_size": 1,
+    "tokens_per_second": 62.87513068172856,
+    "unauthenticated_api_status": 401,
+    "versions": {
+      "safetensors": "0.8.0",
+      "torch": "2.14.0+cu130",
+      "transformers": "5.20.2",
+      "vllm": "0.33.0"
+    },
+    "warmup_seconds": 1.4293865609215572,
+    "warmup_tokens": 48,
+    "weight_files": [
+      "model-00001-of-000002.safetensors",
+      "model-00002-of-000002.safetensors"
+    ],
+    "workspace_weight_files": 0
+  }
+}

@@ -1,0 +1,113 @@
+{
+  "deployment_id": "inst-74a7f2a4-a784-426e-a622-62ae14ecd87b",
+  "gpu_count": 2,
+  "gpu_driver_versions": {
+    "GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae": "580.178.04",
+    "GPU-e2a3a153-00dc-ac83-badb-ce72f77e37bd": "580.178.04"
+  },
+  "gpu_model": "NVIDIA GeForce RTX 4080 SUPER",
+  "gpu_models": [
+    "NVIDIA GeForce RTX 4080 SUPER"
+  ],
+  "gpu_topologies": {
+    "GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae": {
+      "bdf": "0000:b3:00.0",
+      "iommu_group": 2,
+      "local_cpulist": "0-35",
+      "numa_node": 0,
+      "pcie_parent": "0000:b2:00.0",
+      "pcie_path": [
+        "0000:b2:00.0"
+      ],
+      "pcie_root_complex": "0000:b2",
+      "pcie_root_port": "0000:b2:00.0",
+      "physical_slot_group": "pci0000:b2:0000:b2:00.0",
+      "shares_iommu_group_with_gpus": false,
+      "shares_pcie_parent_with_gpus": false,
+      "shares_pcie_root_with_gpus": false,
+      "sysfs_path": "/sys/devices/pci0000:b2/0000:b2:00.0/0000:b3:00.0"
+    },
+    "GPU-e2a3a153-00dc-ac83-badb-ce72f77e37bd": {
+      "bdf": "0000:65:00.0",
+      "iommu_group": 5,
+      "local_cpulist": "0-35",
+      "numa_node": 0,
+      "pcie_parent": "0000:64:00.0",
+      "pcie_path": [
+        "0000:64:00.0"
+      ],
+      "pcie_root_complex": "0000:64",
+      "pcie_root_port": "0000:64:00.0",
+      "physical_slot_group": "pci0000:64:0000:64:00.0",
+      "shares_iommu_group_with_gpus": false,
+      "shares_pcie_parent_with_gpus": false,
+      "shares_pcie_root_with_gpus": false,
+      "sysfs_path": "/sys/devices/pci0000:64/0000:64:00.0/0000:65:00.0"
+    }
+  },
+  "gpu_uuids": [
+    "GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae",
+    "GPU-e2a3a153-00dc-ac83-badb-ce72f77e37bd"
+  ],
+  "host_key_fingerprint": "SHA256:P6izbAeulxa4NMkMu0mMv47ujDGzZ3hxgGC7ED7JKq4",
+  "image_id": "sha256:344e2e2e7f68c13c34ca6639b94a60eb5c17053afa2365ef0e202916ee9d1929",
+  "image_ref": "100.106.202.56:9500/phase2b2/vllm-cuda@sha256:344e2e2e7f68c13c34ca6639b94a60eb5c17053afa2365ef0e202916ee9d1929",
+  "model_cache_ids": [
+    "qwen2.5-7b-instruct"
+  ],
+  "model_id": "vllm-qwen2.5-7b-instruct",
+  "name": "qual-vllm-cache-rig1-2g-1797700285",
+  "power_limits_unchanged": true,
+  "provisioning_seconds": 85.648,
+  "registry_digest": "sha256:344e2e2e7f68c13c34ca6639b94a60eb5c17053afa2365ef0e202916ee9d1929",
+  "requested_resources": {
+    "memory_mb": 32768,
+    "storage_gb": 40,
+    "vcpus": 16
+  },
+  "rig": "rig1",
+  "suite": "vllm-cache",
+  "terminated": true,
+  "unrelated_miners_verified": 2,
+  "workload": {
+    "cache_ids": [
+      "qwen2.5-7b-instruct"
+    ],
+    "catalog_model_id": "vllm-qwen2.5-7b-instruct",
+    "completion_tokens": 87,
+    "device_count": 2,
+    "gpu_compute_processes": [
+      "2996349, [Not Found], 13980",
+      "2996350, [Not Found], 13980"
+    ],
+    "gpu_memory_utilization": 0.86,
+    "inference_seconds": 1.8544432649796363,
+    "max_model_len": 2048,
+    "peak_gpu_memory_mb": 13990,
+    "response_preview": "Here's a short Python function to compute the SHA-256 hash of a byte string:\n\n```python\nimport hashlib\ndef compute_sha256(byte_string):\n    return hashlib.sha256(byte_string).hexdigest()\n```\n\nIn one sentence: This function takes a byte string as input, computes its SHA-256 hash using the `hashlib` library, and returns the hash in hexadecimal format.",
+    "served_models": [
+      "vllm-qwen2.5-7b-instruct"
+    ],
+    "server_ready_seconds": 53.05158115600352,
+    "shared_checkpoint_readonly": true,
+    "suite": "vllm-cache",
+    "tensor_parallel_size": 2,
+    "tokens_per_second": 46.91434979055849,
+    "unauthenticated_api_status": 401,
+    "versions": {
+      "safetensors": "0.8.0",
+      "torch": "2.14.0+cu130",
+      "transformers": "5.20.2",
+      "vllm": "0.33.0"
+    },
+    "warmup_seconds": 1.028113239997765,
+    "warmup_tokens": 12,
+    "weight_files": [
+      "model-00001-of-00004.safetensors",
+      "model-00002-of-00004.safetensors",
+      "model-00003-of-00004.safetensors",
+      "model-00004-of-00004.safetensors"
+    ],
+    "workspace_weight_files": 0
+  }
+}

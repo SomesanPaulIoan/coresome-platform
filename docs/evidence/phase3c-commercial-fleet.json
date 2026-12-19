@@ -1,0 +1,125 @@
+{
+  "credentials_recorded": false,
+  "finished_at": 1797699664,
+  "passed": true,
+  "phase": "3C-commercial-fleet",
+  "scenarios": [
+    {
+      "gpu_count": 5,
+      "location": "Bistri\u021ba, Romania",
+      "memory_mb": 107520,
+      "model": "NVIDIA GeForce RTX 4090",
+      "name": "rig2-five-4090",
+      "offer_id": "off_9e8f74ba871c47c68512",
+      "offer_returned_to_pool": true,
+      "restart_file_download_matches": true,
+      "retained_file_sha256": "de72a7563c1d79e4db26eda07ba307259d6ccb6c522cf70666e5635a11e7d0b2",
+      "running_billed_rate_usd": 1.75,
+      "running_hourly_usd": 1.75,
+      "stopped_billed_rate_usd": 0.00416667,
+      "stopped_file_download_matches": true,
+      "stopped_hourly_usd": 0.00416667,
+      "stopped_open_charge_kinds": [
+        "STOPPED_STORAGE"
+      ],
+      "storage_gb": 100,
+      "supported_gpu_counts": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "terminated_status": "TERMINATED",
+      "vcpus": 40
+    },
+    {
+      "gpu_count": 6,
+      "location": "Bistri\u021ba, Romania",
+      "memory_mb": 98304,
+      "model": "NVIDIA GeForce RTX 5080",
+      "name": "rig3-six-5080",
+      "offer_id": "off_b3dc55b7a119fd60ded9",
+      "offer_returned_to_pool": true,
+      "restart_file_download_matches": true,
+      "retained_file_sha256": "b7a8a6259a8a2608924c3071b81ee5a3d688a958f5e00c300c9123b8717b5602",
+      "running_billed_rate_usd": 1.62,
+      "running_hourly_usd": 1.62,
+      "stopped_billed_rate_usd": 0.005,
+      "stopped_file_download_matches": true,
+      "stopped_hourly_usd": 0.005,
+      "stopped_open_charge_kinds": [
+        "STOPPED_STORAGE"
+      ],
+      "storage_gb": 120,
+      "supported_gpu_counts": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "terminated_status": "TERMINATED",
+      "vcpus": 42
+    },
+    {
+      "gpu_count": 5,
+      "location": "N\u0103s\u0103ud, Romania",
+      "memory_mb": 81920,
+      "model": "NVIDIA GeForce RTX 5080",
+      "name": "rig4-five-5080",
+      "offer_id": "off_6fc3c1b70b767ae532fd",
+      "offer_returned_to_pool": true,
+      "restart_file_download_matches": true,
+      "retained_file_sha256": "84e9a5a287995d7061980ac99f470fde40e460113823d4f6ca51f70fb7d30935",
+      "running_billed_rate_usd": 1.35,
+      "running_hourly_usd": 1.35,
+      "stopped_billed_rate_usd": 0.00416667,
+      "stopped_file_download_matches": true,
+      "stopped_hourly_usd": 0.00416667,
+      "stopped_open_charge_kinds": [
+        "STOPPED_STORAGE"
+      ],
+      "storage_gb": 100,
+      "supported_gpu_counts": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "terminated_status": "TERMINATED",
+      "vcpus": 40
+    },
+    {
+      "gpu_count": 4,
+      "location": "Bistri\u021ba, Romania",
+      "memory_mb": 65536,
+      "model": "Mixed NVIDIA GPUs",
+      "name": "rig1-mixed-four",
+      "offer_id": "off_mixed_rig1",
+      "offer_returned_to_pool": true,
+      "restart_file_download_matches": true,
+      "retained_file_sha256": "95db7c8360c8a345e36e529effdf8acc351108ba3ca8964c9175b055b7853f83",
+      "running_billed_rate_usd": 0.78,
+      "running_hourly_usd": 0.78,
+      "stopped_billed_rate_usd": 0.00333333,
+      "stopped_file_download_matches": true,
+      "stopped_hourly_usd": 0.00333333,
+      "stopped_open_charge_kinds": [
+        "STOPPED_STORAGE"
+      ],
+      "storage_gb": 80,
+      "supported_gpu_counts": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "terminated_status": "TERMINATED",
+      "vcpus": 28
+    }
+  ],
+  "started_at": 1797698773
+}

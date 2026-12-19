@@ -965,6 +965,71 @@ class CommercialModelAndThemeTests(unittest.TestCase):
     def tearDown(self) -> None:
         self.fixture.close()
 
+    def test_advanced_catalog_matches_live_qualified_scopes(self) -> None:
+        connection = self.fixture.service._connection()
+        try:
+            models = {
+                row["id"]: dict(row)
+                for row in connection.execute(
+                    "SELECT * FROM model_catalog WHERE id IN (?, ?, ?)",
+                    (
+                        "comfyui-image-sdxl-base-1.0",
+                        "vllm-qwen2.5-7b-instruct",
+                        "vllm-deepseek-r1-distill-qwen-7b",
+                    ),
+                ).fetchall()
+            }
+            sdxl = models["comfyui-image-sdxl-base-1.0"]
+            self.assertEqual(sdxl["qualification_state"], "qualified")
+            self.assertEqual(sdxl["cache_id"], "sdxl-base-1.0")
+            self.assertEqual(sdxl["max_gpu_count"], 1)
+            self.assertEqual(
+                json.loads(sdxl["supported_gpu_models_json"]),
+                [
+                    "NVIDIA GeForce RTX 4080",
+                    "NVIDIA GeForce RTX 4080 SUPER",
+                    "NVIDIA GeForce RTX 4090",
+                    "NVIDIA GeForce RTX 5080",
+                ],
+            )
+            qwen = models["vllm-qwen2.5-7b-instruct"]
+            self.assertEqual(qwen["qualification_state"], "qualified")
+            self.assertEqual(json.loads(qwen["supported_gpu_models_json"]), ["NVIDIA GeForce RTX 4080 SUPER"])
+            self.assertEqual((qwen["min_gpu_count"], qwen["max_gpu_count"]), (2, 2))
+            deepseek = models["vllm-deepseek-r1-distill-qwen-7b"]
+            self.assertEqual(deepseek["qualification_state"], "qualified")
+            self.assertEqual(json.loads(deepseek["supported_gpu_models_json"]), ["NVIDIA GeForce RTX 4090"])
+            self.assertEqual((deepseek["min_gpu_count"], deepseek["max_gpu_count"]), (1, 1))
+
+            image_digest = (
+                "sha256:396d1cb7b9704a86fde1bd1f256fd528d59806be5c156f8c5f79713ef4b1c9dc"
+            )
+            overlay_digest = (
+                "sha256:aa6380398b3d52b67e7f1ae2c4e15bef4679c2e1235236f37edcb7e34a856750"
+            )
+            templates = {
+                row["id"]: dict(row)
+                for row in connection.execute(
+                    "SELECT * FROM templates WHERE id IN ('comfyui-image', 'comfyui-video')"
+                ).fetchall()
+            }
+            for template in templates.values():
+                self.assertEqual(template["template_version"], "phase3c")
+                self.assertEqual(template["registry_digest"], image_digest)
+            rows = {
+                (row["template_id"], row["host_id"]): row["image_digest"]
+                for row in connection.execute(
+                    "SELECT template_id, host_id, image_digest FROM template_qualifications WHERE template_id IN ('comfyui-image', 'comfyui-video')"
+                ).fetchall()
+            }
+            for template_id in templates:
+                self.assertEqual(rows[(template_id, "rig1")], image_digest)
+                self.assertEqual(rows[(template_id, "rig2")], image_digest)
+                self.assertEqual(rows[(template_id, "rig3")], overlay_digest)
+                self.assertEqual(rows[(template_id, "rig4")], overlay_digest)
+        finally:
+            connection.close()
+
     def test_model_first_recommendations_require_live_cache_then_deploy(self) -> None:
         model_id = "vllm-qwen2.5-7b-instruct"
         connection = self.fixture.service._connection()

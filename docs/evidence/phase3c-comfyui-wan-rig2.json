@@ -1,0 +1,67 @@
+{
+  "deployment_id": "inst-382783cc-2692-427b-91a5-6fc1788771e3",
+  "gpu_count": 1,
+  "gpu_driver_versions": {
+    "GPU-06177836-e3bb-94f3-4a27-93c4de292fe6": "580.178.04"
+  },
+  "gpu_model": "NVIDIA GeForce RTX 4090",
+  "gpu_models": [
+    "NVIDIA GeForce RTX 4090"
+  ],
+  "gpu_topologies": {
+    "GPU-06177836-e3bb-94f3-4a27-93c4de292fe6": {
+      "bdf": "0000:c1:00.0",
+      "iommu_group": 0,
+      "local_cpulist": "0-47",
+      "numa_node": -1,
+      "pcie_parent": "0000:c0:01.1",
+      "pcie_path": [
+        "0000:c0:01.1"
+      ],
+      "pcie_root_complex": "0000:c0",
+      "pcie_root_port": "0000:c0:01.1",
+      "physical_slot_group": "pci0000:c0:0000:c0:01.1",
+      "shares_iommu_group_with_gpus": false,
+      "shares_pcie_parent_with_gpus": false,
+      "shares_pcie_root_with_gpus": false,
+      "sysfs_path": "/sys/devices/pci0000:c0/0000:c0:01.1/0000:c1:00.0"
+    }
+  },
+  "gpu_uuids": [
+    "GPU-06177836-e3bb-94f3-4a27-93c4de292fe6"
+  ],
+  "host_key_fingerprint": "SHA256:/ciOCtNWxVQbnn2ZC3ptce6f7ZfK+KeZWIyJpXSG7DM",
+  "image_id": "sha256:396d1cb7b9704a86fde1bd1f256fd528d59806be5c156f8c5f79713ef4b1c9dc",
+  "image_ref": "100.106.202.56:9500/phase3b/comfyui@sha256:396d1cb7b9704a86fde1bd1f256fd528d59806be5c156f8c5f79713ef4b1c9dc",
+  "model_cache_ids": [],
+  "model_id": null,
+  "name": "qual-comfyui-wan-rig2-1g-1797701077",
+  "power_limits_unchanged": true,
+  "provisioning_seconds": 87.577,
+  "registry_digest": "sha256:396d1cb7b9704a86fde1bd1f256fd528d59806be5c156f8c5f79713ef4b1c9dc",
+  "requested_resources": {
+    "memory_mb": 24576,
+    "storage_gb": 20,
+    "vcpus": 8
+  },
+  "rig": "rig2",
+  "suite": "comfyui-wan",
+  "terminated": true,
+  "unrelated_miners_verified": 4,
+  "workload": {
+    "gpu_compute_processes": [
+      "63, /usr/bin/python3, 9938"
+    ],
+    "model_download_seconds": 110.77145885594655,
+    "model_id": "wan21-t2v-1.3b",
+    "model_state": "ready",
+    "server_ready_seconds": 0.027230852050706744,
+    "suite": "comfyui-wan",
+    "text_to_video": {
+      "bytes": 11020,
+      "peak_gpu_memory_mb": 10222,
+      "seconds": 11.24870156799443,
+      "sha256": "f3931f56c3013d380ef04cfce4e40e5e22057a163d2e337bf8bf26547f1d6971"
+    }
+  }
+}
