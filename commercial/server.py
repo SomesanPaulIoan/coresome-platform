@@ -7,6 +7,7 @@ import json
 import logging
 import mimetypes
 import os
+import re
 import signal
 import threading
 import time
