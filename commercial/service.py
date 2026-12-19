@@ -2918,7 +2918,15 @@ class CommercialService:
             gpu_count * standard_vcpus_per_gpu,
         )
         max_total_memory_mb = min(
-            int(capacity["free_memory_mb"]),
+            max(
+                0,
+                int(capacity["free_memory_mb"])
+                - int(
+                    self.config.get(
+                        "allocation_memory_headroom_mb", 2048
+                    )
+                ),
+            ),
             gpu_count * standard_memory_gib_per_gpu * 1024,
         )
         max_vcpus_per_gpu = max_total_vcpus // gpu_count

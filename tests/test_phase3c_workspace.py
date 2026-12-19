@@ -1256,7 +1256,7 @@ class CommercialModelAndThemeTests(unittest.TestCase):
         )
         self.assertEqual(rig2_quote["configuration"]["vcpus"], 40)
         self.assertEqual(
-            rig2_quote["configuration"]["memory_mb"], 22 * 5 * 1024
+            rig2_quote["configuration"]["memory_mb"], 21 * 5 * 1024
         )
         self.assertAlmostEqual(
             rig2_quote["totals"]["per_hour_usd"], 1.75, places=8

@@ -25,6 +25,7 @@ DEFAULTS: dict[str, Any] = {
     "registration_mode": "invite",
     "billing_sync_interval_s": 15,
     "balance_enforcement": True,
+    "allocation_memory_headroom_mb": 2048,
     "location_labels": {
         "rig1": "Bistrița, Romania",
         "rig2": "Bistrița, Romania",
