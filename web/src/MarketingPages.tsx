@@ -10,6 +10,7 @@ import {
   HardDrive,
   LifeBuoy,
   LockKeyhole,
+  MapPin,
   RefreshCw,
   Server,
   ShieldCheck,
@@ -290,8 +291,15 @@ export function LandingPage() {
               <h2>Physical GPUs, measured control.</h2>
             </div>
             <p>
-              Infrastructure is operated in Europe · Romania. Availability is
-              read from live host agents and the authoritative scheduler.
+              Infrastructure is operated from{" "}
+              {platform.data?.locations.some((location) => location.hosts_total > 0)
+                ? platform.data.locations
+                    .filter((location) => location.hosts_total > 0)
+                    .map((location) => location.name)
+                    .join(" and ")
+                : "Bistrița and Năsăud, Romania"}
+              . Availability is read from live host agents and the authoritative
+              scheduler.
             </p>
           </div>
           {platform.loading && <LoadingBlock label="Reading infrastructure status" />}
@@ -305,6 +313,15 @@ export function LandingPage() {
                 <div><HardDrive size={18} /><strong>{formatBytes(platform.data.fleet.physical_storage_available_bytes)}</strong><span>free local SSD capacity</span></div>
               </div>
               <div className="infra-notes">
+                {platform.data.locations
+                  .filter((location) => location.hosts_total > 0)
+                  .map((location) => (
+                    <span key={location.id}>
+                      <MapPin size={15} /> {location.name}:{" "}
+                      {location.hosts_online}/{location.hosts_total} hosts ·{" "}
+                      {location.currently_available_gpus} GPUs available
+                    </span>
+                  ))}
                 <span><CheckCircle2 size={15} /> {platform.data.fleet.hardware_qualified_gpus} hardware-qualified GPUs</span>
                 <span><CheckCircle2 size={15} /> One independent miner per unallocated GPU</span>
                 <span><CheckCircle2 size={15} /> Atomic GPU, CPU, RAM, storage, and port reservations</span>
@@ -466,7 +483,7 @@ function MarketplaceRow({
   );
 }
 
-export function GpuMarketplacePage() {
+export function GpuCloudPage() {
   const [expanded, setExpanded] = useState(false);
   const [params, set] = useState(defaults);
   const offers = useApi<OffersResponse>(
@@ -497,8 +514,8 @@ export function GpuMarketplacePage() {
       <div className="container">
         <PageHeader
           eyebrow="Compute"
-          title="GPU marketplace"
-          description="Compare live same-host capacity, included packages, compatible environments, and simulated GPU-hour rates."
+          title="GPU Cloud"
+          description="Owned Coresome GPU capacity, with live same-host packages, compatible environments, and simulated GPU-hour rates."
           actions={
             <Button
               variant="secondary"
@@ -597,7 +614,7 @@ export function GpuMarketplacePage() {
           <label>
             Location
             <select {...bind("location")}>
-              <option value="">All sites</option>
+              <option value="">All locations</option>
               {offers.data?.filters.locations.map((m) => (
                 <option key={m}>{m}</option>
               ))}
@@ -635,7 +652,7 @@ export function GpuMarketplacePage() {
             </div>
             <div className="offer-list">
             <div className="offer-line columns">
-              <span>GPU / site</span>
+              <span>GPU / location</span>
               <span>Memory</span>
               <span>Capacity</span>
               <span>Included per GPU</span>
@@ -911,9 +928,10 @@ export function AboutPage() {
             resources are reserved, and see when infrastructure is truly ready.
           </p>
           <p>
-            Coresome starts with dedicated GPU compute. The long-term platform
-            expands into storage, studio workflows, rendering, secure isolated
-            compute, AI services, and a distributed GPU marketplace.
+            Coresome operates its own GPU cloud, starting with dedicated GPU
+            compute in Bistrița and Năsăud, Romania. Customers work with
+            Coresome-owned infrastructure rather than a third-party hardware
+            marketplace.
           </p>
           <blockquote>Power something awesome.</blockquote>
         </div>
@@ -955,7 +973,7 @@ const FAQS = [
   ],
   [
     "Which GPUs are offered?",
-    "The live marketplace reads the authoritative fleet inventory and shows only healthy, commercially qualified hardware. Separate hosts are never combined into one offer.",
+    "GPU Cloud reads Coresome's authoritative fleet inventory and shows only healthy, commercially qualified owned hardware. Separate hosts are never combined into one offer.",
   ],
   [
     "Can I choose multiple GPUs?",

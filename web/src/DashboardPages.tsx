@@ -449,7 +449,7 @@ function InstancesPanel({ user }: { user: User }) {
               icon={<Server size={28} />}
               title={includeHistory ? "No instances yet" : "No active instances"}
               description="Choose a GPU and environment, then open the terminal directly in your browser."
-              action={<LinkButton to="/gpus">Browse GPU marketplace</LinkButton>}
+              action={<LinkButton to="/gpus">Browse GPU Cloud</LinkButton>}
             />
           )}
           {visible.length > 0 && (

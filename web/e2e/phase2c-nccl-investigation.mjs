@@ -9,7 +9,7 @@ const account = JSON.parse(
 const workDir = process.env.CORESOME_NCCL_WORKDIR;
 const gpuCount = Number(process.env.CORESOME_NCCL_GPUS ?? "2");
 const location =
-  process.env.CORESOME_NCCL_LOCATION ?? "EU West · Site D";
+  process.env.CORESOME_NCCL_LOCATION ?? "Năsăud, Romania";
 if (!Number.isInteger(gpuCount) || gpuCount < 2 || gpuCount > 3) {
   throw new Error("CORESOME_NCCL_GPUS must be 2 or 3");
 }

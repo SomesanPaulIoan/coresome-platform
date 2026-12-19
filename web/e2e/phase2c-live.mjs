@@ -449,7 +449,7 @@ try {
   const offer = offers.find(
     (item) =>
       item.model === "NVIDIA GeForce RTX 4090" &&
-      item.location === "EU West · Site B" &&
+      item.location === "Bistrița, Romania" &&
       item.deployable &&
       item.supported_gpu_counts.includes(1)
   );

@@ -130,7 +130,8 @@ const offer = {
   aggregate_vram_available_mb: 81515,
   aggregate_vram_available_gb: 79.6,
   aggregate_vram_note: "VRAM remains physically distributed across individual GPUs and requires compatible multi-GPU software.",
-  location: "Europe · Romania · Site C",
+  location: "Bistrița, Romania",
+  location_id: "loc_bistrita",
   availability: "AVAILABLE",
   deployable: true,
   available_vcpus: 43,
@@ -182,7 +183,8 @@ const deployment = (id, name, status, count = 1) => ({
   },
   resources: { vcpus: 8 * count, memory_mb: 16384 * count, storage_gb: 20 * count, storage_type: "local encrypted ephemeral SSD" },
   template_id: "pytorch-cuda", template_version: "phase2b2",
-  location: "Europe · Romania · Site C",
+  location: "Bistrița, Romania",
+  location_id: "loc_bistrita",
   created_at: "2026-12-19T08:00:00Z", updated_at: "2026-12-19T08:10:00Z",
   ready_at: status === "READY" ? "2026-12-19T08:02:00Z" : null,
   terminated_at: null, estimated_cost_usd: 0.42, hourly_estimate_usd: count * 0.27,
@@ -326,7 +328,11 @@ async function installRoutes(context, admin = false) {
     if (path === "/api/v1/public/status") return json(route, {
       platform_state: "private-internal-testing", public_launch_blocked: true, public_access: false,
       checked_at: "2026-12-19T09:00:00Z",
-      fleet: { hosts_total: 4, hosts_online: 4, gpus_installed: 20, hardware_qualified_gpus: 19, standard_package_rentable_gpus: 17, currently_available_gpus: 17, standard_package_capacity_shortfall: 2, reserved_or_rented_gpus: 0, internal_only_gpus: 1, physical_storage_available_bytes: 6980721295360, cpu_models: [] },
+      fleet: { hosts_total: 4, hosts_online: 4, gpus_installed: 20, hardware_qualified_gpus: 19, standard_package_rentable_gpus: 17, currently_available_gpus: 17, standard_package_capacity_shortfall: 2, reserved_or_rented_gpus: 0, internal_only_gpus: 1, physical_storage_available_bytes: 6980721295360, cpu_models: [], locations_total: 2 },
+      locations: [
+        { id: "loc_bistrita", name: "Bistrița, Romania", country_code: "RO", status: "OPERATIONAL", hosts_total: 3, hosts_online: 3, gpus_installed: 15, hardware_qualified_gpus: 14, standard_package_rentable_gpus: 12, currently_available_gpus: 12, reserved_or_rented_gpus: 0, physical_storage_available_bytes: 5235540971520 },
+        { id: "loc_nasaud", name: "Năsăud, Romania", country_code: "RO", status: "OPERATIONAL", hosts_total: 1, hosts_online: 1, gpus_installed: 5, hardware_qualified_gpus: 5, standard_package_rentable_gpus: 5, currently_available_gpus: 5, reserved_or_rented_gpus: 0, physical_storage_available_bytes: 1745180323840 },
+      ],
       services: { control_plane: true, gpu_agents: { online: 4, total: 4 }, customer_api: true }, launch_blockers: [],
     });
     if (path === "/api/v1/public/pricing") return json(route, { test_pricing: true, notice: "Simulated pricing", models: [{ model: offer.model, pricing_version: 2, gpu_hour_usd: 0.27, additional_storage_gib_month_usd: 0.03, additional_storage_rates: price.additional_storage_rates, standard_package: price.standard_package }], standard_package_policy: { vcpus_per_gpu: 8, ram_ratio_to_nominal_vram: 1, included_storage_gib_per_gpu: 20, additional_storage_gib_month_usd: 0.03, policy_version: 1 } });
@@ -339,7 +345,7 @@ async function installRoutes(context, admin = false) {
     if (path === "/api/v1/public/pricing/quote") return json(route, quote(Number(url.searchParams.get("gpu_count") ?? 1), Number(url.searchParams.get("storage_gb") ?? 20)));
     if (path === "/api/v1/admin/overview") return json(route, {
       generated_at: "2026-12-19T09:00:00Z",
-      infrastructure: { summary: { hosts_online: 4, hosts_total: 4 }, hosts: [], gpus: [], infrastructure_events: [], operations: {}, standard_package: { hardware_qualified_gpus: 19, rentable_gpus: 17, currently_available_gpus: 17, capacity_shortfall: 2 }, standard_capacity: [] },
+      infrastructure: { summary: { hosts_online: 4, hosts_total: 4 }, hosts: [], gpus: [], infrastructure_events: [], operations: {}, standard_package: { hardware_qualified_gpus: 19, rentable_gpus: 17, currently_available_gpus: 17, capacity_shortfall: 2 }, standard_capacity: [], locations: [{ id: "loc_bistrita", name: "Bistrița, Romania", country_code: "RO", status: "OPERATIONAL", hosts_total: 3, hosts_online: 3, gpus_installed: 15, hardware_qualified_gpus: 14, standard_package_rentable_gpus: 12, currently_available_gpus: 12, reserved_or_rented_gpus: 0, physical_storage_available_bytes: 5235540971520, hosts: [{ host_id: "rig1", name: "Rig 1", status: "ONLINE", last_seen: null }] }, { id: "loc_nasaud", name: "Năsăud, Romania", country_code: "RO", status: "OPERATIONAL", hosts_total: 1, hosts_online: 1, gpus_installed: 5, hardware_qualified_gpus: 5, standard_package_rentable_gpus: 5, currently_available_gpus: 5, reserved_or_rented_gpus: 0, physical_storage_available_bytes: 1745180323840, hosts: [{ host_id: "rig4", name: "Rig 4", status: "ONLINE", last_seen: null }] }] },
       customers: [], instances: [], pricing: [],
       standard_package_policy: { vcpus_per_gpu: 8, ram_ratio_to_nominal_vram: 1, included_storage_gib_per_gpu: 20, additional_storage_gib_month_usd: 0.03, policy_version: 1, updated_at: "2026-12-19T00:00:00Z" },
       templates: [], security_events: [],
@@ -370,6 +376,7 @@ try {
   assert.equal(await page.locator(".site-header").count(), 0, "marketing header leaked into app shell");
   assert.equal(await page.getByRole("link", { name: "Overview" }).count(), 1);
   assert.equal(await page.getByRole("link", { name: "Instances", exact: true }).count(), 1);
+  assert.equal(await page.getByRole("link", { name: "GPU Cloud", exact: true }).count(), 1);
   assert.equal(await page.getByText("$125.00", { exact: true }).count(), 1);
   assert.match(await page.locator(".overview-runway h2").innerText(), /9d/);
   assert.equal(await page.getByRole("button", { name: /Notifications, 1 unread/ }).count(), 1);
@@ -435,7 +442,8 @@ try {
     assert.ok(index > previous, `${text} missing or out of order`);
     previous = index;
   }
-  assert.match(homeText, /Europe · Romania/);
+  assert.match(homeText, /Bistrița, Romania/);
+  assert.match(homeText, /Năsăud, Romania/);
   assert.match(homeText, /17/);
   assert.match(homeText, /20/);
   const image = page.getByAltText(/Coresome File Manager showing folders/);
@@ -450,9 +458,10 @@ try {
   await capture("homepage");
 
   await page.goto(`${BASE_URL}/gpus`);
-  await page.getByRole("heading", { name: "GPU marketplace" }).waitFor();
+  await page.getByRole("heading", { name: "GPU Cloud", exact: true }).waitFor();
+  await page.locator(".offer-line:not(.columns)").filter({ hasText: "Bistrița, Romania" }).waitFor();
   const marketText = await page.locator("main").innerText();
-  assert.match(marketText, /Europe · Romania · Site C/);
+  assert.match(marketText, /Bistrița, Romania/);
   assert.match(marketText, /1 qualified not advertised · 8 vCPU \/ 16 GiB RAM package limit/);
   assert.doesNotMatch(marketText, /EU West/);
   await capture("marketplace");
@@ -491,6 +500,10 @@ try {
   await adminPage.getByText(supportTicket.subject).first().waitFor();
   assert.match(await adminPage.locator(".app-sidebar").innerText(), /administration/i);
   assert.doesNotMatch(await adminPage.locator(".app-sidebar").innerText(), /GPU Marketplace/);
+  await adminPage.getByRole("tab", { name: "Fleet & health" }).click();
+  await adminPage.getByRole("heading", { name: "Infrastructure locations" }).waitFor();
+  assert.match(await adminPage.locator(".location-monitor").innerText(), /Bistrița, Romania/);
+  assert.match(await adminPage.locator(".location-monitor").innerText(), /Năsăud, Romania/);
   await adminContext.close();
 
   assert.deepEqual(pageErrors, []);

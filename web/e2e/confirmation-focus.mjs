@@ -39,7 +39,7 @@ const deployment = {
     storage_type: "local encrypted ephemeral SSD"
   },
   template_id: "pytorch-cuda",
-  location: "EU West · Site C",
+  location: "Bistrița, Romania",
   created_at: "2026-12-18T08:00:00Z",
   updated_at: "2026-12-18T08:00:00Z",
   ready_at: "2026-12-18T08:01:00Z",

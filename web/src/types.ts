@@ -159,6 +159,7 @@ export type Offer = {
   aggregate_vram_available_gb: number;
   aggregate_vram_note: string;
   location: string;
+  location_id?: string | null;
   availability: "AVAILABLE" | "RESERVED" | "OFFLINE";
   deployable: boolean;
   available_vcpus: number;
@@ -207,7 +208,22 @@ export type PlatformStatus = {
     internal_only_gpus: number;
     physical_storage_available_bytes: number;
     cpu_models: string[];
+    locations_total: number;
   };
+  locations: Array<{
+    id: string;
+    name: string;
+    country_code: string;
+    status: "OPERATIONAL" | "DEGRADED" | "NO_HOSTS";
+    hosts_total: number;
+    hosts_online: number;
+    gpus_installed: number;
+    hardware_qualified_gpus: number;
+    standard_package_rentable_gpus: number;
+    currently_available_gpus: number;
+    reserved_or_rented_gpus: number;
+    physical_storage_available_bytes: number;
+  }>;
   services: {
     control_plane: boolean;
     gpu_agents: { online: number; total: number };
@@ -379,6 +395,7 @@ export type Deployment = {
   image_digest_qualified?: boolean;
   qualification_id?: string | null;
   location: string;
+  location_id?: string | null;
   created_at: string | number | null;
   updated_at: string | number | null;
   ready_at: string | null;
@@ -663,6 +680,26 @@ export type AdminOverview = {
       guaranteed_capacity: number;
       capacity_shortfall: number;
     }>;
+    locations: Array<{
+      id: string;
+      name: string;
+      country_code: string;
+      status: "OPERATIONAL" | "DEGRADED" | "NO_HOSTS";
+      hosts_total: number;
+      hosts_online: number;
+      gpus_installed: number;
+      hardware_qualified_gpus: number;
+      standard_package_rentable_gpus: number;
+      currently_available_gpus: number;
+      reserved_or_rented_gpus: number;
+      physical_storage_available_bytes: number;
+      hosts: Array<{
+        host_id: string;
+        name: string;
+        status: string;
+        last_seen: string | null;
+      }>;
+    }>;
   };
   customers: Array<{
     id: string;
@@ -686,6 +723,7 @@ export type AdminOverview = {
     gpu_count: number;
     host_id: string;
     location: string;
+    location_id?: string | null;
     template_id: string;
     vcpus: number;
     memory_mb: number;

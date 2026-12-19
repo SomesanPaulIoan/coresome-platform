@@ -171,7 +171,7 @@ export function AppShell({
     },
     {
       to: "/gpus",
-      label: "GPU Marketplace",
+      label: "GPU Cloud",
       icon: <CircuitBoard size={17} />,
     },
   ];

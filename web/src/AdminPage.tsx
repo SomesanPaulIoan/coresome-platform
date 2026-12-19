@@ -9,6 +9,7 @@ import {
   DatabaseBackup,
   KeyRound,
   LifeBuoy,
+  MapPin,
   Play,
   Plus,
   RefreshCw,
@@ -17,7 +18,7 @@ import {
   Square,
   Trash2
 } from "lucide-react";
-import { api, ApiError, formatDate, formatUsd } from "./api";
+import { api, ApiError, formatBytes, formatDate, formatUsd } from "./api";
 import {
   Badge,
   Button,
@@ -257,6 +258,60 @@ export function AdminPage({ user }: { user: User }) {
         {(tab === "accounts" || tab === "instances") && <input className="admin-search" type="search" aria-label="Filter records" placeholder="Filter by name or ID" value={search} onChange={e=>setSearch(e.target.value)}/>}
         {tab === "fleet" && (
           <div className="admin-grid">
+            <Card className="table-card wide-card location-monitor">
+              <div className="card-heading">
+                <div>
+                  <h2><MapPin size={17} /> Infrastructure locations</h2>
+                  <p>
+                    Physical locations are monitored separately from individual
+                    host identities. Host IDs remain visible only to operators.
+                  </p>
+                </div>
+              </div>
+              <div className="responsive-table">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Location</th>
+                      <th>Status</th>
+                      <th>Hosts</th>
+                      <th>GPU capacity</th>
+                      <th>Available</th>
+                      <th>Free local SSD</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {data.infrastructure.locations.map((location) => (
+                      <tr key={location.id}>
+                        <td>
+                          <strong>{location.name}</strong>
+                          <small>
+                            {location.hosts
+                              .map((host) => `${host.host_id} · ${host.status}`)
+                              .join(" · ") || "No hosts mapped"}
+                          </small>
+                        </td>
+                        <td>
+                          <Badge tone={location.status === "OPERATIONAL" ? "green" : location.status === "DEGRADED" ? "amber" : "neutral"}>
+                            {location.status.replaceAll("_", " ")}
+                          </Badge>
+                        </td>
+                        <td>{location.hosts_online} / {location.hosts_total} online</td>
+                        <td>
+                          {location.gpus_installed} installed · {location.hardware_qualified_gpus} qualified
+                          <small>{location.standard_package_rentable_gpus} standard-package rentable</small>
+                        </td>
+                        <td>
+                          {location.currently_available_gpus}
+                          <small>{location.reserved_or_rented_gpus} reserved or rented</small>
+                        </td>
+                        <td>{formatBytes(location.physical_storage_available_bytes)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </Card>
             <Card className="table-card wide-card">
               <div className="card-heading">
                 <div>

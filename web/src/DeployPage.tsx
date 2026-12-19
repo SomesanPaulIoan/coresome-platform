@@ -345,7 +345,7 @@ export function DeployPage({ user }: { user: User }) {
           description="Nothing is reserved until you deploy."
           actions={
             <LinkButton to="/gpus" variant="quiet">
-              <ArrowLeft size={15} /> GPU marketplace
+              <ArrowLeft size={15} /> GPU Cloud
             </LinkButton>
           }
         />

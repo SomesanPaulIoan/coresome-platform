@@ -165,16 +165,16 @@ try {
   const siteC = offers.find(
     (offer) =>
       offer.model === "NVIDIA GeForce RTX 5080" &&
-      offer.location === "EU West · Site C" &&
+      offer.location === "Bistrița, Romania" &&
       offer.deployable
   );
   const siteD = offers.find(
     (offer) =>
       offer.model === "NVIDIA GeForce RTX 5080" &&
-      offer.location === "EU West · Site D" &&
+      offer.location === "Năsăud, Romania" &&
       offer.deployable
   );
-  assert.ok(siteC && siteD, "qualified Site C and Site D offers are required");
+  assert.ok(siteC && siteD, "qualified Bistrița and Năsăud offers are required");
 
   await page.goto(`${BASE_URL}/login`, { waitUntil: "networkidle" });
   await page.locator('input[type="email"]').fill(account.email);

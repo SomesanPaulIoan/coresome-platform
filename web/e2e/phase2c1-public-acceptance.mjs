@@ -429,11 +429,11 @@ try {
   const offer = offers.find(
     (item) =>
       item.model === "NVIDIA GeForce RTX 5080" &&
-      item.location === "EU West · Site D" &&
+      item.location === "Năsăud, Romania" &&
       item.deployable &&
       item.supported_gpu_counts.includes(2)
   );
-  assert.ok(offer, "two-GPU Site D RTX 5080 offer is unavailable");
+  assert.ok(offer, "two-GPU Năsăud RTX 5080 offer is unavailable");
 
   deploymentA = await deployFromBrowser(
     pageA,

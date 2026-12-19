@@ -16,7 +16,7 @@ import {
   ContactPage,
   DocsPage,
   FaqPage,
-  GpuMarketplacePage,
+  GpuCloudPage,
   LandingPage,
   NotFoundPage,
   PricingPage,
@@ -116,7 +116,7 @@ function AppFrame() {
   } else if (pathname === "/") {
     page = <LandingPage />;
   } else if (pathname === "/gpus") {
-    page = <GpuMarketplacePage />;
+    page = <GpuCloudPage />;
   } else if (pathname === "/pricing") {
     page = <PricingPage />;
   } else if (pathname === "/docs") {
