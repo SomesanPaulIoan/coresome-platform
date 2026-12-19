@@ -153,6 +153,90 @@ class SchedulerAndLifecycleTests(unittest.TestCase):
         self.assertEqual(overview["summary"]["gpus_mining"], 2)
         self.assertTrue(all(g["commercial_qualified"] for g in overview["gpus"]))
 
+    def test_heartbeat_recomputes_gpu_quarantine_and_records_transition(self) -> None:
+        uuids = self.fixture.add_host("rig-q", "22222222", 2)
+        target = uuids[0]
+
+        def heartbeat_target(
+            quarantine: dict[str, str], health_status: str = "warning"
+        ) -> None:
+            self.fixture.core.config["quarantined_gpu_uuids"] = quarantine
+            gpus = []
+            for gpu in self.fixture.core.overview()["gpus"]:
+                gpus.append(
+                    {
+                        "uuid": gpu["uuid"],
+                        "alias": gpu["alias"],
+                        "pci_bus_id": gpu["pci_bus_id"],
+                        "model": gpu["model"],
+                        "vram_mb": gpu["vram_mb"],
+                        "driver_version": "580.0",
+                        "health": {
+                            "status": (
+                                health_status if gpu["uuid"] == target else "ok"
+                            ),
+                            "detail": (
+                                "historical Remapped Rows uncorrectable counter=2"
+                                if gpu["uuid"] == target
+                                else ""
+                            ),
+                        },
+                        "mining_enabled": True,
+                        "mining_active": True,
+                    }
+                )
+            self.fixture.core.heartbeat(
+                "rig-q",
+                {
+                    "hostname": "rig-q",
+                    "agent_version": "test",
+                    "cpu_threads": 48,
+                    "memory_total_mb": 128000,
+                    "disk_total_gb": 2000,
+                    "disk_free_gb": 1800,
+                    "instances": [],
+                    "gpus": gpus,
+                    "local_claims": [],
+                },
+            )
+
+        heartbeat_target({target: "hardware assessment required"})
+        gpu = next(
+            item
+            for item in self.fixture.core.overview()["gpus"]
+            if item["uuid"] == target
+        )
+        self.assertFalse(gpu["commercial_qualified"])
+        self.assertEqual(
+            gpu["qualification_reason"], "hardware assessment required"
+        )
+
+        heartbeat_target({})
+        gpu = next(
+            item
+            for item in self.fixture.core.overview()["gpus"]
+            if item["uuid"] == target
+        )
+        self.assertTrue(gpu["commercial_qualified"])
+        self.assertIsNone(gpu["qualification_reason"])
+        self.assertEqual(gpu["health_status"], "warning")
+        connection = self.fixture.database.connect()
+        try:
+            events = connection.execute(
+                """
+                SELECT detail_json FROM system_events
+                WHERE kind = 'gpu_commercial_qualification_changed'
+                  AND gpu_uuid = ?
+                ORDER BY id
+                """,
+                (target,),
+            ).fetchall()
+        finally:
+            connection.close()
+        self.assertEqual(len(events), 2)
+        self.assertFalse(json.loads(events[0]["detail_json"])["new_commercial_qualified"])
+        self.assertTrue(json.loads(events[1]["detail_json"])["new_commercial_qualified"])
+
     def test_atomic_idempotency_and_single_gpu_lifecycle(self) -> None:
         uuids = self.fixture.add_host("rig-a", "aaaa1111", 2)
         first = self.fixture.core.scheduler.create_instance(

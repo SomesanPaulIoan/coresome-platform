@@ -262,6 +262,31 @@ def quote(account: Account, offer_id: str, template: str, count: int, storage: i
     return payload
 
 
+def configuration(
+    account: Account,
+    offer_id: str,
+    template: str,
+    count: int,
+) -> dict[str, Any]:
+    query = urllib.parse.urlencode(
+        {
+            "offer_id": offer_id,
+            "template_id": template,
+            "gpu_count": count,
+        }
+    )
+    status, payload, _ = account.request(
+        "GET", f"/api/v1/public/configuration?{query}", allow_error=True
+    )
+    if status != 200:
+        raise RuntimeError(
+            "configuration failed "
+            f"status={status} code={(payload or {}).get('error')} "
+            f"message={(payload or {}).get('message')}"
+        )
+    return payload
+
+
 def deploy(
     account: Account,
     name: str,
@@ -269,7 +294,7 @@ def deploy(
     template: str,
     count: int,
     storage: int,
-) -> str:
+) -> tuple[str, dict[str, Any]]:
     priced = quote(account, offer_id, template, count, storage)
     status, payload = account.dashboard_write(
         "POST",
@@ -290,7 +315,7 @@ def deploy(
     )
     if status not in {200, 202}:
         raise RuntimeError(f"deployment rejected: HTTP {status} {payload.get('error')}")
-    return str(payload["id"])
+    return str(payload["id"]), priced
 
 
 def terminate(account: Account, deployment_id: str) -> dict[str, Any]:
@@ -330,6 +355,8 @@ def main() -> int:
     }
     deployment_a = ""
     deployment_b = ""
+    deployment_b_extra = ""
+    deployment_b_full = ""
     try:
         status, offers, _ = customer_a.request("GET", "/api/v1/public/offers")
         offer = next(
@@ -337,12 +364,17 @@ def main() -> int:
             for item in offers["offers"]
             if item["model"] == RTX_4090
             and item.get("deployable")
-            and int(item.get("available_count") or 0) >= 4
+            and int(item.get("available_count") or 0) >= 5
         )
         offer_id = offer["id"]
-        deployment_a = deploy(
+        constraints_five = configuration(
+            customer_a, offer_id, "ubuntu-cuda", 5
+        )
+        deployment_a, quote_a = deploy(
             customer_a, "phase3c-live-a", offer_id, "ubuntu-cuda", 1, 20
         )
+        if abs(float(quote_a["totals"]["per_hour_usd"]) - 0.35) > 0.00000001:
+            raise RuntimeError("unexpected one-GPU RTX 4090 hourly quote")
         ready_a = wait_for_status(customer_a, deployment_a, {"READY"})
         csrf_a = customer_a.open_files_session(deployment_a)
         original_bytes = (
@@ -398,24 +430,12 @@ def main() -> int:
         if abs(stopped_rate - 0.00083333) > 0.000001:
             raise RuntimeError(f"unexpected 20 GiB stopped hourly rate: {stopped_rate}")
 
-        deployment_b = deploy(
+        deployment_b, quote_b = deploy(
             customer_b, "phase3c-live-b", offer_id, "ubuntu-cuda", 4, 80
         )
         ready_b = wait_for_status(customer_b, deployment_b, {"READY"}, timeout=300)
-        stopped_again = wait_for_status(customer_a, deployment_a, {"STOPPED"})
-        if (
-            stopped_again.get("restart_availability", {}).get("compatible")
-            is not False
-        ):
-            raise RuntimeError("stopped instance did not report exhausted compatible capacity")
-        status, blocked_start = customer_a.dashboard_write(
-            "POST",
-            f"/api/v1/instances/{deployment_a}/start",
-            {},
-            allow_error=True,
-        )
-        if status != 409:
-            raise RuntimeError("start should fail closed while all compatible GPUs are allocated")
+        if abs(float(quote_b["totals"]["per_hour_usd"]) - 1.40) > 0.00000001:
+            raise RuntimeError("unexpected four-GPU RTX 4090 hourly quote")
 
         csrf_stopped = customer_a.open_files_session(deployment_a)
         status, _, download_stopped = customer_a.files_request(
@@ -456,8 +476,104 @@ def main() -> int:
         }
         current_rate = float(status_payload["current_spending_rate_usd"])
 
+        # Fill the remaining fifth GPU with a second allocation while the first
+        # customer's workspace is stopped. This forces the capacity-balanced
+        # CPU/RAM package and proves the no-capacity path before cleanup.
+        deployment_b_extra, quote_b_extra = deploy(
+            customer_b,
+            "phase3c-live-b-extra",
+            offer_id,
+            "ubuntu-cuda",
+            1,
+            20,
+        )
+        ready_b_extra = wait_for_status(
+            customer_b, deployment_b_extra, {"READY"}, timeout=300
+        )
+        stopped_full = wait_for_status(
+            customer_a, deployment_a, {"STOPPED"}
+        )
+        if (
+            stopped_full.get("restart_availability", {}).get("compatible")
+            is not False
+        ):
+            raise RuntimeError(
+                "stopped instance did not report exhausted compatible capacity"
+            )
+        status, blocked_start = customer_a.dashboard_write(
+            "POST",
+            f"/api/v1/instances/{deployment_a}/start",
+            {},
+            allow_error=True,
+        )
+        if status != 409:
+            raise RuntimeError(
+                "start should fail closed while all compatible GPUs are allocated"
+            )
+        combined_vcpus = int(ready_b["resources"]["vcpus"]) + int(
+            ready_b_extra["resources"]["vcpus"]
+        )
+        combined_memory_mb = int(
+            ready_b["resources"]["memory_mb"]
+        ) + int(ready_b_extra["resources"]["memory_mb"])
+
+        terminated_b_extra = terminate(customer_b, deployment_b_extra)
+        deployment_b_extra = ""
         terminated_b = terminate(customer_b, deployment_b)
         deployment_b = ""
+
+        # With the host empty, deploy the full five-GPU configuration and
+        # verify the exact authoritative rate and capacity-balanced resources.
+        deployment_b_full, quote_b_full = deploy(
+            customer_b,
+            "phase3c-live-b-full",
+            offer_id,
+            "ubuntu-cuda",
+            5,
+            100,
+        )
+        if abs(float(quote_b_full["totals"]["per_hour_usd"]) - 1.75) > 0.00000001:
+            raise RuntimeError("unexpected five-GPU RTX 4090 hourly quote")
+        expected_full_vcpus = (
+            int(constraints_five["limits"]["recommended_vcpus_per_gpu"]) * 5
+        )
+        expected_full_memory = (
+            int(constraints_five["limits"]["recommended_memory_gib_per_gpu"])
+            * 5
+            * 1024
+        )
+        if int(quote_b_full["configuration"]["vcpus"]) != expected_full_vcpus:
+            raise RuntimeError("five-GPU quote did not use capacity-balanced vCPU")
+        if int(quote_b_full["configuration"]["memory_mb"]) != expected_full_memory:
+            raise RuntimeError("five-GPU quote did not use capacity-balanced RAM")
+        ready_b_full = wait_for_status(
+            customer_b, deployment_b_full, {"READY"}, timeout=360
+        )
+        if int(ready_b_full["gpu"]["count"]) != 5:
+            raise RuntimeError("full-host deployment did not expose five GPUs")
+        stopped_full_again = wait_for_status(
+            customer_a, deployment_a, {"STOPPED"}
+        )
+        if (
+            stopped_full_again.get("restart_availability", {}).get("compatible")
+            is not False
+        ):
+            raise RuntimeError(
+                "five-GPU full occupancy left a false restart availability"
+            )
+        status, blocked_full_start = customer_a.dashboard_write(
+            "POST",
+            f"/api/v1/instances/{deployment_a}/start",
+            {},
+            allow_error=True,
+        )
+        if status != 409:
+            raise RuntimeError(
+                "start should fail while the full five-GPU host is allocated"
+            )
+
+        terminated_b_full = terminate(customer_b, deployment_b_full)
+        deployment_b_full = ""
         status, start_payload = customer_a.dashboard_write(
             "POST",
             f"/api/v1/instances/{deployment_a}/start",
@@ -486,15 +602,35 @@ def main() -> int:
             "zip_crc_valid": True,
             "cross_account_instance_status": status_b,
             "start_without_capacity_status": 409,
-            "start_without_capacity_error": str(blocked_start.get("error") or blocked_start.get("message") or ""),
+            "start_without_capacity_error": str(
+                blocked_start.get("error")
+                or blocked_start.get("message")
+                or ""
+            ),
+            "start_with_full_five_gpu_status": 409,
+            "start_with_full_five_gpu_error": str(
+                blocked_full_start.get("error")
+                or blocked_full_start.get("message")
+                or ""
+            ),
             "stopped_open_charge_kinds": sorted(open_kinds),
             "current_spending_rate_usd": current_rate,
             "stopped_current_spending_rate_usd": stopped_rate,
             "stopped_open_charge_kinds": sorted(stopped_open_kinds),
             "expected_20gib_storage_only_hourly_usd": 0.00083333,
             "second_customer_gpu_count": 4,
+            "second_customer_extra_gpu_count": 1,
+            "combined_full_host_vcpus": combined_vcpus,
+            "combined_full_host_memory_mb": combined_memory_mb,
+            "full_five_gpu_hourly_usd": quote_b_full["totals"]["per_hour_usd"],
+            "full_five_gpu_vcpus": quote_b_full["configuration"]["vcpus"],
+            "full_five_gpu_memory_mb": quote_b_full["configuration"]["memory_mb"],
+            "full_five_gpu_storage_gb": quote_b_full["configuration"]["storage_gib"],
+            "full_five_gpu_stopped_hourly_usd": quote_b_full["stopped_totals"]["per_hour_usd"],
+            "full_five_gpu_terminated_status": terminated_b_full["status"],
             "first_customer_initial_gpu_count": 1,
             "first_customer_restart_status": restarted["status"],
+            "extra_final_status": terminated_b_extra["status"],
             "second_customer_final_status": terminated_b["status"],
             "first_customer_final_status": terminated_a["status"],
         }
@@ -504,6 +640,8 @@ def main() -> int:
         for label, account, deployment_id in (
             ("a", customer_a, deployment_a),
             ("b", customer_b, deployment_b),
+            ("b_extra", customer_b, deployment_b_extra),
+            ("b_full", customer_b, deployment_b_full),
         ):
             if deployment_id:
                 try:

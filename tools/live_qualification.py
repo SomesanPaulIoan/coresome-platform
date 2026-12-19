@@ -338,7 +338,11 @@ def verify_instance_host_key(
     return fingerprint
 
 
-def workload_script(suite: str, gpu_count: int) -> str:
+def workload_script(
+    suite: str,
+    gpu_count: int,
+    expected_models: list[str] | None = None,
+) -> str:
     common = r"""
 import importlib.metadata, json, platform, shutil, subprocess, sys, time
 
@@ -383,6 +387,25 @@ probe = subprocess.check_output(
     ["python3", "/opt/coresome/cuda_probe.py"], text=True
 )
 probe_data = json.loads(probe)
+if not probe_data.get("cuda_driver_ok"):
+    raise RuntimeError("CUDA driver probe did not complete")
+devices = probe_data.get("devices") or []
+if len(devices) != EXPECTED_GPU_COUNT:
+    raise RuntimeError(
+        f"expected {EXPECTED_GPU_COUNT} CUDA devices, found {len(devices)}"
+    )
+observed_models = {}
+for device in devices:
+    name = str(device.get("name") or "")
+    observed_models[name] = observed_models.get(name, 0) + 1
+expected_model_counts = EXPECTED_MODEL_COUNTS_JSON
+if (
+    expected_model_counts is not None
+    and observed_models != expected_model_counts
+):
+    raise RuntimeError(
+        f"CUDA device models differ: {observed_models} != {expected_model_counts}"
+    )
 print("CORESOME_QUALIFICATION_JSON=" + json.dumps({
     "suite": "ubuntu-cuda",
     "python": platform.python_version(),
@@ -989,7 +1012,18 @@ finally:
         body = body.replace("EXPECTED_GPU_COUNT", str(gpu_count))
     else:
         raise ValueError(f"unsupported suite: {suite}")
-    return common + "\n" + body
+    script = common + "\n" + body
+    if suite == "ubuntu-cuda":
+        model_counts: dict[str, int] = {}
+        for model in expected_models or []:
+            model_counts[model] = model_counts.get(model, 0) + 1
+        script = script.replace(
+            "EXPECTED_GPU_COUNT", str(gpu_count)
+        ).replace(
+            "EXPECTED_MODEL_COUNTS_JSON",
+            json.dumps(model_counts if expected_models else None, sort_keys=True),
+        )
+    return script
 
 
 def request_ok(
@@ -1086,21 +1120,27 @@ def qualify_case(
     template_id: str,
     suite: str,
     rig: str,
-    model: str,
+    gpu_models: list[str],
     gpu_count: int,
     exact_gpu_uuids: list[str] | None = None,
     cuda_version: str = "12.8.1",
     require_same_numa: bool = False,
     keep_case: bool = False,
+    vcpus: int | None = None,
+    memory_mb: int | None = None,
+    storage_gb: int | None = None,
 ) -> dict:
     overview = request_ok(bridge, "GET", "/api/v1/overview")[1]
     host = next(item for item in overview["hosts"] if item["host_id"] == rig)
+    allowed_models = set(gpu_models)
+    if not allowed_models:
+        raise RuntimeError("at least one GPU model is required")
     gpus = sorted(
         [
             gpu
             for gpu in overview["gpus"]
             if gpu["host_id"] == rig
-            and gpu["model"] == model
+            and gpu["model"] in allowed_models
             and gpu["commercial_qualified"]
             and gpu["state"] == "MINING"
             and not gpu.get("instance_id")
@@ -1118,7 +1158,8 @@ def qualify_case(
         missing = sorted(set(selected) - available)
         if missing:
             raise RuntimeError(
-                f"{rig} requested GPUs are not available for {model}: "
+                f"{rig} requested GPUs are not available for "
+                f"{', '.join(sorted(allowed_models))}: "
                 + ", ".join(missing)
             )
     elif require_same_numa:
@@ -1142,7 +1183,8 @@ def qualify_case(
     else:
         if len(gpus) < gpu_count:
             raise RuntimeError(
-                f"{rig} {model} has {len(gpus)} available, need {gpu_count}"
+                f"{rig} {', '.join(sorted(allowed_models))} has "
+                f"{len(gpus)} available, need {gpu_count}"
             )
         selected = [item["uuid"] for item in gpus[:gpu_count]]
     selected_miners = {miner_name(item) for item in selected}
@@ -1152,8 +1194,24 @@ def qualify_case(
             f"{rig} selected miners missing from baseline: "
             + ", ".join(sorted(selected_miners - set(baseline["miners"])))
         )
-    nominal_mib = int(gpus[0]["vram_mb"])
-    nominal_gib = max(1, int((nominal_mib + 512) // 1024))
+    selected_rows = [item for item in gpus if item["uuid"] in set(selected)]
+    selected_models = sorted({str(item["model"]) for item in selected_rows})
+    mixed_models = len(selected_models) > 1
+    nominal_gib_by_uuid = {
+        item["uuid"]: max(1, int((int(item["vram_mb"]) + 512) // 1024))
+        for item in selected_rows
+    }
+    effective_vcpus = (
+        int(vcpus) if vcpus is not None else 8 * gpu_count
+    )
+    effective_memory_mb = (
+        int(memory_mb)
+        if memory_mb is not None
+        else sum(nominal_gib_by_uuid[uuid] * 1024 for uuid in selected)
+    )
+    effective_storage_gb = (
+        int(storage_gb) if storage_gb is not None else 20 * gpu_count
+    )
     contract = {
         "qualification_id": f"live-{template_id}-{image_id[:19]}",
         "template_id": template_id,
@@ -1162,7 +1220,8 @@ def qualify_case(
         "image": image_ref,
         "registry_digest": registry_digest,
         "image_digest": image_id,
-        "gpu_model": model,
+        "gpu_model": "__MIXED__" if mixed_models else selected_models[0],
+        "gpu_models": selected_models,
         "gpu_count": gpu_count,
         "driver_min": "580.178.04",
         "driver_max_exclusive": "581.0.0",
@@ -1188,13 +1247,13 @@ def qualify_case(
             "image": image_ref,
             "gpu_count": gpu_count,
             "gpu_uuids": selected,
-            "vcpus": 8 * gpu_count,
-            "memory_mb": nominal_gib * 1024 * gpu_count,
-            "storage_gb": 20 * gpu_count,
+            "vcpus": effective_vcpus,
+            "memory_mb": effective_memory_mb,
+            "storage_gb": effective_storage_gb,
             "ssh_public_key": public_key,
             "env": {"CORESOME_QUALIFICATION": "phase2b2"},
             "preferred_host": rig,
-            "same_model_only": True,
+            "same_model_only": not mixed_models,
             "template_qualification": contract,
         },
     )
@@ -1241,7 +1300,13 @@ def qualify_case(
         workload = remote_script(
             private_key,
             deployment,
-            workload_script(suite, gpu_count),
+            workload_script(
+                suite,
+                gpu_count,
+                expected_models=[
+                    str(item["model"]) for item in selected_rows
+                ],
+            ),
             known_hosts,
             timeout=(
                 1800
@@ -1254,9 +1319,15 @@ def qualify_case(
             "deployment_id": deployment_id,
             "suite": suite,
             "rig": rig,
-            "gpu_model": model,
+            "gpu_model": contract["gpu_model"],
+            "gpu_models": selected_models,
             "gpu_count": gpu_count,
             "gpu_uuids": selected,
+            "requested_resources": {
+                "vcpus": effective_vcpus,
+                "memory_mb": effective_memory_mb,
+                "storage_gb": effective_storage_gb,
+            },
             "gpu_driver_versions": {
                 item["uuid"]: item.get("driver_version")
                 for item in gpus
@@ -1319,7 +1390,16 @@ def main() -> int:
     parser.add_argument("--template-id", required=True)
     parser.add_argument("--suite", required=True)
     parser.add_argument("--rig", required=True, choices=sorted(HOSTS))
-    parser.add_argument("--model", required=True)
+    parser.add_argument("--model")
+    parser.add_argument(
+        "--gpu-model",
+        action="append",
+        dest="gpu_models",
+        help="GPU model scope; repeat for mixed-model generic qualification",
+    )
+    parser.add_argument("--vcpus", type=int)
+    parser.add_argument("--memory-mb", type=int)
+    parser.add_argument("--storage-gb", type=int)
     parser.add_argument(
         "--gpu-count", type=int, required=True
     )
@@ -1344,6 +1424,12 @@ def main() -> int:
     )
     parser.add_argument("--vps-host", default="100.119.169.43")
     args = parser.parse_args()
+    requested_models = list(args.gpu_models or [])
+    if args.model:
+        requested_models.append(args.model)
+    if not requested_models:
+        parser.error("--model or --gpu-model is required")
+    requested_models = sorted(set(requested_models))
     registry_match = REGISTRY_IMAGE_RE.fullmatch(args.image_ref)
     if registry_match is None:
         parser.error("--image-ref must end in an immutable sha256 registry digest")
@@ -1386,11 +1472,14 @@ def main() -> int:
                 template_id=args.template_id,
                 suite=args.suite,
                 rig=args.rig,
-                model=args.model,
+                gpu_models=requested_models,
                 gpu_count=args.gpu_count,
                 exact_gpu_uuids=args.gpu_uuids,
                 cuda_version=args.cuda_version,
                 require_same_numa=args.require_same_numa,
+                vcpus=args.vcpus,
+                memory_mb=args.memory_mb,
+                storage_gb=args.storage_gb,
             )
         finally:
             bridge.close()

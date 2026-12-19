@@ -802,6 +802,15 @@ class Orchestrator:
         mining_active = 1 if bool(gpu.get("mining_active")) else 0
         mining_enabled = 1 if bool(gpu.get("mining_enabled")) else 0
         is_quarantined = gpu_uuid in quarantine
+        if is_quarantined:
+            commercial_qualified = 0
+            qualification_reason = quarantine[gpu_uuid]
+        elif health_status == "unhealthy":
+            commercial_qualified = 0
+            qualification_reason = health_detail or "agent reported unhealthy"
+        else:
+            commercial_qualified = 1
+            qualification_reason = None
         existing = connection.execute(
             "SELECT * FROM gpus WHERE gpu_uuid = ?", (gpu_uuid,)
         ).fetchone()
@@ -850,20 +859,13 @@ class Orchestrator:
             "health_detail": (
                 quarantine[gpu_uuid] if is_quarantined else health_detail
             ),
+            "commercial_qualified": commercial_qualified,
+            "qualification_reason": qualification_reason,
             "last_seen": now,
             "telemetry_collected_at": now,
             "updated_at": now,
         }
         if existing is None:
-            if is_quarantined:
-                commercial_qualified = 0
-                qualification_reason = quarantine[gpu_uuid]
-            elif health_status == "unhealthy":
-                commercial_qualified = 0
-                qualification_reason = health_detail or "agent reported unhealthy"
-            else:
-                commercial_qualified = 1
-                qualification_reason = None
             initial_state = (
                 "UNHEALTHY"
                 if health_status == "unhealthy"
@@ -939,6 +941,34 @@ class Orchestrator:
             f"UPDATE gpus SET {assignments} WHERE gpu_uuid = ?",
             (*common_values.values(), gpu_uuid),
         )
+        if (
+            int(existing["commercial_qualified"] or 0)
+            != int(commercial_qualified)
+            or str(existing["qualification_reason"] or "")
+            != str(qualification_reason or "")
+        ):
+            add_event(
+                connection,
+                "gpu_commercial_qualification_changed",
+                (
+                    f"{common_values['model']} {gpu_uuid} qualified for "
+                    "commercial allocation"
+                    if commercial_qualified
+                    else f"{common_values['model']} {gpu_uuid} excluded from "
+                    "commercial allocation"
+                ),
+                severity="info" if commercial_qualified else "warning",
+                host_id=host_id,
+                gpu_uuid=gpu_uuid,
+                detail={
+                    "previous_commercial_qualified": bool(
+                        existing["commercial_qualified"]
+                    ),
+                    "new_commercial_qualified": bool(commercial_qualified),
+                    "previous_reason": existing["qualification_reason"],
+                    "new_reason": qualification_reason,
+                },
+            )
         claim = connection.execute(
             "SELECT 1 FROM gpu_claims WHERE gpu_uuid = ?", (gpu_uuid,)
         ).fetchone()

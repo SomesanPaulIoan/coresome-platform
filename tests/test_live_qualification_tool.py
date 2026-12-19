@@ -6,6 +6,10 @@ from tools.live_qualification import (
     REGISTRY_IMAGE_RE,
     workload_script,
 )
+from tools.phase3c_fleet_qualification import (
+    adaptive_resources,
+    select_for_count,
+)
 
 
 class LiveQualificationToolTests(unittest.TestCase):
@@ -43,6 +47,26 @@ class LiveQualificationToolTests(unittest.TestCase):
             'count != 4',
         ):
             self.assertIn(required, script)
+
+    def test_ubuntu_qualification_checks_every_visible_gpu_and_mixed_models(self) -> None:
+        script = workload_script(
+            "ubuntu-cuda",
+            4,
+            [
+                "NVIDIA GeForce RTX 4080",
+                "NVIDIA GeForce RTX 4080 SUPER",
+                "NVIDIA GeForce RTX 4080 SUPER",
+                "NVIDIA GeForce RTX 4080 SUPER",
+            ],
+        )
+        compile(script, "live-ubuntu-qualification", "exec")
+        self.assertIn("len(devices) != 4", script)
+        self.assertIn(
+            '"NVIDIA GeForce RTX 4080": 1, '
+            '"NVIDIA GeForce RTX 4080 SUPER": 3',
+            script,
+        )
+        self.assertIn('"cuda_driver_ok"', script)
 
     def test_qwen_qualification_uses_clean_offline_cache(self) -> None:
         script = workload_script("pytorch-qwen", 2)
@@ -92,6 +116,41 @@ class LiveQualificationToolTests(unittest.TestCase):
             '"pip_check": "passed"',
         ):
             self.assertIn(required, script)
+
+    def test_fleet_qualification_sizes_and_selects_mixed_same_host_gpus(self) -> None:
+        mixed = [
+            {
+                "uuid": "GPU-1",
+                "model": "NVIDIA GeForce RTX 4080",
+                "vram_mb": 16376,
+            }
+        ] + [
+            {
+                "uuid": f"GPU-SUPER-{index}",
+                "model": "NVIDIA GeForce RTX 4080 SUPER",
+                "vram_mb": 16376,
+            }
+            for index in range(1, 4)
+        ]
+        selected = select_for_count(mixed, 2)
+        self.assertEqual(
+            {gpu["model"] for gpu in selected},
+            {"NVIDIA GeForce RTX 4080", "NVIDIA GeForce RTX 4080 SUPER"},
+        )
+
+        rig3 = [{"uuid": f"GPU-{i}", "model": "RTX 5080", "vram_mb": 16303} for i in range(6)]
+        vcpus, memory_mb, storage_gb = adaptive_resources(
+            {"usable_vcpus": 43, "usable_memory_mb": 113129},
+            rig3,
+        )
+        self.assertEqual((vcpus, memory_mb, storage_gb), (42, 96 * 1024, 120))
+
+        rig2 = [{"uuid": f"GPU-{i}", "model": "RTX 4090", "vram_mb": 24564} for i in range(5)]
+        vcpus, memory_mb, storage_gb = adaptive_resources(
+            {"usable_vcpus": 42, "usable_memory_mb": 112989},
+            rig2,
+        )
+        self.assertEqual((vcpus, memory_mb, storage_gb), (40, 110 * 1024, 100))
 
 
 if __name__ == "__main__":
