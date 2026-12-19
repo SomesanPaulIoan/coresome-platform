@@ -1,5 +1,52 @@
 # Coresome.ai Phase 1 Architecture
 
+## Phase 3B Coresome Apps update
+
+Coresome Apps extends the existing commercial platform without adding a
+second scheduler or infrastructure provider. An application catalog entry is
+still a commercial template backed by an exact per-host qualification record,
+signed private-registry image, scheduler reservation and immutable pricing
+snapshot.
+
+The customer-facing application-first wizard chooses an application, model or
+workflow, compatible GPU configuration, encrypted SSD capacity and exact
+simulated quote before submitting the same `POST /api/v1/instances` contract
+used by the GPU-first wizard. Recommendations come from live qualified
+capacity in the scheduler snapshot. The advanced GPU-first workflow remains
+available.
+
+Guided applications run loopback-only services inside the existing hardened
+workload container:
+
+- ComfyUI listens on `127.0.0.1:8188`; the image and video templates mount
+  different allowlisted model profiles and expose only reviewed workflows;
+- Ollama listens on `127.0.0.1:11434`; the guided catalog permits only the
+  qualified Qwen 2.5 0.5B model while the isolated terminal can still use the
+  normal Ollama CLI;
+- a fixed loopback application API on `127.0.0.1:8899` controls allowlisted
+  model downloads, bounded uploads, workflow submission, output serving and
+  inference. It does not accept arbitrary URLs, host paths or shell commands;
+- the existing `application_bridge.py` forced-command bridge reaches only that
+  fixed loopback API. The gateway reuses the isolated Jupyter hostname and
+  path-scoped cookies for application workspaces and never exposes a rig port.
+
+The existing supervisor starts the application process and loopback API under
+the same container restrictions. The host agent does not mark a deployment
+`READY` until the application-level upstream health check passes. Opening or
+reconnecting the browser application only creates/reuses a workspace grant;
+it never creates another reservation, storage claim or price record.
+
+Models and generated files remain under the encrypted per-instance
+`/workspace` quota. Nothing is copied to the VPS or shared between customers.
+Application images use the existing signed-digest, signed SPDX SBOM and
+vulnerability-policy publication path. The physical fleet model remains two
+Romanian locations with four individual hosts; the application feature does
+not add third-party providers, commissions, NAS, persistent shared storage or
+real payments.
+
+Implementation, compatibility matrices, measured benchmarks and deployment
+evidence are recorded in [`PHASE_3B_REPORT.md`](PHASE_3B_REPORT.md).
+
 ## Phase 2C.1 public website update
 
 The owner-authorized public entry point is

@@ -5,6 +5,25 @@ available at `https://31.97.46.227:8443`; no Tailscale, VPN or client software
 is required. Public registration, real payments and hostile-multi-tenant
 workloads remain disabled.
 
+## Start from an application
+
+Open **Apps** or the homepage section **Your favorite AI tools. Ready to run.**
+to see the currently qualified application catalog. Choose an application,
+then use the application-first wizard:
+
+1. accept or choose one of the live qualified GPU recommendations;
+2. review the model or workflow;
+3. choose the total encrypted local SSD (the package includes 20 GiB per
+   GPU);
+4. review the exact simulated price and deploy.
+
+Browser-only access needs no personal SSH key. When the application health
+check passes, the instance page shows a template-specific action such as
+**Open ComfyUI**, **Open Ollama**, or **Open JupyterLab**. Models downloaded
+after `READY` stay in that instance's encrypted workspace and count against
+its SSD quota. Opening or reconnecting the app does not create another GPU
+reservation.
+
 ## 1. Launch an instance
 
 1. Open `https://31.97.46.227:8443` and sign in with your approved account.

@@ -1,0 +1,863 @@
+{
+  "schema_version": 1,
+  "phase": "3B",
+  "verified_at_utc": "2026-12-19T13:26:10Z",
+  "scope_note": "Sanitized live evidence. Test account identifiers, session tokens, grants, deployment IDs and infrastructure endpoints are intentionally omitted.",
+  "qualification": {
+    "application_profiles": {
+      "comfyui-image": {
+        "runs": [
+          {
+            "scope": "4080",
+            "scope_label": "RTX 4080 · Rig 1",
+            "gpu_model": "NVIDIA GeForce RTX 4080",
+            "gpu_count": 1,
+            "vcpus": 8,
+            "memory_gib": 16,
+            "included_storage_gib": 20,
+            "additional_storage_gib": 0,
+            "total_storage_gib": 20,
+            "hourly_price_usd": 0.18,
+            "model_storage_bytes": 4265146304,
+            "model_download_seconds": 275.7,
+            "generation_seconds": 6.4,
+            "gpu_process_count": 1,
+            "gpu_process_vram_mib": 352,
+            "pricing_matches_quote": true,
+            "terminated": true,
+            "access_revoked_after_termination": true,
+            "remaining_containers": 0,
+            "workspace_persisted_across_stop_start": true,
+            "text_to_image": {
+              "width": 256,
+              "height": 256,
+              "bytes": 111419,
+              "sha256": "2e314acd93c4b3db15729c303335362428fc4e6c6ac624425913cc5fa4483d94"
+            },
+            "image_to_image": {
+              "bytes": 336451,
+              "sha256": "8655ba4013d2014851241e054774f8c6e9c721ed3baaff4860f3b2dd516c53ad",
+              "width": 512,
+              "height": 512
+            },
+            "upscale": {
+              "bytes": 338765,
+              "sha256": "45ff91c59a698031f497d500e20f1369e0d623fbe373d0c8ff93050c3c925fe6",
+              "width": 512,
+              "height": 512
+            }
+          },
+          {
+            "scope": "4080-super",
+            "scope_label": "RTX 4080 SUPER · Rig 1",
+            "gpu_model": "NVIDIA GeForce RTX 4080 SUPER",
+            "gpu_count": 1,
+            "vcpus": 8,
+            "memory_gib": 16,
+            "included_storage_gib": 20,
+            "additional_storage_gib": 0,
+            "total_storage_gib": 20,
+            "hourly_price_usd": 0.2,
+            "model_storage_bytes": 4265146304,
+            "model_download_seconds": 62,
+            "generation_seconds": 6.4,
+            "gpu_process_count": 1,
+            "gpu_process_vram_mib": 366,
+            "pricing_matches_quote": true,
+            "terminated": true,
+            "access_revoked_after_termination": true,
+            "remaining_containers": 0,
+            "text_to_image": {
+              "width": 256,
+              "height": 256,
+              "bytes": 64319,
+              "sha256": "0b6a6307ed479a46e57d68440160100eefdf820918793dc8c8416d41a4198e34"
+            },
+            "image_to_image": {
+              "bytes": 227009,
+              "sha256": "6443b2ac82070a0897c9a46b2124dd5b6f4e53a7cdb825335de9b99397fb6696",
+              "width": 512,
+              "height": 512
+            },
+            "upscale": {
+              "bytes": 159977,
+              "sha256": "1f115b674befa2336fab4b8b4ca75fa5f7ac8309d394fcff68af6bb378a9e5a5",
+              "width": 512,
+              "height": 512
+            }
+          },
+          {
+            "scope": "4090",
+            "scope_label": "RTX 4090 · Rig 2",
+            "gpu_model": "NVIDIA GeForce RTX 4090",
+            "gpu_count": 1,
+            "vcpus": 8,
+            "memory_gib": 24,
+            "included_storage_gib": 20,
+            "additional_storage_gib": 0,
+            "total_storage_gib": 20,
+            "hourly_price_usd": 0.35,
+            "model_storage_bytes": 4265146304,
+            "model_download_seconds": 57,
+            "generation_seconds": 9.8,
+            "gpu_process_count": 1,
+            "gpu_process_vram_mib": 526,
+            "pricing_matches_quote": true,
+            "terminated": true,
+            "access_revoked_after_termination": true,
+            "remaining_containers": 0,
+            "text_to_image": {
+              "width": 256,
+              "height": 256,
+              "bytes": 71064,
+              "sha256": "28cd38a75c873ef845a41a725071a3f51aa45c9301828cd7164c7c052410f576"
+            },
+            "image_to_image": {
+              "bytes": 246907,
+              "sha256": "24fdca757e3231516eb22b48a47dbe25f36fdefa9ed20d3f54a115f360e17ec2",
+              "width": 512,
+              "height": 512
+            },
+            "upscale": {
+              "bytes": 189769,
+              "sha256": "a7efa0524e4dc1a8fe899c7e5552064b5d4f9b95dfb61cd0b89d3195af813158",
+              "width": 512,
+              "height": 512
+            }
+          },
+          {
+            "scope": "5080-rig3",
+            "scope_label": "RTX 5080 · Rig 3",
+            "gpu_model": "NVIDIA GeForce RTX 5080",
+            "gpu_count": 1,
+            "vcpus": 8,
+            "memory_gib": 16,
+            "included_storage_gib": 20,
+            "additional_storage_gib": 0,
+            "total_storage_gib": 20,
+            "hourly_price_usd": 0.27,
+            "model_storage_bytes": 4265146304,
+            "model_download_seconds": 92.2,
+            "generation_seconds": 9.5,
+            "gpu_process_count": 1,
+            "gpu_process_vram_mib": 426,
+            "pricing_matches_quote": true,
+            "terminated": true,
+            "access_revoked_after_termination": true,
+            "remaining_containers": 0,
+            "text_to_image": {
+              "width": 256,
+              "height": 256,
+              "bytes": 86559,
+              "sha256": "47f792b87f127a0c991d39a644fde32d6bf77436984e1db7a31dd3140b7f0261"
+            },
+            "image_to_image": {
+              "bytes": 291834,
+              "sha256": "377675acea472b59bc00b0d617410d5787952cfa8f02ed049ce987768e238d60",
+              "width": 512,
+              "height": 512
+            },
+            "upscale": {
+              "bytes": 257304,
+              "sha256": "ca138f374fe5314eadc2e38a7ef8592ba5f10465c933306ea6f3039f9d846100",
+              "width": 512,
+              "height": 512
+            }
+          },
+          {
+            "scope": "5080-rig4",
+            "scope_label": "RTX 5080 · Rig 4",
+            "gpu_model": "NVIDIA GeForce RTX 5080",
+            "gpu_count": 1,
+            "vcpus": 8,
+            "memory_gib": 16,
+            "included_storage_gib": 20,
+            "additional_storage_gib": 0,
+            "total_storage_gib": 20,
+            "hourly_price_usd": 0.27,
+            "model_storage_bytes": 4265146304,
+            "model_download_seconds": 43.9,
+            "generation_seconds": 8.5,
+            "gpu_process_count": 1,
+            "gpu_process_vram_mib": 434,
+            "pricing_matches_quote": true,
+            "terminated": true,
+            "access_revoked_after_termination": true,
+            "remaining_containers": 0,
+            "text_to_image": {
+              "width": 256,
+              "height": 256,
+              "bytes": 90934,
+              "sha256": "f952afcec9da70959f53ed1e685b20becec05498aa0e4665cf817cded82f0da7"
+            },
+            "image_to_image": {
+              "bytes": 306740,
+              "sha256": "9ee6ee44db8da8134275bbdb32ee2c6b2b565f6ab9e7c530c5984a9ef012a7b2",
+              "width": 512,
+              "height": 512
+            },
+            "upscale": {
+              "bytes": 270565,
+              "sha256": "29b0f088d38c3754a13cea461955a2783b4b438e5f0461e4de1b13a0f725593a",
+              "width": 512,
+              "height": 512
+            }
+          }
+        ],
+        "qualified_scope_count": 5
+      },
+      "comfyui-video": {
+        "runs": [
+          {
+            "scope": "4080",
+            "scope_label": "RTX 4080 · Rig 1",
+            "gpu_model": "NVIDIA GeForce RTX 4080",
+            "gpu_count": 1,
+            "vcpus": 8,
+            "memory_gib": 16,
+            "included_storage_gib": 20,
+            "additional_storage_gib": 0,
+            "total_storage_gib": 20,
+            "hourly_price_usd": 0.18,
+            "model_storage_bytes": 9828025775,
+            "model_download_seconds": 192.8,
+            "generation_seconds": 13.4,
+            "gpu_process_count": 1,
+            "gpu_process_vram_mib": 9764,
+            "pricing_matches_quote": true,
+            "terminated": true,
+            "access_revoked_after_termination": true,
+            "remaining_containers": 0,
+            "output": {
+              "kind": "video",
+              "filename": "4080-video-video.webm",
+              "sha256": "8abb1028fc22a61ed1e318feb0631a5474afc49fd410cd365ff05e5a98a490bf",
+              "bytes": 34028,
+              "ebml": true
+            }
+          },
+          {
+            "scope": "4080-super",
+            "scope_label": "RTX 4080 SUPER · Rig 1",
+            "gpu_model": "NVIDIA GeForce RTX 4080 SUPER",
+            "gpu_count": 1,
+            "vcpus": 8,
+            "memory_gib": 16,
+            "included_storage_gib": 20,
+            "additional_storage_gib": 0,
+            "total_storage_gib": 20,
+            "hourly_price_usd": 0.2,
+            "model_storage_bytes": 9828025775,
+            "model_download_seconds": 134.4,
+            "generation_seconds": 13.4,
+            "gpu_process_count": 1,
+            "gpu_process_vram_mib": 9778,
+            "pricing_matches_quote": true,
+            "terminated": true,
+            "access_revoked_after_termination": true,
+            "remaining_containers": 0,
+            "output": {
+              "kind": "video",
+              "filename": "4080-super-video-video.webm",
+              "sha256": "a2c2b103338e8ed3c5c2c8f8fab9deeae8a66497cad0b934b9924a2f06c16d7d",
+              "bytes": 12646,
+              "ebml": true
+            }
+          },
+          {
+            "scope": "4090",
+            "scope_label": "RTX 4090 · Rig 2",
+            "gpu_model": "NVIDIA GeForce RTX 4090",
+            "gpu_count": 1,
+            "vcpus": 8,
+            "memory_gib": 24,
+            "included_storage_gib": 20,
+            "additional_storage_gib": 20,
+            "total_storage_gib": 40,
+            "hourly_price_usd": 0.35083333,
+            "model_storage_bytes": 9828025775,
+            "model_download_seconds": 105.3,
+            "generation_seconds": 12.9,
+            "gpu_process_count": 1,
+            "gpu_process_vram_mib": 9938,
+            "pricing_matches_quote": true,
+            "terminated": true,
+            "access_revoked_after_termination": true,
+            "remaining_containers": 0,
+            "output": {
+              "kind": "video",
+              "filename": "4090-video-video.webm",
+              "sha256": "57ddd5f9435a6c908cf402f334cf8fb7fc1225bedff9593e6e347b5f1ce5fe3c",
+              "bytes": 31534,
+              "ebml": true
+            }
+          },
+          {
+            "scope": "5080-rig3",
+            "scope_label": "RTX 5080 · Rig 3",
+            "gpu_model": "NVIDIA GeForce RTX 5080",
+            "gpu_count": 1,
+            "vcpus": 8,
+            "memory_gib": 16,
+            "included_storage_gib": 20,
+            "additional_storage_gib": 0,
+            "total_storage_gib": 20,
+            "hourly_price_usd": 0.27,
+            "model_storage_bytes": 9828025775,
+            "model_download_seconds": 218.4,
+            "generation_seconds": 19.4,
+            "gpu_process_count": 1,
+            "gpu_process_vram_mib": 9868,
+            "pricing_matches_quote": true,
+            "terminated": true,
+            "access_revoked_after_termination": true,
+            "remaining_containers": 0,
+            "output": {
+              "kind": "video",
+              "filename": "5080-rig3-video-video.webm",
+              "sha256": "aaa33a1e6b76ae76b0f2a346d5c1940b49314fd5a2c5db07b8f631b5463a8748",
+              "bytes": 13714,
+              "ebml": true
+            }
+          },
+          {
+            "scope": "5080-rig4",
+            "scope_label": "RTX 5080 · Rig 4",
+            "gpu_model": "NVIDIA GeForce RTX 5080",
+            "gpu_count": 1,
+            "vcpus": 8,
+            "memory_gib": 16,
+            "included_storage_gib": 20,
+            "additional_storage_gib": 0,
+            "total_storage_gib": 20,
+            "hourly_price_usd": 0.27,
+            "model_storage_bytes": 9828025775,
+            "model_download_seconds": 109.3,
+            "generation_seconds": 18.4,
+            "gpu_process_count": 1,
+            "gpu_process_vram_mib": 9876,
+            "pricing_matches_quote": true,
+            "terminated": true,
+            "access_revoked_after_termination": true,
+            "remaining_containers": 0,
+            "output": {
+              "kind": "video",
+              "filename": "5080-rig4-video-video.webm",
+              "sha256": "75c2f61d86d13036310c60ff5533b550f22b8c921360ac7a9d1a2b5c0eea358c",
+              "bytes": 8630,
+              "ebml": true
+            }
+          }
+        ],
+        "qualified_scope_count": 5
+      },
+      "ollama": {
+        "runs": [
+          {
+            "scope": "4080",
+            "scope_label": "RTX 4080 · Rig 1",
+            "gpu_model": "NVIDIA GeForce RTX 4080",
+            "gpu_count": 1,
+            "vcpus": 8,
+            "memory_gib": 16,
+            "included_storage_gib": 20,
+            "additional_storage_gib": 0,
+            "total_storage_gib": 20,
+            "hourly_price_usd": 0.18,
+            "model_storage_bytes": 397827427,
+            "model_download_seconds": 10.7,
+            "generation_seconds": 96.9,
+            "gpu_process_count": 1,
+            "gpu_process_vram_mib": 730,
+            "pricing_matches_quote": true,
+            "terminated": true,
+            "access_revoked_after_termination": true,
+            "remaining_containers": 0,
+            "ollama_gpu_only": true,
+            "output_tokens": 38,
+            "tokens_per_second": 4.14,
+            "model_load_seconds": 39.299
+          },
+          {
+            "scope": "4080-super",
+            "scope_label": "RTX 4080 SUPER · Rig 1",
+            "gpu_model": "NVIDIA GeForce RTX 4080 SUPER",
+            "gpu_count": 1,
+            "vcpus": 8,
+            "memory_gib": 16,
+            "included_storage_gib": 20,
+            "additional_storage_gib": 0,
+            "total_storage_gib": 20,
+            "hourly_price_usd": 0.2,
+            "model_storage_bytes": 397827427,
+            "model_download_seconds": 10.7,
+            "generation_seconds": 96.4,
+            "gpu_process_count": 1,
+            "gpu_process_vram_mib": 744,
+            "pricing_matches_quote": true,
+            "terminated": true,
+            "access_revoked_after_termination": true,
+            "remaining_containers": 0,
+            "ollama_gpu_only": true,
+            "output_tokens": 64,
+            "tokens_per_second": 7.0,
+            "model_load_seconds": 39.344
+          },
+          {
+            "scope": "4090",
+            "scope_label": "RTX 4090 · Rig 2",
+            "gpu_model": "NVIDIA GeForce RTX 4090",
+            "gpu_count": 1,
+            "vcpus": 8,
+            "memory_gib": 24,
+            "included_storage_gib": 20,
+            "additional_storage_gib": 0,
+            "total_storage_gib": 20,
+            "hourly_price_usd": 0.35,
+            "model_storage_bytes": 397827427,
+            "model_download_seconds": 8.7,
+            "generation_seconds": 102.4,
+            "gpu_process_count": 1,
+            "gpu_process_vram_mib": 1326,
+            "pricing_matches_quote": true,
+            "terminated": true,
+            "access_revoked_after_termination": true,
+            "remaining_containers": 0,
+            "ollama_gpu_only": true,
+            "output_tokens": 42,
+            "tokens_per_second": 4.55,
+            "model_load_seconds": 42.894
+          },
+          {
+            "scope": "5080-rig3",
+            "scope_label": "RTX 5080 · Rig 3",
+            "gpu_model": "NVIDIA GeForce RTX 5080",
+            "gpu_count": 1,
+            "vcpus": 8,
+            "memory_gib": 16,
+            "included_storage_gib": 20,
+            "additional_storage_gib": 0,
+            "total_storage_gib": 20,
+            "hourly_price_usd": 0.27,
+            "model_storage_bytes": 397827427,
+            "model_download_seconds": 8.7,
+            "generation_seconds": 117,
+            "gpu_process_count": 1,
+            "gpu_process_vram_mib": 756,
+            "pricing_matches_quote": true,
+            "terminated": true,
+            "access_revoked_after_termination": true,
+            "remaining_containers": 0,
+            "ollama_gpu_only": true,
+            "output_tokens": 35,
+            "tokens_per_second": 3.98,
+            "model_load_seconds": 45.186
+          },
+          {
+            "scope": "5080-rig4",
+            "scope_label": "RTX 5080 · Rig 4",
+            "gpu_model": "NVIDIA GeForce RTX 5080",
+            "gpu_count": 1,
+            "vcpus": 8,
+            "memory_gib": 16,
+            "included_storage_gib": 20,
+            "additional_storage_gib": 0,
+            "total_storage_gib": 20,
+            "hourly_price_usd": 0.27,
+            "model_storage_bytes": 397827427,
+            "model_download_seconds": 8.7,
+            "generation_seconds": 116.5,
+            "gpu_process_count": 1,
+            "gpu_process_vram_mib": 758,
+            "pricing_matches_quote": true,
+            "terminated": true,
+            "access_revoked_after_termination": true,
+            "remaining_containers": 0,
+            "ollama_gpu_only": true,
+            "output_tokens": 78,
+            "tokens_per_second": 8.78,
+            "model_load_seconds": 44.993
+          }
+        ],
+        "qualified_scope_count": 5
+      }
+    },
+    "total_application_runs": 15,
+    "gpu_scopes": [
+      "RTX 4080",
+      "RTX 4080 SUPER",
+      "RTX 4090",
+      "RTX 5080 Rig 3",
+      "RTX 5080 Rig 4"
+    ],
+    "test_parameters": {
+      "image": "Stable Diffusion 1.5, 4 steps, 256x256 text-to-image, 512x512 image-to-image, Lanczos upscale",
+      "video": "Wan 2.1 T2V 1.3B, 320x256, 9 frames, 4 steps, WebM",
+      "ollama": "qwen2.5:0.5b, one guided inference and ollama ps evidence"
+    }
+  },
+  "production_acceptance": {
+    "comfyui_image": {
+      "scope": "4090",
+      "scope_label": "RTX 4090 · Rig 2",
+      "gpu_model": "NVIDIA GeForce RTX 4090",
+      "gpu_count": 1,
+      "vcpus": 8,
+      "memory_gib": 24,
+      "included_storage_gib": 20,
+      "additional_storage_gib": 0,
+      "total_storage_gib": 20,
+      "hourly_price_usd": 0.35,
+      "model_storage_bytes": 4265146304,
+      "model_download_seconds": 55.5,
+      "generation_seconds": 8.7,
+      "gpu_process_count": 1,
+      "gpu_process_vram_mib": 526,
+      "pricing_matches_quote": true,
+      "terminated": true,
+      "access_revoked_after_termination": true,
+      "remaining_containers": 0,
+      "quote": {
+        "per_minute_usd": 0.00583333,
+        "per_hour_usd": 0.35,
+        "per_24h_usd": 8.4,
+        "per_30d_720h_usd": 252,
+        "gpu_hour_usd": 0.35,
+        "additional_storage_gib_month_usd": 0.03
+      },
+      "outputs": [
+        {
+          "kind": "image",
+          "filename": "4090-image-text-to-image.png",
+          "bytes": 107588,
+          "sha256": "9734faf591805e652f0607751283a4c512831346b7a57abb48e0bab8ba934e62",
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "image_to_image": {
+        "bytes": 350311,
+        "sha256": "ed218ac183ebe637d618d2f8c49957f2f15804e2a88fc43e3a029186415f4426",
+        "width": 512,
+        "height": 512
+      },
+      "upscale": {
+        "bytes": 326389,
+        "sha256": "eafee9bd9be48a718fa563deac08c157a36b4233d10c51fd52c40fa344e25cab",
+        "width": 512,
+        "height": 512
+      },
+      "file_ux": {
+        "storage_before": "4.0 GB used of 19.5 GB · 15.5 GB available",
+        "standard_picker": true,
+        "multiple_simultaneous": true,
+        "progress_and_speed_visible": true,
+        "interrupted_upload_resumed": true,
+        "cancel": true,
+        "retry": true,
+        "storage_after_uploads": "4.0 GB used of 19.5 GB · 15.5 GB available",
+        "use_in_workflow": true,
+        "cleanup_of_uploaded_test_files": true,
+        "image_thumbnail": true,
+        "one_click_download": {
+          "filename": "coresome-upscale_00001_.png",
+          "bytes": 326389,
+          "sha256": "eafee9bd9be48a718fa563deac08c157a36b4233d10c51fd52c40fa344e25cab"
+        },
+        "zip_download": {
+          "selected": [
+            "coresome-upscale_00001_.png",
+            "coresome-image_00002_.png"
+          ],
+          "entries": [
+            "coresome-image_00002_.png",
+            "coresome-upscale_00001_.png"
+          ],
+          "bytes": 677010,
+          "sha256": "f87d7114854b7fcb4c3cb9795f89d4605d74a440177560836dba3c2ab58aeb26"
+        },
+        "file_manager_integration": true
+      },
+      "file_ux_all_required_checks_passed": true,
+      "one_click_download_checksum_matches_generated_output": true
+    },
+    "comfyui_video": {
+      "scope": "4090",
+      "scope_label": "RTX 4090 · Rig 2",
+      "gpu_model": "NVIDIA GeForce RTX 4090",
+      "gpu_count": 1,
+      "vcpus": 8,
+      "memory_gib": 24,
+      "included_storage_gib": 20,
+      "additional_storage_gib": 20,
+      "total_storage_gib": 40,
+      "hourly_price_usd": 0.35083333,
+      "model_storage_bytes": 9828025775,
+      "model_download_seconds": 118.4,
+      "generation_seconds": 11.9,
+      "gpu_process_count": 1,
+      "gpu_process_vram_mib": 9938,
+      "pricing_matches_quote": true,
+      "terminated": true,
+      "access_revoked_after_termination": true,
+      "remaining_containers": 0,
+      "quote": {
+        "per_minute_usd": 0.00584722,
+        "per_hour_usd": 0.35083333,
+        "per_24h_usd": 8.42,
+        "per_30d_720h_usd": 252.6,
+        "gpu_hour_usd": 0.35,
+        "additional_storage_gib_month_usd": 0.03
+      },
+      "outputs": [
+        {
+          "kind": "video",
+          "filename": "4090-video-video.webm",
+          "sha256": "6dcdaa43cce03832a8adc8593bf5d920a2f07ddfcc1e025440ac940b9a48daa1",
+          "bytes": 27570,
+          "ebml": true
+        }
+      ],
+      "image_to_image": null,
+      "upscale": null,
+      "file_ux": {
+        "storage_before": "9.2 GB used of 39.1 GB · 29.9 GB available",
+        "standard_picker": true,
+        "multiple_simultaneous": true,
+        "progress_and_speed_visible": true,
+        "interrupted_upload_resumed": true,
+        "cancel": true,
+        "retry": true,
+        "storage_after_uploads": "9.2 GB used of 39.1 GB · 29.9 GB available",
+        "cleanup_of_uploaded_test_files": true,
+        "video_preview": true,
+        "one_click_download": {
+          "filename": "coresome-video_00001_.webm",
+          "bytes": 27570,
+          "sha256": "6dcdaa43cce03832a8adc8593bf5d920a2f07ddfcc1e025440ac940b9a48daa1"
+        },
+        "zip_download": {
+          "selected": [
+            "coresome-video_00001_.webm"
+          ],
+          "entries": [
+            "coresome-video_00001_.webm"
+          ],
+          "bytes": 27736,
+          "sha256": "77b40a3d4fe3f0aa97e41d72ef430321da4369d678b92b369bcfbb47cdd4bc94"
+        },
+        "file_manager_integration": true
+      },
+      "file_ux_all_required_checks_passed": true,
+      "one_click_download_checksum_matches_generated_output": true
+    },
+    "public_https_verified": true
+  },
+  "creative_file_transfer": {
+    "browser_upload": {
+      "standard_file_picker": true,
+      "drag_and_drop": true,
+      "simultaneous_uploads_per_browser": 3,
+      "max_chunk_bytes": 4194304,
+      "streamed_bounded_chunks": true,
+      "progress_and_measured_speed": true,
+      "cancel_retry_and_confirmed_offset_resume": true,
+      "quota_and_available_capacity_displayed": true,
+      "tested_with_image_and_video_outputs": true
+    },
+    "browser_download": {
+      "image_thumbnails": true,
+      "native_video_previews": true,
+      "one_click_streamed_download": true,
+      "select_multiple_zip_download": true,
+      "server_streamed_zip_without_full_memory_buffer": true,
+      "zip_tokens_session_bound_single_use_two_minute_ttl": true,
+      "checksum_and_crc_validation_passed": true,
+      "file_manager_integration_passed": true,
+      "generated_files_under_encrypted_workspace": true
+    }
+  },
+  "existing_template_regression": [
+    {
+      "template": "ubuntu-cuda",
+      "ready": true,
+      "probe": "Python 3.12.3",
+      "gpu": "NVIDIA GeForce RTX 4090",
+      "terminated": true
+    },
+    {
+      "template": "pytorch-cuda",
+      "ready": true,
+      "probe": "2.10.0+cu128 12.8 1",
+      "gpu": "NVIDIA GeForce RTX 4090",
+      "terminated": true
+    },
+    {
+      "template": "jupyterlab",
+      "ready": true,
+      "probe": "63 /usr/bin/python3 /usr/local/bin/jupyter-lab --no-browser --allow-root --config=/run/coresome/jupyter_server_config.py",
+      "gpu": "NVIDIA GeForce RTX 4090",
+      "terminated": true
+    },
+    {
+      "template": "vllm-cuda",
+      "ready": true,
+      "probe": "0.33.0",
+      "gpu": "NVIDIA GeForce RTX 4090",
+      "terminated": true
+    }
+  ],
+  "concurrency_and_isolation": {
+    "concurrent_requests_statuses": {
+      "a": 409,
+      "b": 202
+    },
+    "losing_request_status": 409,
+    "duplicate_idempotency_returned_same_deployment": true,
+    "final_status": "TERMINATED",
+    "concurrent_image_cross_account_denied": true,
+    "concurrent_ollama_cross_account_denied": true,
+    "both_terminated": true,
+    "both_left_zero_containers": true
+  },
+  "post_test_fleet": {
+    "verified_at_utc": "2026-12-19T13:26:10Z",
+    "releases": {
+      "control_plane": "phase3b-20af297",
+      "commercial": "phase3b-e02bd5b",
+      "gateway": "phase3b-cbafd68"
+    },
+    "services_active": [
+      "coresome-control-plane.service",
+      "coresome-commercial.service",
+      "coresome-gateway.service"
+    ],
+    "agents": {
+      "online": 4,
+      "version": "0.2.23"
+    },
+    "gpus": {
+      "total": 20,
+      "mining": 20,
+      "commercially_qualified_mining": 19,
+      "hardware_unqualified_but_mining": 1,
+      "power_limit_w": 320
+    },
+    "mining_containers_running": 20,
+    "customer_containers_running": 0,
+    "gpu_claims": 0,
+    "allocation_ports": 0,
+    "active_allocations": 0,
+    "active_deployments": 0,
+    "active_workspace_sessions": 0,
+    "active_browser_sessions": 0,
+    "database_integrity": {
+      "control": "ok",
+      "commercial": "ok",
+      "gateway": "ok"
+    },
+    "migrations": {
+      "control": [
+        "001_initial",
+        "002_storage_and_topology",
+        "003_materialized_storage_accounting",
+        "004_concurrency_and_reconciliation",
+        "005_request_replay_and_cert_rotation",
+        "006_gpu_telemetry",
+        "007_standard_package_policy",
+        "008_template_qualification_contract",
+        "009_ssh_host_identity",
+        "010_telemetry_diagnostics",
+        "011_workspace_access",
+        "012_workspace_application_access"
+      ],
+      "commercial": [
+        "001_commercial_platform",
+        "002_standard_package_pricing",
+        "003_template_qualification",
+        "004_signed_image_admissions",
+        "005_qualification_topology_limits",
+        "006_phase2b2_signed_catalog",
+        "007_phase2c_browser_workspace",
+        "008_support_tickets",
+        "009_infrastructure_locations",
+        "010_phase3b_app_workspace",
+        "011_phase3b_retire_legacy_comfyui",
+        "012_phase3b_qualified_catalog"
+      ],
+      "gateway": [
+        "001_gateway",
+        "002_application_workspace"
+      ]
+    },
+    "production_safety": {
+      "zle_prod_container_ids_unchanged": [
+        "27f3c9f251b1 zle-prod-app-1",
+        "66e392389e1f zle-prod-caddy-1",
+        "d9ae6154d8f2 zle-prod-postgres-1"
+      ],
+      "zecelaexamene_ro_http_status": 200,
+      "staging_processes_running": 0
+    }
+  },
+  "public_edge": {
+    "deployable_apps": 7,
+    "app_ids": [
+      "comfyui-image",
+      "comfyui-video",
+      "ollama",
+      "jupyterlab",
+      "pytorch-cuda",
+      "ubuntu-cuda",
+      "vllm-cuda"
+    ],
+    "gpu_offers": 5,
+    "advertised_available_gpu_count": 17,
+    "locations": [
+      "Bistrița, Romania",
+      "Năsăud, Romania"
+    ],
+    "tls": {
+      "verification_result": 0,
+      "subject_alt_name": "IP Address:31.97.46.227",
+      "issuer": "Let's Encrypt YE1",
+      "not_after_utc": "Dec 25 10:30:44 2026 GMT",
+      "renewal_monitor_last_result": "success",
+      "ordinary_external_connection_verified": true
+    },
+    "workspace_file_manager_asset": {
+      "http_status": 200,
+      "content_type": "image/webp",
+      "bytes": 33932
+    },
+    "zecelaexamene_ro_http_status": 200
+  },
+  "automated_verification": {
+    "backend_tests_passed": 149,
+    "frontend_strict_typescript_build": "passed",
+    "frontend_commercial_and_workspace_bundles": "passed",
+    "phase3a_ui_routes": 9,
+    "phase3a_ui_widths": 3,
+    "phase3a_ui_themes": 2,
+    "phase3a_ui_result": "passed"
+  },
+  "documented_blockers": {
+    "open_webui": "Disabled: upstream requires a dedicated root hostname with no base-path mode, which is outside the approved workspace origin/cookie boundary.",
+    "additional_candidates_disabled": [
+      "TensorFlow",
+      "Whisper",
+      "code-server",
+      "Kohya_ss",
+      "LLaMA-Factory"
+    ],
+    "comfyui_license_review": "ComfyUI source is GPL-3.0. External commercial distribution obligations require legal review before public launch.",
+    "existing_launch_blockers_remain": [
+      "shared-kernel/NVIDIA trust boundary",
+      "GPU sanitization",
+      "independent security review",
+      "PostgreSQL/HA",
+      "real payments",
+      "unrestricted public onboarding"
+    ]
+  }
+}

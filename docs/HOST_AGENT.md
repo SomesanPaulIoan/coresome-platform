@@ -2,7 +2,7 @@
 
 ## Phase 2A protocol and egress
 
-The Phase 2B.2 source agent is version `0.2.14`. The Phase 2A protocol
+The Phase 3B source agent is version `0.2.23`. The Phase 2A protocol
 introduced a unique nonce and UTC timestamp on every authenticated POST so the
 controller can reject stale or repeated requests.
 `scripts/phase2a/rotate-agent-certificate.py` rotates the client
@@ -88,6 +88,11 @@ For a provisioned instance the agent:
   allocated count and same-NUMA/shared-topology constraints;
 - sets `USE_HUB_KERNELS=NO` for customer containers so Transformers model
   loading uses the PyTorch implementations in the reviewed image;
+- injects the template-specific application kind and ComfyUI image/video
+  profile, copies the fixed `application_bridge.py` into the read-only runtime
+  mount, and starts the app process plus its loopback-only application API;
+- waits for application-level upstream health before returning `READY`, while
+  retaining the same GPU, storage and port fence rules;
 - returns the deployment host key's SHA-256 fingerprint for customer
   verification;
 - appends a temporary ED25519 probe key, authenticates with `ssh -tt`, executes

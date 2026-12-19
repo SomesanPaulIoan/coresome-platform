@@ -113,6 +113,44 @@ makes personal SSH keys optional. Additional SSD and storage lifecycle are
 shown before deployment. Idempotency keys and server-side quote validation are
 unchanged.
 
+## Coresome Apps
+
+The homepage includes a curated application discovery section below live GPU
+availability. It uses the existing visual language, actual qualified catalog
+records and a prominent link to the complete Apps page; it does not invent
+benchmarks, availability, locations or application promises.
+
+The Apps page groups qualified records by use case (Image & Video Generation,
+Language Models, AI Development, and later Training/Fine-Tuning or Audio when
+those records are qualified). Each card displays its source license where
+known, the application summary, the live starting simulated rate and a
+customer-safe disabled reason when no exact host/GPU scope is available.
+
+The application-first wizard keeps the choices short: compatible GPU,
+model/workflow, local SSD and review. It derives the compatible GPU list and
+the authoritative quote from the same backend endpoints as the GPU-first
+wizard, explains why a recommendation was selected, and makes browser-only
+access the default without asking for a personal SSH key. The review step
+shows the exact resource package, storage lifecycle, estimated price and
+browser readiness path before the scheduler accepts a reservation.
+
+After `READY`, the instance page exposes the template-specific action such as
+**Open ComfyUI**, **Open Ollama**, or **Open JupyterLab**. Guided application
+pages use actual byte progress for model downloads, show application health
+from the container, and provide the approved image/video/chat actions without
+requiring SSH. Opening or reconnecting the application does not create a new
+instance or price record.
+
+Creative applications provide **Generate**, **Inputs**, and **Outputs** tabs.
+Inputs accepts drag-and-drop or a normal multi-file picker, uploads up to
+three files at once in bounded chunks, and shows confirmed bytes, speed,
+progress, cancel, retry and resume controls. The same view shows an encrypted
+storage meter and image thumbnails; a selected image can be handed directly to
+ComfyUI. Outputs shows generated image thumbnails and playable video previews
+with one-click direct downloads. Selecting multiple outputs starts a streamed
+ZIP download. The files remain under `/workspace/ComfyUI`, so they are also
+available in the existing File Manager.
+
 ## Billing and SSH keys
 
 Billing clearly distinguishes simulated credit and displays balance, recorded

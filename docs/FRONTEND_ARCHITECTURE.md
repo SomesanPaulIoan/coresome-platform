@@ -218,3 +218,39 @@ commercial API, never from host IDs or client-side mapping.
 live helpers are `test:phase3a-live`, `phase3a-screenshots.mjs`, and
 `phase3a-workspace-evidence.mjs`; credentials are supplied only through
 root-only files outside Git.
+
+## Phase 3B Coresome Apps frontend
+
+`AppsPages.tsx` provides the public/authenticated Apps catalog and the
+application-first deployment wizard. `LandingPage` replaces the old notebook
+configurator with the application discovery section while preserving the
+existing hero, illustration, typography and blue/black/white palette.
+
+The catalog renders real `/api/v1/public/apps` records: category filters,
+availability-aware starting price, model/license badges and a disabled reason
+for anything not deployable. The wizard derives compatible GPU choices from
+the live scheduler-backed catalog, checks exact template compatibility,
+calculates the package and authoritative quote, exposes SSD capacity and shows
+the browser-access path before the single idempotent deploy request. It keeps
+the GPU-first wizard available for advanced customers.
+
+The application workspace itself is served by the gateway (not the React
+bundle) from the isolated workspace origin. `gateway/static/application.html`
+and `application.js` provide the guided model-download, ComfyUI workflow and
+Ollama chat controls; they contain no service credentials and use only the
+fixed loopback API proxy. The instance page selects the context-aware action
+label and readiness copy from backend capability data.
+
+For ComfyUI, the same static client adds Generate, Inputs and Outputs views.
+Inputs uses drag/drop and a standard multi-file input, a three-worker chunked
+upload pool with byte/speed progress, cancel/retry/resume state and the
+workspace quota meter. Outputs provides lazy thumbnails, native video previews,
+direct streamed download links, multi-selection and a server-streamed ZIP
+action. No file operations use browser-side whole-file buffering or arbitrary
+paths.
+
+`web/e2e/phase3b-live.mjs`, `phase3b-screenshots.mjs`, and the
+`scripts/phase3b/start-vps-staging.sh` / `stop-vps-staging.sh` helpers are
+versioned qualification harnesses. They use test accounts, loopback staging
+resources and TLS hostname validation; public tests run against the ordinary
+HTTPS origin.

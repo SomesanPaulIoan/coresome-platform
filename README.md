@@ -165,6 +165,61 @@ disabled. See [`docs/PHASE_2B_REPORT.md`](docs/PHASE_2B_REPORT.md),
 [`docs/PHASE_2B_1_REPORT.md`](docs/PHASE_2B_1_REPORT.md), and
 [`docs/COMMERCIAL_PLATFORM.md`](docs/COMMERCIAL_PLATFORM.md).
 
+## Phase 2C browser workspace
+
+- authenticated Web Terminal, File Manager and isolated JupyterLab access
+  through a separate sandboxed gateway;
+- resumable bounded-chunk uploads, streamed downloads, per-instance quotas,
+  exact ownership checks and immediate lifecycle/session revocation;
+- creator-owned workspace routes with one-time connect codes, path-scoped
+  cookies and no public rig ports.
+
+The browser workspace is available only to approved accounts through the
+reviewed HTTPS gateway. It does not remove the shared-kernel, NVIDIA,
+sanitization, registry or independent-review launch blockers.
+
+## Phase 3A customer workspace
+
+- OpenAI-created brand identity preserved across the public site and a new
+  authenticated application shell with Overview, Instances, GPU Cloud,
+  billing, SSH keys, security, settings and support navigation;
+- explicit Bistrița and Năsăud location model above four separate compute
+  hosts, location-aware GPU Cloud filtering and administrator capacity views;
+- corrected timestamp normalization for security activity, paginated and
+  filtered audit history, and plain-language event labels;
+- authenticated customer/administrator support tickets with owned-instance
+  associations, replies, unread state, filtering, assignment and closure;
+- authoritative pricing, stopped-reservation disclosure, simulated billing
+  clarity and browser-only deployment without a personal SSH key.
+
+See [`docs/PHASE_3A_REPORT.md`](docs/PHASE_3A_REPORT.md),
+[`docs/CUSTOMER_EXPERIENCE.md`](docs/CUSTOMER_EXPERIENCE.md), and
+[`docs/SUPPORT_SYSTEM.md`](docs/SUPPORT_SYSTEM.md).
+
+## Phase 3B Coresome Apps
+
+- curated homepage application discovery and a qualified Apps catalog with an
+  application-first deployment wizard alongside the existing GPU-first flow;
+- signed, digest-pinned ComfyUI Image, ComfyUI Video and Ollama environments
+  running on the existing hardened workload containers and scheduler;
+- application-level readiness checks, loopback-only services and authenticated
+  browser access through the existing workspace gateway;
+- dedicated Inputs and Outputs views with drag-and-drop, standard multi-file
+  upload, three concurrent resumable transfers, measured speed/progress,
+  cancel/retry, quota display, image thumbnails, video previews, one-click
+  streamed downloads and session-bound streamed ZIP archives;
+- generated ComfyUI outputs remain visible in the existing encrypted
+  workspace and File Manager; opening an application never creates another
+  GPU reservation or price record.
+
+Open WebUI and the additional candidate applications remain disabled until
+their origin, security, image and hardware qualification blockers close.
+ComfyUI's GPL-3.0 obligations require legal review before external commercial
+distribution. See [`docs/PHASE_3B_REPORT.md`](docs/PHASE_3B_REPORT.md),
+[`docs/apps/COMFYUI_IMAGE.md`](docs/apps/COMFYUI_IMAGE.md),
+[`docs/apps/COMFYUI_VIDEO.md`](docs/apps/COMFYUI_VIDEO.md), and
+[`docs/apps/OLLAMA.md`](docs/apps/OLLAMA.md).
+
 ## Documentation
 
 - [`AGENTS.md`](AGENTS.md): permanent engineering, safety, GPU, and storage
@@ -207,6 +262,15 @@ disabled. See [`docs/PHASE_2B_REPORT.md`](docs/PHASE_2B_REPORT.md),
 - [`docs/PHASE_2B_1_REPORT.md`](docs/PHASE_2B_1_REPORT.md): SSH root cause and
   profile v3 remediation, standard-package pricing, capacity qualification,
   dialog-focus fix, and Phase 2B.1 live evidence.
+- [`docs/PHASE_3A_REPORT.md`](docs/PHASE_3A_REPORT.md): customer workspace,
+  physical locations, timestamp remediation, billing and support acceptance.
+- [`docs/PHASE_3B_REPORT.md`](docs/PHASE_3B_REPORT.md): qualified Coresome
+  Apps, creative file transfers, compatibility matrix, benchmarks, supply
+  chain and production evidence.
+- [`docs/CUSTOMER_EXPERIENCE.md`](docs/CUSTOMER_EXPERIENCE.md): dashboard,
+  deployment, billing, workspace and application customer flows.
+- [`docs/SUPPORT_SYSTEM.md`](docs/SUPPORT_SYSTEM.md): ticket lifecycle,
+  authorization, unread state and administration.
 - [`docs/SECURITY.md`](docs/SECURITY.md): current trust boundary and public
   launch requirements.
 - [`docs/API.md`](docs/API.md): internal agent/admin API and CLI.

@@ -396,3 +396,45 @@ API timestamps are normalized before display: SQLite Unix seconds, legacy Unix
 milliseconds, ISO strings with offsets, null, and invalid values are handled
 explicitly in UTC. This fixes historical security events that had rendered as
 January 1970.
+
+## Phase 3B application workspace security
+
+Coresome Apps does not expose ComfyUI, Ollama, Open WebUI or another
+application listener on a rig interface. The only browser route is the
+existing authenticated gateway origin and deployment path. The commercial
+service validates account ownership, `READY` state, template capability and a
+server-derived application kind before issuing a one-time grant; the gateway
+rechecks authorization during HTTP streaming and WebSockets.
+
+The application bridge strips gateway cookies, authorization headers,
+referers and internal headers and connects only to the fixed loopback API on
+`127.0.0.1:8899`. That API accepts only reviewed model IDs, bounded prompts,
+image uploads, dimensions, steps and output paths. It never accepts a remote
+URL, host path, command or arbitrary proxy destination. ComfyUI starts with
+all third-party custom, partner and external API nodes disabled. Ollama binds
+to container loopback and is reached through the fixed API or the same
+isolated workspace. Neither service weakens the existing container profile,
+capabilities, seccomp/AppArmor settings, read-only root, namespace policy,
+egress restrictions or mining isolation.
+
+Model artifacts are pinned by repository revision, exact byte length and
+SHA-256 in the image-side application server. Interrupted downloads resume
+only when the server confirms the exact range; mismatched ranges restart the
+file, and final content is checksum-verified before it enters the model
+directory. Models, inputs, outputs and partial files all remain in `/workspace`
+under the existing filesystem quota. The VPS never stages customer application
+data.
+
+Revoking logout, suspension, Stop, Restart, failed health or termination
+invalidates the deployment-scoped browser session. Opening or reconnecting an
+application does not call the reservation API and creates no additional GPU,
+storage or billing claim.
+
+Creative-app file transfer extends the existing workspace bridge rather than
+inventing a second file service. The gateway permits only
+`/ComfyUI/input` and `/ComfyUI/output` paths, rejects traversal, reserved
+transfer paths and unnormalized names, sanitizes upload filenames, and keeps
+chunk requests bounded. Downloads stream 64 KiB chunks and ZIP archives use
+session-bound, single-use tokens; they never buffer a whole file or archive
+in VPS memory. Cancellation and revocation close the active subprocess and
+both the application and file transport leases.

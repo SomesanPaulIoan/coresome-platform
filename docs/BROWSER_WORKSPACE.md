@@ -110,6 +110,57 @@ browser-tool charge and no real-payment capability. The existing simulated
 billing policy continues to charge the reserved GPU/package and added SSD
 while an instance is stopped.
 
+## Guided Coresome Apps workspaces
+
+Application templates use the same authenticated browser architecture as the
+Terminal, File Manager and JupyterLab. The instance page shows the
+template-specific action (for example **Open ComfyUI** or **Open Ollama**).
+That action requests a one-time `application` grant; it creates only a
+path-scoped browser session and never calls the scheduler.
+
+The application page runs on the isolated workspace origin at
+`/workspace/<path-id>/`. Its fixed client calls a loopback-only application
+API through the gateway. Model cards show actual transferred bytes from the
+container, never synthetic percentages. Browser downloads and uploaded source
+images remain inside the encrypted workspace until the customer explicitly
+downloads them. Stop/Start and Restart preserve installed models and outputs;
+Terminate destroys them with the encrypted volume.
+
+The server performs application-level readiness checks before exposing an
+action. ComfyUI and Ollama remain on container loopback; no application port
+is published through Docker or Tailscale. Third-party ComfyUI plugins and
+external API nodes are disabled, and the guided Ollama endpoint accepts only
+the reviewed model listed in the catalog even if a customer manually pulls a
+different model from the terminal.
+
+Creative applications also expose dedicated **Inputs** and **Outputs** views
+inside the authenticated workspace. Both views use the same hardened
+`workspace_bridge.py` file operations as File Manager:
+
+- drag-and-drop and a standard multi-file picker submit bounded 4 MiB chunks;
+  up to three files upload simultaneously in the browser;
+- each transfer shows confirmed bytes, actual transfer speed, progress,
+  cancel, retry and resume state; retries ask the container for the confirmed
+  offset instead of restarting the whole file;
+- the storage meter reports encrypted workspace capacity, use and free space,
+  while quota enforcement remains in the container filesystem and bridge;
+- Inputs render image thumbnails and can hand a selected image directly to a
+  ComfyUI workflow; Outputs render image thumbnails and playable video
+  previews, with one-click streamed downloads;
+- multiple selected files download as a server-streamed ZIP. The gateway
+  validates each selected path, issues a short-lived single-use token bound to
+  the browser session, and streams bounded chunks without buffering the files
+  in gateway or browser memory;
+- generated files remain under `/workspace/ComfyUI/output`, so the normal
+  File Manager shows the same files under `/workspace`. No files are staged on
+  the control-plane VPS.
+
+Application file routes are allowlisted to `/ComfyUI/input` and
+`/ComfyUI/output`. A separate transport lease is keyed under the application
+session suffix so file operations cannot interrupt application API polling,
+while logout, suspension, Stop, Restart and Termination still revoke and close
+both leases and any active stream.
+
 ## Visual evidence
 
 The repository includes sanitized real-browser captures from the final

@@ -122,6 +122,20 @@ UUIDs are never returned. The landing-page catalog may omit the query;
 deployment selection must include it. A disabled template always carries an
 actionable qualification reason.
 
+Each template entry also reports `browser_mode` (`terminal`, `jupyter`,
+`guided`, or `none`) so the landing page can distinguish GPU-first developer
+stacks from one-click application workspaces.
+
+### `GET /api/v1/public/apps`
+
+Returns the qualified Coresome Apps catalog grouped by application category.
+Each entry includes its display summary and action label, reviewed model or
+workflow metadata and license, live compatible GPU configurations,
+recommendation reason, current simulated starting hourly rate, and a
+customer-facing disabled reason when no exact scope has available capacity
+or qualification. Private host IDs, GPU UUIDs, image credentials and
+infrastructure topology are never exposed.
+
 ### `GET /api/v1/public/configuration`
 
 Query:
@@ -304,7 +318,13 @@ command path.
 
 ### `POST /api/v1/instances/<deployment-id>/workspace/grants`
 
-Body: `{"tool": "terminal" | "files" | "jupyter"}`.
+Body: `{"tool": "terminal" | "files" | "jupyter" | "application"}`.
+
+The `application` tool is accepted only for a `READY` deployment whose
+template declares a reviewed guided application (`comfyui-image`,
+`comfyui-video`, or `ollama`). The commercial service stores the expected
+application kind in the gateway grant; the gateway and authorization endpoint
+fail closed if the deployment template and kind do not match.
 
 Creates a one-time, account/deployment/tool-scoped browser grant only while
 the caller owns the deployment, the live scheduler state is `READY`, and the

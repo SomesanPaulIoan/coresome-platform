@@ -32,6 +32,22 @@ async function capture(page, name, fullPage = true) {
     }
     window.scrollTo(0, 0);
   });
+  await page.evaluate(async () => {
+    const images = [...document.images];
+    for (const image of images) {
+      image.loading = "eager";
+      if (!image.complete) {
+        await new Promise((resolve) => {
+          image.addEventListener("load", resolve, { once: true });
+          image.addEventListener("error", resolve, { once: true });
+          image.decode().then(resolve).catch(resolve);
+        });
+      } else if (image.naturalWidth > 0) {
+        await image.decode().catch(() => {});
+      }
+    }
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  });
   await page.waitForTimeout(120);
   await page.screenshot({
     path: path.join(screenshotDir, `${name}.png`),
@@ -47,14 +63,14 @@ try {
   await publicPage.goto(`${BASE_URL}/`, { waitUntil: "domcontentloaded" });
   await publicPage.locator(".home-app-card").first().waitFor({ timeout: 30_000 });
   await theme(publicPage, "light");
-  await capture(publicPage, "homepage-apps-light-1440");
+  await capture(publicPage, "homepage-light-1440");
   await theme(publicPage, "dark");
-  await capture(publicPage, "homepage-apps-dark-1440");
+  await capture(publicPage, "homepage-dark-1440");
   await publicPage.setViewportSize({ width: 390, height: 844 });
   await theme(publicPage, "light");
-  await capture(publicPage, "homepage-apps-light-390");
+  await capture(publicPage, "homepage-mobile-light-390");
   await theme(publicPage, "dark");
-  await capture(publicPage, "homepage-apps-dark-390");
+  await capture(publicPage, "homepage-mobile-dark-390");
   await publicContext.close();
 
   const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
@@ -118,7 +134,7 @@ try {
   await page.goto(`${BASE_URL}/apps/deploy?app=comfyui-image`, { waitUntil: "domcontentloaded" });
   await page.getByRole("button", { name: "Continue" }).waitFor({ timeout: 30_000 });
   await theme(page, "dark");
-  await capture(page, "app-deploy-gpu-dark-390");
+  await capture(page, "app-deploy-gpu-mobile-dark-390");
   console.log("PHASE3B_SCREENSHOTS_OK");
 } finally {
   await browser.close();

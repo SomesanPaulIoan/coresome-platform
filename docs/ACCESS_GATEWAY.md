@@ -300,3 +300,21 @@ checks, cookie scope, account/deployment/tool mismatch, WebSocket validation,
 backpressure limits, lifecycle revocation, file operations, upload range and
 checksum behavior, Jupyter header/token isolation, HTTP streaming and
 WebSocket forwarding.
+
+## Application workspace routes
+
+Phase 3B adds a fixed application client at
+`/workspace/<path-id>/` and a proxy prefix for the container-side application
+API. The commercial service stores application grants with the existing
+isolated workspace origin, a `jupyter` transport role and an explicit
+`application_kind` (`comfyui` or `ollama`). Gateway authorization must match
+the deployment template's expected kind; an unrecognized kind is rejected.
+
+The proxy removes gateway cookies, authorization headers, referer/origin
+metadata and `token` query values, replaces the upstream host/origin with the
+fixed loopback service, and rejects dot-segment paths. It supports bounded
+HTTP uploads, ranged downloads and WebSocket upgrades for streaming services.
+The upstream is always `127.0.0.1:8899`; browser input cannot choose a host,
+port, URL or command. Opening this route uses the existing authorization
+polling and revocation path, so logout, suspension, Stop, Restart, failure and
+Termination revoke application access without creating a new allocation.

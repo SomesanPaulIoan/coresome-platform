@@ -1,6 +1,6 @@
 # Template Qualification Matrix
 
-Date: 2026-12-18 UTC
+Date: 2026-12-19 UTC
 
 ## Acceptance rule
 
@@ -31,6 +31,9 @@ combinations fail closed.
 | PyTorch + CUDA | `sha256:7da3a5426adccea0607f0b8f360e066cab44aa18cfc7b25047b64cd3ba46fd70` | same manifest ID | `sha256:b881ee271be481c1d9bee8d59c320c1ff636471722673262f700e609a6e063ea` |
 | JupyterLab | `sha256:5c672f53c5b5a4acdd575f0d4ec640cd7c9203e53f1df4fafc19d65a61b1488d` | same manifest ID | `sha256:d291a76bea0c769612cc56d684d7cd989789d94b9e3785d17d6b37e9fa4e9b53` |
 | vLLM | `sha256:344e2e2e7f68c13c34ca6639b94a60eb5c17053afa2365ef0e202916ee9d1929` | same manifest ID | `sha256:5f47e78b6daea564906b18c2dbc4a362cd0d438d15f72b2cf6f78f7c0370a8b7` |
+| ComfyUI — Image Generation | `sha256:f299db4b504433b4ebb4d4a703f6b251b561d5afb7402fb00bfde477738ec792` | same manifest ID | `sha256:7e6b9098cfd5bba0f57df7d9af089e5e7c2a22dae6da7ab000eee3d6c3aabf65` |
+| ComfyUI — Video Generation | `sha256:f299db4b504433b4ebb4d4a703f6b251b561d5afb7402fb00bfde477738ec792` | same manifest ID | `sha256:7e6b9098cfd5bba0f57df7d9af089e5e7c2a22dae6da7ab000eee3d6c3aabf65` |
+| Ollama | `sha256:2146e395126c088b8be21a8522828ec3c21a31cd737b7bc4e5d38e27ef55b8fc` | same manifest ID | `sha256:d8f4e6908cdc7ca692a6dff1417d87d88a343e133a3097cdcca7660558b6f547` |
 
 All are signed with the Coresome local verification key and have verified SPDX
 SBOM attestations.
@@ -63,6 +66,21 @@ bound is `>=580.178.04 <581.0.0`; Rigs 1–3 run `580.178.04`, Rig 4 runs
 | vLLM | Rig 2 | RTX 4090 | 1–2 | 13.0 / phase2b2 | Single and TP2/NCCL Qwen inference |
 | vLLM | Rig 3 | RTX 5080 | 1–2 | 13.0 / phase2b2 | Same-NUMA required; single and TP2/NCCL passed |
 | vLLM | Rig 4 | RTX 5080 | 1–2 | 13.0 / phase2b2 | Same-NUMA required; single and TP2/NCCL passed |
+| ComfyUI Image | Rig 1 | RTX 4080 | 1 | 12.8 / phase3b | SD 1.5 text-to-image, image-to-image and upscale passed |
+| ComfyUI Image | Rig 1 | RTX 4080 SUPER | 1 | 12.8 / phase3b | SD 1.5 workflows passed; browser-only deploy |
+| ComfyUI Image | Rig 2 | RTX 4090 | 1 | 12.8 / phase3b | SD 1.5 workflows and file-transfer UX passed |
+| ComfyUI Image | Rig 3 | RTX 5080 | 1 | 12.8 / phase3b | SD 1.5 workflows passed |
+| ComfyUI Image | Rig 4 | RTX 5080 | 1 | 12.8 / phase3b | SD 1.5 workflows passed |
+| ComfyUI Video | Rig 1 | RTX 4080 | 1 | 12.8 / phase3b | Wan 2.1 1.3B WebM generation passed |
+| ComfyUI Video | Rig 1 | RTX 4080 SUPER | 1 | 12.8 / phase3b | Wan 2.1 1.3B WebM generation passed |
+| ComfyUI Video | Rig 2 | RTX 4090 | 1 | 12.8 / phase3b | Wan workflow and video transfer UX passed |
+| ComfyUI Video | Rig 3 | RTX 5080 | 1 | 12.8 / phase3b | Wan 2.1 1.3B WebM generation passed |
+| ComfyUI Video | Rig 4 | RTX 5080 | 1 | 12.8 / phase3b | Wan 2.1 1.3B WebM generation passed |
+| Ollama | Rig 1 | RTX 4080 | 1 | 12.8.1 / phase3b | Qwen 2.5 0.5B, 100% GPU inference passed |
+| Ollama | Rig 1 | RTX 4080 SUPER | 1 | 12.8.1 / phase3b | Qwen 2.5 0.5B, 100% GPU inference passed |
+| Ollama | Rig 2 | RTX 4090 | 1 | 12.8.1 / phase3b | Qwen 2.5 0.5B, 100% GPU inference passed |
+| Ollama | Rig 3 | RTX 5080 | 1 | 12.8.1 / phase3b | Qwen 2.5 0.5B, 100% GPU inference passed |
+| Ollama | Rig 4 | RTX 5080 | 1 | 12.8.1 / phase3b | Qwen 2.5 0.5B, 100% GPU inference passed |
 
 ## Topology safety finding
 
@@ -101,7 +119,10 @@ overridden by a client request.
 - Jupyter has no direct browser ingress and no unauthenticated listener. For
   approved private accounts it is reachable only through the authenticated,
   isolated Coresome Jupyter gateway; public exposure remains disabled.
-- The experimental ComfyUI entry has no image and remains pending.
+- Open WebUI and the additional candidate applications remain disabled until
+  their ingress, image, model and hardware qualification blockers are closed.
+- The retired legacy `comfyui` placeholder remains inactive; only the signed
+  `comfyui-image` and `comfyui-video` profiles are catalog entries.
 - Legacy Phase 1 catalog rows are inactive. Their images remain cached only
   for rollback.
 
@@ -120,3 +141,13 @@ Additional live evidence:
 - a commercial-dashboard Site D two-GPU journey with the new PyTorch image,
   workspace persistence, exact pricing, SCP/SFTP, Qwen inference and
   termination.
+
+Phase 3B adds 15 one-GPU qualification runs through the staging commercial
+catalog and production scheduler: ComfyUI Image, ComfyUI Video and Ollama on
+RTX 4080, RTX 4080 SUPER, RTX 4090 and both RTX 5080 hosts. Each run verified
+the exact host scope, model manifest, GPU device visibility, CUDA process
+evidence, telemetry, output or inference, termination and miner recovery.
+Creative file-transfer tests additionally covered drag-and-drop, chunked
+speed/progress, forced interruption and resume, cancellation/retry, ZIP
+streaming, File Manager integration, and image/video previews. See
+[`PHASE_3B_REPORT.md`](PHASE_3B_REPORT.md).
