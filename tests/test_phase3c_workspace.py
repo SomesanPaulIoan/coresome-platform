@@ -1035,7 +1035,14 @@ class CommercialModelAndThemeTests(unittest.TestCase):
         connection = self.fixture.service._connection()
         try:
             connection.execute(
-                "UPDATE model_catalog SET qualification_state = 'qualified' WHERE id = ?",
+                """
+                UPDATE model_catalog
+                SET qualification_state = 'qualified',
+                    supported_gpu_models_json = '[\"NVIDIA GeForce RTX 4090\"]',
+                    min_gpu_count = 1,
+                    max_gpu_count = 2
+                WHERE id = ?
+                """,
                 (model_id,),
             )
         finally:
