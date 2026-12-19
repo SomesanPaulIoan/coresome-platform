@@ -291,11 +291,34 @@ AUDIO_MODELS: dict[str, dict[str, Any]] = {
         "compute_type": "float16",
     }
 }
+OLLAMA_THINKING_MODELS = {"qwen3:8b", "deepseek-r1:7b"}
 AUDIO_INPUT = WORKSPACE / "audio" / "input"
 AUDIO_OUTPUT = WORKSPACE / "audio" / "output"
 AUDIO_EXTENSIONS = {".wav", ".mp3", ".m4a", ".flac", ".ogg", ".opus", ".webm", ".mp4"}
 AUDIO_LOADED: dict[str, Any] = {"model_id": "", "model": None}
 AUDIO_LOAD_LOCK = threading.Lock()
+
+
+def _ollama_chat_payload(
+    model: str,
+    prompt: str,
+    *,
+    max_tokens: int,
+    context_length: int,
+    allow_thinking: bool = False,
+) -> dict[str, Any]:
+    payload: dict[str, Any] = {
+        "model": model,
+        "messages": [{"role": "user", "content": prompt}],
+        "stream": False,
+        "options": {
+            "num_predict": max(1, min(512, int(max_tokens))),
+            "num_ctx": max(512, min(32768, int(context_length))),
+        },
+    }
+    if model in OLLAMA_THINKING_MODELS:
+        payload["think"] = bool(allow_thinking)
+    return payload
 
 STATE_LOCK = threading.Lock()
 MODEL_STATES: dict[str, dict[str, Any]] = {}
@@ -1505,20 +1528,19 @@ class Handler(BaseHTTPRequestHandler):
                 installed = {item["id"] for item in _ollama_models() if item.get("state") == "ready"}
                 if model not in installed and model + ":latest" not in installed:
                     raise ValueError("download the model before generating")
+                upstream_body = _ollama_chat_payload(
+                    model,
+                    prompt,
+                    max_tokens=max(
+                        1, min(512, int(body.get("max_tokens") or 128))
+                    ),
+                    context_length=context_length,
+                    allow_thinking=bool(body.get("allow_thinking", False)),
+                )
                 status, payload = _upstream_json(
-                    "/api/generate",
+                    "/api/chat",
                     method="POST",
-                    payload={
-                        "model": model,
-                        "prompt": prompt,
-                        "stream": False,
-                        "options": {
-                            "num_predict": max(
-                                1, min(512, int(body.get("max_tokens") or 128))
-                            ),
-                            "num_ctx": context_length,
-                        },
-                    },
+                    payload=upstream_body,
                     timeout=600,
                 )
                 if status != 200:
@@ -1531,9 +1553,11 @@ class Handler(BaseHTTPRequestHandler):
                 )
                 load_duration = int(payload.get("load_duration") or 0)
                 total_duration = int(payload.get("total_duration") or 0)
+                message = payload.get("message") or {}
+                response_text = str(message.get("content") or "")
                 self._json(200, {
                     "model": model,
-                    "response": str(payload.get("response") or ""),
+                    "response": response_text,
                     "done": bool(payload.get("done")),
                     "eval_count": eval_count,
                     "tokens_per_second": round(eval_count / (eval_duration / 1e9), 2) if eval_duration and eval_count else None,

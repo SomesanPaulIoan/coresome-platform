@@ -441,6 +441,33 @@ class ApplicationServerTests(unittest.TestCase):
         )
         self.assertEqual(models[0]["state"], "ready")
 
+    def test_ollama_chat_disables_hidden_thinking_by_default(self) -> None:
+        payload = application_server._ollama_chat_payload(
+            "qwen3:8b",
+            "Give one concise answer.",
+            max_tokens=999,
+            context_length=4096,
+        )
+        self.assertFalse(payload["think"])
+        self.assertEqual(payload["messages"], [{"role": "user", "content": "Give one concise answer."}])
+        self.assertEqual(payload["options"]["num_predict"], 512)
+        self.assertEqual(payload["options"]["num_ctx"], 4096)
+        enabled = application_server._ollama_chat_payload(
+            "deepseek-r1:7b",
+            "Think briefly.",
+            max_tokens=128,
+            context_length=2048,
+            allow_thinking=True,
+        )
+        self.assertTrue(enabled["think"])
+        nonthinking = application_server._ollama_chat_payload(
+            "mistral:7b",
+            "Hello",
+            max_tokens=128,
+            context_length=2048,
+        )
+        self.assertNotIn("think", nonthinking)
+
     def test_input_name_rejects_path_components_even_when_file_exists(self) -> None:
         (self.root / "input" / "owned.png").write_bytes(b"png")
         self.assertEqual(
