@@ -833,12 +833,18 @@ class InstancesManager:
         allocation_id = str(payload["allocation_id"])
         instance_id = str(payload["instance_id"])
         fence_token = str(payload["fence_token"])
+        compute_generation = int(payload.get("compute_generation") or 1)
+        resume = bool(payload.get("resume"))
         gpu_uuids = sorted(set(payload["gpu_uuids"]))
         if not gpu_uuids or any(not item.startswith("GPU-") for item in gpu_uuids):
             raise WorkloadError("prepare_gpus requires exact GPU UUIDs")
         existing = self.state.allocation(allocation_id)
-        if existing and existing.get("fence_token") != fence_token:
-            raise WorkloadError("stale fence token for allocation")
+        self._accept_prepare_fence(
+            existing,
+            fence_token=fence_token,
+            compute_generation=compute_generation,
+            resume=resume,
+        )
         if existing and existing.get("desired_state") == "STOPPED_STORAGE":
             self._stop_storage_access_container(existing, detach=True)
         requested_port = payload.get("ssh_port")
@@ -863,6 +869,7 @@ class InstancesManager:
             "allocation_id": allocation_id,
             "instance_id": instance_id,
             "fence_token": fence_token,
+            "compute_generation": compute_generation,
             "gpu_uuids": gpu_uuids,
             "desired_state": "PROVISIONING",
             "prepared": False,
@@ -873,6 +880,8 @@ class InstancesManager:
             {
                 "instance_id": instance_id,
                 "gpu_uuids": gpu_uuids,
+                "fence_token": fence_token,
+                "compute_generation": compute_generation,
                 "desired_state": "PROVISIONING",
                 "ssh_port": port,
                 "restart_mining_by_gpu": dict(
@@ -967,6 +976,25 @@ class InstancesManager:
         record["updated_at"] = utc_now()
         self.state.put_allocation(allocation_id, record)
         return result
+
+    @staticmethod
+    def _accept_prepare_fence(
+        existing: dict[str, Any] | None,
+        *,
+        fence_token: str,
+        compute_generation: int,
+        resume: bool,
+    ) -> None:
+        if existing is None or existing.get("fence_token") == fence_token:
+            return
+        previous_generation = int(existing.get("compute_generation") or 1)
+        if (
+            resume
+            and existing.get("desired_state") == "STOPPED_STORAGE"
+            and compute_generation == previous_generation + 1
+        ):
+            return
+        raise WorkloadError("stale fence token for allocation")
 
     def _ensure_network(self) -> None:
         result = self._docker(

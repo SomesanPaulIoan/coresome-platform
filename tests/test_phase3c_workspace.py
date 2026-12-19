@@ -55,6 +55,34 @@ class StorageOnlyLifecycleTests(unittest.TestCase):
             },
         )
 
+    def test_stopped_storage_accepts_only_next_generation_resume_fence(self) -> None:
+        manager = object.__new__(InstancesManager)
+        record = {
+            "desired_state": "STOPPED_STORAGE",
+            "fence_token": "old-fence",
+            "compute_generation": 1,
+        }
+        manager._accept_prepare_fence(
+            record,
+            fence_token="new-fence",
+            compute_generation=2,
+            resume=True,
+        )
+        with self.assertRaisesRegex(WorkloadError, "stale fence"):
+            manager._accept_prepare_fence(
+                record,
+                fence_token="new-fence",
+                compute_generation=3,
+                resume=True,
+            )
+        with self.assertRaisesRegex(WorkloadError, "stale fence"):
+            manager._accept_prepare_fence(
+                record,
+                fence_token="new-fence",
+                compute_generation=2,
+                resume=False,
+            )
+
     def setUp(self) -> None:
         self.fixture = CoreFixture()
         self.fixture.add_host("rig-a", "phase3c", 2)
@@ -565,6 +593,31 @@ class HostModelCacheTests(unittest.TestCase):
                 }
             ],
         }
+
+    def test_resumed_sync_skips_already_verified_staging_file(self) -> None:
+        payload = b"already verified staging artifact"
+        manifest = self.manifest(payload)
+        with tempfile.TemporaryDirectory() as temporary:
+            cache = HostModelCache(
+                {
+                    "model_cache_dir": temporary,
+                    "model_cache_budget_gib": 1,
+                    "model_cache_min_free_gib": 0,
+                }
+            )
+            destination = Path(temporary) / manifest["files"][0]["path"]
+            destination.write_bytes(payload)
+            part = destination.with_suffix(destination.suffix + ".part")
+            part.write_bytes(b"stale partial")
+            with mock.patch(
+                "coresome.model_cache.urllib.request.urlopen"
+            ) as opener:
+                cache._download_file(
+                    manifest, manifest["files"][0], destination, None
+                )
+            opener.assert_not_called()
+            self.assertFalse(part.exists())
+            self.assertEqual(destination.read_bytes(), payload)
 
     def test_private_gated_wrong_hash_and_symlink_are_rejected(self) -> None:
         manifest = self.manifest(b"good")

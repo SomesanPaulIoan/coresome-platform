@@ -239,6 +239,17 @@ class HostModelCache:
             urllib.parse.quote(remote, safe="/"),
         )
         part = destination.with_suffix(destination.suffix + ".part")
+        if destination.is_symlink():
+            raise ModelCacheError("cache staging artifact cannot be a symlink")
+        if destination.is_file() and destination.stat().st_size == expected:
+            builder = hashlib.sha256()
+            with destination.open("rb") as handle:
+                for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+                    builder.update(chunk)
+            if builder.hexdigest() == expected_sha:
+                part.unlink(missing_ok=True)
+                return
+            destination.unlink()
         existing = part.stat().st_size if part.is_file() else 0
         if existing > expected:
             part.unlink()

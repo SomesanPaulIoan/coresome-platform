@@ -55,7 +55,9 @@ approved manifest's public `model_id` and immutable revision.
    requested `Content-Range` offset.
    The incomplete `.part` file remains inside root-only staging after a
    network interruption so the next controlled sync can resume it. A
-   completed file with a wrong checksum is deleted and never published.
+   completed file whose recorded SHA-256 matches is skipped without another
+   download; a completed file with a wrong checksum is deleted and never
+   published.
 3. Every file is checked for exact size and SHA-256 before publication.
 4. The complete revision is made read-only (`0555` directories, `0444` files)
    and atomically renamed to its immutable revision path.
