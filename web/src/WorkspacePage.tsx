@@ -219,7 +219,7 @@ function TerminalWorkspace({ deploymentId }: { deploymentId: string }) {
     <main className="workspace-page terminal-workspace">
       <header className="workspace-header">
         <div>
-          <span className="workspace-brand">coresome.ai</span>
+          <span className="brand-symbol" role="img" aria-label="Coresome.ai" />
           <h1>Web Terminal</h1>
         </div>
         <div className="workspace-header-actions">
@@ -328,13 +328,13 @@ function TerminalPane({
       theme: {
         background: "#080b11",
         foreground: "#e8ecf6",
-        cursor: "#8ca4ff",
-        selectionBackground: "rgba(113, 140, 242, 0.34)",
+        cursor: "#79b5ff",
+        selectionBackground: "rgba(58, 135, 255, 0.38)",
         black: "#0b0f17",
         red: "#f07178",
         green: "#8bd49c",
         yellow: "#e6c467",
-        blue: "#7a91f3",
+        blue: "#69a7ff",
         magenta: "#c792ea",
         cyan: "#63c5ea",
         white: "#e8ecf6"
@@ -1135,7 +1135,7 @@ function FileManager({ deploymentId }: { deploymentId: string }) {
     >
       <header className="workspace-header">
         <div>
-          <span className="workspace-brand">coresome.ai</span>
+          <span className="brand-symbol" role="img" aria-label="Coresome.ai" />
           <h1>File Manager</h1>
           <p>Drop files here to upload. Encrypted files survive restarts and are deleted on termination.</p>
         </div>

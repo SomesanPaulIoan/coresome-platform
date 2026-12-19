@@ -374,7 +374,7 @@ function BillingPanel() {
                         <Badge
                           tone={
                             usage.charge_kind === "STORAGE"
-                              ? "violet"
+                              ? "cyan"
                               : usage.charge_kind === "STOPPED_RESERVATION"
                                 ? "amber"
                                 : "blue"

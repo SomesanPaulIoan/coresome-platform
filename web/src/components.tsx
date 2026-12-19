@@ -14,20 +14,12 @@ import {
   X
 } from "lucide-react";
 import { Link, useRouter } from "./router";
+import { applyTheme, preferredTheme } from "./theme";
 
-export function Logo({ compact = false }: { compact?: boolean }) {
+export function Logo() {
   return (
     <Link className="logo" to="/" aria-label="Coresome.ai home">
-      <span className="logo-mark" aria-hidden="true">
-        <span />
-        <span />
-        <span />
-      </span>
-      {!compact && (
-        <span className="logo-word">
-          coresome<span>.ai</span>
-        </span>
-      )}
+      <span className="brand-art" aria-hidden="true" />
     </Link>
   );
 }
@@ -77,7 +69,7 @@ export function Badge({
   children,
   className = ""
 }: {
-  tone?: "neutral" | "blue" | "green" | "amber" | "red" | "violet";
+  tone?: "neutral" | "blue" | "green" | "amber" | "red" | "cyan";
   children: React.ReactNode;
   className?: string;
 }) {
@@ -427,18 +419,31 @@ export function SimpleLineChart({
   </div>;
 }
 
+export function ThemeToggle() {
+  const [theme, setTheme] = React.useState(preferredTheme);
+  const next = theme === "dark" ? "light" : "dark";
+
+  function toggle() {
+    applyTheme(next);
+    setTheme(next);
+    localStorage.setItem("coresome-theme", next);
+  }
+
+  return (
+    <button
+      type="button"
+      className="icon-button theme-toggle"
+      aria-label={`Use ${next} mode`}
+      onClick={toggle}
+    >
+      {next === "light" ? <Sun size={17} /> : <Moon size={17} />}
+    </button>
+  );
+}
+
 export function SiteHeader({ authenticated }: { authenticated: boolean }) {
   const { pathname } = useRouter();
   const [mobileOpen, setMobileOpen] = React.useState(false);
-  const [theme, setTheme] = React.useState(
-    () => localStorage.getItem("coresome-theme") ?? "dark"
-  );
-
-  useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-    localStorage.setItem("coresome-theme", theme);
-  }, [theme]);
-
   useEffect(() => setMobileOpen(false), [pathname]);
 
   const primary = [
@@ -459,13 +464,7 @@ export function SiteHeader({ authenticated }: { authenticated: boolean }) {
           ))}
         </nav>
         <div className="header-actions">
-          <button
-            className="icon-button theme-toggle"
-            aria-label={`Use ${theme === "dark" ? "light" : "dark"} mode`}
-            onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-          >
-            {theme === "dark" ? <Sun size={17} /> : <Moon size={17} />}
-          </button>
+          <ThemeToggle />
           {authenticated ? (
             <LinkButton to="/dashboard" size="sm">
               Dashboard <ArrowRight size={15} />
@@ -498,7 +497,6 @@ export function SiteHeader({ authenticated }: { authenticated: boolean }) {
             </Link>
           ))}
           {!authenticated && <Link to="/login">Sign in</Link>}
-          <Link className="compact-link" to={authenticated ? "/dashboard" : "/register"}>{authenticated ? "Dashboard" : "Use invitation"}</Link>
           <Link to="/about">About</Link>
           <Link to="/faq">FAQ</Link>
           <Link to="/contact">Support</Link>

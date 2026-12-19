@@ -4,29 +4,45 @@
 
 Show what a customer can rent, what it costs and what they can do next. Keep hardware identity, capacity, price and operational state legible at a glance. Reserve technical detail for the places where it helps someone make a decision.
 
-The original three-cell glyph and wordmark remain the identity. The homepage illustration in `web/src/ComputeDie.tsx` uses that geometry on a layered axonometric package. SVG patterns repeat the compute cells and pins. It is decorative, has no external assets, and makes no claim about the physical layout of any NVIDIA part.
+## Brand artwork
+
+Use the owner's Coresome.ai symbol and lettering together as supplied. The interlocking dark and blue shapes, capital C and blue .ai form one image. Preserve the native aspect ratio of each variant. Keep the approved spacing between the mark and the letters. Use the complete name as the accessible label, even where space only permits the symbol.
+
+The six source images in `~/coresome-logos/` were inspected at their original sizes. The following table maps them to the optimized renditions in [web/src/brand](../web/src/brand/). Source files remain unmodified. The web exports trim blank margins and scale the raster proportionally. WebP encoding is lossless at the exported size.
+
+| Owner reference | Application |
+| --- | --- |
+| LogouriCoresome.png | Horizontal light reference. Its dominant ink and blue set the palette and the lettering guides headings. |
+| LogouriCoresome1.png | Stacked logo on light sign-in, invitation, recovery and verification layouts at least 760 px tall. |
+| LogouriCoresome2.png | Standalone mark on white with clear space. Both HTML entry points use a 64 px browser icon and a 180 px touch icon. |
+| LogouriCoresome3.png | Transparent light-theme horizontal logo in navigation, footer and short authentication layouts. |
+| LogouriCoresome4.png | Transparent symbol in compact light headers and browser tools. The illustration places it on the silver lid in the plane of the package. |
+| LogouriCoresome5.png | Original dark horizontal logo on the near-black canvas. Its symbol also appears alone in compact dark layouts. |
+
+Use the shared `Logo` home link. The horizontal image fits within 166 × 38 px in navigation and 138 × 32 px on mobile. At 365 px and below only the symbol appears in the header, keeping the invitation or dashboard action visible. The footer retains the full name. Browser tools use a non-interactive symbol so a click cannot accidentally navigate away from a running session.
 
 ## Foundations
 
-The commercial app and separate gateway import `web/src/styles.css`. The two entry points read the same local theme preference before React mounts. The header switches the theme. A fresh browser defaults to dark. Terminal chrome follows the preference and the xterm canvas retains its high-contrast dark ANSI palette.
+The commercial app and separate gateway import `web/src/styles.css`. The two entry points read the same local theme preference before React mounts. The header and authentication pages share a theme switch. The browser toolbar tracks the canvas color. A fresh browser defaults to dark. Terminal chrome follows the preference and the xterm canvas retains its high-contrast dark ANSI palette.
 
 | Role | Dark | Light |
 | --- | --- | --- |
-| Canvas | #0B0B0E | #F8F8FA |
-| Panel | #121215 | #FFFFFF |
-| Inset | #18181C | #EEF1F8 |
-| Text | #F7F7F9 | #111827 |
-| Supporting text | #C1C1CB | #4A556D |
-| Muted text | #9C9CA9 | #565766 |
-| Focus and accent text | #B1A5FF | #5240C5 |
-| Primary action fill | #6049DB | #6049DB |
+| Canvas | #05070E | #F7F9FC |
+| Panel | #0D121C | #FFFFFF |
+| Inset | #131B28 | #ECF1F8 |
+| Text | #F8FAFF | #070D16 |
+| Supporting text | #C0CBDA | #42526A |
+| Muted text | #9AA8BE | #51627A |
+| Focus and accent text | #79B4FF | #004FCE |
+| Brand blue | #0061FE | #0061FE |
+| Primary action fill | #0059E8 | #0059E8 |
 | Success | #48D597 | #087249 |
 | Warning | #E5B85C | #855909 |
 | Danger | #F07482 | #C73749 |
 
-Use the semantic CSS variables for surfaces, feedback, borders and shadows. Reserve elevation for dialogs and transient controls. Shared metrics sit in a single divided strip. Standard radii are 6, 8 and 12 px. The base spacing unit is 8 px, with tighter spacing for related labels and values. The maximum content width is 1180 px and the console gutter scales from 16 to 32 px.
+Keep brand blue for the artwork and large accents. Use the deeper action shade under white text and lighter blue for links on dark surfaces. Use the semantic CSS variables for surfaces, feedback, borders and shadows. Reserve elevation for dialogs and transient controls. Shared metrics sit in a single divided strip. Standard radii are 6, 8 and 12 px. The base spacing unit is 8 px, with tighter spacing for related labels and values. The maximum content width is 1180 px and the console gutter scales from 16 to 32 px.
 
-Inter Variable handles prose, controls and tabular figures. IBM Plex Mono marks commands, timestamps in technical contexts, identifiers and terminal text. Latin WOFF2 assets from Fontsource 5.3.2 and both SIL Open Font License texts live in `web/src/fonts`. Use the fallback stacks for other scripts. No font requests go to third parties.
+Plus Jakarta Sans Variable gives headings geometric bowls and a compact, bold silhouette that complements the supplied lettering. The headline uses weight 720 and tracking of −0.046 em. The actual wordmark always comes from the artwork. Inter Variable handles prose, controls and tabular figures. IBM Plex Mono marks commands, timestamps in technical contexts, identifiers and terminal text. Latin WOFF2 files from Fontsource (Plus Jakarta Sans 5.3.1, Inter and IBM Plex Mono 5.3.2) and all three SIL Open Font License texts live in `web/src/fonts`. Use the fallback stacks for other scripts. No font requests go to third parties.
 
 ## Interaction
 
@@ -43,5 +59,7 @@ Inter Variable handles prose, controls and tabular figures. IBM Plex Mono marks 
 - Show a gap for missing samples. Normalize CPU to the entitlement supplied by the backend. A rejected driver reading is diagnostic only. Chart positions follow sample order and the range is in UTC.
 - Browser tools require the deployment's own capabilities. Keep JupyterLab on its separate origin. Never store connect grants, session data, customer files or terminal contents in UI preferences or evidence.
 - Public pages may describe invitation requirements. Keep administrator inventory and actions private. The public website release does not authorize unrestricted compute access or real payments.
+
+Run `npm run test:brand` from `web/` with `CORESOME_E2E_URL` set to the frontend origin to check the logo variants, browser icons, theme switching and responsive header.
 
 See [the redesign report](UI_UX_REDESIGN_REPORT.md) for visual evidence, validation and release details.

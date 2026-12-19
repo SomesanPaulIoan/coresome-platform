@@ -8,7 +8,7 @@ import {
   ShieldCheck
 } from "lucide-react";
 import { api, ApiError } from "./api";
-import { Button, Card, Field, Logo, Notice } from "./components";
+import { Button, Card, Field, Logo, Notice, ThemeToggle } from "./components";
 import { Link, useRouter } from "./router";
 import type { SessionResponse } from "./types";
 
@@ -152,6 +152,7 @@ export function AuthPage({
 
   return (
     <main className="auth-page">
+      <ThemeToggle />
       <div className="auth-brand">
         <Logo />
       </div>

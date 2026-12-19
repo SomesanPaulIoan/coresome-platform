@@ -1,28 +1,36 @@
 /** Exploded axonometric view. Reuse the same engraved tile across the die. */
+const symbol = new URL("./brand/symbol.webp", import.meta.url).href;
+
 export function ComputeDie() {
   const range = (n: number) => Array.from({ length: n }, (_, i) => i);
   return (
     <svg className="die" viewBox="0 0 640 490" fill="none" aria-hidden="true">
       <defs>
+        <linearGradient id="lid" x1="0" x2="1" y1="0" y2=".6">
+          <stop stopColor="#8293ac" />
+          <stop offset=".35" stopColor="#f1f6ff" />
+          <stop offset=".76" stopColor="#c4d2e5" />
+          <stop offset="1" stopColor="#a1b1c8" />
+        </linearGradient>
         <linearGradient id="wafer" x2="1" y2="1">
-          <stop stopColor="#757584" />
-          <stop offset=".26" stopColor="#272733" />
-          <stop offset=".58" stopColor="#41414f" />
-          <stop offset="1" stopColor="#181820" />
+          <stop stopColor="#76849b" />
+          <stop offset=".26" stopColor="#222d40" />
+          <stop offset=".58" stopColor="#38465b" />
+          <stop offset="1" stopColor="#0b1220" />
         </linearGradient>
         <linearGradient id="edge">
-          <stop stopColor="#393940" />
-          <stop offset=".3" stopColor="#666674" />
-          <stop offset=".499" stopColor="#272730" />
-          <stop offset=".5" stopColor="#818090" />
-          <stop offset=".51" stopColor="#46464e" />
-          <stop offset="1" stopColor="#16161c" />
+          <stop stopColor="#313d4d" />
+          <stop offset=".3" stopColor="#606e85" />
+          <stop offset=".499" stopColor="#202938" />
+          <stop offset=".5" stopColor="#8093ae" />
+          <stop offset=".51" stopColor="#424f63" />
+          <stop offset="1" stopColor="#0d1521" />
         </linearGradient>
         <linearGradient id="silicon" x2=".8" y2="1">
-          <stop stopColor="#e4dcff" />
-          <stop offset=".32" stopColor="#9485ff" />
-          <stop offset=".59" stopColor="#6552dd" />
-          <stop offset="1" stopColor="#242041" />
+          <stop stopColor="#d5ecff" />
+          <stop offset=".32" stopColor="#67b5ff" />
+          <stop offset=".59" stopColor="#0061fe" />
+          <stop offset="1" stopColor="#092550" />
         </linearGradient>
         <pattern
           id="cells"
@@ -36,19 +44,19 @@ export function ComputeDie() {
             width="33"
             height="33"
             rx="1"
-            fill="#141327"
-            stroke="#c9bbff"
+            fill="#071d40"
+            stroke="#b0d5ff"
             strokeOpacity=".7"
           />
           {range(7).map((i) => (
             <path
               key={i}
               d={`M5 ${5 + 4 * i}h10m3 0h8`}
-              stroke="#b1a3ff"
+              stroke="#97caff"
               strokeWidth="2"
             />
           ))}
-          <path d="M29 4v26" stroke="#7067c0" strokeWidth="3" />
+          <path d="M29 4v26" stroke="#3b7bd2" strokeWidth="3" />
         </pattern>
         <pattern
           id="contacts"
@@ -77,7 +85,7 @@ export function ComputeDie() {
             <path
               key={i}
               d={`M${i * 6} 0v26`}
-              stroke="#b3a5ff"
+              stroke="#83baff"
               strokeWidth="1.3"
             />
           ))}
@@ -146,8 +154,8 @@ export function ComputeDie() {
         <g transform="translate(0 -61)">
           <use href="#pins" transform="translate(-152 0) skewY(27.5)" />
           <use href="#pins" transform="translate(25 66) skewY(-27.5)" />
-          <path d="M-183 0v12L0 107 183 12V0" fill="#50448e" stroke="#a398ff" />
-          <path d="M-183 7 0 102 183 7" stroke="#d1bcff" strokeWidth="3" />
+          <path d="M-183 0v12L0 107 183 12V0" fill="#124993" stroke="#75adff" />
+          <path d="M-183 7 0 102 183 7" stroke="#8bbfff" strokeWidth="3" />
           <g transform="matrix(.846 .44 -.846 .44 0 0)">
             <rect
               x="-108"
@@ -155,7 +163,7 @@ export function ComputeDie() {
               width="216"
               height="216"
               fill="url(#silicon)"
-              stroke="#eeeaff"
+              stroke="#e1f4ff"
               strokeWidth="2"
             />
             <rect
@@ -172,15 +180,15 @@ export function ComputeDie() {
           <path
             d="M-141 0v15L0 88 141 15V0"
             fill="url(#edge)"
-            stroke="#b2aec3"
+            stroke="#9db5d6"
           />
           <path
             d="M-141 0 0-73 141 0 0 73Z"
-            fill="url(#wafer)"
-            stroke="#dbd8ee"
+            fill="url(#lid)"
+            stroke="#e1edff"
             strokeWidth="1.5"
           />
-          <g transform="matrix(.88 .457 -.88 .457 0 0)" stroke="#eeedff">
+          <g transform="matrix(.88 .457 -.88 .457 0 0)" stroke="#f6faff">
             <rect
               x="-74"
               y="-74"
@@ -188,22 +196,7 @@ export function ComputeDie() {
               height="148"
               strokeOpacity=".45"
             />
-            {[
-              [-29, -29],
-              [3, 3],
-              [-29, 3],
-            ].map(([x, y], i) => (
-              <rect
-                key={i}
-                x={x}
-                y={y}
-                width="26"
-                height="26"
-                rx="5"
-                strokeWidth="4"
-                opacity={i === 2 ? 0.5 : 1}
-              />
-            ))}
+            <image href={symbol} x="-48" y="-49" width="96" height="98" />
           </g>
         </g>
       </g>
