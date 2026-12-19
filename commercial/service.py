@@ -5278,6 +5278,7 @@ class CommercialService:
         user_id: str | None = None,
         session_hash: str | None = None,
         deployment_id: str | None = None,
+        exclude_tool: str | None = None,
     ) -> tuple[str, list[Any]]:
         clauses: list[str] = []
         values: list[Any] = []
@@ -5290,6 +5291,9 @@ class CommercialService:
         if deployment_id:
             clauses.append("deployment_id = ?")
             values.append(deployment_id)
+        if exclude_tool:
+            clauses.append("tool != ?")
+            values.append(exclude_tool)
         if not clauses:
             raise ValueError("workspace revocation scope is required")
         return " AND ".join(clauses), values
@@ -5303,11 +5307,13 @@ class CommercialService:
         session_hash: str | None = None,
         deployment_id: str | None = None,
         now: float | None = None,
+        exclude_tool: str | None = None,
     ) -> list[str]:
         where, values = self._workspace_revocation_where(
             user_id=user_id,
             session_hash=session_hash,
             deployment_id=deployment_id,
+            exclude_tool=exclude_tool,
         )
         rows = connection.execute(
             f"""
@@ -6206,11 +6212,22 @@ class CommercialService:
             ),
         )
         if status != "READY":
+            pricing = normalize_snapshot(
+                json.loads(row["pricing_json"] or "{}")
+            )
+            preserve_stopped_files = bool(
+                status == "STOPPED"
+                and int(pricing.get("engine_version") or 1) >= 4
+                and not pricing.get("policy", {}).get(
+                    "gpu_rental_charged_while_stopped", True
+                )
+            )
             self._revoke_workspace_rows(
                 connection,
                 reason=f"lifecycle_{status.lower()}",
                 deployment_id=row["id"],
                 now=now,
+                exclude_tool="files" if preserve_stopped_files else None,
             )
 
     def _owned_deployment(

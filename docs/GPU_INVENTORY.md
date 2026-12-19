@@ -113,6 +113,7 @@ Notes:
 | 1 | b3 | `GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae` | Gen3 x8 | 6.13 | 6.41 | 634.22 |
 | 1 | b4 | `GPU-efdf3787-4161-781d-77eb-2a325347a6bd` | Gen3 x8 | 6.13 | 6.43 | 634.38 |
 | 2 | 01 | `GPU-1ec8e934-9f53-ad06-d20c-20b151963b46` | Gen4 x8 | 12.72 | 10.43 | 928.26 |
+| 2 | 81 | `GPU-4d894d9b-859c-f833-0513-6f42e8c491be` | Gen4 x16 | 15.04 | 10.45 | 919.63 |
 | 2 | 82 | `GPU-26bda789-6e57-3c63-21b5-e09b564a35ca` | Gen3 x16 | 12.74 | 10.50 | 927.37 |
 | 2 | c1 | `GPU-06177836-e3bb-94f3-4a27-93c4de292fe6` | Gen4 x16 | 15.39 | 10.34 | 928.19 |
 | 2 | c2 | `GPU-95d7455c-26bc-cbc8-90e6-0c6f79355311` | Gen4 x16 | 14.88 | 10.55 | 928.17 |
@@ -128,9 +129,18 @@ Notes:
 | 4 | 01 | `GPU-771d085f-6921-12e9-2f44-df31e78fdec8` | Gen3 x16 | 10.71 | 9.21 | 822.51 |
 | 4 | 81 | `GPU-bb8fe53c-aa4c-5a3d-ffa6-0377b25d678c` | Gen3 x8 | 6.89 | 7.13 | 822.02 |
 
-Rig 2 GPU 81 (`GPU-4d894d9b-859c-f833-0513-6f42e8c491be`) remains excluded
-from commercial qualification and was therefore not given a billable
-qualification allocation. It continues Pearl mining under health monitoring.
+Rig 2 GPU 81 (`GPU-4d894d9b-859c-f833-0513-6f42e8c491be`) was held out while
+the historical Remapped Rows count was assessed. On 2026-12-19 UTC it passed
+an isolated exact-UUID canary with two 18 GiB VRAM fill/readback passes and a
+ten-minute sustained PyTorch kernel run (138.5 measured TFLOP/s), with no new
+Xid, no Remapped Rows change, stable 320 W operation, exact single-GPU
+visibility and mining recovery. It is commercially qualified; the historical
+counter remains visible as a warning/diagnostic value. During the subsequent
+fleet matrix it passed the individual one-GPU probe and all same-host counts
+through the full five-GPU RTX 4090 allocation.
+
+The final per-GPU and per-count evidence is in
+[`FLEET_QUALIFICATION_MATRIX.md`](FLEET_QUALIFICATION_MATRIX.md).
 
 ### PCIe sharing and multi-GPU results
 

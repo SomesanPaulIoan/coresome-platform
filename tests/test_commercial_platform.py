@@ -1903,6 +1903,76 @@ class CommercialPlatformTests(unittest.TestCase):
         self.assertLess(availability["available_memory_mb"], 24_576)
         self.assertIn("cannot restore the retained 8 vCPU / 24 GiB RAM", availability["message"])
 
+    def test_persisting_stopped_storage_preserves_only_file_sessions(self) -> None:
+        key = self._add_key(self.f.customer_auth)
+        deployed = self._deploy(
+            self.f.customer_auth, self._offer(), key, storage_gb=20
+        )
+        connection = self.f.service._connection()
+        try:
+            user_id = connection.execute(
+                "SELECT id FROM users WHERE email = ?",
+                ("customer-a@coresome.test",),
+            ).fetchone()[0]
+            session_hash = connection.execute(
+                "SELECT token_hash FROM sessions WHERE user_id = ? LIMIT 1",
+                (user_id,),
+            ).fetchone()[0]
+            now = time.time()
+            for tool in ("files", "terminal"):
+                connection.execute(
+                    """
+                    INSERT INTO workspace_sessions(
+                        id, user_id, session_hash, deployment_id, tool,
+                        state, created_at, expires_at
+                    ) VALUES (?, ?, ?, ?, ?, 'ACTIVE', ?, ?)
+                    """,
+                    (
+                        f"ws-test-{tool}",
+                        user_id,
+                        session_hash,
+                        deployed["id"],
+                        tool,
+                        now,
+                        now + 3600,
+                    ),
+                )
+            connection.execute(
+                "UPDATE deployments SET status = 'STOPPED' WHERE id = ?",
+                (deployed["id"],),
+            )
+            row = connection.execute(
+                "SELECT * FROM deployments WHERE id = ?",
+                (deployed["id"],),
+            ).fetchone()
+            with self.f.service.database.transaction(connection):
+                self.f.service._persist_live_status(
+                    connection,
+                    row,
+                    {"status": "STOPPED"},
+                    now,
+                )
+            states = dict(
+                connection.execute(
+                    "SELECT tool, state FROM workspace_sessions WHERE deployment_id = ?",
+                    (deployed["id"],),
+                ).fetchall()
+            )
+            self.assertEqual(states, {"files": "ACTIVE", "terminal": "REVOKED"})
+            with self.f.service.database.transaction(connection):
+                self.f.service._persist_live_status(
+                    connection,
+                    row,
+                    {"status": "STARTING"},
+                    now + 1,
+                )
+            files_state = connection.execute(
+                "SELECT state FROM workspace_sessions WHERE id = 'ws-test-files'"
+            ).fetchone()[0]
+            self.assertEqual(files_state, "REVOKED")
+        finally:
+            connection.close()
+
 
 class SupportSystemTests(unittest.TestCase):
     def setUp(self) -> None:
