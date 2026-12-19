@@ -1,0 +1,133 @@
+{
+  "cache_id": "qwen2.5-72b-instruct-awq",
+  "files": [
+    {
+      "path": "LICENSE",
+      "remote": "LICENSE",
+      "sha256": "8aff84e2629edb092f195c1d91bc368d8bb40eeb5fcedce2df19e405ee2cc876",
+      "size_bytes": 6962
+    },
+    {
+      "path": "config.json",
+      "remote": "config.json",
+      "sha256": "ec4813b56d971f7a9c4490c7c148f997c468e97e9e8ae39e80f380d51a6dda1f",
+      "size_bytes": 841
+    },
+    {
+      "path": "generation_config.json",
+      "remote": "generation_config.json",
+      "sha256": "820aa2448a9f65ed65649ac4304d88ce7e446fe67df50f789183d0122851353f",
+      "size_bytes": 243
+    },
+    {
+      "path": "merges.txt",
+      "remote": "merges.txt",
+      "sha256": "8831e4f1a044471340f7c0a83d7bd71306a5b867e95fd870f74d0c5308a904d5",
+      "size_bytes": 1671853
+    },
+    {
+      "path": "model.safetensors.index.json",
+      "remote": "model.safetensors.index.json",
+      "sha256": "9f9e509271b4a2da37444f8a7ac3b3758279f6044c9c2f6eb40edc171329a65a",
+      "size_bytes": 178987
+    },
+    {
+      "path": "model-00001-of-00011.safetensors",
+      "remote": "model-00001-of-00011.safetensors",
+      "sha256": "47cb07b3cd9482c061593dfd9fe5dcb9986344c076bd6d5b5b9436323b391104",
+      "size_bytes": 3942869352
+    },
+    {
+      "path": "model-00002-of-00011.safetensors",
+      "remote": "model-00002-of-00011.safetensors",
+      "sha256": "89bba5ff22433e54e697858dd0edf88bcb78f9511d8097d75b88b8ff3a3c86be",
+      "size_bytes": 3914063504
+    },
+    {
+      "path": "model-00003-of-00011.safetensors",
+      "remote": "model-00003-of-00011.safetensors",
+      "sha256": "12f6e3484f0b760e198317a4df68624c55d59648862f51d4870f4a0c001c19f2",
+      "size_bytes": 3992565472
+    },
+    {
+      "path": "model-00004-of-00011.safetensors",
+      "remote": "model-00004-of-00011.safetensors",
+      "sha256": "5ee3331d76f6b23f19938925e158b68be6f27251fa53deda340ef81454aa9480",
+      "size_bytes": 3992565472
+    },
+    {
+      "path": "model-00005-of-00011.safetensors",
+      "remote": "model-00005-of-00011.safetensors",
+      "sha256": "416afa6570885372212313d55ba71d94cc2577df9a0297941fb25d8745cf3799",
+      "size_bytes": 3914063680
+    },
+    {
+      "path": "model-00006-of-00011.safetensors",
+      "remote": "model-00006-of-00011.safetensors",
+      "sha256": "50b65e680ad33f1d1371e7be1d82bf500b5d9f735488dc2acbe8dcda53e77b1d",
+      "size_bytes": 3992565472
+    },
+    {
+      "path": "model-00007-of-00011.safetensors",
+      "remote": "model-00007-of-00011.safetensors",
+      "sha256": "b3f6938316bdfce3e886b3d19eec49ae9fe600510e6a7301a861346c141fca4c",
+      "size_bytes": 3992565472
+    },
+    {
+      "path": "model-00008-of-00011.safetensors",
+      "remote": "model-00008-of-00011.safetensors",
+      "sha256": "20812b24fd5c1c27cf04d8169e3d629bd9d6bccb3a68a8ca88e9304d71adbacf",
+      "size_bytes": 3914063680
+    },
+    {
+      "path": "model-00009-of-00011.safetensors",
+      "remote": "model-00009-of-00011.safetensors",
+      "sha256": "2a04e8cf2754012f5964cf4a010041a675da17ddff754bf5c92fc1118546faea",
+      "size_bytes": 3992565472
+    },
+    {
+      "path": "model-00010-of-00011.safetensors",
+      "remote": "model-00010-of-00011.safetensors",
+      "sha256": "8103bf25f285e5e61c84b22a707717117ff3fee2f17bf3dbc95472af5d2183fa",
+      "size_bytes": 3456451824
+    },
+    {
+      "path": "model-00011-of-00011.safetensors",
+      "remote": "model-00011-of-00011.safetensors",
+      "sha256": "220efb428e7b47b14df2fd0e7afb1da052f6d9a1f0b5ea7beeb440dc8247f949",
+      "size_bytes": 2491416704
+    },
+    {
+      "path": "tokenizer.json",
+      "remote": "tokenizer.json",
+      "sha256": "22bfef58b74d2fa40f402ac0c8d638d9e54d12137da2e2c7e9f32a1e7534e42f",
+      "size_bytes": 7031645
+    },
+    {
+      "path": "tokenizer_config.json",
+      "remote": "tokenizer_config.json",
+      "sha256": "5b5d4f65d0acd3b2d56a35b56d374a36cbc1c8fa5cf3b3febbbfabf22f359583",
+      "size_bytes": 7305
+    },
+    {
+      "path": "vocab.json",
+      "remote": "vocab.json",
+      "sha256": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910",
+      "size_bytes": 2776833
+    }
+  ],
+  "license": {
+    "note": "Qwen License permits use and redistribution with agreement and attribution; commercial products above 100 million monthly active users require a separate license. Coresome includes the upstream LICENSE in the cache package.",
+    "redistribution_allowed": true,
+    "reviewed_by": "Coresome platform engineering",
+    "source": "https://huggingface.co/Qwen/Qwen2.5-72B-Instruct-AWQ",
+    "spdx": "LicenseRef-Qwen-2.5"
+  },
+  "manifest_budget_gib": 80,
+  "model_id": "Qwen/Qwen2.5-72B-Instruct-AWQ",
+  "requires_token": false,
+  "revision": "698703eae6604af048a3d2f509995dc302088217",
+  "schema_version": 1,
+  "total_bytes": 41607430773,
+  "visibility": "public"
+}

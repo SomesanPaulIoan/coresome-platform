@@ -18,6 +18,7 @@ from typing import Any
 
 REVISION_RE = re.compile(r"^[0-9a-f]{40}$")
 SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
+REPOSITORY_RE = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
 
 
 class CacheManifestError(ValueError):
@@ -112,6 +113,28 @@ def validate_manifest(
             raise CacheManifestError(
                 f"files[{index}].sha256 must be lowercase hexadecimal"
             )
+        repository = str(item.get("repository") or model_id).strip()
+        if not REPOSITORY_RE.fullmatch(repository):
+            raise CacheManifestError(
+                f"files[{index}].repository must use public owner/name form"
+            )
+        item_revision = str(item.get("revision") or revision).strip()
+        if not REVISION_RE.fullmatch(item_revision):
+            raise CacheManifestError(
+                f"files[{index}].revision must be an immutable commit hash"
+            )
+        if "remote" in item:
+            remote = PurePosixPath(
+                _required_text(item.get("remote"), f"files[{index}].remote")
+            )
+            if (
+                remote.is_absolute()
+                or ".." in remote.parts
+                or str(remote) != item["remote"]
+            ):
+                raise CacheManifestError(
+                    f"files[{index}].remote must be a normalized relative path"
+                )
         total += size
         if total > budget_bytes:
             raise CacheManifestError(

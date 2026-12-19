@@ -77,6 +77,26 @@ class ModelCacheTests(unittest.TestCase):
                     cache_root=root,
                 )
 
+    def test_multi_repository_artifacts_are_pinned_and_validated(self) -> None:
+        payload = b"package artifact"
+        manifest = self.manifest(payload)
+        manifest["files"][0].update(
+            {
+                "repository": "Comfy-Org/example-package",
+                "revision": "2" * 40,
+                "remote": "split_files/model.safetensors",
+            }
+        )
+        summary = validate_manifest(manifest, budget_bytes=1024)
+        self.assertEqual(summary["files"], 1)
+        manifest["files"][0]["repository"] = "https://example.invalid/model"
+        with self.assertRaisesRegex(CacheManifestError, "owner/name"):
+            validate_manifest(manifest, budget_bytes=1024)
+        manifest["files"][0]["repository"] = "Comfy-Org/example-package"
+        manifest["files"][0]["revision"] = "main"
+        with self.assertRaisesRegex(CacheManifestError, "immutable"):
+            validate_manifest(manifest, budget_bytes=1024)
+
 
 if __name__ == "__main__":
     unittest.main()

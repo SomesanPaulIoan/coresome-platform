@@ -94,6 +94,16 @@ def validate_manifest(
         digest = _required_text(item.get("sha256"), f"files[{index}].sha256")
         if not SHA256_RE.fullmatch(digest):
             raise ModelCacheError("artifact sha256 is invalid")
+        repository = str(item.get("repository") or model_id).strip()
+        if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repository):
+            raise ModelCacheError("artifact repository must use public owner/name form")
+        item_revision = str(item.get("revision") or revision).strip()
+        if not REVISION_RE.fullmatch(item_revision):
+            raise ModelCacheError("artifact revision must be an immutable commit hash")
+        if "remote" in item:
+            remote = PurePosixPath(_required_text(item.get("remote"), f"files[{index}].remote"))
+            if remote.is_absolute() or ".." in remote.parts or str(remote) != item["remote"]:
+                raise ModelCacheError("artifact remote path must be normalized and relative")
         total += size
         if total > budget_bytes:
             raise ModelCacheError("model manifest exceeds configured cache budget")
@@ -230,8 +240,8 @@ class HostModelCache:
     ) -> None:
         expected = int(item["size_bytes"])
         expected_sha = str(item["sha256"])
-        repository = str(manifest["model_id"])
-        revision = str(manifest["revision"])
+        repository = str(item.get("repository") or manifest["model_id"])
+        revision = str(item.get("revision") or manifest["revision"])
         remote = str(item.get("remote") or item["path"])
         url = "https://huggingface.co/{}/resolve/{}/{}".format(
             repository,

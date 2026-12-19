@@ -21,19 +21,21 @@ from coresome.model_cache import validate_manifest  # noqa: E402
 
 def compare_manifest(
     manifest: dict[str, Any],
-    upstream: dict[str, Any],
+    upstreams: dict[tuple[str, str], dict[str, Any]],
 ) -> list[str]:
     validate_manifest(
         manifest,
         budget_bytes=1024**4,
     )
-    siblings = {
-        str(item.get("rfilename")): item
-        for item in upstream.get("siblings", [])
-    }
     errors: list[str] = []
     for item in manifest["files"]:
-        path = str(item["path"])
+        repository = str(item.get("repository") or manifest["model_id"])
+        revision = str(item.get("revision") or manifest["revision"])
+        siblings = {
+            str(candidate.get("rfilename")): candidate
+            for candidate in upstreams[(repository, revision)].get("siblings", [])
+        }
+        path = str(item.get("remote") or item["path"])
         remote = siblings.get(path)
         if remote is None:
             errors.append(f"missing upstream artifact: {path}")
@@ -51,10 +53,10 @@ def compare_manifest(
     return errors
 
 
-def fetch_upstream(manifest: dict[str, Any]) -> dict[str, Any]:
+def fetch_upstream(repository: str, revision: str) -> dict[str, Any]:
     url = (
-        f"https://huggingface.co/api/models/{manifest['model_id']}"
-        f"/revision/{manifest['revision']}?blobs=true"
+        f"https://huggingface.co/api/models/{repository}"
+        f"/revision/{revision}?blobs=true"
     )
     request = urllib.request.Request(
         url, headers={"User-Agent": "CoresomeModelCache/1.0"}
@@ -66,9 +68,12 @@ def fetch_upstream(manifest: dict[str, Any]) -> dict[str, Any]:
 def verify_small_file(
     manifest: dict[str, Any], item: dict[str, Any]
 ) -> bool:
+    repository = str(item.get("repository") or manifest["model_id"])
+    revision = str(item.get("revision") or manifest["revision"])
+    remote = str(item.get("remote") or item["path"])
     url = (
-        f"https://huggingface.co/{manifest['model_id']}/resolve/"
-        f"{manifest['revision']}/{item['path']}"
+        f"https://huggingface.co/{repository}/resolve/"
+        f"{revision}/{remote}"
     )
     request = urllib.request.Request(
         url, headers={"User-Agent": "CoresomeModelCache/1.0"}
@@ -108,11 +113,26 @@ def main() -> int:
     failed = False
     for path in sorted(args.manifests.glob("*.json")):
         manifest = json.loads(path.read_text(encoding="utf-8"))
-        errors = compare_manifest(manifest, fetch_upstream(manifest))
+        upstreams = {
+            (repository, revision): fetch_upstream(repository, revision)
+            for repository, revision in sorted(
+                {
+                    (
+                        str(item.get("repository") or manifest["model_id"]),
+                        str(item.get("revision") or manifest["revision"]),
+                    )
+                    for item in manifest["files"]
+                }
+            )
+        }
+        errors = compare_manifest(manifest, upstreams)
         small_files_checked = 0
         if not args.skip_small_files and not errors:
             for item in manifest["files"]:
-                if item["path"].endswith(".safetensors"):
+                if (
+                    item["path"].endswith((".safetensors", ".bin", ".gguf"))
+                    or int(item["size_bytes"]) > 64 * 1024 * 1024
+                ):
                     continue
                 small_files_checked += 1
                 if not verify_small_file(manifest, item):
@@ -126,10 +146,11 @@ def main() -> int:
                 "cache_id": manifest["cache_id"],
                 "model_id": manifest["model_id"],
                 "revision": manifest["revision"],
-                "lfs_files_checked_against_upstream": sum(
+                "large_files_checked_against_upstream": sum(
                     1
                     for item in manifest["files"]
-                    if item["path"].endswith(".safetensors")
+                    if item["path"].endswith((".safetensors", ".bin", ".gguf"))
+                    or int(item["size_bytes"]) > 64 * 1024 * 1024
                 ),
                 "small_files_downloaded_and_hashed": small_files_checked,
                 "errors": errors,
