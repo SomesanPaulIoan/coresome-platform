@@ -404,11 +404,10 @@ class HostModelCache:
                     self._states[cache_id] = {
                         **self._states.get(cache_id, {}),
                         "state": "failed",
-                        "error": "download or integrity verification failed",
+                        "error": "download interrupted or integrity verification failed",
                     }
                     if staging.exists():
                         staging.chmod(0o700)
-                        shutil.rmtree(staging, ignore_errors=True)
                     raise
             return mounts
 
@@ -445,6 +444,37 @@ class HostModelCache:
             "license": str((manifest.get("license") or {}).get("spdx") or ""),
         }
 
+    def _staging_progress(
+        self, cache_id: str, manifest: dict[str, Any]
+    ) -> dict[str, Any] | None:
+        staging = (
+            self.root
+            / ".staging"
+            / f"{cache_id}-{manifest['revision']}"
+        )
+        if not staging.is_dir() or staging.is_symlink():
+            return None
+        downloaded = 0
+        active_file: str | None = None
+        for item in manifest.get("files") or []:
+            expected = int(item["size_bytes"])
+            destination = staging / str(item["path"])
+            part = destination.with_suffix(destination.suffix + ".part")
+            if destination.is_file() and destination.stat().st_size == expected:
+                downloaded += expected
+            elif part.is_file():
+                size = min(part.stat().st_size, expected)
+                downloaded += size
+                active_file = str(item["path"])
+        if downloaded <= 0:
+            return None
+        return {
+            "state": "paused",
+            "bytes_downloaded": downloaded,
+            "total_bytes": int(manifest["total_bytes"]),
+            "file": active_file,
+        }
+
     def verify(self, *, full: bool = False) -> dict[str, Any]:
         with self._lock:
             entries: list[dict[str, Any]] = []
@@ -478,7 +508,8 @@ class HostModelCache:
                         "verified_files": verified_files,
                         "full_checksum_verified": full and status == "ready",
                         "error": detail or None,
-                        "progress": self._states.get(cache_id),
+                        "progress": self._states.get(cache_id)
+                        or self._staging_progress(cache_id, manifest),
                     }
                 )
             used = sum(

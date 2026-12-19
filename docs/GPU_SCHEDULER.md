@@ -5,7 +5,7 @@
 An internal or legacy scheduler request specifies:
 
 - name, owner, image, and optional preferred host/location;
-- GPU count from 1 through 6;
+- GPU count from 1 through the configured dynamic maximum (64 by default);
 - optional exact GPU UUID list;
 - vCPU and memory;
 - local ephemeral storage in GiB;
@@ -13,12 +13,14 @@ An internal or legacy scheduler request specifies:
 - optional `same_model_only`.
 
 Customer-originated commercial requests are narrower. The commercial backend
-does not accept customer vCPU, RAM, GPU UUIDs, host IDs, prices, or ownership
-as authority. It derives GPU model/count, total SSD, template, SSH key,
-environment, and standard-package resources from the immutable offer, current
-policy, and authenticated account. Because the owner starts with `customer:`,
-the scheduler rejects a request whose vCPU, RAM, or included storage does not
-exactly match the versioned standard package.
+does not accept customer GPU UUIDs, host IDs, prices, or ownership as
+authority. It derives the GPU model, host, exact UUID set, template, cache
+mount, SSH key, and price from the authenticated account and fresh scheduler
+snapshot. GPU-first customers may choose CPU and RAM inside the live safe
+range; model-first requests use the recommended capacity-balanced values.
+Because the owner starts with `customer:`, the scheduler rejects any request
+whose vCPU, RAM, included storage, selected GPU VRAM or template contract
+differs from its committed commercial quote.
 
 The scheduler converts storage to integer bytes and returns the idempotent
 allocation. All GPUs in a request must reside on one physical host.
@@ -80,18 +82,22 @@ The policy is configuration, not a physical partition. A GPU can use more than
 its initial share only after other GPUs are no longer available and the new
 request still passes the policy.
 
-For customer capacity, the scheduler first computes the number of complete
-standard packages a host can guarantee concurrently. It orders qualified GPUs,
-then reserves 8 vCPU, nominal-VRAM-matched RAM, and 20 GiB uncommitted SSD per
-rentable GPU until another package would violate usable host capacity. This
-guaranteed count replaces the raw qualified count as the customer denominator.
-It is why the live fleet advertises 17 standard-package rentable GPUs from 19
-hardware-qualified GPUs: Rig 1 can guarantee 3 of 4 and Rig 3 can guarantee 5
-of 6 while keeping host safety reserves.
+Internal and legacy non-customer requests retain this proportional bound.
 
-Customer vCPU and RAM cannot be reduced or overridden in the UI. Additional
-SSD above the included 20 GiB per GPU remains bounded by the
-GPU-proportional storage limit and current uncommitted storage.
+For commercial capacity, the scheduler reserves the documented safe minimum
+(2 vCPU and 8 GiB RAM per GPU by default) for every remaining qualified GPU
+instead of using a rigid 8 vCPU / nominal-VRAM bundle as a hard ceiling. It
+advertises all physically qualified GPUs that can receive that minimum while
+separately reporting how many can receive the full standard package.
+Capacity-balanced CPU and RAM packages are selected from current host usage,
+the actual selected GPUs, and configured limits. The exact selected CPU, RAM,
+GPU UUIDs and price are stored in the quote and deployment snapshot.
+
+For the current 20-GPU fleet this exposes every count on every host: Rig 1
+1–4 including mixed RTX 4080 / RTX 4080 SUPER, Rig 2 1–5 RTX 4090, Rig 3 1–6
+RTX 5080 and Rig 4 1–5 RTX 5080. Additional SSD above the included 20 GiB per
+GPU remains bounded by the storage fair-share limit and current uncommitted
+storage.
 
 Usable CPU starts from total threads minus the host reserve and one-minute load
 pressure. Usable RAM is the lower of total RAM minus reserve and agent-reported
@@ -139,7 +145,11 @@ qualified. Their individual and simultaneous measurements are recorded in
 
 ## Quarantine
 
-Rig 2 GPU `81` (`GPU-4d894d9b-859c-f833-0513-6f42e8c491be`) is excluded from
-commercial placement because of historical `Remapped Rows` uncorrectable
-count `2`. It continues mining under monitoring. Removing the quarantine
-requires explicit operator review through `coresome-ctl quarantine --clear`.
+Rig 2 GPU `81` (`GPU-4d894d9b-859c-f833-0513-6f42e8c491be`) reported
+historical `Remapped Rows` uncorrectable count `2` and was held out until a
+measured exact-UUID canary passed CUDA correctness, two 18 GiB VRAM
+fill/readback passes, a ten-minute sustained kernel run, unchanged counters,
+no Xid events, stable power/temperature, isolation and mining recovery. It is
+commercially qualified with the historical counter retained as diagnostic
+history. Re-quarantine or new qualification requires a fresh transition audit
+and evidence; deleting the reason flag alone is insufficient.

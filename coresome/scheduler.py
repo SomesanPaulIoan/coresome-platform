@@ -75,13 +75,10 @@ class Scheduler:
             raise SchedulingError("name is required and must be at most 80 characters")
         image = validate_image(str(payload.get("image") or ""))
         gpu_count = int(payload.get("gpu_count", 1))
-        maximum_gpus = max(
-            1,
-            min(
-                256,
-                int(self.config.get("max_gpus_per_allocation", 64)),
-            ),
-        )
+        # 256 is the schema safety ceiling. The live, administrator-managed
+        # max_gpus_per_allocation policy is enforced inside create_instance
+        # after an idempotent replay check.
+        maximum_gpus = 256
         if gpu_count < 1 or gpu_count > maximum_gpus:
             raise SchedulingError(
                 f"gpu_count must be between 1 and {maximum_gpus}"
@@ -243,6 +240,19 @@ class Scheduler:
                 if existing:
                     return self.get_instance_in_connection(
                         connection, existing["instance_id"]
+                    )
+
+                policy = self._standard_policy(connection)
+                maximum_gpus = int(
+                    policy["max_gpus_per_allocation"]
+                    if policy is not None
+                    and "max_gpus_per_allocation" in policy.keys()
+                    else self.config.get("max_gpus_per_allocation", 64)
+                )
+                if not (1 <= request["gpu_count"] <= maximum_gpus):
+                    raise SchedulingError(
+                        "gpu_count must be between 1 and "
+                        f"{maximum_gpus}"
                     )
 
                 placement = self._select_placement(connection, request)

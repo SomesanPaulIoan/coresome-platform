@@ -1,0 +1,103 @@
+{
+  "after": {
+    "all_xid_events": 0,
+    "gpu": {
+      "driver_version": "580.178.04",
+      "name": "NVIDIA GeForce RTX 4090",
+      "pci_bus_id": "00000000:81:00.0",
+      "performance_state": "P2",
+      "power_draw_w": 75.43,
+      "power_limit_w": 320.0,
+      "temperature_c": 57.0,
+      "vram_total_mb": "24564",
+      "vram_used_mb": "398"
+    },
+    "gpu_xid_events": 0,
+    "power_limits_unchanged": true,
+    "remapped_rows": {
+      "Correctable Error": 0,
+      "Inactive Correctable Error": 0,
+      "Inactive Uncorrectable Error": 0,
+      "Pending": "No",
+      "Remapping Failure Occurred": "No",
+      "Uncorrectable Error": 2
+    },
+    "target_miner_running": true,
+    "unaffected_mining_containers_unchanged": true
+  },
+  "baseline": {
+    "all_xid_events": 0,
+    "compute_processes": [
+      {
+        "name": "/app/miner-cuda13",
+        "pid": 1908004,
+        "used_memory_mb": 762.0
+      }
+    ],
+    "gpu": {
+      "driver_version": "580.178.04",
+      "name": "NVIDIA GeForce RTX 4090",
+      "pci_bus_id": "00000000:81:00.0",
+      "performance_state": "P2",
+      "power_draw_w": 318.66,
+      "power_limit_w": 320.0,
+      "temperature_c": 72.0,
+      "vram_total_mb": "24564",
+      "vram_used_mb": "772"
+    },
+    "gpu_xid_events": 0,
+    "mining_containers": {
+      "coresome-pearl-1ec8e934": "f8cd11ea7f77",
+      "coresome-pearl-26bda789": "84a6a762e704",
+      "coresome-pearl-4d894d9b": "93618dce04ed",
+      "coresome-pearl-95d7455c": "3fc883886b2e"
+    },
+    "remapped_rows": {
+      "Correctable Error": 0,
+      "Inactive Correctable Error": 0,
+      "Inactive Uncorrectable Error": 0,
+      "Pending": "No",
+      "Remapping Failure Occurred": "No",
+      "Uncorrectable Error": 2
+    },
+    "was_mining": true
+  },
+  "duration_seconds": 600,
+  "finished_at": 1797693709,
+  "gpu_uuid": "GPU-4d894d9b-859c-f833-0513-6f42e8c491be",
+  "isolation": {
+    "visible_gpu_uuids": [
+      "GPU-4d894d9b-859c-f833-0513-6f42e8c491be"
+    ]
+  },
+  "passed": true,
+  "started_at": 1797693081,
+  "stress": {
+    "conv_seconds_total": 5.53126,
+    "convolution_iterations": 28455,
+    "cuda_version": "12.8",
+    "device_count": 1,
+    "device_name": "NVIDIA GeForce RTX 4090",
+    "duration_seconds": 601.849,
+    "first_vram_round_trip_bytes": 19159669800,
+    "iterations": 170735,
+    "matmul_seconds_total": 571.945052,
+    "matmul_tflops_measured": 138.469,
+    "ok": true,
+    "peak_allocated_bytes": 19583598592,
+    "peak_reserved_bytes": 19715325952,
+    "reference_checks_passed": true,
+    "second_vram_round_trip_bytes": 19288896307,
+    "torch_version": "2.10.0+cu128",
+    "total_wall_seconds": 603.831,
+    "vram_total_bytes": 25250627584
+  },
+  "thermal_power_summary": {
+    "loaded_samples": 117,
+    "power_draw_w_max": 320.81,
+    "power_draw_w_min": 318.95,
+    "temperature_c_max": 71.0,
+    "temperature_c_min": 69.0,
+    "vram_used_mb_max": 18932.0
+  }
+}

@@ -1,16 +1,29 @@
 # Phase 3C Billing Lifecycle
 
-## Pricing engine v4
+## Pricing engine v5
 
-Pricing engine version 4 keeps the existing rates and standard package:
+Pricing engine version 5 keeps the existing rates and adds capacity-balanced
+CPU and RAM packages for allocations that would otherwise be excluded by a
+fixed per-GPU resource assumption:
 
 - RTX 4080: $0.18/GPU-hour;
 - RTX 4080 SUPER: $0.20/GPU-hour;
 - RTX 5080: $0.27/GPU-hour;
 - RTX 4090: $0.35/GPU-hour;
 - local SSD: $0.03 per GiB per 720-hour month;
-- included package while running: 8 vCPU, nominal-VRAM-equivalent system RAM,
-  and 20 GiB local SSD per GPU.
+- standard included package while running: up to 8 vCPU,
+  nominal-VRAM-equivalent system RAM, and 20 GiB local SSD per GPU;
+- safe minimum package used to preserve capacity for remaining GPUs: 2 vCPU
+  and 8 GiB RAM per GPU, configurable by the administrator;
+- maximum same-host allocation count: 64 by default, configurable without a
+  four-host, 20-GPU or six-GPU code assumption.
+
+The scheduler and commercial service derive an adaptive CPU/RAM allocation
+from current host capacity, active reservations, actual selected GPU VRAM,
+and the safe minimum needed for remaining GPUs. The exact CPU, RAM, GPU UUIDs,
+pricing version and pricing snapshot are committed together. The customer
+rate remains the GPU rate plus additional SSD; CPU and RAM stay included in
+the GPU price.
 
 The authoritative engine remains `commercial/pricing.py`. The React frontend
 renders backend quotes and does not calculate prices independently.
@@ -69,15 +82,17 @@ charges.
 
 ## Grandfathered rentals
 
-Snapshots with engine version 3 retain their original itemized rates and old
-`STOPPED_RESERVATION` behavior. They are never re-priced or converted
-silently. New deployments receive engine version 4 and storage-only stop
-terms. Historical usage rows and transactions are immutable.
+Snapshots with engine versions 3 and 4 retain their accepted resource package
+and pricing terms. Engine v3 snapshots retain the old `STOPPED_RESERVATION`
+behavior; engine v4 snapshots retain storage-only Stop. They are never
+re-priced or converted silently. New deployments receive engine version 5 and
+store the exact adaptive resource configuration in their immutable snapshot.
+Historical usage rows and transactions are immutable.
 
 ## Simulated-balance exhaustion
 
 The reconciler checks simulated balance against open compute and storage
-usage. When exhausted it requests the existing scheduler Stop. For v4, Stop
+usage. When exhausted it requests the existing scheduler Stop. For v4 and later, Stop
 releases GPUs and compute resources after confirmed shutdown; the workspace
 continues storage-only billing and remains downloadable. No automatic
 termination or data deletion occurs. Real payment processing remains disabled.

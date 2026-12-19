@@ -587,6 +587,10 @@ export type Deployment = {
     available_compatible_gpu_count: number;
     gpu_model: string;
     host_relation: string;
+    required_vcpus?: number;
+    required_memory_mb?: number;
+    available_vcpus?: number;
+    available_memory_mb?: number;
     price_snapshot_preserved: boolean;
     price_confirmation_required: boolean;
     message: string;

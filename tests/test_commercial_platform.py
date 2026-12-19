@@ -1476,6 +1476,36 @@ class CommercialPlatformTests(unittest.TestCase):
             unchanged["pricing"]["configuration"]["vcpus"], 8
         )
 
+    def test_admin_max_gpu_policy_controls_offers_quotes_and_constraints(self) -> None:
+        update = self.f.service.admin_update_standard_policy(
+            self.f.admin_auth,
+            {
+                "vcpus_per_gpu": 8,
+                "ram_ratio_to_nominal_vram": 1.0,
+                "included_storage_gib_per_gpu": 20,
+                "additional_storage_gib_month_usd": 0.03,
+                "min_vcpus_per_gpu": 2,
+                "min_memory_gib_per_gpu": 8,
+                "max_gpus_per_allocation": 2,
+            },
+        )
+        self.assertEqual(update["max_gpus_per_allocation"], 2)
+        offer = self.f.service.public_offers()["offers"][0]
+        self.assertEqual(offer["max_gpu_count"], 2)
+        with self.assertRaises(ServiceError) as quote_error:
+            self.f.service.pricing_quote(
+                offer["id"],
+                "pytorch-cuda",
+                gpu_count=3,
+                storage_gb=60,
+            )
+        self.assertEqual(quote_error.exception.code, "INVALID_GPU_COUNT")
+        with self.assertRaises(ServiceError) as constraint_error:
+            self.f.service.configuration_constraints(
+                offer["id"], "pytorch-cuda", 3
+            )
+        self.assertEqual(constraint_error.exception.code, "INVALID_GPU_COUNT")
+
     def test_passwords_are_hashed_and_login_rate_limit_is_enforced(self) -> None:
         connection = self.f.service._connection()
         try:
@@ -1838,6 +1868,41 @@ class CommercialPlatformTests(unittest.TestCase):
             key=lambda item: item["started_at"],
         )
         self.assertTrue(storage_row["open"])
+
+    def test_stopped_restart_availability_checks_cpu_and_ram(self) -> None:
+        key = self._add_key(self.f.customer_auth)
+        offer = self._offer()
+        deployed = self._deploy(
+            self.f.customer_auth, offer, key, storage_gb=20
+        )
+        infra_id = next(iter(self.f.infra.instances))
+        self.f.infra.make_ready(infra_id, gpu_seconds=30)
+        instance = self.f.infra.instances[infra_id]
+        instance["status"] = "STOPPED"
+        connection = self.f.service._connection()
+        try:
+            connection.execute(
+                "UPDATE deployments SET status = 'STOPPED' WHERE id = ?",
+                (deployed["id"],),
+            )
+        finally:
+            connection.close()
+        host = self.f.infra.overview_data["hosts"][0]
+        host["usable_vcpus"] = 40
+        host["usable_memory_mb"] = 30_000
+        detail = self.f.service.instance_detail(
+            self.f.customer_auth, deployed["id"]
+        )
+        availability = detail["restart_availability"]
+        self.assertFalse(availability["compatible"])
+        self.assertGreaterEqual(
+            availability["available_compatible_gpu_count"], 1
+        )
+        self.assertEqual(availability["required_vcpus"], 8)
+        self.assertEqual(availability["required_memory_mb"], 24_576)
+        self.assertLess(availability["available_memory_mb"], 24_576)
+        self.assertIn("cannot restore the retained 8 vCPU / 24 GiB RAM", availability["message"])
+
 
 class SupportSystemTests(unittest.TestCase):
     def setUp(self) -> None:

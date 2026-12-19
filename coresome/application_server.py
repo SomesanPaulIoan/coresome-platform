@@ -72,7 +72,7 @@ COMFY_MODELS: dict[str, dict[str, Any]] = {
                 "revision": "462165984030d82259a11f4367a4eed129e94a7b",
                 "remote": "sd_xl_base_1.0.safetensors",
                 "destination": "models/checkpoints/sd_xl_base_1.0.safetensors",
-                "sha256": "3d6f740fa52572e1071b8ecb7c5f8a8e2cbef596a51121102877bd9900078891",
+                "sha256": "31e35c80fc4829d14f90153f4c74cd59c90b779f6afe05a74cd6120b893f7e5b",
                 "size": 6_938_078_334,
             }
         ],

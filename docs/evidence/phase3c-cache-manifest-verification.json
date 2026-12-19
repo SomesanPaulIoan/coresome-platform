@@ -1,0 +1,45 @@
+{
+  "manifests": [
+    {
+      "cache_id": "deepseek-r1-distill-qwen-7b",
+      "errors": [],
+      "lfs_files_checked_against_upstream": 2,
+      "manifest": "deepseek-r1-distill-qwen-7b.json",
+      "model_id": "deepseek-ai/DeepSeek-R1-Distill-Qwen-7B",
+      "ok": true,
+      "revision": "916b56a44061fd5cd7d6a8fb632557ed4f724f60",
+      "small_files_downloaded_and_hashed": 5
+    },
+    {
+      "cache_id": "qwen2.5-7b-instruct",
+      "errors": [],
+      "lfs_files_checked_against_upstream": 4,
+      "manifest": "qwen2.5-7b-instruct.json",
+      "model_id": "Qwen/Qwen2.5-7B-Instruct",
+      "ok": true,
+      "revision": "a09a35458c702b33eeacc393d103063234e8bc28",
+      "small_files_downloaded_and_hashed": 7
+    },
+    {
+      "cache_id": "qwen2.5-coder-7b-instruct",
+      "errors": [],
+      "lfs_files_checked_against_upstream": 4,
+      "manifest": "qwen2.5-coder-7b-instruct.json",
+      "model_id": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "ok": true,
+      "revision": "c03e6d358207e414f1eca0bb1891e29f1db0e242",
+      "small_files_downloaded_and_hashed": 7
+    },
+    {
+      "cache_id": "sdxl-base-1.0",
+      "errors": [],
+      "lfs_files_checked_against_upstream": 1,
+      "manifest": "sdxl-base-1.0.json",
+      "model_id": "stabilityai/stable-diffusion-xl-base-1.0",
+      "ok": true,
+      "revision": "462165984030d82259a11f4367a4eed129e94a7b",
+      "small_files_downloaded_and_hashed": 0
+    }
+  ],
+  "ok": true
+}

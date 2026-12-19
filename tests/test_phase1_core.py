@@ -453,6 +453,48 @@ class SchedulerAndLifecycleTests(unittest.TestCase):
             finally:
                 fixture.close()
 
+    def test_administrator_max_gpu_policy_is_authoritative(self) -> None:
+        uuids = self.fixture.add_host("rig-policy-limit", "f0f01111", 4)
+        policy = self.fixture.core.standard_package_policy()
+        self.fixture.core.update_standard_package_policy(
+            {
+                "vcpus_per_gpu": policy["vcpus_per_gpu"],
+                "ram_ratio_to_nominal_vram": policy[
+                    "ram_ratio_to_nominal_vram"
+                ],
+                "included_storage_gib_per_gpu": policy[
+                    "included_storage_gib_per_gpu"
+                ],
+                "min_vcpus_per_gpu": policy["min_vcpus_per_gpu"],
+                "min_memory_gib_per_gpu": policy[
+                    "min_memory_gib_per_gpu"
+                ],
+                "max_gpus_per_allocation": 2,
+            },
+            actor="test-admin",
+        )
+        with self.assertRaisesRegex(SchedulingError, "between 1 and 2"):
+            self.request(gpu_count=3, gpu_uuids=uuids[:3])
+        self.fixture.core.update_standard_package_policy(
+            {
+                "vcpus_per_gpu": policy["vcpus_per_gpu"],
+                "ram_ratio_to_nominal_vram": policy[
+                    "ram_ratio_to_nominal_vram"
+                ],
+                "included_storage_gib_per_gpu": policy[
+                    "included_storage_gib_per_gpu"
+                ],
+                "min_vcpus_per_gpu": policy["min_vcpus_per_gpu"],
+                "min_memory_gib_per_gpu": policy[
+                    "min_memory_gib_per_gpu"
+                ],
+                "max_gpus_per_allocation": 4,
+            },
+            actor="test-admin",
+        )
+        instance = self.request(gpu_count=4, gpu_uuids=uuids)
+        self.assertEqual(instance["gpu_count"], 4)
+
     def test_resource_limits_reject_oversized_request(self) -> None:
         self.fixture.add_host("rig-small-resource", "eeee1111", 2)
         with self.assertRaises(NoCapacityError):

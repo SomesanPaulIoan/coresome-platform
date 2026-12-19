@@ -16,13 +16,13 @@
     {
       "path": "model-00001-of-000002.safetensors",
       "remote": "model-00001-of-000002.safetensors",
-      "sha256": "bdadab2e9cd4cced2ab0e960878fb79f65dc2e7a132b398eb79a2cd44979e82f",
+      "sha256": "8b27be8d43b81d0cd19b3113ef88caf1a61c2fc602de77e3cce97aedcec184b4",
       "size_bytes": 8606596466
     },
     {
       "path": "model-00002-of-000002.safetensors",
       "remote": "model-00002-of-000002.safetensors",
-      "sha256": "4d95382130015b6cbccadf0cac74e260a704b37e3681c9c662ef746e428cd99d",
+      "sha256": "1780a9502f56f592cb4d6262c8c76ca8ad36a86b0257e052c672d87f49707e80",
       "size_bytes": 6624675384
     },
     {

@@ -31,6 +31,18 @@ Version-controlled manifests live in `models/cache/`. Every manifest pins:
 - exact bytes and SHA-256 for every file;
 - total bytes and no credentials or token-gated sources.
 
+The checked-in manifests are verified against each upstream repository at the
+pinned commit before release:
+
+```bash
+python3 scripts/phase3c/verify_model_cache_manifests.py \
+  --output docs/evidence/phase3c-cache-manifest-verification.json
+```
+
+The verification reads Hugging Face's authoritative LFS SHA-256 metadata for
+large tensor files and downloads/hashes ordinary small configuration and
+tokenizer files. A release is blocked when a size or hash differs.
+
 The cache downloader accepts no arbitrary URL, customer-supplied repository,
 credential or private model. It constructs the Hugging Face URL only from an
 approved manifest's public `model_id` and immutable revision.
@@ -41,6 +53,9 @@ approved manifest's public `model_id` and immutable revision.
    20 MiB/s default rate limit.
 2. Interrupted HTTP transfers resume only after the server confirms the exact
    requested `Content-Range` offset.
+   The incomplete `.part` file remains inside root-only staging after a
+   network interruption so the next controlled sync can resume it. A
+   completed file with a wrong checksum is deleted and never published.
 3. Every file is checked for exact size and SHA-256 before publication.
 4. The complete revision is made read-only (`0555` directories, `0444` files)
    and atomically renamed to its immutable revision path.

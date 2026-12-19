@@ -89,3 +89,17 @@ Application deployment defaults to model-first:
 
 The existing GPU-first configurator remains available from the Apps page and
 from the application wizard.
+
+For bare GPU workloads, GPU Cloud and the GPU-first deployment wizard expose
+GPU model, location, live maximum GPU count, runtime template, CPU per GPU,
+RAM per GPU and total encrypted SSD. The standard package is shown separately
+from the capacity-balanced package available for high-occupancy allocations,
+and the backend quote supplies the exact combined hourly rate. Rig 1 mixed
+RTX 4080 / RTX 4080 SUPER allocations display the exact per-GPU rate
+breakdown. No frontend component calculates a price or trusts a browser
+capacity claim; the scheduler revalidates the selected UUIDs and resources in
+the reservation transaction.
+
+Maximum GPU counts are discovered from the live fleet instead of a fixed
+six-GPU or twenty-GPU list. The current production matrix is 1–4 on Rig 1
+(including mixed models), 1–5 on Rig 2, 1–6 on Rig 3 and 1–5 on Rig 4.

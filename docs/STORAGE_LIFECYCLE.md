@@ -82,6 +82,11 @@ No cross-host migration or aggregate-memory assumption is introduced. If no
 compatible GPU set exists, no reservation or charge is created and the
 instance remains stopped with files accessible.
 
+Restart availability evaluates both physical GPU availability and the
+retained vCPU/RAM package. A stopped instance reports the exact missing GPU,
+CPU or RAM constraint instead of claiming capacity is available when only the
+GPU count would fit.
+
 A failed restart releases only the attempted compute generation and returns
 the instance to `STOPPED` with storage retained. It never destroys the volume.
 

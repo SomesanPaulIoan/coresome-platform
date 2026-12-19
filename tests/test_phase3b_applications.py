@@ -214,6 +214,12 @@ class ApplicationServerTests(unittest.TestCase):
         self.assertEqual(graph["11"]["class_type"], "ImageScaleBy")
 
     def test_sdxl_uses_pre_downloaded_shared_weights_without_copying(self) -> None:
+        self.assertEqual(
+            application_server.COMFY_MODELS["sdxl-base-1.0"]["files"][0][
+                "sha256"
+            ],
+            "31e35c80fc4829d14f90153f4c74cd59c90b779f6afe05a74cd6120b893f7e5b",
+        )
         with tempfile.TemporaryDirectory() as temporary:
             cache_root = Path(temporary) / "models"
             revision = cache_root / "sdxl-base-1.0"

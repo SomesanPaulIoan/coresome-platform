@@ -177,11 +177,13 @@ connection. The agent authenticates with a temporary probe key, allocates a
 PTY, executes a bounded marker command, and restores the exact customer key
 list before readiness is confirmed.
 
-Stop preserves the container, encrypted workspace, exact GPU reservation, CPU,
-RAM, local SSD, and SSH port. For new standard-package rentals, the GPU
-package and additional SSD remain reserved and continue accruing simulated
-charges until termination. Permanent termination requires explicit data-loss
-acknowledgement and the exact instance name in the browser dialog.
+For Phase 3C `storage_only` rentals, Stop confirms workload shutdown, releases
+the GPU, CPU, RAM and compute port, and keeps the encrypted local SSD on its
+original host. GPU rental stops and the entire reserved SSD is billed at the
+storage-only rate. Files remain downloadable without a GPU. Engine-v3 rentals
+retain their original stop terms, and permanent termination still requires
+explicit data-loss acknowledgement and the exact instance name in the browser
+dialog.
 
 ## Customer SSH runtime
 

@@ -189,7 +189,7 @@ sanitization, registry or independent-review launch blockers.
   filtered audit history, and plain-language event labels;
 - authenticated customer/administrator support tickets with owned-instance
   associations, replies, unread state, filtering, assignment and closure;
-- authoritative pricing, stopped-reservation disclosure, simulated billing
+- authoritative pricing, stopped-storage disclosure, simulated billing
   clarity and browser-only deployment without a personal SSH key.
 
 See [`docs/PHASE_3A_REPORT.md`](docs/PHASE_3A_REPORT.md),
@@ -219,6 +219,34 @@ distribution. See [`docs/PHASE_3B_REPORT.md`](docs/PHASE_3B_REPORT.md),
 [`docs/apps/COMFYUI_IMAGE.md`](docs/apps/COMFYUI_IMAGE.md),
 [`docs/apps/COMFYUI_VIDEO.md`](docs/apps/COMFYUI_VIDEO.md), and
 [`docs/apps/OLLAMA.md`](docs/apps/OLLAMA.md).
+
+## Phase 3C unified workspace and full fleet
+
+- one account-level light, dark or system theme propagated without weakening
+  application-origin or cookie isolation;
+- a unified instance workspace with an integrated docked terminal and
+  resizable File Manager, plus the redesigned ComfyUI creative studio and
+  persistent Inputs/Outputs asset panel;
+- true storage-only Stop: GPU, CPU, RAM and compute ports are released after
+  confirmed shutdown, GPU rental stops, the entire reserved SSD is billed,
+  and files remain accessible without a GPU;
+- an owner-managed read-only host model cache with pinned revisions,
+  authoritative SHA-256 verification, resumable downloads and in-use
+  eviction protection;
+- a model-first deployment wizard, a detailed advanced model catalog and a
+  responsive GPU-first configurator with adaptive CPU/RAM packages;
+- all **20 physical GPUs commercially qualified and mining when unused**, with
+  every same-host count exposed: Rig 1 1–4 including mixed RTX 4080 / RTX
+  4080 SUPER, Rig 2 1–5 RTX 4090, Rig 3 1–6 RTX 5080 and Rig 4 1–5 RTX 5080.
+
+The measured fleet qualification, canary, lifecycle, billing, cache and
+browser evidence is in [`docs/PHASE_3C_REPORT.md`](docs/PHASE_3C_REPORT.md),
+[`docs/UNIFIED_WORKSPACE.md`](docs/UNIFIED_WORKSPACE.md),
+[`docs/STORAGE_LIFECYCLE.md`](docs/STORAGE_LIFECYCLE.md),
+[`docs/BILLING_LIFECYCLE.md`](docs/BILLING_LIFECYCLE.md),
+[`docs/MODEL_CACHE_OPERATIONS.md`](docs/MODEL_CACHE_OPERATIONS.md),
+[`docs/MODEL_CATALOG.md`](docs/MODEL_CATALOG.md), and
+[`docs/MODEL_QUALIFICATION_MATRIX.md`](docs/MODEL_QUALIFICATION_MATRIX.md).
 
 ## Documentation
 

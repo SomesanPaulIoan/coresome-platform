@@ -171,15 +171,17 @@ Detailed formulas and examples are in [BILLING_LIFECYCLE.md](BILLING_LIFECYCLE.m
 
 ## Capacity qualification
 
-The backend and scheduler qualify hosts against the standard package before
-advertising capacity. A GPU is standard-package rentable only when the host
-can concurrently guarantee 8 vCPU, RAM equal to nominal VRAM, 20 GiB SSD, and
-the existing infrastructure safety reserve.
+The backend and scheduler qualify hosts against both the safe minimum package
+(2 vCPU and 8 GiB RAM per GPU by default) and the standard package (up to 8
+vCPU, nominal-VRAM-equivalent RAM and 20 GiB SSD). Every qualified GPU that can
+receive the safe minimum is advertised, while the capacity-balanced package
+is calculated from current free CPU, RAM, SSD and selected GPU VRAM. The
+standard-package count and any capacity shortfall remain visible separately.
 
-At the Phase 2B.1 live baseline, 19 GPUs are hardware-qualified and 17 are
-standard-package rentable. Rig 1 can guarantee 3 of 4 and Rig 3 can guarantee
-5 of 6; Rig 2 and Rig 4 can guarantee all qualified GPUs. Their safety
-reserves are not reduced to meet the package.
+At the Phase 3C live baseline, **20 of 20 physical GPUs are commercially
+qualified** and exposed across every same-host count: Rig 1 1–4 including
+mixed RTX 4080 / RTX 4080 SUPER, Rig 2 1–5 RTX 4090, Rig 3 1–6 RTX 5080 and
+Rig 4 1–5 RTX 5080. No safety reserve is removed to advertise capacity.
 
 ## Phase 2C boundary
 

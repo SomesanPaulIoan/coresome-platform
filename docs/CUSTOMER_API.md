@@ -254,9 +254,10 @@ Body:
 }
 ```
 
-The backend derives vCPU, RAM, included SSD, price, owner, image, host, GPU
-UUIDs, availability, and idempotency authority itself. If current pricing or
-policy differs from the accepted quote, the response is `409 PRICE_CHANGED`
+The backend validates customer-selected vCPU and RAM against the live
+capacity-balanced range, then derives included SSD, price, owner, image, host,
+GPU UUIDs, availability, and idempotency authority itself. If current pricing
+or policy differs from the accepted quote, the response is `409 PRICE_CHANGED`
 with `updated_quote`; the caller must obtain user confirmation and resubmit
 with `confirm_price_change: true`.
 
@@ -274,14 +275,19 @@ authenticated PTY session.
 
 ### `POST /api/v1/instances/<deployment-id>/stop`
 
-Requests an idempotent scheduler stop. GPU, CPU, RAM, SSD, and SSH port remain
-reserved. New standard-package rentals continue to accrue GPU-package and
-additional-SSD reservation charges while stopped; the workload and compute
-usage interval stop. Legacy snapshots retain their original stopped terms.
+Requests an idempotent scheduler stop. After the agent confirms application
+shutdown, GPU, CPU, RAM and compute-port reservations are released, the
+encrypted workspace remains on its original host, and GPU rental stops. The
+entire reserved SSD is billed at the storage-only rate until Start or
+Termination. File Manager and downloads remain available without a GPU.
+Legacy engine-v3 snapshots retain their original stopped terms.
 
 ### `POST /api/v1/instances/<deployment-id>/start`
 
-Checks simulated balance and requests scheduler start.
+Checks simulated balance, revalidates qualified GPU availability on the
+original storage host, and requests scheduler start. If no compatible GPU set
+is available, the instance remains stopped, files remain accessible and no
+GPU rental begins.
 
 ### `POST /api/v1/instances/<deployment-id>/restart`
 

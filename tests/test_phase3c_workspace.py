@@ -554,6 +554,61 @@ class HostModelCacheTests(unittest.TestCase):
             removed = cache.evict(["test-model-7b"], active_cache_ids=set())
             self.assertEqual(removed["removed"], ["test-model-7b"])
 
+    def test_interrupted_download_keeps_partial_for_resume(self) -> None:
+        payload = b"resumable model bytes"
+        manifest = self.manifest(payload)
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            manifests = root / "manifests"
+            manifests.mkdir()
+            cache_root = root / "cache"
+            (manifests / "test.json").write_text(
+                json.dumps(manifest), encoding="utf-8"
+            )
+            cache = HostModelCache(
+                {
+                    "model_cache_dir": str(cache_root),
+                    "model_cache_manifest_dir": str(manifests),
+                    "model_cache_budget_gib": 1,
+                    "model_cache_min_free_gib": 0,
+                }
+            )
+
+            def interrupted(_manifest, _item, destination, _progress):
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                part = destination.with_suffix(destination.suffix + ".part")
+                part.write_bytes(payload[:7])
+                raise TimeoutError("network interrupted")
+
+            with mock.patch.object(
+                cache, "_download_file", side_effect=interrupted
+            ):
+                with self.assertRaises(TimeoutError):
+                    cache.ensure(["test-model-7b"])
+            staging = (
+                cache_root
+                / ".staging"
+                / f"test-model-7b-{manifest['revision']}"
+            )
+            self.assertEqual(
+                (staging / "model.safetensors.part").read_bytes(),
+                payload[:7],
+            )
+            self.assertEqual(
+                cache.verify()["entries"][0]["state"], "missing"
+            )
+            restarted = HostModelCache(
+                {
+                    "model_cache_dir": str(cache_root),
+                    "model_cache_manifest_dir": str(manifests),
+                    "model_cache_budget_gib": 1,
+                    "model_cache_min_free_gib": 0,
+                }
+            )
+            progress = restarted.verify()["entries"][0]["progress"]
+            self.assertEqual(progress["state"], "paused")
+            self.assertEqual(progress["bytes_downloaded"], 7)
+
     def test_heartbeat_report_remains_responsive_during_download(self) -> None:
         payload = b"slow model"
         manifest = self.manifest(payload)

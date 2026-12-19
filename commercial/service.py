@@ -1295,6 +1295,20 @@ class CommercialService:
         return row
 
     @staticmethod
+    def _max_gpus_per_allocation(policy_row: sqlite3.Row) -> int:
+        return max(
+            1,
+            min(
+                256,
+                int(
+                    policy_row["max_gpus_per_allocation"]
+                    if "max_gpus_per_allocation" in policy_row.keys()
+                    else 64
+                ),
+            ),
+        )
+
+    @staticmethod
     def _pricing_public(
         row: sqlite3.Row, policy_row: sqlite3.Row
     ) -> dict[str, Any]:
@@ -1457,7 +1471,7 @@ class CommercialService:
                 }
             )
             max_quantity = min(
-                int(self.config.get("max_gpus_per_allocation", 64)),
+                self._max_gpus_per_allocation(policy_row),
                 len(available),
             )
             model_rentable_count = sum(
@@ -1793,9 +1807,7 @@ class CommercialService:
                 rules_by_template[str(payload["template_id"])].append(payload)
         finally:
             connection.close()
-        maximum_gpus = min(
-            256, int(self.config.get("max_gpus_per_allocation", 64))
-        )
+        maximum_gpus = self._max_gpus_per_allocation(policy_row)
         if gpu_count is not None and not (1 <= gpu_count <= maximum_gpus):
             raise ServiceError(
                 400,
@@ -2954,13 +2966,7 @@ class CommercialService:
         template_id: str,
         gpu_count: int,
     ) -> dict[str, Any]:
-        max_gpus = max(
-            1,
-            min(
-                256,
-                int(self.config.get("max_gpus_per_allocation", 64)),
-            ),
-        )
+        max_gpus = 256
         if not (1 <= gpu_count <= max_gpus):
             raise ServiceError(
                 400,
@@ -2991,6 +2997,13 @@ class CommercialService:
             rules = self._template_rules(connection, template["id"]) if template else []
         finally:
             connection.close()
+        max_gpus = self._max_gpus_per_allocation(policy_row)
+        if not (1 <= gpu_count <= max_gpus):
+            raise ServiceError(
+                400,
+                "INVALID_GPU_COUNT",
+                f"Choose between one and {max_gpus} GPUs",
+            )
         if template is None:
             raise ServiceError(
                 409,
@@ -3126,9 +3139,7 @@ class CommercialService:
         vcpus: int | None = None,
         memory_mb: int | None = None,
     ) -> dict[str, Any]:
-        maximum_gpus = min(
-            256, int(self.config.get("max_gpus_per_allocation", 64))
-        )
+        maximum_gpus = 256
         if not (1 <= gpu_count <= maximum_gpus):
             raise ServiceError(
                 400,
@@ -3187,6 +3198,13 @@ class CommercialService:
             policy_row = self._standard_policy(pricing_connection)
         finally:
             pricing_connection.close()
+        maximum_gpus = self._max_gpus_per_allocation(policy_row)
+        if not (1 <= gpu_count <= maximum_gpus):
+            raise ServiceError(
+                400,
+                "INVALID_GPU_COUNT",
+                f"Choose between one and {maximum_gpus} GPUs",
+            )
         selected_for_limits = self._offer_candidate_gpu_uuids(
             overview,
             offer,
@@ -6297,9 +6315,7 @@ class CommercialService:
                 raise ValidationError("Environment variables must be a JSON object")
         except (TypeError, ValueError, ValidationError) as error:
             raise ServiceError(400, "INVALID_INPUT", str(error)) from error
-        maximum_gpus = min(
-            256, int(self.config.get("max_gpus_per_allocation", 64))
-        )
+        maximum_gpus = 256
         if not (1 <= gpu_count <= maximum_gpus):
             raise ServiceError(
                 400,
@@ -6348,6 +6364,13 @@ class CommercialService:
                     "Pricing is not configured for this GPU",
                 )
             policy_row = self._standard_policy(connection)
+            maximum_gpus = self._max_gpus_per_allocation(policy_row)
+            if not (1 <= gpu_count <= maximum_gpus):
+                raise ServiceError(
+                    400,
+                    "INVALID_INPUT",
+                    f"GPU count must be 1 through {maximum_gpus}",
+                )
             template_rules = (
                 self._template_rules(connection, template["id"])
                 if template
@@ -7141,6 +7164,7 @@ class CommercialService:
         ]
         connection = self._connection()
         try:
+            policy_row = self._standard_policy(connection)
             payload = self._deployment_public(
                 connection,
                 row,
@@ -7171,23 +7195,52 @@ class CommercialService:
                 and not gpu.get("instance_id")
                 and not gpu.get("orphaned_local_claim")
             ]
+            capacity = self._standard_capacity_index(
+                overview, policy_row
+            ).get(str(row["host_id"]), {})
+            free_cpu = int(capacity.get("free_cpu") or 0)
+            free_memory = int(capacity.get("free_memory_mb") or 0)
+            required_cpu = int(row["vcpus"])
+            required_memory = int(row["memory_mb"])
+            resources_compatible = (
+                free_cpu >= required_cpu and free_memory >= required_memory
+            )
+            compatible = (
+                len(compatible_gpus) >= int(row["gpu_count"])
+                and resources_compatible
+            )
+            if len(compatible_gpus) < int(row["gpu_count"]):
+                restart_message = (
+                    "No compatible GPU set is currently available on the "
+                    "storage host. Your files remain accessible and no GPU "
+                    "rental is charged while you wait."
+                )
+            elif not resources_compatible:
+                restart_message = (
+                    "Compatible GPUs are present, but the host cannot restore "
+                    f"the retained {required_cpu} vCPU / "
+                    f"{required_memory // 1024} GiB RAM configuration now. "
+                    "Your files remain accessible and no GPU rental is charged "
+                    "while you wait."
+                )
+            else:
+                restart_message = (
+                    "Compatible GPUs and sufficient CPU/RAM are currently "
+                    "available on the storage host."
+                )
             payload["restart_availability"] = {
-                "compatible": len(compatible_gpus) >= int(row["gpu_count"]),
+                "compatible": compatible,
                 "required_gpu_count": int(row["gpu_count"]),
                 "available_compatible_gpu_count": len(compatible_gpus),
                 "gpu_model": row["model"],
                 "host_relation": "original_storage_host",
                 "price_snapshot_preserved": True,
                 "price_confirmation_required": False,
-                "message": (
-                    "Compatible GPUs are currently available on the storage host."
-                    if len(compatible_gpus) >= int(row["gpu_count"])
-                    else (
-                        "No compatible GPU set is currently available on the "
-                        "storage host. Your files remain accessible and no GPU "
-                        "rental is charged while you wait."
-                    )
-                ),
+                "required_vcpus": required_cpu,
+                "required_memory_mb": required_memory,
+                "available_vcpus": free_cpu,
+                "available_memory_mb": free_memory,
+                "message": restart_message,
             }
         if any(
             event.get("kind") == "gpu_release_confirmed"

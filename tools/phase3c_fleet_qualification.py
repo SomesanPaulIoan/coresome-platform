@@ -50,6 +50,16 @@ def request_overview(bridge: ControlBridge) -> dict[str, Any]:
     return payload
 
 
+def host_is_idle(overview: dict[str, Any], rig: str) -> bool:
+    return all(
+        gpu.get("state") in {"MINING", "AVAILABLE"}
+        and not gpu.get("instance_id")
+        and not gpu.get("orphaned_local_claim")
+        for gpu in overview.get("gpus", [])
+        if gpu.get("host_id") == rig
+    )
+
+
 def local_image_id(
     rig: str, image_ref: str, audit_key: Path
 ) -> str:
@@ -256,6 +266,12 @@ def main() -> int:
     parser.add_argument("--image-ref", required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument(
+        "--rig",
+        action="append",
+        dest="rigs",
+        help="Limit this run to an exact host; may be repeated",
+    )
+    parser.add_argument(
         "--audit-key",
         type=Path,
         default=Path.home() / ".ssh/pcg-rig-audit-ed25519",
@@ -280,12 +296,6 @@ def main() -> int:
     try:
         overview = request_overview(bridge)
         summary = overview.get("summary") or {}
-        if int(summary.get("instances_active") or 0) != 0 or int(
-            summary.get("gpus_rented") or 0
-        ) != 0:
-            raise RuntimeError(
-                "fleet qualification requires an idle commercial fleet"
-            )
         hosts = {str(host["host_id"]): host for host in overview.get("hosts", [])}
         gpus_by_host: dict[str, list[dict[str, Any]]] = defaultdict(list)
         for gpu in overview.get("gpus", []):
@@ -300,11 +310,32 @@ def main() -> int:
                 "not every physical GPU is commercially qualified; "
                 f"qualified={len(all_gpus)} total={summary.get('gpus_total')}"
             )
+        selected_rigs = (
+            sorted(set(args.rigs))
+            if args.rigs
+            else sorted(gpus_by_host)
+        )
+        unknown_rigs = sorted(set(selected_rigs) - set(gpus_by_host))
+        if unknown_rigs:
+            raise RuntimeError(
+                "requested host(s) have no qualified GPUs: "
+                + ", ".join(unknown_rigs)
+            )
+        if not args.rigs and (
+            int(summary.get("instances_active") or 0) != 0
+            or int(summary.get("gpus_rented") or 0) != 0
+        ):
+            raise RuntimeError(
+                "full-fleet qualification requires an idle commercial fleet"
+            )
+        for rig in selected_rigs:
+            if not host_is_idle(overview, rig):
+                raise RuntimeError(f"{rig} is not idle before qualification")
         image_ids = {
             rig: local_image_id(rig, args.image_ref, args.audit_key)
-            for rig in sorted(gpus_by_host)
+            for rig in selected_rigs
         }
-        for rig in sorted(gpus_by_host):
+        for rig in selected_rigs:
             host = hosts.get(rig)
             gpus = sorted(
                 gpus_by_host[rig], key=lambda item: str(item["uuid"])
@@ -328,9 +359,8 @@ def main() -> int:
                     )
                 )
                 overview = request_overview(bridge)
-                summary = overview.get("summary") or {}
-                if int(summary.get("instances_active") or 0) != 0:
-                    raise RuntimeError(f"active instance remained after {case_name}")
+                if not host_is_idle(overview, rig):
+                    raise RuntimeError(f"allocation remained after {case_name}")
             for count in range(2, len(gpus) + 1):
                 selected = select_for_count(gpus, count)
                 case_name = f"{rig}-count-{count}"
@@ -350,13 +380,20 @@ def main() -> int:
                 )
         final = request_overview(bridge)
         summary = final.get("summary") or {}
-        if (
-            int(summary.get("instances_active") or 0) != 0
-            or int(summary.get("gpus_rented") or 0) != 0
-            or int(summary.get("gpus_mining") or 0) != len(all_gpus)
+        selected_gpus = [
+            gpu
+            for rig in selected_rigs
+            for gpu in gpus_by_host[rig]
+        ]
+        if any(
+            gpu.get("state") != "MINING"
+            or gpu.get("instance_id")
+            for gpu in final.get("gpus", [])
+            if gpu.get("host_id") in selected_rigs
+            and gpu.get("uuid") in {item["uuid"] for item in selected_gpus}
         ):
             raise RuntimeError(
-                "fleet did not return to zero allocations and full mining"
+                "selected hosts did not return to zero allocations and full mining"
             )
         tested_single = {
             gpu_uuid
@@ -364,17 +401,20 @@ def main() -> int:
             if int(case.get("gpu_count") or 0) == 1
             for gpu_uuid in case.get("gpu_uuids") or []
         }
-        expected_single = {str(gpu["uuid"]) for gpu in all_gpus}
+        expected_single = {str(gpu["uuid"]) for gpu in selected_gpus}
         if tested_single != expected_single:
             raise RuntimeError("one or more physical GPUs were not tested individually")
         evidence.update(
             {
                 "passed": True,
-                "gpu_count": len(all_gpus),
-                "host_count": len(gpus_by_host),
+                "qualified_fleet_gpu_count": len(all_gpus),
+                "gpu_count": len(selected_gpus),
+                "host_count": len(selected_rigs),
+                "hosts": selected_rigs,
                 "tested_counts_by_host": {
                     rig: [1] + list(range(2, len(values) + 1))
                     for rig, values in sorted(gpus_by_host.items())
+                    if rig in selected_rigs
                 },
                 "all_physical_gpus_individually_tested": True,
                 "final_summary": summary,

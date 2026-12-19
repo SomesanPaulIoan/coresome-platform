@@ -337,23 +337,27 @@
   Its runtime files may be upgraded only through an explicit start/restart that
   preserves the container, encrypted workspace, exact GPU claims, CPU/RAM/
   storage, and SSH port. Never terminate the instance to apply the SSH fix.
-- Every rented GPU includes the configurable standard package: 8 vCPU, RAM
-  equal to nominal GPU VRAM, and 20 GiB local encrypted SSD by default. These
-  resources scale linearly with GPU count and are included in the GPU price.
-  Customers configure only GPU model/count, template, SSD capacity, SSH key,
-  name, and optional non-secret environment.
-- Do not expose customer CPU or RAM selectors or independent CPU/RAM prices.
-  Derive those allocations from the versioned standard-package policy in both
-  the commercial backend and the authoritative scheduler.
+- Every rented GPU includes the configurable standard package of up to 8 vCPU,
+  RAM equal to nominal GPU VRAM, and 20 GiB local encrypted SSD by default.
+  Phase 3C full-host capacity may use a transparent capacity-balanced CPU/RAM
+  package between the configured safe minimum (2 vCPU and 8 GiB RAM per GPU)
+  and the standard package. GPU-first customers may choose CPU and RAM within
+  the authoritative host range; model-first deployments use recommended
+  values. CPU and RAM remain included in the GPU price.
+- Do not add independent CPU/RAM pricing or let the browser bypass the
+  scheduler. Quote, deploy and start must validate the exact resources in the
+  commercial backend and authoritative scheduler transaction.
 - Additional local SSD is billed per GiB per documented 720-hour (30-day)
-  month and stays reserved/billable across stop/start until termination. The
-  GPU package also remains reserved and charged while stopped. Provisioning
-  before `READY` is not charged.
-- Host qualification must reserve enough commercially allocatable CPU, RAM,
-  local SSD, and infrastructure margin for every advertised concurrent
-  standard package. If a host cannot guarantee all hardware-qualified GPUs
-  concurrently, reduce its rentable capacity and expose the capacity mismatch;
-  never silently reduce a promised package or safety reserve.
+  month and stays reserved/billable across stop/start until termination.
+  Phase 3C `storage_only` Stop releases GPU, CPU, RAM and compute ports after
+  confirmed shutdown, stops GPU rental, and bills the entire reserved SSD at
+  the storage-only rate. Grandfathered engine-v3 snapshots retain their old
+  stop terms. Provisioning before `READY` is not charged.
+- Host qualification must reserve enough CPU, RAM, local SSD and infrastructure
+  margin for every commercially advertised GPU to receive the configured safe
+  minimum package. Keep standard-package and capacity-balanced counts
+  separate so all physically supported GPUs can be offered without
+  overcommitting memory or silently reducing an existing resource guarantee.
 - Pricing quotes, deployment snapshots, instance detail, and simulated billing
   must use one authoritative backend pricing engine. Do not duplicate pricing
   formulas in frontend components. A pricing or standard-policy version change
@@ -544,4 +548,38 @@
   native-container trust-boundary acceptance, hardware sanitization, VM
   isolation, public-scale data path, DDoS/abuse controls, registry ACL/HSM,
   external paging, PostgreSQL/HA or real-payment launch blockers.
+
+## Phase 3C full-fleet and storage lifecycle invariants
+
+- Every healthy, qualified physical GPU participates in the commercial
+  allocation pool. There is no fixed mining reserve and no internal-only
+  designation without a current health or qualification reason. Unallocated
+  and safely released GPUs return to their individual mining units.
+- Generic Ubuntu + CUDA supports independent CUDA access for every qualified
+  same-host count from one through the real physical count, including mixed
+  Rig 1 RTX 4080 / RTX 4080 SUPER allocations. Distributed runtimes keep
+  their separate measured contracts: do not remove `require_same_numa=1` for
+  PyTorch, JupyterLab or vLLM on Rigs 3 and 4, and do not widen vLLM TP beyond
+  measured evidence.
+- Host, GPU model, location, GPU count and resource limits are data-driven.
+  Do not add four-host, twenty-GPU or six-GPU constants. New hosts, GPUs and
+  70+ GPU fleets must use the same inventory, qualification, scheduler and
+  profile architecture.
+- A quarantined GPU can leave quarantine only after an exact-UUID, signed
+  image canary measures CUDA correctness, large VRAM readback, sustained
+  stability, temperature/power, Xid events, Remapped Rows, mining isolation
+  and mining recovery. Never clear quarantine merely by deleting a flag.
+- Shared model-cache manifests must pin immutable revisions, redistribution
+  licenses, exact sizes and authoritative artifact SHA-256 values. LFS hashes
+  must be checked against the upstream repository's LFS metadata before
+  publication. Cache downloads preserve partial files for verified resume,
+  fail closed on checksum mismatch, publish read-only and never count against
+  customer SSD quota.
+- Phase 3C storage-only Stop must preserve the encrypted workspace on its
+  original host, release compute only after confirmed application shutdown,
+  and keep files downloadable through the bounded GPU-less storage service.
+  Starting revalidates exact host capacity and qualification; it never moves
+  storage to another host or creates an unexpected paid reservation.
+- Never publish secrets, generated account credentials or decrypted backup
+  contents in reports, evidence JSON, screenshots or Git.
 
