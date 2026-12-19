@@ -554,6 +554,104 @@ class MixedFleetContractTests(unittest.TestCase):
         finally:
             fixture.close()
 
+    def test_restart_preserves_mixed_model_scope(self) -> None:
+        fixture = CoreFixture()
+        try:
+            uuids = fixture.add_host("rig-mixed-restart", "abcd5678", 2)
+            connection = fixture.database.connect()
+            try:
+                connection.execute(
+                    "UPDATE gpus SET model = ? WHERE gpu_uuid = ?",
+                    ("NVIDIA GeForce RTX 4080", uuids[0]),
+                )
+                connection.execute(
+                    "UPDATE gpus SET model = ? WHERE gpu_uuid = ?",
+                    ("NVIDIA GeForce RTX 4080 SUPER", uuids[1]),
+                )
+            finally:
+                connection.close()
+            contract = {
+                "qualification_id": "qual-mixed-restart",
+                "template_id": "ubuntu-cuda",
+                "template_version": "phase2b2",
+                "cuda_version": "12.8.1",
+                "image": "coresome/cuda-ubuntu:phase2b2",
+                "image_digest": None,
+                "gpu_model": "__MIXED__",
+                "gpu_models": [
+                    "NVIDIA GeForce RTX 4080",
+                    "NVIDIA GeForce RTX 4080 SUPER",
+                ],
+                "gpu_count": 2,
+                "driver_min": "580.0.0",
+                "driver_max_exclusive": "581.0.0",
+                "allow_shared_pcie": True,
+                "allow_shared_iommu": True,
+                "require_same_numa": False,
+            }
+            instance = fixture.core.scheduler.create_instance(
+                {
+                    "name": "mixed-restart",
+                    "image": "coresome/cuda-ubuntu:phase2b2",
+                    "gpu_count": 2,
+                    "gpu_uuids": uuids,
+                    "vcpus": 12,
+                    "memory_mb": 24 * 1024,
+                    "disk_gb": 40,
+                    "same_model_only": False,
+                    "ssh_public_key": SSH_KEY,
+                    "template_qualification": contract,
+                }
+            )
+            connection = fixture.database.connect()
+            try:
+                allocation_id = connection.execute(
+                    "SELECT allocation_id FROM instances WHERE id = ?",
+                    (instance["id"],),
+                ).fetchone()[0]
+                connection.execute(
+                    "UPDATE allocations SET status = 'RELEASED' WHERE id = ?",
+                    (allocation_id,),
+                )
+                connection.execute(
+                    "DELETE FROM gpu_claims WHERE allocation_id = ?",
+                    (allocation_id,),
+                )
+                connection.execute(
+                    "DELETE FROM allocation_ports WHERE allocation_id = ?",
+                    (allocation_id,),
+                )
+                connection.execute(
+                    """
+                    UPDATE instances SET status = 'STOPPED',
+                        stop_mode = 'storage_only', storage_state = 'RETAINED'
+                    WHERE id = ?
+                    """,
+                    (instance["id"],),
+                )
+                connection.execute(
+                    "UPDATE storage_allocations SET state = 'RETAINED' WHERE instance_id = ?",
+                    (instance["id"],),
+                )
+                connection.executemany(
+                    "UPDATE gpus SET state = 'MINING', desired_mining = 1 WHERE gpu_uuid = ?",
+                    [(uuid,) for uuid in uuids],
+                )
+                connection.commit()
+            finally:
+                connection.close()
+            restarted = fixture.core.scheduler.reserve_restart(instance["id"])
+            self.assertEqual(restarted["status"], "STARTING")
+            self.assertEqual(
+                {gpu["model"] for gpu in restarted["gpus"]},
+                {
+                    "NVIDIA GeForce RTX 4080",
+                    "NVIDIA GeForce RTX 4080 SUPER",
+                },
+            )
+        finally:
+            fixture.close()
+
 
 class HostModelCacheTests(unittest.TestCase):
     def test_control_plane_cache_action_validates_ids_and_enqueues(self) -> None:

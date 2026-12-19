@@ -508,6 +508,13 @@ class Scheduler:
                 ).fetchone()
                 if allocation is None:
                     raise ConflictError("compute allocation record is unavailable")
+                previous_models = {
+                    str(row["model"])
+                    for row in connection.execute(
+                        "SELECT DISTINCT model FROM instance_gpus WHERE instance_id = ?",
+                        (instance_id,),
+                    ).fetchall()
+                }
                 explicit = payload.get("gpu_uuids")
                 if explicit is not None:
                     if not isinstance(explicit, list) or not all(
@@ -532,7 +539,7 @@ class Scheduler:
                     "access_path_id": str(instance["access_path_id"]),
                     "env": json.loads(instance["env_json"] or "{}"),
                     "preferred_host": str(instance["host_id"]),
-                    "same_model_only": True,
+                    "same_model_only": len(previous_models) <= 1,
                     "storage_already_reserved": True,
                     "template_qualification": json.loads(
                         allocation["template_qualification_json"] or "{}"
@@ -554,13 +561,6 @@ class Scheduler:
                 self._validate_customer_standard_package(
                     connection, request, placement
                 )
-                previous_models = {
-                    str(row["model"])
-                    for row in connection.execute(
-                        "SELECT DISTINCT model FROM instance_gpus WHERE instance_id = ?",
-                        (instance_id,),
-                    ).fetchall()
-                }
                 placeholders = ",".join("?" for _ in placement.gpu_uuids)
                 selected_models = {
                     str(row["model"])
