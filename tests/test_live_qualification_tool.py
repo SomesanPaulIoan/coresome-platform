@@ -172,7 +172,7 @@ class LiveQualificationToolTests(unittest.TestCase):
 
         vllm = workload_script(
             "vllm-cache",
-            1,
+            2,
             model_id="vllm-deepseek-r1-distill-qwen-7b",
             model_cache_ids=["deepseek-r1-distill-qwen-7b"],
         )
@@ -185,6 +185,8 @@ class LiveQualificationToolTests(unittest.TestCase):
             'unauthenticated_status != 401',
             'shared_checkpoint_readonly',
             'workspace_weights',
+            'if 2 not in {1, 2}:',
+            'str(tensor_parallel_size)',
         ):
             self.assertIn(required, vllm)
 

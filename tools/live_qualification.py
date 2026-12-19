@@ -1209,8 +1209,11 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-if EXPECTED_GPU_COUNT != 1:
-    raise RuntimeError("shared-cache LLM qualification currently supports one GPU")
+if EXPECTED_GPU_COUNT not in {1, 2}:
+    raise RuntimeError(
+        "shared-cache LLM qualification supports only measured 1- or 2-GPU scopes"
+    )
+tensor_parallel_size = EXPECTED_GPU_COUNT
 if len(EXPECTED_CACHE_IDS_JSON) != 1:
     raise RuntimeError("exactly one approved cache model is required")
 
@@ -1276,7 +1279,7 @@ server_command = [
     "--api-key",
     api_key,
     "--tensor-parallel-size",
-    "1",
+    str(tensor_parallel_size),
     "--dtype",
     "bfloat16",
     "--max-model-len",
@@ -1412,8 +1415,8 @@ try:
         "weight_files": [path.name for path in weight_files],
         "shared_checkpoint_readonly": True,
         "workspace_weight_files": len(workspace_weights),
-        "device_count": 1,
-        "tensor_parallel_size": 1,
+        "device_count": EXPECTED_GPU_COUNT,
+        "tensor_parallel_size": tensor_parallel_size,
         "max_model_len": 2048,
         "gpu_memory_utilization": 0.86,
         "server_ready_seconds": server_ready_seconds,
