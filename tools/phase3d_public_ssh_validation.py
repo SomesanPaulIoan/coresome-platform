@@ -169,6 +169,7 @@ def assert_ssh_ok(
     *,
     pty: bool = False,
     timeout: float = 60,
+    extra: list[str] | None = None,
 ) -> str:
     completed = ssh_run(
         key,
@@ -177,6 +178,7 @@ def assert_ssh_ok(
         command,
         pty=pty,
         timeout=timeout,
+        extra=extra,
     )
     if completed.returncode != 0:
         raise RuntimeError(
@@ -1007,9 +1009,10 @@ def main() -> int:
                 values.get("hostname") != PUBLIC_HOST
                 or values.get("port") != str(PUBLIC_PORT)
                 or values.get("user") != route_a
-                or values.get("stricthostkeychecking") != "yes"
+                or values.get("stricthostkeychecking") not in {"yes", "true"}
                 or values.get("forwardagent") != "no"
-                or values.get("proxyjump") != "none"
+                or values.get("proxyjump", "none") not in {"none", ""}
+                or values.get("proxycommand", "") not in {"", "none"}
             ):
                 raise RuntimeError("VS Code SSH config did not preserve the public route")
             vscode_command = (
