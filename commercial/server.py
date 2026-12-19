@@ -346,6 +346,41 @@ class Handler(BaseHTTPRequestHandler):
                     },
                 )
                 return
+            if path == "/api/v1/account/notifications":
+                self.send_json(
+                    HTTPStatus.OK,
+                    self.service.support_notifications(self._auth(True)),
+                )
+                return
+            if path == "/api/v1/support/tickets":
+                try:
+                    support_limit = int(query.get("limit", "50"))
+                    support_offset = int(query.get("offset", "0"))
+                except ValueError as error:
+                    raise ServiceError(
+                        400, "INVALID_INPUT", "Pagination values must be integers"
+                    ) from error
+                self.send_json(
+                    HTTPStatus.OK,
+                    self.service.list_support_tickets(
+                        self._auth(True),
+                        status=query.get("status", ""),
+                        category=query.get("category", ""),
+                        limit=support_limit,
+                        offset=support_offset,
+                    ),
+                )
+                return
+            if path.startswith("/api/v1/support/tickets/"):
+                parts = path.split("/")
+                if len(parts) == 6 and parts[5]:
+                    self.send_json(
+                        HTTPStatus.OK,
+                        self.service.get_support_ticket(
+                            self._auth(True), parts[5]
+                        ),
+                    )
+                    return
             if path == "/api/v1/dashboard":
                 self.send_json(
                     HTTPStatus.OK,
@@ -399,6 +434,37 @@ class Handler(BaseHTTPRequestHandler):
                     self.service.admin_overview(self._auth(True)),
                 )
                 return
+            if path == "/api/v1/admin/support/tickets":
+                try:
+                    support_limit = int(query.get("limit", "50"))
+                    support_offset = int(query.get("offset", "0"))
+                except ValueError as error:
+                    raise ServiceError(
+                        400, "INVALID_INPUT", "Pagination values must be integers"
+                    ) from error
+                self.send_json(
+                    HTTPStatus.OK,
+                    self.service.list_admin_support_tickets(
+                        self._auth(True),
+                        status=query.get("status", ""),
+                        category=query.get("category", ""),
+                        date_from=query.get("date_from", ""),
+                        date_to=query.get("date_to", ""),
+                        limit=support_limit,
+                        offset=support_offset,
+                    ),
+                )
+                return
+            if path.startswith("/api/v1/admin/support/tickets/"):
+                parts = path.split("/")
+                if len(parts) == 7 and parts[6]:
+                    self.send_json(
+                        HTTPStatus.OK,
+                        self.service.get_admin_support_ticket(
+                            self._auth(True), parts[6]
+                        ),
+                    )
+                    return
             raise ServiceError(404, "NOT_FOUND", "Resource not found")
         except ServiceError as error:
             self.send_json(
@@ -486,6 +552,52 @@ class Handler(BaseHTTPRequestHandler):
                 )
                 self.send_json(HTTPStatus.CREATED, result)
                 return
+            if path == "/api/v1/support/tickets" and method == "POST":
+                self.send_json(
+                    HTTPStatus.CREATED,
+                    self.service.create_support_ticket(
+                        self._auth(True),
+                        body,
+                        ip_hash=self._client_ip_hash(),
+                        user_agent=self._user_agent(),
+                    ),
+                )
+                return
+            if path.startswith("/api/v1/support/tickets/"):
+                parts = path.split("/")
+                if (
+                    len(parts) == 7
+                    and parts[5]
+                    and parts[6] == "messages"
+                    and method == "POST"
+                ):
+                    self.send_json(
+                        HTTPStatus.CREATED,
+                        self.service.reply_to_support_ticket(
+                            self._auth(True),
+                            parts[5],
+                            body,
+                            ip_hash=self._client_ip_hash(),
+                            user_agent=self._user_agent(),
+                        ),
+                    )
+                    return
+                if (
+                    len(parts) == 7
+                    and parts[5]
+                    and parts[6] == "close"
+                    and method == "POST"
+                ):
+                    self.send_json(
+                        HTTPStatus.OK,
+                        self.service.close_support_ticket(
+                            self._auth(True),
+                            parts[5],
+                            ip_hash=self._client_ip_hash(),
+                            user_agent=self._user_agent(),
+                        ),
+                    )
+                    return
             if path.startswith("/api/v1/account/ssh-keys/") and method == "DELETE":
                 key_id = path.split("/")[-1]
                 self.send_json(
@@ -580,6 +692,37 @@ class Handler(BaseHTTPRequestHandler):
                     ),
                 )
                 return
+            if path.startswith("/api/v1/admin/support/tickets/"):
+                parts = path.split("/")
+                if (
+                    len(parts) == 8
+                    and parts[6]
+                    and parts[7] == "messages"
+                    and method == "POST"
+                ):
+                    self.send_json(
+                        HTTPStatus.CREATED,
+                        self.service.admin_reply_support_ticket(
+                            self._auth(True),
+                            parts[6],
+                            body,
+                            ip_hash=self._client_ip_hash(),
+                            user_agent=self._user_agent(),
+                        ),
+                    )
+                    return
+                if len(parts) == 7 and parts[6] and method == "PUT":
+                    self.send_json(
+                        HTTPStatus.OK,
+                        self.service.admin_update_support_ticket(
+                            self._auth(True),
+                            parts[6],
+                            body,
+                            ip_hash=self._client_ip_hash(),
+                            user_agent=self._user_agent(),
+                        ),
+                    )
+                    return
             if path.startswith("/api/v1/admin/"):
                 self._handle_admin_write(method, path, body)
                 return

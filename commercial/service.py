@@ -58,6 +58,24 @@ ACTIVE_INSTANCE_STATUSES = {
     "INTERRUPTED",
 }
 
+SUPPORT_CATEGORIES = {
+    "technical_issue": "Technical issue",
+    "deployment_issue": "Deployment issue",
+    "billing": "Billing",
+    "account_security": "Account and security",
+    "general_inquiry": "General inquiry",
+}
+
+SUPPORT_STATUSES = {
+    "OPEN": "Open",
+    "WAITING_FOR_SUPPORT": "Waiting for support",
+    "WAITING_FOR_CUSTOMER": "Waiting for customer",
+    "RESOLVED": "Resolved",
+    "CLOSED": "Closed",
+}
+
+SUPPORT_MESSAGE_LIMIT = 200
+
 MODEL_BENCHMARKS = {
     "NVIDIA GeForce RTX 4080": {
         "cuda_memory_copy_gbps": "610–635",
@@ -2260,6 +2278,907 @@ class CommercialService:
         finally:
             connection.close()
 
+    @staticmethod
+    def _support_user(
+        auth: dict[str, Any] | None,
+    ) -> dict[str, Any]:
+        if auth is None:
+            raise ServiceError(401, "AUTH_REQUIRED", "Sign in to continue")
+        # Suspended and pending accounts can still use support to resolve an
+        # access or billing problem. All ticket operations remain owner-scoped.
+        return auth["user"]
+
+    @staticmethod
+    def _support_text(
+        payload: dict[str, Any],
+        field: str,
+        *,
+        min_length: int,
+        max_length: int,
+    ) -> str:
+        value = payload.get(field)
+        if not isinstance(value, str):
+            raise ServiceError(400, "INVALID_INPUT", f"{field} is required")
+        text = value.replace("\r\n", "\n").replace("\r", "\n").strip()
+        if len(text) < min_length or len(text) > max_length:
+            raise ServiceError(
+                400,
+                "INVALID_INPUT",
+                f"{field} must be between {min_length} and {max_length} characters",
+            )
+        if "\x00" in text:
+            raise ServiceError(
+                400, "INVALID_INPUT", f"{field} contains invalid characters"
+            )
+        folded = text.casefold()
+        if (
+            "-----begin " in folded
+            and "private key-----" in folded
+        ):
+            raise ServiceError(
+                400,
+                "SECRET_CONTENT_REJECTED",
+                "Do not include private keys or credentials in a support ticket.",
+            )
+        return text
+
+    @staticmethod
+    def _support_category(payload: dict[str, Any]) -> str:
+        category = str(payload.get("category") or "").strip()
+        if category not in SUPPORT_CATEGORIES:
+            raise ServiceError(
+                400,
+                "INVALID_CATEGORY",
+                "Choose a valid support category",
+            )
+        return category
+
+    @staticmethod
+    def _support_rate_limit(
+        connection: sqlite3.Connection,
+        *,
+        key: str,
+        limit: int,
+        window_s: int,
+        now: float,
+    ) -> None:
+        row = connection.execute(
+            "SELECT * FROM support_rate_limits WHERE key = ?", (key,)
+        ).fetchone()
+        if row is None or now - float(row["window_started_at"]) >= window_s:
+            connection.execute(
+                """
+                INSERT INTO support_rate_limits(
+                    key, attempts, window_started_at, blocked_until
+                ) VALUES (?, 1, ?, NULL)
+                ON CONFLICT(key) DO UPDATE SET
+                    attempts = 1,
+                    window_started_at = excluded.window_started_at,
+                    blocked_until = NULL
+                """,
+                (key, now),
+            )
+            return
+        if int(row["attempts"]) >= limit:
+            retry_after = max(
+                1,
+                int(math.ceil(float(row["window_started_at"]) + window_s - now)),
+            )
+            connection.execute(
+                "UPDATE support_rate_limits SET blocked_until = ? WHERE key = ?",
+                (now + retry_after, key),
+            )
+            raise ServiceError(
+                429,
+                "SUPPORT_RATE_LIMITED",
+                "Too many support requests. Please wait before trying again.",
+                details={"retry_after_s": retry_after},
+            )
+        connection.execute(
+            "UPDATE support_rate_limits SET attempts = attempts + 1 WHERE key = ?",
+            (key,),
+        )
+
+    @staticmethod
+    def _support_message_public(
+        row: sqlite3.Row,
+        *,
+        admin_view: bool,
+    ) -> dict[str, Any]:
+        role = str(row["author_role"])
+        if role == "customer":
+            author_name = str(row["author_display_name"] or "Customer")
+        elif role == "admin":
+            author_name = (
+                str(row["author_display_name"] or "Coresome support")
+                if admin_view
+                else "Coresome support"
+            )
+        else:
+            author_name = "Coresome"
+        return {
+            "id": row["id"],
+            "author_role": role,
+            "author_name": author_name,
+            "body": row["body"],
+            "created_at": CommercialService._iso(row["created_at"]),
+        }
+
+    @staticmethod
+    def _support_ticket_base(row: sqlite3.Row) -> dict[str, Any]:
+        return {
+            "id": row["id"],
+            "subject": row["subject"],
+            "category": row["category"],
+            "category_label": SUPPORT_CATEGORIES.get(
+                row["category"], row["category"]
+            ),
+            "status": row["status"],
+            "status_label": SUPPORT_STATUSES.get(
+                row["status"], row["status"]
+            ),
+            "created_at": CommercialService._iso(row["created_at"]),
+            "updated_at": CommercialService._iso(row["updated_at"]),
+            "closed_at": CommercialService._iso(row["closed_at"]),
+            "message_count": int(row["message_count"] or 0),
+            "deployment": (
+                {
+                    "id": row["deployment_id"],
+                    "name": row["deployment_name"],
+                    "status": row["deployment_status"],
+                }
+                if row["deployment_id"]
+                else None
+            ),
+        }
+
+    def _support_ticket_detail(
+        self,
+        connection: sqlite3.Connection,
+        ticket_id: str,
+        *,
+        admin_view: bool,
+    ) -> dict[str, Any]:
+        row = connection.execute(
+            """
+            SELECT t.*, d.name AS deployment_name,
+                   d.status AS deployment_status,
+                   (SELECT COUNT(*) FROM support_messages m
+                    WHERE m.ticket_id = t.id) AS message_count
+            FROM support_tickets t
+            LEFT JOIN deployments d ON d.id = t.deployment_id
+            WHERE t.id = ?
+            """,
+            (ticket_id,),
+        ).fetchone()
+        if row is None:
+            raise ServiceError(404, "TICKET_NOT_FOUND", "Support ticket not found")
+        payload = self._support_ticket_base(row)
+        payload["description"] = row["description"]
+        payload["unread"] = bool(
+            row["admin_unread"] if admin_view else row["customer_unread"]
+        )
+        payload["can_reply"] = row["status"] != "CLOSED"
+        payload["can_close"] = (
+            not admin_view
+            and row["status"] in {"RESOLVED", "WAITING_FOR_CUSTOMER"}
+        )
+        messages = connection.execute(
+            """
+            SELECT m.*, u.display_name AS author_display_name
+            FROM support_messages m
+            LEFT JOIN users u ON u.id = m.author_user_id
+            WHERE m.ticket_id = ?
+            ORDER BY m.created_at ASC, m.id ASC
+            """,
+            (ticket_id,),
+        ).fetchall()
+        payload["messages"] = [
+            self._support_message_public(message, admin_view=admin_view)
+            for message in messages
+        ]
+        if admin_view:
+            customer = connection.execute(
+                "SELECT id, email, display_name FROM users WHERE id = ?",
+                (row["user_id"],),
+            ).fetchone()
+            assignee = (
+                connection.execute(
+                    "SELECT id, display_name FROM users WHERE id = ?",
+                    (row["assigned_to_user_id"],),
+                ).fetchone()
+                if row["assigned_to_user_id"]
+                else None
+            )
+            payload["customer"] = dict(customer) if customer else None
+            payload["assigned_to"] = dict(assignee) if assignee else None
+        return payload
+
+    @staticmethod
+    def _owned_support_ticket(
+        connection: sqlite3.Connection,
+        user_id: str,
+        ticket_id: str,
+    ) -> sqlite3.Row:
+        row = connection.execute(
+            "SELECT * FROM support_tickets WHERE id = ? AND user_id = ?",
+            (ticket_id, user_id),
+        ).fetchone()
+        if row is None:
+            # Do not reveal whether another account owns this ticket.
+            raise ServiceError(404, "TICKET_NOT_FOUND", "Support ticket not found")
+        return row
+
+    def create_support_ticket(
+        self,
+        auth: dict[str, Any],
+        payload: dict[str, Any],
+        *,
+        ip_hash: str = "",
+        user_agent: str = "",
+    ) -> dict[str, Any]:
+        user = self._support_user(auth)
+        subject = self._support_text(
+            payload, "subject", min_length=4, max_length=140
+        )
+        description = self._support_text(
+            payload, "description", min_length=10, max_length=10_000
+        )
+        category = self._support_category(payload)
+        deployment_id = str(payload.get("deployment_id") or "").strip() or None
+        now = self._now()
+        ticket_id = f"sup-{uuid.uuid4()}"
+        message_id = f"msg-{uuid.uuid4()}"
+        connection = self._connection()
+        try:
+            with self.database.transaction(connection):
+                if deployment_id:
+                    owned = connection.execute(
+                        "SELECT 1 FROM deployments WHERE id = ? AND user_id = ?",
+                        (deployment_id, user["id"]),
+                    ).fetchone()
+                    if owned is None:
+                        raise ServiceError(
+                            404,
+                            "INSTANCE_NOT_FOUND",
+                            "The selected instance is not available",
+                        )
+                self._support_rate_limit(
+                    connection,
+                    key=f"support:ticket:{user['id']}",
+                    limit=5,
+                    window_s=3600,
+                    now=now,
+                )
+                self._support_rate_limit(
+                    connection,
+                    key=f"support:message:{user['id']}",
+                    limit=40,
+                    window_s=3600,
+                    now=now,
+                )
+                connection.execute(
+                    """
+                    INSERT INTO support_tickets(
+                        id, user_id, deployment_id, subject, category,
+                        description, status, customer_unread, admin_unread,
+                        created_at, updated_at, last_customer_message_at
+                    ) VALUES (?, ?, ?, ?, ?, ?, 'OPEN', 0, 1, ?, ?, ?)
+                    """,
+                    (
+                        ticket_id,
+                        user["id"],
+                        deployment_id,
+                        subject,
+                        category,
+                        description,
+                        now,
+                        now,
+                        now,
+                    ),
+                )
+                connection.execute(
+                    """
+                    INSERT INTO support_messages(
+                        id, ticket_id, author_user_id, author_role, body,
+                        created_at
+                    ) VALUES (?, ?, ?, 'customer', ?, ?)
+                    """,
+                    (message_id, ticket_id, user["id"], description, now),
+                )
+                self._audit(
+                    connection,
+                    "support.ticket_created",
+                    actor_user_id=user["id"],
+                    actor_role=user["role"],
+                    target_type="support_ticket",
+                    target_id=ticket_id,
+                    ip_hash=ip_hash,
+                    user_agent=user_agent,
+                    detail={
+                        "category": category,
+                        "has_instance": bool(deployment_id),
+                    },
+                    now=now,
+                )
+                return self._support_ticket_detail(
+                    connection, ticket_id, admin_view=False
+                )
+        finally:
+            connection.close()
+
+    def list_support_tickets(
+        self,
+        auth: dict[str, Any],
+        *,
+        status: str = "",
+        category: str = "",
+        limit: int = 50,
+        offset: int = 0,
+    ) -> dict[str, Any]:
+        user = self._support_user(auth)
+        status = status.strip().upper()
+        category = category.strip()
+        if status and status not in SUPPORT_STATUSES:
+            raise ServiceError(400, "INVALID_STATUS", "Choose a valid ticket status")
+        if category and category not in SUPPORT_CATEGORIES:
+            raise ServiceError(400, "INVALID_CATEGORY", "Choose a valid support category")
+        limit = max(1, min(int(limit), 100))
+        offset = max(0, int(offset))
+        where = ["t.user_id = ?"]
+        params: list[Any] = [user["id"]]
+        if status:
+            where.append("t.status = ?")
+            params.append(status)
+        if category:
+            where.append("t.category = ?")
+            params.append(category)
+        clause = " AND ".join(where)
+        connection = self._connection()
+        try:
+            total = connection.execute(
+                f"SELECT COUNT(*) FROM support_tickets t WHERE {clause}",
+                params,
+            ).fetchone()[0]
+            rows = connection.execute(
+                f"""
+                SELECT t.*, d.name AS deployment_name,
+                       d.status AS deployment_status,
+                       (SELECT COUNT(*) FROM support_messages m
+                        WHERE m.ticket_id = t.id) AS message_count
+                FROM support_tickets t
+                LEFT JOIN deployments d ON d.id = t.deployment_id
+                WHERE {clause}
+                ORDER BY t.updated_at DESC, t.id DESC
+                LIMIT ? OFFSET ?
+                """,
+                [*params, limit, offset],
+            ).fetchall()
+        finally:
+            connection.close()
+        tickets = []
+        for row in rows:
+            ticket = self._support_ticket_base(row)
+            ticket["unread"] = bool(row["customer_unread"])
+            tickets.append(ticket)
+        return {
+            "tickets": tickets,
+            "total": int(total),
+            "limit": limit,
+            "offset": offset,
+            "has_more": offset + len(tickets) < int(total),
+            "categories": SUPPORT_CATEGORIES,
+            "statuses": SUPPORT_STATUSES,
+        }
+
+    def get_support_ticket(
+        self, auth: dict[str, Any], ticket_id: str
+    ) -> dict[str, Any]:
+        user = self._support_user(auth)
+        connection = self._connection()
+        try:
+            with self.database.transaction(connection):
+                self._owned_support_ticket(connection, user["id"], ticket_id)
+                connection.execute(
+                    "UPDATE support_tickets SET customer_unread = 0 WHERE id = ?",
+                    (ticket_id,),
+                )
+                return self._support_ticket_detail(
+                    connection, ticket_id, admin_view=False
+                )
+        finally:
+            connection.close()
+
+    def reply_to_support_ticket(
+        self,
+        auth: dict[str, Any],
+        ticket_id: str,
+        payload: dict[str, Any],
+        *,
+        ip_hash: str = "",
+        user_agent: str = "",
+    ) -> dict[str, Any]:
+        user = self._support_user(auth)
+        body = self._support_text(
+            payload, "body", min_length=1, max_length=10_000
+        )
+        now = self._now()
+        message_id = f"msg-{uuid.uuid4()}"
+        connection = self._connection()
+        try:
+            with self.database.transaction(connection):
+                ticket = self._owned_support_ticket(
+                    connection, user["id"], ticket_id
+                )
+                if ticket["status"] == "CLOSED":
+                    raise ServiceError(
+                        409,
+                        "TICKET_CLOSED",
+                        "This ticket is closed. Create a new ticket if you still need help.",
+                    )
+                count = connection.execute(
+                    "SELECT COUNT(*) FROM support_messages WHERE ticket_id = ?",
+                    (ticket_id,),
+                ).fetchone()[0]
+                if int(count) >= SUPPORT_MESSAGE_LIMIT:
+                    raise ServiceError(
+                        409,
+                        "TICKET_MESSAGE_LIMIT",
+                        "This ticket has reached its message limit. Create a new ticket for further help.",
+                    )
+                self._support_rate_limit(
+                    connection,
+                    key=f"support:message:{user['id']}",
+                    limit=40,
+                    window_s=3600,
+                    now=now,
+                )
+                connection.execute(
+                    """
+                    INSERT INTO support_messages(
+                        id, ticket_id, author_user_id, author_role, body,
+                        created_at
+                    ) VALUES (?, ?, ?, 'customer', ?, ?)
+                    """,
+                    (message_id, ticket_id, user["id"], body, now),
+                )
+                connection.execute(
+                    """
+                    UPDATE support_tickets
+                    SET status = 'WAITING_FOR_SUPPORT', customer_unread = 0,
+                        admin_unread = admin_unread + 1,
+                        last_customer_message_at = ?, updated_at = ?,
+                        closed_at = NULL
+                    WHERE id = ?
+                    """,
+                    (now, now, ticket_id),
+                )
+                self._audit(
+                    connection,
+                    "support.customer_reply",
+                    actor_user_id=user["id"],
+                    actor_role=user["role"],
+                    target_type="support_ticket",
+                    target_id=ticket_id,
+                    ip_hash=ip_hash,
+                    user_agent=user_agent,
+                    now=now,
+                )
+                return self._support_ticket_detail(
+                    connection, ticket_id, admin_view=False
+                )
+        finally:
+            connection.close()
+
+    def close_support_ticket(
+        self,
+        auth: dict[str, Any],
+        ticket_id: str,
+        *,
+        ip_hash: str = "",
+        user_agent: str = "",
+    ) -> dict[str, Any]:
+        user = self._support_user(auth)
+        now = self._now()
+        connection = self._connection()
+        try:
+            with self.database.transaction(connection):
+                ticket = self._owned_support_ticket(
+                    connection, user["id"], ticket_id
+                )
+                if ticket["status"] == "CLOSED":
+                    return self._support_ticket_detail(
+                        connection, ticket_id, admin_view=False
+                    )
+                if ticket["status"] not in {
+                    "RESOLVED",
+                    "WAITING_FOR_CUSTOMER",
+                }:
+                    raise ServiceError(
+                        409,
+                        "TICKET_NOT_RESOLVED",
+                        "Wait for support to respond before closing this ticket.",
+                    )
+                connection.execute(
+                    """
+                    UPDATE support_tickets
+                    SET status = 'CLOSED', customer_unread = 0,
+                        admin_unread = 0, closed_at = ?, updated_at = ?
+                    WHERE id = ?
+                    """,
+                    (now, now, ticket_id),
+                )
+                connection.execute(
+                    """
+                    INSERT INTO support_messages(
+                        id, ticket_id, author_user_id, author_role, body,
+                        created_at
+                    ) VALUES (?, ?, ?, 'system', ?, ?)
+                    """,
+                    (
+                        f"msg-{uuid.uuid4()}",
+                        ticket_id,
+                        user["id"],
+                        "Ticket closed by the customer.",
+                        now,
+                    ),
+                )
+                self._audit(
+                    connection,
+                    "support.closed_by_customer",
+                    actor_user_id=user["id"],
+                    actor_role=user["role"],
+                    target_type="support_ticket",
+                    target_id=ticket_id,
+                    ip_hash=ip_hash,
+                    user_agent=user_agent,
+                    now=now,
+                )
+                return self._support_ticket_detail(
+                    connection, ticket_id, admin_view=False
+                )
+        finally:
+            connection.close()
+
+    def support_notifications(self, auth: dict[str, Any]) -> dict[str, Any]:
+        user = self._support_user(auth)
+        connection = self._connection()
+        try:
+            rows = connection.execute(
+                """
+                SELECT id, subject, status, updated_at
+                FROM support_tickets
+                WHERE user_id = ? AND customer_unread > 0
+                ORDER BY updated_at DESC LIMIT 20
+                """,
+                (user["id"],),
+            ).fetchall()
+        finally:
+            connection.close()
+        return {
+            "unread_count": len(rows),
+            "items": [
+                {
+                    "id": row["id"],
+                    "subject": row["subject"],
+                    "status": row["status"],
+                    "updated_at": self._iso(row["updated_at"]),
+                    "href": f"/dashboard/support/{row['id']}",
+                }
+                for row in rows
+            ],
+        }
+
+    def _admin_support_filters(
+        self,
+        *,
+        status: str,
+        category: str,
+        date_from: str,
+        date_to: str,
+    ) -> tuple[list[str], list[Any]]:
+        status = status.strip().upper()
+        category = category.strip()
+        if status and status not in SUPPORT_STATUSES:
+            raise ServiceError(400, "INVALID_STATUS", "Choose a valid ticket status")
+        if category and category not in SUPPORT_CATEGORIES:
+            raise ServiceError(400, "INVALID_CATEGORY", "Choose a valid support category")
+        where: list[str] = []
+        params: list[Any] = []
+        if status:
+            where.append("t.status = ?")
+            params.append(status)
+        if category:
+            where.append("t.category = ?")
+            params.append(category)
+        start = self._timestamp(date_from) if date_from.strip() else None
+        end = self._timestamp(date_to) if date_to.strip() else None
+        if date_from.strip() and start is None:
+            raise ServiceError(400, "INVALID_DATE", "Start date is invalid")
+        if date_to.strip() and end is None:
+            raise ServiceError(400, "INVALID_DATE", "End date is invalid")
+        if len(date_to.strip()) == 10 and end is not None:
+            end += 86_400
+        if start is not None:
+            where.append("t.created_at >= ?")
+            params.append(start)
+        if end is not None:
+            where.append("t.created_at < ?")
+            params.append(end)
+        if start is not None and end is not None and end < start:
+            raise ServiceError(
+                400, "INVALID_DATE_RANGE", "End date must follow start date"
+            )
+        return where, params
+
+    def list_admin_support_tickets(
+        self,
+        auth: dict[str, Any],
+        *,
+        status: str = "",
+        category: str = "",
+        date_from: str = "",
+        date_to: str = "",
+        limit: int = 50,
+        offset: int = 0,
+    ) -> dict[str, Any]:
+        self._require_user(auth, admin=True)
+        where, params = self._admin_support_filters(
+            status=status,
+            category=category,
+            date_from=date_from,
+            date_to=date_to,
+        )
+        clause = " AND ".join(where) if where else "1 = 1"
+        limit = max(1, min(int(limit), 100))
+        offset = max(0, int(offset))
+        connection = self._connection()
+        try:
+            total = connection.execute(
+                f"SELECT COUNT(*) FROM support_tickets t WHERE {clause}",
+                params,
+            ).fetchone()[0]
+            rows = connection.execute(
+                f"""
+                SELECT t.*, d.name AS deployment_name,
+                       d.status AS deployment_status,
+                       u.email AS customer_email,
+                       u.display_name AS customer_name,
+                       a.display_name AS assigned_name,
+                       (SELECT COUNT(*) FROM support_messages m
+                        WHERE m.ticket_id = t.id) AS message_count
+                FROM support_tickets t
+                JOIN users u ON u.id = t.user_id
+                LEFT JOIN deployments d ON d.id = t.deployment_id
+                LEFT JOIN users a ON a.id = t.assigned_to_user_id
+                WHERE {clause}
+                ORDER BY t.admin_unread DESC, t.updated_at DESC, t.id DESC
+                LIMIT ? OFFSET ?
+                """,
+                [*params, limit, offset],
+            ).fetchall()
+        finally:
+            connection.close()
+        tickets = []
+        for row in rows:
+            ticket = self._support_ticket_base(row)
+            ticket.update(
+                {
+                    "unread": bool(row["admin_unread"]),
+                    "customer": {
+                        "id": row["user_id"],
+                        "email": row["customer_email"],
+                        "display_name": row["customer_name"],
+                    },
+                    "assigned_to": (
+                        {
+                            "id": row["assigned_to_user_id"],
+                            "display_name": row["assigned_name"],
+                        }
+                        if row["assigned_to_user_id"]
+                        else None
+                    ),
+                }
+            )
+            tickets.append(ticket)
+        return {
+            "tickets": tickets,
+            "total": int(total),
+            "limit": limit,
+            "offset": offset,
+            "has_more": offset + len(tickets) < int(total),
+            "categories": SUPPORT_CATEGORIES,
+            "statuses": SUPPORT_STATUSES,
+        }
+
+    def get_admin_support_ticket(
+        self, auth: dict[str, Any], ticket_id: str
+    ) -> dict[str, Any]:
+        self._require_user(auth, admin=True)
+        connection = self._connection()
+        try:
+            with self.database.transaction(connection):
+                exists = connection.execute(
+                    "SELECT 1 FROM support_tickets WHERE id = ?", (ticket_id,)
+                ).fetchone()
+                if exists is None:
+                    raise ServiceError(
+                        404, "TICKET_NOT_FOUND", "Support ticket not found"
+                    )
+                connection.execute(
+                    "UPDATE support_tickets SET admin_unread = 0 WHERE id = ?",
+                    (ticket_id,),
+                )
+                return self._support_ticket_detail(
+                    connection, ticket_id, admin_view=True
+                )
+        finally:
+            connection.close()
+
+    def admin_reply_support_ticket(
+        self,
+        auth: dict[str, Any],
+        ticket_id: str,
+        payload: dict[str, Any],
+        *,
+        ip_hash: str = "",
+        user_agent: str = "",
+    ) -> dict[str, Any]:
+        user = self._require_user(auth, admin=True)
+        body = self._support_text(
+            payload, "body", min_length=1, max_length=10_000
+        )
+        now = self._now()
+        connection = self._connection()
+        try:
+            with self.database.transaction(connection):
+                ticket = connection.execute(
+                    "SELECT * FROM support_tickets WHERE id = ?", (ticket_id,)
+                ).fetchone()
+                if ticket is None:
+                    raise ServiceError(
+                        404, "TICKET_NOT_FOUND", "Support ticket not found"
+                    )
+                if ticket["status"] == "CLOSED":
+                    raise ServiceError(
+                        409,
+                        "TICKET_CLOSED",
+                        "Reopen the ticket before replying.",
+                    )
+                count = connection.execute(
+                    "SELECT COUNT(*) FROM support_messages WHERE ticket_id = ?",
+                    (ticket_id,),
+                ).fetchone()[0]
+                if int(count) >= SUPPORT_MESSAGE_LIMIT:
+                    raise ServiceError(
+                        409,
+                        "TICKET_MESSAGE_LIMIT",
+                        "This ticket has reached its message limit.",
+                    )
+                connection.execute(
+                    """
+                    INSERT INTO support_messages(
+                        id, ticket_id, author_user_id, author_role, body,
+                        created_at
+                    ) VALUES (?, ?, ?, 'admin', ?, ?)
+                    """,
+                    (f"msg-{uuid.uuid4()}", ticket_id, user["id"], body, now),
+                )
+                connection.execute(
+                    """
+                    UPDATE support_tickets
+                    SET status = 'WAITING_FOR_CUSTOMER',
+                        customer_unread = customer_unread + 1,
+                        admin_unread = 0, last_support_message_at = ?,
+                        updated_at = ?
+                    WHERE id = ?
+                    """,
+                    (now, now, ticket_id),
+                )
+                self._audit(
+                    connection,
+                    "support.admin_reply",
+                    actor_user_id=user["id"],
+                    actor_role=user["role"],
+                    target_type="support_ticket",
+                    target_id=ticket_id,
+                    ip_hash=ip_hash,
+                    user_agent=user_agent,
+                    now=now,
+                )
+                return self._support_ticket_detail(
+                    connection, ticket_id, admin_view=True
+                )
+        finally:
+            connection.close()
+
+    def admin_update_support_ticket(
+        self,
+        auth: dict[str, Any],
+        ticket_id: str,
+        payload: dict[str, Any],
+        *,
+        ip_hash: str = "",
+        user_agent: str = "",
+    ) -> dict[str, Any]:
+        user = self._require_user(auth, admin=True)
+        has_status = "status" in payload
+        has_assignment = "assigned_to_user_id" in payload
+        if not has_status and not has_assignment:
+            raise ServiceError(
+                400, "INVALID_INPUT", "Provide a status or assignment update"
+            )
+        status = str(payload.get("status") or "").strip().upper()
+        if has_status and status not in SUPPORT_STATUSES:
+            raise ServiceError(400, "INVALID_STATUS", "Choose a valid ticket status")
+        assigned = payload.get("assigned_to_user_id")
+        if has_assignment and assigned not in {None, ""}:
+            assigned = str(assigned)
+        else:
+            assigned = None
+        now = self._now()
+        connection = self._connection()
+        try:
+            with self.database.transaction(connection):
+                ticket = connection.execute(
+                    "SELECT * FROM support_tickets WHERE id = ?", (ticket_id,)
+                ).fetchone()
+                if ticket is None:
+                    raise ServiceError(
+                        404, "TICKET_NOT_FOUND", "Support ticket not found"
+                    )
+                if has_assignment and assigned is not None:
+                    assignee = connection.execute(
+                        "SELECT 1 FROM users WHERE id = ? AND role = 'admin'",
+                        (assigned,),
+                    ).fetchone()
+                    if assignee is None:
+                        raise ServiceError(
+                            400,
+                            "INVALID_ASSIGNEE",
+                            "Tickets may only be assigned to an administrator",
+                        )
+                updates = ["updated_at = ?"]
+                params: list[Any] = [now]
+                if has_status:
+                    updates.append("status = ?")
+                    params.append(status)
+                    if status == "CLOSED":
+                        updates.append("closed_at = ?")
+                        updates.append("customer_unread = 0")
+                        updates.append("admin_unread = 0")
+                        params.append(now)
+                    elif ticket["status"] == "CLOSED":
+                        updates.append("closed_at = NULL")
+                if has_assignment:
+                    updates.append("assigned_to_user_id = ?")
+                    params.append(assigned)
+                params.append(ticket_id)
+                connection.execute(
+                    f"UPDATE support_tickets SET {', '.join(updates)} WHERE id = ?",
+                    params,
+                )
+                self._audit(
+                    connection,
+                    "support.status_changed" if has_status else "support.assigned",
+                    actor_user_id=user["id"],
+                    actor_role=user["role"],
+                    target_type="support_ticket",
+                    target_id=ticket_id,
+                    ip_hash=ip_hash,
+                    user_agent=user_agent,
+                    detail={
+                        "status": status if has_status else ticket["status"],
+                        "assignment_changed": has_assignment,
+                    },
+                    now=now,
+                )
+                return self._support_ticket_detail(
+                    connection, ticket_id, admin_view=True
+                )
+        finally:
+            connection.close()
+
     def account_summary(self, auth: dict[str, Any]) -> dict[str, Any]:
         user = self._require_user(auth)
         return {
@@ -2274,6 +3193,7 @@ class CommercialService:
         instances = self.list_instances(auth)["instances"]
         billing = self.billing_summary(auth)
         activity = self.account_events(auth, limit=8)
+        support = self.support_notifications(auth)
         active = [
             instance
             for instance in instances
@@ -2358,6 +3278,23 @@ class CommercialService:
                     "href": "/dashboard/billing",
                 }
             )
+        if support["unread_count"]:
+            notifications.append(
+                {
+                    "tone": "info",
+                    "title": "Support replied",
+                    "message": (
+                        f"{support['unread_count']} support ticket"
+                        f"{'s have' if support['unread_count'] != 1 else ' has'} "
+                        "a new reply."
+                    ),
+                    "href": (
+                        support["items"][0]["href"]
+                        if support.get("items")
+                        else "/dashboard/support"
+                    ),
+                }
+            )
         return {
             "generated_at": self._iso(self._now()),
             "summary": {
@@ -2377,6 +3314,7 @@ class CommercialService:
                     "current_spending_rate_usd"
                 ],
                 "estimated_remaining_seconds": remaining,
+                "support_unread_count": support["unread_count"],
             },
             "recent_instances": instances[:5],
             "recent_activity": activity,
@@ -5140,6 +6078,18 @@ class CommercialService:
                 )
                 for deployment in deployments
             }
+            support_summary = connection.execute(
+                """
+                SELECT
+                    COUNT(*) AS total,
+                    COALESCE(SUM(CASE WHEN admin_unread > 0 THEN 1 ELSE 0 END), 0)
+                        AS unread,
+                    COALESCE(SUM(CASE WHEN status IN (
+                        'OPEN', 'WAITING_FOR_SUPPORT', 'WAITING_FOR_CUSTOMER'
+                    ) THEN 1 ELSE 0 END), 0) AS active
+                FROM support_tickets
+                """
+            ).fetchone()
         finally:
             connection.close()
         infra_instances = {
@@ -5179,7 +6129,7 @@ class CommercialService:
                     "gpu_count": row["gpu_count"],
                     "host_id": row["host_id"],
                     "location": (self.config.get("location_labels") or {}).get(
-                        row["host_id"], "EU private cloud"
+                        row["host_id"], "Europe · Romania"
                     ),
                     "template_id": row["template_id"],
                     "vcpus": row["vcpus"],
@@ -5339,6 +6289,11 @@ class CommercialService:
                 }
                 for row in audits
             ],
+            "support": {
+                "total_tickets": int(support_summary["total"] or 0),
+                "active_tickets": int(support_summary["active"] or 0),
+                "unread_tickets": int(support_summary["unread"] or 0),
+            },
             "launch_state": {
                 "public_access": False,
                 "public_launch_blocked": True,

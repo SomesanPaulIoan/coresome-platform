@@ -1569,6 +1569,218 @@ class CommercialPlatformTests(unittest.TestCase):
         )
         self.assertTrue(storage_row["open"])
 
+class SupportSystemTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.f = CommercialFixture()
+
+    def tearDown(self) -> None:
+        self.f.close()
+
+    def _ticket(self, **overrides) -> dict:
+        payload = {
+            "subject": "Deployment did not start",
+            "category": "deployment_issue",
+            "description": "The browser workspace stayed in provisioning for five minutes.",
+        }
+        payload.update(overrides)
+        return self.f.service.create_support_ticket(
+            self.f.customer_auth, payload
+        )
+
+    def test_ticket_association_and_cross_account_access_are_enforced(self) -> None:
+        key = self.f.service.add_ssh_key(
+            self.f.customer_auth,
+            {"name": "laptop", "public_key": SSH_KEY},
+        )
+        offer = self.f.service.public_offers({"min_gpus": "3"})["offers"][0]
+        quote = self.f.service.pricing_quote(
+            offer["id"], "pytorch-cuda", gpu_count=1, storage_gb=20
+        )
+        deployment = self.f.service.deploy_instance(
+            self.f.customer_auth,
+            {
+                "name": "support-owned-instance",
+                "offer_id": offer["id"],
+                "template_id": "pytorch-cuda",
+                "gpu_count": 1,
+                "storage_gb": 20,
+                "ssh_key_id": key["id"],
+                "expected_pricing_version": quote["pricing_version"],
+                "expected_policy_version": quote["policy_version"],
+                "expected_hourly_usd": quote["totals"]["per_hour_usd"],
+            },
+            idempotency_key="support-deploy-1",
+        )
+        ticket = self._ticket(deployment_id=deployment["id"])
+        self.assertEqual(ticket["status"], "OPEN")
+        self.assertEqual(ticket["deployment"]["id"], deployment["id"])
+        self.assertEqual(ticket["message_count"], 1)
+        self.assertEqual(ticket["messages"][0]["body"], ticket["description"])
+
+        self.assertEqual(
+            self.f.service.list_support_tickets(self.f.other_auth)["tickets"],
+            [],
+        )
+        with self.assertRaises(ServiceError) as raised:
+            self.f.service.get_support_ticket(self.f.other_auth, ticket["id"])
+        self.assertEqual(raised.exception.status, 404)
+        self.assertEqual(raised.exception.code, "TICKET_NOT_FOUND")
+        with self.assertRaises(ServiceError) as raised:
+            self.f.service.reply_to_support_ticket(
+                self.f.other_auth, ticket["id"], {"body": "Let me in"}
+            )
+        self.assertEqual(raised.exception.code, "TICKET_NOT_FOUND")
+        with self.assertRaises(ServiceError) as raised:
+            self._ticket_for(
+                self.f.other_auth, deployment_id=deployment["id"]
+            )
+        self.assertEqual(raised.exception.code, "INSTANCE_NOT_FOUND")
+        with self.assertRaises(ServiceError) as raised:
+            self.f.service.list_admin_support_tickets(self.f.customer_auth)
+        self.assertEqual(raised.exception.code, "ADMIN_REQUIRED")
+
+    def _ticket_for(self, auth: dict, **overrides) -> dict:
+        payload = {
+            "subject": "Cannot access owned resource",
+            "category": "technical_issue",
+            "description": "The requested resource is not owned by this account.",
+        }
+        payload.update(overrides)
+        return self.f.service.create_support_ticket(auth, payload)
+
+    def test_admin_reply_unread_reopen_resolve_and_close_lifecycle(self) -> None:
+        ticket = self._ticket()
+        self.assertEqual(
+            self.f.service.support_notifications(self.f.customer_auth)[
+                "unread_count"
+            ],
+            0,
+        )
+        inbox = self.f.service.list_admin_support_tickets(self.f.admin_auth)
+        self.assertEqual(inbox["tickets"][0]["id"], ticket["id"])
+        self.assertTrue(inbox["tickets"][0]["unread"])
+        self.assertEqual(
+            self.f.service.admin_overview(self.f.admin_auth)["support"][
+                "unread_tickets"
+            ],
+            1,
+        )
+
+        admin_detail = self.f.service.get_admin_support_ticket(
+            self.f.admin_auth, ticket["id"]
+        )
+        self.assertFalse(admin_detail["unread"])
+        replied = self.f.service.admin_reply_support_ticket(
+            self.f.admin_auth,
+            ticket["id"],
+            {"body": "We are checking the scheduler record now."},
+        )
+        self.assertEqual(replied["status"], "WAITING_FOR_CUSTOMER")
+        notifications = self.f.service.support_notifications(self.f.customer_auth)
+        self.assertEqual(notifications["unread_count"], 1)
+        self.assertEqual(notifications["items"][0]["id"], ticket["id"])
+        overview = self.f.service.account_overview(self.f.customer_auth)
+        self.assertEqual(overview["summary"]["support_unread_count"], 1)
+        self.assertTrue(
+            any(item["title"] == "Support replied" for item in overview["notifications"])
+        )
+
+        detail = self.f.service.get_support_ticket(
+            self.f.customer_auth, ticket["id"]
+        )
+        self.assertFalse(detail["unread"])
+        self.assertEqual(
+            self.f.service.support_notifications(self.f.customer_auth)[
+                "unread_count"
+            ],
+            0,
+        )
+        self.f.service.reply_to_support_ticket(
+            self.f.customer_auth,
+            ticket["id"],
+            {"body": "The instance is still showing the same error."},
+        )
+        self.assertEqual(
+            self.f.service.get_admin_support_ticket(
+                self.f.admin_auth, ticket["id"]
+            )["status"],
+            "WAITING_FOR_SUPPORT",
+        )
+        with self.assertRaises(ServiceError) as raised:
+            self.f.service.close_support_ticket(
+                self.f.customer_auth, ticket["id"]
+            )
+        self.assertEqual(raised.exception.code, "TICKET_NOT_RESOLVED")
+        self.f.service.admin_update_support_ticket(
+            self.f.admin_auth, ticket["id"], {"status": "RESOLVED"}
+        )
+        closed = self.f.service.close_support_ticket(
+            self.f.customer_auth, ticket["id"]
+        )
+        self.assertEqual(closed["status"], "CLOSED")
+        self.assertEqual(closed["messages"][-1]["author_role"], "system")
+        with self.assertRaises(ServiceError) as raised:
+            self.f.service.reply_to_support_ticket(
+                self.f.customer_auth,
+                ticket["id"],
+                {"body": "This should not be accepted after closure."},
+            )
+        self.assertEqual(raised.exception.code, "TICKET_CLOSED")
+
+    def test_admin_filters_assignment_and_content_validation(self) -> None:
+        first = self._ticket(category="technical_issue")
+        second = self._ticket(
+            subject="Question about simulated storage",
+            category="billing",
+            description="Please explain the additional SSD monthly rate.",
+        )
+        listed = self.f.service.list_admin_support_tickets(
+            self.f.admin_auth,
+            category="billing",
+            date_from="2000-01-01",
+            date_to="2100-01-01",
+        )
+        self.assertEqual(listed["total"], 1)
+        self.assertEqual(listed["tickets"][0]["id"], second["id"])
+        future = self.f.service.list_admin_support_tickets(
+            self.f.admin_auth, date_from="2100-01-01"
+        )
+        self.assertEqual(future["total"], 0)
+        assigned = self.f.service.admin_update_support_ticket(
+            self.f.admin_auth,
+            first["id"],
+            {"assigned_to_user_id": self.f.admin["id"], "status": "WAITING_FOR_SUPPORT"},
+        )
+        self.assertEqual(assigned["assigned_to"]["id"], self.f.admin["id"])
+        self.assertEqual(assigned["status"], "WAITING_FOR_SUPPORT")
+        with self.assertRaises(ServiceError) as raised:
+            self.f.service.admin_update_support_ticket(
+                self.f.admin_auth,
+                first["id"],
+                {"assigned_to_user_id": self.f.other["id"]},
+            )
+        self.assertEqual(raised.exception.code, "INVALID_ASSIGNEE")
+        with self.assertRaises(ServiceError) as raised:
+            self._ticket(
+                description="-----BEGIN OPENSSH PRIVATE KEY-----\nsecret-material"
+            )
+        self.assertEqual(raised.exception.code, "SECRET_CONTENT_REJECTED")
+        with self.assertRaises(ServiceError) as raised:
+            self._ticket(category="not-a-category")
+        self.assertEqual(raised.exception.code, "INVALID_CATEGORY")
+        with self.assertRaises(ServiceError) as raised:
+            self._ticket(description="short")
+        self.assertEqual(raised.exception.code, "INVALID_INPUT")
+
+    def test_ticket_creation_is_rate_limited(self) -> None:
+        for index in range(5):
+            self._ticket(subject=f"Support request {index + 1}")
+        with self.assertRaises(ServiceError) as raised:
+            self._ticket(subject="Support request over limit")
+        self.assertEqual(raised.exception.status, 429)
+        self.assertEqual(raised.exception.code, "SUPPORT_RATE_LIMITED")
+        self.assertGreaterEqual(raised.exception.details["retry_after_s"], 1)
+
 
 if __name__ == "__main__":
     unittest.main()
