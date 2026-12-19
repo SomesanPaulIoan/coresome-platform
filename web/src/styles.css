@@ -7499,7 +7499,29 @@ td {
   padding: 12px;
 }
 
-.workspace-page.workspace-embedded .workspace-header,
+.workspace-page.workspace-embedded .workspace-header {
+  align-items: center;
+  width: 100%;
+  min-height: 0;
+  margin: 0 0 8px;
+  padding: 0 0 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.workspace-page.workspace-embedded .workspace-header > div:first-child {
+  display: none;
+}
+
+.workspace-page.workspace-embedded .workspace-header-actions {
+  width: 100%;
+}
+
+.workspace-page.workspace-embedded.terminal-workspace
+  .workspace-header-actions
+  button:last-child {
+  display: none;
+}
+
 .workspace-page.workspace-embedded .workspace-footnote {
   display: none;
 }
