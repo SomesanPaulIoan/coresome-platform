@@ -1,8 +1,33 @@
 # Coresome UI and UX release
 
-18 December 2026 · [Public website](https://31.97.46.227:8443/) · [Design system](DESIGN_SYSTEM.md)
+## Brand release · 19 December 2026
 
-The public website, approved customer console, private administrator console and workspace gateway use the redesigned frontend. Source revisions `1cf99bf` and `76c82e9` follow baseline `7d81a5e`. Both static release trees run `ui-76c82e9`. Billing is simulated. Customers still need an invitation and approval.
+[Public site](https://31.97.46.227:8443/) · [Logo variants and tokens](DESIGN_SYSTEM.md#brand-artwork) · Source `0ac3a43` · Live release `ui-0ac3a43`
+
+Both frontend releases now use the owner-supplied identity. The six references determined the horizontal logos, stacked authentication logo, compact symbol, browser and touch icons, and palette. The lettering remains part of the artwork. Plus Jakarta Sans is the complementary display face. Inter and IBM Plex Mono remain in the interface. The original source PNGs were left intact.
+
+| Live capture | Second view |
+| --- | --- |
+| [Homepage in dark mode](../screenshots/ui-redesign/brand/home-1440dark.webp) | [Homepage in light mode](../screenshots/ui-redesign/brand/home-1440light.webp) |
+| [Mobile homepage at 390 px](../screenshots/ui-redesign/brand/home-390dark.webp) | [Compact symbol at 320 px](../screenshots/ui-redesign/brand/home-320light.webp) |
+| [Marketplace](../screenshots/ui-redesign/brand/gpus-1440light.webp) | [Mobile navigation](../screenshots/ui-redesign/brand/menu-390dark.webp) |
+| [Sign in](../screenshots/ui-redesign/brand/login-390dark.webp) | [Invitation](../screenshots/ui-redesign/brand/register-390light.webp) |
+| [Deployment](../screenshots/ui-redesign/brand/deploy-390light.webp) | [Private operations header](../screenshots/ui-redesign/brand/admin-1440dark.webp) |
+
+### Validation of the brand release
+
+- The 115 backend tests, strict TypeScript build and both Vite bundles passed. The new `npm run test:brand` and existing confirmation focus test passed against the released frontend. Both browser icons decoded at their intended dimensions. No runtime package was added. The main JS and CSS measured 83.30 kB and 13.26 kB gzip. The local display font adds 27,348 bytes.
+- Live Chrome checks covered 16 public routes at 13 widths from 320 to 1920 px in two themes, including both sides of the symbol and navigation breakpoints. All 416 public and 180 authenticated layout checks had zero document overflow. The headline retained two lines. Axe reported zero violations on seven public pages in each theme under the WCAG A/AA tags used below. These are browser checks, with no claim of certification.
+- The private console loaded all six operator tabs through Tailscale. The initial local preview could not sign in when the browser intercepted the private document. Loading the real document and substituting only the built assets fixed the preview. The deployed console subsequently passed without interception. Public requests to the admin page and overview API returned 404.
+- Terminal and File Manager branding were checked in the disconnected state using the built gateway UI at seven widths in both themes. All 28 cases fit the viewport. This visual update required no GPU allocations. The connected workload and JupyterLab results below belong to the initial redesign.
+- Both releases switched from `ui-76c82e9` to `ui-0ac3a43` using the existing static release script. The commercial assets served over HTTPS and the staged gateway files matched the build. Both service PIDs stayed constant. For an immediate rollback use `target=ui-76c82e9` in the recovery procedure below.
+- All 20 mining container IDs and 320 W power limits matched before and after the release. The controller showed zero GPU claims and the public inventory returned 17 available GPUs. The three zle-prod container IDs were unchanged and zecelaexamene.ro returned HTTP 200.
+
+## Initial redesign · 18 December 2026
+
+Historical release · [Public website](https://31.97.46.227:8443/) · [Design system](DESIGN_SYSTEM.md)
+
+The public website, approved customer console, private administrator console and workspace gateway use the redesigned frontend. Source revisions `1cf99bf` and `76c82e9` follow baseline `7d81a5e`. Both static release trees ran `ui-76c82e9` at this stage. Billing is simulated. Customers still need an invitation and approval.
 
 ## What changed
 
