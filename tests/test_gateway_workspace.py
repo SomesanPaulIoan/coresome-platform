@@ -156,6 +156,19 @@ class GatewayStoreTests(unittest.TestCase):
 
 
 class GatewayApplicationProxyTests(unittest.TestCase):
+    def test_application_theme_prepaint_is_external_for_strict_csp(self) -> None:
+        html = (ROOT / "gateway/static/application.html").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn(
+            '<script src="application-theme-init.js"></script>', html
+        )
+        self.assertNotIn("localStorage.getItem", html)
+        script = (
+            ROOT / "gateway/static/application-theme-init.js"
+        ).read_text(encoding="utf-8")
+        self.assertIn("document.documentElement.dataset.theme", script)
+
     def test_proxy_strips_credentials_and_rejects_traversal(self) -> None:
         headers = Message()
         headers["Host"] = "public.example"

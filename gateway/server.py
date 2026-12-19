@@ -2084,6 +2084,9 @@ class Handler(BaseHTTPRequestHandler):
             if parsed.path == base + "/application.js":
                 self._serve_application_asset("application.js")
                 return
+            if parsed.path == base + "/application-theme-init.js":
+                self._serve_application_asset("application-theme-init.js")
+                return
         files_prefix = base + "/files"
         if parsed.path == files_prefix or parsed.path.startswith(
             files_prefix + "/"
