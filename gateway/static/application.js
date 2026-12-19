@@ -220,6 +220,7 @@
     const flux2 = model.id === "flux2-klein-4b";
     const wan22 = model.id === "wan22-ti2v-5b";
     const workflow = $("comfy-workflow").value;
+    const preset = $("comfy-preset").value;
     const isVideo = workflow === "text_to_video" || workflow === "image_to_video";
     $("comfy-denoise-wrap").classList.toggle("hidden", workflow !== "image_to_image" || flux2);
     $("comfy-negative").closest("label").classList.toggle("hidden", workflow === "upscale" || flux2);
@@ -233,7 +234,13 @@
         const size = sdxl || flux2 ? "1024" : "512";
         $("comfy-width").value = size;
         $("comfy-height").value = size;
-        $("comfy-steps").value = flux2 ? "4" : "20";
+        $("comfy-steps").value = String(
+          flux2
+            ? ({ fast: 4, balanced: 8, high: 12, custom: 4 }[preset] || 4)
+            : sdxl
+              ? ({ fast: 12, balanced: 25, high: 35, custom: 25 }[preset] || 25)
+              : ({ fast: 12, balanced: 20, high: 30, custom: 20 }[preset] || 20),
+        );
       }
     } else {
       const lengths = wan22 ? [9, 17, 25, 33, 49, 81] : [9, 17, 25, 33];
@@ -246,7 +253,7 @@
         length.appendChild(option);
       }
       if (useDefaults || !lengths.includes(currentLength)) {
-        length.value = String(wan22 ? 49 : 17);
+        length.value = String(wan22 && preset !== "fast" ? 49 : 17);
       } else {
         length.value = String(currentLength);
       }
@@ -260,7 +267,9 @@
       if (useDefaults) {
         $("comfy-width").value = wan22 ? "832" : "480";
         $("comfy-height").value = wan22 ? "480" : "320";
-        $("comfy-steps").value = "20";
+        $("comfy-steps").value = String(
+          ({ fast: 8, balanced: 20, high: 30, custom: 20 }[preset] || 20),
+        );
       }
     }
     syncedModel = model.id || "";
@@ -996,6 +1005,25 @@
     syncModelControls(true);
   });
   $("comfy-aspect").addEventListener("change", applyAspect);
+  $("comfy-preset").addEventListener("change", () => {
+    const model = modelById($("comfy-model").value) || {};
+    const workflow = $("comfy-workflow").value;
+    const preset = $("comfy-preset").value;
+    const flux2 = model.id === "flux2-klein-4b";
+    const sdxl = model.id === "sdxl-base-1.0";
+    $("comfy-steps").value = String(
+      flux2
+        ? ({ fast: 4, balanced: 8, high: 12, custom: 8 }[preset] || 8)
+        : sdxl
+          ? ({ fast: 12, balanced: 25, high: 35, custom: 25 }[preset] || 25)
+          : ({ fast: 8, balanced: 20, high: 30, custom: 20 }[preset] || 20),
+    );
+    if (["text_to_video", "image_to_video"].includes(workflow) && model.id === "wan22-ti2v-5b") {
+      $("comfy-length").value = preset === "fast" ? "17" : "49";
+    }
+  });
+  $("comfy-steps").addEventListener("input", () => { $("comfy-preset").value = "custom"; });
+  $("comfy-length").addEventListener("change", () => { $("comfy-preset").value = "custom"; });
   for (const input of [$("comfy-width"), $("comfy-height")]) input.addEventListener("input", updateResolutionLabel);
   $("comfy-form").addEventListener("submit", async (event) => {
     event.preventDefault();
@@ -1042,6 +1070,7 @@
           workflow, model_id: model.id, prompt: $("comfy-prompt").value, negative_prompt: $("comfy-negative").value,
           width: Number($("comfy-width").value), height: Number($("comfy-height").value), steps: Number($("comfy-steps").value),
           denoise: Number($("comfy-denoise").value), length: Number($("comfy-length").value), image_name: uploadedImage,
+          quality_preset: $("comfy-preset").value,
         }),
       });
       activeJob = job.id;

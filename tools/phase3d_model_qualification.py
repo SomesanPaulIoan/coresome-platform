@@ -9,6 +9,7 @@ import json
 import sys
 import tempfile
 import time
+import zlib
 from pathlib import Path
 from typing import Any
 
@@ -379,7 +380,7 @@ finally:
             os.killpg(server.pid, signal.SIGKILL)
             server.wait(timeout=10)
     log_handle.close()
-'''.replace("__CONFIG_JSON__", json.dumps(config, sort_keys=True))
+'''.replace("__CONFIG_JSON__", repr(config))
 
 
 def finetune_script(args: argparse.Namespace) -> str:
@@ -447,10 +448,16 @@ print("CORESOME_QUALIFICATION_JSON=" + json.dumps({
 
 def audio_script() -> str:
     romanian = base64.b64encode(
-        (ROOT / "examples" / "audio" / "romanian-test.wav").read_bytes()
+        zlib.compress(
+            (ROOT / "examples" / "audio" / "romanian-test.wav").read_bytes(),
+            level=9,
+        )
     ).decode("ascii")
     english = base64.b64encode(
-        (ROOT / "examples" / "audio" / "english-test.wav").read_bytes()
+        zlib.compress(
+            (ROOT / "examples" / "audio" / "english-test.wav").read_bytes(),
+            level=9,
+        )
     ).decode("ascii")
     return r'''
 import base64
@@ -463,6 +470,7 @@ import threading
 import time
 import urllib.error
 import urllib.request
+import zlib
 from pathlib import Path
 
 cache_id = "faster-whisper-large-v3"
@@ -534,8 +542,8 @@ input_dir = Path("/workspace/audio/input")
 input_dir.mkdir(parents=True, exist_ok=True)
 romanian = input_dir / "romanian.wav"
 english = input_dir / "english.wav"
-romanian.write_bytes(base64.b64decode(__ROMANIAN_B64__))
-english.write_bytes(base64.b64decode(__ENGLISH_B64__))
+romanian.write_bytes(zlib.decompress(base64.b64decode(__ROMANIAN_B64__)))
+english.write_bytes(zlib.decompress(base64.b64decode(__ENGLISH_B64__)))
 
 def transcribe(name, language):
     submitted = json_request("/api/transcribe", method="POST", body={

@@ -118,6 +118,7 @@
                 <label>Workflow<select id="comfy-workflow"><option value="text_to_image">Text to image</option><option value="image_to_image">Image to image</option><option value="upscale">Upscale</option><option value="text_to_video">Text to video</option><option value="image_to_video">Image to video</option></select></label>
                 <label>Model<select id="comfy-model"></select></label>
               </div>
+              <label id="comfy-preset-wrap">Quality preset<select id="comfy-preset"><option value="fast">Fast · fewer steps</option><option value="balanced" selected>Balanced · recommended</option><option value="high">High quality · more steps</option><option value="custom">Custom</option></select></label>
               <label>Prompt<textarea id="comfy-prompt" maxlength="2000" placeholder="Describe the image or video you want to create"></textarea></label>
               <label>Negative prompt<input id="comfy-negative" maxlength="2000" placeholder="blurry, distorted, watermark, text"></label>
               <div class="row">

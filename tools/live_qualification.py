@@ -151,9 +151,15 @@ class ControlBridge:
             self.process.wait(timeout=10)
 
 
-def run(command: list[str], *, timeout: float = 180) -> str:
+def run(
+    command: list[str],
+    *,
+    timeout: float = 180,
+    input_text: str | None = None,
+) -> str:
     result = subprocess.run(
         command,
+        input=input_text,
         text=True,
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
@@ -267,14 +273,9 @@ def remote_script(
     *,
     timeout: float = 600,
 ) -> dict:
-    encoded = base64.b64encode(script.encode("utf-8")).decode("ascii")
-    command = (
-        "python3 -c "
-        + shlex.quote(
-            "import base64;"
-            f"exec(base64.b64decode('{encoded}').decode('utf-8'))"
-        )
-    )
+    # Stream the script through SSH stdin. Large inline scripts (for example
+    # embedded audio fixtures) exceed Linux's per-argument limit when encoded
+    # into the remote command string.
     ssh = deployment["ssh"]
     output = run(
         ssh_base(
@@ -284,8 +285,9 @@ def remote_script(
             int(ssh["port"]),
             known_hosts,
         )
-        + [command],
+        + ["python3 -"],
         timeout=timeout,
+        input_text=script,
     )
     marker = "CORESOME_QUALIFICATION_JSON="
     for line in reversed(output.splitlines()):
