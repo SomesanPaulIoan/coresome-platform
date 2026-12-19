@@ -1253,6 +1253,26 @@ class CommercialModelAndThemeTests(unittest.TestCase):
         )
         self.assertEqual(gateway.grants[-1]["theme_preference"], "light")
 
+    def test_theme_prepaint_is_external_for_strict_csp(self) -> None:
+        root = Path(__file__).resolve().parents[1]
+        commercial = (root / "web/index.html").read_text(encoding="utf-8")
+        workspace = (root / "web/workspace/index.html").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn('<script src="/theme-init.js"></script>', commercial)
+        self.assertIn(
+            '<script src="/workspace-ui/theme-init.js"></script>', workspace
+        )
+        self.assertNotIn("localStorage.getItem", commercial)
+        self.assertNotIn("localStorage.getItem", workspace)
+        for relative in (
+            "web/public/theme-init.js",
+            "web/workspace/public/theme-init.js",
+        ):
+            script = (root / relative).read_text(encoding="utf-8")
+            self.assertIn("document.documentElement.dataset.theme", script)
+            self.assertIn("prefers-color-scheme: dark", script)
+
     def test_stopped_storage_only_frees_commercial_compute_capacity(self) -> None:
         storage = 40 * 1024**3
         stopped = [
