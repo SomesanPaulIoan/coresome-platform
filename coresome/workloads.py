@@ -121,6 +121,10 @@ CONTAINER_CACHE_ENV = {
     "JUPYTER_DATA_DIR": "/workspace/.local/share/jupyter",
     "JUPYTER_RUNTIME_DIR": "/workspace/.runtime/jupyter",
     "MPLCONFIGDIR": "/workspace/.config/matplotlib",
+    # VS Code Remote SSH supports a custom remote server directory. Keeping
+    # it in the encrypted workspace lets the supported editor workflow run
+    # without weakening the read-only /root guarantee.
+    "VSCODE_AGENT_FOLDER": "/workspace/.vscode-server",
     "TMPDIR": "/workspace/.tmp",
     "VLLM_NO_USAGE_STATS": "1",
     # Transformers 5 can fetch arbitrary remote kernel packages while loading
@@ -2152,7 +2156,13 @@ class InstancesManager:
             raise WorkloadError("invalid workspace access identifier")
         if tool is None:
             return f"coresome-access:{access_id}:"
-        if tool not in {"terminal", "files", "jupyter", "application"}:
+        if tool not in {
+            "terminal",
+            "files",
+            "jupyter",
+            "application",
+            "ssh",
+        }:
             raise WorkloadError("invalid workspace access tool")
         return f"coresome-access:{access_id}:{tool}"
 
@@ -2221,7 +2231,12 @@ class InstancesManager:
         ):
             raise WorkloadError("workspace access key is invalid")
         expires_at = float(payload.get("expires_at") or 0)
-        if not (time.time() - 15 <= expires_at <= time.time() + 3700):
+        maximum_expiry = (
+            time.time() + 28_900
+            if tool == "ssh"
+            else time.time() + 3700
+        )
+        if not (time.time() - 15 <= expires_at <= maximum_expiry):
             raise WorkloadError("workspace access expiry is out of range")
         source_ips = self._access_source_ips(payload)
         record, runtime = self._access_runtime_for_instance(instance_id, tool)
@@ -2270,6 +2285,9 @@ class InstancesManager:
             options.append(
                 'command="/usr/bin/python3 -I /run/coresome/application_bridge.py"'
             )
+        # Public SSH uses the ordinary hardened workload login. Forwarding,
+        # agent access, X11, tunnels, and user rc remain denied by both the
+        # authorized_keys options and the container sshd profile.
         line = (
             ",".join(options)
             + " "

@@ -1,0 +1,60 @@
+[Unit]
+Description=Coresome public SSH ingress
+Documentation=file:///opt/coresome-public-ssh/current/docs/PUBLIC_SSH_ARCHITECTURE.md
+After=network-online.target coresome-gateway.service coresome-commercial.service
+Wants=network-online.target coresome-gateway.service coresome-commercial.service
+ConditionPathExists=/etc/coresome-public-ssh/config.json
+StartLimitIntervalSec=300
+StartLimitBurst=10
+
+[Service]
+Type=simple
+User=coresome-public-ssh
+Group=coresome-public-ssh
+# The broker socket lives in the gateway runtime directory. The group grants
+# only traversal to that directory and access to the 0660 broker socket; peer
+# UID verification in the gateway is still mandatory.
+SupplementaryGroups=coresome-gateway
+WorkingDirectory=/opt/coresome-public-ssh/current
+ExecStart=/opt/coresome-public-ssh/current/coresome-public-ssh \
+  --config /etc/coresome-public-ssh/config.json
+Restart=on-failure
+RestartSec=3
+TimeoutStartSec=20
+TimeoutStopSec=20
+UMask=0077
+
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+RestrictNamespaces=true
+RestrictRealtime=true
+RestrictSUIDSGID=true
+LockPersonality=true
+MemoryDenyWriteExecute=true
+SystemCallArchitectures=native
+CapabilityBoundingSet=
+AmbientCapabilities=
+SocketBindDeny=any
+SocketBindAllow=ipv4:2222
+SocketBindAllow=ipv6:2222
+
+CPUAccounting=true
+CPUQuota=25%
+MemoryAccounting=true
+MemoryHigh=96M
+MemoryMax=192M
+TasksMax=256
+LimitNOFILE=4096
+
+[Install]
+WantedBy=multi-user.target

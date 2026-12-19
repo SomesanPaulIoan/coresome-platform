@@ -690,12 +690,12 @@ function SshKeysPanel() {
   }
 
   async function remove(id: string) {
-    if (!window.confirm("Remove this SSH public key? Existing instances keep their accepted key contract.")) return;
+    if (!window.confirm("Revoke this SSH public key? New and active public SSH sessions using it will be closed. Browser access is not affected.")) return;
     try {
       await api(`/api/v1/account/ssh-keys/${encodeURIComponent(id)}`, { method: "DELETE" });
       keys.reload();
     } catch (caught) {
-      setError(caught instanceof ApiError ? caught.message : "Could not remove the public key.");
+      setError(caught instanceof ApiError ? caught.message : "Could not revoke the public key.");
     }
   }
 
@@ -705,10 +705,10 @@ function SshKeysPanel() {
         <PageHeader
           eyebrow="Account"
           title="SSH public keys"
-          description="Optional for conventional SSH workflows. Browser-only deployments require no personal SSH key."
+          description="Use a public key for conventional SSH, SCP, SFTP, and VS Code Remote SSH. Browser access works without one."
         />
         <Notice tone="info" title="Browser access works without an SSH key">
-          Web Terminal, File Manager, and JupyterLab use short-lived browser sessions tied to your approved account. Add a public key only when you need a supported conventional SSH workflow.
+          Web Terminal, File Manager, and supported apps use short-lived browser sessions tied to your approved account. A public key can be added after an instance is running and takes effect without recreating it.
         </Notice>
         <div className="ssh-key-layout">
           <Card>
@@ -733,7 +733,7 @@ function SshKeysPanel() {
                 <div><strong>{key.name}</strong><code>{key.fingerprint}</code><small>Added {formatDate(key.created_at)}</small></div>
                 <div className="row-actions">
                   <Button size="sm" variant="quiet" onClick={async () => { await navigator.clipboard.writeText(key.public_key); setCopied(key.id); window.setTimeout(() => setCopied(""), 1500); }}><Copy size={14} /> {copied === key.id ? "Copied" : "Copy"}</Button>
-                  <Button size="sm" variant="quiet" aria-label={`Delete ${key.name}`} onClick={() => remove(key.id)}><Trash2 size={14} /></Button>
+                  <Button size="sm" variant="quiet" aria-label={`Revoke ${key.name}`} onClick={() => remove(key.id)}><Trash2 size={14} /> Revoke</Button>
                 </div>
               </div>
             ))}
@@ -741,7 +741,7 @@ function SshKeysPanel() {
               <EmptyState
                 icon={<KeyRound size={24} />}
                 title="No personal SSH key saved"
-                description="SSH keys are optional. Browser-only deployments already work without one; add a public key only for a qualified conventional SSH workflow."
+                description="Browser-only deployments already work. Add an Ed25519 public key when you want conventional SSH from your own computer."
               />
             )}
           </Card>
@@ -749,12 +749,13 @@ function SshKeysPanel() {
         <Card className="ssh-guide">
           <div className="card-heading"><div><h2>Create and add an SSH key locally</h2><p>Run these steps on your own computer, never inside a Coresome support ticket.</p></div></div>
           <ol className="ssh-guide-steps">
-            <li><span>01</span><div><strong>Generate the key pair</strong><code>ssh-keygen -t ed25519 -C "name@device"</code></div></li>
-            <li><span>02</span><div><strong>Identify the public key</strong><p>Open the file ending in <code>.pub</code>, usually <code>~/.ssh/id_ed25519.pub</code>. It begins with <code>ssh-ed25519</code> or <code>ssh-rsa</code>.</p></div></li>
-            <li><span>03</span><div><strong>Save only the public key</strong><p>Paste the public half above. Keep the private file on your computer. Coresome never requests, stores, or displays private keys.</p></div></li>
+            <li><span>01</span><div><strong>macOS or Linux</strong><code>ssh-keygen -t ed25519 -f ~/.ssh/coresome_customer -C "name@device"</code><p>Then copy the contents of <code>~/.ssh/coresome_customer.pub</code>.</p></div></li>
+            <li><span>02</span><div><strong>Windows PowerShell</strong><code>ssh-keygen -t ed25519 -f $env:USERPROFILE\.ssh\coresome_customer -C "name@device"</code><p>Then run <code>Get-Content $env:USERPROFILE\.ssh\coresome_customer.pub</code>.</p></div></li>
+            <li><span>03</span><div><strong>Save only the public key</strong><p>Open the file ending in <code>.pub</code> and paste that single line above. Keep the private file on your computer. Coresome never requests, stores, or displays private keys.</p></div></li>
+            <li><span>04</span><div><strong>Connect from the instance page</strong><p>Each READY instance shows its exact <code>ssh -p …</code> command, SCP/SFTP examples, and ingress host-key fingerprint. Verify the fingerprint before accepting it.</p></div></li>
           </ol>
-          <Notice tone="warning" title="Public SSH ingress is not active">
-            Conventional SSH, SCP, and SFTP remain limited to the currently qualified private route. Use the browser workspace for access over the public site; do not publish an unverified SSH port or key.
+          <Notice tone="info" title="Revocation is immediate and scoped">
+            Revoking a key closes active public SSH sessions that use it and rejects new connections. It does not sign you out of this browser, change billing, or stop an instance. Browser access remains available independently.
           </Notice>
         </Card>
       </div>

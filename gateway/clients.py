@@ -91,6 +91,22 @@ class CommercialClient:
             )
         return value
 
+    def authorize_public_ssh(
+        self, payload: dict[str, Any]
+    ) -> dict[str, Any]:
+        value = _request_json(
+            self.base_url + "/internal/v1/public-ssh/authorize",
+            method="POST",
+            token=self.token,
+            payload=payload,
+            timeout=self.timeout,
+        )
+        if not isinstance(value, dict):
+            raise ServiceClientError(
+                502, "commercial SSH authorization response is invalid"
+            )
+        return value
+
 
 @dataclass(frozen=True)
 class AccessEndpoint:
@@ -201,9 +217,20 @@ class ControlPlaneAccessClient:
         return value
 
     def prepare(
-        self, instance_id: str, tool: str
+        self,
+        instance_id: str,
+        tool: str,
+        *,
+        ttl_s: int | None = None,
     ) -> AccessEndpoint:
         private_key, public_key = self._generate_keypair()
+        effective_ttl = max(
+            60,
+            min(
+                int(ttl_s if ttl_s is not None else self.access_ttl_s),
+                28_800,
+            ),
+        )
         created = self._request(
             "POST",
             "/api/v1/access/sessions",
@@ -211,7 +238,7 @@ class ControlPlaneAccessClient:
                 "instance_id": instance_id,
                 "tool": tool,
                 "public_key": public_key,
-                "ttl_s": self.access_ttl_s,
+                "ttl_s": effective_ttl,
             },
         )
         access_id = str(created.get("id") or "")

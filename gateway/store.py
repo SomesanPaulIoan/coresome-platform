@@ -450,3 +450,451 @@ class GatewayStore:
                 return {"grants": grants, "sessions": sessions}
         finally:
             connection.close()
+
+    def create_public_ssh_grant(
+        self,
+        payload: dict[str, Any],
+        *,
+        ttl_s: int,
+        ip_hash: str,
+    ) -> tuple[str, dict[str, Any]]:
+        token = secrets.token_urlsafe(32)
+        grant_id = f"pssh-{uuid.uuid4()}"
+        now = self._now()
+        expires_at = now + max(10, min(int(ttl_s), 120))
+        connection = self.database.connect()
+        try:
+            with self.database.transaction(connection):
+                connection.execute(
+                    """
+                    INSERT INTO public_ssh_grants(
+                        id, token_hash, route_username, key_type,
+                        key_base64, key_fingerprint, user_id, deployment_id,
+                        infra_instance_id, key_id, ip_hash, created_at,
+                        expires_at
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    (
+                        grant_id,
+                        token_hash(token),
+                        payload["route_username"],
+                        payload["key_type"],
+                        payload["key_base64"],
+                        payload["key_fingerprint"],
+                        payload["user_id"],
+                        payload["deployment_id"],
+                        payload["infra_instance_id"],
+                        payload["key_id"],
+                        ip_hash,
+                        now,
+                        expires_at,
+                    ),
+                )
+        finally:
+            connection.close()
+        return token, {"id": grant_id, "expires_at": expires_at}
+
+    def consume_public_ssh_grant(self, token: str) -> dict[str, Any] | None:
+        if not token or len(token) > 256:
+            return None
+        now = self._now()
+        connection = self.database.connect()
+        try:
+            with self.database.transaction(connection):
+                row = connection.execute(
+                    """
+                    SELECT * FROM public_ssh_grants
+                    WHERE token_hash = ? AND revoked_at IS NULL
+                    """,
+                    (token_hash(token),),
+                ).fetchone()
+                if row is None:
+                    return None
+                if row["consumed_at"] is not None:
+                    self._audit(
+                        connection,
+                        "public_ssh.grant_replayed",
+                        actor_user_id=row["user_id"],
+                        target_type="deployment",
+                        target_id=row["deployment_id"],
+                        outcome="denied",
+                        ip_hash=row["ip_hash"],
+                        detail={"reason": "replayed"},
+                        now=now,
+                    )
+                    return None
+                if float(row["expires_at"]) <= now:
+                    connection.execute(
+                        """
+                        UPDATE public_ssh_grants
+                        SET revoked_at = ?, revoke_reason = 'expired'
+                        WHERE id = ? AND revoked_at IS NULL
+                        """,
+                        (now, row["id"]),
+                    )
+                    return None
+                connection.execute(
+                    """
+                    UPDATE public_ssh_grants SET consumed_at = ?
+                    WHERE id = ? AND consumed_at IS NULL
+                    """,
+                    (now, row["id"]),
+                )
+                return dict(row)
+        finally:
+            connection.close()
+
+    def create_public_ssh_lease(
+        self,
+        grant: dict[str, Any],
+        *,
+        access_id: str,
+        expires_at: float,
+    ) -> dict[str, Any]:
+        lease_id = f"psl-{uuid.uuid4()}"
+        now = self._now()
+        connection = self.database.connect()
+        try:
+            with self.database.transaction(connection):
+                connection.execute(
+                    """
+                    INSERT INTO public_ssh_leases(
+                        id, grant_id, access_id, route_username,
+                        key_fingerprint, user_id, deployment_id,
+                        infra_instance_id, key_id, ip_hash, created_at,
+                        expires_at, last_seen_at
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    (
+                        lease_id,
+                        grant["id"],
+                        access_id,
+                        grant["route_username"],
+                        grant["key_fingerprint"],
+                        grant["user_id"],
+                        grant["deployment_id"],
+                        grant["infra_instance_id"],
+                        grant["key_id"],
+                        grant["ip_hash"],
+                        now,
+                        expires_at,
+                        now,
+                    ),
+                )
+        finally:
+            connection.close()
+        return {
+            "id": lease_id,
+            "access_id": access_id,
+            "expires_at": expires_at,
+        }
+
+    def public_ssh_lease(self, lease_id: str) -> dict[str, Any] | None:
+        if not lease_id or len(lease_id) > 128:
+            return None
+        connection = self.database.connect()
+        try:
+            row = connection.execute(
+                """
+                SELECT l.*, g.key_type, g.key_base64
+                FROM public_ssh_leases l
+                JOIN public_ssh_grants g ON g.id = l.grant_id
+                WHERE l.id = ?
+                """,
+                (lease_id,),
+            ).fetchone()
+            return dict(row) if row is not None else None
+        finally:
+            connection.close()
+
+    def touch_public_ssh_lease(self, lease_id: str) -> None:
+        connection = self.database.connect()
+        try:
+            connection.execute(
+                """
+                UPDATE public_ssh_leases
+                SET last_seen_at = ?
+                WHERE id = ? AND revoked_at IS NULL AND closed_at IS NULL
+                """,
+                (self._now(), lease_id),
+            )
+        finally:
+            connection.close()
+
+    def close_public_ssh_lease(self, lease_id: str) -> str | None:
+        now = self._now()
+        connection = self.database.connect()
+        try:
+            with self.database.transaction(connection):
+                row = connection.execute(
+                    """
+                    SELECT access_id FROM public_ssh_leases
+                    WHERE id = ? AND closed_at IS NULL
+                    """,
+                    (lease_id,),
+                ).fetchone()
+                connection.execute(
+                    """
+                    UPDATE public_ssh_leases
+                    SET closed_at = COALESCE(closed_at, ?)
+                    WHERE id = ?
+                    """,
+                    (now, lease_id),
+                )
+                return str(row["access_id"]) if row is not None else None
+        finally:
+            connection.close()
+
+    def revoke_public_ssh_lease(
+        self, lease_id: str, reason: str
+    ) -> str | None:
+        now = self._now()
+        connection = self.database.connect()
+        try:
+            with self.database.transaction(connection):
+                row = connection.execute(
+                    """
+                    SELECT access_id, user_id, deployment_id, ip_hash
+                    FROM public_ssh_leases
+                    WHERE id = ? AND revoked_at IS NULL
+                    """,
+                    (lease_id,),
+                ).fetchone()
+                if row is None:
+                    return None
+                connection.execute(
+                    """
+                    UPDATE public_ssh_leases
+                    SET revoked_at = ?, revoke_reason = ?
+                    WHERE id = ? AND revoked_at IS NULL
+                    """,
+                    (now, reason[:200], lease_id),
+                )
+                self._audit(
+                    connection,
+                    "public_ssh.session_revoked",
+                    actor_user_id=row["user_id"],
+                    target_type="deployment",
+                    target_id=row["deployment_id"],
+                    outcome="success",
+                    ip_hash=row["ip_hash"],
+                    detail={"lease_id": lease_id, "reason": reason[:120]},
+                    now=now,
+                )
+                return str(row["access_id"])
+        finally:
+            connection.close()
+
+    def public_ssh_rate_allowed(
+        self,
+        *,
+        ip_hash: str,
+        route_username: str,
+        ip_limit: int,
+        route_limit: int,
+        window_s: int,
+    ) -> bool:
+        now = self._now()
+        cutoff = now - max(10, int(window_s))
+        connection = self.database.connect()
+        try:
+            with self.database.transaction(connection):
+                ip_count = int(
+                    connection.execute(
+                        """
+                        SELECT count(*) FROM public_ssh_rate_limits
+                        WHERE ip_hash = ? AND created_at > ?
+                        """,
+                        (ip_hash, cutoff),
+                    ).fetchone()[0]
+                )
+                route_count = int(
+                    connection.execute(
+                        """
+                        SELECT count(*) FROM public_ssh_rate_limits
+                        WHERE route_username = ? AND created_at > ?
+                        """,
+                        (route_username, cutoff),
+                    ).fetchone()[0]
+                )
+                allowed = ip_count < int(ip_limit) and route_count < int(route_limit)
+                if allowed:
+                    connection.execute(
+                        """
+                        INSERT INTO public_ssh_rate_limits(
+                            ip_hash, route_username, outcome, created_at
+                        ) VALUES (?, ?, 'attempt', ?)
+                        """,
+                        (ip_hash, route_username, now),
+                    )
+                return allowed
+        finally:
+            connection.close()
+
+    def revoke_public_ssh_scope(
+        self,
+        *,
+        reason: str,
+        user_id: str | None = None,
+        deployment_id: str | None = None,
+        key_fingerprint: str | None = None,
+        ip_hash: str = "",
+    ) -> tuple[list[str], int]:
+        clauses: list[str] = []
+        values: list[Any] = []
+        if user_id:
+            clauses.append("user_id = ?")
+            values.append(user_id)
+        if deployment_id:
+            clauses.append("deployment_id = ?")
+            values.append(deployment_id)
+        if key_fingerprint:
+            clauses.append("key_fingerprint = ?")
+            values.append(key_fingerprint)
+        if not clauses:
+            return [], 0
+        where = " AND ".join(clauses)
+        now = self._now()
+        connection = self.database.connect()
+        try:
+            with self.database.transaction(connection):
+                lease_rows = connection.execute(
+                    f"""
+                    SELECT id, access_id, user_id, deployment_id
+                    FROM public_ssh_leases
+                    WHERE {where} AND revoked_at IS NULL
+                    """,
+                    values,
+                ).fetchall()
+                grant_count = connection.execute(
+                    f"""
+                    UPDATE public_ssh_grants
+                    SET revoked_at = COALESCE(revoked_at, ?),
+                        revoke_reason = COALESCE(revoke_reason, ?)
+                    WHERE {where} AND revoked_at IS NULL
+                    """,
+                    [now, reason[:200], *values],
+                ).rowcount
+                connection.execute(
+                    f"""
+                    UPDATE public_ssh_leases
+                    SET revoked_at = COALESCE(revoked_at, ?),
+                        revoke_reason = COALESCE(revoke_reason, ?)
+                    WHERE {where} AND revoked_at IS NULL
+                    """,
+                    [now, reason[:200], *values],
+                )
+                for row in lease_rows:
+                    self._audit(
+                        connection,
+                        "public_ssh.session_revoked",
+                        actor_user_id=row["user_id"],
+                        target_type="deployment",
+                        target_id=row["deployment_id"],
+                        outcome="success",
+                        ip_hash=ip_hash,
+                        detail={
+                            "lease_id": row["id"],
+                            "reason": reason[:120],
+                        },
+                        now=now,
+                    )
+                return (
+                    [str(row["access_id"]) for row in lease_rows],
+                    grant_count + len(lease_rows),
+                )
+        finally:
+            connection.close()
+
+    def cleanup_public_ssh(self, idle_timeout_s: int) -> dict[str, Any]:
+        now = self._now()
+        connection = self.database.connect()
+        try:
+            with self.database.transaction(connection):
+                grants = connection.execute(
+                    """
+                    UPDATE public_ssh_grants
+                    SET revoked_at = ?, revoke_reason = 'expired'
+                    WHERE revoked_at IS NULL AND consumed_at IS NULL
+                      AND expires_at <= ?
+                    """,
+                    (now, now),
+                ).rowcount
+                stale = connection.execute(
+                    """
+                    SELECT id, access_id FROM public_ssh_leases
+                    WHERE revoked_at IS NULL AND closed_at IS NULL
+                      AND (
+                        expires_at <= ?
+                        OR last_seen_at <= ?
+                      )
+                    """,
+                    (now, now - max(10, int(idle_timeout_s))),
+                ).fetchall()
+                if stale:
+                    ids = [str(row["id"]) for row in stale]
+                    placeholders = ",".join("?" for _ in ids)
+                    connection.execute(
+                        f"""
+                        UPDATE public_ssh_leases
+                        SET revoked_at = ?, revoke_reason = 'lease_inactive'
+                        WHERE id IN ({placeholders}) AND revoked_at IS NULL
+                        """,
+                        [now, *ids],
+                    )
+                connection.execute(
+                    "DELETE FROM public_ssh_rate_limits WHERE created_at < ?",
+                    (now - 3600,),
+                )
+                return {
+                    "grants": grants,
+                    "leases": [str(row["access_id"]) for row in stale],
+                }
+        finally:
+            connection.close()
+
+    def active_public_ssh_access_ids(self) -> list[str]:
+        connection = self.database.connect()
+        try:
+            rows = connection.execute(
+                """
+                SELECT access_id FROM public_ssh_leases
+                WHERE revoked_at IS NULL AND closed_at IS NULL
+                """
+            ).fetchall()
+            return [str(row["access_id"]) for row in rows]
+        finally:
+            connection.close()
+
+    def revoke_all_public_ssh_leases(self, reason: str) -> list[str]:
+        now = self._now()
+        connection = self.database.connect()
+        try:
+            with self.database.transaction(connection):
+                rows = connection.execute(
+                    """
+                    SELECT access_id FROM public_ssh_leases
+                    WHERE revoked_at IS NULL AND closed_at IS NULL
+                    """
+                ).fetchall()
+                connection.execute(
+                    """
+                    UPDATE public_ssh_leases
+                    SET revoked_at = COALESCE(revoked_at, ?),
+                        revoke_reason = COALESCE(revoke_reason, ?)
+                    WHERE revoked_at IS NULL
+                    """,
+                    (now, reason[:200]),
+                )
+                connection.execute(
+                    """
+                    UPDATE public_ssh_grants
+                    SET revoked_at = COALESCE(revoked_at, ?),
+                        revoke_reason = COALESCE(revoke_reason, ?)
+                    WHERE revoked_at IS NULL
+                    """,
+                    (now, reason[:200]),
+                )
+                return [str(row["access_id"]) for row in rows]
+        finally:
+            connection.close()

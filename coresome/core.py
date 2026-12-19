@@ -2925,7 +2925,13 @@ class Orchestrator:
         The gateway owns the matching private key. This request cannot create,
         stop, start, or terminate infrastructure.
         """
-        if tool not in {"terminal", "files", "jupyter", "application"}:
+        if tool not in {
+            "terminal",
+            "files",
+            "jupyter",
+            "application",
+            "ssh",
+        }:
             raise CoreError("unsupported workspace access tool")
         try:
             key = validate_ssh_public_key(public_key)
@@ -2933,7 +2939,22 @@ class Orchestrator:
             raise CoreError(str(error)) from error
         if not key.startswith("ssh-ed25519 "):
             raise CoreError("workspace access requires an Ed25519 public key")
-        ttl = max(60, min(int(ttl_s), 3600))
+        maximum_ttl = (
+            max(
+                3600,
+                min(
+                    int(
+                        self.config.get(
+                            "public_ssh_access_ttl_s", 28_800
+                        )
+                    ),
+                    28_800,
+                ),
+            )
+            if tool == "ssh"
+            else 3600
+        )
+        ttl = max(60, min(int(ttl_s), maximum_ttl))
         key_fingerprint = hashlib.sha256(key.encode("utf-8")).hexdigest()
         now = utc_now()
         expires_at = now + ttl

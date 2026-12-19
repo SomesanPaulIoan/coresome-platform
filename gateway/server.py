@@ -34,6 +34,7 @@ from .clients import (
     ServiceClientError,
 )
 from .config import load_config
+from .public_ssh import PublicSshBroker
 from .ssh import (
     LeaseManager,
     SshLease,
@@ -1083,10 +1084,43 @@ class Handler(BaseHTTPRequestHandler):
                 ip_hash=self._ip_hash(),
             )
             self.runtime.disconnect(sessions)
+            broker = self.server.context.get("public_ssh")
+            if broker is not None and (
+                body.get("user_id") or body.get("deployment_id")
+            ):
+                broker.revoke_scope(
+                    reason=str(body.get("reason") or "scope_revoked"),
+                    user_id=str(body.get("user_id") or "") or None,
+                    deployment_id=str(body.get("deployment_id") or "")
+                    or None,
+                    ip_hash=self._ip_hash(),
+                )
             self.send_json(
                 HTTPStatus.OK,
                 {"revoked_sessions": len(sessions)},
             )
+            return
+        if path == "/internal/v1/revoke-public-ssh-key":
+            broker = self.server.context.get("public_ssh")
+            if broker is None:
+                self.send_json(
+                    HTTPStatus.OK,
+                    {"revoked": 0, "public_ssh_enabled": False},
+                )
+                return
+            user_id = str(body.get("user_id") or "")
+            fingerprint = str(body.get("key_fingerprint") or "")
+            if not user_id or not fingerprint.startswith("SHA256:"):
+                raise ServiceClientError(
+                    400, "user_id and key_fingerprint are required"
+                )
+            result = broker.revoke_scope(
+                reason=str(body.get("reason") or "ssh_key_revoked"),
+                user_id=user_id,
+                key_fingerprint=fingerprint,
+                ip_hash=self._ip_hash(),
+            )
+            self.send_json(HTTPStatus.OK, result)
             return
         raise ServiceClientError(404, "Resource not found")
 
@@ -3099,6 +3133,10 @@ def run_server(config_path: str) -> None:
         socks5_proxy=config.get("ssh_socks5_proxy"),
     )
     runtime = GatewayRuntime(config, store, commercial, leases)
+    public_ssh = None
+    if config.get("public_ssh_enabled", False):
+        public_ssh = PublicSshBroker(config, store, commercial, access)
+        public_ssh.start()
     service_token = Path(config["service_token_file"]).read_text(
         encoding="utf-8"
     ).strip()
@@ -3107,6 +3145,7 @@ def run_server(config_path: str) -> None:
         "store": store,
         "runtime": runtime,
         "leases": leases,
+        "public_ssh": public_ssh,
         "service_token": service_token,
     }
     workspace_server = GatewayHTTPServer(
@@ -3195,6 +3234,8 @@ def run_server(config_path: str) -> None:
         jupyter_server.server_close()
         internal_server.server_close()
         runtime.close()
+        if public_ssh is not None:
+            public_ssh.close()
         for thread in threads:
             thread.join(timeout=5)
 

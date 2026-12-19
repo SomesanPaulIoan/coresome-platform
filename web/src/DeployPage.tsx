@@ -766,7 +766,7 @@ export function DeployPage({ user }: { user: User }) {
                     <Field
                       label="SSH access"
                       htmlFor="instance-key"
-                      hint="Browser Terminal, File Manager, and JupyterLab work without a personal key. SSH, SCP and SFTP require a qualified private route."
+                      hint="Browser Terminal, File Manager, and supported apps work without a personal key. Any active public key saved in SSH Keys can use public SSH, SCP, SFTP, and VS Code after the instance is READY."
                     >
                       <select
                         id="instance-key"
@@ -775,7 +775,7 @@ export function DeployPage({ user }: { user: User }) {
                         onChange={(event) => setSshKeyId(event.target.value)}
                       >
                         <option value="browser-only">
-                          Browser workspace only
+                          Browser access only — add SSH later
                         </option>
                         {keys.data?.ssh_keys.map((key) => (
                           <option key={key.id} value={key.id}>
@@ -787,10 +787,12 @@ export function DeployPage({ user }: { user: User }) {
                     {sshKeyId === "browser-only" && (
                       <Notice tone="success" title="No personal SSH key required">
                         Web Terminal, File Manager, and supported JupyterLab
-                        sessions use short-lived browser credentials tied to your
-                        account. Add a public key in{" "}
+                        sessions use short-lived browser credentials tied to
+                        your account. You can add or revoke an SSH public key
+                        in{" "}
                         <Link to="/dashboard/ssh-keys">SSH Keys</Link> only if
-                        you need a qualified conventional SSH workflow.
+                        you need conventional SSH; it becomes usable without
+                        recreating a running instance.
                       </Notice>
                     )}
                     <Field

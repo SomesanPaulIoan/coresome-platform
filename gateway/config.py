@@ -36,6 +36,16 @@ DEFAULTS: dict[str, Any] = {
     "access_ttl_s": 3600,
     "access_prepare_timeout_s": 20,
     "terminal_max_message_bytes": 65_536,
+    "public_ssh_enabled": False,
+    "public_ssh_socket": "/run/coresome-gateway/public-ssh.sock",
+    "public_ssh_socket_group": "",
+    "public_ssh_client_uid": -1,
+    "public_ssh_auth_ttl_s": 30,
+    "public_ssh_idle_timeout_s": 30,
+    "public_ssh_access_ttl_s": 28_800,
+    "public_ssh_auth_ip_limit": 30,
+    "public_ssh_auth_route_limit": 20,
+    "public_ssh_auth_window_s": 60,
     "deny_public_access": True,
 }
 

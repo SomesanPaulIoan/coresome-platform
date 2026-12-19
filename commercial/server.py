@@ -572,6 +572,26 @@ class Handler(BaseHTTPRequestHandler):
                     ),
                 )
                 return
+            if path == "/internal/v1/public-ssh/authorize" and method == "POST":
+                if not self._gateway_service_authorized():
+                    raise ServiceError(
+                        403,
+                        "SERVICE_AUTH_REQUIRED",
+                        "Gateway service authentication is required",
+                    )
+                supplied_ip_hash = str(body.get("ip_hash") or "")
+                ip_hash = (
+                    supplied_ip_hash
+                    if re.fullmatch(r"[0-9a-f]{64}", supplied_ip_hash)
+                    else self._client_ip_hash()
+                )
+                self.send_json(
+                    HTTPStatus.OK,
+                    self.service.authorize_public_ssh(
+                        body, ip_hash=ip_hash
+                    ),
+                )
+                return
             self._check_csrf(auth)
             workspace_session_match = re.fullmatch(
                 r"/api/v1/instances/([^/]+)/workspace/sessions", path

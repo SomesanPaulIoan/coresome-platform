@@ -485,17 +485,25 @@ export type DeploymentEvent = {
 };
 
 export type SshConnection = {
+  mode: "public" | "private";
+  available: boolean;
+  reason: string;
   host: string;
   port: number;
   user: string;
+  route: string;
   command: string;
   host_key_fingerprint: string | null;
+  workload_host_key_fingerprint?: string | null;
   host_key_algorithm: string;
   host_key_verification: string;
+  key_setup_command: string;
   scp_example: string;
   sftp_command: string;
-  private_path: string;
-  publicly_exposed: false;
+  vs_code_config: string;
+  registered_keys: number;
+  private_path?: string;
+  publicly_exposed: boolean;
 };
 
 export type WorkspaceAccess = {
@@ -598,6 +606,7 @@ export type Deployment = {
   pricing: PricingQuote;
   pricing_test_data: boolean;
   ssh: SshConnection | null;
+  public_ssh?: SshConnection;
   workspace: WorkspaceAccess;
   stopped_resource_policy: string;
   terminated_data_policy: string;

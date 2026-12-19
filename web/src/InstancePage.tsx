@@ -345,6 +345,11 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
     "INTERRUPTED"
   ].includes(status);
   const application = instance.workspace?.application ?? null;
+  const publicSsh =
+    instance.public_ssh?.mode === "public" ? instance.public_ssh : null;
+  const sshConnection =
+    instance.ssh ?? (publicSsh?.available ? publicSsh : null);
+  const publicSshEnabled = Boolean(publicSsh?.host && publicSsh.port);
   const applicationPreparing = Boolean(
     application && ["REQUESTING", "PROVISIONING", "STARTING"].includes(status),
   );
@@ -662,7 +667,7 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
                 <ExternalLink size={15} />
               </button>
             )}
-            {instance.workspace.personal_ssh_available && instance.ssh && (
+            {(sshConnection || publicSshEnabled) && (
               <button
                 type="button"
                 className="workspace-action"
@@ -671,7 +676,11 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
                 <KeyRound size={20} />
                 <span>
                   <strong>Connect via SSH</strong>
-                  <small>Advanced access with your personal key</small>
+                  <small>
+                    {sshConnection
+                      ? "Public Internet · SSH public key"
+                      : "Add an SSH key to continue"}
+                  </small>
                 </span>
                 <ExternalLink size={15} />
               </button>
@@ -736,53 +745,117 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
                     </div>
                   )}
               </Card>
-              {instance.ssh && (
+              {(publicSshEnabled || sshConnection) && (
                 <Card className="ssh-card">
                   <div className="card-heading">
                     <div>
-                      <h2>SSH connection</h2>
+                      <h2>Connect to this instance</h2>
                       <p>
-                        Private Tailscale infrastructure path. SSH ends inside
-                        the workload container, not the administrative host. A
-                        public conventional SSH gateway is not enabled.
+                        Browser Terminal, File Manager, and supported apps work
+                        without an SSH key. Conventional SSH connects through
+                        the public Coresome ingress directly to this isolated
+                        workload.
                       </p>
                     </div>
-                    <Badge tone="blue">Internal path</Badge>
+                    <Badge tone={sshConnection ? "green" : "amber"}>
+                      {sshConnection
+                        ? sshConnection.publicly_exposed
+                          ? "Public SSH"
+                          : "Private route"
+                        : "SSH key needed"}
+                    </Badge>
                   </div>
-                  <ConnectionRow
-                    label="SSH command"
-                    value={instance.ssh.command}
-                    onCopy={setCopied}
-                    copied={copied}
-                  />
-                  <ConnectionRow
-                    label="SCP example"
-                    value={instance.ssh.scp_example}
-                    onCopy={setCopied}
-                    copied={copied}
-                  />
-                  <ConnectionRow
-                    label="SFTP"
-                    value={instance.ssh.sftp_command}
-                    onCopy={setCopied}
-                    copied={copied}
-                  />
-                  <Notice tone="info" title="Verify the SSH host identity">
-                    <p>
-                      Authoritative {instance.ssh.host_key_algorithm} host key
-                      fingerprint:
-                    </p>
-                    <ConnectionRow
-                      label="Host key fingerprint"
-                      value={
-                        instance.ssh.host_key_fingerprint ??
-                        "Fingerprint is still being confirmed by the host agent."
-                      }
-                      onCopy={setCopied}
-                      copied={copied}
-                    />
-                    <small>{instance.ssh.host_key_verification}</small>
-                  </Notice>
+                  {!sshConnection && publicSsh ? (
+                    <Notice tone="info" title="Add a public key to use SSH">
+                      <p>{publicSsh.reason}</p>
+                      <LinkButton to="/dashboard/ssh-keys" size="sm">
+                        Open SSH Keys
+                      </LinkButton>
+                    </Notice>
+                  ) : sshConnection ? (
+                    <>
+                      <ConnectionRow
+                        label="SSH command"
+                        value={sshConnection.command}
+                        onCopy={setCopied}
+                        copied={copied}
+                      />
+                      <ConnectionRow
+                        label="SCP example"
+                        value={sshConnection.scp_example}
+                        onCopy={setCopied}
+                        copied={copied}
+                      />
+                      <ConnectionRow
+                        label="SFTP"
+                        value={sshConnection.sftp_command}
+                        onCopy={setCopied}
+                        copied={copied}
+                      />
+                      {sshConnection.vs_code_config && (
+                        <ConnectionRow
+                          label="VS Code"
+                          value={sshConnection.vs_code_config}
+                          onCopy={setCopied}
+                          copied={copied}
+                          multiline
+                        />
+                      )}
+                      <Notice tone="info" title="Verify the SSH host identity">
+                        <p>
+                          Coresome ingress {sshConnection.host_key_algorithm}
+                          {" "}host key fingerprint:
+                        </p>
+                        <ConnectionRow
+                          label="Host key"
+                          value={
+                            sshConnection.host_key_fingerprint ??
+                            "Fingerprint is still being confirmed."
+                          }
+                          onCopy={setCopied}
+                          copied={copied}
+                        />
+                        {sshConnection.workload_host_key_fingerprint &&
+                          sshConnection.publicly_exposed && (
+                            <ConnectionRow
+                              label="Workload key"
+                              value={sshConnection.workload_host_key_fingerprint}
+                              onCopy={setCopied}
+                              copied={copied}
+                            />
+                          )}
+                        <small>{sshConnection.host_key_verification}</small>
+                      </Notice>
+                      {sshConnection.publicly_exposed && (
+                        <div className="ssh-quickstart">
+                          <h3>First connection</h3>
+                          <ol>
+                            <li>
+                              Create a local key on macOS, Linux, or Windows
+                              PowerShell:{" "}
+                              <code>{sshConnection.key_setup_command}</code>
+                            </li>
+                            <li>
+                              Copy the <code>.pub</code> file into{" "}
+                              <Link to="/dashboard/ssh-keys">SSH Keys</Link>.
+                              The private key stays on your computer.
+                            </li>
+                            <li>
+                              Run the SSH command above, confirm the displayed
+                              host-key fingerprint matches this page, then open{" "}
+                              <code>/workspace</code>.
+                            </li>
+                          </ol>
+                          <p>
+                            Any active public key on your account can connect
+                            to this route. A key added later works without
+                            recreating the instance. Revoking it closes new and
+                            active public SSH access.
+                          </p>
+                        </div>
+                      )}
+                    </>
+                  ) : null}
                 </Card>
               )}
               <Card className="configuration-card">
@@ -1267,15 +1340,17 @@ function ConnectionRow({
   label,
   value,
   copied,
-  onCopy
+  onCopy,
+  multiline = false
 }: {
   label: string;
   value: string;
   copied: string;
   onCopy: (value: string) => void;
+  multiline?: boolean;
 }) {
   return (
-    <div className="connection-row">
+    <div className={`connection-row${multiline ? " multiline" : ""}`}>
       <span>{label}</span>
       <code>{value}</code>
       <Button

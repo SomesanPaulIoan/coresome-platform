@@ -2122,6 +2122,52 @@ input[type="range"] {
   white-space: nowrap;
 }
 
+.connection-row.multiline {
+  align-items: start;
+}
+
+.connection-row.multiline code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.65;
+}
+
+.ssh-quickstart {
+  margin-top: 18px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-soft);
+}
+
+.ssh-quickstart h3 {
+  margin: 0 0 10px;
+  font-size: 0.86rem;
+}
+
+.ssh-quickstart ol {
+  display: grid;
+  gap: 10px;
+  margin: 0 0 12px;
+  padding-left: 20px;
+  color: var(--text-soft);
+  font-size: 0.78rem;
+}
+
+.ssh-quickstart code {
+  padding: 2px 5px;
+  border-radius: 4px;
+  background: var(--bg);
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.ssh-quickstart p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
 .detail-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;

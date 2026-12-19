@@ -109,3 +109,20 @@ class GatewayClient:
         if deployment_id:
             payload["deployment_id"] = deployment_id
         return self._request("POST", "/internal/v1/revoke-scope", payload)
+
+    def revoke_public_ssh_key(
+        self,
+        *,
+        user_id: str,
+        key_fingerprint: str,
+        reason: str = "ssh_key_revoked",
+    ) -> dict[str, Any]:
+        return self._request(
+            "POST",
+            "/internal/v1/revoke-public-ssh-key",
+            {
+                "user_id": user_id,
+                "key_fingerprint": key_fingerprint,
+                "reason": reason,
+            },
+        )

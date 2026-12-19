@@ -3,6 +3,8 @@ from __future__ import annotations
 from datetime import datetime, timezone
 import json
 import math
+import re
+import secrets
 import sqlite3
 import threading
 import time
@@ -3306,6 +3308,7 @@ class CommercialService:
                 SELECT id, name, public_key, fingerprint, created_at, last_used_at
                 FROM ssh_keys
                 WHERE user_id = ? AND managed_kind IS NULL
+                  AND revoked_at IS NULL
                 ORDER BY created_at DESC
                 """,
                 (user["id"],),
@@ -3334,8 +3337,25 @@ class CommercialService:
         connection = self._connection()
         try:
             with self.database.transaction(connection):
+                existing = connection.execute(
+                    """
+                    SELECT * FROM ssh_keys
+                    WHERE user_id = ? AND public_key = ?
+                    """,
+                    (user["id"], public_key),
+                ).fetchone()
+                if existing is not None and existing["revoked_at"] is None:
+                    raise ServiceError(
+                        409,
+                        "SSH_KEY_EXISTS",
+                        "This SSH public key is already saved",
+                    )
                 count = connection.execute(
-                    "SELECT count(*) FROM ssh_keys WHERE user_id = ?",
+                    """
+                    SELECT count(*) FROM ssh_keys
+                    WHERE user_id = ? AND revoked_at IS NULL
+                      AND managed_kind IS NULL
+                    """,
                     (user["id"],),
                 ).fetchone()[0]
                 if count >= 20:
@@ -3344,29 +3364,56 @@ class CommercialService:
                         "SSH_KEY_LIMIT",
                         "An account may store at most 20 SSH public keys",
                     )
-                try:
+                if existing is not None:
+                    key_id = str(existing["id"])
                     connection.execute(
                         """
-                        INSERT INTO ssh_keys(
-                            id, user_id, name, public_key, fingerprint, created_at
-                        ) VALUES (?, ?, ?, ?, ?, ?)
+                        UPDATE ssh_keys
+                        SET name = ?, public_key = ?, fingerprint = ?,
+                            created_at = ?, last_used_at = NULL,
+                            revoked_at = NULL, revoked_reason = NULL
+                        WHERE id = ? AND user_id = ?
                         """,
                         (
-                            key_id,
-                            user["id"],
                             name,
                             public_key,
                             fingerprint,
                             now,
+                            key_id,
+                            user["id"],
                         ),
                     )
-                except sqlite3.IntegrityError as error:
-                    raise ServiceError(
-                        409, "SSH_KEY_EXISTS", "This SSH public key is already saved"
-                    ) from error
+                else:
+                    try:
+                        connection.execute(
+                            """
+                            INSERT INTO ssh_keys(
+                                id, user_id, name, public_key, fingerprint,
+                                created_at
+                            ) VALUES (?, ?, ?, ?, ?, ?)
+                            """,
+                            (
+                                key_id,
+                                user["id"],
+                                name,
+                                public_key,
+                                fingerprint,
+                                now,
+                            ),
+                        )
+                    except sqlite3.IntegrityError as error:
+                        raise ServiceError(
+                            409,
+                            "SSH_KEY_EXISTS",
+                            "This SSH public key is already saved",
+                        ) from error
                 self._audit(
                     connection,
-                    "account.ssh_key_added",
+                    (
+                        "account.ssh_key_restored"
+                        if existing is not None
+                        else "account.ssh_key_added"
+                    ),
                     actor_user_id=user["id"],
                     actor_role=user["role"],
                     target_type="ssh_key",
@@ -3397,7 +3444,7 @@ class CommercialService:
             with self.database.transaction(connection):
                 row = connection.execute(
                     """
-                    SELECT id, managed_kind FROM ssh_keys
+                    SELECT id, managed_kind, fingerprint FROM ssh_keys
                     WHERE id = ? AND user_id = ?
                     """,
                     (key_id, user["id"]),
@@ -3410,37 +3457,226 @@ class CommercialService:
                         "SSH_KEY_NOT_FOUND",
                         "SSH key not found",
                     )
-                in_use = connection.execute(
-                    """
-                    SELECT count(*) FROM deployments
-                    WHERE ssh_key_id = ? AND status NOT IN ('TERMINATED', 'FAILED')
-                    """,
-                    (key_id,),
-                ).fetchone()[0]
-                if in_use:
-                    raise ServiceError(
-                        409,
-                        "SSH_KEY_IN_USE",
-                        "This key is used by an active deployment and cannot be removed",
-                    )
                 connection.execute(
-                    "DELETE FROM ssh_keys WHERE id = ? AND user_id = ?",
-                    (key_id, user["id"]),
+                    """
+                    UPDATE ssh_keys
+                    SET revoked_at = ?, revoked_reason = 'customer_revoked'
+                    WHERE id = ? AND user_id = ? AND revoked_at IS NULL
+                    """,
+                    (self._now(), key_id, user["id"]),
                 )
                 self._audit(
                     connection,
-                    "account.ssh_key_deleted",
+                    "account.ssh_key_revoked",
                     actor_user_id=user["id"],
                     actor_role=user["role"],
                     target_type="ssh_key",
                     target_id=key_id,
                     ip_hash=ip_hash,
                     user_agent=user_agent,
+                    detail={"fingerprint": row["fingerprint"]},
                     now=self._now(),
                 )
         finally:
             connection.close()
-        return {"deleted": True}
+        if self.gateway is not None:
+            try:
+                self.gateway.revoke_public_ssh_key(
+                    user_id=str(user["id"]),
+                    key_fingerprint=str(row["fingerprint"]),
+                    reason="ssh_key_revoked",
+                )
+            except GatewayError:
+                # Public SSH authorization polling fails closed even if this
+                # push is temporarily unavailable.
+                pass
+        return {"deleted": True, "revoked": True}
+
+    def _public_ssh_settings(self) -> dict[str, Any]:
+        raw = self.config.get("public_ssh")
+        if not isinstance(raw, dict):
+            return {"enabled": False, "reason": "not_configured"}
+        enabled = raw.get("enabled") is True
+        host = str(raw.get("host") or "").strip()
+        port_raw = raw.get("port")
+        fingerprint = str(raw.get("host_key_fingerprint") or "").strip()
+        if (
+            not host
+            or len(host) > 253
+            or any(character in host for character in "/@ \t\r\n")
+        ):
+            return {"enabled": False, "reason": "invalid_configuration"}
+        try:
+            port = int(port_raw)
+        except (TypeError, ValueError):
+            return {"enabled": False, "reason": "invalid_configuration"}
+        if not (1 <= port <= 65_535):
+            return {"enabled": False, "reason": "invalid_configuration"}
+        if not re.fullmatch(r"SHA256:[A-Za-z0-9+/]{43}", fingerprint):
+            return {"enabled": False, "reason": "invalid_configuration"}
+        return {
+            "enabled": enabled,
+            "host": host,
+            "port": port,
+            "host_key_fingerprint": fingerprint,
+            "host_key_algorithm": "ssh-ed25519",
+        }
+
+    def authorize_public_ssh(
+        self,
+        payload: dict[str, Any],
+        *,
+        ip_hash: str = "",
+    ) -> dict[str, Any]:
+        """Authorize one opaque deployment route and registered account key.
+
+        This internal endpoint is reachable only with the separate gateway
+        service token. It does not create browser sessions and does not depend
+        on a browser login after the SSH connection has been authorized.
+        """
+        settings = self._public_ssh_settings()
+        check_only = bool(payload.get("check_only"))
+        route = str(payload.get("route_username") or "").strip()
+        key_type = str(payload.get("key_type") or "").strip()
+        key_base64 = str(payload.get("key_base64") or "").strip()
+        provided_fingerprint = str(
+            payload.get("key_fingerprint") or ""
+        ).strip()
+
+        def denied(reason: str, user_id: str | None = None) -> dict[str, Any]:
+            if not check_only:
+                connection = self._connection()
+                try:
+                    with self.database.transaction(connection):
+                        self._audit(
+                            connection,
+                            "account.public_ssh_denied",
+                            actor_user_id=user_id,
+                            target_type="ssh_route",
+                            target_id=route[:80] or "invalid",
+                            outcome="denied",
+                            ip_hash=ip_hash,
+                            detail={"reason": reason[:80]},
+                            now=self._now(),
+                        )
+                finally:
+                    connection.close()
+            return {"active": False, "reason": reason}
+
+        if not settings.get("enabled"):
+            return denied("public_ssh_disabled")
+        if not re.fullmatch(r"cs-[0-9a-f]{20}", route):
+            return denied("route_invalid")
+        if key_type not in {
+            "ssh-ed25519",
+            "ssh-rsa",
+            "ecdsa-sha2-nistp256",
+            "ecdsa-sha2-nistp384",
+            "ecdsa-sha2-nistp521",
+        }:
+            return denied("key_type_unsupported")
+        try:
+            expected_fingerprint = ssh_fingerprint(
+                f"{key_type} {key_base64}"
+            )
+        except (ValidationError, ValueError):
+            return denied("key_invalid")
+        if provided_fingerprint != expected_fingerprint:
+            return denied("key_fingerprint_mismatch")
+
+        connection = self._connection()
+        try:
+            row = connection.execute(
+                """
+                SELECT
+                    d.id AS deployment_id, d.infra_instance_id, d.user_id,
+                    d.status AS deployment_status, d.capabilities_json,
+                    d.public_ssh_route,
+                    u.role, u.status AS account_status,
+                    u.email_verified,
+                    k.id AS key_id, k.public_key, k.revoked_at AS key_revoked_at
+                FROM deployments d
+                JOIN users u ON u.id = d.user_id
+                JOIN ssh_keys k ON k.user_id = d.user_id
+                WHERE d.public_ssh_route = ?
+                  AND k.fingerprint = ?
+                  AND k.managed_kind IS NULL
+                ORDER BY k.created_at DESC
+                LIMIT 1
+                """,
+                (route, expected_fingerprint),
+            ).fetchone()
+        finally:
+            connection.close()
+        if row is None:
+            return denied("route_or_key_not_authorized")
+        stored_parts = str(row["public_key"] or "").split()
+        if (
+            len(stored_parts) < 2
+            or stored_parts[0] != key_type
+            or stored_parts[1] != key_base64
+        ):
+            return denied("key_mismatch", str(row["user_id"]))
+        if row["key_revoked_at"] is not None:
+            return denied("ssh_key_revoked", str(row["user_id"]))
+        if (
+            row["account_status"] != "APPROVED"
+            and row["role"] != "admin"
+        ) or not bool(row["email_verified"]):
+            return denied("account_not_approved", str(row["user_id"]))
+        if row["deployment_status"] != "READY":
+            return denied("instance_not_ready", str(row["user_id"]))
+        capabilities = {
+            str(item)
+            for item in json.loads(row["capabilities_json"] or "[]")
+        }
+        if "ssh" not in capabilities:
+            return denied("tool_unavailable", str(row["user_id"]))
+        infra_instance_id = str(row["infra_instance_id"] or "")
+        if not infra_instance_id or not self._live_instance_ready(
+            infra_instance_id
+        ):
+            return denied("instance_not_ready", str(row["user_id"]))
+
+        if not check_only:
+            now = self._now()
+            audit_connection = self._connection()
+            try:
+                with self.database.transaction(audit_connection):
+                    audit_connection.execute(
+                        """
+                        UPDATE ssh_keys
+                        SET last_used_at = ?
+                        WHERE id = ? AND user_id = ?
+                          AND revoked_at IS NULL
+                        """,
+                        (now, row["key_id"], row["user_id"]),
+                    )
+                    self._audit(
+                        audit_connection,
+                        "account.public_ssh_authorized",
+                        actor_user_id=str(row["user_id"]),
+                        target_type="deployment",
+                        target_id=str(row["deployment_id"]),
+                        outcome="success",
+                        ip_hash=ip_hash,
+                        detail={
+                            "key_id": row["key_id"],
+                            "key_fingerprint": expected_fingerprint,
+                        },
+                        now=now,
+                    )
+            finally:
+                audit_connection.close()
+        return {
+            "active": True,
+            "user_id": str(row["user_id"]),
+            "deployment_id": str(row["deployment_id"]),
+            "infra_instance_id": infra_instance_id,
+            "key_id": str(row["key_id"]),
+            "key_fingerprint": expected_fingerprint,
+            "route_username": route,
+        }
 
     def account_events(
         self,
@@ -5805,14 +6041,115 @@ class CommercialService:
         )
         ssh = live.get("ssh") or {}
         ssh_key_record = connection.execute(
-            "SELECT managed_kind FROM ssh_keys WHERE id = ?",
+            "SELECT managed_kind, revoked_at FROM ssh_keys WHERE id = ?",
             (row["ssh_key_id"],),
         ).fetchone()
         personal_ssh_available = bool(
-            ssh_key_record and ssh_key_record["managed_kind"] is None
+            ssh_key_record
+            and ssh_key_record["managed_kind"] is None
+            and ssh_key_record["revoked_at"] is None
         )
+        public_ssh_settings = self._public_ssh_settings()
+        active_public_keys = int(
+            connection.execute(
+                """
+                SELECT count(*) FROM ssh_keys
+                WHERE user_id = ? AND managed_kind IS NULL
+                  AND revoked_at IS NULL
+                """,
+                (row["user_id"],),
+            ).fetchone()[0]
+        )
+        public_capabilities = {
+            str(item)
+            for item in json.loads(row["capabilities_json"] or "[]")
+        }
+        public_reason = ""
+        if not public_ssh_settings.get("enabled"):
+            public_reason = "Public SSH ingress is not enabled on this deployment."
+        elif status != "READY":
+            public_reason = (
+                "Public SSH is available only while this instance is READY."
+            )
+        elif "ssh" not in public_capabilities:
+            public_reason = "This template does not include an SSH login."
+        elif active_public_keys == 0:
+            public_reason = (
+                "Add an SSH public key in Account → SSH Keys. Browser access "
+                "continues to work without one."
+            )
+        elif not row["public_ssh_route"]:
+            public_reason = "The deployment route has not been prepared yet."
+        public_available = not public_reason
+        public_host = str(public_ssh_settings.get("host") or "")
+        public_port = int(public_ssh_settings.get("port") or 0)
+        public_fingerprint = str(
+            public_ssh_settings.get("host_key_fingerprint") or ""
+        )
+        public_route = str(row["public_ssh_route"] or "")
+        public_command = (
+            f"ssh -p {public_port} -i ~/.ssh/coresome_customer "
+            f"{public_route}@{public_host}"
+            if public_available
+            else ""
+        )
+        public_connection = {
+            "mode": "public",
+            "available": public_available,
+            "reason": public_reason,
+            "host": public_host,
+            "port": public_port,
+            "user": public_route if public_available else "",
+            "route": public_route,
+            "command": public_command,
+            "host_key_fingerprint": public_fingerprint,
+            "host_key_algorithm": str(
+                public_ssh_settings.get("host_key_algorithm") or "ssh-ed25519"
+            ),
+            "workload_host_key_fingerprint": ssh.get(
+                "host_key_fingerprint"
+            ),
+            "host_key_verification": (
+                "On first connection, compare the SHA256 fingerprint shown "
+                "by OpenSSH with this dashboard value before accepting it. "
+                "The gateway also verifies the deployment's separate workload "
+                "host key. Never disable host-key checking."
+            ),
+            "key_setup_command": (
+                "ssh-keygen -t ed25519 -f ~/.ssh/coresome_customer"
+            ),
+            "scp_example": (
+                f"scp -P {public_port} -i ~/.ssh/coresome_customer "
+                f"<local-file> {public_route}@{public_host}:/workspace/"
+                if public_available
+                else ""
+            ),
+            "sftp_command": (
+                f"sftp -P {public_port} -i ~/.ssh/coresome_customer "
+                f"{public_route}@{public_host}"
+                if public_available
+                else ""
+            ),
+            "vs_code_config": (
+                "Host coresome-" + str(row["id"]).removeprefix("dep-") + "\n"
+                + f"  HostName {public_host}\n"
+                + f"  Port {public_port}\n"
+                + f"  User {public_route}\n"
+                + "  IdentityFile ~/.ssh/coresome_customer\n"
+                + "  IdentitiesOnly yes\n"
+                + "  StrictHostKeyChecking yes"
+                if public_available
+                else ""
+            ),
+            "registered_keys": active_public_keys,
+            "publicly_exposed": True,
+        }
         ssh_public = None
-        if (
+        if public_ssh_settings.get("enabled"):
+            if public_available:
+                ssh_public = public_connection
+            personal_ssh_available = public_available
+        elif (
             personal_ssh_available
             and (
                 status in {"READY", "STOPPING", "STARTING"}
@@ -5821,11 +6158,18 @@ class CommercialService:
             and ssh.get("host")
         ):
             ssh_public = {
+                "mode": "private",
+                "available": True,
+                "reason": "",
                 "host": ssh.get("host"),
                 "port": ssh.get("port"),
                 "user": ssh.get("user") or "root",
+                "route": "",
                 "command": ssh.get("command"),
                 "host_key_fingerprint": ssh.get(
+                    "host_key_fingerprint"
+                ),
+                "workload_host_key_fingerprint": ssh.get(
                     "host_key_fingerprint"
                 ),
                 "host_key_algorithm": "ssh-ed25519",
@@ -5834,6 +6178,7 @@ class CommercialService:
                     "shown by OpenSSH with this authoritative dashboard value "
                     "before accepting it. Never disable host-key checking."
                 ),
+                "key_setup_command": "",
                 "scp_example": (
                     "scp -P "
                     f"{ssh.get('port')} -i <private-key-file> "
@@ -5843,6 +6188,8 @@ class CommercialService:
                     f"sftp -P {ssh.get('port')} -i <private-key-file> "
                     f"root@{ssh.get('host')}"
                 ),
+                "vs_code_config": "",
+                "registered_keys": active_public_keys,
                 "private_path": "Coresome Tailscale test path",
                 "publicly_exposed": False,
             }
@@ -6111,6 +6458,7 @@ class CommercialService:
             "pricing": pricing_quote,
             "pricing_test_data": True,
             "ssh": ssh_public,
+            "public_ssh": public_connection,
             "workspace": workspace,
             "stopped_resource_policy": (
                 "Stop releases GPU, CPU, RAM and compute ports after confirmed "
@@ -6620,8 +6968,12 @@ class CommercialService:
         now = self._now()
         deployment_id = f"dep-{uuid.uuid4()}"
         workspace_path_id = uuid.uuid4().hex
+        public_ssh_enabled = bool(
+            self._public_ssh_settings().get("enabled")
+        )
+        public_ssh_route = f"cs-{secrets.token_hex(10)}"
         placeholder_key: tuple[str, str, str] | None = None
-        if ssh_key is None:
+        if ssh_key is None or public_ssh_enabled:
             try:
                 placeholder_public, placeholder_fingerprint = (
                     generate_browser_only_placeholder_key()
@@ -6892,11 +7244,11 @@ class CommercialService:
                         infra_idempotency_key, pricing_json, template_version,
                         image_digest, qualification_json, workspace_path_id,
                         capabilities_json, model_id, model_snapshot_json,
-                        model_cache_id, created_at, updated_at
+                        model_cache_id, public_ssh_route, created_at, updated_at
                     ) VALUES (
                         ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
                         'REQUESTING', 'contacting_scheduler', ?, ?, ?, ?, ?, ?, ?
-                        , ?, ?, ?, ?, ?
+                        , ?, ?, ?, ?, ?, ?
                     )
                     """,
                     (
@@ -6926,6 +7278,7 @@ class CommercialService:
                         model_id or None,
                         json.dumps(model_snapshot, sort_keys=True),
                         str(model_snapshot.get("cache_id") or "") or None,
+                        public_ssh_route,
                         now,
                         now,
                     ),
