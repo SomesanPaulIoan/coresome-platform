@@ -204,6 +204,7 @@ print("CORESOME_QUALIFICATION_JSON=" + json.dumps({
 
 def wan22_script(include_720p: bool) -> str:
     return r'''
+import errno
 import hashlib
 import json
 import os
@@ -226,6 +227,15 @@ for relative in (
 ):
     if not (cache_root / relative).is_file():
         raise RuntimeError(f"shared Wan 2.2 cache file is missing: {relative}")
+writable = False
+try:
+    with (cache_root / "diffusion_models/wan2.2_ti2v_5B_fp16.safetensors").open("r+b"):
+        writable = True
+except OSError as error:
+    if error.errno not in {errno.EROFS, errno.EACCES, errno.EPERM}:
+        raise
+if writable:
+    raise RuntimeError("shared Wan 2.2 weights are writable")
 
 stop_monitor = threading.Event()
 peak_memory_mb = [0]
@@ -364,6 +374,15 @@ if bool(__INCLUDE_720P__):
     high_video = video_result(high_job, (1280, 704))
     high = {"seconds": high_seconds, **high_video}
 
+workspace_model_bytes = 0
+for root, _, files in os.walk("/workspace/ComfyUI/models", followlinks=False):
+    for name in files:
+        path = Path(root) / name
+        if path.is_file() and not path.is_symlink():
+            workspace_model_bytes += path.stat().st_size
+if workspace_model_bytes > 64 * 1024**2:
+    raise RuntimeError("Wan 2.2 shared weights were copied into the customer workspace")
+
 processes = subprocess.check_output(
     ["nvidia-smi", "--query-compute-apps=pid,process_name,used_memory", "--format=csv,noheader,nounits"],
     text=True, timeout=20,
@@ -374,6 +393,7 @@ print("CORESOME_QUALIFICATION_JSON=" + json.dumps({
     "cache_id": cache_id,
     "shared_source": "shared-cache",
     "shared_checkpoint_readonly": True,
+    "workspace_model_bytes": workspace_model_bytes,
     "application_ready_seconds": application_ready_seconds,
     "text_to_video": {"seconds": t2v_seconds, **t2v},
     "image_to_video": {"seconds": i2v_seconds, **i2v},

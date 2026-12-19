@@ -87,7 +87,18 @@ for line in sys.stdin:
 
 
 class ControlBridge:
-    def __init__(self, key: Path, host: str) -> None:
+    def __init__(
+        self,
+        key: Path,
+        host: str,
+        *,
+        token_file: str = "/etc/coresome/admin.token",
+    ) -> None:
+        if not token_file.startswith("/etc/coresome/") or "\n" in token_file:
+            raise ValueError("control bridge token file is invalid")
+        remote_bridge = REMOTE_CONTROL_BRIDGE.replace(
+            '"/etc/coresome/admin.token"', repr(token_file)
+        )
         command = [
             "ssh",
             "-i",
@@ -99,7 +110,7 @@ class ControlBridge:
             "-o",
             "StrictHostKeyChecking=yes",
             f"root@{host}",
-            "python3 -u -c " + shlex.quote(REMOTE_CONTROL_BRIDGE),
+            "python3 -u -c " + shlex.quote(remote_bridge),
         ]
         self.process = subprocess.Popen(
             command,
@@ -168,7 +179,7 @@ def run(
     if result.returncode != 0:
         raise RuntimeError(
             f"{' '.join(command[:4])} failed ({result.returncode}): "
-            + result.stderr[-1000:]
+            + result.stderr[-8000:]
         )
     return result.stdout
 
@@ -506,6 +517,9 @@ print("CORESOME_QUALIFICATION_JSON=" + json.dumps({
         body = body.replace("EXPECTED_GPU_COUNT", str(gpu_count))
     elif suite == "jupyterlab":
         body = r"""
+import json
+from pathlib import Path
+
 subprocess.run(["jupyter", "--version"], check=True)
 subprocess.run(["python", "-m", "pip", "check"], check=True)
 import torch
@@ -522,6 +536,31 @@ subprocess.run([
     "--output", "cuda-check-executed.ipynb",
     "--output-dir", "/workspace"
 ], check=True, timeout=180)
+finetune = None
+if "qwen3-0.6b" in EXPECTED_CACHE_IDS_JSON:
+    Path("/workspace/finetune/notebook").mkdir(parents=True, exist_ok=True)
+    subprocess.run([
+        "jupyter", "nbconvert", "--to", "notebook", "--execute",
+        "/opt/coresome/examples/finetune_lora.ipynb",
+        "--output", "finetune-lora-executed.ipynb",
+        "--output-dir", "/workspace/finetune/notebook",
+    ], check=True, timeout=900)
+    result_path = Path("/workspace/finetune/qwen3-lora/training-result.json")
+    result = json.loads(result_path.read_text(encoding="utf-8"))
+    if (
+        int(result.get("global_step") or 0) < 12
+        or float(result.get("adapter_logit_max_difference") or 0) <= 0
+        or not result.get("loss_samples")
+    ):
+        raise RuntimeError("Jupyter fine-tuning notebook did not complete qualification")
+    finetune = {
+        "notebook_executed": "/workspace/finetune/notebook/finetune-lora-executed.ipynb",
+        "global_step": int(result["global_step"]),
+        "first_loss": result["first_loss"],
+        "last_loss": result["last_loss"],
+        "resumed_from": result.get("resumed_from"),
+        "adapter_logit_max_difference": result["adapter_logit_max_difference"],
+    }
 nccl = None
 if torch.cuda.device_count() > 1:
     nccl = json.loads(subprocess.check_output([
@@ -535,6 +574,7 @@ print("CORESOME_QUALIFICATION_JSON=" + json.dumps({
     "cuda": torch.version.cuda,
     "device_count": torch.cuda.device_count(),
     "notebook_executed": "/workspace/cuda-check-executed.ipynb",
+    "finetune_notebook": finetune,
     "nccl": nccl,
     "packages": packages(["torch", "numpy", "transformers", "accelerate"]),
     "pip_check": "passed",

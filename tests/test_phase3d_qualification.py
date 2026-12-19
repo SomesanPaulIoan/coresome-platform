@@ -19,6 +19,9 @@ def vllm_args(**overrides: object) -> argparse.Namespace:
         "served_model_name": "vllm-qwen3-14b-awq",
         "parallelism": "tensor_parallel",
         "parallel_size": 2,
+        "data_parallel_replicas": 1,
+        "cpu_offload_gb": 0.0,
+        "cpu_threads": 8,
         "precision": "float16",
         "max_model_len": 4096,
         "gpu_memory_utilization": 0.86,
@@ -26,6 +29,7 @@ def vllm_args(**overrides: object) -> argparse.Namespace:
         "enforce_eager": False,
         "enable_thinking": False,
         "model_id": "vllm-qwen3-14b-awq",
+        "server_ready_timeout": 900,
     }
     values.update(overrides)
     return argparse.Namespace(**values)
@@ -49,6 +53,23 @@ class Phase3DQualificationScriptTests(unittest.TestCase):
         self.assertIn("parallel_size must equal gpu_count", source)
         self.assertIn("single-GPU serving requires exactly one device", source)
 
+    def test_vllm_script_supports_sharded_replicas_and_cpu_offload(self) -> None:
+        source = vllm_script(
+            vllm_args(
+                gpu_count=4,
+                cache_id="qwen2.5-72b-instruct-awq",
+                parallelism="tensor_data_parallel",
+                parallel_size=2,
+                data_parallel_replicas=2,
+                cpu_offload_gb=4.0,
+            )
+        )
+        ast.parse(source)
+        self.assertIn('"--tensor-parallel-size", str(parallel_size)', source)
+        self.assertIn('"--data-parallel-size-local", str(data_parallel_replicas)', source)
+        self.assertIn('"--cpu-offload-gb", str(CONFIG["cpu_offload_gb"])', source)
+        self.assertIn("tensor_size * replicas = gpu_count", source)
+
     def test_audio_script_streams_a_compressed_fixture_safely(self) -> None:
         source = audio_script()
         ast.parse(source)
@@ -71,6 +92,7 @@ class Phase3DQualificationScriptTests(unittest.TestCase):
             argparse.Namespace(
                 cache_id="ollama-qwen3-8b",
                 model_id="qwen3:8b",
+                served_model_name="qwen3:8b",
                 max_model_len=4096,
             )
         )

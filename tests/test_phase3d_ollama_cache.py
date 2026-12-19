@@ -125,6 +125,7 @@ class OllamaSharedCacheTests(unittest.TestCase):
             )
             self.assertTrue(merged_manifest.is_symlink())
             self.assertFalse((blob.stat().st_mode & 0o222))
+            self.assertTrue((store / "manifests-v2").is_dir())
 
     def test_ollama_application_environment_uses_merged_shared_store(self) -> None:
         environment = InstancesManager._container_environment(

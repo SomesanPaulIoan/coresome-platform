@@ -122,6 +122,12 @@ CONTAINER_CACHE_ENV = {
     "JUPYTER_DATA_DIR": "/workspace/.local/share/jupyter",
     "JUPYTER_RUNTIME_DIR": "/workspace/.runtime/jupyter",
     "MPLCONFIGDIR": "/workspace/.config/matplotlib",
+    # Native multi-process inference frameworks create several runtimes in one
+    # container. Keep their default thread pools within the 512-PID security
+    # envelope; a customer process may still override these variables.
+    "OMP_NUM_THREADS": "8",
+    "MKL_NUM_THREADS": "8",
+    "OPENBLAS_NUM_THREADS": "8",
     # VS Code Remote SSH supports a custom remote server directory. Keeping
     # it in the encrypted workspace lets the supported editor workflow run
     # without weakening the read-only /root guarantee.
@@ -1488,6 +1494,10 @@ class InstancesManager:
         if not selected:
             return False
         store.mkdir(mode=0o700)
+        # Ollama v0.40.x creates this auxiliary directory even when the model
+        # store is otherwise read-only. Pre-create it in the immutable view so
+        # `/api/tags` does not attempt a write in the container.
+        (store / "manifests-v2").mkdir(mode=0o700)
         for mount, source in selected:
             destination = str(mount["destination"])
             for category in ("blobs", "manifests"):

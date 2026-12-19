@@ -516,6 +516,16 @@ class ApplicationBridgeSecurityTests(unittest.TestCase):
         self.assertEqual(environment["CORESOME_COMFY_PROFILE"], "video")
         self.assertEqual(environment["CORESOME_UPSTREAM_PORT"], "8188")
 
+    def test_default_thread_limits_protect_multi_gpu_pid_budget(self) -> None:
+        manager = object.__new__(InstancesManager)
+        default = manager._container_environment({}, "instance-1")
+        self.assertEqual(default["OMP_NUM_THREADS"], "8")
+        self.assertEqual(default["MKL_NUM_THREADS"], "8")
+        overridden = manager._container_environment(
+            {"OMP_NUM_THREADS": "16"}, "instance-1"
+        )
+        self.assertEqual(overridden["OMP_NUM_THREADS"], "16")
+
 
 if __name__ == "__main__":
     unittest.main()

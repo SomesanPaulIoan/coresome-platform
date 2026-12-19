@@ -8221,6 +8221,35 @@ class CommercialService:
                 ),
             )
         if action == "start":
+            model_cache_ids = json.loads(row["model_cache_ids_json"] or "[]")
+            if model_cache_ids:
+                overview = self._overview()
+                host = next(
+                    (
+                        item
+                        for item in overview.get("hosts", [])
+                        if item.get("host_id") == row["host_id"]
+                    ),
+                    None,
+                )
+                cache_entries = self._host_cache_entries(host)
+                missing_cache = [
+                    str(cache_id)
+                    for cache_id in model_cache_ids
+                    if (cache_entries.get(str(cache_id)) or {}).get("state")
+                    != "ready"
+                ]
+                if missing_cache:
+                    raise ServiceError(
+                        409,
+                        "MODEL_CACHE_UNAVAILABLE",
+                        (
+                            "Start requires the immutable shared model cache "
+                            "on the original host. Wait for cache preparation "
+                            "or ask an operator to restore: "
+                            + ", ".join(sorted(missing_cache))
+                        ),
+                    )
             hourly = self._resource_estimate(
                 json.loads(row["pricing_json"]),
                 gpu_count=row["gpu_count"],

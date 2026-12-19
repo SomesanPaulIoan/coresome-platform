@@ -33,12 +33,16 @@ def vllm_script(args: argparse.Namespace) -> str:
         "served_model": args.served_model_name,
         "parallelism": args.parallelism,
         "parallel_size": args.parallel_size,
+        "data_parallel_replicas": args.data_parallel_replicas,
+        "cpu_offload_gb": args.cpu_offload_gb,
+        "cpu_threads": args.cpu_threads,
         "precision": args.precision,
         "max_model_len": args.max_model_len,
         "gpu_memory_utilization": args.gpu_memory_utilization,
         "max_num_seqs": args.max_num_seqs,
         "enforce_eager": args.enforce_eager,
         "enable_thinking": args.enable_thinking,
+        "server_ready_timeout_s": args.server_ready_timeout,
         "model_revision": manifest["revision"],
         "model_license": manifest["license"]["spdx"],
         "model_manifest_files": [
@@ -119,10 +123,19 @@ if len(visible) != device_count:
 
 parallelism = str(CONFIG["parallelism"])
 parallel_size = int(CONFIG["parallel_size"])
+data_parallel_replicas = max(1, int(CONFIG["data_parallel_replicas"]))
 if parallelism == "single":
-    if device_count != 1 or parallel_size != 1:
+    if device_count != 1 or parallel_size != 1 or data_parallel_replicas != 1:
         raise RuntimeError("single-GPU serving requires exactly one device")
-elif parallel_size != device_count:
+elif parallelism == "data_parallel":
+    if data_parallel_replicas != parallel_size or parallel_size != device_count:
+        raise RuntimeError("data-parallel serving must use every allocated GPU")
+elif parallelism == "tensor_data_parallel":
+    if data_parallel_replicas < 2 or parallel_size * data_parallel_replicas != device_count:
+        raise RuntimeError(
+            "tensor-data-parallel serving must satisfy tensor_size * replicas = gpu_count"
+        )
+elif parallel_size != device_count or data_parallel_replicas != 1:
     raise RuntimeError(
         "distributed qualification must use every allocated GPU; "
         "parallel_size must equal gpu_count"
@@ -157,8 +170,16 @@ elif parallelism == "data_parallel":
         "--data-parallel-size", str(parallel_size),
         "--data-parallel-size-local", str(parallel_size),
     ])
+elif parallelism == "tensor_data_parallel":
+    server_command.extend([
+        "--tensor-parallel-size", str(parallel_size),
+        "--data-parallel-size", str(data_parallel_replicas),
+        "--data-parallel-size-local", str(data_parallel_replicas),
+    ])
 elif parallelism != "single":
     raise RuntimeError("unsupported parallelism mode")
+if float(CONFIG["cpu_offload_gb"]) > 0:
+    server_command.extend(["--cpu-offload-gb", str(CONFIG["cpu_offload_gb"])])
 if bool(CONFIG["enforce_eager"]):
     server_command.append("--enforce-eager")
 
@@ -168,8 +189,13 @@ environment = {
     **os.environ,
     "HF_HUB_OFFLINE": "1",
     "TRANSFORMERS_OFFLINE": "1",
+    "OMP_NUM_THREADS": str(max(1, min(64, int(CONFIG["cpu_threads"])))),
+    "MKL_NUM_THREADS": str(max(1, min(64, int(CONFIG["cpu_threads"])))),
+    "OPENBLAS_NUM_THREADS": str(max(1, min(64, int(CONFIG["cpu_threads"])))),
+    "NUMEXPR_NUM_THREADS": str(max(1, min(64, int(CONFIG["cpu_threads"])))),
+    "TOKENIZERS_PARALLELISM": "false",
     "VLLM_USAGE_SOURCE": "coresome-phase3d-qualification",
-    "VLLM_LOGGING_LEVEL": "WARNING",
+    "VLLM_LOGGING_LEVEL": "INFO",
     "VLLM_NO_USAGE_STATS": "1",
 }
 started = time.perf_counter()
@@ -309,13 +335,19 @@ def stream_chat(prompt, max_tokens):
     }
 
 try:
-    deadline = time.monotonic() + 1800
+    ready_timeout_s = max(60, int(CONFIG["server_ready_timeout_s"]))
+    deadline = time.monotonic() + ready_timeout_s
     while time.monotonic() < deadline:
         if server.poll() is not None:
             log_handle.flush()
             log_text = log_path.read_text(encoding="utf-8", errors="replace").replace(api_key, "[redacted]")
+            key_lines = [
+                line for line in log_text.splitlines()
+                if any(token in line for token in ("ERROR", "RuntimeError", "Exception", "NCCL", "Failed"))
+            ][-40:]
             raise RuntimeError(
-                f"vLLM exited before ready ({server.returncode}): " + log_text[-3000:]
+                f"vLLM exited before ready ({server.returncode}); "
+                "key_errors=" + "\n".join(key_lines) + "; log_tail=" + log_text[-1800:]
             )
         try:
             with urllib.request.urlopen(base_url + "/health", timeout=2) as response:
@@ -325,7 +357,27 @@ try:
             pass
         time.sleep(1)
     else:
-        raise RuntimeError("timed out waiting for vLLM readiness")
+        log_handle.flush()
+        log_text = log_path.read_text(encoding="utf-8", errors="replace").replace(
+            api_key, "[redacted]"
+        )
+        gpu_state = subprocess.run(
+            [
+                "nvidia-smi",
+                "--query-gpu=uuid,memory.used,utilization.gpu",
+                "--format=csv,noheader,nounits",
+            ],
+            text=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            timeout=10,
+            check=False,
+        ).stdout.strip()
+        raise RuntimeError(
+            f"vLLM did not become ready within {ready_timeout_s}s; "
+            f"server_poll={server.poll()}; gpu_state={gpu_state}; "
+            "log_tail=" + log_text[-2500:]
+        )
     server_ready_seconds = time.perf_counter() - started
 
     try:
@@ -397,8 +449,15 @@ try:
         sustained_seconds.append(result["total_seconds"])
         sustained_tokens += result["completion_tokens"]
     concurrency = min(8, max(1, int(CONFIG["max_num_seqs"])))
-    if parallelism == "data_parallel":
-        concurrency = max(concurrency, parallel_size)
+    dp_degree = (
+        parallel_size
+        if parallelism == "data_parallel"
+        else data_parallel_replicas
+        if parallelism == "tensor_data_parallel"
+        else 1
+    )
+    if dp_degree > 1:
+        concurrency = max(concurrency, dp_degree)
     concurrent_started = time.perf_counter()
     concurrent_tokens = 0
     with concurrent.futures.ThreadPoolExecutor(max_workers=concurrency) as pool:
@@ -438,8 +497,13 @@ try:
         "gpu_count": device_count,
         "parallelism": parallelism,
         "parallel_size": parallel_size,
+        "data_parallel_size": dp_degree,
+        "cpu_offload_gb": float(CONFIG["cpu_offload_gb"]),
+        "cpu_threads_per_worker": int(CONFIG["cpu_threads"]),
         "model_placement": (
-            "independent_replicas"
+            "tensor_parallel_replicas"
+            if parallelism == "tensor_data_parallel"
+            else "independent_replicas"
             if parallelism == "data_parallel"
             else "distributed_model"
             if parallelism in {"tensor_parallel", "pipeline_parallel"}
@@ -857,7 +921,7 @@ def ollama_script(args: argparse.Namespace) -> str:
         for item in manifest["files"]
     ]
     config = {
-        "model_id": args.model_id,
+        "model_id": args.served_model_name or args.model_id,
         "cache_id": cache_id,
         "revision": manifest["revision"],
         "license": manifest["license"]["spdx"],
@@ -1013,7 +1077,7 @@ def generate(prompt, *, max_tokens, num_ctx):
         raise RuntimeError("Ollama returned no generated content")
     return {**result, "wall_seconds": elapsed}
 
-warmup = generate("Reply with one short sentence about GPU memory.", max_tokens=64, num_ctx=4096)
+warmup = generate("Reply with one short sentence about GPU memory.", max_tokens=128, num_ctx=4096)
 load_seconds = float(warmup.get("load_duration_s") or 0)
 
 unit = (
@@ -1026,7 +1090,7 @@ long_prompt = (
 )
 long_context = generate(
     long_prompt,
-    max_tokens=64,
+    max_tokens=192,
     num_ctx=int(CONFIG["max_model_len"]),
 )
 
@@ -1034,7 +1098,7 @@ sustained = []
 for index in range(3):
     result = generate(
         f"Give one concise usefulness advantage of item {index + 1} in a GPU workspace.",
-        max_tokens=64,
+        max_tokens=128,
         num_ctx=2048,
     )
     sustained.append(
@@ -1052,7 +1116,7 @@ with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
         pool.submit(
             generate,
             f"Return one short fact about GPU workload number {index + 1}.",
-            max_tokens=48,
+            max_tokens=96,
             num_ctx=2048,
         )
         for index in range(2)
@@ -1117,14 +1181,28 @@ def main() -> int:
     parser.add_argument("--model-id", required=True)
     parser.add_argument("--served-model-name")
     parser.add_argument("--cache-id", action="append", dest="cache_ids")
-    parser.add_argument("--parallelism", default="single", choices=("single", "tensor_parallel", "pipeline_parallel", "data_parallel"))
+    parser.add_argument(
+        "--parallelism",
+        default="single",
+        choices=(
+            "single",
+            "tensor_parallel",
+            "pipeline_parallel",
+            "data_parallel",
+            "tensor_data_parallel",
+        ),
+    )
     parser.add_argument("--parallel-size", type=int, default=1)
+    parser.add_argument("--data-parallel-replicas", type=int, default=1)
+    parser.add_argument("--cpu-offload-gb", type=float, default=0.0)
+    parser.add_argument("--cpu-threads", type=int, default=8)
     parser.add_argument("--precision", default="bfloat16")
     parser.add_argument("--max-model-len", type=int, default=2048)
     parser.add_argument("--gpu-memory-utilization", type=float, default=0.86)
     parser.add_argument("--max-num-seqs", type=int, default=8)
     parser.add_argument("--enforce-eager", action="store_true")
     parser.add_argument("--enable-thinking", action="store_true")
+    parser.add_argument("--server-ready-timeout", type=int, default=900)
     parser.add_argument("--hourly-usd", type=float, required=True)
     parser.add_argument("--vcpus", type=int)
     parser.add_argument("--memory-mb", type=int)
@@ -1162,6 +1240,9 @@ def main() -> int:
         "gpu_uuids_requested": args.gpu_uuids,
         "parallelism": args.parallelism,
         "parallel_size": args.parallel_size,
+        "data_parallel_replicas": args.data_parallel_replicas,
+        "cpu_offload_gb": args.cpu_offload_gb,
+        "cpu_threads": args.cpu_threads,
         "precision": args.precision,
         "max_model_len": args.max_model_len,
         "hourly_usd": args.hourly_usd,
@@ -1228,14 +1309,14 @@ def main() -> int:
                     ),
                     "hourly_usd": args.hourly_usd,
                 }
-                if args.parallelism == "data_parallel" and concurrent_tps > 0:
+                if concurrent_tps > 0:
                     evidence[
                         "estimated_cost_per_million_generated_tokens_concurrent_usd"
                     ] = args.hourly_usd * 1_000_000 / (concurrent_tps * 3600)
                     evidence["cost_estimate_basis"]["concurrent"] = (
-                        "maximum qualified concurrent requests without changing "
-                        "max_num_seqs; this is independent-replica throughput, "
-                        "not tensor or pipeline sharding"
+                        "qualified concurrent request batch without changing "
+                        "max_num_seqs; aggregate generated tokens divided by "
+                        "concurrent wall time"
                     )
             if args.suite == "ollama" and tps > 0:
                 evidence["estimated_cost_per_million_generated_tokens_usd"] = (
@@ -1251,7 +1332,7 @@ def main() -> int:
             evidence["passed"] = True
     except BaseException as error:
         evidence["passed"] = False
-        evidence["error"] = str(error)[-4000:]
+        evidence["error"] = str(error)[-12000:]
         evidence["error_type"] = type(error).__name__
     finally:
         bridge.close()

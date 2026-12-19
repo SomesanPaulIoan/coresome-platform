@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify checked-in cache manifests against pinned Hugging Face metadata."""
+"""Verify checked-in cache manifests against pinned upstream metadata."""
 
 from __future__ import annotations
 
