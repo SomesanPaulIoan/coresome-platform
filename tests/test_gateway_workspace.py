@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import base64
+import io
 import json
 import os
 import socket
@@ -14,13 +15,25 @@ import unittest
 import urllib.error
 import urllib.parse
 import urllib.request
+import zipfile
+import zlib
 from email.message import Message
 from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
 
 from gateway.config import load_config
-from gateway.server import GatewayHTTPServer, Handler, ServiceClientError
+from gateway.server import (
+    GatewayHTTPServer,
+    GatewayRuntime,
+    Handler,
+    ServiceClientError,
+    _dos_datetime,
+    _zip_central_header,
+    _zip_data_descriptor,
+    _zip_end_record,
+    _zip_local_header,
+)
 from gateway.ssh import SshLease, ssh_environment
 from gateway.clients import AccessEndpoint
 from gateway.store import GatewayStore
@@ -187,6 +200,221 @@ class GatewayApplicationProxyTests(unittest.TestCase):
                 body=b"",
             )
         self.assertEqual(raised.exception.status, 400)
+
+    def test_application_file_paths_and_names_are_constrained(self) -> None:
+        self.assertEqual(
+            Handler._application_file_path("/ComfyUI/input/source image.png"),
+            "/ComfyUI/input/source image.png",
+        )
+        self.assertEqual(
+            Handler._application_file_path("/ComfyUI/output", allow_root=True),
+            "/ComfyUI/output",
+        )
+        for invalid in (
+            "/ComfyUI/output/../secret",
+            "/workspace/projects/file.txt",
+            "/ComfyUI/input/.coresome-transfers/part",
+            "relative.png",
+        ):
+            with self.assertRaises(ServiceClientError):
+                Handler._application_file_path(invalid)
+        self.assertEqual(
+            Handler._application_filename("../My Image (final).png"),
+            "My Image _final_.png",
+        )
+        with self.assertRaises(ServiceClientError):
+            Handler._application_filename("\n")
+
+    def test_streaming_zip_records_round_trip(self) -> None:
+        payload = b"real generated image bytes"
+        name = b"result.png"
+        dos_time, dos_date = _dos_datetime(1_700_000_000)
+        crc = zlib.crc32(payload) & 0xFFFFFFFF
+        offset = len(_zip_local_header(name, dos_time, dos_date))
+        output = io.BytesIO()
+        output.write(_zip_local_header(name, dos_time, dos_date))
+        output.write(payload)
+        output.write(_zip_data_descriptor(crc, len(payload)))
+        central_offset = output.tell()
+        output.write(
+            _zip_central_header(
+                name, dos_time, dos_date, crc, len(payload), 0
+            )
+        )
+        output.write(
+            _zip_end_record(
+                1,
+                output.tell() - central_offset,
+                central_offset,
+            )
+        )
+        with zipfile.ZipFile(io.BytesIO(output.getvalue())) as archive:
+            self.assertEqual(archive.namelist(), ["result.png"])
+            self.assertEqual(archive.read("result.png"), payload)
+            self.assertIsNone(archive.testzip())
+        self.assertGreater(offset, 0)
+
+    def test_archive_tokens_are_session_bound_and_consumed_once(self) -> None:
+        runtime = GatewayRuntime(
+            {"max_global_uploads": 1},
+            mock.Mock(),
+            mock.Mock(),
+            mock.Mock(),
+        )
+        try:
+            entries = [("/ComfyUI/output/result.png", "result.png", 12)]
+            token, expires = runtime.issue_application_archive(
+                "session-a", entries
+            )
+            self.assertGreater(expires, time.time())
+            with self.assertRaises(ServiceClientError):
+                runtime.consume_application_archive(token, "session-b")
+            token, _expires = runtime.issue_application_archive(
+                "session-a", entries
+            )
+            self.assertEqual(
+                runtime.consume_application_archive(token, "session-a"),
+                entries,
+            )
+            with self.assertRaises(ServiceClientError):
+                runtime.consume_application_archive(token, "session-a")
+        finally:
+            runtime.close()
+
+    def test_revocation_closes_prefixed_file_leases(self) -> None:
+        runtime = GatewayRuntime(
+            {"max_global_uploads": 1},
+            mock.Mock(),
+            mock.Mock(),
+            mock.Mock(),
+        )
+        closed = []
+        try:
+            runtime.register_closer(
+                session_id="session-a:application-files",
+                closer=lambda: closed.append(True),
+            )
+            runtime.disconnect(["session-a"])
+            self.assertEqual(closed, [True])
+        finally:
+            runtime.close()
+
+    def test_application_csrf_uses_isolated_workspace_cookie_scope(self) -> None:
+        session = {
+            "deployment_id": "dep-app",
+            "workspace_path_id": "b" * 32,
+            "tool": "jupyter",
+            "csrf_token": "csrf-token-value",
+        }
+        cookie_name = Handler._csrf_cookie_name(
+            session["workspace_path_id"], "jupyter"
+        )
+        headers = Message()
+        headers["Origin"] = "https://app-origin.example.test"
+        headers["X-Coresome-CSRF"] = "csrf-token-value"
+        handler = SimpleNamespace(
+            headers=headers,
+            allowed_origins={"https://app-origin.example.test"},
+            _check_origin=lambda required=True: None,
+            _cookies=lambda: {cookie_name: "csrf-token-value"},
+            _csrf_cookie_name=Handler._csrf_cookie_name,
+        )
+        Handler._require_csrf(handler, session)
+
+    def test_application_archive_streams_valid_multi_file_zip(self) -> None:
+        class ArchiveRuntime:
+            def __init__(self) -> None:
+                self.closers = []
+                self.upload_slots = 0
+
+            def acquire_jupyter_http(self) -> bool:
+                self.upload_slots += 1
+                return True
+
+            def release_jupyter_http(self) -> None:
+                self.upload_slots -= 1
+
+            def authorize(self, _session: dict) -> dict:
+                return {"active": True}
+
+            def register_closer(self, **value: object) -> None:
+                self.closers.append(value)
+
+            def unregister_closer(self, **value: object) -> None:
+                self.closers = [
+                    item for item in self.closers if item != value
+                ]
+
+        class FakeProcess:
+            def __init__(self, payload: bytes) -> None:
+                self.stdout = io.BytesIO(payload)
+                self.returncode = 0
+
+            def poll(self) -> int:
+                return 0
+
+            def wait(self, timeout: float | None = None) -> int:
+                return 0
+
+            def kill(self) -> None:
+                return None
+
+        files = {
+            "/ComfyUI/output/one.png": b"first-image",
+            "/ComfyUI/output/two.webm": b"second-video",
+        }
+        headers: list[tuple[str, str]] = []
+        runtime = ArchiveRuntime()
+        store = SimpleNamespace(audit=mock.Mock())
+        handler = SimpleNamespace(
+            runtime=runtime,
+            leases=SimpleNamespace(acquire=lambda *args: object()),
+            wfile=io.BytesIO(),
+            send_response=lambda status: headers.append(("status", str(status))),
+            send_header=lambda name, value: headers.append((name, value)),
+            end_headers=lambda: None,
+            _common_headers=lambda **_kwargs: None,
+            _application_file_path=Handler._application_file_path,
+            _ip_hash=lambda: "hash",
+            store=store,
+        )
+        original = {
+            "id": "session",
+            "user_id": "user",
+            "deployment_id": "dep",
+        }
+        transport = {
+            "id": "session:application-files",
+            "infra_instance_id": "inst",
+        }
+
+        def fake_download(_lease: object, request: dict) -> tuple[dict, FakeProcess]:
+            payload = files[request["path"]]
+            return {"size": len(payload), "length": len(payload)}, FakeProcess(payload)
+
+        with mock.patch(
+            "gateway.server.start_download", side_effect=fake_download
+        ):
+            Handler._stream_application_archive(
+                handler,
+                transport,
+                original,
+                [
+                    ("/ComfyUI/output/one.png", "one.png", len(files["/ComfyUI/output/one.png"])),
+                    ("/ComfyUI/output/two.webm", "two.webm", len(files["/ComfyUI/output/two.webm"])),
+                ],
+            )
+        with zipfile.ZipFile(io.BytesIO(handler.wfile.getvalue())) as archive:
+            self.assertEqual(archive.testzip(), None)
+            self.assertEqual(archive.namelist(), ["one.png", "two.webm"])
+            self.assertEqual(archive.read("one.png"), b"first-image")
+            self.assertEqual(archive.read("two.webm"), b"second-video")
+        self.assertIn(
+            ("Content-Disposition", 'attachment; filename="coresome-files.zip"'),
+            headers,
+        )
+        self.assertEqual(runtime.upload_slots, 0)
+        store.audit.assert_called_once()
 
 
 class GatewayHttpTests(unittest.TestCase):

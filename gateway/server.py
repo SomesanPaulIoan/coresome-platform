@@ -7,6 +7,7 @@ import json
 import logging
 import mimetypes
 import os
+import posixpath
 import pty
 import re
 import secrets
@@ -20,6 +21,7 @@ import termios
 import threading
 import time
 import urllib.parse
+import zlib
 from http import HTTPStatus
 from http.client import parse_headers
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -56,6 +58,93 @@ PATH_ID_RE = re.compile(r"^[0-9a-f]{32}$")
 COOKIE_PATH_RE = re.compile(
     r"^/(?:w/[A-Za-z0-9_-]+|workspace/[0-9a-f]{32})$"
 )
+APPLICATION_FILE_ROOTS = ("/ComfyUI/input", "/ComfyUI/output")
+APPLICATION_UPLOAD_NAME_RE = re.compile(
+    r"^[A-Za-z0-9][A-Za-z0-9._ -]{0,180}$"
+)
+APPLICATION_MAX_UPLOAD_BYTES = 8 * 1024 * 1024 * 1024
+APPLICATION_ARCHIVE_MAX_FILES = 100
+APPLICATION_ARCHIVE_MAX_BYTES = 2 * 1024 * 1024 * 1024
+APPLICATION_ARCHIVE_TTL_S = 120
+APPLICATION_INLINE_TYPES = {
+    ".png": "image/png",
+    ".jpg": "image/jpeg",
+    ".jpeg": "image/jpeg",
+    ".webp": "image/webp",
+    ".gif": "image/gif",
+    ".webm": "video/webm",
+    ".mp4": "video/mp4",
+}
+ZIP_FLAGS = 0x0808  # UTF-8 names plus streaming data descriptors
+ZIP_LOCAL_HEADER = struct.Struct("<IHHHHHIIIHH")
+ZIP_DATA_DESCRIPTOR = struct.Struct("<IIII")
+ZIP_CENTRAL_HEADER = struct.Struct("<IHHHHHHIIIHHHHHII")
+ZIP_END_RECORD = struct.Struct("<IHHHHIIH")
+
+
+def _dos_datetime(timestamp: float | None = None) -> tuple[int, int]:
+    value = time.localtime(timestamp if timestamp is not None else time.time())
+    year = max(1980, min(2107, value.tm_year))
+    dos_time = (value.tm_hour << 11) | (value.tm_min << 5) | (value.tm_sec // 2)
+    dos_date = ((year - 1980) << 9) | (value.tm_mon << 5) | value.tm_mday
+    return dos_time, dos_date
+
+
+def _zip_local_header(
+    name: bytes, dos_time: int, dos_date: int
+) -> bytes:
+    return ZIP_LOCAL_HEADER.pack(
+        0x04034B50,
+        20,
+        ZIP_FLAGS,
+        0,
+        dos_time,
+        dos_date,
+        0,
+        0,
+        0,
+        len(name),
+        0,
+    ) + name
+
+
+def _zip_data_descriptor(crc: int, size: int) -> bytes:
+    return ZIP_DATA_DESCRIPTOR.pack(0x08074B50, crc & 0xFFFFFFFF, size, size)
+
+
+def _zip_central_header(
+    name: bytes,
+    dos_time: int,
+    dos_date: int,
+    crc: int,
+    size: int,
+    offset: int,
+) -> bytes:
+    return ZIP_CENTRAL_HEADER.pack(
+        0x02014B50,
+        20,
+        20,
+        ZIP_FLAGS,
+        0,
+        dos_time,
+        dos_date,
+        crc & 0xFFFFFFFF,
+        size,
+        size,
+        len(name),
+        0,
+        0,
+        0,
+        0,
+        0,
+        offset,
+    ) + name
+
+
+def _zip_end_record(count: int, size: int, offset: int) -> bytes:
+    return ZIP_END_RECORD.pack(
+        0x06054B50, 0, 0, count, count, size, offset, 0
+    )
 
 
 def privacy_hash(value: str) -> str:
@@ -97,6 +186,9 @@ class GatewayRuntime:
         self._jupyter_http_slots = threading.BoundedSemaphore(
             max(1, int(config.get("jupyter_http_concurrency", 8)))
         )
+        self._application_archives: dict[
+            str, tuple[float, str, list[tuple[str, str, int]]]
+        ] = {}
         self._stop = threading.Event()
         self._cleanup = threading.Thread(
             target=self._cleanup_loop,
@@ -110,6 +202,13 @@ class GatewayRuntime:
             try:
                 self.store.cleanup_expired()
                 self._prune_rate_limits()
+                now = time.time()
+                with self._lock:
+                    self._application_archives = {
+                        key: value
+                        for key, value in self._application_archives.items()
+                        if value[0] > now
+                    }
             except Exception:
                 LOG.warning("gateway maintenance failed")
 
@@ -209,7 +308,9 @@ class GatewayRuntime:
             closers = [
                 closer
                 for session_id in session_ids
-                for closer in self._closers.get(session_id, set())
+                for key, values in self._closers.items()
+                if key == session_id or key.startswith(session_id + ":")
+                for closer in values
             ]
             for session_id in session_ids:
                 self._authorization_cache.pop(session_id, None)
@@ -219,6 +320,43 @@ class GatewayRuntime:
             except Exception:
                 pass
         self.leases.release_many(session_ids)
+
+    def issue_application_archive(
+        self,
+        session_id: str,
+        entries: list[tuple[str, str, int]],
+    ) -> tuple[str, float]:
+        token = secrets.token_hex(24)
+        expires_at = time.time() + APPLICATION_ARCHIVE_TTL_S
+        with self._lock:
+            if len(self._application_archives) >= 256:
+                oldest = min(
+                    self._application_archives,
+                    key=lambda key: self._application_archives[key][0],
+                )
+                self._application_archives.pop(oldest, None)
+            self._application_archives[token] = (
+                expires_at,
+                session_id,
+                list(entries),
+            )
+        return token, expires_at
+
+    def consume_application_archive(
+        self, token: str, session_id: str
+    ) -> list[tuple[str, str, int]]:
+        with self._lock:
+            value = self._application_archives.pop(token, None)
+        if value is None:
+            raise ServiceClientError(
+                404, "The download archive has expired or was already used"
+            )
+        expires_at, owner_session, entries = value
+        if expires_at <= time.time() or owner_session != session_id:
+            raise ServiceClientError(
+                403, "The download archive is not valid for this session"
+            )
+        return entries
 
     def authorize(self, session: dict[str, Any]) -> dict[str, Any]:
         session_id = str(session["id"])
@@ -547,8 +685,13 @@ class Handler(BaseHTTPRequestHandler):
 
     def _require_csrf(self, session: dict[str, Any]) -> None:
         self._check_origin(required=True)
+        scope = (
+            str(session["workspace_path_id"])
+            if str(session.get("tool") or "") == "jupyter"
+            else str(session["deployment_id"])
+        )
         cookie_name = self._csrf_cookie_name(
-            str(session["deployment_id"]), str(session["tool"])
+            scope, str(session["tool"])
         )
         cookie_value = self._cookies().get(cookie_name, "")
         header_value = self.headers.get("X-Coresome-CSRF", "")
@@ -1132,7 +1275,11 @@ class Handler(BaseHTTPRequestHandler):
         )
 
     def _download_file(
-        self, session: dict[str, Any], query: dict[str, str]
+        self,
+        session: dict[str, Any],
+        query: dict[str, str],
+        *,
+        inline: bool = False,
     ) -> None:
         path = query.get("path", "")
         if not path:
@@ -1191,6 +1338,15 @@ class Handler(BaseHTTPRequestHandler):
             entry = header.get("entry") or {}
             filename = str(entry.get("name") or "download")
             safe_name = filename.replace("\r", "").replace("\n", "")
+            suffix = Path(safe_name).suffix.casefold()
+            content_type = (
+                APPLICATION_INLINE_TYPES.get(
+                    suffix, "application/octet-stream"
+                )
+                if inline
+                else "application/octet-stream"
+            )
+            disposition = "inline" if inline else "attachment"
             self.store.audit(
                 "workspace.file_download_started",
                 actor_user_id=str(session["user_id"]),
@@ -1201,9 +1357,6 @@ class Handler(BaseHTTPRequestHandler):
             )
             status = HTTPStatus.PARTIAL_CONTENT if partial else HTTPStatus.OK
             self.send_response(status)
-            self.send_header(
-                "Content-Type", "application/octet-stream"
-            )
             self.send_header("Content-Length", str(amount))
             self.send_header("Accept-Ranges", "bytes")
             if partial:
@@ -1213,22 +1366,29 @@ class Handler(BaseHTTPRequestHandler):
                 )
             self.send_header(
                 "Content-Disposition",
-                "attachment; filename=\"download\"; filename*=UTF-8''"
+                disposition
+                + "; filename=\"download\"; filename*=UTF-8''"
                 + urllib.parse.quote(safe_name, safe=""),
             )
             self._common_headers(
-                content_type="application/octet-stream",
+                content_type=content_type,
                 csp="default-src 'none'; sandbox",
             )
             self.end_headers()
             remaining = amount
             assert process.stdout is not None
+            last_check = time.monotonic()
             while remaining:
                 chunk = process.stdout.read1(min(65_536, remaining))
                 if not chunk:
                     break
                 self.wfile.write(chunk)
                 remaining -= len(chunk)
+                if time.monotonic() - last_check >= 2.0:
+                    if not self.runtime.authorize(session)["active"]:
+                        process.kill()
+                        return
+                    last_check = time.monotonic()
             process.wait(timeout=10)
         except BrokenPipeError:
             closer["process"].kill()
@@ -1303,6 +1463,8 @@ class Handler(BaseHTTPRequestHandler):
         method: str,
         operation: str,
         upload_id: str,
+        *,
+        path_override: str = "",
     ) -> None:
         query = self._query(
             urllib.parse.urlsplit(self.path).query
@@ -1350,7 +1512,7 @@ class Handler(BaseHTTPRequestHandler):
             except BaseException:
                 self.runtime.release_upload()
                 raise
-            path = query.get("path", "")
+            path = path_override or query.get("path", "")
             try:
                 offset = int(query.get("offset", "0"))
                 expected_size = int(query.get("size", "0"))
@@ -1760,6 +1922,23 @@ class Handler(BaseHTTPRequestHandler):
             if parsed.path == base + "/application.js":
                 self._serve_application_asset("application.js")
                 return
+        files_prefix = base + "/files"
+        if parsed.path == files_prefix or parsed.path.startswith(
+            files_prefix + "/"
+        ):
+            if upgrade:
+                raise ServiceClientError(
+                    400, "WebSocket upgrades are not supported for file routes"
+                )
+            if self.command in {"GET", "HEAD"}:
+                self._handle_application_files_get(
+                    session, parsed, base
+                )
+            else:
+                self._handle_application_files_write(
+                    session, parsed, base
+                )
+            return
         prefix = base + "/proxy/"
         if not parsed.path.startswith(prefix):
             raise ServiceClientError(404, "Application route not found")
@@ -1808,6 +1987,481 @@ class Handler(BaseHTTPRequestHandler):
                 ):
                     raise
                 time.sleep(0.15 * (attempt + 1))
+
+    @staticmethod
+    def _application_filename(value: object) -> str:
+        raw = str(value or "")
+        if (
+            not raw
+            or len(raw) > 512
+            or any(character in raw for character in "\x00\r\n")
+        ):
+            raise ServiceClientError(400, "Choose a valid file name")
+        base = raw.replace("\\", "/").rsplit("/", 1)[-1].strip()
+        cleaned = re.sub(r"[^A-Za-z0-9._ -]+", "_", base).strip(" .")
+        if not cleaned:
+            raise ServiceClientError(400, "Choose a valid file name")
+        if not cleaned[0].isalnum():
+            cleaned = "file-" + cleaned
+        if len(cleaned) > 180:
+            suffix = Path(cleaned).suffix[:24]
+            stem = cleaned[: 180 - len(suffix)]
+            cleaned = stem.rstrip(" .") + suffix
+        if not APPLICATION_UPLOAD_NAME_RE.fullmatch(cleaned):
+            raise ServiceClientError(400, "Choose a valid file name")
+        return cleaned
+
+    @staticmethod
+    def _application_file_path(
+        value: object, *, allow_root: bool = False
+    ) -> str:
+        raw = str(value or "")
+        if (
+            not raw.startswith("/")
+            or len(raw.encode("utf-8")) > 1024
+            or "\x00" in raw
+            or "\r" in raw
+            or "\n" in raw
+            or "\\" in raw
+        ):
+            raise ServiceClientError(400, "Choose a workspace file")
+        parts = raw.split("/")
+        if any(part == ".." for part in parts):
+            raise ServiceClientError(403, "Parent-directory traversal is not allowed")
+        if ".coresome-transfers" in parts:
+            raise ServiceClientError(403, "Reserved workspace paths are not accessible")
+        normalized = posixpath.normpath(raw)
+        if normalized != raw.rstrip("/"):
+            raise ServiceClientError(400, "Choose a normalized workspace path")
+        for root in APPLICATION_FILE_ROOTS:
+            if normalized == root and allow_root:
+                return normalized
+            if normalized.startswith(root + "/") and normalized != root:
+                return normalized
+        raise ServiceClientError(
+            403, "This route only exposes the creative Inputs and Outputs folders"
+        )
+
+    @staticmethod
+    def _application_files_session(
+        session: dict[str, Any],
+    ) -> dict[str, Any]:
+        # Keep the file transport lease separate from the long-polling
+        # application API lease; LeaseManager revocation expands the suffix.
+        return {**session, "id": str(session["id"]) + ":application-files"}
+
+    @staticmethod
+    def _application_upload_path(name: object) -> str:
+        return "/ComfyUI/input/" + Handler._application_filename(name)
+
+    def _handle_application_files_get(
+        self,
+        session: dict[str, Any],
+        parsed: urllib.parse.SplitResult,
+        base: str,
+    ) -> None:
+        if not self.runtime.rate_allowed(
+            str(session["id"]), "application-files:get"
+        ):
+            raise ServiceClientError(429, "File request rate limit reached")
+        suffix = parsed.path[len(base):]
+        query = self._query(parsed.query)
+        transport = self._application_files_session(session)
+        if suffix == "/files/usage":
+            self.send_json(
+                HTTPStatus.OK,
+                self._workspace_command(transport, {"op": "usage"}),
+            )
+            return
+        if suffix == "/files/list":
+            path = self._application_file_path(
+                query.get("path") or "/ComfyUI/input", allow_root=True
+            )
+            self.send_json(
+                HTTPStatus.OK,
+                self._workspace_command(
+                    transport, {"op": "list", "path": path}
+                ),
+            )
+            return
+        upload_match = re.fullmatch(
+            r"/files/uploads/([a-f0-9]{32})", suffix
+        )
+        if upload_match:
+            self.send_json(
+                HTTPStatus.OK,
+                self._workspace_command(
+                    transport,
+                    {
+                        "op": "upload-status",
+                        "upload_id": upload_match.group(1),
+                    },
+                ),
+            )
+            return
+        if suffix == "/files/download":
+            path = self._application_file_path(query.get("path"))
+            query = {**query, "path": path}
+            self._download_file(
+                transport,
+                query,
+                inline=query.get("inline") == "1",
+            )
+            return
+        if suffix == "/files/archive":
+            token = str(query.get("token") or "")
+            if not re.fullmatch(r"[a-f0-9]{48}", token):
+                raise ServiceClientError(404, "Download archive not found")
+            entries = self.runtime.consume_application_archive(
+                token, str(session["id"])
+            )
+            self._stream_application_archive(transport, session, entries)
+            return
+        raise ServiceClientError(404, "Application file route not found")
+
+    def _handle_application_files_write(
+        self,
+        session: dict[str, Any],
+        parsed: urllib.parse.SplitResult,
+        base: str,
+    ) -> None:
+        self._require_csrf(session)
+        if not self.runtime.rate_allowed(
+            str(session["id"]), "application-files:" + self.command
+        ):
+            raise ServiceClientError(429, "File request rate limit reached")
+        suffix = parsed.path[len(base):]
+        query = self._query(parsed.query)
+        transport = self._application_files_session(session)
+        if suffix == "/files/uploads/init" and self.command == "POST":
+            body = self._read_json()
+            upload_id = str(body.get("upload_id") or "")
+            if not UPLOAD_ID_RE.fullmatch(upload_id):
+                raise ServiceClientError(
+                    400, "A 32-character hexadecimal upload identifier is required"
+                )
+            directory = str(body.get("directory") or "")
+            if directory != "input":
+                raise ServiceClientError(
+                    400, "Creative uploads are limited to the Inputs folder"
+                )
+            destination = self._application_upload_path(body.get("name"))
+            try:
+                size = int(body.get("size"))
+            except (TypeError, ValueError) as error:
+                raise ServiceClientError(400, "File size is invalid") from error
+            if size < 0 or size > APPLICATION_MAX_UPLOAD_BYTES:
+                raise ServiceClientError(
+                    413, "That file exceeds the supported upload size"
+                )
+            result = self._workspace_command(
+                transport, {"op": "upload-status", "upload_id": upload_id}
+            )
+            result.update(
+                {
+                    "upload_id": upload_id,
+                    "path": destination,
+                    "max_chunk_bytes": min(
+                        4 * 1024 * 1024,
+                        int(
+                            self.config.get(
+                                "upload_chunk_max_bytes", 8 * 1024 * 1024
+                            )
+                        ),
+                    ),
+                }
+            )
+            self.send_json(HTTPStatus.CREATED, result)
+            return
+        upload_match = re.fullmatch(
+            r"/files/uploads/([a-f0-9]{32})", suffix
+        )
+        if upload_match:
+            upload_id = upload_match.group(1)
+            if self.command in {"PUT", "DELETE"}:
+                destination = ""
+                if self.command == "PUT":
+                    if str(query.get("directory") or "") != "input":
+                        raise ServiceClientError(
+                            400,
+                            "Creative uploads are limited to the Inputs folder",
+                        )
+                    destination = self._application_upload_path(
+                        query.get("name")
+                    )
+                self._upload_write(
+                    transport,
+                    self.command,
+                    "uploads",
+                    upload_id,
+                    path_override=destination,
+                )
+                return
+        if suffix == "/files/delete" and self.command == "POST":
+            body = self._read_json()
+            raw_paths = body.get("paths")
+            if not isinstance(raw_paths, list) or not raw_paths or len(raw_paths) > 100:
+                raise ServiceClientError(
+                    400, "Choose between 1 and 100 files to delete"
+                )
+            paths = [
+                self._application_file_path(value) for value in raw_paths
+            ]
+            storage: dict[str, Any] | None = None
+            for path in dict.fromkeys(paths):
+                result = self._workspace_command(
+                    transport, {"op": "delete", "path": path}, timeout=180
+                )
+                storage = result.get("storage") or storage
+            self.store.audit(
+                "workspace.application_files_deleted",
+                actor_user_id=str(session["user_id"]),
+                target_type="deployment",
+                target_id=str(session["deployment_id"]),
+                ip_hash=self._ip_hash(),
+                detail={"count": len(set(paths))},
+            )
+            self.send_json(
+                HTTPStatus.OK,
+                {"deleted": len(set(paths)), "storage": storage},
+            )
+            return
+        if suffix == "/files/archive" and self.command == "POST":
+            body = self._read_json()
+            raw_paths = body.get("paths")
+            if (
+                not isinstance(raw_paths, list)
+                or not raw_paths
+                or len(raw_paths) > APPLICATION_ARCHIVE_MAX_FILES
+            ):
+                raise ServiceClientError(
+                    400,
+                    f"Choose between 1 and {APPLICATION_ARCHIVE_MAX_FILES} files for a ZIP download",
+                )
+            entries: list[tuple[str, str, int]] = []
+            total = 0
+            for value in dict.fromkeys(raw_paths):
+                path = self._application_file_path(value)
+                stat = self._workspace_command(
+                    transport, {"op": "stat", "path": path}
+                )
+                entry = stat.get("entry") or {}
+                if entry.get("type") != "file":
+                    raise ServiceClientError(
+                        400, "Folders and special files cannot be included in a ZIP"
+                    )
+                size = int(entry.get("size") or 0)
+                if size < 0 or total + size > APPLICATION_ARCHIVE_MAX_BYTES:
+                    raise ServiceClientError(
+                        413, "The selected files are too large for one ZIP download"
+                    )
+                total += size
+                entries.append(
+                    (path, str(entry.get("display_name") or Path(path).name), size)
+                )
+            token, expires_at = self.runtime.issue_application_archive(
+                str(session["id"]), entries
+            )
+            self.store.audit(
+                "workspace.application_archive_requested",
+                actor_user_id=str(session["user_id"]),
+                target_type="deployment",
+                target_id=str(session["deployment_id"]),
+                ip_hash=self._ip_hash(),
+                detail={"count": len(entries), "bytes": total},
+            )
+            self.send_json(
+                HTTPStatus.OK,
+                {
+                    "url": (
+                        f"/workspace/{session['workspace_path_id']}"
+                        f"/files/archive?token={token}"
+                    ),
+                    "count": len(entries),
+                    "total_bytes": total,
+                    "expires_at": expires_at,
+                },
+            )
+            return
+        raise ServiceClientError(404, "Application file route not found")
+
+    def _stream_application_archive(
+        self,
+        transport: dict[str, Any],
+        original_session: dict[str, Any],
+        entries: list[tuple[str, str, int]],
+    ) -> None:
+        if not entries:
+            raise ServiceClientError(404, "No files were selected for download")
+        if not self.runtime.acquire_jupyter_http():
+            raise ServiceClientError(
+                503, "The gateway download concurrency limit is reached"
+            )
+        lease: SshLease | None = None
+        process: subprocess.Popen[bytes] | None = None
+        registered = False
+        headers_sent = False
+        closer: dict[str, Any] = {"process": None}
+
+        def close_archive() -> None:
+            current = closer.get("process")
+            if current is not None and current.poll() is None:
+                current.kill()
+
+        try:
+            lease = self.leases.acquire(
+                str(transport["id"]),
+                str(transport["infra_instance_id"]),
+                "files",
+            )
+            self.runtime.register_closer(
+                session_id=str(transport["id"]), closer=close_archive
+            )
+            registered = True
+            used_names: set[str] = set()
+            central: list[
+                tuple[bytes, int, int, int, int, int]
+            ] = []
+            offset = 0
+            total = 0
+            for index, (raw_path, raw_name, _expected_size) in enumerate(entries):
+                if not self.runtime.authorize(original_session)["active"]:
+                    raise ServiceClientError(403, "Workspace access was revoked")
+                path = self._application_file_path(raw_path)
+                header, process = start_download(
+                    lease, {"op": "download", "path": path}
+                )
+                closer["process"] = process
+                size = int(header.get("size") or 0)
+                amount = int(header.get("length") or size)
+                if (
+                    size < 0
+                    or amount != size
+                    or total + size > APPLICATION_ARCHIVE_MAX_BYTES
+                ):
+                    raise ServiceClientError(
+                        413, "The selected files are too large for one ZIP download"
+                    )
+                candidate = Path(raw_name).name or Path(path).name
+                if (
+                    not candidate
+                    or candidate in {".", ".."}
+                    or "/" in candidate
+                    or "\\" in candidate
+                    or "\x00" in candidate
+                ):
+                    candidate = Path(path).name or f"file-{index + 1}"
+                if candidate in used_names:
+                    stem = Path(candidate).stem
+                    suffix = Path(candidate).suffix
+                    number = 2
+                    while f"{stem}-{number}{suffix}" in used_names:
+                        number += 1
+                    candidate = f"{stem}-{number}{suffix}"
+                used_names.add(candidate)
+                name_bytes = candidate.encode("utf-8", "replace")
+                dos_time, dos_date = _dos_datetime()
+                local_offset = offset
+                if not headers_sent:
+                    self.send_response(HTTPStatus.OK)
+                    self.send_header("Content-Type", "application/zip")
+                    self.send_header(
+                        "Content-Disposition",
+                        'attachment; filename="coresome-files.zip"',
+                    )
+                    self._common_headers(
+                        content_type="application/zip",
+                        csp="default-src 'none'; sandbox",
+                    )
+                    self.end_headers()
+                    headers_sent = True
+                local = _zip_local_header(name_bytes, dos_time, dos_date)
+                self.wfile.write(local)
+                offset += len(local)
+                assert process.stdout is not None
+                crc = 0
+                written = 0
+                last_check = time.monotonic()
+                while written < amount:
+                    chunk = process.stdout.read1(min(65_536, amount - written))
+                    if not chunk:
+                        raise RuntimeError(
+                            "the workspace file ended before its declared size"
+                        )
+                    crc = zlib.crc32(chunk, crc) & 0xFFFFFFFF
+                    self.wfile.write(chunk)
+                    written += len(chunk)
+                    offset += len(chunk)
+                    if time.monotonic() - last_check >= 2.0:
+                        if not self.runtime.authorize(original_session)["active"]:
+                            raise ServiceClientError(
+                                403, "Workspace access was revoked"
+                            )
+                        last_check = time.monotonic()
+                process.wait(timeout=10)
+                if process.returncode != 0:
+                    raise RuntimeError("the workspace file stream did not complete")
+                descriptor = _zip_data_descriptor(crc, size)
+                self.wfile.write(descriptor)
+                offset += len(descriptor)
+                self.wfile.flush()
+                central.append(
+                    (name_bytes, dos_time, dos_date, crc, size, local_offset)
+                )
+                total += size
+                closer["process"] = None
+                process = None
+            central_offset = offset
+            for name_bytes, dos_time, dos_date, crc, size, local_offset in central:
+                record = _zip_central_header(
+                    name_bytes,
+                    dos_time,
+                    dos_date,
+                    crc,
+                    size,
+                    local_offset,
+                )
+                self.wfile.write(record)
+                offset += len(record)
+            self.wfile.write(
+                _zip_end_record(len(central), offset - central_offset, central_offset)
+            )
+            self.wfile.flush()
+            self.store.audit(
+                "workspace.application_archive_completed",
+                actor_user_id=str(original_session["user_id"]),
+                target_type="deployment",
+                target_id=str(original_session["deployment_id"]),
+                ip_hash=self._ip_hash(),
+                detail={"count": len(central), "bytes": total},
+            )
+        except SshTransportError as error:
+            if not headers_sent:
+                raise ServiceClientError(404, str(error)) from error
+            LOG.warning("application archive transport ended early")
+        except ServiceClientError:
+            if not headers_sent:
+                raise
+            LOG.warning("application archive authorization ended stream")
+        except (BrokenPipeError, ConnectionResetError):
+            pass
+        except Exception:
+            if not headers_sent:
+                raise
+            LOG.warning("application archive stream failed")
+        finally:
+            current = closer.get("process")
+            if current is not None and current.poll() is None:
+                current.kill()
+                try:
+                    current.wait(timeout=2)
+                except subprocess.TimeoutExpired:
+                    pass
+            if registered:
+                self.runtime.unregister_closer(
+                    session_id=str(transport["id"]), closer=close_archive
+                )
+            self.runtime.release_jupyter_http()
 
     def _application_request_bytes(
         self,

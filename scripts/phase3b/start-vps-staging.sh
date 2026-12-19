@@ -79,35 +79,48 @@ chmod 0600 "${state_dir}/commercial/commercial.db" "${state_dir}/gateway/gateway
 
 tailscale_bin=${CORESOME_TAILSCALE_BIN:-/opt/cloudgaming-tailscale/tailscale}
 tailscale_socket=${CORESOME_TAILSCALE_SOCKET:-/run/cloudgaming-tailscale/tailscaled.sock}
+tailscale_status=$(
+  "${tailscale_bin}" --socket="${tailscale_socket}" status --json
+)
 tailnet_dns=$(
-  "${tailscale_bin}" --socket="${tailscale_socket}" status --json |
-    python3 -c 'import json,sys; print(str(json.load(sys.stdin).get("Self",{}).get("DNSName") or "").rstrip("."))'
+  python3 -c 'import json,sys; print(str(json.load(sys.stdin).get("Self",{}).get("DNSName") or "").rstrip("."))' \
+    <<<"${tailscale_status}"
+)
+tailnet_ip=$(
+  python3 -c 'import json,sys; a=json.load(sys.stdin).get("Self",{}).get("TailscaleIPs") or []; print(a[0] if a else "")' \
+    <<<"${tailscale_status}"
 )
 [[ ${tailnet_dns} =~ ^[A-Za-z0-9.-]+\.ts\.net$ ]] || {
   echo "Tailscale MagicDNS name is unavailable" >&2
   exit 1
 }
+[[ ${tailnet_ip} =~ ^100\.[0-9]+\.[0-9]+\.[0-9]+$ ]] || {
+  echo "Tailscale IPv4 address is unavailable" >&2
+  exit 1
+}
 
-python3 - "${state_dir}" "${tailnet_dns}" <<'PY'
+python3 - "${state_dir}" "${tailnet_dns}" "${tailnet_ip}" <<'PY'
 import json
 import sys
 from pathlib import Path
 
 state = Path(sys.argv[1])
 tailnet_dns = sys.argv[2]
+tailnet_ip = sys.argv[3]
+commercial_origin = f"http://{tailnet_ip}:29501"
 commercial = json.loads(Path("/etc/coresome-commercial/config.json").read_text())
 commercial.update(
     {
-        "bind": "127.0.0.3",
+        "bind": "127.0.0.1",
         "port": 29501,
         "database": str(state / "commercial" / "commercial.db"),
-        "public_origin": "http://127.0.0.1:29501",
+        "public_origin": commercial_origin,
         "allowed_origins": [],
         "secure_origins": [],
-        "trusted_forwarded_hosts": ["127.0.0.1:29501"],
+        "trusted_forwarded_hosts": [f"{tailnet_ip}:29501"],
         "cookie_secure": False,
         "workspace_origin_map": {
-            "http://127.0.0.1:29501": {
+            commercial_origin: {
                 "terminal": f"https://{tailnet_dns}:29504",
                 "files": f"https://{tailnet_dns}:29504",
                 "jupyter": f"https://{tailnet_dns}:29505",
@@ -115,7 +128,7 @@ commercial.update(
         },
         "gateway": {
             **commercial["gateway"],
-            "base_url": "http://127.0.0.14:29502",
+            "base_url": "http://127.0.0.1:29502",
         },
     }
 )
@@ -127,11 +140,11 @@ gateway = json.loads(Path("/etc/coresome-gateway/config.json").read_text())
 gateway.update(
     {
         "database": str(state / "gateway" / "gateway.db"),
-        "workspace_bind": "127.0.0.15",
+        "workspace_bind": "127.0.0.1",
         "workspace_port": 29504,
-        "jupyter_bind": "127.0.0.16",
+        "jupyter_bind": "127.0.0.1",
         "jupyter_port": 29505,
-        "internal_bind": "127.0.0.14",
+        "internal_bind": "127.0.0.1",
         "internal_port": 29502,
         "workspace_origin": f"https://{tailnet_dns}:29504",
         "workspace_origins": [f"https://{tailnet_dns}:29504"],
@@ -145,7 +158,7 @@ gateway.update(
         "cookie_secure": True,
         "commercial": {
             **gateway["commercial"],
-            "base_url": "http://127.0.0.3:29501",
+            "base_url": "http://127.0.0.1:29501",
         },
     }
 )
@@ -171,9 +184,9 @@ systemd-run --unit=coresome-phase3b-staging-gateway --collect --quiet \
   /usr/bin/python3 -m gateway.server
 
 for attempt in $(seq 1 40); do
-  if curl -fsS --max-time 2 http://127.0.0.3:29501/healthz >/dev/null 2>&1 &&
-     curl -kfsS --max-time 2 https://127.0.0.15:29504/healthz >/dev/null 2>&1 &&
-     curl -kfsS --max-time 2 https://127.0.0.16:29505/healthz >/dev/null 2>&1; then
+  if curl -fsS --max-time 2 http://127.0.0.1:29501/healthz >/dev/null 2>&1 &&
+     curl -kfsS --max-time 2 https://127.0.0.1:29504/healthz >/dev/null 2>&1 &&
+     curl -kfsS --max-time 2 https://127.0.0.1:29505/healthz >/dev/null 2>&1; then
     echo "PHASE3B_STAGING_READY state=${state_dir}"
     exit 0
   fi
