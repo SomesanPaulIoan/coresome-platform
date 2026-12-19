@@ -192,11 +192,21 @@ class OllamaSharedCacheTests(unittest.TestCase):
         root = Path(__file__).resolve().parents[1] / "models" / "cache"
         manifests = sorted(root.glob("ollama-*.json"))
         self.assertGreaterEqual(len(manifests), 5)
-        for path in manifests:
-            manifest = json.loads(path.read_text(encoding="utf-8"))
-            summary = validate_manifest(manifest, budget_bytes=512 * 1024**3)
-            self.assertEqual(summary["source_type"], "ollama-oci")
-            self.assertTrue(summary["revision"].startswith("sha256:"))
+        with tempfile.TemporaryDirectory() as temporary:
+            cache = HostModelCache(
+                {
+                    "model_cache_dir": temporary,
+                    "model_cache_budget_gib": 200,
+                    "model_cache_min_free_gib": 0,
+                }
+            )
+            for path in manifests:
+                manifest = json.loads(path.read_text(encoding="utf-8"))
+                summary = validate_manifest(manifest, budget_bytes=512 * 1024**3)
+                self.assertEqual(summary["source_type"], "ollama-oci")
+                self.assertTrue(summary["revision"].startswith("sha256:"))
+                revision = cache.revision_dir(manifest)
+                self.assertEqual(revision.name, manifest["revision"])
 
 
 if __name__ == "__main__":

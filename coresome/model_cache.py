@@ -248,7 +248,14 @@ class HostModelCache:
     def revision_dir(self, manifest: dict[str, Any]) -> Path:
         cache_id = _required_text(manifest.get("cache_id"), "cache_id")
         revision = _required_text(manifest.get("revision"), "revision")
-        if not CACHE_ID_RE.fullmatch(cache_id) or not REVISION_RE.fullmatch(revision):
+        revision_pattern = (
+            OCI_REVISION_RE
+            if manifest.get("source_type") == "ollama-oci"
+            else REVISION_RE
+        )
+        if not CACHE_ID_RE.fullmatch(cache_id) or not revision_pattern.fullmatch(
+            revision
+        ):
             raise ModelCacheError("invalid cache path identity")
         candidate = self.root / cache_id / revision
         if self.root.resolve() not in candidate.resolve().parents:
