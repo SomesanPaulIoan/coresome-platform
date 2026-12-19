@@ -679,6 +679,37 @@ class CommercialPlatformTests(unittest.TestCase):
             driver_templates["pytorch-cuda"]["disabled_reason"],
         )
 
+    def test_template_declared_count_max_is_enforced_in_catalog_and_quote(self) -> None:
+        self.f.infra.overview_data["instances"] = []
+        for gpu in self.f.infra.overview_data["gpus"]:
+            gpu["state"] = "MINING"
+            gpu["instance_id"] = None
+        offer = self._offer()
+        catalog = self.f.service.public_templates(
+            self.f.customer_auth,
+            offer_id=offer["id"],
+            gpu_count=4,
+        )
+        templates = {item["id"]: item for item in catalog["templates"]}
+        self.assertFalse(templates["pytorch-cuda"]["compatible"])
+        self.assertIn(
+            "Choose 1–3 GPUs",
+            templates["pytorch-cuda"]["disabled_reason"],
+        )
+        self.assertNotIn(
+            4, templates["pytorch-cuda"]["compatible_gpu_counts"]
+        )
+        self.assertTrue(templates["ubuntu-cuda"]["compatible"])
+        self.assertIn(4, templates["ubuntu-cuda"]["compatible_gpu_counts"])
+        with self.assertRaises(ServiceError) as raised:
+            self.f.service.pricing_quote(
+                offer["id"],
+                "pytorch-cuda",
+                gpu_count=4,
+                storage_gb=80,
+            )
+        self.assertEqual(raised.exception.code, "INVALID_GPU_COUNT")
+
     def test_invite_registration_stays_pending_until_operator_approval(self) -> None:
         invite = self.f.service.admin_create_invite(
             self.f.admin_auth,

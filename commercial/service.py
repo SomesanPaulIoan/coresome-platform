@@ -1761,9 +1761,25 @@ class CommercialService:
                         )
                     if candidate_decision.qualified:
                         compatible_gpu_counts.append(candidate_count)
-            qualified = bool(decision and decision.qualified)
+            declared_count_range = bool(
+                gpu_count is not None
+                and int(row["min_gpu_count"])
+                <= gpu_count
+                <= int(row["max_gpu_count"])
+            )
+            compatible = bool(
+                decision
+                and decision.qualified
+                and declared_count_range
+            )
             disabled_reason = (
-                decision.reason
+                (
+                    f"Choose {int(row['min_gpu_count'])}–"
+                    f"{int(row['max_gpu_count'])} GPUs for this environment, "
+                    "or select a different template."
+                )
+                if decision and decision.qualified and not declared_count_range
+                else decision.reason
                 if decision and not decision.qualified
                 else (
                     ""
@@ -1786,7 +1802,7 @@ class CommercialService:
                     "qualification_note": row["qualification_note"],
                     "min_gpu_count": row["min_gpu_count"],
                     "max_gpu_count": row["max_gpu_count"],
-                    "compatible": qualified,
+                    "compatible": compatible,
                     "disabled_reason": disabled_reason,
                     "qualification_checks": (
                         list(decision.checks) if decision else []
@@ -1822,19 +1838,19 @@ class CommercialService:
                                 "shared_topology", []
                             ),
                         }
-                        if decision and decision.qualified
+                        if compatible
                         else None
                     ),
                     "available_for_internal_testing": bool(
                         row["active"]
                         and row["qualification"] == "internal-qualified"
-                        and qualified
+                        and compatible
                     ),
                     "deployable_for_current_account": bool(
                         approved
                         and row["active"]
                         and row["qualification"] == "internal-qualified"
-                        and qualified
+                        and compatible
                     ),
                     "commercial_supply_chain_qualified": False,
                     "signed_internal_image": (
