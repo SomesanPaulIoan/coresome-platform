@@ -2641,7 +2641,8 @@ input[type="range"] {
 /* Modal */
 .modal-backdrop {
   position: fixed;
-  z-index: 1000;
+  /* Fixed workspace docks use this layer; dialogs must always sit above. */
+  z-index: 2000;
   inset: 0;
   display: grid;
   place-items: center;
