@@ -52,10 +52,10 @@
     "timeout_s": 8
   },
   "location_labels": {
-    "rig1": "Europe · Romania · Site A",
-    "rig2": "Europe · Romania · Site B",
-    "rig3": "Europe · Romania · Site C",
-    "rig4": "Europe · Romania · Site D"
+    "rig1": "Bistrița, Romania",
+    "rig2": "Bistrița, Romania",
+    "rig3": "Bistrița, Romania",
+    "rig4": "Năsăud, Romania"
   },
   "launch_blockers": [
     "Independent security review for shared-kernel native Docker",

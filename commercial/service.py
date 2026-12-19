@@ -794,6 +794,57 @@ class CommercialService:
     def _opaque_offer_id(host_id: str, model: str) -> str:
         return "off_" + token_hash(f"{host_id}\x00{model}")[:20]
 
+    @staticmethod
+    def _infrastructure_locations(
+        connection: sqlite3.Connection,
+    ) -> tuple[list[dict[str, str]], dict[str, dict[str, str]]]:
+        """Load location metadata separately from individual host identities."""
+        locations = [
+            {
+                "id": str(row["id"]),
+                "display_name": str(row["display_name"]),
+                "country_code": str(row["country_code"]),
+            }
+            for row in connection.execute(
+                """
+                SELECT id, display_name, country_code
+                FROM infrastructure_locations
+                WHERE active = 1
+                ORDER BY display_name
+                """
+            ).fetchall()
+        ]
+        by_id = {item["id"]: item for item in locations}
+        host_locations = {
+            str(row["host_id"]): by_id[str(row["location_id"])]
+            for row in connection.execute(
+                "SELECT host_id, location_id FROM host_locations"
+            ).fetchall()
+            if str(row["location_id"]) in by_id
+        }
+        return locations, host_locations
+
+    def _location_for_host(
+        self,
+        connection: sqlite3.Connection | None,
+        host_id: str,
+        mapping: dict[str, dict[str, str]] | None = None,
+    ) -> dict[str, Any]:
+        if mapping is None:
+            if connection is None:
+                raise ValueError("connection is required without a mapping")
+            _, mapping = self._infrastructure_locations(connection)
+        location = mapping.get(host_id)
+        if location is not None:
+            return {
+                "location_id": location["id"],
+                "location": location["display_name"],
+            }
+        fallback = (self.config.get("location_labels") or {}).get(
+            host_id, "Romania"
+        )
+        return {"location_id": None, "location": fallback}
+
     def _sync_offer_ids(
         self,
         connection: sqlite3.Connection,
@@ -989,6 +1040,103 @@ class CommercialService:
             )
         return {host_id: tuple(values) for host_id, values in used.items()}
 
+    def _location_summary(
+        self,
+        locations: list[dict[str, str]],
+        host_locations: dict[str, dict[str, str]],
+        overview: dict[str, Any],
+        capacity_index: dict[str, dict[str, Any]],
+        *,
+        include_hosts: bool = False,
+    ) -> list[dict[str, Any]]:
+        hosts = overview.get("hosts", [])
+        gpus = overview.get("gpus", [])
+        result: list[dict[str, Any]] = []
+        for location in locations:
+            location_id = location["id"]
+            location_hosts = [
+                host
+                for host in hosts
+                if (host_locations.get(str(host.get("host_id"))) or {}).get(
+                    "id"
+                )
+                == location_id
+            ]
+            host_ids = {
+                str(host.get("host_id")) for host in location_hosts
+            }
+            location_gpus = [
+                gpu for gpu in gpus if str(gpu.get("host_id")) in host_ids
+            ]
+            online = sum(
+                1 for host in location_hosts if host.get("status") == "ONLINE"
+            )
+            item: dict[str, Any] = {
+                "id": location_id,
+                "name": location["display_name"],
+                "country_code": location["country_code"],
+                "status": (
+                    "OPERATIONAL"
+                    if location_hosts and online == len(location_hosts)
+                    else "DEGRADED"
+                    if location_hosts
+                    else "NO_HOSTS"
+                ),
+                "hosts_total": len(location_hosts),
+                "hosts_online": online,
+                "gpus_installed": len(location_gpus),
+                "hardware_qualified_gpus": sum(
+                    1
+                    for gpu in location_gpus
+                    if bool(gpu.get("commercial_qualified"))
+                ),
+                "standard_package_rentable_gpus": sum(
+                    int(
+                        (capacity_index.get(host_id) or {}).get(
+                            "guaranteed_capacity"
+                        )
+                        or 0
+                    )
+                    for host_id in host_ids
+                ),
+                "currently_available_gpus": sum(
+                    len(
+                        (capacity_index.get(host_id) or {}).get(
+                            "available_rentable_gpu_uuids"
+                        )
+                        or []
+                    )
+                    for host_id in host_ids
+                ),
+                "reserved_or_rented_gpus": sum(
+                    1
+                    for gpu in location_gpus
+                    if gpu.get("state")
+                    in {"RESERVED", "PROVISIONING", "RENTED", "CLEANING"}
+                ),
+                "physical_storage_available_bytes": sum(
+                    int(
+                        (host.get("storage") or {}).get(
+                            "physical_available_bytes"
+                        )
+                        or 0
+                    )
+                    for host in location_hosts
+                ),
+            }
+            if include_hosts:
+                item["hosts"] = [
+                    {
+                        "host_id": host.get("host_id"),
+                        "name": host.get("name"),
+                        "status": host.get("status"),
+                        "last_seen": host.get("last_seen"),
+                    }
+                    for host in location_hosts
+                ]
+            result.append(item)
+        return result
+
     def public_status(self) -> dict[str, Any]:
         overview = self._overview()
         summary = overview["summary"]
@@ -1017,6 +1165,9 @@ class CommercialService:
         connection = self._connection()
         try:
             policy_row = self._standard_policy(connection)
+            locations, host_locations = self._infrastructure_locations(
+                connection
+            )
         finally:
             connection.close()
         capacity = self._standard_capacity_index(overview, policy_row)
@@ -1029,6 +1180,13 @@ class CommercialService:
         )
         capacity_shortfall = sum(
             int(item["capacity_shortfall"]) for item in capacity.values()
+        )
+        location_status = self._location_summary(
+            locations,
+            host_locations,
+            overview,
+            capacity,
+            include_hosts=False,
         )
         return {
             "platform_state": "private-internal-testing",
@@ -1057,7 +1215,9 @@ class CommercialService:
                 "internal_only_gpus": len(internal_only),
                 "physical_storage_available_bytes": storage_bytes,
                 "cpu_models": cpu_models,
+                "locations_total": len(location_status),
             },
+            "locations": location_status,
             "services": {
                 "control_plane": summary.get("hosts_online")
                 == summary.get("hosts_total")
@@ -1164,6 +1324,7 @@ class CommercialService:
             ).fetchall()
             pricing = self._pricing_rows(connection)
             policy_row = self._standard_policy(connection)
+            _, host_locations = self._infrastructure_locations(connection)
         finally:
             connection.close()
         capacity_index = self._standard_capacity_index(
@@ -1175,7 +1336,6 @@ class CommercialService:
             gpus_by_offer[
                 self._opaque_offer_id(str(gpu["host_id"]), str(gpu["model"]))
             ].append(gpu)
-        labels = self.config.get("location_labels") or {}
         result: list[dict[str, Any]] = []
         for row in offer_rows:
             public_id = row["public_id"]
@@ -1235,6 +1395,9 @@ class CommercialService:
             )
             capacity_shortfall = model_capacity_shortfall
             price = self._pricing_public(price_row, policy_row)
+            location = self._location_for_host(
+                None, row["host_id"], host_locations
+            )
             availability_details = {
                 "host_online": online,
                 "hardware_qualified": len(qualified),
@@ -1305,9 +1468,8 @@ class CommercialService:
                     "VRAM remains physically distributed across individual "
                     "GPUs and requires compatible multi-GPU software."
                 ),
-                "location": labels.get(
-                    row["host_id"], "Europe · Romania"
-                ),
+                "location_id": location["location_id"],
+                "location": location["location"],
                 "availability": (
                     "AVAILABLE"
                     if online and len(available) > 0
@@ -4403,6 +4565,9 @@ class CommercialService:
             ),
             "included_in_instance": True,
         }
+        deployment_location = self._location_for_host(
+            connection, str(row["host_id"])
+        )
         return {
             "id": row["id"],
             "name": row["name"],
@@ -4430,9 +4595,8 @@ class CommercialService:
             "qualification_id": json.loads(
                 row["qualification_json"] or "{}"
             ).get("qualification_id"),
-            "location": (self.config.get("location_labels") or {}).get(
-                row["host_id"], "Europe · Romania"
-            ),
+            "location_id": deployment_location["location_id"],
+            "location": deployment_location["location"],
             "created_at": self._iso(row["created_at"]),
             "updated_at": self._iso(row["updated_at"]),
             "ready_at": self._iso(
@@ -6099,6 +6263,9 @@ class CommercialService:
                 "SELECT * FROM pricing ORDER BY model"
             ).fetchall()
             policy_row = self._standard_policy(connection)
+            locations, host_locations = self._infrastructure_locations(
+                connection
+            )
             templates = connection.execute(
                 "SELECT * FROM templates ORDER BY id"
             ).fetchall()
@@ -6173,6 +6340,13 @@ class CommercialService:
         capacity_index = self._standard_capacity_index(
             overview, policy_row
         )
+        location_summary = self._location_summary(
+            locations,
+            host_locations,
+            overview,
+            capacity_index,
+            include_hosts=True,
+        )
         customers = []
         for user in users:
             customers.append(
@@ -6193,6 +6367,7 @@ class CommercialService:
         for row in deployments:
             live = infra_instances.get(row["infra_instance_id"] or "")
             status = (live or {}).get("status") or row["status"]
+            location = host_locations.get(str(row["host_id"])) or {}
             admin_instances.append(
                 {
                     "id": row["id"],
@@ -6203,9 +6378,8 @@ class CommercialService:
                     "model": row["model"],
                     "gpu_count": row["gpu_count"],
                     "host_id": row["host_id"],
-                    "location": (self.config.get("location_labels") or {}).get(
-                        row["host_id"], "Europe · Romania"
-                    ),
+                    "location_id": location.get("id"),
+                    "location": location.get("display_name", "Romania"),
                     "template_id": row["template_id"],
                     "vcpus": row["vcpus"],
                     "memory_mb": row["memory_mb"],
@@ -6229,7 +6403,12 @@ class CommercialService:
                     {
                         "host_id": host["host_id"],
                         "name": host["name"],
-                        "location": host["location"],
+                        "location_id": (
+                            host_locations.get(str(host["host_id"])) or {}
+                        ).get("id"),
+                        "location": (
+                            host_locations.get(str(host["host_id"])) or {}
+                        ).get("display_name", "Romania"),
                         "status": host["status"],
                         "agent_version": host.get("agent_version"),
                         "last_seen": host.get("last_seen"),
@@ -6300,6 +6479,7 @@ class CommercialService:
                     }
                     for host_id, values in sorted(capacity_index.items())
                 ],
+                "locations": location_summary,
             },
             "customers": customers,
             "instances": admin_instances,

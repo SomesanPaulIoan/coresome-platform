@@ -138,10 +138,10 @@ config = {
         "timeout_s": 15,
     },
     "location_labels": {
-        "rig1": "EU West · Site A",
-        "rig2": "EU West · Site B",
-        "rig3": "EU West · Site C",
-        "rig4": "EU West · Site D",
+        "rig1": "Bistrița, Romania",
+        "rig2": "Bistrița, Romania",
+        "rig3": "Bistrița, Romania",
+        "rig4": "Năsăud, Romania",
     },
     "launch_blockers": [
         "Independent security review for shared-kernel native Docker",

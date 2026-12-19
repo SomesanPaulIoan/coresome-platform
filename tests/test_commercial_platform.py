@@ -400,7 +400,7 @@ class CommercialFixture:
             "login_window_s": 900,
             "login_lockout_s": 900,
             "balance_enforcement": True,
-            "location_labels": {"rig2": "Europe · Romania · Site B"},
+            "location_labels": {"rig2": "Bistrița, Romania"},
             "launch_blockers": ["test blocker"],
         }
         self.service = CommercialService(self.config, infra=self.infra)
@@ -514,12 +514,28 @@ class CommercialPlatformTests(unittest.TestCase):
         self.assertEqual(
             offer["availability_details"]["internal_only"], 1
         )
-        self.assertEqual(offer["location"], "Europe · Romania · Site B")
+        self.assertEqual(offer["location"], "Bistrița, Romania")
+        self.assertEqual(offer["location_id"], "loc_bistrita")
         self.assertTrue(
             any("reserved or rented" in reason for reason in offer["availability_reasons"])
         )
         self.assertNotIn("host_id", json.dumps(offer))
         self.assertNotIn("GPU-fake", json.dumps(offer))
+        status = self.f.service.public_status()
+        locations = {item["id"]: item for item in status["locations"]}
+        self.assertEqual(status["fleet"]["locations_total"], 2)
+        self.assertEqual(locations["loc_bistrita"]["name"], "Bistrița, Romania")
+        self.assertEqual(locations["loc_bistrita"]["hosts_total"], 1)
+        self.assertEqual(locations["loc_nasaud"]["name"], "Năsăud, Romania")
+        self.assertEqual(locations["loc_nasaud"]["hosts_total"], 0)
+        self.assertEqual(
+            self.f.service.public_offers({"location": "Bistrița"})["count"],
+            1,
+        )
+        self.assertEqual(
+            self.f.service.public_offers({"location": "Năsăud"})["count"],
+            0,
+        )
 
     def test_marketplace_exposes_standard_package_capacity_shortfall(self) -> None:
         self.f.infra.overview_data["hosts"][0]["usable_vcpus"] = 24
@@ -1074,6 +1090,16 @@ class CommercialPlatformTests(unittest.TestCase):
                 }
             ],
         )
+        locations = {
+            item["id"]: item
+            for item in overview["infrastructure"]["locations"]
+        }
+        self.assertEqual(
+            locations["loc_bistrita"]["name"], "Bistrița, Romania"
+        )
+        self.assertEqual(locations["loc_bistrita"]["hosts"][0]["host_id"], "rig2")
+        self.assertEqual(locations["loc_nasaud"]["name"], "Năsăud, Romania")
+        self.assertEqual(overview["infrastructure"]["hosts"][0]["location_id"], "loc_bistrita")
 
     def test_commercial_server_exits_cleanly_on_sigterm(self) -> None:
         ca_file = ssl.get_default_verify_paths().cafile
