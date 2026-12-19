@@ -2252,6 +2252,25 @@ class WorkspaceAccessControlTests(unittest.TestCase):
         self.assertEqual(command["kind"], "install_access_key")
         self.assertEqual(command["payload"]["tool"], "application")
 
+    def test_public_ssh_access_is_accepted_with_the_long_lease_window(self) -> None:
+        instance_id = self._ready_instance()
+        created = self.fixture.core.request_workspace_access(
+            instance_id,
+            tool="ssh",
+            public_key=SSH_KEY,
+            ttl_s=28_800,
+        )
+        self.assertEqual(created["state"], "REQUESTED")
+        command = self.fixture.core.claim_command("rig-a")
+        self.assertIsNotNone(command)
+        assert command is not None
+        self.assertEqual(command["kind"], "install_access_key")
+        self.assertEqual(command["payload"]["tool"], "ssh")
+        self.assertGreater(
+            float(command["payload"]["expires_at"]) - time.time(),
+            25_000,
+        )
+
 
 class WorkspaceRuntimeKeyTests(unittest.TestCase):
     def test_agent_installs_source_and_tool_scoped_ephemeral_keys(self) -> None:
