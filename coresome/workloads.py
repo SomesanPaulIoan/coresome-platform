@@ -1355,6 +1355,7 @@ class InstancesManager:
             ("jupyter_bridge.py", "jupyter_bridge.py"),
             ("jupyter_identity.py", "jupyter_identity.py"),
             ("application_bridge.py", "application_bridge.py"),
+            ("application_server.py", "application_server.py"),
         ):
             source = Path(__file__).with_name(source_name)
             if not source.is_file():
@@ -1797,6 +1798,7 @@ class InstancesManager:
                 "jupyter_bridge.py",
                 "jupyter_identity.py",
                 "application_bridge.py",
+                "application_server.py",
             ):
                 expected = Path(__file__).with_name(name).read_bytes()
                 actual = (runtime / name).read_bytes()
