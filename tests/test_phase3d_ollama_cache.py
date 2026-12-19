@@ -114,16 +114,15 @@ class OllamaSharedCacheTests(unittest.TestCase):
             self.assertTrue(prepared)
             store = runtime / "ollama-models"
             merged_blob = store / "blobs/sha256-example"
-            self.assertTrue(merged_blob.is_symlink())
-            self.assertEqual(
-                merged_blob.readlink(),
-                Path("/opt/coresome/models/ollama-qwen3-8b/blobs/sha256-example"),
-            )
+            self.assertFalse(merged_blob.is_symlink())
+            self.assertEqual(merged_blob.stat().st_ino, blob.stat().st_ino)
             merged_manifest = (
                 store
                 / "manifests/registry.ollama.ai/library/qwen3/8b"
             )
-            self.assertTrue(merged_manifest.is_symlink())
+            self.assertEqual(
+                merged_manifest.stat().st_ino, model_manifest.stat().st_ino
+            )
             self.assertFalse((blob.stat().st_mode & 0o222))
             self.assertTrue((store / "manifests-v2").is_dir())
 

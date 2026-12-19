@@ -953,11 +953,11 @@ for item in manifest_files:
         raise RuntimeError(f"merged Ollama cache artifact is missing: {item['path']}")
     if path.stat().st_size != int(item["size_bytes"]):
         raise RuntimeError(f"merged Ollama cache size mismatch: {item['path']}")
-    if not path.is_symlink():
-        raise RuntimeError("merged Ollama cache must be made of host-cache symlinks")
-    expected_target = f"/opt/coresome/models/{cache_id}/{item['path']}"
-    if os.readlink(path) != expected_target:
-        raise RuntimeError("merged Ollama cache points outside its approved revision")
+    if path.is_symlink():
+        raise RuntimeError("Ollama runtime store must use hard-linked cache files")
+    approved_source = Path("/opt/coresome/models") / cache_id / item["path"]
+    if not approved_source.is_file() or path.stat().st_ino != approved_source.stat().st_ino:
+        raise RuntimeError("Ollama runtime artifact is not linked to its approved revision")
     if int(item["size_bytes"]) <= 2 * 1024 * 1024:
         payload = path.read_bytes()
         if hashlib.sha256(payload).hexdigest() != item["sha256"]:

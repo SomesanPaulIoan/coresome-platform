@@ -1516,15 +1516,24 @@ class InstancesManager:
                             "approved Ollama cache contains an unsupported artifact"
                         )
                     target.parent.mkdir(parents=True, exist_ok=True, mode=0o755)
-                    if target.exists() or target.is_symlink():
-                        if target.is_symlink():
+                    if target.exists():
+                        if target.is_file() and not target.is_symlink():
                             continue
                         raise WorkloadError(
-                            "Ollama cache merge target is not a generated symlink"
+                            "Ollama cache merge target is not a regular link"
                         )
-                    target.symlink_to(
-                        f"{destination}/{relative.as_posix()}"
-                    )
+                    try:
+                        # Ollama walks model manifests and does not follow
+                        # symlinks. Hard-link the immutable cache inode into
+                        # the runtime view: this preserves one physical copy,
+                        # keeps the 0444 read-only inode, and lets the service
+                        # see real manifest/blob files.
+                        os.link(path, target)
+                    except OSError as error:
+                        raise WorkloadError(
+                            "Ollama cache and runtime must share a filesystem "
+                            "so the read-only store can be linked without copying"
+                        ) from error
         for path in sorted(store.rglob("*"), reverse=True):
             if path.is_dir() and not path.is_symlink():
                 os.chmod(path, 0o555)
