@@ -984,17 +984,32 @@ class Handler(BaseHTTPRequestHandler):
 
     def _serve_static(self, path: str) -> None:
         static_root = Path(self.config["static_dir"]).resolve()
-        relative = path.lstrip("/")
-        if relative.startswith("assets/"):
-            candidate = (static_root / relative).resolve()
-        else:
+        decoded = urllib.parse.unquote(path)
+        if "\x00" in decoded or "\\" in decoded:
+            self.send_json(HTTPStatus.NOT_FOUND, {"error": "NOT_FOUND"})
+            return
+        relative = decoded.lstrip("/")
+        if not relative:
             candidate = static_root / "index.html"
-        if static_root not in candidate.parents and candidate != static_root:
-            self.send_json(HTTPStatus.NOT_FOUND, {"error": "NOT_FOUND"})
-            return
-        if relative.startswith("assets/") and not candidate.is_file():
-            self.send_json(HTTPStatus.NOT_FOUND, {"error": "NOT_FOUND"})
-            return
+        else:
+            parts = Path(relative).parts
+            if any(
+                part in {".", ".."} or part.startswith(".")
+                for part in parts
+            ):
+                self.send_json(HTTPStatus.NOT_FOUND, {"error": "NOT_FOUND"})
+                return
+            candidate = (static_root / relative).resolve()
+            if static_root not in candidate.parents:
+                self.send_json(HTTPStatus.NOT_FOUND, {"error": "NOT_FOUND"})
+                return
+            if not candidate.is_file():
+                if relative.startswith("assets/"):
+                    self.send_json(
+                        HTTPStatus.NOT_FOUND, {"error": "NOT_FOUND"}
+                    )
+                    return
+                candidate = static_root / "index.html"
         if not candidate.is_file():
             self.send_response(HTTPStatus.SERVICE_UNAVAILABLE)
             self._common_headers(content_type="text/plain; charset=utf-8")
@@ -1008,8 +1023,10 @@ class Handler(BaseHTTPRequestHandler):
         if candidate.name == "index.html":
             content_type = "text/html; charset=utf-8"
             cache = "no-store"
-        else:
+        elif relative.startswith("assets/"):
             cache = "public, max-age=31536000, immutable"
+        else:
+            cache = "public, max-age=86400"
         self.send_response(HTTPStatus.OK)
         self._common_headers(content_type=content_type, cache=cache)
         self.send_header("Content-Length", str(len(body)))

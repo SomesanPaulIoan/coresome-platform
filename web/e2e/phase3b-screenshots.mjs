@@ -24,7 +24,15 @@ async function theme(page, wanted) {
 }
 
 async function capture(page, name, fullPage = true) {
-  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.evaluate(async () => {
+    const height = document.documentElement.scrollHeight;
+    for (let position = 0; position < height; position += 700) {
+      window.scrollTo(0, position);
+      await new Promise((resolve) => setTimeout(resolve, 35));
+    }
+    window.scrollTo(0, 0);
+  });
+  await page.waitForTimeout(120);
   await page.screenshot({
     path: path.join(screenshotDir, `${name}.png`),
     fullPage,

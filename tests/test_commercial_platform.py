@@ -1290,6 +1290,76 @@ class CommercialPlatformTests(unittest.TestCase):
                 if process.stderr is not None:
                     process.stderr.close()
 
+    def test_commercial_static_serves_public_media_without_shadowing_spa(self) -> None:
+        class StaticHarness:
+            def __init__(self, root: Path) -> None:
+                self.config = {"static_dir": str(root)}
+                self.command = "GET"
+                self.status = 0
+                self.headers: dict[str, str] = {}
+                self.body = b""
+                self.json_status = 0
+                self.json_payload: object = None
+                self.wfile = self
+
+            def send_response(self, status: int) -> None:
+                self.status = int(status)
+
+            def send_header(self, name: str, value: str) -> None:
+                self.headers[name] = value
+
+            def end_headers(self) -> None:
+                return None
+
+            def _common_headers(
+                self, *, content_type: str, cache: str = "no-store"
+            ) -> None:
+                self.headers["Content-Type"] = content_type
+                self.headers["Cache-Control"] = cache
+
+            def send_json(self, status: int, payload: object) -> None:
+                self.json_status = int(status)
+                self.json_payload = payload
+
+            def write(self, value: bytes) -> int:
+                self.body += value
+                return len(value)
+
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / "assets").mkdir()
+            (root / "index.html").write_text(
+                "<!doctype html><title>Coresome</title>", encoding="utf-8"
+            )
+            (root / "workspace-file-manager.webp").write_bytes(
+                b"RIFF-test-webp"
+            )
+            handler = StaticHarness(root)
+            Handler._serve_static(
+                handler, "/workspace-file-manager.webp"
+            )
+            self.assertEqual(handler.status, 200)
+            self.assertEqual(handler.headers["Content-Type"], "image/webp")
+            self.assertEqual(handler.body, b"RIFF-test-webp")
+            self.assertEqual(
+                handler.headers["Cache-Control"], "public, max-age=86400"
+            )
+            handler = StaticHarness(root)
+            Handler._serve_static(handler, "/dashboard/instances")
+            self.assertEqual(handler.status, 200)
+            self.assertIn(b"Coresome", handler.body)
+            self.assertEqual(
+                handler.headers["Content-Type"], "text/html; charset=utf-8"
+            )
+            handler = StaticHarness(root)
+            Handler._serve_static(handler, "/assets/missing.js")
+            self.assertEqual(handler.json_status, 404)
+            handler = StaticHarness(root)
+            Handler._serve_static(
+                handler, "/assets/../../secret.txt"
+            )
+            self.assertEqual(handler.json_status, 404)
+
     def test_public_https_cookies_are_secure_without_changing_private_http(self) -> None:
         public_origin = "https://31.97.46.227:8443"
         private_origin = "http://100.119.169.43:8443"
