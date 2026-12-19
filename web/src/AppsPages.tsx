@@ -160,7 +160,15 @@ function ApplicationCard({ app }: { app: ApplicationCatalogEntry }) {
 
 function configurationSummary(configuration: ModelConfiguration): string {
   const benchmark = configuration.expected_performance || {};
-  const preferred = benchmark.generation_seconds || benchmark.warmed_tokens_per_second;
+  const preferred = benchmark.generation_seconds || benchmark.tokens_per_second || benchmark.warmed_tokens_per_second;
+  const parallel = configuration.parallelism === "tensor_parallel"
+    ? `TP${configuration.parallel_size || configuration.gpu_count}`
+    : configuration.parallelism === "pipeline_parallel"
+      ? `PP${configuration.parallel_size || configuration.gpu_count}`
+      : configuration.parallelism === "data_parallel"
+        ? `DP${configuration.parallel_size || configuration.gpu_count}`
+        : "";
+  if (preferred && parallel) return `${parallel} · ${String(preferred)}`;
   if (preferred) return String(preferred);
   return `${configuration.gpu_count} × ${configuration.gpu_model.replace("NVIDIA GeForce ", "")}`;
 }
@@ -172,7 +180,7 @@ export function AppDeployPage({ user }: { user: User }) {
   const modelCatalog = useApi<ModelCatalogResponse>("/api/v1/public/models");
   const app = catalog.data?.apps.find((item) => item.id === appId);
   const appModels = useMemo(
-    () => (modelCatalog.data?.models ?? []).filter((model) => model.template_id === appId),
+    () => (modelCatalog.data?.models ?? []).filter((model) => model.template_id === appId || model.configurations.some((configuration) => configuration.template_id === appId)),
     [modelCatalog.data, appId],
   );
   const availableModels = appModels.filter((model) => model.deployable);
@@ -189,11 +197,16 @@ export function AppDeployPage({ user }: { user: User }) {
   const [priceConfirmed, setPriceConfirmed] = useState(false);
 
   const selectedModel = appModels.find((model) => model.id === modelId) ?? null;
-  const selectedConfig = selectedModel?.configurations.find((item) => item.id === configId) ?? null;
+  const modelConfigurations = useMemo(
+    () => (selectedModel?.configurations ?? []).filter((configuration) => !configuration.template_id || configuration.template_id === appId),
+    [selectedModel, appId],
+  );
+  const selectedConfig = modelConfigurations.find((item) => item.id === configId) ?? null;
+  const selectedTemplateId = selectedConfig?.template_id || appId;
   const templates = useOfferTemplates(selectedConfig?.offer_id, selectedConfig?.gpu_count ?? 1);
-  const exactTemplate = templates.data?.templates.find((item) => item.id === appId);
+  const exactTemplate = templates.data?.templates.find((item) => item.id === selectedTemplateId);
   const configurationPath = selectedConfig
-    ? `/api/v1/public/configuration?offer_id=${encodeURIComponent(selectedConfig.offer_id)}&template_id=${encodeURIComponent(appId)}&gpu_count=${selectedConfig.gpu_count}`
+    ? `/api/v1/public/configuration?offer_id=${encodeURIComponent(selectedConfig.offer_id)}&template_id=${encodeURIComponent(selectedTemplateId)}&gpu_count=${selectedConfig.gpu_count}`
     : null;
   const constraints = useApi<ConfigurationConstraints>(configurationPath);
 
@@ -214,13 +227,13 @@ export function AppDeployPage({ user }: { user: User }) {
       setConfigId("");
       return;
     }
-    if (!selectedModel.configurations.some((item) => item.id === configId)) {
+    if (!modelConfigurations.some((item) => item.id === configId)) {
       setConfigId(
-        selectedModel.configurations.find((item) => item.recommended)?.id ??
-          selectedModel.configurations[0]?.id ?? "",
+        modelConfigurations.find((item) => item.recommended)?.id ??
+          modelConfigurations[0]?.id ?? "",
       );
     }
-  }, [selectedModel, configId]);
+  }, [selectedModel, modelConfigurations, configId]);
 
   useEffect(() => {
     if (!constraints.data) return;
@@ -244,12 +257,12 @@ export function AppDeployPage({ user }: { user: User }) {
   );
   const quotePath =
     selectedConfig && exactTemplate?.compatible && storageValid && debouncedStorage === storageGb
-      ? `/api/v1/public/pricing/quote?offer_id=${encodeURIComponent(selectedConfig.offer_id)}&template_id=${encodeURIComponent(appId)}&gpu_count=${selectedConfig.gpu_count}&storage_gb=${debouncedStorage}`
+      ? `/api/v1/public/pricing/quote?offer_id=${encodeURIComponent(selectedConfig.offer_id)}&template_id=${encodeURIComponent(selectedTemplateId)}&gpu_count=${selectedConfig.gpu_count}&storage_gb=${debouncedStorage}`
       : null;
   const liveQuote = useApi<PricingQuote>(quotePath);
   const quoteMatches =
     liveQuote.data?.offer_id === selectedConfig?.offer_id &&
-    liveQuote.data?.template_id === appId &&
+    liveQuote.data?.template_id === selectedTemplateId &&
     liveQuote.data?.configuration.gpu_count === selectedConfig?.gpu_count &&
     liveQuote.data?.configuration.storage_gib === storageGb;
   const activeQuote = priceChangeQuote ?? (quoteMatches ? liveQuote.data : null);
@@ -269,8 +282,9 @@ export function AppDeployPage({ user }: { user: User }) {
         body: {
           name: name.trim(),
           offer_id: selectedConfig.offer_id,
-          template_id: app.id,
+          template_id: selectedTemplateId,
           model_id: selectedModel.id,
+          model_configuration_id: selectedConfig.configuration_id || undefined,
           gpu_count: selectedConfig.gpu_count,
           storage_gb: storageGb,
           ssh_key_id: "",
@@ -407,13 +421,14 @@ export function AppDeployPage({ user }: { user: User }) {
               <Card className="wizard-card">
                 <div className="card-heading"><div><p className="eyebrow">Step 3</p><h2>Recommended GPU configuration</h2><p>Every option below passed exact host, GPU count, VRAM, topology, runtime and resource qualification. GPUs are never combined across hosts.</p></div></div>
                 <div className="app-gpu-options">
-                  {selectedModel.configurations.map((configuration) => (
-                    <button key={configuration.id} type="button" className={configId === configuration.id ? "app-gpu-option selected" : "app-gpu-option"} aria-pressed={configId === configuration.id} onClick={() => setConfigId(configuration.id)}>
+                  {modelConfigurations.map((configuration) => (
+                    <button key={configuration.id} type="button" disabled={configuration.available === false} className={configId === configuration.id ? "app-gpu-option selected" : "app-gpu-option"} aria-pressed={configId === configuration.id} onClick={() => setConfigId(configuration.id)}>
                       <span className="app-gpu-option-icon"><Cpu size={19} /></span>
                       <span>
                         <strong>{configuration.gpu_count} × {configuration.gpu_model.replace("NVIDIA GeForce ", "")}</strong>
                         <small>{configuration.location} · {configuration.vram_per_gpu_gb} GB VRAM/GPU · {configuration.available_count} available</small>
                         <small>{configuration.included_vcpus} vCPU · {configuration.included_memory_gib} GiB RAM · {configuration.included_storage_gib} GiB SSD included</small>
+                        {configuration.parallelism && <small>{configuration.parallelism.replaceAll("_", " ")} × {configuration.parallel_size} · {configuration.precision}</small>}
                       </span>
                       <span className="app-gpu-price"><strong>{formatUsd(configuration.hourly_usd, 4)}</strong><small>/ hour</small></span>
                       <span className="app-config-badges">
@@ -427,7 +442,7 @@ export function AppDeployPage({ user }: { user: User }) {
                 </div>
                 {selectedConfig && (
                   <Notice tone="info" title="Distributed memory">
-                    {selectedConfig.aggregate_vram_gb} GB aggregate VRAM is physically distributed across {selectedConfig.gpu_count} GPU{selectedConfig.gpu_count === 1 ? "" : "s"}. The application uses tensor or pipeline parallelism only where that exact topology passed qualification. Measured profile: {configurationSummary(selectedConfig)}.
+                    {selectedConfig.aggregate_vram_gb} GB aggregate VRAM is physically distributed across {selectedConfig.gpu_count} GPU{selectedConfig.gpu_count === 1 ? "" : "s"}. The application uses tensor, pipeline or data parallelism only where that exact topology passed qualification. Measured profile: {configurationSummary(selectedConfig)}.
                   </Notice>
                 )}
               </Card>

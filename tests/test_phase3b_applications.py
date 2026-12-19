@@ -139,6 +139,160 @@ class ApplicationServerTests(unittest.TestCase):
                     }
                 )
 
+    def test_flux2_klein_generation_and_edit_graphs(self) -> None:
+        image = self.root / "input" / "flux-source.png"
+        image.write_bytes(b"test")
+        with mock.patch.object(
+            application_server,
+            "_comfy_model_state",
+            return_value={"state": "ready"},
+        ), mock.patch.object(
+            application_server, "_comfy_shared_files", return_value=[]
+        ):
+            _, generated = application_server._comfy_workflow(
+                {
+                    "model_id": "flux2-klein-4b",
+                    "workflow": "text_to_image",
+                    "prompt": "an alpine observatory at sunrise",
+                    "width": 1024,
+                    "height": 1024,
+                    "steps": 4,
+                }
+            )
+            self.assertEqual(generated["70"]["class_type"], "UNETLoader")
+            self.assertEqual(generated["71"]["inputs"]["type"], "flux2")
+            self.assertEqual(generated["62"]["inputs"]["steps"], 4)
+            self.assertEqual(generated["63"]["inputs"]["cfg"], 1.0)
+            _, edited = application_server._comfy_workflow(
+                {
+                    "model_id": "flux2-klein-4b",
+                    "workflow": "image_to_image",
+                    "prompt": "make the building blue",
+                    "image_name": "flux-source.png",
+                    "width": 1024,
+                    "height": 1024,
+                    "steps": 4,
+                }
+            )
+            self.assertEqual(edited["122"]["class_type"], "VAEEncode")
+            self.assertEqual(edited["123"]["class_type"], "ReferenceLatent")
+            self.assertEqual(edited["63"]["inputs"]["positive"], ["123", 0])
+
+    def test_wan22_text_and_image_to_video_graphs(self) -> None:
+        image = self.root / "input" / "wan-source.png"
+        image.write_bytes(b"test")
+        with mock.patch.object(
+            application_server,
+            "_comfy_model_state",
+            return_value={"state": "ready"},
+        ):
+            _, text_graph = application_server._comfy_workflow(
+                {
+                    "model_id": "wan22-ti2v-5b",
+                    "workflow": "text_to_video",
+                    "prompt": "a tram crossing a rainy city",
+                    "width": 832,
+                    "height": 480,
+                    "length": 49,
+                }
+            )
+            self.assertEqual(
+                text_graph["40"]["class_type"], "Wan22ImageToVideoLatent"
+            )
+            self.assertEqual(text_graph["40"]["inputs"]["length"], 49)
+            self.assertEqual(text_graph["47"]["inputs"]["fps"], 24)
+            _, image_graph = application_server._comfy_workflow(
+                {
+                    "model_id": "wan22-ti2v-5b",
+                    "workflow": "image_to_video",
+                    "prompt": "let the camera orbit slowly",
+                    "image_name": "wan-source.png",
+                    "width": 832,
+                    "height": 480,
+                    "length": 49,
+                }
+            )
+            self.assertEqual(image_graph["56"]["class_type"], "LoadImage")
+            self.assertEqual(image_graph["40"]["inputs"]["start_image"], ["56", 0])
+
+    def test_flux2_multi_file_shared_package_uses_read_only_links(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            cache_root = Path(temporary) / "models"
+            revision = cache_root / "flux2-klein-4b-fp8"
+            for relative in (
+                "diffusion_models/flux-2-klein-4b-fp8.safetensors",
+                "text_encoders/qwen_3_4b.safetensors",
+                "vae/flux2-vae.safetensors",
+            ):
+                path = revision / relative
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(b"pinned")
+            with mock.patch.object(
+                application_server, "MODEL_CACHE_ROOT", cache_root
+            ):
+                state = application_server._comfy_model_state("flux2-klein-4b")
+            self.assertEqual(state["state"], "ready")
+            self.assertEqual(state["source"], "shared-cache")
+            for item in application_server.COMFY_MODELS["flux2-klein-4b"][
+                "shared_cache_files"
+            ]:
+                target = self.root / item["destination"]
+                self.assertTrue(target.is_symlink())
+                self.assertEqual(
+                    target.resolve(),
+                    (revision / item["cache_file"]).resolve(),
+                )
+
+    def test_audio_meta_requires_the_verified_shared_model(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            cache_root = Path(temporary) / "models"
+            cache = cache_root / "faster-whisper-large-v3"
+            cache.mkdir(parents=True)
+            for name in (
+                "config.json",
+                "model.bin",
+                "preprocessor_config.json",
+                "tokenizer.json",
+                "vocabulary.json",
+            ):
+                (cache / name).write_bytes(b"pinned")
+            with mock.patch.dict(
+                "os.environ", {"CORESOME_APPLICATION_KIND": "audio"}, clear=False
+            ), mock.patch.object(
+                application_server, "MODEL_CACHE_ROOT", cache_root
+            ), mock.patch.object(
+                application_server,
+                "AUDIO_INPUT",
+                Path(temporary) / "audio" / "input",
+            ), mock.patch.object(
+                application_server.shutil,
+                "disk_usage",
+                return_value=mock.Mock(total=100, used=10, free=90),
+            ):
+                meta = application_server._meta()
+                self.assertTrue(meta["upstream_healthy"])
+                self.assertEqual(meta["kind"], "audio")
+                self.assertEqual(meta["workflows"], ["transcribe"])
+                self.assertEqual(meta["models"][0]["state"], "ready")
+                audio_dir = Path(temporary) / "audio" / "input"
+                audio_dir.mkdir(parents=True, exist_ok=True)
+                audio = audio_dir / "sample.wav"
+                audio.write_bytes(b"RIFF")
+                self.assertEqual(
+                    application_server._safe_audio_input("sample.wav"),
+                    audio.resolve(),
+                )
+                with self.assertRaises(ValueError):
+                    application_server._safe_audio_input("../sample.wav")
+
+    def test_audio_runtime_has_no_upstream_but_starts_the_bridge(self) -> None:
+        with mock.patch.object(Path, "is_file", return_value=True):
+            self.assertEqual(
+                runtime_supervisor._application_server_command("audio")[-3:],
+                ["/usr/bin/python3", "-I", "/opt/coresome/application_server.py"],
+            )
+        self.assertIsNone(runtime_supervisor._application_command("audio"))
+
     def test_output_paths_cannot_escape_output_directory(self) -> None:
         output = self.root / "output" / "ok.png"
         output.write_bytes(b"png")
@@ -158,7 +312,7 @@ class ApplicationServerTests(unittest.TestCase):
         ):
             self.assertEqual(
                 application_server._comfy_model_ids(),
-                ["wan21-t2v-1.3b"],
+                ["wan21-t2v-1.3b", "wan22-ti2v-5b"],
             )
             with self.assertRaisesRegex(ValueError, "not available"):
                 application_server._comfy_workflow(
@@ -173,7 +327,7 @@ class ApplicationServerTests(unittest.TestCase):
         ):
             self.assertEqual(
                 application_server._comfy_model_ids(),
-                ["sd15", "sdxl-base-1.0"],
+                ["sd15", "sdxl-base-1.0", "flux2-klein-4b"],
             )
 
     def test_profile_metadata_exposes_only_qualified_workflows(self) -> None:
@@ -193,8 +347,11 @@ class ApplicationServerTests(unittest.TestCase):
         ):
             meta = application_server._meta()
         self.assertEqual(meta["profile"], "video")
-        self.assertEqual([item["id"] for item in meta["models"]], ["wan21-t2v-1.3b"])
-        self.assertEqual(meta["workflows"], ["text_to_video"])
+        self.assertEqual(
+            [item["id"] for item in meta["models"]],
+            ["wan21-t2v-1.3b", "wan22-ti2v-5b"],
+        )
+        self.assertEqual(meta["workflows"], ["image_to_video", "text_to_video"])
 
     def test_upscale_does_not_require_a_diffusion_model_download(self) -> None:
         (self.root / "input" / "source.png").write_bytes(b"png")

@@ -80,7 +80,7 @@ def _terminate(process: subprocess.Popen[bytes] | None) -> None:
 
 def _application_kind() -> str:
     value = os.environ.get("CORESOME_APPLICATION_KIND", "")
-    return value if value in {"comfyui", "ollama"} else ""
+    return value if value in {"comfyui", "ollama", "audio"} else ""
 
 
 def _application_command(kind: str) -> list[str] | None:

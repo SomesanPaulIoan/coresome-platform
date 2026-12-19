@@ -6,14 +6,18 @@
   let pollTimer = null;
   let activeJob = null;
   let uploadedImage = "";
+  let uploadedAudio = "";
   let syncedWorkflow = "";
+  let syncedModel = "";
   let currentView = "create";
   let fileView = "output";
   let fileEntries = [];
   let selectedFiles = new Set();
   let storage = null;
   const uploadTasks = new Map();
-  const FILE_ROOTS = { input: "/ComfyUI/input", output: "/ComfyUI/output" };
+  const COMFY_FILE_ROOTS = { input: "/ComfyUI/input", output: "/ComfyUI/output" };
+  const AUDIO_FILE_ROOTS = { input: "/audio/input", output: "/audio/output" };
+  let FILE_ROOTS = COMFY_FILE_ROOTS;
   const UPLOAD_IDS_KEY = "coresome-app-upload-ids-v1";
   const MAX_UPLOAD_BYTES = 8 * 1024 * 1024 * 1024;
 
@@ -95,6 +99,9 @@
   }
   function videoExtension(name) {
     return /.(webm|mp4)$/i.test(String(name || ""));
+  }
+  function audioExtension(name) {
+    return /.(wav|mp3|m4a|flac|ogg|opus|webm|mp4)$/i.test(String(name || ""));
   }
   function setSourceFile(file) {
     if (!file || !imageExtension(file.name)) {
@@ -186,8 +193,8 @@
   function syncComfyFields(resetDefaults) {
     const workflow = $("comfy-workflow").value;
     const workflowChanged = workflow !== syncedWorkflow;
-    const isVideo = workflow === "text_to_video";
-    const needsImage = workflow === "image_to_image" || workflow === "upscale";
+    const isVideo = workflow === "text_to_video" || workflow === "image_to_video";
+    const needsImage = workflow === "image_to_image" || workflow === "upscale" || workflow === "image_to_video";
     $("comfy-image-wrap").classList.toggle("hidden", !needsImage);
     $("comfy-frame-wrap").classList.toggle("hidden", !isVideo);
     $("comfy-denoise-wrap").classList.toggle("hidden", workflow !== "image_to_image");
@@ -198,37 +205,65 @@
     $("comfy-prompt").closest("label").classList.toggle("hidden", workflow === "upscale");
     $("comfy-negative").closest("label").classList.toggle("hidden", workflow === "upscale");
     $("comfy-prompt").required = workflow !== "upscale";
-    for (const input of [$("comfy-width"), $("comfy-height")]) {
-      input.min = isVideo ? "240" : "256";
-      input.max = isVideo ? (input.id === "comfy-width" ? "832" : "480") : "1024";
-      input.step = isVideo ? "16" : "64";
-    }
-    if (resetDefaults || workflowChanged) {
-      $("comfy-width").value = isVideo ? "480" : "512";
-      $("comfy-height").value = isVideo ? "320" : "512";
-      $("comfy-steps").value = "20";
-    }
     const currentModel = modelById($("comfy-model").value);
-    const compatible = (meta.models || []).find((model) => (model.workflows || []).includes(workflow));
+    const currentCompatible = currentModel && (currentModel.workflows || []).includes(workflow);
+    const compatible = currentCompatible ? currentModel : (meta.models || []).find((model) => (model.workflows || []).includes(workflow));
     if (compatible && (!currentModel || !(currentModel.workflows || []).includes(workflow))) $("comfy-model").value = compatible.id;
     syncedWorkflow = workflow;
-    syncModelControls(resetDefaults);
+    syncModelControls(resetDefaults || workflowChanged);
   }
   function syncModelControls(resetDefaults) {
     const model = modelById($("comfy-model").value) || {};
+    const modelChanged = model.id !== syncedModel;
+    const useDefaults = Boolean(resetDefaults || modelChanged);
     const sdxl = model.id === "sdxl-base-1.0";
-    const isVideo = $("comfy-workflow").value === "text_to_video";
+    const flux2 = model.id === "flux2-klein-4b";
+    const wan22 = model.id === "wan22-ti2v-5b";
+    const workflow = $("comfy-workflow").value;
+    const isVideo = workflow === "text_to_video" || workflow === "image_to_video";
+    $("comfy-denoise-wrap").classList.toggle("hidden", workflow !== "image_to_image" || flux2);
+    $("comfy-negative").closest("label").classList.toggle("hidden", workflow === "upscale" || flux2);
     if (!isVideo) {
       for (const input of [$("comfy-width"), $("comfy-height")]) {
-        input.min = sdxl ? "512" : "256";
-        input.max = sdxl ? "1536" : "1024";
+        input.min = sdxl || flux2 ? "512" : "256";
+        input.max = sdxl || flux2 ? "1536" : "1024";
         input.step = "64";
       }
-      if (sdxl && (resetDefaults || Number($("comfy-width").value) < 512)) {
-        $("comfy-width").value = "1024";
-        $("comfy-height").value = "1024";
+      if (useDefaults) {
+        const size = sdxl || flux2 ? "1024" : "512";
+        $("comfy-width").value = size;
+        $("comfy-height").value = size;
+        $("comfy-steps").value = flux2 ? "4" : "20";
+      }
+    } else {
+      const lengths = wan22 ? [9, 17, 25, 33, 49, 81] : [9, 17, 25, 33];
+      const length = $("comfy-length");
+      const currentLength = Number(length.value);
+      length.replaceChildren();
+      for (const frames of lengths) {
+        const option = el("option", frames + " frames");
+        option.value = String(frames);
+        length.appendChild(option);
+      }
+      if (useDefaults || !lengths.includes(currentLength)) {
+        length.value = String(wan22 ? 49 : 17);
+      } else {
+        length.value = String(currentLength);
+      }
+      for (const input of [$("comfy-width"), $("comfy-height")]) {
+        input.min = wan22 ? "320" : "240";
+        input.max = wan22
+          ? (input.id === "comfy-width" ? "1280" : "704")
+          : (input.id === "comfy-width" ? "832" : "480");
+        input.step = wan22 ? "32" : "16";
+      }
+      if (useDefaults) {
+        $("comfy-width").value = wan22 ? "832" : "480";
+        $("comfy-height").value = wan22 ? "480" : "320";
+        $("comfy-steps").value = "20";
       }
     }
+    syncedModel = model.id || "";
     updateResolutionLabel();
   }
   function updateResolutionLabel() {
@@ -237,27 +272,41 @@
   function applyAspect() {
     const model = modelById($("comfy-model").value) || {};
     const sdxl = model.id === "sdxl-base-1.0";
-    const isVideo = $("comfy-workflow").value === "text_to_video";
+    const wan22 = model.id === "wan22-ti2v-5b";
+    const isVideo = $("comfy-workflow").value === "text_to_video" || $("comfy-workflow").value === "image_to_video";
     const ratio = $("comfy-aspect").value;
-    let width = isVideo ? 480 : sdxl ? 1024 : 512;
-    let height = isVideo ? 320 : sdxl ? 1024 : 512;
-    if (ratio === "4:3") { if (isVideo) { width = 640; height = 480; } else { height = Math.round(width * 0.75 / 64) * 64; } }
-    if (ratio === "16:9") { if (isVideo) { width = 832; height = 464; } else { height = Math.round(width * 9 / 16 / 64) * 64; } }
-    if (ratio === "3:4") { if (isVideo) { width = 368; height = 480; } else { height = Math.round(width * 4 / 3 / 64) * 64; } }
+    let width = isVideo ? (wan22 ? 832 : 480) : sdxl ? 1024 : 512;
+    let height = isVideo ? (wan22 ? 480 : 320) : sdxl ? 1024 : 512;
+    if (isVideo && wan22) {
+      if (ratio === "1:1") { width = 512; height = 512; }
+      if (ratio === "4:3") { width = 896; height = 672; }
+      if (ratio === "16:9") { width = 1280; height = 704; }
+      if (ratio === "3:4") { width = 672; height = 896; }
+    } else if (isVideo) {
+      if (ratio === "4:3") { width = 640; height = 480; }
+      if (ratio === "16:9") { width = 832; height = 464; }
+      if (ratio === "3:4") { width = 368; height = 480; }
+    } else if (ratio === "4:3") { height = Math.round(width * 0.75 / 64) * 64; }
+    else if (ratio === "16:9") { height = Math.round(width * 9 / 16 / 64) * 64; }
+    else if (ratio === "3:4") { height = Math.round(width * 4 / 3 / 64) * 64; }
     $("comfy-width").value = String(width);
     $("comfy-height").value = String(height);
     updateResolutionLabel();
   }
   function renderControls() {
     const isComfy = meta.kind === "comfyui";
+    const isOllama = meta.kind === "ollama";
+    const isAudio = meta.kind === "audio";
     $("comfy-form").classList.toggle("hidden", !isComfy);
-    $("ollama-form").classList.toggle("hidden", isComfy);
+    $("ollama-form").classList.toggle("hidden", !isOllama);
+    $("audio-form").classList.toggle("hidden", !isAudio);
     if (isComfy) {
       const workflowLabels = {
         text_to_image: "Generate image",
         image_to_image: "Transform an image",
         upscale: "Upscale an image",
         text_to_video: "Generate a short video",
+        image_to_video: "Animate an image",
       };
       const workflowSelect = $("comfy-workflow");
       const currentWorkflow = workflowSelect.value;
@@ -281,7 +330,7 @@
         select.value = meta.selected_model_id;
       }
       syncComfyFields(false);
-    } else {
+    } else if (isOllama) {
       const select = $("ollama-model");
       select.replaceChildren();
       for (const model of (meta.models || []).filter((item) => item.state === "ready")) {
@@ -294,29 +343,47 @@
         option.value = "";
         select.appendChild(option);
       }
+    } else if (isAudio) {
+      const select = $("audio-model");
+      select.replaceChildren();
+      for (const model of (meta.models || []).filter((item) => item.state === "ready")) {
+        const option = el("option", model.name);
+        option.value = model.id;
+        select.appendChild(option);
+      }
+      if (!select.options.length) {
+        const option = el("option", "Model unavailable");
+        option.value = "";
+        select.appendChild(option);
+      }
     }
   }
   async function refresh() {
     try {
       meta = await request("/api/meta");
+      FILE_ROOTS = meta.kind === "audio" ? AUDIO_FILE_ROOTS : COMFY_FILE_ROOTS;
       $("app-name").textContent = meta.name || "Application workspace";
       document.title = `${meta.name || "Application workspace"} · Coresome.ai`;
-      $("headline").textContent = meta.kind === "comfyui"
-        ? (meta.profile === "video" ? "Generate short videos" : "Generate and transform images")
-        : "Run local language models";
-      $("subtitle").textContent = meta.kind === "comfyui"
-        ? (meta.profile === "video"
-          ? "Use the approved Wan text-to-video workflow on your allocated GPU."
-          : "Use the approved Stable Diffusion workflows on your allocated GPU.")
-        : "Download a supported model, chat in your browser, or use the loopback API in Web Terminal.";
+      $("headline").textContent = meta.kind === "audio"
+        ? "Transcribe audio with timestamps"
+        : meta.kind === "comfyui"
+          ? (meta.profile === "video" ? "Generate short videos" : "Generate and transform images")
+          : "Run local language models";
+      $("subtitle").textContent = meta.kind === "audio"
+        ? "Use the verified Whisper model in your encrypted workspace. Download text, SRT, or VTT subtitles."
+        : meta.kind === "comfyui"
+          ? (meta.profile === "video"
+            ? "Use the approved Wan text-to-video workflow on your allocated GPU."
+            : "Use the approved image generation and editing workflows on your allocated GPU.")
+          : "Download a supported model, chat in your browser, or use the loopback API in Web Terminal.";
       const status = $("status");
       status.textContent = meta.upstream_healthy ? "Application ready" : "Starting application";
       status.className = "status " + (meta.upstream_healthy ? "ok" : "");
-      $("setup-title").textContent = meta.kind === "comfyui" ? "Create" : "Chat with Ollama";
+      $("setup-title").textContent = meta.kind === "audio" ? "Audio transcription" : meta.kind === "comfyui" ? "Create" : "Chat with Ollama";
       renderModels();
       renderControls();
-      $("files-view").classList.toggle("hidden", meta.kind !== "comfyui");
-      if (meta.kind === "comfyui" && !fileEntries.length && fileView !== "output") {
+      $("files-view").classList.toggle("hidden", meta.kind === "ollama");
+      if (meta.kind !== "ollama" && !fileEntries.length && fileView !== "output") {
         fileView = "output";
         configureFileView();
         void loadFiles();
@@ -411,6 +478,55 @@
       message(error.message, true);
       activeJob = null;
       $("comfy-run").disabled = false;
+    }
+  }
+
+  function showAudioResult(job) {
+    $("audio-result").classList.remove("hidden");
+    $("audio-transcript").textContent = job.text || "No speech was detected.";
+    const downloads = $("audio-downloads");
+    downloads.replaceChildren();
+    for (const output of job.outputs || []) {
+      const link = el("a", "Download " + output.format.toUpperCase(), "secondary");
+      link.href = fileDownloadUrl(output.path, false);
+      link.download = output.filename || ("transcript." + output.format);
+      downloads.appendChild(link);
+    }
+    const meta = el("p", undefined, "note");
+    const details = [];
+    if (job.language) details.push("Language: " + job.language + (job.language_probability ? " (" + Math.round(job.language_probability * 100) + "%)" : ""));
+    if (job.duration_seconds !== undefined) details.push("Audio: " + Number(job.duration_seconds).toFixed(1) + " s");
+    if (job.inference_seconds !== undefined) details.push("Transcribed in " + Number(job.inference_seconds).toFixed(1) + " s");
+    if (job.peak_gpu_memory_mb) details.push("GPU memory: " + Math.round(job.peak_gpu_memory_mb) + " MiB");
+    meta.textContent = details.join(" · ");
+    downloads.appendChild(meta);
+  }
+  async function pollAudioJob(id) {
+    try {
+      const job = await request("/api/jobs/" + encodeURIComponent(id));
+      if (job.state === "succeeded") {
+        message("Transcription complete");
+        showAudioResult(job);
+        activeJob = null;
+        $("audio-run").disabled = false;
+        if (fileView === "output" || fileView === "all") void loadFiles();
+        return;
+      }
+      if (job.state === "failed") {
+        message(job.error || "Transcription failed", true);
+        activeJob = null;
+        $("audio-run").disabled = false;
+        return;
+      }
+      const stage = job.stage === "transcribing"
+        ? "Transcribing" + (job.processed_seconds !== undefined ? " · " + Number(job.processed_seconds).toFixed(1) + " s" : "")
+        : "Loading Whisper model…";
+      message(stage);
+      setTimeout(() => pollAudioJob(id), 1000);
+    } catch (error) {
+      message(error.message, true);
+      activeJob = null;
+      $("audio-run").disabled = false;
     }
   }
 
@@ -662,8 +778,9 @@
     $("files-select-all").indeterminate = count > 0 && !$("files-select-all").checked;
     $("files-delete").disabled = count === 0;
     $("files-zip").disabled = count === 0;
+    const inputRoot = FILE_ROOTS.input + "/";
     const usable = fileView !== "output"
-      ? fileEntries.find((entry) => selectedFiles.has(entry.path) && imageExtension(entry.name) && entry.path.startsWith("/ComfyUI/input/"))
+      ? fileEntries.find((entry) => selectedFiles.has(entry.path) && entry.path.startsWith(inputRoot) && (meta.kind === "audio" ? audioExtension(entry.name) : imageExtension(entry.name)))
       : null;
     $("files-use").disabled = !usable;
   }
@@ -673,7 +790,7 @@
     const empty = $("files-empty");
     empty.classList.toggle("hidden", fileEntries.length > 0);
     $("files-empty-copy").textContent = fileView === "output"
-      ? "Generate an image or video and it will appear here automatically."
+      ? (meta.kind === "audio" ? "Transcribe audio and downloadable text, SRT, and VTT files will appear here." : "Generate an image or video and it will appear here automatically.")
       : "Drop source files here or choose files from your device.";
     for (const entry of fileEntries) {
       const card = el("article", undefined, "file-card" + (selectedFiles.has(entry.path) ? " selected" : ""));
@@ -694,6 +811,12 @@
         });
         image.src = inline;
         preview.appendChild(image);
+      } else if (meta.kind === "audio" && audioExtension(entry.name)) {
+        const audio = el("audio");
+        audio.controls = true;
+        audio.preload = "metadata";
+        audio.src = inline;
+        preview.appendChild(audio);
       } else if (videoExtension(entry.name)) {
         const video = el("video");
         video.controls = true;
@@ -732,14 +855,26 @@
       download.href = fileDownloadUrl(entry.path, false);
       download.download = entry.name;
       actions.appendChild(download);
-      if (fileView !== "output" && imageExtension(entry.name) && entry.path.startsWith("/ComfyUI/input/")) {
+      const usableInput = fileView !== "output" && entry.path.startsWith(FILE_ROOTS.input + "/");
+      if (usableInput && meta.kind === "audio" && audioExtension(entry.name)) {
+        const use = el("button", "Use for transcription");
+        use.type = "button";
+        use.addEventListener("click", () => {
+          uploadedAudio = entry.name;
+          $("audio-file").value = "";
+          $("audio-file-note").textContent = entry.name + " · ready from Inputs";
+          setView("create");
+          $("audio-run").focus();
+        });
+        actions.appendChild(use);
+      } else if (usableInput && meta.kind === "comfyui" && imageExtension(entry.name)) {
         const use = el("button", "Use in workflow");
         use.type = "button";
         use.addEventListener("click", () => {
           uploadedImage = entry.name;
           $("comfy-image").value = "";
           $("source-file-note").textContent = entry.name + " · ready from Inputs";
-          $("comfy-workflow").value = "image_to_image";
+          $("comfy-workflow").value = meta.profile === "video" ? "image_to_video" : "image_to_image";
           syncComfyFields(true);
           $("comfy-prompt").focus();
         });
@@ -795,7 +930,7 @@
       const result = await fileRequest("/archive", { method: "POST", json: { paths } });
       const link = document.createElement("a");
       link.href = result.url;
-      link.download = (fileView === "input" ? "comfyui-inputs" : fileView === "output" ? "comfyui-outputs" : "coresome-assets") + ".zip";
+      link.download = (fileView === "input" ? meta.kind + "-inputs" : fileView === "output" ? meta.kind + "-outputs" : "coresome-assets") + ".zip";
       document.body.appendChild(link);
       link.click();
       link.remove();
@@ -844,9 +979,20 @@
   $("comfy-workflow").addEventListener("change", () => syncComfyFields(true));
   $("comfy-model").addEventListener("change", () => {
     const model = modelById($("comfy-model").value);
-    const video = $("comfy-workflow").value === "text_to_video";
-    if (model && !(model.workflows || []).includes($("comfy-workflow").value)) message(video ? "Select a model qualified for video generation." : "Select a model qualified for this image workflow.", true);
-    else message("");
+    const workflow = $("comfy-workflow").value;
+    const video = ["text_to_video", "image_to_video"].includes(workflow);
+    if (model && !(model.workflows || []).includes(workflow)) {
+      const preferred = video
+        ? ((model.workflows || []).includes("text_to_video") ? "text_to_video" : (model.workflows || []).includes("image_to_video") ? "image_to_video" : "")
+        : ((model.workflows || []).includes(workflow) ? workflow : (model.workflows || []).includes("text_to_image") ? "text_to_image" : "");
+      if (preferred) {
+        $("comfy-workflow").value = preferred;
+        message("");
+        syncComfyFields(true);
+        return;
+      }
+      message(video ? "Select a model qualified for video generation." : "Select a model qualified for this image workflow.", true);
+    } else message("");
     syncModelControls(true);
   });
   $("comfy-aspect").addEventListener("change", applyAspect);
@@ -858,7 +1004,7 @@
     const model = modelById($("comfy-model").value);
     if (!model || model.state !== "ready") { message("Download and verify the selected model first.", true); return; }
     if (!(model.workflows || []).includes(workflow)) { message("The selected model does not support this workflow.", true); return; }
-    const needsImage = workflow === "image_to_image" || workflow === "upscale";
+    const needsImage = workflow === "image_to_image" || workflow === "upscale" || workflow === "image_to_video";
     if (needsImage) {
       const file = $("comfy-image").files && $("comfy-image").files[0];
       if (!file && !uploadedImage) { message("Choose a source image first.", true); return; }
@@ -931,6 +1077,75 @@
       $("ollama-run").disabled = false;
     }
   });
+  function setAudioFile(file) {
+    if (!file) return;
+    if (!audioExtension(file.name)) {
+      $("audio-file-note").textContent = "Choose a supported audio file.";
+      return;
+    }
+    const transfer = new DataTransfer();
+    transfer.items.add(file);
+    $("audio-file").files = transfer.files;
+    uploadedAudio = "";
+    $("audio-file-note").textContent = file.name + " · " + bytes(file.size) + " · " + formatSpeed(0);
+  }
+  $("audio-file").addEventListener("change", () => {
+    const file = $("audio-file").files && $("audio-file").files[0];
+    if (file) setAudioFile(file);
+  });
+  const audioZone = $("audio-file-wrap");
+  for (const type of ["dragenter", "dragover"]) {
+    audioZone.addEventListener(type, (event) => {
+      event.preventDefault();
+      audioZone.classList.add("dragging");
+    });
+  }
+  audioZone.addEventListener("dragleave", (event) => {
+    if (!audioZone.contains(event.relatedTarget)) audioZone.classList.remove("dragging");
+  });
+  audioZone.addEventListener("drop", (event) => {
+    event.preventDefault();
+    audioZone.classList.remove("dragging");
+    const file = event.dataTransfer.files && event.dataTransfer.files[0];
+    if (file) setAudioFile(file);
+  });
+  $("audio-form").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (activeJob) return;
+    const model = $("audio-model").value;
+    if (!model) { message("The transcription model is unavailable on this host.", true); return; }
+    const file = $("audio-file").files && $("audio-file").files[0];
+    $("audio-run").disabled = true;
+    $("audio-result").classList.add("hidden");
+    try {
+      if (file) {
+        const result = await uploadFileChunked(
+          file,
+          (progress) => {
+            const percent = progress.total ? Math.round(progress.uploaded * 100 / progress.total) : 0;
+            const text = "Uploading " + file.name + " · " + percent + "% · " + formatSpeed(progress.speed);
+            message(text);
+            $("audio-file-note").textContent = text;
+          },
+          null,
+        );
+        uploadedAudio = result.entry?.name || String(result.path || "").split("/").pop();
+        $("audio-file").value = "";
+      }
+      if (!uploadedAudio) throw new Error("Choose an audio file first.");
+      message("Submitting transcription…");
+      const job = await request("/api/transcribe", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ model_id: model, language: $("audio-language").value, audio_name: uploadedAudio }),
+      });
+      activeJob = job.id;
+      pollAudioJob(job.id);
+    } catch (error) {
+      message(error.message, true);
+      $("audio-run").disabled = false;
+    }
+  });
   $("app-tabs").addEventListener("click", (event) => {
     const button = event.target.closest("button[data-view]");
     if (button) setView(button.dataset.view);
@@ -979,12 +1194,22 @@
     renderFiles();
   });
   $("files-use").addEventListener("click", () => {
+    if (meta.kind === "audio") {
+      const entry = fileEntries.find((item) => selectedFiles.has(item.path) && audioExtension(item.name));
+      if (!entry) return;
+      uploadedAudio = entry.name;
+      $("audio-file").value = "";
+      $("audio-file-note").textContent = entry.name + " · ready from Inputs";
+      setView("create");
+      $("audio-run").focus();
+      return;
+    }
     const entry = fileEntries.find((item) => selectedFiles.has(item.path) && imageExtension(item.name));
     if (!entry) return;
     uploadedImage = entry.name;
     $("comfy-image").value = "";
     $("source-file-note").textContent = entry.name + " · ready from Inputs";
-    $("comfy-workflow").value = "image_to_image";
+    $("comfy-workflow").value = meta.profile === "video" ? "image_to_video" : "image_to_image";
     syncComfyFields(true);
     setView("create");
     $("comfy-prompt").focus();

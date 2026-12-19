@@ -56,9 +56,11 @@
     .file-card-actions a.primary{color:#fff;border-color:var(--action);background:var(--action)}
     .empty-files{padding:34px 20px;border:1px dashed var(--border);border-radius:var(--radius);text-align:center;color:var(--muted)}
     .empty-files strong{display:block;margin-bottom:4px;color:var(--text)}
-    #comfy-image-wrap{padding:11px;border:1px dashed var(--border);border-radius:8px;background:var(--soft)}
-    #comfy-image-wrap.dragging{border-color:var(--blue);background:#0061fe12}
-    #comfy-image-wrap .note{font-weight:500}
+    #comfy-image-wrap,#audio-file-wrap{padding:11px;border:1px dashed var(--border);border-radius:8px;background:var(--soft)}
+    #comfy-image-wrap.dragging,#audio-file-wrap.dragging{border-color:var(--blue);background:#0061fe12}
+    #comfy-image-wrap .note,#audio-file-wrap .note{font-weight:500}
+    #audio-result{margin-top:18px;padding-top:16px;border-top:1px solid var(--border)}
+    #audio-result pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:420px;overflow:auto;padding:14px;border:1px solid var(--border);border-radius:8px;background:var(--soft);font:13px/1.65 var(--mono)}
     .files-message.show{margin-bottom:0}
     @media(max-width:760px){.file-view-head{align-items:flex-start;flex-direction:column}.file-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.file-preview{height:120px}}
     @media(max-width:480px){.file-grid{grid-template-columns:1fr}.app-tabs{width:100%}}
@@ -113,7 +115,7 @@
             <div id="message" class="message" role="status"></div>
             <form id="comfy-form" class="form hidden">
               <div class="row">
-                <label>Workflow<select id="comfy-workflow"><option value="text_to_image">Text to image</option><option value="image_to_image">Image to image</option><option value="upscale">Upscale</option><option value="text_to_video">Text to video</option></select></label>
+                <label>Workflow<select id="comfy-workflow"><option value="text_to_image">Text to image</option><option value="image_to_image">Image to image</option><option value="upscale">Upscale</option><option value="text_to_video">Text to video</option><option value="image_to_video">Image to video</option></select></label>
                 <label>Model<select id="comfy-model"></select></label>
               </div>
               <label>Prompt<textarea id="comfy-prompt" maxlength="2000" placeholder="Describe the image or video you want to create"></textarea></label>
@@ -123,7 +125,7 @@
                 <div id="comfy-resolution-meta" class="setting-readout"><span>Resolution</span><strong id="comfy-resolution-label">512 × 512</strong></div>
               </div>
               <label id="comfy-image-wrap" class="hidden">Source image<input id="comfy-image" type="file" accept="image/png,image/jpeg,image/webp"><span id="source-file-note" class="note">Drop an image here or choose one from your device.</span></label>
-              <label id="comfy-frame-wrap" class="hidden">Video length<select id="comfy-length"><option value="9">9 frames</option><option value="17" selected>17 frames</option><option value="25">25 frames</option></select></label>
+              <label id="comfy-frame-wrap" class="hidden">Video length<select id="comfy-length"><option value="9">9 frames</option><option value="17" selected>17 frames</option><option value="25">25 frames</option><option value="33">33 frames</option><option value="49">49 frames</option><option value="81">81 frames</option></select></label>
               <details class="advanced-settings">
                 <summary>Advanced settings</summary>
                 <div id="comfy-size-row" class="row"><label>Width<input id="comfy-width" type="number" value="512" min="256" max="1024" step="64"></label><label>Height<input id="comfy-height" type="number" value="512" min="256" max="1024" step="64"></label></div>
@@ -138,6 +140,20 @@
               <label>Maximum output tokens<input id="ollama-tokens" type="number" value="128" min="1" max="512"></label>
               <button class="primary generate-button" id="ollama-run" type="submit">Generate response</button>
               <p class="note">Ollama binds to loopback only. From Web Terminal use <code>ollama list</code> and <code>ollama run</code>.</p>
+            </form>
+            <form id="audio-form" class="form hidden">
+              <div class="row">
+                <label>Model<select id="audio-model"></select></label>
+                <label>Language<select id="audio-language"><option value="auto">Detect automatically</option><option value="ro">Romanian</option><option value="en">English</option><option value="fr">French</option><option value="de">German</option><option value="es">Spanish</option><option value="it">Italian</option><option value="pt">Portuguese</option></select></label>
+              </div>
+              <label id="audio-file-wrap">Audio file<input id="audio-file" type="file" accept="audio/*,.wav,.mp3,.m4a,.flac,.ogg,.opus,.webm"><span id="audio-file-note" class="note">Drop an audio file here or choose one from your device.</span></label>
+              <button class="primary generate-button" id="audio-run" type="submit">Transcribe audio</button>
+              <p class="note">Uploads stay inside your encrypted workspace. Transcripts can be downloaded as text, SRT, or VTT.</p>
+              <div id="audio-result" class="hidden" aria-live="polite">
+                <h3>Transcript</h3>
+                <pre id="audio-transcript"></pre>
+                <div id="audio-downloads" class="file-actions"></div>
+              </div>
             </form>
           </div>
           <div id="result-panel" class="panel results" aria-live="polite">

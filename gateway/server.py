@@ -59,7 +59,10 @@ PATH_ID_RE = re.compile(r"^[0-9a-f]{32}$")
 COOKIE_PATH_RE = re.compile(
     r"^/(?:w/[A-Za-z0-9_-]+|workspace/[0-9a-f]{32})$"
 )
-APPLICATION_FILE_ROOTS = ("/ComfyUI/input", "/ComfyUI/output")
+APPLICATION_FILE_ROOTS = {
+    "comfyui": ("/ComfyUI/input", "/ComfyUI/output"),
+    "audio": ("/audio/input", "/audio/output"),
+}
 APPLICATION_UPLOAD_NAME_RE = re.compile(
     r"^[A-Za-z0-9][A-Za-z0-9._ -]{0,180}$"
 )
@@ -1150,7 +1153,7 @@ class Handler(BaseHTTPRequestHandler):
         application_kind = str(body.get("application_kind") or "")
         if application_kind and (
             tool != "jupyter"
-            or application_kind not in {"comfyui", "ollama"}
+            or application_kind not in {"comfyui", "ollama", "audio"}
         ):
             raise ServiceClientError(
                 400, "Unsupported application workspace kind"
@@ -2212,7 +2215,7 @@ class Handler(BaseHTTPRequestHandler):
 
     @staticmethod
     def _application_file_path(
-        value: object, *, allow_root: bool = False
+        value: object, *, allow_root: bool = False, application_kind: str = "comfyui"
     ) -> str:
         raw = str(value or "")
         if (
@@ -2232,7 +2235,7 @@ class Handler(BaseHTTPRequestHandler):
         normalized = posixpath.normpath(raw)
         if normalized != raw.rstrip("/"):
             raise ServiceClientError(400, "Choose a normalized workspace path")
-        for root in APPLICATION_FILE_ROOTS:
+        for root in APPLICATION_FILE_ROOTS.get(application_kind, ()):
             if normalized == root and allow_root:
                 return normalized
             if normalized.startswith(root + "/") and normalized != root:
@@ -2250,8 +2253,9 @@ class Handler(BaseHTTPRequestHandler):
         return {**session, "id": str(session["id"]) + ":application-files"}
 
     @staticmethod
-    def _application_upload_path(name: object) -> str:
-        return "/ComfyUI/input/" + Handler._application_filename(name)
+    def _application_upload_path(name: object, application_kind: str = "comfyui") -> str:
+        root = "/audio/input" if application_kind == "audio" else "/ComfyUI/input"
+        return root + "/" + Handler._application_filename(name)
 
     def _handle_application_files_get(
         self,
@@ -2266,6 +2270,7 @@ class Handler(BaseHTTPRequestHandler):
         suffix = parsed.path[len(base):]
         query = self._query(parsed.query)
         transport = self._application_files_session(session)
+        application_kind = str(session.get("application_kind") or "comfyui")
         if suffix == "/files/usage":
             self.send_json(
                 HTTPStatus.OK,
@@ -2273,8 +2278,11 @@ class Handler(BaseHTTPRequestHandler):
             )
             return
         if suffix == "/files/list":
+            default_root = "/audio/input" if application_kind == "audio" else "/ComfyUI/input"
             path = self._application_file_path(
-                query.get("path") or "/ComfyUI/input", allow_root=True
+                query.get("path") or default_root,
+                allow_root=True,
+                application_kind=application_kind,
             )
             self.send_json(
                 HTTPStatus.OK,
@@ -2299,7 +2307,9 @@ class Handler(BaseHTTPRequestHandler):
             )
             return
         if suffix == "/files/download":
-            path = self._application_file_path(query.get("path"))
+            path = self._application_file_path(
+                query.get("path"), application_kind=application_kind
+            )
             query = {**query, "path": path}
             self._download_file(
                 transport,
@@ -2314,7 +2324,14 @@ class Handler(BaseHTTPRequestHandler):
             entries = self.runtime.consume_application_archive(
                 token, str(session["id"])
             )
-            self._stream_application_archive(transport, session, entries)
+            self._stream_application_archive(
+                transport,
+                session,
+                entries,
+                path_resolver=lambda value: self._application_file_path(
+                    value, application_kind=application_kind
+                ),
+            )
             return
         raise ServiceClientError(404, "Application file route not found")
 
@@ -2332,6 +2349,7 @@ class Handler(BaseHTTPRequestHandler):
         suffix = parsed.path[len(base):]
         query = self._query(parsed.query)
         transport = self._application_files_session(session)
+        application_kind = str(session.get("application_kind") or "comfyui")
         if suffix == "/files/uploads/init" and self.command == "POST":
             body = self._read_json()
             upload_id = str(body.get("upload_id") or "")
@@ -2344,7 +2362,9 @@ class Handler(BaseHTTPRequestHandler):
                 raise ServiceClientError(
                     400, "Creative uploads are limited to the Inputs folder"
                 )
-            destination = self._application_upload_path(body.get("name"))
+            destination = self._application_upload_path(
+                body.get("name"), application_kind
+            )
             try:
                 size = int(body.get("size"))
             except (TypeError, ValueError) as error:
@@ -2386,7 +2406,7 @@ class Handler(BaseHTTPRequestHandler):
                             "Creative uploads are limited to the Inputs folder",
                         )
                     destination = self._application_upload_path(
-                        query.get("name")
+                        query.get("name"), application_kind
                     )
                 self._upload_write(
                     transport,
@@ -2404,7 +2424,10 @@ class Handler(BaseHTTPRequestHandler):
                     400, "Choose between 1 and 100 files to delete"
                 )
             paths = [
-                self._application_file_path(value) for value in raw_paths
+                self._application_file_path(
+                    value, application_kind=application_kind
+                )
+                for value in raw_paths
             ]
             storage: dict[str, Any] | None = None
             for path in dict.fromkeys(paths):
@@ -2440,7 +2463,9 @@ class Handler(BaseHTTPRequestHandler):
             entries: list[tuple[str, str, int]] = []
             total = 0
             for value in dict.fromkeys(raw_paths):
-                path = self._application_file_path(value)
+                path = self._application_file_path(
+                    value, application_kind=application_kind
+                )
                 stat = self._workspace_command(
                     transport, {"op": "stat", "path": path}
                 )

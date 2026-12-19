@@ -15,6 +15,7 @@ import os
 import re
 import secrets
 import shutil
+import subprocess
 import threading
 import time
 import urllib.error
@@ -111,6 +112,104 @@ COMFY_MODELS: dict[str, dict[str, Any]] = {
             },
         ],
     },
+    "flux2-klein-4b": {
+        "name": "FLUX.2 Klein 4B",
+        "description": "Current Apache-2.0 fast image generation and instruction-based image editing at up to 1536 px.",
+        "license": "Apache-2.0",
+        "profile": "image",
+        "required_vram_gb": 13,
+        "workflows": ["text_to_image", "image_to_image"],
+        "shared_cache_id": "flux2-klein-4b-fp8",
+        "shared_cache_files": [
+            {
+                "cache_file": "diffusion_models/flux-2-klein-4b-fp8.safetensors",
+                "destination": "models/diffusion_models/flux-2-klein-4b-fp8.safetensors",
+            },
+            {
+                "cache_file": "text_encoders/qwen_3_4b.safetensors",
+                "destination": "models/text_encoders/qwen_3_4b.safetensors",
+            },
+            {
+                "cache_file": "vae/flux2-vae.safetensors",
+                "destination": "models/vae/flux2-vae.safetensors",
+            },
+        ],
+        "files": [
+            {
+                "repository": "black-forest-labs/FLUX.2-klein-4b-fp8",
+                "revision": "5b4408e59397a4a37ccb46afe426d8ed86379441",
+                "remote": "flux-2-klein-4b-fp8.safetensors",
+                "destination": "models/diffusion_models/flux-2-klein-4b-fp8.safetensors",
+                "sha256": "97ed34fe0567e436200f2faee3939b88f2b5d99f8af2a4dc16532c4245c0ccb6",
+                "size": 4_070_624_520,
+            },
+            {
+                "repository": "Comfy-Org/Flux-2-Klein-4B",
+                "revision": "5b3abca5c0dc1ecd4eaf3340868d09063fc1c965",
+                "remote": "split_files/text_encoders/qwen_3_4b.safetensors",
+                "destination": "models/text_encoders/qwen_3_4b.safetensors",
+                "sha256": "6c671498573ac2f7a5501502ccce8d2b08ea6ca2f661c458e708f36b36edfc5a",
+                "size": 8_044_982_048,
+            },
+            {
+                "repository": "Comfy-Org/Flux-2-Klein-4B",
+                "revision": "5b3abca5c0dc1ecd4eaf3340868d09063fc1c965",
+                "remote": "split_files/vae/flux2-vae.safetensors",
+                "destination": "models/vae/flux2-vae.safetensors",
+                "sha256": "868fe7b343cc8f3a19dbcfcafbc3d5f888802be3f89bd81b65b3621a066ce8f3",
+                "size": 336_211_292,
+            },
+        ],
+    },
+    "wan22-ti2v-5b": {
+        "name": "Wan 2.2 TI2V 5B",
+        "description": "Apache-2.0 text-to-video and image-to-video with 24 fps output and 480p/720p workflows.",
+        "license": "Apache-2.0",
+        "profile": "video",
+        "required_vram_gb": 20,
+        "workflows": ["text_to_video", "image_to_video"],
+        "shared_cache_id": "wan2.2-ti2v-5b",
+        "shared_cache_files": [
+            {
+                "cache_file": "diffusion_models/wan2.2_ti2v_5B_fp16.safetensors",
+                "destination": "models/diffusion_models/wan2.2_ti2v_5B_fp16.safetensors",
+            },
+            {
+                "cache_file": "text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+                "destination": "models/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+            },
+            {
+                "cache_file": "vae/wan2.2_vae.safetensors",
+                "destination": "models/vae/wan2.2_vae.safetensors",
+            },
+        ],
+        "files": [
+            {
+                "repository": "Comfy-Org/Wan_2.2_ComfyUI_Repackaged",
+                "revision": "5df3a4a3ed0628002308022198249dbbbd045d09",
+                "remote": "split_files/diffusion_models/wan2.2_ti2v_5B_fp16.safetensors",
+                "destination": "models/diffusion_models/wan2.2_ti2v_5B_fp16.safetensors",
+                "sha256": "456f901338bd9eadbded3828b819109a9b68e8a525ca5cf8d0049a69fcfeca1e",
+                "size": 9_999_658_848,
+            },
+            {
+                "repository": "Comfy-Org/Wan_2.2_ComfyUI_Repackaged",
+                "revision": "5df3a4a3ed0628002308022198249dbbbd045d09",
+                "remote": "split_files/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+                "destination": "models/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+                "sha256": "c3355d30191f1f066b26d93fba017ae9809dce6c627dda5f6a66eaa651204f68",
+                "size": 6_735_906_897,
+            },
+            {
+                "repository": "Comfy-Org/Wan_2.2_ComfyUI_Repackaged",
+                "revision": "5df3a4a3ed0628002308022198249dbbbd045d09",
+                "remote": "split_files/vae/wan2.2_vae.safetensors",
+                "destination": "models/vae/wan2.2_vae.safetensors",
+                "sha256": "e40321bd36b9709991dae2530eb4ac303dd168276980d3e9bc4b6e2b75fed156",
+                "size": 1_409_400_960,
+            },
+        ],
+    },
 }
 
 OLLAMA_MODELS: dict[str, dict[str, Any]] = {
@@ -121,6 +220,23 @@ OLLAMA_MODELS: dict[str, dict[str, Any]] = {
         "required_vram_gb": 2,
     }
 }
+
+AUDIO_MODELS: dict[str, dict[str, Any]] = {
+    "faster-whisper-large-v3": {
+        "name": "Whisper Large v3",
+        "description": "Multilingual speech recognition with timestamps, including Romanian, SRT and VTT export.",
+        "license": "MIT",
+        "cache_id": "faster-whisper-large-v3",
+        "required_vram_gb": 4,
+        "weights_bytes": 3_090_835_702,
+        "compute_type": "float16",
+    }
+}
+AUDIO_INPUT = WORKSPACE / "audio" / "input"
+AUDIO_OUTPUT = WORKSPACE / "audio" / "output"
+AUDIO_EXTENSIONS = {".wav", ".mp3", ".m4a", ".flac", ".ogg", ".opus", ".webm", ".mp4"}
+AUDIO_LOADED: dict[str, Any] = {"model_id": "", "model": None}
+AUDIO_LOAD_LOCK = threading.Lock()
 
 STATE_LOCK = threading.Lock()
 MODEL_STATES: dict[str, dict[str, Any]] = {}
@@ -194,6 +310,8 @@ def _upstream_json(
 
 
 def _healthy() -> bool:
+    if _kind() == "audio":
+        return _audio_model_state()["state"] == "ready"
     path = "/system_stats" if _kind() == "comfyui" else "/api/version"
     try:
         status, _ = _upstream_json(path, timeout=3)
@@ -216,8 +334,12 @@ def _sha256_file(path: Path) -> str:
 def _comfy_model_state(model_id: str) -> dict[str, Any]:
     manifest = COMFY_MODELS[model_id]
     total = sum(int(item["size"]) for item in manifest["files"])
-    shared = _comfy_shared_path(model_id)
-    if shared is not None and shared.is_file():
+    shared_files = _comfy_shared_files(model_id)
+    if (
+        shared_files
+        and all(shared.is_file() for shared, _ in shared_files)
+        and _ensure_comfy_shared_links(model_id, shared_files)
+    ):
         return {
             "state": "ready",
             "readiness": "pre_downloaded",
@@ -254,17 +376,62 @@ def _comfy_model_state(model_id: str) -> dict[str, Any]:
     }
 
 
-def _comfy_shared_path(model_id: str) -> Path | None:
+def _comfy_shared_files(model_id: str) -> list[tuple[Path, str]]:
     manifest = COMFY_MODELS[model_id]
     cache_id = str(manifest.get("shared_cache_id") or "")
-    file_name = str(manifest.get("shared_cache_file") or "")
-    if not cache_id or not file_name:
-        return None
+    if not cache_id:
+        return []
     root = MODEL_CACHE_ROOT.resolve()
-    candidate = (root / cache_id / file_name).resolve()
-    if root not in candidate.parents or candidate.is_symlink():
-        return None
-    return candidate
+    entries: list[tuple[Path, str]] = []
+    declared = manifest.get("shared_cache_files") or []
+    if not declared and manifest.get("shared_cache_file"):
+        checkpoint = str(
+            manifest.get("checkpoint_name")
+            or Path(str(manifest["files"][0]["destination"])).name
+        )
+        declared = [
+            {
+                "cache_file": str(manifest["shared_cache_file"]),
+                "destination": f"models/checkpoints/{checkpoint}",
+            }
+        ]
+    for item in declared:
+        relative = Path(str(item.get("cache_file") or ""))
+        destination = str(item.get("destination") or "")
+        if (
+            not destination
+            or relative.is_absolute()
+            or ".." in relative.parts
+            or Path(destination).is_absolute()
+            or ".." in Path(destination).parts
+        ):
+            return []
+        candidate = (root / cache_id / relative).resolve()
+        if root not in candidate.parents or candidate.is_symlink():
+            return []
+        entries.append((candidate, destination))
+    return entries
+
+
+def _ensure_comfy_shared_links(
+    model_id: str, shared_files: list[tuple[Path, str]]
+) -> bool:
+    del model_id
+    for shared, destination in shared_files:
+        base = (COMFY_BASE / "models").resolve()
+        target = COMFY_BASE / destination
+        parent = target.parent.resolve(strict=False)
+        if base != parent and base not in parent.parents:
+            return False
+        target.parent.mkdir(parents=True, exist_ok=True)
+        if target.is_symlink():
+            if target.resolve() == shared:
+                continue
+            target.unlink()
+        elif target.exists():
+            return False
+        target.symlink_to(shared)
+    return True
 
 
 def _ensure_comfy_checkpoint_visible(model_id: str) -> str:
@@ -273,19 +440,19 @@ def _ensure_comfy_checkpoint_visible(model_id: str) -> str:
         manifest.get("checkpoint_name")
         or Path(str(manifest["files"][0]["destination"])).name
     )
-    shared = _comfy_shared_path(model_id)
-    if shared is None or not shared.is_file():
-        return checkpoint_name
-    target = COMFY_BASE / "models" / "checkpoints" / checkpoint_name
-    target.parent.mkdir(parents=True, exist_ok=True)
-    if target.exists() or target.is_symlink():
-        if target.is_symlink() and target.resolve() == shared:
-            return checkpoint_name
-        if target.is_symlink():
-            target.unlink()
-        else:
-            return checkpoint_name
-    target.symlink_to(shared)
+    if manifest.get("shared_cache_files"):
+        _ensure_comfy_shared_links(model_id, _comfy_shared_files(model_id))
+    else:
+        shared_files = _comfy_shared_files(model_id)
+        if shared_files:
+            shared, _ = shared_files[0]
+            if shared.is_file():
+                target = COMFY_BASE / "models" / "checkpoints" / checkpoint_name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                if target.is_symlink() and target.resolve() != shared:
+                    target.unlink()
+                if not target.exists() and not target.is_symlink():
+                    target.symlink_to(shared)
     return checkpoint_name
 
 
@@ -299,8 +466,9 @@ def _download_file(item: dict[str, Any], model_id: str, completed_before: int, t
         part.unlink(missing_ok=True)
         existing = 0
     url = "https://huggingface.co/{}/resolve/{}/{}?download=true".format(
-        item["repository"],
-        item["revision"],
+        item.get("repository") or COMFY_MODELS[model_id]["files"][0].get("repository"),
+        item.get("revision")
+        or COMFY_MODELS[model_id]["files"][0].get("revision"),
         urllib.parse.quote(item["remote"], safe="/"),
     )
     headers = {"User-Agent": "CoresomeApp/1.0"}
@@ -513,6 +681,227 @@ def _start_ollama_download(model_id: str) -> bool:
     return True
 
 
+def _audio_model_state() -> dict[str, Any]:
+    manifest = AUDIO_MODELS["faster-whisper-large-v3"]
+    cache = MODEL_CACHE_ROOT / str(manifest["cache_id"])
+    required = (
+        "config.json",
+        "model.bin",
+        "preprocessor_config.json",
+        "tokenizer.json",
+        "vocabulary.json",
+    )
+    ready = cache.is_dir() and all((cache / name).is_file() for name in required)
+    return {
+        "state": "ready" if ready else "missing",
+        "readiness": "pre_downloaded" if ready else "unavailable",
+        "source": "shared-cache" if ready else "none",
+        "total_bytes": int(manifest["weights_bytes"]),
+        "cache_path": str(cache),
+    }
+
+
+def _safe_audio_input(value: object) -> Path:
+    name = str(value or "").strip()
+    if (
+        not name
+        or Path(name).name != name
+        or not FILE_NAME_RE.fullmatch(name)
+        or Path(name).suffix.lower() not in AUDIO_EXTENSIONS
+    ):
+        raise ValueError("choose an uploaded WAV, MP3, M4A, FLAC, OGG, Opus, WebM, or MP4 file")
+    root = AUDIO_INPUT.resolve()
+    path = (root / name).resolve()
+    if root not in path.parents or not path.is_file():
+        raise ValueError("uploaded audio file was not found")
+    return path
+
+
+def _audio_timestamp(seconds: float, *, comma: bool) -> str:
+    milliseconds = max(0, int(round(float(seconds) * 1000)))
+    hours, milliseconds = divmod(milliseconds, 3_600_000)
+    minutes, milliseconds = divmod(milliseconds, 60_000)
+    whole_seconds, milliseconds = divmod(milliseconds, 1000)
+    separator = "," if comma else "."
+    return f"{hours:02d}:{minutes:02d}:{whole_seconds:02d}{separator}{milliseconds:03d}"
+
+
+def _audio_peak_gpu_mb() -> int | None:
+    try:
+        completed = subprocess.run(
+            [
+                "nvidia-smi",
+                "--query-compute-apps=used_memory",
+                "--format=csv,noheader,nounits",
+            ],
+            text=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            timeout=10,
+            check=False,
+        )
+        values = [
+            int(float(line.strip()))
+            for line in completed.stdout.splitlines()
+            if line.strip()
+        ]
+        return max(values) if values else None
+    except Exception:
+        return None
+
+
+def _run_audio_job(
+    job_id: str,
+    audio_path: Path,
+    model_id: str,
+    language: str,
+) -> None:
+    started = time.perf_counter()
+    try:
+        with STATE_LOCK:
+            JOBS[job_id].update({"state": "running", "stage": "loading model"})
+        manifest = AUDIO_MODELS[model_id]
+        cache = MODEL_CACHE_ROOT / str(manifest["cache_id"])
+        with AUDIO_LOAD_LOCK:
+            from faster_whisper import WhisperModel
+
+            if (
+                AUDIO_LOADED.get("model_id") != model_id
+                or AUDIO_LOADED.get("model") is None
+            ):
+                AUDIO_LOADED["model"] = WhisperModel(
+                    str(cache),
+                    device="cuda",
+                    compute_type=str(manifest["compute_type"]),
+                    local_files_only=True,
+                )
+                AUDIO_LOADED["model_id"] = model_id
+            model = AUDIO_LOADED["model"]
+            with STATE_LOCK:
+                JOBS[job_id]["stage"] = "transcribing"
+            segments_iter, info = model.transcribe(
+                str(audio_path),
+                language=None if language == "auto" else language,
+                vad_filter=True,
+                beam_size=5,
+                condition_on_previous_text=True,
+                word_timestamps=False,
+            )
+            segments: list[dict[str, Any]] = []
+            for segment in segments_iter:
+                item = {
+                    "start": round(float(segment.start), 3),
+                    "end": round(float(segment.end), 3),
+                    "text": str(segment.text or "").strip(),
+                }
+                segments.append(item)
+                with STATE_LOCK:
+                    JOBS[job_id]["segments_completed"] = len(segments)
+                    JOBS[job_id]["processed_seconds"] = item["end"]
+        detected_language = str(info.language or language)
+        language_probability = float(info.language_probability or 0.0)
+        duration = float(info.duration or 0.0)
+        full_text = "\n".join(item["text"] for item in segments if item["text"]).strip()
+        AUDIO_OUTPUT.mkdir(parents=True, exist_ok=True)
+        srt_lines: list[str] = []
+        vtt_lines = ["WEBVTT", ""]
+        for index, item in enumerate(segments, start=1):
+            srt_lines.extend(
+                [
+                    str(index),
+                    f"{_audio_timestamp(item['start'], comma=True)} --> {_audio_timestamp(item['end'], comma=True)}",
+                    item["text"],
+                    "",
+                ]
+            )
+            vtt_lines.extend(
+                [
+                    f"{_audio_timestamp(item['start'], comma=False)} --> {_audio_timestamp(item['end'], comma=False)}",
+                    item["text"],
+                    "",
+                ]
+            )
+        outputs: list[dict[str, Any]] = []
+        files = {
+            f"{job_id}.txt": (full_text + "\n").encode("utf-8"),
+            f"{job_id}.srt": ("\n".join(srt_lines).rstrip() + "\n").encode("utf-8"),
+            f"{job_id}.vtt": ("\n".join(vtt_lines).rstrip() + "\n").encode("utf-8"),
+        }
+        for name, payload in files.items():
+            target = AUDIO_OUTPUT / name
+            target.write_bytes(payload)
+            outputs.append(
+                {
+                    "filename": name,
+                    "path": f"/audio/output/{name}",
+                    "format": target.suffix.removeprefix("."),
+                    "bytes": len(payload),
+                    "sha256": hashlib.sha256(payload).hexdigest(),
+                }
+            )
+        with STATE_LOCK:
+            JOBS[job_id].update(
+                {
+                    "state": "succeeded",
+                    "stage": "complete",
+                    "language": detected_language,
+                    "language_probability": round(language_probability, 4),
+                    "duration_seconds": round(duration, 3),
+                    "segments": segments,
+                    "segments_completed": len(segments),
+                    "text": full_text,
+                    "outputs": outputs,
+                    "inference_seconds": round(time.perf_counter() - started, 3),
+                    "peak_gpu_memory_mb": _audio_peak_gpu_mb(),
+                    "finished_at": time.time(),
+                }
+            )
+    except Exception as error:
+        with STATE_LOCK:
+            JOBS[job_id].update(
+                {
+                    "state": "failed",
+                    "stage": "failed",
+                    "error": str(error)[:500],
+                    "finished_at": time.time(),
+                }
+            )
+
+
+def _submit_audio(body: dict[str, Any]) -> dict[str, Any]:
+    model_id = str(body.get("model_id") or "faster-whisper-large-v3")
+    if model_id not in AUDIO_MODELS:
+        raise ValueError("model is not approved for transcription")
+    if _audio_model_state()["state"] != "ready":
+        raise PermissionError("the shared transcription model is not available on this host")
+    language = str(body.get("language") or "auto").strip().lower()
+    if language != "auto" and not re.fullmatch(r"[a-z]{2,3}", language):
+        raise ValueError("language must be auto or a two/three-letter ISO code such as ro")
+    audio_path = _safe_audio_input(body.get("audio_name"))
+    job_id = uuid.uuid4().hex
+    with STATE_LOCK:
+        JOBS[job_id] = {
+            "id": job_id,
+            "kind": "audio-transcription",
+            "model_id": model_id,
+            "language_requested": language,
+            "audio_name": audio_path.name,
+            "state": "queued",
+            "stage": "queued",
+            "created_at": time.time(),
+            "segments_completed": 0,
+            "outputs": [],
+        }
+        snapshot = dict(JOBS[job_id])
+    threading.Thread(
+        target=_run_audio_job,
+        args=(job_id, audio_path, model_id, language),
+        name=f"audio-job-{job_id[:8]}",
+        daemon=True,
+    ).start()
+    return snapshot
+
+
 def _comfy_workflow(body: dict[str, Any]) -> tuple[str, dict[str, Any]]:
     model_id = str(body.get("model_id") or "sd15")
     workflow = str(body.get("workflow") or "text_to_image")
@@ -534,7 +923,42 @@ def _comfy_workflow(body: dict[str, Any]) -> tuple[str, dict[str, Any]]:
         or len(negative) > 2000
     ):
         raise ValueError("prompt must be between 1 and 2000 characters")
-    if workflow == "text_to_video":
+    if workflow in {"text_to_video", "image_to_video"}:
+        if model_id == "wan22-ti2v-5b":
+            width, height = int(body.get("width") or 832), int(body.get("height") or 480)
+            length = int(body.get("length") or (49 if workflow == "text_to_video" else 49))
+            steps = max(4, min(40, int(body.get("steps") or 20)))
+            cfg = max(1.0, min(12.0, float(body.get("cfg") or 5.0)))
+            if width % 32 or height % 32 or not (320 <= width <= 1280 and 320 <= height <= 704):
+                raise ValueError("Wan 2.2 dimensions must be 32-pixel multiples within 320–1280 × 320–704")
+            if length not in {9, 17, 25, 33, 49, 81}:
+                raise ValueError("Wan 2.2 length must be one of 9, 17, 25, 33, 49, or 81 frames")
+            graph: dict[str, Any] = {
+                "3": {
+                    "class_type": "KSampler",
+                    "inputs": {
+                        "model": ["48", 0], "positive": ["6", 0], "negative": ["7", 0],
+                        "latent_image": ["40", 0], "seed": seed, "steps": steps,
+                        "cfg": cfg, "sampler_name": "uni_pc", "scheduler": "simple", "denoise": 1,
+                    },
+                },
+                "6": {"class_type": "CLIPTextEncode", "inputs": {"text": prompt, "clip": ["38", 0]}},
+                "7": {"class_type": "CLIPTextEncode", "inputs": {"text": negative, "clip": ["38", 0]}},
+                "8": {"class_type": "VAEDecode", "inputs": {"samples": ["3", 0], "vae": ["39", 0]}},
+                "37": {"class_type": "UNETLoader", "inputs": {"unet_name": "wan2.2_ti2v_5B_fp16.safetensors", "weight_dtype": "default"}},
+                "38": {"class_type": "CLIPLoader", "inputs": {"clip_name": "umt5_xxl_fp8_e4m3fn_scaled.safetensors", "type": "wan", "device": "default"}},
+                "39": {"class_type": "VAELoader", "inputs": {"vae_name": "wan2.2_vae.safetensors"}},
+                "40": {"class_type": "Wan22ImageToVideoLatent", "inputs": {"vae": ["39", 0], "width": width, "height": height, "length": length, "batch_size": 1}},
+                "47": {"class_type": "SaveWEBM", "inputs": {"images": ["8", 0], "filename_prefix": "coresome-video", "codec": "vp9", "fps": 24, "crf": 32}},
+                "48": {"class_type": "ModelSamplingSD3", "inputs": {"model": ["37", 0], "shift": 8}},
+            }
+            if workflow == "image_to_video":
+                image_name = _safe_input_name(body.get("image_name"))
+                graph["56"] = {"class_type": "LoadImage", "inputs": {"image": image_name}}
+                graph["40"]["inputs"]["start_image"] = ["56", 0]
+            return model_id, graph
+        if workflow != "text_to_video" or model_id != "wan21-t2v-1.3b":
+            raise ValueError("workflow is not available for this model")
         width, height = int(body.get("width") or 480), int(body.get("height") or 320)
         length = int(body.get("length") or 17)
         steps = max(4, min(40, int(body.get("steps") or 20)))
@@ -563,6 +987,51 @@ def _comfy_workflow(body: dict[str, Any]) -> tuple[str, dict[str, Any]]:
             "48": {"class_type": "ModelSamplingSD3", "inputs": {"model": ["37", 0], "shift": 8}},
         }
 
+    if model_id == "flux2-klein-4b":
+        _ensure_comfy_shared_links(model_id, _comfy_shared_files(model_id))
+        width, height = int(body.get("width") or 1024), int(body.get("height") or 1024)
+        steps = max(1, min(20, int(body.get("steps") or 4)))
+        if (
+            width % 64
+            or height % 64
+            or not (512 <= width <= 1536 and 512 <= height <= 1536)
+        ):
+            raise ValueError("FLUX.2 dimensions must be 64-pixel multiples within 512–1536")
+        graph: dict[str, Any] = {
+            "9": {"class_type": "SaveImage", "inputs": {"images": ["65", 0], "filename_prefix": "coresome-image"}},
+            "61": {"class_type": "KSamplerSelect", "inputs": {"sampler_name": "euler"}},
+            "63": {"class_type": "CFGGuider", "inputs": {"model": ["70", 0], "positive": ["74", 0], "negative": ["76", 0], "cfg": 1.0}},
+            "64": {"class_type": "SamplerCustomAdvanced", "inputs": {"noise": ["73", 0], "guider": ["63", 0], "sampler": ["61", 0], "sigmas": ["62", 0], "latent_image": ["66", 0]}},
+            "65": {"class_type": "VAEDecode", "inputs": {"samples": ["64", 0], "vae": ["72", 0]}},
+            "66": {"class_type": "EmptyFlux2LatentImage", "inputs": {"width": width, "height": height, "batch_size": 1}},
+            "70": {"class_type": "UNETLoader", "inputs": {"unet_name": "flux-2-klein-4b-fp8.safetensors", "weight_dtype": "default"}},
+            "71": {"class_type": "CLIPLoader", "inputs": {"clip_name": "qwen_3_4b.safetensors", "type": "flux2", "device": "default"}},
+            "72": {"class_type": "VAELoader", "inputs": {"vae_name": "flux2-vae.safetensors"}},
+            "73": {"class_type": "RandomNoise", "inputs": {"noise_seed": seed}},
+            "74": {"class_type": "CLIPTextEncode", "inputs": {"text": prompt, "clip": ["71", 0]}},
+            "76": {"class_type": "ConditioningZeroOut", "inputs": {"conditioning": ["74", 0]}},
+            "62": {"class_type": "Flux2Scheduler", "inputs": {"steps": steps, "width": width, "height": height}},
+        }
+        if workflow == "image_to_image":
+            image_name = _safe_input_name(body.get("image_name"))
+            graph["62"]["inputs"]["width"] = ["99", 0]
+            graph["62"]["inputs"]["height"] = ["99", 1]
+            graph["66"]["inputs"]["width"] = ["99", 0]
+            graph["66"]["inputs"]["height"] = ["99", 1]
+            graph.update(
+                {
+                    "80": {"class_type": "LoadImage", "inputs": {"image": image_name}},
+                    "81": {"class_type": "ImageScale", "inputs": {"image": ["80", 0], "upscale_method": "lanczos", "width": width, "height": height, "crop": "center"}},
+                    "99": {"class_type": "GetImageSize", "inputs": {"image": ["81", 0]}},
+                    "122": {"class_type": "VAEEncode", "inputs": {"pixels": ["81", 0], "vae": ["72", 0]}},
+                    "123": {"class_type": "ReferenceLatent", "inputs": {"conditioning": ["74", 0], "latent": ["122", 0]}},
+                    "121": {"class_type": "ReferenceLatent", "inputs": {"conditioning": ["76", 0], "latent": ["122", 0]}},
+                }
+            )
+            graph["63"]["inputs"]["positive"] = ["123", 0]
+            graph["63"]["inputs"]["negative"] = ["121", 0]
+        return model_id, graph
+
     if workflow == "upscale":
         image_name = _safe_input_name(body.get("image_name"))
         scale_by = max(1.25, min(4.0, float(body.get("scale_by") or 2.0)))
@@ -572,6 +1041,8 @@ def _comfy_workflow(body: dict[str, Any]) -> tuple[str, dict[str, Any]]:
             "9": {"class_type": "SaveImage", "inputs": {"images": ["11", 0], "filename_prefix": "coresome-upscale"}},
         }
 
+    if model_id not in {"sd15", "sdxl-base-1.0"}:
+        raise ValueError("workflow is not available for this model")
     sdxl = model_id == "sdxl-base-1.0"
     checkpoint_name = _ensure_comfy_checkpoint_visible(model_id)
     default_size = 1024 if sdxl else 512
@@ -742,6 +1213,26 @@ def _submit_comfy(job_kind: str, body: dict[str, Any]) -> dict[str, Any]:
 
 def _meta() -> dict[str, Any]:
     usage = shutil.disk_usage(WORKSPACE)
+    if _kind() == "audio":
+        models = [
+            {
+                "id": model_id,
+                **{key: value for key, value in manifest.items() if key != "files"},
+                **_audio_model_state(),
+            }
+            for model_id, manifest in AUDIO_MODELS.items()
+        ]
+        return {
+            "kind": "audio",
+            "name": "Audio Studio",
+            "profile": "transcription",
+            "selected_model_id": "faster-whisper-large-v3",
+            "upstream_healthy": _healthy(),
+            "models": models,
+            "workflows": ["transcribe"],
+            "languages": ["auto", "ro", "en", "fr", "de", "es", "it", "pt", "nl", "pl", "uk", "ru"],
+            "storage": {"total_bytes": usage.total, "used_bytes": usage.used, "free_bytes": usage.free},
+        }
     if _kind() == "comfyui":
         models = []
         allowed_models = _comfy_model_ids()
@@ -857,6 +1348,8 @@ class Handler(BaseHTTPRequestHandler):
             if parsed.path == "/api/models/download":
                 body = self._json_body()
                 model_id = str(body.get("model_id") or "")
+                if _kind() == "audio":
+                    raise ValueError("shared transcription models are prepared by the host cache")
                 if _kind() == "comfyui":
                     if not _comfy_model_allowed(model_id):
                         raise ValueError("model is not approved")
@@ -887,8 +1380,15 @@ class Handler(BaseHTTPRequestHandler):
                 (input_dir / name).write_bytes(raw)
                 self._json(201, {"name": name, "bytes": len(raw)})
                 return
+            if parsed.path == "/api/transcribe":
+                if _kind() != "audio":
+                    raise ValueError("audio transcription is unavailable in this application")
+                self._json(202, _submit_audio(self._json_body()))
+                return
             if parsed.path == "/api/generate":
                 body = self._json_body()
+                if _kind() == "audio":
+                    raise ValueError("use the transcription endpoint for audio")
                 if _kind() == "comfyui":
                     job_kind = str(body.get("workflow") or "text_to_image")
                     self._json(202, _submit_comfy(job_kind, body))
@@ -981,7 +1481,7 @@ class Server(ThreadingHTTPServer):
 
 def main() -> int:
     kind = _kind()
-    if kind not in {"comfyui", "ollama"}:
+    if kind not in {"comfyui", "ollama", "audio"}:
         raise SystemExit("unsupported CORESOME_APPLICATION_KIND")
     server = Server(("127.0.0.1", APP_PORT), Handler)
     server.serve_forever(poll_interval=0.5)

@@ -53,6 +53,7 @@ mkdir -p /workspace/ComfyUI/models/checkpoints /workspace/ComfyUI/models/diffusi
 mkdir -p /workspace/ComfyUI/models/text_encoders /workspace/ComfyUI/models/vae
 mkdir -p /workspace/ComfyUI/input /workspace/ComfyUI/output /workspace/ComfyUI/temp /workspace/ComfyUI/user
 mkdir -p /workspace/ollama/models /workspace/ollama/home
+mkdir -p /workspace/audio/input /workspace/audio/output
 chmod 0755 /run/sshd
 exec /usr/bin/python3 -I /run/coresome/runtime_supervisor.py
 """
@@ -153,6 +154,7 @@ APPLICATION_TEMPLATE_KINDS = {
     "comfyui-image": "comfyui",
     "comfyui-video": "comfyui",
     "ollama": "ollama",
+    "audio-transcribe": "audio",
 }
 APPLICATION_TEMPLATE_PROFILES = {
     "comfyui-image": "image",

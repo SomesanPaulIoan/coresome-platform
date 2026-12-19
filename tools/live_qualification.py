@@ -1796,6 +1796,8 @@ def qualify_case(
     model_id: str | None = None,
     model_cache_ids: list[str] | None = None,
     template_version: str = "phase2b2",
+    custom_script: str | None = None,
+    workload_timeout_s: float | None = None,
 ) -> dict:
     overview = request_ok(bridge, "GET", "/api/v1/overview")[1]
     host = next(item for item in overview["hosts"] if item["host_id"] == rig)
@@ -1969,7 +1971,9 @@ def qualify_case(
         workload = remote_script(
             private_key,
             deployment,
-            workload_script(
+            custom_script
+            if custom_script is not None
+            else workload_script(
                 suite,
                 gpu_count,
                 expected_models=[
@@ -1980,9 +1984,14 @@ def qualify_case(
             ),
             known_hosts,
             timeout=(
-                1800
-                if suite in {"pytorch-qwen", "vllm", "vllm-cache", "comfyui-sdxl"}
-                else 600
+                workload_timeout_s
+                or (
+                    1800
+                    if custom_script is not None
+                    or suite
+                    in {"pytorch-qwen", "vllm", "vllm-cache", "comfyui-sdxl"}
+                    else 600
+                )
             ),
         )
         result = {

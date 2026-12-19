@@ -231,7 +231,7 @@ export type ApplicationCatalogEntry = {
   description: string;
   action_label: string;
   browser_mode: "terminal" | "jupyter" | "guided" | "none";
-  application_kind: "comfyui" | "ollama" | null;
+  application_kind: "comfyui" | "ollama" | "audio" | null;
   models: Array<{
     id: string;
     name: string;
@@ -258,6 +258,9 @@ export type ApplicationCatalogResponse = {
 
 export type ModelConfiguration = {
   id: string;
+  configuration_id?: string;
+  template_id?: string;
+  template_name?: string;
   offer_id: string;
   gpu_model: string;
   gpu_count: number;
@@ -266,6 +269,14 @@ export type ModelConfiguration = {
   vram_per_gpu_gb: number;
   aggregate_vram_gb: number;
   available_count: number;
+  available?: boolean;
+  parallelism?: string;
+  parallel_size?: number;
+  precision?: string;
+  runtime_version?: string;
+  context_length?: number | null;
+  model_max_context?: number | null;
+  cache_ids?: string[];
   included_vcpus: number;
   included_memory_gib: number;
   included_storage_gib: number;
@@ -521,9 +532,9 @@ export type WorkspaceAccess = {
     jupyter: boolean;
     application?: boolean;
   };
-  application_kind?: "comfyui" | "ollama" | null;
+  application_kind?: "comfyui" | "ollama" | "audio" | null;
   application?: {
-    kind: "comfyui" | "ollama";
+    kind: "comfyui" | "ollama" | "audio";
     template_id: string;
     name: string;
     summary: string;

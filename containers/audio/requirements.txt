@@ -1,0 +1,8 @@
+# Pinned additions for local multilingual transcription. The base PyTorch
+# image already supplies numpy, PyYAML, tqdm, huggingface-hub, tokenizers,
+# protobuf, packaging, FFmpeg-compatible av support and CUDA 12.8.
+flatbuffers==26.12.11
+av==19.1.0
+ctranslate2==4.9.4
+onnxruntime==1.32.0
+faster-whisper==1.2.1
