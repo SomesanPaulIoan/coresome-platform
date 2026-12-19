@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { api } from "./api";
 import { AdminPage } from "./AdminPage";
+import { AppShell } from "./AppShell";
 import { AuthPage } from "./AuthPages";
 import {
   LoadingBlock,
@@ -24,6 +25,7 @@ import {
   TermsPage
 } from "./MarketingPages";
 import { RouterProvider, useRouter } from "./router";
+import { SupportTicketPage } from "./SupportPages";
 
 import type { SessionResponse, User } from "./types";
 
@@ -78,6 +80,9 @@ function AppFrame() {
     pathname.startsWith("/dashboard/") ||
     pathname === "/deploy" ||
     pathname === "/admin";
+  const shellRoute =
+    protectedRoute ||
+    (Boolean(user) && (pathname === "/gpus" || pathname === "/docs"));
 
   useEffect(() => {
     if (!loading && protectedRoute && !user) {
@@ -129,6 +134,8 @@ function AppFrame() {
   } else if (pathname === "/terms") {
     page = <TermsPage />;
   } else if (pathname === "/dashboard") {
+    page = <DashboardPage user={user!} section="overview" />;
+  } else if (pathname === "/dashboard/instances") {
     page = <DashboardPage user={user!} section="instances" />;
   } else if (pathname === "/dashboard/billing") {
     page = <DashboardPage user={user!} section="billing" />;
@@ -136,6 +143,14 @@ function AppFrame() {
     page = <DashboardPage user={user!} section="ssh-keys" />;
   } else if (pathname === "/dashboard/security") {
     page = <DashboardPage user={user!} section="security" />;
+  } else if (pathname === "/dashboard/support") {
+    page = <DashboardPage user={user!} section="support" />;
+  } else if (pathname.startsWith("/dashboard/support/")) {
+    page = (
+      <SupportTicketPage
+        ticketId={decodeURIComponent(pathname.split("/")[3] ?? "")}
+      />
+    );
   } else if (pathname.startsWith("/dashboard/instances/")) {
     page = (
       <InstancePage
@@ -152,14 +167,24 @@ function AppFrame() {
 
   const showMarketingFooter =
     !authRoute &&
-    !protectedRoute &&
+    !shellRoute &&
     pathname !== "/";
+  const useAppShell = shellRoute && !loading && Boolean(user);
 
   return (
     <>
       <a className="skip-link" href="#main-content">Skip to main content</a>
-      {!authRoute && <SiteHeader authenticated={Boolean(user)} />}
-      <div id="main-content">{page}</div>
+      {!authRoute && !shellRoute && <SiteHeader authenticated={Boolean(user)} />}
+      {useAppShell ? (
+        <AppShell
+          user={user!}
+          adminVariant={pathname === "/admin" && user!.role === "admin"}
+        >
+          {page}
+        </AppShell>
+      ) : (
+        <div id="main-content">{page}</div>
+      )}
       {showMarketingFooter && <SiteFooter />}
       {pathname === "/" && !authRoute && <SiteFooter />}
     </>

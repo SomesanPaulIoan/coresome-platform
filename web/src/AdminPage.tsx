@@ -8,6 +8,7 @@ import {
   Cpu,
   DatabaseBackup,
   KeyRound,
+  LifeBuoy,
   Play,
   Plus,
   RefreshCw,
@@ -32,6 +33,8 @@ import {
   Tabs
 } from "./components";
 import { useApi } from "./hooks";
+import { useRouter } from "./router";
+import { AdminSupportPanel } from "./SupportPages";
 import type { AdminOverview, User } from "./types";
 
 type AdminTab =
@@ -40,12 +43,16 @@ type AdminTab =
   | "instances"
   | "pricing"
   | "templates"
-  | "events";
+  | "events"
+  | "support";
 
 export function AdminPage({ user }: { user: User }) {
+  const { query } = useRouter();
   const overview = useApi<AdminOverview>(user.role === "admin" ? "/api/v1/admin/overview" : null);
   const [search, setSearch] = useState("");
-  const [tab, setTab] = useState<AdminTab>("fleet");
+  const [tab, setTab] = useState<AdminTab>(() =>
+    query.get("tab") === "support" ? "support" : "fleet"
+  );
   const [error, setError] = useState("");
   const [inviteOpen, setInviteOpen] = useState(false);
   const [inviteEmail, setInviteEmail] = useState("");
@@ -240,7 +247,8 @@ export function AdminPage({ user }: { user: User }) {
             { id: "instances", label: "Instances", count: data.instances.length },
             { id: "pricing", label: "Pricing" },
             { id: "templates", label: "Templates" },
-            { id: "events", label: "Events" }
+            { id: "events", label: "Events" },
+            { id: "support", label: "Support", count: data.support.unread_tickets }
           ]}
           active={tab}
           onChange={(id) => {setTab(id as AdminTab);setSearch("")}}
@@ -602,6 +610,7 @@ export function AdminPage({ user }: { user: User }) {
             </Card>
           </div>
         )}
+        {tab === "support" && <AdminSupportPanel adminId={user.id} />}
       </div>
       <Modal
         open={inviteOpen}

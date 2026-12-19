@@ -2,11 +2,18 @@ import { useState } from "react";
 import {
   ArrowRight,
   BookOpen,
+  CheckCircle2,
   CircuitBoard,
+  Cpu,
+  FolderOpen,
   Gauge,
+  HardDrive,
+  LifeBuoy,
   LockKeyhole,
   RefreshCw,
+  Server,
   ShieldCheck,
+  SquareTerminal,
 } from "lucide-react";
 import {
   Badge,
@@ -33,14 +40,38 @@ const modelName = (name: string) => name.replace("NVIDIA GeForce ", "");
 const offerUrl = (offer: Offer, count = 1) =>
   `/deploy?offer=${encodeURIComponent(offer.id)}&count=${count}`;
 
+const HOME_FAQS = [
+  [
+    "Is Coresome publicly available?",
+    "Anyone can browse live inventory and documentation. Compute requires an invitation, verified email, and administrator approval.",
+  ],
+  [
+    "What is included in the GPU price?",
+    "Each rented GPU includes 8 vCPU, system RAM equal to its nominal VRAM, and 20 GiB of encrypted local SSD. Additional SSD is priced separately.",
+  ],
+  [
+    "Can separate GPUs share one memory pool?",
+    "No. Aggregate VRAM is physically distributed across the rented GPUs. Software must support multi-GPU execution, and host topology and template qualifications still apply.",
+  ],
+  [
+    "What happens when I stop an instance?",
+    "Stop preserves the container, encrypted workspace, and reservations. Applicable GPU and storage charges continue until termination, when resources are released and local data is destroyed.",
+  ],
+  [
+    "How do I connect without an SSH key?",
+    "Approved customers can use Web Terminal, File Manager, and supported JupyterLab sessions directly from the browser. A personal public SSH key is optional.",
+  ],
+];
+
 function Capacity({ offer }: { offer: Offer }) {
-  if (offer.deployable && offer.availability === "AVAILABLE")
+  if (offer.deployable && offer.availability === "AVAILABLE") {
     return (
-      <span className="available">
+      <span className="available" title={offer.availability_reasons?.join(" ")}>
         <i />
         {offer.available_count} available
       </span>
     );
+  }
   if (offer.availability === "OFFLINE") return <>Temporarily offline</>;
   return (
     <>
@@ -54,17 +85,16 @@ function Capacity({ offer }: { offer: Offer }) {
 
 export function LandingPage() {
   const inventory = useApi<OffersResponse>("/api/v1/public/offers");
+  const templates = useApi<TemplateCatalogResponse>("/api/v1/public/templates");
+  const platform = useApi<PlatformStatus>("/api/v1/public/status");
   const offers = inventory.data?.offers ?? [];
   const rates = offers
     .filter((o) => o.deployable)
     .map((o) => o.price.gpu_hour_usd);
-  const [selected, select] = useState("");
-  const offer =
-    offers.find((o) => o.id === selected) ?? offers.find((o) => o.deployable);
-  const catalog = useOfferTemplates(offer?.id, 1);
-  const [environment, choose] = useState("");
-  const templates = catalog.data?.templates.filter((t) => t.compatible) ?? [];
-  const template = templates.find((t) => t.id === environment) ?? templates[0];
+  const environments =
+    templates.data?.templates.filter(
+      (template) => template.qualification === "internal-qualified",
+    ) ?? [];
   return (
     <main>
       <section className="container introduction">
@@ -145,85 +175,176 @@ export function LandingPage() {
           ))}
         </div>
       </section>
-      {offer && (
-        <section className="container walkthrough">
+      <section className="home-section how-section">
+        <div className="container">
+          <div className="home-section-head">
+            <p className="eyebrow">How Coresome works</p>
+            <h2>From same-host capacity to a working GPU environment.</h2>
+            <p>
+              Every reservation is validated against the physical host, GPU
+              UUIDs, template qualification, and included resources before the
+              scheduler accepts it.
+            </p>
+          </div>
+          <ol className="how-steps">
+            <li>
+              <span>01</span>
+              <div><strong>Choose GPUs on one host</strong><p>Select a live model and quantity that the scheduler can place together. Separate hosts are never combined into one allocation.</p></div>
+            </li>
+            <li>
+              <span>02</span>
+              <div><strong>Select a qualified environment</strong><p>Only images validated for that exact host, GPU family, count, driver, and topology remain selectable.</p></div>
+            </li>
+            <li>
+              <span>03</span>
+              <div><strong>Review the included package</strong><p>Each rented GPU includes 8 vCPU, RAM equal to its nominal VRAM, and 20 GiB local encrypted SSD. The quote shows any extra storage.</p></div>
+            </li>
+            <li>
+              <span>04</span>
+              <div><strong>Connect in the browser</strong><p>After the instance reaches READY, open a terminal, manage files, or use a supported JupyterLab or vLLM environment from the console.</p></div>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <section className="home-section environments-section">
+        <div className="container">
+          <div className="home-section-head split">
+            <div>
+              <p className="eyebrow">Supported AI environments</p>
+              <h2>Preconfigured, versioned, and qualified.</h2>
+            </div>
+            <p>
+              The catalog reads the same qualification records used by the
+              deployment wizard. Custom images remain disabled.
+            </p>
+          </div>
+          {templates.loading && <LoadingBlock label="Loading environments" />}
+          {templates.error && <ErrorState message={templates.error.message} retry={templates.reload} />}
+          {environments.length > 0 && (
+            <div className="environment-grid">
+              {environments.map((environment) => (
+                <article key={environment.id} className="environment-item">
+                  <div className="environment-meta">
+                    <Badge tone="blue">{environment.cuda_version ? `CUDA ${environment.cuda_version}` : "Browser tools"}</Badge>
+                    <span>v{environment.template_version}</span>
+                  </div>
+                  <h3>{environment.name}</h3>
+                  <p>{environment.description}</p>
+                  <div className="environment-capabilities">
+                    {environment.capabilities.slice(0, 5).map((capability) => (
+                      <span key={capability}>{capability.replaceAll("-", " ")}</span>
+                    ))}
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
+          <p className="rate">
+            Internal-qualified environments are available to approved accounts.
+            Compatibility depends on the selected host and GPU count.
+          </p>
+        </div>
+      </section>
+
+      <section className="home-section workspace-showcase">
+        <div className="container workspace-showcase-grid">
           <div>
             <p className="eyebrow">Browser workspace</p>
-            <h2>From GPU to notebook</h2>
+            <h2>Work where the GPU runs.</h2>
             <p>
-              Preview a single GPU setup. For multi-GPU jobs, choose a
-              compatible group on one host in the marketplace.
+              Open a secure shell, manage the encrypted workspace, inspect live
+              monitoring, and use JupyterLab when the selected environment
+              supports it. No personal SSH key is required for browser access.
             </p>
+            <ul className="workspace-feature-list">
+              <li><SquareTerminal size={18} /><span><strong>Web Terminal</strong><small>Real PTY sessions with resize, tabs, and copy controls.</small></span></li>
+              <li><FolderOpen size={18} /><span><strong>File Manager</strong><small>Upload, download, rename, and resume transfers inside the workspace quota.</small></span></li>
+              <li><ShieldCheck size={18} /><span><strong>Encrypted local SSD</strong><small>Files survive stop/start and are destroyed on permanent termination.</small></span></li>
+            </ul>
+            <LinkButton to="/docs" variant="secondary">
+              Read workspace documentation <ArrowRight size={15} />
+            </LinkButton>
+          </div>
+          <figure className="workspace-proof">
+            <img
+              src="/workspace-file-manager.webp"
+              alt="Coresome File Manager showing folders and a completed upload in an encrypted workspace."
+              width="1440"
+              height="960"
+              loading="lazy"
+            />
+            <figcaption>
+              Actual Coresome File Manager connected to a live test workspace.
+              Customer files are never staged on the control-plane VPS.
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section className="home-section infrastructure-section">
+        <div className="container">
+          <div className="home-section-head split">
+            <div>
+              <p className="eyebrow">Infrastructure overview</p>
+              <h2>Physical GPUs, measured control.</h2>
+            </div>
             <p>
-              Files on encrypted local SSD survive restarts. Terminating the
-              instance deletes them.
+              Infrastructure is operated in Europe · Romania. Availability is
+              read from live host agents and the authoritative scheduler.
             </p>
           </div>
-          <div className="preview">
-            <label>
-              01　Select a GPU
-              <select
-                value={offer.id}
-                onChange={(e) => {
-                  select(e.target.value);
-                  choose("");
-                }}
-              >
-                {offers
-                  .filter((o) => o.deployable)
-                  .map((o) => (
-                    <option key={o.id} value={o.id}>
-                      {modelName(o.model)} · {o.location}
-                    </option>
-                  ))}
-              </select>
-            </label>
-            {catalog.loading && <LoadingBlock />}
-            {catalog.error && (
-              <ErrorState
-                message={catalog.error.message}
-                retry={catalog.reload}
-              />
-            )}
-            {template && (
-              <>
-                <label>
-                  02　Choose an environment
-                  <select
-                    value={template.id}
-                    onChange={(e) => choose(e.target.value)}
-                  >
-                    {templates.map((t) => (
-                      <option key={t.id} value={t.id}>
-                        {t.name}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <div>
-                  03　After deployment
-                  <p>
-                    Web Terminal · File Manager
-                    {template.name.includes("Jupyter") && " · JupyterLab"}
-                  </p>
-                </div>
-                <LinkButton
-                  to={
-                    offerUrl(offer) +
-                    "&template=" +
-                    encodeURIComponent(template.id)
-                  }
-                >
-                  Review setup <ArrowRight size={16} />
-                </LinkButton>
-              </>
-            )}
-            {catalog.data && !template && (
-              <p>No compatible environment for this selection.</p>
-            )}
+          {platform.loading && <LoadingBlock label="Reading infrastructure status" />}
+          {platform.error && <ErrorState message={platform.error.message} retry={platform.reload} />}
+          {platform.data && (
+            <>
+              <div className="infra-metrics">
+                <div><Server size={18} /><strong>{platform.data.fleet.hosts_online} / {platform.data.fleet.hosts_total}</strong><span>GPU rigs online</span></div>
+                <div><CircuitBoard size={18} /><strong>{platform.data.fleet.gpus_installed}</strong><span>NVIDIA GPUs installed</span></div>
+                <div><Gauge size={18} /><strong>{platform.data.fleet.currently_available_gpus}</strong><span>advertised available now</span></div>
+                <div><HardDrive size={18} /><strong>{formatBytes(platform.data.fleet.physical_storage_available_bytes)}</strong><span>free local SSD capacity</span></div>
+              </div>
+              <div className="infra-notes">
+                <span><CheckCircle2 size={15} /> {platform.data.fleet.hardware_qualified_gpus} hardware-qualified GPUs</span>
+                <span><CheckCircle2 size={15} /> One independent miner per unallocated GPU</span>
+                <span><CheckCircle2 size={15} /> Atomic GPU, CPU, RAM, storage, and port reservations</span>
+              </div>
+              <p className="infra-checked">Checked {platform.data.checked_at} · Invitation-only compute · Simulated pricing</p>
+            </>
+          )}
+        </div>
+      </section>
+
+      <section className="home-section home-faq-section">
+        <div className="container home-faq-layout">
+          <div>
+            <p className="eyebrow">FAQ</p>
+            <h2>Clear answers before you deploy.</h2>
+            <p>More detail is available in the <Link to="/faq" className="inline-link">full FAQ</Link> and <Link to="/docs" className="inline-link">documentation</Link>.</p>
           </div>
-        </section>
-      )}
+          <div className="faq-list">
+            {HOME_FAQS.map(([question, answer]) => (
+              <details key={question}>
+                <summary>{question}<span>+</span></summary>
+                <p>{answer}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="home-final-cta">
+        <div className="container home-final-cta-inner">
+          <div>
+            <p className="eyebrow">GPU compute. On demand.</p>
+            <h2>Explore the live fleet or continue to your console.</h2>
+          </div>
+          <div className="intro-actions">
+            <LinkButton to="/gpus">Compare GPUs <ArrowRight size={16} /></LinkButton>
+            <LinkButton to="/login" variant="secondary">Sign in</LinkButton>
+          </div>
+        </div>
+      </section>
     </main>
   );
 }
@@ -260,6 +381,16 @@ function MarketplaceRow({
   )
     return null;
   const pkg = o.standard_package;
+  const selectedTemplate = filter
+    ? compatible.find((template) => template.id === filter)
+    : undefined;
+  const maxCompatible = filter
+    ? selectedTemplate?.max_compatible_gpu_count
+    : Math.max(
+        0,
+        ...compatible.map((template) => template.max_compatible_gpu_count ?? 0),
+      );
+  const capacityReasons = o.availability_reasons ?? [];
   return (
     <article className="offer-line">
       <div>
@@ -271,7 +402,26 @@ function MarketplaceRow({
       </div>
       <div>
         <Capacity offer={o} />
-        <small>Max {o.max_gpu_count} on host</small>
+        <small>
+          Up to {o.max_gpu_count} on host
+          {filter && maxCompatible
+            ? ` · ${selectedTemplate?.name ?? "environment"} up to ${maxCompatible}`
+            : maxCompatible
+              ? ` · compatible up to ${maxCompatible}`
+              : ""}
+        </small>
+        {(o.capacity_shortfall ?? 0) > 0 && (
+          <small className="offer-limit" title={capacityReasons.join(" ")}>
+            {o.capacity_shortfall} qualified not advertised ·{" "}
+            {pkg.vcpus_per_gpu} vCPU / {pkg.ram_gib_per_gpu} GiB RAM package
+            limit
+          </small>
+        )}
+        {(o.availability_details?.internal_only ?? 0) > 0 && (
+          <small className="offer-limit">
+            {o.availability_details?.internal_only} internal-only excluded
+          </small>
+        )}
       </div>
       <div>
         {pkg.vcpus_per_gpu} vCPU · {pkg.ram_gib_per_gpu} GiB RAM
@@ -337,13 +487,18 @@ export function GpuMarketplacePage() {
       (!params.vram || o.vram_per_gpu_gb >= Number(params.vram)) &&
       (!params.availability || o.availability === params.availability),
   );
+  const totalAvailable = filtered.reduce(
+    (total, offer) => total + offer.available_count,
+    0,
+  );
+  const storageRate = rows[0]?.price.additional_storage_rates;
   return (
     <main className="page">
       <div className="container">
         <PageHeader
           eyebrow="Compute"
           title="GPU marketplace"
-          description="Choose GPUs on one host. Rates are simulated. Deployment requires an invitation and approval."
+          description="Compare live same-host capacity, included packages, compatible environments, and simulated GPU-hour rates."
           actions={
             <Button
               variant="secondary"
@@ -354,6 +509,17 @@ export function GpuMarketplacePage() {
             </Button>
           }
         />
+        <Notice tone="info" title="Standard package included in every GPU rate">
+          Each rented GPU includes 8 vCPU, system RAM equal to its nominal VRAM,
+          and 20 GiB local encrypted SSD. Combine GPUs only on one qualified
+          host; aggregate VRAM remains physically distributed.
+          {storageRate && (
+            <>
+              {" "}Extra SSD is {formatUsd(storageRate.per_gib_month_usd, 4)} per
+              GiB-month ({formatUsd(storageRate.per_gib_hour_usd, 8)}/GiB-hour).
+            </>
+          )}
+        </Notice>
         <button
           type="button"
           aria-expanded={expanded}
@@ -457,7 +623,17 @@ export function GpuMarketplacePage() {
           <ErrorState message={catalog.error.message} retry={catalog.reload} />
         )}
         {offers.data && (
-          <div className="offer-list">
+          <>
+            <div className="marketplace-summary" role="status">
+              <span>
+                <strong>{filtered.length}</strong> matching offer
+                {filtered.length === 1 ? "" : "s"} ·{" "}
+                <strong>{totalAvailable}</strong> available GPU
+                {totalAvailable === 1 ? "" : "s"}
+              </span>
+              <small>Checked {offers.data.generated_at}</small>
+            </div>
+            <div className="offer-list">
             <div className="offer-line columns">
               <span>GPU / site</span>
               <span>Memory</span>
@@ -477,11 +653,14 @@ export function GpuMarketplacePage() {
             <p className="no-match" role="status">
               No offers match. Try fewer GPUs or reset your filters.
             </p>
-          </div>
+            </div>
+          </>
         )}
         <p className="rate">
-          Host capacity varies by environment. Each GPU has separate VRAM.
-          Availability is checked again at deployment.
+          Availability reflects qualification, active reservations, and the
+          host capacity needed to guarantee every standard package. Each GPU
+          has separate VRAM and compatible multi-GPU software is required. The
+          scheduler validates inventory again at deployment.
         </p>
       </div>
     </main>
@@ -497,6 +676,10 @@ export function PricingPage() {
       pricing_version: number;
       gpu_hour_usd: number;
       additional_storage_gib_month_usd: number;
+      additional_storage_rates: {
+        per_gib_month_usd: number;
+        per_gib_hour_usd: number;
+      };
       standard_package: {
         vcpus_per_gpu: number;
         ram_ratio_to_nominal_vram: number;
@@ -554,14 +737,26 @@ export function PricingPage() {
                   use a 720-hour month.
                 </p>
               </div>
-              <strong>
-                {formatUsd(
-                  pricing.data.standard_package_policy
-                    .additional_storage_gib_month_usd,
-                  4,
-                )}{" "}
-                / GiB-month
-              </strong>
+              <div className="pricing-storage-rate">
+                <strong>
+                  {formatUsd(
+                    pricing.data.standard_package_policy
+                      .additional_storage_gib_month_usd,
+                    4,
+                  )}{" "}
+                  / GiB-month
+                </strong>
+                {pricing.data.models[0]?.additional_storage_rates && (
+                  <small>
+                    {formatUsd(
+                      pricing.data.models[0].additional_storage_rates
+                        .per_gib_hour_usd,
+                      8,
+                    )}{" "}
+                    / GiB-hour · prorated over 720 hours
+                  </small>
+                )}
+              </div>
             </Card>
           </>
         )}
@@ -811,26 +1006,52 @@ export function ContactPage() {
       <div className="container narrow">
         <PageHeader
           eyebrow="Support"
-          title="Talk to the people building it."
-          description="Account approval and support details are issued privately with each approved account."
+          title="Get help with your account or compute."
+          description="Authenticated customers use the support ticket system in the Coresome console. Prospective customers need an invitation before registration."
         />
-        <Card className="support-card">
-          <ShieldCheck size={28} />
-          <h2>Approved-customer support</h2>
-          <p>
-            There is no public sales phone line. Approved customers receive
-            their support contact and incident escalation path with account
-            approval.
-          </p>
-          <p>
-            For urgent infrastructure incidents, include the instance ID,
-            approximate UTC time, lifecycle action, and visible error message.
-            Never send passwords, private SSH keys, or customer data.
-          </p>
-          <LinkButton to="/dashboard" variant="secondary">
-            Open dashboard
-          </LinkButton>
-        </Card>
+        <div className="public-support-grid">
+          <Card className="support-card">
+            <LifeBuoy size={26} />
+            <h2>Existing customers</h2>
+            <p>
+              Sign in, open <strong>Support</strong> in the workspace, and
+              create a ticket. You can associate an instance you own, keep a
+              conversation history, and see unread replies in the console
+              notification bell.
+            </p>
+            <p>
+              Include the instance name or ID, approximate UTC time, the
+              lifecycle action, and the visible error. Never include passwords,
+              access tokens, private SSH keys, or unrelated customer data.
+            </p>
+            <LinkButton to="/login">
+              Sign in to support <ArrowRight size={15} />
+            </LinkButton>
+          </Card>
+          <Card className="support-card">
+            <ShieldCheck size={26} />
+            <h2>Prospective customers</h2>
+            <p>
+              Coresome compute and customer accounts remain invitation-only.
+              Registration requires an invitation issued by an existing
+              Coresome account operator, followed by email verification and
+              explicit account approval.
+            </p>
+            <p>
+              No public sales phone number or email inbox is published here
+              until one is configured and staffed. Do not send credentials or
+              private keys through any unverified channel.
+            </p>
+            <LinkButton to="/register" variant="secondary">
+              Use an invitation
+            </LinkButton>
+          </Card>
+        </div>
+        <Notice tone="info" title="No public SSH or administrative support channel">
+          Host SSH, the control plane, and administrative APIs remain private.
+          Customer tickets are authenticated by account and can only be read by
+          the owning customer or an authorized Coresome administrator.
+        </Notice>
       </div>
     </main>
   );

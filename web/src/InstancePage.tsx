@@ -53,14 +53,16 @@ import { Link, useRouter } from "./router";
 import type { Deployment, MetricsResponse } from "./types";
 
 export function InstancePage({ deploymentId }: { deploymentId: string }) {
-  const { navigate } = useRouter();
+  const { navigate, query } = useRouter();
   const detail = useApi<Deployment>(
     `/api/v1/instances/${encodeURIComponent(deploymentId)}`
   );
   const metrics = useApi<MetricsResponse>(
     detail.data ? `/api/v1/instances/${encodeURIComponent(deploymentId)}/metrics` : null
   );
-  const [tab, setTab] = useState("overview");
+  const [tab, setTab] = useState(() =>
+    query.get("view") === "monitoring" ? "monitoring" : "overview"
+  );
   const [busyAction, setBusyAction] = useState("");
   const [actionError, setActionError] = useState("");
   const [terminateOpen, setTerminateOpen] = useState(false);
@@ -79,6 +81,19 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
     }, 15_000);
     return () => window.clearInterval(timer);
   }, [detail.data?.status]);
+
+  useEffect(() => {
+    if (query.get("view") === "monitoring") {
+      setTab("monitoring");
+    }
+    if (query.get("view") === "connection" && detail.data) {
+      window.setTimeout(() => {
+        document
+          .querySelector(".ssh-card")
+          ?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 0);
+    }
+  }, [query, detail.data]);
 
   async function action(name: "stop" | "start" | "restart") {
     setBusyAction(name);
@@ -192,7 +207,7 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
             message={detail.error?.message ?? "Instance not found."}
             retry={detail.reload}
           />
-          <LinkButton to="/dashboard" variant="secondary">
+          <LinkButton to="/dashboard/instances" variant="secondary">
             <ArrowLeft size={15} /> Back to instances
           </LinkButton>
         </div>
@@ -230,7 +245,7 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
     <main className="page instance-page">
       <div className="container">
         <div className="instance-breadcrumb">
-          <Link to="/dashboard"><ArrowLeft size={15} /> All instances</Link>
+          <Link to="/dashboard/instances"><ArrowLeft size={15} /> All instances</Link>
         </div>
         <div className="instance-topline">
           <div>

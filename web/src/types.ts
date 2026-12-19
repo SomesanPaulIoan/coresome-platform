@@ -24,6 +24,16 @@ export type Price = {
   pricing_engine_version: number;
   gpu_hour_usd: number;
   additional_storage_gib_month_usd: number;
+  additional_storage_rates?: {
+    per_gib_month_usd: number;
+    per_gib_30d_usd: number;
+    per_gib_720h_usd: number;
+    per_gib_24h_usd: number;
+    per_gib_hour_usd: number;
+    per_gib_minute_usd: number;
+    hours_per_month: number;
+    days_per_month: number;
+  };
   standard_package: {
     vcpus_per_gpu: number;
     ram_ratio_to_nominal_vram: number;
@@ -130,6 +140,17 @@ export type Offer = {
   hardware_qualified_count: number;
   standard_package_rentable_count: number;
   capacity_shortfall: number;
+  host_capacity_shortfall?: number;
+  availability_details?: {
+    host_online: boolean;
+    hardware_qualified: number;
+    standard_package_rentable: number;
+    available_now: number;
+    reserved_or_rented: number;
+    internal_only: number;
+    standard_package_capacity_shortfall: number;
+  };
+  availability_reasons?: string[];
   reserved_or_rented_count: number;
   internal_only_count: number;
   max_gpu_count: number;
@@ -232,6 +253,8 @@ export type Template = {
   commercial_supply_chain_qualified: boolean;
   signed_internal_image: boolean;
   internal_supply_chain_note: string;
+  compatible_gpu_counts?: number[];
+  max_compatible_gpu_count?: number | null;
 };
 
 export type TemplateCatalogResponse = {
@@ -297,7 +320,7 @@ export type DeploymentEvent = {
   id: number;
   kind: string;
   message: string;
-  created_at: string;
+  created_at: string | number | null;
 };
 
 export type SshConnection = {
@@ -356,8 +379,8 @@ export type Deployment = {
   image_digest_qualified?: boolean;
   qualification_id?: string | null;
   location: string;
-  created_at: string;
-  updated_at: string;
+  created_at: string | number | null;
+  updated_at: string | number | null;
   ready_at: string | null;
   terminated_at: string | null;
   estimated_cost_usd: number;
@@ -373,7 +396,7 @@ export type Deployment = {
   infrastructure_events?: Array<{
     kind: string;
     message: string;
-    created_at: string;
+    created_at: string | number | null;
   }>;
 };
 
@@ -443,6 +466,26 @@ export type BillingSummary = {
   balance_usd: number;
   available_after_open_usage_usd: number;
   open_usage_usd: number;
+  current_spending_rate_usd: number;
+  current_spending_totals: {
+    per_minute_usd: number;
+    per_hour_usd: number;
+    per_24h_usd: number;
+    per_30d_usd: number;
+  };
+  billable_reservation_count: number;
+  estimated_remaining_seconds: number | null;
+  estimated_remaining_hours: number | null;
+  additional_storage_rates: {
+    per_gib_month_usd: number;
+    per_gib_30d_usd: number;
+    per_gib_720h_usd: number;
+    per_gib_24h_usd: number;
+    per_gib_hour_usd: number;
+    per_gib_minute_usd: number;
+    hours_per_month: number;
+    days_per_month: number;
+  };
   transactions: Array<{
     id: string;
     kind: string;
@@ -480,6 +523,124 @@ export type AuditEvent = {
   outcome: string;
   detail: Record<string, unknown>;
   created_at: string | number | null;
+};
+
+export type SecurityEventsResponse = {
+  events: AuditEvent[];
+  pagination: {
+    limit: number;
+    offset: number;
+    has_more: boolean;
+  };
+  filters: {
+    outcomes: string[];
+    categories: string[];
+  };
+};
+
+export type DashboardOverview = {
+  generated_at: string;
+  summary: {
+    account_status: User["status"];
+    can_deploy: boolean;
+    running_instances: number;
+    active_instances: number;
+    reserved_gpus: number;
+    balance_usd: number;
+    open_usage_usd: number;
+    available_after_open_usage_usd: number;
+    current_spending_rate_usd: number;
+    estimated_remaining_seconds: number | null;
+    support_unread_count: number;
+  };
+  recent_instances: Deployment[];
+  recent_activity: AuditEvent[];
+  notifications: Array<{
+    tone: "info" | "warning" | "danger";
+    title: string;
+    message: string;
+    href: string;
+  }>;
+};
+
+export type SupportCategory =
+  | "technical_issue"
+  | "deployment_issue"
+  | "billing"
+  | "account_security"
+  | "general_inquiry";
+
+export type SupportStatus =
+  | "OPEN"
+  | "WAITING_FOR_SUPPORT"
+  | "WAITING_FOR_CUSTOMER"
+  | "RESOLVED"
+  | "CLOSED";
+
+export type SupportMessage = {
+  id: string;
+  author_role: "customer" | "admin" | "system";
+  author_name: string;
+  body: string;
+  created_at: string | number | null;
+};
+
+export type SupportDeploymentRef = {
+  id: string;
+  name: string;
+  status: string;
+};
+
+export type SupportTicketSummary = {
+  id: string;
+  subject: string;
+  category: SupportCategory;
+  category_label: string;
+  status: SupportStatus;
+  status_label: string;
+  created_at: string | number | null;
+  updated_at: string | number | null;
+  closed_at: string | number | null;
+  message_count: number;
+  deployment: SupportDeploymentRef | null;
+  unread: boolean;
+  customer?: {
+    id: string;
+    email: string;
+    display_name: string;
+  };
+  assigned_to?: {
+    id: string;
+    display_name: string;
+  } | null;
+};
+
+export type SupportTicketDetail = SupportTicketSummary & {
+  description: string;
+  can_reply: boolean;
+  can_close: boolean;
+  messages: SupportMessage[];
+};
+
+export type SupportTicketsResponse = {
+  tickets: SupportTicketSummary[];
+  total: number;
+  limit: number;
+  offset: number;
+  has_more: boolean;
+  categories: Record<SupportCategory, string>;
+  statuses: Record<SupportStatus, string>;
+};
+
+export type SupportNotifications = {
+  unread_count: number;
+  items: Array<{
+    id: string;
+    subject: string;
+    status: SupportStatus;
+    updated_at: string | number | null;
+    href: string;
+  }>;
 };
 
 export type AdminOverview = {
@@ -577,6 +738,11 @@ export type AdminOverview = {
     active: boolean;
   }>;
   security_events: AuditEvent[];
+  support: {
+    total_tickets: number;
+    active_tickets: number;
+    unread_tickets: number;
+  };
   launch_state: {
     public_access: boolean;
     public_launch_blocked: boolean;

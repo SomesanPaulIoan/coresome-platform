@@ -5,6 +5,7 @@ import {
   Check,
   CircuitBoard,
   Cpu,
+  Gauge,
   HardDrive,
   MemoryStick,
   Rocket,
@@ -414,6 +415,7 @@ export function DeployPage({ user }: { user: User }) {
                         className={`wizard-offer ${offerId === offer.id ? "selected" : ""}`}
                         disabled={!offer.deployable}
                         aria-pressed={offerId === offer.id}
+                        title={offer.availability_reasons?.join(" ")}
                         onClick={() => {
                           setOfferId(offer.id);
                           setTemplateId("");
@@ -608,6 +610,17 @@ export function DeployPage({ user }: { user: User }) {
                             per GPU
                           </small>
                         </div>
+                        <div>
+                          <Gauge size={18} />
+                          <span>Aggregate VRAM</span>
+                          <strong>
+                            {constraints.data.aggregate_vram_gb}
+                          </strong>
+                          <small>
+                            GB · distributed across {gpuCount} physical GPU
+                            {gpuCount === 1 ? "" : "s"}
+                          </small>
+                        </div>
                       </div>
                       <ResourceSlider
                         icon={<HardDrive size={18} />}
@@ -632,6 +645,22 @@ export function DeployPage({ user }: { user: User }) {
                           </strong>
                         </div>
                       )}
+                      {selectedOffer && <Notice tone="info" title="How local storage is charged">
+                        The included SSD is part of the GPU package. Additional
+                        SSD is billed at{" "}
+                        <strong>
+                          {formatUsd(
+                            selectedOffer.price
+                              .additional_storage_gib_month_usd,
+                            4,
+                          )}{" "}
+                          per GiB-month
+                        </strong>
+                        {" "}
+                        (prorated over 720 hours). The workspace persists across
+                        stop/start and remains chargeable while stopped; permanent
+                        termination deletes it.
+                      </Notice>}
                     </div>
                   )}
                 </Card>
@@ -687,12 +716,13 @@ export function DeployPage({ user }: { user: User }) {
                         ))}
                       </select>
                     </Field>
-                    {!keys.loading && keys.data?.ssh_keys.length === 0 && (
-                      <Notice tone="info">
-                        No personal SSH key is needed. You can still add one
-                        later in{" "}
-                        <Link to="/dashboard/ssh-keys">Account settings</Link>{" "}
-                        for a future deployment.
+                    {sshKeyId === "browser-only" && (
+                      <Notice tone="success" title="No personal SSH key required">
+                        Web Terminal, File Manager, and supported JupyterLab
+                        sessions use short-lived browser credentials tied to your
+                        account. Add a public key in{" "}
+                        <Link to="/dashboard/ssh-keys">SSH Keys</Link> only if
+                        you need a qualified conventional SSH workflow.
                       </Notice>
                     )}
                     <Field

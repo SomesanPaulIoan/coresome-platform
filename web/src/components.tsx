@@ -16,9 +16,9 @@ import {
 import { Link, useRouter } from "./router";
 import { applyTheme, preferredTheme } from "./theme";
 
-export function Logo() {
+export function Logo({ to = "/" }: { to?: string }) {
   return (
-    <Link className="logo" to="/" aria-label="Coresome.ai home">
+    <Link className="logo" to={to} aria-label="Coresome.ai home">
       <span className="brand-art" aria-hidden="true" />
     </Link>
   );
@@ -513,7 +513,7 @@ export function SiteFooter() {
         <div>
           <Logo />
           <p className="footer-tagline">
-            European GPU cloud infrastructure for serious compute.
+            GPU cloud infrastructure operated in Europe · Romania.
           </p>
           <p className="footer-status">
             <span className="status-dot" /> Public site · approved accounts
@@ -541,7 +541,7 @@ export function SiteFooter() {
       </div>
       <div className="container footer-bottom">
         <span>© {new Date().getFullYear()} Coresome.ai</span>
-        <span>European GPU cloud</span>
+        <span>Europe · Romania</span>
       </div>
     </footer>
   );
