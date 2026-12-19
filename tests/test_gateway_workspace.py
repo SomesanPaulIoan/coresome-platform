@@ -558,6 +558,56 @@ class GatewayHttpTests(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertEqual(revoked["revoked_sessions"], 1)
 
+    def test_unified_tool_frames_allow_only_configured_coresome_origins(self) -> None:
+        public_origin = "https://31.97.46.227:8443"
+        self.config["workspace_origins"] = [
+            self.config["workspace_origin"],
+            public_origin,
+        ]
+        with urllib.request.urlopen(
+            f"{self.config['workspace_origin']}/connect", timeout=5
+        ) as response:
+            connect_headers = response.headers
+        self.assertEqual(connect_headers.get("X-Frame-Options"), "SAMEORIGIN")
+        connect_csp = connect_headers.get("Content-Security-Policy") or ""
+        self.assertIn("frame-ancestors 'self' https://app.example.test", connect_csp)
+        self.assertIn(public_origin, connect_csp)
+        self.assertNotIn("evil.example", connect_csp)
+
+        payload = {
+            "authorization_id": "auth-frame",
+            "user_id": "usr-frame",
+            "session_hash": "login-frame",
+            "deployment_id": "dep-frame",
+            "infra_instance_id": "inst-frame",
+            "workspace_path_id": "e" * 32,
+            "tool": "terminal",
+            "expires_at": time.time() + 3600,
+            "grant_origin": public_origin,
+        }
+        status, grant, _headers = self._post(
+            "/internal/v1/grants", payload, token="s" * 48
+        )
+        self.assertEqual(status, 201)
+        code = grant["url"].split("#", 1)[1]
+        status, _session, headers = self._post(
+            "/session/consume",
+            {"code": code},
+            origin=public_origin,
+        )
+        self.assertEqual(status, 201)
+        cookie = (headers.get_all("Set-Cookie") or [""])[0].split(";", 1)[0]
+        request = urllib.request.Request(
+            f"{self.config['workspace_origin']}/w/dep-frame/terminal",
+            headers={"Cookie": cookie},
+        )
+        with urllib.request.urlopen(request, timeout=5) as response:
+            self.assertEqual(response.status, 200)
+            self.assertEqual(response.headers.get("X-Frame-Options"), "SAMEORIGIN")
+            csp = response.headers.get("Content-Security-Policy") or ""
+        self.assertIn("frame-ancestors 'self' https://app.example.test", csp)
+        self.assertIn(public_origin, csp)
+
     def test_grant_origin_is_scoped_to_configured_public_origins(self) -> None:
         public_origin = "https://31.97.46.227:8443"
         self.config["workspace_origins"] = [

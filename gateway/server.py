@@ -581,6 +581,37 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Connection", "close")
         self.close_connection = True
 
+    def _embedded_frame_ancestors(self) -> str:
+        """Return only the configured Coresome dashboard origins.
+
+        Terminal and File Manager use a resizable iframe in the instance page.
+        Public hosting can use the same origin, while the private deployment
+        uses distinct dashboard and workspace origins. Application and Jupyter
+        documents do not use this allowlist.
+        """
+        candidates = [self.config.get("commercial_origin")]
+        candidates.extend(self.config.get("workspace_origins") or [])
+        allowed = ["'self'"]
+        for candidate in candidates:
+            text = str(candidate or "").strip()
+            if not text:
+                continue
+            parsed = urllib.parse.urlsplit(text)
+            if (
+                parsed.scheme not in {"http", "https"}
+                or not parsed.netloc
+                or parsed.username is not None
+                or parsed.password is not None
+                or parsed.path not in {"", "/"}
+                or parsed.query
+                or parsed.fragment
+            ):
+                continue
+            origin = f"{parsed.scheme}://{parsed.netloc.lower()}"
+            if origin not in allowed:
+                allowed.append(origin)
+        return " ".join(allowed)
+
     def send_json(self, status: int, payload: object) -> None:
         body = json.dumps(
             payload, separators=(",", ":"), sort_keys=True
@@ -713,10 +744,14 @@ class Handler(BaseHTTPRequestHandler):
         *,
         cache: str,
         csp: str | None,
+        frame: str = "DENY",
     ) -> None:
         self.send_response(HTTPStatus.OK)
         self._common_headers(
-            content_type=content_type, cache=cache, csp=csp
+            content_type=content_type,
+            cache=cache,
+            csp=csp,
+            frame=frame,
         )
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
@@ -738,17 +773,29 @@ class Handler(BaseHTTPRequestHandler):
             cache = "no-store"
         else:
             cache = "public, max-age=31536000, immutable"
+        frame = "DENY"
         csp = (
             "default-src 'self'; script-src 'self'; style-src 'self' "
             "'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; "
             "connect-src 'self'; worker-src 'self' blob:; object-src 'none'; "
             "base-uri 'self'; frame-ancestors 'none'; form-action 'self'"
         )
+        if candidate.name == "index.html":
+            frame = "SAMEORIGIN"
+            csp = (
+                "default-src 'self'; script-src 'self'; style-src 'self' "
+                "'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; "
+                "connect-src 'self'; worker-src 'self' blob:; object-src 'none'; "
+                "base-uri 'self'; frame-ancestors "
+                + self._embedded_frame_ancestors()
+                + "; form-action 'self'"
+            )
         self._serve_bytes(
             candidate.read_bytes(),
             content_type,
             cache=cache,
             csp=csp,
+            frame=frame,
         )
 
     def do_HEAD(self) -> None:
@@ -855,6 +902,7 @@ class Handler(BaseHTTPRequestHandler):
         if candidate.parent != root or not candidate.is_file():
             raise ServiceClientError(404, "Gateway asset not found")
         body = candidate.read_bytes()
+        frame = "DENY"
         csp = (
             "default-src 'self'; script-src 'self'; style-src 'self' "
             "'unsafe-inline'; "
@@ -867,11 +915,13 @@ class Handler(BaseHTTPRequestHandler):
                 b"<!-- CONNECT_SCRIPT -->",
                 f"<script>{script}</script>".encode("utf-8"),
             )
+            frame = "SAMEORIGIN"
             csp = (
                 "default-src 'self'; script-src 'self' 'unsafe-inline'; "
                 "style-src 'self' 'unsafe-inline'; connect-src 'self'; "
-                "object-src 'none'; base-uri 'none'; frame-ancestors 'none'; "
-                "form-action 'none'"
+                "object-src 'none'; base-uri 'none'; frame-ancestors "
+                + self._embedded_frame_ancestors()
+                + "; form-action 'none'"
             )
         content_type = (
             "text/html; charset=utf-8"
@@ -883,6 +933,7 @@ class Handler(BaseHTTPRequestHandler):
             content_type,
             cache="no-store",
             csp=csp,
+            frame=frame,
         )
 
     def _consume_session(self) -> None:
