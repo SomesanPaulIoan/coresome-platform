@@ -1090,7 +1090,10 @@ class InstancesManager:
         used = {
             int(value["ssh_port"])
             for value in snapshot["allocations"].values()
-            if value.get("desired_state") != "TERMINATED"
+            if value.get("desired_state") not in {
+                "TERMINATED",
+                "STOPPED_STORAGE",
+            }
             if value.get("ssh_port")
         }
         if not self.tailscale_ip:
@@ -1118,7 +1121,10 @@ class InstancesManager:
         for other_allocation, value in snapshot["allocations"].items():
             if other_allocation == allocation_id:
                 continue
-            if value.get("desired_state") == "TERMINATED":
+            if value.get("desired_state") in {
+                "TERMINATED",
+                "STOPPED_STORAGE",
+            }:
                 continue
             if value.get("ssh_port") and int(value["ssh_port"]) == port:
                 raise WorkloadError(
@@ -2842,6 +2848,9 @@ class InstancesManager:
                 "compute_released_at": released_at,
                 "prepared": False,
                 "access_sessions": {},
+                # Storage-only Stop releases the compute SSH port. A later
+                # Start receives a newly reserved port through prepare_gpus.
+                "ssh_port": None,
                 "updated_at": released_at,
             }
         )

@@ -96,6 +96,38 @@ class StorageOnlyLifecycleTests(unittest.TestCase):
                 release_compute=True,
             )
 
+    def test_stopped_storage_releases_and_does_not_block_ssh_ports(self) -> None:
+        class State:
+            @staticmethod
+            def snapshot():
+                return {
+                    "allocations": {
+                        "old-storage": {
+                            "desired_state": "STOPPED_STORAGE",
+                            "ssh_port": 22000,
+                        },
+                        "active-compute": {
+                            "desired_state": "RUNNING",
+                            "ssh_port": 22001,
+                        },
+                    }
+                }
+
+        manager = object.__new__(InstancesManager)
+        manager.state = State()
+        manager.tailscale_ip = "127.0.0.1"
+        manager.port_min = 22000
+        manager.port_max = 22010
+        with mock.patch("coresome.workloads.socket.socket") as socket_factory:
+            probe = socket_factory.return_value.__enter__.return_value
+            probe.bind.return_value = None
+            # The stopped storage record must not pin port 22000 after its
+            # compute container and port claim have been released.
+            self.assertEqual(manager._choose_port(), 22000)
+            manager._validate_port(22000, "new-allocation")
+            with self.assertRaisesRegex(WorkloadError, "active-compute"):
+                manager._validate_port(22001, "new-allocation")
+
     def setUp(self) -> None:
         self.fixture = CoreFixture()
         self.fixture.add_host("rig-a", "phase3c", 2)
