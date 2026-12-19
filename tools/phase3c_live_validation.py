@@ -251,10 +251,14 @@ def quote(account: Account, offer_id: str, template: str, count: int, storage: i
         }
     )
     status, payload, _ = account.request(
-        "GET", f"/api/v1/public/pricing/quote?{query}"
+        "GET", f"/api/v1/public/pricing/quote?{query}", allow_error=True
     )
     if status != 200:
-        raise RuntimeError("quote failed")
+        raise RuntimeError(
+            "quote failed "
+            f"status={status} code={(payload or {}).get('error')} "
+            f"message={(payload or {}).get('message')}"
+        )
     return payload
 
 

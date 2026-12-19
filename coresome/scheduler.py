@@ -75,8 +75,17 @@ class Scheduler:
             raise SchedulingError("name is required and must be at most 80 characters")
         image = validate_image(str(payload.get("image") or ""))
         gpu_count = int(payload.get("gpu_count", 1))
-        if gpu_count < 1 or gpu_count > 6:
-            raise SchedulingError("gpu_count must be between 1 and 6")
+        maximum_gpus = max(
+            1,
+            min(
+                256,
+                int(self.config.get("max_gpus_per_allocation", 64)),
+            ),
+        )
+        if gpu_count < 1 or gpu_count > maximum_gpus:
+            raise SchedulingError(
+                f"gpu_count must be between 1 and {maximum_gpus}"
+            )
         explicit = payload.get("gpu_uuids")
         if explicit is not None:
             if not isinstance(explicit, list) or not all(
@@ -786,22 +795,10 @@ class Scheduler:
             """,
             (host_id,),
         ).fetchone()["count"] or 0)
-        policy = self._standard_policy(connection)
-        if policy is None or not enforce_standard_package:
-            return eligible
-        capacity = self._standard_host_capacity(
-            connection, host_id, policy
-        )
-        claimed = int(connection.execute(
-            """
-            SELECT COUNT(*)
-            FROM gpu_claims c
-            JOIN gpus g ON g.gpu_uuid = c.gpu_uuid
-            WHERE g.host_id = ?
-            """,
-            (host_id,),
-        ).fetchone()[0] or 0)
-        return min(eligible, max(0, capacity - claimed))
+        # Allocation size is constrained by the requested CPU/RAM/SSD and
+        # topology in _host_fits/_select_placement. The legacy single fixed
+        # standard package is not used as a hard ceiling on eligible GPUs.
+        return eligible
 
     @staticmethod
     def _standard_policy(
@@ -911,34 +908,59 @@ class Scheduler:
         )
         if requested_gpus > remaining_gpus:
             return False
-        policy = self.config.get("resource_fairness") or {}
-        proportional = bool(policy.get("gpu_proportional", True))
-        if proportional and remaining_gpus > 0:
-            fraction = min(
-                1.0, max(0.1, float(policy.get("max_share_fraction", 1.0)))
+        # Preserve enough CPU, RAM and SSD for every remaining GPU to receive
+        # the documented minimum safe package. The previous equal-share cap
+        # rejected valid standard packages whenever a host had more GPUs.
+        standard_policy = self._standard_policy(connection)
+        remaining_after = max(0, remaining_gpus - requested_gpus)
+        if standard_policy is not None and str(
+            request.get("owner") or ""
+        ).startswith("customer:"):
+            minimum_cpu = int(
+                standard_policy["min_vcpus_per_gpu"]
+                if "min_vcpus_per_gpu" in standard_policy.keys()
+                else 2
             )
-            cpu_cap = int(
-                free_cpu
-                * requested_gpus
-                / remaining_gpus
-                * fraction
+            minimum_memory_mb = (
+                int(
+                    standard_policy["min_memory_gib_per_gpu"]
+                    if "min_memory_gib_per_gpu" in standard_policy.keys()
+                    else 8
+                )
+                * 1024
             )
-            memory_cap = int(
-                free_mem
-                * requested_gpus
-                / remaining_gpus
-                * fraction
+            minimum_storage = (
+                int(standard_policy["included_storage_gib_per_gpu"])
+                * 1024**3
             )
-            storage_cap = int(
-                free_storage
-                * requested_gpus
-                / remaining_gpus
-                * fraction
-            )
+            cpu_cap = free_cpu - remaining_after * minimum_cpu
+            memory_cap = free_mem - remaining_after * minimum_memory_mb
+            storage_cap = free_storage - remaining_after * minimum_storage
         else:
-            cpu_cap = free_cpu
-            memory_cap = free_mem
-            storage_cap = free_storage
+            # Non-customer and legacy requests retain the original
+            # GPU-proportional fairness limits. Commercial requests use the
+            # minimum safe package reserve above so a full host can be rented
+            # without permanently reserving a fixed resource bundle.
+            fairness = self.config.get("resource_fairness") or {}
+            proportional = bool(fairness.get("gpu_proportional", True))
+            if proportional and remaining_gpus > 0:
+                fraction = min(
+                    1.0,
+                    max(0.1, float(fairness.get("max_share_fraction", 1.0))),
+                )
+                cpu_cap = int(
+                    free_cpu * requested_gpus / remaining_gpus * fraction
+                )
+                memory_cap = int(
+                    free_mem * requested_gpus / remaining_gpus * fraction
+                )
+                storage_cap = int(
+                    free_storage * requested_gpus / remaining_gpus * fraction
+                )
+            else:
+                cpu_cap = free_cpu
+                memory_cap = free_mem
+                storage_cap = free_storage
         storage_fits = (
             True
             if storage_already_reserved
@@ -1175,9 +1197,15 @@ class Scheduler:
             return
         gpu_count = int(request["gpu_count"])
         expected_vcpus = gpu_count * int(policy["vcpus_per_gpu"])
-        if int(request["vcpus"]) != expected_vcpus:
+        minimum_vcpus = gpu_count * int(
+            policy["min_vcpus_per_gpu"]
+            if "min_vcpus_per_gpu" in policy.keys()
+            else 2
+        )
+        if not (minimum_vcpus <= int(request["vcpus"]) <= expected_vcpus):
             raise SchedulingError(
-                f"customer standard package requires {expected_vcpus} vCPU"
+                f"customer vCPU allocation must be between {minimum_vcpus} "
+                f"and {expected_vcpus}"
             )
         placeholders = ",".join("?" for _ in placement.gpu_uuids)
         rows = connection.execute(
@@ -1189,9 +1217,19 @@ class Scheduler:
         for row in rows:
             nominal = self._nominal_vram_gib(int(row["vram_mb"] or 0))
             expected_memory += int(math.ceil(nominal * ratio)) * 1024
-        if int(request["memory_mb"]) != expected_memory:
+        minimum_memory = (
+            gpu_count
+            * int(
+                policy["min_memory_gib_per_gpu"]
+                if "min_memory_gib_per_gpu" in policy.keys()
+                else 8
+            )
+            * 1024
+        )
+        if not (minimum_memory <= int(request["memory_mb"]) <= expected_memory):
             raise SchedulingError(
-                f"customer standard package requires {expected_memory} MiB RAM"
+                f"customer memory allocation must be between {minimum_memory} "
+                f"and {expected_memory} MiB"
             )
         included_storage = (
             gpu_count
@@ -1231,7 +1269,17 @@ class Scheduler:
                 "template qualification could not resolve every selected GPU"
             )
         expected_model = str(contract["gpu_model"])
-        if any(str(row["model"]) != expected_model for row in rows):
+        mixed_scope = expected_model == "__MIXED__"
+        allowed_models = (
+            {str(item) for item in contract.get("gpu_models") or []}
+            if mixed_scope
+            else {expected_model}
+        )
+        if mixed_scope and not allowed_models:
+            raise SchedulingError(
+                "mixed GPU qualification lacks its allowed model set"
+            )
+        if any(str(row["model"]) not in allowed_models for row in rows):
             raise SchedulingError(
                 "selected GPU family differs from the qualified template scope"
             )

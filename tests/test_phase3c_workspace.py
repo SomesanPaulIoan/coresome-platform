@@ -3,6 +3,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import copy
 import tempfile
 import threading
 import time
@@ -196,6 +197,101 @@ class StorageOnlyLifecycleTests(unittest.TestCase):
         self.assertEqual(recovered["storage_state"], "RETAINED")
         self.assertEqual(recovered["storage_allocation"]["state"], "RETAINED")
 
+    def test_running_termination_restores_mining_but_stopped_termination_does_not_claim_gpus(self) -> None:
+        running = self.create_ready("running-termination")
+        self.fixture.core.request_terminate(running["id"])
+        terminate_running = self.fixture.core.claim_command("rig-a")
+        self.assertEqual(terminate_running["kind"], "terminate_instance")
+        self.assertTrue(terminate_running["payload"]["restart_mining"])
+        self.assertFalse(terminate_running["payload"]["skip_mining_recovery"])
+        self.assertTrue(
+            any(terminate_running["payload"]["restart_mining_by_gpu"].values())
+        )
+        self.fixture.core.command_result(
+            "rig-a",
+            terminate_running["id"],
+            success=True,
+            result={
+                "terminated_at": time.time(),
+                "mining_recovered": True,
+                "mining_started_by_gpu": {
+                    key: True
+                    for key in terminate_running["payload"][
+                        "restart_mining_by_gpu"
+                    ]
+                },
+                "latencies_s": {},
+            },
+            error=None,
+        )
+
+        stopped = self.create_ready("stopped-termination")
+        self.stop(stopped["id"])
+        self.fixture.core.request_terminate(stopped["id"])
+        terminate_stopped = self.fixture.core.claim_command("rig-a")
+        self.assertEqual(terminate_stopped["kind"], "terminate_instance")
+        self.assertFalse(terminate_stopped["payload"]["restart_mining"])
+        self.assertTrue(terminate_stopped["payload"]["skip_mining_recovery"])
+        self.assertEqual(
+            terminate_stopped["payload"]["restart_mining_by_gpu"], {}
+        )
+
+    def test_heartbeat_repairs_stale_mining_intent_only_from_running_miner(self) -> None:
+        instance = self.create_ready("heartbeat-mining")
+        gpu_uuid = next(
+            gpu["uuid"]
+            for gpu in self.fixture.core.overview()["gpus"]
+            if gpu["instance_id"] == instance["id"]
+        )
+        self.stop(instance["id"])
+        connection = self.fixture.database.connect()
+        try:
+            connection.execute(
+                "UPDATE gpus SET desired_mining = 0 WHERE gpu_uuid = ?",
+                (gpu_uuid,),
+            )
+        finally:
+            connection.close()
+        current = next(
+            gpu
+            for gpu in self.fixture.core.overview()["gpus"]
+            if gpu["uuid"] == gpu_uuid
+        )
+        gpu_payload = {
+            "uuid": gpu_uuid,
+            "alias": current.get("alias") or "01",
+            "pci_bus_id": current.get("pci_bus_id") or "0000:01:00.0",
+            "model": current["model"],
+            "vram_mb": current["vram_mb"],
+            "driver_version": "580.0",
+            "health": {"status": "ok", "detail": ""},
+            "mining_enabled": True,
+            "mining_active": True,
+        }
+        self.fixture.core.heartbeat(
+            "rig-a",
+            {
+                "hostname": "rig-a",
+                "agent_version": "test",
+                "cpu_threads": 48,
+                "memory_total_mb": 128000,
+                "disk_total_gb": 2000,
+                "disk_free_gb": 1800,
+                "instances": [],
+                "gpus": [gpu_payload],
+                "local_claims": [],
+            },
+        )
+        connection = self.fixture.database.connect()
+        try:
+            desired = connection.execute(
+                "SELECT desired_mining FROM gpus WHERE gpu_uuid = ?",
+                (gpu_uuid,),
+            ).fetchone()[0]
+        finally:
+            connection.close()
+        self.assertEqual(desired, 1)
+
 
 class PricingLifecycleV4Tests(unittest.TestCase):
     def test_stopped_cost_is_entire_reserved_ssd_only(self) -> None:
@@ -307,6 +403,67 @@ class PricingLifecycleV4Tests(unittest.TestCase):
         self.assertAlmostEqual(
             quote["stopped_totals"]["per_hour_usd"], 0.35083333, places=8
         )
+
+
+class MixedFleetContractTests(unittest.TestCase):
+    def test_scheduler_and_shared_contract_accept_mixed_generic_ubuntu(self) -> None:
+        fixture = CoreFixture()
+        try:
+            uuids = fixture.add_host("rig-mixed", "abcd1234", 2)
+            connection = fixture.database.connect()
+            try:
+                connection.execute(
+                    "UPDATE gpus SET model = ? WHERE gpu_uuid = ?",
+                    ("NVIDIA GeForce RTX 4080", uuids[0]),
+                )
+                connection.execute(
+                    "UPDATE gpus SET model = ? WHERE gpu_uuid = ?",
+                    ("NVIDIA GeForce RTX 4080 SUPER", uuids[1]),
+                )
+            finally:
+                connection.close()
+            contract = {
+                "qualification_id": "qual-mixed",
+                "template_id": "ubuntu-cuda",
+                "template_version": "phase2b2",
+                "cuda_version": "12.8.1",
+                "image": "coresome/cuda-ubuntu:phase2b2",
+                "image_digest": None,
+                "gpu_model": "__MIXED__",
+                "gpu_models": [
+                    "NVIDIA GeForce RTX 4080",
+                    "NVIDIA GeForce RTX 4080 SUPER",
+                ],
+                "gpu_count": 2,
+                "driver_min": "580.0.0",
+                "driver_max_exclusive": "581.0.0",
+                "allow_shared_pcie": True,
+                "allow_shared_iommu": True,
+                "require_same_numa": False,
+            }
+            instance = fixture.core.scheduler.create_instance(
+                {
+                    "name": "mixed-ubuntu",
+                    "image": "coresome/cuda-ubuntu:phase2b2",
+                    "gpu_count": 2,
+                    "gpu_uuids": uuids,
+                    "vcpus": 12,
+                    "memory_mb": 24 * 1024,
+                    "disk_gb": 40,
+                    "same_model_only": False,
+                    "ssh_public_key": SSH_KEY,
+                    "template_qualification": contract,
+                }
+            )
+            self.assertEqual(
+                {gpu["model"] for gpu in instance["gpus"]},
+                {
+                    "NVIDIA GeForce RTX 4080",
+                    "NVIDIA GeForce RTX 4080 SUPER",
+                },
+            )
+        finally:
+            fixture.close()
 
 
 class HostModelCacheTests(unittest.TestCase):
@@ -588,6 +745,284 @@ class CommercialModelAndThemeTests(unittest.TestCase):
         self.assertEqual(
             CommercialService._active_instance_cpu_memory(legacy),
             {"rig2": (32, 98304, storage)},
+        )
+
+    def test_resource_limits_follow_selected_gpu_vram_on_future_heterogeneous_host(self) -> None:
+        template_gpu = copy.deepcopy(
+            self.fixture.infra.overview_data["gpus"][0]
+        )
+        host = dict(self.fixture.infra.overview_data["hosts"][0])
+        host.update(
+            {
+                "host_id": "future-rig",
+                "name": "Future Rig",
+                "hostname": "future-rig",
+                "usable_vcpus": 32,
+                "usable_memory_mb": 64 * 1024,
+                "memory_total_mb": 96 * 1024,
+                "memory_available_mb": 80 * 1024,
+                "storage": {
+                    "remaining_uncommitted_bytes": 800 * 1024**3,
+                    "customer_reserved_bytes": 0,
+                },
+            }
+        )
+        gpus = []
+        for uuid, model, vram_mb in (
+            (
+                "GPU-future-3090",
+                "NVIDIA GeForce RTX 3090",
+                24564,
+            ),
+            (
+                "GPU-future-3060",
+                "NVIDIA GeForce RTX 3060",
+                12288,
+            ),
+        ):
+            gpu = copy.deepcopy(template_gpu)
+            gpu.update(
+                {
+                    "uuid": uuid,
+                    "host_id": "future-rig",
+                    "host_name": "Future Rig",
+                    "model": model,
+                    "vram_mb": vram_mb,
+                    "state": "MINING",
+                    "instance_id": None,
+                    "commercial_qualified": True,
+                    "health_status": "ok",
+                }
+            )
+            gpus.append(gpu)
+        overview = {
+            "hosts": [host],
+            "gpus": gpus,
+            "instances": [],
+            "summary": {"hosts_total": 1, "hosts_online": 1},
+        }
+        connection = self.fixture.service._connection()
+        try:
+            policy = self.fixture.service._standard_policy(connection)
+        finally:
+            connection.close()
+        offer = {
+            "host_id": "future-rig",
+            "model": "NVIDIA GeForce RTX 3060",
+            "pricing_mode": "single_model",
+            "gpu_models_json": "[]",
+        }
+        limits = self.fixture.service._host_fair_share_limits(
+            overview,
+            "future-rig",
+            1,
+            policy,
+            selected_gpu_uuids=["GPU-future-3060"],
+        )
+        self.assertEqual(limits["standard_memory_gib_per_gpu"], 12)
+        self.assertEqual(limits["maximum_memory_gib_per_gpu"], 12)
+        self.assertEqual(
+            self.fixture.service._offer_candidate_gpu_uuids(
+                overview, offer, policy, 1
+            ),
+            ["GPU-future-3060"],
+        )
+
+    def test_capacity_model_advertises_all_twenty_gpus_and_supported_counts(self) -> None:
+        template_gpu = copy.deepcopy(self.fixture.infra.overview_data["gpus"][0])
+        hosts = []
+        gpus = []
+        specifications = [
+            (
+                "rig1",
+                "Bistrița, Romania",
+                31,
+                115979,
+                ["NVIDIA GeForce RTX 4080"]
+                + ["NVIDIA GeForce RTX 4080 SUPER"] * 3,
+            ),
+            (
+                "rig2",
+                "Bistrița, Romania",
+                42,
+                112918,
+                ["NVIDIA GeForce RTX 4090"] * 5,
+            ),
+            (
+                "rig3",
+                "Bistrița, Romania",
+                43,
+                113111,
+                ["NVIDIA GeForce RTX 5080"] * 6,
+            ),
+            (
+                "rig4",
+                "Năsăud, Romania",
+                43,
+                113389,
+                ["NVIDIA GeForce RTX 5080"] * 5,
+            ),
+        ]
+        for host_id, location, cpu, memory, models in specifications:
+            hosts.append(
+                {
+                    "host_id": host_id,
+                    "name": host_id,
+                    "hostname": host_id,
+                    "location": location,
+                    "status": "ONLINE",
+                    "agent_version": "0.3.2",
+                    "last_seen": "2026-12-19T00:00:00Z",
+                    "usable_vcpus": cpu,
+                    "usable_memory_mb": memory,
+                    "memory_total_mb": 128000,
+                    "memory_available_mb": 121000,
+                    "disk_free_gb": 1700,
+                    "storage": {
+                        "remaining_uncommitted_bytes": 1500 * 1024**3,
+                        "customer_reserved_bytes": 0,
+                    },
+                    "model_cache": {},
+                }
+            )
+            for index, model in enumerate(models, 1):
+                gpu = copy.deepcopy(template_gpu)
+                gpu.update(
+                    {
+                        "uuid": f"GPU-{host_id}-{index}",
+                        "host_id": host_id,
+                        "host_name": host_id,
+                        "model": model,
+                        "vram_mb": 16384 if "5080" in model or "4080" in model else 24564,
+                        "driver_version": "580.196.07" if host_id == "rig4" else "580.178.04",
+                        "state": "MINING",
+                        "instance_id": None,
+                        "commercial_qualified": True,
+                        "health_status": "ok",
+                        "orphaned_local_claim": False,
+                    }
+                )
+                gpus.append(gpu)
+        self.fixture.infra.overview_data.update(
+            {
+                "hosts": hosts,
+                "gpus": gpus,
+                "instances": [],
+                "summary": {
+                    "hosts_total": 4,
+                    "hosts_online": 4,
+                    "gpus_total": 20,
+                    "gpus_available": 20,
+                    "gpus_mining": 20,
+                    "gpus_rented": 0,
+                    "instances_active": 0,
+                },
+            }
+        )
+        offers = self.fixture.service.public_offers()["offers"]
+        self.assertEqual(
+            sum(offer["available_count"] for offer in offers if offer["model"] != "Mixed NVIDIA GPUs"),
+            20,
+        )
+        mixed = next(
+            offer for offer in offers if offer["pricing_mode"] == "mixed_rates"
+        )
+        self.assertEqual(mixed["max_gpu_count"], 4)
+        mixed_quote = self.fixture.service.pricing_quote(
+            mixed["id"], "ubuntu-cuda", gpu_count=4, storage_gb=80
+        )
+        self.assertAlmostEqual(
+            mixed_quote["totals"]["per_hour_usd"], 0.78, places=8
+        )
+        self.assertEqual(mixed_quote["configuration"]["vcpus"], 28)
+        self.assertEqual(mixed_quote["configuration"]["memory_mb"], 64 * 1024)
+        self.assertEqual(len(mixed_quote["gpu_breakdown"]), 4)
+        mixed_key = self.fixture.service.add_ssh_key(
+            self.fixture.customer_auth,
+            {"name": "mixed-pool", "public_key": SSH_KEY},
+        )
+        mixed_deployment = self.fixture.service.deploy_instance(
+            self.fixture.customer_auth,
+            {
+                "name": "mixed-rig1-four",
+                "offer_id": mixed["id"],
+                "template_id": "ubuntu-cuda",
+                "gpu_count": 4,
+                "storage_gb": 80,
+                "vcpus": 28,
+                "memory_mb": 64 * 1024,
+                "expected_vcpus": 28,
+                "expected_memory_mb": 64 * 1024,
+                "ssh_key_id": mixed_key["id"],
+                "expected_pricing_version": mixed_quote["pricing_version"],
+                "expected_policy_version": mixed_quote["policy_version"],
+                "expected_hourly_usd": mixed_quote["totals"]["per_hour_usd"],
+            },
+            idempotency_key="mixed-rig1-four-deploy",
+        )
+        mixed_create = next(
+            call
+            for call in reversed(self.fixture.infra.calls)
+            if call[0] == "create"
+        )[1]
+        self.assertEqual(len(mixed_create["gpu_uuids"]), 4)
+        self.assertFalse(mixed_create["same_model_only"])
+        selected_models = {
+            next(gpu["model"] for gpu in gpus if gpu["uuid"] == gpu_uuid)
+            for gpu_uuid in mixed_create["gpu_uuids"]
+        }
+        self.assertEqual(
+            selected_models,
+            {"NVIDIA GeForce RTX 4080", "NVIDIA GeForce RTX 4080 SUPER"},
+        )
+        self.assertAlmostEqual(
+            mixed_deployment["pricing"]["totals"]["per_hour_usd"],
+            0.78,
+            places=8,
+        )
+        self.assertEqual(
+            mixed_deployment["pricing"]["configuration"]["vcpus"], 28
+        )
+        self.assertEqual(
+            mixed_deployment["pricing"]["configuration"]["memory_mb"],
+            64 * 1024,
+        )
+
+        rig2_4090 = next(
+            offer
+            for offer in offers
+            if offer["model"] == "NVIDIA GeForce RTX 4090"
+        )
+        self.assertEqual(rig2_4090["max_gpu_count"], 5)
+        rig2_quote = self.fixture.service.pricing_quote(
+            rig2_4090["id"], "ubuntu-cuda", gpu_count=5, storage_gb=100
+        )
+        self.assertEqual(rig2_quote["configuration"]["vcpus"], 40)
+        self.assertEqual(
+            rig2_quote["configuration"]["memory_mb"], 22 * 5 * 1024
+        )
+        self.assertAlmostEqual(
+            rig2_quote["totals"]["per_hour_usd"], 1.75, places=8
+        )
+        with self.assertRaises(Exception):
+            self.fixture.service.pricing_quote(
+                rig2_4090["id"], "pytorch-cuda", gpu_count=5, storage_gb=100
+            )
+        rig3_5080 = next(
+            offer
+            for offer in offers
+            if offer["model"] == "NVIDIA GeForce RTX 5080"
+            and offer["max_gpu_count"] == 6
+        )
+        rig3_quote = self.fixture.service.pricing_quote(
+            rig3_5080["id"], "ubuntu-cuda", gpu_count=6, storage_gb=120
+        )
+        self.assertEqual(rig3_quote["configuration"]["vcpus"], 42)
+        self.assertEqual(
+            rig3_quote["configuration"]["memory_mb"], 16 * 6 * 1024
+        )
+        self.assertAlmostEqual(
+            rig3_quote["totals"]["per_hour_usd"], 1.62, places=8
         )
 
 

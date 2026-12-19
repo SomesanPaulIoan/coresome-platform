@@ -944,6 +944,18 @@ class Orchestrator:
         ).fetchone()
         if claim is not None:
             return
+        if (
+            mining_active
+            and not int(existing["desired_mining"] or 0)
+            and existing["state"] in {"AVAILABLE", "MINING"}
+        ):
+            # Reconcile a stale desired flag only from observed running
+            # mining intent with no customer claim. A manually stopped or
+            # masked unit reports mining_active=0 and remains stopped.
+            connection.execute(
+                "UPDATE gpus SET desired_mining = 1 WHERE gpu_uuid = ?",
+                (gpu_uuid,),
+            )
         current_state = existing["state"]
         try:
             if health_status == "unhealthy":
@@ -2838,9 +2850,10 @@ class Orchestrator:
                 "fence_token": allocation["fence_token"],
                 "gpu_uuids": gpu_uuids,
                 "container_name": instance["container_name"],
-                "restart_mining": instance["stop_mode"] != "storage_only",
+                "restart_mining": bool(restart_map),
                 "restart_mining_by_gpu": restart_map,
                 "storage_only": instance["stop_mode"] == "storage_only",
+                "skip_mining_recovery": not bool(restart_map),
             },
             now=now,
         )
@@ -3305,6 +3318,21 @@ class Orchestrator:
                 "included_storage_gib_per_gpu": int(
                     row["included_storage_gib_per_gpu"]
                 ),
+                "min_vcpus_per_gpu": int(
+                    row["min_vcpus_per_gpu"]
+                    if "min_vcpus_per_gpu" in row.keys()
+                    else 2
+                ),
+                "min_memory_gib_per_gpu": int(
+                    row["min_memory_gib_per_gpu"]
+                    if "min_memory_gib_per_gpu" in row.keys()
+                    else 8
+                ),
+                "max_gpus_per_allocation": int(
+                    row["max_gpus_per_allocation"]
+                    if "max_gpus_per_allocation" in row.keys()
+                    else 64
+                ),
                 "policy_version": int(row["policy_version"]),
                 "updated_at": utc_iso(row["updated_at"]),
             }
@@ -3332,6 +3360,15 @@ class Orchestrator:
             raise CoreError(
                 "included_storage_gib_per_gpu must be between 0 and 1024"
             )
+        min_vcpus = int(payload.get("min_vcpus_per_gpu", 2))
+        min_memory = int(payload.get("min_memory_gib_per_gpu", 8))
+        max_gpus = int(payload.get("max_gpus_per_allocation", 64))
+        if not (1 <= min_vcpus <= vcpus):
+            raise CoreError("min_vcpus_per_gpu must not exceed vcpus_per_gpu")
+        if not (1 <= min_memory <= 1024):
+            raise CoreError("min_memory_gib_per_gpu is out of range")
+        if not (1 <= max_gpus <= 256):
+            raise CoreError("max_gpus_per_allocation is out of range")
         now = utc_now()
         connection = self.database.connect()
         try:
@@ -3347,6 +3384,9 @@ class Orchestrator:
                     SET vcpus_per_gpu = ?,
                         ram_ratio_to_nominal_vram = ?,
                         included_storage_gib_per_gpu = ?,
+                        min_vcpus_per_gpu = ?,
+                        min_memory_gib_per_gpu = ?,
+                        max_gpus_per_allocation = ?,
                         policy_version = policy_version + 1,
                         updated_at = ?, updated_by = ?
                     WHERE id = 1
@@ -3355,6 +3395,9 @@ class Orchestrator:
                         vcpus,
                         ram_ratio,
                         included_storage,
+                        min_vcpus,
+                        min_memory,
+                        max_gpus,
                         now,
                         actor,
                     ),
@@ -3378,6 +3421,9 @@ class Orchestrator:
                             "vcpus_per_gpu": vcpus,
                             "ram_ratio_to_nominal_vram": ram_ratio,
                             "included_storage_gib_per_gpu": included_storage,
+                            "min_vcpus_per_gpu": min_vcpus,
+                            "min_memory_gib_per_gpu": min_memory,
+                            "max_gpus_per_allocation": max_gpus,
                         },
                     },
                 )
@@ -3391,6 +3437,13 @@ class Orchestrator:
                     ),
                     "included_storage_gib_per_gpu": int(
                         row["included_storage_gib_per_gpu"]
+                    ),
+                    "min_vcpus_per_gpu": int(row["min_vcpus_per_gpu"]),
+                    "min_memory_gib_per_gpu": int(
+                        row["min_memory_gib_per_gpu"]
+                    ),
+                    "max_gpus_per_allocation": int(
+                        row["max_gpus_per_allocation"]
                     ),
                     "policy_version": int(row["policy_version"]),
                     "updated_at": utc_iso(row["updated_at"]),

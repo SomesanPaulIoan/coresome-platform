@@ -348,8 +348,8 @@ class SchedulerAndLifecycleTests(unittest.TestCase):
     def req1(self):
         return self.request(gpu_count=1)
 
-    def test_supports_one_through_six_gpus_when_present(self) -> None:
-        for index, count in enumerate(range(1, 7)):
+    def test_supports_arbitrary_same_host_gpu_counts_without_six_gpu_cap(self) -> None:
+        for index, count in enumerate(range(1, 9)):
             fixture = CoreFixture()
             try:
                 fixture.add_host(f"rig-{count}", f"{index + 1:e}e111111"[:8].ljust(8, "0"), count)
@@ -392,24 +392,35 @@ class SchedulerAndLifecycleTests(unittest.TestCase):
         self.assertEqual(instance["memory_mb"], 32 * 1024)
         self.assertEqual(instance["storage_bytes"], 40 * 1024**3)
 
-    def test_customer_standard_package_enforces_capacity_and_exact_resources(self) -> None:
+    def test_customer_package_supports_capacity_balanced_resources(self) -> None:
         uuids = self.fixture.add_host("rig-package", "cdcd1111", 6)
-        with self.assertRaisesRegex(SchedulingError, "requires 16 vCPU"):
+        flex_uuids = self.fixture.add_host("rig-flex", "cece1111", 2)
+        flexible = self.request(
+            owner="customer:test-account",
+            gpu_count=2,
+            gpu_uuids=flex_uuids,
+            vcpus=14,
+            memory_mb=28 * 1024,
+            storage_gb=40,
+        )
+        self.assertEqual(flexible["vcpus"], 14)
+        self.assertEqual(flexible["memory_mb"], 28 * 1024)
+        with self.assertRaisesRegex(SchedulingError, "between 4 and 16"):
             self.request(
                 owner="customer:test-account",
                 gpu_count=2,
-                gpu_uuids=uuids[:2],
-                vcpus=14,
-                memory_mb=32 * 1024,
+                preferred_host="rig-package",
+                vcpus=3,
+                memory_mb=16 * 1024,
                 storage_gb=40,
             )
         with self.assertRaisesRegex(SchedulingError, "includes at least 40 GiB"):
             self.request(
                 owner="customer:test-account",
                 gpu_count=2,
-                gpu_uuids=uuids[:2],
-                vcpus=16,
-                memory_mb=32 * 1024,
+                preferred_host="rig-package",
+                vcpus=12,
+                memory_mb=16 * 1024,
                 storage_gb=39,
             )
         with self.assertRaises(NoCapacityError):
@@ -420,6 +431,15 @@ class SchedulerAndLifecycleTests(unittest.TestCase):
                 memory_mb=96 * 1024,
                 storage_gb=120,
             )
+        full_host = self.request(
+            owner="customer:test-account",
+            gpu_count=6,
+            gpu_uuids=uuids,
+            vcpus=42,
+            memory_mb=72 * 1024,
+            storage_gb=120,
+        )
+        self.assertEqual(len(full_host["gpus"]), 6)
 
     def test_scheduler_revalidates_template_qualification_contract(self) -> None:
         self.fixture.add_host("template-rig", "template", 2)

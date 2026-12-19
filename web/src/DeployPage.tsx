@@ -42,7 +42,7 @@ export function DeployPage({ user }: { user: User }) {
   const [offerId, setOfferId] = useState(query.get("offer") ?? "");
   const [gpuCount, setGpuCount] = useState(() => {
     const count = Number(query.get("count"));
-    return Number.isSafeInteger(count) && count > 0 && count <= 100 ? count : 1;
+    return Number.isSafeInteger(count) && count > 0 && count <= 256 ? count : 1;
   });
   const [templateId, setTemplateId] = useState("");
   const [requestedTemplate, setRequestedTemplate] = useState(
@@ -51,6 +51,8 @@ export function DeployPage({ user }: { user: User }) {
   const [name, setName] = useState("");
   const [sshKeyId, setSshKeyId] = useState("browser-only");
   const [storageGb, setStorageGb] = useState(20);
+  const [vcpusPerGpu, setVcpusPerGpu] = useState(8);
+  const [memoryGibPerGpu, setMemoryGibPerGpu] = useState(16);
   const [envText, setEnvText] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -59,6 +61,8 @@ export function DeployPage({ user }: { user: User }) {
   const [debouncedConfig, setDebouncedConfig] = useState({
     gpuCount,
     storageGb,
+    vcpus: gpuCount * 8,
+    memoryMb: gpuCount * 16 * 1024,
   });
   const [priceChangeQuote, setPriceChangeQuote] = useState<PricingQuote | null>(
     null,
@@ -86,23 +90,37 @@ export function DeployPage({ user }: { user: User }) {
       storageGb >= constraints.data.limits.min_storage_gb &&
       storageGb <= constraints.data.limits.max_storage_gb,
   );
+  const resourceValid = Boolean(
+    constraints.data &&
+      Number.isInteger(vcpusPerGpu) &&
+      Number.isInteger(memoryGibPerGpu) &&
+      vcpusPerGpu >= constraints.data.limits.minimum_vcpus_per_gpu &&
+      vcpusPerGpu <= constraints.data.limits.maximum_vcpus_per_gpu &&
+      memoryGibPerGpu >= constraints.data.limits.minimum_memory_gib_per_gpu &&
+      memoryGibPerGpu <= constraints.data.limits.maximum_memory_gib_per_gpu,
+  );
   const quotePath =
     offerId &&
     selectedTemplate?.compatible &&
     templateId &&
     storageValid &&
+    resourceValid &&
     debouncedConfig.gpuCount === gpuCount &&
-    debouncedConfig.storageGb === storageGb
-      ? `/api/v1/public/pricing/quote?offer_id=${encodeURIComponent(offerId)}&template_id=${encodeURIComponent(templateId)}&gpu_count=${debouncedConfig.gpuCount}&storage_gb=${debouncedConfig.storageGb}`
+    debouncedConfig.storageGb === storageGb &&
+    debouncedConfig.vcpus === vcpusPerGpu * gpuCount &&
+    debouncedConfig.memoryMb === memoryGibPerGpu * gpuCount * 1024
+      ? `/api/v1/public/pricing/quote?offer_id=${encodeURIComponent(offerId)}&template_id=${encodeURIComponent(templateId)}&gpu_count=${debouncedConfig.gpuCount}&storage_gb=${debouncedConfig.storageGb}&vcpus=${debouncedConfig.vcpus}&memory_mb=${debouncedConfig.memoryMb}`
       : null;
   const liveQuote = useApi<PricingQuote>(quotePath);
   const quoteMatchesCurrent =
     liveQuote.data?.offer_id === offerId &&
     liveQuote.data?.template_id === templateId &&
     liveQuote.data?.configuration.gpu_count === gpuCount &&
-    liveQuote.data?.configuration.storage_gib === storageGb;
+    liveQuote.data?.configuration.storage_gib === storageGb &&
+    liveQuote.data?.configuration.vcpus === vcpusPerGpu * gpuCount &&
+    liveQuote.data?.configuration.memory_mb === memoryGibPerGpu * gpuCount * 1024;
   const activeQuote =
-    storageValid && selectedTemplate?.compatible
+    storageValid && resourceValid && selectedTemplate?.compatible
       ? (priceChangeQuote ?? (quoteMatchesCurrent ? liveQuote.data : null))
       : null;
 
@@ -157,6 +175,8 @@ export function DeployPage({ user }: { user: User }) {
       const maximum = constraints.data!.limits.max_storage_gb;
       return current >= minimum && current <= maximum ? current : minimum;
     });
+    setVcpusPerGpu(constraints.data.limits.recommended_vcpus_per_gpu);
+    setMemoryGibPerGpu(constraints.data.limits.recommended_memory_gib_per_gpu);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     constraints.data?.offer_id,
@@ -173,11 +193,13 @@ export function DeployPage({ user }: { user: User }) {
         setDebouncedConfig({
           gpuCount,
           storageGb,
+        vcpus: vcpusPerGpu * gpuCount,
+        memoryMb: memoryGibPerGpu * gpuCount * 1024,
         }),
       140,
     );
     return () => window.clearTimeout(timer);
-  }, [gpuCount, storageGb, offerId, templateId]);
+  }, [gpuCount, storageGb, vcpusPerGpu, memoryGibPerGpu, offerId, templateId]);
 
   useEffect(() => {
     if (!templateCatalogMatches) return;
@@ -268,6 +290,10 @@ export function DeployPage({ user }: { user: User }) {
           template_id: templateId,
           gpu_count: gpuCount,
           storage_gb: storageGb,
+          vcpus: vcpusPerGpu * gpuCount,
+          memory_mb: memoryGibPerGpu * gpuCount * 1024,
+          expected_vcpus: vcpusPerGpu * gpuCount,
+          expected_memory_mb: memoryGibPerGpu * gpuCount * 1024,
           ssh_key_id: sshKeyId === "browser-only" ? "" : sshKeyId,
           expected_pricing_version: activeQuote.pricing_version,
           expected_policy_version: activeQuote.policy_version,
@@ -579,21 +605,23 @@ export function DeployPage({ user }: { user: User }) {
                           <Cpu size={18} />
                           <span>CPU included</span>
                           <strong>
-                            {constraints.data.limits.included_vcpus}
+                            {vcpusPerGpu * gpuCount}
                           </strong>
                           <small>
-                            vCPU ·{" "}
-                            {constraints.data.standard_package.vcpus_per_gpu}{" "}
-                            per GPU
+                            vCPU · {vcpusPerGpu} per GPU · standard maximum{" "}
+                            {constraints.data.limits.standard_vcpus_per_gpu}
                           </small>
                         </div>
                         <div>
                           <MemoryStick size={18} />
                           <span>RAM included</span>
                           <strong>
-                            {constraints.data.limits.included_memory_mb / 1024}
+                            {memoryGibPerGpu * gpuCount}
                           </strong>
-                          <small>GiB · equal to nominal VRAM</small>
+                          <small>
+                            GiB · {memoryGibPerGpu} per GPU · standard maximum{" "}
+                            {constraints.data.limits.standard_memory_gib_per_gpu}
+                          </small>
                         </div>
                         <div>
                           <HardDrive size={18} />
@@ -622,6 +650,45 @@ export function DeployPage({ user }: { user: User }) {
                           </small>
                         </div>
                       </div>
+                      <ResourceSlider
+                        icon={<Cpu size={18} />}
+                        label="vCPU per GPU"
+                        value={vcpusPerGpu}
+                        min={constraints.data.limits.minimum_vcpus_per_gpu}
+                        max={constraints.data.limits.maximum_vcpus_per_gpu}
+                        step={1}
+                        unit="vCPU"
+                        onChange={setVcpusPerGpu}
+                      />
+                      <ResourceSlider
+                        icon={<MemoryStick size={18} />}
+                        label="System RAM per GPU"
+                        value={memoryGibPerGpu}
+                        min={constraints.data.limits.minimum_memory_gib_per_gpu}
+                        max={constraints.data.limits.maximum_memory_gib_per_gpu}
+                        step={1}
+                        unit="GiB"
+                        onChange={setMemoryGibPerGpu}
+                      />
+                      <Notice
+                        tone={
+                          vcpusPerGpu * gpuCount !== constraints.data.limits.included_vcpus ||
+                          memoryGibPerGpu * gpuCount * 1024 !== constraints.data.limits.included_memory_mb
+                            ? "info"
+                            : "success"
+                        }
+                        title={
+                          vcpusPerGpu * gpuCount !== constraints.data.limits.included_vcpus ||
+                          memoryGibPerGpu * gpuCount * 1024 !== constraints.data.limits.included_memory_mb
+                            ? "Capacity-balanced CPU and RAM package"
+                            : "Standard CPU and RAM package"
+                        }
+                      >
+                        {vcpusPerGpu * gpuCount !== constraints.data.limits.included_vcpus ||
+                        memoryGibPerGpu * gpuCount * 1024 !== constraints.data.limits.included_memory_mb
+                          ? `This host can safely guarantee ${vcpusPerGpu} vCPU and ${memoryGibPerGpu} GiB RAM per GPU at this count. The resources remain included in the GPU rate, and existing customer guarantees are unchanged.`
+                          : `Includes up to the standard ${constraints.data.limits.standard_vcpus_per_gpu} vCPU and ${constraints.data.limits.standard_memory_gib_per_gpu} GiB RAM per GPU.`}
+                      </Notice>
                       <ResourceSlider
                         icon={<HardDrive size={18} />}
                         label="Total local encrypted SSD"
@@ -821,6 +888,7 @@ export function DeployPage({ user }: { user: User }) {
                       (step === 3 &&
                         (!constraints.data ||
                           constraints.loading ||
+                          !resourceValid ||
                           !activeQuote ||
                           liveQuote.loading))
                     }
@@ -871,7 +939,7 @@ export function DeployPage({ user }: { user: User }) {
                         <dt>CPU</dt>
                         <dd>
                           {constraints.data
-                            ? `${constraints.data.limits.included_vcpus} vCPU included`
+                            ? `${activeQuote?.configuration.vcpus ?? vcpusPerGpu * gpuCount} vCPU included`
                             : "Included per GPU"}
                         </dd>
                       </div>
@@ -879,7 +947,7 @@ export function DeployPage({ user }: { user: User }) {
                         <dt>System RAM</dt>
                         <dd>
                           {constraints.data
-                            ? `${constraints.data.limits.included_memory_mb / 1024} GiB included`
+                            ? `${(activeQuote?.configuration.memory_mb ?? memoryGibPerGpu * gpuCount * 1024) / 1024} GiB included`
                             : "Matches GPU VRAM"}
                         </dd>
                       </div>
@@ -899,6 +967,22 @@ export function DeployPage({ user }: { user: User }) {
                           GB
                         </dd>
                       </div>
+                      {activeQuote?.gpu_breakdown?.length ? (
+                        <div>
+                          <dt>Mixed GPU set</dt>
+                          <dd>
+                            {Array.from(activeQuote.gpu_breakdown
+                              .map((gpu) => gpu.model.replace("NVIDIA GeForce ", ""))
+                              .reduce((counts, model) => {
+                                counts.set(model, (counts.get(model) || 0) + 1);
+                                return counts;
+                              }, new Map<string, number>())
+                              .entries())
+                              .map(([model, count]) => `${count} × ${model}`)
+                              .join(" + ")}
+                          </dd>
+                        </div>
+                      ) : null}
                     </dl>
                     {constraints.data && !storageValid ? (
                       <p className="form-error" role="alert">

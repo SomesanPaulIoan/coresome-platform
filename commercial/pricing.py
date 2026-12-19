@@ -6,7 +6,7 @@ from decimal import Decimal, ROUND_HALF_UP
 from typing import Any
 
 
-PRICING_ENGINE_VERSION = 4
+PRICING_ENGINE_VERSION = 5
 HOURS_PER_DAY = Decimal("24")
 DAYS_PER_MONTH = Decimal("30")
 HOURS_PER_MONTH = HOURS_PER_DAY * DAYS_PER_MONTH
@@ -79,6 +79,23 @@ def snapshot_from_pricing_row(
             "ram_gib_per_gpu": ram_gib_per_gpu,
             "included_storage_gib_per_gpu": included_storage,
         },
+        "minimum_package": {
+            "vcpus_per_gpu": int(
+                policy_row["min_vcpus_per_gpu"]
+                if "min_vcpus_per_gpu" in policy_row.keys()
+                else 2
+            ),
+            "memory_gib_per_gpu": int(
+                policy_row["min_memory_gib_per_gpu"]
+                if "min_memory_gib_per_gpu" in policy_row.keys()
+                else 8
+            ),
+        },
+        "max_gpus_per_allocation": int(
+            policy_row["max_gpus_per_allocation"]
+            if "max_gpus_per_allocation" in policy_row.keys()
+            else 64
+        ),
         "policy": {
             "provisioning_charged": False,
             "gpu_rental_includes_standard_package": True,
@@ -87,6 +104,8 @@ def snapshot_from_pricing_row(
             "additional_storage_billed_while_reserved": True,
             "gpu_rental_charged_while_stopped": False,
             "full_storage_billed_while_stopped": True,
+            "cpu_ram_included_within_standard_package": True,
+            "adaptive_resource_package_supported": True,
             "stopped_policy": (
                 "Stopping releases GPU, CPU, RAM and compute ports while "
                 "retaining the encrypted local SSD on its original host. "
@@ -178,6 +197,10 @@ def public_rate_card(row: Any, policy_row: Any) -> dict[str, Any]:
                 "included_storage_gib_per_gpu"
             ],
         },
+        "minimum_package": snapshot.get("minimum_package") or {},
+        "max_gpus_per_allocation": snapshot.get(
+            "max_gpus_per_allocation", 64
+        ),
         "currency": "USD",
         "test_pricing": True,
         "units": snapshot["units"],
@@ -234,13 +257,13 @@ def standard_resources(
     *,
     gpu_count: int,
     total_storage_gib: int,
+    vcpus: int | None = None,
+    memory_mb: int | None = None,
 ) -> dict[str, int]:
     snapshot = normalize_snapshot(raw_snapshot)
     package = snapshot.get("standard_package") or {}
     if not package:
         raise ValueError("snapshot has no standard package policy")
-    vcpus = gpu_count * int(package["vcpus_per_gpu"])
-    memory_mb = gpu_count * int(package["ram_gib_per_gpu"]) * 1024
     included_storage = (
         gpu_count * int(package["included_storage_gib_per_gpu"])
     )
@@ -248,9 +271,34 @@ def standard_resources(
         raise ValueError(
             f"storage must include at least {included_storage} GiB"
         )
+    standard_vcpus = gpu_count * int(package["vcpus_per_gpu"])
+    standard_memory_mb = gpu_count * int(package["ram_gib_per_gpu"]) * 1024
+    minimum = snapshot.get("minimum_package") or {
+        "vcpus_per_gpu": int(package["vcpus_per_gpu"]),
+        "memory_gib_per_gpu": int(package["ram_gib_per_gpu"]),
+    }
+    min_vcpus = gpu_count * int(minimum["vcpus_per_gpu"])
+    min_memory_mb = gpu_count * int(minimum["memory_gib_per_gpu"]) * 1024
+    effective_vcpus = standard_vcpus if vcpus is None else int(vcpus)
+    effective_memory_mb = (
+        standard_memory_mb if memory_mb is None else int(memory_mb)
+    )
+    if not (min_vcpus <= effective_vcpus <= standard_vcpus):
+        raise ValueError(
+            f"vCPU allocation must be between {min_vcpus} and {standard_vcpus}"
+        )
+    if not (min_memory_mb <= effective_memory_mb <= standard_memory_mb):
+        raise ValueError(
+            "memory allocation must be between "
+            f"{min_memory_mb} and {standard_memory_mb} MiB"
+        )
     return {
-        "vcpus": vcpus,
-        "memory_mb": memory_mb,
+        "vcpus": effective_vcpus,
+        "memory_mb": effective_memory_mb,
+        "standard_vcpus": standard_vcpus,
+        "standard_memory_mb": standard_memory_mb,
+        "minimum_vcpus": min_vcpus,
+        "minimum_memory_mb": min_memory_mb,
         "included_storage_gib": included_storage,
         "additional_storage_gib": total_storage_gib - included_storage,
         "total_storage_gib": total_storage_gib,
@@ -360,6 +408,9 @@ def quote_snapshot(
     *,
     gpu_count: int,
     storage_gb: int,
+    vcpus: int | None = None,
+    memory_mb: int | None = None,
+    gpu_hour_override_usd: float | None = None,
 ) -> dict[str, Any]:
     snapshot = normalize_snapshot(raw_snapshot)
     if int(snapshot["engine_version"]) < 3:
@@ -370,13 +421,19 @@ def quote_snapshot(
         snapshot,
         gpu_count=gpu_count,
         total_storage_gib=storage_gb,
+        vcpus=vcpus,
+        memory_mb=memory_mb,
     )
     rates = snapshot["rates"]
     gpu_rate = _decimal(rates["gpu_hour_usd"])
     storage_month = _decimal(
         rates["additional_storage_gib_month_usd"]
     )
-    gpu_hour = gpu_rate * gpu_count
+    gpu_hour = (
+        _decimal(gpu_hour_override_usd)
+        if gpu_hour_override_usd is not None
+        else gpu_rate * gpu_count
+    )
     additional_storage_hour = (
         storage_month
         * resources["additional_storage_gib"]
@@ -478,6 +535,9 @@ def quote_snapshot(
             "standard_package": snapshot["standard_package"],
             "gpu_count": gpu_count,
             "storage_gb": storage_gb,
+            "vcpus": resources["vcpus"],
+            "memory_mb": resources["memory_mb"],
+            "gpu_hour_total_usd": str(gpu_hour),
         },
         sort_keys=True,
         separators=(",", ":"),
@@ -497,6 +557,14 @@ def quote_snapshot(
             "memory_mb": resources["memory_mb"],
             "memory_gib": resources["memory_mb"] // 1024,
             "storage_gib": storage_gb,
+            "standard_vcpus": resources["standard_vcpus"],
+            "standard_memory_mb": resources["standard_memory_mb"],
+            "minimum_vcpus": resources["minimum_vcpus"],
+            "minimum_memory_mb": resources["minimum_memory_mb"],
+            "adaptive_package": (
+                resources["vcpus"] != resources["standard_vcpus"]
+                or resources["memory_mb"] != resources["standard_memory_mb"]
+            ),
             "included_storage_gib": resources["included_storage_gib"],
             "additional_storage_gib": resources[
                 "additional_storage_gib"
@@ -556,9 +624,20 @@ def interval_cost(
             - gpu_count * int(package["included_storage_gib_per_gpu"]),
         )
     if charge_kind == "COMPUTE_RUNNING":
-        cost = (
-            gpu_seconds_d * _decimal(rates["gpu_hour_usd"]) / Decimal("3600")
-        )
+        mixed_total = snapshot.get("mixed_rate_total_gpu_hour_usd")
+        if mixed_total is not None and gpu_count > 0:
+            cost = (
+                gpu_seconds_d
+                / _decimal(gpu_count)
+                * _decimal(mixed_total)
+                / Decimal("3600")
+            )
+        else:
+            cost = (
+                gpu_seconds_d
+                * _decimal(rates["gpu_hour_usd"])
+                / Decimal("3600")
+            )
     elif charge_kind == "STOPPED_RESERVATION":
         cost = (
             hours

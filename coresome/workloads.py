@@ -749,6 +749,16 @@ class InstancesManager:
                 "qualified GPU count differs from the allocated GPU set"
             )
         expected_model = str(contract.get("gpu_model") or "")
+        mixed_scope = expected_model == "__MIXED__"
+        allowed_models = (
+            {str(item) for item in contract.get("gpu_models") or []}
+            if mixed_scope
+            else {expected_model}
+        )
+        if mixed_scope and not allowed_models:
+            raise WorkloadError(
+                "mixed GPU qualification lacks its allowed model set"
+            )
         topologies: list[dict[str, Any]] = []
         for gpu_uuid in gpu_uuids:
             details = self._cmd(
@@ -769,7 +779,7 @@ class InstancesManager:
                 raise WorkloadError(
                     "could not read model and driver for an allocated GPU"
                 ) from error
-            if model != expected_model:
+            if model not in allowed_models:
                 raise WorkloadError(
                     "allocated GPU model differs from the qualified template scope"
                 )
@@ -3003,7 +3013,12 @@ class InstancesManager:
         restart_map = payload.get("restart_mining_by_gpu")
         if not isinstance(restart_map, dict) and record:
             restart_map = record.get("restart_mining_by_gpu")
-        skip_mining_recovery = bool(payload.get("storage_only"))
+        skip_mining_recovery = bool(payload.get("skip_mining_recovery"))
+        if (
+            bool(payload.get("storage_only"))
+            and not restart_map
+        ):
+            skip_mining_recovery = True
         if skip_mining_recovery:
             restart_uuids = []
         elif isinstance(restart_map, dict):

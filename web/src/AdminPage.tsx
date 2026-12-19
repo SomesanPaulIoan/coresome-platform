@@ -996,7 +996,10 @@ function StandardPolicyEditor({
     ram_ratio_to_nominal_vram: policy.ram_ratio_to_nominal_vram,
     included_storage_gib_per_gpu: policy.included_storage_gib_per_gpu,
     additional_storage_gib_month_usd:
-      policy.additional_storage_gib_month_usd
+      policy.additional_storage_gib_month_usd,
+    min_vcpus_per_gpu: policy.min_vcpus_per_gpu,
+    min_memory_gib_per_gpu: policy.min_memory_gib_per_gpu,
+    max_gpus_per_allocation: policy.max_gpus_per_allocation
   });
   const [busy, setBusy] = useState(false);
 
@@ -1103,6 +1106,39 @@ function StandardPolicyEditor({
                 additional_storage_gib_month_usd: Number(event.target.value)
               })
             }
+          />
+        </Field>
+        <Field label="Minimum safe vCPU per GPU" htmlFor="policy-min-vcpus">
+          <input
+            id="policy-min-vcpus"
+            type="number"
+            min="1"
+            max={values.vcpus_per_gpu}
+            step="1"
+            value={values.min_vcpus_per_gpu}
+            onChange={(event) => setValues({ ...values, min_vcpus_per_gpu: Number(event.target.value) })}
+          />
+        </Field>
+        <Field label="Minimum safe RAM GiB per GPU" htmlFor="policy-min-memory">
+          <input
+            id="policy-min-memory"
+            type="number"
+            min="1"
+            max="1024"
+            step="1"
+            value={values.min_memory_gib_per_gpu}
+            onChange={(event) => setValues({ ...values, min_memory_gib_per_gpu: Number(event.target.value) })}
+          />
+        </Field>
+        <Field label="Maximum GPUs per allocation" htmlFor="policy-max-gpus">
+          <input
+            id="policy-max-gpus"
+            type="number"
+            min="1"
+            max="256"
+            step="1"
+            value={values.max_gpus_per_allocation}
+            onChange={(event) => setValues({ ...values, max_gpus_per_allocation: Number(event.target.value) })}
           />
         </Field>
         <Button type="submit" disabled={busy}>

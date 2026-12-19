@@ -1321,7 +1321,7 @@ def main() -> int:
     parser.add_argument("--rig", required=True, choices=sorted(HOSTS))
     parser.add_argument("--model", required=True)
     parser.add_argument(
-        "--gpu-count", type=int, required=True, choices=range(1, 7)
+        "--gpu-count", type=int, required=True
     )
     parser.add_argument(
         "--gpu-uuid",

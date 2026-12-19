@@ -74,6 +74,7 @@ class TemplateQualificationDecision:
                 self.details.get("sbom_required")
             ),
             "gpu_model": self.details.get("gpu_model"),
+            "gpu_models": list(self.details.get("gpu_models") or []),
             "gpu_count": self.details.get("gpu_count"),
             "driver_min": self.details.get("driver_min"),
             "driver_max_exclusive": self.details.get(
@@ -201,12 +202,20 @@ def evaluate_template_qualification(
             checks=tuple(checks),
         )
 
+    mixed_scope = str(gpu_model) == "__MIXED__"
+    all_eligible = [dict(gpu) for gpu in eligible_gpus]
     matching = [
         dict(rule)
         for rule in rules
         if rule.get("active")
         and str(rule.get("host_id")) == str(host.get("host_id"))
-        and str(rule.get("gpu_model")) == str(gpu_model)
+        and (
+            str(rule.get("gpu_model")) == str(gpu_model)
+            or (
+                mixed_scope
+                and str(rule.get("gpu_model")) == "__MIXED__"
+            )
+        )
         and int(rule.get("min_gpu_count") or 0)
         <= gpu_count
         <= int(rule.get("max_gpu_count") or 0)
@@ -235,14 +244,15 @@ def evaluate_template_qualification(
     failures: list[tuple[str, str, dict[str, Any]]] = []
     for rule in matching:
         model = str(rule["gpu_model"])
-        model_gpus = models.get(model, [])
+        model_gpus = all_eligible if mixed_scope else models.get(model, [])
         rule_checks = list(checks)
         _check(
             rule_checks,
             "gpu_count_scope",
             len(model_gpus) >= gpu_count,
             (
-                f"{len(model_gpus)} eligible {model} GPUs; "
+                f"{len(model_gpus)} eligible "
+                f"{'mixed qualified' if mixed_scope else model} GPUs; "
                 f"{gpu_count} required"
             ),
         )
@@ -508,6 +518,9 @@ def evaluate_template_qualification(
             "qualification_state": rule["qualification_state"],
             "host_id": host["host_id"],
             "gpu_model": model,
+            "gpu_models": sorted(
+                {str(gpu.get("model") or "") for gpu in selected}
+            ),
             "gpu_count": gpu_count,
             "driver_min": rule["driver_min"],
             "driver_max_exclusive": rule["driver_max_exclusive"],

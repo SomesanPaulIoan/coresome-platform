@@ -60,6 +60,7 @@ export type Price = {
     additional_storage_billed_while_reserved: boolean;
     gpu_rental_charged_while_stopped: boolean;
     full_storage_billed_while_stopped?: boolean;
+    adaptive_resource_package_supported?: boolean;
     stopped_policy: string;
   };
 };
@@ -93,6 +94,12 @@ export type PricingQuote = {
   model?: string;
   offer_id?: string;
   template_id?: string;
+  gpu_breakdown?: Array<{
+    gpu_uuid: string;
+    model: string;
+    gpu_hour_usd: number;
+    pricing_version: number;
+  }>;
   calculated_at?: string;
   currency: "USD";
   test_pricing: boolean;
@@ -105,6 +112,11 @@ export type PricingQuote = {
     storage_gib: number;
     included_storage_gib: number;
     additional_storage_gib: number;
+    standard_vcpus?: number;
+    standard_memory_mb?: number;
+    minimum_vcpus?: number;
+    minimum_memory_mb?: number;
+    adaptive_package?: boolean;
   };
   components: PricingComponent[];
   totals: {
@@ -175,6 +187,9 @@ export type Offer = {
     ram_gib_per_gpu: number;
     included_storage_gib_per_gpu: number;
     additional_storage_gib_month_usd: number;
+    min_vcpus_per_gpu: number;
+    min_memory_gib_per_gpu: number;
+    max_gpus_per_allocation: number;
     included_in_gpu_price: true;
   };
   benchmarks: Record<string, string>;
@@ -410,11 +425,25 @@ export type ConfigurationConstraints = {
     available_standard_slots: number;
     guaranteed_host_capacity: number;
     max_additional_storage_gb: number;
+    minimum_vcpus_per_gpu: number;
+    maximum_vcpus_per_gpu: number;
+    recommended_vcpus_per_gpu: number;
+    standard_vcpus_per_gpu: number;
+    minimum_memory_gib_per_gpu: number;
+    maximum_memory_gib_per_gpu: number;
+    recommended_memory_gib_per_gpu: number;
+    standard_memory_gib_per_gpu: number;
+    minimum_vcpus_total: number;
+    maximum_vcpus_total: number;
+    minimum_memory_mb_total: number;
+    maximum_memory_mb_total: number;
   };
   suggested: {
     gpu_count: number;
     vcpus_included: number;
     memory_mb_included: number;
+    vcpus_per_gpu?: number;
+    memory_gib_per_gpu?: number;
     storage_gb: number;
     additional_storage_gib: number;
   };
@@ -910,6 +939,9 @@ export type AdminOverview = {
     ram_ratio_to_nominal_vram: number;
     included_storage_gib_per_gpu: number;
     additional_storage_gib_month_usd: number;
+    min_vcpus_per_gpu: number;
+    min_memory_gib_per_gpu: number;
+    max_gpus_per_allocation: number;
     policy_version: number;
     updated_at: string;
   };

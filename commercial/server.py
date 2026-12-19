@@ -314,6 +314,10 @@ class Handler(BaseHTTPRequestHandler):
                         "gpu_count": int(query.get("gpu_count", "1")),
                         "storage_gb": int(query.get("storage_gb", "0")),
                     }
+                    if query.get("vcpus"):
+                        quote_args["vcpus"] = int(query["vcpus"])
+                    if query.get("memory_mb"):
+                        quote_args["memory_mb"] = int(query["memory_mb"])
                 except ValueError as error:
                     raise ServiceError(
                         400,

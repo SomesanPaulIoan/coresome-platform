@@ -541,7 +541,7 @@ class CommercialPlatformTests(unittest.TestCase):
         self.f.infra.overview_data["hosts"][0]["usable_vcpus"] = 24
         offer = self.f.service.public_offers()["offers"][0]
         self.assertEqual(offer["hardware_qualified_count"], 4)
-        self.assertEqual(offer["capacity_shortfall"], 1)
+        self.assertEqual(offer["capacity_shortfall"], 0)
         self.assertEqual(
             offer["availability_details"][
                 "standard_package_capacity_shortfall"
@@ -550,7 +550,7 @@ class CommercialPlatformTests(unittest.TestCase):
         )
         self.assertTrue(
             any(
-                "cannot guarantee the standard 8 vCPU / 24 GiB RAM package"
+                "capacity-balanced CPU/RAM package"
                 in reason
                 for reason in offer["availability_reasons"]
             )
@@ -1194,7 +1194,9 @@ class CommercialPlatformTests(unittest.TestCase):
                     "host_id": "rig2",
                     "hardware_qualified_count": 4,
                     "guaranteed_capacity": 4,
+                    "standard_package_capacity": 4,
                     "capacity_shortfall": 0,
+                    "standard_package_shortfall": 0,
                 }
             ],
         )
