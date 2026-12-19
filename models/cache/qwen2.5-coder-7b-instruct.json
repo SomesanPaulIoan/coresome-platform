@@ -1,0 +1,84 @@
+{
+  "cache_id": "qwen2.5-coder-7b-instruct",
+  "files": [
+    {
+      "path": "config.json",
+      "remote": "config.json",
+      "sha256": "c0242402ad6a13b331ea320feea8c7e3776ffb7a4eff0757b9cd667e116d9a28",
+      "size_bytes": 663
+    },
+    {
+      "path": "generation_config.json",
+      "remote": "generation_config.json",
+      "sha256": "1a628a5775bc69cde01c6749a531150ca4d3189652c618a174f7077923acf3b1",
+      "size_bytes": 242
+    },
+    {
+      "path": "merges.txt",
+      "remote": "merges.txt",
+      "sha256": "599bab54075088774b1733fde865d5bd747cbcc7a547c5bc12610e874e26f5e3",
+      "size_bytes": 1671839
+    },
+    {
+      "path": "model-00001-of-00004.safetensors",
+      "remote": "model-00001-of-00004.safetensors",
+      "sha256": "dad893668c09d5cf6c28291a467c9573525e3424e0f903664472ab4d794cc8ec",
+      "size_bytes": 4877660776
+    },
+    {
+      "path": "model-00002-of-00004.safetensors",
+      "remote": "model-00002-of-00004.safetensors",
+      "sha256": "4290e511dbbbf770a7fafc7d997806a9da221c6f8b83aadbeaecdd1fb3b04aeb",
+      "size_bytes": 4932751008
+    },
+    {
+      "path": "model-00003-of-00004.safetensors",
+      "remote": "model-00003-of-00004.safetensors",
+      "sha256": "db1a31cfc21ac890d4d3c61ffaf198de803a2b77382c6df2d571ebe6688259cc",
+      "size_bytes": 4330865200
+    },
+    {
+      "path": "model-00004-of-00004.safetensors",
+      "remote": "model-00004-of-00004.safetensors",
+      "sha256": "62e1927c8b8448c36b592b631da81446a0a4add4506e4b0c936045bd7138e222",
+      "size_bytes": 1089994880
+    },
+    {
+      "path": "model.safetensors.index.json",
+      "remote": "model.safetensors.index.json",
+      "sha256": "998a078123ffc97763690de7f2a677eb89168af5eaf8a5e12e6bc24d18e25bdb",
+      "size_bytes": 27752
+    },
+    {
+      "path": "tokenizer.json",
+      "remote": "tokenizer.json",
+      "sha256": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+      "size_bytes": 7031645
+    },
+    {
+      "path": "tokenizer_config.json",
+      "remote": "tokenizer_config.json",
+      "sha256": "959e7f1d9a1b7641a6d6ce05ca97b75c7894fcb66cbe5a040406458fb1128ee4",
+      "size_bytes": 7305
+    },
+    {
+      "path": "vocab.json",
+      "remote": "vocab.json",
+      "sha256": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910",
+      "size_bytes": 2776833
+    }
+  ],
+  "license": {
+    "redistribution_allowed": true,
+    "reviewed_by": "Coresome platform engineering",
+    "source": "https://huggingface.co/Qwen/Qwen2.5-Coder-7B-Instruct",
+    "spdx": "Apache-2.0"
+  },
+  "manifest_budget_gib": 80,
+  "model_id": "Qwen/Qwen2.5-Coder-7B-Instruct",
+  "requires_token": false,
+  "revision": "c03e6d358207e414f1eca0bb1891e29f1db0e242",
+  "schema_version": 1,
+  "total_bytes": 15242788143,
+  "visibility": "public"
+}

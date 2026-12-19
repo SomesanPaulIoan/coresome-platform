@@ -58,7 +58,7 @@ const HOME_FAQS = [
   ],
   [
     "What happens when I stop an instance?",
-    "Stop preserves the container, encrypted workspace, and reservations. Applicable GPU and storage charges continue until termination, when resources are released and local data is destroyed.",
+    "Stop releases the GPU, CPU, RAM and compute ports while keeping your encrypted files on the original host. GPU rental stops and only the reserved SSD is billed. You can still browse and download files without a GPU. Permanent termination destroys the workspace.",
   ],
   [
     "How do I connect without an SSH key?",
@@ -763,7 +763,7 @@ export function PricingPage() {
         <PageHeader
           eyebrow="Simulated pricing"
           title="GPU rates"
-          description="One hourly rate includes compute and encrypted storage. No real payments are accepted."
+          description="One hourly running rate includes GPU compute, CPU, RAM and 20 GiB encrypted SSD per GPU. Stopping releases compute and bills only the reserved SSD. No real payments are accepted."
           actions={
             <LinkButton to="/gpus">
               Check availability <ArrowRight size={16} />
@@ -788,6 +788,7 @@ export function PricingPage() {
                   </span>
                   <strong>
                     {formatUsd(m.gpu_hour_usd)} <small>/ GPU-hour</small>
+                    <small>{formatUsd(m.gpu_hour_usd * 24, 2)} / day · {formatUsd(m.gpu_hour_usd * 720, 2)} / 30 days</small>
                   </strong>
                 </div>
               ))}
@@ -796,8 +797,9 @@ export function PricingPage() {
               <div>
                 <h2>Additional storage</h2>
                 <p>
-                  Only SSD above your included allowance costs extra. Estimates
-                  use a 720-hour month.
+                  While running, only SSD above your included allowance costs
+                  extra. While stopped, the entire reserved SSD, including the
+                  included amount, is billed at the same GiB-month rate.
                 </p>
               </div>
               <div className="pricing-storage-rate">
@@ -821,12 +823,27 @@ export function PricingPage() {
                 )}
               </div>
             </Card>
+            <Card className="pricing-resources">
+              <div>
+                <h2>Stopped storage examples</h2>
+                <p>
+                  GPU, CPU, RAM and compute ports are released. The encrypted
+                  files remain manageable without a GPU on the original host.
+                </p>
+              </div>
+              <div className="pricing-storage-rate">
+                <strong>20 GiB · $0.60 / 30 days</strong>
+                <small>40 GiB · $1.20 · 100 GiB · $3.00 · 200 GiB · $6.00 · 500 GiB · $15.00</small>
+              </div>
+            </Card>
           </>
         )}
         <Notice tone="info" title="When charges apply">
-          Simulated charges start when your instance is ready. Stopping keeps
-          the GPU and extra storage reserved at the same rate. Terminate to end
-          charges and delete local files.
+          Simulated charges start when your instance is ready. Stop confirms
+          workload shutdown, releases compute, restores eligible GPUs to
+          mining, and bills only the entire reserved SSD. Start revalidates
+          compatible GPUs on the storage host. Permanent Terminate destroys the
+          encrypted files and ends storage billing.
         </Notice>
       </div>
     </main>
@@ -892,11 +909,13 @@ export function DocsPage() {
               no artificial timers.
             </p>
             <p>
-              Stop preserves the container, encrypted storage, and resource
-              reservation. The GPU package and extra SSD remain billable while
-              stopped. Permanent termination removes the instance container,
-              destroys its storage key, deletes the encrypted local volume,
-              releases resources, and restores mining on eligible released GPUs.
+              Stop confirms workload shutdown, releases the GPU, CPU, RAM and
+              compute port, restores eligible GPUs to mining, and keeps the
+              encrypted files on the same rig. GPU rental stops; the full
+              reserved SSD is billed at the storage-only rate and remains
+              accessible through a minimal GPU-less File Manager. Starting
+              revalidates compatible GPUs on that rig. Permanent termination
+              destroys the storage key and encrypted local volume.
             </p>
           </section>
           <section id="ssh">

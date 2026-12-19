@@ -40,6 +40,7 @@ import type { AdminOverview, User } from "./types";
 
 type AdminTab =
   | "fleet"
+  | "models"
   | "accounts"
   | "instances"
   | "pricing"
@@ -65,6 +66,7 @@ export function AdminPage({ user }: { user: User }) {
     action: "stop" | "start" | "terminate";
   } | null>(null);
   const [confirmation, setConfirmation] = useState("");
+  const [cacheBusy, setCacheBusy] = useState("");
 
   if (user.role !== "admin") {
     return (
@@ -106,12 +108,37 @@ export function AdminPage({ user }: { user: User }) {
       "PROVISIONING",
       "READY",
       "STOPPING",
-      "STOPPED",
       "STARTING",
       "TERMINATING",
       "INTERRUPTED"
     ].includes(item.status)
   ).length;
+  const stoppedWorkspaces = data.instances.filter(
+    (item) => item.status === "STOPPED"
+  ).length;
+
+  async function runCacheAction(
+    hostId: string,
+    action: "sync" | "cleanup" | "verify",
+    cacheIds: string[] = []
+  ) {
+    setCacheBusy(`${hostId}:${action}`);
+    setError("");
+    try {
+      await api(`/api/v1/admin/model-cache/${encodeURIComponent(hostId)}/${action}`, {
+        method: "POST",
+        body: {
+          cache_ids: cacheIds,
+          full_checksum: action === "verify"
+        }
+      });
+      overview.reload();
+    } catch (caught) {
+      setError(caught instanceof ApiError ? caught.message : "Model cache action failed.");
+    } finally {
+      setCacheBusy("");
+    }
+  }
 
   async function setAccountStatus(
     customerId: string,
@@ -231,7 +258,7 @@ export function AdminPage({ user }: { user: User }) {
           <Stat
             label="Active allocations"
             value={activeInstances}
-            detail="Includes stopped instances"
+            detail={`${stoppedWorkspaces} stopped workspace${stoppedWorkspaces === 1 ? "" : "s"} retaining storage only`}
             icon={<Activity size={17} />}
           />
           <Stat
@@ -244,6 +271,7 @@ export function AdminPage({ user }: { user: User }) {
         <Tabs
           tabs={[
             { id: "fleet", label: "Fleet & health" },
+            { id: "models", label: "Model cache" },
             { id: "accounts", label: "Customers", count: data.customers.length },
             { id: "instances", label: "Instances", count: data.instances.length },
             { id: "pricing", label: "Pricing" },
@@ -458,6 +486,145 @@ export function AdminPage({ user }: { user: User }) {
                 ))}
               </ul>
             </Card>
+          </div>
+        )}
+
+        {tab === "models" && (
+          <div className="admin-grid">
+            <Card className="table-card wide-card">
+              <div className="card-heading">
+                <div>
+                  <h2>Shared model cache</h2>
+                  <p>
+                    Host-local read-only artifacts. Budgets never consume a
+                    customer reservation, and in-use revisions cannot be evicted.
+                  </p>
+                </div>
+                <Badge tone="blue">
+                  {formatBytes(summary.model_cache_used_bytes ?? 0)} used
+                </Badge>
+              </div>
+              <div className="responsive-table">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Host</th>
+                      <th>Capacity</th>
+                      <th>Integrity</th>
+                      <th>Controls</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {data.infrastructure.model_cache.map((cache) => {
+                      const missing = cache.entries
+                        .filter((entry: any) => entry.state !== "ready")
+                        .map((entry: any) => String(entry.cache_id));
+                      const ready = cache.entries
+                        .filter((entry: any) => entry.state === "ready")
+                        .map((entry: any) => String(entry.cache_id));
+                      return (
+                        <tr key={cache.host_id}>
+                          <td>
+                            <strong>{cache.host_id}</strong>
+                            <small>{cache.name}</small>
+                          </td>
+                          <td>
+                            {formatBytes(cache.used_bytes)} / {formatBytes(cache.budget_bytes)}
+                            <small>{formatBytes(cache.free_bytes)} budget remaining</small>
+                          </td>
+                          <td>
+                            <Badge tone={cache.entries.some((entry: any) => entry.state === "integrity_error") ? "red" : "green"}>
+                              {cache.integrity_checked ?? "pending"}
+                            </Badge>
+                          </td>
+                          <td>
+                            <div className="instance-quick-actions">
+                              <Button
+                                size="sm"
+                                variant="secondary"
+                                disabled={Boolean(cacheBusy)}
+                                onClick={() => void runCacheAction(cache.host_id, "verify")}
+                              >
+                                Verify SHA-256
+                              </Button>
+                              {missing.length > 0 && (
+                                <Button
+                                  size="sm"
+                                  variant="secondary"
+                                  disabled={Boolean(cacheBusy)}
+                                  onClick={() => void runCacheAction(cache.host_id, "sync", missing)}
+                                >
+                                  Sync approved
+                                </Button>
+                              )}
+                              {ready.length > 0 && (
+                                <Button
+                                  size="sm"
+                                  variant="quiet"
+                                  disabled={Boolean(cacheBusy)}
+                                  onClick={() => {
+                                    const selected = window.prompt(
+                                      `Cache IDs to evict on ${cache.host_id} (comma separated):`,
+                                      ready.join(",")
+                                    );
+                                    if (!selected) return;
+                                    void runCacheAction(
+                                      cache.host_id,
+                                      "cleanup",
+                                      selected.split(",").map((item) => item.trim()).filter(Boolean)
+                                    );
+                                  }}
+                                >
+                                  Cleanup
+                                </Button>
+                              )}
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </Card>
+            {data.infrastructure.model_cache.map((cache) => (
+              <Card key={`${cache.host_id}-entries`} className="table-card wide-card">
+                <div className="card-heading">
+                  <div>
+                    <h2>{cache.host_id} artifacts</h2>
+                    <p>Pinned public revisions with exact sizes and checksums.</p>
+                  </div>
+                </div>
+                <div className="responsive-table">
+                  <table>
+                    <thead>
+                      <tr><th>Model</th><th>Revision</th><th>Size</th><th>State</th><th>Progress / integrity</th></tr>
+                    </thead>
+                    <tbody>
+                      {cache.entries.map((raw: any) => {
+                        const entry = raw as Record<string, any>;
+                        const progress = entry.progress || {};
+                        return (
+                          <tr key={entry.cache_id}>
+                            <td><strong>{entry.cache_id}</strong><small>{entry.model_id} · {entry.license}</small></td>
+                            <td><code>{String(entry.revision || "").slice(0, 12)}</code><small>{entry.pinned ? "pinned" : "unpinned"}</small></td>
+                            <td>{formatBytes(entry.total_bytes)}</td>
+                            <td><Badge tone={entry.state === "ready" ? "green" : entry.state === "missing" ? "neutral" : "amber"}>{entry.state}</Badge></td>
+                            <td>
+                              {entry.state === "downloading" && progress.total_bytes
+                                ? `${formatBytes(progress.bytes_downloaded)} / ${formatBytes(progress.total_bytes)}`
+                                : entry.full_checksum_verified
+                                  ? "Full SHA-256 verified"
+                                  : entry.error || `${entry.verified_files ?? 0} files checked`}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </Card>
+            ))}
           </div>
         )}
 

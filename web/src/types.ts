@@ -7,6 +7,7 @@ export type User = {
   email_verified: boolean;
   can_deploy: boolean;
   credit_balance_usd: number;
+  theme_preference?: "light" | "dark" | "system";
   created_at: string | number | null;
   approved_at: string | number | null;
   last_login_at: string | number | null;
@@ -58,6 +59,7 @@ export type Price = {
     included_storage_in_gpu_price: boolean;
     additional_storage_billed_while_reserved: boolean;
     gpu_rental_charged_while_stopped: boolean;
+    full_storage_billed_while_stopped?: boolean;
     stopped_policy: string;
   };
 };
@@ -237,6 +239,71 @@ export type ApplicationCatalogResponse = {
   categories: Record<string, string>;
   generated_at: string;
   owned_infrastructure: true;
+};
+
+export type ModelConfiguration = {
+  id: string;
+  offer_id: string;
+  gpu_model: string;
+  gpu_count: number;
+  location: string;
+  location_id?: string | null;
+  vram_per_gpu_gb: number;
+  aggregate_vram_gb: number;
+  available_count: number;
+  included_vcpus: number;
+  included_memory_gib: number;
+  included_storage_gib: number;
+  hourly_usd: number;
+  daily_usd: number;
+  monthly_usd: number;
+  stopped_hourly_usd: number;
+  stopped_monthly_usd: number;
+  cache_state: string;
+  expected_performance: Record<string, unknown>;
+  recommended: boolean;
+  lowest_cost: boolean;
+  higher_performance: boolean;
+};
+
+export type ModelCatalogEntry = {
+  id: string;
+  template_id: string;
+  template_name?: string;
+  name: string;
+  family: string;
+  version: string;
+  workload: string;
+  license: string;
+  artifact_bytes: number;
+  precision: string;
+  required_vram_gb: number;
+  recommended_vram_gb: number;
+  supported_gpu_models: string[];
+  min_gpu_count: number;
+  max_gpu_count: number;
+  runtime_compatibility: string;
+  context_length?: number | null;
+  limits: Record<string, unknown>;
+  benchmarks: Record<string, unknown>;
+  cache_id?: string | null;
+  qualification_state: "qualified" | "pending" | "disabled";
+  qualification: Record<string, unknown>;
+  available: boolean;
+  deployable: boolean;
+  disabled_reason: string;
+  cache_availability: string;
+  configurations: ModelConfiguration[];
+  starting_hourly_usd: number | null;
+  has_pre_downloaded_base: boolean;
+};
+
+export type ModelCatalogResponse = {
+  models: ModelCatalogEntry[];
+  count: number;
+  deployable_count: number;
+  generated_at: string | number | null;
+  owned_infrastructure: boolean;
 };
 
 export type PlatformStatus = {
@@ -433,6 +500,8 @@ export type WorkspaceAccess = {
   closing_note: string;
   storage_note: string;
   included_in_instance: true;
+  storage_only?: boolean;
+  files_without_compute?: boolean;
 };
 
 export type Deployment = {
@@ -465,6 +534,34 @@ export type Deployment = {
   terminated_at: string | null;
   estimated_cost_usd: number;
   hourly_estimate_usd: number;
+  current_hourly_estimate_usd?: number;
+  storage?: {
+    reserved_gib: number;
+    reserved_bytes: number;
+    state: "ACTIVE" | "RETAINED" | "RELEASED";
+    gpu_released: boolean;
+    files_accessible_without_gpu: boolean;
+    storage_only_hourly_usd: number;
+    storage_only_30d_usd: number;
+    included_gib_while_running: number;
+  };
+  selected_model?: ModelCatalogEntry | null;
+  model_cache?: {
+    cache_id: string | null;
+    pre_downloaded: boolean;
+    readiness: string;
+    customer_quota_charge?: boolean | null;
+  } | null;
+  restart_availability?: {
+    compatible: boolean;
+    required_gpu_count: number;
+    available_compatible_gpu_count: number;
+    gpu_model: string;
+    host_relation: string;
+    price_snapshot_preserved: boolean;
+    price_confirmation_required: boolean;
+    message: string;
+  };
   pricing: PricingQuote;
   pricing_test_data: boolean;
   ssh: SshConnection | null;
@@ -589,7 +686,7 @@ export type BillingSummary = {
     memory_mb: number;
     storage_gb: number;
     cost_usd: number;
-    charge_kind: "COMPUTE_RUNNING" | "STOPPED_RESERVATION" | "STORAGE";
+    charge_kind: "COMPUTE_RUNNING" | "STOPPED_RESERVATION" | "STOPPED_STORAGE" | "STORAGE";
     open: boolean;
     simulated: true;
   }>;
@@ -625,7 +722,10 @@ export type DashboardOverview = {
     can_deploy: boolean;
     running_instances: number;
     active_instances: number;
+    compute_active_instances?: number;
+    stopped_workspaces?: number;
     reserved_gpus: number;
+    retained_storage_gb?: number;
     balance_usd: number;
     open_usage_usd: number;
     available_after_open_usage_usd: number;
@@ -762,6 +862,15 @@ export type AdminOverview = {
         status: string;
         last_seen: string | null;
       }>;
+    }>;
+    model_cache: Array<{
+      host_id: string;
+      name: string;
+      budget_bytes: number;
+      used_bytes: number;
+      free_bytes: number;
+      entries: Array<Record<string, unknown>>;
+      integrity_checked: string | null;
     }>;
   };
   customers: Array<{

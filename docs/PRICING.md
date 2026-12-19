@@ -8,7 +8,7 @@ provider is integrated.
 
 Prices, standard-package policy, and quote calculations are owned by the
 isolated commercial database and backend. `commercial/pricing.py`, engine
-version 3, is the single authoritative pricing engine. The React application
+version 4, is the single authoritative pricing engine. The React application
 renders backend quotes and does not implement an independent pricing formula.
 
 ## Standard GPU package
@@ -127,18 +127,18 @@ The commercial service maps those intervals to the deployment's immutable
 snapshot and stores idempotent `usage_snapshots` rows. For new standard-package
 rentals, billing consists of:
 
-1. **Compute-running charge:** GPU rate × billable GPU-seconds / 3600, plus
-   additional SSD accrued continuously from first `READY`;
-2. **Stopped-reservation charge:** while the instance is stopped but still
-   reserved, the GPU package continues to accrue at the same GPU rate;
-3. **Additional SSD charge:** additional GiB continues to accrue at
-   `$0.03 / 720` per hour while the reservation exists, including stop/start;
-4. **Permanent termination:** closes reservation and storage accrual.
+1. **Running compute:** GPU rate × billable GPU-seconds / 3600 while READY;
+2. **Running additional SSD:** reserved GiB above the included allowance at
+   `$0.03 / 720` per GiB-hour;
+3. **Stopped full SSD:** after confirmed Stop, GPU rental and CPU/RAM charges
+   end and every reserved GiB, including the previously included 20 GiB per
+   GPU, is billed at `$0.03 / 720` per GiB-hour;
+4. **Permanent termination:** ends storage accrual and destroys the encrypted
+   workspace.
 
-Included CPU, RAM, and included SSD are part of the GPU package and are not
-charged again. The customer-facing policy states that GPU, CPU, RAM, local
-SSD, and the SSH port remain reserved while stopped, so continued reservation
-charges prevent indefinite idle claims on scarce GPUs.
+Included CPU, RAM and SSD are part of the running GPU package. Stopping
+releases GPU, CPU, RAM and compute ports while retaining the exclusive local
+encrypted storage.
 
 ## Balance and charges
 
@@ -157,13 +157,17 @@ charges prevent indefinite idle claims on scarce GPUs.
 The commercial reconciler compares simulated balance with open usage:
 
 1. if balance minus open usage is above zero, nothing happens;
-2. if exhausted, it requests scheduler stop for the active deployment;
-3. the stop preserves the GPU, CPU, RAM, SSD, SSH port, and data;
-4. stopped GPU-package and additional-storage reservation charges continue, so
-   the customer must add test credit or terminate to release the resources;
-5. a `balance_exhausted_stop` deployment event and audit event are written.
+2. if exhausted, it requests scheduler Stop for the active deployment;
+3. Stop confirms workload shutdown and releases GPU, CPU, RAM and compute port;
+4. files remain retained and storage-only billing continues at the full
+   reserved SSD rate;
+5. File Manager and downloads remain available without a GPU;
+6. a `balance_exhausted_stop` deployment event and audit event are written.
 
-The reconciler never releases resources or deletes data on balance exhaustion.
+The reconciler never deletes data on balance exhaustion. A future destructive
+retention/grace policy requires explicit owner approval and is not enabled.
+
+Detailed formulas and examples are in [BILLING_LIFECYCLE.md](BILLING_LIFECYCLE.md).
 
 ## Capacity qualification
 

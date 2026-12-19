@@ -272,6 +272,9 @@ class Handler(BaseHTTPRequestHandler):
             if path == "/api/v1/public/apps":
                 self.send_json(HTTPStatus.OK, self.service.public_apps())
                 return
+            if path == "/api/v1/public/models":
+                self.send_json(HTTPStatus.OK, self.service.public_models())
+                return
             if path == "/api/v1/public/templates":
                 try:
                     template_gpu_count = (
@@ -565,6 +568,21 @@ class Handler(BaseHTTPRequestHandler):
                 )
                 return
             self._check_csrf(auth)
+            workspace_session_match = re.fullmatch(
+                r"/api/v1/instances/([^/]+)/workspace/sessions", path
+            )
+            if workspace_session_match and method == "DELETE":
+                query = urllib.parse.parse_qs(
+                    urllib.parse.urlsplit(self.path).query
+                )
+                tool = (query.get("tool") or [""])[0]
+                self.send_json(
+                    HTTPStatus.OK,
+                    self.service.revoke_workspace_tool(
+                        self._auth(True), workspace_session_match.group(1), tool
+                    ),
+                )
+                return
             if path == "/api/v1/auth/logout" and method == "POST":
                 auth = self._auth(True)
                 self.service.logout(
@@ -582,6 +600,17 @@ class Handler(BaseHTTPRequestHandler):
                     user_agent=self._user_agent(),
                 )
                 self.send_json(HTTPStatus.CREATED, result)
+                return
+            if path == "/api/v1/account/preferences" and method == "PUT":
+                self.send_json(
+                    HTTPStatus.OK,
+                    self.service.update_preferences(
+                        self._auth(True),
+                        body,
+                        ip_hash=self._client_ip_hash(),
+                        user_agent=self._user_agent(),
+                    ),
+                )
                 return
             if path == "/api/v1/support/tickets" and method == "POST":
                 self.send_json(
@@ -962,6 +991,24 @@ class Handler(BaseHTTPRequestHandler):
             self.send_json(
                 HTTPStatus.ACCEPTED,
                 self.service.admin_transition_instance(
+                    auth,
+                    parts[5],
+                    parts[6],
+                    body,
+                    ip_hash=self._client_ip_hash(),
+                    user_agent=self._user_agent(),
+                ),
+            )
+            return
+        if (
+            len(parts) == 7
+            and parts[4] == "model-cache"
+            and parts[6] in {"sync", "cleanup", "verify"}
+            and method == "POST"
+        ):
+            self.send_json(
+                HTTPStatus.ACCEPTED,
+                self.service.admin_model_cache_action(
                     auth,
                     parts[5],
                     parts[6],

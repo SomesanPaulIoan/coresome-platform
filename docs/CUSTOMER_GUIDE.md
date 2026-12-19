@@ -170,16 +170,20 @@ Storage is ephemeral and local:
 
 ### Stop
 
-Stops the workload while preserving the container, data, exact GPUs, CPU, RAM,
-local SSD, and SSH port. For new standard-package rentals, the GPU reservation
-and additional SSD remain reserved and continue accruing simulated charges
-until permanent termination. Provisioning before `READY` is not charged.
+Confirms workload shutdown and releases the GPU, CPU, RAM and compute port.
+The encrypted workspace stays on the original host, GPU rental stops, and the
+entire reserved SSD is billed at the storage-only rate. File Manager and
+downloads remain available without a GPU. Provisioning before `READY` is not
+charged. See [STORAGE_LIFECYCLE.md](STORAGE_LIFECYCLE.md).
 
 ### Start
 
-Starts the preserved container and storage, verifies the security profile and
-exact GPU set, validates an authenticated SSH session, and opens a new compute
-usage interval when ready. The original pricing snapshot remains in force.
+Revalidates the exact model/runtime/topology and compatible GPU availability
+on the original host, reserves fresh GPU UUIDs, reopens the retained encrypted
+workspace, verifies the container and authenticated session, and opens a new
+compute interval when ready. If no compatible GPU is free, the instance stays
+stopped and files remain accessible. The original pricing snapshot remains in
+force for a same-model restart.
 
 ### Restart
 
@@ -215,10 +219,11 @@ No real payment occurs.
 
 Usage begins only after `READY`. The GPU package and additional SSD are
 itemized in the quote; included CPU, RAM, and SSD have no separate charge.
-If simulated balance is exhausted, Coresome requests a stop while preserving
-resources and data. The GPU reservation and additional SSD continue to accrue
-while stopped, so add test credit to continue or permanently terminate to
-release capacity and stop charges.
+If simulated balance is exhausted, Coresome requests Stop. Storage-only
+instances release compute and GPUs after confirmed shutdown, keep files
+accessible, and continue only full-reserved-SSD billing. No automatic
+deletion occurs; add simulated credit, start again, download files or
+permanently terminate.
 
 ## Current limitations
 

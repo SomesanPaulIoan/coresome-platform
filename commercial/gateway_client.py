@@ -79,6 +79,20 @@ class GatewayClient:
             {"authorization_id": authorization_id, "reason": reason},
         )
 
+    def revoke_authorizations(
+        self,
+        authorization_ids: list[str],
+        reason: str = "access_revoked",
+    ) -> dict[str, Any]:
+        return self._request(
+            "POST",
+            "/internal/v1/revoke-authorizations",
+            {
+                "authorization_ids": authorization_ids[:256],
+                "reason": reason,
+            },
+        )
+
     def revoke_scope(
         self,
         *,

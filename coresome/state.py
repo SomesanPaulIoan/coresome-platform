@@ -33,7 +33,10 @@ class AgentState:
     def _rebuild_claims(self) -> None:
         claims: dict[str, str] = {}
         for allocation_id, allocation in self.data["allocations"].items():
-            if allocation.get("desired_state") == "TERMINATED":
+            if allocation.get("desired_state") in {
+                "TERMINATED",
+                "STOPPED_STORAGE",
+            }:
                 continue
             for gpu_uuid in allocation.get("gpu_uuids", []):
                 existing = claims.get(gpu_uuid)
@@ -91,7 +94,10 @@ class AgentState:
         with self.lock:
             claims: list[dict[str, Any]] = []
             for allocation_id, allocation in self.data["allocations"].items():
-                if allocation.get("desired_state") == "TERMINATED":
+                if allocation.get("desired_state") in {
+                    "TERMINATED",
+                    "STOPPED_STORAGE",
+                }:
                     continue
                 claims.append(
                     {

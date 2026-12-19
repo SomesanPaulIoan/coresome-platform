@@ -198,6 +198,11 @@ class CommercialService:
                 or (status == "APPROVED" and bool(row["email_verified"]))
             ),
             "credit_balance_usd": round(float(credit), 6),
+            "theme_preference": str(
+                row["theme_preference"]
+                if "theme_preference" in row.keys()
+                else "system"
+            ),
             "created_at": self._iso(row["created_at"]),
             "approved_at": self._iso(row["approved_at"]),
             "last_login_at": self._iso(row["last_login_at"]),
@@ -1272,7 +1277,7 @@ class CommercialService:
         storage_gb: int,
     ) -> dict[str, float]:
         snapshot = normalize_snapshot(pricing)
-        if int(snapshot.get("engine_version") or 1) >= PRICING_ENGINE_VERSION:
+        if int(snapshot.get("engine_version") or 1) >= 3:
             quote = quote_snapshot(
                 snapshot,
                 gpu_count=gpu_count,
@@ -2068,6 +2073,289 @@ class CommercialService:
             "apps": apps,
             "count": len(apps),
             "categories": category_labels,
+            "generated_at": overview.get("generated_at"),
+            "owned_infrastructure": True,
+        }
+
+    @staticmethod
+    def _model_catalog_public(row: sqlite3.Row | dict[str, Any]) -> dict[str, Any]:
+        item = dict(row)
+        return {
+            "id": item["id"],
+            "template_id": item["template_id"],
+            "name": item["name"],
+            "family": item["family"],
+            "version": item["version"],
+            "workload": item["workload"],
+            "license": item["license"],
+            "artifact_bytes": int(item.get("artifact_bytes") or 0),
+            "precision": item["precision"],
+            "required_vram_gb": int(item.get("required_vram_gb") or 0),
+            "recommended_vram_gb": int(item.get("recommended_vram_gb") or 0),
+            "supported_gpu_models": json.loads(
+                item.get("supported_gpu_models_json") or "[]"
+            ),
+            "min_gpu_count": int(item.get("min_gpu_count") or 1),
+            "max_gpu_count": int(item.get("max_gpu_count") or 1),
+            "runtime_compatibility": item.get("runtime_compatibility") or "",
+            "context_length": item.get("context_length"),
+            "limits": json.loads(item.get("limits_json") or "{}"),
+            "benchmarks": json.loads(item.get("benchmarks_json") or "{}"),
+            "cache_id": item.get("cache_id"),
+            "qualification_state": item.get("qualification_state") or "pending",
+            "qualification": json.loads(
+                item.get("qualification_json") or "{}"
+            ),
+        }
+
+    @staticmethod
+    def _host_cache_entries(host: dict[str, Any] | None) -> dict[str, dict[str, Any]]:
+        cache = (host or {}).get("model_cache") or {}
+        return {
+            str(entry.get("cache_id")): entry
+            for entry in cache.get("entries") or []
+            if isinstance(entry, dict) and entry.get("cache_id")
+        }
+
+    def public_models(self) -> dict[str, Any]:
+        """Return model-first recommendations backed by live exact qualification."""
+        overview = self._overview()
+        offers = self._build_offers(overview)
+        offer_by_id = {offer["id"]: offer for offer in offers}
+        connection = self._connection()
+        try:
+            policy_row = self._standard_policy(connection)
+            model_rows = connection.execute(
+                """
+                SELECT m.*, t.name AS template_name, t.active AS template_active
+                FROM model_catalog m
+                JOIN templates t ON t.id = m.template_id
+                WHERE m.active = 1
+                ORDER BY m.sort_order, m.name
+                """
+            ).fetchall()
+            offer_rows = {
+                row["public_id"]: row
+                for row in connection.execute(
+                    "SELECT * FROM offers WHERE active = 1"
+                ).fetchall()
+            }
+            rules: dict[str, list[dict[str, Any]]] = defaultdict(list)
+            for rule_row in connection.execute(
+                "SELECT * FROM template_qualifications WHERE active = 1"
+            ).fetchall():
+                rule = dict(rule_row)
+                rule["evidence"] = json.loads(
+                    rule.pop("evidence_json") or "{}"
+                )
+                rules[str(rule["template_id"])].append(rule)
+            templates = {
+                row["id"]: dict(row)
+                for row in connection.execute(
+                    "SELECT * FROM templates"
+                ).fetchall()
+            }
+        finally:
+            connection.close()
+        capacity_index = self._standard_capacity_index(overview, policy_row)
+        hosts = {
+            str(host.get("host_id")): host
+            for host in overview.get("hosts", [])
+        }
+        models: list[dict[str, Any]] = []
+        for row in model_rows:
+            model = self._model_catalog_public(row)
+            template = templates.get(model["template_id"])
+            candidates: list[dict[str, Any]] = []
+            unavailable_reasons: list[str] = []
+            supported_models = set(model["supported_gpu_models"])
+            for offer in offers:
+                if not offer.get("deployable") or offer["id"] not in offer_rows:
+                    continue
+                if not str(offer.get("model") or ""):
+                    continue
+                if supported_models and offer["model"] not in supported_models:
+                    continue
+                if float(offer.get("vram_per_gpu_gb") or 0) < model["required_vram_gb"]:
+                    continue
+                offer_host_id = str(offer_rows[offer["id"]]["host_id"])
+                host = hosts.get(offer_host_id) or next(
+                    (
+                        item
+                        for item in overview.get("hosts", [])
+                        if item.get("host_id") == offer_host_id
+                    ),
+                    None,
+                )
+                if model["cache_id"]:
+                    cache_entry = self._host_cache_entries(host).get(
+                        str(model["cache_id"])
+                    )
+                    if not cache_entry or cache_entry.get("state") != "ready":
+                        unavailable_reasons.append(
+                            f"{offer['location']} has not verified this model in its local cache"
+                        )
+                        continue
+                minimum = max(1, model["min_gpu_count"])
+                maximum = min(
+                    6,
+                    model["max_gpu_count"],
+                    int(offer.get("max_gpu_count") or 1),
+                    int((template or {}).get("max_gpu_count") or 1),
+                )
+                for count in range(minimum, maximum + 1):
+                    included_storage = count * int(
+                        policy_row["included_storage_gib_per_gpu"]
+                    )
+                    quote = quote_snapshot(
+                        snapshot_from_pricing_row(
+                            {
+                                "gpu_hour_usd": offer["price"]["gpu_hour_usd"],
+                                "pricing_version": offer["price"]["pricing_version"],
+                                "model": offer["model"],
+                            },
+                            policy_row,
+                            now=self._now(),
+                            nominal_vram_mb=int(offer["vram_per_gpu_mb"]),
+                        ),
+                        gpu_count=count,
+                        storage_gb=included_storage,
+                    )
+                    configuration = quote["configuration"]
+                    decision = self._evaluate_template_decision(
+                        connection=None,
+                        overview=overview,
+                        offer=offer_rows[offer["id"]],
+                        template=template or {},
+                        rules=rules.get(model["template_id"], []),
+                        gpu_count=count,
+                        policy_row=policy_row,
+                        capacity_index=capacity_index,
+                        vcpus=int(configuration["vcpus"]),
+                        memory_mb=int(configuration["memory_mb"]),
+                        storage_bytes=included_storage * 1024**3,
+                    )
+                    if not decision.qualified:
+                        continue
+                    candidates.append(
+                        {
+                            "id": f"{offer['id']}:{count}",
+                            "offer_id": offer["id"],
+                            "gpu_model": offer["model"],
+                            "gpu_count": count,
+                            "location": offer["location"],
+                            "location_id": offer.get("location_id"),
+                            "vram_per_gpu_gb": offer["vram_per_gpu_gb"],
+                            "aggregate_vram_gb": round(
+                                float(offer["vram_per_gpu_gb"]) * count, 1
+                            ),
+                            "available_count": offer["available_count"],
+                            "included_vcpus": configuration["vcpus"],
+                            "included_memory_gib": configuration["memory_gib"],
+                            "included_storage_gib": configuration[
+                                "included_storage_gib"
+                            ],
+                            "hourly_usd": quote["totals"]["per_hour_usd"],
+                            "daily_usd": quote["totals"]["per_24h_usd"],
+                            "monthly_usd": quote["totals"]["per_30d_usd"],
+                            "stopped_hourly_usd": quote["stopped_totals"][
+                                "per_hour_usd"
+                            ],
+                            "stopped_monthly_usd": quote["stopped_totals"][
+                                "per_30d_usd"
+                            ],
+                            "cache_state": (
+                                "pre_downloaded"
+                                if model["cache_id"]
+                                else "customer_download"
+                            ),
+                            "expected_performance": model["benchmarks"],
+                            "recommended": False,
+                            "lowest_cost": False,
+                            "higher_performance": False,
+                        }
+                    )
+            qualified = bool(
+                model["qualification_state"] == "qualified"
+                and template
+                and template.get("active")
+                and candidates
+            )
+            if candidates:
+                lowest = min(candidates, key=lambda item: item["hourly_usd"])
+                lowest["lowest_cost"] = True
+                recommended_candidates = [
+                    item
+                    for item in candidates
+                    if float(item["vram_per_gpu_gb"])
+                    >= model["recommended_vram_gb"]
+                ] or candidates
+                recommended = min(
+                    recommended_candidates,
+                    key=lambda item: (
+                        item["hourly_usd"],
+                        -float(item["vram_per_gpu_gb"]),
+                    ),
+                )
+                recommended["recommended"] = True
+                highest = max(
+                    candidates,
+                    key=lambda item: (
+                        float(item["vram_per_gpu_gb"]),
+                        item["aggregate_vram_gb"],
+                        -item["hourly_usd"],
+                    ),
+                )
+                if highest is not lowest and highest is not recommended:
+                    highest["higher_performance"] = True
+                candidates.sort(
+                    key=lambda item: (
+                        not item["recommended"],
+                        not item["lowest_cost"],
+                        item["hourly_usd"],
+                    )
+                )
+            disabled_reason = ""
+            if model["qualification_state"] != "qualified":
+                disabled_reason = (
+                    "This model and runtime combination is in the qualification "
+                    "pipeline and is not deployable yet."
+                )
+            elif not template or not template.get("active"):
+                disabled_reason = "The application runtime for this model is unavailable."
+            elif not candidates:
+                disabled_reason = (
+                    unavailable_reasons[0]
+                    if unavailable_reasons
+                    else "No live host satisfies the exact GPU, topology, memory, storage and cache requirements."
+                )
+            model.update(
+                {
+                    "template_name": row["template_name"],
+                    "available": qualified,
+                    "deployable": qualified,
+                    "disabled_reason": disabled_reason,
+                    "cache_availability": (
+                        "pre_downloaded"
+                        if model["cache_id"] and candidates
+                        else "requires_download"
+                        if not model["cache_id"] and qualified
+                        else "not_available"
+                    ),
+                    "configurations": candidates,
+                    "starting_hourly_usd": (
+                        min(item["hourly_usd"] for item in candidates)
+                        if candidates
+                        else None
+                    ),
+                    "has_pre_downloaded_base": bool(model["cache_id"]),
+                }
+            )
+            models.append(model)
+        return {
+            "models": models,
+            "count": len(models),
+            "deployable_count": sum(item["deployable"] for item in models),
             "generated_at": overview.get("generated_at"),
             "owned_infrastructure": True,
         }
@@ -3617,6 +3905,48 @@ class CommercialService:
             "billing": self.billing_summary(auth),
         }
 
+    def update_preferences(
+        self,
+        auth: dict[str, Any],
+        payload: dict[str, Any],
+        *,
+        ip_hash: str = "",
+        user_agent: str = "",
+    ) -> dict[str, Any]:
+        user = self._require_user(auth)
+        theme = str(payload.get("theme") or "").strip()
+        if theme not in {"light", "dark", "system"}:
+            raise ServiceError(
+                400,
+                "INVALID_THEME",
+                "Theme must be light, dark, or system",
+            )
+        now = self._now()
+        connection = self._connection()
+        try:
+            with self.database.transaction(connection):
+                connection.execute(
+                    "UPDATE users SET theme_preference = ?, updated_at = ? WHERE id = ?",
+                    (theme, now, user["id"]),
+                )
+                self._audit(
+                    connection,
+                    "account.theme_updated",
+                    actor_user_id=user["id"],
+                    actor_role=user["role"],
+                    target_type="user",
+                    target_id=user["id"],
+                    ip_hash=ip_hash,
+                    user_agent=user_agent,
+                    detail={"theme_preference": theme},
+                    now=now,
+                )
+        finally:
+            connection.close()
+        if isinstance(auth.get("user"), dict):
+            auth["user"]["theme_preference"] = theme
+        return {"theme_preference": theme, "updated_at": self._iso(now)}
+
     def account_overview(self, auth: dict[str, Any]) -> dict[str, Any]:
         """Back one first-class customer overview with authoritative data."""
         user = self._require_user(auth)
@@ -3628,6 +3958,19 @@ class CommercialService:
             instance
             for instance in instances
             if instance["status"] in ACTIVE_INSTANCE_STATUSES
+        ]
+        compute_active = [
+            instance
+            for instance in instances
+            if instance["status"]
+            in {
+                "PROVISIONING",
+                "READY",
+                "STOPPING",
+                "STARTING",
+                "TERMINATING",
+                "INTERRUPTED",
+            }
         ]
         running = [
             instance for instance in instances if instance["status"] == "READY"
@@ -3665,14 +4008,13 @@ class CommercialService:
         if stopped:
             notifications.append(
                 {
-                    "tone": "warning",
-                    "title": "Stopped resources remain reserved",
+                    "tone": "info",
+                    "title": "Stopped workspaces retain files",
                     "message": (
                         f"{len(stopped)} stopped instance"
                         f"{'s retain' if len(stopped) != 1 else ' retains'} "
-                        "GPUs and storage and can continue simulated billing "
-                        "under the accepted rental terms. Terminate to release "
-                        "them."
+                        "encrypted storage without reserving a GPU. Only the "
+                        "reserved SSD is billed; files stay accessible."
                     ),
                     "href": "/dashboard/instances",
                 }
@@ -3684,8 +4026,9 @@ class CommercialService:
                     "title": "Simulated balance exhausted",
                     "message": (
                         "Running workloads stop automatically, while their "
-                        "reserved resources and charges remain until you add "
-                        "test credit or terminate them."
+                        "files remain retained. Running instances release GPU "
+                        "compute on stop; storage-only billing and access "
+                        "continue until you add test credit, start, or terminate."
                     ),
                     "href": "/dashboard/billing",
                 }
@@ -3732,8 +4075,15 @@ class CommercialService:
                 "can_deploy": user["can_deploy"],
                 "running_instances": len(running),
                 "active_instances": len(active),
+                "compute_active_instances": len(compute_active),
+                "stopped_workspaces": len(stopped),
                 "reserved_gpus": sum(
-                    int(instance["gpu"]["count"]) for instance in active
+                    int(instance["gpu"]["count"])
+                    for instance in compute_active
+                ),
+                "retained_storage_gb": sum(
+                    int(instance["resources"]["storage_gb"])
+                    for instance in stopped
                 ),
                 "balance_usd": billing["balance_usd"],
                 "open_usage_usd": billing["open_usage_usd"],
@@ -4017,7 +4367,7 @@ class CommercialService:
                         instance_status == "TERMINATED"
                         or terminated_at is not None
                     )
-                    if int(pricing.get("engine_version") or 1) < PRICING_ENGINE_VERSION:
+                    if int(pricing.get("engine_version") or 1) < 3:
                         # Preserve grandfathered rental terms exactly: storage
                         # was embedded in the active interval and stopped time
                         # remained uncharged.
@@ -4059,6 +4409,161 @@ class CommercialService:
                                 stopped_at=stopped,
                                 cost_usd=cost,
                                 gpu_seconds=gpu_seconds,
+                                now=now,
+                            )
+                        continue
+
+                    if int(pricing.get("engine_version") or 1) >= 4:
+                        # Engine v4 separates running compute, additional SSD
+                        # while running, and full reserved SSD while stopped.
+                        # No GPU or CPU/RAM charge exists in a stopped gap.
+                        included_storage = int(deployment["gpu_count"]) * int(
+                            pricing["standard_package"][
+                                "included_storage_gib_per_gpu"
+                            ]
+                        )
+                        additional_storage = max(
+                            0, int(deployment["storage_gb"]) - included_storage
+                        )
+                        for interval in instance_intervals:
+                            stopped = interval.get("stopped_at")
+                            seconds = float(interval.get("billable_seconds") or 0)
+                            gpu_seconds = float(
+                                interval.get("billable_gpu_seconds")
+                                or seconds * int(interval.get("gpu_count") or 0)
+                            )
+                            compute_cost = interval_cost(
+                                pricing,
+                                charge_kind="COMPUTE_RUNNING",
+                                seconds=seconds,
+                                gpu_seconds=gpu_seconds,
+                                gpu_count=int(deployment["gpu_count"]),
+                                vcpus=int(deployment["vcpus"]),
+                                memory_mb=int(deployment["memory_mb"]),
+                                storage_gb=int(deployment["storage_gb"]),
+                            )
+                            compute_id = f"compute:{interval['id']}"
+                            self._upsert_usage_snapshot(
+                                connection,
+                                deployment,
+                                snapshot_id=compute_id,
+                                charge_kind="COMPUTE_RUNNING",
+                                started_at=float(interval["started_at"]),
+                                stopped_at=stopped,
+                                seconds=seconds,
+                                gpu_seconds=gpu_seconds,
+                                cost_usd=compute_cost,
+                                pricing=pricing,
+                                now=now,
+                            )
+                            self._bill_usage_snapshot(
+                                connection,
+                                deployment,
+                                snapshot_id=compute_id,
+                                charge_kind="COMPUTE_RUNNING",
+                                stopped_at=stopped,
+                                cost_usd=compute_cost,
+                                gpu_seconds=gpu_seconds,
+                                now=now,
+                            )
+                            if additional_storage > 0:
+                                running_storage_cost = interval_cost(
+                                    pricing,
+                                    charge_kind="STORAGE",
+                                    seconds=seconds,
+                                    gpu_seconds=0,
+                                    gpu_count=int(deployment["gpu_count"]),
+                                    vcpus=int(deployment["vcpus"]),
+                                    memory_mb=int(deployment["memory_mb"]),
+                                    storage_gb=int(deployment["storage_gb"]),
+                                )
+                                running_storage_id = (
+                                    f"running-storage:{interval['id']}"
+                                )
+                                self._upsert_usage_snapshot(
+                                    connection,
+                                    deployment,
+                                    snapshot_id=running_storage_id,
+                                    charge_kind="STORAGE",
+                                    started_at=float(interval["started_at"]),
+                                    stopped_at=stopped,
+                                    seconds=seconds,
+                                    gpu_seconds=0,
+                                    cost_usd=running_storage_cost,
+                                    pricing=pricing,
+                                    now=now,
+                                )
+                                self._bill_usage_snapshot(
+                                    connection,
+                                    deployment,
+                                    snapshot_id=running_storage_id,
+                                    charge_kind="STORAGE",
+                                    stopped_at=stopped,
+                                    cost_usd=running_storage_cost,
+                                    gpu_seconds=0,
+                                    now=now,
+                                )
+
+                        for interval in instance_intervals:
+                            gap_start = interval.get("stopped_at")
+                            if gap_start is None:
+                                continue
+                            gap_start = float(gap_start)
+                            next_interval = next(
+                                (
+                                    candidate
+                                    for candidate in instance_intervals
+                                    if float(candidate["started_at"])
+                                    > gap_start
+                                ),
+                                None,
+                            )
+                            if next_interval is not None:
+                                gap_end = float(next_interval["started_at"])
+                                gap_stopped_at: float | None = gap_end
+                            elif is_terminated:
+                                gap_end = terminated_at or gap_start
+                                gap_stopped_at = gap_end
+                            else:
+                                gap_end = now
+                                gap_stopped_at = None
+                            if gap_end <= gap_start:
+                                continue
+                            gap_seconds = gap_end - gap_start
+                            stopped_storage_cost = interval_cost(
+                                pricing,
+                                charge_kind="STOPPED_STORAGE",
+                                seconds=gap_seconds,
+                                gpu_seconds=0,
+                                gpu_count=int(deployment["gpu_count"]),
+                                vcpus=int(deployment["vcpus"]),
+                                memory_mb=int(deployment["memory_mb"]),
+                                storage_gb=int(deployment["storage_gb"]),
+                            )
+                            stopped_storage_id = (
+                                f"stopped-storage:{interval['id']}"
+                            )
+                            self._upsert_usage_snapshot(
+                                connection,
+                                deployment,
+                                snapshot_id=stopped_storage_id,
+                                charge_kind="STOPPED_STORAGE",
+                                started_at=gap_start,
+                                stopped_at=gap_stopped_at,
+                                seconds=gap_seconds,
+                                gpu_seconds=0,
+                                cost_usd=stopped_storage_cost,
+                                pricing=pricing,
+                                now=now,
+                            )
+                            self._bill_usage_snapshot(
+                                connection,
+                                deployment,
+                                snapshot_id=stopped_storage_id,
+                                charge_kind="STOPPED_STORAGE",
+                                stopped_at=gap_stopped_at,
+                                cost_usd=stopped_storage_cost,
+                                gpu_seconds=0,
                                 now=now,
                             )
                         continue
@@ -4373,11 +4878,21 @@ class CommercialService:
             else ""
         )
         status = str((live or {}).get("status") or row["status"])
-        if status != "READY":
+        pricing = normalize_snapshot(json.loads(row["pricing_json"]))
+        storage_only_files = bool(
+            status == "STOPPED"
+            and tool == "files"
+            and int(pricing.get("engine_version") or 1) >= 4
+            and not pricing.get("policy", {}).get(
+                "gpu_rental_charged_while_stopped", True
+            )
+        )
+        if status != "READY" and not storage_only_files:
             raise ServiceError(
                 409,
                 "INSTANCE_NOT_READY",
-                "Browser tools are available only while the instance is READY",
+                "Only File Manager is available while compute is stopped; "
+                "start the instance for terminal or application access",
             )
         if not self._workspace_tool_allowed(
             row["capabilities_json"],
@@ -4492,6 +5007,9 @@ class CommercialService:
             }
             if application_kind:
                 grant_payload["application_kind"] = application_kind
+            grant_payload["theme_preference"] = str(
+                user.get("theme_preference") or "system"
+            )
             if grant_origin:
                 grant_payload["grant_origin"] = grant_origin
             grant = self.gateway.create_grant(grant_payload)
@@ -4530,6 +5048,70 @@ class CommercialService:
             "single_use": True,
         }
 
+    def revoke_workspace_tool(
+        self,
+        auth: dict[str, Any],
+        deployment_id: str,
+        tool: str,
+        *,
+        reason: str = "workspace_panel_closed",
+    ) -> dict[str, Any]:
+        user = self._require_user(auth)
+        if tool not in {"terminal", "files", "application"}:
+            raise ServiceError(
+                400, "INVALID_WORKSPACE_TOOL", "Choose a supported browser tool"
+            )
+        row, _live = self._live_owned_deployment(auth, deployment_id)
+        stored_tool = "jupyter" if tool == "application" else tool
+        now = self._now()
+        connection = self._connection()
+        try:
+            with self.database.transaction(connection):
+                rows = connection.execute(
+                    """
+                    SELECT id FROM workspace_sessions
+                    WHERE deployment_id = ? AND user_id = ? AND tool = ?
+                      AND state = 'ACTIVE'
+                    """,
+                    (deployment_id, user["id"], stored_tool),
+                ).fetchall()
+                authorization_ids = [str(item["id"]) for item in rows]
+                if authorization_ids:
+                    connection.execute(
+                        """
+                        UPDATE workspace_sessions
+                        SET state = 'REVOKED', revoked_at = ?,
+                            revoke_reason = ?
+                        WHERE deployment_id = ? AND user_id = ? AND tool = ?
+                          AND state = 'ACTIVE'
+                        """,
+                        (now, reason[:200], deployment_id, user["id"], stored_tool),
+                    )
+                self._audit(
+                    connection,
+                    "workspace.tool_revoked",
+                    actor_user_id=user["id"],
+                    actor_role=user["role"],
+                    target_type="deployment",
+                    target_id=deployment_id,
+                    detail={"tool": tool, "reason": reason},
+                    now=now,
+                )
+        finally:
+            connection.close()
+        if authorization_ids and self.gateway is not None:
+            try:
+                self.gateway.revoke_authorizations(
+                    authorization_ids, reason=reason
+                )
+            except GatewayError:
+                pass
+        return {
+            "deployment_id": deployment_id,
+            "tool": tool,
+            "revoked": len(authorization_ids),
+        }
+
     def authorize_workspace_session(
         self, authorization_id: str
     ) -> dict[str, Any]:
@@ -4547,7 +5129,7 @@ class CommercialService:
                     s.expires_at AS session_expires_at,
                     d.infra_instance_id, d.workspace_path_id,
                     d.status AS deployment_status,
-                    d.capabilities_json, d.template_id
+                d.capabilities_json, d.template_id, d.pricing_json
                 FROM workspace_sessions w
                 JOIN users u ON u.id = w.user_id
                 JOIN sessions s ON s.token_hash = w.session_hash
@@ -4582,11 +5164,33 @@ class CommercialService:
             ) or not bool(row["email_verified"]):
                 reason = "account_not_approved"
             elif row["deployment_status"] != "READY":
-                reason = "instance_not_ready"
+                pricing = normalize_snapshot(
+                    json.loads(row["pricing_json"] or "{}")
+                )
+                storage_only_files = bool(
+                    row["deployment_status"] == "STOPPED"
+                    and row["tool"] == "files"
+                    and int(pricing.get("engine_version") or 1) >= 4
+                    and not pricing.get("policy", {}).get(
+                        "gpu_rental_charged_while_stopped", True
+                    )
+                )
+                if not storage_only_files:
+                    reason = "instance_not_ready"
             elif not row["infra_instance_id"]:
                 reason = "instance_not_provisioned"
             elif not self._live_instance_ready(
                 str(row["infra_instance_id"])
+            ) and not (
+                row["deployment_status"] == "STOPPED"
+                and row["tool"] == "files"
+                and int(
+                    normalize_snapshot(
+                        json.loads(row["pricing_json"] or "{}")
+                    ).get("engine_version")
+                    or 1
+                )
+                >= 4
             ):
                 reason = "instance_not_ready"
             elif row["application_kind"]:
@@ -4645,7 +5249,7 @@ class CommercialService:
     @staticmethod
     def _deployment_quote(row: sqlite3.Row) -> dict[str, Any]:
         pricing = normalize_snapshot(json.loads(row["pricing_json"]))
-        if int(pricing.get("engine_version") or 1) >= PRICING_ENGINE_VERSION:
+        if int(pricing.get("engine_version") or 1) >= 3:
             return quote_snapshot(
                 pricing,
                 gpu_count=row["gpu_count"],
@@ -4671,6 +5275,13 @@ class CommercialService:
         status = row["status"]
         if live.get("status"):
             status = live["status"]
+        pricing_quote = self._deployment_quote(row)
+        storage_only_stopped = bool(
+            status == "STOPPED"
+            and not pricing_quote.get("policy", {}).get(
+                "gpu_rental_charged_while_stopped"
+            )
+        )
         ssh = live.get("ssh") or {}
         ssh_key_record = connection.execute(
             "SELECT managed_kind FROM ssh_keys WHERE id = ?",
@@ -4682,7 +5293,10 @@ class CommercialService:
         ssh_public = None
         if (
             personal_ssh_available
-            and status in {"READY", "STOPPED", "STOPPING", "STARTING"}
+            and (
+                status in {"READY", "STOPPING", "STARTING"}
+                or (status == "STOPPED" and not storage_only_stopped)
+            )
             and ssh.get("host")
         ):
             ssh_public = {
@@ -4711,7 +5325,6 @@ class CommercialService:
                 "private_path": "Coresome Tailscale test path",
                 "publicly_exposed": False,
             }
-        pricing_quote = self._deployment_quote(row)
         ready_at = live.get("ready_at")
         if ready_at and row["ready_at"] is None:
             # SQLite rows are read-only; the caller persists the timestamp.
@@ -4759,8 +5372,18 @@ class CommercialService:
             (row["template_id"],),
         ).fetchone()
         workspace_ready = status == "READY"
+        files_available = bool(
+            (workspace_ready or storage_only_stopped)
+            and "python" in capabilities
+        )
         if workspace_ready:
             workspace_reason = ""
+        elif storage_only_stopped:
+            workspace_reason = (
+                "Compute is stopped. File Manager and downloads remain "
+                "available without a GPU; start the instance for terminal "
+                "or application access."
+            )
         elif status == "STOPPED":
             workspace_reason = (
                 "Start the instance before opening browser workspace tools."
@@ -4796,7 +5419,7 @@ class CommercialService:
             and template_metadata["application_browser_mode"] == "guided"
         )
         workspace = {
-            "available": workspace_ready,
+            "available": workspace_ready or files_available,
             "reason": workspace_reason,
             "supported_tools": {
                 "terminal": bool(
@@ -4815,7 +5438,7 @@ class CommercialService:
                     )
                 ),
                 "files": bool(
-                    workspace_ready and "python" in capabilities
+                    files_available
                 ),
                 "jupyter": bool(
                     workspace_ready and "jupyterlab" in capabilities
@@ -4860,10 +5483,13 @@ class CommercialService:
                 "storage is not an independent backup."
             ),
             "included_in_instance": True,
+            "storage_only": storage_only_stopped,
+            "files_without_compute": files_available,
         }
         deployment_location = self._location_for_host(
             connection, str(row["host_id"])
         )
+        selected_model = json.loads(row["model_snapshot_json"] or "{}") or None
         return {
             "id": row["id"],
             "name": row["name"],
@@ -4879,6 +5505,23 @@ class CommercialService:
                     "software is required."
                 ),
             },
+            "selected_model": selected_model,
+            "model_cache": (
+                {
+                    "cache_id": row["model_cache_id"],
+                    "pre_downloaded": bool(row["model_cache_id"]),
+                    "readiness": (
+                        "pre_downloaded"
+                        if row["model_cache_id"]
+                        else "downloaded_by_customer"
+                    ),
+                    "customer_quota_charge": False
+                    if row["model_cache_id"]
+                    else None,
+                }
+                if selected_model
+                else None
+            ),
             "resources": {
                 "vcpus": row["vcpus"],
                 "memory_mb": row["memory_mb"],
@@ -4913,22 +5556,53 @@ class CommercialService:
                 connection, row["id"]
             ),
             "hourly_estimate_usd": pricing_quote["totals"]["per_hour_usd"],
+            "current_hourly_estimate_usd": (
+                pricing_quote["stopped_totals"]["per_hour_usd"]
+                if status == "STOPPED"
+                else pricing_quote["totals"]["per_hour_usd"]
+            ),
+            "storage": {
+                "reserved_gib": row["storage_gb"],
+                "reserved_bytes": row["storage_gb"] * 1024**3,
+                "state": (
+                    "RETAINED"
+                    if status == "STOPPED" and not storage_only_stopped
+                    else "RETAINED"
+                    if storage_only_stopped
+                    else "ACTIVE"
+                    if status != "TERMINATED"
+                    else "RELEASED"
+                ),
+                "gpu_released": storage_only_stopped,
+                "files_accessible_without_gpu": files_available,
+                "storage_only_hourly_usd": pricing_quote["stopped_totals"][
+                    "per_hour_usd"
+                ],
+                "storage_only_30d_usd": pricing_quote["stopped_totals"][
+                    "per_30d_usd"
+                ],
+                "included_gib_while_running": int(row["gpu_count"]) * int(
+                    pricing_quote.get("standard_package", {}).get(
+                        "included_storage_gib_per_gpu", 0
+                    )
+                ),
+            },
             "pricing": pricing_quote,
             "pricing_test_data": True,
             "ssh": ssh_public,
             "workspace": workspace,
             "stopped_resource_policy": (
-                "GPU, CPU, RAM, local SSD, and SSH port remain reserved while "
-                "an instance is stopped. Under this pricing snapshot, "
-                "the GPU package and additional SSD continue to accrue their "
-                "configured charges until permanent termination."
-                if pricing_quote.get("policy", {}).get(
+                "Stop releases GPU, CPU, RAM and compute ports after confirmed "
+                "shutdown. The encrypted workspace remains on its original "
+                "host, GPU rental stops, and the entire reserved SSD continues "
+                "at the storage-only rate until Start or permanent Terminate."
+                if not pricing_quote.get("policy", {}).get(
                     "gpu_rental_charged_while_stopped"
                 )
                 else (
-                    "Legacy pricing snapshot: GPU, CPU, RAM, local SSD, and SSH "
-                    "port remain reserved while stopped; legacy billing pauses "
-                    "all charges until start."
+                    "Grandfathered pricing snapshot: Stop preserves the GPU "
+                    "reservation, container and compute port; GPU package and "
+                    "additional SSD charges continue until permanent termination."
                 )
             ),
             "terminated_data_policy": (
@@ -5097,6 +5771,7 @@ class CommercialService:
                 )
             offer_id = str(payload.get("offer_id") or "")
             template_id = str(payload.get("template_id") or "")
+            model_id = str(payload.get("model_id") or "").strip()
             ssh_key_id = str(payload.get("ssh_key_id") or "")
             gpu_count = int(payload.get("gpu_count"))
             storage_gb = int(payload.get("storage_gb"))
@@ -5179,6 +5854,12 @@ class CommercialService:
                 storage_gb=storage_gb,
             )
             balance = self._balance(connection, user["id"])
+            model_row = None
+            if model_id:
+                model_row = connection.execute(
+                    "SELECT * FROM model_catalog WHERE id = ? AND active = 1",
+                    (model_id,),
+                ).fetchone()
         except ValueError as error:
             raise ServiceError(400, "INVALID_STORAGE", str(error)) from error
         finally:
@@ -5189,6 +5870,75 @@ class CommercialService:
                 "TEMPLATE_UNAVAILABLE",
                 "This container template is not qualified for deployment",
             )
+        model_snapshot: dict[str, Any] = {}
+        model_cache_ids: list[str] = []
+        if model_id:
+            if model_row is None:
+                raise ServiceError(
+                    404,
+                    "MODEL_NOT_FOUND",
+                    "The selected model is not in the approved catalog",
+                )
+            if str(model_row["template_id"]) != template_id:
+                raise ServiceError(
+                    400,
+                    "MODEL_TEMPLATE_MISMATCH",
+                    "The selected model does not belong to this application",
+                )
+            if model_row["qualification_state"] != "qualified":
+                raise ServiceError(
+                    409,
+                    "MODEL_NOT_QUALIFIED",
+                    "This model and runtime combination is not yet qualified",
+                )
+            supported_models = json.loads(
+                model_row["supported_gpu_models_json"] or "[]"
+            )
+            if supported_models and offer["model"] not in supported_models:
+                raise ServiceError(
+                    409,
+                    "MODEL_GPU_INCOMPATIBLE",
+                    "This model is not qualified for the selected GPU model",
+                )
+            if not (
+                int(model_row["min_gpu_count"])
+                <= gpu_count
+                <= int(model_row["max_gpu_count"])
+            ):
+                raise ServiceError(
+                    400,
+                    "MODEL_GPU_COUNT_INVALID",
+                    "The selected model does not support this GPU count",
+                )
+            if int(offer["nominal_vram_mb"]) // 1024 < int(
+                model_row["required_vram_gb"]
+            ):
+                raise ServiceError(
+                    409,
+                    "MODEL_VRAM_INSUFFICIENT",
+                    "The selected GPU does not provide enough usable VRAM for this model",
+                )
+            model_snapshot = self._model_catalog_public(model_row)
+            model_cache_id = model_row["cache_id"]
+            if model_cache_id:
+                host = next(
+                    (
+                        item
+                        for item in overview.get("hosts", [])
+                        if item.get("host_id") == offer["host_id"]
+                    ),
+                    None,
+                )
+                cache_entry = self._host_cache_entries(host).get(
+                    str(model_cache_id)
+                )
+                if not cache_entry or cache_entry.get("state") != "ready":
+                    raise ServiceError(
+                        409,
+                        "MODEL_NOT_CACHED",
+                        "The approved model is not yet verified in this host's local cache. Choose another recommended host or wait for cache preparation.",
+                    )
+                model_cache_ids = [str(model_cache_id)]
         if ssh_key_id and ssh_key is None:
             raise ServiceError(
                 400,
@@ -5295,6 +6045,22 @@ class CommercialService:
                         "TEMPLATE_UNAVAILABLE",
                         "This template is no longer available. Refresh and choose again.",
                     )
+                if model_id:
+                    current_model_row = connection.execute(
+                        "SELECT * FROM model_catalog WHERE id = ? AND active = 1",
+                        (model_id,),
+                    ).fetchone()
+                    if (
+                        current_model_row is None
+                        or current_model_row["qualification_state"] != "qualified"
+                        or self._model_catalog_public(current_model_row)
+                        != model_snapshot
+                    ):
+                        raise ServiceError(
+                            409,
+                            "MODEL_CHANGED",
+                            "The selected model or its qualification changed. Review the catalog before deploying.",
+                        )
                 current_rules = self._template_rules(
                     connection, current_template["id"]
                 )
@@ -5447,11 +6213,12 @@ class CommercialService:
                         storage_gb, image, ssh_key_id, status, status_reason,
                         infra_idempotency_key, pricing_json, template_version,
                         image_digest, qualification_json, workspace_path_id,
-                        capabilities_json, created_at, updated_at
+                        capabilities_json, model_id, model_snapshot_json,
+                        model_cache_id, created_at, updated_at
                     ) VALUES (
                         ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
                         'REQUESTING', 'contacting_scheduler', ?, ?, ?, ?, ?, ?, ?
-                        , ?, ?
+                        , ?, ?, ?, ?, ?
                     )
                     """,
                     (
@@ -5478,6 +6245,9 @@ class CommercialService:
                         ),
                         workspace_path_id,
                         current_template["capabilities_json"],
+                        model_id or None,
+                        json.dumps(model_snapshot, sort_keys=True),
+                        str(model_snapshot.get("cache_id") or "") or None,
                         now,
                         now,
                     ),
@@ -5535,6 +6305,13 @@ class CommercialService:
             "env": env,
             "preferred_host": offer["host_id"],
             "same_model_only": True,
+            "model_id": model_id or None,
+            "model_cache_ids": model_cache_ids,
+            "stop_mode": (
+                "storage_only"
+                if int(accepted_snapshot.get("engine_version") or 1) >= 4
+                else "retained_compute"
+            ),
             "template_qualification": qualification_contract,
         }
         try:
@@ -5729,6 +6506,7 @@ class CommercialService:
                 "instance_failed",
                 "instance_terminated",
                 "gpu_released",
+                "compute_released_storage_retained",
             }
         ]
         connection = self._connection()
@@ -5749,6 +6527,38 @@ class CommercialService:
             }
             for event in infra_events
         ]
+        if payload["status"] == "STOPPED" and not payload["pricing"].get(
+            "policy", {}
+        ).get("gpu_rental_charged_while_stopped"):
+            compatible_gpus = [
+                gpu
+                for gpu in overview.get("gpus", [])
+                if gpu.get("host_id") == row["host_id"]
+                and gpu.get("model") == row["model"]
+                and gpu.get("state") in {"MINING", "AVAILABLE"}
+                and gpu.get("commercial_qualified")
+                and gpu.get("health_status") in {"ok", "warning", "unknown"}
+                and not gpu.get("instance_id")
+                and not gpu.get("orphaned_local_claim")
+            ]
+            payload["restart_availability"] = {
+                "compatible": len(compatible_gpus) >= int(row["gpu_count"]),
+                "required_gpu_count": int(row["gpu_count"]),
+                "available_compatible_gpu_count": len(compatible_gpus),
+                "gpu_model": row["model"],
+                "host_relation": "original_storage_host",
+                "price_snapshot_preserved": True,
+                "price_confirmation_required": False,
+                "message": (
+                    "Compatible GPUs are currently available on the storage host."
+                    if len(compatible_gpus) >= int(row["gpu_count"])
+                    else (
+                        "No compatible GPU set is currently available on the "
+                        "storage host. Your files remain accessible and no GPU "
+                        "rental is charged while you wait."
+                    )
+                ),
+            }
         if any(
             event.get("kind") == "gpu_release_confirmed"
             for event in infra_events
@@ -6122,11 +6932,10 @@ class CommercialService:
                 )
         finally:
             connection.close()
-        if action != "start":
-            self._notify_gateway_revocation(
-                deployment_id=deployment_id,
-                reason=f"instance_{action}_requested",
-            )
+        self._notify_gateway_revocation(
+            deployment_id=deployment_id,
+            reason=f"instance_{action}_requested",
+        )
         return result
 
     def stop_instance(
@@ -6691,10 +7500,64 @@ class CommercialService:
                     "estimated_cost_usd": deployment_costs.get(row["id"], 0),
                 }
             )
+        active_compute_statuses = {
+            "READY",
+            "PROVISIONING",
+            "STOPPING",
+            "STARTING",
+            "TERMINATING",
+            "INTERRUPTED",
+        }
+        resolved_statuses = {item["id"]: item["status"] for item in admin_instances}
+        stopped_retained = sum(
+            status == "STOPPED" for status in resolved_statuses.values()
+        )
+        active_compute = sum(
+            status in active_compute_statuses
+            for status in resolved_statuses.values()
+        )
+        reserved_storage_bytes = sum(
+            int(row["storage_gb"]) * 1024**3
+            for row in deployments
+            if resolved_statuses.get(row["id"])
+            not in {"TERMINATED", "FAILED"}
+        )
+        model_cache_hosts = []
+        model_cache_used_bytes = 0
+        for host in overview.get("hosts", []):
+            cache = host.get("model_cache") or {}
+            used = int(cache.get("used_bytes") or 0)
+            model_cache_used_bytes += used
+            model_cache_hosts.append(
+                {
+                    "host_id": host["host_id"],
+                    "name": host["name"],
+                    "budget_bytes": int(cache.get("budget_bytes") or 0),
+                    "used_bytes": used,
+                    "free_bytes": int(cache.get("free_bytes") or 0),
+                    "entries": cache.get("entries") or [],
+                    "integrity_checked": cache.get("integrity_checked"),
+                }
+            )
         return {
             "generated_at": self._iso(now),
             "infrastructure": {
-                "summary": overview.get("summary", {}),
+                "summary": {
+                    **overview.get("summary", {}),
+                    "active_compute_instances": active_compute,
+                    "stopped_retained_workspaces": stopped_retained,
+                    "reserved_customer_storage_bytes": reserved_storage_bytes,
+                    "model_cache_used_bytes": model_cache_used_bytes,
+                    "remaining_allocatable_storage_bytes": sum(
+                        int(
+                            (host.get("storage") or {}).get(
+                                "remaining_uncommitted_bytes"
+                            )
+                            or 0
+                        )
+                        for host in overview.get("hosts", [])
+                    ),
+                },
                 "hosts": [
                     {
                         "host_id": host["host_id"],
@@ -6714,6 +7577,7 @@ class CommercialService:
                         "usable_vcpus": host.get("usable_vcpus"),
                         "usable_memory_mb": host.get("usable_memory_mb"),
                         "storage": host.get("storage", {}),
+                        "model_cache": host.get("model_cache", {}),
                     }
                     for host in overview.get("hosts", [])
                 ],
@@ -6776,6 +7640,7 @@ class CommercialService:
                     for host_id, values in sorted(capacity_index.items())
                 ],
                 "locations": location_summary,
+                "model_cache": model_cache_hosts,
             },
             "customers": customers,
             "instances": admin_instances,
@@ -7461,6 +8326,131 @@ class CommercialService:
             ).fetchone()
         finally:
             connection.close()
+        if row is None:
+            raise ServiceError(404, "INSTANCE_NOT_FOUND", "Instance not found")
+        if not row["infra_instance_id"]:
+            raise ServiceError(
+                409, "NOT_PROVISIONED", "Instance has no scheduler identity"
+            )
+        try:
+            accepted = self.infra.transition(row["infra_instance_id"], action)
+        except InfraError as error:
+            raise ServiceError(503, "ACTION_FAILED", str(error)) from error
+        now = self._now()
+        connection = self._connection()
+        try:
+            with self.database.transaction(connection):
+                connection.execute(
+                    "UPDATE deployments SET status = ?, updated_at = ? WHERE id = ?",
+                    (
+                        accepted.get("status") or row["status"],
+                        now,
+                        deployment_id,
+                    ),
+                )
+                self._revoke_workspace_rows(
+                    connection,
+                    reason=f"admin_instance_{action}",
+                    deployment_id=deployment_id,
+                    now=now,
+                )
+                self._audit(
+                    connection,
+                    f"admin.instance_{action}",
+                    actor_user_id=actor["id"],
+                    actor_role="admin",
+                    target_type="deployment",
+                    target_id=deployment_id,
+                    ip_hash=ip_hash,
+                    user_agent=user_agent,
+                    detail={
+                        "customer_id": row["user_id"],
+                        "confirmed_instance_id": deployment_id,
+                        "action": action,
+                    },
+                    now=now,
+                )
+        finally:
+            connection.close()
+        self._notify_gateway_revocation(
+            deployment_id=deployment_id,
+            reason=f"admin_instance_{action}",
+        )
+        return {
+            "id": deployment_id,
+            "action": action,
+            "accepted_status": accepted.get("status"),
+            "audit_created": True,
+        }
+
+    def admin_model_cache_action(
+        self,
+        auth: dict[str, Any],
+        host_id: str,
+        action: str,
+        payload: dict[str, Any],
+        *,
+        ip_hash: str = "",
+        user_agent: str = "",
+    ) -> dict[str, Any]:
+        user = self._require_user(auth)
+        if user["role"] != "admin":
+            raise ServiceError(
+                403, "ADMIN_REQUIRED", "Administrator access is required"
+            )
+        if action not in {"sync", "cleanup", "verify"}:
+            raise ServiceError(
+                400, "INVALID_CACHE_ACTION", "Unsupported model cache action"
+            )
+        overview = self._overview()
+        if not any(host.get("host_id") == host_id for host in overview.get("hosts", [])):
+            raise ServiceError(404, "HOST_NOT_FOUND", "Host was not found")
+        raw_ids = payload.get("cache_ids") or []
+        if not isinstance(raw_ids, list) or any(
+            not isinstance(item, str) for item in raw_ids
+        ):
+            raise ServiceError(
+                400, "INVALID_CACHE_IDS", "cache_ids must be a list"
+            )
+        cache_ids = sorted(set(raw_ids))
+        try:
+            result = self.infra.model_cache_action(
+                host_id,
+                action,
+                {
+                    "cache_ids": cache_ids,
+                    "full_checksum": bool(payload.get("full_checksum")),
+                },
+            )
+        except InfraError as error:
+            raise ServiceError(
+                503,
+                "MODEL_CACHE_UNAVAILABLE",
+                str(error),
+            ) from error
+        now = self._now()
+        connection = self._connection()
+        try:
+            with self.database.transaction(connection):
+                self._audit(
+                    connection,
+                    f"model_cache.{action}_requested",
+                    actor_user_id=user["id"],
+                    actor_role=user["role"],
+                    target_type="host",
+                    target_id=host_id,
+                    ip_hash=ip_hash,
+                    user_agent=user_agent,
+                    detail={"cache_ids": cache_ids, "action": action},
+                    now=now,
+                )
+        finally:
+            connection.close()
+        return {
+            **result,
+            "cache_ids": cache_ids,
+            "accepted_at": self._iso(now),
+        }
         if row is None:
             raise ServiceError(404, "INSTANCE_NOT_FOUND", "Instance not found")
         if not row["infra_instance_id"]:

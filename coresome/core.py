@@ -341,6 +341,12 @@ class Orchestrator:
         storage = payload.get("storage") or {}
         if not isinstance(storage, dict):
             storage = {}
+        model_cache = payload.get("model_cache") or {}
+        if not isinstance(model_cache, dict):
+            model_cache = {}
+        model_cache_json = json.dumps(model_cache, sort_keys=True)
+        if len(model_cache_json.encode("utf-8")) > 1_048_576:
+            raise CoreError("model cache heartbeat is too large")
         storage_total_bytes = int(
             storage.get("physical_total_bytes")
             or payload.get("disk_total_bytes")
@@ -467,7 +473,7 @@ class Orchestrator:
                         storage_unused_reserved_bytes = ?,
                         storage_uncommitted_bytes = ?,
                         storage_updated_at = ?, topology_json = ?,
-                        updated_at = ?
+                        model_cache_json = ?, updated_at = ?
                     WHERE host_id = ?
                     """,
                     (
@@ -504,6 +510,7 @@ class Orchestrator:
                         storage_uncommitted_bytes,
                         now,
                         json.dumps(payload.get("topology") or {}, sort_keys=True),
+                        model_cache_json,
                         now,
                         host_id,
                     ),
@@ -1410,7 +1417,10 @@ class Orchestrator:
         if allocation is None or instance is None:
             return
         if not success:
-            if allocation["status"] != "RESERVED" or instance["status"] != "PROVISIONING":
+            if allocation["status"] != "RESERVED" or instance["status"] not in {
+                "PROVISIONING",
+                "STARTING",
+            }:
                 if instance["status"] == "TERMINATING":
                     self._enqueue_terminate(
                         connection, instance, allocation, now
@@ -1432,7 +1442,10 @@ class Orchestrator:
                 now,
             )
             return
-        if allocation["status"] != "RESERVED" or instance["status"] != "PROVISIONING":
+        if allocation["status"] != "RESERVED" or instance["status"] not in {
+            "PROVISIONING",
+            "STARTING",
+        }:
             if instance["status"] == "TERMINATING":
                 self._enqueue_terminate(
                     connection, instance, allocation, now
@@ -1463,10 +1476,19 @@ class Orchestrator:
         connection.execute(
             """
             UPDATE instances SET provisioning_started_at = ?,
-                status_reason = 'provisioning_instance', updated_at = ?
+                status_reason = ?, updated_at = ?
             WHERE id = ?
             """,
-            (now, now, instance["id"]),
+            (
+                now,
+                (
+                    "starting_instance"
+                    if instance["status"] == "STARTING"
+                    else "provisioning_instance"
+                ),
+                now,
+                instance["id"],
+            ),
         )
         for gpu in connection.execute(
             "SELECT gpu_uuid FROM instance_gpus WHERE instance_id = ?",
@@ -1499,7 +1521,10 @@ class Orchestrator:
             connection,
             allocation["host_id"],
             "provision_instance",
-            idempotency_key=f"provision:{allocation['id']}",
+            idempotency_key=(
+                f"provision:{allocation['id']}:g"
+                f"{int(allocation['compute_generation'] or 1)}"
+            ),
             allocation_id=allocation["id"],
             instance_id=instance["id"],
             fence_token=allocation["fence_token"],
@@ -1522,6 +1547,13 @@ class Orchestrator:
                 "template_qualification": json.loads(
                     allocation["template_qualification_json"] or "{}"
                 ),
+                "compute_generation": int(
+                    allocation["compute_generation"] or 1
+                ),
+                "model_cache_ids": json.loads(
+                    allocation["model_cache_json"] or "[]"
+                ),
+                "model_id": allocation["model_id"],
             },
             now=now,
         )
@@ -1582,7 +1614,7 @@ class Orchestrator:
             )
             return
         if (
-            instance["status"] != "PROVISIONING"
+            instance["status"] not in {"PROVISIONING", "STARTING"}
             or allocation["status"] != "PROVISIONING"
         ):
             if instance["status"] == "TERMINATING":
@@ -1612,7 +1644,7 @@ class Orchestrator:
             UPDATE instances SET status = 'READY', status_reason = 'ready',
                 ready_at = ?, ssh_host = ?, ssh_port = ?,
                 ssh_host_key_fingerprint = ?, container_name = ?,
-                updated_at = ?, error = NULL
+                stopped_at = NULL, updated_at = ?, error = NULL
             WHERE id = ?
             """,
             (
@@ -1668,6 +1700,87 @@ class Orchestrator:
         message: str,
         now: float,
     ) -> None:
+        if (
+            instance["stop_mode"] == "storage_only"
+            and int(instance["compute_generation"] or 1) > 1
+        ):
+            # A failed restart must fence and release only the attempted
+            # compute generation. The retained encrypted workspace stays on
+            # its original host and remains available through storage access.
+            connection.execute(
+                """
+                UPDATE allocations SET status = 'ACTIVE', error = ?,
+                    reservation_expires_at = NULL,
+                    provisioning_deadline_at = NULL
+                WHERE id = ?
+                """,
+                (message, allocation["id"]),
+            )
+            connection.execute(
+                """
+                UPDATE instances SET status = 'STOPPING',
+                    status_reason = 'start_failed_retaining_files',
+                    error = ?, updated_at = ? WHERE id = ?
+                """,
+                (message, now, instance["id"]),
+            )
+            restart_map = {
+                row["gpu_uuid"]: bool(row["previous_desired_mining"])
+                for row in connection.execute(
+                    """
+                    SELECT gpu_uuid, previous_desired_mining
+                    FROM gpu_claims WHERE allocation_id = ?
+                    """,
+                    (allocation["id"],),
+                ).fetchall()
+            }
+            for gpu_uuid in restart_map:
+                try:
+                    transition_gpu(
+                        connection,
+                        gpu_uuid,
+                        "CLEANING",
+                        reason="restart failure cleanup",
+                        actor="control-plane",
+                        instance_id=instance["id"],
+                        allocation_id=allocation["id"],
+                        fence_token=allocation["fence_token"],
+                        timestamp=now,
+                    )
+                except RuntimeError:
+                    pass
+            self._enqueue(
+                connection,
+                allocation["host_id"],
+                "stop_instance",
+                idempotency_key=(
+                    f"restart-failure:{instance['id']}:generation:"
+                    f"{int(instance['compute_generation'] or 1)}"
+                ),
+                allocation_id=allocation["id"],
+                instance_id=instance["id"],
+                fence_token=allocation["fence_token"],
+                payload={
+                    "instance_id": instance["id"],
+                    "allocation_id": allocation["id"],
+                    "fence_token": allocation["fence_token"],
+                    "container_name": instance["container_name"],
+                    "release_compute": True,
+                    "restart_mining_by_gpu": restart_map,
+                    "start_failure": True,
+                },
+                now=now,
+            )
+            add_event(
+                connection,
+                "instance_start_recovery",
+                f"Restart failed for {instance['name']}; retained files are preserved",
+                severity="warning",
+                host_id=allocation["host_id"],
+                instance_id=instance["id"],
+                detail={"error": message},
+            )
+            return
         connection.execute(
             """
             UPDATE allocations SET status = 'FAILED', error = ?,
@@ -1933,9 +2046,20 @@ class Orchestrator:
             """
             UPDATE instances SET status = ?, status_reason = 'allocation_released',
                 terminated_at = ?, stopped_at = COALESCE(stopped_at, ?),
+                storage_state = 'RELEASED', storage_released_at = ?,
+                ssh_port = NULL, container_name = NULL,
                 updated_at = ? WHERE id = ?
             """,
-            (final_instance_status, now, now, now, instance["id"]),
+            (final_instance_status, now, now, now, now, instance["id"]),
+        )
+        connection.execute(
+            """
+            UPDATE storage_allocations
+            SET state = 'RELEASED', released_at = COALESCE(released_at, ?),
+                updated_at = ?
+            WHERE instance_id = ?
+            """,
+            (now, now, instance["id"]),
         )
 
     def _after_terminate(
@@ -2010,6 +2134,26 @@ class Orchestrator:
         if instance["status"] != "STOPPING":
             return
         if not success:
+            if instance["stop_mode"] == "storage_only":
+                connection.execute(
+                    """
+                    UPDATE instances
+                    SET status_reason = 'stop_recovery_required', error = ?,
+                        updated_at = ?
+                    WHERE id = ?
+                    """,
+                    (error or "stop failed", now, instance["id"]),
+                )
+                add_event(
+                    connection,
+                    "instance_stop_recovery_required",
+                    "Stop requires reconciliation before GPU resources are released",
+                    severity="error",
+                    host_id=instance["host_id"],
+                    instance_id=instance["id"],
+                    detail={"error": error or "unknown error"},
+                )
+                return
             connection.execute(
                 "UPDATE instances SET status = 'READY', status_reason = ?, error = ?, updated_at = ? WHERE id = ?",
                 (
@@ -2031,12 +2175,178 @@ class Orchestrator:
         self._close_usage_intervals(
             connection, instance["id"], stopped_at, "instance_stopped"
         )
+        if instance["stop_mode"] == "storage_only":
+            self._release_compute_for_stop(
+                connection,
+                instance,
+                result=result,
+                stopped_at=stopped_at,
+                now=now,
+            )
+            return
         connection.execute(
             """
             UPDATE instances SET status = 'STOPPED', status_reason = 'stopped',
                 stopped_at = ?, updated_at = ?, error = NULL WHERE id = ?
             """,
             (stopped_at, now, instance["id"]),
+        )
+
+    def _release_compute_for_stop(
+        self,
+        connection: sqlite3.Connection,
+        instance: sqlite3.Row,
+        *,
+        result: dict[str, Any],
+        stopped_at: float,
+        now: float,
+    ) -> None:
+        allocation = connection.execute(
+            "SELECT * FROM allocations WHERE id = ?",
+            (instance["allocation_id"],),
+        ).fetchone()
+        if allocation is None:
+            raise CoreError("allocation is unavailable during storage-only stop")
+        mining_started = result.get("mining_started_by_gpu")
+        mining_recovered = bool(result.get("mining_recovered", True))
+        released_gpu_uuids: list[str] = []
+        for claim in connection.execute(
+            "SELECT * FROM gpu_claims WHERE allocation_id = ?",
+            (allocation["id"],),
+        ).fetchall():
+            gpu_uuid = str(claim["gpu_uuid"])
+            if claim["fence_token"] != allocation["fence_token"]:
+                continue
+            released_gpu_uuids.append(gpu_uuid)
+            connection.execute(
+                "DELETE FROM gpu_claims WHERE gpu_uuid = ? AND fence_token = ?",
+                (gpu_uuid, allocation["fence_token"]),
+            )
+            gpu = connection.execute(
+                "SELECT health_status, desired_mining FROM gpus WHERE gpu_uuid = ?",
+                (gpu_uuid,),
+            ).fetchone()
+            restart_expected = bool(claim["previous_desired_mining"])
+            if isinstance(mining_started, dict):
+                restart_ok = bool(mining_started.get(gpu_uuid))
+            else:
+                restart_ok = mining_recovered
+            if gpu["health_status"] == "unhealthy":
+                target = "MAINTENANCE"
+            elif restart_expected and restart_ok:
+                target = "MINING"
+            else:
+                target = "AVAILABLE"
+            connection.execute(
+                "UPDATE gpus SET desired_mining = ?, updated_at = ? WHERE gpu_uuid = ?",
+                (
+                    1 if restart_expected and restart_ok else 0,
+                    now,
+                    gpu_uuid,
+                ),
+            )
+            try:
+                current_gpu = connection.execute(
+                    "SELECT state FROM gpus WHERE gpu_uuid = ?",
+                    (gpu_uuid,),
+                ).fetchone()
+                if current_gpu and current_gpu["state"] not in {
+                    "CLEANING",
+                    "MINING",
+                    "AVAILABLE",
+                }:
+                    transition_gpu(
+                        connection,
+                        gpu_uuid,
+                        "CLEANING",
+                        reason="storage-only stop confirms workload shutdown",
+                        actor="agent",
+                        instance_id=instance["id"],
+                        allocation_id=allocation["id"],
+                        fence_token=allocation["fence_token"],
+                        timestamp=stopped_at,
+                    )
+                transition_gpu(
+                    connection,
+                    gpu_uuid,
+                    target,
+                    reason="storage-only stop released compute",
+                    actor="agent",
+                    instance_id=instance["id"],
+                    allocation_id=allocation["id"],
+                    fence_token=allocation["fence_token"],
+                    timestamp=stopped_at,
+                )
+            except RuntimeError as transition_error:
+                add_event(
+                    connection,
+                    "gpu_transition_error",
+                    str(transition_error),
+                    severity="warning",
+                    gpu_uuid=gpu_uuid,
+                )
+        connection.execute(
+            """
+            UPDATE allocations
+            SET status = 'RELEASED', released_at = ?, error = NULL,
+                reservation_expires_at = NULL,
+                provisioning_deadline_at = NULL
+            WHERE id = ?
+            """,
+            (stopped_at, allocation["id"]),
+        )
+        connection.execute(
+            "DELETE FROM allocation_ports WHERE allocation_id = ?",
+            (allocation["id"],),
+        )
+        connection.execute(
+            """
+            INSERT INTO compute_releases(
+                id, instance_id, allocation_id, compute_generation,
+                gpu_uuids_json, reason, mining_recovered, released_at
+            ) VALUES (?, ?, ?, ?, ?, 'storage_only_stop', ?, ?)
+            """,
+            (
+                f"release-{uuid.uuid4()}",
+                instance["id"],
+                allocation["id"],
+                int(allocation["compute_generation"] or 1),
+                json.dumps(sorted(released_gpu_uuids)),
+                int(mining_recovered),
+                stopped_at,
+            ),
+        )
+        connection.execute(
+            """
+            UPDATE instances
+            SET status = 'STOPPED', status_reason = 'files_retained',
+                stopped_at = ?, compute_released_at = ?, storage_state = 'RETAINED',
+                ssh_port = NULL, container_name = NULL,
+                updated_at = ?, error = NULL
+            WHERE id = ?
+            """,
+            (stopped_at, stopped_at, now, instance["id"]),
+        )
+        connection.execute(
+            """
+            UPDATE storage_allocations
+            SET state = 'RETAINED', updated_at = ?
+            WHERE instance_id = ?
+            """,
+            (now, instance["id"]),
+        )
+        add_event(
+            connection,
+            "compute_released_storage_retained",
+            f"Compute released for {instance['name']}; encrypted files retained",
+            host_id=instance["host_id"],
+            instance_id=instance["id"],
+            detail={
+                "compute_generation": int(allocation["compute_generation"] or 1),
+                "gpu_uuids": sorted(released_gpu_uuids),
+                "storage_bytes": int(instance["storage_bytes"]),
+                "mining_recovered": mining_recovered,
+            },
         )
 
     def _after_start(
@@ -2152,6 +2462,17 @@ class Orchestrator:
         )
 
     def request_stop(self, instance_id: str) -> dict[str, Any]:
+        connection = self.database.connect()
+        try:
+            instance = connection.execute(
+                "SELECT * FROM instances WHERE id = ?", (instance_id,)
+            ).fetchone()
+        finally:
+            connection.close()
+        if instance is None:
+            raise CoreError("unknown instance")
+        if instance["stop_mode"] == "storage_only":
+            return self._request_storage_only_stop(instance_id)
         return self._request_transition(
             instance_id,
             allowed=("READY",),
@@ -2161,6 +2482,29 @@ class Orchestrator:
         )
 
     def request_start(self, instance_id: str) -> dict[str, Any]:
+        connection = self.database.connect()
+        try:
+            instance = connection.execute(
+                "SELECT * FROM instances WHERE id = ?", (instance_id,)
+            ).fetchone()
+        finally:
+            connection.close()
+        if instance is None:
+            raise CoreError("unknown instance")
+        if instance["stop_mode"] == "storage_only":
+            if instance["status"] == "STARTING":
+                return self.scheduler.get_instance(instance_id)
+            result = self.scheduler.reserve_restart(instance_id)
+            connection = self.database.connect()
+            try:
+                with self.database.transaction(connection):
+                    self._revoke_instance_workspace_access(
+                        connection, instance_id, utc_now()
+                    )
+            finally:
+                connection.close()
+            self.notify_commands()
+            return result
         return self._request_transition(
             instance_id,
             allowed=("STOPPED",),
@@ -2168,6 +2512,97 @@ class Orchestrator:
             command_kind="start_instance",
             command_prefix="start",
         )
+
+    def _request_storage_only_stop(
+        self, instance_id: str
+    ) -> dict[str, Any]:
+        connection = self.database.connect()
+        try:
+            with self.database.transaction(connection):
+                instance = connection.execute(
+                    "SELECT * FROM instances WHERE id = ?", (instance_id,)
+                ).fetchone()
+                if instance is None:
+                    raise CoreError("unknown instance")
+                if instance["status"] == "STOPPED":
+                    return self.scheduler.get_instance_in_connection(
+                        connection, instance_id
+                    )
+                if instance["status"] == "STOPPING":
+                    if instance["status_reason"] != "stop_recovery_required":
+                        return self.scheduler.get_instance_in_connection(
+                            connection, instance_id
+                        )
+                elif instance["status"] != "READY":
+                    raise ConflictError(
+                        f"instance is {instance['status']}, expected READY"
+                    )
+                allocation = connection.execute(
+                    "SELECT * FROM allocations WHERE id = ?",
+                    (instance["allocation_id"],),
+                ).fetchone()
+                if allocation is None:
+                    raise CoreError("compute allocation is unavailable")
+                now = utc_now()
+                connection.execute(
+                    """
+                    UPDATE instances
+                    SET status = 'STOPPING', status_reason = 'stop_requested',
+                        updated_at = ?, error = NULL
+                    WHERE id = ?
+                    """,
+                    (now, instance_id),
+                )
+                self._revoke_instance_workspace_access(
+                    connection, instance_id, now
+                )
+                restart_map = {
+                    row["gpu_uuid"]: bool(row["previous_desired_mining"])
+                    for row in connection.execute(
+                        """
+                        SELECT gpu_uuid, previous_desired_mining
+                        FROM gpu_claims WHERE allocation_id = ?
+                        """,
+                        (allocation["id"],),
+                    ).fetchall()
+                }
+                failed_count = int(
+                    connection.execute(
+                        """
+                        SELECT COUNT(*) FROM commands
+                        WHERE allocation_id = ? AND kind = 'stop_instance'
+                          AND state = 'failed'
+                        """,
+                        (allocation["id"],),
+                    ).fetchone()[0]
+                )
+                self._enqueue(
+                    connection,
+                    allocation["host_id"],
+                    "stop_instance",
+                    idempotency_key=(
+                        f"storage-stop:{instance_id}:"
+                        f"{int(allocation['compute_generation'] or 1)}:"
+                        f"{failed_count}"
+                    ),
+                    allocation_id=allocation["id"],
+                    instance_id=instance_id,
+                    fence_token=allocation["fence_token"],
+                    payload={
+                        "instance_id": instance_id,
+                        "allocation_id": allocation["id"],
+                        "fence_token": allocation["fence_token"],
+                        "container_name": instance["container_name"],
+                        "release_compute": True,
+                        "restart_mining_by_gpu": restart_map,
+                    },
+                    now=now,
+                )
+                return self.scheduler.get_instance_in_connection(
+                    connection, instance_id
+                )
+        finally:
+            connection.close()
 
     def request_terminate(self, instance_id: str) -> dict[str, Any]:
         connection = self.database.connect()
@@ -2236,9 +2671,11 @@ class Orchestrator:
                     SELECT g.gpu_uuid, g.state
                     FROM instance_gpus ig
                     JOIN gpus g ON g.gpu_uuid = ig.gpu_uuid
+                    JOIN gpu_claims c ON c.gpu_uuid = g.gpu_uuid
                     WHERE ig.instance_id = ?
+                      AND c.allocation_id = ?
                     """,
-                    (instance_id,),
+                    (instance_id, allocation["id"]),
                 ).fetchall():
                     if gpu["state"] != "CLEANING":
                         transition_gpu(
@@ -2252,7 +2689,10 @@ class Orchestrator:
                             fence_token=allocation["fence_token"],
                             timestamp=now,
                         )
-                if allocation["status"] == "RELEASED":
+                if (
+                    allocation["status"] == "RELEASED"
+                    and instance["stop_mode"] != "storage_only"
+                ):
                     self._release_allocation(
                         connection,
                         allocation,
@@ -2398,8 +2838,9 @@ class Orchestrator:
                 "fence_token": allocation["fence_token"],
                 "gpu_uuids": gpu_uuids,
                 "container_name": instance["container_name"],
-                "restart_mining": True,
+                "restart_mining": instance["stop_mode"] != "storage_only",
                 "restart_mining_by_gpu": restart_map,
+                "storage_only": instance["stop_mode"] == "storage_only",
             },
             now=now,
         )
@@ -2445,9 +2886,15 @@ class Orchestrator:
                 ).fetchone()
                 if instance is None:
                     raise CoreError("unknown instance")
-                if instance["status"] != "READY":
+                storage_only_access = bool(
+                    instance["status"] == "STOPPED"
+                    and instance["stop_mode"] == "storage_only"
+                    and instance["storage_state"] == "RETAINED"
+                    and tool == "files"
+                )
+                if instance["status"] != "READY" and not storage_only_access:
                     raise ConflictError(
-                        "workspace access requires a READY instance"
+                        "this workspace tool requires a running instance; only files are available while stopped"
                     )
                 active = int(
                     connection.execute(
@@ -2492,6 +2939,7 @@ class Orchestrator:
                             )
                             or []
                         ),
+                        "storage_only_access": storage_only_access,
                     },
                     now=now,
                 )
@@ -2771,6 +3219,73 @@ class Orchestrator:
                     detail={"version": version, "sha256": sha256},
                 )
                 return command_id
+        finally:
+            connection.close()
+
+    def request_model_cache_action(
+        self,
+        host_id: str,
+        action: str,
+        payload: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        if action not in {"sync", "cleanup", "verify"}:
+            raise CoreError("unsupported model cache action")
+        payload = payload or {}
+        raw_ids = payload.get("cache_ids") or []
+        if not isinstance(raw_ids, list) or any(
+            not isinstance(item, str) for item in raw_ids
+        ):
+            raise CoreError("cache_ids must be a list of strings")
+        cache_ids = sorted(set(raw_ids))
+        if len(cache_ids) > 32 or any(
+            not re.fullmatch(r"[a-z0-9][a-z0-9._-]{1,63}", item)
+            for item in cache_ids
+        ):
+            raise CoreError("cache_ids contains an invalid identifier")
+        if action == "sync" and not cache_ids:
+            raise CoreError("model cache sync requires explicit cache_ids")
+        connection = self.database.connect()
+        try:
+            with self.database.transaction(connection):
+                host = connection.execute(
+                    "SELECT host_id FROM hosts WHERE host_id = ?", (host_id,)
+                ).fetchone()
+                if host is None:
+                    raise CoreError("unknown host")
+                command_id = f"cmd-{uuid.uuid4()}"
+                kind = f"model_cache_{action}"
+                command_payload: dict[str, Any] = {
+                    "cache_ids": cache_ids if action != "sync" else cache_ids,
+                    "requested_at": utc_now(),
+                }
+                if action == "verify":
+                    command_payload["full"] = bool(
+                        payload.get("full_checksum") or False
+                    )
+                self._enqueue(
+                    connection,
+                    host_id,
+                    kind,
+                    idempotency_key=f"model-cache:{action}:{host_id}:{command_id}",
+                    payload=command_payload,
+                )
+                add_event(
+                    connection,
+                    "model_cache_action_requested",
+                    f"Requested model cache {action} on {host_id}",
+                    host_id=host_id,
+                    detail={
+                        "command_id": command_id,
+                        "action": action,
+                        "cache_ids": cache_ids,
+                    },
+                )
+                return {
+                    "host_id": host_id,
+                    "action": action,
+                    "command_id": command_id,
+                    "state": "pending",
+                }
         finally:
             connection.close()
 
@@ -3300,6 +3815,9 @@ class Orchestrator:
                     "usable_disk_gb": row["usable_disk_gb"],
                     "network": json.loads(row["network_json"] or "{}"),
                     "topology": json.loads(row["topology_json"] or "{}"),
+                    "model_cache": json.loads(
+                        row["model_cache_json"] or "{}"
+                    ),
                     "storage": {
                         "unit": "bytes",
                         "physical_total_bytes": row["storage_total_bytes"],
@@ -3525,8 +4043,25 @@ class Orchestrator:
                 "gpus_rented": sum(gpu["state"] == "RENTED" for gpu in gpus),
                 "instances_active": sum(
                     instance["status"]
-                    in {"PROVISIONING", "READY", "STOPPING", "STOPPED", "STARTING", "TERMINATING"}
+                    in {"PROVISIONING", "READY", "STOPPING", "STARTING", "TERMINATING", "INTERRUPTED"}
                     for instance in instances
+                ),
+                "stopped_workspaces": sum(
+                    instance["status"] == "STOPPED"
+                    and instance.get("storage_state") == "RETAINED"
+                    for instance in instances
+                ),
+                "reserved_customer_storage_bytes": sum(
+                    int((host.get("storage") or {}).get("customer_reserved_bytes") or 0)
+                    for host in hosts
+                ),
+                "model_cache_used_bytes": sum(
+                    int((host.get("model_cache") or {}).get("used_bytes") or 0)
+                    for host in hosts
+                ),
+                "remaining_allocatable_storage_bytes": sum(
+                    int((host.get("storage") or {}).get("remaining_uncommitted_bytes") or 0)
+                    for host in hosts
                 ),
                 "total_hashrate_hs": sum(
                     float(gpu["hashrate_hs"] or 0) for gpu in gpus

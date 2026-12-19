@@ -290,11 +290,13 @@ Download important models, outputs and customer files before termination.
 
 ## 7. Lifecycle and cost
 
-- **Stop** preserves `/workspace` and the SSH identity. GPU, CPU, RAM, SSD and
-  port remain reserved, active browser sessions disconnect, and simulated
-  reservation charges continue.
-- **Start** returns the same workspace, Python environments, model cache,
-  allocation and SSH host identity.
+- **Stop** preserves `/workspace` and the SSH host identity, removes compute,
+  releases GPU/CPU/RAM and the compute port, restores eligible mining, and
+  bills only the entire reserved SSD. File Manager and downloads remain
+  available without a GPU.
+- **Start** revalidates compatible capacity on the original host and returns
+  the same workspace, Python environments, custom model files and SSH host
+  identity. The newly selected GPU UUIDs can differ from the previous run.
 - **Restart** stops and starts the same deployment without destroying its
   workspace.
 - **Terminate** permanently destroys the container runtime, deployment host
@@ -318,9 +320,10 @@ standard-package capacity-shortfall GPUs; the UI explains those exclusions.
 
 Use **Usage & Billing** for simulated credit, current rates, per-minute/hour/
 24-hour/720-hour estimates, additional SSD prices, instance usage, and
-transactions. Stopping preserves resources and applicable charges until
-termination. If simulated credit reaches zero, the running workload is stopped
-automatically while its reservation remains fenced; add credit or terminate.
+transactions. Stopping releases compute and keeps only storage billing. If
+simulated credit reaches zero, running compute stops, GPUs are released after
+safe shutdown, and files remain downloadable until you add credit, start again
+or terminate. Grandfathered rentals retain their original snapshot terms.
 
 Use **Support** to create an owner-scoped ticket, optionally attach one of your
 instances, and continue a conversation. Administrator replies appear in the

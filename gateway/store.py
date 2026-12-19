@@ -293,6 +293,24 @@ class GatewayStore:
             ip_hash=ip_hash,
         )
 
+    def revoke_authorizations(
+        self,
+        authorization_ids: list[str],
+        reason: str,
+        *,
+        ip_hash: str = "",
+    ) -> list[str]:
+        ids = [value for value in authorization_ids if value]
+        if not ids:
+            return []
+        placeholders = ",".join("?" for _ in ids)
+        return self._revoke(
+            reason=reason,
+            clauses=[f"authorization_id IN ({placeholders})"],
+            values=ids,
+            ip_hash=ip_hash,
+        )
+
     def revoke_scope(
         self,
         *,

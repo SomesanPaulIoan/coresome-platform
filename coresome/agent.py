@@ -22,6 +22,7 @@ from typing import Any
 from . import __version__
 from .common import load_json, redact, run, utc_now
 from .inventory import collect_host_inventory
+from .model_cache import HostModelCache, ModelCacheError
 from .state import AgentState
 from .workloads import InstancesManager, WorkloadError
 
@@ -42,6 +43,7 @@ class Agent:
         self.control_url = str(config["control_url"]).rstrip("/")
         self.state = AgentState(config["state_file"])
         self.workloads = InstancesManager(config, self.state)
+        self.model_cache = self.workloads.model_cache
         self.stop_event = threading.Event()
         self.ssl_context = ssl.create_default_context(cafile=config["ca_file"])
         self.ssl_context.load_cert_chain(
@@ -128,7 +130,11 @@ class Agent:
         payload["storage"] = self.workloads.storage_inventory(
             int(payload["disk_total_bytes"]),
             int(payload["disk_available_bytes"]),
+            model_cache_bytes=int(
+                self.model_cache.verify(full=False).get("used_bytes") or 0
+            ),
         )
+        payload["model_cache"] = self.model_cache.verify(full=False)
         response = self.request(
             "POST",
             "/api/v1/agent/heartbeat",
@@ -300,7 +306,61 @@ class Agent:
             return self._update_config(payload)
         if kind == "stage_agent_update":
             return self._stage_update(payload)
+        if kind == "model_cache_sync":
+            cache_ids = [
+                str(item) for item in payload.get("cache_ids") or []
+            ]
+            mounts = self.model_cache.ensure(cache_ids)
+            return {
+                "models": mounts,
+                "report": self.model_cache.verify(full=False),
+            }
+        if kind == "model_cache_verify":
+            return self.model_cache.verify(
+                full=bool(payload.get("full") or False)
+            )
+        if kind == "model_cache_cleanup":
+            return self.model_cache.evict(
+                [str(item) for item in payload.get("cache_ids") or []],
+                active_cache_ids=self.workloads.active_model_cache_ids(),
+            )
         raise WorkloadError(f"unsupported command kind: {kind}")
+
+    def model_cache_loop(self) -> None:
+        if not bool(self.config.get("model_cache_auto_sync", True)):
+            return
+        delay = max(
+            30.0,
+            float(self.config.get("model_cache_auto_interval_s", 300)),
+        )
+        self.stop_event.wait(
+            max(5.0, float(self.config.get("model_cache_auto_initial_delay_s", 60)))
+        )
+        while not self.stop_event.is_set():
+            try:
+                # Pre-download one approved artifact set only while no customer
+                # compute container is active. The downloader is rate-limited
+                # and checks both its own budget and physical free headroom.
+                if not self.workloads.has_active_workloads():
+                    report = self.model_cache.verify(full=False)
+                    ready = {
+                        entry["cache_id"]
+                        for entry in report.get("entries", [])
+                        if entry.get("state") == "ready"
+                    }
+                    missing = [
+                        entry["cache_id"]
+                        for entry in report.get("entries", [])
+                        if entry["cache_id"] not in ready
+                    ]
+                    if missing:
+                        self.model_cache.ensure([missing[0]])
+            except (ModelCacheError, OSError) as error:
+                LOG.warning(
+                    "scheduled model cache sync deferred: %s",
+                    redact(str(error), 300),
+                )
+            self.stop_event.wait(delay)
 
     def _update_config(self, payload: dict[str, Any]) -> dict[str, Any]:
         heartbeat = max(
@@ -408,6 +468,12 @@ class Agent:
             daemon=True,
         )
         heartbeat.start()
+        cache_thread = threading.Thread(
+            target=self.model_cache_loop,
+            name="coresome-model-cache",
+            daemon=True,
+        )
+        cache_thread.start()
         self.command_loop()
         heartbeat.join(timeout=5)
 

@@ -29,6 +29,9 @@ from typing import Any
 
 WORKSPACE = Path("/workspace")
 COMFY_BASE = WORKSPACE / "ComfyUI"
+MODEL_CACHE_ROOT = Path(
+    os.environ.get("CORESOME_MODEL_CACHE_ROOT", "/opt/coresome/models")
+)
 APP_PORT = 8899
 MAX_JSON = 256 * 1024
 MAX_UPLOAD = 32 * 1024 * 1024
@@ -50,6 +53,27 @@ COMFY_MODELS: dict[str, dict[str, Any]] = {
                 "destination": "models/checkpoints/sd15.safetensors",
                 "sha256": "6ce0161689b3853acaa03779ec93eafe75a02f4ced659bee03f50797806fa2fa",
                 "size": 4_265_146_304,
+            }
+        ],
+    },
+    "sdxl-base-1.0": {
+        "name": "Stable Diffusion XL Base 1.0",
+        "description": "Higher-resolution 1024 px image generation with better prompt adherence.",
+        "license": "OpenRAIL++-1.0",
+        "profile": "image",
+        "required_vram_gb": 12,
+        "workflows": ["text_to_image", "image_to_image"],
+        "checkpoint_name": "sd_xl_base_1.0.safetensors",
+        "shared_cache_id": "sdxl-base-1.0",
+        "shared_cache_file": "sd_xl_base_1.0.safetensors",
+        "files": [
+            {
+                "repository": "stabilityai/stable-diffusion-xl-base-1.0",
+                "revision": "462165984030d82259a11f4367a4eed129e94a7b",
+                "remote": "sd_xl_base_1.0.safetensors",
+                "destination": "models/checkpoints/sd_xl_base_1.0.safetensors",
+                "sha256": "3d6f740fa52572e1071b8ecb7c5f8a8e2cbef596a51121102877bd9900078891",
+                "size": 6_938_078_334,
             }
         ],
     },
@@ -121,6 +145,14 @@ def _comfy_model_ids() -> list[str]:
     ]
 
 
+def _selected_comfy_model_id() -> str:
+    raw = os.environ.get("CORESOME_SELECTED_MODEL_ID", "")
+    for model_id in _comfy_model_ids():
+        if raw == model_id or raw.endswith("-" + model_id):
+            return model_id
+    return ""
+
+
 def _comfy_model_allowed(model_id: str) -> bool:
     return model_id in _comfy_model_ids()
 
@@ -184,6 +216,15 @@ def _sha256_file(path: Path) -> str:
 def _comfy_model_state(model_id: str) -> dict[str, Any]:
     manifest = COMFY_MODELS[model_id]
     total = sum(int(item["size"]) for item in manifest["files"])
+    shared = _comfy_shared_path(model_id)
+    if shared is not None and shared.is_file():
+        return {
+            "state": "ready",
+            "readiness": "pre_downloaded",
+            "source": "shared-cache",
+            "bytes_downloaded": total,
+            "total_bytes": total,
+        }
     with STATE_LOCK:
         state = dict(MODEL_STATES.get(model_id) or {})
     if state.get("state") in {"downloading", "verifying"}:
@@ -211,6 +252,41 @@ def _comfy_model_state(model_id: str) -> dict[str, Any]:
         "bytes_downloaded": partial,
         "total_bytes": total,
     }
+
+
+def _comfy_shared_path(model_id: str) -> Path | None:
+    manifest = COMFY_MODELS[model_id]
+    cache_id = str(manifest.get("shared_cache_id") or "")
+    file_name = str(manifest.get("shared_cache_file") or "")
+    if not cache_id or not file_name:
+        return None
+    root = MODEL_CACHE_ROOT.resolve()
+    candidate = (root / cache_id / file_name).resolve()
+    if root not in candidate.parents or candidate.is_symlink():
+        return None
+    return candidate
+
+
+def _ensure_comfy_checkpoint_visible(model_id: str) -> str:
+    manifest = COMFY_MODELS[model_id]
+    checkpoint_name = str(
+        manifest.get("checkpoint_name")
+        or Path(str(manifest["files"][0]["destination"])).name
+    )
+    shared = _comfy_shared_path(model_id)
+    if shared is None or not shared.is_file():
+        return checkpoint_name
+    target = COMFY_BASE / "models" / "checkpoints" / checkpoint_name
+    target.parent.mkdir(parents=True, exist_ok=True)
+    if target.exists() or target.is_symlink():
+        if target.is_symlink() and target.resolve() == shared:
+            return checkpoint_name
+        if target.is_symlink():
+            target.unlink()
+        else:
+            return checkpoint_name
+    target.symlink_to(shared)
+    return checkpoint_name
 
 
 def _download_file(item: dict[str, Any], model_id: str, completed_before: int, total: int) -> None:
@@ -333,6 +409,8 @@ def _start_comfy_download(model_id: str) -> bool:
     if not _comfy_model_allowed(model_id):
         raise ValueError("model is not approved for this application profile")
     initial = _comfy_model_state(model_id)
+    if initial.get("state") == "ready":
+        return False
     with STATE_LOCK:
         current = MODEL_STATES.get(model_id) or {}
         if current.get("state") in {"downloading", "verifying"}:
@@ -494,13 +572,26 @@ def _comfy_workflow(body: dict[str, Any]) -> tuple[str, dict[str, Any]]:
             "9": {"class_type": "SaveImage", "inputs": {"images": ["11", 0], "filename_prefix": "coresome-upscale"}},
         }
 
-    width, height = int(body.get("width") or 512), int(body.get("height") or 512)
-    steps = max(4, min(40, int(body.get("steps") or 20)))
+    sdxl = model_id == "sdxl-base-1.0"
+    checkpoint_name = _ensure_comfy_checkpoint_visible(model_id)
+    default_size = 1024 if sdxl else 512
+    width, height = int(body.get("width") or default_size), int(
+        body.get("height") or default_size
+    )
+    steps = max(4, min(40, int(body.get("steps") or (25 if sdxl else 20))))
     cfg = max(1.0, min(15.0, float(body.get("cfg") or 7.5)))
-    if width % 64 or height % 64 or not (256 <= width <= 1024 and 256 <= height <= 1024):
-        raise ValueError("image dimensions must be 64-pixel multiples within 256–1024")
+    minimum = 512 if sdxl else 256
+    maximum = 1536 if sdxl else 1024
+    if (
+        width % 64
+        or height % 64
+        or not (minimum <= width <= maximum and minimum <= height <= maximum)
+    ):
+        raise ValueError(
+            f"image dimensions must be 64-pixel multiples within {minimum}–{maximum}"
+        )
     graph: dict[str, Any] = {
-        "4": {"class_type": "CheckpointLoaderSimple", "inputs": {"ckpt_name": "sd15.safetensors"}},
+        "4": {"class_type": "CheckpointLoaderSimple", "inputs": {"ckpt_name": checkpoint_name}},
         "6": {"class_type": "CLIPTextEncode", "inputs": {"text": prompt, "clip": ["4", 1]}},
         "7": {"class_type": "CLIPTextEncode", "inputs": {"text": negative, "clip": ["4", 1]}},
         "3": {
@@ -669,6 +760,7 @@ def _meta() -> dict[str, Any]:
             "kind": "comfyui",
             "name": "ComfyUI Studio",
             "profile": _comfy_profile(),
+            "selected_model_id": _selected_comfy_model_id(),
             "upstream_healthy": _healthy(),
             "models": models,
             "workflows": workflows,

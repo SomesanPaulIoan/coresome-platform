@@ -9,12 +9,18 @@ import {
   Cpu,
   LoaderCircle,
   Menu,
+  Monitor,
   Moon,
   Sun,
   X
 } from "lucide-react";
 import { Link, useRouter } from "./router";
-import { applyTheme, preferredTheme } from "./theme";
+import { api } from "./api";
+import {
+  preferredThemePreference,
+  setThemePreference,
+  type ThemePreference
+} from "./theme";
 
 export function Logo({ to = "/" }: { to?: string }) {
   return (
@@ -420,23 +426,38 @@ export function SimpleLineChart({
 }
 
 export function ThemeToggle() {
-  const [theme, setTheme] = React.useState(preferredTheme);
-  const next = theme === "dark" ? "light" : "dark";
+  const [preference, setPreference] = React.useState<ThemePreference>(preferredThemePreference);
+  const order: ThemePreference[] = ["system", "light", "dark"];
+  const next = order[(order.indexOf(preference) + 1) % order.length];
+
+  React.useEffect(() => {
+    const update = () => setPreference(preferredThemePreference());
+    window.addEventListener("coresome-theme-change", update);
+    window.addEventListener("storage", update);
+    return () => {
+      window.removeEventListener("coresome-theme-change", update);
+      window.removeEventListener("storage", update);
+    };
+  }, []);
 
   function toggle() {
-    applyTheme(next);
-    setTheme(next);
-    localStorage.setItem("coresome-theme", next);
+    setThemePreference(next);
+    setPreference(next);
+    void api("/api/v1/account/preferences", { method: "PUT", body: { theme: next } }).catch(() => undefined);
   }
+
+  const Label = preference === "system" ? Monitor : preference === "light" ? Sun : Moon;
 
   return (
     <button
       type="button"
       className="icon-button theme-toggle"
-      aria-label={`Use ${next} mode`}
+      aria-label={`Theme: ${preference}. Switch to ${next}`}
+      title={`Theme: ${preference}`}
       onClick={toggle}
     >
-      {next === "light" ? <Sun size={17} /> : <Moon size={17} />}
+      <Label size={17} />
+      <span className="sr-only">{preference}</span>
     </button>
   );
 }

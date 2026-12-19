@@ -49,6 +49,11 @@ install -d -m 0700 /etc/coresome-agent
 temporary=$(mktemp -d "${root}/releases/.install-${version}.XXXXXX")
 trap 'rm -rf -- "${temporary}"' EXIT
 cp -a "${source_dir}/coresome" "${temporary}/coresome"
+if [[ -d ${source_dir}/models/cache ]]; then
+  install -d -m 0755 "${temporary}/coresome/model_cache_manifests"
+  install -m 0644 "${source_dir}"/models/cache/*.json \
+    "${temporary}/coresome/model_cache_manifests/"
+fi
 install -m 0755 "${source_dir}/packaging/agent-entrypoint.py" \
   "${temporary}/agent-entrypoint.py"
 if [[ -d ${release} ]]; then

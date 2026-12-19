@@ -23,6 +23,7 @@ from typing import Any
 
 from .common import redact, run, utc_now
 from .inventory import pcie_topology
+from .model_cache import HostModelCache, ModelCacheError
 from .network_policy import (
     ensure_container_egress_policy,
     ensure_instance_rate_limit,
@@ -65,6 +66,36 @@ if [ "${SSH_ORIGINAL_COMMAND+x}" = "x" ]; then
 fi
 exec /bin/bash -l
 """
+
+STORAGE_ONLY_SSHD_CONFIG = """Port 22
+ListenAddress 0.0.0.0
+HostKey /run/coresome/ssh_host_ed25519_key
+PidFile /run/sshd/sshd.pid
+AuthorizedKeysFile /run/coresome/authorized_keys
+PermitRootLogin prohibit-password
+PubkeyAuthentication yes
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+UsePAM no
+PermitEmptyPasswords no
+PermitTTY no
+PermitUserEnvironment no
+AllowAgentForwarding no
+AllowTcpForwarding no
+AllowStreamLocalForwarding no
+X11Forwarding no
+PermitTunnel no
+DisableForwarding yes
+ForceCommand /usr/bin/python3 -I /run/coresome/workspace_bridge.py serve
+LogLevel VERBOSE
+"""
+
+STORAGE_ONLY_CAPABILITIES = (
+    "CHOWN",
+    "DAC_OVERRIDE",
+    "SETGID",
+    "SETUID",
+)
 
 MINER_CONTAINER_RE = re.compile(r"^coresome-pearl-")
 SIZE_RE = re.compile(r"^([0-9.]+)([kKMGTP]?i?B|B)$")
@@ -182,6 +213,7 @@ class InstancesManager:
         self.instances_dir.mkdir(parents=True, exist_ok=True)
         os.chmod(self.instances_dir, 0o700)
         self.storage = LocalEncryptedStorage(self.instances_dir)
+        self.model_cache = HostModelCache(config)
         self.lifecycle_lock = threading.RLock()
 
     def _cmd(
@@ -218,8 +250,341 @@ class InstancesManager:
     def _container_name(self, instance_id: str) -> str:
         return f"coresome-instance-{instance_id.removeprefix('inst-')[:16]}"
 
+    def _storage_container_name(self, instance_id: str) -> str:
+        return f"coresome-storage-{instance_id.removeprefix('inst-')[:16]}"
+
+    def _choose_storage_port(self, record: dict[str, Any]) -> int:
+        existing = record.get("storage_port")
+        if existing and self.config.get("storage_port_min", 23000) <= int(existing) <= self.config.get("storage_port_max", 23999):
+            return int(existing)
+        minimum = int(self.config.get("storage_port_min", 23000))
+        maximum = int(self.config.get("storage_port_max", 23999))
+        if not (1024 <= minimum <= maximum <= 65535):
+            raise WorkloadError("invalid storage-only access port range")
+        used = {
+            int(value["storage_port"])
+            for value in self.state.snapshot()["allocations"].values()
+            if value.get("storage_port") and value.get("allocation_id") != record.get("allocation_id")
+        }
+        for port in range(minimum, maximum + 1):
+            if port in used:
+                continue
+            with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
+                probe.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+                try:
+                    probe.bind((str(self.tailscale_ip), port))
+                    return port
+                except OSError:
+                    continue
+        raise WorkloadError("no free storage-only access port")
+
+    def _prepare_storage_runtime(self, paths: dict[str, str]) -> None:
+        runtime = Path(paths["runtime_dir"])
+        runtime.mkdir(mode=0o700, exist_ok=True, parents=False)
+        self._atomic_runtime_write(
+            runtime / "storage-sshd_config",
+            STORAGE_ONLY_SSHD_CONFIG.encode("utf-8"),
+            0o444,
+        )
+        bridge = runtime / "workspace_bridge.py"
+        if not bridge.is_file():
+            self._atomic_runtime_write(
+                bridge,
+                Path(__file__).with_name("workspace_bridge.py").read_bytes(),
+                0o444,
+            )
+        authorized = runtime / "authorized_keys"
+        if not authorized.exists():
+            self._atomic_runtime_write(authorized, b"", 0o600)
+
+    def _stop_storage_access_container(
+        self, record: dict[str, Any], *, detach: bool
+    ) -> None:
+        instance_id = str(record.get("instance_id") or "")
+        container = self._storage_container_name(instance_id)
+        inspect = self._inspect_container(container)
+        if inspect:
+            if inspect.get("State", {}).get("Running"):
+                self._docker(
+                    "stop", "--time", "10", container, timeout=20, check=False
+                )
+            self._docker("rm", "-f", container, timeout=30, check=False)
+        if detach and record.get("storage"):
+            self.storage.detach(record["storage"])
+
+    def _ensure_storage_access_container(
+        self, record: dict[str, Any]
+    ) -> tuple[int, Path]:
+        if record.get("desired_state") != "STOPPED_STORAGE":
+            raise WorkloadError(
+                "storage-only access is restricted to released compute"
+            )
+        if not self.tailscale_ip:
+            raise WorkloadError("tailscale_ip is not configured on agent")
+        spec = record.get("provision_spec") or {}
+        image = str(spec.get("image_id") or "")
+        if not IMAGE_ID_RE.fullmatch(image):
+            raise WorkloadError(
+                "storage-only access requires a pinned local image ID"
+            )
+        if self._docker("image", "inspect", image, check=False, timeout=20).returncode != 0:
+            raise WorkloadError(
+                "the signed runtime image is unavailable for storage-only access"
+            )
+        paths = record.get("paths") or spec.get("paths") or {}
+        if not paths.get("runtime_dir") or not paths.get("workspace_mount"):
+            raise WorkloadError("retained workspace metadata is incomplete")
+        capacity = int(
+            (record.get("storage") or {}).get("capacity_bytes")
+            or spec.get("storage_bytes")
+            or record.get("storage_bytes")
+            or 0
+        )
+        attachment = self.storage.prepare(
+            str(record["instance_id"]),
+            str(record["allocation_id"]),
+            capacity,
+        )
+        record["storage"] = self.storage.as_record(attachment)
+        paths = {
+            **paths,
+            "workspace_mount": attachment.mount_path,
+            "runtime_dir": attachment.runtime_dir,
+            "instance_dir": attachment.instance_dir,
+            "workspace_image": attachment.backend_state["workspace_image"],
+            "workspace_key": attachment.backend_state["workspace_key"],
+            "mapper": attachment.backend_state["mapper"],
+        }
+        record["paths"] = paths
+        spec["paths"] = paths
+        record["provision_spec"] = spec
+        self._prepare_storage_runtime(paths)
+        container = self._storage_container_name(str(record["instance_id"]))
+        port = self._choose_storage_port(record)
+        inspect = self._inspect_container(container)
+        if inspect and inspect.get("State", {}).get("Running"):
+            record["storage_port"] = port
+            self.state.put_allocation(str(record["allocation_id"]), record)
+            return port, Path(paths["runtime_dir"])
+        if inspect:
+            self._docker("rm", "-f", container, timeout=30, check=False)
+        self._ensure_network()
+        args = [
+            self.docker,
+            "run",
+            "-d",
+            "--pull=never",
+            "--name",
+            container,
+            "--hostname",
+            container,
+            "--cpus",
+            str(self.config.get("storage_access_cpus", 0.25)),
+            "--memory",
+            "256m",
+            "--memory-swap",
+            "256m",
+            "--pids-limit",
+            "64",
+            "--read-only",
+            "--ipc",
+            "private",
+            "--cgroupns",
+            "private",
+            "--tmpfs",
+            "/tmp:rw,size=32m,mode=1777",
+            "--tmpfs",
+            "/run/sshd:rw,size=8m,mode=755",
+            "--mount",
+            f"type=bind,src={paths['runtime_dir']},dst=/run/coresome,readonly",
+            "--mount",
+            f"type=bind,src={paths['workspace_mount']},dst=/workspace",
+            "--network",
+            self.network,
+            "-p",
+            f"{self.tailscale_ip}:{port}:22",
+            "--cap-drop",
+            "ALL",
+        ]
+        for capability in STORAGE_ONLY_CAPABILITIES:
+            args.extend(["--cap-add", capability])
+        args.extend(
+            [
+                "--security-opt",
+                "no-new-privileges=true",
+                "--security-opt",
+                "seccomp=builtin",
+                "--security-opt",
+                "apparmor=docker-default",
+                "--restart",
+                "no",
+                "--log-driver",
+                "local",
+                "--log-opt",
+                "max-size=5m",
+                "--log-opt",
+                "max-file=2",
+                "--label",
+                "coresome.managed=true",
+                "--label",
+                "coresome.kind=storage-access",
+                "--label",
+                f"coresome.instance.id={record['instance_id']}",
+                "--entrypoint",
+                "/usr/sbin/sshd",
+                image,
+                "-D",
+                "-e",
+                "-f",
+                "/run/coresome/storage-sshd_config",
+            ]
+        )
+        self._cmd(args, timeout=60)
+        self._verify_storage_access_container(
+            container, str(record["instance_id"]), paths
+        )
+        self._wait_ssh(port, timeout=20)
+        record["storage_port"] = port
+        record["updated_at"] = utc_now()
+        self.state.put_allocation(str(record["allocation_id"]), record)
+        return port, Path(paths["runtime_dir"])
+
+    def _verify_storage_access_container(
+        self,
+        container: str,
+        instance_id: str,
+        paths: dict[str, str],
+    ) -> None:
+        inspect = self._inspect_container(container)
+        if inspect is None or not inspect.get("State", {}).get("Running"):
+            raise WorkloadError("storage-only access container did not start")
+        host = inspect.get("HostConfig") or {}
+        if host.get("Privileged"):
+            raise WorkloadError("storage-only access container cannot be privileged")
+        if not host.get("ReadonlyRootfs"):
+            raise WorkloadError("storage-only access root must be read-only")
+        if host.get("Devices"):
+            raise WorkloadError("storage-only access cannot mount host devices")
+        capabilities = {
+            str(value).removeprefix("CAP_")
+            for value in host.get("CapAdd") or []
+        }
+        if capabilities != set(STORAGE_ONLY_CAPABILITIES):
+            raise WorkloadError("storage-only capability set diverges from policy")
+        security = set(host.get("SecurityOpt") or [])
+        if not {
+            "no-new-privileges=true",
+            "seccomp=builtin",
+            "apparmor=docker-default",
+        }.issubset(security):
+            raise WorkloadError("storage-only security options are incomplete")
+        if host.get("NetworkMode") != self.network:
+            raise WorkloadError("storage-only access network is invalid")
+        if int(host.get("PidsLimit") or 0) != 64:
+            raise WorkloadError("storage-only PID limit mismatch")
+        mounts = {
+            mount.get("Destination"): mount
+            for mount in inspect.get("Mounts") or []
+            if isinstance(mount, dict)
+        }
+        expected = {
+            "/run/coresome": (
+                str(Path(paths["runtime_dir"]).resolve()),
+                False,
+            ),
+            "/workspace": (
+                str(Path(paths["workspace_mount"]).resolve()),
+                True,
+            ),
+        }
+        for destination, (source, writable) in expected.items():
+            mount = mounts.get(destination)
+            if (
+                mount is None
+                or bool(mount.get("RW")) != writable
+                or str(Path(str(mount.get("Source") or "")).resolve()) != source
+            ):
+                raise WorkloadError(
+                    f"storage-only mount policy mismatch at {destination}"
+                )
+        if any(destination not in expected for destination in mounts):
+            raise WorkloadError("storage-only access has an unexpected mount")
+        entrypoint = (inspect.get("Config") or {}).get("Entrypoint") or []
+        if not any(str(item).endswith("/sshd") for item in entrypoint):
+            raise WorkloadError("storage-only entrypoint must be sshd")
+        labels = (inspect.get("Config") or {}).get("Labels") or {}
+        if (
+            labels.get("coresome.kind") != "storage-access"
+            or labels.get("coresome.instance.id") != instance_id
+        ):
+            raise WorkloadError("storage-only container identity mismatch")
+
+    def _restart_mining_after_compute_release(
+        self,
+        gpu_uuids: list[str],
+        restart_map: dict[str, Any],
+    ) -> dict[str, Any]:
+        restart_uuids: list[str] = []
+        for gpu_uuid in sorted(set(gpu_uuids)):
+            if bool(restart_map.get(gpu_uuid, True)):
+                restart_uuids.append(gpu_uuid)
+            else:
+                self._cmd(
+                    [
+                        "systemctl",
+                        "unmask",
+                        "--runtime",
+                        f"coresome-miner@{gpu_uuid}.service",
+                    ],
+                    timeout=30,
+                    check=False,
+                )
+        recovered, detail = self._start_mining_independent(restart_uuids)
+        by_gpu = detail.get("mining_recovered_by_gpu") or {}
+        mining_started_by_gpu = {
+            gpu_uuid: (
+                True
+                if gpu_uuid not in restart_map
+                or bool(restart_map.get(gpu_uuid))
+                and bool(by_gpu.get(gpu_uuid))
+                else False
+            )
+            for gpu_uuid in sorted(set(gpu_uuids))
+        }
+        return {
+            "mining_recovered": bool(recovered),
+            "mining_started_by_gpu": mining_started_by_gpu,
+            **detail,
+        }
+
     def local_claims(self) -> list[dict[str, Any]]:
         return self.state.local_claims()
+
+    def has_active_workloads(self) -> bool:
+        return any(
+            record.get("desired_state") in {
+                "RUNNING",
+                "PROVISIONING",
+                "STOPPING",
+            }
+            for record in self.state.snapshot()["allocations"].values()
+        )
+
+    def active_model_cache_ids(self) -> set[str]:
+        active: set[str] = set()
+        for record in self.state.snapshot()["allocations"].values():
+            if record.get("desired_state") not in {
+                "RUNNING",
+                "PROVISIONING",
+                "STOPPING",
+            }:
+                continue
+            for mount in (record.get("provision_spec") or {}).get(
+                "model_cache_mounts"
+            ) or []:
+                if isinstance(mount, dict) and mount.get("cache_id"):
+                    active.add(str(mount["cache_id"]))
+        return active
 
     def _running_containers(self) -> dict[str, str]:
         output = self._docker(
@@ -446,6 +811,8 @@ class InstancesManager:
         existing = self.state.allocation(allocation_id)
         if existing and existing.get("fence_token") != fence_token:
             raise WorkloadError("stale fence token for allocation")
+        if existing and existing.get("desired_state") == "STOPPED_STORAGE":
+            self._stop_storage_access_container(existing, detach=True)
         requested_port = payload.get("ssh_port")
         port = (
             int(requested_port)
@@ -1096,6 +1463,24 @@ class InstancesManager:
                 f"type=bind,src={paths['runtime_dir']}/root-home,dst=/root,readonly",
                 "--mount",
                 f"type=bind,src={paths['workspace_mount']},dst=/workspace",
+            ]
+        )
+        cache_mounts = spec.get("model_cache_mounts") or []
+        for mount in cache_mounts:
+            source = Path(str(mount.get("source") or "")).resolve()
+            if self.model_cache.root.resolve() not in source.parents:
+                raise WorkloadError("model cache mount escapes the approved cache root")
+            destination = str(mount.get("destination") or "")
+            if not re.fullmatch(r"/opt/coresome/models/[a-z0-9][a-z0-9._-]{1,63}", destination):
+                raise WorkloadError("model cache destination is invalid")
+            args.extend(
+                [
+                    "--mount",
+                    f"type=bind,src={source},dst={destination},readonly",
+                ]
+            )
+        args.extend(
+            [
                 "--network",
                 self.network,
                 "-p",
@@ -1155,6 +1540,22 @@ class InstancesManager:
             ).items()
         ):
             args.extend(["--env", f"{key}={value}"])
+        if cache_mounts:
+            args.extend(
+                [
+                    "--env",
+                    "CORESOME_MODEL_CACHE_ROOT=/opt/coresome/models",
+                    "--env",
+                    "CORESOME_MODEL_CACHE_IDS="
+                    + ",".join(
+                        str(item["cache_id"]) for item in cache_mounts
+                    ),
+                ]
+            )
+        if spec.get("model_id"):
+            args.extend(
+                ["--env", f"CORESOME_SELECTED_MODEL_ID={spec['model_id']}"]
+            )
         args.extend(
             [
                 "--entrypoint",
@@ -1440,11 +1841,25 @@ class InstancesManager:
             "/root": False,
             "/workspace": True,
         }
+        expected_cache_sources: dict[str, str] = {}
+        for cache_mount in spec.get("model_cache_mounts") or []:
+            source = Path(str(cache_mount.get("source") or "")).resolve()
+            if self.model_cache.root.resolve() not in source.parents:
+                raise WorkloadError("approved model cache source escapes cache root")
+            destination = str(cache_mount.get("destination") or "")
+            expected_mounts[destination] = False
+            expected_cache_sources[destination] = str(source)
         for destination, writable in expected_mounts.items():
             mount = mounts.get(destination)
             if mount is None or bool(mount.get("RW")) != writable:
                 raise WorkloadError(
                     f"customer mount policy mismatch at {destination}"
+                )
+            if destination in expected_cache_sources and str(
+                Path(str(mount.get("Source") or "")).resolve()
+            ) != expected_cache_sources[destination]:
+                raise WorkloadError(
+                    "model cache source differs from the approved host revision"
                 )
         if any(
             destination not in expected_mounts
@@ -1661,14 +2076,20 @@ class InstancesManager:
         return f"coresome-access:{access_id}:{tool}"
 
     def _access_runtime_for_instance(
-        self, instance_id: str
+        self, instance_id: str, tool: str = ""
     ) -> tuple[dict[str, Any], Path]:
         snapshot = self.state.snapshot()
         matches = [
             record
             for record in snapshot["allocations"].values()
             if record.get("instance_id") == instance_id
-            and record.get("desired_state") == "RUNNING"
+            and (
+                record.get("desired_state") == "RUNNING"
+                or (
+                    tool == "files"
+                    and record.get("desired_state") == "STOPPED_STORAGE"
+                )
+            )
         ]
         if len(matches) != 1:
             raise WorkloadError(
@@ -1722,10 +2143,20 @@ class InstancesManager:
         if not (time.time() - 15 <= expires_at <= time.time() + 3700):
             raise WorkloadError("workspace access expiry is out of range")
         source_ips = self._access_source_ips(payload)
-        record, runtime = self._access_runtime_for_instance(instance_id)
-        container = record.get("container_name") or self._container_name(
-            instance_id
-        )
+        record, runtime = self._access_runtime_for_instance(instance_id, tool)
+        storage_only = record.get("desired_state") == "STOPPED_STORAGE"
+        if storage_only and tool != "files":
+            raise WorkloadError(
+                "only File Manager is available while compute is stopped"
+            )
+        if storage_only:
+            ssh_port, runtime = self._ensure_storage_access_container(record)
+            container = self._storage_container_name(instance_id)
+        else:
+            ssh_port = int(record["ssh_port"])
+            container = record.get("container_name") or self._container_name(
+                instance_id
+            )
         inspect = self._inspect_container(container)
         if not inspect or not inspect.get("State", {}).get("Running"):
             raise WorkloadError("instance container is not running")
@@ -1811,7 +2242,8 @@ class InstancesManager:
             "instance_id": instance_id,
             "tool": tool,
             "ssh_host": self.tailscale_ip,
-            "ssh_port": int(record["ssh_port"]),
+            "ssh_port": ssh_port,
+            "storage_only": storage_only,
             "host_public_key": host_public_key,
             "host_key_fingerprint": self._ssh_host_key_fingerprint(runtime),
             "expires_at": expires_at,
@@ -1825,12 +2257,15 @@ class InstancesManager:
         snapshot = self.state.snapshot()
         runtime: Path | None = None
         allocation_id: str | None = None
+        stopped_record: dict[str, Any] | None = None
         for candidate_id, record in snapshot["allocations"].items():
             if record.get("instance_id") == instance_id:
                 runtime = Path(
                     (record.get("paths") or {}).get("runtime_dir") or ""
                 )
                 allocation_id = candidate_id
+                if record.get("desired_state") == "STOPPED_STORAGE":
+                    stopped_record = record
                 break
         if runtime is None or not runtime.is_dir():
             return {"access_id": access_id, "revoked": True, "absent": True}
@@ -1855,6 +2290,17 @@ class InstancesManager:
                     )
 
             self.state.mutate(forget)
+        if stopped_record is not None:
+            remaining = False
+            if authorized.is_file():
+                remaining = any(
+                    "coresome-access:" in line
+                    for line in authorized.read_text(encoding="utf-8").splitlines()
+                )
+            if not remaining:
+                self._stop_storage_access_container(
+                    stopped_record, detach=True
+                )
         return {"access_id": access_id, "revoked": True}
 
     def _remove_access_lines(
@@ -2067,6 +2513,15 @@ class InstancesManager:
         )
         if record.get("ssh_port") and int(record["ssh_port"]) != port:
             raise WorkloadError("assigned SSH port does not match local claim")
+        cache_ids = payload.get("model_cache_ids") or []
+        if not isinstance(cache_ids, list) or any(
+            not isinstance(item, str) for item in cache_ids
+        ):
+            raise WorkloadError("model_cache_ids must be a list of strings")
+        try:
+            model_cache_mounts = self.model_cache.cached_mounts(cache_ids)
+        except ModelCacheError as error:
+            raise WorkloadError(f"model cache is not ready: {error}") from error
         spec = {
             "instance_id": instance_id,
             "allocation_id": allocation_id,
@@ -2091,6 +2546,8 @@ class InstancesManager:
                 ).hexdigest()[:32]
             ),
             "env": payload.get("env") or {},
+            "model_id": payload.get("model_id"),
+            "model_cache_mounts": model_cache_mounts,
             "paths": paths,
         }
         record.update(
@@ -2220,6 +2677,8 @@ class InstancesManager:
         record = self.state.allocation(allocation_id)
         if not record or record.get("fence_token") != payload.get("fence_token"):
             raise WorkloadError("stale or unknown allocation")
+        if payload.get("release_compute"):
+            return self._release_compute_keep_storage(record, payload)
         container = record.get("container_name") or self._container_name(
             record["instance_id"]
         )
@@ -2244,6 +2703,64 @@ class InstancesManager:
         return {
             "stopped_at": utc_now(),
             "latencies_s": {"stop_total": time.monotonic() - started},
+            **unaffected,
+        }
+
+    def _release_compute_keep_storage(
+        self, record: dict[str, Any], payload: dict[str, Any]
+    ) -> dict[str, Any]:
+        allocation_id = str(record["allocation_id"])
+        instance_id = str(record["instance_id"])
+        container = record.get("container_name") or self._container_name(
+            instance_id
+        )
+        started = time.monotonic()
+        record["desired_state"] = "STOPPING_STORAGE"
+        record["updated_at"] = utc_now()
+        self.state.put_allocation(allocation_id, record)
+        before_containers, before_limits = self._unaffected_snapshot(
+            record["gpu_uuids"], exclude_names={container}
+        )
+        runtime = Path(
+            (record.get("paths") or {}).get("runtime_dir") or ""
+        )
+        if runtime.is_dir():
+            self.revoke_all_access_keys(runtime)
+        self._stop_storage_access_container(record, detach=False)
+        inspect = self._inspect_container(container)
+        if inspect:
+            if inspect.get("State", {}).get("Running"):
+                self._docker("stop", "--time", "20", container, timeout=40)
+            self._docker("rm", "-f", container, timeout=60)
+        self._remove_instance_rate_limit(allocation_id)
+        if self._inspect_container(container):
+            raise WorkloadError("compute container is still present after stop")
+        if record.get("storage"):
+            self.storage.detach(record["storage"])
+        restart_map = payload.get("restart_mining_by_gpu") or {}
+        mining_result = self._restart_mining_after_compute_release(
+            list(record.get("gpu_uuids") or []), restart_map
+        )
+        unaffected = self._verify_unaffected(
+            before_containers, before_limits, record["gpu_uuids"]
+        )
+        released_at = utc_now()
+        record.update(
+            {
+                "desired_state": "STOPPED_STORAGE",
+                "compute_released_at": released_at,
+                "prepared": False,
+                "access_sessions": {},
+                "updated_at": released_at,
+            }
+        )
+        self.state.put_allocation(allocation_id, record)
+        return {
+            "stopped_at": released_at,
+            "compute_released_at": released_at,
+            "storage_retained": True,
+            "latencies_s": {"stop_total": time.monotonic() - started},
+            **mining_result,
             **unaffected,
         }
 
@@ -2351,6 +2868,13 @@ class InstancesManager:
         container = record.get("container_name") or self._container_name(
             record["instance_id"]
         )
+        storage_container = self._storage_container_name(
+            str(record["instance_id"])
+        )
+        if self._inspect_container(storage_container):
+            self._docker(
+                "rm", "-f", storage_container, timeout=60, check=False
+            )
         if self._inspect_container(container):
             self._docker("rm", "-f", container, timeout=60)
         self._remove_instance_rate_limit(record["allocation_id"])
@@ -2479,7 +3003,10 @@ class InstancesManager:
         restart_map = payload.get("restart_mining_by_gpu")
         if not isinstance(restart_map, dict) and record:
             restart_map = record.get("restart_mining_by_gpu")
-        if isinstance(restart_map, dict):
+        skip_mining_recovery = bool(payload.get("storage_only"))
+        if skip_mining_recovery:
+            restart_uuids = []
+        elif isinstance(restart_map, dict):
             restart_uuids = sorted(
                 gpu_uuid
                 for gpu_uuid in gpu_uuids
@@ -2491,17 +3018,18 @@ class InstancesManager:
                 if bool(payload.get("restart_mining", True))
                 else []
             )
-        for gpu_uuid in sorted(set(gpu_uuids) - set(restart_uuids)):
-            self._cmd(
-                [
-                    "systemctl",
-                    "unmask",
-                    "--runtime",
-                    f"coresome-miner@{gpu_uuid}.service",
-                ],
-                timeout=30,
-                check=False,
-            )
+        if not skip_mining_recovery:
+            for gpu_uuid in sorted(set(gpu_uuids) - set(restart_uuids)):
+                self._cmd(
+                    [
+                        "systemctl",
+                        "unmask",
+                        "--runtime",
+                        f"coresome-miner@{gpu_uuid}.service",
+                    ],
+                    timeout=30,
+                    check=False,
+                )
         mining_recovered, mining_detail = self._start_mining_independent(
             restart_uuids
         )
@@ -2607,6 +3135,52 @@ class InstancesManager:
                             check=False,
                         )
                     self._start_mining_independent(restart_uuids)
+                    continue
+                if desired in {"STOPPED_STORAGE", "STOPPING_STORAGE"}:
+                    compute_container = record.get(
+                        "container_name"
+                    ) or self._container_name(record["instance_id"])
+                    inspect_compute = self._inspect_container(
+                        compute_container
+                    )
+                    if inspect_compute:
+                        if inspect_compute.get("State", {}).get("Running"):
+                            self._docker(
+                                "stop",
+                                "--time",
+                                "20",
+                                compute_container,
+                                timeout=40,
+                                check=False,
+                            )
+                        self._docker(
+                            "rm",
+                            "-f",
+                            compute_container,
+                            timeout=60,
+                            check=False,
+                        )
+                    self._stop_storage_access_container(
+                        record, detach=True
+                    )
+                    self._remove_instance_rate_limit(allocation_id)
+                    runtime = Path(
+                        (record.get("paths") or {}).get("runtime_dir") or ""
+                    )
+                    if runtime.is_dir():
+                        self.revoke_all_access_keys(runtime)
+                    if desired == "STOPPING_STORAGE":
+                        self._restart_mining_after_compute_release(
+                            list(record.get("gpu_uuids") or []),
+                            dict(
+                                record.get("restart_mining_by_gpu") or {}
+                            ),
+                        )
+                        record["desired_state"] = "STOPPED_STORAGE"
+                        record["compute_released_at"] = utc_now()
+                        record["updated_at"] = utc_now()
+                        self.state.put_allocation(allocation_id, record)
+                    report["stopped"].append(allocation_id)
                     continue
                 if record.get("storage") or (
                     record.get("provision_spec") or {}
@@ -2944,7 +3518,11 @@ class InstancesManager:
         return values
 
     def storage_inventory(
-        self, total_bytes: int, available_bytes: int
+        self,
+        total_bytes: int,
+        available_bytes: int,
+        *,
+        model_cache_bytes: int = 0,
     ) -> dict[str, int | float]:
         snapshot = self.state.snapshot()
         reserved_bytes = 0
@@ -2996,6 +3574,7 @@ class InstancesManager:
             "physical_available_bytes": available_bytes,
             "root_used_bytes": root_used,
             "infrastructure_used_bytes": infrastructure_used,
+            "model_cache_bytes": max(0, int(model_cache_bytes)),
             "infrastructure_reserve_bytes": infra_reserve,
             "customer_reserved_bytes": reserved_bytes,
             "customer_actual_bytes": actual_bytes,

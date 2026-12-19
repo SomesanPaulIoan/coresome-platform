@@ -236,13 +236,13 @@ function OverviewPanel({ user }: { user: User }) {
               <Stat
                 label="Running instances"
                 value={summary.running_instances}
-                detail={`${summary.active_instances} active allocation${summary.active_instances === 1 ? "" : "s"} including stopped resources`}
+                detail={`${summary.stopped_workspaces ?? 0} stopped workspace${summary.stopped_workspaces === 1 ? "" : "s"} retaining storage only`}
                 icon={<Activity size={17} />}
               />
               <Stat
                 label="Reserved GPUs"
                 value={summary.reserved_gpus}
-                detail="Held by active or stopped instances"
+                detail="Held only by running or transitioning compute"
                 icon={<Gauge size={17} />}
               />
               <Stat
@@ -394,7 +394,7 @@ function InstancesPanel({ user }: { user: User }) {
   const running = all.filter((instance) => instance.status === "READY");
   const stopped = all.filter((instance) => instance.status === "STOPPED");
   const reservedGpus = all
-    .filter((instance) => ACTIVE_STATUSES.has(instance.status))
+    .filter((instance) => instance.status !== "STOPPED" && ACTIVE_STATUSES.has(instance.status))
     .reduce((total, instance) => total + instance.gpu.count, 0);
 
   async function openTool(instance: Deployment, tool: WorkspaceTool) {
@@ -426,16 +426,16 @@ function InstancesPanel({ user }: { user: User }) {
         <AccountGate user={user} />
         <div className="stat-grid four">
           <Stat label="Running" value={running.length} detail="Ready for interactive work" icon={<Activity size={17} />} />
-          <Stat label="Stopped reservations" value={stopped.length} detail="Resources and charges remain reserved" icon={<Clock3 size={17} />} />
-          <Stat label="Reserved GPUs" value={reservedGpus} detail="Includes stopped instances" icon={<Gauge size={17} />} />
-          <Stat label="Active hourly rate" value={formatUsd(all.filter((item) => ["READY", "STOPPED"].includes(item.status)).reduce((sum, item) => sum + item.hourly_estimate_usd, 0), 4)} detail="Simulated rate across billable instances" icon={<BadgeDollarSign size={17} />} />
+          <Stat label="Stopped workspaces" value={stopped.length} detail="Files retained · full reserved SSD billed · no GPU reservation" icon={<Clock3 size={17} />} />
+          <Stat label="Reserved GPUs" value={reservedGpus} detail="Held only by active compute" icon={<Gauge size={17} />} />
+          <Stat label="Current hourly cost" value={formatUsd(all.filter((item) => ["READY", "STOPPED"].includes(item.status)).reduce((sum, item) => sum + (item.current_hourly_estimate_usd ?? item.hourly_estimate_usd), 0), 4)} detail="Running compute plus storage-only stopped workspaces" icon={<BadgeDollarSign size={17} />} />
         </div>
         {toolError && <Notice tone="danger" title="Workspace did not open">{toolError}</Notice>}
         <Card className="table-card instance-list">
           <div className="card-heading">
             <div>
               <h2>Your GPU allocations</h2>
-              <p>Stopping preserves the workspace and reservation. Terminating releases resources and deletes local data.</p>
+              <p>Stopping releases compute and keeps encrypted files with storage-only billing. Terminating destroys the workspace.</p>
             </div>
             <label className="check-control">
               <input type="checkbox" checked={includeHistory} onChange={(event) => setIncludeHistory(event.target.checked)} />
@@ -483,11 +483,11 @@ function InstancesPanel({ user }: { user: User }) {
                           <small>{instance.resources.storage_gb} GiB encrypted local SSD</small>
                         </td>
                         <td>
-                          {active ? <LiveDuration readyAt={instance.ready_at} /> : instance.status === "STOPPED" ? "Paused" : "—"}
+                          {active ? <LiveDuration readyAt={instance.ready_at} /> : instance.status === "STOPPED" ? "Files retained" : "—"}
                           <small>{instance.ready_at ? `Ready ${formatDate(instance.ready_at)}` : "Not ready yet"}</small>
                         </td>
                         <td>
-                          <strong>{formatUsd(instance.hourly_estimate_usd, 4)}/h</strong>
+                          <strong>{formatUsd(instance.current_hourly_estimate_usd ?? instance.hourly_estimate_usd, instance.status === "STOPPED" ? 6 : 4)}/h</strong>
                           <small>{formatUsd(instance.estimated_cost_usd, 4)} accumulated</small>
                         </td>
                         <td>
@@ -496,7 +496,7 @@ function InstancesPanel({ user }: { user: User }) {
                               <button type="button" className="instance-quick-action" disabled={!active || !tools?.terminal || Boolean(busyTool)} onClick={() => openTool(instance, "terminal")} aria-label={`Open Web Terminal for ${instance.name}`} title="Web Terminal"><SquareTerminal size={16} /></button>
                             )}
                             {supported?.files && (
-                              <button type="button" className="instance-quick-action" disabled={!active || !tools?.files || Boolean(busyTool)} onClick={() => openTool(instance, "files")} aria-label={`Open File Manager for ${instance.name}`} title="File Manager"><FolderOpen size={16} /></button>
+                              <button type="button" className="instance-quick-action" disabled={!((active || instance.status === "STOPPED") && tools?.files) || Boolean(busyTool)} onClick={() => openTool(instance, "files")} aria-label={`Open File Manager for ${instance.name}`} title="File Manager"><FolderOpen size={16} /></button>
                             )}
                             {supported?.jupyter && (
                               <button type="button" className="instance-quick-action" disabled={!active || !tools?.jupyter || Boolean(busyTool)} onClick={() => openTool(instance, "jupyter")} aria-label={`Open JupyterLab for ${instance.name}`} title="JupyterLab"><FileTerminal size={16} /></button>
@@ -513,7 +513,7 @@ function InstancesPanel({ user }: { user: User }) {
             </div>
           )}
         </Card>
-        <p className="rate">Stopped instances keep their GPU, CPU, RAM, SSD, and workspace reserved under the accepted pricing snapshot. Terminate to release capacity and delete files.</p>
+        <p className="rate">Stopped workspaces release GPU, CPU, RAM and compute ports. Only the encrypted reserved SSD is billed, and File Manager/downloads remain available without a GPU.</p>
       </div>
     </main>
   );
@@ -568,7 +568,7 @@ function BillingPanel() {
               <Card className="billing-runway-card">
                 <p className="eyebrow">Estimated remaining runtime</p>
                 <h2>{formatRemaining(data.estimated_remaining_seconds)}</h2>
-                <p>Calculated from simulated credit remaining after recorded open usage and the current reserved hourly rate.</p>
+                <p>Calculated from simulated credit remaining after recorded open usage and the current compute plus storage-only hourly rate.</p>
                 <div className="billing-rate-grid">
                   <div><span>Per minute</span><strong>{formatUsd(data.current_spending_totals.per_minute_usd, 5)}</strong></div>
                   <div><span>Per hour</span><strong>{formatUsd(data.current_spending_totals.per_hour_usd, 4)}</strong></div>
@@ -579,7 +579,7 @@ function BillingPanel() {
               <Card className="billing-storage-card">
                 <p className="eyebrow">Additional storage</p>
                 <h2>{formatUsd(data.additional_storage_rates.per_gib_month_usd, 4)} <small>/ GiB-month</small></h2>
-                <p>Each rented GPU includes its standard local SSD allowance. Additional SSD is prorated over 720 hours.</p>
+                <p>Each running GPU includes 20 GiB. While stopped, the entire reserved SSD is billed at this rate.</p>
                 <dl>
                   <div><dt>Per GiB per hour</dt><dd>{formatUsd(data.additional_storage_rates.per_gib_hour_usd, 8)}</dd></div>
                   <div><dt>Per GiB per 24 hours</dt><dd>{formatUsd(data.additional_storage_rates.per_gib_24h_usd, 6)}</dd></div>
@@ -587,8 +587,8 @@ function BillingPanel() {
                 </dl>
               </Card>
             </div>
-            <Notice tone="warning" title="Stopping keeps resources and charges reserved">
-              Stop preserves the instance container, encrypted workspace, GPU reservation, and extra SSD; applicable GPU package and storage charges continue until termination. Terminate to stop charges and delete the encrypted workspace. If simulated credit reaches zero, a running instance is stopped automatically while reserved resources remain until you add credit or terminate.
+            <Notice tone="info" title="Stopping keeps files and stops GPU charges">
+              Stop confirms workload shutdown, releases the GPU, CPU, RAM and compute port, and keeps the encrypted workspace on its original host. Only the entire reserved SSD is billed at the storage-only rate. Files can still be browsed and downloaded. If simulated credit reaches zero, running compute stops automatically and releases its GPUs while storage-only billing and recovery access remain.
             </Notice>
             {data.available_after_open_usage_usd <= 0 && (
               <Notice tone="danger" title="Simulated balance exhausted">
@@ -611,7 +611,7 @@ function BillingPanel() {
             </Card>
             <Card className="table-card">
               <div className="card-heading">
-                <div><h2>Usage history</h2><p>Running GPU rental, stopped reservations, and additional SSD charges · UTC</p></div>
+                <div><h2>Usage history</h2><p>Running GPU rental, running additional SSD, and full stopped-storage charges · UTC</p></div>
               </div>
               {data.usage.length === 0 ? (
                 <EmptyState title="No metered usage yet" description="Usage begins only after an instance reaches READY." />
@@ -623,7 +623,7 @@ function BillingPanel() {
                       {data.usage.map((usage) => (
                         <tr key={usage.id}>
                           <td><Link to={`/dashboard/instances/${usage.deployment_id}`}><strong>{usage.deployment_name}</strong></Link><small>{usage.gpu_count} × {usage.gpu_models.map((model) => model.replace("NVIDIA GeForce ", "")).join(", ")}</small></td>
-                          <td><Badge tone={usage.charge_kind === "STORAGE" ? "cyan" : usage.charge_kind === "STOPPED_RESERVATION" ? "amber" : "blue"}>{usage.charge_kind === "COMPUTE_RUNNING" ? "GPU rental + package" : usage.charge_kind === "STOPPED_RESERVATION" ? "Stopped GPU reservation" : "Additional SSD"}</Badge></td>
+                          <td><Badge tone={usage.charge_kind === "STORAGE" ? "cyan" : usage.charge_kind === "STOPPED_STORAGE" || usage.charge_kind === "STOPPED_RESERVATION" ? "amber" : "blue"}>{usage.charge_kind === "COMPUTE_RUNNING" ? "GPU rental + package" : usage.charge_kind === "STOPPED_STORAGE" ? "Stopped full SSD" : usage.charge_kind === "STOPPED_RESERVATION" ? "Grandfathered GPU reservation" : "Running additional SSD"}</Badge></td>
                           <td>{formatDate(usage.started_at)}</td>
                           <td>{formatDuration(usage.billable_seconds)}</td>
                           <td>{usage.gpu_seconds.toFixed(2)}</td>

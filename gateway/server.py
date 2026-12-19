@@ -889,6 +889,9 @@ class Handler(BaseHTTPRequestHandler):
         self._check_origin(required=True)
         body = self._read_json()
         code = str(body.get("code") or "")
+        if code.startswith("code="):
+            fragment = urllib.parse.parse_qs(code, keep_blank_values=False)
+            code = (fragment.get("code") or [""])[0]
         if not SAFE_TOKEN_RE.fullmatch(code):
             raise ServiceClientError(
                 400, "The one-time workspace code is invalid"
@@ -1001,6 +1004,23 @@ class Handler(BaseHTTPRequestHandler):
                 {"revoked_sessions": len(sessions)},
             )
             return
+        if path == "/internal/v1/revoke-authorizations":
+            raw_ids = body.get("authorization_ids")
+            if not isinstance(raw_ids, list) or len(raw_ids) > 256:
+                raise ServiceClientError(
+                    400, "authorization_ids must be a bounded list"
+                )
+            sessions = self.store.revoke_authorizations(
+                [str(item) for item in raw_ids],
+                str(body.get("reason") or "authorizations_revoked"),
+                ip_hash=self._ip_hash(),
+            )
+            self.runtime.disconnect(sessions)
+            self.send_json(
+                HTTPStatus.OK,
+                {"revoked_sessions": len(sessions)},
+            )
+            return
         if path == "/internal/v1/revoke-scope":
             sessions = self.store.revoke_scope(
                 reason=str(body.get("reason") or "scope_revoked"),
@@ -1076,6 +1096,11 @@ class Handler(BaseHTTPRequestHandler):
         payload = dict(body)
         if application_kind:
             payload["application_kind"] = application_kind
+        theme_preference = str(body.get("theme_preference") or "system")
+        if theme_preference not in {"light", "dark", "system"}:
+            raise ServiceClientError(
+                400, "Unsupported workspace theme preference"
+            )
         try:
             code, grant = self.store.create_grant(
                 payload,
@@ -1093,7 +1118,12 @@ class Handler(BaseHTTPRequestHandler):
                 "id": grant["id"],
                 # The code is in the URL fragment so it never reaches a
                 # reverse-proxy access log and is consumed exactly once.
-                "url": f"{origin}/connect#{code}",
+                "url": (
+                    f"{origin}/connect#"
+                    + urllib.parse.urlencode(
+                        {"code": code, "theme": theme_preference}
+                    )
+                ),
                 "expires_at": grant["expires_at"],
             },
         )
@@ -1167,7 +1197,7 @@ class Handler(BaseHTTPRequestHandler):
             )
             return
         match = re.fullmatch(
-            r"/w/([A-Za-z0-9_-]{6,120})/files/api/(list|usage|search|download)",
+            r"/w/([A-Za-z0-9_-]{6,120})/files/api/(list|usage|search|download|preview|archive)",
             path,
         )
         if match:
@@ -1255,6 +1285,24 @@ class Handler(BaseHTTPRequestHandler):
         query = self._query(query_string)
         if operation == "download":
             self._download_file(session, query)
+            return
+        if operation == "preview":
+            self._download_file(session, query, inline=True)
+            return
+        if operation == "archive":
+            token = query.get("token", "")
+            if not token:
+                raise ServiceClientError(400, "Archive token is required")
+            entries = self.runtime.consume_application_archive(
+                token, str(session["id"])
+            )
+            self._stream_application_archive(
+                session,
+                session,
+                entries,
+                path_resolver=lambda value: str(value),
+                audit_action="workspace.archive_completed",
+            )
             return
         if operation == "list":
             request = {
@@ -1417,7 +1465,7 @@ class Handler(BaseHTTPRequestHandler):
     ) -> None:
         match = re.fullmatch(
             r"/w/([A-Za-z0-9_-]{6,120})/files/api/"
-            r"(mkdir|rename|move|copy|delete|uploads/init|uploads)"
+            r"(mkdir|rename|move|copy|delete|archive|uploads/init|uploads)"
             r"(?:/([a-f0-9]{32}))?",
             path,
         )
@@ -1436,6 +1484,69 @@ class Handler(BaseHTTPRequestHandler):
         if method != "POST":
             raise ServiceClientError(405, "Method not allowed")
         body = self._read_json()
+        if operation == "archive":
+            raw_paths = body.get("paths")
+            if (
+                not isinstance(raw_paths, list)
+                or not raw_paths
+                or len(raw_paths) > APPLICATION_ARCHIVE_MAX_FILES
+                or any(not isinstance(value, str) for value in raw_paths)
+            ):
+                raise ServiceClientError(
+                    400, "Select between 1 and 100 workspace files"
+                )
+            entries: list[tuple[str, str, int]] = []
+            total = 0
+            for value in raw_paths:
+                stat = self._workspace_command(
+                    session, {"op": "stat", "path": value}
+                )
+                entry = stat.get("entry") or {}
+                if (
+                    entry.get("type") != "file"
+                    or entry.get("unavailable")
+                ):
+                    raise ServiceClientError(
+                        400, "ZIP downloads support regular files only"
+                    )
+                size = int(entry.get("size") or 0)
+                total += size
+                if total > APPLICATION_ARCHIVE_MAX_BYTES:
+                    raise ServiceClientError(
+                        413,
+                        "The selected files are too large for one ZIP download",
+                    )
+                entries.append(
+                    (
+                        str(value),
+                        str(entry.get("name") or Path(str(value)).name),
+                        size,
+                    )
+                )
+            token, expires_at = self.runtime.issue_application_archive(
+                str(session["id"]), entries
+            )
+            self.store.audit(
+                "workspace.archive_requested",
+                actor_user_id=str(session["user_id"]),
+                target_type="deployment",
+                target_id=str(session["deployment_id"]),
+                ip_hash=self._ip_hash(),
+                detail={"count": len(entries), "bytes": total},
+            )
+            self.send_json(
+                HTTPStatus.OK,
+                {
+                    "url": (
+                        f"/w/{session['deployment_id']}"
+                        f"/files/api/archive?token={token}"
+                    ),
+                    "count": len(entries),
+                    "total_bytes": total,
+                    "expires_at": expires_at,
+                },
+            )
+            return
         if operation == "mkdir":
             request = {"op": "mkdir", "path": body.get("path")}
         elif operation in {"rename", "move"}:
@@ -2290,6 +2401,9 @@ class Handler(BaseHTTPRequestHandler):
         transport: dict[str, Any],
         original_session: dict[str, Any],
         entries: list[tuple[str, str, int]],
+        *,
+        path_resolver=None,
+        audit_action: str = "workspace.application_archive_completed",
     ) -> None:
         if not entries:
             raise ServiceClientError(404, "No files were selected for download")
@@ -2327,7 +2441,11 @@ class Handler(BaseHTTPRequestHandler):
             for index, (raw_path, raw_name, _expected_size) in enumerate(entries):
                 if not self.runtime.authorize(original_session)["active"]:
                     raise ServiceClientError(403, "Workspace access was revoked")
-                path = self._application_file_path(raw_path)
+                path = (
+                    path_resolver(raw_path)
+                    if path_resolver is not None
+                    else self._application_file_path(raw_path)
+                )
                 header, process = start_download(
                     lease, {"op": "download", "path": path}
                 )
@@ -2428,7 +2546,7 @@ class Handler(BaseHTTPRequestHandler):
             )
             self.wfile.flush()
             self.store.audit(
-                "workspace.application_archive_completed",
+                audit_action,
                 actor_user_id=str(original_session["user_id"]),
                 target_type="deployment",
                 target_id=str(original_session["deployment_id"]),

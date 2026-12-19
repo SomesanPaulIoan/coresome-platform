@@ -48,15 +48,17 @@ by the tool page after the grant is consumed.
 | `REQUESTING` / `PROVISIONING` | unavailable | unavailable | unavailable | unavailable |
 | `READY` against a shell/Python template | available | available | template-dependent | available when a personal key exists |
 | `READY` against JupyterLab | available | available | available | available when a personal key exists |
-| `STOPPED` | unavailable | unavailable | unavailable | workload stopped |
+| `STOPPED` (storage-only) | unavailable | **available without GPU** | unavailable | workload stopped; compute port released |
+| `STOPPED` (grandfathered retained-compute) | unavailable | unavailable | unavailable | workload stopped |
 | `STOPPING` / `STARTING` / Restart transition | unavailable; active sessions close | unavailable; active transfers close | unavailable; active WebSockets close | unavailable |
 | `TERMINATED` | revoked; storage destroyed | revoked; storage destroyed | revoked; storage destroyed | removed with deployment |
 | Account suspended or login logged out | revoked | revoked | revoked | platform login unavailable |
 
-The same deployment, encrypted volume, GPU UUIDs and price snapshot remain
-attached through Stop/Start and Restart. Each new browser opening creates only
-a short-lived access session; it does not call the deployment endpoint and
-does not reserve or charge another GPU.
+The same deployment, encrypted volume and price snapshot remain associated
+through Stop/Start and Restart. Storage-only Stop releases GPU/CPU/RAM and the
+compute port; Start may assign different compatible GPU UUIDs on the same
+host. Each new browser opening creates only a short-lived access session and
+never reserves or charges another GPU.
 
 ## Trusted browser flow
 
@@ -104,11 +106,10 @@ All durable files and notebooks live under the deployment's encrypted,
 quota-controlled `/workspace`. Stop/Start and Restart preserve it. Terminate
 destroys it. Local workspace storage is not a backup service.
 
-The active hourly/deployment cost shown on the instance page is unchanged by
-opening, closing or reconnecting browser tools. Phase 2C adds no separate
-browser-tool charge and no real-payment capability. The existing simulated
-billing policy continues to charge the reserved GPU/package and added SSD
-while an instance is stopped.
+Opening, closing or reconnecting browser tools never changes lifecycle or
+billing. While running, GPU rental and additional SSD are charged. While
+stopped, GPU rental stops and the entire reserved SSD is charged at the
+storage-only rate. File access without a GPU has no separate charge.
 
 ## Guided Coresome Apps workspaces
 

@@ -1,0 +1,101 @@
+# Shared Host-Local Model Cache Operations
+
+## Scope
+
+Phase 3C implements an owner-managed cache on each physical rig. There is no
+NAS, cross-rig shared filesystem, customer upload cache, or cross-host move.
+Each rig keeps one verified local copy of an approved public artifact set.
+
+Layout:
+
+```text
+/var/lib/coresome-model-cache/
+  <cache-id>/
+    <immutable-40-character-revision>/
+      <pinned model files>
+  .staging/
+```
+
+The configured default budget is 200 GiB per rig. Before a download, the
+agent checks both the configured cache budget and a minimum 250 GiB physical
+free-space headroom. Customer reservations, infrastructure reserve and
+materialized LUKS files remain accounted separately.
+
+## Manifest contract
+
+Version-controlled manifests live in `models/cache/`. Every manifest pins:
+
+- a normalized `cache_id` and public `owner/name` model ID;
+- a 40-character immutable upstream Git revision;
+- reviewed upstream SPDX license and redistribution permission;
+- exact bytes and SHA-256 for every file;
+- total bytes and no credentials or token-gated sources.
+
+The cache downloader accepts no arbitrary URL, customer-supplied repository,
+credential or private model. It constructs the Hugging Face URL only from an
+approved manifest's public `model_id` and immutable revision.
+
+## Publication and integrity
+
+1. Artifacts download into a root-only staging directory with a configurable
+   20 MiB/s default rate limit.
+2. Interrupted HTTP transfers resume only after the server confirms the exact
+   requested `Content-Range` offset.
+3. Every file is checked for exact size and SHA-256 before publication.
+4. The complete revision is made read-only (`0555` directories, `0444` files)
+   and atomically renamed to its immutable revision path.
+5. An existing dirty revision is detected by metadata checks during routine
+   reports and by full SHA-256 checks during operator verification. Failed
+   publication never replaces a prior verified copy.
+
+Containers receive only an exact per-revision read-only bind mount at
+`/opt/coresome/models/<cache-id>`. The runtime security verifier rejects any
+unexpected source, destination, writable flag or capability. Shared weights
+do not enter `/workspace` and do not consume the customer's SSD quota.
+
+## Availability and scheduling
+
+The agent advertises cache budget, used bytes, free budget, integrity state,
+per-manifest progress and errors in its authenticated heartbeat. The control
+plane stores this as `hosts.model_cache_json`; the commercial catalog shows a
+model as pre-downloaded only when that exact cache ID is `ready` on the
+selected host.
+
+The agent's background sync loop downloads at most one missing manifest per
+controlled interval, only when no customer compute workload is active. It is
+rate-limited and defers if disk headroom is insufficient. Explicit operator
+sync can target one or more approved IDs.
+
+Model loading, kernel compilation and VRAM initialization remain separate
+post-start states and are never represented as a completed download.
+
+## Administration
+
+The commercial administration **Model cache** page shows per-host budget,
+usage, entries, revision, license, progress and integrity status. Operators
+can request:
+
+- **Verify SHA-256** — full artifact hashing on the host;
+- **Sync approved** — populate missing approved manifests;
+- **Cleanup** — evict explicit cache IDs.
+
+Administrative requests use a separate `model_cache` control-plane bearer
+token whose only permitted routes are `/api/v1/model-cache/hosts/*`. The
+customer commercial token cannot request cache maintenance, and this token
+cannot enroll hosts, change agent configuration, request upgrades, create
+instances or read administrative resources.
+
+## Eviction
+
+Eviction is explicit by cache ID. It refuses any revision referenced by a
+running, provisioning or stopping compute workload. Unallocated revisions
+may be removed. Customer files are never considered cache artifacts and are
+never removed by cache cleanup.
+
+## Current manifests
+
+The checked-in manifests cover Qwen 2.5 7B Instruct, Qwen 2.5 Coder 7B
+Instruct, DeepSeek R1 Distill Qwen 7B, and Stable Diffusion XL Base 1.0.
+Commercial activation remains separate from manifest presence: a model is
+deployable only after its exact runtime, GPU, topology, VRAM and output checks
+pass live qualification.

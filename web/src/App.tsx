@@ -27,6 +27,7 @@ import {
 } from "./MarketingPages";
 import { RouterProvider, useRouter } from "./router";
 import { SupportTicketPage } from "./SupportPages";
+import { setThemePreference } from "./theme";
 
 import type { SessionResponse, User } from "./types";
 
@@ -68,6 +69,12 @@ function AppFrame() {
   useEffect(() => {
     refreshSession();
   }, [refreshSession]);
+
+  useEffect(() => {
+    if (user?.theme_preference) {
+      setThemePreference(user.theme_preference, false);
+    }
+  }, [user?.id, user?.theme_preference]);
 
   const authRoute = [
     "/login",

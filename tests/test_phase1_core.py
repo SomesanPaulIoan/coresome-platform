@@ -228,22 +228,63 @@ class SchedulerAndLifecycleTests(unittest.TestCase):
             "rig-a",
             stop["id"],
             success=True,
-            result={"stopped_at": stop_time, "latencies_s": {}},
+            result={
+                "stopped_at": stop_time,
+                "mining_recovered": True,
+                "mining_started_by_gpu": {gpu["uuid"]: True},
+                "latencies_s": {},
+            },
             error=None,
         )
         stopped = self.fixture.core.scheduler.get_instance(first["id"])
         self.assertEqual(stopped["status"], "STOPPED")
+        self.assertEqual(stopped["storage_state"], "RETAINED")
+        self.assertEqual(stopped["storage_allocation"]["state"], "RETAINED")
+        self.assertIsNone(stopped["ssh"]["port"])
+        self.assertEqual(
+            self.fixture.database.connect()
+            .execute("SELECT COUNT(*) FROM gpu_claims")
+            .fetchone()[0],
+            0,
+        )
         self.assertAlmostEqual(stopped["billable_gpu_seconds"], 60, delta=1)
+        stopped_gpu = next(
+            item
+            for item in self.fixture.core.overview()["gpus"]
+            if item["uuid"] == gpu["uuid"]
+        )
+        self.assertEqual(stopped_gpu["state"], "MINING")
+        self.assertIsNone(stopped_gpu["instance_id"])
 
-        self.fixture.core.request_start(first["id"])
-        start = self.fixture.core.claim_command("rig-a")
-        start_time = time.time() + 90
+        restarted = self.fixture.core.request_start(first["id"])
+        self.assertEqual(restarted["status"], "STARTING")
+        prepare_again = self.fixture.core.claim_command("rig-a")
+        self.assertEqual(prepare_again["kind"], "prepare_gpus")
         self.fixture.core.command_result(
             "rig-a",
-            start["id"],
+            prepare_again["id"],
             success=True,
-            result={"started_at": start_time},
+            result={"prepared_at": utc_now(), "latencies_s": {}},
             error=None,
+        )
+        provision_again = self.fixture.core.claim_command("rig-a")
+        self.assertEqual(provision_again["kind"], "provision_instance")
+        self.fixture.core.command_result(
+            "rig-a",
+            provision_again["id"],
+            success=True,
+            result={
+                "ready_at": time.time() + 90,
+                "ssh_host": "100.64.0.1",
+                "ssh_port": 22001,
+                "container_name": "coresome-instance-test",
+                "latencies_s": {},
+            },
+            error=None,
+        )
+        self.assertEqual(
+            self.fixture.core.scheduler.get_instance(first["id"])["status"],
+            "READY",
         )
         self.fixture.core.request_terminate(first["id"])
         terminate = self.fixture.core.claim_command("rig-a")

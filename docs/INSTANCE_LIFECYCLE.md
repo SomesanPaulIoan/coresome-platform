@@ -122,13 +122,23 @@ multi-GiB preallocated images on Rig 1, while repeated PBKDF2 trials passed.
 
 ## Stop and start
 
-Stop sends `docker stop` only for that instance. It preserves the container,
-encrypted image, mount, SSH key, and workspace. The usage interval closes.
-The commercial layer continues to bill the reserved GPU package and additional
-SSD under new standard-package snapshots until permanent termination.
-Start runs `docker start`, verifies the exact GPU set, security profile, and
-authenticated PTY session, and opens a new compute usage interval. Files in
-`/workspace` remain intact.
+For Phase 3C storage-only instances, Stop confirms workload shutdown,
+removes only that compute container and port, restarts eligible mining units,
+and detaches the LUKS mapper without deleting its image or key. GPU claims,
+CPU/RAM and the compute port are released only after that confirmation. The
+instance becomes `STOPPED` with storage state `RETAINED`; GPU rental stops and
+the entire reserved SSD is billed at the storage-only rate.
+
+File Manager and downloads remain available while stopped through a bounded,
+GPU-less forced-command storage service. Start revalidates exact runtime,
+model, topology, resource and compatibility rules on the original host,
+atomically claims fresh qualified GPU UUIDs, reopens the same encrypted
+volume and opens a new running usage interval. If no compatible set is free,
+the instance stays stopped with files accessible.
+
+Instances created under earlier pricing terms retain `retained_compute` stop
+mode and their original container/GPU reservation behavior. They are never
+silently converted. See [STORAGE_LIFECYCLE.md](STORAGE_LIFECYCLE.md).
 
 A container provisioned under the older v2 profile is upgraded only through
 an explicit, owner-approved Restart. The agent rewrites the runtime SSH files
@@ -136,8 +146,9 @@ and restarts `sshd` inside the same container without recreating it. The
 container ID, encrypted workspace, GPU claims, CPU/RAM/storage reservation,
 and SSH port remain intact.
 
-The allocated GPUs remain claimed and their miners remain disabled throughout
-stop/start.
+For grandfathered retained-compute instances, the allocated GPUs remain
+claimed across stop/start. Storage-only instances release those claims after
+confirmed shutdown and reacquire compatible GPUs on Start.
 
 ## Permanent termination
 

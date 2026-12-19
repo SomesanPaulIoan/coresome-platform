@@ -26,9 +26,10 @@ HTML, JavaScript, SVG and other active files are not rendered inline in the
 privileged dashboard origin.
 
 The File Manager is available while the deployment is `READY` and the template
-supports Python. It is unavailable while provisioning, stopped, restarting or
-terminated. Opening it does not alter GPU ownership, scheduler reservations or
-simulated billing.
+supports Python. For storage-only instances it is also available while
+`STOPPED` through the bounded GPU-less storage-access service. It is
+unavailable while provisioning, restarting or terminated. Opening it never
+reserves a GPU, starts compute or alters billing.
 
 ## Architecture
 
@@ -151,9 +152,11 @@ The live quota test allocated a 20 GiB encrypted workspace and attempted a
 changed only from `20,898,590,720` to `20,898,586,624`, and no partial
 allocation remained.
 
-- **Stop/Start** and **Restart** preserve all completed workspace files.
+- **Stop** preserves all completed workspace files and keeps browsing,
+  uploads, downloads and ZIP archives available without a GPU. **Start** and
+  **Restart** preserve the same encrypted workspace.
 - **Terminate** destroys the encrypted volume and all hidden transfer files.
-- A stopped instance cannot be opened or silently started by the File Manager.
+- File Manager never starts a stopped instance or changes compute billing.
 - Workspace storage is local-compute state, not an independent backup.
 
 ## Current scalability limitation

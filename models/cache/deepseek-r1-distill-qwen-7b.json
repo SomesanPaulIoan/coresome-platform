@@ -1,0 +1,60 @@
+{
+  "cache_id": "deepseek-r1-distill-qwen-7b",
+  "files": [
+    {
+      "path": "config.json",
+      "remote": "config.json",
+      "sha256": "8290d3c1e385e2616572eb6926f7e2745f901d1c13da95970326a8a73f6c379c",
+      "size_bytes": 680
+    },
+    {
+      "path": "generation_config.json",
+      "remote": "generation_config.json",
+      "sha256": "72cbec1015da9ed03ad025483005cbf6481403abf947adfd54e504d1a66a2126",
+      "size_bytes": 181
+    },
+    {
+      "path": "model-00001-of-000002.safetensors",
+      "remote": "model-00001-of-000002.safetensors",
+      "sha256": "bdadab2e9cd4cced2ab0e960878fb79f65dc2e7a132b398eb79a2cd44979e82f",
+      "size_bytes": 8606596466
+    },
+    {
+      "path": "model-00002-of-000002.safetensors",
+      "remote": "model-00002-of-000002.safetensors",
+      "sha256": "4d95382130015b6cbccadf0cac74e260a704b37e3681c9c662ef746e428cd99d",
+      "size_bytes": 6624675384
+    },
+    {
+      "path": "model.safetensors.index.json",
+      "remote": "model.safetensors.index.json",
+      "sha256": "788266ec033788abcf34b2cb8fe156ce300ae05d94d3d54c60f2ecffd8927a1a",
+      "size_bytes": 28090
+    },
+    {
+      "path": "tokenizer.json",
+      "remote": "tokenizer.json",
+      "sha256": "88145e3c3249adc2546ede277e9819d6e405e19072456e4b521cbc724bd60773",
+      "size_bytes": 7031660
+    },
+    {
+      "path": "tokenizer_config.json",
+      "remote": "tokenizer_config.json",
+      "sha256": "8ac8c85fb242563c2260baec0909debd69d718af6a0b3d90e6cab62b4d341cd5",
+      "size_bytes": 3071
+    }
+  ],
+  "license": {
+    "redistribution_allowed": true,
+    "reviewed_by": "Coresome platform engineering",
+    "source": "https://huggingface.co/deepseek-ai/DeepSeek-R1-Distill-Qwen-7B",
+    "spdx": "MIT"
+  },
+  "manifest_budget_gib": 80,
+  "model_id": "deepseek-ai/DeepSeek-R1-Distill-Qwen-7B",
+  "requires_token": false,
+  "revision": "916b56a44061fd5cd7d6a8fb632557ed4f724f60",
+  "schema_version": 1,
+  "total_bytes": 15238335532,
+  "visibility": "public"
+}

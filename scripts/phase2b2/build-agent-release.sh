@@ -18,6 +18,11 @@ install -d -m 0750 "${output_dir}"
 temporary=$(mktemp -d)
 trap 'rm -rf -- "${temporary}"' EXIT
 cp -a "${source_dir}/coresome" "${temporary}/coresome"
+if [[ -d ${source_dir}/models/cache ]]; then
+  install -d -m 0755 "${temporary}/coresome/model_cache_manifests"
+  install -m 0644 "${source_dir}"/models/cache/*.json \
+    "${temporary}/coresome/model_cache_manifests/"
+fi
 if [[ -d ${source_dir}/containers/jupyter/examples ]]; then
   cp -a "${source_dir}/containers/jupyter/examples" \
     "${temporary}/coresome/jupyter_examples"

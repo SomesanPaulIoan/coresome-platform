@@ -657,9 +657,10 @@ export function DeployPage({ user }: { user: User }) {
                           per GiB-month
                         </strong>
                         {" "}
-                        (prorated over 720 hours). The workspace persists across
-                        stop/start and remains chargeable while stopped; permanent
-                        termination deletes it.
+                        (prorated over 720 hours). When you stop, GPU compute is
+                        released and the entire reserved SSD, including the
+                        included amount, is billed at the storage-only rate.
+                        Permanent termination deletes the encrypted workspace.
                       </Notice>}
                     </div>
                   )}
@@ -1028,11 +1029,11 @@ function PriceCalculator({
       </div>
       <div className="stopped-reservation-summary">
         <span>If stopped</span>
-        <strong>{formatUsd(quote.stopped_totals.per_hour_usd, 4)}/hour</strong>
+        <strong>{formatUsd(quote.stopped_totals.per_hour_usd, 6)}/hour</strong>
         <small>
-          The reserved GPU package and any additional SSD continue to accrue
-          their configured charges until permanent termination. Provisioning
-          before READY is not charged.
+          GPU, CPU, RAM and compute ports are released. Only the reserved
+          encrypted SSD remains billable and accessible without a GPU.
+          Provisioning before READY is not charged.
         </small>
       </div>
       <p className="quote-id">Extra storage is prorated over 720 hours.</p>

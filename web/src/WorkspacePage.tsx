@@ -172,6 +172,7 @@ type TerminalTab = {
 };
 
 function TerminalWorkspace({ deploymentId }: { deploymentId: string }) {
+  const embedded = window.name.startsWith("coresome-dock-");
   const [tabs, setTabs] = useState<TerminalTab[]>([
     { id: "terminal-1", label: "Terminal 1" }
   ]);
@@ -215,8 +216,23 @@ function TerminalWorkspace({ deploymentId }: { deploymentId: string }) {
     }
   }
 
+  useEffect(() => {
+    const shortcuts = (event: KeyboardEvent) => {
+      if (!event.ctrlKey || !event.shiftKey || event.altKey) return;
+      if (event.code === "KeyT") {
+        event.preventDefault();
+        addTerminal();
+      } else if (event.code === "KeyW" && tabs.length > 1) {
+        event.preventDefault();
+        closeTerminal(activeId);
+      }
+    };
+    window.addEventListener("keydown", shortcuts);
+    return () => window.removeEventListener("keydown", shortcuts);
+  });
+
   return (
-    <main className="workspace-page terminal-workspace">
+    <main className={`workspace-page terminal-workspace ${embedded ? "workspace-embedded" : ""}`}>
       <header className="workspace-header">
         <div>
           <span className="brand-symbol" role="img" aria-label="Coresome.ai" />
@@ -560,6 +576,7 @@ function parentPath(path: string): string {
 }
 
 function FileManager({ deploymentId }: { deploymentId: string }) {
+  const embedded = window.name.startsWith("coresome-dock-");
   const apiRoot = `/w/${encodeURIComponent(deploymentId)}/files/api`;
   const [csrf, setCsrf] = useState("");
   const [path, setPath] = useState("/");
@@ -1084,6 +1101,48 @@ function FileManager({ deploymentId }: { deploymentId: string }) {
     }
   }
 
+  async function downloadSelectedZip() {
+    const files = selectedEntries.filter(
+      (entry) => entry.type === "file" && !entry.unavailable
+    );
+    if (!files.length) {
+      setError("Select at least one regular file to download as ZIP.");
+      return;
+    }
+    try {
+      const result = await workspaceRequest<{
+        url: string;
+        count: number;
+        total_bytes: number;
+      }>(`${apiRoot}/archive`, {
+        method: "POST",
+        csrf,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ paths: files.map((entry) => entry.path) })
+      });
+      const anchor = document.createElement("a");
+      anchor.href = result.url;
+      anchor.download = "coresome-files.zip";
+      anchor.rel = "noopener";
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      setDownloads((current) => [
+        ...current,
+        {
+          id: randomHex32(),
+          name: `coresome-files.zip (${result.count} files)`,
+          size: result.total_bytes,
+          progress: 100,
+          state: "complete",
+          error: "Streamed ZIP started in the browser download manager."
+        }
+      ]);
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "ZIP download failed.");
+    }
+  }
+
   function openAction(next: PathAction) {
     setAction(next);
     if (next?.kind === "rename" && next.entry) {
@@ -1113,7 +1172,7 @@ function FileManager({ deploymentId }: { deploymentId: string }) {
 
   return (
     <main
-      className={`workspace-page file-workspace ${dragging ? "dragging" : ""}`}
+      className={`workspace-page file-workspace ${dragging ? "dragging" : ""} ${embedded ? "workspace-embedded" : ""}`}
       onDragEnter={(event) => {
         if (event.dataTransfer.types.includes("Files")) {
           event.preventDefault();
@@ -1269,6 +1328,14 @@ function FileManager({ deploymentId }: { deploymentId: string }) {
             <Copy size={14} /> Copy
           </Button>
           <Button
+            variant="secondary"
+            size="sm"
+            disabled={!selectedEntries.some((entry) => entry.type === "file" && !entry.unavailable)}
+            onClick={() => void downloadSelectedZip()}
+          >
+            <Download size={14} /> Download ZIP
+          </Button>
+          <Button
             variant="danger"
             size="sm"
             disabled={!selected.size}
@@ -1400,7 +1467,24 @@ function FileManager({ deploymentId }: { deploymentId: string }) {
                     disabled={entry.unavailable}
                     onClick={() => openEntry(entry)}
                   >
-                    {entry.type === "directory" ? (
+                    {entry.type === "file" && !entry.unavailable && /\.(png|jpe?g|webp|gif|webm|mp4)$/i.test(entry.name) ? (
+                      /\.(webm|mp4)$/i.test(entry.name) ? (
+                        <video
+                          className="file-thumb"
+                          src={`${apiRoot}/preview?path=${encodeURIComponent(entry.path)}`}
+                          muted
+                          preload="metadata"
+                          aria-label={`Preview ${entry.display_name}`}
+                        />
+                      ) : (
+                        <img
+                          className="file-thumb"
+                          src={`${apiRoot}/preview?path=${encodeURIComponent(entry.path)}`}
+                          loading="lazy"
+                          alt=""
+                        />
+                      )
+                    ) : entry.type === "directory" ? (
                       <Folder size={17} />
                     ) : (
                       <File size={17} />

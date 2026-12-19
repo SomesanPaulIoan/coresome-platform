@@ -25,6 +25,12 @@ class InfraClient:
         self.token = Path(config["token_file"]).read_text(encoding="utf-8").strip()
         if len(self.token) < 32:
             raise RuntimeError("commercial control-plane token is too short")
+        token_path = config.get("model_cache_token_file")
+        self.model_cache_token = (
+            Path(token_path).read_text(encoding="utf-8").strip()
+            if token_path
+            else ""
+        )
         self.context = ssl.create_default_context(cafile=config["ca_cert"])
         # The controller certificate is pinned through the private CA, while
         # the listener address itself is a non-DNS loopback address.
@@ -38,9 +44,13 @@ class InfraClient:
         body: dict[str, Any] | None = None,
         idempotency_key: str | None = None,
         timeout: float | None = None,
+        scope: str = "commercial",
     ) -> Any:
         data = None
-        headers = {"Authorization": f"Bearer {self.token}"}
+        token = self.model_cache_token if scope == "model_cache" else self.token
+        if scope == "model_cache" and not token:
+            raise InfraError(503, "Model cache maintenance is not configured")
+        headers = {"Authorization": f"Bearer {token}"}
         if body is not None:
             data = json.dumps(body, separators=(",", ":"), sort_keys=True).encode(
                 "utf-8"
@@ -141,4 +151,22 @@ class InfraClient:
             + "/"
             + action,
             body={},
+        )
+
+    def model_cache_action(
+        self,
+        host_id: str,
+        action: str,
+        payload: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        if action not in {"sync", "cleanup", "verify"}:
+            raise ValueError("unsupported model cache action")
+        return self._request(
+            "POST",
+            "/api/v1/model-cache/hosts/"
+            + urllib.parse.quote(host_id, safe="")
+            + "/"
+            + action,
+            body=payload or {},
+            scope="model_cache",
         )

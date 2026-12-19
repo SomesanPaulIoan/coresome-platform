@@ -284,6 +284,17 @@ class AdminHandler(BaseHandler):
                 {"error": "commercial token is not allowed to read this resource"},
             )
             return
+        if scope == "model_cache":
+            self.send_json(
+                HTTPStatus.FORBIDDEN,
+                {
+                    "error": (
+                        "model-cache token is restricted to cache "
+                        "maintenance actions"
+                    )
+                },
+            )
+            return
         try:
             core: Orchestrator = self.ctx["core"]
             if path == "/api/v1/overview":
@@ -398,6 +409,28 @@ class AdminHandler(BaseHandler):
         path = urlsplit(self.path).path
         core: Orchestrator = self.ctx["core"]
         try:
+            if scope == "model_cache":
+                match = re.fullmatch(
+                    r"/api/v1/model-cache/hosts/([^/]+)/(sync|cleanup|verify)",
+                    path,
+                )
+                if not match:
+                    self.send_json(
+                        HTTPStatus.FORBIDDEN,
+                        {
+                            "error": (
+                                "model-cache token is restricted to cache "
+                                "maintenance actions"
+                            )
+                        },
+                    )
+                    return
+                result = core.request_model_cache_action(
+                    match.group(1), match.group(2), self.read_json()
+                )
+                core.notify_commands()
+                self.send_json(HTTPStatus.ACCEPTED, result)
+                return
             if scope == "gateway":
                 if path == "/api/v1/access/sessions":
                     body = self.read_json()
@@ -561,6 +594,11 @@ class AdminHandler(BaseHandler):
             expected = f"Bearer {gateway_token}"
             if hmac.compare_digest(expected, provided):
                 return "gateway"
+        model_cache_token = self.ctx.get("model_cache_token")
+        if model_cache_token:
+            expected = f"Bearer {model_cache_token}"
+            if hmac.compare_digest(expected, provided):
+                return "model_cache"
         return None
 
     @staticmethod
@@ -746,6 +784,17 @@ def run_control_plane(config_path: str) -> None:
             raise RuntimeError(
                 "gateway, commercial, and admin tokens must be distinct"
             )
+    model_cache_token = None
+    model_cache_token_file = config.get("model_cache_token_file")
+    if model_cache_token_file:
+        model_cache_token = Path(model_cache_token_file).read_text(
+            encoding="utf-8"
+        ).strip()
+        if len(model_cache_token) < 32:
+            raise RuntimeError("model-cache token is missing or too short")
+        for existing in (admin_token, commercial_token, gateway_token):
+            if existing and hmac.compare_digest(model_cache_token, existing):
+                raise RuntimeError("model-cache token must be distinct")
     context = {
         "config": config,
         "database": database,
@@ -754,6 +803,7 @@ def run_control_plane(config_path: str) -> None:
         "admin_token": admin_token,
         "commercial_token": commercial_token,
         "gateway_token": gateway_token,
+        "model_cache_token": model_cache_token,
     }
     agent_server = CoresomeHTTPServer(
         (config["agent_bind"], int(config["agent_port"])),

@@ -55,7 +55,7 @@ Plus Jakarta Sans Variable gives headings geometric bowls and a compact, bold si
 ## Data contracts
 
 - The offer is a specific model at a specific site. `useOfferTemplates` requires the exact offer and quantity response, compatibility, and the template's declared count range. Treat the marketplace as a snapshot. Recheck constraints, price and approval at deployment.
-- Include CPU, system memory and base SSD in the package. Display totals and line items from the pricing service. Describe all balances, credits and rates as simulated. Reservation charges continue while stopped under the current policy.
+- Include CPU, system memory and base SSD in the running package. Display totals and line items from the pricing service. Describe all balances, credits and rates as simulated. Under the current policy, Stop releases compute and bills the entire reserved SSD at the storage-only rate.
 - Show a gap for missing samples. Normalize CPU to the entitlement supplied by the backend. A rejected driver reading is diagnostic only. Chart positions follow sample order and the range is in UTC.
 - Browser tools require the deployment's own capabilities. Keep JupyterLab on its separate origin. Never store connect grants, session data, customer files or terminal contents in UI preferences or evidence.
 - Public pages may describe invitation requirements. Keep administrator inventory and actions private. The public website release does not authorize unrestricted compute access or real payments.

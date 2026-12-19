@@ -115,6 +115,16 @@ def main() -> int:
         "storage_infrastructure_reserve_gb": 50,
         "docker_root": "/var/lib/docker",
         "docker_loop_file": "/var/lib/docker-loop.xfs",
+        "model_cache_dir": "/var/lib/coresome-model-cache",
+        "model_cache_budget_gib": 200,
+        "model_cache_min_free_gib": 250,
+        "model_cache_rate_mbps": 20,
+        "model_cache_auto_sync": True,
+        "model_cache_auto_interval_s": 300,
+        "model_cache_auto_initial_delay_s": 60,
+        "storage_port_min": 23000,
+        "storage_port_max": 23999,
+        "storage_access_cpus": 0.25,
         "agent_version": __version__,
     }
     atomic_write_json(output / "config.json", config, mode=0o600)

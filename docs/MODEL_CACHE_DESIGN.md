@@ -2,16 +2,17 @@
 
 ## Status
 
-Design and manifest verification are implemented. No model cache is mounted
-into customer containers and no large models are being downloaded
-automatically. Enabling a cache requires a runtime/security change and a
-measured rig-by-rig disk budget.
+Phase 3C implements the host-local, read-only shared cache, controlled
+downloads, manifest publication, customer mounts, admin controls and
+integrity checks. Operational details are in
+[MODEL_CACHE_OPERATIONS.md](MODEL_CACHE_OPERATIONS.md). Commercial activation
+of a model remains separate from cache publication and requires live
+qualification for the exact runtime, precision, GPU, topology and workload.
 
-In Phase 2B.2, clean per-customer downloads were validated without a shared
-cache: Qwen2.5-7B-Instruct downloaded and ran in BF16 on two RTX 5080 GPUs,
-and an interrupted Qwen2.5-0.5B-Instruct download resumed successfully from
-23,013,855 partial bytes. Those files remained inside that customer's
-encrypted workspace and were destroyed at termination.
+Phase 2B.2 established the customer-workspace download and resume baseline.
+Phase 3C adds the separate host cache so approved public base artifacts can be
+prepared once per rig and mounted read-only without entering any customer
+workspace quota.
 
 ## Goals
 
@@ -28,11 +29,9 @@ The proposed host layout is:
 
 ```text
 /var/lib/coresome-model-cache/
-  <owner>/
-    <model>/
-      <immutable-40-character-revision>/
-        manifest.json
-        <validated model files>
+  <approved-cache-id>/
+    <immutable-40-character-revision>/
+      <validated model files>
 ```
 
 The root is host-owned, mode `0711`. Model directories are root-owned and
@@ -130,10 +129,17 @@ files are read-only.
 - A failed download or checksum mismatch stays outside the published root
   and is removed by exact path.
 
-## Limited proof of concept
+## Implemented controls
 
-A safe first proof of concept is one architecture-independent metadata/token
-fixture or a public model no larger than the explicitly reserved budget. A
-full 15 GB model should not be introduced on all rigs merely to demonstrate
-the scheme. The current phase intentionally does not download Qwen, DeepSeek,
-Llama, Mistral, Gemma, FLUX or Stable Diffusion into a shared cache.
+- approved manifests are version-controlled under `models/cache/` and bundled
+  with immutable agent releases;
+- agents publish complete verified revisions read-only and report state in
+  heartbeats;
+- containers receive only exact read-only mounts at
+  `/opt/coresome/models/<cache-id>`;
+- downloads are rate-limited, resumable and run only while no customer compute
+  workload is active;
+- cache use is reported separately from customer reserved storage;
+- eviction is explicit and refuses artifacts used by active workloads;
+- administrative sync, full SHA-256 verification and cleanup use a dedicated
+  narrow token and audited API.

@@ -1732,7 +1732,7 @@ class CommercialPlatformTests(unittest.TestCase):
         )
         self.assertEqual(unchanged["pricing"]["pricing_version"], 3)
 
-    def test_stopped_reservation_and_storage_continue_to_bill_until_release(self) -> None:
+    def test_stopped_storage_only_billing_and_gpu_charges_stop(self) -> None:
         key = self._add_key(self.f.customer_auth)
         offer = self._offer()
         deployed = self._deploy(
@@ -1753,17 +1753,30 @@ class CommercialPlatformTests(unittest.TestCase):
         )
         instance["status"] = "STOPPED"
         instance["stopped_at"] = self.f.service._iso(stop_time)
+        connection = self.f.service._connection()
+        try:
+            connection.execute(
+                "UPDATE deployments SET status = 'STOPPED' WHERE id = ?",
+                (deployed["id"],),
+            )
+        finally:
+            connection.close()
         summary = self.f.service.billing_summary(self.f.customer_auth)
         kinds = {item["charge_kind"]: item for item in summary["usage"]}
         self.assertIn("COMPUTE_RUNNING", kinds)
-        self.assertIn("STOPPED_RESERVATION", kinds)
+        self.assertIn("STOPPED_STORAGE", kinds)
         self.assertIn("STORAGE", kinds)
-        self.assertTrue(kinds["STOPPED_RESERVATION"]["open"])
-        self.assertTrue(kinds["STORAGE"]["open"])
-        self.assertGreater(kinds["STOPPED_RESERVATION"]["cost_usd"], 0)
-        self.assertGreater(kinds["STORAGE"]["cost_usd"], 0)
+        self.assertNotIn("STOPPED_RESERVATION", kinds)
+        self.assertTrue(kinds["STOPPED_STORAGE"]["open"])
+        self.assertFalse(kinds["STORAGE"]["open"])
+        self.assertAlmostEqual(
+            kinds["STOPPED_STORAGE"]["cost_usd"], 0.000208, places=6
+        )
         self.assertGreater(summary["open_usage_usd"], 0)
-        self.assertGreater(summary["current_spending_rate_usd"], 0.35)
+        self.assertAlmostEqual(
+            summary["current_spending_rate_usd"], 0.0025, places=6
+        )
+        self.assertLess(summary["current_spending_rate_usd"], 0.35)
         self.assertIsNotNone(summary["estimated_remaining_seconds"])
         self.assertTrue(
             any(
@@ -1775,6 +1788,14 @@ class CommercialPlatformTests(unittest.TestCase):
 
         restart_time = time.time()
         instance["status"] = "READY"
+        connection = self.f.service._connection()
+        try:
+            connection.execute(
+                "UPDATE deployments SET status = 'READY' WHERE id = ?",
+                (deployed["id"],),
+            )
+        finally:
+            connection.close()
         self.f.infra.intervals.append(
             {
                 "id": "use-restarted",
@@ -1796,20 +1817,23 @@ class CommercialPlatformTests(unittest.TestCase):
         stopped_row = next(
             item
             for item in restarted["usage"]
-            if item["charge_kind"] == "STOPPED_RESERVATION"
+            if item["charge_kind"] == "STOPPED_STORAGE"
         )
         self.assertFalse(stopped_row["open"])
         self.assertTrue(
             any(
-                "stopped reservation" in entry["description"].lower()
+                "stopped storage" in entry["description"].lower()
                 for entry in restarted["transactions"]
             )
         )
         final = self.f.service.billing_summary(self.f.customer_auth)
-        storage_row = next(
+        storage_row = max(
+            (
             item
             for item in final["usage"]
             if item["charge_kind"] == "STORAGE"
+            ),
+            key=lambda item: item["started_at"],
         )
         self.assertTrue(storage_row["open"])
 

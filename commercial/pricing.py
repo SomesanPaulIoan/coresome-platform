@@ -6,7 +6,7 @@ from decimal import Decimal, ROUND_HALF_UP
 from typing import Any
 
 
-PRICING_ENGINE_VERSION = 3
+PRICING_ENGINE_VERSION = 4
 HOURS_PER_DAY = Decimal("24")
 DAYS_PER_MONTH = Decimal("30")
 HOURS_PER_MONTH = HOURS_PER_DAY * DAYS_PER_MONTH
@@ -85,11 +85,14 @@ def snapshot_from_pricing_row(
             "cpu_ram_included_in_gpu_price": True,
             "included_storage_in_gpu_price": True,
             "additional_storage_billed_while_reserved": True,
-            "gpu_rental_charged_while_stopped": True,
+            "gpu_rental_charged_while_stopped": False,
+            "full_storage_billed_while_stopped": True,
             "stopped_policy": (
-                "The GPU package and any additional SSD remain reserved and "
-                "continue to accrue their configured reservation charges while "
-                "stopped, until permanent termination."
+                "Stopping releases GPU, CPU, RAM and compute ports while "
+                "retaining the encrypted local SSD on its original host. "
+                "GPU rental stops; the entire reserved SSD is billed at the "
+                "configured storage rate until the instance starts or is "
+                "permanently terminated."
             ),
         },
     }
@@ -97,7 +100,7 @@ def snapshot_from_pricing_row(
 
 def normalize_snapshot(raw: dict[str, Any]) -> dict[str, Any]:
     """Interpret v3 snapshots and preserve grandfathered v1 rental terms."""
-    if int(raw.get("engine_version") or 1) >= PRICING_ENGINE_VERSION:
+    if int(raw.get("engine_version") or 1) >= 3:
         return raw
     gpu_hour = _decimal(raw.get("gpu_hour_usd", 0))
     vcpu_hour = _decimal(raw.get("vcpu_hour_usd", 0))
@@ -137,6 +140,7 @@ def normalize_snapshot(raw: dict[str, Any]) -> dict[str, Any]:
             "included_storage_in_gpu_price": False,
             "additional_storage_billed_while_reserved": False,
             "gpu_rental_charged_while_stopped": False,
+            "full_storage_billed_while_stopped": False,
             "stopped_policy": (
                 "Legacy rental terms: stopped reservations do not accrue "
                 "charges; start resumes the original hourly rates."
@@ -358,7 +362,7 @@ def quote_snapshot(
     storage_gb: int,
 ) -> dict[str, Any]:
     snapshot = normalize_snapshot(raw_snapshot)
-    if int(snapshot["engine_version"]) < PRICING_ENGINE_VERSION:
+    if int(snapshot["engine_version"]) < 3:
         # Legacy snapshots are never quoted to new customers. This branch only
         # protects callers displaying a grandfathered deployment.
         raise ValueError("new quotes require a standard-package snapshot")
@@ -379,6 +383,11 @@ def quote_snapshot(
         / HOURS_PER_MONTH
     )
     total_hour = gpu_hour + additional_storage_hour
+    included_storage_hour = (
+        storage_month
+        * resources["included_storage_gib"]
+        / HOURS_PER_MONTH
+    )
 
     components = [
         _component(
@@ -432,6 +441,34 @@ def quote_snapshot(
             included=storage_month == 0,
         ),
     ]
+    stopped_gpu_charged = bool(
+        snapshot.get("policy", {}).get("gpu_rental_charged_while_stopped", True)
+    )
+    if stopped_gpu_charged:
+        stopped_hour = total_hour
+        stopped_totals = {
+            "per_minute_usd": _usd(stopped_hour / MINUTES_PER_HOUR),
+            "per_hour_usd": _usd(stopped_hour),
+            "per_24h_usd": _usd(stopped_hour * HOURS_PER_DAY),
+            "per_30d_usd": _usd(stopped_hour * HOURS_PER_MONTH),
+        }
+    else:
+        components[0]["stopped_cost_per_hour_usd"] = 0.0
+        components[3]["stopped_cost_per_hour_usd"] = _usd(
+            included_storage_hour
+        )
+        components[4]["stopped_cost_per_hour_usd"] = _usd(
+            additional_storage_hour
+        )
+        stopped_hour = (
+            storage_month * resources["total_storage_gib"] / HOURS_PER_MONTH
+        )
+        stopped_totals = {
+            "per_minute_usd": _usd(stopped_hour / MINUTES_PER_HOUR),
+            "per_hour_usd": _usd(stopped_hour),
+            "per_24h_usd": _usd(stopped_hour * HOURS_PER_DAY),
+            "per_30d_usd": _usd(stopped_hour * HOURS_PER_MONTH),
+        }
     canonical = json.dumps(
         {
             "engine_version": snapshot["engine_version"],
@@ -472,12 +509,7 @@ def quote_snapshot(
             "per_24h_usd": _usd(total_hour * HOURS_PER_DAY),
             "per_30d_usd": _usd(total_hour * HOURS_PER_MONTH),
         },
-        "stopped_totals": {
-            "per_minute_usd": _usd(total_hour / MINUTES_PER_HOUR),
-            "per_hour_usd": _usd(total_hour),
-            "per_24h_usd": _usd(total_hour * HOURS_PER_DAY),
-            "per_30d_usd": _usd(total_hour * HOURS_PER_MONTH),
-        },
+        "stopped_totals": stopped_totals,
         "units": snapshot["units"],
         "standard_package": snapshot["standard_package"],
         "policy": snapshot["policy"],
@@ -502,7 +534,7 @@ def interval_cost(
     seconds_d = max(Decimal("0"), _decimal(seconds))
     gpu_seconds_d = max(Decimal("0"), _decimal(gpu_seconds))
     hours = seconds_d / Decimal("3600")
-    if snapshot["engine_version"] < PRICING_ENGINE_VERSION:
+    if snapshot["engine_version"] < 3:
         if charge_kind != "COMPUTE_RUNNING":
             return 0.0
         cost = (
@@ -532,6 +564,13 @@ def interval_cost(
             hours
             * gpu_count
             * _decimal(rates["gpu_hour_usd"])
+        )
+    elif charge_kind == "STOPPED_STORAGE":
+        cost = (
+            seconds_d
+            * storage_gb
+            * _decimal(rates["additional_storage_gib_month_usd"])
+            / (HOURS_PER_MONTH * Decimal("3600"))
         )
     elif charge_kind == "STORAGE":
         cost = (

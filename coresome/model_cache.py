@@ -1,0 +1,551 @@
+"""Owner-managed, read-only host cache for approved public model weights.
+
+The cache is deliberately independent from customer quotas. Manifests pin an
+immutable source revision, exact sizes and SHA-256 hashes. Downloads never use
+credentials, never enter a customer workspace and are published read-only only
+after complete verification.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import re
+import shutil
+import tempfile
+import threading
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+from pathlib import Path, PurePosixPath
+from typing import Any, Callable
+
+
+REVISION_RE = re.compile(r"^[0-9a-f]{40}$")
+SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
+CACHE_ID_RE = re.compile(r"^[a-z0-9][a-z0-9._-]{1,63}$")
+GIB = 1024**3
+
+
+class ModelCacheError(RuntimeError):
+    pass
+
+
+def _required_text(value: object, field: str) -> str:
+    text = str(value or "").strip()
+    if not text:
+        raise ModelCacheError(f"{field} is required")
+    return text
+
+
+def validate_manifest(
+    manifest: dict[str, Any],
+    *,
+    budget_bytes: int,
+    cache_root: Path | None = None,
+    verify_full: bool = False,
+) -> dict[str, Any]:
+    if budget_bytes <= 0:
+        raise ModelCacheError("a positive cache budget is required")
+    if manifest.get("schema_version") != 1:
+        raise ModelCacheError("unsupported model cache schema version")
+    cache_id = _required_text(manifest.get("cache_id"), "cache_id")
+    if not CACHE_ID_RE.fullmatch(cache_id):
+        raise ModelCacheError("cache_id is invalid")
+    model_id = _required_text(manifest.get("model_id"), "model_id")
+    if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", model_id):
+        raise ModelCacheError("model_id must use public owner/name form")
+    if manifest.get("visibility") != "public":
+        raise ModelCacheError("shared cache accepts only public models")
+    if manifest.get("requires_token") is not False:
+        raise ModelCacheError("token-gated models are forbidden in shared cache")
+    revision = _required_text(manifest.get("revision"), "revision")
+    if not REVISION_RE.fullmatch(revision):
+        raise ModelCacheError("revision must be an immutable 40-character hash")
+    license_record = manifest.get("license") or {}
+    if not isinstance(license_record, dict):
+        raise ModelCacheError("license must be an object")
+    _required_text(license_record.get("spdx"), "license.spdx")
+    if license_record.get("redistribution_allowed") is not True:
+        raise ModelCacheError("model license does not allow redistribution")
+    _required_text(license_record.get("reviewed_by"), "license.reviewed_by")
+    files = manifest.get("files")
+    if not isinstance(files, list) or not files:
+        raise ModelCacheError("files must contain approved artifacts")
+    seen: set[str] = set()
+    total = 0
+    verified = 0
+    for index, item in enumerate(files):
+        if not isinstance(item, dict):
+            raise ModelCacheError(f"files[{index}] must be an object")
+        relative = PurePosixPath(_required_text(item.get("path"), f"files[{index}].path"))
+        if relative.is_absolute() or ".." in relative.parts or str(relative) != item["path"]:
+            raise ModelCacheError("cache artifact paths must be normalized and relative")
+        if relative.parts[0] in {".cache", ".staging"}:
+            raise ModelCacheError("reserved metadata path in cache manifest")
+        key = str(relative)
+        if key in seen:
+            raise ModelCacheError(f"duplicate cache file: {key}")
+        seen.add(key)
+        size = item.get("size_bytes")
+        if not isinstance(size, int) or size < 0:
+            raise ModelCacheError("artifact size_bytes is invalid")
+        digest = _required_text(item.get("sha256"), f"files[{index}].sha256")
+        if not SHA256_RE.fullmatch(digest):
+            raise ModelCacheError("artifact sha256 is invalid")
+        total += size
+        if total > budget_bytes:
+            raise ModelCacheError("model manifest exceeds configured cache budget")
+        if cache_root is not None:
+            root = cache_root.resolve()
+            candidate = root / relative
+            if candidate.is_symlink() or any(parent.is_symlink() for parent in candidate.parents if parent != root and root in parent.parents):
+                raise ModelCacheError(f"cache artifacts cannot be symlinks: {key}")
+            try:
+                path = candidate.resolve(strict=True)
+            except FileNotFoundError as error:
+                raise ModelCacheError(f"cache artifact is missing: {key}") from error
+            if root not in path.parents or not path.is_file():
+                raise ModelCacheError(f"cache artifact escapes root: {key}")
+            if path.stat().st_size != size:
+                raise ModelCacheError(f"cache artifact size mismatch: {key}")
+            if verify_full:
+                builder = hashlib.sha256()
+                with path.open("rb") as handle:
+                    for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+                        builder.update(chunk)
+                if builder.hexdigest() != digest:
+                    raise ModelCacheError(f"cache artifact checksum mismatch: {key}")
+            verified += 1
+    declared = manifest.get("total_bytes")
+    if declared is not None and int(declared) != total:
+        raise ModelCacheError("total_bytes does not match artifact manifest")
+    return {
+        "cache_id": cache_id,
+        "model_id": model_id,
+        "revision": revision,
+        "license": license_record["spdx"],
+        "files": len(files),
+        "total_bytes": total,
+        "verified_files": verified,
+        "budget_bytes": budget_bytes,
+    }
+
+
+class HostModelCache:
+    def __init__(self, config: dict[str, Any]) -> None:
+        self.root = Path(
+            config.get("model_cache_dir", "/var/lib/coresome-model-cache")
+        )
+        self.manifest_root = Path(
+            config.get(
+                "model_cache_manifest_dir",
+                "/etc/coresome-agent/model-cache",
+            )
+        )
+        self.budget_bytes = max(
+            0, int(float(config.get("model_cache_budget_gib", 200)) * GIB)
+        )
+        self.min_free_bytes = max(
+            0, int(float(config.get("model_cache_min_free_gib", 250)) * GIB)
+        )
+        self.rate_bytes_per_second = max(
+            1,
+            int(float(config.get("model_cache_rate_mbps", 20)) * 1024 * 1024),
+        )
+        self._lock = threading.RLock()
+        self._states: dict[str, dict[str, Any]] = {}
+        try:
+            self.root.mkdir(parents=True, exist_ok=True, mode=0o711)
+            os.chmod(self.root, 0o711)
+        except OSError:
+            # Read-only inspection and unit tests can load the cache manager
+            # without ownership of the production state directory. Writes
+            # still fail closed in ensure().
+            pass
+
+    def manifests(self) -> dict[str, tuple[Path, dict[str, Any]]]:
+        result: dict[str, tuple[Path, dict[str, Any]]] = {}
+        directories = [Path(__file__).with_name("model_cache_manifests")]
+        if self.manifest_root.is_dir():
+            directories.append(self.manifest_root)
+        for path in [
+            candidate
+            for directory in directories
+            if directory.is_dir()
+            for candidate in sorted(directory.glob("*.json"))
+        ]:
+            if path.is_symlink() or not path.is_file():
+                continue
+            try:
+                manifest = json.loads(path.read_text(encoding="utf-8"))
+                validate_manifest(
+                    manifest, budget_bytes=self.budget_bytes
+                )
+            except (OSError, json.JSONDecodeError, ModelCacheError) as error:
+                self._states[path.stem] = {
+                    "state": "manifest_error",
+                    "error": str(error),
+                }
+                continue
+            result[str(manifest["cache_id"])] = (path, manifest)
+        return result
+
+    def revision_dir(self, manifest: dict[str, Any]) -> Path:
+        cache_id = _required_text(manifest.get("cache_id"), "cache_id")
+        revision = _required_text(manifest.get("revision"), "revision")
+        if not CACHE_ID_RE.fullmatch(cache_id) or not REVISION_RE.fullmatch(revision):
+            raise ModelCacheError("invalid cache path identity")
+        candidate = self.root / cache_id / revision
+        if self.root.resolve() not in candidate.resolve().parents:
+            raise ModelCacheError("cache path escapes root")
+        return candidate
+
+    @staticmethod
+    def _set_readonly_tree(directory: Path) -> None:
+        for path in sorted(directory.rglob("*"), reverse=True):
+            if path.is_symlink():
+                raise ModelCacheError("symlinks are forbidden in published cache")
+            os.chmod(path, 0o444 if path.is_file() else 0o555)
+
+    def installed_bytes(self, excluding: set[str] | None = None) -> int:
+        total = 0
+        excluding = excluding or set()
+        for _, manifest in self.manifests().values():
+            if str(manifest["cache_id"]) in excluding:
+                continue
+            revision = self.revision_dir(manifest)
+            if revision.is_dir():
+                total += int(manifest.get("total_bytes") or 0)
+        return total
+
+    def _download_file(
+        self,
+        manifest: dict[str, Any],
+        item: dict[str, Any],
+        destination: Path,
+        progress: Callable[[dict[str, Any]], None] | None,
+    ) -> None:
+        expected = int(item["size_bytes"])
+        expected_sha = str(item["sha256"])
+        repository = str(manifest["model_id"])
+        revision = str(manifest["revision"])
+        remote = str(item.get("remote") or item["path"])
+        url = "https://huggingface.co/{}/resolve/{}/{}".format(
+            repository,
+            revision,
+            urllib.parse.quote(remote, safe="/"),
+        )
+        part = destination.with_suffix(destination.suffix + ".part")
+        existing = part.stat().st_size if part.is_file() else 0
+        if existing > expected:
+            part.unlink()
+            existing = 0
+        headers = {"User-Agent": "CoresomeModelCache/1.0"}
+        if existing:
+            headers["Range"] = f"bytes={existing}-"
+        request = urllib.request.Request(url, headers=headers)
+        try:
+            response = urllib.request.urlopen(request, timeout=60)
+        except urllib.error.HTTPError as error:
+            if error.code == 416 and existing == expected:
+                response = None
+            else:
+                raise ModelCacheError(
+                    f"model artifact download failed with HTTP {error.code}"
+                ) from error
+        if response is not None:
+            with response:
+                mode = "ab" if existing and response.status == 206 else "wb"
+                if mode == "wb":
+                    existing = 0
+                if response.status == 206:
+                    content_range = str(response.headers.get("Content-Range") or "")
+                    if not content_range.startswith(f"bytes {existing}-"):
+                        raise ModelCacheError("model server returned an invalid resume range")
+                destination.parent.mkdir(parents=True, exist_ok=True, mode=0o755)
+                with part.open(mode) as handle:
+                    while True:
+                        chunk = response.read(1024 * 1024)
+                        if not chunk:
+                            break
+                        handle.write(chunk)
+                        existing += len(chunk)
+                        if existing > expected:
+                            raise ModelCacheError("model artifact exceeded pinned size")
+                        if progress:
+                            progress({"file": item["path"], "bytes": existing})
+                        time.sleep(len(chunk) / self.rate_bytes_per_second)
+        if not part.is_file() or part.stat().st_size != expected:
+            raise ModelCacheError("model artifact download is incomplete")
+        builder = hashlib.sha256()
+        with part.open("rb") as handle:
+            for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+                builder.update(chunk)
+        if builder.hexdigest() != expected_sha:
+            part.unlink(missing_ok=True)
+            raise ModelCacheError("model artifact checksum mismatch")
+        part.replace(destination)
+
+    def ensure(
+        self,
+        cache_ids: list[str],
+        *,
+        progress: Callable[[dict[str, Any]], None] | None = None,
+    ) -> list[dict[str, Any]]:
+        with self._lock:
+            self.root.mkdir(parents=True, exist_ok=True, mode=0o711)
+            manifests = self.manifests()
+            requested = sorted(set(cache_ids))
+            unknown = [item for item in requested if item not in manifests]
+            if unknown:
+                raise ModelCacheError(
+                    "unapproved cache model(s): " + ", ".join(unknown)
+                )
+            mounts: list[dict[str, Any]] = []
+            for cache_id in requested:
+                _, manifest = manifests[cache_id]
+                revision_dir = self.revision_dir(manifest)
+                if revision_dir.is_dir():
+                    try:
+                        validate_manifest(
+                            manifest,
+                            budget_bytes=self.budget_bytes,
+                            cache_root=revision_dir,
+                            verify_full=False,
+                        )
+                        mounts.append(self._mount_record(manifest, revision_dir))
+                        continue
+                    except ModelCacheError as error:
+                        quarantine = revision_dir.with_name(
+                            f".corrupt-{revision_dir.name}-{int(time.time())}"
+                        )
+                        revision_dir.rename(quarantine)
+                        self._states[cache_id] = {
+                            "state": "integrity_error",
+                            "error": str(error),
+                            "quarantined": str(quarantine),
+                        }
+                projected = (
+                    self.installed_bytes(excluding={cache_id})
+                    + int(manifest["total_bytes"])
+                )
+                if projected > self.budget_bytes:
+                    raise ModelCacheError(
+                        f"model cache budget would be exceeded ({projected} > {self.budget_bytes})"
+                    )
+                free = shutil.disk_usage(self.root).free
+                if free - int(manifest["total_bytes"]) < self.min_free_bytes:
+                    raise ModelCacheError(
+                        "model cache download would consume reserved SSD headroom"
+                    )
+                staging_root = self.root / ".staging"
+                staging_root.mkdir(mode=0o700, exist_ok=True)
+                staging = Path(
+                    tempfile.mkdtemp(
+                        prefix=f"{cache_id}-{manifest['revision'][:12]}-",
+                        dir=staging_root,
+                    )
+                )
+                completed = 0
+                total = int(manifest["total_bytes"])
+                try:
+                    self._states[cache_id] = {
+                        "state": "downloading",
+                        "bytes_downloaded": 0,
+                        "total_bytes": total,
+                    }
+                    for item in manifest["files"]:
+                        destination = staging / str(item["path"])
+                        base = completed
+                        self._download_file(
+                            manifest,
+                            item,
+                            destination,
+                            lambda event, base=base: (
+                                self._set_progress(
+                                    cache_id,
+                                    base + min(int(event["bytes"]), int(item["size_bytes"])),
+                                    total,
+                                    event["file"],
+                                    progress,
+                                )
+                            ),
+                        )
+                        completed += int(item["size_bytes"])
+                    validate_manifest(
+                        manifest,
+                        budget_bytes=self.budget_bytes,
+                        cache_root=staging,
+                        verify_full=False,
+                    )
+                    revision_dir.parent.mkdir(parents=True, exist_ok=True, mode=0o755)
+                    self._set_readonly_tree(staging)
+                    staging.rename(revision_dir)
+                    os.chmod(revision_dir, 0o555)
+                    os.chmod(revision_dir.parent, 0o555)
+                    self._states[cache_id] = {
+                        "state": "ready",
+                        "bytes_downloaded": total,
+                        "total_bytes": total,
+                        "verified_at": time.time(),
+                    }
+                    mounts.append(self._mount_record(manifest, revision_dir))
+                except BaseException:
+                    self._states[cache_id] = {
+                        **self._states.get(cache_id, {}),
+                        "state": "failed",
+                        "error": "download or integrity verification failed",
+                    }
+                    if staging.exists():
+                        staging.chmod(0o700)
+                        shutil.rmtree(staging, ignore_errors=True)
+                    raise
+            return mounts
+
+    def _set_progress(
+        self,
+        cache_id: str,
+        downloaded: int,
+        total: int,
+        file_name: str,
+        callback: Callable[[dict[str, Any]], None] | None,
+    ) -> None:
+        state = {
+            "state": "downloading",
+            "bytes_downloaded": downloaded,
+            "total_bytes": total,
+            "file": file_name,
+        }
+        self._states[cache_id] = state
+        if callback:
+            callback({"cache_id": cache_id, **state})
+
+    def _mount_record(
+        self, manifest: dict[str, Any], revision_dir: Path
+    ) -> dict[str, Any]:
+        cache_id = str(manifest["cache_id"])
+        return {
+            "cache_id": cache_id,
+            "model_id": str(manifest["model_id"]),
+            "revision": str(manifest["revision"]),
+            "source": str(revision_dir),
+            "destination": f"/opt/coresome/models/{cache_id}",
+            "total_bytes": int(manifest["total_bytes"]),
+            "license": str((manifest.get("license") or {}).get("spdx") or ""),
+        }
+
+    def verify(self, *, full: bool = False) -> dict[str, Any]:
+        with self._lock:
+            entries: list[dict[str, Any]] = []
+            for cache_id, (_, manifest) in self.manifests().items():
+                revision_dir = self.revision_dir(manifest)
+                status = "missing"
+                detail = ""
+                verified_files = 0
+                if revision_dir.is_dir():
+                    try:
+                        checked = validate_manifest(
+                            manifest,
+                            budget_bytes=self.budget_bytes,
+                            cache_root=revision_dir,
+                            verify_full=full,
+                        )
+                        status = "ready"
+                        verified_files = int(checked["verified_files"])
+                    except ModelCacheError as error:
+                        status = "integrity_error"
+                        detail = str(error)
+                entries.append(
+                    {
+                        "cache_id": cache_id,
+                        "model_id": manifest["model_id"],
+                        "revision": manifest["revision"],
+                        "license": (manifest.get("license") or {}).get("spdx"),
+                        "total_bytes": int(manifest["total_bytes"]),
+                        "pinned": True,
+                        "state": status,
+                        "verified_files": verified_files,
+                        "full_checksum_verified": full and status == "ready",
+                        "error": detail or None,
+                        "progress": self._states.get(cache_id),
+                    }
+                )
+            used = sum(
+                entry["total_bytes"]
+                for entry in entries
+                if entry["state"] == "ready"
+            )
+            return {
+                "root": str(self.root),
+                "budget_bytes": self.budget_bytes,
+                "used_bytes": used,
+                "free_bytes": max(0, self.budget_bytes - used),
+                "min_disk_headroom_bytes": self.min_free_bytes,
+                "entries": entries,
+                "integrity_checked": "full" if full else "metadata",
+            }
+
+    def evict(
+        self,
+        cache_ids: list[str],
+        *,
+        active_cache_ids: set[str],
+    ) -> dict[str, Any]:
+        with self._lock:
+            manifests = self.manifests()
+            removed: list[str] = []
+            refused: list[dict[str, str]] = []
+            for cache_id in sorted(set(cache_ids)):
+                if cache_id in active_cache_ids:
+                    refused.append(
+                        {"cache_id": cache_id, "reason": "in_use"}
+                    )
+                    continue
+                if cache_id not in manifests:
+                    refused.append(
+                        {"cache_id": cache_id, "reason": "unapproved"}
+                    )
+                    continue
+                revision_dir = self.revision_dir(manifests[cache_id][1])
+                if revision_dir.is_dir():
+                    try:
+                        validate_manifest(
+                            manifests[cache_id][1],
+                            budget_bytes=self.budget_bytes,
+                            cache_root=revision_dir,
+                            verify_full=False,
+                        )
+                    except ModelCacheError:
+                        pass
+                    parent = revision_dir.parent
+                    os.chmod(parent, 0o755)
+                    os.chmod(revision_dir, 0o755)
+                    for path in sorted(revision_dir.rglob("*"), reverse=True):
+                        if path.is_dir():
+                            os.chmod(path, 0o755)
+                    shutil.rmtree(revision_dir)
+                    if parent.is_dir() and not any(parent.iterdir()):
+                        parent.rmdir()
+                    removed.append(cache_id)
+            return {"removed": removed, "refused": refused}
+
+    def cached_mounts(self, cache_ids: list[str]) -> list[dict[str, Any]]:
+        manifests = self.manifests()
+        mounts: list[dict[str, Any]] = []
+        for cache_id in cache_ids:
+            entry = manifests.get(cache_id)
+            if entry is None:
+                raise ModelCacheError(f"unapproved cache model: {cache_id}")
+            revision_dir = self.revision_dir(entry[1])
+            if not revision_dir.is_dir():
+                raise ModelCacheError(f"model is not cached on this host: {cache_id}")
+            validate_manifest(
+                entry[1],
+                budget_bytes=self.budget_bytes,
+                cache_root=revision_dir,
+            )
+            mounts.append(self._mount_record(entry[1], revision_dir))
+        return mounts

@@ -206,6 +206,21 @@ class LocalEncryptedStorage:
             "backend_state": attachment.backend_state,
         }
 
+    def detach(self, attachment: dict[str, Any]) -> None:
+        """Close a retained volume without changing or deleting its data."""
+        state = attachment.get("backend_state") or attachment
+        mount = Path(str(state.get("workspace_mount") or ""))
+        mapper = str(state.get("mapper") or "")
+        if not mapper:
+            raise StorageError("storage mapper is missing")
+        if mount.is_mount():
+            self._command(["umount", str(mount)])
+        status = self._command(
+            ["cryptsetup", "status", mapper], timeout=30, check=False
+        )
+        if status.returncode == 0:
+            self._command(["cryptsetup", "close", mapper])
+
     def remove(self, attachment: dict[str, Any]) -> None:
         state = attachment.get("backend_state") or attachment
         mount = Path(state["workspace_mount"])

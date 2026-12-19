@@ -111,6 +111,27 @@ class Scheduler:
             )
         if not access_path_id:
             access_path_id = secrets.token_hex(16)
+        stop_mode = str(payload.get("stop_mode") or "storage_only")
+        if stop_mode not in {"storage_only", "retained_compute"}:
+            raise SchedulingError(
+                "stop_mode must be storage_only or retained_compute"
+            )
+        raw_cache_ids = payload.get("model_cache_ids") or []
+        if not isinstance(raw_cache_ids, list) or any(
+            not isinstance(item, str) for item in raw_cache_ids
+        ):
+            raise SchedulingError("model_cache_ids must be a list of strings")
+        model_cache_ids = sorted(set(raw_cache_ids))
+        if len(model_cache_ids) > 8 or any(
+            not re.fullmatch(r"[a-z0-9][a-z0-9._-]{1,63}", item)
+            for item in model_cache_ids
+        ):
+            raise SchedulingError("model_cache_ids contains an invalid identifier")
+        model_id = str(payload.get("model_id") or "").strip() or None
+        if model_id is not None and not re.fullmatch(
+            r"[a-z0-9][a-z0-9._-]{1,95}", model_id
+        ):
+            raise SchedulingError("model_id contains an invalid identifier")
         env = validate_env(payload.get("env"))
         key = (
             idempotency_key
@@ -193,6 +214,9 @@ class Scheduler:
             "location": payload.get("location"),
             "same_model_only": bool(payload.get("same_model_only", False)),
             "template_qualification": qualification,
+            "stop_mode": stop_mode,
+            "model_cache_ids": model_cache_ids,
+            "model_id": model_id,
             "idempotency_key": key,
         }
 
@@ -236,9 +260,10 @@ class Scheduler:
                         id, instance_id, host_id, requested_gpu_count,
                         vcpus, memory_mb, disk_gb, storage_bytes, image, status,
                         fence_token, idempotency_key,
-                        template_qualification_json, created_at,
+                        template_qualification_json, model_cache_json, model_id,
+                        created_at,
                         reservation_expires_at
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'RESERVED', ?, ?, ?, ?, ?)
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'RESERVED', ?, ?, ?, ?, ?, ?, ?)
                     """,
                     (
                         allocation_id,
@@ -256,6 +281,8 @@ class Scheduler:
                             request["template_qualification"],
                             sort_keys=True,
                         ),
+                        json.dumps(request["model_cache_ids"]),
+                        request["model_id"],
                         now,
                         reservation_expires_at,
                     ),
@@ -274,9 +301,10 @@ class Scheduler:
                         id, allocation_id, owner, name, host_id, image,
                         gpu_count, vcpus, memory_mb, disk_gb, storage_bytes,
                         ssh_public_key, access_path_id, env_json, status, status_reason,
-                        ssh_port, created_at, updated_at
+                        ssh_port, stop_mode, created_at, updated_at
+                        , model_id
                     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
-                              'PROVISIONING', 'waiting_for_gpu_release', ?, ?, ?)
+                              'PROVISIONING', 'waiting_for_gpu_release', ?, ?, ?, ?, ?)
                     """,
                     (
                         instance_id,
@@ -294,6 +322,24 @@ class Scheduler:
                         request["access_path_id"],
                         json.dumps(request["env"], sort_keys=True),
                         ssh_port,
+                        request["stop_mode"],
+                        now,
+                        now,
+                        request["model_id"],
+                    ),
+                )
+                connection.execute(
+                    """
+                    INSERT INTO storage_allocations(
+                        id, instance_id, host_id, capacity_bytes, state,
+                        created_at, updated_at
+                    ) VALUES (?, ?, ?, ?, 'ACTIVE', ?, ?)
+                    """,
+                    (
+                        f"storage-{instance_id}",
+                        instance_id,
+                        placement.host_id,
+                        request["storage_bytes"],
                         now,
                         now,
                     ),
@@ -399,12 +445,280 @@ class Scheduler:
         finally:
             connection.close()
 
+    def reserve_restart(
+        self,
+        instance_id: str,
+        payload: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        """Reserve fresh compute for a stopped storage-only instance."""
+        payload = payload or {}
+        connection = self.database.connect()
+        try:
+            with self.database.transaction(connection):
+                instance = connection.execute(
+                    "SELECT * FROM instances WHERE id = ?", (instance_id,)
+                ).fetchone()
+                if instance is None:
+                    raise SchedulingError(f"unknown instance: {instance_id}")
+                if instance["status"] == "STARTING":
+                    return self.get_instance_in_connection(
+                        connection, instance_id
+                    )
+                if instance["status"] != "STOPPED":
+                    raise ConflictError(
+                        f"instance is {instance['status']}, expected STOPPED"
+                    )
+                if (
+                    instance["stop_mode"] != "storage_only"
+                    or instance["storage_state"] != "RETAINED"
+                ):
+                    raise ConflictError(
+                        "this instance uses grandfathered retained-compute stop terms"
+                    )
+                storage = connection.execute(
+                    "SELECT * FROM storage_allocations WHERE instance_id = ?",
+                    (instance_id,),
+                ).fetchone()
+                if storage is None or storage["state"] != "RETAINED":
+                    raise ConflictError(
+                        "retained workspace storage is unavailable"
+                    )
+                allocation = connection.execute(
+                    "SELECT * FROM allocations WHERE id = ?",
+                    (instance["allocation_id"],),
+                ).fetchone()
+                if allocation is None:
+                    raise ConflictError("compute allocation record is unavailable")
+                explicit = payload.get("gpu_uuids")
+                if explicit is not None:
+                    if not isinstance(explicit, list) or not all(
+                        isinstance(item, str) for item in explicit
+                    ):
+                        raise SchedulingError(
+                            "gpu_uuids must be a list of strings"
+                        )
+                    explicit = sorted(set(explicit))
+                request = {
+                    "owner": str(instance["owner"]),
+                    "name": str(instance["name"]),
+                    "image": str(instance["image"]),
+                    "gpu_count": int(instance["gpu_count"]),
+                    "gpu_uuids": explicit,
+                    "vcpus": int(instance["vcpus"]),
+                    "memory_mb": int(instance["memory_mb"]),
+                    "disk_gb": int(instance["disk_gb"]),
+                    "storage_gb": float(instance["storage_bytes"]) / 1024**3,
+                    "storage_bytes": int(instance["storage_bytes"]),
+                    "ssh_public_key": str(instance["ssh_public_key"]),
+                    "access_path_id": str(instance["access_path_id"]),
+                    "env": json.loads(instance["env_json"] or "{}"),
+                    "preferred_host": str(instance["host_id"]),
+                    "same_model_only": True,
+                    "storage_already_reserved": True,
+                    "template_qualification": json.loads(
+                        allocation["template_qualification_json"] or "{}"
+                    ),
+                    "model_cache_ids": json.loads(
+                        allocation["model_cache_json"] or "[]"
+                    ),
+                    "model_id": instance["model_id"],
+                    "stop_mode": "storage_only",
+                }
+                placement = self._select_placement(connection, request)
+                if placement.host_id != str(instance["host_id"]):
+                    raise ConflictError(
+                        "retained workspaces can start only on their original host"
+                    )
+                self._validate_template_qualification(
+                    connection, request, placement
+                )
+                self._validate_customer_standard_package(
+                    connection, request, placement
+                )
+                previous_models = {
+                    str(row["model"])
+                    for row in connection.execute(
+                        "SELECT DISTINCT model FROM instance_gpus WHERE instance_id = ?",
+                        (instance_id,),
+                    ).fetchall()
+                }
+                placeholders = ",".join("?" for _ in placement.gpu_uuids)
+                selected_models = {
+                    str(row["model"])
+                    for row in connection.execute(
+                        f"SELECT model FROM gpus WHERE gpu_uuid IN ({placeholders})",
+                        placement.gpu_uuids,
+                    ).fetchall()
+                }
+                if previous_models and selected_models != previous_models:
+                    raise ConflictError(
+                        "a changed GPU model requires a re-priced restart confirmation"
+                    )
+                now = utc_now()
+                generation = int(allocation["compute_generation"] or 1) + 1
+                fence_token = secrets.token_urlsafe(32)
+                reservation_timeout = float(
+                    self.config.get("reservation_timeout_s", 300)
+                )
+                ssh_port = self._reserve_ssh_port(
+                    connection, placement.host_id
+                )
+                connection.execute(
+                    """
+                    UPDATE allocations
+                    SET requested_gpu_count = ?, vcpus = ?, memory_mb = ?,
+                        disk_gb = ?, storage_bytes = ?, image = ?,
+                        status = 'RESERVED', fence_token = ?,
+                        released_at = NULL, error = NULL,
+                        compute_generation = ?,
+                        reservation_expires_at = ?,
+                        provisioning_deadline_at = NULL
+                    WHERE id = ?
+                    """,
+                    (
+                        request["gpu_count"],
+                        request["vcpus"],
+                        request["memory_mb"],
+                        request["disk_gb"],
+                        request["storage_bytes"],
+                        request["image"],
+                        fence_token,
+                        generation,
+                        now + max(1.0, reservation_timeout),
+                        allocation["id"],
+                    ),
+                )
+                connection.execute(
+                    """
+                    INSERT INTO allocation_ports(host_id, port, allocation_id)
+                    VALUES (?, ?, ?)
+                    """,
+                    (placement.host_id, ssh_port, allocation["id"]),
+                )
+                connection.execute(
+                    "DELETE FROM instance_gpus WHERE instance_id = ?",
+                    (instance_id,),
+                )
+                restart_mining_by_gpu: dict[str, bool] = {}
+                for gpu_uuid in placement.gpu_uuids:
+                    gpu = connection.execute(
+                        "SELECT model, vram_mb, host_id, desired_mining FROM gpus WHERE gpu_uuid = ?",
+                        (gpu_uuid,),
+                    ).fetchone()
+                    connection.execute(
+                        """
+                        INSERT INTO instance_gpus(
+                            instance_id, allocation_id, gpu_uuid,
+                            host_id, model, vram_mb
+                        ) VALUES (?, ?, ?, ?, ?, ?)
+                        """,
+                        (
+                            instance_id,
+                            allocation["id"],
+                            gpu_uuid,
+                            gpu["host_id"],
+                            gpu["model"],
+                            gpu["vram_mb"],
+                        ),
+                    )
+                    restart_mining_by_gpu[gpu_uuid] = bool(
+                        gpu["desired_mining"]
+                    )
+                    connection.execute(
+                        """
+                        INSERT INTO gpu_claims(
+                            gpu_uuid, allocation_id, instance_id,
+                            fence_token, created_at, previous_desired_mining
+                        ) VALUES (?, ?, ?, ?, ?, ?)
+                        """,
+                        (
+                            gpu_uuid,
+                            allocation["id"],
+                            instance_id,
+                            fence_token,
+                            now,
+                            int(gpu["desired_mining"]),
+                        ),
+                    )
+                    connection.execute(
+                        "UPDATE gpus SET desired_mining = 0, updated_at = ? WHERE gpu_uuid = ?",
+                        (now, gpu_uuid),
+                    )
+                    transition_gpu(
+                        connection,
+                        gpu_uuid,
+                        "RESERVED",
+                        reason="retained workspace restart reservation",
+                        actor=request["owner"],
+                        instance_id=instance_id,
+                        allocation_id=allocation["id"],
+                        fence_token=fence_token,
+                        timestamp=now,
+                    )
+                connection.execute(
+                    """
+                    UPDATE instances
+                    SET status = 'STARTING', status_reason = 'restart_reserved',
+                        ssh_port = ?, container_name = NULL,
+                        compute_released_at = NULL, storage_state = 'ACTIVE',
+                        compute_generation = ?, updated_at = ?, error = NULL
+                    WHERE id = ?
+                    """,
+                    (ssh_port, generation, now, instance_id),
+                )
+                connection.execute(
+                    """
+                    UPDATE storage_allocations
+                    SET state = 'ACTIVE', updated_at = ?
+                    WHERE instance_id = ? AND state = 'RETAINED'
+                    """,
+                    (now, instance_id),
+                )
+                self._enqueue(
+                    connection,
+                    placement.host_id,
+                    "prepare_gpus",
+                    idempotency_key=f"prepare:{allocation['id']}:g{generation}",
+                    allocation_id=allocation["id"],
+                    instance_id=instance_id,
+                    fence_token=fence_token,
+                    payload={
+                        "allocation_id": allocation["id"],
+                        "instance_id": instance_id,
+                        "gpu_uuids": list(placement.gpu_uuids),
+                        "fence_token": fence_token,
+                        "ssh_port": ssh_port,
+                        "restart_mining_by_gpu": restart_mining_by_gpu,
+                        "resume": True,
+                        "compute_generation": generation,
+                    },
+                    now=now,
+                )
+                add_event(
+                    connection,
+                    "instance_restart_reserved",
+                    f"Reserved new compute for {instance['name']} on its storage host",
+                    host_id=placement.host_id,
+                    instance_id=instance_id,
+                    detail={
+                        "gpu_uuids": list(placement.gpu_uuids),
+                        "storage_allocation_id": storage["id"],
+                        "compute_generation": generation,
+                    },
+                )
+                return self.get_instance_in_connection(
+                    connection, instance_id
+                )
+        finally:
+            connection.close()
+
     def _host_usage(
         self, connection: sqlite3.Connection, host_id: str
     ) -> tuple[int, int, int, int]:
         rows = connection.execute(
             """
-            SELECT vcpus, memory_mb, disk_gb, storage_bytes, status
+            SELECT vcpus, memory_mb, disk_gb, storage_bytes, status,
+                   stop_mode
             FROM instances i
             WHERE host_id = ?
               AND (
@@ -423,9 +737,15 @@ class Scheduler:
             """,
             (host_id,),
         ).fetchall()
+        compute_rows = [
+            row
+            for row in rows
+            if row["status"] != "STOPPED"
+            or row["stop_mode"] != "storage_only"
+        ]
         return (
-            sum(int(row["vcpus"]) for row in rows),
-            sum(int(row["memory_mb"]) for row in rows),
+            sum(int(row["vcpus"]) for row in compute_rows),
+            sum(int(row["memory_mb"]) for row in compute_rows),
             sum(
                 int(row["storage_bytes"] or int(row["disk_gb"]) * 1024**3)
                 for row in rows
@@ -583,6 +903,12 @@ class Scheduler:
             ),
         )
         requested_gpus = int(request["gpu_count"])
+        storage_already_reserved = bool(
+            request.get("storage_already_reserved")
+        )
+        requested_storage = (
+            0 if storage_already_reserved else int(request["storage_bytes"])
+        )
         if requested_gpus > remaining_gpus:
             return False
         policy = self.config.get("resource_fairness") or {}
@@ -613,13 +939,20 @@ class Scheduler:
             cpu_cap = free_cpu
             memory_cap = free_mem
             storage_cap = free_storage
+        storage_fits = (
+            True
+            if storage_already_reserved
+            else (
+                requested_storage <= free_storage
+                and requested_storage <= storage_cap
+            )
+        )
         return (
             request["vcpus"] <= free_cpu
             and request["vcpus"] <= cpu_cap
             and request["memory_mb"] <= free_mem
             and request["memory_mb"] <= memory_cap
-            and request["storage_bytes"] <= free_storage
-            and request["storage_bytes"] <= storage_cap
+            and storage_fits
         )
 
     def _available_gpu_rows(
@@ -1013,10 +1346,16 @@ class Scheduler:
             raise SchedulingError(f"unknown instance: {instance_id}")
         allocation = connection.execute(
             """
-            SELECT reservation_expires_at, provisioning_deadline_at
+            SELECT reservation_expires_at, provisioning_deadline_at,
+                   compute_generation, model_cache_json,
+                   model_id, status AS allocation_status
             FROM allocations WHERE id = ?
             """,
             (row["allocation_id"],),
+        ).fetchone()
+        storage_allocation = connection.execute(
+            "SELECT * FROM storage_allocations WHERE instance_id = ?",
+            (instance_id,),
         ).fetchone()
         gpus = connection.execute(
             """
@@ -1069,8 +1408,32 @@ class Scheduler:
             "disk_gb": row["disk_gb"],
             "storage_bytes": row["storage_bytes"],
             "storage_gb": row["storage_bytes"] / 1024**3,
+            "storage_state": row["storage_state"],
+            "stop_mode": row["stop_mode"],
+            "storage_allocation": (
+                {
+                    "id": storage_allocation["id"],
+                    "host_id": storage_allocation["host_id"],
+                    "capacity_bytes": storage_allocation["capacity_bytes"],
+                    "state": storage_allocation["state"],
+                    "created_at": utc_iso(storage_allocation["created_at"]),
+                    "updated_at": utc_iso(storage_allocation["updated_at"]),
+                    "released_at": utc_iso(storage_allocation["released_at"]),
+                }
+                if storage_allocation is not None
+                else None
+            ),
             "status": row["status"],
             "status_reason": row["status_reason"],
+            "compute_generation": row["compute_generation"],
+            "model_cache_ids": json.loads(
+                allocation["model_cache_json"] or "[]"
+                if allocation is not None
+                else "[]"
+            ),
+            "model_id": row["model_id"] or allocation["model_id"],
+            "compute_released_at": utc_iso(row["compute_released_at"]),
+            "storage_released_at": utc_iso(row["storage_released_at"]),
             "ssh": {
                 "host": ssh_host,
                 "port": ssh_port,

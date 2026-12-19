@@ -8,7 +8,7 @@
   let uploadedImage = "";
   let syncedWorkflow = "";
   let currentView = "create";
-  let fileView = "input";
+  let fileView = "output";
   let fileEntries = [];
   let selectedFiles = new Set();
   let storage = null;
@@ -17,14 +17,31 @@
   const UPLOAD_IDS_KEY = "coresome-app-upload-ids-v1";
   const MAX_UPLOAD_BYTES = 8 * 1024 * 1024 * 1024;
 
-  function applyTheme(theme) {
+  function preferredTheme() {
+    var preference = localStorage.getItem("coresome-theme-preference") || "system";
+    if (preference !== "light" && preference !== "dark" && preference !== "system") preference = "system";
+    return preference === "system"
+      ? (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")
+      : preference;
+  }
+  function applyTheme(theme, preference) {
     document.documentElement.dataset.theme = theme;
     localStorage.setItem("coresome-theme", theme);
+    if (preference) localStorage.setItem("coresome-theme-preference", preference);
     document.querySelector('meta[name="theme-color"]').content = theme === "light" ? "#f7f9fc" : "#05070e";
-    $("theme-toggle").textContent = theme === "light" ? "Dark" : "Light";
+    var current = localStorage.getItem("coresome-theme-preference") || "system";
+    $("theme-toggle").textContent = current === "system" ? "System" : theme === "light" ? "Light" : "Dark";
   }
-  applyTheme(localStorage.getItem("coresome-theme") === "light" ? "light" : "dark");
-  $("theme-toggle").addEventListener("click", () => applyTheme(document.documentElement.dataset.theme === "light" ? "dark" : "light"));
+  applyTheme(preferredTheme());
+  $("theme-toggle").addEventListener("click", () => {
+    var current = localStorage.getItem("coresome-theme-preference") || "system";
+    var order = ["system", "light", "dark"];
+    var next = order[(order.indexOf(current) + 1) % order.length];
+    applyTheme(next === "system" ? (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light") : next, next);
+  });
+  window.addEventListener("storage", function (event) {
+    if (event.key === "coresome-theme-preference" || event.key === "coresome-theme") applyTheme(preferredTheme());
+  });
 
   async function request(path, options) {
     const response = await fetch(base + "/proxy" + path, { credentials: "same-origin", ...options });
@@ -115,6 +132,7 @@
     const root = $("models");
     root.replaceChildren();
     for (const model of meta.models || []) {
+      const preDownloaded = model.readiness === "pre_downloaded" || model.source === "shared-cache";
       const card = el("article", undefined, "model");
       const badge = el("span", model.license || "License not listed", "pill");
       card.appendChild(badge);
@@ -122,8 +140,8 @@
       card.appendChild(el("p", model.description || ""));
       const metaRow = el("div", undefined, "model-meta");
       const total = model.total_bytes || model.size_bytes || 0;
-      metaRow.appendChild(el("span", bytes(total)));
-      const state = model.state === "ready" ? "Installed" : model.state === "verifying" ? "Verifying" : model.state === "downloading" ? (model.status || "Downloading") : model.state === "failed" ? "Needs attention" : "Not downloaded";
+      metaRow.appendChild(el("span", preDownloaded ? "Shared read-only · 0 SSD quota" : bytes(total)));
+      const state = preDownloaded ? "Pre-downloaded" : model.state === "ready" ? "Installed" : model.state === "verifying" ? "Verifying" : model.state === "downloading" ? (model.status || "Downloading") : model.state === "failed" ? "Needs attention" : "Not downloaded";
       metaRow.appendChild(el("span", state));
       card.appendChild(metaRow);
       const progress = el("div", undefined, "progress");
@@ -142,7 +160,7 @@
       if (model.error) card.appendChild(el("p", model.error));
       const actions = el("div", undefined, "model-actions");
       actions.appendChild(el("span", expected ? bytes(downloaded) + " / " + bytes(expected) : "", "note"));
-      if (model.state !== "ready" && !model.installed_elsewhere) {
+      if (!preDownloaded && model.state !== "ready" && !model.installed_elsewhere) {
         const button = el("button", model.state === "downloading" || model.state === "verifying" ? "Working…" : model.state === "failed" ? "Retry download" : downloaded ? "Resume download" : "Download model", "secondary");
         button.type = "button";
         button.disabled = model.state === "downloading" || model.state === "verifying";
@@ -159,7 +177,7 @@
         });
         actions.appendChild(button);
       } else {
-        actions.appendChild(el("span", "Ready to use", "status ok"));
+        actions.appendChild(el("span", preDownloaded ? "Ready · no download required" : "Ready to use", "status ok"));
       }
       card.appendChild(actions);
       root.appendChild(card);
@@ -175,6 +193,8 @@
     $("comfy-denoise-wrap").classList.toggle("hidden", workflow !== "image_to_image");
     $("comfy-size-row").classList.toggle("hidden", workflow === "upscale");
     $("comfy-steps-row").classList.toggle("hidden", workflow === "upscale");
+    $("comfy-aspect-wrap").classList.toggle("hidden", workflow === "upscale");
+    $("comfy-resolution-meta").classList.toggle("hidden", workflow === "upscale");
     $("comfy-prompt").closest("label").classList.toggle("hidden", workflow === "upscale");
     $("comfy-negative").closest("label").classList.toggle("hidden", workflow === "upscale");
     $("comfy-prompt").required = workflow !== "upscale";
@@ -188,9 +208,45 @@
       $("comfy-height").value = isVideo ? "320" : "512";
       $("comfy-steps").value = "20";
     }
+    const currentModel = modelById($("comfy-model").value);
     const compatible = (meta.models || []).find((model) => (model.workflows || []).includes(workflow));
-    if (compatible) $("comfy-model").value = compatible.id;
+    if (compatible && (!currentModel || !(currentModel.workflows || []).includes(workflow))) $("comfy-model").value = compatible.id;
     syncedWorkflow = workflow;
+    syncModelControls(resetDefaults);
+  }
+  function syncModelControls(resetDefaults) {
+    const model = modelById($("comfy-model").value) || {};
+    const sdxl = model.id === "sdxl-base-1.0";
+    const isVideo = $("comfy-workflow").value === "text_to_video";
+    if (!isVideo) {
+      for (const input of [$("comfy-width"), $("comfy-height")]) {
+        input.min = sdxl ? "512" : "256";
+        input.max = sdxl ? "1536" : "1024";
+        input.step = "64";
+      }
+      if (sdxl && (resetDefaults || Number($("comfy-width").value) < 512)) {
+        $("comfy-width").value = "1024";
+        $("comfy-height").value = "1024";
+      }
+    }
+    updateResolutionLabel();
+  }
+  function updateResolutionLabel() {
+    $("comfy-resolution-label").textContent = $("comfy-width").value + " × " + $("comfy-height").value;
+  }
+  function applyAspect() {
+    const model = modelById($("comfy-model").value) || {};
+    const sdxl = model.id === "sdxl-base-1.0";
+    const isVideo = $("comfy-workflow").value === "text_to_video";
+    const ratio = $("comfy-aspect").value;
+    let width = isVideo ? 480 : sdxl ? 1024 : 512;
+    let height = isVideo ? 320 : sdxl ? 1024 : 512;
+    if (ratio === "4:3") { if (isVideo) { width = 640; height = 480; } else { height = Math.round(width * 0.75 / 64) * 64; } }
+    if (ratio === "16:9") { if (isVideo) { width = 832; height = 464; } else { height = Math.round(width * 9 / 16 / 64) * 64; } }
+    if (ratio === "3:4") { if (isVideo) { width = 368; height = 480; } else { height = Math.round(width * 4 / 3 / 64) * 64; } }
+    $("comfy-width").value = String(width);
+    $("comfy-height").value = String(height);
+    updateResolutionLabel();
   }
   function renderControls() {
     const isComfy = meta.kind === "comfyui";
@@ -220,6 +276,9 @@
         const option = el("option", model.name);
         option.value = model.id;
         select.appendChild(option);
+      }
+      if (meta.selected_model_id && (meta.models || []).some((item) => item.id === meta.selected_model_id)) {
+        select.value = meta.selected_model_id;
       }
       syncComfyFields(false);
     } else {
@@ -256,8 +315,12 @@
       $("setup-title").textContent = meta.kind === "comfyui" ? "Create" : "Chat with Ollama";
       renderModels();
       renderControls();
-      $("app-tabs").classList.toggle("hidden", meta.kind !== "comfyui");
-      if (meta.kind !== "comfyui" && currentView !== "create") setView("create");
+      $("files-view").classList.toggle("hidden", meta.kind !== "comfyui");
+      if (meta.kind === "comfyui" && !fileEntries.length && fileView !== "output") {
+        fileView = "output";
+        configureFileView();
+        void loadFiles();
+      }
       const pending = (meta.models || []).some((model) => ["downloading", "verifying"].includes(model.state));
       clearTimeout(pollTimer);
       if (pending || !meta.upstream_healthy) pollTimer = setTimeout(refresh, 1800);
@@ -268,7 +331,20 @@
       pollTimer = setTimeout(refresh, 3000);
     }
   }
-  function showResult(media) {
+  function showGenerationProgress(text) {
+    const panel = $("result-panel");
+    panel.replaceChildren();
+    panel.className = "panel results has-output";
+    const box = el("div", undefined, "generation-progress");
+    box.appendChild(el("strong", text || "Running on GPU"));
+    const progress = el("progress");
+    progress.removeAttribute("value");
+    progress.setAttribute("aria-label", "Generation in progress");
+    box.appendChild(progress);
+    box.appendChild(el("span", "The preview appears automatically when the workflow completes.", "note"));
+    panel.appendChild(box);
+  }
+  function showResult(media, job) {
     const panel = $("result-panel");
     panel.replaceChildren();
     panel.className = "panel results has-output";
@@ -301,21 +377,31 @@
     item.appendChild(link);
     wrap.appendChild(item);
     panel.appendChild(wrap);
+    const metaRow = el("div", undefined, "result-meta");
+    if (media.filename) metaRow.appendChild(el("span", media.filename));
+    if (job && job.created_at && job.finished_at) {
+      metaRow.appendChild(el("span", "Generated in " + Math.max(0, job.finished_at - job.created_at).toFixed(1) + " s"));
+    }
+    if (job && job.model_id) metaRow.appendChild(el("span", "Model: " + job.model_id));
+    panel.appendChild(metaRow);
   }
   async function pollJob(id) {
     try {
       const job = await request("/api/jobs/" + encodeURIComponent(id));
       const state = job.state === "succeeded" ? "Generation complete" : job.state === "failed" ? (job.error || "Generation failed") : job.state === "running" ? "Running on GPU" : "Queued";
       message(state, job.state === "failed");
+      if (job.state === "running" || job.state === "queued") showGenerationProgress(state);
       if (job.state === "succeeded" && job.outputs && job.outputs.length) {
         const output = job.outputs[0];
-        showResult({ ...output, url: base + "/proxy/" + output.url });
+        showResult({ ...output, url: base + "/proxy/" + output.url }, job);
         activeJob = null;
         $("comfy-run").disabled = false;
-        if (currentView === "outputs") void loadFiles();
+        if (fileView === "output" || fileView === "all") void loadFiles();
         return;
       }
       if (job.state === "failed") {
+        const panel = $("result-panel");
+        panel.replaceChildren(el("strong", "Generation failed"), el("p", job.error || "The workflow could not complete.", "note"));
         activeJob = null;
         $("comfy-run").disabled = false;
         return;
@@ -425,8 +511,8 @@
     const panel = $("transfer-panel");
     const tasks = Array.from(uploadTasks.values());
     panel.replaceChildren();
-    panel.classList.toggle("hidden", !tasks.length || fileView !== "input");
-    if (!tasks.length || fileView !== "input") return;
+    panel.classList.toggle("hidden", !tasks.length || fileView === "output");
+    if (!tasks.length || fileView === "output") return;
     for (const task of tasks) {
       const row = el("div", undefined, "transfer-row");
       const detail = el("div");
@@ -576,8 +662,8 @@
     $("files-select-all").indeterminate = count > 0 && !$("files-select-all").checked;
     $("files-delete").disabled = count === 0;
     $("files-zip").disabled = count === 0;
-    const usable = fileView === "input"
-      ? fileEntries.find((entry) => selectedFiles.has(entry.path) && imageExtension(entry.name))
+    const usable = fileView !== "output"
+      ? fileEntries.find((entry) => selectedFiles.has(entry.path) && imageExtension(entry.name) && entry.path.startsWith("/ComfyUI/input/"))
       : null;
     $("files-use").disabled = !usable;
   }
@@ -586,9 +672,9 @@
     grid.replaceChildren();
     const empty = $("files-empty");
     empty.classList.toggle("hidden", fileEntries.length > 0);
-    $("files-empty-copy").textContent = fileView === "input"
-      ? "Drop source images here or choose files from your device."
-      : "Generate an image or video and it will appear here.";
+    $("files-empty-copy").textContent = fileView === "output"
+      ? "Generate an image or video and it will appear here automatically."
+      : "Drop source files here or choose files from your device.";
     for (const entry of fileEntries) {
       const card = el("article", undefined, "file-card" + (selectedFiles.has(entry.path) ? " selected" : ""));
       const preview = el("div", undefined, "file-preview");
@@ -638,7 +724,7 @@
       download.href = fileDownloadUrl(entry.path, false);
       download.download = entry.name;
       actions.appendChild(download);
-      if (fileView === "input" && imageExtension(entry.name)) {
+      if (fileView !== "output" && imageExtension(entry.name) && entry.path.startsWith("/ComfyUI/input/")) {
         const use = el("button", "Use in workflow");
         use.type = "button";
         use.addEventListener("click", () => {
@@ -647,7 +733,6 @@
           $("source-file-note").textContent = entry.name + " · ready from Inputs";
           $("comfy-workflow").value = "image_to_image";
           syncComfyFields(true);
-          setView("create");
           $("comfy-prompt").focus();
         });
         actions.appendChild(use);
@@ -663,11 +748,13 @@
     updateFileToolbar();
   }
   async function loadFiles() {
-    const root = FILE_ROOTS[fileView];
     try {
-      const result = await fileRequest("/list?path=" + encodeURIComponent(root));
-      renderStorage(result.storage);
-      fileEntries = (result.entries || [])
+      const roots = fileView === "all" ? [FILE_ROOTS.input, FILE_ROOTS.output] : [FILE_ROOTS[fileView]];
+      const results = [];
+      for (const root of roots) results.push(await fileRequest("/list?path=" + encodeURIComponent(root)));
+      renderStorage((results.find((item) => item.storage) || {}).storage);
+      fileEntries = results
+        .flatMap((result) => result.entries || [])
         .filter((entry) => entry.type === "file")
         .sort((left, right) => Number(right.modified_at || 0) - Number(left.modified_at || 0));
       const available = new Set(fileEntries.map((entry) => entry.path));
@@ -700,7 +787,7 @@
       const result = await fileRequest("/archive", { method: "POST", json: { paths } });
       const link = document.createElement("a");
       link.href = result.url;
-      link.download = (fileView === "input" ? "comfyui-inputs" : "comfyui-outputs") + ".zip";
+      link.download = (fileView === "input" ? "comfyui-inputs" : fileView === "output" ? "comfyui-outputs" : "coresome-assets") + ".zip";
       document.body.appendChild(link);
       link.click();
       link.remove();
@@ -713,13 +800,17 @@
   }
   function configureFileView() {
     const input = fileView === "input";
-    $("files-title").textContent = input ? "Inputs" : "Outputs";
+    const output = fileView === "output";
+    const all = fileView === "all";
+    $("files-title").textContent = input ? "Inputs" : output ? "Outputs" : "All files";
     $("files-description").textContent = input
-      ? "Drop one or more project files or use the standard picker. Uploads resume in bounded chunks and stay inside encrypted local storage."
-      : "Preview and download images and videos generated on your allocated GPU. Outputs also appear in File Manager.";
-    $("files-upload-button").classList.toggle("hidden", !input);
-    $("files-drop-zone").classList.toggle("hidden", !input);
-    $("files-use").classList.toggle("hidden", !input);
+      ? "Drag and drop source files. Uploads resume in bounded chunks."
+      : output
+        ? "Generated assets appear automatically. Preview, download or reuse them as inputs."
+        : "Inputs and generated outputs from the same encrypted workspace.";
+    $("files-upload-button").classList.toggle("hidden", output);
+    $("files-drop-zone").classList.toggle("hidden", output);
+    $("files-use").classList.toggle("hidden", output);
     fileEntries = [];
     selectedFiles = new Set();
     $("files-grid").replaceChildren();
@@ -729,28 +820,29 @@
     setFilesMessage("Loading files…");
   }
   function setView(view) {
-    if (!["create", "inputs", "outputs"].includes(view)) return;
-    currentView = view;
+    if (view === "create") {
+      $("comfy-prompt").focus();
+      return;
+    }
+    if (!["inputs", "outputs", "all"].includes(view)) return;
     for (const button of $("app-tabs").querySelectorAll("button[data-view]")) {
       button.setAttribute("aria-selected", String(button.dataset.view === view));
     }
-    $("models-section").classList.toggle("hidden", view !== "create");
-    $("create-view").classList.toggle("hidden", view !== "create");
-    $("files-view").classList.toggle("hidden", view === "create");
-    if (view !== "create") {
-      fileView = view === "inputs" ? "input" : "output";
-      selectedFiles = new Set();
-      configureFileView();
-      void loadFiles();
-    }
+    fileView = view === "inputs" ? "input" : view === "outputs" ? "output" : "all";
+    selectedFiles = new Set();
+    configureFileView();
+    void loadFiles();
   }
   $("comfy-workflow").addEventListener("change", () => syncComfyFields(true));
   $("comfy-model").addEventListener("change", () => {
     const model = modelById($("comfy-model").value);
     const video = $("comfy-workflow").value === "text_to_video";
-    if (model && !(model.workflows || []).includes($("comfy-workflow").value)) message(video ? "Select Wan 2.1 for video generation." : "Select Stable Diffusion 1.5 for image workflows.", true);
+    if (model && !(model.workflows || []).includes($("comfy-workflow").value)) message(video ? "Select a model qualified for video generation." : "Select a model qualified for this image workflow.", true);
     else message("");
+    syncModelControls(true);
   });
+  $("comfy-aspect").addEventListener("change", applyAspect);
+  for (const input of [$("comfy-width"), $("comfy-height")]) input.addEventListener("input", updateResolutionLabel);
   $("comfy-form").addEventListener("submit", async (event) => {
     event.preventDefault();
     if (activeJob) return;
@@ -799,6 +891,7 @@
         }),
       });
       activeJob = job.id;
+      showGenerationProgress("Workflow queued");
       pollJob(job.id);
     } catch (error) {
       message(error.message, true);
@@ -835,7 +928,7 @@
     if (button) setView(button.dataset.view);
   });
   function chooseUploadFiles() {
-    if (fileView === "input") $("files-picker").click();
+    if (fileView !== "output") $("files-picker").click();
   }
   $("files-upload-button").addEventListener("click", chooseUploadFiles);
   $("drop-choose").addEventListener("click", (event) => {
@@ -846,7 +939,7 @@
   $("files-picker").addEventListener("change", (event) => {
     const files = Array.from(event.target.files || []);
     event.target.value = "";
-    if (files.length && fileView === "input") void startUploads(files);
+    if (files.length && fileView !== "output") void startUploads(files);
   });
   const dropZone = $("files-drop-zone");
   dropZone.addEventListener("click", (event) => {
@@ -870,7 +963,7 @@
   dropZone.addEventListener("drop", (event) => {
     event.preventDefault();
     dropZone.classList.remove("dragging");
-    if (fileView === "input") void startUploads(event.dataTransfer.files);
+    if (fileView !== "output") void startUploads(event.dataTransfer.files);
   });
   $("files-select-all").addEventListener("change", (event) => {
     if (event.target.checked) selectedFiles = new Set(fileEntries.map((entry) => entry.path));

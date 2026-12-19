@@ -64,8 +64,9 @@ viewports. The content area uses a wider maximum width than the marketing site.
 service, scheduler snapshot, billing calculation, support unread state, and
 account activity. The Overview page shows:
 
-- running instances and active allocations;
-- reserved GPUs, including stopped instances;
+- running instances and active compute allocations;
+- separate stopped workspaces retaining storage only;
+- GPUs reserved only by active or transitioning compute;
 - simulated balance and recorded open usage;
 - current reserved hourly spending rate;
 - estimated remaining runtime after recorded open usage;
@@ -81,8 +82,9 @@ is not represented as a payment or billing guarantee.
 The Instances page shows instance identity, state, GPU model and count,
 distributed VRAM, environment, included CPU/RAM/SSD, running time, hourly rate,
 accumulated cost, and browser actions. It polls status without taking focus from
-an open confirmation dialog. Stopped reservations and termination data loss are
-stated before actions are taken.
+an open confirmation dialog. Stop confirmation shows running cost, retained
+SSD, storage-only cost, restart availability expectations and unsaved-state
+warnings. Termination data loss remains a separate destructive confirmation.
 
 Instance detail retains the existing monitoring, events, logs, lifecycle,
 terminal, File Manager, JupyterLab, and conventional SSH sections. Quick links
@@ -154,11 +156,11 @@ available in the existing File Manager.
 ## Billing and SSH keys
 
 Billing clearly distinguishes simulated credit and displays balance, recorded
-open usage, current reserved rate, estimated runtime, per-minute/hour/24-hour/
-720-hour totals, per-instance usage, GPU/stopped/storage charge kinds, and
-transaction history. It states that stopping preserves resources and applicable
-charges until termination, and explains the observed balance-exhaustion policy:
-automatic stop of a running workload while reservations remain fenced.
+open usage, current compute plus storage-only rate, estimated runtime,
+per-minute/hour/24-hour/720-hour totals, per-instance usage, compute,
+running-storage and stopped-full-SSD charge kinds, and transaction history. It
+states that Stop releases compute and keeps only full reserved-SSD billing,
+while grandfathered snapshots retain their original terms.
 
 The SSH Keys page explains that browser-only access requires no personal key,
 how to create and identify a public key locally, and that public conventional

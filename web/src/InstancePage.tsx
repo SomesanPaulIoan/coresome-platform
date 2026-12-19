@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   Activity,
   AppWindow,
@@ -15,6 +15,7 @@ import {
   Gauge,
   HardDrive,
   KeyRound,
+  Maximize2,
   MemoryStick,
   Play,
   Power,
@@ -53,6 +54,15 @@ import { useApi } from "./hooks";
 import { Link, useRouter } from "./router";
 import type { Deployment, MetricsResponse } from "./types";
 
+type EmbeddedPanel = {
+  tool: "terminal" | "files";
+  url: string;
+  minimized: boolean;
+  expanded: boolean;
+  size: number;
+  loading: boolean;
+};
+
 export function InstancePage({ deploymentId }: { deploymentId: string }) {
   const { navigate, query } = useRouter();
   const detail = useApi<Deployment>(
@@ -74,6 +84,11 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
   const [copied, setCopied] = useState("");
   const [workspaceBusy, setWorkspaceBusy] = useState("");
   const [jupyterOpened, setJupyterOpened] = useState(false);
+  const [terminalPanel, setTerminalPanel] = useState<EmbeddedPanel | null>(null);
+  const [filesPanel, setFilesPanel] = useState<EmbeddedPanel | null>(null);
+  const [stopOpen, setStopOpen] = useState(false);
+  const terminalDockRef = useRef<HTMLDivElement>(null);
+  const filesDockRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const timer = window.setInterval(() => {
@@ -106,11 +121,109 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
       );
       detail.reload();
       if (name !== "restart") metrics.reload();
+      closeAllEmbedded();
     } catch (caught) {
       setActionError(caught instanceof ApiError ? caught.message : "Action failed.");
     } finally {
       setBusyAction("");
     }
+  }
+
+  async function requestWorkspaceGrant(
+    tool: "terminal" | "files" | "jupyter" | "application"
+  ): Promise<string> {
+    const grant = await api<{ connect_url: string }>(
+      `/api/v1/instances/${encodeURIComponent(deploymentId)}/workspace/grants`,
+      { method: "POST", body: { tool } }
+    );
+    return grant.connect_url;
+  }
+
+  async function openInlineWorkspace(tool: "terminal" | "files") {
+    const existing = tool === "terminal" ? terminalPanel : filesPanel;
+    if (existing) {
+      const restore = (current: EmbeddedPanel | null) =>
+        current && current.tool === tool
+          ? { ...current, minimized: false }
+          : current;
+      if (tool === "terminal") setTerminalPanel(restore);
+      else setFilesPanel(restore);
+      return;
+    }
+    setWorkspaceBusy(tool);
+    setActionError("");
+    try {
+      const url = await requestWorkspaceGrant(tool);
+      const panel: EmbeddedPanel = {
+        tool,
+        url,
+        minimized: false,
+        expanded: false,
+        size: tool === "terminal" ? Math.round(window.innerHeight * 0.42) : Math.round(window.innerWidth * 0.32),
+        loading: true
+      };
+      if (tool === "terminal") setTerminalPanel(panel);
+      else setFilesPanel(panel);
+    } catch (caught) {
+      setActionError(
+        caught instanceof ApiError
+          ? caught.message
+          : "The integrated workspace could not be opened."
+      );
+    } finally {
+      setWorkspaceBusy("");
+    }
+  }
+
+  function closeEmbedded(tool: "terminal" | "files") {
+    if (tool === "terminal") setTerminalPanel(null);
+    else setFilesPanel(null);
+    void api(
+      `/api/v1/instances/${encodeURIComponent(deploymentId)}/workspace/sessions?tool=${encodeURIComponent(tool)}`,
+      { method: "DELETE" }
+    ).catch(() => undefined);
+  }
+
+  function closeAllEmbedded() {
+    if (terminalPanel) closeEmbedded("terminal");
+    if (filesPanel) closeEmbedded("files");
+  }
+
+  function beginPanelResize(
+    tool: "terminal" | "files",
+    event: React.PointerEvent<HTMLDivElement>
+  ) {
+    event.preventDefault();
+    const startX = event.clientX;
+    const startY = event.clientY;
+    const active = tool === "terminal" ? terminalPanel : filesPanel;
+    const startSize = active?.size ?? (tool === "terminal" ? 360 : 460);
+    const move = (moveEvent: PointerEvent) => {
+      if (tool === "terminal") {
+        const next = Math.round(
+          Math.max(220, Math.min(window.innerHeight * 0.88, startSize + (startY - moveEvent.clientY)))
+        );
+        setTerminalPanel((current) => current ? { ...current, size: next, expanded: false } : current);
+      } else {
+        const next = Math.round(
+          Math.max(320, Math.min(window.innerWidth * 0.5, startSize + (startX - moveEvent.clientX)))
+        );
+        setFilesPanel((current) => current ? { ...current, size: next, expanded: false } : current);
+      }
+    };
+    const stop = () => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", stop);
+    };
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", stop);
+  }
+
+  async function fullscreenPanel(tool: "terminal" | "files") {
+    const target = tool === "terminal" ? terminalDockRef.current : filesDockRef.current;
+    if (!target) return;
+    if (document.fullscreenElement) await document.exitFullscreen().catch(() => undefined);
+    else await target.requestFullscreen().catch(() => undefined);
   }
 
   async function terminate() {
@@ -164,12 +277,9 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
     popup.document.body.textContent = "Authorizing your browser workspace session…";
     setWorkspaceBusy(tool);
     setActionError("");
-    api<{ connect_url: string }>(
-      `/api/v1/instances/${encodeURIComponent(deploymentId)}/workspace/grants`,
-      { method: "POST", body: { tool } }
-    )
+    requestWorkspaceGrant(tool)
       .then((grant) => {
-        popup.location.replace(grant.connect_url);
+        popup.location.replace(grant);
         if (tool === "jupyter") setJupyterOpened(true);
       })
       .catch((caught) => {
@@ -247,7 +357,13 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
       : 0;
 
   return (
-    <main className="page instance-page">
+    <main
+      className={`page instance-page ${terminalPanel ? "terminal-open" : ""} ${filesPanel ? "files-open" : ""}`}
+      style={{
+        "--terminal-dock-height": `${terminalPanel?.expanded ? Math.round(window.innerHeight * 0.86) : terminalPanel?.size ?? 360}px`,
+        "--file-panel-width": `${filesPanel?.expanded ? Math.round(window.innerWidth * 0.5) : filesPanel?.size ?? 460}px`
+      } as React.CSSProperties}
+    >
       <div className="container">
         <div className="instance-breadcrumb">
           <Link to="/dashboard/instances"><ArrowLeft size={15} /> All instances</Link>
@@ -266,7 +382,7 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
                 <Button
                   variant="secondary"
                   disabled={Boolean(busyAction)}
-                  onClick={() => action("stop")}
+                  onClick={() => setStopOpen(true)}
                 >
                   <CircleStop size={16} /> {busyAction === "stop" ? "Stopping…" : "Stop"}
                 </Button>
@@ -322,9 +438,54 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
           </Notice>
         )}
         {stopped && (
-          <Notice tone="warning" title="Resources remain reserved">
+          <Notice
+            tone={instance.storage?.gpu_released ? "success" : "warning"}
+            title={instance.storage?.gpu_released ? "Stopped — Files retained" : "Resources remain reserved"}
+          >
             {instance.stopped_resource_policy}
           </Notice>
+        )}
+        {stopped && instance.storage?.gpu_released && (
+          <Card className="stopped-retained-card">
+            <div className="stopped-retained-copy">
+              <Badge tone="green">GPU RELEASED</Badge>
+              <h2>Stopped — Files retained</h2>
+              <p>
+                Your encrypted workspace stays on its original host. GPU,
+                compute CPU/RAM and compute ports are released, and only the
+                reserved SSD is billed.
+              </p>
+              <dl>
+                <div><dt>Storage reservation</dt><dd>{instance.storage.reserved_gib} GiB</dd></div>
+                <div><dt>Storage-only rate</dt><dd>{formatUsd(instance.storage.storage_only_hourly_usd, 6)}/hour</dd></div>
+                <div><dt>Estimated 30 days</dt><dd>{formatUsd(instance.storage.storage_only_30d_usd, 2)}</dd></div>
+                <div>
+                  <dt>Compatible GPUs now</dt>
+                  <dd>
+                    {instance.restart_availability
+                      ? `${instance.restart_availability.available_compatible_gpu_count} available on the storage host`
+                      : "Revalidated when you start"}
+                  </dd>
+                </div>
+              </dl>
+              {instance.restart_availability && !instance.restart_availability.compatible && (
+                <Notice tone="warning" title="Waiting for compatible GPU capacity">
+                  {instance.restart_availability.message}
+                </Notice>
+              )}
+            </div>
+            <div className="stopped-retained-actions">
+              <Button onClick={() => action("start")} disabled={Boolean(busyAction)}>
+                <Play size={16} /> Start instance
+              </Button>
+              <Button variant="secondary" onClick={() => void openInlineWorkspace("files")}>
+                <FolderOpen size={16} /> Open File Manager
+              </Button>
+              <Button variant="danger" onClick={() => setTerminateOpen(true)}>
+                <Trash2 size={16} /> Terminate
+              </Button>
+            </div>
+          </Card>
         )}
         {status === "FAILED" && (
           <Notice
@@ -363,7 +524,7 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
           <Stat
             label="Estimated cost"
             value={formatUsd(instance.estimated_cost_usd, 4)}
-            detail={`${formatUsd(instance.hourly_estimate_usd, 4)} / hour test rate`}
+            detail={`${formatUsd(instance.current_hourly_estimate_usd ?? (stopped ? instance.pricing.stopped_totals.per_hour_usd : instance.hourly_estimate_usd), 4)} / hour ${stopped ? "storage-only" : "running"} test rate`}
             icon={<Activity size={17} />}
           />
         </div>
@@ -408,48 +569,70 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
                 </button>
               )}
             {instance.workspace.supported_tools.terminal && (
-              <button
-                type="button"
-                className="workspace-action"
-                disabled={
-                  !instance.workspace.tools.terminal ||
-                  Boolean(workspaceBusy)
-                }
-                onClick={() => openWorkspace("terminal")}
-              >
-                <SquareTerminal size={20} />
-                <span>
-                  <strong>
-                    {workspaceBusy === "terminal"
-                      ? "Opening…"
-                      : "Open Terminal"}
-                  </strong>
-                  <small>Interactive shell</small>
-                </span>
-                <ExternalLink size={15} />
-              </button>
+              <div className="workspace-action-stack">
+                <button
+                  type="button"
+                  className="workspace-action"
+                  disabled={
+                    !instance.workspace.tools.terminal ||
+                    Boolean(workspaceBusy)
+                  }
+                  onClick={() => void openInlineWorkspace("terminal")}
+                >
+                  <SquareTerminal size={20} />
+                  <span>
+                    <strong>
+                      {workspaceBusy === "terminal"
+                        ? "Opening…"
+                        : "Open Terminal"}
+                    </strong>
+                    <small>Docked in this instance</small>
+                  </span>
+                  <Maximize2 size={15} />
+                </button>
+                <button
+                  type="button"
+                  className="workspace-action-secondary"
+                  disabled={!instance.workspace.tools.terminal}
+                  onClick={() => openWorkspace("terminal")}
+                >
+                  <ExternalLink size={13} /> Open in a separate window
+                </button>
+              </div>
             )}
             {instance.workspace.supported_tools.files && (
-              <button
-                type="button"
-                className="workspace-action"
-                disabled={
-                  !instance.workspace.tools.files ||
-                  Boolean(workspaceBusy)
-                }
-                onClick={() => openWorkspace("files")}
-              >
-                <FolderOpen size={20} />
-                <span>
-                  <strong>
-                    {workspaceBusy === "files"
-                      ? "Opening…"
-                      : "File Manager"}
-                  </strong>
-                  <small>Encrypted /workspace</small>
-                </span>
-                <ExternalLink size={15} />
-              </button>
+              <div className="workspace-action-stack">
+                <button
+                  type="button"
+                  className="workspace-action"
+                  disabled={
+                    !instance.workspace.tools.files ||
+                    Boolean(workspaceBusy)
+                  }
+                  onClick={() => void openInlineWorkspace("files")}
+                >
+                  <FolderOpen size={20} />
+                  <span>
+                    <strong>
+                      {workspaceBusy === "files"
+                        ? "Opening…"
+                        : stopped
+                          ? "Open File Manager"
+                          : "File Manager"}
+                    </strong>
+                    <small>{stopped ? "Files retained · no GPU required" : "Integrated side panel"}</small>
+                  </span>
+                  <Maximize2 size={15} />
+                </button>
+                <button
+                  type="button"
+                  className="workspace-action-secondary"
+                  disabled={!instance.workspace.tools.files}
+                  onClick={() => openWorkspace("files")}
+                >
+                  <ExternalLink size={13} /> Open in a separate window
+                </button>
+              </div>
             )}
             {instance.workspace.supported_tools.jupyter && (
               <button
@@ -746,7 +929,7 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
                 </div>
                 {!instance.pricing.legacy_snapshot && (
                   <div className="cost-row">
-                    <span>Stopped reservation rate</span>
+                    <span>{instance.pricing.policy.gpu_rental_charged_while_stopped ? "Stopped reservation rate" : "Stopped storage-only rate"}</span>
                     <strong>
                       {formatUsd(instance.pricing.stopped_totals.per_hour_usd, 4)}/hr
                     </strong>
@@ -903,6 +1086,122 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
           </Card>
         )}
       </div>
+      <Modal
+        open={stopOpen}
+        title="Stop instance and keep files?"
+        description="Release the GPU after a confirmed workload shutdown while preserving the encrypted workspace."
+        onClose={() => setStopOpen(false)}
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setStopOpen(false)}>
+              Cancel
+            </Button>
+            <Button
+              disabled={Boolean(busyAction)}
+              onClick={() => {
+                setStopOpen(false);
+                void action("stop");
+              }}
+            >
+              <CircleStop size={16} />
+              {busyAction === "stop" ? "Stopping…" : "Stop and keep files"}
+            </Button>
+          </>
+        }
+      >
+        <div className="stop-confirmation-summary">
+          <div><span>Running cost</span><strong>{formatUsd(instance.pricing.totals.per_hour_usd, 4)}/hour</strong></div>
+          <div><span>Storage retained</span><strong>{instance.resources.storage_gb} GiB</strong></div>
+          <div><span>Stopped cost</span><strong>{formatUsd(instance.pricing.stopped_totals.per_hour_usd, 6)}/hour</strong></div>
+          <div><span>Estimated stopped cost</span><strong>{formatUsd(instance.pricing.stopped_totals.per_30d_usd, 2)} / 30 days</strong></div>
+        </div>
+        <Notice tone="info" title="Your files stay available">
+          You can browse, upload and download files without restarting the GPU.
+          Restarting compute depends on a compatible GPU on the host where your
+          files are stored.
+        </Notice>
+        <Notice tone="warning" title="Running processes will stop">
+          GPU memory, system RAM, running jobs, terminals and unsaved in-memory
+          state are not preserved. Files stored in the documented encrypted
+          workspace remain.
+        </Notice>
+      </Modal>
+
+      {terminalPanel && (
+        <section
+          ref={terminalDockRef}
+          className={`instance-terminal-dock ${terminalPanel.minimized ? "minimized" : ""} ${terminalPanel.expanded ? "expanded" : ""}`}
+          aria-label="Integrated web terminal"
+        >
+          <div
+            className="panel-resize-handle horizontal"
+            role="separator"
+            aria-orientation="horizontal"
+            aria-label="Resize terminal panel"
+            onPointerDown={(event) => beginPanelResize("terminal", event)}
+          />
+          <header className="embedded-panel-header">
+            <div><SquareTerminal size={16} /><strong>Web Terminal</strong><span>Connected inside this instance</span></div>
+            <div>
+              <button type="button" onClick={() => setTerminalPanel((current) => current ? { ...current, minimized: !current.minimized } : current)}>{terminalPanel.minimized ? "Restore" : "Minimize"}</button>
+              <button type="button" onClick={() => setTerminalPanel((current) => current ? { ...current, expanded: !current.expanded, minimized: false } : current)}>{terminalPanel.expanded ? "Dock" : "Expand"}</button>
+              <button type="button" onClick={() => void fullscreenPanel("terminal")} aria-label="Fullscreen terminal"><Maximize2 size={14} /></button>
+              <button type="button" onClick={() => openWorkspace("terminal")}>Open separately</button>
+              <button type="button" aria-label="Close terminal panel" onClick={() => closeEmbedded("terminal")}><X size={15} /></button>
+            </div>
+          </header>
+          <div className="embedded-panel-body">
+            {terminalPanel.loading && <div className="embedded-panel-loading">Authorizing secure terminal session…</div>}
+            <iframe
+              key={terminalPanel.url}
+              name={`coresome-dock-terminal-${deploymentId}`}
+              title="Web Terminal"
+              src={terminalPanel.url}
+              referrerPolicy="no-referrer"
+              allow="clipboard-read; clipboard-write; fullscreen"
+              onLoad={() => setTerminalPanel((current) => current ? { ...current, loading: false } : current)}
+            />
+          </div>
+        </section>
+      )}
+
+      {filesPanel && (
+        <aside
+          ref={filesDockRef}
+          className={`instance-files-panel ${filesPanel.expanded ? "expanded" : ""}`}
+          aria-label="Integrated file manager"
+        >
+          <div
+            className="panel-resize-handle vertical"
+            role="separator"
+            aria-orientation="vertical"
+            aria-label="Resize file manager panel"
+            onPointerDown={(event) => beginPanelResize("files", event)}
+          />
+          <header className="embedded-panel-header">
+            <div><FolderOpen size={16} /><strong>File Manager</strong><span>{stopped ? "Files retained — GPU released" : "Encrypted workspace"}</span></div>
+            <div>
+              <button type="button" onClick={() => setFilesPanel((current) => current ? { ...current, expanded: !current.expanded } : current)}>{filesPanel.expanded ? "Dock" : "Expand"}</button>
+              <button type="button" onClick={() => void fullscreenPanel("files")} aria-label="Fullscreen file manager"><Maximize2 size={14} /></button>
+              <button type="button" onClick={() => openWorkspace("files")}>Open separately</button>
+              <button type="button" aria-label="Close file manager panel" onClick={() => closeEmbedded("files")}><X size={15} /></button>
+            </div>
+          </header>
+          <div className="embedded-panel-body">
+            {filesPanel.loading && <div className="embedded-panel-loading">Authorizing encrypted file access…</div>}
+            <iframe
+              key={filesPanel.url}
+              name={`coresome-dock-files-${deploymentId}`}
+              title="File Manager"
+              src={filesPanel.url}
+              referrerPolicy="no-referrer"
+              allow="clipboard-read; clipboard-write; fullscreen"
+              onLoad={() => setFilesPanel((current) => current ? { ...current, loading: false } : current)}
+            />
+          </div>
+        </aside>
+      )}
+
       <Modal
         open={terminateOpen}
         title="Permanently terminate this instance?"

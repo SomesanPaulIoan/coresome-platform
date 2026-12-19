@@ -1,9 +1,21 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#05070e">
+  <script>
+    (function () {
+      try {
+        var pref = localStorage.getItem("coresome-theme-preference") || "system";
+        if (pref !== "light" && pref !== "dark" && pref !== "system") pref = "system";
+        var theme = pref === "system" ? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light") : pref;
+        document.documentElement.dataset.theme = theme;
+        document.documentElement.style.colorScheme = theme;
+        document.querySelector('meta[name="theme-color"]').content = theme === "light" ? "#f7f9fc" : "#05070e";
+      } catch (_) {}
+    })();
+  </script>
   <title>Coresome App Workspace</title>
   <style>
     :root{color-scheme:dark;--bg:#05070e;--surface:#0d121c;--soft:#131b28;--border:#273247;--text:#f8faff;--muted:#9aa8be;--blue:#4c94ff;--action:#0061fe;--green:#48d597;--amber:#e5b85c;--red:#f07482;--radius:10px}html[data-theme=light]{color-scheme:light;--bg:#f7f9fc;--surface:#fff;--soft:#ecf1f8;--border:#d5deec;--text:#070d16;--muted:#52637a;--blue:#0059e8;--action:#0059e8;--green:#087249;--amber:#855909;--red:#c73749}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.55 Inter,system-ui,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:14px;min-height:64px;padding:0 22px;border-bottom:1px solid var(--border);background:var(--bg)}.wordmark{font-weight:750;letter-spacing:-.03em}.wordmark span{color:var(--blue)}.app-title{display:grid;padding-left:14px;border-left:1px solid var(--border)}.app-title strong{font-size:14px}.app-title small{color:var(--muted);font-size:11px}.spacer{margin-left:auto}.status{display:inline-flex;align-items:center;gap:7px;padding:5px 9px;border:1px solid var(--border);border-radius:999px;color:var(--muted);font-size:11px}.status:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--amber)}.status.ok:before{background:var(--green)}.status.bad:before{background:var(--red)}.icon-btn{padding:7px 10px;border:1px solid var(--border);border-radius:8px;color:var(--text);background:var(--surface)}main{width:min(1400px,calc(100% - 36px));margin:28px auto 60px;display:grid;gap:20px}.hero{display:flex;align-items:flex-end;justify-content:space-between;gap:20px}.hero h1{margin:0 0 5px;font-size:clamp(26px,4vw,42px);letter-spacing:-.045em}.hero p{margin:0;color:var(--muted)}.pill{display:inline-block;padding:3px 7px;border-radius:999px;background:#0061fe1c;color:var(--blue);font-size:10px;font-weight:650}.models{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}.model,.panel{border:1px solid var(--border);border-radius:var(--radius);background:var(--surface)}.model{padding:17px}.model h3{margin:8px 0 4px;font-size:15px}.model p{margin:0 0 12px;color:var(--muted);font-size:12px}.model-meta{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:11px}.progress{height:5px;margin:10px 0;border-radius:999px;background:var(--soft);overflow:hidden}.progress i{display:block;height:100%;width:0;background:var(--blue);transition:width .2s}.model-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px}.workspace{display:grid;grid-template-columns:minmax(300px,.82fr) minmax(0,1.18fr);gap:16px;align-items:start}.panel{padding:18px}.panel h2{margin:0 0 4px;font-size:17px}.panel p{margin:0 0 16px;color:var(--muted);font-size:12px}.form{display:grid;gap:12px}label{display:grid;gap:5px;color:var(--muted);font-size:11px;font-weight:600}input,select,textarea{width:100%;padding:9px 10px;border:1px solid var(--border);border-radius:7px;color:var(--text);background:var(--soft);outline:none}textarea{min-height:100px;resize:vertical}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}button.primary,button.secondary{padding:9px 13px;border-radius:7px;font-weight:600}button.primary{border:1px solid var(--action);color:#fff;background:var(--action)}button.secondary{border:1px solid var(--border);color:var(--text);background:var(--surface)}button:disabled{opacity:.55;cursor:default}.note{color:var(--muted);font-size:11px}.message{display:none;padding:10px 12px;border:1px solid var(--border);border-radius:8px;color:var(--muted);font-size:12px}.message.show{display:block}.message.error{color:var(--red);border-color:#f0748255}.results{min-height:380px;display:grid;place-content:center;gap:12px;text-align:center}.results.has-output{display:block;text-align:left}.result-media{display:grid;gap:12px}.result-media figure{margin:0}.result-media img,.result-media video{display:block;width:100%;max-height:620px;object-fit:contain;border:1px solid var(--border);border-radius:8px;background:#000}.result-media video{background:#000}.download{display:inline-block;margin-top:8px;color:var(--blue);font-size:12px}.output{white-space:pre-wrap;line-height:1.65}.metric{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px;color:var(--muted);font-size:11px}.hidden{display:none!important}@media(max-width:860px){.workspace{grid-template-columns:1fr}.hero{align-items:flex-start;flex-direction:column}header{padding-inline:14px}.app-title small{display:none}}@media(max-width:460px){main{width:min(100% - 24px,1400px)}.row{grid-template-columns:1fr}.hero h1{font-size:28px}.icon-btn span{display:none}}
@@ -62,6 +74,30 @@
     @media(max-width:760px){.file-view-head{align-items:flex-start;flex-direction:column}.file-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.file-preview{height:120px}}
     @media(max-width:480px){.file-grid{grid-template-columns:1fr}.app-tabs{width:100%}}
   </style>
+  <style>
+    .studio-page{width:min(1680px,calc(100% - 28px));margin:18px auto 40px;display:grid;gap:16px}
+    .studio-hero{margin:0 2px}
+    .studio-hero h1{font-size:clamp(24px,3vw,36px)}
+    .studio-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(360px,34%);gap:16px;align-items:start}
+    .studio-main{display:grid;gap:16px;min-width:0}
+    .section-head{display:flex;justify-content:space-between;margin:0 2px 9px}.section-head h2{margin:0;font-size:16px}.section-head p{margin:2px 0 0;color:var(--muted);font-size:11px}
+    .compact-models{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+    #create-view{display:grid;gap:16px}
+    .creation-panel{padding:20px}.creation-head h2{margin:0;font-size:20px}.creation-head p{margin:4px 0 16px;color:var(--muted);font-size:12px}
+    .form{gap:14px}.row{align-items:end}.setting-readout{display:grid;gap:5px;align-content:end}.setting-readout span{color:var(--muted);font-size:11px;font-weight:600}.setting-readout strong{display:flex;align-items:center;min-height:37px;padding:8px 10px;border:1px solid var(--border);border-radius:7px;background:var(--soft);font-size:13px}
+    .advanced-settings{border:1px solid var(--border);border-radius:8px;background:var(--soft);padding:0 12px}.advanced-settings summary{padding:10px 0;color:var(--muted);font-size:12px;font-weight:600;cursor:pointer}.advanced-settings[open]{padding-bottom:12px}.advanced-settings .row{margin-top:10px}
+    .generate-button{min-height:44px;font-size:14px}
+    .asset-panel{position:sticky;top:78px;max-height:calc(100vh - 94px);display:flex;flex-direction:column;min-width:0;overflow:hidden;padding:16px}
+    .asset-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}.asset-head h2{margin:5px 0 2px;font-size:19px;letter-spacing:-.025em}.asset-head p{margin:0;color:var(--muted);font-size:11px}.asset-head .file-actions{display:flex;gap:6px}
+    .asset-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:12px 0 8px;padding:4px;border:1px solid var(--border);border-radius:9px;background:var(--soft)}
+    .asset-tabs button{min-height:32px;border:0;border-radius:6px;color:var(--muted);background:transparent;font-size:11px;font-weight:650;cursor:pointer}.asset-tabs button[aria-selected=true]{color:var(--text);background:var(--surface);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+    .asset-panel .file-view-head{display:none}.asset-panel .file-grid{grid-template-columns:repeat(2,minmax(0,1fr));overflow:auto;padding-right:2px}.asset-panel .file-preview{height:104px}.asset-panel .drop-zone{min-height:92px;padding:12px}.asset-panel .storage-card{padding:10px 12px}.asset-panel .files-toolbar{padding:9px 10px}.asset-panel .file-card-actions{gap:4px}.asset-panel .file-card-actions a,.asset-panel .file-card-actions button{padding:4px 7px}
+    .studio-page .results{min-height:260px}.result-media img,.result-media video{max-height:620px}
+    .generation-progress{display:grid;gap:8px;width:min(520px,100%);margin-top:12px}.generation-progress progress{width:100%;height:7px;accent-color:var(--action)}
+    .result-meta{display:flex;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:11px;margin-top:8px}
+    @media(max-width:1080px){.studio-layout{grid-template-columns:1fr}.asset-panel{position:static;max-height:none;order:2}.asset-panel .file-grid{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}}
+    @media(max-width:600px){.studio-page{width:min(100% - 16px,1680px);margin-top:10px}.row{grid-template-columns:1fr}.asset-panel{padding:12px}.asset-head{flex-direction:column}.asset-head .file-actions{width:100%}.asset-head .file-actions button{flex:1}}
+  </style>
 </head>
 <body>
   <header>
@@ -71,86 +107,99 @@
     <span id="status" class="status" role="status" aria-live="polite">Starting</span>
     <button id="theme-toggle" class="icon-btn" type="button" aria-label="Toggle theme">Theme</button>
   </header>
-  <main>
-    <section class="hero">
+  <main class="studio-page">
+    <section class="hero studio-hero">
       <div><h1 id="headline">Preparing your workspace</h1><p id="subtitle">The application is starting on your allocated GPU.</p></div>
-      <span class="pill">Runs on your Coresome GPU</span>
+      <span class="pill">Coresome GPU workspace</span>
     </section>
-    <nav id="app-tabs" class="app-tabs hidden" aria-label="ComfyUI workspace views">
-      <button type="button" data-view="create" aria-selected="true">Generate</button>
-      <button type="button" data-view="inputs" aria-selected="false">Inputs</button>
-      <button type="button" data-view="outputs" aria-selected="false">Outputs</button>
-    </nav>
-    <section id="models-section">
-      <div class="hero" style="margin-bottom:10px"><div><h2 style="margin:0;font-size:16px">Models</h2><p style="margin:2px 0 0;color:var(--muted);font-size:12px">Download only the models you need. Progress shows actual transferred bytes.</p></div></div>
-      <div id="models" class="models"></div>
-    </section>
-    <section id="create-view" class="workspace">
-      <div class="panel">
-        <h2 id="setup-title">Create</h2>
-        <p id="setup-description">Complete the form and run a real workload on this instance.</p>
-        <div id="message" class="message" role="status"></div>
-        <form id="comfy-form" class="form hidden">
-          <label>Workflow<select id="comfy-workflow"><option value="text_to_image">Generate image</option><option value="image_to_image">Transform an image</option><option value="upscale">Upscale an image</option><option value="text_to_video">Generate a short video</option></select></label>
-          <label>Model<select id="comfy-model"></select></label>
-          <label>Prompt<textarea id="comfy-prompt" maxlength="2000" placeholder="A blue geometric data center in soft daylight"></textarea></label>
-          <label>Negative prompt<input id="comfy-negative" maxlength="2000" placeholder="blurry, distorted, text"></label>
-          <div id="comfy-size-row" class="row"><label>Width<input id="comfy-width" type="number" value="512" min="256" max="1024" step="64"></label><label>Height<input id="comfy-height" type="number" value="512" min="256" max="1024" step="64"></label></div>
-          <div id="comfy-steps-row" class="row"><label>Steps<input id="comfy-steps" type="number" value="20" min="4" max="40"></label><label id="comfy-denoise-wrap">Image strength<input id="comfy-denoise" type="number" value="0.6" min="0.1" max="1" step="0.05"></label></div>
-          <label id="comfy-image-wrap" class="hidden">Source image<input id="comfy-image" type="file" accept="image/png,image/jpeg,image/webp"><span id="source-file-note" class="note">Drop an image here or choose one from your device.</span></label>
-          <label id="comfy-frame-wrap" class="hidden">Video length<select id="comfy-length"><option value="9">9 frames</option><option value="17" selected>17 frames</option><option value="25">25 frames</option></select></label>
-          <button class="primary" id="comfy-run" type="submit">Run workflow</button>
-          <p class="note">Models and outputs stay in your encrypted local workspace. Model downloads are customer-initiated and occur while the instance is billable.</p>
-        </form>
-        <form id="ollama-form" class="form hidden">
-          <label>Installed model<select id="ollama-model"></select></label>
-          <label>Message<textarea id="ollama-prompt" maxlength="4000" placeholder="Explain what CUDA does in one sentence."></textarea></label>
-          <label>Maximum output tokens<input id="ollama-tokens" type="number" value="128" min="1" max="512"></label>
-          <button class="primary" id="ollama-run" type="submit">Generate response</button>
-          <p class="note">Ollama binds to loopback only. From Web Terminal use <code>ollama list</code> and <code>ollama run</code>.</p>
-        </form>
+    <div class="studio-layout">
+      <div class="studio-main">
+        <section id="models-section">
+          <div class="section-head"><div><h2>Models</h2><p>Pre-downloaded models are read-only and do not consume your SSD quota. Customer downloads show verified bytes.</p></div></div>
+          <div id="models" class="models compact-models"></div>
+        </section>
+        <section id="create-view">
+          <div class="panel creation-panel">
+            <div class="creation-head"><div><h2 id="setup-title">Create</h2><p id="setup-description">Complete the form and run a real workload on this instance.</p></div></div>
+            <div id="message" class="message" role="status"></div>
+            <form id="comfy-form" class="form hidden">
+              <div class="row">
+                <label>Workflow<select id="comfy-workflow"><option value="text_to_image">Text to image</option><option value="image_to_image">Image to image</option><option value="upscale">Upscale</option><option value="text_to_video">Text to video</option></select></label>
+                <label>Model<select id="comfy-model"></select></label>
+              </div>
+              <label>Prompt<textarea id="comfy-prompt" maxlength="2000" placeholder="Describe the image or video you want to create"></textarea></label>
+              <label>Negative prompt<input id="comfy-negative" maxlength="2000" placeholder="blurry, distorted, watermark, text"></label>
+              <div class="row">
+                <label id="comfy-aspect-wrap">Aspect ratio<select id="comfy-aspect"><option value="1:1">Square · 1:1</option><option value="4:3">Landscape · 4:3</option><option value="16:9">Wide · 16:9</option><option value="3:4">Portrait · 3:4</option></select></label>
+                <div id="comfy-resolution-meta" class="setting-readout"><span>Resolution</span><strong id="comfy-resolution-label">512 × 512</strong></div>
+              </div>
+              <label id="comfy-image-wrap" class="hidden">Source image<input id="comfy-image" type="file" accept="image/png,image/jpeg,image/webp"><span id="source-file-note" class="note">Drop an image here or choose one from your device.</span></label>
+              <label id="comfy-frame-wrap" class="hidden">Video length<select id="comfy-length"><option value="9">9 frames</option><option value="17" selected>17 frames</option><option value="25">25 frames</option></select></label>
+              <details class="advanced-settings">
+                <summary>Advanced settings</summary>
+                <div id="comfy-size-row" class="row"><label>Width<input id="comfy-width" type="number" value="512" min="256" max="1024" step="64"></label><label>Height<input id="comfy-height" type="number" value="512" min="256" max="1024" step="64"></label></div>
+                <div id="comfy-steps-row" class="row"><label>Steps<input id="comfy-steps" type="number" value="20" min="4" max="40"></label><label id="comfy-denoise-wrap">Image strength<input id="comfy-denoise" type="number" value="0.6" min="0.1" max="1" step="0.05"></label></div>
+              </details>
+              <button class="primary generate-button" id="comfy-run" type="submit">Generate</button>
+              <p class="note">Generated assets appear automatically under Outputs. Files remain in the same encrypted workspace shown in File Manager.</p>
+            </form>
+            <form id="ollama-form" class="form hidden">
+              <label>Installed model<select id="ollama-model"></select></label>
+              <label>Message<textarea id="ollama-prompt" maxlength="4000" placeholder="Ask a question or describe the response you need"></textarea></label>
+              <label>Maximum output tokens<input id="ollama-tokens" type="number" value="128" min="1" max="512"></label>
+              <button class="primary generate-button" id="ollama-run" type="submit">Generate response</button>
+              <p class="note">Ollama binds to loopback only. From Web Terminal use <code>ollama list</code> and <code>ollama run</code>.</p>
+            </form>
+          </div>
+          <div id="result-panel" class="panel results" aria-live="polite">
+            <div><strong>Nothing generated yet</strong><p class="note">Choose a compatible model, tune your prompt, and generate.</p></div>
+          </div>
+        </section>
       </div>
-      <div id="result-panel" class="panel results" aria-live="polite">
-        <div><strong>Nothing generated yet</strong><p class="note">Download a compatible model, then run your first workflow.</p></div>
-      </div>
-    </section>
-    <section id="files-view" class="file-view hidden" aria-labelledby="files-title">
-      <div class="file-view-head">
-        <div>
-          <span class="pill">Coresome files</span>
-          <h2 id="files-title">Inputs</h2>
-          <p id="files-description">Drag and drop files or use the standard file picker. Uploads use encrypted local storage.</p>
+
+      <aside id="files-view" class="panel asset-panel file-view hidden" aria-labelledby="files-title">
+        <div class="asset-head">
+          <div>
+            <span class="pill">Workspace assets</span>
+            <h2 id="files-title">Outputs</h2>
+            <p id="files-description">Generated files appear here automatically.</p>
+          </div>
+          <div class="file-actions">
+            <button id="files-upload-button" class="secondary" type="button">Upload</button>
+            <button id="files-refresh" class="secondary" type="button">Refresh</button>
+          </div>
         </div>
-        <div class="file-actions">
-          <button id="files-upload-button" class="primary" type="button">Choose files</button>
-          <button id="files-refresh" class="secondary" type="button">Refresh</button>
+        <nav id="app-tabs" class="asset-tabs" aria-label="Workspace asset views">
+          <button type="button" role="tab" data-view="inputs" aria-selected="false">Inputs</button>
+          <button type="button" role="tab" data-view="outputs" aria-selected="true">Outputs</button>
+          <button type="button" role="tab" data-view="all" aria-selected="false">All files</button>
+        </nav>
+        <div id="files-message" class="message files-message" role="status" aria-live="polite"></div>
+        <input id="files-picker" class="hidden" type="file" multiple>
+        <div id="files-drop-zone" class="drop-zone hidden" role="button" tabindex="0" aria-label="Upload files to Inputs">
+          <strong>Drop files to upload</strong>
+          <span>Drag from your desktop or choose files · resumable chunks</span>
+          <button id="drop-choose" class="secondary" type="button">Select files</button>
         </div>
-      </div>
-      <div id="files-message" class="message files-message" role="status" aria-live="polite"></div>
-      <input id="files-picker" class="hidden" type="file" multiple>
-      <div id="files-drop-zone" class="drop-zone" role="button" tabindex="0" aria-label="Upload files to Inputs">
-        <strong>Drop files here to upload</strong>
-        <span>PNG, JPEG, WebP or other project files · multiple files supported</span>
-        <button id="drop-choose" class="secondary" type="button">Select files</button>
-      </div>
-      <div class="storage-card">
-        <div class="storage-row"><strong id="files-capacity-title">Workspace storage</strong><span id="files-capacity-text">Reading quota…</span></div>
-        <div class="storage-meter" aria-hidden="true"><i id="files-capacity-bar"></i></div>
-      </div>
-      <div id="files-toolbar" class="files-toolbar">
-        <label><input id="files-select-all" type="checkbox"> Select all</label>
-        <div class="toolbar-group">
-          <span id="files-selected-count" class="note">0 selected</span>
-          <button id="files-use" class="secondary" type="button" disabled>Use in workflow</button>
-          <button id="files-delete" class="secondary" type="button" disabled>Delete</button>
-          <button id="files-zip" class="primary" type="button" disabled>Download ZIP</button>
+        <div class="storage-card">
+          <div class="storage-row"><strong id="files-capacity-title">Workspace storage</strong><span id="files-capacity-text">Reading quota…</span></div>
+          <div class="storage-meter" aria-hidden="true"><i id="files-capacity-bar"></i></div>
         </div>
-      </div>
-      <div id="transfer-panel" class="transfer-panel hidden" aria-label="Uploads"></div>
-      <div id="files-grid" class="file-grid"></div>
-      <div id="files-empty" class="empty-files hidden"><strong>No files yet</strong><span id="files-empty-copy">Upload a source image or generate an image or video to see it here.</span></div>
-      <p class="note">Inputs live in <code>/workspace/ComfyUI/input</code>; generated results live in <code>/workspace/ComfyUI/output</code> and are also visible through the instance's File Manager. Large transfers are sent in bounded resumable chunks.</p>
-    </section>
+        <div id="files-toolbar" class="files-toolbar">
+          <label><input id="files-select-all" type="checkbox"> Select all</label>
+          <div class="toolbar-group">
+            <span id="files-selected-count" class="note">0 selected</span>
+            <button id="files-use" class="secondary" type="button" disabled>Use as input</button>
+            <button id="files-delete" class="secondary" type="button" disabled>Delete</button>
+            <button id="files-zip" class="primary" type="button" disabled>Download ZIP</button>
+          </div>
+        </div>
+        <div id="transfer-panel" class="transfer-panel hidden" aria-label="Uploads"></div>
+        <div id="files-grid" class="file-grid"></div>
+        <div id="files-empty" class="empty-files hidden"><strong>No files yet</strong><span id="files-empty-copy">Generate an image or video and it will appear here automatically.</span></div>
+        <p class="note">All assets use <code>/workspace/ComfyUI</code>, the same encrypted workspace as File Manager. Shared base models never enter this quota.</p>
+      </aside>
+    </div>
   </main>
   <script src="./application.js" defer></script>
 </body>

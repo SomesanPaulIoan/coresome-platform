@@ -171,7 +171,10 @@ class ApplicationServerTests(unittest.TestCase):
         with mock.patch.dict(
             "os.environ", {"CORESOME_COMFY_PROFILE": "image"}, clear=False
         ):
-            self.assertEqual(application_server._comfy_model_ids(), ["sd15"])
+            self.assertEqual(
+                application_server._comfy_model_ids(),
+                ["sd15", "sdxl-base-1.0"],
+            )
 
     def test_profile_metadata_exposes_only_qualified_workflows(self) -> None:
         with mock.patch.dict(
@@ -209,6 +212,44 @@ class ApplicationServerTests(unittest.TestCase):
             )
         self.assertEqual(model_id, "sd15")
         self.assertEqual(graph["11"]["class_type"], "ImageScaleBy")
+
+    def test_sdxl_uses_pre_downloaded_shared_weights_without_copying(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            cache_root = Path(temporary) / "models"
+            revision = cache_root / "sdxl-base-1.0"
+            revision.mkdir(parents=True)
+            shared = revision / "sd_xl_base_1.0.safetensors"
+            shared.write_bytes(b"pinned shared checkpoint placeholder")
+            with mock.patch.object(
+                application_server, "MODEL_CACHE_ROOT", cache_root
+            ):
+                state = application_server._comfy_model_state("sdxl-base-1.0")
+                self.assertEqual(state["state"], "ready")
+                self.assertEqual(state["readiness"], "pre_downloaded")
+                model_id, graph = application_server._comfy_workflow(
+                    {
+                        "model_id": "sdxl-base-1.0",
+                        "workflow": "text_to_image",
+                        "prompt": "alpine lake at sunrise",
+                        "width": 1024,
+                        "height": 1024,
+                        "steps": 20,
+                    }
+                )
+            self.assertEqual(model_id, "sdxl-base-1.0")
+            self.assertEqual(
+                graph["4"]["inputs"]["ckpt_name"],
+                "sd_xl_base_1.0.safetensors",
+            )
+            visible = (
+                self.root
+                / "models"
+                / "checkpoints"
+                / "sd_xl_base_1.0.safetensors"
+            )
+            self.assertTrue(visible.is_symlink())
+            self.assertEqual(visible.resolve(), shared.resolve())
+            self.assertFalse(visible.is_file() and not visible.is_symlink())
 
     def test_ollama_guided_catalog_only_exposes_approved_models(self) -> None:
         with mock.patch.object(
