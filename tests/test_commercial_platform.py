@@ -556,6 +556,48 @@ class CommercialPlatformTests(unittest.TestCase):
             )
         )
 
+    def test_partial_occupancy_can_quote_the_last_adaptive_ubuntu_gpu(self) -> None:
+        # Four of the five host GPUs are already rented with their generous
+        # standard package. The fifth remains safely allocatable at the
+        # documented 2 vCPU / 8 GiB minimum package and must not be hidden by
+        # the legacy one-GPU qualification minimum.
+        self.f.infra.overview_data["gpus"][4]["commercial_qualified"] = True
+        for index in range(4):
+            self.f.infra.overview_data["gpus"][index]["state"] = "RENTED"
+            self.f.infra.overview_data["gpus"][index]["instance_id"] = "bulk"
+        self.f.infra.overview_data["instances"] = [
+            {
+                "id": "bulk",
+                "host_id": "rig2",
+                "status": "READY",
+                "vcpus": 32,
+                "memory_mb": 96 * 1024,
+                "disk_gb": 80,
+                "storage_bytes": 80 * 1024**3,
+                "gpus": [],
+            }
+        ]
+        host = self.f.infra.overview_data["hosts"][0]
+        host["usable_vcpus"] = 42
+        host["usable_memory_mb"] = 113_129
+        host["storage"]["remaining_uncommitted_bytes"] = 1500 * 1024**3
+        offer = self.f.service.public_offers()["offers"][0]
+        limits = self.f.service.configuration_constraints(
+            offer["id"], "ubuntu-cuda", 1
+        )["limits"]
+        self.assertEqual(limits["available_standard_slots"], 1)
+        self.assertEqual(limits["recommended_vcpus_per_gpu"], 8)
+        self.assertEqual(limits["recommended_memory_gib_per_gpu"], 12)
+        quote = self.f.service.pricing_quote(
+            offer["id"],
+            "ubuntu-cuda",
+            gpu_count=1,
+            storage_gb=20,
+        )
+        self.assertEqual(quote["configuration"]["vcpus"], 8)
+        self.assertEqual(quote["configuration"]["memory_mb"], 12 * 1024)
+        self.assertTrue(quote["configuration"]["adaptive_package"])
+
     def test_timestamps_are_serialized_and_legacy_formats_are_normalized(self) -> None:
         service = self.f.service
         expected = "2023-11-14T22:13:20Z"
