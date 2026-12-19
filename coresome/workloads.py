@@ -43,33 +43,15 @@ class WorkloadError(RuntimeError):
 ENTRYPOINT = """#!/bin/sh
 set -eu
 mkdir -p /run/sshd
-mkdir -p \\
-  /workspace/.cache/pip \\
-  /workspace/.cache/huggingface \\
-  /workspace/.cache/torch \\
-  /workspace/.cache/torch_extensions \\
-  /workspace/.cache/triton \\
-  /workspace/.cache/torchinductor \\
-  /workspace/.cache/cuda \\
-  /workspace/.cache/vllm \\
-  /workspace/.cache/flashinfer \\
-  /workspace/.config/jupyter \\
-  /workspace/.config/matplotlib \\
-  /workspace/.local/share/jupyter \\
-  /workspace/.runtime/jupyter \\
-  /workspace/.tmp \\
-  /workspace/projects \\
-  /workspace/notebooks
-  /workspace/ComfyUI/models/checkpoints \
-  /workspace/ComfyUI/models/diffusion_models \
-  /workspace/ComfyUI/models/text_encoders \
-  /workspace/ComfyUI/models/vae \
-  /workspace/ComfyUI/input \
-  /workspace/ComfyUI/output \
-  /workspace/ComfyUI/temp \
-  /workspace/ComfyUI/user \
-  /workspace/ollama/models \
-  /workspace/ollama/home
+mkdir -p /workspace/.cache/pip /workspace/.cache/huggingface /workspace/.cache/torch
+mkdir -p /workspace/.cache/torch_extensions /workspace/.cache/triton /workspace/.cache/torchinductor
+mkdir -p /workspace/.cache/cuda /workspace/.cache/vllm /workspace/.cache/flashinfer
+mkdir -p /workspace/.config/jupyter /workspace/.config/matplotlib /workspace/.local/share/jupyter
+mkdir -p /workspace/.runtime/jupyter /workspace/.tmp /workspace/projects /workspace/notebooks
+mkdir -p /workspace/ComfyUI/models/checkpoints /workspace/ComfyUI/models/diffusion_models
+mkdir -p /workspace/ComfyUI/models/text_encoders /workspace/ComfyUI/models/vae
+mkdir -p /workspace/ComfyUI/input /workspace/ComfyUI/output /workspace/ComfyUI/temp /workspace/ComfyUI/user
+mkdir -p /workspace/ollama/models /workspace/ollama/home
 chmod 0755 /run/sshd
 exec /usr/bin/python3 -I /run/coresome/runtime_supervisor.py
 """

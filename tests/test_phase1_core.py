@@ -2050,6 +2050,21 @@ class WorkspaceAccessControlTests(unittest.TestCase):
                 public_key="ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQ test",
             )
 
+    def test_application_access_is_accepted_by_broker_constraint(self) -> None:
+        instance_id = self._ready_instance()
+        created = self.fixture.core.request_workspace_access(
+            instance_id,
+            tool="application",
+            public_key=SSH_KEY,
+            ttl_s=300,
+        )
+        self.assertEqual(created["state"], "REQUESTED")
+        command = self.fixture.core.claim_command("rig-a")
+        self.assertIsNotNone(command)
+        assert command is not None
+        self.assertEqual(command["kind"], "install_access_key")
+        self.assertEqual(command["payload"]["tool"], "application")
+
 
 class WorkspaceRuntimeKeyTests(unittest.TestCase):
     def test_agent_installs_source_and_tool_scoped_ephemeral_keys(self) -> None:

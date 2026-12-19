@@ -1,13 +1,14 @@
 from __future__ import annotations
 
 import tempfile
+import subprocess
 import unittest
 from pathlib import Path
 from unittest import mock
 
 from coresome import application_bridge, application_server
 from coresome import runtime_supervisor
-from coresome.workloads import InstancesManager
+from coresome.workloads import ENTRYPOINT, InstancesManager
 
 
 class ApplicationServerTests(unittest.TestCase):
@@ -237,6 +238,15 @@ class ApplicationServerTests(unittest.TestCase):
 
 
 class ApplicationBridgeSecurityTests(unittest.TestCase):
+    def test_entrypoint_is_valid_shell_and_creates_application_directories(self) -> None:
+        result = subprocess.run(
+            ["/bin/sh", "-n"], input=ENTRYPOINT, text=True, capture_output=True
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("/workspace/ComfyUI/output", ENTRYPOINT)
+        self.assertIn("/workspace/ollama/models", ENTRYPOINT)
+        self.assertIn("/workspace/ollama/home", ENTRYPOINT)
+
     def test_bridge_strips_privileged_cookies_and_forces_loopback_origin(self) -> None:
         raw = (
             b"GET /api/meta HTTP/1.1\r\n"
