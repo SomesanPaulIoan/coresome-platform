@@ -17,6 +17,7 @@ from commercial.pricing import (
     snapshot_from_pricing_row,
 )
 from commercial.service import CommercialService
+from coresome.agent import Agent
 from coresome.model_cache import HostModelCache, ModelCacheError, validate_manifest
 from tests.test_commercial_platform import (
     MODEL,
@@ -27,6 +28,7 @@ from tests.test_phase1_core import CoreFixture, SSH_KEY
 from coresome.common import utc_now
 from coresome.core import CoreError
 from coresome.scheduler import NoCapacityError
+from coresome.workloads import WorkloadError
 
 
 def _capture_exception(callback, failures: list[BaseException]) -> None:
@@ -684,6 +686,67 @@ class HostModelCacheTests(unittest.TestCase):
             self.assertEqual(failures, [])
             self.assertLess(elapsed, 0.5)
             self.assertEqual(report["entries"][0]["state"], "missing")
+
+
+class AgentModelCacheAsyncTests(unittest.TestCase):
+    def test_explicit_sync_runs_off_command_loop_and_rejects_overlap(self) -> None:
+        started = threading.Event()
+        release = threading.Event()
+        calls: list[list[str]] = []
+
+        def ensure(cache_ids: list[str]) -> list[dict]:
+            calls.append(list(cache_ids))
+            started.set()
+            release.wait(timeout=5)
+            return []
+
+        class Workloads:
+            def __init__(self) -> None:
+                self.active = False
+
+            def has_active_workloads(self) -> bool:
+                return self.active
+
+            def active_model_cache_ids(self) -> set[str]:
+                return set()
+
+        agent = object.__new__(Agent)
+        agent.workloads = Workloads()
+        agent.model_cache = mock.Mock()
+        agent.model_cache.ensure.side_effect = ensure
+        agent.model_cache.verify.return_value = {"entries": []}
+        agent.model_cache_sync_lock = threading.Lock()
+        agent.model_cache_sync_thread = None
+        agent.stop_event = threading.Event()
+
+        result = agent._execute(
+            {
+                "kind": "model_cache_sync",
+                "payload": {"cache_ids": ["sdxl-base-1.0"]},
+            }
+        )
+        self.assertEqual(result["state"], "started")
+        self.assertTrue(started.wait(timeout=2))
+        self.assertEqual(calls, [["sdxl-base-1.0"]])
+        with self.assertRaisesRegex(WorkloadError, "already running"):
+            agent._execute(
+                {
+                    "kind": "model_cache_sync",
+                    "payload": {"cache_ids": ["qwen2.5-7b-instruct"]},
+                }
+            )
+        release.set()
+        agent.model_cache_sync_thread.join(timeout=2)
+        self.assertFalse(agent.model_cache_sync_thread.is_alive())
+
+        agent.workloads.active = True
+        with self.assertRaisesRegex(WorkloadError, "customer compute"):
+            agent._execute(
+                {
+                    "kind": "model_cache_sync",
+                    "payload": {"cache_ids": ["sdxl-base-1.0"]},
+                }
+            )
 
 
 class CommercialModelAndThemeTests(unittest.TestCase):

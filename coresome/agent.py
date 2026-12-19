@@ -63,6 +63,8 @@ class Agent:
             )
         )
         self.config_lock = threading.Lock()
+        self.model_cache_sync_lock = threading.Lock()
+        self.model_cache_sync_thread: threading.Thread | None = None
 
     def request(
         self,
@@ -310,9 +312,43 @@ class Agent:
             cache_ids = [
                 str(item) for item in payload.get("cache_ids") or []
             ]
-            mounts = self.model_cache.ensure(cache_ids)
+            if self.workloads.has_active_workloads():
+                raise WorkloadError(
+                    "model cache sync deferred while customer compute is active"
+                )
+            if not self.model_cache_sync_lock.acquire(blocking=False):
+                raise WorkloadError("a model cache sync is already running")
+
+            def run_sync() -> None:
+                try:
+                    mounts = self.model_cache.ensure(cache_ids)
+                    LOG.info(
+                        "model cache sync completed: %s",
+                        json.dumps(
+                            {
+                                "cache_ids": cache_ids,
+                                "mounted": [item.get("cache_id") for item in mounts],
+                            },
+                            sort_keys=True,
+                        ),
+                    )
+                except Exception as error:
+                    LOG.warning(
+                        "model cache sync failed: %s",
+                        redact(str(error), 500),
+                    )
+                finally:
+                    self.model_cache_sync_lock.release()
+
+            self.model_cache_sync_thread = threading.Thread(
+                target=run_sync,
+                name="coresome-model-cache-sync",
+                daemon=True,
+            )
+            self.model_cache_sync_thread.start()
             return {
-                "models": mounts,
+                "state": "started",
+                "cache_ids": cache_ids,
                 "report": self.model_cache.verify(full=False),
             }
         if kind == "model_cache_verify":
@@ -341,20 +377,26 @@ class Agent:
                 # Pre-download one approved artifact set only while no customer
                 # compute container is active. The downloader is rate-limited
                 # and checks both its own budget and physical free headroom.
-                if not self.workloads.has_active_workloads():
-                    report = self.model_cache.verify(full=False)
-                    ready = {
-                        entry["cache_id"]
-                        for entry in report.get("entries", [])
-                        if entry.get("state") == "ready"
-                    }
-                    missing = [
-                        entry["cache_id"]
-                        for entry in report.get("entries", [])
-                        if entry["cache_id"] not in ready
-                    ]
-                    if missing:
-                        self.model_cache.ensure([missing[0]])
+                if (
+                    not self.workloads.has_active_workloads()
+                    and self.model_cache_sync_lock.acquire(blocking=False)
+                ):
+                    try:
+                        report = self.model_cache.verify(full=False)
+                        ready = {
+                            entry["cache_id"]
+                            for entry in report.get("entries", [])
+                            if entry.get("state") == "ready"
+                        }
+                        missing = [
+                            entry["cache_id"]
+                            for entry in report.get("entries", [])
+                            if entry["cache_id"] not in ready
+                        ]
+                        if missing:
+                            self.model_cache.ensure([missing[0]])
+                    finally:
+                        self.model_cache_sync_lock.release()
             except (ModelCacheError, OSError) as error:
                 LOG.warning(
                     "scheduled model cache sync deferred: %s",

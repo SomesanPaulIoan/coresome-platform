@@ -63,6 +63,12 @@ approved manifest's public `model_id` and immutable revision.
    reports and by full SHA-256 checks during operator verification. Failed
    publication never replaces a prior verified copy.
 
+Explicit sync commands start one background worker and return immediately, so
+the agent command loop can continue acknowledging heartbeats and customer
+lifecycle commands during a long download. A second sync is rejected while
+one is active, automatic sync is skipped when customer compute is active, and
+only one cache entry is downloaded at a time per host.
+
 Containers receive only an exact per-revision read-only bind mount at
 `/opt/coresome/models/<cache-id>`. The runtime security verifier rejects any
 unexpected source, destination, writable flag or capability. Shared weights
