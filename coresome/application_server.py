@@ -1532,9 +1532,7 @@ class Handler(BaseHTTPRequestHandler):
                 upstream_body = _ollama_chat_payload(
                     model,
                     prompt,
-                    max_tokens=max(
-                        1, min(512, int(body.get("max_tokens") or 128))
-                    ),
+                    max_tokens=max(1, int(body.get("max_tokens") or 128)),
                     context_length=context_length,
                     allow_thinking=bool(body.get("allow_thinking", False)),
                 )
