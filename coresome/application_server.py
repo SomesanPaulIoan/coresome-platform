@@ -1,0 +1,908 @@
+"""Loopback application bridge for qualified Coresome browser applications.
+
+The authenticated gateway is the only browser-facing component. This helper
+runs inside the customer container and exposes a small, allowlisted API for
+ComfyUI or Ollama. It never accepts arbitrary upstream URLs, model URLs, host
+paths, or shell commands.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import mimetypes
+import os
+import re
+import secrets
+import shutil
+import threading
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+import uuid
+from http import HTTPStatus
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from typing import Any
+
+
+WORKSPACE = Path("/workspace")
+COMFY_BASE = WORKSPACE / "ComfyUI"
+APP_PORT = 8899
+MAX_JSON = 256 * 1024
+MAX_UPLOAD = 32 * 1024 * 1024
+FILE_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._ -]{0,180}$")
+
+COMFY_MODELS: dict[str, dict[str, Any]] = {
+    "sd15": {
+        "name": "Stable Diffusion 1.5",
+        "description": "512 px image generation and image-to-image workflows.",
+        "license": "CreativeML OpenRAIL-M",
+        "profile": "image",
+        "required_vram_gb": 8,
+        "workflows": ["text_to_image", "image_to_image", "upscale"],
+        "files": [
+            {
+                "repository": "stable-diffusion-v1-5/stable-diffusion-v1-5",
+                "revision": "451f4fe16113bff5a5d2269ed5ad43b0592e9a14",
+                "remote": "v1-5-pruned-emaonly.safetensors",
+                "destination": "models/checkpoints/sd15.safetensors",
+                "sha256": "6ce0161689b3853acaa03779ec93eafe75a02f4ced659bee03f50797806fa2fa",
+                "size": 4_265_146_304,
+            }
+        ],
+    },
+    "wan21-t2v-1.3b": {
+        "name": "Wan 2.1 T2V 1.3B",
+        "description": "Short text-to-video clips with the ComfyUI native Wan workflow.",
+        "license": "Apache-2.0",
+        "profile": "video",
+        "required_vram_gb": 8,
+        "workflows": ["text_to_video"],
+        "files": [
+            {
+                "repository": "Comfy-Org/Wan_2.1_ComfyUI_repackaged",
+                "revision": "d6258323e18f14c60d37899da97ca555f3118259",
+                "remote": "split_files/diffusion_models/wan2.1_t2v_1.3B_fp16.safetensors",
+                "destination": "models/diffusion_models/wan2.1_t2v_1.3B_fp16.safetensors",
+                "sha256": "be531024cd9018cb5b48c40cfbb6a6191645b1c792eb8bf4f8c1c6e10f924dc5",
+                "size": 2_838_303_560,
+            },
+            {
+                "repository": "Comfy-Org/Wan_2.1_ComfyUI_repackaged",
+                "revision": "d6258323e18f14c60d37899da97ca555f3118259",
+                "remote": "split_files/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+                "destination": "models/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+                "sha256": "c3355d30191f1f066b26d93fba017ae9809dce6c627dda5f6a66eaa651204f68",
+                "size": 6_735_906_897,
+            },
+            {
+                "repository": "Comfy-Org/Wan_2.1_ComfyUI_repackaged",
+                "revision": "d6258323e18f14c60d37899da97ca555f3118259",
+                "remote": "split_files/vae/wan_2.1_vae.safetensors",
+                "destination": "models/vae/wan_2.1_vae.safetensors",
+                "sha256": "2fc39d31359a4b0a64f55876d8ff7fa8d780956ae2cb13463b0223e15148976b",
+                "size": 253_815_318,
+            },
+        ],
+    },
+}
+
+OLLAMA_MODELS: dict[str, dict[str, Any]] = {
+    "qwen2.5:0.5b": {
+        "name": "Qwen 2.5 0.5B",
+        "description": "Small Apache-2.0 instruct model for fast local responses.",
+        "license": "Apache-2.0",
+        "required_vram_gb": 2,
+    }
+}
+
+STATE_LOCK = threading.Lock()
+MODEL_STATES: dict[str, dict[str, Any]] = {}
+JOBS: dict[str, dict[str, Any]] = {}
+
+
+def _kind() -> str:
+    return os.environ.get("CORESOME_APPLICATION_KIND", "")
+
+
+def _comfy_profile() -> str:
+    value = os.environ.get("CORESOME_COMFY_PROFILE", "")
+    return value if value in {"image", "video"} else ""
+
+
+def _comfy_model_ids() -> list[str]:
+    profile = _comfy_profile()
+    return [
+        model_id
+        for model_id, manifest in COMFY_MODELS.items()
+        if not profile or manifest["profile"] == profile
+    ]
+
+
+def _comfy_model_allowed(model_id: str) -> bool:
+    return model_id in _comfy_model_ids()
+
+
+def _upstream_port() -> int:
+    raw = os.environ.get("CORESOME_UPSTREAM_PORT", "")
+    return int(raw) if raw.isdigit() else (8188 if _kind() == "comfyui" else 11434)
+
+
+def _upstream_url(path: str) -> str:
+    return f"http://127.0.0.1:{_upstream_port()}{path}"
+
+
+def _upstream_json(
+    path: str,
+    *,
+    method: str = "GET",
+    payload: dict[str, Any] | None = None,
+    timeout: float = 15,
+) -> tuple[int, Any]:
+    data = None if payload is None else json.dumps(payload).encode("utf-8")
+    headers = {"Accept": "application/json"}
+    if data is not None:
+        headers["Content-Type"] = "application/json"
+    request = urllib.request.Request(
+        _upstream_url(path), data=data, headers=headers, method=method
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=timeout) as response:
+            raw = response.read()
+            return response.status, json.loads(raw) if raw else {}
+    except urllib.error.HTTPError as error:
+        raw = error.read()
+        try:
+            value = json.loads(raw) if raw else {}
+        except json.JSONDecodeError:
+            value = {}
+        return error.code, value
+
+
+def _healthy() -> bool:
+    path = "/system_stats" if _kind() == "comfyui" else "/api/version"
+    try:
+        status, _ = _upstream_json(path, timeout=3)
+        return status == 200
+    except Exception:
+        return False
+
+
+def _sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        while True:
+            chunk = stream.read(1024 * 1024)
+            if not chunk:
+                break
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _comfy_model_state(model_id: str) -> dict[str, Any]:
+    manifest = COMFY_MODELS[model_id]
+    total = sum(int(item["size"]) for item in manifest["files"])
+    with STATE_LOCK:
+        state = dict(MODEL_STATES.get(model_id) or {})
+    if state.get("state") in {"downloading", "verifying"}:
+        return state
+    complete = True
+    partial = 0
+    for item in manifest["files"]:
+        final = COMFY_BASE / item["destination"]
+        part = final.with_suffix(final.suffix + ".part")
+        if final.is_file() and final.stat().st_size == int(item["size"]):
+            continue
+        complete = False
+        if part.is_file():
+            partial += min(part.stat().st_size, int(item["size"]))
+    if complete:
+        return {
+            "state": "ready",
+            "bytes_downloaded": total,
+            "total_bytes": total,
+        }
+    if state.get("state") == "failed":
+        return state
+    return {
+        "state": "not_downloaded",
+        "bytes_downloaded": partial,
+        "total_bytes": total,
+    }
+
+
+def _download_file(item: dict[str, Any], model_id: str, completed_before: int, total: int) -> None:
+    final = COMFY_BASE / item["destination"]
+    final.parent.mkdir(parents=True, exist_ok=True)
+    part = final.with_suffix(final.suffix + ".part")
+    expected = int(item["size"])
+    existing = part.stat().st_size if part.is_file() else 0
+    if existing > expected:
+        part.unlink(missing_ok=True)
+        existing = 0
+    url = "https://huggingface.co/{}/resolve/{}/{}?download=true".format(
+        item["repository"],
+        item["revision"],
+        urllib.parse.quote(item["remote"], safe="/"),
+    )
+    headers = {"User-Agent": "CoresomeApp/1.0"}
+    if existing:
+        headers["Range"] = f"bytes={existing}-"
+    request = urllib.request.Request(url, headers=headers)
+    try:
+        response = urllib.request.urlopen(request, timeout=60)
+    except urllib.error.HTTPError as error:
+        if error.code == 416 and existing == expected:
+            response = None
+        else:
+            raise RuntimeError(f"model download failed with HTTP {error.code}") from error
+    if response is not None:
+        with response:
+            # Resume only when the server confirms the exact requested offset.
+            # A CDN may ignore Range and return the whole object with HTTP 200;
+            # in that case restart the partial file rather than appending it.
+            mode = "wb"
+            if existing and response.status == 206:
+                content_range = str(response.headers.get("Content-Range") or "")
+                expected_range = f"bytes {existing}-"
+                if not content_range.startswith(expected_range):
+                    raise RuntimeError("model server returned an unexpected resume range")
+                mode = "ab"
+            if mode == "wb":
+                existing = 0
+            with part.open(mode) as stream:
+                last_update = 0.0
+                while True:
+                    chunk = response.read(1024 * 1024)
+                    if not chunk:
+                        break
+                    stream.write(chunk)
+                    existing += len(chunk)
+                    if existing > expected:
+                        raise RuntimeError("model file exceeded its expected size")
+                    now = time.monotonic()
+                    if now - last_update >= 0.3:
+                        with STATE_LOCK:
+                            MODEL_STATES[model_id] = {
+                                "state": "downloading",
+                                "bytes_downloaded": completed_before + existing,
+                                "total_bytes": total,
+                                "file": item["destination"],
+                            }
+                        last_update = now
+    if not part.is_file() or part.stat().st_size != expected:
+        raise RuntimeError("model download did not complete")
+    with STATE_LOCK:
+        MODEL_STATES[model_id] = {
+            "state": "verifying",
+            "bytes_downloaded": completed_before + expected,
+            "total_bytes": total,
+            "file": item["destination"],
+        }
+    if _sha256_file(part) != item["sha256"]:
+        raise RuntimeError("model checksum verification failed")
+    part.replace(final)
+
+
+def _download_comfy_model(model_id: str) -> None:
+    manifest = COMFY_MODELS[model_id]
+    total = sum(int(item["size"]) for item in manifest["files"])
+    completed = 0
+    try:
+        remaining = 0
+        for item in manifest["files"]:
+            final = COMFY_BASE / item["destination"]
+            part = final.with_suffix(final.suffix + ".part")
+            existing = part.stat().st_size if part.is_file() else 0
+            if final.is_file() and final.stat().st_size == int(item["size"]):
+                continue
+            remaining += max(0, int(item["size"]) - existing)
+        free = shutil.disk_usage(WORKSPACE).free
+        safety = 256 * 1024 * 1024
+        if free < remaining + safety:
+            raise RuntimeError(
+                "Not enough free workspace storage for this model. "
+                "Increase encrypted SSD capacity or remove unused files."
+            )
+        for item in manifest["files"]:
+            final = COMFY_BASE / item["destination"]
+            if final.is_file() and final.stat().st_size == int(item["size"]):
+                completed += int(item["size"])
+                continue
+            _download_file(item, model_id, completed, total)
+            completed += int(item["size"])
+        with STATE_LOCK:
+            MODEL_STATES[model_id] = {
+                "state": "ready",
+                "bytes_downloaded": total,
+                "total_bytes": total,
+            }
+    except Exception as error:
+        with STATE_LOCK:
+            previous = MODEL_STATES.get(model_id) or {}
+            MODEL_STATES[model_id] = {
+                **previous,
+                "state": "failed",
+                "error": str(error),
+            }
+
+
+def _start_comfy_download(model_id: str) -> bool:
+    if not _comfy_model_allowed(model_id):
+        raise ValueError("model is not approved for this application profile")
+    initial = _comfy_model_state(model_id)
+    with STATE_LOCK:
+        current = MODEL_STATES.get(model_id) or {}
+        if current.get("state") in {"downloading", "verifying"}:
+            return False
+        MODEL_STATES[model_id] = {
+            "state": "downloading",
+            "bytes_downloaded": initial.get("bytes_downloaded", 0),
+            "total_bytes": sum(
+                int(item["size"]) for item in COMFY_MODELS[model_id]["files"]
+            ),
+        }
+    threading.Thread(
+        target=_download_comfy_model,
+        args=(model_id,),
+        name=f"comfy-download-{model_id}",
+        daemon=True,
+    ).start()
+    return True
+
+
+def _ollama_models() -> list[dict[str, Any]]:
+    try:
+        status, payload = _upstream_json("/api/tags", timeout=5)
+    except Exception:
+        status, payload = 0, {}
+    installed = payload.get("models", []) if status == 200 else []
+    by_name = {str(item.get("name") or item.get("model") or ""): item for item in installed}
+    result: list[dict[str, Any]] = []
+    for model_id, manifest in OLLAMA_MODELS.items():
+        with STATE_LOCK:
+            state = dict(MODEL_STATES.get(model_id) or {})
+        item = by_name.get(model_id) or by_name.get(model_id + ":latest")
+        result.append(
+            {
+                "id": model_id,
+                **manifest,
+                "state": "ready" if item else state.get("state", "not_downloaded"),
+                "bytes_downloaded": int(state.get("bytes_downloaded") or 0),
+                "total_bytes": int(state.get("total_bytes") or 0),
+                "size_bytes": int(item.get("size") or 0) if item else 0,
+                "error": state.get("error"),
+            }
+        )
+    known = set(OLLAMA_MODELS) | {model + ":latest" for model in OLLAMA_MODELS}
+    for name, item in sorted(by_name.items()):
+        if name in known:
+            continue
+        result.append(
+            {
+                "id": str(item.get("model") or name),
+                "name": str(item.get("model") or name),
+                "description": "Installed locally in the encrypted workspace.",
+                "license": "See local model metadata",
+                "required_vram_gb": 2,
+                "state": "ready",
+                "bytes_downloaded": int(item.get("size") or 0),
+                "total_bytes": int(item.get("size") or 0),
+                "size_bytes": int(item.get("size") or 0),
+                "installed_elsewhere": True,
+            }
+        )
+    return result
+
+
+def _pull_ollama(model_id: str) -> None:
+    with STATE_LOCK:
+        MODEL_STATES[model_id] = {
+            "state": "downloading",
+            "bytes_downloaded": 0,
+            "total_bytes": 0,
+        }
+    try:
+        request = urllib.request.Request(
+            _upstream_url("/api/pull"),
+            data=json.dumps({"model": model_id, "stream": True}).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(request, timeout=1800) as response:
+            for raw_line in response:
+                if not raw_line.strip():
+                    continue
+                event = json.loads(raw_line)
+                if event.get("error"):
+                    raise RuntimeError(str(event["error"]))
+                with STATE_LOCK:
+                    MODEL_STATES[model_id] = {
+                        "state": "downloading",
+                        "status": str(event.get("status") or "Downloading model"),
+                        "bytes_downloaded": int(event.get("completed") or 0),
+                        "total_bytes": int(event.get("total") or 0),
+                    }
+                if event.get("status") == "success":
+                    break
+        with STATE_LOCK:
+            MODEL_STATES[model_id] = {
+                "state": "ready",
+                "status": "Model installed",
+                "bytes_downloaded": (MODEL_STATES.get(model_id) or {}).get("total_bytes", 0),
+                "total_bytes": (MODEL_STATES.get(model_id) or {}).get("total_bytes", 0),
+            }
+    except Exception as error:
+        with STATE_LOCK:
+            previous = MODEL_STATES.get(model_id) or {}
+            MODEL_STATES[model_id] = {**previous, "state": "failed", "error": str(error)}
+
+
+def _start_ollama_download(model_id: str) -> bool:
+    with STATE_LOCK:
+        if (MODEL_STATES.get(model_id) or {}).get("state") == "downloading":
+            return False
+    threading.Thread(
+        target=_pull_ollama,
+        args=(model_id,),
+        name=f"ollama-pull-{model_id}",
+        daemon=True,
+    ).start()
+    return True
+
+
+def _comfy_workflow(body: dict[str, Any]) -> tuple[str, dict[str, Any]]:
+    model_id = str(body.get("model_id") or "sd15")
+    workflow = str(body.get("workflow") or "text_to_image")
+    if not _comfy_model_allowed(model_id):
+        raise ValueError("model is not available in this application")
+    if workflow not in COMFY_MODELS[model_id]["workflows"]:
+        raise ValueError("workflow is not available for this model")
+    if (
+        workflow != "upscale"
+        and _comfy_model_state(model_id).get("state") != "ready"
+    ):
+        raise PermissionError("download the model before generating")
+    seed = int(body.get("seed") or secrets.randbelow(2**31 - 1))
+    prompt = str(body.get("prompt") or "").strip()
+    negative = str(body.get("negative_prompt") or "").strip()
+    if (
+        (workflow != "upscale" and not prompt)
+        or len(prompt) > 2000
+        or len(negative) > 2000
+    ):
+        raise ValueError("prompt must be between 1 and 2000 characters")
+    if workflow == "text_to_video":
+        width, height = int(body.get("width") or 480), int(body.get("height") or 320)
+        length = int(body.get("length") or 17)
+        steps = max(4, min(40, int(body.get("steps") or 20)))
+        cfg = max(1.0, min(12.0, float(body.get("cfg") or 6.0)))
+        if width % 16 or height % 16 or not (240 <= width <= 832 and 240 <= height <= 480):
+            raise ValueError("video dimensions must be 16-pixel multiples within 240–832 × 240–480")
+        if length not in {9, 17, 25, 33}:
+            raise ValueError("video length must be one of 9, 17, 25, or 33 frames")
+        return model_id, {
+            "3": {
+                "class_type": "KSampler",
+                "inputs": {
+                    "model": ["48", 0], "positive": ["6", 0], "negative": ["7", 0],
+                    "latent_image": ["40", 0], "seed": seed, "steps": steps,
+                    "cfg": cfg, "sampler_name": "uni_pc", "scheduler": "simple", "denoise": 1,
+                },
+            },
+            "6": {"class_type": "CLIPTextEncode", "inputs": {"text": prompt, "clip": ["38", 0]}},
+            "7": {"class_type": "CLIPTextEncode", "inputs": {"text": negative, "clip": ["38", 0]}},
+            "8": {"class_type": "VAEDecode", "inputs": {"samples": ["3", 0], "vae": ["39", 0]}},
+            "37": {"class_type": "UNETLoader", "inputs": {"unet_name": "wan2.1_t2v_1.3B_fp16.safetensors", "weight_dtype": "default"}},
+            "38": {"class_type": "CLIPLoader", "inputs": {"clip_name": "umt5_xxl_fp8_e4m3fn_scaled.safetensors", "type": "wan", "device": "default"}},
+            "39": {"class_type": "VAELoader", "inputs": {"vae_name": "wan_2.1_vae.safetensors"}},
+            "40": {"class_type": "EmptyHunyuanLatentVideo", "inputs": {"width": width, "height": height, "length": length, "batch_size": 1}},
+            "47": {"class_type": "SaveWEBM", "inputs": {"images": ["8", 0], "filename_prefix": "coresome-video", "codec": "vp9", "fps": 16, "crf": 32}},
+            "48": {"class_type": "ModelSamplingSD3", "inputs": {"model": ["37", 0], "shift": 8}},
+        }
+
+    if workflow == "upscale":
+        image_name = _safe_input_name(body.get("image_name"))
+        scale_by = max(1.25, min(4.0, float(body.get("scale_by") or 2.0)))
+        return model_id, {
+            "10": {"class_type": "LoadImage", "inputs": {"image": image_name}},
+            "11": {"class_type": "ImageScaleBy", "inputs": {"image": ["10", 0], "upscale_method": "lanczos", "scale_by": scale_by}},
+            "9": {"class_type": "SaveImage", "inputs": {"images": ["11", 0], "filename_prefix": "coresome-upscale"}},
+        }
+
+    width, height = int(body.get("width") or 512), int(body.get("height") or 512)
+    steps = max(4, min(40, int(body.get("steps") or 20)))
+    cfg = max(1.0, min(15.0, float(body.get("cfg") or 7.5)))
+    if width % 64 or height % 64 or not (256 <= width <= 1024 and 256 <= height <= 1024):
+        raise ValueError("image dimensions must be 64-pixel multiples within 256–1024")
+    graph: dict[str, Any] = {
+        "4": {"class_type": "CheckpointLoaderSimple", "inputs": {"ckpt_name": "sd15.safetensors"}},
+        "6": {"class_type": "CLIPTextEncode", "inputs": {"text": prompt, "clip": ["4", 1]}},
+        "7": {"class_type": "CLIPTextEncode", "inputs": {"text": negative, "clip": ["4", 1]}},
+        "3": {
+            "class_type": "KSampler",
+            "inputs": {
+                "model": ["4", 0], "positive": ["6", 0], "negative": ["7", 0],
+                "latent_image": ["5", 0], "seed": seed, "steps": steps,
+                "cfg": cfg, "sampler_name": "euler", "scheduler": "normal",
+                "denoise": max(0.1, min(1.0, float(body.get("denoise") or 1.0)))
+                if workflow == "image_to_image" else 1.0,
+            },
+        },
+        "8": {"class_type": "VAEDecode", "inputs": {"samples": ["3", 0], "vae": ["4", 2]}},
+        "9": {"class_type": "SaveImage", "inputs": {"images": ["8", 0], "filename_prefix": "coresome-image"}},
+    }
+    if workflow == "image_to_image":
+        image_name = _safe_input_name(body.get("image_name"))
+        graph["10"] = {"class_type": "LoadImage", "inputs": {"image": image_name}}
+        graph["11"] = {"class_type": "VAEEncode", "inputs": {"pixels": ["10", 0], "vae": ["4", 2]}}
+        graph["3"]["inputs"]["latent_image"] = ["11", 0]
+    else:
+        graph["5"] = {"class_type": "EmptyLatentImage", "inputs": {"width": width, "height": height, "batch_size": 1}}
+    return model_id, graph
+
+
+def _safe_input_name(value: Any) -> str:
+    raw = str(value or "")
+    name = Path(raw).name
+    if name != raw:
+        raise ValueError("uploaded image name is invalid")
+    if not FILE_NAME_RE.fullmatch(name):
+        raise ValueError("upload an image before using this workflow")
+    path = (COMFY_BASE / "input" / name).resolve()
+    root = (COMFY_BASE / "input").resolve()
+    if root not in path.parents or not path.is_file():
+        raise ValueError("uploaded image was not found")
+    return name
+
+
+def _queue_state(prompt_id: str) -> str:
+    try:
+        status, queue = _upstream_json("/queue", timeout=5)
+    except Exception:
+        return "running"
+    if status == 200:
+        running = json.dumps(queue.get("queue_running", []))
+        pending = json.dumps(queue.get("queue_pending", []))
+        if prompt_id in running:
+            return "running"
+        if prompt_id in pending:
+            return "queued"
+    return "running"
+
+
+def _collect_outputs(value: Any, found: list[dict[str, Any]]) -> None:
+    if isinstance(value, dict):
+        filename = value.get("filename")
+        if isinstance(filename, str) and Path(filename).suffix.lower() in {
+            ".png", ".jpg", ".jpeg", ".webp", ".webm", ".mp4", ".gif"
+        }:
+            item = {
+                "filename": filename,
+                "subfolder": str(value.get("subfolder") or ""),
+                "type": str(value.get("type") or "output"),
+            }
+            if item not in found:
+                found.append(item)
+        for child in value.values():
+            _collect_outputs(child, found)
+    elif isinstance(value, list):
+        for child in value:
+            _collect_outputs(child, found)
+
+
+def _run_comfy_job(job_id: str, prompt_id: str) -> None:
+    deadline = time.time() + 1800
+    while time.time() < deadline:
+        with STATE_LOCK:
+            if JOBS[job_id].get("cancelled"):
+                return
+        try:
+            status, history = _upstream_json(f"/history/{prompt_id}", timeout=15)
+        except Exception:
+            status, history = 0, {}
+        with STATE_LOCK:
+            JOBS[job_id]["state"] = _queue_state(prompt_id)
+        result = history.get(prompt_id) if status == 200 and isinstance(history, dict) else None
+        if result:
+            state = result.get("status") or {}
+            if state.get("status_str") == "error":
+                with STATE_LOCK:
+                    JOBS[job_id].update({"state": "failed", "error": "The generation workflow failed. Reduce resolution or check the downloaded model.", "finished_at": time.time()})
+                return
+            files: list[dict[str, Any]] = []
+            _collect_outputs(result.get("outputs") or {}, files)
+            if files:
+                for item in files:
+                    query = urllib.parse.urlencode({
+                        "filename": item["filename"],
+                        "subfolder": item["subfolder"],
+                        "type": item["type"],
+                    })
+                    item["url"] = "api/output?" + query
+                    item["kind"] = "video" if Path(item["filename"]).suffix.lower() in {".webm", ".mp4", ".gif"} else "image"
+                with STATE_LOCK:
+                    JOBS[job_id].update({"state": "succeeded", "outputs": files, "finished_at": time.time()})
+                return
+        time.sleep(0.5)
+    with STATE_LOCK:
+        JOBS[job_id].update({"state": "failed", "error": "The generation timed out.", "finished_at": time.time()})
+
+
+def _submit_comfy(job_kind: str, body: dict[str, Any]) -> dict[str, Any]:
+    try:
+        model_id, graph = _comfy_workflow(body)
+    except PermissionError as error:
+        raise ValueError(str(error)) from error
+    client_id = uuid.uuid4().hex
+    status, response = _upstream_json(
+        "/prompt", method="POST", payload={"prompt": graph, "client_id": client_id}, timeout=60
+    )
+    if status != 200 or not response.get("prompt_id"):
+        raise RuntimeError("ComfyUI did not accept the workflow")
+    job_id = uuid.uuid4().hex
+    prompt_id = str(response["prompt_id"])
+    with STATE_LOCK:
+        JOBS[job_id] = {
+            "id": job_id,
+            "kind": job_kind,
+            "model_id": model_id,
+            "state": "queued",
+            "created_at": time.time(),
+            "outputs": [],
+        }
+    threading.Thread(target=_run_comfy_job, args=(job_id, prompt_id), daemon=True).start()
+    return JOBS[job_id]
+
+
+def _meta() -> dict[str, Any]:
+    usage = shutil.disk_usage(WORKSPACE)
+    if _kind() == "comfyui":
+        models = []
+        allowed_models = _comfy_model_ids()
+        for model_id in allowed_models:
+            manifest = COMFY_MODELS[model_id]
+            state = _comfy_model_state(model_id)
+            models.append({"id": model_id, **{k: v for k, v in manifest.items() if k != "files"}, **state})
+        workflows = sorted(
+            {
+                workflow
+                for model_id in allowed_models
+                for workflow in COMFY_MODELS[model_id]["workflows"]
+            }
+        )
+        return {
+            "kind": "comfyui",
+            "name": "ComfyUI Studio",
+            "profile": _comfy_profile(),
+            "upstream_healthy": _healthy(),
+            "models": models,
+            "workflows": workflows,
+            "storage": {"total_bytes": usage.total, "used_bytes": usage.used, "free_bytes": usage.free},
+        }
+    return {
+        "kind": "ollama",
+        "name": "Ollama",
+        "upstream_healthy": _healthy(),
+        "models": _ollama_models(),
+        "workflows": ["chat"],
+        "storage": {"total_bytes": usage.total, "used_bytes": usage.used, "free_bytes": usage.free},
+    }
+
+
+def _safe_output_path(filename: str, subfolder: str) -> Path:
+    if not FILE_NAME_RE.fullmatch(filename):
+        raise ValueError("invalid output filename")
+    root = (COMFY_BASE / "output").resolve()
+    pieces = [part for part in Path(subfolder).parts if part]
+    if any(part in {".", ".."} or not re.fullmatch(r"[A-Za-z0-9._-]{1,100}", part) for part in pieces):
+        raise ValueError("invalid output folder")
+    path = (root.joinpath(*pieces) / filename).resolve()
+    if root not in path.parents or not path.is_file():
+        raise ValueError("output file was not found")
+    return path
+
+
+class Handler(BaseHTTPRequestHandler):
+    server_version = "CoresomeApplication/1.0"
+
+    def log_message(self, _format: str, *_args: object) -> None:
+        return
+
+    def _json(self, status: int, payload: object) -> None:
+        body = json.dumps(payload, separators=(",", ":"), sort_keys=True).encode("utf-8")
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def _body(self, maximum: int = MAX_JSON) -> bytes:
+        length = int(self.headers.get("Content-Length") or "0")
+        if length < 0 or length > maximum:
+            raise ValueError("request body is too large")
+        return self.rfile.read(length)
+
+    def _json_body(self) -> dict[str, Any]:
+        raw = self._body()
+        if not raw:
+            return {}
+        value = json.loads(raw.decode("utf-8"))
+        if not isinstance(value, dict):
+            raise ValueError("JSON body must be an object")
+        return value
+
+    def do_HEAD(self) -> None:
+        self.do_GET()
+
+    def do_GET(self) -> None:
+        parsed = urllib.parse.urlsplit(self.path)
+        try:
+            if parsed.path == "/api/meta":
+                self._json(200, _meta())
+                return
+            if parsed.path.startswith("/api/jobs/"):
+                job_id = parsed.path.rsplit("/", 1)[-1]
+                with STATE_LOCK:
+                    job = JOBS.get(job_id)
+                if job is None:
+                    self._json(404, {"error": "job not found"})
+                    return
+                self._json(200, job)
+                return
+            if parsed.path == "/api/output":
+                query = urllib.parse.parse_qs(parsed.query)
+                filename = (query.get("filename") or [""])[0]
+                subfolder = (query.get("subfolder") or [""])[0]
+                path = _safe_output_path(filename, subfolder)
+                self._serve_file(path)
+                return
+            self._json(404, {"error": "not found"})
+        except ValueError as error:
+            self._json(400, {"error": str(error)})
+        except Exception:
+            self._json(500, {"error": "application request failed"})
+
+    def do_POST(self) -> None:
+        parsed = urllib.parse.urlsplit(self.path)
+        try:
+            if parsed.path == "/api/models/download":
+                body = self._json_body()
+                model_id = str(body.get("model_id") or "")
+                if _kind() == "comfyui":
+                    if not _comfy_model_allowed(model_id):
+                        raise ValueError("model is not approved")
+                    started = _start_comfy_download(model_id)
+                else:
+                    if model_id not in OLLAMA_MODELS:
+                        raise ValueError("model is not approved")
+                    started = _start_ollama_download(model_id)
+                self._json(202 if started else 200, {"started": started, "model_id": model_id})
+                return
+            if parsed.path == "/api/upload" and _kind() == "comfyui":
+                query = urllib.parse.parse_qs(parsed.query)
+                original = Path((query.get("name") or ["upload.png"])[0]).name
+                suffix = Path(original).suffix.lower()
+                if suffix not in {".png", ".jpg", ".jpeg", ".webp"}:
+                    raise ValueError("upload a PNG, JPEG, or WebP image")
+                raw = self._body(MAX_UPLOAD)
+                if not raw:
+                    raise ValueError("uploaded image is empty")
+                from PIL import Image
+                import io
+
+                with Image.open(io.BytesIO(raw)) as image:
+                    image.verify()
+                input_dir = COMFY_BASE / "input"
+                input_dir.mkdir(parents=True, exist_ok=True)
+                name = f"upload-{uuid.uuid4().hex}{suffix}"
+                (input_dir / name).write_bytes(raw)
+                self._json(201, {"name": name, "bytes": len(raw)})
+                return
+            if parsed.path == "/api/generate":
+                body = self._json_body()
+                if _kind() == "comfyui":
+                    job_kind = str(body.get("workflow") or "text_to_image")
+                    self._json(202, _submit_comfy(job_kind, body))
+                    return
+                model = str(body.get("model") or "")
+                prompt = str(body.get("prompt") or "").strip()
+                if not model or not prompt or len(prompt) > 4000:
+                    raise ValueError("choose a model and enter a prompt")
+                installed = {item["id"] for item in _ollama_models() if item.get("state") == "ready"}
+                if model not in installed and model + ":latest" not in installed:
+                    raise ValueError("download the model before generating")
+                status, payload = _upstream_json(
+                    "/api/generate",
+                    method="POST",
+                    payload={
+                        "model": model,
+                        "prompt": prompt,
+                        "stream": False,
+                        "options": {"num_predict": max(1, min(512, int(body.get("max_tokens") or 128)))},
+                    },
+                    timeout=600,
+                )
+                if status != 200:
+                    raise RuntimeError("Ollama could not complete the request")
+                eval_count = int(payload.get("eval_count") or 0)
+                eval_duration = int(payload.get("eval_duration") or 0)
+                self._json(200, {
+                    "model": model,
+                    "response": str(payload.get("response") or ""),
+                    "done": bool(payload.get("done")),
+                    "eval_count": eval_count,
+                    "tokens_per_second": round(eval_count / (eval_duration / 1e9), 2) if eval_duration and eval_count else None,
+                    "load_duration_s": round(int(payload.get("load_duration") or 0) / 1e9, 3),
+                })
+                return
+            self._json(404, {"error": "not found"})
+        except (ValueError, json.JSONDecodeError) as error:
+            self._json(400, {"error": str(error)})
+        except Exception:
+            self._json(502, {"error": "application operation failed"})
+
+    def _serve_file(self, path: Path) -> None:
+        size = path.stat().st_size
+        start = 0
+        end = size - 1
+        status = HTTPStatus.OK
+        raw_range = self.headers.get("Range", "")
+        if raw_range:
+            match = re.fullmatch(r"bytes=(\d*)-(\d*)", raw_range.strip())
+            if not match:
+                self.send_error(HTTPStatus.REQUESTED_RANGE_NOT_SATISFIABLE)
+                return
+            if match.group(1):
+                start = int(match.group(1))
+                if match.group(2):
+                    end = min(int(match.group(2)), size - 1)
+            elif match.group(2):
+                start = max(0, size - int(match.group(2)))
+            if start > end or start >= size:
+                self.send_error(HTTPStatus.REQUESTED_RANGE_NOT_SATISFIABLE)
+                return
+            status = HTTPStatus.PARTIAL_CONTENT
+        length = end - start + 1
+        self.send_response(status)
+        self.send_header("Content-Type", mimetypes.guess_type(path.name)[0] or "application/octet-stream")
+        self.send_header("Content-Length", str(length))
+        self.send_header("Accept-Ranges", "bytes")
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        if status == HTTPStatus.PARTIAL_CONTENT:
+            self.send_header("Content-Range", f"bytes {start}-{end}/{size}")
+        self.end_headers()
+        if self.command == "HEAD":
+            return
+        with path.open("rb") as stream:
+            stream.seek(start)
+            remaining = length
+            while remaining:
+                chunk = stream.read(min(65_536, remaining))
+                if not chunk:
+                    break
+                self.wfile.write(chunk)
+                remaining -= len(chunk)
+
+
+class Server(ThreadingHTTPServer):
+    daemon_threads = True
+    allow_reuse_address = True
+
+
+def main() -> int:
+    kind = _kind()
+    if kind not in {"comfyui", "ollama"}:
+        raise SystemExit("unsupported CORESOME_APPLICATION_KIND")
+    server = Server(("127.0.0.1", APP_PORT), Handler)
+    server.serve_forever(poll_interval=0.5)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

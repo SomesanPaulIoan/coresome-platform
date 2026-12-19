@@ -150,6 +150,9 @@ const offer = {
 };
 
 const templates = [
+  ["comfyui-image", "ComfyUI — Image Generation", "12.8", 1],
+  ["comfyui-video", "ComfyUI — Video Generation", "12.8", 1],
+  ["ollama", "Ollama", "12.8.1", 1],
   ["ubuntu-cuda", "Ubuntu + CUDA", "12.8.1", 5],
   ["pytorch-cuda", "PyTorch + CUDA", "12.8", 3],
   ["jupyterlab", "JupyterLab", "12.8", 3],
@@ -174,6 +177,60 @@ const templates = [
   compatible_gpu_counts: Array.from({ length: max }, (_, index) => index + 1),
   max_compatible_gpu_count: max,
 }));
+
+const applications = {
+  count: 4,
+  owned_infrastructure: true,
+  generated_at: "2026-12-19T09:00:00Z",
+  categories: {
+    image_video: "Image & Video Generation",
+    language_models: "Language Models",
+    ai_development: "AI Development",
+  },
+  apps: [
+    {
+      id: "comfyui-image", name: "ComfyUI — Image Generation",
+      category: "image_video", category_label: "Image & Video Generation",
+      summary: "Generate and transform images with a guided ComfyUI workspace.",
+      description: "Qualified ComfyUI image environment.", action_label: "Open ComfyUI",
+      browser_mode: "guided", application_kind: "comfyui",
+      models: [{ id: "sd15", name: "Stable Diffusion 1.5", license: "CreativeML OpenRAIL-M" }],
+      qualification: "internal-qualified", qualification_note: "Qualified.", featured: true,
+      deployable: true, disabled_reason: "", starting_hourly_usd: 0.27,
+      compatible_configurations: [{ offer_id: "off-1", gpu_model: offer.model, gpu_count: 1, location: offer.location, vram_per_gpu_gb: 15.9, aggregate_vram_gb: 15.9, available_count: 5, hourly_usd: 0.27, recommended: true, recommendation: "Recommended: provides 15.9 GB VRAM per GPU with live qualified capacity." }],
+    },
+    {
+      id: "comfyui-video", name: "ComfyUI — Video Generation",
+      category: "image_video", category_label: "Image & Video Generation",
+      summary: "Create short videos with the qualified Wan 2.1 workflow.",
+      description: "Qualified ComfyUI video environment.", action_label: "Open ComfyUI",
+      browser_mode: "guided", application_kind: "comfyui",
+      models: [{ id: "wan21", name: "Wan 2.1 T2V 1.3B", license: "Apache-2.0" }],
+      qualification: "internal-qualified", qualification_note: "Qualified.", featured: true,
+      deployable: true, disabled_reason: "", starting_hourly_usd: 0.27,
+      compatible_configurations: [{ offer_id: "off-1", gpu_model: offer.model, gpu_count: 1, location: offer.location, vram_per_gpu_gb: 15.9, aggregate_vram_gb: 15.9, available_count: 5, hourly_usd: 0.27, recommended: true, recommendation: "Recommended for short Wan video workflows." }],
+    },
+    {
+      id: "ollama", name: "Ollama", category: "language_models", category_label: "Language Models",
+      summary: "Download a compatible model and run local inference in the browser.",
+      description: "Qualified Ollama environment.", action_label: "Open Ollama",
+      browser_mode: "guided", application_kind: "ollama",
+      models: [{ id: "qwen2.5:0.5b", name: "Qwen 2.5 0.5B", license: "Apache-2.0" }],
+      qualification: "internal-qualified", qualification_note: "Qualified.", featured: true,
+      deployable: true, disabled_reason: "", starting_hourly_usd: 0.27,
+      compatible_configurations: [{ offer_id: "off-1", gpu_model: offer.model, gpu_count: 1, location: offer.location, vram_per_gpu_gb: 15.9, aggregate_vram_gb: 15.9, available_count: 5, hourly_usd: 0.27, recommended: true, recommendation: "Recommended for low-VRAM local inference." }],
+    },
+    {
+      id: "jupyterlab", name: "JupyterLab", category: "ai_development", category_label: "AI Development",
+      summary: "Notebooks on the qualified PyTorch + CUDA environment.",
+      description: "Qualified notebooks.", action_label: "Open JupyterLab",
+      browser_mode: "jupyter", application_kind: null, models: [], qualification: "internal-qualified",
+      qualification_note: "Qualified.", featured: false, deployable: true, disabled_reason: "",
+      starting_hourly_usd: 0.27,
+      compatible_configurations: [{ offer_id: "off-1", gpu_model: offer.model, gpu_count: 1, location: offer.location, vram_per_gpu_gb: 15.9, aggregate_vram_gb: 15.9, available_count: 5, hourly_usd: 0.27, recommended: true, recommendation: "Qualified notebook configuration." }],
+    },
+  ],
+};
 
 const deployment = (id, name, status, count = 1) => ({
   id, name, status, status_reason: status === "READY" ? "ready" : null,
@@ -325,6 +382,7 @@ async function installRoutes(context, admin = false) {
     if (path === "/api/v1/support/tickets/sup-1") return json(route, supportDetail);
     if (path === "/api/v1/public/offers") return json(route, { offers: [offer], count: 1, filters: { models: [offer.model], locations: [offer.location], sort: ["recommended", "price", "vram", "capacity"] }, access: "private-internal-testing", generated_at: "2026-12-19T09:00:00Z" });
     if (path === "/api/v1/public/templates") return json(route, { offer_id: url.searchParams.get("offer_id"), gpu_count: url.searchParams.get("gpu_count") ? Number(url.searchParams.get("gpu_count")) : null, generated_at: "2026-12-19T09:00:00Z", templates, custom_images_enabled: false });
+    if (path === "/api/v1/public/apps") return json(route, applications);
     if (path === "/api/v1/public/status") return json(route, {
       platform_state: "private-internal-testing", public_launch_blocked: true, public_access: false,
       checked_at: "2026-12-19T09:00:00Z",
@@ -435,7 +493,7 @@ try {
   await page.getByText("17", { exact: true }).first().waitFor();
   const homeText = await page.locator("main").innerText();
   const homeLower = homeText.toLowerCase();
-  const ordered = ["gpu compute.", "gpu availability", "how coresome works", "supported ai environments", "work where the gpu runs.", "infrastructure overview", "clear answers before you deploy."];
+  const ordered = ["gpu compute.", "gpu availability", "your favorite ai tools. ready to run.", "how coresome works", "supported ai environments", "work where the gpu runs.", "infrastructure overview", "clear answers before you deploy."];
   let previous = -1;
   for (const text of ordered) {
     const index = homeLower.indexOf(text);
@@ -466,6 +524,16 @@ try {
   assert.doesNotMatch(marketText, /EU West/);
   await capture("marketplace");
 
+  await page.goto(`${BASE_URL}/apps`, { waitUntil: "domcontentloaded" });
+  await page.getByRole("heading", { name: "Choose what you want to accomplish." }).waitFor();
+  await page.getByText("ComfyUI — Image Generation").first().waitFor();
+  await page.getByText("Ollama", { exact: true }).first().waitFor();
+  await capture("apps-catalog");
+  await page.goto(`${BASE_URL}/apps/deploy?app=comfyui-image`, { waitUntil: "domcontentloaded" });
+  await page.getByRole("heading", { name: "Deploy ComfyUI — Image Generation" }).waitFor();
+  await page.getByText("Recommended", { exact: true }).first().waitFor();
+  await capture("apps-deploy");
+
   await page.goto(`${BASE_URL}/deploy?offer=off-1&count=3&template=pytorch-cuda`);
   await page.getByRole("heading", { name: "Create instance" }).waitFor();
   await page.getByText("GPU quantity").waitFor();
@@ -479,7 +547,7 @@ try {
       if (current !== theme) {
         await page.getByRole("button", { name: `Use ${theme} mode` }).click();
       }
-      for (const route of ["/", "/gpus", "/dashboard", "/dashboard/instances", "/dashboard/billing", "/dashboard/ssh-keys", "/dashboard/security", "/dashboard/support"]) {
+      for (const route of ["/", "/gpus", "/apps", "/dashboard", "/dashboard/instances", "/dashboard/billing", "/dashboard/ssh-keys", "/dashboard/security", "/dashboard/support"]) {
         await page.goto(`${BASE_URL}${route}`, { waitUntil: "domcontentloaded" });
         await page.locator("main").first().waitFor();
         await page.waitForTimeout(120);

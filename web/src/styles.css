@@ -6823,3 +6823,375 @@ td {
     grid-template-columns: 1fr;
   }
 }
+
+/* Phase 3B Coresome Apps */
+.home-apps-section {
+  background: var(--bg-elevated);
+}
+
+.home-apps-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.home-app-card {
+  display: flex;
+  flex-direction: column;
+  min-height: 245px;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.home-app-card-head,
+.home-app-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.home-app-card h3 {
+  margin: 18px 0 7px;
+  font-size: 1.05rem;
+}
+
+.home-app-card p {
+  margin-bottom: 12px;
+  font-size: 0.8rem;
+}
+
+.home-app-card > small {
+  color: var(--muted);
+  font-size: 0.68rem;
+}
+
+.home-app-card-foot {
+  margin-top: auto;
+  padding-top: 17px;
+}
+
+.home-app-card-foot strong {
+  font: 600 0.8rem var(--mono);
+}
+
+.apps-intro {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 22px;
+  padding: 18px 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--bg-soft);
+}
+
+.apps-intro p {
+  max-width: 720px;
+  margin: 0;
+  font-size: 0.84rem;
+}
+
+.apps-intro > div {
+  display: flex;
+  flex: none;
+  gap: 7px;
+}
+
+.app-category-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 28px;
+}
+
+.app-category-filter button {
+  min-height: 36px;
+  padding: 7px 11px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--text-soft);
+  background: transparent;
+  cursor: pointer;
+  font-size: 0.75rem;
+}
+
+.app-category-filter button:hover,
+.app-category-filter button.active {
+  color: var(--text);
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.apps-category-section {
+  margin-bottom: 32px;
+}
+
+.apps-category-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 13px;
+}
+
+.apps-category-head h2 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.apps-category-head span {
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+
+.apps-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.app-card {
+  display: flex;
+  flex-direction: column;
+  min-height: 280px;
+  padding: 21px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.app-card:hover {
+  border-color: var(--border-strong);
+}
+
+.app-card-unavailable {
+  background: color-mix(in srgb, var(--surface) 88%, var(--bg-soft));
+}
+
+.app-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.app-card-icon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius);
+  color: var(--accent-bright);
+  background: var(--accent-soft);
+}
+
+.app-card h3 {
+  margin: 17px 0 7px;
+  font-size: 1.16rem;
+}
+
+.app-card > p {
+  margin-bottom: 13px;
+  font-size: 0.82rem;
+}
+
+.app-model-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.app-model-list span {
+  padding: 4px 7px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--muted);
+  background: var(--bg-soft);
+  font-size: 0.65rem;
+}
+
+.app-card-foot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 20px;
+}
+
+.app-card-foot strong,
+.app-card-foot small {
+  display: block;
+}
+
+.app-card-foot strong {
+  font: 600 0.88rem var(--mono);
+}
+
+.app-card-foot small {
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 0.66rem;
+}
+
+.app-unavailable-reason {
+  max-width: 220px;
+  line-height: 1.45;
+}
+
+.apps-empty {
+  padding: 28px;
+}
+
+.app-deploy-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 350px;
+  gap: 18px;
+  align-items: start;
+}
+
+.app-gpu-options,
+.app-model-options {
+  display: grid;
+  gap: 9px;
+}
+
+.app-gpu-option {
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 15px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text);
+  background: var(--bg-soft);
+  cursor: pointer;
+  text-align: left;
+}
+
+.app-gpu-option:hover,
+.app-gpu-option.selected {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.app-gpu-option-icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-sm);
+  color: var(--accent-bright);
+  background: var(--surface);
+}
+
+.app-gpu-option strong,
+.app-gpu-option small,
+.app-gpu-price strong,
+.app-gpu-price small {
+  display: block;
+}
+
+.app-gpu-option strong {
+  font-size: 0.84rem;
+}
+
+.app-gpu-option small {
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 0.7rem;
+}
+
+.app-gpu-price {
+  text-align: right;
+}
+
+.app-gpu-price strong {
+  font: 600 0.78rem var(--mono);
+}
+
+.app-storage-form {
+  display: grid;
+  gap: 16px;
+}
+
+.app-review-list {
+  display: grid;
+  margin: 4px 0 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.app-review-list > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 11px 13px;
+  border-top: 1px solid var(--border);
+  font-size: 0.78rem;
+}
+
+.app-review-list > div:first-child {
+  border-top: 0;
+}
+
+.app-review-list span {
+  color: var(--muted);
+}
+
+.app-review-list strong {
+  text-align: right;
+}
+
+.workspace-action-primary {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+  background: var(--accent-soft);
+}
+
+@media (max-width: 1080px) {
+  .home-apps-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .apps-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .app-deploy-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 760px) {
+  .home-apps-grid,
+  .apps-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .apps-intro {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .apps-intro > div {
+    flex-wrap: wrap;
+  }
+
+  .app-gpu-option {
+    grid-template-columns: 36px minmax(0, 1fr) auto;
+  }
+
+  .app-gpu-option .badge {
+    grid-column: 2 / -1;
+    justify-self: start;
+  }
+
+  .app-card {
+    min-height: 0;
+  }
+}

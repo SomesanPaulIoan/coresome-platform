@@ -1,0 +1,278 @@
+from __future__ import annotations
+
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+from coresome import application_bridge, application_server
+from coresome import runtime_supervisor
+from coresome.workloads import InstancesManager
+
+
+class ApplicationServerTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.temporary = tempfile.TemporaryDirectory()
+        root = Path(self.temporary.name) / "ComfyUI"
+        (root / "input").mkdir(parents=True)
+        (root / "output").mkdir(parents=True)
+        self.base_patch = mock.patch.object(application_server, "COMFY_BASE", root)
+        self.base_patch.start()
+        self.root = root
+
+    def tearDown(self) -> None:
+        self.base_patch.stop()
+        self.temporary.cleanup()
+
+    def test_model_manifests_are_pinned_and_licensed(self) -> None:
+        for model_id, manifest in application_server.COMFY_MODELS.items():
+            self.assertTrue(manifest["license"])
+            self.assertIn(manifest["profile"], {"image", "video"})
+            self.assertGreater(manifest["required_vram_gb"], 0)
+            for item in manifest["files"]:
+                self.assertRegex(item["sha256"], r"^[0-9a-f]{64}$")
+                self.assertRegex(item["revision"], r"^[0-9a-f]{40}$")
+                self.assertGreater(item["size"], 0)
+        qwen = application_server.OLLAMA_MODELS["qwen2.5:0.5b"]
+        self.assertEqual(qwen["license"], "Apache-2.0")
+
+    def test_qualified_image_workflows_use_comfyui_api_nodes(self) -> None:
+        with mock.patch.object(
+            application_server,
+            "_comfy_model_state",
+            return_value={"state": "ready"},
+        ):
+            model_id, graph = application_server._comfy_workflow(
+                {
+                    "model_id": "sd15",
+                    "workflow": "text_to_image",
+                    "prompt": "a blue geometric data center",
+                    "width": 512,
+                    "height": 512,
+                    "steps": 20,
+                }
+            )
+            self.assertEqual(model_id, "sd15")
+            self.assertEqual(graph["4"]["class_type"], "CheckpointLoaderSimple")
+            self.assertEqual(graph["3"]["class_type"], "KSampler")
+            self.assertEqual(graph["9"]["class_type"], "SaveImage")
+            with self.assertRaises(ValueError):
+                application_server._comfy_workflow(
+                    {
+                        "model_id": "sd15",
+                        "workflow": "text_to_image",
+                        "prompt": "bad size",
+                        "width": 513,
+                        "height": 512,
+                    }
+                )
+
+    def test_image_to_image_and_upscale_require_safe_owned_input(self) -> None:
+        image = self.root / "input" / "upload-test.png"
+        image.write_bytes(b"test")
+        with mock.patch.object(
+            application_server,
+            "_comfy_model_state",
+            return_value={"state": "ready"},
+        ):
+            _, edit = application_server._comfy_workflow(
+                {
+                    "model_id": "sd15",
+                    "workflow": "image_to_image",
+                    "prompt": "make it blue",
+                    "image_name": "upload-test.png",
+                    "denoise": 0.6,
+                }
+            )
+            self.assertEqual(edit["10"]["class_type"], "LoadImage")
+            self.assertEqual(edit["11"]["class_type"], "VAEEncode")
+            _, upscale = application_server._comfy_workflow(
+                {
+                    "model_id": "sd15",
+                    "workflow": "upscale",
+                    "image_name": "upload-test.png",
+                    "scale_by": 2,
+                }
+            )
+            self.assertEqual(upscale["11"]["class_type"], "ImageScaleBy")
+            with self.assertRaises(ValueError):
+                application_server._comfy_workflow(
+                    {
+                        "model_id": "sd15",
+                        "workflow": "upscale",
+                        "image_name": "../secret.png",
+                    }
+                )
+
+    def test_wan_video_workflow_is_bounded_and_native(self) -> None:
+        with mock.patch.object(
+            application_server,
+            "_comfy_model_state",
+            return_value={"state": "ready"},
+        ):
+            model_id, graph = application_server._comfy_workflow(
+                {
+                    "model_id": "wan21-t2v-1.3b",
+                    "workflow": "text_to_video",
+                    "prompt": "a fox running through snow",
+                    "width": 480,
+                    "height": 320,
+                    "length": 17,
+                }
+            )
+            self.assertEqual(model_id, "wan21-t2v-1.3b")
+            self.assertEqual(graph["37"]["class_type"], "UNETLoader")
+            self.assertEqual(graph["47"]["class_type"], "SaveWEBM")
+            self.assertEqual(graph["40"]["inputs"]["length"], 17)
+            with self.assertRaises(ValueError):
+                application_server._comfy_workflow(
+                    {
+                        "model_id": "wan21-t2v-1.3b",
+                        "workflow": "text_to_video",
+                        "prompt": "too long",
+                        "width": 480,
+                        "height": 320,
+                        "length": 999,
+                    }
+                )
+
+    def test_output_paths_cannot_escape_output_directory(self) -> None:
+        output = self.root / "output" / "ok.png"
+        output.write_bytes(b"png")
+        self.assertEqual(
+            application_server._safe_output_path("ok.png", ""), output
+        )
+        outside = self.root / "secret.png"
+        outside.write_bytes(b"secret")
+        with self.assertRaises(ValueError):
+            application_server._safe_output_path("secret.png", "..")
+        with self.assertRaises(ValueError):
+            application_server._safe_output_path("../secret.png", "")
+
+    def test_comfy_profiles_limit_models_and_workflows(self) -> None:
+        with mock.patch.dict(
+            "os.environ", {"CORESOME_COMFY_PROFILE": "video"}, clear=False
+        ):
+            self.assertEqual(
+                application_server._comfy_model_ids(),
+                ["wan21-t2v-1.3b"],
+            )
+            with self.assertRaisesRegex(ValueError, "not available"):
+                application_server._comfy_workflow(
+                    {
+                        "model_id": "sd15",
+                        "workflow": "text_to_image",
+                        "prompt": "blocked",
+                    }
+                )
+        with mock.patch.dict(
+            "os.environ", {"CORESOME_COMFY_PROFILE": "image"}, clear=False
+        ):
+            self.assertEqual(application_server._comfy_model_ids(), ["sd15"])
+
+    def test_profile_metadata_exposes_only_qualified_workflows(self) -> None:
+        with mock.patch.dict(
+            "os.environ",
+            {
+                "CORESOME_APPLICATION_KIND": "comfyui",
+                "CORESOME_COMFY_PROFILE": "video",
+            },
+            clear=False,
+        ), mock.patch.object(
+            application_server, "_healthy", return_value=True
+        ), mock.patch.object(
+            application_server.shutil,
+            "disk_usage",
+            return_value=mock.Mock(total=100, used=10, free=90),
+        ):
+            meta = application_server._meta()
+        self.assertEqual(meta["profile"], "video")
+        self.assertEqual([item["id"] for item in meta["models"]], ["wan21-t2v-1.3b"])
+        self.assertEqual(meta["workflows"], ["text_to_video"])
+
+    def test_upscale_does_not_require_a_diffusion_model_download(self) -> None:
+        (self.root / "input" / "source.png").write_bytes(b"png")
+        with mock.patch.object(
+            application_server,
+            "_comfy_model_state",
+            return_value={"state": "not_downloaded"},
+        ):
+            model_id, graph = application_server._comfy_workflow(
+                {
+                    "model_id": "sd15",
+                    "workflow": "upscale",
+                    "image_name": "source.png",
+                }
+            )
+        self.assertEqual(model_id, "sd15")
+        self.assertEqual(graph["11"]["class_type"], "ImageScaleBy")
+
+    def test_input_name_rejects_path_components_even_when_file_exists(self) -> None:
+        (self.root / "input" / "owned.png").write_bytes(b"png")
+        self.assertEqual(
+            application_server._safe_input_name("owned.png"), "owned.png"
+        )
+        with self.assertRaisesRegex(ValueError, "invalid"):
+            application_server._safe_input_name("../input/owned.png")
+
+
+class ApplicationBridgeSecurityTests(unittest.TestCase):
+    def test_bridge_strips_privileged_cookies_and_forces_loopback_origin(self) -> None:
+        raw = (
+            b"GET /api/meta HTTP/1.1\r\n"
+            b"Host: public.example\r\n"
+            b"Cookie: coresome_session=secret; coresome_csrf=secret; app=ok\r\n"
+            b"Origin: https://public.example\r\n"
+            b"Authorization: Bearer secret\r\n"
+            b"Range: bytes=0-10\r\n\r\n"
+        )
+        prepared = application_bridge._prepare_headers(raw)
+        self.assertNotIn(b"coresome_session", prepared)
+        self.assertNotIn(b"Authorization:", prepared)
+        self.assertIn(b"Host: 127.0.0.1:8899", prepared)
+        self.assertIn(b"Origin: http://127.0.0.1:8899", prepared)
+        self.assertIn(b"Cookie: app=ok", prepared)
+        self.assertIn(b"Range: bytes=0-10", prepared)
+
+    def test_runtime_supervisor_accepts_only_known_application_kinds(self) -> None:
+        with mock.patch.dict(
+            "os.environ", {"CORESOME_APPLICATION_KIND": "comfyui"}, clear=False
+        ):
+            self.assertEqual(runtime_supervisor._application_kind(), "comfyui")
+        with mock.patch.dict(
+            "os.environ", {"CORESOME_APPLICATION_KIND": "untrusted"}, clear=False
+        ):
+            self.assertEqual(runtime_supervisor._application_kind(), "")
+
+    def test_comfy_command_disables_unreviewed_plugins_and_external_nodes(self) -> None:
+        with mock.patch.object(runtime_supervisor.Path, "is_file", return_value=True):
+            command = runtime_supervisor._application_command("comfyui")
+        self.assertIsNotNone(command)
+        self.assertIn("--disable-all-custom-nodes", command)
+        self.assertIn("--disable-partner-nodes", command)
+        self.assertIn("--disable-api-nodes", command)
+        self.assertIn("--disable-auto-launch", command)
+
+    def test_workload_environment_pins_comfy_profile_separately(self) -> None:
+        image = {
+            "template_qualification": {"template_id": "comfyui-image"}
+        }
+        video = {
+            "template_qualification": {"template_id": "comfyui-video"}
+        }
+        self.assertEqual(InstancesManager._application_kind(image), "comfyui")
+        self.assertEqual(InstancesManager._application_profile(image), "image")
+        self.assertEqual(InstancesManager._application_profile(video), "video")
+        manager = object.__new__(InstancesManager)
+        environment = manager._container_environment(
+            {},
+            "instance-1",
+            application_kind="comfyui",
+            application_profile="video",
+        )
+        self.assertEqual(environment["CORESOME_COMFY_PROFILE"], "video")
+        self.assertEqual(environment["CORESOME_UPSTREAM_PORT"], "8188")
+
+
+if __name__ == "__main__":
+    unittest.main()

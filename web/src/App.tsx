@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import { api } from "./api";
 import { AdminPage } from "./AdminPage";
 import { AppShell } from "./AppShell";
+import { AppDeployPage, AppsCatalogPage } from "./AppsPages";
 import { AuthPage } from "./AuthPages";
 import {
   LoadingBlock,
@@ -79,10 +80,12 @@ function AppFrame() {
     pathname === "/dashboard" ||
     pathname.startsWith("/dashboard/") ||
     pathname === "/deploy" ||
+    pathname === "/apps/deploy" ||
     pathname === "/admin";
   const shellRoute =
     protectedRoute ||
-    (Boolean(user) && (pathname === "/gpus" || pathname === "/docs"));
+    (Boolean(user) &&
+      (pathname === "/gpus" || pathname === "/docs" || pathname === "/apps"));
 
   useEffect(() => {
     if (!loading && protectedRoute && !user) {
@@ -117,6 +120,10 @@ function AppFrame() {
     page = <LandingPage />;
   } else if (pathname === "/gpus") {
     page = <GpuCloudPage />;
+  } else if (pathname === "/apps") {
+    page = <AppsCatalogPage />;
+  } else if (pathname === "/apps/deploy") {
+    page = <AppDeployPage user={user!} />;
   } else if (pathname === "/pricing") {
     page = <PricingPage />;
   } else if (pathname === "/docs") {

@@ -78,6 +78,49 @@ def _terminate(process: subprocess.Popen[bytes] | None) -> None:
         process.wait(timeout=5)
 
 
+def _application_kind() -> str:
+    value = os.environ.get("CORESOME_APPLICATION_KIND", "")
+    return value if value in {"comfyui", "ollama"} else ""
+
+
+def _application_command(kind: str) -> list[str] | None:
+    if kind == "comfyui":
+        script = Path("/opt/ComfyUI/main.py")
+        if not script.is_file():
+            _log("ComfyUI is not installed in this template")
+            return None
+        return [
+            "/usr/bin/python3",
+            str(script),
+            "--listen",
+            "127.0.0.1",
+            "--port",
+            "8188",
+            "--base-directory",
+            "/workspace/ComfyUI",
+            "--disable-auto-launch",
+            "--disable-all-custom-nodes",
+            "--disable-partner-nodes",
+            "--disable-api-nodes",
+        ]
+    if kind == "ollama":
+        executable = Path("/usr/bin/ollama")
+        if not executable.is_file():
+            executable = Path("/usr/local/bin/ollama")
+        if not executable.is_file():
+            _log("Ollama is not installed in this template")
+            return None
+        return [str(executable), "serve"]
+    return None
+
+
+def _application_server_command(kind: str) -> list[str] | None:
+    script = Path("/opt/coresome/application_server.py")
+    if not kind or not script.is_file():
+        return None
+    return ["/usr/bin/python3", "-I", str(script)]
+
+
 def _jupyter_command() -> list[str] | None:
     if os.environ.get("CORESOME_JUPYTER_ENABLED") != "1":
         return None
@@ -129,6 +172,13 @@ def main() -> int:
     jupyter: subprocess.Popen[bytes] | None = None
     jupyter_retry_at = 0.0
     jupyter_backoff = 1.0
+    application_kind = _application_kind()
+    application: subprocess.Popen[bytes] | None = None
+    application_retry_at = 0.0
+    application_backoff = 1.0
+    app_server: subprocess.Popen[bytes] | None = None
+    app_server_retry_at = 0.0
+    app_server_backoff = 1.0
     try:
         sshd = subprocess.Popen(
             SSHD_COMMAND,
@@ -157,9 +207,45 @@ def main() -> int:
                 jupyter = None
                 jupyter_retry_at = time.monotonic() + jupyter_backoff
                 jupyter_backoff = min(jupyter_backoff * 2, 30.0)
+            application_command = _application_command(application_kind)
+            if (
+                application is None
+                and application_command is not None
+                and now >= application_retry_at
+            ):
+                application = subprocess.Popen(
+                    application_command,
+                    cwd="/workspace",
+                    stdin=subprocess.DEVNULL,
+                )
+                application_backoff = 1.0
+            if application is not None and application.poll() is not None:
+                _log("Application process exited; restarting with bounded backoff")
+                application = None
+                application_retry_at = time.monotonic() + application_backoff
+                application_backoff = min(application_backoff * 2, 30.0)
+            app_server_command = _application_server_command(application_kind)
+            if (
+                app_server is None
+                and app_server_command is not None
+                and now >= app_server_retry_at
+            ):
+                app_server = subprocess.Popen(
+                    app_server_command,
+                    cwd="/workspace",
+                    stdin=subprocess.DEVNULL,
+                )
+                app_server_backoff = 1.0
+            if app_server is not None and app_server.poll() is not None:
+                _log("Application bridge exited; restarting with bounded backoff")
+                app_server = None
+                app_server_retry_at = time.monotonic() + app_server_backoff
+                app_server_backoff = min(app_server_backoff * 2, 30.0)
             time.sleep(0.5)
         return 0
     finally:
+        _terminate(app_server)
+        _terminate(application)
         _terminate(jupyter)
         _terminate(sshd)
 

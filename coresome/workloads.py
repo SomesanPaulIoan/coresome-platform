@@ -60,6 +60,16 @@ mkdir -p \\
   /workspace/.tmp \\
   /workspace/projects \\
   /workspace/notebooks
+  /workspace/ComfyUI/models/checkpoints \
+  /workspace/ComfyUI/models/diffusion_models \
+  /workspace/ComfyUI/models/text_encoders \
+  /workspace/ComfyUI/models/vae \
+  /workspace/ComfyUI/input \
+  /workspace/ComfyUI/output \
+  /workspace/ComfyUI/temp \
+  /workspace/ComfyUI/user \
+  /workspace/ollama/models \
+  /workspace/ollama/home
 chmod 0755 /run/sshd
 exec /usr/bin/python3 -I /run/coresome/runtime_supervisor.py
 """
@@ -120,6 +130,16 @@ SSH_AUDIT_SHIM_PATH = "/run/coresome/sshd-audit-compat.so"
 SSH_SESSION_WRAPPER_PATH = "/run/coresome/ssh-session.sh"
 WORKSPACE_BRIDGE_PATH = "/run/coresome/workspace_bridge.py"
 JUPYTER_BRIDGE_PATH = "/run/coresome/jupyter_bridge.py"
+APPLICATION_BRIDGE_PATH = "/run/coresome/application_bridge.py"
+APPLICATION_TEMPLATE_KINDS = {
+    "comfyui-image": "comfyui",
+    "comfyui-video": "comfyui",
+    "ollama": "ollama",
+}
+APPLICATION_TEMPLATE_PROFILES = {
+    "comfyui-image": "image",
+    "comfyui-video": "video",
+}
 RUNTIME_SUPERVISOR_PATH = "/run/coresome/runtime_supervisor.py"
 SSH_AUDIT_SHIM_SHA256 = (
     "5b2870cf4242cf7fd21daf8b02039d2fb6373d5e6f6823c7da9c7af22422798a"
@@ -742,6 +762,18 @@ class InstancesManager:
         return str(contract.get("template_id") or "") == "jupyterlab"
 
     @staticmethod
+    def _application_kind(spec: dict[str, Any]) -> str:
+        contract = spec.get("template_qualification") or {}
+        template_id = str(contract.get("template_id") or "")
+        return APPLICATION_TEMPLATE_KINDS.get(template_id, "")
+
+    @staticmethod
+    def _application_profile(spec: dict[str, Any]) -> str:
+        contract = spec.get("template_qualification") or {}
+        template_id = str(contract.get("template_id") or "")
+        return APPLICATION_TEMPLATE_PROFILES.get(template_id, "")
+
+    @staticmethod
     def _valid_access_path_id(value: object) -> str:
         text = str(value or "")
         if not re.fullmatch(r"[0-9a-f]{32}", text):
@@ -834,6 +866,8 @@ class InstancesManager:
         *,
         access_path_id: str = "",
         jupyter_enabled: bool = False,
+        application_kind: str = "",
+        application_profile: str = "",
     ) -> str:
         runtime = Path(paths["runtime_dir"])
         runtime.mkdir(mode=0o700, exist_ok=True, parents=False)
@@ -884,6 +918,7 @@ class InstancesManager:
             ("workspace_bridge.py", "workspace_bridge.py"),
             ("jupyter_bridge.py", "jupyter_bridge.py"),
             ("jupyter_identity.py", "jupyter_identity.py"),
+            ("application_bridge.py", "application_bridge.py"),
         ):
             source = Path(__file__).with_name(source_name)
             if not source.is_file():
@@ -927,6 +962,15 @@ class InstancesManager:
         else:
             (runtime / "jupyter-token").unlink(missing_ok=True)
             (runtime / "jupyter_server_config.py").unlink(missing_ok=True)
+        application_config = runtime / "application.json"
+        if application_kind:
+            self._atomic_runtime_write(
+                application_config,
+                (json.dumps({"kind": application_kind}, sort_keys=True) + "\n").encode("utf-8"),
+                0o444,
+            )
+        else:
+            application_config.unlink(missing_ok=True)
         root_home = runtime / "root-home"
         ssh_home = root_home / ".ssh"
         ssh_home.mkdir(mode=0o700, parents=True, exist_ok=True)
@@ -943,6 +987,8 @@ class InstancesManager:
                     instance_id,
                     access_path_id=access_path_id,
                     jupyter_enabled=jupyter_enabled,
+                    application_kind=application_kind,
+                    application_profile=application_profile,
                 ).items()
             )
         ]
@@ -978,6 +1024,8 @@ class InstancesManager:
         *,
         access_path_id: str = "",
         jupyter_enabled: bool = False,
+        application_kind: str = "",
+        application_profile: str = "",
     ) -> dict[str, str]:
         return {
             **CONTAINER_CACHE_ENV,
@@ -985,6 +1033,29 @@ class InstancesManager:
             "CORESOME_INSTANCE_ID": instance_id,
             "CORESOME_WORKSPACE_PATH_ID": access_path_id,
             "CORESOME_JUPYTER_ENABLED": "1" if jupyter_enabled else "0",
+            "CORESOME_APPLICATION_KIND": application_kind,
+            "CORESOME_COMFY_PROFILE": (
+                application_profile if application_kind == "comfyui" else ""
+            ),
+            "CORESOME_UPSTREAM_PORT": (
+                "8188" if application_kind == "comfyui" else
+                "11434" if application_kind == "ollama" else ""
+            ),
+            **(
+                {
+                    "OLLAMA_HOST": "127.0.0.1:11434",
+                    "OLLAMA_MODELS": "/workspace/ollama/models",
+                    "OLLAMA_KEEP_ALIVE": "5m",
+                    "HOME": "/workspace/ollama/home",
+                }
+                if application_kind == "ollama"
+                else {}
+            ),
+            **(
+                {"COMFYUI_BASE_DIRECTORY": "/workspace/ComfyUI"}
+                if application_kind == "comfyui"
+                else {}
+            ),
         }
 
     def _container_run_args(
@@ -1097,6 +1168,8 @@ class InstancesManager:
                 spec["instance_id"],
                 access_path_id=str(spec.get("access_path_id") or ""),
                 jupyter_enabled=self._jupyter_enabled(spec),
+                application_kind=self._application_kind(spec),
+                application_profile=self._application_profile(spec),
             ).items()
         ):
             args.extend(["--env", f"{key}={value}"])
@@ -1253,6 +1326,7 @@ class InstancesManager:
                 "workspace_bridge.py",
                 "jupyter_bridge.py",
                 "jupyter_identity.py",
+                "application_bridge.py",
             ):
                 expected = Path(__file__).with_name(name).read_bytes()
                 actual = (runtime / name).read_bytes()
@@ -1268,6 +1342,20 @@ class InstancesManager:
                     raise WorkloadError(
                         "Jupyter instance token is unavailable"
                     )
+            application_kind = self._application_kind(spec)
+            application_config = runtime / "application.json"
+            if application_kind:
+                configured = json.loads(
+                    application_config.read_text(encoding="utf-8")
+                )
+                if configured != {"kind": application_kind}:
+                    raise WorkloadError(
+                        "application runtime configuration diverges from template"
+                    )
+            elif application_config.exists():
+                raise WorkloadError(
+                    "unexpected application runtime configuration"
+                )
         except OSError as error:
             raise WorkloadError(
                 "SSH runtime profile v3 files are incomplete"
@@ -1419,6 +1507,53 @@ class InstancesManager:
                 time.sleep(0.25)
         raise WorkloadError(f"SSH port did not become ready: {port}")
 
+    def _wait_application(
+        self,
+        container: str,
+        kind: str,
+        timeout: float | None = None,
+    ) -> float:
+        if not kind:
+            return 0.0
+        limit = float(
+            timeout or self.config.get("application_ready_timeout_s", 180)
+        )
+        deadline = time.monotonic() + limit
+        started = time.monotonic()
+        last_reason = "application is starting"
+        while time.monotonic() < deadline:
+            inspect = self._inspect_container(container)
+            if not inspect or not inspect.get("State", {}).get("Running"):
+                raise WorkloadError("application container exited before ready")
+            result = self._docker(
+                "exec",
+                container,
+                "/usr/bin/curl",
+                "-fsS",
+                "--max-time",
+                "3",
+                "http://127.0.0.1:8899/api/meta",
+                timeout=8,
+                check=False,
+            )
+            if result.returncode == 0:
+                try:
+                    payload = json.loads(result.stdout)
+                except json.JSONDecodeError:
+                    payload = {}
+                if (
+                    payload.get("kind") == kind
+                    and payload.get("upstream_healthy") is True
+                ):
+                    return time.monotonic() - started
+                last_reason = "application health check is not ready"
+            else:
+                last_reason = redact(result.stderr, 180).strip()
+            time.sleep(1.0)
+        raise WorkloadError(
+            f"application did not become ready within {int(limit)} seconds: {last_reason}"
+        )
+
     def _verify_ssh_session(
         self,
         port: int,
@@ -1539,7 +1674,7 @@ class InstancesManager:
             raise WorkloadError("invalid workspace access identifier")
         if tool is None:
             return f"coresome-access:{access_id}:"
-        if tool not in {"terminal", "files", "jupyter"}:
+        if tool not in {"terminal", "files", "jupyter", "application"}:
             raise WorkloadError("invalid workspace access tool")
         return f"coresome-access:{access_id}:{tool}"
 
@@ -1631,6 +1766,15 @@ class InstancesManager:
             options.append("no-pty")
             options.append(
                 'command="/usr/bin/python3 -I /run/coresome/jupyter_bridge.py"'
+            )
+        elif tool == "application":
+            if not self._application_kind(record.get("provision_spec") or {}):
+                raise WorkloadError(
+                    "application access is unavailable for this instance"
+                )
+            options.append("no-pty")
+            options.append(
+                'command="/usr/bin/python3 -I /run/coresome/application_bridge.py"'
             )
         line = (
             ",".join(options)
@@ -2004,6 +2148,8 @@ class InstancesManager:
             instance_id,
             access_path_id=spec["access_path_id"],
             jupyter_enabled=self._jupyter_enabled(spec),
+            application_kind=self._application_kind(spec),
+            application_profile=self._application_profile(spec),
         )
         if self._jupyter_enabled(spec):
             self._install_jupyter_examples(paths)
@@ -2030,6 +2176,10 @@ class InstancesManager:
             ssh_session = self._verify_ssh_session(
                 port,
                 str(paths["runtime_dir"]),
+            )
+            application_kind = self._application_kind(spec)
+            application_ready = self._wait_application(
+                container_name, application_kind
             )
             unaffected = self._verify_unaffected(
                 before_containers, before_limits, gpu_uuids
@@ -2058,8 +2208,10 @@ class InstancesManager:
                 "gpu_verify": verify_time,
                 "ssh_ready": ssh_ready,
                 "ssh_session": ssh_session,
+                "application_ready": application_ready,
                 "provision_total": total,
             },
+            "application_kind": application_kind,
             **unaffected,
         }
         record["desired_state"] = "RUNNING"
@@ -2140,6 +2292,8 @@ class InstancesManager:
                 record, provision_spec
             ),
             jupyter_enabled=self._jupyter_enabled(provision_spec),
+            application_kind=self._application_kind(provision_spec),
+            application_profile=self._application_profile(provision_spec),
         )
         provision_spec["runtime_ssh_profile_version"] = (
             CONTAINER_SECURITY_PROFILE
@@ -2172,6 +2326,10 @@ class InstancesManager:
             port,
             str(paths["runtime_dir"]),
         )
+        application_kind = self._application_kind(provision_spec)
+        application_ready = self._wait_application(
+            container, application_kind
+        )
         if visible != sorted(record["gpu_uuids"]):
             raise WorkloadError("started container has wrong GPU set")
         unaffected = self._verify_unaffected(
@@ -2187,7 +2345,9 @@ class InstancesManager:
                 "start_total": time.monotonic() - started,
                 "ssh_ready": ssh_ready,
                 "ssh_session": ssh_session,
+                "application_ready": application_ready,
             },
+            "application_kind": application_kind,
             **unaffected,
         }
 
@@ -2516,6 +2676,8 @@ class InstancesManager:
                                 record, spec
                             ),
                             jupyter_enabled=self._jupyter_enabled(spec),
+                            application_kind=self._application_kind(spec),
+                            application_profile=self._application_profile(spec),
                         )
                         spec["runtime_ssh_profile_version"] = (
                             CONTAINER_SECURITY_PROFILE
@@ -2554,6 +2716,8 @@ class InstancesManager:
                             record, spec
                         ),
                         jupyter_enabled=self._jupyter_enabled(spec),
+                        application_kind=self._application_kind(spec),
+                        application_profile=self._application_profile(spec),
                     )
                     spec["runtime_ssh_profile_version"] = (
                         CONTAINER_SECURITY_PROFILE
@@ -2643,6 +2807,8 @@ class InstancesManager:
                             record, spec
                         ),
                         jupyter_enabled=self._jupyter_enabled(spec),
+                        application_kind=self._application_kind(spec),
+                        application_profile=self._application_profile(spec),
                     )
                     args = self._container_run_args(
                         spec, container, int(record["ssh_port"])

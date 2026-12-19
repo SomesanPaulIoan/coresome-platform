@@ -269,6 +269,9 @@ class Handler(BaseHTTPRequestHandler):
             if path == "/api/v1/public/pricing":
                 self.send_json(HTTPStatus.OK, self.service.public_pricing())
                 return
+            if path == "/api/v1/public/apps":
+                self.send_json(HTTPStatus.OK, self.service.public_apps())
+                return
             if path == "/api/v1/public/templates":
                 try:
                     template_gpu_count = (

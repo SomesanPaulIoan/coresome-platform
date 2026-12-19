@@ -1,6 +1,6 @@
 import { api, ApiError } from "./api";
 
-export type WorkspaceTool = "terminal" | "files" | "jupyter";
+export type WorkspaceTool = "terminal" | "files" | "jupyter" | "application";
 
 export async function openWorkspaceWindow(
   deploymentId: string,

@@ -2417,7 +2417,7 @@ class Orchestrator:
         The gateway owns the matching private key. This request cannot create,
         stop, start, or terminate infrastructure.
         """
-        if tool not in {"terminal", "files", "jupyter"}:
+        if tool not in {"terminal", "files", "jupyter", "application"}:
             raise CoreError("unsupported workspace access tool")
         try:
             key = validate_ssh_public_key(public_key)

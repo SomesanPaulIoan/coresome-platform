@@ -78,9 +78,9 @@ class GatewayStore:
                     INSERT INTO access_grants(
                         id, code_hash, authorization_id, user_id,
                         session_hash, deployment_id, infra_instance_id,
-                        workspace_path_id, tool, origin_role, created_at,
-                        connect_expires_at, session_expires_at
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        workspace_path_id, tool, origin_role, application_kind,
+                        created_at, connect_expires_at, session_expires_at
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     """,
                     (
                         grant_id,
@@ -93,6 +93,7 @@ class GatewayStore:
                         payload["workspace_path_id"],
                         payload["tool"],
                         origin_role,
+                        payload.get("application_kind"),
                         now,
                         connect_expires_at,
                         session_expires_at,
@@ -108,6 +109,7 @@ class GatewayStore:
                     detail={
                         "authorization_id": payload["authorization_id"],
                         "tool": payload["tool"],
+                        "application_kind": payload.get("application_kind"),
                     },
                     now=now,
                 )
@@ -187,9 +189,9 @@ class GatewayStore:
                         id, token_hash, grant_id, authorization_id,
                         user_id, session_hash, deployment_id,
                         infra_instance_id, workspace_path_id, tool,
-                        origin_role, csrf_token,
+                        origin_role, application_kind, csrf_token,
                         created_at, expires_at, last_seen_at
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     """,
                     (
                         session_id,
@@ -203,6 +205,7 @@ class GatewayStore:
                         grant["workspace_path_id"],
                         grant["tool"],
                         grant["origin_role"],
+                        grant["application_kind"],
                         csrf_token,
                         now,
                         expires_at,
@@ -233,6 +236,7 @@ class GatewayStore:
                     "infra_instance_id": grant["infra_instance_id"],
                     "workspace_path_id": grant["workspace_path_id"],
                     "tool": grant["tool"],
+                    "application_kind": grant["application_kind"],
                     "origin_role": grant["origin_role"],
                     "expires_at": expires_at,
                 }

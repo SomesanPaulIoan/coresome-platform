@@ -1884,6 +1884,193 @@ class CommercialService:
             "custom_images_enabled": False,
         }
 
+    def public_apps(self) -> dict[str, Any]:
+        """Return the qualified application catalog from scheduler inventory."""
+        overview = self._overview()
+        offers = self._build_offers(overview)
+        offer_by_id = {offer["id"]: offer for offer in offers}
+        connection = self._connection()
+        try:
+            policy_row = self._standard_policy(connection)
+            template_rows = connection.execute(
+                """
+                SELECT * FROM templates
+                WHERE active = 1 OR application_browser_mode <> 'none'
+                ORDER BY application_order, name
+                """
+            ).fetchall()
+            rules: dict[str, list[dict[str, Any]]] = defaultdict(list)
+            for rule_row in connection.execute(
+                "SELECT * FROM template_qualifications WHERE active = 1"
+            ).fetchall():
+                rule = dict(rule_row)
+                rule["evidence"] = json.loads(
+                    rule.pop("evidence_json") or "{}"
+                )
+                rules[str(rule["template_id"])].append(rule)
+            offer_rows = {
+                row["public_id"]: row
+                for row in connection.execute(
+                    "SELECT * FROM offers WHERE active = 1"
+                ).fetchall()
+            }
+        finally:
+            connection.close()
+        capacity_index = self._standard_capacity_index(
+            overview, policy_row
+        )
+        category_labels = {
+            "image_video": "Image & Video Generation",
+            "language_models": "Language Models",
+            "ai_development": "AI Development",
+            "training": "Training & Fine-Tuning",
+            "audio": "Audio & Transcription",
+        }
+        apps: list[dict[str, Any]] = []
+        for row in template_rows:
+            template = dict(row)
+            template["active"] = bool(template["active"])
+            template_id = str(template["id"])
+            candidates: list[dict[str, Any]] = []
+            for offer in offers:
+                if not offer.get("deployable") or offer["id"] not in offer_rows:
+                    continue
+                minimum_vram = int(
+                    row["application_min_vram_gb"] or 0
+                )
+                if float(offer.get("vram_per_gpu_gb") or 0) < minimum_vram:
+                    continue
+                minimum = max(1, int(row["min_gpu_count"]))
+                maximum = min(6, int(row["max_gpu_count"]), int(offer["max_gpu_count"]))
+                for count in range(minimum, maximum + 1):
+                    decision = self._evaluate_template_decision(
+                        connection=None,
+                        overview=overview,
+                        offer=offer_rows[offer["id"]],
+                        template=template,
+                        rules=rules.get(template_id, []),
+                        gpu_count=count,
+                        policy_row=policy_row,
+                        capacity_index=capacity_index,
+                    )
+                    if decision.qualified:
+                        candidates.append(
+                            {
+                                "offer_id": offer["id"],
+                                "gpu_model": offer["model"],
+                                "gpu_count": count,
+                                "location": offer["location"],
+                                "location_id": offer["location_id"],
+                                "vram_per_gpu_gb": offer["vram_per_gpu_gb"],
+                                "aggregate_vram_gb": round(
+                                    offer["vram_per_gpu_gb"] * count, 1
+                                ),
+                                "available_count": offer["available_count"],
+                                "hourly_usd": round(
+                                    offer["price"]["gpu_hour_usd"] * count,
+                                    8,
+                                ),
+                                "recommendation": "",
+                            }
+                        )
+                        break
+            recommended_target = int(
+                row["application_recommended_vram_gb"] or 0
+            )
+            headroom = [
+                item
+                for item in candidates
+                if float(item["vram_per_gpu_gb"]) >= recommended_target
+            ] or candidates
+            recommended = (
+                min(
+                    headroom,
+                    key=lambda item: (
+                        item["hourly_usd"],
+                        -float(item["vram_per_gpu_gb"]),
+                        item["location"],
+                    ),
+                )
+                if headroom
+                else None
+            )
+            for item in candidates:
+                is_recommended = item is recommended
+                item["recommended"] = is_recommended
+                item["recommendation"] = (
+                    (
+                        f"Recommended: {item['gpu_model'].replace('NVIDIA GeForce ', '')} "
+                        f"provides {item['vram_per_gpu_gb']} GB VRAM per GPU, "
+                        f"meeting the {recommended_target} GB target at "
+                        f"${item['hourly_usd']:.4f}/hour with live qualified capacity."
+                    )
+                    if is_recommended
+                    else (
+                        f"Qualified alternative: {item['gpu_model'].replace('NVIDIA GeForce ', '')} "
+                        f"provides {item['vram_per_gpu_gb']} GB VRAM per GPU and "
+                        f"costs ${item['hourly_usd']:.4f}/hour."
+                    )
+                )
+            candidates.sort(
+                key=lambda item: (
+                    not item["recommended"],
+                    item["hourly_usd"],
+                    -float(item["vram_per_gpu_gb"]),
+                )
+            )
+            deployable = bool(
+                row["active"]
+                and row["qualification"] == "internal-qualified"
+                and candidates
+            )
+            disabled_reason = ""
+            if row["qualification"] != "internal-qualified":
+                disabled_reason = row["qualification_note"]
+            elif not row["active"]:
+                disabled_reason = (
+                    "This application is disabled pending qualification."
+                )
+            elif not candidates:
+                disabled_reason = (
+                    "No currently available GPU on the qualified hosts can "
+                    "satisfy this application's exact scope and resources."
+                )
+            apps.append(
+                {
+                    "id": template_id,
+                    "name": row["name"],
+                    "category": row["application_category"],
+                    "category_label": category_labels.get(
+                        row["application_category"],
+                        row["application_category"],
+                    ),
+                    "summary": row["application_summary"],
+                    "description": row["description"],
+                    "action_label": row["application_action_label"],
+                    "browser_mode": row["application_browser_mode"],
+                    "application_kind": row["application_kind"],
+                    "models": json.loads(row["model_options_json"] or "[]"),
+                    "qualification": row["qualification"],
+                    "qualification_note": row["qualification_note"],
+                    "featured": bool(row["application_featured"]),
+                    "deployable": deployable,
+                    "disabled_reason": disabled_reason,
+                    "starting_hourly_usd": (
+                        min(item["hourly_usd"] for item in candidates)
+                        if candidates
+                        else None
+                    ),
+                    "compatible_configurations": candidates,
+                }
+            )
+        return {
+            "apps": apps,
+            "count": len(apps),
+            "categories": category_labels,
+            "generated_at": overview.get("generated_at"),
+            "owned_infrastructure": True,
+        }
+
     def _offer_record(
         self, connection: sqlite3.Connection, public_id: str
     ) -> sqlite3.Row:
@@ -4048,7 +4235,10 @@ class CommercialService:
 
     @staticmethod
     def _workspace_tool_allowed(
-        capabilities_json: str, tool: str
+        capabilities_json: str,
+        tool: str,
+        *,
+        application_kind: str = "",
     ) -> bool:
         capabilities = {
             str(item) for item in json.loads(capabilities_json or "[]")
@@ -4059,7 +4249,20 @@ class CommercialService:
             return "python" in capabilities
         if tool == "jupyter":
             return "jupyterlab" in capabilities
+        if tool == "application":
+            return bool(
+                application_kind in {"comfyui", "ollama"}
+                and "application-proxy" in capabilities
+            )
         return False
+
+    @staticmethod
+    def _application_kind_for_template(template_id: str) -> str:
+        if template_id in {"comfyui-image", "comfyui-video"}:
+            return "comfyui"
+        if template_id == "ollama":
+            return "ollama"
+        return ""
 
     @staticmethod
     def _workspace_revocation_where(
@@ -4152,7 +4355,7 @@ class CommercialService:
     ) -> dict[str, Any]:
         user = self._require_user(auth, deploy=True)
         tool = str(payload.get("tool") or "").strip()
-        if tool not in {"terminal", "files", "jupyter"}:
+        if tool not in {"terminal", "files", "jupyter", "application"}:
             raise ServiceError(
                 400, "INVALID_WORKSPACE_TOOL", "Choose a supported browser tool"
             )
@@ -4163,6 +4366,11 @@ class CommercialService:
                 "The browser workspace gateway is not configured",
             )
         row, live = self._live_owned_deployment(auth, deployment_id)
+        application_kind = (
+            self._application_kind_for_template(str(row["template_id"]))
+            if tool == "application"
+            else ""
+        )
         status = str((live or {}).get("status") or row["status"])
         if status != "READY":
             raise ServiceError(
@@ -4170,7 +4378,11 @@ class CommercialService:
                 "INSTANCE_NOT_READY",
                 "Browser tools are available only while the instance is READY",
             )
-        if not self._workspace_tool_allowed(row["capabilities_json"], tool):
+        if not self._workspace_tool_allowed(
+            row["capabilities_json"],
+            tool,
+            application_kind=application_kind,
+        ):
             raise ServiceError(
                 409,
                 "WORKSPACE_TOOL_UNAVAILABLE",
@@ -4194,6 +4406,8 @@ class CommercialService:
                     "This browser origin is not configured for workspace access",
                 )
             grant_origin = mapped.get(tool)
+            if not grant_origin and tool == "application":
+                grant_origin = mapped.get("jupyter")
             if not grant_origin:
                 if tool == "jupyter":
                     message = (
@@ -4227,20 +4441,22 @@ class CommercialService:
                 now + lifetime, float(session_row["expires_at"])
             )
             authorization_id = f"ws-{uuid.uuid4()}"
+            stored_tool = "jupyter" if tool == "application" else tool
             with self.database.transaction(connection):
                 connection.execute(
                     """
                     INSERT INTO workspace_sessions(
                         id, user_id, session_hash, deployment_id, tool,
-                        state, created_at, expires_at
-                    ) VALUES (?, ?, ?, ?, ?, 'ACTIVE', ?, ?)
+                        application_kind, state, created_at, expires_at
+                    ) VALUES (?, ?, ?, ?, ?, ?, 'ACTIVE', ?, ?)
                     """,
                     (
                         authorization_id,
                         user["id"],
                         auth["session_hash"],
                         deployment_id,
-                        tool,
+                        stored_tool,
+                        application_kind or None,
                         now,
                         expires_at,
                     ),
@@ -4270,9 +4486,11 @@ class CommercialService:
                 "deployment_id": deployment_id,
                 "infra_instance_id": row["infra_instance_id"],
                 "workspace_path_id": row["workspace_path_id"],
-                "tool": tool,
+                "tool": stored_tool,
                 "expires_at": expires_at,
             }
+            if application_kind:
+                grant_payload["application_kind"] = application_kind
             if grant_origin:
                 grant_payload["grant_origin"] = grant_origin
             grant = self.gateway.create_grant(grant_payload)
@@ -4321,14 +4539,14 @@ class CommercialService:
                 """
                 SELECT
                     w.id, w.user_id, w.session_hash, w.deployment_id,
-                    w.tool, w.state, w.expires_at,
+                    w.tool, w.application_kind, w.state, w.expires_at,
                     u.role, u.status AS user_status,
                     u.email_verified,
                     s.revoked_at AS session_revoked_at,
                     s.expires_at AS session_expires_at,
                     d.infra_instance_id, d.workspace_path_id,
                     d.status AS deployment_status,
-                    d.capabilities_json
+                    d.capabilities_json, d.template_id
                 FROM workspace_sessions w
                 JOIN users u ON u.id = w.user_id
                 JOIN sessions s ON s.token_hash = w.session_hash
@@ -4370,6 +4588,20 @@ class CommercialService:
                 str(row["infra_instance_id"])
             ):
                 reason = "instance_not_ready"
+            elif row["application_kind"]:
+                expected_kind = self._application_kind_for_template(
+                    str(row["template_id"])
+                )
+                if (
+                    row["tool"] != "jupyter"
+                    or row["application_kind"] != expected_kind
+                    or not self._workspace_tool_allowed(
+                        row["capabilities_json"],
+                        "application",
+                        application_kind=expected_kind,
+                    )
+                ):
+                    reason = "tool_unavailable"
             elif not self._workspace_tool_allowed(
                 row["capabilities_json"], row["tool"]
             ):
@@ -4385,6 +4617,7 @@ class CommercialService:
                 "infra_instance_id": row["infra_instance_id"],
                 "workspace_path_id": row["workspace_path_id"],
                 "tool": row["tool"],
+                "application_kind": row["application_kind"],
                 "expires_at": row["expires_at"],
             }
         finally:
@@ -4512,6 +4745,18 @@ class CommercialService:
             str(item)
             for item in json.loads(row["capabilities_json"] or "[]")
         }
+        application_kind = self._application_kind_for_template(
+            str(row["template_id"])
+        )
+        template_metadata = connection.execute(
+            """
+            SELECT name, application_action_label,
+                   application_browser_mode, application_summary,
+                   model_options_json, application_kind
+            FROM templates WHERE id = ?
+            """,
+            (row["template_id"],),
+        ).fetchone()
         workspace_ready = status == "READY"
         if workspace_ready:
             workspace_reason = ""
@@ -4543,6 +4788,12 @@ class CommercialService:
                 "Browser workspace tools are unavailable during this lifecycle "
                 "transition."
             )
+        application_supported = bool(
+            application_kind
+            and "application-proxy" in capabilities
+            and template_metadata
+            and template_metadata["application_browser_mode"] == "guided"
+        )
         workspace = {
             "available": workspace_ready,
             "reason": workspace_reason,
@@ -4552,6 +4803,7 @@ class CommercialService:
                 ),
                 "files": bool("python" in capabilities),
                 "jupyter": bool("jupyterlab" in capabilities),
+                "application": application_supported,
             },
             "tools": {
                 "terminal": bool(
@@ -4567,7 +4819,34 @@ class CommercialService:
                 "jupyter": bool(
                     workspace_ready and "jupyterlab" in capabilities
                 ),
+                "application": bool(
+                    workspace_ready and application_supported
+                ),
             },
+            "application_kind": application_kind or None,
+            "application": (
+                {
+                    "kind": application_kind,
+                    "template_id": row["template_id"],
+                    "name": template_metadata["name"],
+                    "summary": template_metadata["application_summary"],
+                    "action_label": template_metadata[
+                        "application_action_label"
+                    ] or "Open application",
+                    "browser_tool": "application",
+                    "available": workspace_ready and application_supported,
+                    "reason": (
+                        ""
+                        if workspace_ready and application_supported
+                        else workspace_reason
+                    ),
+                    "models": json.loads(
+                        template_metadata["model_options_json"] or "[]"
+                    ),
+                }
+                if application_supported
+                else None
+            ),
             "personal_ssh_available": personal_ssh_available,
             "closing_note": (
                 "Closing a browser terminal, File Manager, or JupyterLab tab "

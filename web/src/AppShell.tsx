@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
+  AppWindow,
   Bell,
   BookOpen,
   ChevronDown,
@@ -168,6 +169,11 @@ export function AppShell({
       to: "/dashboard/instances",
       label: "Instances",
       icon: <Server size={17} />,
+    },
+    {
+      to: "/apps",
+      label: "Apps",
+      icon: <AppWindow size={17} />,
     },
     {
       to: "/gpus",

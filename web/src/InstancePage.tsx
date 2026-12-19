@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import {
   Activity,
+  AppWindow,
   AlertTriangle,
   ArrowLeft,
   Check,
@@ -147,7 +148,7 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
     }
   }
 
-  function openWorkspace(tool: "terminal" | "files" | "jupyter") {
+  function openWorkspace(tool: "terminal" | "files" | "jupyter" | "application") {
     if (!instance?.workspace?.available || !instance.workspace.tools[tool]) {
       return;
     }
@@ -227,6 +228,10 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
     "TERMINATING",
     "INTERRUPTED"
   ].includes(status);
+  const application = instance.workspace?.application ?? null;
+  const applicationPreparing = Boolean(
+    application && ["REQUESTING", "PROVISIONING", "STARTING"].includes(status),
+  );
   const points = metrics.data?.metrics ?? [];
   const latest = metrics.data?.latest;
   const telemetrySampledAt = metrics.data?.sampled_at
@@ -301,8 +306,19 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
           </Notice>
         )}
         {transition && (
-          <Notice tone="info" title={`Instance is ${status.toLowerCase()}`}>
-            The page updates automatically. You can leave this tab open.
+          <Notice
+            tone="info"
+            title={
+              applicationPreparing
+                ? status === "STARTING"
+                  ? "Starting application"
+                  : "Preparing environment"
+                : `Instance is ${status.toLowerCase()}`
+            }
+          >
+            {applicationPreparing
+              ? "The host is allocating your resources and starting the application. Browser access unlocks after the application health check passes. This page updates automatically."
+              : "The page updates automatically. You can leave this tab open."}
           </Notice>
         )}
         {stopped && (
@@ -311,7 +327,10 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
           </Notice>
         )}
         {status === "FAILED" && (
-          <Notice tone="danger" title="Deployment failed">
+          <Notice
+            tone="danger"
+            title={application ? "Application failed" : "Deployment failed"}
+          >
             {instance.status_reason || "Provisioning did not complete."} Resources
             remain fenced until the scheduler confirms cleanup.
           </Notice>
@@ -359,6 +378,35 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
             </Badge>
           </div>
           <div className="workspace-actions">
+            {instance.workspace.supported_tools.application &&
+              instance.workspace.application && (
+                <button
+                  type="button"
+                  className="workspace-action workspace-action-primary"
+                  disabled={
+                    !instance.workspace.tools.application ||
+                    Boolean(workspaceBusy)
+                  }
+                  onClick={() => openWorkspace("application")}
+                >
+                  <AppWindow size={20} />
+                  <span>
+                    <strong>
+                      {workspaceBusy === "application"
+                        ? "Opening…"
+                        : instance.workspace.application.action_label}
+                    </strong>
+                    <small>
+                      {instance.workspace.tools.application
+                        ? "Ready on your allocated GPU"
+                        : transition
+                          ? "Starting application"
+                          : "Unavailable"}
+                    </small>
+                  </span>
+                  <ExternalLink size={15} />
+                </button>
+              )}
             {instance.workspace.supported_tools.terminal && (
               <button
                 type="button"

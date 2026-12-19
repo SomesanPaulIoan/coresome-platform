@@ -447,6 +447,7 @@ export function SiteHeader({ authenticated }: { authenticated: boolean }) {
   useEffect(() => setMobileOpen(false), [pathname]);
 
   const primary = [
+    ["/apps", "Apps"],
     ["/gpus", "GPUs"],
     ["/pricing", "Pricing"],
     ["/docs", "Docs"],

@@ -1,0 +1,15 @@
+# Pinned additions for ComfyUI on the qualified Coresome PyTorch image.
+comfyui-frontend-package==1.62.3
+comfyui-workflow-templates==0.11.142
+comfyui-embedded-docs==0.5.20
+torchsde==0.2.6
+einops==0.8.2
+aiohttp==3.14.5
+yarl==1.25.1
+alembic==1.20.1
+SQLAlchemy==2.1.10
+av==19.1.0
+comfy-aimdo==0.6.2
+comfy-kitchen==0.2.44
+simpleeval==1.0.8
+blake3==1.0.12

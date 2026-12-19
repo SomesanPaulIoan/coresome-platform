@@ -116,6 +116,10 @@ class SshLease:
                 remote = [
                     "/usr/bin/python3 -I /run/coresome/jupyter_bridge.py"
                 ]
+            elif self.tool == "application":
+                remote = [
+                    "/usr/bin/python3 -I /run/coresome/application_bridge.py"
+                ]
         if allocate_pty:
             return [
                 "/usr/bin/ssh",
@@ -123,7 +127,7 @@ class SshLease:
                 "-tt",
                 f"root@{self.endpoint.ssh_host}",
             ]
-        if self.tool != "jupyter" and self.master_alive():
+        if self.tool not in {"jupyter", "application"} and self.master_alive():
             return [
                 "/usr/bin/ssh",
                 "-S",
@@ -277,7 +281,7 @@ class LeaseManager:
             control_socket=socket_path,
             socks5_proxy=self.socks5_proxy,
         )
-        if lease.tool != "jupyter":
+        if lease.tool not in {"jupyter", "application"}:
             self._start_master(lease)
         with self._lock:
             previous = self._leases.get(browser_session_id)

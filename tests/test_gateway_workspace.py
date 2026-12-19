@@ -122,6 +122,23 @@ class GatewayStoreTests(unittest.TestCase):
             self.store.authenticate_session(session["browser_token"])
         )
 
+    def test_application_grant_preserves_kind_on_the_isolated_origin(self) -> None:
+        payload = self._payload(tool="jupyter")
+        payload["application_kind"] = "comfyui"
+        code, _grant = self.store.create_grant(
+            payload,
+            origin_role="jupyter",
+            connect_ttl_s=60,
+        )
+        session = self.store.consume_grant(
+            code,
+            origin_role="jupyter",
+            session_max_s=28_800,
+        )
+        self.assertEqual(session["application_kind"], "comfyui")
+        stored = self.store.authenticate_session(session["browser_token"])
+        self.assertEqual(stored["application_kind"], "comfyui")
+
 
 class GatewayHttpTests(unittest.TestCase):
     def setUp(self) -> None:

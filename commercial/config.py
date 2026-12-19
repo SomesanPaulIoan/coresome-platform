@@ -137,7 +137,7 @@ def load_config(path: str | Path) -> dict[str, Any]:
             )
         mapped: dict[str, str | None] = {}
         for tool, target in tools.items():
-            if tool not in {"terminal", "files", "jupyter"}:
+            if tool not in {"terminal", "files", "jupyter", "application"}:
                 raise RuntimeError(
                     f"workspace_origin_map has an unsupported tool: {tool}"
                 )

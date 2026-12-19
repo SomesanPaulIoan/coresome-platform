@@ -1,6 +1,7 @@
 import { useState } from "react";
 import {
   ArrowRight,
+  AppWindow,
   BookOpen,
   CheckCircle2,
   CircuitBoard,
@@ -31,6 +32,7 @@ import { useApi, useOfferTemplates } from "./hooks";
 import { Link } from "./router";
 import { ComputeDie } from "./ComputeDie";
 import type {
+  ApplicationCatalogResponse,
   Offer,
   OffersResponse,
   PlatformStatus,
@@ -88,6 +90,7 @@ export function LandingPage() {
   const inventory = useApi<OffersResponse>("/api/v1/public/offers");
   const templates = useApi<TemplateCatalogResponse>("/api/v1/public/templates");
   const platform = useApi<PlatformStatus>("/api/v1/public/status");
+  const applications = useApi<ApplicationCatalogResponse>("/api/v1/public/apps");
   const offers = inventory.data?.offers ?? [];
   const rates = offers
     .filter((o) => o.deployable)
@@ -96,6 +99,11 @@ export function LandingPage() {
     templates.data?.templates.filter(
       (template) => template.qualification === "internal-qualified",
     ) ?? [];
+  const featuredApps = (
+    applications.data?.apps.filter((app) => app.deployable) ?? []
+  )
+    .sort((left, right) => Number(right.featured) - Number(left.featured))
+    .slice(0, 4);
   return (
     <main>
       <section className="container introduction">
@@ -107,8 +115,8 @@ export function LandingPage() {
             <span>On demand.</span>
           </h1>
           <p className="lead">
-            Rent dedicated NVIDIA GPUs for AI training and inference. Launch
-            PyTorch, CUDA or JupyterLab right in your browser.
+            Launch ready-to-use AI apps or configure your own dedicated GPU
+            environment directly in your browser.
           </p>
           <div className="intro-actions">
             <LinkButton to="/gpus">
@@ -174,6 +182,41 @@ export function LandingPage() {
               <ArrowRight size={16} />
             </Link>
           ))}
+        </div>
+      </section>
+      <section className="home-section home-apps-section">
+        <div className="container">
+          <div className="home-section-head split">
+            <div>
+              <p className="eyebrow">Coresome Apps</p>
+              <h2>Your favorite AI tools. Ready to run.</h2>
+            </div>
+            <div>
+              <p>Choose an application, deploy a GPU, and start creating directly in your browser.</p>
+              <Link to="/apps" className="inline-link">Explore all apps <ArrowRight size={14} /></Link>
+            </div>
+          </div>
+          {applications.loading && <LoadingBlock label="Reading qualified apps" />}
+          {applications.error && <ErrorState message={applications.error.message} retry={applications.reload} />}
+          {featuredApps.length > 0 && (
+            <div className="home-apps-grid">
+              {featuredApps.map((app) => (
+                <article key={app.id} className="home-app-card">
+                  <div className="home-app-card-head">
+                    <span className="icon-tile"><AppWindow size={19} /></span>
+                    <Badge tone="green">Qualified</Badge>
+                  </div>
+                  <h3>{app.name}</h3>
+                  <p>{app.summary}</p>
+                  {app.models[0] && <small>{app.models[0].name}{app.models[0].license ? ` · ${app.models[0].license}` : ""}</small>}
+                  <div className="home-app-card-foot">
+                    <strong>{app.starting_hourly_usd !== null ? `${formatUsd(app.starting_hourly_usd, 4)}/h` : "Check price"}</strong>
+                    <LinkButton to={`/apps/deploy?app=${encodeURIComponent(app.id)}`} size="sm">Deploy <ArrowRight size={14} /></LinkButton>
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
         </div>
       </section>
       <section className="home-section how-section">

@@ -191,6 +191,54 @@ export type OffersResponse = {
   generated_at: string;
 };
 
+export type ApplicationConfiguration = {
+  offer_id: string;
+  gpu_model: string;
+  gpu_count: number;
+  location: string;
+  location_id?: string | null;
+  vram_per_gpu_gb: number;
+  aggregate_vram_gb: number;
+  available_count: number;
+  hourly_usd: number;
+  recommended: boolean;
+  recommendation: string;
+};
+
+export type ApplicationCatalogEntry = {
+  id: string;
+  name: string;
+  category: string;
+  category_label: string;
+  summary: string;
+  description: string;
+  action_label: string;
+  browser_mode: "terminal" | "jupyter" | "guided" | "none";
+  application_kind: "comfyui" | "ollama" | null;
+  models: Array<{
+    id: string;
+    name: string;
+    license?: string;
+    description?: string;
+    note?: string;
+  }>;
+  qualification: "internal-qualified" | "pending";
+  qualification_note: string;
+  featured: boolean;
+  deployable: boolean;
+  disabled_reason: string;
+  starting_hourly_usd: number | null;
+  compatible_configurations: ApplicationConfiguration[];
+};
+
+export type ApplicationCatalogResponse = {
+  apps: ApplicationCatalogEntry[];
+  count: number;
+  categories: Record<string, string>;
+  generated_at: string;
+  owned_infrastructure: true;
+};
+
 export type PlatformStatus = {
   platform_state: string;
   public_launch_blocked: boolean;
@@ -360,12 +408,26 @@ export type WorkspaceAccess = {
     terminal: boolean;
     files: boolean;
     jupyter: boolean;
+    application?: boolean;
   };
   tools: {
     terminal: boolean;
     files: boolean;
     jupyter: boolean;
+    application?: boolean;
   };
+  application_kind?: "comfyui" | "ollama" | null;
+  application?: {
+    kind: "comfyui" | "ollama";
+    template_id: string;
+    name: string;
+    summary: string;
+    action_label: string;
+    browser_tool: "application";
+    available: boolean;
+    reason: string;
+    models: Array<Record<string, unknown>>;
+  } | null;
   personal_ssh_available: boolean;
   closing_note: string;
   storage_note: string;

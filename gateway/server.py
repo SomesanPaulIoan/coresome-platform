@@ -253,6 +253,8 @@ class GatewayRuntime:
             and str(result.get("workspace_path_id") or "")
             == session["workspace_path_id"]
             and str(result.get("tool") or "") == session["tool"]
+            and str(result.get("application_kind") or "")
+            == str(session.get("application_kind") or "")
         )
         normalized = {**result, "active": valid}
         with self._lock:
@@ -897,6 +899,14 @@ class Handler(BaseHTTPRequestHandler):
         tool = str(body["tool"])
         if tool not in {"terminal", "files", "jupyter"}:
             raise ServiceClientError(400, "Unsupported workspace tool")
+        application_kind = str(body.get("application_kind") or "")
+        if application_kind and (
+            tool != "jupyter"
+            or application_kind not in {"comfyui", "ollama"}
+        ):
+            raise ServiceClientError(
+                400, "Unsupported application workspace kind"
+            )
         if not PATH_ID_RE.fullmatch(str(body["workspace_path_id"])):
             raise ServiceClientError(
                 400, "Workspace path identifier is invalid"
@@ -920,9 +930,12 @@ class Handler(BaseHTTPRequestHandler):
             raise ServiceClientError(
                 400, "Workspace grant origin is not allowed"
             )
+        payload = dict(body)
+        if application_kind:
+            payload["application_kind"] = application_kind
         try:
             code, grant = self.store.create_grant(
-                body,
+                payload,
                 origin_role=origin_role,
                 connect_ttl_s=int(
                     self.config.get("connect_code_ttl_s", 60)
@@ -1685,6 +1698,9 @@ class Handler(BaseHTTPRequestHandler):
             if self.command in {"POST", "PUT", "DELETE", "PATCH"}:
                 self._check_origin(required=True)
         session, _remainder = self._jupyter_session(parsed.path)
+        if session.get("application_kind"):
+            self._handle_application(session, parsed, upgrade)
+            return
         if not self.runtime.rate_allowed(
             session["id"], "jupyter:" + self.command
         ):
@@ -1721,6 +1737,152 @@ class Handler(BaseHTTPRequestHandler):
                 ):
                     raise
                 time.sleep(0.15 * (attempt + 1))
+
+    def _handle_application(
+        self,
+        session: dict[str, Any],
+        parsed: urllib.parse.SplitResult,
+        upgrade: bool,
+    ) -> None:
+        path_id = str(session["workspace_path_id"])
+        base = f"/workspace/{path_id}"
+        if not upgrade and self.command in {"GET", "HEAD"}:
+            if parsed.path == base:
+                self.send_response(HTTPStatus.PERMANENT_REDIRECT)
+                self.send_header("Location", base + "/")
+                self.send_header("Content-Length", "0")
+                self.send_header("Cache-Control", "no-store")
+                self.end_headers()
+                return
+            if parsed.path == base + "/":
+                self._serve_application_asset("application.html")
+                return
+            if parsed.path == base + "/application.js":
+                self._serve_application_asset("application.js")
+                return
+        prefix = base + "/proxy/"
+        if not parsed.path.startswith(prefix):
+            raise ServiceClientError(404, "Application route not found")
+        if upgrade:
+            try:
+                validate_upgrade(self.headers, self.allowed_origins)
+            except WebSocketError as error:
+                raise ServiceClientError(403, str(error)) from error
+        elif self.command in {"POST", "PUT", "DELETE", "PATCH"}:
+            self._check_origin(required=True)
+        if not self.runtime.rate_allowed(
+            session["id"], "application:" + self.command
+        ):
+            raise ServiceClientError(429, "Application request rate limit reached")
+        body = b""
+        if not upgrade and self.command in {"POST", "PUT", "PATCH"}:
+            body = self._read_body(
+                int(
+                    self.config.get(
+                        "application_upload_max_bytes", 32 * 1024 * 1024
+                    )
+                )
+            )
+        lease = self.leases.acquire(
+            str(session["id"]),
+            str(session["infra_instance_id"]),
+            "application",
+        )
+        request_bytes = self._application_request_bytes(
+            session, parsed, upgrade=upgrade, body=body
+        )
+        if upgrade:
+            self._jupyter_websocket(session, lease, request_bytes)
+            return
+        idempotent = self.command in {"GET", "HEAD"}
+        attempts = 3 if idempotent else 1
+        for attempt in range(attempts):
+            try:
+                self._jupyter_http(session, lease, request_bytes)
+                return
+            except ServiceClientError as error:
+                if (
+                    error.status != 502
+                    or not idempotent
+                    or attempt + 1 >= attempts
+                ):
+                    raise
+                time.sleep(0.15 * (attempt + 1))
+
+    def _application_request_bytes(
+        self,
+        session: dict[str, Any],
+        parsed: urllib.parse.SplitResult,
+        *,
+        upgrade: bool,
+        body: bytes,
+    ) -> bytes:
+        path_id = str(session["workspace_path_id"])
+        prefix = f"/workspace/{path_id}/proxy"
+        target_path = parsed.path[len(prefix):]
+        if not target_path:
+            target_path = "/"
+        if not target_path.startswith("/") or "\x00" in target_path:
+            raise ServiceClientError(400, "Invalid application path")
+        decoded = urllib.parse.unquote(target_path)
+        if any(part in {".", ".."} for part in decoded.split("/")):
+            raise ServiceClientError(400, "Invalid application path")
+        query = [
+            (key, value)
+            for key, value in urllib.parse.parse_qsl(
+                parsed.query, keep_blank_values=True
+            )
+            if key.casefold() != "token"
+        ]
+        target = urllib.parse.urlunsplit(
+            ("", "", target_path, urllib.parse.urlencode(query), "")
+        )
+        lines = [f"{self.command} {target} HTTP/1.1"]
+        hop_by_hop = {
+            "host",
+            "origin",
+            "authorization",
+            "proxy-authorization",
+            "proxy-connection",
+            "connection",
+            "keep-alive",
+            "transfer-encoding",
+            "content-length",
+            "te",
+            "trailer",
+            "cookie",
+            "referer",
+        }
+        for name, value in self.headers.items():
+            lower = name.casefold()
+            if lower.startswith("x-coresome-") or lower in hop_by_hop:
+                continue
+            lines.append(f"{name}: {value}")
+        lines.append("Host: 127.0.0.1:8899")
+        lines.append("Origin: http://127.0.0.1:8899")
+        lines.append("Connection: Upgrade" if upgrade else "Connection: close")
+        if not upgrade and (body or self.command in {"POST", "PUT", "PATCH"}):
+            lines.append(f"Content-Length: {len(body)}")
+        return ("\r\n".join(lines) + "\r\n\r\n").encode("latin-1") + body
+
+    def _serve_application_asset(self, name: str) -> None:
+        root = Path(__file__).resolve().parent / "static"
+        candidate = root / name
+        if not candidate.is_file():
+            raise ServiceClientError(404, "Application asset not found")
+        body = candidate.read_bytes()
+        content_type = (
+            "text/html; charset=utf-8"
+            if name.endswith(".html")
+            else "application/javascript; charset=utf-8"
+        )
+        csp = (
+            "default-src 'self'; script-src 'self'; style-src 'self' "
+            "'unsafe-inline'; connect-src 'self'; img-src 'self' data: blob:; "
+            "media-src 'self' blob:; object-src 'none'; base-uri 'none'; "
+            "frame-ancestors 'none'; form-action 'self'"
+        )
+        self._serve_bytes(body, content_type, cache="no-store", csp=csp)
 
     def _jupyter_http(
         self,
