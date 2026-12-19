@@ -119,9 +119,9 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
         `/api/v1/instances/${encodeURIComponent(deploymentId)}/${name}`,
         { method: "POST", body: {} }
       );
+      await closeAllEmbedded();
       detail.reload();
       if (name !== "restart") metrics.reload();
-      closeAllEmbedded();
     } catch (caught) {
       setActionError(caught instanceof ApiError ? caught.message : "Action failed.");
     } finally {
@@ -175,18 +175,23 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
     }
   }
 
-  function closeEmbedded(tool: "terminal" | "files") {
+  function closeEmbedded(tool: "terminal" | "files"): Promise<void> {
     if (tool === "terminal") setTerminalPanel(null);
     else setFilesPanel(null);
-    void api(
+    return api(
       `/api/v1/instances/${encodeURIComponent(deploymentId)}/workspace/sessions?tool=${encodeURIComponent(tool)}`,
       { method: "DELETE" }
-    ).catch(() => undefined);
+    ).then(
+      () => undefined,
+      () => undefined,
+    );
   }
 
-  function closeAllEmbedded() {
-    if (terminalPanel) closeEmbedded("terminal");
-    if (filesPanel) closeEmbedded("files");
+  async function closeAllEmbedded(): Promise<void> {
+    const pending: Promise<void>[] = [];
+    if (terminalPanel) pending.push(closeEmbedded("terminal"));
+    if (filesPanel) pending.push(closeEmbedded("files"));
+    await Promise.all(pending);
   }
 
   function beginPanelResize(
@@ -237,6 +242,7 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
           body: { acknowledge_data_loss: acknowledge }
         }
       );
+      await closeAllEmbedded();
       setTerminateOpen(false);
       detail.reload();
     } catch (caught) {
