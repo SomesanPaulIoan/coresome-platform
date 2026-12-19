@@ -1,3 +1,5 @@
+import { formatUtcDateTime } from "./datetime";
+
 export class ApiError extends Error {
   status: number;
   code: string;
@@ -87,13 +89,11 @@ export function formatUsd(value: number, digits = 2): string {
   }).format(value);
 }
 
-export function formatDate(value: string | number | null): string {
-  if (value === null) return "—";
-  return new Intl.DateTimeFormat("en-GB", {
-    dateStyle: "medium",
-    timeStyle: "short",
-    timeZone: "UTC"
-  }).format(new Date(value));
+export function formatDate(
+  value: string | number | null | undefined,
+  fallback = "—"
+): string {
+  return formatUtcDateTime(value, fallback);
 }
 
 export function formatDuration(seconds: number): string {

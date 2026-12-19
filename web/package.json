@@ -10,6 +10,7 @@
     "build:workspace": "vite build --config vite.workspace.config.ts",
     "preview": "vite preview",
     "test:live": "node e2e/live-validation.mjs",
+    "test:datetime": "node scripts/test-datetime.mjs",
     "test:focus": "node e2e/confirmation-focus.mjs",
     "test:brand": "node e2e/brand.mjs",
     "test:phase2c": "node e2e/phase2c-live.mjs",

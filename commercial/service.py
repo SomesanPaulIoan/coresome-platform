@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-import calendar
+from datetime import datetime, timezone
 import json
 import math
 import sqlite3
@@ -165,8 +165,7 @@ class CommercialService:
             ),
         )
 
-    @staticmethod
-    def _user_public(row: sqlite3.Row, credit: float = 0.0) -> dict[str, Any]:
+    def _user_public(self, row: sqlite3.Row, credit: float = 0.0) -> dict[str, Any]:
         status = row["status"]
         return {
             "id": row["id"],
@@ -180,9 +179,9 @@ class CommercialService:
                 or (status == "APPROVED" and bool(row["email_verified"]))
             ),
             "credit_balance_usd": round(float(credit), 6),
-            "created_at": row["created_at"],
-            "approved_at": row["approved_at"],
-            "last_login_at": row["last_login_at"],
+            "created_at": self._iso(row["created_at"]),
+            "approved_at": self._iso(row["approved_at"]),
+            "last_login_at": self._iso(row["last_login_at"]),
         }
 
     def _auth_context(
@@ -2199,7 +2198,7 @@ class CommercialService:
                     "target_id": row["target_id"],
                     "outcome": row["outcome"],
                     "detail": json.loads(row["detail_json"] or "{}"),
-                    "created_at": row["created_at"],
+                    "created_at": self._iso(row["created_at"]),
                 }
                 for row in rows
             ]
@@ -2215,23 +2214,45 @@ class CommercialService:
         }
 
     @staticmethod
-    def _iso(timestamp: float | None) -> str | None:
-        if timestamp is None:
-            return None
-        return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(timestamp))
-
-    @staticmethod
-    def _timestamp(value: float | str | None) -> float | None:
+    def _timestamp(value: float | int | str | None) -> float | None:
+        """Normalize legacy Unix seconds, Unix milliseconds and ISO values."""
         if value is None:
             return None
-        if isinstance(value, (int, float)):
-            return float(value)
-        try:
-            return float(
-                calendar.timegm(time.strptime(value, "%Y-%m-%dT%H:%M:%SZ"))
-            )
-        except (TypeError, ValueError):
+        if isinstance(value, bool):
             return None
+        if isinstance(value, (int, float)):
+            numeric = float(value)
+            if not math.isfinite(numeric):
+                return None
+            return numeric / 1000 if abs(numeric) >= 1_000_000_000_000 else numeric
+        if not isinstance(value, str):
+            return None
+        text = value.strip()
+        if not text:
+            return None
+        try:
+            numeric = float(text)
+        except ValueError:
+            numeric = None
+        if numeric is not None:
+            if not math.isfinite(numeric):
+                return None
+            return numeric / 1000 if abs(numeric) >= 1_000_000_000_000 else numeric
+        normalized = text[:-1] + "+00:00" if text.endswith(("Z", "z")) else text
+        try:
+            parsed = datetime.fromisoformat(normalized)
+        except ValueError:
+            return None
+        if parsed.tzinfo is None:
+            parsed = parsed.replace(tzinfo=timezone.utc)
+        return parsed.astimezone(timezone.utc).timestamp()
+
+    @staticmethod
+    def _iso(timestamp: float | int | str | None) -> str | None:
+        parsed = CommercialService._timestamp(timestamp)
+        if parsed is None:
+            return None
+        return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(parsed))
 
     def _pricing_snapshot(
         self,
@@ -4091,7 +4112,7 @@ class CommercialService:
             {
                 "kind": event.get("kind"),
                 "message": event.get("message"),
-                "created_at": event.get("created_at"),
+                "created_at": self._iso(event.get("created_at")),
             }
             for event in infra_events
         ]

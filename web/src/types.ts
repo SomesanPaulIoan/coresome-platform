@@ -7,9 +7,9 @@ export type User = {
   email_verified: boolean;
   can_deploy: boolean;
   credit_balance_usd: number;
-  created_at: number;
-  approved_at: number | null;
-  last_login_at: number | null;
+  created_at: string | number | null;
+  approved_at: string | number | null;
+  last_login_at: string | number | null;
 };
 
 export type SessionResponse = {
@@ -283,8 +283,8 @@ export type SshKey = {
   name: string;
   public_key: string;
   fingerprint: string;
-  created_at: number;
-  last_used_at: number | null;
+  created_at: string | number | null;
+  last_used_at: string | number | null;
 };
 
 export type ProgressStep = {
@@ -479,7 +479,7 @@ export type AuditEvent = {
   target_id: string | null;
   outcome: string;
   detail: Record<string, unknown>;
-  created_at: string;
+  created_at: string | number | null;
 };
 
 export type AdminOverview = {

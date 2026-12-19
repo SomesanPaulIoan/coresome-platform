@@ -510,6 +510,32 @@ class CommercialPlatformTests(unittest.TestCase):
         self.assertNotIn("host_id", json.dumps(offer))
         self.assertNotIn("GPU-fake", json.dumps(offer))
 
+    def test_timestamps_are_serialized_and_legacy_formats_are_normalized(self) -> None:
+        service = self.f.service
+        expected = "2023-11-14T22:13:20Z"
+        self.assertEqual(service._iso(1_700_000_000), expected)
+        self.assertEqual(service._iso(1_700_000_000_000), expected)
+        self.assertEqual(service._iso("1700000000"), expected)
+        self.assertEqual(
+            service._iso("2023-11-14T23:13:20+01:00"), expected
+        )
+        self.assertIsNone(service._iso(None))
+        self.assertIsNone(service._iso(""))
+        self.assertIsNone(service._iso("not-a-timestamp"))
+        self.assertIsNone(service._iso(float("nan")))
+
+        self.assertRegex(
+            self.f.customer_auth["user"]["created_at"],
+            r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$",
+        )
+        events = service.account_events(self.f.customer_auth)
+        self.assertTrue(events)
+        for event in events:
+            self.assertRegex(
+                event["created_at"],
+                r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$",
+            )
+
     def test_template_catalog_uses_exact_host_model_count_and_driver_scope(self) -> None:
         offer = self._offer()
         catalog = self.f.service.public_templates(
