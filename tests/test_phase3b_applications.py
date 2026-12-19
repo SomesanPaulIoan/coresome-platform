@@ -289,7 +289,7 @@ class ApplicationServerTests(unittest.TestCase):
         with mock.patch.object(Path, "is_file", return_value=True):
             self.assertEqual(
                 runtime_supervisor._application_server_command("audio")[-3:],
-                ["/usr/bin/python3", "-I", "/opt/coresome/application_server.py"],
+                ["/usr/bin/python3", "-I", "/run/coresome/application_server.py"],
             )
         self.assertIsNone(runtime_supervisor._application_command("audio"))
 

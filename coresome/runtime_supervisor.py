@@ -115,7 +115,10 @@ def _application_command(kind: str) -> list[str] | None:
 
 
 def _application_server_command(kind: str) -> list[str] | None:
-    script = Path("/opt/coresome/application_server.py")
+    # The host agent mounts the reviewed helper read-only at /run/coresome.
+    # Launch that exact verified copy so image releases cannot drift from the
+    # application bridge or leave generic images without the helper.
+    script = Path("/run/coresome/application_server.py")
     if not kind or not script.is_file():
         return None
     return ["/usr/bin/python3", "-I", str(script)]
