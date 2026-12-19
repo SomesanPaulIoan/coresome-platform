@@ -96,6 +96,10 @@ class OllamaSharedCacheTests(unittest.TestCase):
             blob = source / "blobs/sha256-example"
             blob.write_bytes(b"blob")
             blob.chmod(0o444)
+            revision_hex = "c" * 64
+            manifest_blob = source / "blobs" / f"sha256-{revision_hex}"
+            manifest_blob.write_bytes(b"registry manifest")
+            manifest_blob.chmod(0o444)
             model_manifest = (
                 source / "manifests/registry.ollama.ai/library/qwen3/8b"
             )
@@ -106,6 +110,7 @@ class OllamaSharedCacheTests(unittest.TestCase):
                     "cache_id": "ollama-qwen3-8b",
                     "source": str(source),
                     "destination": "/opt/coresome/models/ollama-qwen3-8b",
+                    "revision": f"sha256:{revision_hex}",
                 }
             ]
             prepared = InstancesManager._prepare_ollama_model_store(
@@ -124,7 +129,19 @@ class OllamaSharedCacheTests(unittest.TestCase):
                 merged_manifest.stat().st_ino, model_manifest.stat().st_ino
             )
             self.assertFalse((blob.stat().st_mode & 0o222))
-            self.assertTrue((store / "manifests-v2").is_dir())
+            v2_manifest = (
+                store
+                / "manifests-v2"
+                / "ollama.com"
+                / "library"
+                / "qwen3"
+                / "8b"
+            )
+            self.assertTrue(v2_manifest.is_symlink())
+            self.assertEqual(
+                v2_manifest.readlink(),
+                Path(f"../../../../blobs/sha256-{revision_hex}"),
+            )
 
     def test_ollama_application_environment_uses_merged_shared_store(self) -> None:
         environment = InstancesManager._container_environment(

@@ -1494,12 +1494,14 @@ class InstancesManager:
         if not selected:
             return False
         store.mkdir(mode=0o700)
-        # Ollama v0.40.x creates this auxiliary directory even when the model
-        # store is otherwise read-only. Pre-create it in the immutable view so
-        # `/api/tags` does not attempt a write in the container.
-        (store / "manifests-v2").mkdir(mode=0o700)
         for mount, source in selected:
             destination = str(mount["destination"])
+            revision = str(mount.get("revision") or "")
+            if not re.fullmatch(r"sha256:[0-9a-f]{64}", revision):
+                raise WorkloadError(
+                    "Ollama cache revision is not a manifest digest"
+                )
+            revision_hex = revision.removeprefix("sha256:")
             for category in ("blobs", "manifests"):
                 for path in sorted((source / category).rglob("*")):
                     relative = path.relative_to(source)
@@ -1534,6 +1536,51 @@ class InstancesManager:
                             "Ollama cache and runtime must share a filesystem "
                             "so the read-only store can be linked without copying"
                         ) from error
+            manifest_blob = store / "blobs" / f"sha256-{revision_hex}"
+            if not manifest_blob.is_file():
+                raise WorkloadError(
+                    "Ollama cache is missing its content-addressed registry manifest"
+                )
+            library_root = (
+                source
+                / "manifests"
+                / "registry.ollama.ai"
+                / "library"
+            )
+            if not library_root.is_dir():
+                raise WorkloadError("Ollama cache has no library manifest tree")
+            for model_directory in sorted(library_root.iterdir()):
+                if model_directory.is_symlink() or not model_directory.is_dir():
+                    raise WorkloadError(
+                        "Ollama cache manifest directory is invalid"
+                    )
+                for tag_file in sorted(model_directory.iterdir()):
+                    if tag_file.is_symlink() or not tag_file.is_file():
+                        raise WorkloadError("Ollama cache manifest entry is invalid")
+                    v2_manifest = (
+                        store
+                        / "manifests-v2"
+                        / "ollama.com"
+                        / "library"
+                        / model_directory.name
+                        / tag_file.name
+                    )
+                    v2_manifest.parent.mkdir(
+                        parents=True, exist_ok=True, mode=0o755
+                    )
+                    if v2_manifest.exists() or v2_manifest.is_symlink():
+                        if v2_manifest.is_symlink():
+                            continue
+                        raise WorkloadError(
+                            "Ollama v2 manifest target is not a generated symlink"
+                        )
+                    # Ollama v0.40 stores its v2 manifest as a relative symlink
+                    # to the content-addressed registry manifest blob. Creating
+                    # the same immutable link avoids its startup migration
+                    # trying to write into the read-only view.
+                    v2_manifest.symlink_to(
+                        f"../../../../blobs/sha256-{revision_hex}"
+                    )
         for path in sorted(store.rglob("*"), reverse=True):
             if path.is_dir() and not path.is_symlink():
                 os.chmod(path, 0o555)

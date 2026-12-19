@@ -966,6 +966,25 @@ for item in manifest_files:
         large_blobs.append(path)
 if not large_blobs:
     raise RuntimeError("Ollama shared cache contains no large pinned model blob")
+model_name, separator, model_tag = model_id.partition(":")
+if not separator or not model_name or not model_tag:
+    raise RuntimeError("Ollama model identifier must contain a name and tag")
+revision_hex = str(CONFIG["revision"]).removeprefix("sha256:")
+v2_manifest = (
+    shared_store
+    / "manifests-v2"
+    / "ollama.com"
+    / "library"
+    / model_name
+    / model_tag
+)
+expected_v2_target = f"../../../../blobs/sha256-{revision_hex}"
+if (
+    not v2_manifest.is_symlink()
+    or os.readlink(v2_manifest) != expected_v2_target
+    or not v2_manifest.exists()
+):
+    raise RuntimeError("Ollama v2 manifest link is missing or inconsistent")
 writable = False
 try:
     with large_blobs[0].open("r+b"):
@@ -1137,6 +1156,7 @@ print("CORESOME_QUALIFICATION_JSON=" + json.dumps({
     "model_revision": CONFIG["revision"],
     "model_license": CONFIG["license"],
     "model_manifest_files_verified": len(manifest_files),
+    "manifest_v2_symlink_verified": True,
     "shared_checkpoint_readonly": True,
     "workspace_model_files": len(workspace_model_files),
     "application_ready_seconds": application_ready_seconds,
