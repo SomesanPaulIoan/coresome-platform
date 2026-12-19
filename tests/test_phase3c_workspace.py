@@ -289,6 +289,75 @@ class StorageOnlyLifecycleTests(unittest.TestCase):
         self.assertEqual(recovered["storage_state"], "RETAINED")
         self.assertEqual(recovered["storage_allocation"]["state"], "RETAINED")
 
+    def test_confirmed_release_ignores_stale_heartbeat_claim(self) -> None:
+        instance = self.create_ready("stale-claim")
+        connection = self.fixture.database.connect()
+        try:
+            allocation = connection.execute(
+                "SELECT id FROM allocations WHERE instance_id = ?",
+                (instance["id"],),
+            ).fetchone()
+            gpu = connection.execute(
+                "SELECT gpu_uuid FROM instance_gpus WHERE instance_id = ?",
+                (instance["id"],),
+            ).fetchone()
+            assert allocation is not None and gpu is not None
+            now = time.time()
+            connection.execute(
+                """
+                INSERT INTO agent_local_claims(
+                    host_id, allocation_id, gpu_uuid, instance_id,
+                    desired_state, ssh_port, first_seen_at, observed_at
+                ) VALUES ('rig-a', ?, ?, ?, 'RUNNING', 22000, ?, ?)
+                """,
+                (
+                    allocation["id"],
+                    gpu["gpu_uuid"],
+                    instance["id"],
+                    now,
+                    now,
+                ),
+            )
+            connection.commit()
+        finally:
+            connection.close()
+
+        self.stop(instance["id"])
+        connection = self.fixture.database.connect()
+        try:
+            self.assertEqual(
+                connection.execute(
+                    "SELECT COUNT(*) FROM agent_local_claims WHERE allocation_id = ?",
+                    (allocation["id"],),
+                ).fetchone()[0],
+                0,
+            )
+            with self.fixture.database.transaction(connection):
+                self.fixture.core._sync_agent_local_claims(
+                    connection,
+                    "rig-a",
+                    [
+                        {
+                            "allocation_id": allocation["id"],
+                            "instance_id": instance["id"],
+                            "gpu_uuids": [gpu["gpu_uuid"]],
+                            "desired_state": "RUNNING",
+                            "ssh_port": 22000,
+                        }
+                    ],
+                    {gpu["gpu_uuid"]},
+                    time.time(),
+                )
+            self.assertEqual(
+                connection.execute(
+                    "SELECT COUNT(*) FROM agent_local_claims WHERE allocation_id = ?",
+                    (allocation["id"],),
+                ).fetchone()[0],
+                0,
+            )
+        finally:
+            connection.close()
+
     def test_termination_excludes_its_stopped_storage_service_from_unaffected_check(self) -> None:
         manager = object.__new__(InstancesManager)
         record = {

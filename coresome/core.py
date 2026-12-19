@@ -685,6 +685,15 @@ class Orchestrator:
             }
             if not gpu_uuids:
                 continue
+            known_allocation = connection.execute(
+                "SELECT status FROM allocations WHERE id = ?",
+                (allocation_id,),
+            ).fetchone()
+            if known_allocation and known_allocation["status"] == "RELEASED":
+                # A heartbeat can have been assembled before the agent
+                # confirmed cleanup. Once release is acknowledged, an older
+                # snapshot must not recreate a local claim and hide the GPU.
+                continue
             desired_state = str(item.get("desired_state") or "") or None
             try:
                 ssh_port = (
@@ -2089,6 +2098,10 @@ class Orchestrator:
             (allocation["id"],),
         )
         connection.execute(
+            "DELETE FROM agent_local_claims WHERE allocation_id = ?",
+            (allocation["id"],),
+        )
+        connection.execute(
             """
             UPDATE instances SET status = ?, status_reason = 'allocation_released',
                 terminated_at = ?, stopped_at = COALESCE(stopped_at, ?),
@@ -2343,6 +2356,10 @@ class Orchestrator:
         )
         connection.execute(
             "DELETE FROM allocation_ports WHERE allocation_id = ?",
+            (allocation["id"],),
+        )
+        connection.execute(
+            "DELETE FROM agent_local_claims WHERE allocation_id = ?",
             (allocation["id"],),
         )
         connection.execute(
