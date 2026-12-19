@@ -537,7 +537,17 @@ def _comfy_workflow(body: dict[str, Any]) -> tuple[str, dict[str, Any]]:
     if workflow == "image_to_image":
         image_name = _safe_input_name(body.get("image_name"))
         graph["10"] = {"class_type": "LoadImage", "inputs": {"image": image_name}}
-        graph["11"] = {"class_type": "VAEEncode", "inputs": {"pixels": ["10", 0], "vae": ["4", 2]}}
+        graph["12"] = {
+            "class_type": "ImageScale",
+            "inputs": {
+                "image": ["10", 0],
+                "upscale_method": "lanczos",
+                "width": width,
+                "height": height,
+                "crop": "center",
+            },
+        }
+        graph["11"] = {"class_type": "VAEEncode", "inputs": {"pixels": ["12", 0], "vae": ["4", 2]}}
         graph["3"]["inputs"]["latent_image"] = ["11", 0]
     else:
         graph["5"] = {"class_type": "EmptyLatentImage", "inputs": {"width": width, "height": height, "batch_size": 1}}

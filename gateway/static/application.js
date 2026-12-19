@@ -100,9 +100,16 @@
     $("comfy-image-wrap").classList.toggle("hidden", !needsImage);
     $("comfy-frame-wrap").classList.toggle("hidden", !isVideo);
     $("comfy-denoise-wrap").classList.toggle("hidden", workflow !== "image_to_image");
+    $("comfy-size-row").classList.toggle("hidden", workflow === "upscale");
+    $("comfy-steps-row").classList.toggle("hidden", workflow === "upscale");
     $("comfy-prompt").closest("label").classList.toggle("hidden", workflow === "upscale");
     $("comfy-negative").closest("label").classList.toggle("hidden", workflow === "upscale");
     $("comfy-prompt").required = workflow !== "upscale";
+    for (const input of [$("comfy-width"), $("comfy-height")]) {
+      input.min = isVideo ? "240" : "256";
+      input.max = isVideo ? (input.id === "comfy-width" ? "832" : "480") : "1024";
+      input.step = isVideo ? "16" : "64";
+    }
     if (resetDefaults || workflowChanged) {
       $("comfy-width").value = isVideo ? "480" : "512";
       $("comfy-height").value = isVideo ? "320" : "512";

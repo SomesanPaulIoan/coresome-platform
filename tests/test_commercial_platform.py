@@ -792,12 +792,22 @@ class CommercialPlatformTests(unittest.TestCase):
         )
 
         key = self._add_key(self.f.customer_auth)
+        offer = self._offer()
+        quote = self.f.service.pricing_quote(
+            offer["id"], "ollama", gpu_count=1, storage_gb=20
+        )
         deployed = self._deploy(
             self.f.customer_auth,
-            self._offer(),
+            offer,
             key,
             template_id="ollama",
             ssh_key_id="",
+        )
+        self.assertEqual(
+            deployed["pricing"]["totals"], quote["totals"]
+        )
+        self.assertEqual(
+            deployed["pricing"]["policy_version"], quote["policy_version"]
         )
         infra_id = next(iter(self.f.infra.instances))
         self.f.infra.make_ready(infra_id)

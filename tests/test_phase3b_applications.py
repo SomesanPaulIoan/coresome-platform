@@ -85,6 +85,8 @@ class ApplicationServerTests(unittest.TestCase):
                 }
             )
             self.assertEqual(edit["10"]["class_type"], "LoadImage")
+            self.assertEqual(edit["12"]["class_type"], "ImageScale")
+            self.assertEqual(edit["12"]["inputs"]["width"], 512)
             self.assertEqual(edit["11"]["class_type"], "VAEEncode")
             _, upscale = application_server._comfy_workflow(
                 {
