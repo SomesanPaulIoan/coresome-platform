@@ -724,6 +724,221 @@ print("CORESOME_QUALIFICATION_JSON=" + json.dumps({
     "selected_model_id": meta.get("selected_model_id"),
 }))
 """
+    elif suite in {"comfyui-sd15", "comfyui-wan"}:
+        body = r"""
+import hashlib
+import os
+import struct
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+expected_model = EXPECTED_COMFY_MODEL_JSON
+BASE = "http://127.0.0.1:8899"
+
+def app_request(path, *, method="GET", body=None, timeout=120):
+    data = None
+    headers = {}
+    if body is not None:
+        data = json.dumps(body, separators=(",", ":")).encode("utf-8")
+        headers["Content-Type"] = "application/json"
+    relative = path if path.startswith("/") else "/" + path
+    request = urllib.request.Request(
+        BASE + relative, data=data, headers=headers, method=method
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=timeout) as response:
+            return response.read()
+    except urllib.error.HTTPError as error:
+        detail = error.read().decode("utf-8", "replace")[:500]
+        raise RuntimeError(
+            f"application {method} {path} returned HTTP {error.code}: {detail}"
+        ) from error
+
+def app_json(path, *, method="GET", body=None, timeout=120):
+    return json.loads(
+        app_request(path, method=method, body=body, timeout=timeout).decode("utf-8")
+    )
+
+def gpu_memory_used():
+    try:
+        output = subprocess.check_output(
+            ["nvidia-smi", "--query-gpu=memory.used", "--format=csv,noheader,nounits"],
+            text=True,
+            timeout=10,
+        )
+        return max(int(float(line.strip())) for line in output.splitlines() if line.strip())
+    except Exception:
+        return 0
+
+def model_entry(meta, model_id):
+    return next(
+        (item for item in (meta.get("models") or []) if item.get("id") == model_id),
+        None,
+    )
+
+server_started = time.perf_counter()
+meta = None
+deadline = time.monotonic() + 240
+while time.monotonic() < deadline:
+    try:
+        candidate = app_json("/api/meta", timeout=5)
+        if candidate.get("upstream_healthy") is True and model_entry(candidate, expected_model):
+            meta = candidate
+            break
+    except Exception:
+        pass
+    time.sleep(1)
+if meta is None:
+    raise RuntimeError("ComfyUI application did not become ready")
+server_ready_seconds = time.perf_counter() - server_started
+
+download_started = time.perf_counter()
+entry = model_entry(meta, expected_model)
+if entry.get("state") == "failed":
+    raise RuntimeError(str(entry.get("error") or "model download failed"))
+if entry.get("state") != "ready":
+    app_json("/api/models/download", method="POST", body={"model_id": expected_model})
+    deadline = time.monotonic() + 1500
+    while time.monotonic() < deadline:
+        meta = app_json("/api/meta", timeout=15)
+        entry = model_entry(meta, expected_model) or {}
+        if entry.get("state") == "ready":
+            break
+        if entry.get("state") == "failed":
+            raise RuntimeError(str(entry.get("error") or "model download failed"))
+        time.sleep(1)
+    else:
+        raise RuntimeError(f"timed out downloading {expected_model}")
+model_download_seconds = time.perf_counter() - download_started
+
+def run_job(body, *, timeout=1800):
+    submitted = app_json("/api/generate", method="POST", body=body, timeout=60)
+    job_id = str(submitted.get("id") or "")
+    if not job_id:
+        raise RuntimeError("ComfyUI did not return a job identifier")
+    started = time.perf_counter()
+    peak_memory_mb = gpu_memory_used()
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        job = app_json(f"/api/jobs/{job_id}", timeout=15)
+        peak_memory_mb = max(peak_memory_mb, gpu_memory_used())
+        if job.get("state") == "succeeded":
+            return job, time.perf_counter() - started, peak_memory_mb
+        if job.get("state") == "failed":
+            raise RuntimeError(str(job.get("error") or "ComfyUI generation failed"))
+        time.sleep(0.5)
+    raise RuntimeError("ComfyUI generation timed out")
+
+def png_size(payload, label, expected):
+    if len(payload) < 24 or payload[:8] != b"\x89PNG\r\n\x1a\n":
+        raise RuntimeError(f"{label} output is not a PNG")
+    width, height = struct.unpack(">II", payload[16:24])
+    if (width, height) != expected:
+        raise RuntimeError(f"{label} returned {width}x{height}, expected {expected}")
+    return {
+        "width": width,
+        "height": height,
+        "bytes": len(payload),
+        "sha256": hashlib.sha256(payload).hexdigest(),
+    }
+
+if expected_model == "sd15":
+    job, seconds, peak = run_job({
+        "model_id": "sd15",
+        "workflow": "text_to_image",
+        "prompt": "A cobalt blue geometric data center in soft daylight",
+        "negative_prompt": "blurry, watermark, text",
+        "width": 256,
+        "height": 256,
+        "steps": 4,
+        "cfg": 7.0,
+        "seed": 20261219,
+    })
+    generated = app_request(str((job.get("outputs") or [{}])[0].get("url") or ""))
+    generated_result = png_size(generated, "SD1.5 text-to-image", (256, 256))
+    input_path = Path("/workspace/ComfyUI/input/phase3c-sd15-input.png")
+    input_path.parent.mkdir(parents=True, exist_ok=True)
+    input_path.write_bytes(generated)
+
+    job, i2i_seconds, i2i_peak = run_job({
+        "model_id": "sd15",
+        "workflow": "image_to_image",
+        "image_name": input_path.name,
+        "prompt": "Turn the scene into a crisp editorial illustration",
+        "negative_prompt": "blurry, watermark, text",
+        "width": 512,
+        "height": 512,
+        "denoise": 0.45,
+        "steps": 4,
+        "cfg": 7.0,
+        "seed": 20261220,
+    })
+    transformed = app_request(str((job.get("outputs") or [{}])[0].get("url") or ""))
+    i2i_result = png_size(transformed, "SD1.5 image-to-image", (512, 512))
+
+    job, upscale_seconds, upscale_peak = run_job({
+        "model_id": "sd15",
+        "workflow": "upscale",
+        "image_name": input_path.name,
+        "prompt": "",
+        "negative_prompt": "",
+        "width": 512,
+        "height": 512,
+        "steps": 4,
+        "cfg": 7.0,
+        "seed": 20261221,
+    })
+    upscaled = app_request(str((job.get("outputs") or [{}])[0].get("url") or ""))
+    upscale_result = png_size(upscaled, "SD1.5 upscale", (512, 512))
+    workload_result = {
+        "suite": "comfyui-sd15",
+        "model_id": "sd15",
+        "model_state": entry.get("state"),
+        "model_download_seconds": model_download_seconds,
+        "text_to_image": {**generated_result, "seconds": seconds, "peak_gpu_memory_mb": peak},
+        "image_to_image": {**i2i_result, "seconds": i2i_seconds, "peak_gpu_memory_mb": i2i_peak},
+        "upscale": {**upscale_result, "seconds": upscale_seconds, "peak_gpu_memory_mb": upscale_peak},
+        "server_ready_seconds": server_ready_seconds,
+    }
+else:
+    job, seconds, peak = run_job({
+        "model_id": "wan21-t2v-1.3b",
+        "workflow": "text_to_video",
+        "prompt": "A paper boat moving across a calm blue lake",
+        "negative_prompt": "blurry, watermark, text",
+        "width": 320,
+        "height": 256,
+        "steps": 4,
+        "cfg": 7.0,
+        "seed": 20261219,
+        "length": 9,
+    })
+    payload = app_request(str((job.get("outputs") or [{}])[0].get("url") or ""))
+    if len(payload) < 1024 or payload[:4].hex() != "1a45dfa3":
+        raise RuntimeError("Wan output is not a nonempty WebM container")
+    workload_result = {
+        "suite": "comfyui-wan",
+        "model_id": "wan21-t2v-1.3b",
+        "model_state": entry.get("state"),
+        "model_download_seconds": model_download_seconds,
+        "text_to_video": {
+            "bytes": len(payload),
+            "sha256": hashlib.sha256(payload).hexdigest(),
+            "seconds": seconds,
+            "peak_gpu_memory_mb": peak,
+        },
+        "server_ready_seconds": server_ready_seconds,
+    }
+
+compute_processes = subprocess.check_output(
+    ["nvidia-smi", "--query-compute-apps=pid,process_name,used_memory", "--format=csv,noheader,nounits"],
+    text=True,
+    timeout=20,
+)
+workload_result["gpu_compute_processes"] = compute_processes.splitlines()
+print("CORESOME_QUALIFICATION_JSON=" + json.dumps(workload_result))
+"""
     elif suite == "pytorch-qwen":
         body = r"""
 import os
@@ -1466,6 +1681,11 @@ finally:
         ).replace(
             "EXPECTED_CACHE_IDS_JSON",
             json.dumps(list(model_cache_ids or []), sort_keys=True),
+        )
+    if suite in {"comfyui-sd15", "comfyui-wan"}:
+        script = script.replace(
+            "EXPECTED_COMFY_MODEL_JSON",
+            json.dumps("sd15" if suite == "comfyui-sd15" else "wan21-t2v-1.3b"),
         )
     return script
 

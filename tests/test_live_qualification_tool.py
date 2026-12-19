@@ -190,6 +190,28 @@ class LiveQualificationToolTests(unittest.TestCase):
         ):
             self.assertIn(required, vllm)
 
+    def test_existing_comfyui_workflows_are_revalidated_on_new_image(self) -> None:
+        sd15 = workload_script("comfyui-sd15", 1)
+        compile(sd15, "comfyui-sd15-qualification", "exec")
+        for required in (
+            '"model_id": "sd15"',
+            '"workflow": "text_to_image"',
+            '"workflow": "image_to_image"',
+            '"workflow": "upscale"',
+            "/api/models/download",
+        ):
+            self.assertIn(required, sd15)
+
+        wan = workload_script("comfyui-wan", 1)
+        compile(wan, "comfyui-wan-qualification", "exec")
+        for required in (
+            '"model_id": "wan21-t2v-1.3b"',
+            '"workflow": "text_to_video"',
+            '"length": 9',
+            "1a45dfa3",
+        ):
+            self.assertIn(required, wan)
+
 
 if __name__ == "__main__":
     unittest.main()
