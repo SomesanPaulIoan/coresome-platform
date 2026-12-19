@@ -8,7 +8,8 @@
       "model_id": "deepseek-ai/DeepSeek-R1-Distill-Qwen-7B",
       "ok": true,
       "revision": "916b56a44061fd5cd7d6a8fb632557ed4f724f60",
-      "small_files_downloaded_and_hashed": 5
+      "small_files_downloaded_and_hashed": 5,
+      "source_type": "huggingface"
     },
     {
       "cache_id": "faster-whisper-large-v3",
@@ -18,7 +19,8 @@
       "model_id": "Systran/faster-whisper-large-v3",
       "ok": true,
       "revision": "edaa852ec7e145841d8ffdb056a99866b5f0a478",
-      "small_files_downloaded_and_hashed": 4
+      "small_files_downloaded_and_hashed": 4,
+      "source_type": "huggingface"
     },
     {
       "cache_id": "flux2-klein-4b-fp8",
@@ -28,7 +30,68 @@
       "model_id": "black-forest-labs/FLUX.2-klein-4b-fp8",
       "ok": true,
       "revision": "5b4408e59397a4a37ccb46afe426d8ed86379441",
-      "small_files_downloaded_and_hashed": 0
+      "small_files_downloaded_and_hashed": 0,
+      "source_type": "huggingface"
+    },
+    {
+      "cache_id": "ollama-deepseek-r1-7b",
+      "errors": [],
+      "large_files_checked_against_upstream": 1,
+      "license_blob_verified": true,
+      "manifest": "ollama-deepseek-r1-7b.json",
+      "model_id": "library/deepseek-r1",
+      "ok": true,
+      "revision": "sha256:755ced02ce7befdb13b7ca74e1e4d08cddba4986afdb63a480f2c93d3140383f",
+      "small_files_downloaded_and_hashed": 0,
+      "source_type": "ollama-oci"
+    },
+    {
+      "cache_id": "ollama-mistral-7b",
+      "errors": [],
+      "large_files_checked_against_upstream": 1,
+      "license_blob_verified": true,
+      "manifest": "ollama-mistral-7b.json",
+      "model_id": "library/mistral",
+      "ok": true,
+      "revision": "sha256:6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+      "small_files_downloaded_and_hashed": 0,
+      "source_type": "ollama-oci"
+    },
+    {
+      "cache_id": "ollama-qwen2.5-0.5b",
+      "errors": [],
+      "large_files_checked_against_upstream": 1,
+      "license_blob_verified": true,
+      "manifest": "ollama-qwen2.5-0.5b.json",
+      "model_id": "library/qwen2.5",
+      "ok": true,
+      "revision": "sha256:a8b0c51577010a279d933d14c2a8ab4b268079d44c5c8830c0a93900f1827c67",
+      "small_files_downloaded_and_hashed": 0,
+      "source_type": "ollama-oci"
+    },
+    {
+      "cache_id": "ollama-qwen2.5-coder-7b",
+      "errors": [],
+      "large_files_checked_against_upstream": 1,
+      "license_blob_verified": true,
+      "manifest": "ollama-qwen2.5-coder-7b.json",
+      "model_id": "library/qwen2.5-coder",
+      "ok": true,
+      "revision": "sha256:dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364",
+      "small_files_downloaded_and_hashed": 0,
+      "source_type": "ollama-oci"
+    },
+    {
+      "cache_id": "ollama-qwen3-8b",
+      "errors": [],
+      "large_files_checked_against_upstream": 1,
+      "license_blob_verified": true,
+      "manifest": "ollama-qwen3-8b.json",
+      "model_id": "library/qwen3",
+      "ok": true,
+      "revision": "sha256:500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+      "small_files_downloaded_and_hashed": 0,
+      "source_type": "ollama-oci"
     },
     {
       "cache_id": "qwen2.5-72b-instruct-awq",
@@ -38,7 +101,8 @@
       "model_id": "Qwen/Qwen2.5-72B-Instruct-AWQ",
       "ok": true,
       "revision": "698703eae6604af048a3d2f509995dc302088217",
-      "small_files_downloaded_and_hashed": 8
+      "small_files_downloaded_and_hashed": 8,
+      "source_type": "huggingface"
     },
     {
       "cache_id": "qwen2.5-7b-instruct",
@@ -48,7 +112,8 @@
       "model_id": "Qwen/Qwen2.5-7B-Instruct",
       "ok": true,
       "revision": "a09a35458c702b33eeacc393d103063234e8bc28",
-      "small_files_downloaded_and_hashed": 7
+      "small_files_downloaded_and_hashed": 7,
+      "source_type": "huggingface"
     },
     {
       "cache_id": "qwen2.5-coder-7b-instruct",
@@ -58,7 +123,8 @@
       "model_id": "Qwen/Qwen2.5-Coder-7B-Instruct",
       "ok": true,
       "revision": "c03e6d358207e414f1eca0bb1891e29f1db0e242",
-      "small_files_downloaded_and_hashed": 7
+      "small_files_downloaded_and_hashed": 7,
+      "source_type": "huggingface"
     },
     {
       "cache_id": "qwen3-0.6b",
@@ -68,7 +134,8 @@
       "model_id": "Qwen/Qwen3-0.6B",
       "ok": true,
       "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
-      "small_files_downloaded_and_hashed": 7
+      "small_files_downloaded_and_hashed": 7,
+      "source_type": "huggingface"
     },
     {
       "cache_id": "qwen3-14b-awq",
@@ -78,7 +145,8 @@
       "model_id": "Qwen/Qwen3-14B-AWQ",
       "ok": true,
       "revision": "31c69efc29464b6bb0aee1398b5a7b50a99340c3",
-      "small_files_downloaded_and_hashed": 8
+      "small_files_downloaded_and_hashed": 8,
+      "source_type": "huggingface"
     },
     {
       "cache_id": "qwen3-32b-awq",
@@ -88,7 +156,8 @@
       "model_id": "Qwen/Qwen3-32B-AWQ",
       "ok": true,
       "revision": "0499c3ac83fdef8810b907a23894ba91e95eddd8",
-      "small_files_downloaded_and_hashed": 8
+      "small_files_downloaded_and_hashed": 8,
+      "source_type": "huggingface"
     },
     {
       "cache_id": "qwen3-coder-30b-a3b-fp8",
@@ -98,7 +167,8 @@
       "model_id": "Qwen/Qwen3-Coder-30B-A3B-Instruct-FP8",
       "ok": true,
       "revision": "dcaee4d4dfc5ee71ad501f01f530e5652438fde0",
-      "small_files_downloaded_and_hashed": 10
+      "small_files_downloaded_and_hashed": 10,
+      "source_type": "huggingface"
     },
     {
       "cache_id": "sdxl-base-1.0",
@@ -108,7 +178,8 @@
       "model_id": "stabilityai/stable-diffusion-xl-base-1.0",
       "ok": true,
       "revision": "462165984030d82259a11f4367a4eed129e94a7b",
-      "small_files_downloaded_and_hashed": 0
+      "small_files_downloaded_and_hashed": 0,
+      "source_type": "huggingface"
     },
     {
       "cache_id": "wan2.2-ti2v-5b",
@@ -118,7 +189,8 @@
       "model_id": "Comfy-Org/Wan_2.2_ComfyUI_Repackaged",
       "ok": true,
       "revision": "5df3a4a3ed0628002308022198249dbbbd045d09",
-      "small_files_downloaded_and_hashed": 0
+      "small_files_downloaded_and_hashed": 0,
+      "source_type": "huggingface"
     }
   ],
   "ok": true

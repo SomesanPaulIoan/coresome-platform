@@ -12,11 +12,13 @@ import argparse
 import hashlib
 import json
 import re
+import urllib.parse
 from pathlib import Path, PurePosixPath
 from typing import Any
 
 
 REVISION_RE = re.compile(r"^[0-9a-f]{40}$")
+OCI_REVISION_RE = re.compile(r"^sha256:[0-9a-f]{64}$")
 SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 REPOSITORY_RE = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
 
@@ -55,8 +57,14 @@ def validate_manifest(
         raise CacheManifestError(
             "shared model cache must not contain token-gated models"
         )
+    source_type = str(manifest.get("source_type") or "huggingface")
+    if source_type not in {"huggingface", "ollama-oci"}:
+        raise CacheManifestError("unsupported cache source_type")
     revision = _required_text(manifest.get("revision"), "revision")
-    if not REVISION_RE.fullmatch(revision):
+    if source_type == "ollama-oci":
+        if not OCI_REVISION_RE.fullmatch(revision):
+            raise CacheManifestError("OCI revision must be a sha256 manifest digest")
+    elif not REVISION_RE.fullmatch(revision):
         raise CacheManifestError(
             "revision must be an immutable 40-character commit hash"
         )
@@ -113,16 +121,46 @@ def validate_manifest(
             raise CacheManifestError(
                 f"files[{index}].sha256 must be lowercase hexadecimal"
             )
-        repository = str(item.get("repository") or model_id).strip()
-        if not REPOSITORY_RE.fullmatch(repository):
-            raise CacheManifestError(
-                f"files[{index}].repository must use public owner/name form"
+        inline_content = item.get("content")
+        source_url = item.get("source_url")
+        if inline_content is not None:
+            if not isinstance(inline_content, str) or size > 2 * 1024 * 1024:
+                raise CacheManifestError("inline artifact is invalid or too large")
+            payload = inline_content.encode("utf-8")
+            if len(payload) != size or hashlib.sha256(payload).hexdigest() != digest:
+                raise CacheManifestError("inline artifact integrity mismatch")
+            if source_url is not None or "remote" in item:
+                raise CacheManifestError("inline artifact has a conflicting source")
+        elif source_url is not None:
+            if source_type != "ollama-oci":
+                raise CacheManifestError("source_url is only allowed for Ollama OCI")
+            parsed = urllib.parse.urlsplit(str(source_url))
+            match = re.fullmatch(
+                r"/v2/library/[a-z0-9][a-z0-9._-]{0,63}/blobs/sha256:([0-9a-f]{64})",
+                parsed.path,
             )
-        item_revision = str(item.get("revision") or revision).strip()
-        if not REVISION_RE.fullmatch(item_revision):
-            raise CacheManifestError(
-                f"files[{index}].revision must be an immutable commit hash"
-            )
+            if (
+                parsed.scheme != "https"
+                or parsed.netloc != "registry.ollama.ai"
+                or parsed.query
+                or parsed.fragment
+                or match is None
+                or match.group(1) != digest
+            ):
+                raise CacheManifestError("OCI artifact URL is not pinned and approved")
+            if "remote" in item or "repository" in item:
+                raise CacheManifestError("OCI artifact has a conflicting source")
+        else:
+            repository = str(item.get("repository") or model_id).strip()
+            if not REPOSITORY_RE.fullmatch(repository):
+                raise CacheManifestError(
+                    f"files[{index}].repository must use public owner/name form"
+                )
+            item_revision = str(item.get("revision") or revision).strip()
+            if not REVISION_RE.fullmatch(item_revision):
+                raise CacheManifestError(
+                    f"files[{index}].revision must be an immutable commit hash"
+                )
         if "remote" in item:
             remote = PurePosixPath(
                 _required_text(item.get("remote"), f"files[{index}].remote")

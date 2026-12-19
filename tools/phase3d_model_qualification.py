@@ -25,6 +25,8 @@ from tools.live_qualification import (  # noqa: E402
 
 
 def vllm_script(args: argparse.Namespace) -> str:
+    manifest_path = ROOT / "models" / "cache" / f"{args.cache_id}.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     config = {
         "gpu_count": args.gpu_count,
         "cache_id": args.cache_id,
@@ -37,10 +39,21 @@ def vllm_script(args: argparse.Namespace) -> str:
         "max_num_seqs": args.max_num_seqs,
         "enforce_eager": args.enforce_eager,
         "enable_thinking": args.enable_thinking,
+        "model_revision": manifest["revision"],
+        "model_license": manifest["license"]["spdx"],
+        "model_manifest_files": [
+            {
+                "path": item["path"],
+                "size_bytes": item["size_bytes"],
+                "sha256": item["sha256"],
+            }
+            for item in manifest["files"]
+        ],
     }
     return r'''
 import concurrent.futures
 import errno
+import hashlib
 import json
 import os
 import secrets
@@ -60,6 +73,21 @@ served_model = str(CONFIG["served_model"])
 model_root = Path("/opt/coresome/models") / cache_id
 if not model_root.is_dir():
     raise RuntimeError("shared model cache directory is missing")
+for item in CONFIG["model_manifest_files"]:
+    artifact = model_root / item["path"]
+    if artifact.is_symlink() or not artifact.is_file():
+        raise RuntimeError(f"shared cache artifact is missing: {item['path']}")
+    if artifact.stat().st_size != int(item["size_bytes"]):
+        raise RuntimeError(f"shared cache artifact size mismatch: {item['path']}")
+config_artifact = model_root / "config.json"
+expected_config = next(
+    (item for item in CONFIG["model_manifest_files"] if item["path"] == "config.json"),
+    None,
+)
+if expected_config is not None:
+    config_digest = hashlib.sha256(config_artifact.read_bytes()).hexdigest()
+    if config_digest != expected_config["sha256"]:
+        raise RuntimeError("shared cache config.json checksum mismatch")
 weight_files = sorted(model_root.glob("*.safetensors"))
 if not weight_files:
     raise RuntimeError("shared model cache contains no safetensors weights")
@@ -89,6 +117,17 @@ visible = subprocess.check_output(
 if len(visible) != device_count:
     raise RuntimeError(f"expected {device_count} visible GPUs, found {len(visible)}")
 
+parallelism = str(CONFIG["parallelism"])
+parallel_size = int(CONFIG["parallel_size"])
+if parallelism == "single":
+    if device_count != 1 or parallel_size != 1:
+        raise RuntimeError("single-GPU serving requires exactly one device")
+elif parallel_size != device_count:
+    raise RuntimeError(
+        "distributed qualification must use every allocated GPU; "
+        "parallel_size must equal gpu_count"
+    )
+
 api_key = secrets.token_hex(24)
 def free_port():
     sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
@@ -98,8 +137,6 @@ def free_port():
     finally:
         sock.close()
 
-parallelism = str(CONFIG["parallelism"])
-parallel_size = int(CONFIG["parallel_size"])
 server_command = [
     "vllm", "serve", str(model_root),
     "--served-model-name", served_model,
@@ -146,6 +183,7 @@ server = subprocess.Popen(
 base_url = f"http://127.0.0.1:{port}"
 stop_monitor = threading.Event()
 peak_vram_mb = {}
+peak_utilization_percent = {}
 peak_temperature_c = 0.0
 peak_power_w = 0.0
 monitor_errors = []
@@ -157,7 +195,7 @@ def monitor_gpu():
             output = subprocess.check_output(
                 [
                     "nvidia-smi",
-                    "--query-gpu=uuid,memory.used,temperature.gpu,power.draw",
+                    "--query-gpu=uuid,memory.used,utilization.gpu,temperature.gpu,power.draw",
                     "--format=csv,noheader,nounits",
                 ],
                 text=True,
@@ -165,11 +203,15 @@ def monitor_gpu():
             )
             for line in output.splitlines():
                 parts = [item.strip() for item in line.split(",")]
-                if len(parts) != 4:
+                if len(parts) != 5:
                     continue
-                uuid, memory, temperature, power = parts
+                uuid, memory, utilization, temperature, power = parts
                 peak_vram_mb[uuid] = max(
                     peak_vram_mb.get(uuid, 0), int(float(memory))
+                )
+                peak_utilization_percent[uuid] = max(
+                    peak_utilization_percent.get(uuid, 0.0),
+                    float(utilization),
                 )
                 peak_temperature_c = max(
                     peak_temperature_c, float(temperature)
@@ -195,6 +237,21 @@ def request_json(path, *, method="GET", body=None, authorized=True, timeout=600)
     )
     with urllib.request.urlopen(request, timeout=timeout) as response:
         return response.status, json.loads(response.read().decode("utf-8"))
+
+def prompt_token_count(prompt):
+    _, payload = request_json(
+        "/tokenize",
+        method="POST",
+        body={"model": served_model, "prompt": prompt},
+        timeout=120,
+    )
+    tokens = payload.get("tokens")
+    if isinstance(tokens, list):
+        return len(tokens)
+    count = payload.get("count")
+    if count is None:
+        raise RuntimeError("vLLM tokenizer response contained no token count")
+    return int(count)
 
 def stream_chat(prompt, max_tokens):
     body = {
@@ -282,6 +339,40 @@ try:
     if status != 200 or served_model not in {item.get("id") for item in model_listing.get("data") or []}:
         raise RuntimeError("served model list mismatch")
 
+    configured_context = int(CONFIG["max_model_len"])
+    target_prompt_tokens = max(256, configured_context - 256)
+    context_prefix = (
+        "The following technical notes are repeated only to exercise the "
+        "configured context window of the local inference server. "
+    )
+    context_unit = (
+        "A distributed model must account for weights, activations, KV cache, "
+        "communication buffers and runtime overhead on every device. "
+    )
+
+    def context_prompt(repetitions):
+        return context_prefix + context_unit * repetitions
+
+    high = 1
+    while prompt_token_count(context_prompt(high)) < target_prompt_tokens:
+        high *= 2
+        if high > 1_000_000:
+            raise RuntimeError("could not construct the requested context fixture")
+    low = 0
+    while low + 1 < high:
+        middle = (low + high) // 2
+        if prompt_token_count(context_prompt(middle)) <= target_prompt_tokens:
+            low = middle
+        else:
+            high = middle
+    long_context_prompt = context_prompt(low)
+    long_context_tokens = prompt_token_count(long_context_prompt)
+    long_context = stream_chat(long_context_prompt, 64)
+    if long_context["prompt_tokens"] < target_prompt_tokens - 16:
+        raise RuntimeError(
+            "long-context request did not reach the intended token count"
+        )
+
     warmup = stream_chat("Reply with one short sentence about GPU memory.", 32)
     benchmark = stream_chat(
         "Explain in a clear technical paragraph how tensor parallelism distributes model layers and attention heads across multiple GPUs. Include memory, communication and scheduling tradeoffs, and finish with a short summary.",
@@ -305,16 +396,19 @@ try:
         )
         sustained_seconds.append(result["total_seconds"])
         sustained_tokens += result["completion_tokens"]
+    concurrency = min(8, max(1, int(CONFIG["max_num_seqs"])))
+    if parallelism == "data_parallel":
+        concurrency = max(concurrency, parallel_size)
     concurrent_started = time.perf_counter()
     concurrent_tokens = 0
-    with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
+    with concurrent.futures.ThreadPoolExecutor(max_workers=concurrency) as pool:
         futures = [
             pool.submit(
                 stream_chat,
                 f"Give three practical tips for GPU workload number {index + 1}.",
                 48,
             )
-            for index in range(4)
+            for index in range(concurrency)
         ]
         for future in futures:
             concurrent_tokens += future.result()["completion_tokens"]
@@ -336,14 +430,32 @@ try:
         "suite": "phase3d-vllm",
         "model_id": served_model,
         "cache_ids": [cache_id],
-        "model_revision_path": str(model_root),
+        "model_revision": CONFIG["model_revision"],
+        "model_license": CONFIG["model_license"],
+        "model_manifest_files_verified": len(CONFIG["model_manifest_files"]),
         "shared_checkpoint_readonly": True,
         "workspace_weight_files": len(workspace_weights),
         "gpu_count": device_count,
         "parallelism": parallelism,
         "parallel_size": parallel_size,
+        "model_placement": (
+            "independent_replicas"
+            if parallelism == "data_parallel"
+            else "distributed_model"
+            if parallelism in {"tensor_parallel", "pipeline_parallel"}
+            else "single_gpu"
+        ),
         "precision": CONFIG["precision"],
         "max_model_len": int(CONFIG["max_model_len"]),
+        "configured_context_limit": configured_context,
+        "tested_context_tokens": long_context["prompt_tokens"],
+        "long_context_time_to_first_token_s": long_context["time_to_first_token_s"],
+        "long_context_prompt_tokens_per_second": (
+            long_context["prompt_tokens"] / long_context["time_to_first_token_s"]
+            if long_context["prompt_tokens"] and long_context["time_to_first_token_s"] > 0
+            else None
+        ),
+        "long_context_completion_tokens": long_context["completion_tokens"],
         "gpu_memory_utilization": float(CONFIG["gpu_memory_utilization"]),
         "server_ready_seconds": server_ready_seconds,
         "time_to_first_token_s": benchmark["time_to_first_token_s"],
@@ -357,11 +469,12 @@ try:
         "sustained_requests": len(sustained_seconds),
         "sustained_seconds": sustained_seconds,
         "sustained_tokens_per_second": sustained_tokens / max(0.001, sum(sustained_seconds)),
-        "concurrent_requests": 4,
-        "concurrent_successful": 4,
+        "concurrent_requests": concurrency,
+        "concurrent_successful": concurrency,
         "concurrent_wall_seconds": concurrent_seconds,
         "concurrent_tokens_per_second": concurrent_tokens / max(0.001, concurrent_seconds),
         "peak_vram_mb_by_gpu": peak_vram_mb,
+        "peak_gpu_utilization_percent_by_gpu": peak_utilization_percent,
         "peak_temperature_c": peak_temperature_c,
         "peak_power_w": peak_power_w,
         "peak_container_memory_bytes": peak_memory,
@@ -385,14 +498,56 @@ finally:
 
 def finetune_script(args: argparse.Namespace) -> str:
     mode = args.precision or "lora"
+    manifest = json.loads(
+        (ROOT / "models" / "cache" / "qwen3-0.6b.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    manifest_files = [
+        {
+            "path": item["path"],
+            "size_bytes": item["size_bytes"],
+            "sha256": item["sha256"],
+        }
+        for item in manifest["files"]
+    ]
     return r'''
+import errno
+import hashlib
 import json
 import os
 import subprocess
+from pathlib import Path
 
 mode = __MODE_JSON__
+base_revision = __BASE_REVISION_JSON__
+base_license = __BASE_LICENSE_JSON__
+manifest_files = __MANIFEST_FILES_PY__
 base = "/opt/coresome/models/qwen3-0.6b"
 output = "/workspace/finetune/qwen3-" + mode
+for item in manifest_files:
+    artifact = Path(base) / item["path"]
+    if artifact.is_symlink() or not artifact.is_file():
+        raise RuntimeError(f"shared base artifact is missing: {item['path']}")
+    if artifact.stat().st_size != int(item["size_bytes"]):
+        raise RuntimeError(f"shared base artifact size mismatch: {item['path']}")
+config_artifact = Path(base) / "config.json"
+expected_config = next(
+    (item for item in manifest_files if item["path"] == "config.json"),
+    None,
+)
+if expected_config is not None:
+    if hashlib.sha256(config_artifact.read_bytes()).hexdigest() != expected_config["sha256"]:
+        raise RuntimeError("shared base config.json checksum mismatch")
+writable = False
+try:
+    with (Path(base) / "model.safetensors").open("r+b"):
+        writable = True
+except OSError as error:
+    if error.errno not in {errno.EROFS, errno.EACCES, errno.EPERM}:
+        raise
+if writable:
+    raise RuntimeError("shared base weights are writable")
 
 def run_training(steps, resume=False):
     command = [
@@ -427,6 +582,22 @@ if not checkpoints or int(second.get("global_step") or 0) != 12:
     raise RuntimeError("training did not resume to the expected step")
 if float(second.get("adapter_logit_max_difference") or 0) <= 0:
     raise RuntimeError("adapter inference produced no logit change")
+adapter_files = [
+    Path(output) / name
+    for name in ("adapter_config.json", "adapter_model.safetensors")
+]
+if not all(path.is_file() for path in adapter_files):
+    raise RuntimeError("saved PEFT adapter artifacts are incomplete")
+base_copies = [
+    str(path)
+    for root, _, names in os.walk("/workspace", followlinks=False)
+    for name in names
+    if name == "model.safetensors"
+    for path in [Path(root) / name]
+    if path.is_file() and not path.is_symlink()
+]
+if base_copies:
+    raise RuntimeError("shared base model.safetensors was copied into the workspace")
 processes = subprocess.check_output(
     ["nvidia-smi", "--query-compute-apps=pid,process_name,used_memory", "--format=csv,noheader,nounits"],
     text=True, timeout=20,
@@ -435,18 +606,44 @@ print("CORESOME_QUALIFICATION_JSON=" + json.dumps({
     "suite": "phase3d-finetune",
     "mode": mode,
     "base_model": base,
+    "base_revision": base_revision,
+    "base_license": base_license,
+    "base_manifest_files_verified": len(manifest_files),
+    "base_checkpoint_readonly": True,
+    "workspace_base_model_copies": 0,
     "first_run": first,
     "resume_run": second,
     "checkpoints": checkpoints,
     "checkpoint_created": True,
     "resume_verified": True,
     "adapter_inference_verified": True,
+    "adapter_artifacts": {
+        path.name: {"bytes": path.stat().st_size}
+        for path in adapter_files
+    },
     "gpu_compute_processes": processes,
 }))
-'''.replace("__MODE_JSON__", json.dumps(mode))
+'''.replace("__MODE_JSON__", repr(mode)).replace(
+        "__BASE_REVISION_JSON__", repr(str(manifest["revision"]))
+    ).replace(
+        "__BASE_LICENSE_JSON__", repr(str(manifest["license"]["spdx"]))
+    ).replace("__MANIFEST_FILES_PY__", repr(manifest_files))
 
 
 def audio_script() -> str:
+    audio_manifest = json.loads(
+        (ROOT / "models" / "cache" / "faster-whisper-large-v3.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    audio_manifest_files = [
+        {
+            "path": item["path"],
+            "size_bytes": item["size_bytes"],
+            "sha256": item["sha256"],
+        }
+        for item in audio_manifest["files"]
+    ]
     romanian = base64.b64encode(
         zlib.compress(
             (ROOT / "examples" / "audio" / "romanian-test.wav").read_bytes(),
@@ -475,6 +672,21 @@ from pathlib import Path
 
 cache_id = "faster-whisper-large-v3"
 cache_root = Path("/opt/coresome/models") / cache_id
+manifest_files = __AUDIO_MANIFEST_FILES_PY__
+for item in manifest_files:
+    artifact = cache_root / item["path"]
+    if artifact.is_symlink() or not artifact.is_file():
+        raise RuntimeError(f"shared Whisper artifact is missing: {item['path']}")
+    if artifact.stat().st_size != int(item["size_bytes"]):
+        raise RuntimeError(f"shared Whisper artifact size mismatch: {item['path']}")
+config_artifact = cache_root / "config.json"
+expected_config = next(
+    (item for item in manifest_files if item["path"] == "config.json"),
+    None,
+)
+if expected_config is not None:
+    if hashlib.sha256(config_artifact.read_bytes()).hexdigest() != expected_config["sha256"]:
+        raise RuntimeError("shared Whisper config.json checksum mismatch")
 model_file = cache_root / "model.bin"
 if not model_file.is_file():
     raise RuntimeError("shared Whisper model is missing")
@@ -511,7 +723,8 @@ BASE = "http://127.0.0.1:8899"
 def request(path, *, method="GET", body=None, timeout=300):
     data = json.dumps(body).encode("utf-8") if body is not None else None
     headers = {"Content-Type": "application/json"} if data is not None else {}
-    req = urllib.request.Request(BASE + path, data=data, headers=headers, method=method)
+    relative = path if str(path).startswith("/") else "/" + str(path)
+    req = urllib.request.Request(BASE + relative, data=data, headers=headers, method=method)
     try:
         with urllib.request.urlopen(req, timeout=timeout) as response:
             return response.read()
@@ -596,6 +809,9 @@ processes = subprocess.check_output(
 print("CORESOME_QUALIFICATION_JSON=" + json.dumps({
     "suite": "phase3d-audio",
     "model_id": cache_id,
+    "model_revision": __AUDIO_REVISION_JSON__,
+    "model_license": __AUDIO_LICENSE_JSON__,
+    "model_manifest_files_verified": len(manifest_files),
     "cache_ids": [cache_id],
     "shared_checkpoint_readonly": True,
     "application_ready_seconds": application_ready_seconds,
@@ -619,12 +835,275 @@ print("CORESOME_QUALIFICATION_JSON=" + json.dumps({
 }))
 '''.replace("__ROMANIAN_B64__", json.dumps(romanian)).replace(
         "__ENGLISH_B64__", json.dumps(english)
+    ).replace(
+        "__AUDIO_MANIFEST_FILES_PY__", repr(audio_manifest_files)
+    ).replace(
+        "__AUDIO_REVISION_JSON__", repr(str(audio_manifest["revision"]))
+    ).replace(
+        "__AUDIO_LICENSE_JSON__", repr(str(audio_manifest["license"]["spdx"]))
     )
+
+
+def ollama_script(args: argparse.Namespace) -> str:
+    cache_id = str(args.cache_id or "")
+    manifest_path = ROOT / "models" / "cache" / f"{cache_id}.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    manifest_files = [
+        {
+            "path": item["path"],
+            "size_bytes": item["size_bytes"],
+            "sha256": item["sha256"],
+        }
+        for item in manifest["files"]
+    ]
+    config = {
+        "model_id": args.model_id,
+        "cache_id": cache_id,
+        "revision": manifest["revision"],
+        "license": manifest["license"]["spdx"],
+        "manifest_files": manifest_files,
+        "max_model_len": args.max_model_len,
+    }
+    return r'''
+import concurrent.futures
+import errno
+import hashlib
+import json
+import os
+import subprocess
+import threading
+import time
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+CONFIG = __OLLAMA_CONFIG_PY__
+model_id = str(CONFIG["model_id"])
+cache_id = str(CONFIG["cache_id"])
+shared_store = Path("/run/coresome/ollama-models")
+manifest_files = CONFIG["manifest_files"]
+large_blobs = []
+for item in manifest_files:
+    path = shared_store / item["path"]
+    if not path.exists():
+        raise RuntimeError(f"merged Ollama cache artifact is missing: {item['path']}")
+    if path.stat().st_size != int(item["size_bytes"]):
+        raise RuntimeError(f"merged Ollama cache size mismatch: {item['path']}")
+    if not path.is_symlink():
+        raise RuntimeError("merged Ollama cache must be made of host-cache symlinks")
+    expected_target = f"/opt/coresome/models/{cache_id}/{item['path']}"
+    if os.readlink(path) != expected_target:
+        raise RuntimeError("merged Ollama cache points outside its approved revision")
+    if int(item["size_bytes"]) <= 2 * 1024 * 1024:
+        payload = path.read_bytes()
+        if hashlib.sha256(payload).hexdigest() != item["sha256"]:
+            raise RuntimeError(f"small Ollama artifact checksum mismatch: {item['path']}")
+    else:
+        large_blobs.append(path)
+if not large_blobs:
+    raise RuntimeError("Ollama shared cache contains no large pinned model blob")
+writable = False
+try:
+    with large_blobs[0].open("r+b"):
+        writable = True
+except OSError as error:
+    if error.errno not in {errno.EROFS, errno.EACCES, errno.EPERM}:
+        raise
+if writable:
+    raise RuntimeError("Ollama shared model blob is writable")
+workspace_model_files = [
+    str(path)
+    for path in Path("/workspace/ollama/models").rglob("*")
+    if path.is_file() and not path.is_symlink()
+]
+if workspace_model_files:
+    raise RuntimeError("shared Ollama model data was copied into customer workspace")
+
+stop_monitor = threading.Event()
+peak_gpu_memory_mb = [0]
+peak_gpu_utilization = [0.0]
+peak_container_memory = [None]
+def monitor_resources():
+    while not stop_monitor.is_set():
+        try:
+            output = subprocess.check_output(
+                ["nvidia-smi", "--query-gpu=memory.used,utilization.gpu", "--format=csv,noheader,nounits"],
+                text=True,
+                timeout=5,
+            )
+            for line in output.splitlines():
+                parts = [value.strip() for value in line.split(",")]
+                if len(parts) != 2:
+                    continue
+                peak_gpu_memory_mb[0] = max(peak_gpu_memory_mb[0], int(float(parts[0])))
+                peak_gpu_utilization[0] = max(peak_gpu_utilization[0], float(parts[1]))
+        except Exception:
+            pass
+        for candidate in (
+            Path("/sys/fs/cgroup/memory.peak"),
+            Path("/sys/fs/cgroup/memory/memory.max_usage_in_bytes"),
+        ):
+            try:
+                value = int(candidate.read_text().strip())
+                peak_container_memory[0] = max(peak_container_memory[0] or 0, value)
+                break
+            except Exception:
+                continue
+        stop_monitor.wait(0.25)
+
+monitor = threading.Thread(target=monitor_resources, daemon=True)
+monitor.start()
+started = time.perf_counter()
+BASE = "http://127.0.0.1:8899"
+
+def request(path, *, method="GET", body=None, timeout=600):
+    data = json.dumps(body).encode("utf-8") if body is not None else None
+    headers = {"Content-Type": "application/json"} if data is not None else {}
+    relative = path if str(path).startswith("/") else "/" + str(path)
+    req = urllib.request.Request(BASE + relative, data=data, headers=headers, method=method)
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as response:
+            return response.read()
+    except urllib.error.HTTPError as error:
+        detail = error.read().decode("utf-8", "replace")[:1000]
+        raise RuntimeError(f"application {method} {path} HTTP {error.code}: {detail}") from error
+
+def json_request(path, **kwargs):
+    return json.loads(request(path, **kwargs).decode("utf-8"))
+
+meta = None
+deadline = time.monotonic() + 300
+while time.monotonic() < deadline:
+    try:
+        candidate = json_request("/api/meta", timeout=5)
+        model = next(
+            (item for item in candidate.get("models") or [] if item.get("id") == model_id),
+            {},
+        )
+        if (
+            candidate.get("kind") == "ollama"
+            and candidate.get("upstream_healthy") is True
+            and model.get("state") == "ready"
+            and model.get("source") == "shared-cache"
+        ):
+            meta = candidate
+            break
+    except Exception:
+        pass
+    time.sleep(1)
+if meta is None:
+    raise RuntimeError("Ollama shared model did not become ready")
+application_ready_seconds = time.perf_counter() - started
+
+def generate(prompt, *, max_tokens, num_ctx):
+    began = time.perf_counter()
+    result = json_request(
+        "/api/generate",
+        method="POST",
+        body={
+            "model": model_id,
+            "prompt": prompt,
+            "max_tokens": max_tokens,
+            "num_ctx": num_ctx,
+        },
+        timeout=900,
+    )
+    elapsed = time.perf_counter() - began
+    if int(result.get("eval_count") or 0) <= 0 or not str(result.get("response") or "").strip():
+        raise RuntimeError("Ollama returned no generated content")
+    return {**result, "wall_seconds": elapsed}
+
+warmup = generate("Reply with one short sentence about GPU memory.", max_tokens=64, num_ctx=4096)
+load_seconds = float(warmup.get("load_duration_s") or 0)
+
+unit = (
+    "A distributed inference platform must account for weights, KV cache, "
+    "activation memory, transport latency and runtime overhead on every device. "
+)
+long_prompt = (
+    "Read the following technical notes and then give one short summary sentence.\n"
+    + unit * 140
+)
+long_context = generate(
+    long_prompt,
+    max_tokens=64,
+    num_ctx=int(CONFIG["max_model_len"]),
+)
+
+sustained = []
+for index in range(3):
+    result = generate(
+        f"Give one concise usefulness advantage of item {index + 1} in a GPU workspace.",
+        max_tokens=64,
+        num_ctx=2048,
+    )
+    sustained.append(
+        {
+            "eval_count": int(result["eval_count"]),
+            "eval_duration_s": float(result["eval_duration_s"]),
+            "tokens_per_second": float(result["tokens_per_second"] or 0),
+            "wall_seconds": result["wall_seconds"],
+        }
+    )
+
+concurrent_started = time.perf_counter()
+with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
+    futures = [
+        pool.submit(
+            generate,
+            f"Return one short fact about GPU workload number {index + 1}.",
+            max_tokens=48,
+            num_ctx=2048,
+        )
+        for index in range(2)
+    ]
+    concurrent_results = [future.result() for future in futures]
+concurrent_wall_seconds = time.perf_counter() - concurrent_started
+
+processes = subprocess.check_output(
+    ["nvidia-smi", "--query-compute-apps=pid,process_name,used_memory", "--format=csv,noheader,nounits"],
+    text=True,
+    timeout=20,
+).splitlines()
+print("CORESOME_QUALIFICATION_JSON=" + json.dumps({
+    "suite": "phase3d-ollama",
+    "model_id": model_id,
+    "cache_id": cache_id,
+    "cache_ids": [cache_id],
+    "model_revision": CONFIG["revision"],
+    "model_license": CONFIG["license"],
+    "model_manifest_files_verified": len(manifest_files),
+    "shared_checkpoint_readonly": True,
+    "workspace_model_files": len(workspace_model_files),
+    "application_ready_seconds": application_ready_seconds,
+    "model_load_seconds": load_seconds,
+    "warmup": warmup,
+    "long_context": long_context,
+    "configured_context_window": int(CONFIG["max_model_len"]),
+    "tested_prompt_tokens": int(long_context.get("prompt_eval_count") or 0),
+    "time_to_first_token_estimate_s": long_context.get("time_to_first_token_estimate_s"),
+    "prompt_tokens_per_second": long_context.get("prompt_tokens_per_second"),
+    "tokens_per_second": long_context.get("tokens_per_second"),
+    "sustained_requests": len(sustained),
+    "sustained_results": sustained,
+    "concurrent_requests": 2,
+    "concurrent_successful": len(concurrent_results),
+    "concurrent_wall_seconds": concurrent_wall_seconds,
+    "concurrent_generated_tokens": sum(int(item["eval_count"]) for item in concurrent_results),
+    "peak_gpu_memory_mb": peak_gpu_memory_mb[0],
+    "peak_gpu_utilization_percent": peak_gpu_utilization[0],
+    "peak_container_memory_bytes": peak_container_memory[0],
+    "gpu_compute_processes": processes,
+    "response_preview": str(long_context.get("response") or "")[:500],
+}))
+stop_monitor.set()
+monitor.join(timeout=5)
+'''.replace("__OLLAMA_CONFIG_PY__", repr(config))
 
 
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--suite", choices=("vllm", "finetune", "audio"), required=True)
+    parser.add_argument("--suite", choices=("vllm", "finetune", "audio", "ollama"), required=True)
     parser.add_argument("--rig", required=True, choices=("rig1", "rig2", "rig3", "rig4"))
     parser.add_argument("--gpu-count", type=int, required=True)
     parser.add_argument("--gpu-model", action="append", dest="gpu_models", required=True)
@@ -666,6 +1145,10 @@ def main() -> int:
     if args.suite == "audio":
         args.cache_id = args.cache_id or "faster-whisper-large-v3"
         args.cache_ids = [args.cache_id]
+    if args.suite == "ollama":
+        if not args.cache_id:
+            raise SystemExit("Ollama qualification requires --cache-id")
+        args.cache_ids = [args.cache_id]
     bridge = ControlBridge(args.vps_key, args.vps_host)
     started = time.time()
     evidence: dict[str, Any] = {
@@ -699,6 +1182,8 @@ def main() -> int:
                 if args.suite == "vllm"
                 else audio_script()
                 if args.suite == "audio"
+                else ollama_script(args)
+                if args.suite == "ollama"
                 else finetune_script(args)
             )
             result = qualify_case(
@@ -733,6 +1218,36 @@ def main() -> int:
                 evidence["estimated_cost_per_million_generated_tokens_usd"] = (
                     args.hourly_usd * 1_000_000 / (tps * 3600)
                 )
+                concurrent_tps = float(
+                    workload.get("concurrent_tokens_per_second") or 0
+                )
+                evidence["cost_estimate_basis"] = {
+                    "single_request": (
+                        "one streaming request; output tokens divided by total "
+                        "end-to-end generation seconds"
+                    ),
+                    "hourly_usd": args.hourly_usd,
+                }
+                if args.parallelism == "data_parallel" and concurrent_tps > 0:
+                    evidence[
+                        "estimated_cost_per_million_generated_tokens_concurrent_usd"
+                    ] = args.hourly_usd * 1_000_000 / (concurrent_tps * 3600)
+                    evidence["cost_estimate_basis"]["concurrent"] = (
+                        "maximum qualified concurrent requests without changing "
+                        "max_num_seqs; this is independent-replica throughput, "
+                        "not tensor or pipeline sharding"
+                    )
+            if args.suite == "ollama" and tps > 0:
+                evidence["estimated_cost_per_million_generated_tokens_usd"] = (
+                    args.hourly_usd * 1_000_000 / (tps * 3600)
+                )
+                evidence["cost_estimate_basis"] = {
+                    "condition": (
+                        "Ollama runtime eval_count divided by eval_duration during "
+                        "the qualified long-context request"
+                    ),
+                    "hourly_usd": args.hourly_usd,
+                }
             evidence["passed"] = True
     except BaseException as error:
         evidence["passed"] = False

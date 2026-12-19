@@ -429,7 +429,16 @@ class ApplicationServerTests(unittest.TestCase):
             ),
         ):
             models = application_server._ollama_models()
-        self.assertEqual([item["id"] for item in models], ["qwen2.5:0.5b"])
+        self.assertEqual(
+            [item["id"] for item in models],
+            [
+                "qwen2.5:0.5b",
+                "qwen3:8b",
+                "qwen2.5-coder:7b",
+                "deepseek-r1:7b",
+                "mistral:7b",
+            ],
+        )
         self.assertEqual(models[0]["state"], "ready")
 
     def test_input_name_rejects_path_components_even_when_file_exists(self) -> None:

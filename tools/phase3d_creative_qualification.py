@@ -78,7 +78,8 @@ BASE = "http://127.0.0.1:8899"
 def request(path, *, method="GET", body=None, timeout=300):
     data = json.dumps(body).encode("utf-8") if body is not None else None
     headers = {"Content-Type": "application/json"} if data is not None else {}
-    req = urllib.request.Request(BASE + path, data=data, headers=headers, method=method)
+    relative = path if str(path).startswith("/") else "/" + str(path)
+    req = urllib.request.Request(BASE + relative, data=data, headers=headers, method=method)
     try:
         with urllib.request.urlopen(req, timeout=timeout) as response:
             return response.read()
@@ -249,7 +250,8 @@ BASE = "http://127.0.0.1:8899"
 def request(path, *, method="GET", body=None, timeout=300):
     data = json.dumps(body).encode("utf-8") if body is not None else None
     headers = {"Content-Type": "application/json"} if data is not None else {}
-    req = urllib.request.Request(BASE + path, data=data, headers=headers, method=method)
+    relative = path if str(path).startswith("/") else "/" + str(path)
+    req = urllib.request.Request(BASE + relative, data=data, headers=headers, method=method)
     try:
         with urllib.request.urlopen(req, timeout=timeout) as response:
             return response.read()

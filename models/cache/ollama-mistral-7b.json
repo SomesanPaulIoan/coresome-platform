@@ -1,0 +1,62 @@
+{
+  "cache_id": "ollama-mistral-7b",
+  "display_name": "mistral:7b",
+  "files": [
+    {
+      "path": "blobs/sha256-1064e17101bdd2460dd5c4e03e4f5cc1b38a4dee66084dc91faba294ccb64a92",
+      "sha256": "1064e17101bdd2460dd5c4e03e4f5cc1b38a4dee66084dc91faba294ccb64a92",
+      "size_bytes": 487,
+      "source_url": "https://registry.ollama.ai/v2/library/mistral/blobs/sha256:1064e17101bdd2460dd5c4e03e4f5cc1b38a4dee66084dc91faba294ccb64a92"
+    },
+    {
+      "path": "blobs/sha256-f5074b1221da0f5a2910d33b642efa5b9eb58cfdddca1c79e16d7ad28aa2b31f",
+      "sha256": "f5074b1221da0f5a2910d33b642efa5b9eb58cfdddca1c79e16d7ad28aa2b31f",
+      "size_bytes": 4372811712,
+      "source_url": "https://registry.ollama.ai/v2/library/mistral/blobs/sha256:f5074b1221da0f5a2910d33b642efa5b9eb58cfdddca1c79e16d7ad28aa2b31f"
+    },
+    {
+      "path": "blobs/sha256-43070e2d4e532684de521b885f385d0841030efa2b1a20bafb76133a5e1379c1",
+      "sha256": "43070e2d4e532684de521b885f385d0841030efa2b1a20bafb76133a5e1379c1",
+      "size_bytes": 11356,
+      "source_url": "https://registry.ollama.ai/v2/library/mistral/blobs/sha256:43070e2d4e532684de521b885f385d0841030efa2b1a20bafb76133a5e1379c1"
+    },
+    {
+      "path": "blobs/sha256-1ff5b64b61b9a63146475a24f70d3ca2fd6fdeec44247987163479968896fc0b",
+      "sha256": "1ff5b64b61b9a63146475a24f70d3ca2fd6fdeec44247987163479968896fc0b",
+      "size_bytes": 799,
+      "source_url": "https://registry.ollama.ai/v2/library/mistral/blobs/sha256:1ff5b64b61b9a63146475a24f70d3ca2fd6fdeec44247987163479968896fc0b"
+    },
+    {
+      "path": "blobs/sha256-ed11eda7790d05b49395598a42b155812b17e263214292f7b87d15e14003d337",
+      "sha256": "ed11eda7790d05b49395598a42b155812b17e263214292f7b87d15e14003d337",
+      "size_bytes": 30,
+      "source_url": "https://registry.ollama.ai/v2/library/mistral/blobs/sha256:ed11eda7790d05b49395598a42b155812b17e263214292f7b87d15e14003d337"
+    },
+    {
+      "content": "{\"schemaVersion\":2,\"mediaType\":\"application/vnd.docker.distribution.manifest.v2+json\",\"config\":{\"mediaType\":\"application/vnd.docker.container.image.v1+json\",\"digest\":\"sha256:1064e17101bdd2460dd5c4e03e4f5cc1b38a4dee66084dc91faba294ccb64a92\",\"size\":487},\"layers\":[{\"mediaType\":\"application/vnd.ollama.image.model\",\"digest\":\"sha256:f5074b1221da0f5a2910d33b642efa5b9eb58cfdddca1c79e16d7ad28aa2b31f\",\"size\":4372811712},{\"mediaType\":\"application/vnd.ollama.image.license\",\"digest\":\"sha256:43070e2d4e532684de521b885f385d0841030efa2b1a20bafb76133a5e1379c1\",\"size\":11356},{\"mediaType\":\"application/vnd.ollama.image.template\",\"digest\":\"sha256:1ff5b64b61b9a63146475a24f70d3ca2fd6fdeec44247987163479968896fc0b\",\"size\":799},{\"mediaType\":\"application/vnd.ollama.image.params\",\"digest\":\"sha256:ed11eda7790d05b49395598a42b155812b17e263214292f7b87d15e14003d337\",\"size\":30}]}",
+      "path": "blobs/sha256-6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+      "sha256": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+      "size_bytes": 857
+    },
+    {
+      "content": "{\"schemaVersion\":2,\"mediaType\":\"application/vnd.docker.distribution.manifest.v2+json\",\"config\":{\"mediaType\":\"application/vnd.docker.container.image.v1+json\",\"digest\":\"sha256:1064e17101bdd2460dd5c4e03e4f5cc1b38a4dee66084dc91faba294ccb64a92\",\"size\":487},\"layers\":[{\"mediaType\":\"application/vnd.ollama.image.model\",\"digest\":\"sha256:f5074b1221da0f5a2910d33b642efa5b9eb58cfdddca1c79e16d7ad28aa2b31f\",\"size\":4372811712},{\"mediaType\":\"application/vnd.ollama.image.license\",\"digest\":\"sha256:43070e2d4e532684de521b885f385d0841030efa2b1a20bafb76133a5e1379c1\",\"size\":11356},{\"mediaType\":\"application/vnd.ollama.image.template\",\"digest\":\"sha256:1ff5b64b61b9a63146475a24f70d3ca2fd6fdeec44247987163479968896fc0b\",\"size\":799},{\"mediaType\":\"application/vnd.ollama.image.params\",\"digest\":\"sha256:ed11eda7790d05b49395598a42b155812b17e263214292f7b87d15e14003d337\",\"size\":30},{\"mediaType\":\"application/vnd.docker.distribution.manifest.v2+json\",\"digest\":\"sha256:6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf\",\"size\":857}]}",
+      "path": "manifests/registry.ollama.ai/library/mistral/7b",
+      "sha256": "7aa9651d06fc21d99b96745ea590a1c0f08d16bf852dc649ee989cad3c2f6948",
+      "size_bytes": 1020
+    }
+  ],
+  "license": {
+    "license_blob": "43070e2d4e532684de521b885f385d0841030efa2b1a20bafb76133a5e1379c1",
+    "redistribution_allowed": true,
+    "reviewed_by": "Coresome platform engineering",
+    "source": "https://registry.ollama.ai/v2/library/mistral/manifests/7b",
+    "spdx": "Apache-2.0"
+  },
+  "model_id": "library/mistral",
+  "requires_token": false,
+  "revision": "sha256:6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "schema_version": 1,
+  "source_type": "ollama-oci",
+  "total_bytes": 4372826261,
+  "visibility": "public"
+}

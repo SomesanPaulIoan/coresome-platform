@@ -31,9 +31,20 @@ def compare_manifest(
     for item in manifest["files"]:
         repository = str(item.get("repository") or manifest["model_id"])
         revision = str(item.get("revision") or manifest["revision"])
+        keyed_upstreams = not upstreams or all(
+            isinstance(key, tuple) for key in upstreams
+        )
+        upstream = (
+            upstreams.get((repository, revision))
+            if keyed_upstreams
+            else upstreams
+        )
+        if not isinstance(upstream, dict):
+            errors.append(f"missing upstream metadata for {repository}@{revision}")
+            continue
         siblings = {
             str(candidate.get("rfilename")): candidate
-            for candidate in upstreams[(repository, revision)].get("siblings", [])
+            for candidate in upstream.get("siblings", [])
         }
         path = str(item.get("remote") or item["path"])
         remote = siblings.get(path)
@@ -113,6 +124,49 @@ def main() -> int:
     failed = False
     for path in sorted(args.manifests.glob("*.json")):
         manifest = json.loads(path.read_text(encoding="utf-8"))
+        if manifest.get("source_type") == "ollama-oci":
+            from tools.phase3d.generate_ollama_cache_manifests import (
+                REVIEWED,
+                verify_existing,
+            )
+
+            review = next(
+                (
+                    item
+                    for item in REVIEWED
+                    if item["cache_id"] == manifest.get("cache_id")
+                ),
+                None,
+            )
+            errors: list[str] = []
+            if review is None:
+                errors.append("Ollama cache manifest has no reviewed source")
+            else:
+                try:
+                    verify_existing(manifest, review)
+                except Exception as error:
+                    errors.append(str(error))
+            failed = failed or bool(errors)
+            results.append(
+                {
+                    "manifest": path.name,
+                    "cache_id": manifest["cache_id"],
+                    "model_id": manifest["model_id"],
+                    "source_type": "ollama-oci",
+                    "revision": manifest["revision"],
+                    "large_files_checked_against_upstream": sum(
+                        1
+                        for item in manifest["files"]
+                        if item["path"].startswith("blobs/")
+                        and int(item["size_bytes"]) > 64 * 1024 * 1024
+                    ),
+                    "small_files_downloaded_and_hashed": 0,
+                    "license_blob_verified": True if not errors else False,
+                    "errors": errors,
+                    "ok": not errors,
+                }
+            )
+            continue
         upstreams = {
             (repository, revision): fetch_upstream(repository, revision)
             for repository, revision in sorted(
@@ -145,6 +199,7 @@ def main() -> int:
                 "manifest": path.name,
                 "cache_id": manifest["cache_id"],
                 "model_id": manifest["model_id"],
+                "source_type": "huggingface",
                 "revision": manifest["revision"],
                 "large_files_checked_against_upstream": sum(
                     1

@@ -139,7 +139,8 @@
     const root = $("models");
     root.replaceChildren();
     for (const model of meta.models || []) {
-      const preDownloaded = model.readiness === "pre_downloaded" || model.source === "shared-cache";
+      const sharedOnly = model.shared_only === true;
+      const preDownloaded = model.state === "ready" && (model.readiness === "pre_downloaded" || model.source === "shared-cache");
       const card = el("article", undefined, "model");
       const badge = el("span", model.license || "License not listed", "pill");
       card.appendChild(badge);
@@ -148,7 +149,7 @@
       const metaRow = el("div", undefined, "model-meta");
       const total = model.total_bytes || model.size_bytes || 0;
       metaRow.appendChild(el("span", preDownloaded ? "Shared read-only · 0 SSD quota" : bytes(total)));
-      const state = preDownloaded ? "Pre-downloaded" : model.state === "ready" ? "Installed" : model.state === "verifying" ? "Verifying" : model.state === "downloading" ? (model.status || "Downloading") : model.state === "failed" ? "Needs attention" : "Not downloaded";
+      const state = preDownloaded ? "Cached and ready" : sharedOnly ? (model.readiness === "temporarily_unavailable" ? "Temporarily unavailable" : "Preparing model") : model.state === "ready" ? "Installed" : model.state === "verifying" ? "Verifying" : model.state === "downloading" ? (model.status || "Downloading") : model.state === "failed" ? "Needs attention" : "Not downloaded";
       metaRow.appendChild(el("span", state));
       card.appendChild(metaRow);
       const progress = el("div", undefined, "progress");
@@ -167,7 +168,7 @@
       if (model.error) card.appendChild(el("p", model.error));
       const actions = el("div", undefined, "model-actions");
       actions.appendChild(el("span", expected ? bytes(downloaded) + " / " + bytes(expected) : "", "note"));
-      if (!preDownloaded && model.state !== "ready" && !model.installed_elsewhere) {
+      if (!preDownloaded && !sharedOnly && model.state !== "ready" && !model.installed_elsewhere) {
         const button = el("button", model.state === "downloading" || model.state === "verifying" ? "Working…" : model.state === "failed" ? "Retry download" : downloaded ? "Resume download" : "Download model", "secondary");
         button.type = "button";
         button.disabled = model.state === "downloading" || model.state === "verifying";
@@ -184,7 +185,7 @@
         });
         actions.appendChild(button);
       } else {
-        actions.appendChild(el("span", preDownloaded ? "Ready · no download required" : "Ready to use", "status ok"));
+        actions.appendChild(el("span", preDownloaded ? "Ready · no download required" : sharedOnly ? "Provided by the verified host cache" : "Ready to use", sharedOnly && !preDownloaded ? "note" : "status ok"));
       }
       card.appendChild(actions);
       root.appendChild(card);
@@ -348,7 +349,7 @@
         select.appendChild(option);
       }
       if (!select.options.length) {
-        const option = el("option", "Download a model first");
+        const option = el("option", (meta.models || []).some((item) => item.shared_only) ? "Host model cache is preparing" : "Download a model first");
         option.value = "";
         select.appendChild(option);
       }

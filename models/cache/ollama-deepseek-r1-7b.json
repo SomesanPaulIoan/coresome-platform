@@ -1,0 +1,62 @@
+{
+  "cache_id": "ollama-deepseek-r1-7b",
+  "display_name": "deepseek-r1:7b",
+  "files": [
+    {
+      "path": "blobs/sha256-40fb844194b25e429204e5163fb379ab462978a262b86aadd73d8944445c09fd",
+      "sha256": "40fb844194b25e429204e5163fb379ab462978a262b86aadd73d8944445c09fd",
+      "size_bytes": 487,
+      "source_url": "https://registry.ollama.ai/v2/library/deepseek-r1/blobs/sha256:40fb844194b25e429204e5163fb379ab462978a262b86aadd73d8944445c09fd"
+    },
+    {
+      "path": "blobs/sha256-96c415656d377afbff962f6cdb2394ab092ccbcbaab4b82525bc4ca800fe8a49",
+      "sha256": "96c415656d377afbff962f6cdb2394ab092ccbcbaab4b82525bc4ca800fe8a49",
+      "size_bytes": 4683073184,
+      "source_url": "https://registry.ollama.ai/v2/library/deepseek-r1/blobs/sha256:96c415656d377afbff962f6cdb2394ab092ccbcbaab4b82525bc4ca800fe8a49"
+    },
+    {
+      "path": "blobs/sha256-c5ad996bda6eed4df6e3b605a9869647624851ac248209d22fd5e2c0cc1121d3",
+      "sha256": "c5ad996bda6eed4df6e3b605a9869647624851ac248209d22fd5e2c0cc1121d3",
+      "size_bytes": 556,
+      "source_url": "https://registry.ollama.ai/v2/library/deepseek-r1/blobs/sha256:c5ad996bda6eed4df6e3b605a9869647624851ac248209d22fd5e2c0cc1121d3"
+    },
+    {
+      "path": "blobs/sha256-6e4c38e1172f42fdbff13edf9a7a017679fb82b0fde415a3e8b3c31c6ed4a4e4",
+      "sha256": "6e4c38e1172f42fdbff13edf9a7a017679fb82b0fde415a3e8b3c31c6ed4a4e4",
+      "size_bytes": 1065,
+      "source_url": "https://registry.ollama.ai/v2/library/deepseek-r1/blobs/sha256:6e4c38e1172f42fdbff13edf9a7a017679fb82b0fde415a3e8b3c31c6ed4a4e4"
+    },
+    {
+      "path": "blobs/sha256-f4d24e9138dd4603380add165d2b0d970bef471fac194b436ebd50e6147c6588",
+      "sha256": "f4d24e9138dd4603380add165d2b0d970bef471fac194b436ebd50e6147c6588",
+      "size_bytes": 148,
+      "source_url": "https://registry.ollama.ai/v2/library/deepseek-r1/blobs/sha256:f4d24e9138dd4603380add165d2b0d970bef471fac194b436ebd50e6147c6588"
+    },
+    {
+      "content": "{\"schemaVersion\":2,\"mediaType\":\"application/vnd.docker.distribution.manifest.v2+json\",\"config\":{\"mediaType\":\"application/vnd.docker.container.image.v1+json\",\"digest\":\"sha256:40fb844194b25e429204e5163fb379ab462978a262b86aadd73d8944445c09fd\",\"size\":487},\"layers\":[{\"mediaType\":\"application/vnd.ollama.image.model\",\"digest\":\"sha256:96c415656d377afbff962f6cdb2394ab092ccbcbaab4b82525bc4ca800fe8a49\",\"size\":4683073184},{\"mediaType\":\"application/vnd.ollama.image.template\",\"digest\":\"sha256:c5ad996bda6eed4df6e3b605a9869647624851ac248209d22fd5e2c0cc1121d3\",\"size\":556},{\"mediaType\":\"application/vnd.ollama.image.license\",\"digest\":\"sha256:6e4c38e1172f42fdbff13edf9a7a017679fb82b0fde415a3e8b3c31c6ed4a4e4\",\"size\":1065},{\"mediaType\":\"application/vnd.ollama.image.params\",\"digest\":\"sha256:f4d24e9138dd4603380add165d2b0d970bef471fac194b436ebd50e6147c6588\",\"size\":148}]}",
+      "path": "blobs/sha256-755ced02ce7befdb13b7ca74e1e4d08cddba4986afdb63a480f2c93d3140383f",
+      "sha256": "755ced02ce7befdb13b7ca74e1e4d08cddba4986afdb63a480f2c93d3140383f",
+      "size_bytes": 857
+    },
+    {
+      "content": "{\"schemaVersion\":2,\"mediaType\":\"application/vnd.docker.distribution.manifest.v2+json\",\"config\":{\"mediaType\":\"application/vnd.docker.container.image.v1+json\",\"digest\":\"sha256:40fb844194b25e429204e5163fb379ab462978a262b86aadd73d8944445c09fd\",\"size\":487},\"layers\":[{\"mediaType\":\"application/vnd.ollama.image.model\",\"digest\":\"sha256:96c415656d377afbff962f6cdb2394ab092ccbcbaab4b82525bc4ca800fe8a49\",\"size\":4683073184},{\"mediaType\":\"application/vnd.ollama.image.template\",\"digest\":\"sha256:c5ad996bda6eed4df6e3b605a9869647624851ac248209d22fd5e2c0cc1121d3\",\"size\":556},{\"mediaType\":\"application/vnd.ollama.image.license\",\"digest\":\"sha256:6e4c38e1172f42fdbff13edf9a7a017679fb82b0fde415a3e8b3c31c6ed4a4e4\",\"size\":1065},{\"mediaType\":\"application/vnd.ollama.image.params\",\"digest\":\"sha256:f4d24e9138dd4603380add165d2b0d970bef471fac194b436ebd50e6147c6588\",\"size\":148},{\"mediaType\":\"application/vnd.docker.distribution.manifest.v2+json\",\"digest\":\"sha256:755ced02ce7befdb13b7ca74e1e4d08cddba4986afdb63a480f2c93d3140383f\",\"size\":857}]}",
+      "path": "manifests/registry.ollama.ai/library/deepseek-r1/7b",
+      "sha256": "d09e9c8a1597d430d38e8c142035c922f2b5b6c626b3dbfb92ab77c342777814",
+      "size_bytes": 1020
+    }
+  ],
+  "license": {
+    "license_blob": "6e4c38e1172f42fdbff13edf9a7a017679fb82b0fde415a3e8b3c31c6ed4a4e4",
+    "redistribution_allowed": true,
+    "reviewed_by": "Coresome platform engineering",
+    "source": "https://registry.ollama.ai/v2/library/deepseek-r1/manifests/7b",
+    "spdx": "MIT"
+  },
+  "model_id": "library/deepseek-r1",
+  "requires_token": false,
+  "revision": "sha256:755ced02ce7befdb13b7ca74e1e4d08cddba4986afdb63a480f2c93d3140383f",
+  "schema_version": 1,
+  "source_type": "ollama-oci",
+  "total_bytes": 4683077317,
+  "visibility": "public"
+}

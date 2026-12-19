@@ -137,7 +137,7 @@
             </form>
             <form id="ollama-form" class="form hidden">
               <label>Installed model<select id="ollama-model"></select></label>
-              <label>Message<textarea id="ollama-prompt" maxlength="4000" placeholder="Ask a question or describe the response you need"></textarea></label>
+              <label>Message<textarea id="ollama-prompt" maxlength="16000" placeholder="Ask a question or describe the response you need"></textarea></label>
               <label>Maximum output tokens<input id="ollama-tokens" type="number" value="128" min="1" max="512"></label>
               <button class="primary generate-button" id="ollama-run" type="submit">Generate response</button>
               <p class="note">Ollama binds to loopback only. From Web Terminal use <code>ollama list</code> and <code>ollama run</code>.</p>

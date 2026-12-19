@@ -23,6 +23,7 @@ from typing import Any, Callable
 
 
 REVISION_RE = re.compile(r"^[0-9a-f]{40}$")
+OCI_REVISION_RE = re.compile(r"^sha256:[0-9a-f]{64}$")
 SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 CACHE_ID_RE = re.compile(r"^[a-z0-9][a-z0-9._-]{1,63}$")
 GIB = 1024**3
@@ -60,8 +61,16 @@ def validate_manifest(
         raise ModelCacheError("shared cache accepts only public models")
     if manifest.get("requires_token") is not False:
         raise ModelCacheError("token-gated models are forbidden in shared cache")
+    source_type = str(manifest.get("source_type") or "huggingface")
+    if source_type not in {"huggingface", "ollama-oci"}:
+        raise ModelCacheError("unsupported cache source_type")
     revision = _required_text(manifest.get("revision"), "revision")
-    if not REVISION_RE.fullmatch(revision):
+    if source_type == "ollama-oci":
+        if not OCI_REVISION_RE.fullmatch(revision):
+            raise ModelCacheError(
+                "OCI cache revision must be a sha256 manifest digest"
+            )
+    elif not REVISION_RE.fullmatch(revision):
         raise ModelCacheError("revision must be an immutable 40-character hash")
     license_record = manifest.get("license") or {}
     if not isinstance(license_record, dict):
@@ -94,12 +103,44 @@ def validate_manifest(
         digest = _required_text(item.get("sha256"), f"files[{index}].sha256")
         if not SHA256_RE.fullmatch(digest):
             raise ModelCacheError("artifact sha256 is invalid")
-        repository = str(item.get("repository") or model_id).strip()
-        if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repository):
-            raise ModelCacheError("artifact repository must use public owner/name form")
-        item_revision = str(item.get("revision") or revision).strip()
-        if not REVISION_RE.fullmatch(item_revision):
-            raise ModelCacheError("artifact revision must be an immutable commit hash")
+        inline_content = item.get("content")
+        source_url = item.get("source_url")
+        if inline_content is not None:
+            if not isinstance(inline_content, str) or size > 2 * 1024 * 1024:
+                raise ModelCacheError("inline cache artifact is invalid or too large")
+            payload = inline_content.encode("utf-8")
+            if len(payload) != size:
+                raise ModelCacheError("inline cache artifact size mismatch")
+            if hashlib.sha256(payload).hexdigest() != digest:
+                raise ModelCacheError("inline cache artifact checksum mismatch")
+            if source_url is not None or "remote" in item:
+                raise ModelCacheError("inline cache artifact cannot also have a remote source")
+        elif source_url is not None:
+            if source_type != "ollama-oci":
+                raise ModelCacheError("source_url is only allowed for Ollama OCI artifacts")
+            parsed = urllib.parse.urlsplit(str(source_url))
+            expected_path = re.compile(
+                r"^/v2/library/[a-z0-9][a-z0-9._-]{0,63}/blobs/sha256:([0-9a-f]{64})$"
+            )
+            match = expected_path.fullmatch(parsed.path)
+            if (
+                parsed.scheme != "https"
+                or parsed.netloc != "registry.ollama.ai"
+                or parsed.query
+                or parsed.fragment
+                or match is None
+                or match.group(1) != digest
+            ):
+                raise ModelCacheError("Ollama OCI artifact URL is not pinned and approved")
+            if "remote" in item or "repository" in item:
+                raise ModelCacheError("OCI artifact cannot also use a Hugging Face source")
+        else:
+            repository = str(item.get("repository") or model_id).strip()
+            if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repository):
+                raise ModelCacheError("artifact repository must use public owner/name form")
+            item_revision = str(item.get("revision") or revision).strip()
+            if not REVISION_RE.fullmatch(item_revision):
+                raise ModelCacheError("artifact revision must be an immutable commit hash")
         if "remote" in item:
             remote = PurePosixPath(_required_text(item.get("remote"), f"files[{index}].remote"))
             if remote.is_absolute() or ".." in remote.parts or str(remote) != item["remote"]:
@@ -135,6 +176,7 @@ def validate_manifest(
         "cache_id": cache_id,
         "model_id": model_id,
         "revision": revision,
+        "source_type": source_type,
         "license": license_record["spdx"],
         "files": len(files),
         "total_bytes": total,
@@ -240,17 +282,35 @@ class HostModelCache:
     ) -> None:
         expected = int(item["size_bytes"])
         expected_sha = str(item["sha256"])
-        repository = str(item.get("repository") or manifest["model_id"])
-        revision = str(item.get("revision") or manifest["revision"])
-        remote = str(item.get("remote") or item["path"])
-        url = "https://huggingface.co/{}/resolve/{}/{}".format(
-            repository,
-            revision,
-            urllib.parse.quote(remote, safe="/"),
-        )
         part = destination.with_suffix(destination.suffix + ".part")
         if destination.is_symlink():
             raise ModelCacheError("cache staging artifact cannot be a symlink")
+        inline_content = item.get("content")
+        if inline_content is not None:
+            payload = str(inline_content).encode("utf-8")
+            if (
+                len(payload) != expected
+                or hashlib.sha256(payload).hexdigest() != expected_sha
+            ):
+                raise ModelCacheError("inline cache artifact integrity mismatch")
+            destination.parent.mkdir(parents=True, exist_ok=True, mode=0o755)
+            temporary = part
+            temporary.write_bytes(payload)
+            temporary.replace(destination)
+            if progress:
+                progress({"file": item["path"], "bytes": expected})
+            return
+        if item.get("source_url"):
+            url = str(item["source_url"])
+        else:
+            repository = str(item.get("repository") or manifest["model_id"])
+            revision = str(item.get("revision") or manifest["revision"])
+            remote = str(item.get("remote") or item["path"])
+            url = "https://huggingface.co/{}/resolve/{}/{}".format(
+                repository,
+                revision,
+                urllib.parse.quote(remote, safe="/"),
+            )
         if destination.is_file() and destination.stat().st_size == expected:
             builder = hashlib.sha256()
             with destination.open("rb") as handle:

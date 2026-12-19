@@ -215,10 +215,69 @@ COMFY_MODELS: dict[str, dict[str, Any]] = {
 OLLAMA_MODELS: dict[str, dict[str, Any]] = {
     "qwen2.5:0.5b": {
         "name": "Qwen 2.5 0.5B",
-        "description": "Small Apache-2.0 instruct model for fast local responses.",
+        "description": "Small Apache-2.0 instruct model for fast responses and quick tests.",
         "license": "Apache-2.0",
+        "family": "Qwen",
+        "cache_id": "ollama-qwen2.5-0.5b",
+        "source_type": "ollama-oci",
+        "revision": "sha256:a8b0c51577010a279d933d14c2a8ab4b268079d44c5c8830c0a93900f1827c67",
         "required_vram_gb": 2,
-    }
+        "recommended_vram_gb": 8,
+        "total_bytes": 397823196,
+        "shared_only": True,
+    },
+    "qwen3:8b": {
+        "name": "Qwen3 8B",
+        "description": "Current Apache-2.0 multilingual model with reasoning and tool use.",
+        "license": "Apache-2.0",
+        "family": "Qwen",
+        "cache_id": "ollama-qwen3-8b",
+        "source_type": "ollama-oci",
+        "revision": "sha256:500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+        "required_vram_gb": 8,
+        "recommended_vram_gb": 12,
+        "total_bytes": 5225390045,
+        "shared_only": True,
+    },
+    "qwen2.5-coder:7b": {
+        "name": "Qwen 2.5 Coder 7B",
+        "description": "Apache-2.0 coding, debugging and repository assistant model.",
+        "license": "Apache-2.0",
+        "family": "Qwen Coder",
+        "cache_id": "ollama-qwen2.5-coder-7b",
+        "source_type": "ollama-oci",
+        "revision": "sha256:dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364",
+        "required_vram_gb": 6,
+        "recommended_vram_gb": 10,
+        "total_bytes": 4683089440,
+        "shared_only": True,
+    },
+    "deepseek-r1:7b": {
+        "name": "DeepSeek R1 Distill 7B",
+        "description": "MIT-licensed reasoning model distilled into a compact 7B family.",
+        "license": "MIT",
+        "family": "DeepSeek R1 Distill",
+        "cache_id": "ollama-deepseek-r1-7b",
+        "source_type": "ollama-oci",
+        "revision": "sha256:755ced02ce7befdb13b7ca74e1e4d08cddba4986afdb63a480f2c93d3140383f",
+        "required_vram_gb": 6,
+        "recommended_vram_gb": 10,
+        "total_bytes": 4683077317,
+        "shared_only": True,
+    },
+    "mistral:7b": {
+        "name": "Mistral 7B",
+        "description": "Apache-2.0 general-purpose instruct model for multilingual workloads.",
+        "license": "Apache-2.0",
+        "family": "Mistral",
+        "cache_id": "ollama-mistral-7b",
+        "source_type": "ollama-oci",
+        "revision": "sha256:6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+        "required_vram_gb": 6,
+        "recommended_vram_gb": 10,
+        "total_bytes": 4372826261,
+        "shared_only": True,
+    },
 }
 
 AUDIO_MODELS: dict[str, dict[str, Any]] = {
@@ -606,20 +665,56 @@ def _ollama_models() -> list[dict[str, Any]]:
         status, payload = 0, {}
     installed = payload.get("models", []) if status == 200 else []
     by_name = {str(item.get("name") or item.get("model") or ""): item for item in installed}
+    shared_store = str(os.environ.get("OLLAMA_MODELS") or "").startswith(
+        "/run/coresome/ollama-models"
+    )
     result: list[dict[str, Any]] = []
     for model_id, manifest in OLLAMA_MODELS.items():
         with STATE_LOCK:
             state = dict(MODEL_STATES.get(model_id) or {})
         item = by_name.get(model_id) or by_name.get(model_id + ":latest")
+        library, _, tag = model_id.partition(":")
+        cache = MODEL_CACHE_ROOT / str(manifest["cache_id"])
+        cache_ready = bool(
+            (cache / "blobs").is_dir()
+            and (
+                cache
+                / "manifests"
+                / "registry.ollama.ai"
+                / "library"
+                / library
+                / (tag or "latest")
+            ).is_file()
+        )
+        ready = bool(item and (cache_ready or not shared_store))
+        if shared_store:
+            effective_state = (
+                "ready" if ready else "preparing" if cache_ready else "unavailable"
+            )
+            readiness = "pre_downloaded" if ready else "temporarily_unavailable"
+            source = "shared-cache" if cache_ready else "none"
+            bytes_downloaded = int(manifest.get("total_bytes") or 0) if ready else 0
+        else:
+            effective_state = ("ready" if item else state.get("state", "not_downloaded"))
+            readiness = "installed" if item else "requires_download"
+            source = "workspace" if item else "none"
+            bytes_downloaded = int(state.get("bytes_downloaded") or 0)
         result.append(
             {
                 "id": model_id,
                 **manifest,
-                "state": "ready" if item else state.get("state", "not_downloaded"),
-                "bytes_downloaded": int(state.get("bytes_downloaded") or 0),
-                "total_bytes": int(state.get("total_bytes") or 0),
+                "state": effective_state,
+                "readiness": readiness,
+                "source": source,
+                "shared_only": bool(manifest.get("shared_only")) and shared_store,
+                "bytes_downloaded": bytes_downloaded,
+                "total_bytes": int(manifest.get("total_bytes") or 0),
                 "size_bytes": int(item.get("size") or 0) if item else 0,
-                "error": state.get("error"),
+                "error": state.get("error") or (
+                    "The approved model is not present in this host's read-only cache."
+                    if shared_store and not cache_ready
+                    else None
+                ),
             }
         )
     return result
@@ -669,6 +764,13 @@ def _pull_ollama(model_id: str) -> None:
 
 
 def _start_ollama_download(model_id: str) -> bool:
+    shared_store = str(os.environ.get("OLLAMA_MODELS") or "").startswith(
+        "/run/coresome/"
+    )
+    if shared_store or (OLLAMA_MODELS.get(model_id) or {}).get("shared_only"):
+        raise ValueError(
+            "approved Ollama models are prepared in the read-only host cache"
+        )
     with STATE_LOCK:
         if (MODEL_STATES.get(model_id) or {}).get("state") == "downloading":
             return False
@@ -1395,7 +1497,10 @@ class Handler(BaseHTTPRequestHandler):
                     return
                 model = str(body.get("model") or "")
                 prompt = str(body.get("prompt") or "").strip()
-                if not model or not prompt or len(prompt) > 4000:
+                context_length = max(
+                    512, min(32768, int(body.get("num_ctx") or 4096))
+                )
+                if not model or not prompt or len(prompt) > 32_000:
                     raise ValueError("choose a model and enter a prompt")
                 installed = {item["id"] for item in _ollama_models() if item.get("state") == "ready"}
                 if model not in installed and model + ":latest" not in installed:
@@ -1407,7 +1512,12 @@ class Handler(BaseHTTPRequestHandler):
                         "model": model,
                         "prompt": prompt,
                         "stream": False,
-                        "options": {"num_predict": max(1, min(512, int(body.get("max_tokens") or 128)))},
+                        "options": {
+                            "num_predict": max(
+                                1, min(512, int(body.get("max_tokens") or 128))
+                            ),
+                            "num_ctx": context_length,
+                        },
                     },
                     timeout=600,
                 )
@@ -1415,13 +1525,32 @@ class Handler(BaseHTTPRequestHandler):
                     raise RuntimeError("Ollama could not complete the request")
                 eval_count = int(payload.get("eval_count") or 0)
                 eval_duration = int(payload.get("eval_duration") or 0)
+                prompt_eval_count = int(payload.get("prompt_eval_count") or 0)
+                prompt_eval_duration = int(
+                    payload.get("prompt_eval_duration") or 0
+                )
+                load_duration = int(payload.get("load_duration") or 0)
+                total_duration = int(payload.get("total_duration") or 0)
                 self._json(200, {
                     "model": model,
                     "response": str(payload.get("response") or ""),
                     "done": bool(payload.get("done")),
                     "eval_count": eval_count,
                     "tokens_per_second": round(eval_count / (eval_duration / 1e9), 2) if eval_duration and eval_count else None,
-                    "load_duration_s": round(int(payload.get("load_duration") or 0) / 1e9, 3),
+                    "prompt_eval_count": prompt_eval_count,
+                    "prompt_tokens_per_second": (
+                        round(prompt_eval_count / (prompt_eval_duration / 1e9), 2)
+                        if prompt_eval_duration and prompt_eval_count
+                        else None
+                    ),
+                    "load_duration_s": round(load_duration / 1e9, 3),
+                    "prompt_eval_duration_s": round(prompt_eval_duration / 1e9, 3),
+                    "eval_duration_s": round(eval_duration / 1e9, 3),
+                    "total_duration_s": round(total_duration / 1e9, 3),
+                    "time_to_first_token_estimate_s": round(
+                        (load_duration + prompt_eval_duration) / 1e9, 3
+                    ),
+                    "num_ctx": context_length,
                 })
                 return
             self._json(404, {"error": "not found"})

@@ -1304,6 +1304,7 @@ class InstancesManager:
         jupyter_enabled: bool = False,
         application_kind: str = "",
         application_profile: str = "",
+        model_cache_mounts: list[dict[str, Any]] | None = None,
     ) -> str:
         runtime = Path(paths["runtime_dir"])
         runtime.mkdir(mode=0o700, exist_ok=True, parents=False)
@@ -1408,6 +1409,16 @@ class InstancesManager:
             )
         else:
             application_config.unlink(missing_ok=True)
+        if application_kind == "ollama":
+            self._prepare_ollama_model_store(
+                runtime, model_cache_mounts or []
+            )
+        else:
+            store = runtime / "ollama-models"
+            if store.is_symlink() or store.is_file():
+                raise WorkloadError("Ollama runtime store path is invalid")
+            if store.is_dir():
+                shutil.rmtree(store)
         root_home = runtime / "root-home"
         ssh_home = root_home / ".ssh"
         ssh_home.mkdir(mode=0o700, parents=True, exist_ok=True)
@@ -1426,6 +1437,7 @@ class InstancesManager:
                     jupyter_enabled=jupyter_enabled,
                     application_kind=application_kind,
                     application_profile=application_profile,
+                    model_cache_mounts=model_cache_mounts or [],
                 ).items()
             )
         ]
@@ -1435,6 +1447,79 @@ class InstancesManager:
             0o600,
         )
         return self._ssh_host_key_fingerprint(runtime)
+
+    def _prepare_ollama_model_store(
+        self,
+        runtime: Path,
+        cache_mounts: list[dict[str, Any]],
+    ) -> bool:
+        """Create a read-only merge of approved, content-addressed Ollama stores."""
+        root = self.model_cache.root.resolve()
+        selected: list[tuple[dict[str, Any], Path]] = []
+        for mount in cache_mounts:
+            if not isinstance(mount, dict):
+                continue
+            cache_id = str(mount.get("cache_id") or "")
+            if not cache_id.startswith("ollama-"):
+                continue
+            source = Path(str(mount.get("source") or "")).resolve()
+            if root not in source.parents:
+                raise WorkloadError(
+                    "Ollama cache source escapes the approved cache root"
+                )
+            destination = str(mount.get("destination") or "")
+            if not re.fullmatch(
+                r"/opt/coresome/models/[a-z0-9][a-z0-9._-]{1,63}",
+                destination,
+            ):
+                raise WorkloadError("Ollama cache destination is invalid")
+            if not (source / "blobs").is_dir() or not (
+                source / "manifests"
+            ).is_dir():
+                raise WorkloadError(
+                    "Ollama cache revision is missing blobs or manifests"
+                )
+            selected.append((mount, source))
+        store = runtime / "ollama-models"
+        if store.is_symlink() or store.is_file():
+            raise WorkloadError("Ollama runtime store path is invalid")
+        if store.is_dir():
+            shutil.rmtree(store)
+        if not selected:
+            return False
+        store.mkdir(mode=0o700)
+        for mount, source in selected:
+            destination = str(mount["destination"])
+            for category in ("blobs", "manifests"):
+                for path in sorted((source / category).rglob("*")):
+                    relative = path.relative_to(source)
+                    target = store / relative
+                    if path.is_symlink():
+                        raise WorkloadError(
+                            "approved Ollama cache cannot contain symlinks"
+                        )
+                    if path.is_dir():
+                        target.mkdir(parents=True, exist_ok=True, mode=0o755)
+                        continue
+                    if not path.is_file():
+                        raise WorkloadError(
+                            "approved Ollama cache contains an unsupported artifact"
+                        )
+                    target.parent.mkdir(parents=True, exist_ok=True, mode=0o755)
+                    if target.exists() or target.is_symlink():
+                        if target.is_symlink():
+                            continue
+                        raise WorkloadError(
+                            "Ollama cache merge target is not a generated symlink"
+                        )
+                    target.symlink_to(
+                        f"{destination}/{relative.as_posix()}"
+                    )
+        for path in sorted(store.rglob("*"), reverse=True):
+            if path.is_dir() and not path.is_symlink():
+                os.chmod(path, 0o555)
+        os.chmod(store, 0o555)
+        return True
 
     @staticmethod
     def _ssh_host_key_fingerprint(runtime: Path) -> str:
@@ -1463,7 +1548,13 @@ class InstancesManager:
         jupyter_enabled: bool = False,
         application_kind: str = "",
         application_profile: str = "",
+        model_cache_mounts: list[dict[str, Any]] | None = None,
     ) -> dict[str, str]:
+        ollama_shared = any(
+            str(item.get("cache_id") or "").startswith("ollama-")
+            for item in (model_cache_mounts or [])
+            if isinstance(item, dict)
+        )
         return {
             **CONTAINER_CACHE_ENV,
             **(env or {}),
@@ -1481,7 +1572,11 @@ class InstancesManager:
             **(
                 {
                     "OLLAMA_HOST": "127.0.0.1:11434",
-                    "OLLAMA_MODELS": "/workspace/ollama/models",
+                    "OLLAMA_MODELS": (
+                        "/run/coresome/ollama-models"
+                        if ollama_shared
+                        else "/workspace/ollama/models"
+                    ),
                     "OLLAMA_KEEP_ALIVE": "5m",
                     "HOME": "/workspace/ollama/home",
                 }
@@ -1625,6 +1720,7 @@ class InstancesManager:
                 jupyter_enabled=self._jupyter_enabled(spec),
                 application_kind=self._application_kind(spec),
                 application_profile=self._application_profile(spec),
+                model_cache_mounts=cache_mounts,
             ).items()
         ):
             args.extend(["--env", f"{key}={value}"])
@@ -2692,6 +2788,7 @@ class InstancesManager:
             jupyter_enabled=self._jupyter_enabled(spec),
             application_kind=self._application_kind(spec),
             application_profile=self._application_profile(spec),
+            model_cache_mounts=spec.get("model_cache_mounts") or [],
         )
         if self._jupyter_enabled(spec):
             self._install_jupyter_examples(paths)
@@ -2915,6 +3012,7 @@ class InstancesManager:
             jupyter_enabled=self._jupyter_enabled(provision_spec),
             application_kind=self._application_kind(provision_spec),
             application_profile=self._application_profile(provision_spec),
+            model_cache_mounts=provision_spec.get("model_cache_mounts") or [],
         )
         provision_spec["runtime_ssh_profile_version"] = (
             CONTAINER_SECURITY_PROFILE
@@ -3360,6 +3458,7 @@ class InstancesManager:
                             jupyter_enabled=self._jupyter_enabled(spec),
                             application_kind=self._application_kind(spec),
                             application_profile=self._application_profile(spec),
+                            model_cache_mounts=spec.get("model_cache_mounts") or [],
                         )
                         spec["runtime_ssh_profile_version"] = (
                             CONTAINER_SECURITY_PROFILE
@@ -3400,6 +3499,7 @@ class InstancesManager:
                         jupyter_enabled=self._jupyter_enabled(spec),
                         application_kind=self._application_kind(spec),
                         application_profile=self._application_profile(spec),
+                        model_cache_mounts=spec.get("model_cache_mounts") or [],
                     )
                     spec["runtime_ssh_profile_version"] = (
                         CONTAINER_SECURITY_PROFILE
@@ -3491,6 +3591,7 @@ class InstancesManager:
                         jupyter_enabled=self._jupyter_enabled(spec),
                         application_kind=self._application_kind(spec),
                         application_profile=self._application_profile(spec),
+                        model_cache_mounts=spec.get("model_cache_mounts") or [],
                     )
                     args = self._container_run_args(
                         spec, container, int(record["ssh_port"])
