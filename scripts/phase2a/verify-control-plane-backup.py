@@ -26,6 +26,38 @@ BACKUP_KEY = Path(
     )
 )
 
+INTEGRATION_TOKENS = {
+    "commercial_token_file": "commercial.token",
+    "gateway_token_file": "gateway.token",
+    "model_cache_token_file": "model-cache.token",
+}
+
+
+def prepare_runtime_config(
+    restored: Path, config: dict[str, object]
+) -> dict[str, object]:
+    """Point copied configuration at restored secrets and verify distinctness."""
+    admin_token = (restored / "admin.token").read_text(encoding="utf-8").strip()
+    if len(admin_token) < 32:
+        raise RuntimeError("backup admin token is invalid")
+    seen = {admin_token}
+    for config_key, filename in INTEGRATION_TOKENS.items():
+        if not config.get(config_key):
+            continue
+        token_path = restored / filename
+        if not token_path.is_file():
+            raise RuntimeError(f"backup is missing {filename}")
+        token = token_path.read_text(encoding="utf-8").strip()
+        if len(token) < 32:
+            raise RuntimeError(f"backup {filename} is invalid")
+        if token in seen:
+            raise RuntimeError(
+                f"backup {filename} is not distinct from another service token"
+            )
+        seen.add(token)
+        config[config_key] = str(token_path)
+    return config
+
 
 def free_ports(count: int) -> list[int]:
     sockets: list[socket.socket] = []
@@ -106,8 +138,10 @@ def main() -> int:
 
         config = json.loads((restored / "config.json").read_text(encoding="utf-8"))
         token = (restored / "admin.token").read_text(encoding="utf-8").strip()
-        if len(token) < 32:
-            raise SystemExit("backup admin token is invalid")
+        try:
+            prepare_runtime_config(restored, config)
+        except RuntimeError as error:
+            raise SystemExit(str(error)) from error
         agent_port, admin_port = free_ports(2)
         restored_releases = restored / "releases"
         restored_releases.mkdir(mode=0o700)

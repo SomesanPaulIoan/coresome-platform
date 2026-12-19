@@ -11,8 +11,14 @@ import tempfile
 from pathlib import Path
 
 
-SOURCE_DB = Path("/var/lib/coresome/control.db")
-CONFIG_ROOT = Path("/etc/coresome")
+SOURCE_DB = Path(
+    os.environ.get(
+        "CORESOME_BACKUP_SOURCE_DB", "/var/lib/coresome/control.db"
+    )
+)
+CONFIG_ROOT = Path(
+    os.environ.get("CORESOME_BACKUP_CONFIG_ROOT", "/etc/coresome")
+)
 
 
 def add_file(tar: tarfile.TarFile, name: str, source: Path, mode: int = 0o600) -> None:
@@ -27,9 +33,7 @@ def add_file(tar: tarfile.TarFile, name: str, source: Path, mode: int = 0o600) -
         tar.addfile(info, stream)
 
 
-def main() -> int:
-    if os.geteuid() != 0:
-        raise SystemExit("run as root")
+def write_backup(stream) -> None:
     with tempfile.TemporaryDirectory(prefix="coresome-backup.") as temporary:
         root = Path(temporary)
         os.chmod(root, 0o700)
@@ -40,12 +44,26 @@ def main() -> int:
         destination.close()
         source.close()
         os.chmod(snapshot, 0o600)
-        with tarfile.open(fileobj=sys.stdout.buffer, mode="w|gz") as tar:
+        with tarfile.open(fileobj=stream, mode="w|gz") as tar:
             add_file(tar, "control.db", snapshot)
             add_file(tar, "config.json", CONFIG_ROOT / "config.json")
             add_file(tar, "admin.token", CONFIG_ROOT / "admin.token")
+            for filename in (
+                "commercial.token",
+                "gateway.token",
+                "model-cache.token",
+            ):
+                source = CONFIG_ROOT / filename
+                if source.is_file():
+                    add_file(tar, filename, source)
             for name in ("ca.crt", "ca.key", "server.crt", "server.key"):
                 add_file(tar, f"pki/{name}", CONFIG_ROOT / "pki" / name)
+
+
+def main() -> int:
+    if os.geteuid() != 0:
+        raise SystemExit("run as root")
+    write_backup(sys.stdout.buffer)
     return 0
 
 
