@@ -8,7 +8,9 @@ instant rendering. The `PUT /api/v1/account/preferences` endpoint requires the
 normal authenticated session and CSRF pair.
 
 Each public dashboard, workspace bundle, connect page and guided application
-loads a small inline pre-paint script before CSS. It reads
+loads a small same-origin pre-paint script before CSS. The script is an
+external classic asset so the strict `script-src 'self'` CSP remains intact.
+It reads
 `coresome-theme-preference`, resolves `system` with `prefers-color-scheme`, and
 sets `data-theme` and `color-scheme` immediately, avoiding a dark-first flash in
 light mode. Storage events synchronize same-origin tabs. System preference
@@ -42,6 +44,12 @@ embedded mode so the workspace bundle hides duplicate page chrome. Existing
 xterm PTY, reconnect, copy/paste, fit-on-resize and multiple terminal tabs are
 retained. Terminal shortcuts include `Ctrl+Shift+T` for a new tab and
 `Ctrl+Shift+C/V` for copy/paste.
+
+Only duplicate brand headings are hidden in embedded mode. The real Upload
+files, New folder and New terminal actions remain visible in the compact
+workspace toolbar. Gateway framing permits only configured Coresome dashboard
+origins for these tool documents; application and Jupyter documents retain
+their stricter origin and frame policies.
 
 The File Manager panel defaults to about 32% of desktop width, can resize up
 to 50%, expands to the viewport and uses a drawer layout on narrow screens.

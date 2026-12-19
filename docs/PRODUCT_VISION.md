@@ -53,13 +53,15 @@ the allocation, isolation, accounting, and recovery foundations are reliable.
 A customer selects a GPU model and quantity, a qualified image, and any
 additional local ephemeral storage beyond the included package, then supplies
 an instance name, optional non-secret environment, and an SSH public key.
-Coresome derives the standard allocation automatically: 8 vCPU, system RAM
-equal to nominal GPU VRAM, and 20 GiB of local encrypted SSD per rented GPU.
-It atomically reserves those resources on one physical host, stops mining only
-on the selected GPU UUIDs, provisions the workload and storage, and returns
-private SSH details. Stop/start preserves the instance data and reservation.
-Permanent termination destroys the storage and returns the GPUs to mining
-independently.
+Coresome derives a capacity-aware allocation automatically, targeting up to 8
+vCPU, system RAM equal to nominal GPU VRAM, and 20 GiB of local encrypted SSD
+per rented GPU. It atomically reserves those resources on one physical host,
+stops mining only on the selected GPU UUIDs, provisions the workload and
+storage, and returns private SSH details. Stop preserves the encrypted files
+on their original host while releasing GPU and compute resources; only the
+entire reserved SSD remains billed. Start revalidates and reacquires a
+compatible configuration on that host. Permanent termination destroys the
+storage and returns released GPUs to mining independently.
 
 Customers are explicitly told that local instance storage is ephemeral. It
 does not survive permanent termination or physical storage failure, and it is

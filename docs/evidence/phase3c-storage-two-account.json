@@ -1,0 +1,43 @@
+{
+  "base_url": "https://31.97.46.227:8443",
+  "checks": {
+    "combined_full_host_memory_mb": 111616,
+    "combined_full_host_vcpus": 40,
+    "cross_account_instance_status": 404,
+    "current_spending_rate_usd": 0.00083333,
+    "expected_20gib_storage_only_hourly_usd": 0.00083333,
+    "extra_final_status": "TERMINATED",
+    "first_customer_final_status": "TERMINATED",
+    "first_customer_initial_gpu_count": 1,
+    "first_customer_restart_status": "READY",
+    "full_five_gpu_hourly_usd": 1.75,
+    "full_five_gpu_memory_mb": 107520,
+    "full_five_gpu_stopped_hourly_usd": 0.00416667,
+    "full_five_gpu_storage_gb": 100,
+    "full_five_gpu_terminated_status": "TERMINATED",
+    "full_five_gpu_vcpus": 40,
+    "restart_download_matches": true,
+    "running_upload_sha256": "bf03fc66b3046b6b5a36ebdc66e1f92692a543ecac2b99fb7c96167d30ebf13a",
+    "second_customer_extra_gpu_count": 1,
+    "second_customer_final_status": "TERMINATED",
+    "second_customer_gpu_count": 4,
+    "start_with_full_five_gpu_error": "TRANSITION_REJECTED",
+    "start_with_full_five_gpu_status": 409,
+    "start_without_capacity_error": "TRANSITION_REJECTED",
+    "start_without_capacity_status": 409,
+    "stopped_current_spending_rate_usd": 0.00083333,
+    "stopped_download_sha256": "bf03fc66b3046b6b5a36ebdc66e1f92692a543ecac2b99fb7c96167d30ebf13a",
+    "stopped_open_charge_kinds": [
+      "STOPPED_STORAGE"
+    ],
+    "stopped_upload_sha256": "5caed4b75a4b7e02cb0551c9b9df7c3f3e2d17fe212e9d07fec885310b1df2c8",
+    "zip_crc_valid": true
+  },
+  "cleanup": {},
+  "credentials_recorded": false,
+  "deployments": {},
+  "finished_at": 1797703135,
+  "passed": true,
+  "phase": "3C",
+  "started_at": 1797702647
+}

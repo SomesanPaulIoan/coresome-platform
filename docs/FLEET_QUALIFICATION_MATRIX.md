@@ -48,3 +48,8 @@ All 20 physical GPUs passed individual exact-UUID Ubuntu + CUDA qualification on
 Each count case verified that the container saw exactly the requested CUDA device set, performed device-to-device, host-to-device and device-to-host copies, left unrelated miner container IDs and all GPU power limits unchanged, terminated through the fenced control API, and restored mining.
 
 The detailed per-case measurements are in [`evidence/phase3c-fleet-qualification.json`](evidence/phase3c-fleet-qualification.json). The hardware snapshot is in [`evidence/phase3c-fleet-inventory.json`](evidence/phase3c-fleet-inventory.json).
+
+The subsequent commercial lifecycle run exercised the full public allocation
+for all four hosts (mixed 4, 5 × 4090, 6 × 5080 and 5 × 5080), including Stop,
+storage-only file access, restart, exact billing and return to the commercial
+pool. Evidence: [`evidence/phase3c-commercial-fleet.json`](evidence/phase3c-commercial-fleet.json).

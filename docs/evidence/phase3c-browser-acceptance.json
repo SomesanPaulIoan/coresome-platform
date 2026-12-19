@@ -1,0 +1,159 @@
+{
+  "adaptive_gpu_first": {
+    "mixed_four_hourly_usd": 0.78,
+    "mixed_four_memory_mb": 65536,
+    "mixed_four_vcpus": 28,
+    "page_shows_078": true,
+    "page_shows_28_vcpu": true,
+    "page_shows_64_gib": true
+  },
+  "cleanup": {
+    "creative": "TERMINATED",
+    "generic": "TERMINATED"
+  },
+  "creative_studio": {
+    "automatic_outputs": 3,
+    "direct_browser_download": {
+      "bytes": 1458435,
+      "height": 1024,
+      "sha256": "3de9e4427f8b4af175dc25dac598c2b8e104e01b0e2e798f2825cc42430f61c4",
+      "width": 1024
+    },
+    "drag_drop_input": true,
+    "image_to_image_1024": true,
+    "inherited_dark_theme": true,
+    "inherited_light_theme_after_reload": true,
+    "mobile_responsive": true,
+    "multi_select_zip": {
+      "bytes": 2564475,
+      "entries": [
+        "coresome-image_00001_.png",
+        "coresome-image_00002_.png"
+      ]
+    },
+    "reuse_output_as_input": true,
+    "shared_model_pre_downloaded": true,
+    "text_to_image_1024": true,
+    "thumbnails_decoded": true
+  },
+  "credentials_recorded": false,
+  "csp_errors": 0,
+  "finished_at": 1797707923,
+  "fleet_offers": [
+    {
+      "available_count": 6,
+      "gpu_hour_usd": 0.27,
+      "location": "Bistri\u021ba, Romania",
+      "max_gpu_count": 6,
+      "model": "NVIDIA GeForce RTX 5080",
+      "pricing_mode": "single_model",
+      "supported_gpu_counts": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "available_count": 5,
+      "gpu_hour_usd": 0.35,
+      "location": "Bistri\u021ba, Romania",
+      "max_gpu_count": 5,
+      "model": "NVIDIA GeForce RTX 4090",
+      "pricing_mode": "single_model",
+      "supported_gpu_counts": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "available_count": 5,
+      "gpu_hour_usd": 0.27,
+      "location": "N\u0103s\u0103ud, Romania",
+      "max_gpu_count": 5,
+      "model": "NVIDIA GeForce RTX 5080",
+      "pricing_mode": "single_model",
+      "supported_gpu_counts": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "available_count": 4,
+      "gpu_hour_usd": 0.18,
+      "location": "Bistri\u021ba, Romania",
+      "max_gpu_count": 4,
+      "model": "Mixed NVIDIA GPUs",
+      "pricing_mode": "mixed_rates",
+      "supported_gpu_counts": [
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "available_count": 3,
+      "gpu_hour_usd": 0.2,
+      "location": "Bistri\u021ba, Romania",
+      "max_gpu_count": 3,
+      "model": "NVIDIA GeForce RTX 4080 SUPER",
+      "pricing_mode": "single_model",
+      "supported_gpu_counts": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "available_count": 1,
+      "gpu_hour_usd": 0.18,
+      "location": "Bistri\u021ba, Romania",
+      "max_gpu_count": 1,
+      "model": "NVIDIA GeForce RTX 4080",
+      "pricing_mode": "single_model",
+      "supported_gpu_counts": [
+        1
+      ]
+    }
+  ],
+  "one_time_connect_urls_recorded": false,
+  "passed": true,
+  "phase": "3C-browser-acceptance",
+  "screenshots": [],
+  "started_at": 1797707617,
+  "stop_modal": {
+    "allows_file_download_without_gpu": true,
+    "shows_30_day_cost": true,
+    "shows_retained_storage": true,
+    "shows_running_cost": true,
+    "shows_stopped_cost": true,
+    "warns_processes_stop": true
+  },
+  "stopped_file_access": {
+    "download_sha256_matches_upload": true,
+    "gpu_released": true,
+    "integrated_file_manager_opened": true
+  },
+  "unified_workspace": {
+    "file_upload_verified": true,
+    "repeated_open_kept_one_session_frame": true,
+    "terminal_and_files_coexisted": true,
+    "terminal_command_verified": true,
+    "terminal_connected": true,
+    "terminal_expand_dock": true,
+    "terminal_fullscreen": true,
+    "terminal_minimize_restore": true,
+    "terminal_multiple_tabs": true,
+    "terminal_resize_height_after": 514,
+    "terminal_resize_height_before": 420
+  }
+}

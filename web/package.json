@@ -18,7 +18,8 @@
     "test:phase2c-suspend": "node e2e/phase2c-suspend-probe.mjs",
     "test:phase2c-nccl": "node e2e/phase2c-nccl-investigation.mjs",
     "test:phase3a-ui": "node e2e/phase3a-product.mjs",
-    "test:phase3a-live": "node e2e/phase3a-live.mjs"
+    "test:phase3a-live": "node e2e/phase3a-live.mjs",
+    "test:phase3c": "node e2e/phase3c-live.mjs"
   },
   "dependencies": {
     "@xterm/addon-fit": "^0.10.0",

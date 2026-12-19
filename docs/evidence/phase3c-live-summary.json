@@ -1,0 +1,284 @@
+{
+  "automated": {
+    "browser_csp_errors": 0,
+    "frontend_build": "passed",
+    "python_unittest_count": 194,
+    "python_unittest_result": "passed"
+  },
+  "credentials_recorded": false,
+  "deployed_releases": {
+    "agents": "0.3.9",
+    "commercial": "phase3c-ba6ca12-commercial",
+    "control": "phase3c-89e0fdd-control",
+    "gateway": "phase3c-ba6ca12-gateway"
+  },
+  "fleet": {
+    "inventory": {
+      "active_instances": 0,
+      "allocation_ports": 0,
+      "commercial_qualified": 20,
+      "gpu_claims": 0,
+      "mining": 20,
+      "total_gpus": 20
+    },
+    "qualification_cases": 36,
+    "qualification_passed": true,
+    "qualified_gpus": 20,
+    "rtx4090_remapped_rows_canary": true,
+    "supported_counts": {
+      "rig1": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "rig2": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "rig3": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "rig4": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    }
+  },
+  "generated_at": "2026-12-19T19:20:17.763556+00:00",
+  "live": {
+    "backup_restore_drill": {
+      "completed_at": "2026-12-19T19:19:46Z",
+      "file": "control-plane-20261219T191944Z.tar.gz.gpg",
+      "integrity": "ok",
+      "restore_drill": "ok",
+      "restored_gpus": 20,
+      "restored_hosts": 4,
+      "sha256": "a5bdac0787717aec768da0f2de4f4cab661124aa3a412c71b8bc0463b32ec965"
+    },
+    "browser_acceptance": {
+      "adaptive_gpu_first": {
+        "mixed_four_hourly_usd": 0.78,
+        "mixed_four_memory_mb": 65536,
+        "mixed_four_vcpus": 28,
+        "page_shows_078": true,
+        "page_shows_28_vcpu": true,
+        "page_shows_64_gib": true
+      },
+      "cleanup": {
+        "creative": "TERMINATED",
+        "generic": "TERMINATED"
+      },
+      "creative_studio": {
+        "automatic_outputs": 3,
+        "direct_browser_download": {
+          "bytes": 1458435,
+          "height": 1024,
+          "sha256": "3de9e4427f8b4af175dc25dac598c2b8e104e01b0e2e798f2825cc42430f61c4",
+          "width": 1024
+        },
+        "drag_drop_input": true,
+        "image_to_image_1024": true,
+        "inherited_dark_theme": true,
+        "inherited_light_theme_after_reload": true,
+        "mobile_responsive": true,
+        "multi_select_zip": {
+          "bytes": 2564475,
+          "entries": [
+            "coresome-image_00001_.png",
+            "coresome-image_00002_.png"
+          ]
+        },
+        "reuse_output_as_input": true,
+        "shared_model_pre_downloaded": true,
+        "text_to_image_1024": true,
+        "thumbnails_decoded": true
+      },
+      "csp_errors": 0,
+      "passed": true,
+      "source": "phase3c-browser-acceptance.json",
+      "stop_modal": {
+        "allows_file_download_without_gpu": true,
+        "shows_30_day_cost": true,
+        "shows_retained_storage": true,
+        "shows_running_cost": true,
+        "shows_stopped_cost": true,
+        "warns_processes_stop": true
+      },
+      "stopped_file_access": {
+        "download_sha256_matches_upload": true,
+        "gpu_released": true,
+        "integrated_file_manager_opened": true
+      },
+      "unified_workspace": {
+        "file_upload_verified": true,
+        "repeated_open_kept_one_session_frame": true,
+        "terminal_and_files_coexisted": true,
+        "terminal_command_verified": true,
+        "terminal_connected": true,
+        "terminal_expand_dock": true,
+        "terminal_fullscreen": true,
+        "terminal_minimize_restore": true,
+        "terminal_multiple_tabs": true,
+        "terminal_resize_height_after": 514,
+        "terminal_resize_height_before": 420
+      }
+    },
+    "cache_manifest_verification": {
+      "count": 4,
+      "ok": true
+    },
+    "commercial_fleet": {
+      "passed": true,
+      "scenarios": [
+        "rig2-five-4090",
+        "rig3-six-5080",
+        "rig4-five-5080",
+        "rig1-mixed-four"
+      ],
+      "source": "phase3c-commercial-fleet.json"
+    },
+    "models": {
+      "comfyui_sd15_smoke": {
+        "image_to_image_seconds": 1.12,
+        "model_download_seconds": 75.56,
+        "passed": true,
+        "text_to_image_seconds": 7.06,
+        "upscale_seconds": 1.13
+      },
+      "comfyui_wan_smoke": {
+        "bytes": 11020,
+        "generation_seconds": 11.25,
+        "model_download_seconds": 110.77,
+        "passed": true,
+        "peak_gpu_memory_mb": 10222
+      },
+      "sdxl_base_1_0": [
+        {
+          "gpu_model": "NVIDIA GeForce RTX 4080 SUPER",
+          "image_to_image_seconds": 2.648,
+          "peak_gpu_memory_mb": 8088,
+          "rig": "rig1",
+          "shared_checkpoint_readonly": true,
+          "source": "phase3c-sdxl-rig1-4080-super.json",
+          "terminated": true,
+          "text_to_image_seconds": 7.87,
+          "workspace_model_bytes": 0
+        },
+        {
+          "gpu_model": "NVIDIA GeForce RTX 4080",
+          "image_to_image_seconds": 3.171,
+          "peak_gpu_memory_mb": 7369,
+          "rig": "rig1",
+          "shared_checkpoint_readonly": true,
+          "source": "phase3c-sdxl-rig1-4080.json",
+          "terminated": true,
+          "text_to_image_seconds": 6.817,
+          "workspace_model_bytes": 0
+        },
+        {
+          "gpu_model": "NVIDIA GeForce RTX 4090",
+          "image_to_image_seconds": 2.707,
+          "peak_gpu_memory_mb": 7864,
+          "rig": "rig2",
+          "shared_checkpoint_readonly": true,
+          "source": "phase3c-sdxl-rig2-4090.json",
+          "terminated": true,
+          "text_to_image_seconds": 10.192,
+          "workspace_model_bytes": 0
+        },
+        {
+          "gpu_model": "NVIDIA GeForce RTX 5080",
+          "image_to_image_seconds": 2.711,
+          "peak_gpu_memory_mb": 7444,
+          "rig": "rig3",
+          "shared_checkpoint_readonly": true,
+          "source": "phase3c-sdxl-rig3-5080.json",
+          "terminated": true,
+          "text_to_image_seconds": 7.628,
+          "workspace_model_bytes": 0
+        },
+        {
+          "gpu_model": "NVIDIA GeForce RTX 5080",
+          "image_to_image_seconds": 2.712,
+          "peak_gpu_memory_mb": 9786,
+          "rig": "rig4",
+          "shared_checkpoint_readonly": true,
+          "source": "phase3c-sdxl-rig4-5080.json",
+          "terminated": true,
+          "text_to_image_seconds": 8.123,
+          "workspace_model_bytes": 0
+        }
+      ],
+      "vllm_deepseek_r1_7b": {
+        "gpu_count": 1,
+        "gpu_model": "NVIDIA GeForce RTX 4090",
+        "peak_gpu_memory_mb": 20928,
+        "rig": "rig2",
+        "server_ready_seconds": 49.05,
+        "tokens_per_second": 62.88,
+        "unauthenticated_api_status": 401,
+        "workspace_weight_files": 0
+      },
+      "vllm_qwen2_5_7b_tp2": {
+        "gpu_count": 2,
+        "gpu_model": "NVIDIA GeForce RTX 4080 SUPER",
+        "peak_gpu_memory_mb": 13990,
+        "rig": "rig1",
+        "server_ready_seconds": 53.05,
+        "tokens_per_second": 46.91,
+        "unauthenticated_api_status": 401,
+        "workspace_weight_files": 0
+      }
+    },
+    "two_account_storage": {
+      "checks": {
+        "combined_full_host_memory_mb": 111616,
+        "combined_full_host_vcpus": 40,
+        "cross_account_instance_status": 404,
+        "current_spending_rate_usd": 0.00083333,
+        "expected_20gib_storage_only_hourly_usd": 0.00083333,
+        "extra_final_status": "TERMINATED",
+        "first_customer_final_status": "TERMINATED",
+        "first_customer_initial_gpu_count": 1,
+        "first_customer_restart_status": "READY",
+        "full_five_gpu_hourly_usd": 1.75,
+        "full_five_gpu_memory_mb": 107520,
+        "full_five_gpu_stopped_hourly_usd": 0.00416667,
+        "full_five_gpu_storage_gb": 100,
+        "full_five_gpu_terminated_status": "TERMINATED",
+        "full_five_gpu_vcpus": 40,
+        "restart_download_matches": true,
+        "running_upload_sha256": "bf03fc66b3046b6b5a36ebdc66e1f92692a543ecac2b99fb7c96167d30ebf13a",
+        "second_customer_extra_gpu_count": 1,
+        "second_customer_final_status": "TERMINATED",
+        "second_customer_gpu_count": 4,
+        "start_with_full_five_gpu_error": "TRANSITION_REJECTED",
+        "start_with_full_five_gpu_status": 409,
+        "start_without_capacity_error": "TRANSITION_REJECTED",
+        "start_without_capacity_status": 409,
+        "stopped_current_spending_rate_usd": 0.00083333,
+        "stopped_download_sha256": "bf03fc66b3046b6b5a36ebdc66e1f92692a543ecac2b99fb7c96167d30ebf13a",
+        "stopped_open_charge_kinds": [
+          "STOPPED_STORAGE"
+        ],
+        "stopped_upload_sha256": "5caed4b75a4b7e02cb0551c9b9df7c3f3e2d17fe212e9d07fec885310b1df2c8",
+        "zip_crc_valid": true
+      },
+      "passed": true,
+      "source": "phase3c-storage-two-account.json"
+    }
+  },
+  "phase": "3C-final"
+}

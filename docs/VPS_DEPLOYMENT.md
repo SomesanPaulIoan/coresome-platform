@@ -151,3 +151,29 @@ documented rollback procedure.
 - Customer egress initially blocked established replies to published SSH.
   The host-input chain now returns `ESTABLISHED,RELATED` before dropping new
   container-to-host traffic.
+
+## Phase 3C production release procedure
+
+The Phase 3C control plane, commercial service and host agents are separate
+immutable releases:
+
+1. take a consistent control/commercial SQLite backup and record protected
+   `zle-prod` container IDs and `zecelaexamene.ro` HTTP status;
+2. stage a new agent archive under `/var/lib/coresome/releases/` only when the
+   code is commit-derived and checksum-pinned, then roll out one host at a
+   time with `rollout-agent-update.py` and confirm ONLINE plus the expected
+   version;
+3. install the control release with `install-vps-release.sh ... control`; it
+   stops one Coresome unit, snapshots its database, switches the symlink,
+   verifies health and rolls back on failure;
+4. install the commercial release with `... commercial`; migrations apply on
+   startup and the same database backup/rollback contract applies;
+5. verify zero unintended active instances, four online agents, expected
+   qualified capacity, complete mining fallback, unchanged protected Docker
+   IDs and public HTTPS;
+6. run controlled live qualification before enabling a model/runtime row.
+
+Never deploy two controllers, restart the VPS Docker daemon, prune containers,
+or place an agent-release private key, database credential, model-cache token
+or decrypted backup into a release or report. Roll back only the affected
+component and retain the failed release/database evidence for diagnosis.

@@ -173,12 +173,13 @@ The fleet view includes:
 - explicit open gate for unconfigured external paging;
 - public launch blockers.
 
-The “Available GPUs” statistic uses standard-package availability, not raw
-hardware qualification. At the Phase 2B.1 baseline it shows 17 rentable GPUs
-from 19 qualified hardware GPUs. Rig 1 is limited to 3 of 4 and Rig 3 to 5 of
-6 because their usable CPU cannot guarantee the package for every qualified
-GPU concurrently while preserving host reserves. Do not bypass the scheduler
-or lower reserves to make those numbers match.
+The “Available GPUs” statistic is scheduler-backed and reports both guaranteed
+capacity-balanced capacity and the number that can receive the full standard
+package. At the Phase 3C baseline, all 20 physical GPUs are commercially
+qualified and all 20 can be rented. High-occupancy allocations use the
+documented safe minimum (2 vCPU and 8 GiB RAM per GPU by default) and may grow
+up to the standard package when capacity permits. Do not bypass the scheduler
+or lower host reserves to make the counts match.
 
 `READY` now requires a successful authenticated SSH PTY probe in addition to
 the exact GPU and container-security checks. A listening TCP port alone is not
@@ -214,12 +215,47 @@ Rollback is intentionally manual:
 ## Safety checks after any change
 
 - four hosts online and four agents on the expected version;
-- 20 GPUs present, 19 hardware-qualified, 17 standard-package rentable, with
-  one-GPU shortfalls on Rig 1 and Rig 3 until capacity changes;
-- GPU 81 still excluded;
+- 20 GPUs present, 20 commercially qualified, with every same-host count from
+  one through each host maximum advertisable;
+- Rig 2 GPU 81 retains its historical Remapped Rows warning but remains
+  qualified while counters, Xid and sustained-canary evidence stay unchanged;
 - zero claims/active instances when expected;
+- every unallocated GPU, including stopped-storage releases, is mining;
+- model-cache entries report verified revisions, read-only integrity and
+  active-use entitlement;
+- stopped workspaces remain downloadable without a GPU and have no compute
+  port or GPU claim;
 - each non-target Pearl container retains its ID;
 - `zecelaexamene.ro` returns HTTP 200 with unchanged container IDs;
 - public address does not expose ports 8443, 9443, 29443, 29444, or 29480;
 - backup and restore drill remain current;
 - no credential appears in Git, journal, report, or screenshot.
+
+## Model cache and advanced models
+
+The admin **Model cache** controls use a separate narrow control-plane token.
+Use explicit `sync`, `verify` or `cleanup` actions; never copy artifacts by
+hand into a customer workspace or bypass checksum publication. The fleet may
+contain partial downloads in root-only staging, but only `ready` entries are
+mounted or advertised. Eviction refuses an in-use revision.
+
+Phase 3C commercially qualified SDXL Base 1.0 on all marketed single-GPU
+scopes, Qwen 2.5 7B Instruct TP2 on two Rig 1 RTX 4080 SUPER GPUs, and
+DeepSeek R1 Distill Qwen 7B on one Rig 2 RTX 4090. Pending FLUX, Wan 2.2,
+Qwen Coder, larger Qwen and Mistral rows are not deployable. The exact scopes,
+peak VRAM and throughput are in `MODEL_QUALIFICATION_MATRIX.md`.
+
+## Unified workspace and stopped storage
+
+The instance page is authoritative for lifecycle and billing. Its docked
+terminal and side File Manager use the gateway's scoped sessions; closing them
+revokes only those browser sessions and never creates a GPU reservation or
+changes billing. Windowed/application launches inherit the account theme
+through the one-time fragment without weakening origin isolation.
+
+Storage-only Stop must release the compute container, GPU claims, CPU/RAM,
+and compute SSH port after confirmed shutdown, retain the LUKS2 workspace on
+its original host, bill only the entire reserved SSD, and keep files
+available through the bounded GPU-less OpenSSH bridge. A Start reserves fresh
+compute on the same host and can use a different compatible UUID set or port.
+No NAS or cross-host migration is implemented.

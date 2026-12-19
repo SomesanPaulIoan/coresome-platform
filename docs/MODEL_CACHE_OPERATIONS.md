@@ -122,3 +122,32 @@ Instruct, DeepSeek R1 Distill Qwen 7B, and Stable Diffusion XL Base 1.0.
 Commercial activation remains separate from manifest presence: a model is
 deployable only after its exact runtime, GPU, topology, VRAM and output checks
 pass live qualification.
+
+Manifest verification against upstream LFS metadata is recorded in
+[`evidence/phase3c-cache-manifest-verification.json`](evidence/phase3c-cache-manifest-verification.json).
+
+## Phase 3C rollout state
+
+| Host | Verified ready artifacts | Used cache bytes | Budget |
+|---|---|---:|---:|
+| Rig 1 | SDXL Base 1.0, Qwen 2.5 7B Instruct, DeepSeek R1 Distill Qwen 7B | at least 37.4 GB | 200 GiB |
+| Rig 2 | SDXL Base 1.0, DeepSeek R1 Distill Qwen 7B | about 22.2 GB | 200 GiB |
+| Rig 3 | SDXL Base 1.0 | 6.94 GB | 200 GiB |
+| Rig 4 | SDXL Base 1.0 | 6.94 GB | 200 GiB |
+
+The transfers used the host agents' background workers, preserved interrupted
+partial files, avoided active customer compute, and published only after exact
+size and SHA-256 verification. Rig 1 also retained the optional Qwen 2.5 Coder
+7B partial download for a later controlled sync; a partial artifact is never
+mounted or advertised as ready.
+
+Qualified shared-cache uses in the current release are:
+
+- SDXL Base 1.0 on every marketed single-GPU scope;
+- Qwen 2.5 7B Instruct with vLLM TP2 on two Rig 1 RTX 4080 SUPER GPUs;
+- DeepSeek R1 Distill Qwen 7B with single-GPU vLLM on Rig 2 RTX 4090.
+
+The live checks proved the mounted weights were not writable, no base weights
+were copied into `/workspace`, and customer model storage remained zero for
+SDXL and for vLLM `.safetensors` files. Active-use eviction protection is
+covered by the model-cache unit/integration suite.

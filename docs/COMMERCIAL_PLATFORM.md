@@ -239,9 +239,9 @@ Tailscale mapping remains for infrastructure administration/rollback.
 
 - public website with invitation-only, approval-gated compute; real payments
   and hostile public multi-tenancy remain disabled;
-- 19 hardware-qualified GPUs but 17 standard-package rentable GPUs: Rig 1 is
-  limited to 3 of 4 and Rig 3 to 5 of 6 by usable CPU and preserved safety
-  reserves;
+- 20/20 commercial-qualified physical GPUs; capacity-balanced CPU/RAM packages
+  keep every safe same-host count 1–4/5/6/5 available while preserving host
+  reserves and standard-package guarantees;
 - native containers remain trusted-internal, not a public hostile-tenant
   boundary;
 - Ubuntu, PyTorch, JupyterLab and vLLM use signed registry manifests and

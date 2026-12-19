@@ -31,8 +31,8 @@ combinations fail closed.
 | PyTorch + CUDA | `sha256:7da3a5426adccea0607f0b8f360e066cab44aa18cfc7b25047b64cd3ba46fd70` | same manifest ID | `sha256:b881ee271be481c1d9bee8d59c320c1ff636471722673262f700e609a6e063ea` |
 | JupyterLab | `sha256:5c672f53c5b5a4acdd575f0d4ec640cd7c9203e53f1df4fafc19d65a61b1488d` | same manifest ID | `sha256:d291a76bea0c769612cc56d684d7cd989789d94b9e3785d17d6b37e9fa4e9b53` |
 | vLLM | `sha256:344e2e2e7f68c13c34ca6639b94a60eb5c17053afa2365ef0e202916ee9d1929` | same manifest ID | `sha256:5f47e78b6daea564906b18c2dbc4a362cd0d438d15f72b2cf6f78f7c0370a8b7` |
-| ComfyUI — Image Generation | `sha256:f299db4b504433b4ebb4d4a703f6b251b561d5afb7402fb00bfde477738ec792` | same manifest ID | `sha256:7e6b9098cfd5bba0f57df7d9af089e5e7c2a22dae6da7ab000eee3d6c3aabf65` |
-| ComfyUI — Video Generation | `sha256:f299db4b504433b4ebb4d4a703f6b251b561d5afb7402fb00bfde477738ec792` | same manifest ID | `sha256:7e6b9098cfd5bba0f57df7d9af089e5e7c2a22dae6da7ab000eee3d6c3aabf65` |
+| ComfyUI — Image Generation | `sha256:396d1cb7b9704a86fde1bd1f256fd528d59806be5c156f8c5f79713ef4b1c9dc` | same manifest ID | `sha256:aa6380398b3d52b67e7f1ae2c4e15bef4679c2e1235236f37edcb7e34a856750` |
+| ComfyUI — Video Generation | `sha256:396d1cb7b9704a86fde1bd1f256fd528d59806be5c156f8c5f79713ef4b1c9dc` | same manifest ID | `sha256:aa6380398b3d52b67e7f1ae2c4e15bef4679c2e1235236f37edcb7e34a856750` |
 | Ollama | `sha256:2146e395126c088b8be21a8522828ec3c21a31cd737b7bc4e5d38e27ef55b8fc` | same manifest ID | `sha256:d8f4e6908cdc7ca692a6dff1417d87d88a343e133a3097cdcca7660558b6f547` |
 
 All are signed with the Coresome local verification key and have verified SPDX
@@ -46,10 +46,9 @@ bound is `>=580.178.04 <581.0.0`; Rigs 1–3 run `580.178.04`, Rig 4 runs
 
 | Template | Host | GPU family | Count | CUDA/template | Topology / max evidence |
 |---|---|---|---:|---|---|
-| Ubuntu + CUDA | Rig 1 | RTX 4080 | 1 | 12.8.1 / phase2b2 | Single package; only one RTX 4080 installed |
-| Ubuntu + CUDA | Rig 1 | RTX 4080 SUPER | 1–3 | 12.8.1 / phase2b2 | Single, dual and three-GPU packages |
-| Ubuntu + CUDA | Rig 2 | RTX 4090 | 1–4 | 12.8.1 / phase2b2 | Single, dual and four-GPU packages; GPU 81 excluded |
-| Ubuntu + CUDA | Rig 3 | RTX 5080 | 1–5 | 12.8.1 / phase2b2 | Single, dual, shared-IOMMU pair and five-GPU packages |
+| Ubuntu + CUDA | Rig 1 | mixed RTX 4080 / 4080 SUPER | 1–4 | 12.8.1 / phase2b2 | Every same-host count passed, including exact mixed pricing |
+| Ubuntu + CUDA | Rig 2 | RTX 4090 | 1–5 | 12.8.1 / phase2b2 | Every count through all five GPUs passed |
+| Ubuntu + CUDA | Rig 3 | RTX 5080 | 1–6 | 12.8.1 / phase2b2 | Every count through all six GPUs passed |
 | Ubuntu + CUDA | Rig 4 | RTX 5080 | 1–5 | 12.8.1 / phase2b2 | Single, dual and five-GPU packages |
 | PyTorch + CUDA | Rig 1 | RTX 4080 | 1 | 12.8 / phase2b2 | Full library, CUDA arithmetic and workspace venv |
 | PyTorch + CUDA | Rig 1 | RTX 4080 SUPER | 1–3 | 12.8 / phase2b2 | Single, dual and three-GPU NCCL packages |
@@ -66,16 +65,14 @@ bound is `>=580.178.04 <581.0.0`; Rigs 1–3 run `580.178.04`, Rig 4 runs
 | vLLM | Rig 2 | RTX 4090 | 1–2 | 13.0 / phase2b2 | Single and TP2/NCCL Qwen inference |
 | vLLM | Rig 3 | RTX 5080 | 1–2 | 13.0 / phase2b2 | Same-NUMA required; single and TP2/NCCL passed |
 | vLLM | Rig 4 | RTX 5080 | 1–2 | 13.0 / phase2b2 | Same-NUMA required; single and TP2/NCCL passed |
-| ComfyUI Image | Rig 1 | RTX 4080 | 1 | 12.8 / phase3b | SD 1.5 text-to-image, image-to-image and upscale passed |
-| ComfyUI Image | Rig 1 | RTX 4080 SUPER | 1 | 12.8 / phase3b | SD 1.5 workflows passed; browser-only deploy |
-| ComfyUI Image | Rig 2 | RTX 4090 | 1 | 12.8 / phase3b | SD 1.5 workflows and file-transfer UX passed |
-| ComfyUI Image | Rig 3 | RTX 5080 | 1 | 12.8 / phase3b | SD 1.5 workflows passed |
-| ComfyUI Image | Rig 4 | RTX 5080 | 1 | 12.8 / phase3b | SD 1.5 workflows passed |
-| ComfyUI Video | Rig 1 | RTX 4080 | 1 | 12.8 / phase3b | Wan 2.1 1.3B WebM generation passed |
-| ComfyUI Video | Rig 1 | RTX 4080 SUPER | 1 | 12.8 / phase3b | Wan 2.1 1.3B WebM generation passed |
-| ComfyUI Video | Rig 2 | RTX 4090 | 1 | 12.8 / phase3b | Wan workflow and video transfer UX passed |
-| ComfyUI Video | Rig 3 | RTX 5080 | 1 | 12.8 / phase3b | Wan 2.1 1.3B WebM generation passed |
-| ComfyUI Video | Rig 4 | RTX 5080 | 1 | 12.8 / phase3b | Wan 2.1 1.3B WebM generation passed |
+| ComfyUI Image | Rig 1 | RTX 4080 / 4080 SUPER | 1 | 12.8 / phase3c | SD 1.5 and shared-cache SDXL 1024 px T2I/I2I passed |
+| ComfyUI Image | Rig 2 | RTX 4090 | 1 | 12.8 / phase3c | SD 1.5 plus shared-cache SDXL 1024 px passed |
+| ComfyUI Image | Rig 3 | RTX 5080 | 1 | 12.8 / phase3c | Shared-cache SDXL 1024 px passed |
+| ComfyUI Image | Rig 4 | RTX 5080 | 1 | 12.8 / phase3c | Shared-cache SDXL 1024 px passed |
+| ComfyUI Video | Rig 1 | RTX 4080 / 4080 SUPER | 1 | 12.8 / phase3c | Existing qualified scope on the renewed signed image |
+| ComfyUI Video | Rig 2 | RTX 4090 | 1 | 12.8 / phase3c | Wan 2.1 1.3B WebM smoke passed on new image |
+| ComfyUI Video | Rig 3 | RTX 5080 | 1 | 12.8 / phase3c | Existing qualified scope on the renewed signed image |
+| ComfyUI Video | Rig 4 | RTX 5080 | 1 | 12.8 / phase3c | Existing qualified scope on the renewed signed image |
 | Ollama | Rig 1 | RTX 4080 | 1 | 12.8.1 / phase3b | Qwen 2.5 0.5B, 100% GPU inference passed |
 | Ollama | Rig 1 | RTX 4080 SUPER | 1 | 12.8.1 / phase3b | Qwen 2.5 0.5B, 100% GPU inference passed |
 | Ollama | Rig 2 | RTX 4090 | 1 | 12.8.1 / phase3b | Qwen 2.5 0.5B, 100% GPU inference passed |
@@ -106,14 +103,15 @@ overridden by a client request.
 
 ## Explicitly unsupported or unqualified combinations
 
-- Ubuntu remains available up to five GPUs on Rigs 3 and 4 because its full
-  base/CUDA probes passed; it does not promise distributed NCCL for five GPUs.
+- Generic Ubuntu + CUDA exposes every measured same-host count through the
+  real physical maximum, but does not promise distributed NCCL.
 - PyTorch and Jupyter are disabled above three GPUs on Rig 3 and above two
   GPUs on Rig 4 because no measured same-NUMA set exists.
 - vLLM is disabled above two GPUs; TP above two was not qualified.
 - Quantized vLLM serving is not enabled or advertised as qualified.
-- Rig 2 GPU `81` (`GPU-4d894d9b-859c-f833-0513-6f42e8c491be`) remains
-  commercially quarantined and cannot be selected.
+- Rig 2 GPU `81` (`GPU-4d894d9b-859c-f833-0513-6f42e8c491be`) passed the
+  Phase 3C sustained canary and is commercially qualified; its historical
+  Remapped Rows counter remains a monitored diagnostic.
 - Rig 1 has one RTX 4080 and three RTX 4080 SUPER GPUs; requests beyond the
   hardware or guaranteed package count are rejected.
 - Jupyter has no direct browser ingress and no unauthenticated listener. For
@@ -151,3 +149,9 @@ Creative file-transfer tests additionally covered drag-and-drop, chunked
 speed/progress, forced interruption and resume, cancellation/retry, ZIP
 streaming, File Manager integration, and image/video previews. See
 [`PHASE_3B_REPORT.md`](PHASE_3B_REPORT.md).
+
+Phase 3C adds 36 fleet CUDA/count cases, the Rig 2 RTX 4090 remediation canary,
+five SDXL scopes, Qwen 7B TP2, DeepSeek R1, SD1.5/Wan image smokes, the
+four-host commercial lifecycle matrix, two-account storage isolation and the
+real browser acceptance. See [`PHASE_3C_REPORT.md`](PHASE_3C_REPORT.md) and
+[`FLEET_QUALIFICATION_MATRIX.md`](FLEET_QUALIFICATION_MATRIX.md).

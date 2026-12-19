@@ -107,3 +107,28 @@ phase does not enable an undisclosed destructive grace-period policy. A
 proposed owner approval item is a configurable grace period with an explicit
 download-only recovery window before any future deletion. Real payments are
 not enabled.
+
+## Phase 3C live lifecycle evidence
+
+The controlled commercial fleet matrix exercised each complete host in
+sequence through a real authenticated account:
+
+| Host configuration | Running resources | Running rate | Reserved SSD | Stopped rate | Storage-only file round trip | Restart and cleanup |
+|---|---:|---:|---:|---:|---|---|
+| Rig 1, 4 mixed RTX 4080 / 4080 SUPER | 28 vCPU, 64 GiB RAM | $0.78/h | 80 GiB | $0.003333/h | Passed upload + download | Passed, offer returned |
+| Rig 2, 5 × RTX 4090 | 40 vCPU, 105 GiB RAM | $1.75/h | 100 GiB | $0.004167/h | Passed upload + download | Passed, offer returned |
+| Rig 3, 6 × RTX 5080 | 42 vCPU, 96 GiB RAM | $1.62/h | 120 GiB | $0.005000/h | Passed upload + download | Passed, offer returned |
+| Rig 4, 5 × RTX 5080 | 40 vCPU, 80 GiB RAM | $1.35/h | 100 GiB | $0.004167/h | Passed upload + download | Passed, offer returned |
+
+Each scenario confirmed that the public offer became fully reserved while
+running, returned to all GPUs available after Stop, exposed only
+`STOPPED_STORAGE` billing while stopped, preserved the file SHA-256 through
+Stop and Start, returned to the exact running rate after restart, terminated,
+and restored every GPU to the commercial pool. The raw evidence is in
+[`evidence/phase3c-commercial-fleet.json`](evidence/phase3c-commercial-fleet.json).
+
+The separate two-account test in
+[`evidence/phase3c-storage-two-account.json`](evidence/phase3c-storage-two-account.json)
+verifies cross-account not-found behavior, stopped upload/download and ZIP
+access while another customer occupies compute GPUs, failed Start at full
+occupancy, successful restart after release, and final termination cleanup.

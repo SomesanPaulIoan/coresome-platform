@@ -1,42 +1,65 @@
 # Phase 3C Model Qualification Matrix
 
-This matrix separates implemented catalog/cache capability from measured
-deployment qualification. A blank or pending cell is not deployable.
+Only measured combinations are deployable. Pending and disabled cells are not
+product promises. Image and language runtimes are qualified independently from
+generic Ubuntu multi-GPU access and from one another.
 
-## Existing qualified evidence
+## Image and video workflows
 
-| Runtime | Model | Rig 1 RTX 4080 / 4080 SUPER | Rig 2 RTX 4090 | Rig 3 RTX 5080 | Rig 4 RTX 5080 | Evidence |
-|---|---|---|---|---|---|---|
-| ComfyUI Image | Stable Diffusion 1.5 | 1 GPU each | 1 GPU | 1 GPU | 1 GPU | Phase 3B text-to-image, image-to-image, upscale, downloads, cleanup |
-| ComfyUI Video | Wan 2.1 T2V 1.3B | 1 GPU each | 1 GPU | 1 GPU | 1 GPU | Phase 3B bounded WebM generation and GPU process VRAM |
-| Ollama | Qwen 2.5 0.5B | 1 GPU each | 1 GPU | 1 GPU | 1 GPU | Phase 3B 100% GPU and generated responses |
-| vLLM | Qwen 2.5 0.5B Instruct | 1 or 2 same-host GPUs | 1 or 2 same-host GPUs | 1 or 2 same-NUMA GPUs | 1 or 2 same-NUMA GPUs | Phase 2B.2 authenticated generation and NCCL TP2 |
-| PyTorch | Qwen 2.5 7B Instruct | — | — | — | 2 same-NUMA GPUs | Phase 2B.2 BF16 inference, 19.52 tok/s measured |
+| Runtime | Model | Rig 1 RTX 4080 | Rig 1 RTX 4080 SUPER | Rig 2 RTX 4090 | Rig 3 RTX 5080 | Rig 4 RTX 5080 | Cache and evidence |
+|---|---|---|---|---|---|---|---|
+| ComfyUI Image | Stable Diffusion XL Base 1.0 | 1 GPU, passed | 1 GPU, passed | 1 GPU, passed | 1 GPU, passed | 1 GPU, passed | Read-only `sdxl-base-1.0`; five `phase3c-sdxl-*` evidence files |
+| ComfyUI Image | Stable Diffusion 1.5 | Existing contract | Existing contract | Passed on Phase 3C image | Existing contract | Existing contract | `docs/evidence/phase3c-comfyui-sd15-rig2.json` |
+| ComfyUI Video | Wan 2.1 T2V 1.3B | Existing contract | Existing contract | Passed on Phase 3C image | Existing contract | Existing contract | `docs/evidence/phase3c-comfyui-wan-rig2.json` |
 
-The PyTorch Qwen 2.5 7B result is historical runtime evidence. Its Phase 3C
-shared-cache deployment path must still pass a live canary before the catalog
-row is activated.
+Every SDXL case used the signed immutable ComfyUI registry digest
+`sha256:396d1cb7b9704a86fde1bd1f256fd528d59806be5c156f8c5f79713ef4b1c9dc`.
+The local Docker ID is
+`sha256:396d1cb7b9704a86fde1bd1f256fd528d59806be5c156f8c5f79713ef4b1c9dc`
+on Rigs 1–2 and
+`sha256:aa6380398b3d52b67e7f1ae2c4e15bef4679c2e1235236f37edcb7e34a856750`
+on Rigs 3–4.
 
-## Phase 3C shared-cache candidates
+SDXL measurements:
 
-| Runtime | Model | GPU scope candidate | Required checks before activation |
-|---|---|---|---|
-| ComfyUI Image | SDXL Base 1.0 | 1 × RTX 4080/4080 SUPER/4090/5080 | Shared mount, 1024 px text-to-image, image-to-image, peak VRAM, duration, output checksum, direct/ZIP download |
-| vLLM | Qwen 2.5 Coder 7B | 1 × RTX 4090; 2 same-NUMA GPUs | Cache mount, unauthenticated denial, authenticated coding generation, NCCL/TP2, VRAM, throughput, cleanup |
-| vLLM | DeepSeek R1 Distill Qwen 7B | 1 × RTX 4090; 2 same-NUMA GPUs | Same as above plus reasoning output and memory measurements |
-| vLLM | Qwen 2.5 7B Instruct | 1 × RTX 4090; 2 same-NUMA GPUs | vLLM-specific serving/TP2 evidence; PyTorch evidence alone is insufficient |
-| ComfyUI Image | FLUX.1 schnell FP8 | 1 × RTX 4090 | Native ComfyUI workflow, text encoders/VAE, shared-cache publication, VRAM, output checks, license review |
-| ComfyUI Video | Wan 2.2 TI2V 5B | 1 × RTX 4090 candidate | Native workflow, 24 GB VRAM measurement, text/image-to-video output, load time |
+| Scope | 1024×1024 T2I | 1024×1024 I2I | Peak GPU memory | Workspace model bytes |
+|---|---:|---:|---:|---:|
+| Rig 1 RTX 4080 | 6.82 s | 3.17 s | 7,235 MiB | 0 |
+| Rig 1 RTX 4080 SUPER | 7.87 s | 2.65 s | 8,088 MiB | 0 |
+| Rig 2 RTX 4090 | 10.19 s | 2.71 s | 7,864 MiB | 0 |
+| Rig 3 RTX 5080 | 7.63 s | 2.71 s | 7,442 MiB | 0 |
+| Rig 4 RTX 5080 | 8.12 s | 2.71 s | 9,786 MiB | 0 |
 
-## Hardware/topology constraints
+Each run verified a non-writable shared checkpoint, a GPU compute process,
+PNG dimensions and SHA-256, termination, exact unrelated-miner preservation,
+and mining restoration. The new ComfyUI image also passed SD1.5 T2I/I2I/upscale
+and bounded Wan T2V output/cleanup checks.
 
-- No multi-host allocation.
-- No cross-NUMA RTX 5080 PyTorch, JupyterLab or vLLM allocation.
-- vLLM TP above two GPUs is not qualified.
-- Aggregate VRAM requires measured tensor/pipeline support and model-specific
-  activation/KV-cache headroom.
-- Shared PCIe/IOMMU grouping is recorded as topology information; native
-  Docker remains trusted-internal and does not claim hardware sanitization.
+## Language-model serving
 
-The final live results and measured numbers for any newly activated row are
-recorded in `PHASE_3C_REPORT.md` and `docs/evidence/phase3c-live-summary.json`.
+| Runtime | Model | Qualified scope | Measured result | Evidence |
+|---|---|---|---|---|
+| vLLM 0.33.0 | Qwen 2.5 0.5B Instruct BF16 | 1–2 GPUs under existing template scopes | Phase 2B.2 authenticated generation and TP2 | Phase 2B.2 report |
+| vLLM 0.33.0 | Qwen 2.5 7B Instruct BF16 | Rig 1, 2 × RTX 4080 SUPER, TP2 | 53.05 s load; 46.91 tokens/s; 13,990 MiB per GPU | `docs/evidence/phase3c-vllm-qwen7b-rig1-tp2.json` |
+| vLLM 0.33.0 | DeepSeek R1 Distill Qwen 7B BF16 | Rig 2, 1 × RTX 4090 | 49.05 s load; 62.88 tokens/s; 20,928 MiB peak | `docs/evidence/phase3c-vllm-deepseek-rig2.json` |
+| Ollama v0.40.24 | Qwen 2.5 0.5B | 1 GPU across all marketed families | Phase 3B chat, loopback API and GPU evidence | Phase 3B report |
+
+Both new vLLM cases ran with `HF_HUB_OFFLINE=1`, resolved the exact shared
+revision, proved weights were non-writable, found zero `.safetensors` files in
+the customer workspace, rejected an unauthenticated API request with `401`,
+verified a genuine GPU compute process, and restored mining after termination.
+
+## Hardware and topology boundaries
+
+- No multi-host allocation or distributed memory pool is advertised.
+- Generic Ubuntu + CUDA independently qualifies every same-host count from one
+  through the physical host maximum, including mixed Rig 1 GPUs.
+- PyTorch, JupyterLab and vLLM retain `require_same_numa=1` on Rigs 3 and 4
+  because cross-NUMA RTX 5080 NCCL remains unqualified.
+- vLLM tensor parallelism remains limited to the measured two-GPU topology.
+- Qwen 2.5 14B/32B/72B, Mistral Small 24B, Qwen Coder 7B, FLUX and Wan 2.2
+  remain non-deployable until their exact artifact, VRAM, topology and output
+  checks pass.
+- Functional tests do not close the shared-kernel/NVIDIA TCB, GPU
+  sanitization, hostile multi-tenant isolation, registry ACL/HSM, PostgreSQL
+  or public ingress security blockers.

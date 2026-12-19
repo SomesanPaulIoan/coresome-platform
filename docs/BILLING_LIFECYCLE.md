@@ -96,3 +96,28 @@ usage. When exhausted it requests the existing scheduler Stop. For v4 and later,
 releases GPUs and compute resources after confirmed shutdown; the workspace
 continues storage-only billing and remains downloadable. No automatic
 termination or data deletion occurs. Real payment processing remains disabled.
+
+## Phase 3C billing evidence
+
+The full-host commercial matrix read the live commercial billing summary after
+each transition and matched the authoritative quote exactly:
+
+| Configuration | Running | Stopped full SSD | Open charge after Stop |
+|---|---:|---:|---|
+| Rig 1, 4 mixed GPUs, 80 GiB | $0.78/h | $0.00333333/h ($2.40 / 30 d) | `STOPPED_STORAGE` only |
+| Rig 2, 5 × RTX 4090, 100 GiB | $1.75/h | $0.00416667/h ($3.00 / 30 d) | `STOPPED_STORAGE` only |
+| Rig 3, 6 × RTX 5080, 120 GiB | $1.62/h | $0.00500000/h ($3.60 / 30 d) | `STOPPED_STORAGE` only |
+| Rig 4, 5 × RTX 5080, 100 GiB | $1.35/h | $0.00416667/h ($3.00 / 30 d) | `STOPPED_STORAGE` only |
+
+The checks calculated from the current quote, not from rounded display text.
+Termination closed the simulated usage and returned all resources to the
+offer pool. Detailed checksums and status transitions are recorded in
+[`evidence/phase3c-commercial-fleet.json`](evidence/phase3c-commercial-fleet.json).
+
+The two-account test also measured a stopped 20 GiB workspace at exactly
+`$0.00083333/hour` with only `STOPPED_STORAGE` open while Customer B occupied
+the other GPUs. Starting Customer A closed the storage-only interval and
+restored the $0.35/hour compute rate; full-five-GPU occupancy was quoted at
+`$1.75/hour` with 40 vCPU and 105 GiB RAM, and 100 GiB stopped storage at
+`$0.00416667/hour`. Evidence:
+[`evidence/phase3c-storage-two-account.json`](evidence/phase3c-storage-two-account.json).
