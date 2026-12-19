@@ -566,6 +566,34 @@ class CommercialPlatformTests(unittest.TestCase):
                 r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$",
             )
 
+    def test_security_activity_paginates_and_filters_owner_events(self) -> None:
+        service = self.f.service
+        first = service.account_events(
+            self.f.customer_auth, limit=1, offset=0
+        )
+        second = service.account_events(
+            self.f.customer_auth, limit=1, offset=1
+        )
+        self.assertEqual(len(first), 1)
+        self.assertEqual(len(second), 1)
+        self.assertNotEqual(first[0]["id"], second[0]["id"])
+        auth_events = service.account_events(
+            self.f.customer_auth, action_prefix="auth"
+        )
+        self.assertTrue(auth_events)
+        self.assertTrue(all(item["action"].startswith("auth.") for item in auth_events))
+        self.assertEqual(
+            service.account_events(
+                self.f.customer_auth, outcome="failure"
+            ),
+            [],
+        )
+        with self.assertRaises(ServiceError) as raised:
+            service.account_events(
+                self.f.customer_auth, action_prefix="auth;drop"
+            )
+        self.assertEqual(raised.exception.code, "INVALID_EVENT_CATEGORY")
+
     def test_template_catalog_uses_exact_host_model_count_and_driver_scope(self) -> None:
         offer = self._offer()
         catalog = self.f.service.public_templates(

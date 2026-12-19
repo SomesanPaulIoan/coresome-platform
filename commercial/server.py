@@ -336,13 +336,41 @@ class Handler(BaseHTTPRequestHandler):
                 )
                 return
             if path == "/api/v1/account/security-events":
+                try:
+                    event_limit = max(1, min(int(query.get("limit", "25")), 100))
+                    event_offset = max(0, int(query.get("offset", "0")))
+                except ValueError as error:
+                    raise ServiceError(
+                        400, "INVALID_INPUT", "Pagination values must be integers"
+                    ) from error
+                event_rows = self.service.account_events(
+                    self._auth(True),
+                    event_limit + 1,
+                    offset=event_offset,
+                    outcome=query.get("outcome", ""),
+                    action_prefix=query.get("category", ""),
+                )
+                has_more = len(event_rows) > event_limit
                 self.send_json(
                     HTTPStatus.OK,
                     {
-                        "events": self.service.account_events(
-                            self._auth(True),
-                            int(query.get("limit", "100")),
-                        )
+                        "events": event_rows[:event_limit],
+                        "pagination": {
+                            "limit": event_limit,
+                            "offset": event_offset,
+                            "has_more": has_more,
+                        },
+                        "filters": {
+                            "outcomes": ["success", "failure"],
+                            "categories": [
+                                "auth",
+                                "account",
+                                "instance",
+                                "billing",
+                                "workspace",
+                                "support",
+                            ],
+                        },
                     },
                 )
                 return

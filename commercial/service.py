@@ -2247,21 +2247,46 @@ class CommercialService:
         return {"deleted": True}
 
     def account_events(
-        self, auth: dict[str, Any], limit: int = 100
+        self,
+        auth: dict[str, Any],
+        limit: int = 100,
+        *,
+        offset: int = 0,
+        outcome: str = "",
+        action_prefix: str = "",
     ) -> list[dict[str, Any]]:
         user = self._require_user(auth)
         limit = max(1, min(int(limit), 200))
+        offset = max(0, int(offset))
+        outcome = outcome.strip().lower()
+        action_prefix = action_prefix.strip().lower()
+        if outcome and outcome not in {"success", "failure"}:
+            raise ServiceError(
+                400, "INVALID_OUTCOME", "Choose a valid event outcome"
+            )
+        if action_prefix and not action_prefix.replace("_", "").isalnum():
+            raise ServiceError(
+                400, "INVALID_EVENT_CATEGORY", "Choose a valid event category"
+            )
+        clauses = ["(actor_user_id = ? OR target_id = ?)"]
+        params: list[Any] = [user["id"], user["id"]]
+        if outcome:
+            clauses.append("outcome = ?")
+            params.append(outcome)
+        if action_prefix:
+            clauses.append("action LIKE ?")
+            params.append(f"{action_prefix}.%")
         connection = self._connection()
         try:
             rows = connection.execute(
-                """
+                f"""
                 SELECT id, action, target_type, target_id, outcome,
                        detail_json, created_at
                 FROM audit_events
-                WHERE actor_user_id = ? OR target_id = ?
-                ORDER BY id DESC LIMIT ?
+                WHERE {' AND '.join(clauses)}
+                ORDER BY id DESC LIMIT ? OFFSET ?
                 """,
-                (user["id"], user["id"], limit),
+                [*params, limit, offset],
             ).fetchall()
             return [
                 {
