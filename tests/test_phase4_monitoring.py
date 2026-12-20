@@ -104,6 +104,28 @@ class ExternalEmailMonitorTests(unittest.TestCase):
         self.assertEqual(tls["severity"], "warning")
         self.assertEqual(tls["measured"]["certificate_days_remaining"], 9.5)
 
+        short_lived = {
+            "production_site": {
+                "ok": True,
+                "certificate_days_remaining": 4.95,
+                "certificate_lifetime_days": 6.67,
+            },
+            "public_website": {
+                "ok": True,
+                "certificate_days_remaining": 4.95,
+                "certificate_lifetime_days": 6.67,
+            },
+        }
+        self.assertNotIn(
+            "platform.tls_certificate",
+            [
+                item["category"]
+                for item in MONITOR.external_observations(
+                    short_lived, monitor_settings(), now=1_797_760_000
+                )
+            ],
+        )
+
         key_blob = base64.b64encode(b"synthetic-ssh-public-key-blob").decode()
         expected = "SHA256:" + base64.b64encode(
             hashlib.sha256(b"synthetic-ssh-public-key-blob").digest()

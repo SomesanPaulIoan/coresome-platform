@@ -75,7 +75,8 @@ SMTP_CONFIG = Path(
         "CORESOME_SMTP_CONFIG", "/etc/coresome-alerting/smtp.json"
     )
 )
-TLS_WARNING_DAYS = 14.0
+TLS_MAX_WARNING_DAYS = 14.0
+TLS_MIN_WARNING_DAYS = 1.0
 BACKUP_MAX_AGE_S = 36 * 3600
 CHECK_TIMEOUT_S = 6.0
 USER_AGENT = "Coresome-External-Monitor/4.1"
@@ -118,6 +119,7 @@ SAFE_CHECK_FIELDS = {
     "status",
     "latency_ms",
     "certificate_days_remaining",
+    "certificate_lifetime_days",
     "content_type",
     "html_rendered_marker",
     "json_contract",
@@ -165,6 +167,11 @@ def _https_get(url: str, *, max_bytes: int = 262_144) -> dict[str, Any]:
         response = connection.getresponse()
         body = response.read(max_bytes + 1)
         certificate = connection.sock.getpeercert() if connection.sock else {}
+        not_before = (
+            certificate.get("notBefore")
+            if isinstance(certificate, dict)
+            else None
+        )
         not_after = (
             certificate.get("notAfter")
             if isinstance(certificate, dict)
@@ -178,6 +185,18 @@ def _https_get(url: str, *, max_bytes: int = 262_144) -> dict[str, Any]:
             if not_after
             else None
         )
+        lifetime_days = (
+            round(
+                (
+                    ssl.cert_time_to_seconds(not_after)
+                    - ssl.cert_time_to_seconds(not_before)
+                )
+                / 86400,
+                2,
+            )
+            if not_before and not_after
+            else None
+        )
         return {
             "status": response.status,
             "content_type": response.getheader("Content-Type", ""),
@@ -185,6 +204,7 @@ def _https_get(url: str, *, max_bytes: int = 262_144) -> dict[str, Any]:
             "body_truncated": len(body) > max_bytes,
             "latency_ms": round((time.monotonic() - started) * 1000, 2),
             "certificate_days_remaining": days_remaining,
+            "certificate_lifetime_days": lifetime_days,
         }
     finally:
         connection.close()
@@ -221,6 +241,7 @@ def check_production() -> dict[str, Any]:
         "status": result["status"],
         "latency_ms": result["latency_ms"],
         "certificate_days_remaining": days,
+        "certificate_lifetime_days": result.get("certificate_lifetime_days"),
     }
 
 
@@ -238,6 +259,7 @@ def check_public_website() -> dict[str, Any]:
         "html_rendered_marker": looks_html,
         "latency_ms": result["latency_ms"],
         "certificate_days_remaining": days,
+        "certificate_lifetime_days": result.get("certificate_lifetime_days"),
     }
 
 
@@ -260,6 +282,7 @@ def check_commercial_api() -> dict[str, Any]:
         "json_contract": parse_ok,
         "latency_ms": result["latency_ms"],
         "certificate_days_remaining": result["certificate_days_remaining"],
+        "certificate_lifetime_days": result.get("certificate_lifetime_days"),
     }
 
 
@@ -436,6 +459,7 @@ def external_observations(
                 "json_contract",
                 "html_rendered_marker",
                 "certificate_days_remaining",
+                "certificate_lifetime_days",
             }
         }
         if result.get("error"):
@@ -469,13 +493,27 @@ def external_observations(
             remaining = float(days)
         except (TypeError, ValueError):
             continue
-        if 0 < remaining < TLS_WARNING_DAYS:
+        lifetime = (checks.get(check_name) or {}).get(
+            "certificate_lifetime_days"
+        )
+        try:
+            lifetime_days = float(lifetime) if lifetime is not None else 90.0
+        except (TypeError, ValueError):
+            lifetime_days = 90.0
+        # Public IP certificates can use the CA/B short-lived profile. Use a
+        # proportional warning window so a normal six-day certificate does not
+        # produce a false alert for its entire lifetime.
+        warning_days = min(
+            TLS_MAX_WARNING_DAYS,
+            max(TLS_MIN_WARNING_DAYS, lifetime_days * 0.2),
+        )
+        if 0 < remaining < warning_days:
             observations.append(
                 {
                     "category": "platform.tls_certificate",
                     "subject_id": f"tls:{check_name}",
                     "subject_name": subject_name,
-                    "condition": f"days_below:{int(TLS_WARNING_DAYS)}",
+                    "condition": f"days_below:{int(round(warning_days))}",
                     "service": subject_name,
                     "severity": "warning",
                     "summary": (
@@ -486,7 +524,8 @@ def external_observations(
                     ],
                     "measured": {
                         "certificate_days_remaining": remaining,
-                        "warning_threshold_days": TLS_WARNING_DAYS,
+                        "warning_threshold_days": round(warning_days, 2),
+                        "certificate_lifetime_days": lifetime_days,
                         "checked_at": _iso(observed),
                     },
                 }
