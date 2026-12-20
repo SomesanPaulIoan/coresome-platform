@@ -1,0 +1,40 @@
+{
+  "phase": "5-company-provider-verification",
+  "generated_at": "2026-12-20T13:32:00Z",
+  "secrets_recorded": false,
+  "source_mutation_performed": false,
+  "anaf_public_register": {
+    "checked_date": "2026-12-20",
+    "legal_name": "ZECE LA GRILE S.R.L.",
+    "tax_id": "53193948",
+    "trade_registry_number": "J2025100876005",
+    "registered_office": "Str. Împăratul Traian nr. 27, Bistrița, Bistrița-Năsăud",
+    "vat_registered": false,
+    "ro_e_factura_registered": false,
+    "iban_returned": false
+  },
+  "smartbill_read_only_discovery": {
+    "company_tax_id": "53193948",
+    "series_endpoint_http": 200,
+    "invoice_series_returned": ["GAM", "ZLG", "ZLB"],
+    "main_application_configured_series": "ZLG",
+    "meditation_series_separate": "ZLI",
+    "dedicated_coresome_series_required": "CORE",
+    "coresome_series_created": false
+  },
+  "revolut_read_only_discovery": {
+    "api_version_pinned": "2025-12-04",
+    "locations_endpoint_http": 200,
+    "locations_returned": [],
+    "webhooks_endpoint_http": 200,
+    "existing_webhook_urls": [
+      "https://zecelainfo.ro/api/payments/revolut/webhook/main",
+      "https://cloudgaming.ro/api/webhooks/revolut"
+    ],
+    "separate_meditation_credentials_present": true,
+    "coresome_webhook_registered": false,
+    "merchant_legal_entity_owner_dashboard_confirmation_required": true
+  },
+  "excluded_entity": "ZECE LA INFORMATICA S.R.L.",
+  "existing_vps_content_modified": false
+}

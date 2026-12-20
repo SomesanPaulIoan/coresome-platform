@@ -22,6 +22,8 @@
     "test:phase4-operations": "node e2e/phase4-operations.mjs",
     "test:phase4_1-security": "node e2e/phase4_1-security-alerts.mjs",
     "test:phase5-billing": "node e2e/phase5-billing-screenshots.mjs",
+    "test:phase5-production": "node e2e/phase5-production-smoke.mjs",
+    "test:phase5-fleet": "node e2e/phase5-fleet-live.mjs",
     "test:phase4-jupyter-vllm": "node e2e/phase4-jupyter-vllm.mjs",
     "test:phase3a-ui": "node e2e/phase3a-product.mjs",
     "test:phase3a-live": "node e2e/phase3a-live.mjs",

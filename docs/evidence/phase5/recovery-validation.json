@@ -1,0 +1,49 @@
+{
+  "agents": [
+    {
+      "active": "active",
+      "gpu_count": 4,
+      "miner_container_ids_unchanged": true,
+      "rig": "rig1"
+    },
+    {
+      "active": "active",
+      "gpu_count": 5,
+      "miner_container_ids_unchanged": true,
+      "rig": "rig2"
+    },
+    {
+      "active": "active",
+      "gpu_count": 6,
+      "miner_container_ids_unchanged": true,
+      "rig": "rig3"
+    },
+    {
+      "active": "active",
+      "gpu_count": 5,
+      "miner_container_ids_unchanged": true,
+      "rig": "rig4"
+    }
+  ],
+  "agent_versions": {
+    "rig1": "0.4.13",
+    "rig2": "0.4.13",
+    "rig3": "0.4.13",
+    "rig4": "0.4.13"
+  },
+  "all_heartbeats_fresh": true,
+  "controller_hosts_online": 4,
+  "credentials_recorded": false,
+  "gateway": {
+    "active": "active",
+    "protected_containers": {
+      "zle-prod-app-1": "27f3c9f251b1",
+      "zle-prod-caddy-1": "66e392389e1f",
+      "zle-prod-postgres-1": "d9ae6154d8f2"
+    },
+    "public_health": 200
+  },
+  "generated_at": "2026-12-20T13:30:00Z",
+  "passed": true,
+  "phase": "5-recovery-validation"
+}

@@ -1,0 +1,27 @@
+{
+  "dump_bytes": 518686,
+  "dump_format": "pg_dump_custom",
+  "equal": true,
+  "generated_at": "2026-12-20T13:31:18Z",
+  "phase": "5-postgresql-backup-restore",
+  "production_cutover_performed": false,
+  "restore_database": "isolated_restore_copy",
+  "restore_metrics": {
+    "deployments": "266",
+    "historical_entries": "523",
+    "migrations": "23",
+    "simulated_balance": "1682.68774784",
+    "tables": "44",
+    "users": "38"
+  },
+  "secrets_recorded": false,
+  "source_database": "isolated_rehearsal_commercial",
+  "source_metrics": {
+    "deployments": "266",
+    "historical_entries": "523",
+    "migrations": "23",
+    "simulated_balance": "1682.68774784",
+    "tables": "44",
+    "users": "38"
+  }
+}

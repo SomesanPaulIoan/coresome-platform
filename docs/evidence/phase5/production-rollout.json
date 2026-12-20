@@ -1,0 +1,123 @@
+{
+  "phase": "5-production-rollout",
+  "generated_at": "2026-12-20T13:32:00Z",
+  "release_commit": "44abeaa",
+  "releases": {
+    "control": "phase5-44abeaa-control",
+    "commercial": "phase5-44abeaa-commercial",
+    "gateway": "phase5-44abeaa-gateway",
+    "host_agents": "0.4.13",
+    "public_ssh": "phase4-fdaad2e-public-ssh"
+  },
+  "services": {
+    "coresome-control-plane.service": "active",
+    "coresome-commercial.service": "active",
+    "coresome-gateway.service": "active",
+    "coresome-public-ssh.service": "active"
+  },
+  "databases": {
+    "control": {
+      "integrity": "ok",
+      "foreign_key_errors": 0,
+      "migrations": 19,
+      "latest_migration": "019_phase5_gpu_sanitization"
+    },
+    "commercial": {
+      "integrity": "ok",
+      "foreign_key_errors": 0,
+      "migrations": 24,
+      "latest_migration": "024_phase5_transactional_email",
+      "real_deployments": 0,
+      "payment_orders": 0,
+      "real_ledger_entries": 0
+    },
+    "gateway": {
+      "integrity": "ok",
+      "foreign_key_errors": 0,
+      "migrations": 3,
+      "latest_migration": "003_public_ssh"
+    }
+  },
+  "activation_flags": {
+    "funding_mode": "SIMULATED",
+    "payments_enabled": false,
+    "checkout_enabled": false,
+    "fiscal_review_pending": true,
+    "email_delivery_enabled": false
+  },
+  "public_origin": {
+    "url": "https://31.97.46.227:8443",
+    "health": 200,
+    "asset": "index-Ce85GTxY.js",
+    "admin_path_status": 404
+  },
+  "unrelated_sites": {
+    "zecelaexamene.ro": 200,
+    "zecelainfo.ro": 200
+  },
+  "protected_containers": {
+    "zle-prod-app-1": "27f3c9f251b1",
+    "zle-prod-caddy-1": "66e392389e1f",
+    "zle-prod-postgres-1": "d9ae6154d8f2"
+  },
+  "final_fleet": {
+    "hosts_online": 4,
+    "gpus": 20,
+    "gpus_mining": 20,
+    "gpu_claims": 0,
+    "active_instances": 0,
+    "sanitization_status": {
+      "qualified_unsanitized": 20
+    }
+  },
+  "gateway_sessions": {
+    "active_workspace_grants": 0,
+    "active_browser_sessions": 0,
+    "active_public_ssh_leases": 0
+  },
+  "backups": {
+    "pre_change": {
+      "file": "control-plane-20261220T125058Z.tar.gz.gpg",
+      "sha256": "a01e482f1ae584fe237988419669fe8b8a717bf59d1db79e2bf963e720799e51",
+      "integrity": "ok",
+      "restore_drill": "ok",
+      "second_replica_verified": true
+    },
+    "post_validation": {
+      "file": "control-plane-20261220T133130Z.tar.gz.gpg",
+      "sha256": "bdd17de2c2b0b55f10b1251c07addce789e65f54d7a8bce1464a08c3b98c0600",
+      "integrity": "ok",
+      "restore_drill": "ok",
+      "second_replica_verified": true
+    },
+    "gateway_pre_release_snapshot": "/var/backups/coresome-gateway/phase5-44abeaa-gateway-before.db"
+  },
+  "validation": {
+    "python_tests_passed": 310,
+    "postgresql_runtime_tests_passed": 4,
+    "frontend_builds_passed": true,
+    "npm_audit_vulnerabilities": 0,
+    "browser_synthetic_checks": "12/12",
+    "browser_production_smoke_checks": "12/12",
+    "fleet_live_checks": "9/9",
+    "recovery_checks_passed": true,
+    "postgresql_rehearsal_table_digests_matched": true,
+    "postgresql_70_gpu_duplicate_claims": 0,
+    "postgresql_iso_backup_restore_equal": true,
+    "production_postgresql_cutover": false,
+    "production_gpu_reset": false,
+    "real_payment_initiated": false,
+    "real_invoice_issued": false
+  },
+  "evidence": {
+    "billing_browser": "docs/evidence/phase5/billing-browser.json",
+    "production_browser": "docs/evidence/phase5/production-browser.json",
+    "fleet_live": "docs/evidence/phase5/fleet-live-validation.json",
+    "recovery": "docs/evidence/phase5/recovery-validation.json",
+    "postgresql_rehearsal": "docs/evidence/phase5/postgresql-rehearsal.json",
+    "postgresql_final_rehearsal": "docs/evidence/phase5/postgresql-final-rehearsal.json",
+    "postgresql_concurrency": "docs/evidence/phase5/postgresql-70-gpu-concurrency.json",
+    "postgresql_backup_restore": "docs/evidence/phase5/postgresql-backup-restore.json",
+    "sanitization_preflight": "docs/evidence/phase5/gpu-sanitization-preflight-rig1.json..rig4.json"
+  }
+}

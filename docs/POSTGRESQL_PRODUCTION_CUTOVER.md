@@ -93,13 +93,23 @@ A fresh sanitized snapshot of current production was loaded into isolated
 PostgreSQL databases using the checked-in baselines and compared table by
 table.
 
-Final rehearsal result (`docs/evidence/phase5/postgresql-rehearsal.json`):
+Pre-upgrade rehearsal (`docs/evidence/phase5/postgresql-rehearsal.json`):
 
 | Service | Source tables compared | Result | Reconciliation |
 |---|---:|---|---|
 | Control | 24 | all row counts and SHA-256 digests matched | 4 hosts, 20 GPUs, 0 active claims, 566 released allocations/storage records |
 | Commercial | 30 | all row counts and SHA-256 digests matched | 38 users, $1,682.68774784 simulated balance, 4 pricing rows, 13 templates, exact historical charge totals |
 | Gateway | 7 | all row counts and SHA-256 digests matched | 352 access grants, 347 browser sessions, 162 public SSH grants, 3,043 audit records |
+
+After the Phase 5 deployment applied migrations `019`, `023` and `024`, a
+second sanitized rehearsal loaded the migrated production state into a fresh
+isolated PostgreSQL cluster (`docs/evidence/phase5/postgresql-final-rehearsal.json`):
+
+| Service | Source tables compared | Result | Reconciliation |
+|---|---:|---|---|
+| Control | 25 | all row counts and SHA-256 digests matched | 4 hosts, 20 GPUs, 0 active claims, 574 released allocations/storage records |
+| Commercial | 44 | all row counts and SHA-256 digests matched | 38 users, exact `$1,682.58750562` simulated balance, 4 pricing rows, 13 templates, historical charge totals |
+| Gateway | 7 | all row counts and SHA-256 digests matched | 352 access grants, 347 browser sessions, 162 SSH grants, all audit records |
 
 Primary/foreign keys, production money totals and historical state were
 preserved. The rehearsal does not claim production cutover.

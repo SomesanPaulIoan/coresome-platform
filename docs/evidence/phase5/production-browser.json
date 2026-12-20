@@ -1,0 +1,26 @@
+{
+  "phase": "5-production-browser-smoke",
+  "credentials_recorded": false,
+  "passed": true,
+  "checks": {
+    "billing_page_live": true,
+    "simulated_mode_disclosed": true,
+    "add_credits_visible": true,
+    "invoice_and_ledger_sections_visible": true,
+    "modal_rendered": true,
+    "payments_disabled_live": true,
+    "checkout_gate_closed": true,
+    "customer_mobile_no_overflow": true,
+    "legal_company_pages_live": true,
+    "financial_admin_route_private": true,
+    "financial_admin_fails_closed_until_admin_mfa": true,
+    "zero_unexpected_browser_errors": true
+  },
+  "expected_denials": [
+    {
+      "status": 403,
+      "path": "/api/v1/admin/financial/overview"
+    }
+  ],
+  "browser_events": []
+}

@@ -1,0 +1,11 @@
+{
+  "currency": "USD",
+  "generated_at": "2026-12-20T13:31:52Z",
+  "https_verified": true,
+  "live_official_source_ok": true,
+  "publication_date": "2026-12-18",
+  "response_sha256": "9e3067ded7907a3ffc94fcb34286c261be3cc7c99d64f4e1b041124b0be2d5e1",
+  "ron_per_usd": "4.9910",
+  "source_url": "https://curs.bnr.ro/nbrfxrates.xml",
+  "xml_entities_rejected": true
+}
