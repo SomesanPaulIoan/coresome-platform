@@ -178,6 +178,15 @@ The browser workspace is available only to approved accounts through the
 reviewed HTTPS gateway. It does not remove the shared-kernel, NVIDIA,
 sanitization, registry or independent-review launch blockers.
 
+## Phase 4 direction
+
+The owner has selected Docker as the exclusive commercial workload runtime.
+Phase 4 focuses on hardening that runtime, exact per-tenant controls, safe GPU
+handoff, operational reliability, PostgreSQL migration preparation, monitoring,
+backup/restore drills, and an independent-review package. The decision and
+residual shared-kernel/NVIDIA risks are recorded in
+[`docs/PHASE_4_ARCHITECTURE_DECISION.md`](docs/PHASE_4_ARCHITECTURE_DECISION.md).
+
 ## Phase 3A customer workspace
 
 - OpenAI-created brand identity preserved across the public site and a new

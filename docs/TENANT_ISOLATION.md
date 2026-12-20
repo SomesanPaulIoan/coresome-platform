@@ -117,22 +117,24 @@ Before reconsidering it, a separate test fleet must prove:
 - performance and GPU-driver attack-surface review;
 - pinned runtime/driver pairs and a supported release process.
 
-## Proposed production runtime
+## Phase 4 runtime decision
 
-The runtime interface has three modes:
+On 2026-12-20 the owner selected Docker as the exclusive commercial workload
+runtime. KVM, QEMU, Kata Containers, and other VM-backed runtimes are not part
+of the Phase 4 implementation. The decision and its rationale are recorded in
+[`PHASE_4_ARCHITECTURE_DECISION.md`](PHASE_4_ARCHITECTURE_DECISION.md).
 
-1. **native Docker (`runc`)**: trusted internal testing only;
-2. **gVisor/nvproxy**: disabled until the isolation gate above passes;
-3. **VM or microVM**: proposed default for unrestricted public customers.
+The runtime interface therefore keeps the qualified native Docker path:
 
-The VM design should give each security domain dedicated virtual CPUs and
-memory, encrypted virtual disks, a virtual NIC behind an enforced egress
-gateway, and only its assigned GPUs. IOMMU grouping remains important for
-VM/VFIO isolation even though it is not a reason to disqualify native Linux
-workloads. Shared PCIe topology and bifurcation adapters must be represented
-explicitly so both performance placement and future isolated VM placement are
-correct.
+1. **native Docker (`runc`)**: the selected runtime, with the hardened profile
+   above and per-instance exact UUID verification;
+2. **gVisor/nvproxy**: remains disabled after the documented over-exposure
+   failure;
+3. **VM-backed runtimes**: out of scope for Phase 4 and not represented as a
+   production fallback.
 
-Public onboarding remains a launch blocker until a production isolation mode
-passes compatibility, GPU-UUID denial, performance, reboot, and hostile-tenant
-tests. Successful functional tests alone are not sufficient.
+This is a deliberate security trade-off, not a claim of VM-equivalent
+isolation. Public hostile multi-tenancy remains gated on independent security
+review, measured container isolation, GPU handoff/sanitization evidence,
+secure supply-chain controls, and explicit owner risk acceptance. Functional
+tests and internal self-testing do not close that gate.
