@@ -48,6 +48,9 @@ class FakeInfra:
             "policy_version": 1,
             "updated_at": "2026-12-18T00:00:00Z",
         }
+        self.notification_settings: dict | None = None
+        self.notification_tests: list[dict] = []
+        self.notification_external: dict | None = None
         gpus = []
         for index in range(1, 6):
             gpus.append(
@@ -203,6 +206,29 @@ class FakeInfra:
             }
         )
         return dict(self.standard_policy)
+
+    def update_notification_settings(self, settings: dict) -> dict:
+        self.calls.append(("update_notification_settings",))
+        self.notification_settings = json.loads(json.dumps(settings))
+        return {"settings": self.notification_settings}
+
+    def notification_status(self) -> dict:
+        self.calls.append(("notification_status",))
+        return {
+            "settings": self.notification_settings,
+            "external": self.notification_external,
+            "test_requests": list(self.notification_tests),
+        }
+
+    def enqueue_notification_test(self, request_id: str, *, actor: str) -> dict:
+        self.calls.append(("enqueue_notification_test", request_id, actor))
+        request = {
+            "id": request_id,
+            "status": "queued",
+            "requested_by": actor,
+        }
+        self.notification_tests.insert(0, request)
+        return request
 
     def create_instance(self, payload: dict, idempotency_key: str) -> dict:
         self.calls.append(("create", payload, idempotency_key))

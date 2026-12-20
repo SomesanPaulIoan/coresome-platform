@@ -13,6 +13,13 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Any, Iterable
 
+from coresome.alerting import (
+    CATEGORY_DEFINITIONS,
+    DEFAULT_RECIPIENT,
+    default_settings,
+    public_settings,
+    validate_settings,
+)
 from coresome.common import utc_iso
 from coresome.database import Database
 
@@ -887,7 +894,15 @@ class CommercialService:
             )
         return row
 
-    def admin_mfa_begin(self, email: str) -> dict[str, Any]:
+    def admin_mfa_begin(
+        self,
+        email: str,
+        *,
+        actor_user_id: str | None = None,
+        actor_role: str = "operator",
+        ip_hash: str = "",
+        user_agent: str = "",
+    ) -> dict[str, Any]:
         now = self._now()
         secret = generate_totp_secret()
         ttl = max(
@@ -916,9 +931,12 @@ class CommercialService:
                 self._audit(
                     connection,
                     "admin.mfa_setup_started",
-                    actor_role="operator",
+                    actor_user_id=actor_user_id,
+                    actor_role=actor_role,
                     target_type="account",
                     target_id=user["id"],
+                    ip_hash=ip_hash,
+                    user_agent=user_agent,
                     detail={"replacing_enabled": bool(user["mfa_enrolled_at"])},
                     now=now,
                 )
@@ -932,7 +950,16 @@ class CommercialService:
             "mfa_currently_enabled": bool(user["mfa_enrolled_at"]),
         }
 
-    def admin_mfa_confirm(self, email: str, code: object) -> dict[str, Any]:
+    def admin_mfa_confirm(
+        self,
+        email: str,
+        code: object,
+        *,
+        actor_user_id: str | None = None,
+        actor_role: str = "operator",
+        ip_hash: str = "",
+        user_agent: str = "",
+    ) -> dict[str, Any]:
         now = self._now()
         ttl = max(
             120,
@@ -965,10 +992,13 @@ class CommercialService:
                     self._audit(
                         connection,
                         "admin.mfa_setup_confirmed",
-                        actor_role="operator",
+                        actor_user_id=actor_user_id,
+                        actor_role=actor_role,
                         target_type="account",
                         target_id=user["id"],
                         outcome="failed",
+                        ip_hash=ip_hash,
+                        user_agent=user_agent,
                         detail={"reason": "invalid_code"},
                         now=now,
                     )
@@ -1010,9 +1040,12 @@ class CommercialService:
                     self._audit(
                         connection,
                         "admin.mfa_enabled",
-                        actor_role="operator",
+                        actor_user_id=actor_user_id,
+                        actor_role=actor_role,
                         target_type="account",
                         target_id=user["id"],
+                        ip_hash=ip_hash,
+                        user_agent=user_agent,
                         detail={
                             "recovery_codes": recovery_count,
                             "sessions_revoked": revoked,
@@ -1089,6 +1122,448 @@ class CommercialService:
             "email": user["email"],
             "enabled": False,
             "sessions_revoked": revoked,
+        }
+
+    def admin_mfa_status(self, auth: dict[str, Any]) -> dict[str, Any]:
+        actor = self._require_user(auth, admin=True)
+        connection = self._connection()
+        try:
+            row = connection.execute(
+                """
+                SELECT email, mfa_enrolled_at, mfa_pending_created_at
+                FROM users WHERE id = ?
+                """,
+                (actor["id"],),
+            ).fetchone()
+            remaining = connection.execute(
+                """
+                SELECT count(*) FROM mfa_recovery_codes
+                WHERE user_id = ? AND used_at IS NULL
+                """,
+                (actor["id"],),
+            ).fetchone()[0]
+        finally:
+            connection.close()
+        if row is None:
+            raise ServiceError(404, "ADMIN_NOT_FOUND", "Administrator account not found")
+        return {
+            "email": row["email"],
+            "enabled": bool(row["mfa_enrolled_at"]),
+            "enrolled_at": self._iso(row["mfa_enrolled_at"]),
+            "enrollment_pending": row["mfa_pending_created_at"] is not None,
+            "recovery_codes_remaining": int(remaining or 0),
+        }
+
+    def admin_mfa_begin_for_session(
+        self,
+        auth: dict[str, Any],
+        *,
+        ip_hash: str = "",
+        user_agent: str = "",
+    ) -> dict[str, Any]:
+        actor = self._require_user(auth, admin=True)
+        return self.admin_mfa_begin(
+            actor["email"],
+            actor_user_id=actor["id"],
+            actor_role=actor["role"],
+            ip_hash=ip_hash,
+            user_agent=user_agent,
+        )
+
+    def admin_mfa_confirm_for_session(
+        self,
+        auth: dict[str, Any],
+        code: object,
+        *,
+        ip_hash: str = "",
+        user_agent: str = "",
+    ) -> dict[str, Any]:
+        actor = self._require_user(auth, admin=True)
+        return self.admin_mfa_confirm(
+            actor["email"],
+            code,
+            actor_user_id=actor["id"],
+            actor_role=actor["role"],
+            ip_hash=ip_hash,
+            user_agent=user_agent,
+        )
+
+    def _ensure_notification_settings(
+        self,
+        connection: sqlite3.Connection,
+        *,
+        actor_id: str,
+        now: float,
+    ) -> sqlite3.Row:
+        row = connection.execute(
+            "SELECT * FROM notification_settings WHERE id = 1"
+        ).fetchone()
+        if row is None:
+            defaults = public_settings(validate_settings(default_settings()))
+            connection.execute(
+                """
+                INSERT OR IGNORE INTO notification_settings(
+                    id, settings_json, version, synced_version,
+                    last_sync_error, updated_at, updated_by
+                ) VALUES (1, ?, 1, 0, NULL, ?, ?)
+                """,
+                (json.dumps(defaults, sort_keys=True), now, actor_id),
+            )
+            row = connection.execute(
+                "SELECT * FROM notification_settings WHERE id = 1"
+            ).fetchone()
+        assert row is not None
+        return row
+
+    @staticmethod
+    def _notification_settings_from_row(
+        row: sqlite3.Row | dict[str, Any],
+    ) -> dict[str, Any]:
+        try:
+            settings = validate_settings(
+                public_settings(json.loads(str(row["settings_json"])))
+            )
+        except (TypeError, ValueError, json.JSONDecodeError) as error:
+            raise ServiceError(
+                500,
+                "NOTIFICATION_SETTINGS_INVALID",
+                "Stored notification settings are invalid",
+            ) from error
+        return public_settings(settings)
+
+    @staticmethod
+    def _mark_notification_sync(
+        connection: sqlite3.Connection,
+        *,
+        version: int,
+        success: bool,
+        error: str | None = None,
+    ) -> None:
+        if success:
+            connection.execute(
+                """
+                UPDATE notification_settings
+                SET synced_version = ?, last_sync_error = NULL
+                WHERE id = 1
+                """,
+                (version,),
+            )
+        else:
+            connection.execute(
+                """
+                UPDATE notification_settings
+                SET last_sync_error = ?
+                WHERE id = 1
+                """,
+                (error or "control_plane_unavailable",),
+            )
+
+    def _try_sync_notification_settings(
+        self, row: sqlite3.Row, settings: dict[str, Any]
+    ) -> str | None:
+        version = int(row["version"])
+        if int(row["synced_version"]) >= version:
+            return None
+        error_name: str | None = None
+        try:
+            self.infra.update_notification_settings(settings)
+        except InfraError as error:
+            error_name = f"control_plane_http_{error.status}"
+        connection = self._connection()
+        try:
+            with self.database.transaction(connection):
+                self._mark_notification_sync(
+                    connection,
+                    version=version,
+                    success=error_name is None,
+                    error=error_name,
+                )
+        finally:
+            connection.close()
+        return error_name
+
+    def _notification_admin_payload(
+        self,
+        row: sqlite3.Row,
+        *,
+        control_status: dict[str, Any] | None,
+        control_error: str | None,
+    ) -> dict[str, Any]:
+        settings = self._notification_settings_from_row(row)
+        external = (
+            control_status.get("external")
+            if isinstance(control_status, dict)
+            else None
+        )
+        external = external if isinstance(external, dict) else None
+        notification = (
+            external.get("notification")
+            if isinstance(external, dict)
+            and isinstance(external.get("notification"), dict)
+            else None
+        )
+        if notification is None:
+            delivery = {
+                "operational": False,
+                "status": "awaiting_external_monitor",
+                "configured": None,
+                "credentials_pending": None,
+                "ready": False,
+                "note": (
+                    "No independent Rig 2 notification report has been received yet."
+                ),
+            }
+        elif not bool(notification.get("configured")):
+            delivery = {
+                "operational": False,
+                "status": "pending_credentials",
+                "configured": False,
+                "credentials_pending": True,
+                "ready": False,
+                "recipient": settings["recipient"],
+                "note": (
+                    "Official Coresome.ai sender credentials are pending Phase 5 configuration."
+                ),
+            }
+        else:
+            delivery = {
+                "operational": bool(notification.get("ready")),
+                "status": (
+                    "delivery_verified"
+                    if notification.get("ready")
+                    else "configured_not_yet_verified"
+                ),
+                "configured": True,
+                "credentials_pending": False,
+                "ready": bool(notification.get("ready")),
+                "smtp_security": notification.get("smtp_security"),
+                "sender_address": notification.get("sender_address"),
+                "recipient": notification.get("recipient") or settings["recipient"],
+                "last_attempt_at": notification.get("last_attempt_at"),
+                "last_success_at": notification.get("last_success_at"),
+                "last_error": notification.get("last_error"),
+                "pending_queue": notification.get("pending_queue"),
+                "failed_24h": notification.get("failed_24h"),
+            }
+        tests = (
+            control_status.get("test_requests") or []
+            if isinstance(control_status, dict)
+            else []
+        )
+        synced = int(row["synced_version"]) >= int(row["version"])
+        return {
+            "settings": settings,
+            "recipient": DEFAULT_RECIPIENT,
+            "recipient_fixed": True,
+            "category_definitions": {
+                key: {
+                    "group": value["group"],
+                    "label": value["label"],
+                    "default_severity": value["severity"],
+                    "default_min_duration_s": value["min_duration_s"],
+                    "action": value["action"],
+                }
+                for key, value in CATEGORY_DEFINITIONS.items()
+            },
+            "delivery": delivery,
+            "control": {
+                "available": control_status is not None,
+                "error": control_error,
+                "synced": synced,
+                "sync_error": row["last_sync_error"],
+                "settings_version": int(row["version"]),
+                "synced_version": int(row["synced_version"]),
+            },
+            "monitor": (
+                {
+                    key: external.get(key)
+                    for key in (
+                        "host_id",
+                        "generated_at",
+                        "checks",
+                        "failures",
+                        "fleet_observations",
+                    )
+                }
+                if external is not None
+                else None
+            ),
+            "alert_state": (
+                external.get("alert_state") if external is not None else None
+            ),
+            "test_requests": tests,
+            "updated_at": self._iso(row["updated_at"]),
+            "updated_by": row["updated_by"],
+        }
+
+    def _notification_control_status(
+        self,
+    ) -> tuple[dict[str, Any] | None, str | None]:
+        try:
+            return self.infra.notification_status(), None
+        except InfraError as error:
+            return None, f"control_plane_http_{error.status}"
+
+    def admin_notification_settings(
+        self, auth: dict[str, Any]
+    ) -> dict[str, Any]:
+        actor = self._require_user(auth, admin=True)
+        now = self._now()
+        connection = self._connection()
+        try:
+            with self.database.transaction(connection):
+                row = self._ensure_notification_settings(
+                    connection, actor_id=actor["id"], now=now
+                )
+        finally:
+            connection.close()
+        settings = self._notification_settings_from_row(row)
+        sync_error = self._try_sync_notification_settings(row, settings)
+        control_status, control_error = self._notification_control_status()
+        # Reload the row so the response reflects a successful lazy mirror sync.
+        connection = self._connection()
+        try:
+            row = connection.execute(
+                "SELECT * FROM notification_settings WHERE id = 1"
+            ).fetchone()
+        finally:
+            connection.close()
+        assert row is not None
+        result = self._notification_admin_payload(
+            row,
+            control_status=control_status,
+            control_error=control_error or sync_error,
+        )
+        return result
+
+    def admin_update_notification_settings(
+        self,
+        auth: dict[str, Any],
+        payload: dict[str, Any],
+        *,
+        ip_hash: str = "",
+        user_agent: str = "",
+    ) -> dict[str, Any]:
+        actor = self._require_user(auth, admin=True)
+        candidate = payload.get("settings", payload)
+        now = self._now()
+        connection = self._connection()
+        try:
+            with self.database.transaction(connection):
+                current = self._ensure_notification_settings(
+                    connection, actor_id=actor["id"], now=now
+                )
+                base = self._notification_settings_from_row(current)
+                try:
+                    settings = public_settings(
+                        validate_settings(candidate, base=base)
+                    )
+                except ValueError as error:
+                    raise ServiceError(
+                        400, "INVALID_NOTIFICATION_SETTINGS", str(error)
+                    ) from error
+                connection.execute(
+                    """
+                    UPDATE notification_settings
+                    SET settings_json = ?, version = version + 1,
+                        last_sync_error = NULL, updated_at = ?, updated_by = ?
+                    WHERE id = 1
+                    """,
+                    (
+                        json.dumps(settings, sort_keys=True),
+                        now,
+                        actor["id"],
+                    ),
+                )
+                self._audit(
+                    connection,
+                    "admin.notification_settings_updated",
+                    actor_user_id=actor["id"],
+                    actor_role=actor["role"],
+                    target_type="notification_settings",
+                    target_id="operational-email",
+                    ip_hash=ip_hash,
+                    user_agent=user_agent,
+                    detail={
+                        "enabled": settings["enabled"],
+                        "enabled_categories": sum(
+                            bool(item.get("enabled"))
+                            for item in settings["categories"].values()
+                        ),
+                        "minimum_severity": settings["minimum_severity"],
+                        "reminder_interval_s": settings["reminder_interval_s"],
+                        "maintenance_windows": len(
+                            settings["maintenance_windows"]
+                        ),
+                    },
+                    now=now,
+                )
+                row = connection.execute(
+                    "SELECT * FROM notification_settings WHERE id = 1"
+                ).fetchone()
+        finally:
+            connection.close()
+        assert row is not None
+        sync_error = self._try_sync_notification_settings(row, settings)
+        control_status, control_error = self._notification_control_status()
+        connection = self._connection()
+        try:
+            row = connection.execute(
+                "SELECT * FROM notification_settings WHERE id = 1"
+            ).fetchone()
+        finally:
+            connection.close()
+        assert row is not None
+        return self._notification_admin_payload(
+            row,
+            control_status=control_status,
+            control_error=control_error or sync_error,
+        )
+
+    def admin_request_notification_test(
+        self,
+        auth: dict[str, Any],
+        *,
+        ip_hash: str = "",
+        user_agent: str = "",
+    ) -> dict[str, Any]:
+        actor = self._require_user(auth, admin=True)
+        request_id = secrets.token_hex(16)
+        try:
+            queued = self.infra.enqueue_notification_test(
+                request_id, actor=actor["id"]
+            )
+        except InfraError as error:
+            raise ServiceError(
+                error.status if error.status in {503, 504} else 502,
+                "CONTROL_PLANE_UNAVAILABLE",
+                "The independent monitor queue is temporarily unavailable",
+            ) from error
+        now = self._now()
+        connection = self._connection()
+        try:
+            with self.database.transaction(connection):
+                self._audit(
+                    connection,
+                    "admin.notification_test_requested",
+                    actor_user_id=actor["id"],
+                    actor_role=actor["role"],
+                    target_type="notification_test",
+                    target_id=request_id,
+                    ip_hash=ip_hash,
+                    user_agent=user_agent,
+                    detail={"recipient": DEFAULT_RECIPIENT},
+                    now=now,
+                )
+        finally:
+            connection.close()
+        return {
+            "queued": True,
+            "test": queued,
+            "delivery_note": (
+                "The independent Rig 2 monitor will report pending credentials "
+                "until the official Phase 5 sender is configured."
+            ),
         }
 
     def _require_user(

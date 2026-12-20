@@ -8,6 +8,10 @@ release_id=${2:?release id required}
   echo "external monitor source is missing" >&2
   exit 1
 }
+[[ -s ${source_dir}/coresome/alerting.py ]] || {
+  echo "shared email alerting engine is missing" >&2
+  exit 1
+}
 
 install -d -m 0755 /opt/coresome-external /opt/coresome-external/releases
 release=/opt/coresome-external/releases/${release_id}
@@ -18,6 +22,11 @@ release=/opt/coresome-external/releases/${release_id}
 install -d -m 0755 "${release}"
 install -m 0755 "${source_dir}/scripts/phase2a2/external-monitor.py" \
   "${release}/external-monitor.py"
+install -d -m 0755 "${release}/coresome"
+install -m 0644 "${source_dir}/coresome/__init__.py" \
+  "${release}/coresome/__init__.py"
+install -m 0644 "${source_dir}/coresome/alerting.py" \
+  "${release}/coresome/alerting.py"
 replacement=/opt/coresome-external/.current-new
 ln -sfn "releases/${release_id}" "${replacement}"
 mv -Tf "${replacement}" /opt/coresome-external/current

@@ -44,6 +44,7 @@ import {
 import { useApi } from "./hooks";
 import { useRouter } from "./router";
 import { AdminSupportPanel } from "./SupportPages";
+import { AdminSecurityPanel } from "./AdminSecurityPanel";
 import type { AdminOverview, User } from "./types";
 
 type AdminTab =
@@ -54,6 +55,7 @@ type AdminTab =
   | "pricing"
   | "templates"
   | "events"
+  | "notifications"
   | "support";
 
 const ADMIN_TAB_IDS: AdminTab[] = [
@@ -64,6 +66,7 @@ const ADMIN_TAB_IDS: AdminTab[] = [
   "pricing",
   "templates",
   "events",
+  "notifications",
   "support",
 ];
 
@@ -86,12 +89,17 @@ export function AdminPage({ user }: { user: User }) {
       : null,
   );
   const [search, setSearch] = useState("");
-  const requestedTab = query.get("tab") as AdminTab | null;
+  const requestedTabRaw = query.get("tab");
+  const requestedTab = (
+    requestedTabRaw === "security" ? "notifications" : requestedTabRaw
+  ) as AdminTab | null;
   const tab: AdminTab =
     requestedTab && ADMIN_TAB_IDS.includes(requestedTab)
       ? requestedTab
       : "fleet";
   const supportView = tab === "support";
+  const notificationsView = tab === "notifications";
+  const overviewView = !supportView && !notificationsView;
   const [error, setError] = useState("");
   const [inviteOpen, setInviteOpen] = useState(false);
   const [inviteEmail, setInviteEmail] = useState("");
@@ -358,15 +366,23 @@ export function AdminPage({ user }: { user: User }) {
       <div className="container">
         <PageHeader
           eyebrow="Coresome administration"
-          title={supportView ? "Support queue" : "Operations"}
+          title={
+            supportView
+              ? "Support queue"
+              : notificationsView
+                ? "Security & alerts"
+                : "Operations"
+          }
           description={
             supportView
               ? "Review, reply to, assign and close customer support tickets."
-              : "Infrastructure actions require confirmation and are audited."
+              : notificationsView
+                ? "Manage administrator MFA, operational email policy and independent monitoring status."
+                : "Infrastructure actions require confirmation and are audited."
           }
           actions={
             <>
-              {!supportView && (
+              {overviewView && (
                 <Button variant="secondary" onClick={() => setInviteOpen(true)}>
                   <Plus size={16} /> Invite customer
                 </Button>
@@ -378,7 +394,7 @@ export function AdminPage({ user }: { user: User }) {
           }
         />
         {error && <Notice tone="danger" title="Administrative action failed">{error}</Notice>}
-        {!supportView && (
+        {overviewView && (
           <>
             <Notice tone="warning" title="Public launch remains blocked">
               {data.launch_state.blockers.length} launch gates remaining. Approved internal workloads only.
@@ -420,6 +436,7 @@ export function AdminPage({ user }: { user: User }) {
             { id: "pricing", label: "Pricing" },
             { id: "templates", label: "Templates" },
             { id: "events", label: "Events" },
+            { id: "notifications", label: "Security & alerts" },
             { id: "support", label: "Support", count: data.support.unread_tickets }
           ]}
           active={tab}
@@ -1056,6 +1073,9 @@ export function AdminPage({ user }: { user: User }) {
               </div>
             </Card>
           </>
+        )}
+        {tab === "notifications" && (
+          <AdminSecurityPanel adminEmail={user.email} />
         )}
         {tab === "support" && <AdminSupportPanel adminId={user.id} />}
       </div>

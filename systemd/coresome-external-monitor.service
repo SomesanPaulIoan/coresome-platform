@@ -18,6 +18,7 @@ ProtectKernelModules=true
 ProtectControlGroups=true
 RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
 ReadWritePaths=/var/lib/coresome-alerts
-ReadOnlyPaths=/var/backups/coresome/vps /etc/coresome-agent
+ReadOnlyPaths=/var/backups/coresome/vps /etc/coresome-agent /etc/coresome-alerting
+Environment=CORESOME_SMTP_CONFIG=/etc/coresome-alerting/smtp.json
 MemoryMax=128M
 CPUQuota=10%

@@ -131,6 +131,30 @@ class InfraClient:
             body=payload,
         )
 
+    def notification_settings(self) -> dict[str, Any]:
+        return self._request("GET", "/api/v1/notification-settings")
+
+    def notification_status(self) -> dict[str, Any]:
+        return self._request("GET", "/api/v1/notification-status")
+
+    def update_notification_settings(
+        self, settings: dict[str, Any]
+    ) -> dict[str, Any]:
+        return self._request(
+            "POST",
+            "/api/v1/notification-settings",
+            body={"settings": settings},
+        )
+
+    def enqueue_notification_test(
+        self, request_id: str, *, actor: str
+    ) -> dict[str, Any]:
+        return self._request(
+            "POST",
+            "/api/v1/notification-tests",
+            body={"id": request_id, "actor": actor},
+        )
+
     def instance(self, instance_id: str) -> dict[str, Any]:
         return self._request(
             "GET", "/api/v1/instances/" + urllib.parse.quote(instance_id, safe="")

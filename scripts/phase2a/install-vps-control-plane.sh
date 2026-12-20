@@ -215,6 +215,7 @@ config = {
     "storage_infrastructure_reserve_gb": 50,
     "resource_fairness": {"gpu_proportional": True, "max_share_fraction": 1.0},
     "quarantined_gpu_uuids": {},
+    "external_monitor_hosts": ["rig2"],
 }
 path = config_root / "config.json"
 path.write_text(json.dumps(config, indent=2, sort_keys=True) + "\n", encoding="utf-8")

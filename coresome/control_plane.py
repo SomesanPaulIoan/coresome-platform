@@ -15,6 +15,7 @@ from http.server import BaseHTTPRequestHandler
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
+from .alerting_store import AlertingStore, allowed_monitor_hosts
 from .common import load_json, utc_now
 from .core import CoreError, Orchestrator
 from .database import Database
@@ -90,6 +91,23 @@ class AgentHandler(BaseHandler):
                 self.send_json(
                     HTTPStatus.OK,
                     {"ok": True, "host_id": host_id, "time": utc_now()},
+                )
+            elif path == "/api/v1/agent/external-monitor/sync":
+                if host_id not in allowed_monitor_hosts(self.ctx["config"]):
+                    self.send_json(
+                        HTTPStatus.FORBIDDEN,
+                        {"error": "host is not enrolled as an external monitor"},
+                    )
+                    return
+                report = self.read_json(1_048_576)
+                store: AlertingStore = self.ctx["alerting"]
+                stored = store.record_sync(host_id, report)
+                self.send_json(
+                    HTTPStatus.OK,
+                    {
+                        **store.sync_context(self.ctx["core"].overview()),
+                        "report": stored,
+                    },
                 )
             elif path == "/api/v1/agent/commands/claim":
                 self._claim(host_id)
@@ -389,6 +407,15 @@ class AdminHandler(BaseHandler):
                 )
             elif path == "/api/v1/operations-status":
                 self._operations_status()
+            elif path == "/api/v1/notification-settings":
+                self.send_json(
+                    HTTPStatus.OK,
+                    {"settings": self.ctx["alerting"].get_settings()},
+                )
+            elif path == "/api/v1/notification-status":
+                self.send_json(
+                    HTTPStatus.OK, self.ctx["alerting"].status()
+                )
             elif path == "/api/v1/standard-package-policy":
                 self.send_json(
                     HTTPStatus.OK, core.standard_package_policy()
@@ -466,6 +493,34 @@ class AdminHandler(BaseHandler):
                         )
                     },
                 )
+                return
+            if path == "/api/v1/notification-settings":
+                if scope not in {"admin", "commercial"}:
+                    self.send_json(
+                        HTTPStatus.FORBIDDEN,
+                        {"error": "notification settings are forbidden"},
+                    )
+                    return
+                body = self.read_json()
+                result = self.ctx["alerting"].update_settings(
+                    body.get("settings", body),
+                    actor=f"{scope}:notifications",
+                )
+                self.send_json(HTTPStatus.OK, result)
+                return
+            if path == "/api/v1/notification-tests":
+                if scope not in {"admin", "commercial"}:
+                    self.send_json(
+                        HTTPStatus.FORBIDDEN,
+                        {"error": "notification tests are forbidden"},
+                    )
+                    return
+                body = self.read_json()
+                result = self.ctx["alerting"].enqueue_test(
+                    str(body.get("id") or ""),
+                    actor=f"{scope}:{body.get('actor') or 'operator'}",
+                )
+                self.send_json(HTTPStatus.ACCEPTED, result)
                 return
             operator_host_match = re.fullmatch(
                 r"/api/v1/hosts/([^/]+)/operator-state", path
@@ -654,6 +709,8 @@ class AdminHandler(BaseHandler):
             "/api/v1/instances",
             "/api/v1/gpu-events",
             "/api/v1/operations-status",
+            "/api/v1/notification-settings",
+            "/api/v1/notification-status",
             "/api/v1/standard-package-policy",
             "/api/v1/usage",
         }:
@@ -846,6 +903,7 @@ def run_control_plane(config_path: str) -> None:
         "config": config,
         "database": database,
         "core": core,
+        "alerting": AlertingStore(database),
         "pki": pki,
         "admin_token": admin_token,
         "commercial_token": commercial_token,

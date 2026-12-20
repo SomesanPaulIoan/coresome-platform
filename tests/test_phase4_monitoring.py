@@ -1,16 +1,22 @@
 from __future__ import annotations
 
+import base64
+import hashlib
 import importlib.util
 import json
+from pathlib import Path
+import socket
 import tempfile
 import unittest
-from pathlib import Path
 from unittest import mock
+
+from coresome import alerting
+from tests.test_alerting import MockSMTPServer
 
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "scripts" / "phase2a2" / "external-monitor.py"
-SPEC = importlib.util.spec_from_file_location("external_monitor_phase4", SCRIPT)
+SPEC = importlib.util.spec_from_file_location("external_monitor_phase41", SCRIPT)
 assert SPEC is not None and SPEC.loader is not None
 MONITOR = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(MONITOR)
@@ -22,150 +28,308 @@ VPS_MONITOR = importlib.util.module_from_spec(VPS_SPEC)
 VPS_SPEC.loader.exec_module(VPS_MONITOR)
 
 
-class Phase4MonitoringTests(unittest.TestCase):
-    def test_alert_config_supports_webhook_and_telegram(self) -> None:
-        with tempfile.TemporaryDirectory() as temp:
-            path = Path(temp) / "alerts.json"
-            path.write_text(
-                json.dumps(
-                    {
-                        "channels": [
-                            {
-                                "type": "webhook",
-                                "name": "owner-webhook",
-                                "url": "https://alerts.example.invalid/hook",
-                                "token_file": "/etc/coresome-alerting/token",
-                                "severities": ["critical"],
-                            },
-                            {
-                                "type": "telegram",
-                                "name": "owner-telegram",
-                                "chat_id": "12345",
-                                "bot_token_file": "/etc/coresome-alerting/telegram.token",
-                            },
-                        ]
-                    }
-                ),
-                encoding="utf-8",
-            )
-            channels = MONITOR.load_alert_channels(path)
-        self.assertEqual(
-            [channel["name"] for channel in channels],
-            ["owner-webhook", "owner-telegram"],
+def monitor_settings() -> dict:
+    value = alerting.default_settings()
+    value["reminder_interval_s"] = 300
+    for category in ("platform.control_plane", "platform.public_website"):
+        value["categories"][category]["min_duration_s"] = 0
+    return alerting.public_settings(alerting.validate_settings(value))
+
+
+class ExternalEmailMonitorTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.healthy_checks = {
+            "controller": lambda: {"ok": True, "latency_ms": 4.0},
+            "production_site": lambda: {
+                "ok": True,
+                "status": 200,
+                "certificate_days_remaining": 60.0,
+            },
+            "public_website": lambda: {
+                "ok": True,
+                "status": 200,
+                "html_rendered_marker": True,
+                "certificate_days_remaining": 50.0,
+            },
+            "commercial_api": lambda: {
+                "ok": True,
+                "status": 200,
+                "json_contract": True,
+            },
+            "public_ssh": lambda: {
+                "ok": True,
+                "port": 2222,
+                "host_key_matches": True,
+            },
+            "backup": lambda: {
+                "ok": True,
+                "age_s": 120.0,
+                "checksum": True,
+                "fresh": True,
+            },
+        }
+
+    def test_check_mapping_tls_warning_and_exact_ssh_fingerprint(self) -> None:
+        checks = {
+            "controller": {"ok": False, "error": "TimeoutError"},
+            "production_site": {
+                "ok": True,
+                "certificate_days_remaining": 9.5,
+            },
+            "public_website": {"ok": False, "status": 503},
+            "commercial_api": {"ok": False, "json_contract": False},
+            "public_ssh": {"ok": False, "host_key_matches": False},
+            "backup": {
+                "ok": False,
+                "checksum": False,
+                "fresh": True,
+                "age_s": 30.0,
+            },
+        }
+        observations = MONITOR.external_observations(
+            checks, monitor_settings(), now=1_797_760_000
         )
+        categories = [item["category"] for item in observations]
+        self.assertIn("platform.control_plane", categories)
+        self.assertIn("platform.public_website", categories)
+        self.assertIn("platform.commercial_api", categories)
+        self.assertIn("platform.public_ssh", categories)
+        self.assertIn("backup.integrity", categories)
+        self.assertIn("platform.tls_certificate", categories)
+        tls = next(
+            item
+            for item in observations
+            if item["category"] == "platform.tls_certificate"
+        )
+        self.assertEqual(tls["severity"], "warning")
+        self.assertEqual(tls["measured"]["certificate_days_remaining"], 9.5)
 
-    def test_alert_config_rejects_insecure_webhook(self) -> None:
+        key_blob = base64.b64encode(b"synthetic-ssh-public-key-blob").decode()
+        expected = "SHA256:" + base64.b64encode(
+            hashlib.sha256(b"synthetic-ssh-public-key-blob").digest()
+        ).rstrip(b"=").decode()
+        completed = mock.Mock(
+            returncode=0,
+            stdout=f"31.97.46.227 ssh-ed25519 {key_blob}\n",
+        )
+        with mock.patch.object(
+            MONITOR, "subprocess"
+        ) as process, mock.patch.object(
+            MONITOR, "EXPECTED_PUBLIC_SSH_FINGERPRINT", expected
+        ):
+            process.run.return_value = completed
+            result = MONITOR.check_public_ssh()
+        self.assertTrue(result["ok"])
+        self.assertEqual(result["fingerprint"], expected)
+
+    def test_public_https_checks_validate_rendered_html_and_api_contract(self) -> None:
+        with mock.patch.object(
+            MONITOR,
+            "_https_get",
+            return_value={
+                "status": 200,
+                "content_type": "text/html",
+                "body": b"<!doctype html><html><title>Coresome</title></html>",
+                "latency_ms": 25.0,
+                "certificate_days_remaining": 45.0,
+            },
+        ):
+            website = MONITOR.check_public_website()
+        self.assertTrue(website["ok"])
+        self.assertTrue(website["html_rendered_marker"])
+
+        api_ok = {
+            "status": 200,
+            "content_type": "application/json",
+            "body": json.dumps(
+                {
+                    "platform_state": "private-internal-testing",
+                    "fleet": {"gpus_installed": 20},
+                }
+            ).encode(),
+            "latency_ms": 20.0,
+            "certificate_days_remaining": 45.0,
+        }
+        with mock.patch.object(MONITOR, "_https_get", return_value=api_ok):
+            api = MONITOR.check_commercial_api()
+        self.assertTrue(api["ok"])
+        self.assertTrue(api["json_contract"])
+
+        api_ok["body"] = b"<html>wrong endpoint</html>"
+        with mock.patch.object(MONITOR, "_https_get", return_value=api_ok):
+            api = MONITOR.check_commercial_api()
+        self.assertFalse(api["ok"])
+
+    def test_backup_check_streams_checksum_and_detects_corruption(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
-            path = Path(temp) / "alerts.json"
-            path.write_text(
-                json.dumps(
-                    {
-                        "channels": [
-                            {
-                                "type": "webhook",
-                                "name": "unsafe",
-                                "url": "http://alerts.example.invalid/hook",
-                            }
-                        ]
-                    }
-                ),
-                encoding="utf-8",
+            root = Path(temp)
+            backup = root / "control-plane-20261220T120000Z.tar.gz.gpg"
+            backup.write_bytes(b"synthetic encrypted backup" * 1024)
+            digest = hashlib.sha256(backup.read_bytes()).hexdigest()
+            Path(f"{backup}.sha256").write_text(
+                f"{digest}  {backup.name}\n", encoding="utf-8"
             )
-            with self.assertRaises(ValueError):
-                MONITOR.load_alert_channels(path)
+            with mock.patch.object(MONITOR, "BACKUP_DIR", root):
+                result = MONITOR.check_backup()
+            self.assertTrue(result["ok"])
+            self.assertTrue(result["checksum"])
 
-    def test_alerts_deduplicate_remind_and_send_recovery(self) -> None:
-        channels = [
-            {
-                "type": "webhook",
-                "name": "owner",
-                "url": "https://alerts.example.invalid/hook",
-                "severities": ["critical"],
+            backup.write_bytes(b"corrupted")
+            with mock.patch.object(MONITOR, "BACKUP_DIR", root):
+                result = MONITOR.check_backup()
+            self.assertFalse(result["ok"])
+            self.assertFalse(result["checksum"])
+
+    def test_controller_outage_is_emailed_and_recovery_notification_is_sent(self) -> None:
+        controller_ok = {"value": False}
+        checks = dict(self.healthy_checks)
+        checks["controller"] = lambda: {
+            "ok": controller_ok["value"],
+            "latency_ms": 4.0,
+        }
+        synced: list[dict] = []
+
+        def fake_sync(report: dict) -> dict:
+            synced.append(report)
+            return {
+                "settings": monitor_settings(),
+                "fleet_observations": [],
+                "test_requests": [],
             }
+
+        with MockSMTPServer() as server, tempfile.TemporaryDirectory() as temp:
+            smtp = alerting.SMTPConfig(
+                host="127.0.0.1",
+                port=server.port,
+                from_address="alerts@coresome.ai",
+                security="none",
+                allow_insecure_loopback=True,
+            )
+            first = MONITOR.run_monitor(
+                checkers=checks,
+                control_sync=fake_sync,
+                smtp_override=smtp,
+                root=Path(temp),
+                now=1_797_760_000,
+            )
+            self.assertTrue(first["notification"]["configured"])
+            self.assertEqual(len(server.messages), 1)
+            self.assertIn("CRITICAL", str(server.messages[0]["raw"]))
+
+            second = MONITOR.run_monitor(
+                checkers=checks,
+                control_sync=fake_sync,
+                smtp_override=smtp,
+                root=Path(temp),
+                now=1_797_760_001,
+            )
+            self.assertEqual(len(server.messages), 1)
+            self.assertIn("control plane", str(server.messages[0]["raw"]).lower())
+            self.assertEqual(
+                second["control_sync"]["report"], "ok"
+            )
+
+            controller_ok["value"] = True
+            third = MONITOR.run_monitor(
+                checkers=checks,
+                control_sync=fake_sync,
+                smtp_override=smtp,
+                root=Path(temp),
+                now=1_797_760_002,
+            )
+            self.assertEqual(len(server.messages), 2)
+            self.assertIn("RESOLVED", str(server.messages[-1]["raw"]))
+            self.assertEqual(third["failures"], [])
+
+    def test_test_email_and_missing_credentials_status(self) -> None:
+        requests = [
+            {"id": "0123456789abcdef0123456789abcdef", "requested_by": "admin"}
         ]
-        delivered: list[tuple[str, str]] = []
 
-        def fake_delivery(event: dict, selected: list[dict]) -> list[dict]:
-            delivered.append((event["event"], event["summary"]))
-            return [
-                {"channel": channel["name"], "ok": True, "status": 204}
-                for channel in selected
-            ]
+        def fake_sync(_report: dict) -> dict:
+            pending = list(requests)
+            requests.clear()
+            return {
+                "settings": monitor_settings(),
+                "fleet_observations": [],
+                "test_requests": pending,
+            }
 
-        failing = {"controller": {"ok": False}, "production_site": {"ok": True}, "backup": {"ok": True}}
-        healthy = {"controller": {"ok": True}, "production_site": {"ok": True}, "backup": {"ok": True}}
-        with tempfile.TemporaryDirectory() as temp, mock.patch.object(
-            MONITOR, "ALERT_ROOT", Path(temp)
-        ), mock.patch.object(MONITOR, "deliver_event", side_effect=fake_delivery):
-            state, attempted = MONITOR.process_alerts(
-                failing, channels=channels, now=1_000_000
-            )
-            self.assertEqual(len(attempted), 1)
-            self.assertIn("controller", state["active"])
-
-            _, attempted = MONITOR.process_alerts(
-                failing, channels=channels, now=1_000_060
-            )
-            self.assertEqual(attempted, [])
-
-            _, attempted = MONITOR.process_alerts(
-                failing,
-                channels=channels,
-                now=1_000_000 + MONITOR.REMINDER_S + 1,
-            )
-            self.assertEqual(len(attempted), 1)
-            self.assertEqual(attempted[0]["event"], "firing")
-
-            state, attempted = MONITOR.process_alerts(
-                healthy,
-                channels=channels,
-                now=1_000_000 + MONITOR.REMINDER_S + 61,
-            )
-            self.assertEqual(len(attempted), 1)
-            self.assertEqual(attempted[0]["event"], "resolved")
-            self.assertEqual(state["active"], {})
-        self.assertEqual([item[0] for item in delivered], ["firing", "firing", "resolved"])
-
-    def test_failed_delivery_is_retried_without_state_secret_exposure(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
-            token_path = Path(temp) / "token"
-            token_path.write_text("super-secret-token\n", encoding="utf-8")
-            commands: list[tuple[str, dict]] = []
+            pending = MONITOR.run_monitor(
+                checkers=self.healthy_checks,
+                control_sync=fake_sync,
+                smtp_loader=lambda: None,
+                root=Path(temp),
+                now=1_797_760_000,
+            )
+        self.assertEqual(
+            pending["test_results"][0]["status"], "pending_credentials"
+        )
+        self.assertTrue(pending["notification"]["credentials_pending"])
+        self.assertFalse(pending["notification"]["ready"])
 
-            def fake_post(url: str, payload: dict, headers: dict) -> dict:
-                commands.append((url, headers))
-                return {"ok": True, "status": 204}
+        requests.append(
+            {"id": "fedcba9876543210fedcba9876543210", "requested_by": "admin"}
+        )
+        with MockSMTPServer() as server, tempfile.TemporaryDirectory() as temp:
+            smtp = alerting.SMTPConfig(
+                host="127.0.0.1",
+                port=server.port,
+                from_address="alerts@coresome.ai",
+                security="none",
+                allow_insecure_loopback=True,
+            )
+            delivered = MONITOR.run_monitor(
+                checkers=self.healthy_checks,
+                control_sync=fake_sync,
+                smtp_override=smtp,
+                root=Path(temp),
+                now=1_797_760_000,
+            )
+            self.assertEqual(delivered["test_results"][0]["status"], "delivered")
+            self.assertTrue(delivered["notification"]["ready"])
+            self.assertEqual(len(server.messages), 1)
+            self.assertIn("[Coresome] TEST", str(server.messages[0]["raw"]))
 
-            channel = {
-                "type": "webhook",
-                "name": "owner",
-                "url": "https://alerts.example.invalid/hook",
-                "token_file": str(token_path),
-                "severities": ["critical"],
+    def test_monitor_identity_and_sanitized_report_contains_no_secrets(self) -> None:
+        checks = dict(self.healthy_checks)
+        checks["controller"] = lambda: {
+            "ok": False,
+            "error": "TimeoutError",
+            "password": "never-print-this",
+        }
+        reports: list[dict] = []
+
+        def fake_sync(report: dict) -> dict:
+            reports.append(json.loads(json.dumps(report)))
+            return {
+                "settings": monitor_settings(),
+                "fleet_observations": [],
+                "test_requests": [],
             }
-            event = {
-                "created_at": "2026-12-20T00:00:00Z",
-                "event": "firing",
-                "fingerprint": "controller:1",
-                "severity": "critical",
-                "source": "test",
-                "summary": "controller failed",
-                "check": "controller",
-                "result": {"ok": False},
-            }
-            with mock.patch.object(MONITOR, "_post_json", side_effect=fake_post):
-                results = MONITOR.deliver_event(event, [channel])
-        self.assertEqual(results, [{"channel": "owner", "ok": True, "status": 204}])
-        self.assertEqual(commands[0][1]["Authorization"], "Bearer super-secret-token")
-        self.assertNotIn("super-secret-token", json.dumps(results))
+
+        with tempfile.TemporaryDirectory() as temp:
+            report = MONITOR.run_monitor(
+                checkers=checks,
+                control_sync=fake_sync,
+                smtp_loader=lambda: None,
+                root=Path(temp),
+                now=1_797_760_000,
+            )
+        serialized = json.dumps(report, sort_keys=True)
+        self.assertNotIn("never-print-this", serialized)
+        self.assertTrue(reports)
 
     def test_fleet_monitor_has_no_fixed_host_or_gpu_count(self) -> None:
         overview = {
-            "hosts": [
-                {"status": "ONLINE"} for _ in range(7)
-            ],
+            "hosts": [{"status": "ONLINE"} for _ in range(7)],
             "gpus": [
-                {"gpu_uuid": f"GPU-{index}", "state": "MINING", "health_status": "ok"}
+                {
+                    "gpu_uuid": f"GPU-{index}",
+                    "state": "MINING",
+                    "health_status": "ok",
+                }
                 for index in range(35)
             ],
             "events": [],
@@ -176,7 +340,6 @@ class Phase4MonitoringTests(unittest.TestCase):
         self.assertEqual(observation["hosts_total"], 7)
         self.assertEqual(observation["gpus_total"], 35)
         self.assertEqual(observation["platform"]["active_instances"], 3)
-
         overview["hosts"][0]["status"] = "OFFLINE"
         overview["gpus"][0]["health_status"] = "unhealthy"
         _, failures = VPS_MONITOR.observe_fleet(overview)

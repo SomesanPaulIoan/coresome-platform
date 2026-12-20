@@ -473,6 +473,20 @@ class Handler(BaseHTTPRequestHandler):
                     self.service.admin_overview(self._auth(True)),
                 )
                 return
+            if path == "/api/v1/admin/notifications":
+                self.send_json(
+                    HTTPStatus.OK,
+                    self.service.admin_notification_settings(
+                        self._auth(True)
+                    ),
+                )
+                return
+            if path == "/api/v1/admin/mfa":
+                self.send_json(
+                    HTTPStatus.OK,
+                    self.service.admin_mfa_status(self._auth(True)),
+                )
+                return
             if path == "/api/v1/admin/support/tickets":
                 try:
                     support_limit = int(query.get("limit", "50"))
@@ -917,6 +931,48 @@ class Handler(BaseHTTPRequestHandler):
         self, method: str, path: str, body: dict[str, Any]
     ) -> None:
         auth = self._auth(True)
+        if path == "/api/v1/admin/notifications" and method == "PUT":
+            self.send_json(
+                HTTPStatus.OK,
+                self.service.admin_update_notification_settings(
+                    auth,
+                    body,
+                    ip_hash=self._client_ip_hash(),
+                    user_agent=self._user_agent(),
+                ),
+            )
+            return
+        if path == "/api/v1/admin/notifications/test" and method == "POST":
+            self.send_json(
+                HTTPStatus.ACCEPTED,
+                self.service.admin_request_notification_test(
+                    auth,
+                    ip_hash=self._client_ip_hash(),
+                    user_agent=self._user_agent(),
+                ),
+            )
+            return
+        if path == "/api/v1/admin/mfa/begin" and method == "POST":
+            self.send_json(
+                HTTPStatus.OK,
+                self.service.admin_mfa_begin_for_session(
+                    auth,
+                    ip_hash=self._client_ip_hash(),
+                    user_agent=self._user_agent(),
+                ),
+            )
+            return
+        if path == "/api/v1/admin/mfa/confirm" and method == "POST":
+            self.send_json(
+                HTTPStatus.OK,
+                self.service.admin_mfa_confirm_for_session(
+                    auth,
+                    body.get("mfa_code") or body.get("code"),
+                    ip_hash=self._client_ip_hash(),
+                    user_agent=self._user_agent(),
+                ),
+            )
+            return
         if path == "/api/v1/admin/invites" and method == "POST":
             self.send_json(
                 HTTPStatus.CREATED,
