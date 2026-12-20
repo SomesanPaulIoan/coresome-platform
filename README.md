@@ -277,6 +277,8 @@ The complete evidence and deployment record are in
 
 The follow-up Rig 1 catalog consolidation is documented in
 [`docs/PHASE_3D_1_RTX4080_SERIES_REPORT.md`](docs/PHASE_3D_1_RTX4080_SERIES_REPORT.md).
+The same-tab administration and Support Queue routing fix is documented in
+[`docs/PHASE_3D_1_ADMIN_NAVIGATION_REPORT.md`](docs/PHASE_3D_1_ADMIN_NAVIGATION_REPORT.md).
 
 ## Documentation
 

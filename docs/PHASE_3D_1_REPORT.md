@@ -6,6 +6,11 @@ Date: 2026-12-20 UTC
 > was subsequently consolidated so Rig 1 appears once as **RTX 4080 Series**.
 > The implementation, live acceptance and deployment evidence are in
 > [`PHASE_3D_1_RTX4080_SERIES_REPORT.md`](PHASE_3D_1_RTX4080_SERIES_REPORT.md).
+>
+> Navigation follow-up: cross-origin Operations now opens in the current tab,
+> and `/admin` versus `/admin?tab=support` is URL-driven. This supersedes the
+> new-tab behavior described in the historical root-cause section below. See
+> [`PHASE_3D_1_ADMIN_NAVIGATION_REPORT.md`](PHASE_3D_1_ADMIN_NAVIGATION_REPORT.md).
 
 ## Outcome
 

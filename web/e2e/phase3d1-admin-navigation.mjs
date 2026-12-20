@@ -275,6 +275,8 @@ try {
   ]);
   assert.equal(context.pages().length, privatePageCount);
   await page.locator(".overview-page").waitFor({ timeout: 30_000 });
+  await page.getByRole("heading", { name: /Welcome back/ }).waitFor({ timeout: 30_000 });
+  await page.waitForTimeout(500);
   assert.equal(await page.locator("#app-sidebar nav[aria-label='Administration navigation']").count(), 0);
   assert.equal(await page.locator("html").getAttribute("data-theme"), "dark");
   await capture(page, "customer-workspace-dark-1440");

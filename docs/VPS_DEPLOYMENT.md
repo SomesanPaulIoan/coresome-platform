@@ -263,3 +263,20 @@ returned to mining with zero active instances, and the protected `zle-prod`
 container identities remained unchanged. See
 [`PHASE_3D_1_REPORT.md`](PHASE_3D_1_REPORT.md) and
 [`evidence/phase3d1-production-rollout.json`](evidence/phase3d1-production-rollout.json).
+
+## Administration navigation fix
+
+The same-tab administration routing and Support Queue fix was deployed from
+commit `def6c50` as `phase3d1-admin-nav-def6c50-commercial`. Consistent
+control and commercial snapshots were written under
+`/var/backups/coresome-phase3d1-admin-navigation/20261220T093328Z/` before
+deployment; both reported SQLite integrity `ok`.
+
+The commercial release now uses `/admin` for Operations and
+`/admin?tab=support` for the Support Queue. The public customer workspace
+navigates to the private Tailscale origin in the current tab, and the private
+login returns safely to the requested route. Public Caddy continues returning
+404 for `/admin*` and `/api/v1/admin*`. The control plane, gateway, public SSH
+ingress, agents, mining containers and protected `zle-prod` services were not
+redeployed. See
+[`PHASE_3D_1_ADMIN_NAVIGATION_REPORT.md`](PHASE_3D_1_ADMIN_NAVIGATION_REPORT.md).

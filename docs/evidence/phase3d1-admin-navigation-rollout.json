@@ -1,0 +1,86 @@
+{
+  "phase": "3d1-admin-navigation-regression",
+  "completed_at": "2026-12-20T09:38:00Z",
+  "commit": "def6c500c385306ef27644849b68d845b1942e70",
+  "release": "phase3d1-admin-nav-def6c50-commercial",
+  "previous_release": "phase3d2-6a54c43-commercial",
+  "artifact_sha256": "c8e608917091f4a289efb6a50bd87f569eb96d7be1d676f4bd3d149c0e23b18c",
+  "credentials_recorded": false,
+  "root_causes": {
+    "support_queue": "AdminPage copied the initial tab query into local component state only on mount. Sidebar navigation changed the URL query without remounting AdminPage, so Operations remained rendered.",
+    "same_tab_administration": "The cross-origin Operations sidebar item was marked external, which added target=_blank and caused the router Link to skip client handling and open a popup.",
+    "private_login_return": "The login flow only preserved a next destination for /deploy and otherwise returned to /dashboard."
+  },
+  "backups": {
+    "pre_deployment": {
+      "root": "/var/backups/coresome-phase3d1-admin-navigation/20261220T093328Z",
+      "control": {
+        "path": "/var/backups/coresome-phase3d1-admin-navigation/20261220T093328Z/control-before.db",
+        "integrity": "ok",
+        "sha256": "99fd124cae04ed10fb563417b5bf86b4c6bb7b0be679ac9644cdaad77410bb67"
+      },
+      "commercial": {
+        "path": "/var/backups/coresome-phase3d1-admin-navigation/20261220T093328Z/commercial-before.db",
+        "integrity": "ok",
+        "sha256": "95d41d7bfb6b9b96e5ad8ec00e0290496b773792b8ffd0a2af64ce5aaac9958d"
+      }
+    },
+    "installer_commercial": {
+      "path": "/var/backups/coresome-commercial/phase3d1-admin-nav-def6c50-commercial-before.db",
+      "integrity": "ok",
+      "sha256": "5543e78c0e6aa5b5b72c94613b7f1d236e5e0cb80f642b5f1a18f45b36c231d5"
+    }
+  },
+  "live_checks": {
+    "customer_to_operations_same_tab": true,
+    "private_login_returns_to_operations": true,
+    "operations_url": "/admin",
+    "support_queue_url": "/admin?tab=support",
+    "operations_content": true,
+    "support_queue_content": true,
+    "support_queue_ticket_count": 1,
+    "active_sidebar_matches_page": true,
+    "operations_to_support_queue": true,
+    "support_queue_to_operations": true,
+    "direct_navigation_and_refresh": true,
+    "browser_back_forward": true,
+    "administration_to_customer_workspace_same_tab": true,
+    "theme_preserved": true,
+    "external_window_icon_removed": true,
+    "unauthorized_customer_rejected": true,
+    "public_admin_404_preserved": true,
+    "browser_console_page_network_errors": 0,
+    "full_page_regression_count": 25,
+    "focused_navigation_check_count": 17
+  },
+  "final_state": {
+    "commercial_database_integrity": "ok",
+    "control_database_integrity": "ok",
+    "hosts_online": 4,
+    "commercial_qualified_gpus": 20,
+    "gpu_states": {
+      "MINING": 20
+    },
+    "active_allocations": 0,
+    "active_instances": 0,
+    "active_commercial_deployments": 0,
+    "support_tickets_preserved": 1
+  },
+  "unrelated_production_services": {
+    "zle_prod_container_ids": [
+      "27f3c9f251b1 zle-prod-app-1",
+      "66e392389e1f zle-prod-caddy-1",
+      "d9ae6154d8f2 zle-prod-postgres-1"
+    ],
+    "public_admin_http_status": 404,
+    "public_admin_api_http_status": 404,
+    "public_support_api_http_status": 404,
+    "zecelaexamene_ro_http_status": 200,
+    "docker_container_identities_unchanged_by_installer": true,
+    "rig_reboot_or_driver_change": false
+  },
+  "evidence": {
+    "focused_navigation": "docs/evidence/phase3d1-admin-navigation.json",
+    "full_browser_regression": "docs/evidence/phase3d1-admin-navigation-full-regression.json"
+  }
+}

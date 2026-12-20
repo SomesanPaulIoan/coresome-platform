@@ -1,0 +1,35 @@
+{
+  "phase": "3d1-admin-navigation-regression",
+  "started_at": 1797759324,
+  "completed_at": 1797759338,
+  "passed": true,
+  "credentials_recorded": false,
+  "browser_events": [],
+  "checks": {
+    "operations_link_same_tab": true,
+    "external_window_icon_removed": true,
+    "customer_to_operations_same_tab": true,
+    "private_login_returns_to_operations": true,
+    "operations_renders_infrastructure": true,
+    "operations_sidebar_active": true,
+    "operations_to_support_queue": true,
+    "support_queue_renders_real_ticket": true,
+    "support_sidebar_active": true,
+    "support_queue_to_operations": true,
+    "theme_preserved_between_admin_pages": true,
+    "browser_back_forward": true,
+    "direct_navigation_and_refresh": true,
+    "administration_to_customer_workspace_same_tab": true,
+    "theme_preserved_to_customer_workspace": true,
+    "unauthorized_customer_rejected": true,
+    "public_admin_404_preserved": true
+  },
+  "screenshots": [
+    "operations-light-1440.png",
+    "support-queue-light-1440.png",
+    "support-queue-dark-1440.png",
+    "operations-dark-1440.png",
+    "customer-workspace-dark-1440.png"
+  ],
+  "support_ticket_count": 1
+}
