@@ -1,0 +1,140 @@
+{
+  "credentials_recorded": false,
+  "dkim_pass": true,
+  "dmarc_pass": true,
+  "external_receiver_verification": {
+    "dkim_coresome_check": "pass",
+    "dmarc_dkim_aligned": true,
+    "dmarc_evaluation": "pass",
+    "dmarc_policy": "reject",
+    "dmarc_record": "v=DMARC1; p=reject; ruf=mailto:dmarc@purelymail.com",
+    "dmarc_spf_aligned": true,
+    "dmarc_verification_basis": "RFC 7489 aligned SPF pass and aligned DKIM pass are both present under a rejecting DMARC policy.",
+    "helo": "sendmail.purelymail.com",
+    "received_authentication_results": "verifier.port25.com; spf=pass  smtp.mailfrom=contact@coresome.eu; iprev=pass (matches sendmail.purelymail.com)  policy.iprev=34.202.193.197; dkim=pass (matches From: contact@coresome.eu)  header.d=coresome.eu; dkim=pass (signature verifies; identity doesn't match any headers)  header.d=purelymail.com",
+    "recipient": "check-auth@verifier.port25.com",
+    "sender": "contact@coresome.eu",
+    "service": "Port25 Solutions authentication verifier",
+    "source_ip": "34.202.193.197",
+    "spf_check": "pass"
+  },
+  "generated_at": "2026-12-20T19:15:58.678497Z",
+  "phase": "5.1-received-email-authentication",
+  "purelymail_self_delivery": {
+    "messages": [
+      {
+        "authentication_results": [
+          "purelymail.com; auth=pass"
+        ],
+        "dkim_cryptographic_verification": "pass",
+        "dkim_signatures": [
+          {
+            "algorithm": "rsa-sha256",
+            "domain": "coresome.eu",
+            "selector": "purelymail3"
+          },
+          {
+            "algorithm": "rsa-sha256",
+            "domain": "purelymail.com",
+            "selector": "purelymail3"
+          }
+        ],
+        "from": "alerts@coresome.eu",
+        "identity": "alerts",
+        "received_spf_header_present": false,
+        "subject": "phase51-header-validation-20261220T1914Z alerts"
+      },
+      {
+        "authentication_results": [
+          "purelymail.com; auth=pass"
+        ],
+        "dkim_cryptographic_verification": "pass",
+        "dkim_signatures": [
+          {
+            "algorithm": "rsa-sha256",
+            "domain": "coresome.eu",
+            "selector": "purelymail3"
+          },
+          {
+            "algorithm": "rsa-sha256",
+            "domain": "purelymail.com",
+            "selector": "purelymail3"
+          }
+        ],
+        "from": "billing@coresome.eu",
+        "identity": "billing",
+        "received_spf_header_present": false,
+        "subject": "phase51-header-validation-20261220T1914Z billing"
+      },
+      {
+        "authentication_results": [
+          "purelymail.com; auth=pass"
+        ],
+        "dkim_cryptographic_verification": "pass",
+        "dkim_signatures": [
+          {
+            "algorithm": "rsa-sha256",
+            "domain": "coresome.eu",
+            "selector": "purelymail3"
+          },
+          {
+            "algorithm": "rsa-sha256",
+            "domain": "purelymail.com",
+            "selector": "purelymail3"
+          }
+        ],
+        "from": "contact@coresome.eu",
+        "identity": "contact",
+        "received_spf_header_present": false,
+        "subject": "phase51-header-validation-20261220T1914Z contact"
+      },
+      {
+        "authentication_results": [
+          "purelymail.com; auth=pass"
+        ],
+        "dkim_cryptographic_verification": "pass",
+        "dkim_signatures": [
+          {
+            "algorithm": "rsa-sha256",
+            "domain": "coresome.eu",
+            "selector": "purelymail3"
+          },
+          {
+            "algorithm": "rsa-sha256",
+            "domain": "purelymail.com",
+            "selector": "purelymail3"
+          }
+        ],
+        "from": "noreply@coresome.eu",
+        "identity": "noreply",
+        "received_spf_header_present": false,
+        "subject": "phase51-header-validation-20261220T1914Z noreply"
+      },
+      {
+        "authentication_results": [
+          "purelymail.com; auth=pass"
+        ],
+        "dkim_cryptographic_verification": "pass",
+        "dkim_signatures": [
+          {
+            "algorithm": "rsa-sha256",
+            "domain": "coresome.eu",
+            "selector": "purelymail3"
+          },
+          {
+            "algorithm": "rsa-sha256",
+            "domain": "purelymail.com",
+            "selector": "purelymail3"
+          }
+        ],
+        "from": "support@coresome.eu",
+        "identity": "support",
+        "received_spf_header_present": false,
+        "subject": "phase51-header-validation-20261220T1914Z support"
+      }
+    ],
+    "note": "Purelymail internal delivery adds Authentication-Results: purelymail.com; auth=pass and DKIM signatures. It does not add a separate Received-SPF header.",
+    "recipient": "contact@coresome.eu"
+  },
+  "spf_pass": true
+}

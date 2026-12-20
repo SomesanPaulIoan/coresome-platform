@@ -157,17 +157,19 @@ hardware sanitization, or a complete public security certification.
 4. No HA claim is made; one VPS, one PostgreSQL instance and one scheduler
    authority remain. Independent replication and failover require a separate
    owner infrastructure decision.
-5. Email implementation/templates/retries are complete and mock-tested, but
-   real SMTP delivery is pending the owner's Phase 5 sender credentials; no
-   unapproved sender was used.
+5. Purelymail identities, protected credentials, templates, outbox, IMAP,
+   contact/support workflows and operational alert delivery are deployed and
+   live-verified. All five senders delivered controlled messages; received
+   SPF/DKIM passed and aligned DMARC passes under `p=reject`.
 6. No real payments or public onboarding are enabled.
 7. Internal tests/penetration attempts do not replace independent review.
 8. The production PostgreSQL import, live fleet regression, 70-GPU benchmark,
    encrypted backup/restore drill and rollback dry run completed. The database
    container is capped at 384 MiB RAM and 0.25 vCPU on the shared 1-vCPU VPS;
    Hostinger KVM 2 is the measured fallback upgrade if resource pressure grows.
-9. `coresome.eu` is purchased and the domain/email code and runbooks are
-   prepared, but DNS/certificates/credentials remain owner actions.
+9. `coresome.eu` is live with trusted HTTPS, isolated Jupyter routing, public
+   SSH and verified Purelymail DNS/authentication. Payment, fiscal, MFA and
+   HA activation remain owner-controlled gates.
 10. All 20 GPUs remain `qualified_unsanitized`; the scheduler gate and evidence
     contract fail closed rather than implying hardware sanitization.
 

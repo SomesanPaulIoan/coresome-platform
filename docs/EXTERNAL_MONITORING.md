@@ -120,7 +120,8 @@ Its `external-monitor.py` and `coresome/alerting.py` match repository commit
 `83c3024` byte-for-byte. The live `/opt/coresome-external/current` symlink was
 switched atomically after the Caddy cutover and TLS checks passed.
 
-After the domain cutover, the live monitor reported:
+Immediately after the domain cutover, before Phase 5.1 credentials were
+installed, the monitor reported:
 
 - `controller`, `production_site`, `public_website`, `commercial_api`,
   `public_ssh` and `backup`: all `ok=true`;
@@ -132,11 +133,16 @@ After the domain cutover, the live monitor reported:
 The same run checked `https://coresome.eu/` and `coresome.eu:2222`; all six
 checks returned `ok=true` with zero failures.
 
-The administration live test queued one clearly labelled test message. The
-monitor processed it and reported `pending_credentials`; no email was sent.
+Phase 5.1 then installed the root-only `alerts@coresome.eu` Purelymail
+credential on Rig 2 and activated the saved domain. The current report is
+`notification.configured=true`, `credentials_pending=false`, `ready=true`,
+`last_error=null`; an administration test request was delivered by the
+external monitor and recorded with a matching `last_success_at`.
 
-Evidence: `docs/evidence/phase4_1-external-monitor.json`,
-`docs/evidence/phase4_1-security-alerts-browser.json`.
+Evidence: `docs/evidence/phase5_1/email-integration.json`,
+`docs/evidence/phase5_1/email-status-live.json`,
+`docs/evidence/phase5_1/received-authentication.json`, and the historical
+`docs/evidence/phase4_1-external-monitor.json`.
 
 ## Controlled validation
 

@@ -15,12 +15,12 @@
     "hosts_total": 4,
     "internal_only_gpus": 0,
     "locations_total": 2,
-    "physical_storage_available_bytes": 6515923664896,
+    "physical_storage_available_bytes": 6515923972096,
     "reserved_or_rented_gpus": 0,
     "standard_package_capacity_shortfall": 3,
     "standard_package_rentable_gpus": 17
   },
-  "generated_at": "2026-12-20T18:58:06.858358Z",
+  "generated_at": "2026-12-20T19:29:04.592490Z",
   "mining_containers": {
     "rig1": 4,
     "rig2": 5,
@@ -55,9 +55,8 @@
       "total": 4
     }
   },
-  "source_commit": "08b18f2",
   "vps": {
-    "commercial_memory_bytes": 73588736,
+    "commercial_memory_bytes": 68292608,
     "containers": {
       "coresome-postgres": "331dcc667b24c86994b654c1e39a571306f6360db8f77546db4d1c09a26e002b 2026-12-20T13:50:42.485799885Z true",
       "zle-prod-app-1": "27f3c9f251b1a46f20fdbc1e1d2a0caa45d8ef2b1f2267dae400df2750d179da 2026-10-17T18:11:30.116088765Z true",
@@ -65,16 +64,16 @@
       "zle-prod-postgres-1": "d9ae6154d8f2c2e7024e316cf16dd475fa4d4e4224aa8862ddc41a4f5940bc95 2026-10-17T18:11:30.120705967Z true"
     },
     "latest_backup": {
-      "completed_at": "2026-12-20T18:35:44Z",
-      "file": "control-plane-20261220T183522Z.tar.gz.gpg",
+      "completed_at": "2026-12-20T19:21:39Z",
+      "file": "control-plane-20261220T192116Z.tar.gz.gpg",
       "integrity": "ok",
       "offsite_replicas": 2,
       "restore_drill": "ok",
       "second_replica_verified": true,
-      "sha256": "cf41f6a59ad683ae7a1000aa7f78159a2665034c03f11e19f45316ed22fd2684"
+      "sha256": "5399ebe386f5c176a66ea3fd9e256dfe76f6c0c22f31375b6e244fd31a40cab7"
     },
     "releases": {
-      "commercial": "/opt/coresome-commercial/releases/phase51-8ba586f-20261220",
+      "commercial": "/opt/coresome-commercial/releases/phase51-035b4b4-20261220",
       "control": "/opt/coresome/releases/phase5-a8fb657-20261220",
       "gateway": "/opt/coresome-gateway/releases/phase5-83c3024-20261220"
     },

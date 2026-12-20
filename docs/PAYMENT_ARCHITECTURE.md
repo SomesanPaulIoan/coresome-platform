@@ -11,7 +11,7 @@ The financial implementation is deployed behind separate server-side flags:
 | `payments.checkout_enabled` | `false` | Allows a Revolut hosted checkout |
 | `invoicing.enabled` | `false` | Enables the SmartBill submission worker |
 | `invoicing.fiscal_gate_approved` | `false` | Requires accountant/owner approval before issuance |
-| `email_delivery.enabled` | deployed `true` in Phase 5.1 | Sends Purelymail transactional mail; outbound delivery remains blocked by the provider until the owner saves the domain |
+| `email_delivery.enabled` | deployed `true` in Phase 5.1 | Sends Purelymail transactional mail; live delivery and received authentication are verified independently from payment gates |
 
 The Phase 5 production rollout keeps live commercial controls disabled. No
 real payment, real customer credit or real invoice is produced by deployment.

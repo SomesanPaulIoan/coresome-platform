@@ -1,0 +1,21 @@
+{
+  "phase": "5.1-production-email-health-browser",
+  "credentials_recorded": false,
+  "passed": true,
+  "checks": {
+    "five_identities_visible": true,
+    "active_badge": true,
+    "no_failed_messages": true,
+    "smtp_authentication_ready": true,
+    "imap_and_alert_ready": true,
+    "successful_delivery_events": true,
+    "mobile_no_overflow": true,
+    "zero_browser_errors": true
+  },
+  "screenshots": [
+    "production-email-health-light-1440.png",
+    "production-email-health-dark-1440.png",
+    "production-email-health-dark-390.png"
+  ],
+  "browser_events": []
+}

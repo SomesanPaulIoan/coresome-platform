@@ -164,10 +164,9 @@ product.
   credentials in protected files; all five SMTP logins and both IMAP logins
   are verified. MX, SPF, DKIM, DMARC and Autoconfig records are published and
   independently resolved.
-- [ ] Owner clicks **Recheck DNS records** and **Save** for `coresome.eu` in
-  Purelymail Account Admin, then a controlled message and received SPF/DKIM/
-  DMARC headers are verified. Purelymail currently rejects outbound mail with
-  its documented `503 5.3.2` domain-not-saved error.
+- [x] Purelymail domain signing is active. All five identities delivered
+  controlled messages; external SPF and DKIM checks passed and aligned DMARC
+  evaluation passes under `p=reject`.
 - [ ] A second external monitoring failure domain is added so loss of Rig 2
   is independently detected; Rig 2 remains a single external watcher.
 - [ ] A named on-call owner, escalation policy and coverage schedule are

@@ -5,16 +5,14 @@
 The Phase 4.1 email alerting engine is implemented and deployed on Rig 2. The
 Phase 5.1 integration installed the protected `alerts@coresome.eu` Purelymail
 credential on Rig 2, verified SMTP authentication and changed the monitor to
-`configured=true`, `credentials_pending=false`. The fixed owner recipient is
+`configured=true`, `credentials_pending=false`, `ready=true`. The fixed owner recipient is
 **paul.somesan02@gmail.com**.
 
-Outbound delivery is **blocked at the provider**: Purelymail rejects messages
-with `503 5.3.2 Cannot send mail from coresome.eu: check SPF or DKIM records`.
-Purelymail's official documentation requires the owner to click **Save** in
-the Purelymail Account Admin domain form after the DNS checks pass. The
-monitor therefore reports `ready=false` and `last_error=SMTPSenderRefused`.
-No live delivery is claimed until that provider step and a successful
-controlled send are confirmed.
+The owner completed the Purelymail domain Save step. A controlled test queued
+through the commercial administration page was delivered by the Rig 2
+monitor, and the control-plane report shows `ready=true`, no last error and a
+matched `last_success_at`. Alerts were tested without modifying any fleet or
+mining workload.
 
 ## Architecture
 
@@ -212,13 +210,10 @@ three public resolvers: MX `50 mailserver.purelymail.com.`, SPF
 CNAMEs under `dkimroot.purelymail.com`, `_dmarc` CNAME under
 `dmarcroot.purelymail.com`, and `autoconfig` CNAME.
 
-The provider currently rejects outbound sends with the domain-not-saved 503
-error described in Purelymail's official troubleshooting article. The owner
-must sign in at `https://purelymail.com/manage/login`, open Domains, select
-`coresome.eu`, click **Recheck DNS records**, and click **Save**. Rechecking
-without Save does not activate signing. After Save, use the private
-administration **Send test email** action and verify the received headers
-before marking delivery verified.
+The owner saved the verified domain in `https://purelymail.com/manage/domains`.
+Outbound delivery, SPF, DKIM and aligned DMARC evaluation are live-verified;
+the operational test request appears as `delivered` in the independent monitor
+history.
 
 ## Verification
 
@@ -238,19 +233,20 @@ Automated coverage is in:
 
 The final Phase 5.1 run passed 340 unique backend tests, including the
 PostgreSQL 17 runtime suite, plus the TypeScript/Vite builds and browser
-regressions. The Rig 2 monitor report currently shows `configured=true`,
-`credentials_pending=false`, `ready=false`, `last_error=SMTPSenderRefused` and
-`pending_queue=7`. Evidence is stored in
+regressions. The Rig 2 monitor report shows `configured=true`,
+`credentials_pending=false`, `ready=true`, no `last_error` and a successful
+test delivery. Evidence is stored in
 `docs/evidence/phase5_1/email-integration.json`,
+`docs/evidence/phase5_1/received-authentication.json`,
 `docs/evidence/phase5_1/email-dns.json`, and
 `docs/evidence/phase5_1/production-verification.json`.
 
 ## Remaining limitations
 
-- End-to-end outbound delivery, received SPF/DKIM/DMARC headers and provider
-  bounce behavior remain blocked until the owner clicks Save in Purelymail.
 - SMTP login is verified, but a successful login is not reported as successful
   delivery; provider rejections remain visible as `FAILED` with sanitized logs.
+- Provider bounce handling remains an external dependency and should be
+  monitored over time even though the controlled delivery path is verified.
 - Rig 2 is the independent watcher for VPS failure. Loss of Rig 2 itself is
   not independently alerted; a second monitor in a separate failure domain is
   recommended with the Phase 5/HA infrastructure.

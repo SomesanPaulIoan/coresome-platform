@@ -940,12 +940,12 @@ class TransactionalEmailService:
                 connection.execute(
                     """
                     UPDATE billing_notification_events
-                    SET status='FAILED', attempt_count=attempt_count+1,
-                        locked_until=NULL, next_attempt_at=?,
+                    SET status='CANCELLED', attempt_count=attempt_count+1,
+                        locked_until=NULL, next_attempt_at=NULL,
                         last_error='recipient_domain_suppressed', updated_at=?
                     WHERE id=? AND status='QUEUED'
                     """,
-                    (now + 3153600000, now, row["id"]),
+                    (now, row["id"]),
                 )
         finally:
             connection.close()

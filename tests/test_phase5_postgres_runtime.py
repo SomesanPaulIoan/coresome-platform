@@ -102,6 +102,7 @@ class Phase5PostgresRuntimeTests(unittest.TestCase):
             if service == "commercial":
                 expected.append("postgres:002_theme_preference_two_state")
                 expected.append("postgres:003_phase5_1_email_integration")
+                expected.append("postgres:004_billing_notification_cancelled_status")
             self.assertEqual(applied, expected)
             self.assertEqual(database.migrate(), [])
 
@@ -204,7 +205,9 @@ class Phase5PostgresRuntimeTests(unittest.TestCase):
 
     def test_phase51_email_schema_and_identity_columns_on_postgresql(self) -> None:
         database = self._db("commercial")
-        self.assertIn("postgres:003_phase5_1_email_integration", database.migrate())
+        applied = database.migrate()
+        self.assertIn("postgres:003_phase5_1_email_integration", applied)
+        self.assertIn("postgres:004_billing_notification_cancelled_status", applied)
         connection = database.connect()
         try:
             tables = {
@@ -248,10 +251,20 @@ class Phase5PostgresRuntimeTests(unittest.TestCase):
                               'refund-pg','{}','PENDING_EMAIL_CREDENTIALS',1)
                     """
                 )
+                connection.execute(
+                    "UPDATE billing_notification_events SET status='CANCELLED' "
+                    "WHERE id='billing-pg'"
+                )
             outbox = connection.execute(
                 "SELECT identity FROM transactional_email_outbox WHERE id = 'mail-pg'"
             ).fetchone()
             self.assertEqual(outbox["identity"], "noreply")
+            self.assertEqual(
+                connection.execute(
+                    "SELECT status FROM billing_notification_events WHERE id='billing-pg'"
+                ).fetchone()["status"],
+                "CANCELLED",
+            )
             self.assertEqual(
                 connection.execute(
                     "SELECT count(*) FROM email_identity_health"

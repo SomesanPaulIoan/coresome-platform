@@ -25,6 +25,14 @@ from .security import normalize_email, token_hash, ValidationError
 
 MAILBOX_IDENTITIES = ("support", "contact")
 PROVIDER_NOISE_DOMAINS = frozenset({"purelymail.com"})
+AUTOMATED_SENDER_LOCAL_PARTS = frozenset({
+    "auth-results",
+    "do-not-reply",
+    "mailer-daemon",
+    "no-reply",
+    "noreply",
+    "postmaster",
+})
 UNSET = object()
 SUPPORT_CATEGORIES = {
     "technical_issue",
@@ -1278,12 +1286,16 @@ class EmailInboxService:
                     from_name = _safe_text(from_name_raw, 120)
                     auto_submitted = str(message.get("Auto-Submitted") or "").split(";", 1)[0].strip().lower()
                     precedence = str(message.get("Precedence") or "").strip().lower()
+                    sender_local_part = from_email.split("@", 1)[0].split("+", 1)[0]
                     if (
                         from_email in set(IDENTITY_ADDRESSES.values())
                         or from_email.rsplit("@", 1)[-1] in PROVIDER_NOISE_DOMAINS
+                        or sender_local_part in AUTOMATED_SENDER_LOCAL_PARTS
                         or (auto_submitted and auto_submitted != "no")
                         or precedence in {"bulk", "list", "junk"}
                         or message.get("List-Id")
+                        or message.get("X-Autoreply")
+                        or message.get("X-Autoresponder")
                     ):
                         saved_uids.append(uid)
                         continue

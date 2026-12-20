@@ -210,20 +210,16 @@ contact mail through the dedicated identities. The private administration
 panel shows connection health, sanitized delivery logs and bounded retry
 controls.
 
-**Outbound delivery remains blocked by Purelymail.** All five SMTP logins pass,
-but Purelymail rejects every sender with:
-
-```text
-503 5.3.2 Cannot send mail from coresome.eu: check SPF or DKIM records
-```
-
-Purelymail's official troubleshooting article says `Check DNS records` only
-tests live DNS and that **Save** must be clicked in the Account Admin domain
-form to commit outbound signing. The owner must sign in at
-`https://purelymail.com/manage/login`, open Domains, select `coresome.eu`,
-click Recheck DNS records, and click **Save**. Until a controlled message is
-accepted and received-headers are checked, live email delivery and SPF/DKIM/
-DMARC receipt are not claimed as verified.
+The owner completed the final **Save** step in Purelymail Account Admin.
+Controlled messages from all five identities were accepted, and internal
+delivery to `contact@coresome.eu` produced `Authentication-Results:
+purelymail.com; auth=pass` plus valid `coresome.eu` and Purelymail DKIM
+signatures. An external Port25 report returned `SPF: pass` and `DKIM: pass`
+for `contact@coresome.eu`. The `_dmarc.coresome.eu` policy is
+`v=DMARC1; p=reject; ruf=mailto:dmarc@purelymail.com`; aligned SPF and DKIM
+therefore pass DMARC. Support/contact IMAP ingestion, duplicate prevention,
+threaded replies, public contact acknowledgement and operational alert test
+delivery were live-verified.
 
 ## Verified cutover checks
 
@@ -242,5 +238,7 @@ The following production checks passed:
 - `zecelaexamene.ro` and `zecelainfo.ro` remain healthy and all `zle-prod`
   container IDs are unchanged;
 - all 20 GPUs, PostgreSQL records, backups and mining processes remain intact.
+- Purelymail live delivery, received SPF/DKIM, aligned DMARC evaluation,
+  support/contact threading and Rig 2 operational-alert delivery passed.
 
 The public domain and `coresome.eu:2222` SSH target are **LIVE VERIFIED**.

@@ -1839,8 +1839,8 @@ class CommercialService:
             "queued": True,
             "test": queued,
             "delivery_note": (
-                "The independent Rig 2 monitor will report pending credentials "
-                "until the official Phase 5 sender is configured."
+                "The independent Rig 2 monitor will deliver the test message "
+                "and report the result on its next cycle."
             ),
         }
 

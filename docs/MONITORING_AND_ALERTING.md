@@ -79,9 +79,8 @@ from `coresome/alerting.py`. Email to `paul.somesan02@gmail.com` is the primary
 notification channel; Telegram is not a production dependency. Phase 5.1
 installed the dedicated `alerts@coresome.eu` Purelymail credential in
 root-only `/etc/coresome-alerting` files outside Git. SMTP authentication is
-verified, but Purelymail currently rejects outbound sends with its documented
-`503 5.3.2` domain-not-saved error; the monitor reports `configured=true` and
-`ready=false` until the owner clicks Save in the Purelymail domain console.
+verified and Purelymail domain signing is active. The monitor reports
+`configured=true`, `ready=true` and a successful controlled test delivery.
 Credentials never appear in logs, state, API output, reports or email bodies.
 
 Implemented behavior:
@@ -134,10 +133,9 @@ are in [`EMAIL_ALERTING.md`](EMAIL_ALERTING.md) and
 ## Known gaps
 
 - Email integration, templates, deduplication, retry, recovery and admin
-  settings are complete and deployed. Credentials are installed and SMTP/IMAP
-  authentication succeeds, but real owner delivery remains blocked by the
-  Purelymail domain-not-saved 503 error until the owner completes the portal
-  **Save** step and a controlled message is confirmed.
+  settings are complete and deployed. Credentials are installed, SMTP/IMAP
+  authentication succeeds, the Rig 2 alert test was delivered, and all five
+  identities passed live delivery and received authentication validation.
 - The lightweight collectors do not provide long-term time-series storage or
   graph dashboards. Add an external Prometheus/Alertmanager or equivalent
   service on monitoring infrastructure independent of the VPS before a large

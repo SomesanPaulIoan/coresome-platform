@@ -156,10 +156,9 @@ customer workspace files are included in these backups.
 
 The deployed monitor now checks the latest archive age and streaming SHA-256
 checksum every minute. Its current report has `backup.ok=true`. The Phase 5.1
-`alerts@coresome.eu` Purelymail credential is installed on Rig 2 and SMTP
-login is verified; outbound notification delivery will become operational
-after the owner saves the verified domain in Purelymail's Account Admin
-portal.
+`alerts@coresome.eu` Purelymail credential is installed on Rig 2, SMTP login
+is verified and operational notification delivery was live-verified through
+the external monitor.
 
 ## Retention and remaining gaps
 

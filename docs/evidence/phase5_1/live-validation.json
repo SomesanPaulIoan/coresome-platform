@@ -1,0 +1,194 @@
+{
+  "billing_outbox_recovery": {
+    "legitimate_failed_notifications_retried_via_admin_api": 4,
+    "legitimate_notifications_sent": 4,
+    "remaining_failed_billing_notifications": 0,
+    "suppressed_notifications_status": "CANCELLED",
+    "suppressed_test_domain_notifications": 16
+  },
+  "cleanup": {
+    "controlled_ticket_enquiries_removed": 4,
+    "email_threads_remaining": 0,
+    "header_validation_and_verifier_messages_removed": 6,
+    "inbound_test_messages_removed": 6,
+    "internal_test_domains_suppressed": true,
+    "pre_existing_support_tickets_remaining": 1,
+    "production_contact_enquiries_remaining": 0
+  },
+  "credentials_recorded": false,
+  "deployment": {
+    "commercial_release": "phase51-035b4b4-20261220",
+    "postgresql_migrations": [
+      "postgres:003_phase5_1_email_integration",
+      "postgres:004_billing_notification_cancelled_status"
+    ],
+    "provider": "purelymail",
+    "service_state": "active"
+  },
+  "generated_at": "2026-12-20T19:24:38.836190Z",
+  "inbound_contact": {
+    "admin_reply": {
+      "attempt_count": 1,
+      "in_reply_to_followup": true,
+      "message_id_present": true,
+      "references_header_present": true,
+      "status": "SENT",
+      "template": "contact_reply"
+    },
+    "automatic_inbound_reply_queued": false,
+    "duplicate_message_id_ignored": true,
+    "enquiry_id": "enq-4c659f16-f3b5-46cc-a737-5535daa251ca",
+    "followup_message_id": "<phase51-contact-followup-20261220T1924Z@coresome.eu>",
+    "identity": "contact",
+    "initial_message_id": "<phase51-contact-in-20261220T1924Z@coresome.eu>",
+    "messages_after_duplicate_check": 1,
+    "messages_after_followup": 2
+  },
+  "inbound_support": {
+    "admin_reply": {
+      "attempt_count": 1,
+      "in_reply_to_followup": true,
+      "message_id_present": true,
+      "references_header_present": true,
+      "status": "SENT",
+      "template": "support_reply"
+    },
+    "automatic_inbound_reply_queued": false,
+    "duplicate_message_id_ignored": true,
+    "followup_message_id": "<phase51-support-followup-20261220T1924Z@coresome.eu>",
+    "initial_message_id": "<phase51-support-in-20261220T1924Z@coresome.eu>",
+    "messages_after_duplicate_check": 1,
+    "messages_after_followup": 2,
+    "ticket_id": "sup-380b649a-2633-47a1-987e-d6c353c72bcc",
+    "ticket_source": "email"
+  },
+  "live_health": {
+    "alerts": {
+      "last_test_status": "ACCEPTED",
+      "remote_manager": "external_monitor",
+      "smtp_status": "READY"
+    },
+    "api_status": 200,
+    "billing": {
+      "last_test_status": "ACCEPTED",
+      "smtp_status": "AUTHENTICATED"
+    },
+    "configured": true,
+    "contact": {
+      "imap_status": "READY",
+      "last_test_status": "ACCEPTED",
+      "smtp_status": "AUTHENTICATED"
+    },
+    "failed_message_count": 0,
+    "noreply": {
+      "last_test_status": "ACCEPTED",
+      "smtp_status": "AUTHENTICATED"
+    },
+    "support": {
+      "imap_status": "READY",
+      "last_test_status": "ACCEPTED",
+      "smtp_status": "AUTHENTICATED"
+    }
+  },
+  "operational_alert_test": {
+    "identity": "alerts",
+    "last_success_at": "2026-12-20T19:12:36.986103Z",
+    "notification_ready": true,
+    "path": "private admin -> control-plane test queue -> Rig 2 external monitor -> Purelymail SMTP",
+    "request_id": "7533774d78c338bc6b882f69276569bf",
+    "smtp_result": "accepted",
+    "status": "delivered"
+  },
+  "outbound_smtp_tests": {
+    "all_accepted": true,
+    "recipient": "paul.somesan02@gmail.com",
+    "results": [
+      {
+        "identity": "billing",
+        "latency_ms": 1071.82,
+        "status": "ACCEPTED"
+      },
+      {
+        "identity": "noreply",
+        "latency_ms": 1103.9,
+        "status": "ACCEPTED"
+      },
+      {
+        "identity": "support",
+        "latency_ms": 1065.32,
+        "status": "ACCEPTED"
+      },
+      {
+        "identity": "contact",
+        "latency_ms": 1059.44,
+        "status": "ACCEPTED"
+      }
+    ]
+  },
+  "outbox_final": {
+    "billing": {
+      "CANCELLED": 16,
+      "SENT": 4
+    },
+    "transactional": {
+      "CANCELLED": 4,
+      "SENT": 3
+    }
+  },
+  "phase": "5.1-live-email-validation",
+  "provider_noise_handling": {
+    "automated_sender_local_parts_filtered": [
+      "auth-results",
+      "do-not-reply",
+      "mailer-daemon",
+      "no-reply",
+      "noreply",
+      "postmaster"
+    ],
+    "port25_authentication_report_filtered": true,
+    "purelymail_onboarding_filtered": true,
+    "x_autoreply_headers_filtered": true
+  },
+  "public_contact_form": {
+    "acknowledgement_status": "SENT",
+    "acknowledgement_template": "contact_acknowledgement",
+    "browser_errors": [],
+    "enquiry_id": "enq-b68760b9-e94a-4c64-9683-4c6864b8b762",
+    "identity": "contact",
+    "recipient_owner_approved": true,
+    "submitted_to": "https://coresome.eu/contact"
+  },
+  "received_authentication": {
+    "dkim_cryptographic_verification": "pass",
+    "dkim_signature_domains": [
+      "coresome.eu",
+      "purelymail.com"
+    ],
+    "dmarc_aligned_dkim": true,
+    "dmarc_aligned_spf": true,
+    "dmarc_evaluation": "pass",
+    "dmarc_record": "v=DMARC1; p=reject; ruf=mailto:dmarc@purelymail.com",
+    "evidence": "docs/evidence/phase5_1/received-authentication.json",
+    "external_port25_dkim_coresome": "pass",
+    "external_port25_spf": "pass",
+    "external_source_ip": "34.202.193.197",
+    "purelymail_authentication_results": "purelymail.com; auth=pass",
+    "purelymail_self_delivery_identities": [
+      "alerts",
+      "billing",
+      "contact",
+      "noreply",
+      "support"
+    ]
+  },
+  "safety": {
+    "checkout_enabled": false,
+    "invoice_records": 0,
+    "invoicing_enabled": false,
+    "payment_orders": 0,
+    "payments_enabled": false,
+    "real_credit_ledger_entries": 0,
+    "registration_mode": "invite",
+    "temporary_pg_container_removed": true
+  }
+}

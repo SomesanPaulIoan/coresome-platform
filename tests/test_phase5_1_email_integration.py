@@ -537,7 +537,7 @@ class Phase51EmailIntegrationTests(unittest.TestCase):
             row = connection.execute(
                 "SELECT status,last_error FROM billing_notification_events WHERE id='bn-test-domain'"
             ).fetchone()
-            self.assertEqual(row["status"], "FAILED")
+            self.assertEqual(row["status"], "CANCELLED")
             self.assertEqual(row["last_error"], "recipient_domain_suppressed")
         finally:
             connection.close()
@@ -715,7 +715,21 @@ class Phase51EmailIntegrationTests(unittest.TestCase):
                 subject="Welcome to Purelymail",
                 text="Provider onboarding message.",
                 message_id="<provider-welcome@example.test>",
-            )
+            ),
+            2: raw_message(
+                sender="Authentication Report <auth-results@verifier.port25.com>",
+                recipient="support@coresome.eu",
+                subject="Authentication Report",
+                text="Automated authentication report.",
+                message_id="<auth-report@example.test>",
+            ),
+            3: raw_message(
+                sender="Mail Delivery System <mailer-daemon@example.test>",
+                recipient="support@coresome.eu",
+                subject="Undelivered Mail Returned to Sender",
+                text="Automated bounce report.",
+                message_id="<bounce-report@example.test>",
+            ),
         }
         inbox = EmailInboxService(
             self.database,
@@ -881,7 +895,11 @@ class Phase51EmailIntegrationTests(unittest.TestCase):
 
         upgraded = Database(database_path, MIGRATIONS)
         self.assertEqual(
-            upgraded.migrate(), ["026_phase5_1_email_integration"]
+            upgraded.migrate(),
+            [
+                "026_phase5_1_email_integration",
+                "027_billing_notification_cancelled_status",
+            ],
         )
         connection = upgraded.connect()
         try:

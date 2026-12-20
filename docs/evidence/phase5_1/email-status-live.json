@@ -1,0 +1,77 @@
+{
+  "phase": "5.1-live-email-status-api",
+  "generated_at": "2026-12-20T19:24:34.755Z",
+  "credentials_recorded": false,
+  "enabled": true,
+  "configured": true,
+  "credentials_pending": false,
+  "identities": {
+    "alerts": {
+      "address": "alerts@coresome.eu",
+      "smtp_status": "READY",
+      "imap_status": "NOT_APPLICABLE",
+      "remote_manager": "external_monitor",
+      "last_test_status": "ACCEPTED",
+      "last_test_error": null
+    },
+    "billing": {
+      "address": "billing@coresome.eu",
+      "smtp_status": "AUTHENTICATED",
+      "imap_status": "NOT_APPLICABLE",
+      "remote_manager": null,
+      "last_test_status": "ACCEPTED",
+      "last_test_error": null
+    },
+    "contact": {
+      "address": "contact@coresome.eu",
+      "smtp_status": "AUTHENTICATED",
+      "imap_status": "READY",
+      "remote_manager": null,
+      "last_test_status": "ACCEPTED",
+      "last_test_error": null
+    },
+    "noreply": {
+      "address": "noreply@coresome.eu",
+      "smtp_status": "AUTHENTICATED",
+      "imap_status": "NOT_APPLICABLE",
+      "remote_manager": null,
+      "last_test_status": "ACCEPTED",
+      "last_test_error": null
+    },
+    "support": {
+      "address": "support@coresome.eu",
+      "smtp_status": "AUTHENTICATED",
+      "imap_status": "READY",
+      "remote_manager": null,
+      "last_test_status": "ACCEPTED",
+      "last_test_error": null
+    }
+  },
+  "outbox": {
+    "billing": {
+      "CANCELLED": 16,
+      "SENT": 4
+    },
+    "transactional": {
+      "CANCELLED": 4,
+      "SENT": 3
+    }
+  },
+  "failed_message_count": 0,
+  "last_success_at": 1797794346.193267,
+  "alerting_monitor": {
+    "available": true,
+    "error": null,
+    "identity": {
+      "configured": true,
+      "last_attempt_at": "2026-12-20T19:12:36.986103Z",
+      "last_error": null,
+      "last_success_at": "2026-12-20T19:12:36.986103Z",
+      "last_test_at": "2026-12-20T19:12:36.986103Z",
+      "last_test_error": null,
+      "last_test_status": "ACCEPTED",
+      "ready": true,
+      "smtp_status": "READY"
+    }
+  }
+}
