@@ -96,9 +96,7 @@ cat > /etc/coresome-control-plane/config.json <<'EOF'
     "gpu_proportional": true,
     "max_share_fraction": 1.0
   },
-  "quarantined_gpu_uuids": {
-    "GPU-4d894d9b-859c-f833-0513-6f42e8c491be": "historical Remapped Rows uncorrectable counter=2; excluded from commercial qualification pending assessment"
-  }
+  "quarantined_gpu_uuids": {}
 }
 EOF
 chmod 0600 /etc/coresome-control-plane/config.json

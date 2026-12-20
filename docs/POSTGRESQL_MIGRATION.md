@@ -82,25 +82,27 @@ affecting production.
 
 ## Rehearsal evidence
 
-The sanitized production-compatible run on 2026-12-20 loaded:
+The final sanitized production-compatible run on 2026-12-20 (after the Phase 4
+operations/MFA migrations and during a controlled live deployment) loaded:
 
 | Service | Tables | Rows | Least-privilege checks |
 |---|---:|---:|---|
 | Control | 21 | 19,152 | App role can connect; cannot create DB objects |
-| Commercial | 28 (initial snapshot before MFA migration) | 5,922 | App role can connect; cannot create DB objects |
-| Gateway | 7 | 3,701 | App role can connect; cannot create DB objects |
+| Commercial | 29 | 6,024 | App role can connect; cannot create DB objects |
+| Gateway | 7 | 3,767 | App role can connect; cannot create DB objects |
 
 The exact table-by-table SHA-256 digests matched between sanitized SQLite and
 PostgreSQL. Domain reconciliation included:
 
-- control: 4 hosts, 20 GPUs, zero active GPU claims, 543 released allocations
-  and 543 storage allocations;
-- commercial: 32 users, 13 templates, 4 pricing rows, 543 deployments across
-  `FAILED`/`TERMINATED`, exact 8-decimal credit balance `1622.87160503 USD`,
-  historical billing by kind (`TEST_TOPUP`, `ADJUSTMENT`, `USAGE`) and usage
-  cost `2.21209497 USD`;
-- gateway: 331 access grants, 327 browser sessions, 128 public SSH grants,
-  127 leases and 2,785 audit records.
+- control: 4 hosts, 20 GPUs, one active `PROVISIONING` GPU claim, 547 released
+  allocations and 548 storage allocations, proving active and historical state
+  were both preserved;
+- commercial: 32 users, 13 templates, 4 pricing rows, 248 deployments across
+  `READY`/`FAILED`/`TERMINATED`, exact 8-decimal credit balance `1622.83236382
+  USD`, historical billing by kind (`TEST_TOPUP`, `ADJUSTMENT`, `USAGE`) and
+  usage cost `2.25133618 USD`;
+- gateway: 339 access grants, 335 browser sessions, 128 public SSH grants,
+  127 leases and 2,835 audit records.
 
 These are simulated/recorded test accounting values; `USD` in Coresome Phase
 2B is simulated test credit, not real payment funds.

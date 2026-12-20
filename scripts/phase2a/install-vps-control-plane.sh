@@ -214,10 +214,7 @@ config = {
     "host_disk_reserve_gb": 50,
     "storage_infrastructure_reserve_gb": 50,
     "resource_fairness": {"gpu_proportional": True, "max_share_fraction": 1.0},
-    "quarantined_gpu_uuids": {
-        "GPU-4d894d9b-859c-f833-0513-6f42e8c491be":
-        "historical Remapped Rows uncorrectable counter=2; excluded from commercial qualification pending assessment"
-    },
+    "quarantined_gpu_uuids": {},
 }
 path = config_root / "config.json"
 path.write_text(json.dumps(config, indent=2, sort_keys=True) + "\n", encoding="utf-8")

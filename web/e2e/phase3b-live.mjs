@@ -237,7 +237,7 @@ async function quoteFor(offerId, templateId, gpuCount, storageGb) {
   return body;
 }
 
-async function deployViaApi(page, templateId, offer, storageGb) {
+async function deployViaApi(page, templateId, offer, storageGb, modelId = "") {
   const quote = await quoteFor(offer.id, templateId, 1, storageGb);
   const response = await sessionFetch(page, "/api/v1/instances", {
     method: "POST",
@@ -246,6 +246,7 @@ async function deployViaApi(page, templateId, offer, storageGb) {
       name: `phase3b-${templateId}-${Date.now()}`,
       offer_id: offer.id,
       template_id: templateId,
+      model_id: modelId || undefined,
       gpu_count: 1,
       storage_gb: storageGb,
       ssh_key_id: "",
@@ -318,7 +319,12 @@ async function downloadModel(app, modelName, timeoutMs = 1_800_000) {
     await button.click();
     await card.getByText(/Downloading|Verifying/).waitFor({ timeout: 30_000 }).catch(() => {});
   }
-  await card.getByText("Ready to use", { exact: true }).waitFor({ timeout: timeoutMs });
+  await card
+    .getByText(
+      /Ready to use|Provided by the verified host cache|Ready · no download required/,
+    )
+    .first()
+    .waitFor({ timeout: timeoutMs });
   const meta = await card.locator(".model-meta").innerText();
   return { meta, seconds: Math.round((Date.now() - started) / 100) / 10 };
 }
@@ -378,12 +384,13 @@ async function runComfyImage(app, workPrefix, record, appScreenshotPrefix = "") 
   record.model_state = downloaded.meta;
   record.model_download_s = downloaded.seconds;
   await app.locator("#comfy-workflow").selectOption("text_to_image");
+  await openComfyAdvanced(app);
   await app.locator("#comfy-prompt").fill("A cobalt blue geometric data center in soft daylight");
   await app.locator("#comfy-width").fill("256");
   await app.locator("#comfy-height").fill("256");
   await app.locator("#comfy-steps").fill("4");
   const started = Date.now();
-  await app.getByRole("button", { name: "Run workflow" }).click();
+  await app.getByRole("button", { name: "Generate", exact: true }).click();
   const firstSrc = await waitNewImage(app);
   record.generation_s = Math.round((Date.now() - started) / 100) / 10;
   await captureApplication(app, appScreenshotPrefix ? `${appScreenshotPrefix}-image` : "");
@@ -405,7 +412,7 @@ async function runComfyImage(app, workPrefix, record, appScreenshotPrefix = "") 
   await app.locator("#comfy-height").fill("512");
   await app.locator("#comfy-denoise").fill("0.45");
   await app.locator("#comfy-steps").fill("4");
-  await app.getByRole("button", { name: "Run workflow" }).click();
+  await app.getByRole("button", { name: "Generate", exact: true }).click();
   const transformedSrc = await waitNewImage(app, firstSrc, 512);
   const transformed = await saveDownload(app, path.join(workDir, `${workPrefix}-image-to-image.png`));
   assert.deepEqual(parsePngSize(transformed), { width: 512, height: 512 });
@@ -417,7 +424,7 @@ async function runComfyImage(app, workPrefix, record, appScreenshotPrefix = "") 
 
   await app.locator("#comfy-workflow").selectOption("upscale");
   await app.locator("#comfy-image").setInputFiles(generated);
-  await app.getByRole("button", { name: "Run workflow" }).click();
+  await app.getByRole("button", { name: "Generate", exact: true }).click();
   await waitNewImage(app, transformedSrc, 512);
   const upscaled = await saveDownload(app, path.join(workDir, `${workPrefix}-upscale.png`));
   assert.deepEqual(parsePngSize(upscaled), { width: 512, height: 512 });
@@ -434,13 +441,14 @@ async function runComfyVideo(app, workPrefix, record, appScreenshotPrefix = "") 
   record.model_state = downloaded.meta;
   record.model_download_s = downloaded.seconds;
   await app.locator("#comfy-workflow").selectOption("text_to_video");
+  await openComfyAdvanced(app);
   await app.locator("#comfy-prompt").fill("A paper boat moving across a calm blue lake");
   await app.locator("#comfy-width").fill("320");
   await app.locator("#comfy-height").fill("256");
   await app.locator("#comfy-steps").fill("4");
   await app.locator("#comfy-length").selectOption("9");
   const started = Date.now();
-  await app.getByRole("button", { name: "Run workflow" }).click();
+  await app.getByRole("button", { name: "Generate", exact: true }).click();
   await app.locator(".result-media video").waitFor({ timeout: 1_800_000 });
   record.generation_s = Math.round((Date.now() - started) / 100) / 10;
   await captureApplication(app, appScreenshotPrefix ? `${appScreenshotPrefix}-video` : "");
@@ -455,6 +463,13 @@ async function runComfyVideo(app, workPrefix, record, appScreenshotPrefix = "") 
     ...media,
   }];
   return { video: output };
+}
+
+async function openComfyAdvanced(app) {
+  const advanced = app.locator("details.advanced-settings");
+  if ((await advanced.getAttribute("open")) === null) {
+    await advanced.locator("summary").click();
+  }
 }
 
 async function runOllama(app, record, appScreenshotPrefix = "") {
@@ -855,7 +870,15 @@ try {
             `/api/v1/instances/${encodeURIComponent(deploymentId)}`,
           )).payload.pricing;
         } else {
-          const deployed = await deployViaApi(page, templateId, offer, storageGb);
+          const modelId =
+            scenario === "ollama" ? "ollama-qwen2.5-0.5b" : "";
+          const deployed = await deployViaApi(
+            page,
+            templateId,
+            offer,
+            storageGb,
+            modelId,
+          );
           deploymentId = deployed.deploymentId;
           record.deployment_mode = "api";
           record.quote = deployed.quote;

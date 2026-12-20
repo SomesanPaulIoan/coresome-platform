@@ -1,0 +1,308 @@
+{
+  "database_prefix": "coresome_phase4_final",
+  "generated_at": "2026-12-20T10:25:41.953183Z",
+  "services": {
+    "commercial": {
+      "application_role": "coresome_phase4_final_commercial_app",
+      "application_role_can_connect": true,
+      "application_role_can_create_database_objects": false,
+      "database": "coresome_phase4_final_commercial",
+      "owner_role": "coresome_phase4_final_commercial_owner",
+      "reconciliation": {
+        "credit_balance_usd": "1622.83236382",
+        "deployments_by_status": {
+          "FAILED": 12,
+          "READY": 1,
+          "TERMINATED": 235
+        },
+        "historical_charges_by_kind": {
+          "ADJUSTMENT": {
+            "amount_usd": "550.16000000",
+            "count": 24
+          },
+          "TEST_TOPUP": {
+            "amount_usd": "1075.00000000",
+            "count": 26
+          },
+          "USAGE": {
+            "amount_usd": "-2.32763618",
+            "count": 443
+          }
+        },
+        "pricing_rows": 4,
+        "templates": 13,
+        "usage_cost_usd": "2.25133618",
+        "users": 32
+      },
+      "tables": {
+        "account_tokens": {
+          "rows": 15,
+          "sha256": "64b86b1ca57e0f376b737f14e29c4a1245dfa0ed2b680df8a2be181a0f0a2e1e"
+        },
+        "audit_events": {
+          "rows": 2484,
+          "sha256": "9638677ab2b1b04888f88656d5e107c4be62b70122a67ce3167c4d7f95e1779b"
+        },
+        "auth_rate_limits": {
+          "rows": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "billing_entries": {
+          "rows": 493,
+          "sha256": "d23fbeed8714839c7ca321ab45ce4ae274cc67cfdad93493dac7d769a4419fac"
+        },
+        "credit_accounts": {
+          "rows": 32,
+          "sha256": "3e7fdf712ada4c710066015b4a8d77ae119954949957616dd4c2ba033af097b3"
+        },
+        "deployment_events": {
+          "rows": 866,
+          "sha256": "cb99066f14eeb9244009e4e5176e33ae1809576e9956287e57658bfbcb798714"
+        },
+        "deployments": {
+          "rows": 248,
+          "sha256": "3314fbda8ea165becdd2a493bab6cd41e3d0d7dfe499af1668f46a0464cfe94c"
+        },
+        "host_locations": {
+          "rows": 4,
+          "sha256": "0cc1c47be1827d3d1f9fd5f856930d768a0fc79910d971a3af34c7ff1c2a2c98"
+        },
+        "infrastructure_locations": {
+          "rows": 2,
+          "sha256": "e0ef4fdf2824d2268c303a9062ab64731737f68b981dc02799f4b1415342b7b0"
+        },
+        "invitations": {
+          "rows": 15,
+          "sha256": "50d7737e7406a5f03726de8e962a1f1bb658afc327fb662dba89f82271cd8631"
+        },
+        "mfa_recovery_codes": {
+          "rows": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "model_catalog": {
+          "rows": 26,
+          "sha256": "49fcbf672b0043745a9c1cbf839be75d3ef8bf1228b897e3c9c2818a412178d0"
+        },
+        "model_configurations": {
+          "rows": 31,
+          "sha256": "2d477d8b5124a14cd8b0ccd0536e42b01a32e96f97ff7e4b13255ae3fd9d62ae"
+        },
+        "offers": {
+          "rows": 6,
+          "sha256": "8e30b8cef0b20576fe5fe63b3fde64ae9121db3126bd244cd188ca966ea7d52c"
+        },
+        "pricing": {
+          "rows": 4,
+          "sha256": "748e3cfa9d7999b24e67191bc36167632d409f9b6803ae7f3ba1833199243109"
+        },
+        "pricing_events": {
+          "rows": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "restart_jobs": {
+          "rows": 44,
+          "sha256": "a2b48bf172c956a2cc9b498c6bf17719996d67502b031888bf9bdc89361d3851"
+        },
+        "schema_migrations": {
+          "rows": 21,
+          "sha256": "944c2d7f271ed35a10c43c056a9fa6c7c13cbfaac63393f434f996c699fc23cc"
+        },
+        "sessions": {
+          "rows": 598,
+          "sha256": "8aa226b0b5a90261b7292843f3d1df5312166dafc124f59a5f01c9f432c1b65d"
+        },
+        "ssh_keys": {
+          "rows": 243,
+          "sha256": "54777cd8f4b03a40fcc2a4ad0bda25a89918ccde7c2e64b7e7f3d86bb0f846f2"
+        },
+        "standard_package_policy": {
+          "rows": 1,
+          "sha256": "2d75e743bc5c5a93e78e53acf80938d05fca593a26fb24ed63d839340fa38644"
+        },
+        "support_messages": {
+          "rows": 4,
+          "sha256": "c5c19a69bd4483c004c551b5600353c550332f912b0162934667098af4d9b9b6"
+        },
+        "support_rate_limits": {
+          "rows": 2,
+          "sha256": "67ac606d09978e1c9cb03efa249c7c35c841012422969878b393d15eec607910"
+        },
+        "support_tickets": {
+          "rows": 1,
+          "sha256": "7ec0a3c0f93030cf50252d666849aeed84c925a813b4a690e9ee1fab98f02d28"
+        },
+        "template_qualifications": {
+          "rows": 55,
+          "sha256": "43aa6c85a372b4cb43a2bf679ee0872506da072328e1957aa6bcfe2830960301"
+        },
+        "templates": {
+          "rows": 13,
+          "sha256": "c549fa76bb7fc58c11f7344a6bb9fc4e9c368739f8c52b41fd7379429d1d6f6f"
+        },
+        "usage_snapshots": {
+          "rows": 444,
+          "sha256": "a45d5f85d9b194aa037e6e954d8a6f55364bc2dde520b11c946db12953d67774"
+        },
+        "users": {
+          "rows": 32,
+          "sha256": "668ef4c259712be9eba01d25b3c03770a54b22d2ba019ab7e23dc4362f1ce3ff"
+        },
+        "workspace_sessions": {
+          "rows": 340,
+          "sha256": "abd2e3e61ba6d41e69f644a46df42e10b8c8d5aeb1c473dbf694a24b5f4bd6ae"
+        }
+      }
+    },
+    "control": {
+      "application_role": "coresome_phase4_final_control_app",
+      "application_role_can_connect": true,
+      "application_role_can_create_database_objects": false,
+      "database": "coresome_phase4_final_control",
+      "owner_role": "coresome_phase4_final_control_owner",
+      "reconciliation": {
+        "active_gpu_claims": 1,
+        "allocations_by_status": {
+          "PROVISIONING": 1,
+          "RELEASED": 547
+        },
+        "gpus": 20,
+        "hosts": 4,
+        "storage_allocations": 548,
+        "storage_reserved_bytes": 18531710140416
+      },
+      "tables": {
+        "agent_local_claims": {
+          "rows": 1,
+          "sha256": "5875579343de98f5785944b9f0ad985df0613d1438669ede58fdaf698e8a1e10"
+        },
+        "agent_releases": {
+          "rows": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "allocation_ports": {
+          "rows": 1,
+          "sha256": "98000671da555f7e937cf1ff711db6336802fb0a13ccdee97be1013a6e058101"
+        },
+        "allocations": {
+          "rows": 548,
+          "sha256": "cba1a7d140b20115f041a1fc437f5abbe41a90f0755a976426f03ab8b470080a"
+        },
+        "commands": {
+          "rows": 2774,
+          "sha256": "91991320c09a45570abab5e3246ce90362b9c7237b47715eff81222e180d57d5"
+        },
+        "compute_releases": {
+          "rows": 44,
+          "sha256": "a376720fd6385c8e9de326c5d721e6e739e98e5509bbf29ad22d1ed1499f1d9d"
+        },
+        "enrollment_tokens": {
+          "rows": 4,
+          "sha256": "bfcdd478171ce62d07da270f2c85d58c8b7bcbbcd34ab5bdfb8a324ce7144fac"
+        },
+        "gpu_claims": {
+          "rows": 1,
+          "sha256": "923b03d2982532f71b3bc8476e829c34a3bd87488a534d676077d0c2f288e72d"
+        },
+        "gpu_state_events": {
+          "rows": 5210,
+          "sha256": "299772d6916490b34e6f21ab3e5efae4134032849d770d68a5433df3685bdbea"
+        },
+        "gpus": {
+          "rows": 20,
+          "sha256": "55e445b88f83fbb69b22113e3a6c8c2074a296089f3a4b7578db1516c6f4bdbf"
+        },
+        "hosts": {
+          "rows": 4,
+          "sha256": "1dba70aece4232bd4df533eab37b79e1d56ea0360de1a0bc8fc941ba1fe3f503"
+        },
+        "instance_gpus": {
+          "rows": 892,
+          "sha256": "9fdb7c1be273c402058eb2984ff8e17fc15f37184ddf94697fc13ad03dbe8ec7"
+        },
+        "instance_metrics": {
+          "rows": 3701,
+          "sha256": "eb0baca3b39f285eecd01cce20fcf6c71e5e928466364815b7d57b022d709dbe"
+        },
+        "instances": {
+          "rows": 548,
+          "sha256": "b0d80cb66c8f28a3f958f84e0b9f9eca73c8bc52bfc19ca12351f912f278b3c4"
+        },
+        "request_nonces": {
+          "rows": 492,
+          "sha256": "b03e691b42ed7bc7af9986efb49075ca6a3ffdae940dfb96208452ad7b75e333"
+        },
+        "schema_migrations": {
+          "rows": 17,
+          "sha256": "9470aa1271235a1a85a8607a7c68db10e4de3b9f16cd2e64f4653e62ff70db4a"
+        },
+        "standard_package_policy": {
+          "rows": 1,
+          "sha256": "5fa769061dd42280152155907e0276046a4c6cd9fa44913aabbf7cfbdd7aab78"
+        },
+        "storage_allocations": {
+          "rows": 548,
+          "sha256": "9a4f5b3217bf60d47a04af1d207b866e46d257df5f88d24ac60a79e42bc4dc92"
+        },
+        "system_events": {
+          "rows": 3313,
+          "sha256": "889bc9de7d6973427cd256c3ef2038577693ed9d63e237dc6cc84cbde8c85374"
+        },
+        "usage_intervals": {
+          "rows": 614,
+          "sha256": "33f2416c4e31fd8629c0e35592583219100d9d127347030e7d479913abf1a3f5"
+        },
+        "workspace_access_sessions": {
+          "rows": 531,
+          "sha256": "bc4af37d78857badd78faa124c450cf3209243e9fe003e5535833af74a4e6a2d"
+        }
+      }
+    },
+    "gateway": {
+      "application_role": "coresome_phase4_final_gateway_app",
+      "application_role_can_connect": true,
+      "application_role_can_create_database_objects": false,
+      "database": "coresome_phase4_final_gateway",
+      "owner_role": "coresome_phase4_final_gateway_owner",
+      "reconciliation": {
+        "access_grants": 339,
+        "browser_sessions": 335,
+        "gateway_audit": 2835,
+        "public_ssh_grants": 128,
+        "public_ssh_leases": 127,
+        "public_ssh_rate_limits": 0,
+        "schema_migrations": 3
+      },
+      "tables": {
+        "access_grants": {
+          "rows": 339,
+          "sha256": "64a9267149560f6ef7ab0b97a3199c106b85a29d36c04bf94cec17b29c036204"
+        },
+        "browser_sessions": {
+          "rows": 335,
+          "sha256": "cdcd8c82badf1d3a7a42a17b12820849781b3f9c1626f487491e8126745c4c4a"
+        },
+        "gateway_audit": {
+          "rows": 2835,
+          "sha256": "af4e3abfdad4063ff268eb742b9136866df1b8e7c71927d211507b7401b42945"
+        },
+        "public_ssh_grants": {
+          "rows": 128,
+          "sha256": "3cc8084186b9362e01ee045b19495712cb6da5523217fb9cfe04f1cc5514b4d1"
+        },
+        "public_ssh_leases": {
+          "rows": 127,
+          "sha256": "8f5ccda38e0228d6be2e18e34194c7949b837d5a2e0f7821b1722299cfc55d93"
+        },
+        "public_ssh_rate_limits": {
+          "rows": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "schema_migrations": {
+          "rows": 3,
+          "sha256": "ac6a0bc6707597bcc7918103024c67cbe78f766a3464ec3d41aac843de513b2c"
+        }
+      }
+    }
+  },
+  "transactional_load": true
+}
