@@ -1,0 +1,159 @@
+from __future__ import annotations
+
+import importlib.util
+import sqlite3
+import unittest
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def load_script(name: str, path: Path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    assert spec and spec.loader
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+SANITIZER = load_script(
+    "capture_sanitized_snapshots",
+    ROOT / "scripts" / "phase4" / "capture_sanitized_snapshots.py",
+)
+REHEARSAL = load_script(
+    "postgres_rehearsal",
+    ROOT / "scripts" / "phase4" / "postgres_rehearsal.py",
+)
+
+
+class Phase4PostgresMigrationTests(unittest.TestCase):
+    def test_sanitizer_removes_credentials_secrets_and_pii(self) -> None:
+        connection = sqlite3.connect(":memory:")
+        connection.executescript(
+            """
+            CREATE TABLE users (
+                id TEXT PRIMARY KEY,
+                email TEXT NOT NULL UNIQUE COLLATE NOCASE,
+                display_name TEXT NOT NULL,
+                password_hash TEXT NOT NULL,
+                mfa_secret TEXT
+            );
+            CREATE TABLE sessions (
+                token_hash TEXT PRIMARY KEY,
+                user_id TEXT NOT NULL REFERENCES users(id),
+                csrf_hash TEXT NOT NULL,
+                ip_hash TEXT,
+                user_agent TEXT
+            );
+            CREATE TABLE audit_events (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                detail_json TEXT NOT NULL
+            );
+            """
+        )
+        connection.execute(
+            "INSERT INTO users VALUES (?, ?, ?, ?, ?)",
+            (
+                "usr-1",
+                "owner@example.com",
+                "Real Owner",
+                "scrypt$secret-password-hash",
+                "BASE32TOTPSECRET",
+            ),
+        )
+        connection.execute(
+            "INSERT INTO sessions VALUES (?, ?, ?, ?, ?)",
+            (
+                "real-session-token",
+                "usr-1",
+                "real-csrf-hash",
+                "real-ip-hash",
+                "Browser/1.0",
+            ),
+        )
+        connection.execute(
+            "INSERT INTO audit_events(detail_json) VALUES (?)",
+            ('{"ip":"203.0.113.4","email":"owner@example.com"}',),
+        )
+        raw = connection.serialize()
+        connection.close()
+
+        sanitized, counts = SANITIZER.sanitize_database(raw)
+        restored = sqlite3.connect(":memory:")
+        restored.deserialize(sanitized)
+        try:
+            user = restored.execute("SELECT * FROM users").fetchone()
+            self.assertEqual(user[0], "usr-1")
+            self.assertNotEqual(user[1], "owner@example.com")
+            self.assertTrue(str(user[1]).endswith("@example.invalid"))
+            self.assertEqual(user[3], "sanitized-password-hash")
+            self.assertIsNone(user[4])
+            session = restored.execute("SELECT * FROM sessions").fetchone()
+            self.assertEqual(session[1], "usr-1")
+            self.assertNotEqual(session[0], "real-session-token")
+            self.assertNotEqual(session[2], "real-csrf-hash")
+            detail = restored.execute(
+                "SELECT detail_json FROM audit_events"
+            ).fetchone()[0]
+            self.assertEqual(detail, "{}")
+        finally:
+            restored.close()
+        self.assertEqual(counts, {"audit_events": 1, "sessions": 1, "users": 1})
+
+    def test_schema_translation_preserves_money_identity_indexes_and_fks(self) -> None:
+        connection = sqlite3.connect(":memory:")
+        connection.executescript(
+            """
+            CREATE TABLE users (
+                id TEXT PRIMARY KEY,
+                email TEXT NOT NULL UNIQUE COLLATE NOCASE
+            );
+            CREATE TABLE credit_accounts (
+                user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+                balance_usd REAL NOT NULL DEFAULT 0
+            );
+            CREATE TABLE billing_entries (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_id TEXT NOT NULL REFERENCES users(id),
+                amount_usd REAL NOT NULL,
+                reference_id TEXT
+            );
+            CREATE UNIQUE INDEX idx_billing_reference
+            ON billing_entries(user_id, reference_id)
+            WHERE reference_id IS NOT NULL;
+            """
+        )
+        connection.execute(
+            "INSERT INTO users VALUES ('usr-1', 'owner@example.com')"
+        )
+        connection.execute(
+            "INSERT INTO credit_accounts VALUES ('usr-1', 42.50)"
+        )
+        connection.execute(
+            "INSERT INTO billing_entries(user_id, amount_usd, reference_id) "
+            "VALUES ('usr-1', -0.18, 'ref-1')"
+        )
+        sql, counts = REHEARSAL.build_load_sql(connection, "test_owner")
+        connection.close()
+
+        self.assertIn("BEGIN;", sql)
+        self.assertIn("GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY", sql)
+        self.assertIn('"balance_usd" NUMERIC(24,8) NOT NULL DEFAULT 0', sql)
+        self.assertIn('"amount_usd" NUMERIC(24,8) NOT NULL', sql)
+        self.assertIn("CREATE UNIQUE INDEX idx_billing_reference", sql)
+        self.assertIn("WHERE reference_id IS NOT NULL", sql)
+        self.assertIn("FOREIGN KEY (\"user_id\") REFERENCES \"users\"", sql)
+        self.assertIn("lower(\"email\")", sql)
+        self.assertIn("COPY \"billing_entries\"", sql)
+        self.assertIn("-0.18", sql)
+        self.assertEqual(counts["billing_entries"], 1)
+
+    def test_database_prefix_is_bounded_and_safe(self) -> None:
+        self.assertEqual(REHEARSAL.normalized_prefix("Coresome_Test_1"), "coresome_test_1")
+        with self.assertRaises(REHEARSAL.RehearsalError):
+            REHEARSAL.normalized_prefix("../unsafe")
+
+
+if __name__ == "__main__":
+    unittest.main()
