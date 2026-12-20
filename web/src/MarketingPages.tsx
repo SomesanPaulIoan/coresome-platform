@@ -594,7 +594,7 @@ export function GpuCloudPage() {
         <div className={expanded ? "filters expanded" : "filters"}>
           <label>
             GPU model
-            <select {...bind("model")}>
+            <select aria-label="GPU model" {...bind("model")}>
               <option value="">All models</option>
               {offers.data?.filters.models.map((m) => (
                 <option key={m} value={m}>
@@ -605,7 +605,7 @@ export function GpuCloudPage() {
           </label>
           <label>
             GPUs per host
-            <select {...bind("count")}>
+            <select aria-label="GPUs per host" {...bind("count")}>
               {Array.from(
                 {
                   length: Math.max(
@@ -622,7 +622,7 @@ export function GpuCloudPage() {
           </label>
           <label>
             Environment
-            <select {...bind("template")}>
+            <select aria-label="Environment" {...bind("template")}>
               <option value="">All templates</option>
               {catalog.data?.templates
                 .filter((t) => t.qualification === "internal-qualified")
@@ -635,7 +635,7 @@ export function GpuCloudPage() {
           </label>
           <label>
             Availability
-            <select {...bind("availability")}>
+            <select aria-label="Availability" {...bind("availability")}>
               <option value="">All states</option>
               <option value="AVAILABLE">Available</option>
               <option value="RESERVED">Reserved</option>
@@ -644,11 +644,12 @@ export function GpuCloudPage() {
           </label>
           <label>
             Min VRAM (GB)
-            <input type="number" min="0" placeholder="Any" {...bind("vram")} />
+            <input aria-label="Min VRAM (GB)" type="number" min="0" placeholder="Any" {...bind("vram")} />
           </label>
           <label>
             Max $ / GPU-h
             <input
+              aria-label="Max $ / GPU-h"
               type="number"
               min="0"
               step=".01"
@@ -658,7 +659,7 @@ export function GpuCloudPage() {
           </label>
           <label>
             Location
-            <select {...bind("location")}>
+            <select aria-label="Location" {...bind("location")}>
               <option value="">All locations</option>
               {offers.data?.filters.locations.map((m) => (
                 <option key={m}>{m}</option>
