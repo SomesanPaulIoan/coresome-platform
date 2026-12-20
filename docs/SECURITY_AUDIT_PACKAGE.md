@@ -33,6 +33,11 @@ gated.
 | Load/capacity | `CAPACITY_AND_LOAD_TESTING.md`, `docs/evidence/phase4-load-test.json` |
 | Browser/security evidence | `docs/evidence/phase4-browser-regression.json`, `phase4-workspace-browser.json`, `phase4-operations-browser.json`, `phase4_1-security-alerts-browser.json`, `phase4-public-ssh*.json` |
 | Launch gates | `PUBLIC_LAUNCH_CHECKLIST.md`, `INDEPENDENT_SECURITY_AUDIT_CHECKLIST.md` |
+| Phase 5 payments | `PAYMENT_ARCHITECTURE.md`, `REVOLUT_INTEGRATION.md`, `BNR_EXCHANGE_RATE_POLICY.md`, `FINANCIAL_LEDGER.md` |
+| Phase 5 fiscal/legal | `BILLING_AND_INVOICING.md`, `TAX_AND_EFACTURA_REVIEW.md`, `COMPANY_IDENTITY_VERIFICATION.md`, `web/src/LegalPages.tsx` |
+| Phase 5 PostgreSQL | `POSTGRESQL_PRODUCTION_CUTOVER.md`, `commercial/migrations/postgres/`, `docs/evidence/phase5/postgresql-*.json` |
+| Phase 5 GPU handoff | `GPU_SANITIZATION_MATRIX.md`, `scripts/phase5/gpu_sanitization_preflight.py`, `docs/evidence/phase5/gpu-sanitization-preflight-rig*.json` |
+| Phase 5 domain/email | `DOMAIN_AND_EMAIL_SETUP.md`, `scripts/phase5/configure-coresome-domain.sh`, `commercial/transactional_email.py` |
 
 ## Privilege boundaries to inspect
 
@@ -57,6 +62,9 @@ gated.
 - Public: `/healthz`, `/api/v1/public/{status,offers,pricing,apps,models,templates,configuration,pricing/quote}`.
 - Auth/account: `/api/v1/auth/{login,register,forgot-password,reset-password,verify-email,session,logout}`, account preferences, SSH keys, security events, support.
 - Customer lifecycle: `/api/v1/instances`, instance detail/metrics/logs, deploy/stop/start/restart/terminate, workspace grants/revocation, billing and usage.
+- Phase 5 customer financial: `/api/v1/billing/{summary,options,profiles,quote,payments,invoices}`, invoice PDF, payment reconciliation, hosted Revolut return; all account/billing queries are owner-scoped.
+- Phase 5 webhook: `POST /api/v1/payments/revolut/webhook` bypasses browser session/origin/CSRF only after raw-body HMAC signature and timestamp verification; it is not an unauthenticated value-grant endpoint.
+- Phase 5 private financial admin: `/api/v1/admin/financial/{overview,export,orders/*/refund,accounts/*/adjust,invoices/*/retry}`; administrator role plus MFA enrollment is required and sensitive mutations/exports are audited.
 - Administrator security: `/api/v1/admin/notifications` (GET/PUT),
   `/api/v1/admin/notifications/test` (POST), `/api/v1/admin/mfa` (GET),
   `/api/v1/admin/mfa/begin` (POST), `/api/v1/admin/mfa/confirm` (POST);
@@ -94,6 +102,14 @@ resource lookup, not only at the UI.
 - model-cache tamper/read-only tests and workspace quota evidence;
 - Docker/rootful/NVIDIA escape risk assessment and explicit residual-risk
   decision; a reviewer may conclude Docker-only is unacceptable for a tier.
+- payment tests for forged/replayed webhook, simultaneous callbacks, duplicate
+  event, provider mismatch, amount/currency mismatch, refund/chargeback and
+  double-credit prevention;
+- private financial-admin authorization/MFA/CSRF/audit and CSV export tests;
+- PostgreSQL transaction/concurrency, fail-closed migration and append-only
+  financial-ledger trigger tests;
+- public-domain admin/internal-route denial, exact Origin/CSP/cookie isolation,
+  and preservation of `zecelaexamene.ro` and the existing IP origin.
 
 ## Evidence highlights and limits
 
@@ -112,6 +128,20 @@ resource lookup, not only at the UI.
   is a rehearsal, not a production cutover.
 - Load: 70-GPU synthetic load passed allocation invariants; SQLite write
   serialization remains a scale limitation.
+- Phase 5 PostgreSQL compatibility: all three application adapters, checked-in
+  baselines, append-only ledger/evidence triggers, sanitized current-production
+  rehearsal and PostgreSQL 70-GPU concurrency run passed. The rehearsal reached
+  70 unique claims, zero duplicate claims, zero unexpected errors; production is
+  not cut over.
+- Phase 5 payment/financial validations were performed with controlled mock
+  providers and exact synthetic data. No real money moved and no real invoice
+  was issued.
+- Phase 5 browser evidence covers the real wallet UI, add-credit modal,
+  Romanian RON and international USD review, unchecked legal controls, invoice
+  history, private financial admin, mobile layout, light/dark/system themes and
+  zero browser/CSP/network errors. Screenshots contain synthetic data only.
+- Phase 5 GPU preflight was read-only on all 20 production devices while all
+  20 miners were active. No reset or sanitization hardware test was executed.
 
 These are internal evidence. They do not constitute independent approval,
 hardware sanitization, or a complete public security certification.
@@ -129,6 +159,13 @@ hardware sanitization, or a complete public security certification.
    unapproved sender was used.
 6. No real payments or public onboarding are enabled.
 7. Internal tests/penetration attempts do not replace independent review.
+8. PostgreSQL application compatibility is implemented and rehearsed, but the
+   production authority is still SQLite because no dedicated database
+   infrastructure is provisioned.
+9. The `coresome.ai` domain and official SMTP sender are prepared in code and
+   runbooks, but DNS/certificates/credentials remain owner actions.
+10. All 20 GPUs remain `qualified_unsanitized`; the scheduler gate and evidence
+    contract fail closed rather than implying hardware sanitization.
 
 ## Reviewer exit criteria
 

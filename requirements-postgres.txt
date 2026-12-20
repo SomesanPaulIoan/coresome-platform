@@ -1,0 +1,5 @@
+# Optional PostgreSQL runtime dependency. SQLite deployments do not import it.
+# Install in an isolated virtual environment or distribution package before
+# activating a PostgreSQL configuration. Pin and review updates through patch
+# management; never install automatically during service startup.
+psycopg[binary]==3.2.13

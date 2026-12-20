@@ -1,0 +1,20 @@
+{
+  "backend": "postgresql",
+  "claims": 70,
+  "database": "coresome_p5_bench_f22ee4e85d",
+  "duplicate_gpu_claims": 0,
+  "elapsed_seconds": 9.488,
+  "generated_at": "2026-12-20T12:54:30Z",
+  "gpus": 70,
+  "latency_ms": {
+    "max": 6496.059,
+    "p50": 2725.239,
+    "p95": 6242.456
+  },
+  "no_capacity_responses": 30,
+  "requests": 100,
+  "successful_allocations": 70,
+  "unexpected_errors": [],
+  "unique_claimed_gpus": 70,
+  "workers": 32
+}

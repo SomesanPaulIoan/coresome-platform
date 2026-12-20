@@ -1,0 +1,468 @@
+from __future__ import annotations
+
+import base64
+import hashlib
+import json
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+from dataclasses import dataclass
+from datetime import datetime, timezone
+from decimal import Decimal
+from pathlib import Path
+from typing import Any
+
+from .revolut import read_secret_file
+
+
+class SmartBillError(RuntimeError):
+    def __init__(
+        self,
+        message: str,
+        *,
+        status: int = 0,
+        code: str = "SMARTBILL_ERROR",
+        uncertain: bool = False,
+    ) -> None:
+        super().__init__(message)
+        self.status = status
+        self.code = code
+        self.uncertain = uncertain
+
+
+@dataclass(frozen=True)
+class SmartBillConfig:
+    base_url: str
+    username: str
+    token: str
+    company_tax_id: str
+    series: str
+    tax_name: str
+    timeout_s: float = 20.0
+
+    def validate(self) -> None:
+        parsed = urllib.parse.urlsplit(self.base_url)
+        if parsed.scheme != "https" or not parsed.hostname or parsed.username or parsed.password:
+            raise SmartBillError("SmartBill base URL must be an HTTPS origin")
+        if not self.username or not self.token:
+            raise SmartBillError("SmartBill credentials are not configured")
+        if not self.company_tax_id:
+            raise SmartBillError("SmartBill company tax id is not configured")
+        if self.series != "CORE":
+            raise SmartBillError("Coresome invoices must use the dedicated CORE series")
+
+
+@dataclass(frozen=True)
+class IssuedInvoice:
+    external_id: str | None
+    number: str
+    series: str
+    pdf_url: str
+
+
+class SmartBillClient:
+    def __init__(self, config: SmartBillConfig, *, opener: Any | None = None) -> None:
+        self.config = config
+        self.opener = opener or urllib.request.urlopen
+
+    def _authorization(self) -> str:
+        raw = f"{self.config.username}:{self.config.token}".encode("utf-8")
+        return "Basic " + base64.b64encode(raw).decode("ascii")
+
+    def _json_request(self, method: str, path: str, payload: dict[str, Any]) -> dict[str, Any]:
+        self.config.validate()
+        request = urllib.request.Request(
+            self.config.base_url.rstrip("/") + path,
+            data=json.dumps(payload, separators=(",", ":")).encode("utf-8"),
+            headers={
+                "Authorization": self._authorization(),
+                "Content-Type": "application/json",
+                "Accept": "application/json",
+            },
+            method=method,
+        )
+        try:
+            with self.opener(request, timeout=self.config.timeout_s) as response:
+                raw = response.read(1_048_577)
+        except urllib.error.HTTPError as error:
+            raw = error.read(65_536)
+            try:
+                parsed = json.loads(raw.decode("utf-8"))
+                message = str(parsed.get("errorText") or parsed.get("message") or "")[:300]
+            except Exception:
+                message = ""
+            raise SmartBillError(
+                message or f"SmartBill rejected the request ({error.code})",
+                status=error.code,
+                code="SMARTBILL_REJECTED",
+                uncertain=error.code >= 500,
+            ) from error
+        except Exception as error:
+            raise SmartBillError(
+                "SmartBill request outcome is uncertain",
+                code="SMARTBILL_UNCERTAIN",
+                uncertain=True,
+            ) from error
+        try:
+            result = json.loads(raw.decode("utf-8") or "{}")
+        except (UnicodeDecodeError, json.JSONDecodeError) as error:
+            raise SmartBillError(
+                "SmartBill returned an uncertain response",
+                code="SMARTBILL_UNCERTAIN",
+                uncertain=True,
+            ) from error
+        if not isinstance(result, dict) or result.get("errorText"):
+            raise SmartBillError(
+                str(result.get("errorText") if isinstance(result, dict) else "SmartBill error")[:300],
+                code="SMARTBILL_REJECTED",
+            )
+        return result
+
+    def create_invoice(self, *, client: dict[str, Any], lines: list[dict[str, Any]], currency: str, order_reference: str) -> IssuedInvoice:
+        today = datetime.now(timezone.utc).date().isoformat()
+        products = []
+        for line in lines:
+            tax_percentage = Decimal(int(line.get("tax_rate_basis_points") or 0)) / Decimal(100)
+            product = {
+                "name": str(line["name"])[:200],
+                "isService": True,
+                "quantity": 1,
+                "measuringUnitName": "buc",
+                "currency": currency,
+                "price": float(Decimal(int(line["total_minor"])) / Decimal(100)),
+                "isTaxIncluded": False,
+                "taxPercentage": float(tax_percentage),
+                "saveToDb": False,
+            }
+            if self.config.tax_name:
+                product["taxName"] = self.config.tax_name
+            products.append(product)
+        payload = {
+            "companyVatCode": self.config.company_tax_id,
+            "client": client,
+            "issueDate": today,
+            "dueDate": today,
+            "deliveryDate": today,
+            "seriesName": self.config.series,
+            "isDraft": False,
+            "observations": f"Coresome credit order {order_reference}"[:500],
+            "products": products,
+        }
+        result = self._json_request("POST", "/invoice/v2", payload)
+        number = str(result.get("number") or "").strip()
+        series = str(result.get("seriesName") or result.get("series") or self.config.series).strip()
+        if not number:
+            raise SmartBillError(
+                "SmartBill response did not contain an invoice number",
+                code="SMARTBILL_UNCERTAIN",
+                uncertain=True,
+            )
+        external_number = f"{series}-{number}"
+        pdf_url = str(result.get("url") or "").strip()
+        if not pdf_url:
+            pdf_url = (
+                self.config.base_url.rstrip("/")
+                + "/invoice/pdf?"
+                + urllib.parse.urlencode(
+                    {"cif": self.config.company_tax_id, "seriesname": series, "number": number}
+                )
+            )
+        return IssuedInvoice(
+            external_id=str(result.get("id") or "") or None,
+            number=external_number,
+            series=series,
+            pdf_url=pdf_url,
+        )
+
+    def download_invoice_pdf(self, external_number: str) -> bytes:
+        self.config.validate()
+        if "-" not in external_number:
+            raise SmartBillError("invoice number is invalid")
+        series, number = external_number.split("-", 1)
+        query = urllib.parse.urlencode(
+            {"cif": self.config.company_tax_id, "seriesname": series, "number": number}
+        )
+        request = urllib.request.Request(
+            self.config.base_url.rstrip("/") + "/invoice/pdf?" + query,
+            headers={"Authorization": self._authorization(), "Accept": "application/pdf"},
+        )
+        try:
+            with self.opener(request, timeout=self.config.timeout_s) as response:
+                data = response.read(5 * 1024 * 1024 + 1)
+        except Exception as error:
+            raise SmartBillError("invoice PDF download failed", code="PDF_UNAVAILABLE") from error
+        if len(data) > 5 * 1024 * 1024 or not data.startswith(b"%PDF-"):
+            raise SmartBillError("SmartBill returned an invalid invoice PDF", code="PDF_INVALID")
+        return data
+
+
+class InvoiceProcessor:
+    """Durable, idempotent invoice queue for verified credit purchases."""
+
+    def __init__(
+        self,
+        database: Any,
+        config: dict[str, Any],
+        *,
+        client: Any | None = None,
+        clock: Any | None = None,
+    ) -> None:
+        self.database = database
+        self.config = config
+        self.invoicing = config["invoicing"]
+        self.clock = clock or time.time
+        self._client = client
+
+    def _configured_client(self) -> Any:
+        if self._client is not None:
+            return self._client
+        username = read_secret_file(self.invoicing["username_file"], label="SmartBill username")
+        token = read_secret_file(self.invoicing["token_file"], label="SmartBill token")
+        self._client = SmartBillClient(
+            SmartBillConfig(
+                base_url=str(self.invoicing["base_url"]),
+                username=username,
+                token=token,
+                company_tax_id=str(self.invoicing["company_tax_id"]),
+                series=str(self.invoicing["series"]),
+                tax_name=str(self.invoicing.get("tax_name") or ""),
+            )
+        )
+        return self._client
+
+    def issuance_ready(self) -> bool:
+        return bool(
+            self.invoicing.get("enabled")
+            and self.invoicing.get("fiscal_gate_approved")
+            and self.invoicing.get("username_file")
+            and self.invoicing.get("token_file")
+        )
+
+    def enqueue_for_order(
+        self,
+        connection: Any,
+        order: Any,
+        *,
+        customer_snapshot: dict[str, Any],
+        tax_policy: Any,
+        now: float,
+    ) -> str:
+        existing = connection.execute(
+            "SELECT id FROM invoice_records WHERE payment_order_id = ?",
+            (order["id"],),
+        ).fetchone()
+        if existing is not None:
+            return str(existing["id"])
+        invoice_id = f"inv-{__import__('uuid').uuid4()}"
+        status = "QUEUED" if self.issuance_ready() else "PENDING_FISCAL_REVIEW"
+        base_name = "Coresome USD service credits"
+        lines: list[dict[str, Any]] = [
+            {
+                "name": f"{base_name} — ${int(order['requested_credit_minor']) / 100:.2f}",
+                "total_minor": int(order["checkout_subtotal_minor"]),
+                "tax_rate_basis_points": int(order["tax_rate_basis_points"]),
+            }
+        ]
+        connection.execute(
+            """
+            INSERT INTO invoice_records(
+                id, payment_order_id, user_id, provider, company_key, series,
+                status, currency, subtotal_minor, tax_minor, total_minor,
+                tax_treatment, tax_rate_basis_points, customer_snapshot_json,
+                lines_json, next_attempt_at, created_at, updated_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                invoice_id,
+                order["id"],
+                order["user_id"],
+                "smartbill",
+                self.invoicing["company_key"],
+                self.invoicing["series"],
+                status,
+                order["checkout_currency"],
+                int(order["checkout_subtotal_minor"]),
+                int(order["checkout_tax_minor"]),
+                int(order["checkout_total_minor"]),
+                order["tax_treatment"],
+                int(order["tax_rate_basis_points"]),
+                json.dumps(customer_snapshot, sort_keys=True),
+                json.dumps(lines, sort_keys=True),
+                now if status == "QUEUED" else None,
+                now,
+                now,
+            ),
+        )
+        self._event(connection, invoice_id, "invoice.queued", "system", {"status": status}, now)
+        return invoice_id
+
+    @staticmethod
+    def _event(connection: Any, invoice_id: str, event_type: str, actor: str, detail: dict[str, Any], now: float) -> None:
+        connection.execute(
+            "INSERT INTO invoice_events(invoice_id, event_type, actor, detail_json, created_at) "
+            "VALUES (?, ?, ?, ?, ?)",
+            (invoice_id, event_type, actor, json.dumps(detail, sort_keys=True), now),
+        )
+
+    def _claim_due(self, now: float, limit: int) -> list[Any]:
+        connection = self.database.connect()
+        try:
+            with self.database.transaction(connection):
+                rows = connection.execute(
+                    """
+                    SELECT * FROM invoice_records
+                    WHERE status IN ('QUEUED', 'FAILED')
+                      AND (next_attempt_at IS NULL OR next_attempt_at <= ?)
+                      AND (locked_until IS NULL OR locked_until <= ?)
+                    ORDER BY created_at ASC LIMIT ?
+                    """,
+                    (now, now, max(1, min(int(limit), 50))),
+                ).fetchall()
+                for row in rows:
+                    connection.execute(
+                        "UPDATE invoice_records SET status = 'SUBMITTING', "
+                        "locked_until = ?, updated_at = ? WHERE id = ?",
+                        (now + 300, now, row["id"]),
+                    )
+                return rows
+        finally:
+            connection.close()
+
+    def process_due(self, *, limit: int = 20) -> dict[str, int]:
+        if not self.issuance_ready():
+            return {"processed": 0, "issued": 0, "retry": 0, "ambiguous": 0}
+        now = float(self.clock())
+        rows = self._claim_due(now, limit)
+        result = {"processed": len(rows), "issued": 0, "retry": 0, "ambiguous": 0}
+        if not rows:
+            return result
+        try:
+            client = self._configured_client()
+        except Exception as error:
+            for row in rows:
+                self._mark_retry(row, str(error), now)
+                result["retry"] += 1
+            return result
+        for row in rows:
+            try:
+                customer = json.loads(row["customer_snapshot_json"])
+                lines = json.loads(row["lines_json"])
+                issued = client.create_invoice(
+                    client=customer["invoice_client"],
+                    lines=lines,
+                    currency=row["currency"],
+                    order_reference=str(row["payment_order_id"]),
+                )
+            except SmartBillError as error:
+                if error.uncertain:
+                    self._mark_ambiguous(row, str(error), now)
+                    result["ambiguous"] += 1
+                else:
+                    self._mark_retry(row, str(error), now)
+                    result["retry"] += 1
+                continue
+            except Exception as error:
+                self._mark_ambiguous(row, type(error).__name__, now)
+                result["ambiguous"] += 1
+                continue
+            connection = self.database.connect()
+            try:
+                with self.database.transaction(connection):
+                    connection.execute(
+                        """
+                        UPDATE invoice_records
+                        SET status = 'ISSUED', external_id = ?, external_number = ?,
+                            external_pdf_url = ?, issued_at = ?, locked_until = NULL,
+                            next_attempt_at = NULL, last_error = NULL,
+                            attempt_count = attempt_count + 1, updated_at = ?
+                        WHERE id = ? AND status = 'SUBMITTING'
+                        """,
+                        (
+                            issued.external_id,
+                            issued.number,
+                            issued.pdf_url,
+                            now,
+                            now,
+                            row["id"],
+                        ),
+                    )
+                    self._event(
+                        connection,
+                        row["id"],
+                        "invoice.issued",
+                        "system",
+                        {"external_number": issued.number},
+                        now,
+                    )
+                    connection.execute(
+                        """
+                        INSERT OR IGNORE INTO billing_notification_events(
+                            id, user_id, kind, deduplication_key, payload_json,
+                            status, created_at
+                        ) VALUES (?, ?, 'INVOICE_ISSUED', ?, ?, 'PENDING_EMAIL_CREDENTIALS', ?)
+                        """,
+                        (
+                            f"notif-{__import__('uuid').uuid4()}",
+                            row["user_id"],
+                            f"invoice:{row['id']}",
+                            json.dumps({"invoice_id": row["id"], "number": issued.number}),
+                            now,
+                        ),
+                    )
+            finally:
+                connection.close()
+            result["issued"] += 1
+        return result
+
+    def _mark_retry(self, row: Any, error: str, now: float) -> None:
+        attempt = int(row["attempt_count"]) + 1
+        base = max(30, int(self.invoicing.get("retry_base_seconds", 300)))
+        maximum = max(base, int(self.invoicing.get("retry_max_seconds", 21600)))
+        delay = min(maximum, base * (2 ** min(attempt - 1, 10)))
+        connection = self.database.connect()
+        try:
+            with self.database.transaction(connection):
+                connection.execute(
+                    """
+                    UPDATE invoice_records
+                    SET status = 'FAILED', attempt_count = ?, next_attempt_at = ?,
+                        locked_until = NULL, last_error = ?, updated_at = ?
+                    WHERE id = ? AND status = 'SUBMITTING'
+                    """,
+                    (attempt, now + delay, error[:400], now, row["id"]),
+                )
+                self._event(connection, row["id"], "invoice.retry_scheduled", "system", {"attempt": attempt, "delay_s": delay}, now)
+        finally:
+            connection.close()
+
+    def _mark_ambiguous(self, row: Any, error: str, now: float) -> None:
+        connection = self.database.connect()
+        try:
+            with self.database.transaction(connection):
+                connection.execute(
+                    """
+                    UPDATE invoice_records
+                    SET status = 'AMBIGUOUS', attempt_count = attempt_count + 1,
+                        locked_until = NULL, last_error = ?, updated_at = ?
+                    WHERE id = ? AND status = 'SUBMITTING'
+                    """,
+                    (error[:400], now, row["id"]),
+                )
+                self._event(connection, row["id"], "invoice.reconciliation_required", "system", {"reason": error[:200]}, now)
+        finally:
+            connection.close()
+
+    def download_pdf(self, invoice_id: str) -> tuple[bytes, str]:
+        connection = self.database.connect()
+        try:
+            row = connection.execute(
+                "SELECT * FROM invoice_records WHERE id = ? AND status IN ('ISSUED', 'CREDITED')",
+                (invoice_id,),
+            ).fetchone()
+        finally:
+            connection.close()
+        if row is None or not row["external_number"]:
+            raise SmartBillError("invoice PDF is not available", code="PDF_NOT_AVAILABLE")
+        data = self._configured_client().download_invoice_pdf(str(row["external_number"]))
+        return data, hashlib.sha256(data).hexdigest()

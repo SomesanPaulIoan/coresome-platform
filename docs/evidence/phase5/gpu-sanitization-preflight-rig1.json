@@ -1,0 +1,215 @@
+{
+  "docker_containers": [
+    {
+      "image": "pearlfortune/pearl-miner:v2.3.7",
+      "name": "coresome-pearl-c4883078",
+      "status": "Up 4 hours"
+    },
+    {
+      "image": "pearlfortune/pearl-miner:v2.3.7",
+      "name": "coresome-pearl-efdf3787",
+      "status": "Up 14 hours"
+    },
+    {
+      "image": "pearlfortune/pearl-miner:v2.3.7",
+      "name": "coresome-pearl-e2a3a153",
+      "status": "Up 14 hours"
+    },
+    {
+      "image": "pearlfortune/pearl-miner:v2.3.7",
+      "name": "coresome-pearl-3dd0c76b",
+      "status": "Up 14 hours"
+    }
+  ],
+  "driver": "NVRM version: NVIDIA UNIX x86_64 Kernel Module  580.178.04  Tue Jul  7 12:38:21 UTC 2026\nGCC version:  gcc version 13.3.0 (Ubuntu 13.3.0-6ubuntu2~24.04.1)",
+  "evidence_contract": {
+    "captured_at": "<epoch seconds after all checks>",
+    "evidence": {
+      "adjacent_devices_idle": true,
+      "contexts_released": true,
+      "driver_version": "<installed version>",
+      "exact_gpu_uuid_verified": true,
+      "gpu_model": "<measured model>",
+      "kernel_version": "<installed kernel>",
+      "limitations": "<tested threat model and residual limitation>",
+      "marker_recovery_blocked": true,
+      "no_hardware_error_increment": true,
+      "post_cleanup_cuda_ok": true,
+      "post_state": "<Xid, remapped rows, temp, power, PCIe, IOMMU>",
+      "pre_state": "<Xid, remapped rows, temp, power, PCIe, IOMMU>",
+      "previous_workload_stopped": true,
+      "processes_terminated": true,
+      "reset_mechanism": "<approved mechanism>",
+      "sessions_and_grants_revoked": true,
+      "siblings_preserved": true,
+      "synthetic_marker_written": true
+    },
+    "outcome": "PASSED",
+    "procedure": "vendor-supported GPU reset/sanitization on isolated canary",
+    "procedure_version": "phase5-v1",
+    "scope": "ISOLATED_CANARY",
+    "synthetic_marker_hash": "<sha256 of unique synthetic marker, never customer data>"
+  },
+  "generated_at": "2026-12-20T12:50:33Z",
+  "gpus": [
+    {
+      "blocking_conditions": [
+        "compute processes are attached to this GPU",
+        "production mining service is active",
+        "isolated canary hardware and owner maintenance approval are required"
+      ],
+      "compute_processes": [
+        {
+          "pid": "3876897",
+          "process_name": "/app/miner-cuda13",
+          "used_memory_mib": "532"
+        }
+      ],
+      "driver_version": "580.178.04",
+      "eligible_for_reset_now": false,
+      "mining_service_active": true,
+      "model": "NVIDIA GeForce RTX 4080",
+      "pci": {
+        "current_link_speed": null,
+        "current_link_width": null,
+        "iommu_group": null,
+        "max_link_speed": null,
+        "max_link_width": null,
+        "numa_node": null,
+        "present": false,
+        "reset": null,
+        "reset_methods": [],
+        "sysfs_path": "/sys/bus/pci/devices/00000000:17:00.0"
+      },
+      "pci_bus_id": "00000000:17:00.0",
+      "power_draw_w": "318.57",
+      "pstate": "P2",
+      "reset_performed": false,
+      "sanitization_status": "qualified_unsanitized",
+      "shared_reset_topology": false,
+      "temperature_c": "77",
+      "uuid": "GPU-c4883078-f9cb-def5-46a3-559bfc229111",
+      "vram_mib": "16376"
+    },
+    {
+      "blocking_conditions": [
+        "compute processes are attached to this GPU",
+        "production mining service is active",
+        "isolated canary hardware and owner maintenance approval are required"
+      ],
+      "compute_processes": [
+        {
+          "pid": "3349897",
+          "process_name": "/app/miner-cuda13",
+          "used_memory_mib": "522"
+        }
+      ],
+      "driver_version": "580.178.04",
+      "eligible_for_reset_now": false,
+      "mining_service_active": true,
+      "model": "NVIDIA GeForce RTX 4080 SUPER",
+      "pci": {
+        "current_link_speed": null,
+        "current_link_width": null,
+        "iommu_group": null,
+        "max_link_speed": null,
+        "max_link_width": null,
+        "numa_node": null,
+        "present": false,
+        "reset": null,
+        "reset_methods": [],
+        "sysfs_path": "/sys/bus/pci/devices/00000000:65:00.0"
+      },
+      "pci_bus_id": "00000000:65:00.0",
+      "power_draw_w": "319.02",
+      "pstate": "P2",
+      "reset_performed": false,
+      "sanitization_status": "qualified_unsanitized",
+      "shared_reset_topology": false,
+      "temperature_c": "75",
+      "uuid": "GPU-e2a3a153-00dc-ac83-badb-ce72f77e37bd",
+      "vram_mib": "16376"
+    },
+    {
+      "blocking_conditions": [
+        "compute processes are attached to this GPU",
+        "production mining service is active",
+        "isolated canary hardware and owner maintenance approval are required"
+      ],
+      "compute_processes": [
+        {
+          "pid": "3349889",
+          "process_name": "/app/miner-cuda13",
+          "used_memory_mib": "522"
+        }
+      ],
+      "driver_version": "580.178.04",
+      "eligible_for_reset_now": false,
+      "mining_service_active": true,
+      "model": "NVIDIA GeForce RTX 4080 SUPER",
+      "pci": {
+        "current_link_speed": null,
+        "current_link_width": null,
+        "iommu_group": null,
+        "max_link_speed": null,
+        "max_link_width": null,
+        "numa_node": null,
+        "present": false,
+        "reset": null,
+        "reset_methods": [],
+        "sysfs_path": "/sys/bus/pci/devices/00000000:b3:00.0"
+      },
+      "pci_bus_id": "00000000:B3:00.0",
+      "power_draw_w": "318.54",
+      "pstate": "P2",
+      "reset_performed": false,
+      "sanitization_status": "qualified_unsanitized",
+      "shared_reset_topology": false,
+      "temperature_c": "70",
+      "uuid": "GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae",
+      "vram_mib": "16376"
+    },
+    {
+      "blocking_conditions": [
+        "compute processes are attached to this GPU",
+        "production mining service is active",
+        "isolated canary hardware and owner maintenance approval are required"
+      ],
+      "compute_processes": [
+        {
+          "pid": "3349895",
+          "process_name": "/app/miner-cuda13",
+          "used_memory_mib": "522"
+        }
+      ],
+      "driver_version": "580.178.04",
+      "eligible_for_reset_now": false,
+      "mining_service_active": true,
+      "model": "NVIDIA GeForce RTX 4080 SUPER",
+      "pci": {
+        "current_link_speed": null,
+        "current_link_width": null,
+        "iommu_group": null,
+        "max_link_speed": null,
+        "max_link_width": null,
+        "numa_node": null,
+        "present": false,
+        "reset": null,
+        "reset_methods": [],
+        "sysfs_path": "/sys/bus/pci/devices/00000000:b4:00.0"
+      },
+      "pci_bus_id": "00000000:B4:00.0",
+      "power_draw_w": "319.49",
+      "pstate": "P2",
+      "reset_performed": false,
+      "sanitization_status": "qualified_unsanitized",
+      "shared_reset_topology": false,
+      "temperature_c": "75",
+      "uuid": "GPU-efdf3787-4161-781d-77eb-2a325347a6bd",
+      "vram_mib": "16376"
+    }
+  ],
+  "hostname": "paul-ioan-somesan-rig-ai-1",
+  "kernel": "6.8.0-155-generic",
+  "mutations_performed": false
+}

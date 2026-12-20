@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
@@ -29,6 +30,69 @@ DEFAULTS: dict[str, Any] = {
     "registration_mode": "invite",
     "billing_sync_interval_s": 15,
     "balance_enforcement": True,
+    "funding_mode": "simulated",
+    "legal_company": {
+        "legal_name": "ZECE LA GRILE S.R.L.",
+        "tax_id": "53193948",
+        "trade_registry_number": "J2025100876005",
+        "registered_address": (
+            "Str. Împăratul Traian nr. 27, Mun. Bistrița, "
+            "Județul Bistrița-Năsăud, România"
+        ),
+        "country_code": "RO",
+        "vat_registered": False,
+        "identity_verified_at": "2026-12-20",
+        "identity_evidence": "docs/COMPANY_IDENTITY_VERIFICATION.md",
+    },
+    "billing": {
+        "terms_version": "phase5-draft-2026-12-20",
+        "privacy_version": "phase5-draft-2026-12-20",
+        "low_balance_threshold_usd": "5.00",
+        "minimum_deployment_balance_usd": "1.00",
+        "minimum_runtime_reserve_hours": 1,
+        "payment_confirmation_timeout_minutes": 30,
+        "storage_retention_grace_days": 7,
+        "storage_retention_notice_days": 3,
+    },
+    "payments": {
+        "enabled": False,
+        "checkout_enabled": False,
+        "provider": "revolut",
+        "api_base_url": "https://merchant.revolut.com",
+        "api_version": "2025-12-04",
+        "secret_key_file": "",
+        "webhook_secret_file": "",
+        "webhook_path": "/api/v1/payments/revolut/webhook",
+        "merchant_account_reference": "zlg-coresome",
+        "order_reference_prefix": "CORESOME-",
+        "minimum_credit_usd": "5.00",
+        "maximum_credit_usd": "10000.00",
+        "suggested_credit_usd": ["10.00", "25.00", "50.00", "100.00", "250.00", "500.00"],
+        "quote_ttl_seconds": 1800,
+        "reconcile_interval_seconds": 60,
+    },
+    "invoicing": {
+        "enabled": False,
+        "fiscal_gate_approved": False,
+        "provider": "smartbill",
+        "company_key": "zlg-coresome",
+        "series": "CORE",
+        "base_url": "https://ws.smartbill.ro/SBORO/api",
+        "username_file": "",
+        "token_file": "",
+        "company_tax_id": "53193948",
+        "tax_name": "",
+        "retry_base_seconds": 300,
+        "retry_max_seconds": 21600,
+    },
+    "email_delivery": {
+        "enabled": False,
+        "smtp_config_file": "/etc/coresome-alerting/smtp.json",
+        "public_base_url": "https://coresome.ai",
+        "allowed_sender_domains": ["coresome.ai"],
+        "retry_base_seconds": 120,
+        "retry_max_seconds": 21600,
+    },
     "allocation_memory_headroom_mb": 2048,
     "location_labels": {
         "rig1": "Bistrița, Romania",
@@ -64,12 +128,97 @@ def _origin(value: object, label: str) -> str:
     return f"{parsed.scheme}://{parsed.netloc}".rstrip("/")
 
 
+def _decimal_setting(value: object, label: str) -> Decimal:
+    try:
+        amount = Decimal(str(value))
+    except (InvalidOperation, ValueError) as error:
+        raise RuntimeError(f"{label} must be a decimal amount") from error
+    if not amount.is_finite() or amount <= 0:
+        raise RuntimeError(f"{label} must be a positive decimal amount")
+    return amount
+
+
+def _validate_financial_settings(merged: dict[str, Any]) -> None:
+    funding_mode = str(merged.get("funding_mode") or "simulated").lower()
+    if funding_mode not in {"simulated", "real"}:
+        raise RuntimeError("funding_mode must be simulated or real")
+    merged["funding_mode"] = funding_mode
+
+    billing = merged.get("billing")
+    payments = merged.get("payments")
+    invoicing = merged.get("invoicing")
+    email_delivery = merged.get("email_delivery")
+    company = merged.get("legal_company")
+    if not all(isinstance(item, dict) for item in (billing, payments, invoicing, email_delivery, company)):
+        raise RuntimeError("legal_company, billing, payments, invoicing and email_delivery must be objects")
+
+    for key in ("low_balance_threshold_usd", "minimum_deployment_balance_usd"):
+        _decimal_setting(billing.get(key), f"billing.{key}")
+    if not str(billing.get("terms_version") or "").strip():
+        raise RuntimeError("billing.terms_version is required")
+    if not str(billing.get("privacy_version") or "").strip():
+        raise RuntimeError("billing.privacy_version is required")
+
+    minimum = _decimal_setting(payments.get("minimum_credit_usd"), "payments.minimum_credit_usd")
+    maximum = _decimal_setting(payments.get("maximum_credit_usd"), "payments.maximum_credit_usd")
+    if minimum > maximum:
+        raise RuntimeError("payments.minimum_credit_usd cannot exceed maximum_credit_usd")
+    suggested = payments.get("suggested_credit_usd")
+    if not isinstance(suggested, list) or not suggested or len(suggested) > 8:
+        raise RuntimeError("payments.suggested_credit_usd must contain 1-8 amounts")
+    for index, value in enumerate(suggested):
+        amount = _decimal_setting(value, f"payments.suggested_credit_usd[{index}]")
+        if not (minimum <= amount <= maximum):
+            raise RuntimeError("suggested credit amounts must be within the purchase limits")
+    if payments.get("provider") != "revolut":
+        raise RuntimeError("payments.provider must be revolut")
+    if payments.get("api_version") != "2025-12-04":
+        raise RuntimeError("payments.api_version must be pinned to 2025-12-04")
+    api_url = urlsplit(str(payments.get("api_base_url") or ""))
+    if api_url.scheme != "https" or not api_url.hostname or api_url.path not in {"", "/"}:
+        raise RuntimeError("payments.api_base_url must be an HTTPS origin")
+    if billing.get("terms_version", "").startswith("phase5-draft") or billing.get("privacy_version", "").startswith("phase5-draft"):
+        if payments.get("checkout_enabled"):
+            raise RuntimeError("checkout cannot be enabled while legal document versions are drafts")
+    if payments.get("checkout_enabled"):
+        if not merged["public_origin"].startswith("https://"):
+            raise RuntimeError("real checkout requires an HTTPS public_origin")
+        for key in ("secret_key_file", "webhook_secret_file"):
+            if not str(payments.get(key) or ""):
+                raise RuntimeError(f"payments.{key} is required for checkout")
+
+    if not str(company.get("legal_name") or "").strip() or not str(company.get("tax_id") or "").strip():
+        raise RuntimeError("legal company name and tax id are required")
+    if invoicing.get("enabled") and not invoicing.get("fiscal_gate_approved"):
+        raise RuntimeError("invoicing requires an approved accountant/owner fiscal gate")
+    if invoicing.get("enabled"):
+        if str(invoicing.get("series") or "") != "CORE":
+            raise RuntimeError("Coresome invoicing must use the dedicated CORE series")
+        if str(invoicing.get("company_tax_id") or "") != str(company.get("tax_id") or ""):
+            raise RuntimeError("invoicing company tax id does not match the verified operating company")
+    if email_delivery.get("enabled"):
+        if not merged["public_origin"].startswith("https://"):
+            raise RuntimeError("transactional email requires an HTTPS public_origin")
+        email_base = urlsplit(str(email_delivery.get("public_base_url") or ""))
+        if email_base.scheme != "https" or not email_base.hostname or email_base.path not in {"", "/"}:
+            raise RuntimeError("email_delivery.public_base_url must be an HTTPS origin")
+        if not str(email_delivery.get("smtp_config_file") or ""):
+            raise RuntimeError("email_delivery.smtp_config_file is required when enabled")
+
+
 def load_config(path: str | Path) -> dict[str, Any]:
     config_path = Path(path)
     raw = json.loads(config_path.read_text(encoding="utf-8"))
     if not isinstance(raw, dict):
         raise RuntimeError("commercial config must be a JSON object")
     merged = {**DEFAULTS, **raw}
+    for nested_key in ("legal_company", "billing", "payments", "invoicing", "email_delivery"):
+        default_value = DEFAULTS.get(nested_key)
+        provided = raw.get(nested_key)
+        if isinstance(default_value, dict) and provided is not None:
+            if not isinstance(provided, dict):
+                raise RuntimeError(f"commercial {nested_key} must be an object")
+            merged[nested_key] = {**default_value, **provided}
     required = {
         "database",
         "migrations_dir",
@@ -162,4 +311,5 @@ def load_config(path: str | Path) -> dict[str, Any]:
     merged["secure_origins"] = secure_origins
     merged["trusted_forwarded_hosts"] = trusted_hosts
     merged["workspace_origin_map"] = normalized_map
+    _validate_financial_settings(merged)
     return merged

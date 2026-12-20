@@ -13,6 +13,16 @@ import { DashboardPage } from "./DashboardPages";
 import { DeployPage } from "./DeployPage";
 import { InstancePage } from "./InstancePage";
 import {
+  AcceptableUsePolicyPage,
+  LegalCompanyPage,
+  PaymentCreditPolicyPage,
+  PrivacyPage,
+  RefundPolicyPage,
+  SecuritySharedResponsibilityPage,
+  StorageRetentionPolicyPage,
+  TermsPage,
+} from "./LegalPages";
+import {
   AboutPage,
   ContactPage,
   DocsPage,
@@ -21,9 +31,7 @@ import {
   LandingPage,
   NotFoundPage,
   PricingPage,
-  PrivacyPage,
   StatusPage,
-  TermsPage
 } from "./MarketingPages";
 import { RouterProvider, useRouter } from "./router";
 import { SupportTicketPage } from "./SupportPages";
@@ -147,6 +155,18 @@ function AppFrame() {
     page = <PrivacyPage />;
   } else if (pathname === "/terms") {
     page = <TermsPage />;
+  } else if (pathname === "/acceptable-use") {
+    page = <AcceptableUsePolicyPage />;
+  } else if (pathname === "/payment-credit-policy") {
+    page = <PaymentCreditPolicyPage />;
+  } else if (pathname === "/refund-policy") {
+    page = <RefundPolicyPage />;
+  } else if (pathname === "/storage-retention-policy") {
+    page = <StorageRetentionPolicyPage />;
+  } else if (pathname === "/security-shared-responsibility") {
+    page = <SecuritySharedResponsibilityPage />;
+  } else if (pathname === "/legal") {
+    page = <LegalCompanyPage />;
   } else if (pathname === "/dashboard") {
     page = <DashboardPage user={user!} section="overview" />;
   } else if (pathname === "/dashboard/instances") {

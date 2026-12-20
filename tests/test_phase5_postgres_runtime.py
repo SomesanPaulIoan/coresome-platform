@@ -1,0 +1,499 @@
+from __future__ import annotations
+
+import concurrent.futures
+import copy
+import hmac
+import hashlib
+import json
+import math
+import os
+import secrets
+import sqlite3
+import statistics
+import time
+import unittest
+from datetime import datetime, timezone
+from decimal import Decimal
+from pathlib import Path
+from urllib.parse import urlsplit, urlunsplit
+
+try:
+    import psycopg
+except ImportError:  # pragma: no cover
+    psycopg = None
+
+from commercial.billing import BillingPlatform
+from commercial.bnr import BNRService
+from commercial.config import DEFAULTS
+from commercial.financial_ledger import FinancialLedger, LedgerError
+from commercial.invoicing import InvoiceProcessor
+from commercial.service import CommercialService
+from coresome.core import Orchestrator
+from coresome.database import Database
+from gateway.store import GatewayStore
+from tests.test_commercial_platform import FakeInfra
+from tests.test_phase5_billing import BNR_XML, FakeInvoiceClient, FakeRevolut
+
+
+ROOT = Path(__file__).resolve().parents[1]
+ADMIN_URL = os.environ.get(
+    "CORESOME_TEST_POSTGRES_ADMIN_URL",
+    "postgresql://postgres@127.0.0.1:55432/postgres",
+)
+POSTGRES_AVAILABLE = bool(psycopg is not None and os.environ.get("CORESOME_TEST_POSTGRES", "1") == "1")
+
+
+def _database_url(base: str, name: str) -> str:
+    parsed = urlsplit(base)
+    return urlunsplit((parsed.scheme, parsed.netloc, "/" + name, parsed.query, parsed.fragment))
+
+
+@unittest.skipUnless(POSTGRES_AVAILABLE, "isolated PostgreSQL test server is not configured")
+class Phase5PostgresRuntimeTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.prefix = "c5_" + secrets.token_hex(5)
+        self.databases = {}
+        admin = psycopg.connect(ADMIN_URL, autocommit=True)
+        try:
+            for service in ("control", "commercial", "gateway"):
+                name = f"{self.prefix}_{service}"
+                admin.execute(f'CREATE DATABASE "{name}" TEMPLATE template0 ENCODING \'UTF8\'')
+                self.databases[service] = _database_url(ADMIN_URL, name)
+        finally:
+            admin.close()
+        self._objects: list[Database] = []
+
+    def tearDown(self) -> None:
+        for database in self._objects:
+            database.close()
+        admin = psycopg.connect(ADMIN_URL, autocommit=True)
+        try:
+            for url in self.databases.values():
+                name = urlsplit(url).path.lstrip("/")
+                admin.execute(
+                    "SELECT pg_terminate_backend(pid) FROM pg_stat_activity "
+                    "WHERE datname = %s AND pid <> pg_backend_pid()",
+                    (name,),
+                )
+                admin.execute(f'DROP DATABASE IF EXISTS "{name}"')
+        finally:
+            admin.close()
+
+    def _db(self, service: str) -> Database:
+        migrations = {
+            "control": ROOT / "migrations",
+            "commercial": ROOT / "commercial" / "migrations",
+            "gateway": ROOT / "gateway" / "migrations",
+        }[service]
+        database = Database(self.databases[service], migrations)
+        self._objects.append(database)
+        return database
+
+    def test_fresh_postgres_baselines_queries_and_append_only_financial_ledger(self) -> None:
+        for service in ("control", "commercial", "gateway"):
+            database = self._db(service)
+            applied = database.migrate()
+            self.assertEqual(applied, ["postgres:001_baseline"])
+            self.assertEqual(database.migrate(), [])
+
+        control = self._db("control")
+        overview = Orchestrator(
+            control,
+            {
+                "heartbeat_timeout_s": 60,
+                "command_timeout_s": 120,
+                "host_vcpu_reserve": 4,
+                "host_memory_reserve_mb": 8192,
+                "host_disk_reserve_gb": 50,
+                "storage_infrastructure_reserve_gb": 50,
+                "resource_fairness": {
+                    "gpu_proportional": True,
+                    "max_share_fraction": 1.0,
+                },
+                "quarantined_gpu_uuids": {},
+            },
+        ).overview()
+        self.assertEqual(overview["summary"]["hosts_total"], 0)
+
+        database = self._db("commercial")
+        connection = database.connect()
+        try:
+            with database.transaction(connection):
+                connection.execute(
+                    "INSERT OR IGNORE INTO users(id,email,display_name,password_hash,role,status,email_verified,created_at,updated_at) "
+                    "VALUES (?,?,?,?, 'customer','APPROVED',1,?,?)",
+                    ("usr-pg", "Pg@Example.Test", "PG User", "hash", 1, 1),
+                )
+                connection.execute(
+                    "INSERT OR IGNORE INTO users(id,email,display_name,password_hash,role,status,email_verified,created_at,updated_at) "
+                    "VALUES (?,?,?,?, 'customer','APPROVED',1,?,?)",
+                    ("usr-pg-dup", "pg@example.test", "Duplicate", "hash", 1, 1),
+                )
+            row = connection.execute(
+                "SELECT id, email FROM users WHERE id = ?", ("usr-pg",)
+            ).fetchone()
+            self.assertEqual(row[0], "usr-pg")
+            self.assertEqual(row["email"], "Pg@Example.Test")
+            self.assertEqual(connection.execute("SELECT count(*) AS c FROM users").fetchone()["c"], 1)
+            self.assertEqual(connection.execute("PRAGMA quick_check").fetchone()[0], "ok")
+        finally:
+            connection.close()
+
+        ledger = FinancialLedger(database)
+        connection = database.connect()
+        try:
+            with database.transaction(connection):
+                entry, created = ledger.append(
+                    connection,
+                    user_id="usr-pg",
+                    entry_type="CREDIT_PURCHASE",
+                    amount_units=10_000_000_000,
+                    idempotency_key="pg-purchase-1",
+                    description="PostgreSQL ledger test",
+                    created_by="test",
+                )
+            self.assertTrue(created)
+            self.assertEqual(ledger.balance_usd(connection, "usr-pg"), "100.00000000")
+            with self.assertRaises(Exception):
+                connection.execute(
+                    "UPDATE real_credit_ledger SET amount_units = 1 WHERE id = ?",
+                    (entry.id,),
+                )
+            with self.assertRaises(Exception):
+                connection.execute("DELETE FROM real_credit_ledger WHERE id = ?", (entry.id,))
+        finally:
+            connection.close()
+
+        outcomes: list[str] = []
+
+        def charge(index: int) -> None:
+            charge_connection = database.connect()
+            try:
+                with database.transaction(charge_connection):
+                    ledger.append(
+                        charge_connection,
+                        user_id="usr-pg",
+                        entry_type="GPU_USAGE",
+                        amount_units=-7_000_000_000,
+                        idempotency_key=f"pg-charge-{index}",
+                        description="Concurrent PostgreSQL charge",
+                    )
+                outcomes.append("ok")
+            except LedgerError:
+                outcomes.append("insufficient")
+            finally:
+                charge_connection.close()
+
+        threads = [__import__("threading").Thread(target=charge, args=(index,)) for index in range(2)]
+        for thread in threads:
+            thread.start()
+        for thread in threads:
+            thread.join()
+        self.assertEqual(sorted(outcomes), ["insufficient", "ok"])
+
+    def test_70_gpu_postgresql_scheduler_concurrency(self) -> None:
+        database = self._db("control")
+        database.migrate()
+        config = {
+            "heartbeat_timeout_s": 60,
+            "command_timeout_s": 120,
+            "host_vcpu_reserve": 4,
+            "host_memory_reserve_mb": 8192,
+            "host_disk_reserve_gb": 50,
+            "storage_infrastructure_reserve_gb": 50,
+            "resource_fairness": {"gpu_proportional": True, "max_share_fraction": 1.0},
+            "quarantined_gpu_uuids": {},
+        }
+        core = Orchestrator(database, config)
+        host_counts = [("pg-rig1", 20), ("pg-rig2", 20), ("pg-rig3", 20), ("pg-rig4", 10)]
+        for host_id, count in host_counts:
+            token, _ = core.create_enrollment_token(host_id, host_id, "test")
+            core.complete_enrollment(
+                host_id=host_id,
+                token=token,
+                cert_fingerprint=hashlib.sha256(host_id.encode()).hexdigest(),
+                cert_pem="unused",
+            )
+            gpus = []
+            for index in range(count):
+                gpu_uuid = f"GPU-{host_id}-{index:04d}-0000-000000000000"
+                gpus.append(
+                    {
+                        "uuid": gpu_uuid,
+                        "alias": f"{index:02x}",
+                        "pci_bus_id": f"0000:{index + 1:02x}:00.0",
+                        "model": "Synthetic 70-GPU Test",
+                        "vram_mb": 16000,
+                        "driver_version": "580.0",
+                        "temperature_c": 55,
+                        "power_draw_w": 200,
+                        "power_limit_w": 320,
+                        "pcie_gen_current": 4,
+                        "pcie_gen_max": 4,
+                        "pcie_width_current": 16,
+                        "pcie_width_max": 16,
+                        "health": {"status": "ok", "detail": ""},
+                        "mining_enabled": True,
+                        "mining_active": True,
+                        "hashrate_hs": 1e12,
+                        "accepted_shares": 10,
+                        "rejected_shares": 0,
+                    }
+                )
+            core.heartbeat(
+                host_id,
+                {
+                    "hostname": host_id,
+                    "agent_version": "pg-test",
+                    "cpu_model": "Synthetic EPYC",
+                    "cpu_threads": 192,
+                    "memory_total_mb": 262144,
+                    "disk_total_gb": 4000,
+                    "disk_free_gb": 3800,
+                    "network": {"tailscale_ip": "100.64.0.1"},
+                    "instances": [],
+                    "gpus": gpus,
+                },
+            )
+
+        ssh_key = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAITestKeyForUnitTestsOnly test@coresome"
+        latencies: list[float] = []
+        results: list[tuple[bool, float, str]] = []
+
+        def allocate(index: int) -> None:
+            started = time.monotonic()
+            try:
+                core.scheduler.create_instance(
+                    {
+                        "name": f"pg-load-{index:03d}",
+                        "owner": "customer:pg-load",
+                        "image": "coresome/cuda:test",
+                        "gpu_count": 1,
+                        "vcpus": 4,
+                        "memory_mb": 8192,
+                        "disk_gb": 20,
+                        "ssh_public_key": ssh_key,
+                        "idempotency_key": f"pg-load-{index:03d}",
+                    }
+                )
+                result = (True, (time.monotonic() - started) * 1000, "")
+            except Exception as error:
+                result = (
+                    False,
+                    (time.monotonic() - started) * 1000,
+                    type(error).__name__ + ":" + str(error)[:100],
+                )
+            results.append(result)
+
+        with concurrent.futures.ThreadPoolExecutor(max_workers=32) as executor:
+            list(executor.map(allocate, range(100)))
+        latencies = sorted(item[1] for item in results)
+        successes = [item for item in results if item[0]]
+        no_capacity = [item for item in results if not item[0] and item[2].startswith("NoCapacityError:")]
+        failure_types: dict[str, int] = {}
+        for item in results:
+            if not item[0]:
+                failure_types[item[2]] = failure_types.get(item[2], 0) + 1
+        self.assertEqual(len(successes), 70, failure_types)
+        self.assertEqual(len(no_capacity), 30)
+        p95 = latencies[max(0, math.ceil(len(latencies) * 0.95) - 1)]
+        connection = database.connect()
+        try:
+            claims = connection.execute(
+                "SELECT count(*) AS claims, count(DISTINCT gpu_uuid) AS unique_gpus FROM gpu_claims"
+            ).fetchone()
+            self.assertEqual(int(claims["claims"]), 70)
+            self.assertEqual(int(claims["unique_gpus"]), 70)
+            overcommit = connection.execute(
+                "SELECT count(*) AS c FROM (SELECT gpu_uuid FROM gpu_claims GROUP BY gpu_uuid HAVING count(*) > 1)"
+            ).fetchone()["c"]
+            self.assertEqual(int(overcommit), 0)
+        finally:
+            connection.close()
+        self.assertGreater(p95, 0)
+
+    def test_commercial_service_and_revolut_financial_flow_on_postgresql(self) -> None:
+        url = self.databases["commercial"]
+        config = {
+            "database": url,
+            "migrations_dir": str(ROOT / "commercial" / "migrations"),
+            "static_dir": "/tmp/static",
+            "infra": {"base_url": "https://x", "ca_cert": "x", "token_file": "x"},
+            "bind": "127.0.0.3",
+            "port": 29480,
+            "public_origin": "https://100.119.169.43:8443",
+            "registration_mode": "invite",
+            "cookie_secure": True,
+            "login_max_attempts": 5,
+            "login_window_s": 900,
+            "login_lockout_s": 900,
+            "balance_enforcement": True,
+            "location_labels": {"rig2": "Bistrita"},
+            "launch_blockers": ["test"],
+        }
+        service = CommercialService(config, infra=FakeInfra())
+        try:
+            service.create_user_direct(
+                email="pg-admin@example.test",
+                display_name="PG Admin",
+                password="Owner-Test-Password-42!",
+                role="admin",
+                status="APPROVED",
+                email_verified=True,
+            )
+            service.create_user_direct(
+                email="pg-buyer@example.test",
+                display_name="PG Buyer",
+                password="Customer-A-Password-42!",
+                role="customer",
+                status="APPROVED",
+                email_verified=True,
+            )
+            login = service.login(
+                {"email": "pg-buyer@example.test", "password": "Customer-A-Password-42!"}
+            )
+            auth = service.authenticate(login["session_token"])
+            self.assertIsNotNone(auth)
+            service.topup_test_credit(auth, {"amount_usd": 50})
+            self.assertEqual(service.billing_summary(auth)["balance_usd"], 50.0)
+            key = service.add_ssh_key(
+                auth,
+                {
+                    "name": "pg-key",
+                    "public_key": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAITestKeyForUnitTestsOnly test@coresome",
+                },
+            )
+            offer = service.public_offers({"min_gpus": "3"})["offers"][0]
+            quote = service.pricing_quote(offer["id"], "pytorch-cuda", gpu_count=1, storage_gb=20)
+            deployment = service.deploy_instance(
+                auth,
+                {
+                    "name": "pg-runtime",
+                    "offer_id": offer["id"],
+                    "template_id": "pytorch-cuda",
+                    "gpu_count": 1,
+                    "storage_gb": 20,
+                    "ssh_key_id": key["id"],
+                    "expected_pricing_version": quote["pricing_version"],
+                    "expected_policy_version": quote["policy_version"],
+                    "expected_hourly_usd": quote["totals"]["per_hour_usd"],
+                },
+                idempotency_key="pg-deploy-001",
+            )
+            self.assertTrue(deployment["id"].startswith("dep-"))
+        finally:
+            service.database.close()
+
+        database = self._db("commercial")
+        connection = database.connect()
+        try:
+            connection.execute(
+                "UPDATE tax_policies SET treatment='PG_TEST_POLICY', status='APPROVED', "
+                "approved_by='test', approved_at=1, updated_at=1 WHERE id='ro-draft-accountant-review'"
+            )
+        finally:
+            connection.close()
+        clock = [time.time() + 1]
+        fake_revolut = FakeRevolut()
+        fake_invoice = FakeInvoiceClient()
+        billing_config = {
+            "funding_mode": "real",
+            "public_origin": "https://coresome.ai",
+            "legal_company": copy.deepcopy(DEFAULTS["legal_company"]),
+            "billing": {
+                **copy.deepcopy(DEFAULTS["billing"]),
+                "terms_version": "pg-test-terms",
+                "privacy_version": "pg-test-privacy",
+            },
+            "payments": {
+                **copy.deepcopy(DEFAULTS["payments"]),
+                "enabled": True,
+                "checkout_enabled": True,
+                "secret_key_file": "unused",
+                "webhook_secret_file": "unused",
+                "api_base_url": "https://merchant.revolut.test",
+            },
+            "invoicing": {
+                **copy.deepcopy(DEFAULTS["invoicing"]),
+                "enabled": True,
+                "fiscal_gate_approved": True,
+                "username_file": "unused",
+                "token_file": "unused",
+            },
+        }
+        invoices = InvoiceProcessor(database, billing_config, client=fake_invoice, clock=lambda: clock[0])
+        billing = BillingPlatform(
+            database,
+            billing_config,
+            bnr=BNRService(
+                database,
+                fetcher=lambda _url: BNR_XML,
+                clock=lambda: datetime(2026, 12, 20, 12, 0, tzinfo=timezone.utc),
+            ),
+            revolut=fake_revolut,
+            invoices=invoices,
+            clock=lambda: clock[0],
+        )
+        profile = {
+            "account_type": "INDIVIDUAL",
+            "full_name": "PG Buyer",
+            "billing_email": "pg-buyer@example.test",
+            "country_code": "RO",
+            "region": "Bistrița-Năsăud",
+            "city": "Bistrița",
+            "postal_code": "420000",
+            "address_line1": "Str. Test 1",
+        }
+        connection = database.connect()
+        try:
+            user_id = connection.execute(
+                "SELECT id FROM users WHERE email='pg-buyer@example.test'"
+            ).fetchone()["id"]
+        finally:
+            connection.close()
+        order = billing.create_payment_order(
+            str(user_id),
+            {
+                "credit_amount_usd": "50.00",
+                "billing_profile": profile,
+                "accept_terms": True,
+                "acknowledge_privacy": True,
+                "terms_version": "pg-test-terms",
+                "privacy_version": "pg-test-privacy",
+            },
+            idempotency_key="pg-payment-001",
+        )
+        provider = fake_revolut.orders[order["provider_order_id"]]
+        provider.update({"state": "completed", "outstanding_amount": 0})
+        completed = billing.reconcile_order(order["id"])
+        self.assertEqual(completed["status"], "COMPLETED")
+        self.assertEqual(billing.invoices.process_due()["issued"], 1)
+        summary = billing.wallet_summary(str(user_id))
+        self.assertEqual(summary["balance_usd"], 50.0)
+        self.assertEqual(len(summary["invoices"]), 1)
+
+    def test_gateway_postgresql_one_time_grant(self) -> None:
+        store = GatewayStore(
+            self.databases["gateway"],
+            str(ROOT / "gateway" / "migrations"),
+        )
+        self._objects.append(store.database)
+        payload = {
+            "authorization_id": "auth-pg",
+            "user_id": "usr-pg",
+            "session_hash": "session-hash",
+            "deployment_id": "dep-pg",
+            "infra_instance_id": "inst-pg",
+            "workspace_path_id": "a" * 32,
+            "tool": "terminal",
+            "expires_at": time.time() + 3600,
+        }
+        code, _ = store.create_grant(payload, origin_role="workspace", connect_ttl_s=60)
+        session = store.consume_grant(code, origin_role="workspace", session_max_s=3600)
+        self.assertIsNotNone(store.authenticate_session(session["browser_token"]))
+        with self.assertRaisesRegex(LookupError, "replayed"):
+            store.consume_grant(code, origin_role="workspace", session_max_s=3600)
+
+
+if __name__ == "__main__":
+    unittest.main()

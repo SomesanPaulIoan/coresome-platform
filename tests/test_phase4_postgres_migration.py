@@ -149,6 +149,80 @@ class Phase4PostgresMigrationTests(unittest.TestCase):
         self.assertIn("-0.18", sql)
         self.assertEqual(counts["billing_entries"], 1)
 
+    def test_phase5_financial_profiles_orders_and_ledger_are_sanitized(self) -> None:
+        connection = sqlite3.connect(":memory:")
+        connection.executescript(
+            """
+            CREATE TABLE billing_profiles (
+                id TEXT PRIMARY KEY, user_id TEXT, full_name TEXT,
+                legal_company_name TEXT, billing_email TEXT, country_code TEXT,
+                region TEXT, city TEXT, postal_code TEXT, address_line1 TEXT,
+                address_line2 TEXT, tax_id TEXT, vat_id TEXT,
+                trade_registry_number TEXT
+            );
+            CREATE TABLE payment_orders (
+                id TEXT PRIMARY KEY, merchant_reference TEXT,
+                billing_snapshot_json TEXT, provider_order_id TEXT,
+                provider_checkout_url TEXT
+            );
+            CREATE TABLE real_credit_ledger (
+                id TEXT PRIMARY KEY, idempotency_key TEXT, reference_id TEXT,
+                description TEXT, metadata_json TEXT, created_by TEXT
+            );
+            """
+        )
+        connection.execute(
+            "INSERT INTO billing_profiles VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            (
+                "bp-1", "usr-1", "Private Person", "Private Company SRL",
+                "private@example.com", "RO", "Bistrița-Năsăud", "Bistrița",
+                "420000", "Secret Street 1", "Apartment 9", "12345678",
+                "RO12345678", "J01/1/2026",
+            ),
+        )
+        connection.execute(
+            "INSERT INTO payment_orders VALUES (?,?,?,?,?)",
+            (
+                "pay-1", "CORESOME-PRIVATE-REFERENCE",
+                '{"billing_email":"private@example.com"}',
+                "revolut-private-order", "https://checkout.example/private-token",
+            ),
+        )
+        connection.execute(
+            "INSERT INTO real_credit_ledger VALUES (?,?,?,?,?,?)",
+            (
+                "led-1", "payment:private-idempotency", "payment:pay-1",
+                "Private purchase description", '{"email":"private@example.com"}',
+                "private.operator@example.com",
+            ),
+        )
+        raw = connection.serialize()
+        connection.close()
+
+        sanitized, counts = SANITIZER.sanitize_database(raw)
+        restored = sqlite3.connect(":memory:")
+        restored.deserialize(sanitized)
+        try:
+            profile = restored.execute("SELECT * FROM billing_profiles").fetchone()
+            order = restored.execute("SELECT * FROM payment_orders").fetchone()
+            ledger = restored.execute("SELECT * FROM real_credit_ledger").fetchone()
+            serialized = " ".join(str(value) for row in (profile, order, ledger) for value in row)
+        finally:
+            restored.close()
+        for forbidden in (
+            "Private Person",
+            "Private Company SRL",
+            "private@example.com",
+            "Secret Street 1",
+            "CORESOME-PRIVATE-REFERENCE",
+            "revolut-private-order",
+            "private-token",
+            "Private purchase description",
+            "private.operator@example.com",
+        ):
+            self.assertNotIn(forbidden, serialized)
+        self.assertEqual(counts, {"billing_profiles": 1, "payment_orders": 1, "real_credit_ledger": 1})
+
     def test_database_prefix_is_bounded_and_safe(self) -> None:
         self.assertEqual(REHEARSAL.normalized_prefix("Coresome_Test_1"), "coresome_test_1")
         with self.assertRaises(REHEARSAL.RehearsalError):

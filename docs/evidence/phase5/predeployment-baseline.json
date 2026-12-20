@@ -1,0 +1,350 @@
+{
+  "database_state": {
+    "commercial": {
+      "active_deployments": 0,
+      "deployments": 266,
+      "integrity": "ok",
+      "migrations": 22,
+      "simulated_balance_usd": "1682.68774784",
+      "users": 38
+    },
+    "control": {
+      "gpu_claims": 0,
+      "gpus": 20,
+      "hosts": 4,
+      "integrity": "ok",
+      "migrations": 18,
+      "mining_gpus": 20
+    },
+    "gateway": {
+      "access_grants": 352,
+      "browser_sessions": 347,
+      "integrity": "ok",
+      "migrations": 3
+    }
+  },
+  "generated_at": "2026-12-20T12:59:07Z",
+  "git": {
+    "branch": "main",
+    "head_before_phase5": "3f026e4",
+    "working_tree_at_snapshot": "phase5 implementation changes uncommitted"
+  },
+  "hosts": {
+    "rig1": {
+      "gpu_count": 4,
+      "gpus": [
+        {
+          "driver_version": "580.178.04",
+          "model": "NVIDIA GeForce RTX 4080",
+          "power_draw_w": 318.74,
+          "power_limit_w": 320.0,
+          "temperature_c": 77.0,
+          "uuid": "GPU-c4883078-f9cb-def5-46a3-559bfc229111"
+        },
+        {
+          "driver_version": "580.178.04",
+          "model": "NVIDIA GeForce RTX 4080 SUPER",
+          "power_draw_w": 319.54,
+          "power_limit_w": 320.0,
+          "temperature_c": 74.0,
+          "uuid": "GPU-e2a3a153-00dc-ac83-badb-ce72f77e37bd"
+        },
+        {
+          "driver_version": "580.178.04",
+          "model": "NVIDIA GeForce RTX 4080 SUPER",
+          "power_draw_w": 318.49,
+          "power_limit_w": 320.0,
+          "temperature_c": 70.0,
+          "uuid": "GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae"
+        },
+        {
+          "driver_version": "580.178.04",
+          "model": "NVIDIA GeForce RTX 4080 SUPER",
+          "power_draw_w": 318.57,
+          "power_limit_w": 320.0,
+          "temperature_c": 75.0,
+          "uuid": "GPU-efdf3787-4161-781d-77eb-2a325347a6bd"
+        }
+      ],
+      "hostname": "paul-ioan-somesan-rig-ai-1",
+      "mining_containers": [
+        {
+          "container_id": "ed2e37679faa",
+          "name": "coresome-pearl-3dd0c76b"
+        },
+        {
+          "container_id": "41caf180d3c2",
+          "name": "coresome-pearl-c4883078"
+        },
+        {
+          "container_id": "9ebbe006ce5a",
+          "name": "coresome-pearl-e2a3a153"
+        },
+        {
+          "container_id": "84e583f219c0",
+          "name": "coresome-pearl-efdf3787"
+        }
+      ]
+    },
+    "rig2": {
+      "gpu_count": 5,
+      "gpus": [
+        {
+          "driver_version": "580.178.04",
+          "model": "NVIDIA GeForce RTX 4090",
+          "power_draw_w": 301.01,
+          "power_limit_w": 320.0,
+          "temperature_c": 70.0,
+          "uuid": "GPU-1ec8e934-9f53-ad06-d20c-20b151963b46"
+        },
+        {
+          "driver_version": "580.178.04",
+          "model": "NVIDIA GeForce RTX 4090",
+          "power_draw_w": 320.07,
+          "power_limit_w": 320.0,
+          "temperature_c": 75.0,
+          "uuid": "GPU-4d894d9b-859c-f833-0513-6f42e8c491be"
+        },
+        {
+          "driver_version": "580.178.04",
+          "model": "NVIDIA GeForce RTX 4090",
+          "power_draw_w": 274.61,
+          "power_limit_w": 320.0,
+          "temperature_c": 65.0,
+          "uuid": "GPU-26bda789-6e57-3c63-21b5-e09b564a35ca"
+        },
+        {
+          "driver_version": "580.178.04",
+          "model": "NVIDIA GeForce RTX 4090",
+          "power_draw_w": 319.38,
+          "power_limit_w": 320.0,
+          "temperature_c": 64.0,
+          "uuid": "GPU-06177836-e3bb-94f3-4a27-93c4de292fe6"
+        },
+        {
+          "driver_version": "580.178.04",
+          "model": "NVIDIA GeForce RTX 4090",
+          "power_draw_w": 319.39,
+          "power_limit_w": 320.0,
+          "temperature_c": 62.0,
+          "uuid": "GPU-95d7455c-26bc-cbc8-90e6-0c6f79355311"
+        }
+      ],
+      "hostname": "paul-ioan-somesan-rig-ai-2",
+      "mining_containers": [
+        {
+          "container_id": "84eae6d20138",
+          "name": "coresome-pearl-06177836"
+        },
+        {
+          "container_id": "093db970cf90",
+          "name": "coresome-pearl-1ec8e934"
+        },
+        {
+          "container_id": "d09cc12102e6",
+          "name": "coresome-pearl-26bda789"
+        },
+        {
+          "container_id": "cfcfe8ae075e",
+          "name": "coresome-pearl-4d894d9b"
+        },
+        {
+          "container_id": "70f9ee4316f5",
+          "name": "coresome-pearl-95d7455c"
+        }
+      ]
+    },
+    "rig3": {
+      "gpu_count": 6,
+      "gpus": [
+        {
+          "driver_version": "580.178.04",
+          "model": "NVIDIA GeForce RTX 5080",
+          "power_draw_w": 300.17,
+          "power_limit_w": 320.0,
+          "temperature_c": 76.0,
+          "uuid": "GPU-15f5fa6c-2058-17c3-89f8-dc2075380927"
+        },
+        {
+          "driver_version": "580.178.04",
+          "model": "NVIDIA GeForce RTX 5080",
+          "power_draw_w": 299.77,
+          "power_limit_w": 320.0,
+          "temperature_c": 80.0,
+          "uuid": "GPU-5c86d729-b623-7d02-7b9f-dd6e25035c7d"
+        },
+        {
+          "driver_version": "580.178.04",
+          "model": "NVIDIA GeForce RTX 5080",
+          "power_draw_w": 307.21,
+          "power_limit_w": 320.0,
+          "temperature_c": 70.0,
+          "uuid": "GPU-281bcb28-66ac-20fa-7a28-ac0a064b755f"
+        },
+        {
+          "driver_version": "580.178.04",
+          "model": "NVIDIA GeForce RTX 5080",
+          "power_draw_w": 320.0,
+          "power_limit_w": 320.0,
+          "temperature_c": 76.0,
+          "uuid": "GPU-8473b220-75da-33f4-79f5-a1c442d95226"
+        },
+        {
+          "driver_version": "580.178.04",
+          "model": "NVIDIA GeForce RTX 5080",
+          "power_draw_w": 295.05,
+          "power_limit_w": 320.0,
+          "temperature_c": 81.0,
+          "uuid": "GPU-2804e3f2-bcc7-950c-3c56-103474b7ae03"
+        },
+        {
+          "driver_version": "580.178.04",
+          "model": "NVIDIA GeForce RTX 5080",
+          "power_draw_w": 293.73,
+          "power_limit_w": 320.0,
+          "temperature_c": 76.0,
+          "uuid": "GPU-8939991c-0fdf-e964-83bb-0350e4382890"
+        }
+      ],
+      "hostname": "paul-ioan-somesan-rig-ai-3",
+      "mining_containers": [
+        {
+          "container_id": "0182e3a804f7",
+          "name": "coresome-pearl-15f5fa6c"
+        },
+        {
+          "container_id": "157e113183de",
+          "name": "coresome-pearl-2804e3f2"
+        },
+        {
+          "container_id": "8683ff863b61",
+          "name": "coresome-pearl-281bcb28"
+        },
+        {
+          "container_id": "6bb1a3a5b199",
+          "name": "coresome-pearl-5c86d729"
+        },
+        {
+          "container_id": "35d9ad4a7353",
+          "name": "coresome-pearl-8473b220"
+        },
+        {
+          "container_id": "961f6f803789",
+          "name": "coresome-pearl-8939991c"
+        }
+      ]
+    },
+    "rig4": {
+      "gpu_count": 5,
+      "gpus": [
+        {
+          "driver_version": "580.196.07",
+          "model": "NVIDIA GeForce RTX 5080",
+          "power_draw_w": 319.98,
+          "power_limit_w": 320.0,
+          "temperature_c": 74.0,
+          "uuid": "GPU-771d085f-6921-12e9-2f44-df31e78fdec8"
+        },
+        {
+          "driver_version": "580.196.07",
+          "model": "NVIDIA GeForce RTX 5080",
+          "power_draw_w": 320.11,
+          "power_limit_w": 320.0,
+          "temperature_c": 76.0,
+          "uuid": "GPU-56ecb253-e236-149b-015c-315783c66531"
+        },
+        {
+          "driver_version": "580.196.07",
+          "model": "NVIDIA GeForce RTX 5080",
+          "power_draw_w": 319.99,
+          "power_limit_w": 320.0,
+          "temperature_c": 69.0,
+          "uuid": "GPU-14adb696-1c6e-c7a8-e4f1-306bfb82118a"
+        },
+        {
+          "driver_version": "580.196.07",
+          "model": "NVIDIA GeForce RTX 5080",
+          "power_draw_w": 320.02,
+          "power_limit_w": 320.0,
+          "temperature_c": 74.0,
+          "uuid": "GPU-bb8fe53c-aa4c-5a3d-ffa6-0377b25d678c"
+        },
+        {
+          "driver_version": "580.196.07",
+          "model": "NVIDIA GeForce RTX 5080",
+          "power_draw_w": 320.01,
+          "power_limit_w": 320.0,
+          "temperature_c": 75.0,
+          "uuid": "GPU-665ab39b-4d12-ebd5-ebe4-08920b21dbc7"
+        }
+      ],
+      "hostname": "paul-ioan-somesan-rig-ai-4",
+      "mining_containers": [
+        {
+          "container_id": "91b67d565a0b",
+          "name": "coresome-pearl-14adb696"
+        },
+        {
+          "container_id": "799034a93f42",
+          "name": "coresome-pearl-56ecb253"
+        },
+        {
+          "container_id": "d7c87e1d995e",
+          "name": "coresome-pearl-665ab39b"
+        },
+        {
+          "container_id": "c130a7235693",
+          "name": "coresome-pearl-771d085f"
+        },
+        {
+          "container_id": "61bb3f106521",
+          "name": "coresome-pearl-bb8fe53c"
+        }
+      ]
+    }
+  },
+  "pre_change_encrypted_backup": {
+    "file": "/var/backups/coresome/vps/control-plane-20261220T125058Z.tar.gz.gpg",
+    "integrity": "ok",
+    "key_not_exported": true,
+    "restore_drill": "ok",
+    "second_replica_verified": true
+  },
+  "safety": {
+    "docker_daemon_restarted": false,
+    "global_docker_operation_performed": false,
+    "gpu_reset_performed": false,
+    "host_rebooted": false,
+    "zle_prod_modified": false
+  },
+  "vps": {
+    "capacity": [
+      "3910,2009"
+    ],
+    "protected_containers": [
+      {
+        "id": "27f3c9f251b1",
+        "name": "zle-prod-app-1",
+        "status": "Up 2 months"
+      },
+      {
+        "id": "d9ae6154d8f2",
+        "name": "zle-prod-postgres-1",
+        "status": "Up 2 months"
+      },
+      {
+        "id": "66e392389e1f",
+        "name": "zle-prod-caddy-1",
+        "status": "Up 2 months"
+      }
+    ],
+    "service_releases": [
+      "/opt/coresome/releases/phase41-457e9c0-control",
+      "/opt/coresome-commercial/releases/phase41-16650b5-commercial",
+      "/opt/coresome-gateway/releases/phase3d1-270c662-gateway"
+    ],
+    "zecela_http": [
+      "HTTP:200"
+    ]
+  }
+}

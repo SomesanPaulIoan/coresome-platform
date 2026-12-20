@@ -112,6 +112,15 @@ def build_parser() -> argparse.ArgumentParser:
     quarantine.add_argument("--reason", required=True)
     quarantine.add_argument("--clear", action="store_true")
 
+    sanitization = sub.add_parser(
+        "record-gpu-sanitization",
+        help="record append-only measured sanitization evidence for one exact GPU UUID",
+    )
+    sanitization.add_argument("--gpu-uuid", required=True)
+    sanitization.add_argument("--evidence-file", required=True)
+    sanitization.add_argument("--actor", default=os.environ.get("SUDO_USER", "operator"))
+    sanitization.add_argument("--approved-by", required=True)
+
     revoke = sub.add_parser("revoke-host-certificate")
     revoke.add_argument("--host-id", required=True)
 
@@ -227,6 +236,34 @@ def main() -> int:
         finally:
             connection.close()
         print(json.dumps({"gpu_uuid": args.gpu_uuid, "cleared": args.clear}))
+        return 0
+
+    if args.command == "record-gpu-sanitization":
+        evidence_path = Path(args.evidence_file)
+        try:
+            mode = evidence_path.stat().st_mode
+        except OSError as error:
+            raise SystemExit("sanitization evidence file is unavailable") from error
+        if mode & 0o007:
+            raise SystemExit(
+                "sanitization evidence file must not be accessible to other users"
+            )
+        if evidence_path.stat().st_size > 1_048_576:
+            raise SystemExit("sanitization evidence file exceeds 1 MiB")
+        payload = json.loads(evidence_path.read_text(encoding="utf-8"))
+        database = Database(config["database"], config["migrations_dir"])
+        database.migrate()
+        core = Orchestrator(database, config)
+        try:
+            result = core.record_gpu_sanitization(
+                args.gpu_uuid,
+                payload,
+                actor=args.actor,
+                approved_by=args.approved_by,
+            )
+        finally:
+            database.close()
+        print(json.dumps(result, indent=2, sort_keys=True))
         return 0
 
     if args.command == "revoke-host-certificate":

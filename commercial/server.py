@@ -101,6 +101,37 @@ class Handler(BaseHTTPRequestHandler):
             raise ServiceError(400, "INVALID_JSON", "Request body must be a JSON object")
         return value
 
+    def read_raw_body(self, maximum: int = MAX_JSON_BYTES) -> bytes:
+        try:
+            length = int(self.headers.get("Content-Length") or "0")
+        except ValueError as error:
+            raise ServiceError(400, "INVALID_BODY", "Invalid request body") from error
+        if length < 0 or length > maximum:
+            raise ServiceError(
+                413, "BODY_TOO_LARGE", "Request body exceeds the allowed size"
+            )
+        return self.rfile.read(length)
+
+    def send_pdf(self, data: bytes, filename: str) -> None:
+        safe_name = re.sub(r"[^A-Za-z0-9._-]+", "_", filename)[:120] or "invoice.pdf"
+        self.send_response(HTTPStatus.OK)
+        self._common_headers(content_type="application/pdf")
+        self.send_header("Content-Disposition", f'attachment; filename="{safe_name}"')
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        if self.command != "HEAD":
+            self.wfile.write(data)
+
+    def send_csv(self, data: bytes, filename: str) -> None:
+        safe_name = re.sub(r"[^A-Za-z0-9._-]+", "_", filename)[:120] or "coresome-export.csv"
+        self.send_response(HTTPStatus.OK)
+        self._common_headers(content_type="text/csv; charset=utf-8")
+        self.send_header("Content-Disposition", f'attachment; filename="{safe_name}"')
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        if self.command != "HEAD":
+            self.wfile.write(data)
+
     def _cookies(self) -> dict[str, str]:
         result: dict[str, str] = {}
         for part in self.headers.get("Cookie", "").split(";"):
@@ -467,11 +498,63 @@ class Handler(BaseHTTPRequestHandler):
                     self.service.billing_summary(self._auth(True)),
                 )
                 return
+            if path == "/api/v1/billing/options":
+                self.send_json(HTTPStatus.OK, self.service.billing_options())
+                return
+            if path == "/api/v1/billing/profiles":
+                self.send_json(
+                    HTTPStatus.OK,
+                    self.service.list_billing_profiles(self._auth(True)),
+                )
+                return
+            if path == "/api/v1/billing/payments":
+                self.send_json(
+                    HTTPStatus.OK,
+                    self.service.list_payment_orders(self._auth(True)),
+                )
+                return
+            if path == "/api/v1/billing/invoices":
+                self.send_json(
+                    HTTPStatus.OK,
+                    self.service.list_invoices(self._auth(True)),
+                )
+                return
+            if path.startswith("/api/v1/billing/invoices/"):
+                parts = path.split("/")
+                if len(parts) == 7 and parts[6] == "pdf" and parts[5]:
+                    data, filename, _digest = self.service.invoice_pdf(
+                        self._auth(True), parts[5]
+                    )
+                    self.send_pdf(data, filename)
+                    return
+            if path.startswith("/api/v1/billing/payments/"):
+                parts = path.split("/")
+                if len(parts) == 6 and parts[5]:
+                    self.send_json(
+                        HTTPStatus.OK,
+                        self.service.payment_order(self._auth(True), parts[5]),
+                    )
+                    return
             if path == "/api/v1/admin/overview":
                 self.send_json(
                     HTTPStatus.OK,
                     self.service.admin_overview(self._auth(True)),
                 )
+                return
+            if path == "/api/v1/admin/financial/overview":
+                self.send_json(
+                    HTTPStatus.OK,
+                    self.service.admin_financial_overview(self._auth(True)),
+                )
+                return
+            if path == "/api/v1/admin/financial/export":
+                filename, payload = self.service.admin_financial_export(
+                    self._auth(True),
+                    query.get("dataset", ""),
+                    ip_hash=self._client_ip_hash(),
+                    user_agent=self._user_agent(),
+                )
+                self.send_csv(payload, filename)
                 return
             if path == "/api/v1/admin/notifications":
                 self.send_json(
@@ -553,6 +636,19 @@ class Handler(BaseHTTPRequestHandler):
         parsed = urllib.parse.urlsplit(self.path)
         path = parsed.path
         try:
+            configured_webhook = str(
+                self.config.get("payments", {}).get(
+                    "webhook_path", "/api/v1/payments/revolut/webhook"
+                )
+            )
+            if path == configured_webhook and method == "POST":
+                raw_body = self.read_raw_body(MAX_JSON_BYTES)
+                self.service.handle_revolut_webhook(raw_body, self.headers)
+                self.send_response(HTTPStatus.NO_CONTENT)
+                self._common_headers(content_type="application/json")
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+                return
             self._check_origin()
             auth = self._auth()
             body = self.read_json() if method in {"POST", "PUT"} else {}
@@ -793,6 +889,50 @@ class Handler(BaseHTTPRequestHandler):
                     ),
                 )
                 return
+            if path == "/api/v1/billing/quote" and method == "POST":
+                self.send_json(
+                    HTTPStatus.OK,
+                    self.service.quote_credit_purchase(self._auth(True), body),
+                )
+                return
+            if path == "/api/v1/billing/profiles" and method in {"POST", "PUT"}:
+                self.send_json(
+                    HTTPStatus.OK,
+                    self.service.save_billing_profile(
+                        self._auth(True),
+                        body,
+                        ip_hash=self._client_ip_hash(),
+                        user_agent=self._user_agent(),
+                    ),
+                )
+                return
+            if path == "/api/v1/billing/payments" and method == "POST":
+                self.send_json(
+                    HTTPStatus.CREATED,
+                    self.service.create_payment_order(
+                        self._auth(True),
+                        body,
+                        idempotency_key=self.headers.get("Idempotency-Key", ""),
+                        ip_hash=self._client_ip_hash(),
+                        user_agent=self._user_agent(),
+                    ),
+                )
+                return
+            if path.startswith("/api/v1/billing/payments/"):
+                parts = path.split("/")
+                if (
+                    len(parts) == 7
+                    and parts[5]
+                    and parts[6] == "reconcile"
+                    and method == "POST"
+                ):
+                    self.send_json(
+                        HTTPStatus.OK,
+                        self.service.reconcile_payment_order(
+                            self._auth(True), parts[5]
+                        ),
+                    )
+                    return
             if path.startswith("/api/v1/admin/support/tickets/"):
                 parts = path.split("/")
                 if (
@@ -931,6 +1071,63 @@ class Handler(BaseHTTPRequestHandler):
         self, method: str, path: str, body: dict[str, Any]
     ) -> None:
         auth = self._auth(True)
+        parts = path.split("/")
+        if (
+            len(parts) == 8
+            and parts[4] == "financial"
+            and parts[5] == "orders"
+            and parts[7] == "refund"
+            and method == "POST"
+        ):
+            self.send_json(
+                HTTPStatus.OK,
+                self.service.admin_refund_payment(
+                    auth,
+                    parts[6],
+                    body,
+                    idempotency_key=self.headers.get("Idempotency-Key", ""),
+                    ip_hash=self._client_ip_hash(),
+                    user_agent=self._user_agent(),
+                ),
+            )
+            return
+        if (
+            len(parts) == 8
+            and parts[4] == "financial"
+            and parts[5] == "accounts"
+            and parts[7] == "adjust"
+            and method == "POST"
+        ):
+            self.send_json(
+                HTTPStatus.OK,
+                self.service.admin_adjust_real_credit(
+                    auth,
+                    parts[6],
+                    body,
+                    idempotency_key=self.headers.get("Idempotency-Key", ""),
+                    ip_hash=self._client_ip_hash(),
+                    user_agent=self._user_agent(),
+                ),
+            )
+            return
+        if (
+            len(parts) == 8
+            and parts[4] == "financial"
+            and parts[5] == "invoices"
+            and parts[7] == "retry"
+            and method == "POST"
+        ):
+            self.send_json(
+                HTTPStatus.OK,
+                self.service.admin_retry_invoice(
+                    auth,
+                    parts[6],
+                    body,
+                    ip_hash=self._client_ip_hash(),
+                    user_agent=self._user_agent(),
+                ),
+            )
+            return
         if path == "/api/v1/admin/notifications" and method == "PUT":
             self.send_json(
                 HTTPStatus.OK,
@@ -984,7 +1181,6 @@ class Handler(BaseHTTPRequestHandler):
                 ),
             )
             return
-        parts = path.split("/")
         if (
             len(parts) == 7
             and parts[4] == "accounts"

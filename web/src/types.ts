@@ -710,6 +710,7 @@ export type MetricsResponse = {
 
 export type BillingSummary = {
   simulated: true;
+  funding_mode: "SIMULATED" | "REAL";
   notice: string;
   balance_usd: number;
   available_after_open_usage_usd: number;
@@ -734,6 +735,7 @@ export type BillingSummary = {
     hours_per_month: number;
     days_per_month: number;
   };
+  real: RealBillingSummary | { available: false };
   transactions: Array<{
     id: string;
     kind: string;
@@ -761,6 +763,148 @@ export type BillingSummary = {
     open: boolean;
     simulated: true;
   }>;
+};
+
+export type RealLedgerEntry = {
+  id: string;
+  entry_type: string;
+  amount_usd: number;
+  amount_exact: string;
+  balance_after_usd: number;
+  balance_after_exact: string;
+  reference_type: string | null;
+  reference_id: string | null;
+  description: string;
+  created_at: string;
+};
+
+export type BillingProfile = {
+  id: string;
+  account_type: "INDIVIDUAL" | "BUSINESS";
+  full_name: string;
+  legal_company_name: string;
+  billing_email: string;
+  country_code: string;
+  country_name?: string;
+  region: string;
+  city: string;
+  postal_code: string;
+  address_line1: string;
+  address_line2: string;
+  tax_id: string;
+  vat_id: string;
+  trade_registry_number: string;
+  is_default: boolean;
+  created_at: string;
+  updated_at: string;
+};
+
+export type PaymentOrder = {
+  id: string;
+  merchant_reference: string;
+  status: string;
+  provider_state: string;
+  provider_order_id: string | null;
+  requested_credit_usd: string;
+  checkout_currency: "RON" | "USD";
+  checkout_subtotal: string;
+  tax_amount: string;
+  checkout_total: string;
+  tax_treatment: string;
+  exchange_rate: string | null;
+  exchange_rate_publication_date: string | null;
+  quote_expires_at: string;
+  checkout_url: string | null;
+  terms_version: string;
+  privacy_version: string;
+  created_at: string;
+  updated_at: string;
+  completed_at: string | null;
+};
+
+export type InvoiceRecord = {
+  id: string;
+  payment_order_id: string;
+  status: string;
+  series: string;
+  number: string | null;
+  currency: string;
+  subtotal: string;
+  tax_amount: string;
+  total: string;
+  tax_treatment: string;
+  issued_at: string | null;
+  download_available: boolean;
+  created_at: string;
+};
+
+export type RealBillingSummary = {
+  balance_usd: number;
+  balance_exact_usd: string;
+  pending_usage_usd: number;
+  available_after_open_usage_usd: number;
+  available_exact_usd: string;
+  current_spending_rate_usd: number;
+  estimated_remaining_seconds: number | null;
+  low_balance: boolean;
+  low_balance_threshold_usd: number;
+  gpu_spending_30d_usd: number;
+  storage_spending_30d_usd: number;
+  usage_chart: Array<{
+    date: string;
+    purchases_usd: number;
+    gpu_usage_usd: number;
+    storage_usage_usd: number;
+    other_usd: number;
+  }>;
+  transactions: RealLedgerEntry[];
+  payment_orders: PaymentOrder[];
+  invoices: InvoiceRecord[];
+  billing_profiles: BillingProfile[];
+};
+
+export type BillingQuote = {
+  requested_credit_usd: string;
+  checkout_currency: "RON" | "USD";
+  checkout_subtotal: string;
+  tax_amount: string;
+  checkout_total: string;
+  tax_treatment: string;
+  tax_rate_basis_points: number;
+  tax_inclusive: boolean;
+  reverse_charge: boolean;
+  exchange_rate: string | null;
+  exchange_rate_publication_date: string | null;
+  exchange_rate_source: string | null;
+  quote_expires_at: string;
+  country_code: string;
+  account_type: "INDIVIDUAL" | "BUSINESS";
+};
+
+export type PaymentOptions = {
+  payments_enabled: boolean;
+  checkout_enabled: boolean;
+  provider: string;
+  api_version: string;
+  funding_mode: "SIMULATED" | "REAL";
+  currency: "USD";
+  minimum_credit_usd: string;
+  maximum_credit_usd: string;
+  suggested_credit_usd: string[];
+  low_balance_threshold_usd: string;
+  terms_version: string;
+  privacy_version: string;
+  invoicing_enabled: boolean;
+  fiscal_review_pending: boolean;
+  countries: Array<{ code: string; name: string }>;
+  romanian_counties: string[];
+  legal_company: {
+    legal_name: string;
+    tax_id: string;
+    trade_registry_number: string;
+    registered_address: string;
+    country_code: string;
+  };
 };
 
 export type AuditEvent = {
@@ -802,6 +946,9 @@ export type DashboardOverview = {
     available_after_open_usage_usd: number;
     current_spending_rate_usd: number;
     estimated_remaining_seconds: number | null;
+    funding_mode?: "SIMULATED" | "REAL";
+    real_balance_usd?: number;
+    available_real_credit_usd?: number;
     support_unread_count: number;
   };
   recent_instances: Deployment[];

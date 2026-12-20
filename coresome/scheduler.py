@@ -223,6 +223,12 @@ class Scheduler:
             "stop_mode": stop_mode,
             "model_cache_ids": model_cache_ids,
             "model_id": model_id,
+            "require_gpu_sanitization": bool(
+                payload.get(
+                    "require_gpu_sanitization",
+                    self.config.get("require_gpu_sanitization", False),
+                )
+            ),
             "idempotency_key": key,
         }
 
@@ -460,7 +466,7 @@ class Scheduler:
                         ),
                     },
                 )
-            return self.get_instance(instance_id)
+            return self.get_instance_in_connection(connection, instance_id)
         finally:
             connection.close()
 
@@ -1014,7 +1020,9 @@ class Scheduler:
                   )
             )""",
         ]
-        if bool(self.config.get("require_gpu_sanitization", False)):
+        if request.get("require_gpu_sanitization") or bool(
+            self.config.get("require_gpu_sanitization", False)
+        ):
             clauses.append("g.sanitization_status = 'sanitization_verified'")
         params: list[Any] = [now - timeout]
         if request.get("preferred_host"):

@@ -1,0 +1,630 @@
+from __future__ import annotations
+
+import copy
+import hashlib
+import hmac
+import json
+import tempfile
+import threading
+import time
+import unittest
+import urllib.error
+import urllib.request
+from datetime import datetime, timezone
+from decimal import Decimal
+from pathlib import Path
+
+from commercial.billing import BillingError, BillingPlatform
+from commercial.bnr import BNRService
+from commercial.config import DEFAULTS, load_config
+from commercial.invoicing import InvoiceProcessor, IssuedInvoice
+from commercial.revolut import RevolutConfig, verify_webhook_signature
+from commercial.server import CommercialHTTPServer, Handler
+from commercial.service import ServiceError
+from coresome.database import Database
+from tests.test_commercial_platform import CommercialFixture
+
+
+ROOT = Path(__file__).resolve().parents[1]
+MIGRATIONS = ROOT / "commercial" / "migrations"
+
+BNR_XML = b"""<?xml version="1.0" encoding="UTF-8"?>
+<DataSet xmlns="http://www.bnr.ro/xsd"><Body><Cube date="2026-12-20">
+<Rate currency="USD">4.5000</Rate></Cube></Body></DataSet>"""
+
+
+class FakeRevolut:
+    def __init__(self) -> None:
+        self.config = RevolutConfig(
+            base_url="https://merchant.revolut.test",
+            secret_key="sk_test_only",
+            webhook_secret="whsec_test_only",
+            api_version="2025-12-04",
+        )
+        self.orders: dict[str, dict] = {}
+        self.by_reference: dict[str, str] = {}
+        self.disputes: dict[str, dict] = {}
+        self.refund_state = "pending"
+        self.counter = 0
+
+    def create_order(self, *, amount_minor: int, currency: str, description: str, redirect_url: str, customer_name: str, customer_email: str, merchant_reference: str) -> dict:
+        self.counter += 1
+        order_id = f"rev-{self.counter}"
+        order = {
+            "id": order_id,
+            "amount": amount_minor,
+            "outstanding_amount": amount_minor,
+            "refunded_amount": 0,
+            "currency": currency,
+            "state": "pending",
+            "checkout_url": f"https://checkout.revolut.test/{order_id}",
+            "redirect_url": redirect_url,
+            "description": description,
+            "customer": {"full_name": customer_name, "email": customer_email},
+            "merchant_order_data": {"reference": merchant_reference},
+        }
+        self.orders[order_id] = order
+        self.by_reference[merchant_reference] = order_id
+        return copy.deepcopy(order)
+
+    def get_order(self, order_id: str) -> dict:
+        return copy.deepcopy(self.orders[order_id])
+
+    def find_order_by_reference(self, reference: str) -> dict | None:
+        order_id = self.by_reference.get(reference)
+        return copy.deepcopy(self.orders[order_id]) if order_id else None
+
+    def cancel_order(self, order_id: str) -> dict:
+        self.orders[order_id]["state"] = "cancelled"
+        return copy.deepcopy(self.orders[order_id])
+
+    def refund_order(self, order_id: str, *, amount_minor: int, currency: str, idempotency_key: str, description: str) -> dict:
+        refund_id = f"refund-{order_id}-{amount_minor}"
+        order = self.orders.get(refund_id)
+        if order is None:
+            order = {
+                "id": refund_id,
+                "type": "refund",
+                "related_order_id": order_id,
+                "amount": amount_minor,
+                "currency": currency,
+                "state": self.refund_state,
+                "description": description,
+            }
+            self.orders[refund_id] = order
+        return copy.deepcopy(order)
+
+    def get_dispute(self, dispute_id: str) -> dict:
+        return copy.deepcopy(self.disputes[dispute_id])
+
+    def list_disputes(self, *, limit: int = 100) -> list[dict]:
+        return [copy.deepcopy(item) for item in list(self.disputes.values())[:limit]]
+
+
+class FakeInvoiceClient:
+    def __init__(self) -> None:
+        self.calls: list[dict] = []
+        self.counter = 0
+
+    def create_invoice(self, *, client: dict, lines: list[dict], currency: str, order_reference: str) -> IssuedInvoice:
+        self.calls.append({"client": client, "lines": lines, "currency": currency, "reference": order_reference})
+        self.counter += 1
+        return IssuedInvoice(
+            external_id=f"sb-{self.counter}",
+            number=f"CORE-{self.counter:04d}",
+            series="CORE",
+            pdf_url=f"https://ws.smartbill.test/invoice/CORE-{self.counter:04d}",
+        )
+
+    def download_invoice_pdf(self, external_number: str) -> bytes:
+        return b"%PDF-1.4\n% synthetic coresome invoice\n%%EOF\n"
+
+
+class Phase5BillingTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.temporary = tempfile.TemporaryDirectory()
+        self.db_path = Path(self.temporary.name) / "commercial.db"
+        self.database = Database(self.db_path, MIGRATIONS)
+        self.database.migrate()
+        self.now = time.time() + 1
+        self.revolut = FakeRevolut()
+        self.invoice_client = FakeInvoiceClient()
+        self.config = {
+            "funding_mode": "real",
+            "public_origin": "https://coresome.ai",
+            "legal_company": copy.deepcopy(DEFAULTS["legal_company"]),
+            "billing": {
+                **copy.deepcopy(DEFAULTS["billing"]),
+                "terms_version": "phase5-test-terms-1",
+                "privacy_version": "phase5-test-privacy-1",
+                "low_balance_threshold_usd": "5.00",
+                "minimum_deployment_balance_usd": "1.00",
+            },
+            "payments": {
+                **copy.deepcopy(DEFAULTS["payments"]),
+                "enabled": True,
+                "checkout_enabled": True,
+                "secret_key_file": "unused-in-test",
+                "webhook_secret_file": "unused-in-test",
+                "api_base_url": "https://merchant.revolut.test",
+            },
+            "invoicing": {
+                **copy.deepcopy(DEFAULTS["invoicing"]),
+                "enabled": True,
+                "fiscal_gate_approved": True,
+                "username_file": "unused-in-test",
+                "token_file": "unused-in-test",
+                "series": "CORE",
+            },
+        }
+        self.bnr = BNRService(
+            self.database,
+            fetcher=lambda _url: BNR_XML,
+            clock=lambda: datetime(2026, 12, 20, 14, 0, tzinfo=timezone.utc),
+        )
+        self.invoices = InvoiceProcessor(
+            self.database,
+            self.config,
+            client=self.invoice_client,
+            clock=lambda: self.now,
+        )
+        self.billing = BillingPlatform(
+            self.database,
+            self.config,
+            bnr=self.bnr,
+            revolut=self.revolut,
+            invoices=self.invoices,
+            clock=lambda: self.now,
+        )
+        connection = self.database.connect()
+        try:
+            with self.database.transaction(connection):
+                connection.execute(
+                    """
+                    INSERT INTO users(
+                        id, email, display_name, password_hash, role, status,
+                        email_verified, created_at, updated_at
+                    ) VALUES ('usr-1', 'buyer@example.test', 'Buyer', 'unused',
+                              'customer', 'APPROVED', 1, ?, ?)
+                    """, (self.now, self.now)
+                )
+                connection.execute(
+                    "INSERT INTO credit_accounts(user_id, balance_usd, updated_at) "
+                    "VALUES ('usr-1', 777.00, ?)",
+                    (self.now,),
+                )
+                connection.execute(
+                    """
+                    UPDATE tax_policies
+                    SET treatment = 'ZERO_RATE_TEST_POLICY', status = 'APPROVED',
+                        approved_by = 'test-accountant', approved_at = ?,
+                        evidence_ref = 'tests/test_phase5_billing.py', updated_at = ?
+                    WHERE id = 'ro-draft-accountant-review'
+                    """,
+                    (self.now, self.now),
+                )
+                connection.execute(
+                    """
+                    INSERT INTO tax_policies(
+                        id, version, country_code, customer_type, vat_registered,
+                        treatment, rate_basis_points, tax_inclusive, reverse_charge,
+                        invoice_note, status, approved_by, approved_at, evidence_ref,
+                        created_at, updated_at
+                    ) VALUES
+                    ('us-test-approved', 1, 'US', 'BUSINESS', 'ANY', 'US_TEST_POLICY',
+                     0, 0, 0, 'Synthetic automated test policy only.', 'APPROVED',
+                     'test-accountant', ?, 'tests/test_phase5_billing.py', ?, ?)
+                    """,
+                    (self.now, self.now, self.now),
+                )
+        finally:
+            connection.close()
+
+    def tearDown(self) -> None:
+        self.temporary.cleanup()
+
+    def _profile(self, country: str = "RO", account_type: str = " BUSINESS".strip()) -> dict:
+        if country == "RO":
+            return {
+                "account_type": account_type,
+                "full_name": "Ana Popescu",
+                "legal_company_name": "Client Test SRL",
+                "billing_email": "billing@client.example",
+                "country_code": "RO",
+                "region": "Bistrița-Năsăud",
+                "city": "Bistrița",
+                "postal_code": "420000",
+                "address_line1": "Str. Test nr. 1",
+                "address_line2": "",
+                "tax_id": "12345678",
+                "vat_id": "",
+                "trade_registry_number": "J01/1/2026",
+            }
+        return {
+            "account_type": "BUSINESS",
+            "full_name": "John Buyer",
+            "legal_company_name": "Buyer LLC",
+            "billing_email": "billing@buyer.example",
+            "country_code": "US",
+            "region": "California",
+            "city": "San Francisco",
+            "postal_code": "94107",
+            "address_line1": "1 Market St",
+            "address_line2": "",
+            "tax_id": "US-TAX-1",
+            "vat_id": "",
+        }
+
+    def _payment_payload(self, country: str = "RO") -> dict:
+        return {
+            "credit_amount_usd": "50.00",
+            "billing_profile": self._profile(country),
+            "accept_terms": True,
+            "acknowledge_privacy": True,
+            "terms_version": "phase5-test-terms-1",
+            "privacy_version": "phase5-test-privacy-1",
+        }
+
+    def _order_id(self, order: dict) -> str:
+        return str(order["id"])
+
+    def _webhook(self, order: dict, event: str = "ORDER_COMPLETED") -> None:
+        body = json.dumps({"event": event, "order_id": order["provider_order_id"]}, separators=(",", ":")).encode()
+        timestamp = str(int(self.now * 1000))
+        digest = hmac.new(
+            self.revolut.config.webhook_secret.encode(),
+            b"v1." + timestamp.encode() + b"." + body,
+            hashlib.sha256,
+        ).hexdigest()
+        headers = {
+            "Revolut-Signature": f"v1={digest}",
+            "Revolut-Request-Timestamp": timestamp,
+        }
+        self.billing.handle_webhook(body, headers)
+
+    def test_romanian_quote_uses_bnr_rate_and_order_quote_is_immutable(self) -> None:
+        quote = self.billing.quote({"credit_amount_usd": "50.00", "billing_profile": self._profile("RO")})
+        self.assertEqual(quote["checkout_currency"], "RON")
+        self.assertEqual(quote["checkout_total"], "225.00")
+        self.assertEqual(quote["exchange_rate"], "4.5000")
+        order = self.billing.create_payment_order("usr-1", self._payment_payload("RO"), idempotency_key="ro-order-1")
+        replay = self.billing.create_payment_order("usr-1", self._payment_payload("RO"), idempotency_key="ro-order-1")
+        self.assertEqual(order["id"], replay["id"])
+        self.assertEqual(order["checkout_total"], "225.00")
+        self.assertEqual(order["exchange_rate"], "4.5000")
+        connection = self.database.connect()
+        try:
+            with self.assertRaises(Exception):
+                connection.execute("UPDATE payment_orders SET checkout_total_minor = 1 WHERE id = ?", (order["id"],))
+        finally:
+            connection.close()
+
+    def test_international_quote_uses_usd_and_unapproved_tax_policy_blocks(self) -> None:
+        quote = self.billing.quote({"credit_amount_usd": "50.00", "billing_profile": self._profile("US")})
+        self.assertEqual(quote["checkout_currency"], "USD")
+        self.assertEqual(quote["checkout_total"], "50.00")
+        with self.assertRaises(BillingError) as caught:
+            self.billing.quote({"credit_amount_usd": "50.00", "billing_profile": {**self._profile("US"), "country_code": "GB", "region": "Greater London", "postal_code": "SW1A 1AA"}})
+        self.assertEqual(caught.exception.code, "TAX_POLICY_PENDING")
+
+    def test_romanian_region_and_postal_validation(self) -> None:
+        with self.assertRaises(BillingError) as caught:
+            self.billing.save_billing_profile("usr-1", {**self._profile("RO"), "region": "Invalid County"})
+        self.assertEqual(caught.exception.code, "INVALID_REGION")
+        with self.assertRaises(BillingError) as caught:
+            self.billing.save_billing_profile("usr-1", {**self._profile("RO"), "postal_code": "12"})
+        self.assertEqual(caught.exception.code, "INVALID_POSTAL_CODE")
+
+    def test_bnr_unavailability_disables_romanian_quotes_without_estimation(self) -> None:
+        self.bnr.fetcher = lambda _url: (_ for _ in ()).throw(__import__("commercial.bnr", fromlist=["BNRUnavailable"]).BNRUnavailable("down"))
+        with self.assertRaises(BillingError) as caught:
+            self.billing.quote({"credit_amount_usd": "50.00", "billing_profile": self._profile("RO")})
+        self.assertEqual(caught.exception.code, "BNR_RATE_UNAVAILABLE")
+
+    def test_verified_webhook_credits_exactly_once_and_issues_one_invoice(self) -> None:
+        order = self.billing.create_payment_order("usr-1", self._payment_payload("RO"), idempotency_key="payment-1")
+        provider = self.revolut.orders[order["provider_order_id"]]
+        provider.update({"state": "completed", "outstanding_amount": 0})
+        self._webhook(order)
+        self._webhook(order)
+        completed = self.billing.get_order("usr-1", order["id"])
+        self.assertEqual(completed["status"], "COMPLETED")
+        connection = self.database.connect()
+        try:
+            entries = connection.execute("SELECT * FROM real_credit_ledger WHERE user_id = 'usr-1'").fetchall()
+            self.assertEqual(len(entries), 1)
+            self.assertEqual(int(entries[0]["amount_units"]), 5_000_000_000)
+            simulated = connection.execute("SELECT balance_usd FROM credit_accounts WHERE user_id = 'usr-1'").fetchone()[0]
+            self.assertEqual(simulated, 777.0)
+        finally:
+            connection.close()
+        first = self.invoices.process_due()
+        second = self.invoices.process_due()
+        self.assertEqual(first["issued"], 1)
+        self.assertEqual(second["issued"], 0)
+        self.assertEqual(len(self.invoice_client.calls), 1)
+        invoices = self.billing.list_invoices("usr-1")
+        self.assertEqual(len(invoices), 1)
+        self.assertEqual(invoices[0]["number"], "CORE-0001")
+        pdf, filename, digest = self.billing.download_invoice_pdf("usr-1", invoices[0]["id"])
+        self.assertTrue(pdf.startswith(b"%PDF-"))
+        self.assertEqual(filename, "CORE-0001.pdf")
+        self.assertEqual(len(digest), 64)
+
+    def test_http_webhook_requires_signature_not_browser_session_or_origin(self) -> None:
+        from types import SimpleNamespace
+
+        order = self.billing.create_payment_order(
+            "usr-1", self._payment_payload("RO"), idempotency_key="http-webhook"
+        )
+        provider = self.revolut.orders[order["provider_order_id"]]
+        provider.update({"state": "completed", "outstanding_amount": 0})
+        body = json.dumps(
+            {"event": "ORDER_COMPLETED", "order_id": provider["id"]},
+            separators=(",", ":"),
+        ).encode()
+        timestamp = str(int(self.now * 1000))
+        digest = hmac.new(
+            self.revolut.config.webhook_secret.encode(),
+            b"v1." + timestamp.encode() + b"." + body,
+            hashlib.sha256,
+        ).hexdigest()
+        def handle_webhook(raw, headers):
+            try:
+                self.billing.handle_webhook(raw, headers)
+            except BillingError as error:
+                raise ServiceError(
+                    error.status, error.code, str(error), error.details
+                ) from error
+
+        stub = SimpleNamespace(
+            handle_revolut_webhook=handle_webhook
+        )
+        server = CommercialHTTPServer(
+            ("127.0.0.1", 0),
+            Handler,
+            {"service": stub, "config": {"payments": {"webhook_path": "/api/v1/payments/revolut/webhook"}}},
+        )
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            url = f"http://127.0.0.1:{server.server_address[1]}/api/v1/payments/revolut/webhook"
+            invalid = urllib.request.Request(
+                url,
+                data=body,
+                headers={
+                    "Content-Type": "application/json",
+                    "Revolut-Signature": "v1=bad",
+                    "Revolut-Request-Timestamp": timestamp,
+                },
+                method="POST",
+            )
+            with self.assertRaises(urllib.error.HTTPError) as caught:
+                urllib.request.urlopen(invalid, timeout=5)
+            self.assertEqual(caught.exception.code, 401)
+            valid = urllib.request.Request(
+                url,
+                data=body,
+                headers={
+                    "Content-Type": "application/json",
+                    "Revolut-Signature": f"v1={digest}",
+                    "Revolut-Request-Timestamp": timestamp,
+                },
+                method="POST",
+            )
+            with urllib.request.urlopen(valid, timeout=5) as response:
+                self.assertEqual(response.status, 204)
+            self.assertEqual(self.billing.get_order("usr-1", order["id"])["status"], "COMPLETED")
+        finally:
+            server.shutdown()
+            server.server_close()
+            thread.join(timeout=3)
+
+    def test_invalid_signature_and_amount_mismatch_never_credit(self) -> None:
+        order = self.billing.create_payment_order("usr-1", self._payment_payload("RO"), idempotency_key="payment-mismatch")
+        self.revolut.orders[order["provider_order_id"]]["state"] = "completed"
+        self.revolut.orders[order["provider_order_id"]]["amount"] += 1
+        with self.assertRaises(BillingError) as caught:
+            self.billing.reconcile_order(order["id"])
+        self.assertEqual(caught.exception.code, "PAYMENT_AMOUNT_MISMATCH")
+        with self.assertRaises(BillingError) as caught:
+            self.billing.handle_webhook(b"{}", {"Revolut-Signature": "v1=bad", "Revolut-Request-Timestamp": "1"})
+        self.assertEqual(caught.exception.status, 401)
+        connection = self.database.connect()
+        try:
+            self.assertEqual(connection.execute("SELECT count(*) FROM real_credit_ledger").fetchone()[0], 0)
+        finally:
+            connection.close()
+
+    def test_concurrent_reconciliation_and_refund_reconcile_once(self) -> None:
+        order = self.billing.create_payment_order("usr-1", self._payment_payload("US"), idempotency_key="payment-concurrent")
+        provider = self.revolut.orders[order["provider_order_id"]]
+        provider.update({"state": "completed", "outstanding_amount": 0})
+        outcomes: list[str] = []
+
+        def reconcile() -> None:
+            try:
+                outcomes.append(self.billing.reconcile_order(order["id"])["status"])
+            except Exception as error:
+                outcomes.append(type(error).__name__)
+
+        threads = [threading.Thread(target=reconcile) for _ in range(2)]
+        for thread in threads:
+            thread.start()
+        for thread in threads:
+            thread.join()
+        self.assertTrue(all(item in {"COMPLETED", "REFUNDED"} for item in outcomes), outcomes)
+        connection = self.database.connect()
+        try:
+            entries = connection.execute("SELECT entry_type, amount_units FROM real_credit_ledger ORDER BY created_at").fetchall()
+            self.assertEqual(len(entries), 1)
+            purchase = int(entries[0]["amount_units"])
+        finally:
+            connection.close()
+
+        provider["refunded_amount"] = provider["amount"]
+        refunded = self.billing.reconcile_order(order["id"])
+        refunded_again = self.billing.reconcile_order(order["id"])
+        self.assertEqual(refunded["status"], "REFUNDED")
+        self.assertEqual(refunded_again["status"], "REFUNDED")
+        connection = self.database.connect()
+        try:
+            balance = connection.execute("SELECT SUM(amount_units) FROM real_credit_ledger WHERE user_id = 'usr-1'").fetchone()[0]
+            self.assertEqual(int(balance), 0)
+            refunds = connection.execute("SELECT count(*) FROM real_credit_ledger WHERE entry_type = 'REFUND'").fetchone()[0]
+            self.assertEqual(refunds, 1)
+        finally:
+            connection.close()
+
+    def test_completed_order_is_not_regressed_by_late_cancel_and_usage_is_exact(self) -> None:
+        order = self.billing.create_payment_order("usr-1", self._payment_payload("RO"), idempotency_key="payment-order-state")
+        provider = self.revolut.orders[order["provider_order_id"]]
+        provider.update({"state": "completed", "outstanding_amount": 0})
+        self.billing.reconcile_order(order["id"])
+        provider["state"] = "cancelled"
+        late = self.billing.reconcile_order(order["id"])
+        self.assertEqual(late["status"], "COMPLETED")
+        self.assertEqual(self.billing.real_balance_usd(self.database.connect(), "usr-1"), Decimal("50"))
+
+    def test_refund_is_idempotent_and_ledger_reconciles_after_provider_completion(self) -> None:
+        order = self.billing.create_payment_order("usr-1", self._payment_payload("US"), idempotency_key="payment-refund")
+        provider = self.revolut.orders[order["provider_order_id"]]
+        provider.update({"state": "completed", "outstanding_amount": 0})
+        self.billing.reconcile_order(order["id"])
+        refund = self.billing.refund_payment_order(
+            order["id"],
+            amount_minor=provider["amount"],
+            reason="Customer refund approved in synthetic test",
+            idempotency_key="refund-test-0001",
+            actor="admin-test",
+        )
+        self.assertEqual(refund["status"], "PENDING")
+        provider["refunded_amount"] = provider["amount"]
+        self.revolut.orders[refund["provider_refund_id"]]["state"] = "completed"
+        self.billing._reconcile_refunds()
+        self.billing._reconcile_refunds()
+        connection = self.database.connect()
+        try:
+            self.assertEqual(connection.execute("SELECT SUM(amount_units) FROM real_credit_ledger").fetchone()[0], 0)
+            self.assertEqual(connection.execute("SELECT count(*) FROM real_credit_ledger WHERE entry_type = 'REFUND'").fetchone()[0], 1)
+        finally:
+            connection.close()
+
+    def test_lost_dispute_debits_and_won_dispute_reverses_once(self) -> None:
+        order = self.billing.create_payment_order("usr-1", self._payment_payload("US"), idempotency_key="payment-dispute")
+        provider = self.revolut.orders[order["provider_order_id"]]
+        provider.update({"state": "completed", "outstanding_amount": 0})
+        self.billing.reconcile_order(order["id"])
+        dispute = {
+            "id": "dispute-1",
+            "state": "lost",
+            "amount": provider["amount"],
+            "currency": provider["currency"],
+            "reason_description": "Synthetic chargeback",
+            "payment": {"order_id": provider["id"]},
+        }
+        self.billing._reconcile_dispute(dispute, actor="test")
+        self.billing._reconcile_dispute(dispute, actor="test")
+        connection = self.database.connect()
+        try:
+            self.assertEqual(connection.execute("SELECT SUM(amount_units) FROM real_credit_ledger WHERE user_id='usr-1'").fetchone()[0], 0)
+            self.assertEqual(connection.execute("SELECT status FROM payment_orders WHERE id=?", (order["id"],)).fetchone()[0], "CHARGEBACK")
+        finally:
+            connection.close()
+        dispute["state"] = "won"
+        self.billing._reconcile_dispute(dispute, actor="test")
+        self.billing._reconcile_dispute(dispute, actor="test")
+        connection = self.database.connect()
+        try:
+            self.assertEqual(connection.execute("SELECT SUM(amount_units) FROM real_credit_ledger WHERE user_id='usr-1'").fetchone()[0], 5_000_000_000)
+            self.assertEqual(connection.execute("SELECT count(*) FROM real_credit_ledger WHERE entry_type='REVERSAL'").fetchone()[0], 1)
+        finally:
+            connection.close()
+
+    def test_manual_adjustment_and_accounting_exports_are_append_only(self) -> None:
+        first = self.billing.manual_adjust_real_credit(
+            "usr-1",
+            amount_usd="12.34567890",
+            entry_type="PROMOTIONAL_CREDIT",
+            reason="Synthetic goodwill credit for test",
+            actor="admin-test",
+            idempotency_key="promo-adjustment-1",
+        )
+        replay = self.billing.manual_adjust_real_credit(
+            "usr-1",
+            amount_usd="12.34567890",
+            entry_type="PROMOTIONAL_CREDIT",
+            reason="Synthetic goodwill credit for test",
+            actor="admin-test",
+            idempotency_key="promo-adjustment-1",
+        )
+        self.assertTrue(first["created"])
+        self.assertFalse(replay["created"])
+        self.assertEqual(first["balance_usd"], "12.34567890")
+        filename, payload = self.billing.export_financial_csv("ledger")
+        self.assertTrue(filename.startswith("coresome-ledger-"))
+        text = payload.decode("utf-8")
+        self.assertIn("12.34567890", text)
+        self.assertNotIn("sk_test", text)
+        self.assertNotIn("whsec", text)
+        overview = self.billing.admin_financial_overview(gpu_inventory=[])
+        self.assertEqual(len(overview["adjustments"]), 1)
+        self.assertEqual(overview["adjustments"][0]["entry_type"], "PROMOTIONAL_CREDIT")
+        self.assertTrue(overview["reconciliation"]["ok"])
+
+    def test_financial_administration_requires_mfa_and_exports_are_audited(self) -> None:
+        fixture = CommercialFixture()
+        try:
+            with self.assertRaises(ServiceError) as caught:
+                fixture.service.admin_financial_overview(fixture.admin_auth)
+            self.assertEqual(caught.exception.code, "ADMIN_MFA_REQUIRED")
+            connection = fixture.service._connection()
+            try:
+                connection.execute(
+                    "UPDATE users SET mfa_enrolled_at = ? WHERE id = ?",
+                    (time.time(), fixture.admin["id"]),
+                )
+            finally:
+                connection.close()
+            overview = fixture.service.admin_financial_overview(fixture.admin_auth)
+            self.assertIn("revenue", overview)
+            filename, payload = fixture.service.admin_financial_export(
+                fixture.admin_auth, "balances"
+            )
+            self.assertTrue(filename.endswith(".csv"))
+            self.assertIn(b"real_credit_balance_usd", payload)
+            connection = fixture.service._connection()
+            try:
+                action = connection.execute(
+                    "SELECT action FROM audit_events WHERE action = 'admin.financial_export' ORDER BY id DESC LIMIT 1"
+                ).fetchone()
+                self.assertEqual(action[0], "admin.financial_export")
+            finally:
+                connection.close()
+        finally:
+            fixture.close()
+
+    def test_checkout_cannot_enable_with_draft_legal_versions(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            config_path = root / "config.json"
+            payload = {
+                "database": str(root / "commercial.db"),
+                "migrations_dir": str(MIGRATIONS),
+                "static_dir": str(root / "static"),
+                "public_origin": "https://coresome.ai",
+                "infra": {"base_url": "https://x", "ca_cert": "x", "token_file": "x"},
+                "payments": {
+                    "enabled": True,
+                    "checkout_enabled": True,
+                    "secret_key_file": "/tmp/unused-key",
+                    "webhook_secret_file": "/tmp/unused-webhook",
+                },
+            }
+            config_path.write_text(json.dumps(payload), encoding="utf-8")
+            with self.assertRaisesRegex(RuntimeError, "legal document versions are drafts"):
+                load_config(config_path)
+
+
+if __name__ == "__main__":
+    unittest.main()

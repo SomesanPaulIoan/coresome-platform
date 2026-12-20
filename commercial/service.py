@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 from datetime import datetime, timezone
+from decimal import Decimal
+import copy
 import json
 import math
 import re
@@ -25,6 +27,9 @@ from coresome.database import Database
 
 from .gateway_client import GatewayClient, GatewayError
 from .infra import InfraClient, InfraError
+from .billing import BillingError, BillingPlatform
+from .config import DEFAULTS
+from .transactional_email import TransactionalEmailService
 from .pricing import (
     PRICING_ENGINE_VERSION,
     interval_cost,
@@ -138,13 +143,27 @@ class CommercialService:
         infra: InfraClient | None = None,
         gateway: GatewayClient | None = None,
     ) -> None:
+        # Preserve the caller's configuration object reference: existing
+        # deployment and test harnesses intentionally update non-secret
+        # settings (for example public_ssh) after construction.
+        if not isinstance(config, dict):
+            raise RuntimeError("commercial config must be an object")
+        for default_key, default_value in DEFAULTS.items():
+            config.setdefault(default_key, copy.deepcopy(default_value))
+        for nested_key in ("legal_company", "billing", "payments", "invoicing", "email_delivery"):
+            provided = config.get(nested_key)
+            if isinstance(provided, dict):
+                config[nested_key] = {
+                    **copy.deepcopy(DEFAULTS[nested_key]),
+                    **provided,
+                }
         self.config = config
         self.database = Database(
-            config["database"], config["migrations_dir"]
+            self.config["database"], self.config["migrations_dir"]
         )
         self.database.migrate()
-        self.infra = infra or InfraClient(config["infra"])
-        gateway_config = config.get("gateway")
+        self.infra = infra or InfraClient(self.config["infra"])
+        gateway_config = self.config.get("gateway")
         self.gateway = (
             gateway
             if gateway is not None
@@ -154,6 +173,10 @@ class CommercialService:
         self._background_lock = threading.Lock()
         self._workspace_live_lock = threading.Lock()
         self._workspace_live_cache: dict[str, tuple[float, bool]] = {}
+        self.billing = BillingPlatform(self.database, self.config)
+        self.transactional_email = TransactionalEmailService(
+            self.database, self.config
+        )
 
     @staticmethod
     def _now() -> float:
@@ -161,6 +184,30 @@ class CommercialService:
 
     def _connection(self) -> sqlite3.Connection:
         return self.database.connect()
+
+    @staticmethod
+    def _raise_billing(error: BillingError) -> None:
+        raise ServiceError(
+            error.status,
+            error.code,
+            str(error),
+            details=error.details,
+        ) from error
+
+    def _funding_mode(self) -> str:
+        return (
+            "REAL"
+            if str(self.config.get("funding_mode") or "simulated").lower()
+            == "real"
+            else "SIMULATED"
+        )
+
+    def _available_funding_balance(
+        self, connection: sqlite3.Connection, user_id: str
+    ) -> Decimal:
+        if self._funding_mode() == "REAL":
+            return self.billing.real_balance_usd(connection, user_id)
+        return Decimal(str(self._balance(connection, user_id)))
 
     def _audit(
         self,
@@ -233,6 +280,32 @@ class CommercialService:
                 or ""
             ).rstrip("/")
         return user
+
+    def _require_financial_admin(self, auth: dict[str, Any]) -> dict[str, Any]:
+        user = self._require_user(auth, admin=True)
+        connection = self._connection()
+        try:
+            row = connection.execute(
+                "SELECT id, email, display_name, role, mfa_enrolled_at "
+                "FROM users WHERE id = ? AND role = 'admin'",
+                (user["id"],),
+            ).fetchone()
+        finally:
+            connection.close()
+        if row is None:
+            raise ServiceError(404, "ADMIN_NOT_FOUND", "Administrator not found")
+        if row["mfa_enrolled_at"] is None:
+            raise ServiceError(
+                403,
+                "ADMIN_MFA_REQUIRED",
+                "Enroll administrator MFA before viewing or changing financial records",
+            )
+        return {
+            "id": str(row["id"]),
+            "email": str(row["email"]),
+            "display_name": str(row["display_name"]),
+            "role": str(row["role"]),
+        }
 
     def _auth_context(
         self, connection: sqlite3.Connection, row: sqlite3.Row
@@ -339,6 +412,18 @@ class CommercialService:
                         ) VALUES (?, ?, 'verify_email', ?, ?)
                         """,
                         (token_hash(verification), user_id, now, now + 86_400),
+                    )
+                    self.transactional_email.queue_account_email(
+                        connection,
+                        user_id=user_id,
+                        recipient_email=email,
+                        template="email_verification",
+                        variables={
+                            "display_name": display_name,
+                            "token": verification,
+                        },
+                        deduplication_key=f"verify_email:{user_id}",
+                        now=now,
                     )
                     connection.execute(
                         "UPDATE invitations SET used_by = ?, used_at = ? WHERE code_hash = ?",
@@ -729,7 +814,7 @@ class CommercialService:
         try:
             with self.database.transaction(connection):
                 user = connection.execute(
-                    "SELECT id, role FROM users WHERE email = ?", (email,)
+                    "SELECT id, role, email, display_name FROM users WHERE email = ?", (email,)
                 ).fetchone()
                 if user is not None:
                     token = new_token()
@@ -745,6 +830,23 @@ class CommercialService:
                             now,
                             now + 3600,
                         ),
+                    )
+                    self.transactional_email.queue_account_email(
+                        connection,
+                        user_id=user["id"],
+                        recipient_email=user["email"],
+                        template="password_reset",
+                        variables={
+                            "display_name": user["display_name"],
+                            "token": token,
+                        },
+                        deduplication_key=(
+                            "password_reset:"
+                            + str(user["id"])
+                            + ":"
+                            + token_hash(token)[:16]
+                        ),
+                        now=now,
                     )
                     self._audit(
                         connection,
@@ -784,7 +886,7 @@ class CommercialService:
             with self.database.transaction(connection):
                 row = connection.execute(
                     """
-                    SELECT t.user_id, u.role
+                    SELECT t.user_id, u.role, u.email, u.display_name
                     FROM account_tokens t
                     JOIN users u ON u.id = t.user_id
                     WHERE t.token_hash = ? AND t.purpose = 'reset_password'
@@ -824,6 +926,34 @@ class CommercialService:
                     user_agent=user_agent,
                     now=now,
                 )
+                self.transactional_email.queue_account_email(
+                    connection,
+                    user_id=row["user_id"],
+                    recipient_email=row["email"],
+                    template="password_changed",
+                    variables={"display_name": row["display_name"]},
+                    deduplication_key="password_changed:"
+                    + str(row["user_id"])
+                    + ":"
+                    + str(int(now * 1000)),
+                    now=now,
+                )
+                self.transactional_email.queue_account_email(
+                    connection,
+                    user_id=row["user_id"],
+                    recipient_email=row["email"],
+                    template="security_notification",
+                    variables={
+                        "display_name": row["display_name"],
+                        "title": "Coresome password changed",
+                        "message": "Your Coresome password was changed and existing browser sessions were revoked.",
+                    },
+                    deduplication_key="security_password_changed:"
+                    + str(row["user_id"])
+                    + ":"
+                    + str(int(now * 1000)),
+                    now=now,
+                )
         finally:
             connection.close()
         return {"reset": True}
@@ -840,7 +970,7 @@ class CommercialService:
             with self.database.transaction(connection):
                 row = connection.execute(
                     """
-                    SELECT t.user_id, u.role
+                    SELECT t.user_id, u.role, u.email, u.display_name
                     FROM account_tokens t
                     JOIN users u ON u.id = t.user_id
                     WHERE t.token_hash = ? AND t.purpose = 'verify_email'
@@ -869,6 +999,29 @@ class CommercialService:
                     target_id=row["user_id"],
                     ip_hash=ip_hash,
                     user_agent=user_agent,
+                    now=now,
+                )
+                self.transactional_email.queue_account_email(
+                    connection,
+                    user_id=row["user_id"],
+                    recipient_email=row["email"],
+                    template="welcome",
+                    variables={"display_name": row["display_name"]},
+                    deduplication_key="welcome:" + str(row["user_id"]),
+                    now=now,
+                )
+                self.transactional_email.queue_account_email(
+                    connection,
+                    user_id=row["user_id"],
+                    recipient_email=row["email"],
+                    template="security_notification",
+                    variables={
+                        "display_name": row["display_name"],
+                        "title": "Email verified",
+                        "message": "The email address for your Coresome account was verified.",
+                    },
+                    deduplication_key="security_email_verified:"
+                    + str(row["user_id"]),
                     now=now,
                 )
         finally:
@@ -1366,6 +1519,7 @@ class CommercialService:
                 for key, value in CATEGORY_DEFINITIONS.items()
             },
             "delivery": delivery,
+            "transactional": self.transactional_email.public_status(),
             "control": {
                 "available": control_status is not None,
                 "error": control_error,
@@ -6362,16 +6516,38 @@ class CommercialService:
                     "href": "/dashboard/instances",
                 }
             )
-        if billing["available_after_open_usage_usd"] <= 0 and active:
+        real_billing = billing.get("real") or {}
+        real_funding = billing.get("funding_mode") == "REAL"
+        real_available = float(
+            real_billing.get("available_after_open_usage_usd") or 0
+        )
+        if (
+            (real_funding and real_available <= 0 and active)
+            or (
+                not real_funding
+                and billing["available_after_open_usage_usd"] <= 0
+                and active
+            )
+        ):
             notifications.append(
                 {
                     "tone": "danger",
-                    "title": "Simulated balance exhausted",
+                    "title": (
+                        "USD service credit exhausted"
+                        if real_funding
+                        else "Simulated balance exhausted"
+                    ),
                     "message": (
                         "Running workloads stop automatically, while their "
-                        "files remain retained. Running instances release GPU "
-                        "compute on stop; storage-only billing and access "
-                        "continue until you add test credit, start, or terminate."
+                        "encrypted files remain retained. Add credits or "
+                        "terminate to release storage billing."
+                        if real_funding
+                        else (
+                            "Running workloads stop automatically, while their "
+                            "files remain retained. Running instances release GPU "
+                            "compute on stop; storage-only billing and access "
+                            "continue until you add test credit, start, or terminate."
+                        )
                     ),
                     "href": "/dashboard/billing",
                 }
@@ -6381,6 +6557,7 @@ class CommercialService:
             remaining is not None
             and remaining <= 24 * 3600
             and billing["current_spending_rate_usd"] > 0
+            and not real_funding
         ):
             notifications.append(
                 {
@@ -6390,6 +6567,19 @@ class CommercialService:
                         "At the current reserved spending rate, test credit "
                         "covers less than 24 hours. The estimate excludes "
                         "usage that has not yet been recorded."
+                    ),
+                    "href": "/dashboard/billing",
+                }
+            )
+        if real_funding and real_billing.get("low_balance") and active:
+            notifications.append(
+                {
+                    "tone": "warning",
+                    "title": "USD service credit is running low",
+                    "message": (
+                        "Add credits before the configured reserve is exhausted. "
+                        "Running compute is stopped automatically at zero; "
+                        "encrypted storage remains retained."
                     ),
                     "href": "/dashboard/billing",
                 }
@@ -6437,6 +6627,11 @@ class CommercialService:
                     "current_spending_rate_usd"
                 ],
                 "estimated_remaining_seconds": remaining,
+                "funding_mode": billing["funding_mode"],
+                "real_balance_usd": real_billing.get("balance_usd", 0.0),
+                "available_real_credit_usd": real_billing.get(
+                    "available_after_open_usage_usd", 0.0
+                ),
                 "support_unread_count": support["unread_count"],
             },
             "recent_instances": instances[:5],
@@ -6611,8 +6806,8 @@ class CommercialService:
             ),
         )
 
-    @staticmethod
     def _bill_usage_snapshot(
+        self,
         connection: sqlite3.Connection,
         deployment: sqlite3.Row,
         *,
@@ -6623,6 +6818,27 @@ class CommercialService:
         gpu_seconds: float,
         now: float,
     ) -> None:
+        mode = str(
+            deployment["funding_mode"]
+            if "funding_mode" in deployment.keys()
+            else "SIMULATED"
+        )
+        if mode == "REAL":
+            if cost_usd > 0:
+                self.billing.record_real_usage(
+                    connection,
+                    deployment,
+                    snapshot_id=snapshot_id,
+                    charge_kind=charge_kind,
+                    cost_usd=cost_usd,
+                    now=now,
+                )
+            if stopped_at is not None:
+                connection.execute(
+                    "UPDATE usage_snapshots SET billed = 1 WHERE usage_interval_id = ?",
+                    (snapshot_id,),
+                )
+            return
         if stopped_at is None or cost_usd <= 0:
             return
         existing = connection.execute(
@@ -8800,16 +9016,33 @@ class CommercialService:
             )
         connection = self._connection()
         try:
-            balance = self._balance(connection, user["id"])
+            mode = self._funding_mode()
+            balance = self._available_funding_balance(connection, user["id"])
         finally:
             connection.close()
-        if balance + 1e-9 < quote["totals"]["per_hour_usd"]:
+        required = (
+            self.billing.minimum_deployment_balance(
+                quote["totals"]["per_hour_usd"]
+            )
+            if mode == "REAL"
+            else Decimal(str(quote["totals"]["per_hour_usd"]))
+        )
+        if balance < required:
             raise ServiceError(
                 402,
-                "INSUFFICIENT_TEST_BALANCE",
                 (
-                    "The simulated test balance must cover at least one "
-                    "estimated hour. Add test credit before deploying."
+                    "INSUFFICIENT_REAL_CREDIT"
+                    if mode == "REAL"
+                    else "INSUFFICIENT_TEST_BALANCE"
+                ),
+                (
+                    "The paid USD service-credit balance must meet the minimum "
+                    "runtime reserve. Add credits before deploying."
+                    if mode == "REAL"
+                    else (
+                        "The simulated test balance must cover at least one "
+                        "estimated hour. Add test credit before deploying."
+                    )
                 ),
             )
         now = self._now()
@@ -9086,17 +9319,35 @@ class CommercialService:
                             "expected_hourly_usd": expected_hourly_usd,
                         },
                     )
-                current_balance = self._balance(connection, user["id"])
-                if (
-                    current_balance + 1e-9
-                    < accepted_quote["totals"]["per_hour_usd"]
-                ):
+                mode = self._funding_mode()
+                current_balance = self._available_funding_balance(
+                    connection, user["id"]
+                )
+                required_balance = (
+                    self.billing.minimum_deployment_balance(
+                        accepted_quote["totals"]["per_hour_usd"]
+                    )
+                    if mode == "REAL"
+                    else Decimal(
+                        str(accepted_quote["totals"]["per_hour_usd"])
+                    )
+                )
+                if current_balance < required_balance:
                     raise ServiceError(
                         402,
-                        "INSUFFICIENT_TEST_BALANCE",
                         (
-                            "The current simulated balance must cover at least "
-                            "one hour of the accepted quote."
+                            "INSUFFICIENT_REAL_CREDIT"
+                            if mode == "REAL"
+                            else "INSUFFICIENT_TEST_BALANCE"
+                        ),
+                        (
+                            "The current paid USD service-credit balance must "
+                            "meet the minimum runtime reserve."
+                            if mode == "REAL"
+                            else (
+                                "The current simulated balance must cover at least "
+                                "one hour of the accepted quote."
+                            )
                         ),
                     )
                 vcpus = int(accepted_resources["vcpus"])
@@ -9163,11 +9414,11 @@ class CommercialService:
                         image_digest, qualification_json, workspace_path_id,
                         capabilities_json, model_id, model_snapshot_json,
                         model_cache_id, model_cache_ids_json, public_ssh_route,
-                        created_at, updated_at
+                        funding_mode, created_at, updated_at
                     ) VALUES (
                         ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
                         'REQUESTING', 'contacting_scheduler', ?, ?, ?, ?, ?, ?, ?
-                        , ?, ?, ?, ?, ?, ?, ?
+                        , ?, ?, ?, ?, ?, ?, ?, ?
                     )
                     """,
                     (
@@ -9199,6 +9450,7 @@ class CommercialService:
                         str(model_snapshot.get("cache_id") or "") or None,
                         json.dumps(model_cache_ids),
                         public_ssh_route,
+                        self._funding_mode(),
                         now,
                         now,
                     ),
@@ -9836,17 +10088,39 @@ class CommercialService:
             )["hourly_usd"]
             connection = self._connection()
             try:
-                balance = self._balance(connection, user["id"])
+                mode = str(
+                    row["funding_mode"]
+                    if "funding_mode" in row.keys()
+                    else "SIMULATED"
+                )
+                balance = (
+                    self.billing.real_balance_usd(connection, user["id"])
+                    if mode == "REAL"
+                    else Decimal(str(self._balance(connection, user["id"])))
+                )
             finally:
                 connection.close()
+            required = (
+                self.billing.minimum_deployment_balance(hourly)
+                if mode == "REAL"
+                else Decimal(str(hourly))
+            )
             if (
                 self.config.get("balance_enforcement", True)
-                and balance + 1e-9 < hourly
+                and balance < required
             ):
                 raise ServiceError(
                     402,
-                    "INSUFFICIENT_TEST_BALANCE",
-                    "Add simulated test credit before starting this instance",
+                    (
+                        "INSUFFICIENT_REAL_CREDIT"
+                        if mode == "REAL"
+                        else "INSUFFICIENT_TEST_BALANCE"
+                    ),
+                    (
+                        "Add paid USD service credits before starting this instance"
+                        if mode == "REAL"
+                        else "Add simulated test credit before starting this instance"
+                    ),
                 )
         if status == {
             "stop": "STOPPED",
@@ -10133,7 +10407,8 @@ class CommercialService:
             ).fetchall()
             usage = connection.execute(
                 """
-                SELECT u.*, d.name AS deployment_name
+                SELECT u.*, d.name AS deployment_name,
+                       d.funding_mode AS funding_mode
                 FROM usage_snapshots u
                 JOIN deployments d ON d.id = u.deployment_id
                 WHERE u.user_id = ? ORDER BY u.started_at DESC LIMIT 200
@@ -10189,11 +10464,24 @@ class CommercialService:
                 * 3600,
                 3,
             )
+        try:
+            real_billing = self.billing.wallet_summary(
+                user["id"],
+                current_spending_rate_usd=current_spending_rate,
+                estimated_remaining_seconds=estimated_remaining_seconds,
+            )
+        except Exception:
+            real_billing = {"available": False}
         return {
             "simulated": True,
+            "funding_mode": self._funding_mode(),
             "notice": (
-                "All balances, top-ups, usage charges, and transactions are "
-                "simulated internal test data. No payment is accepted."
+                "Simulated test balances remain separate from paid USD service credits."
+                if self.config.get("payments", {}).get("enabled")
+                else (
+                    "All balances, top-ups, usage charges, and transactions are "
+                    "simulated internal test data. No payment is accepted."
+                )
             ),
             "balance_usd": round(balance, 6),
             "available_after_open_usage_usd": round(
@@ -10212,6 +10500,7 @@ class CommercialService:
             "additional_storage_rates": storage_rate_breakdown(
                 policy_row["additional_storage_gib_month_usd"]
             ),
+            "real": real_billing,
             "transactions": [
                 {
                     "id": row["id"],
@@ -10243,7 +10532,8 @@ class CommercialService:
                     "cost_usd": round(float(row["cost_usd"]), 6),
                     "charge_kind": row["charge_kind"],
                     "open": row["stopped_at"] is None,
-                    "simulated": True,
+                    "simulated": str(row["funding_mode"] or "SIMULATED")
+                    != "REAL",
                 }
                 for row in usage
             ],
@@ -10308,7 +10598,7 @@ class CommercialService:
                     INSERT INTO credit_accounts(user_id, balance_usd, updated_at)
                     VALUES (?, ?, ?)
                     ON CONFLICT(user_id) DO UPDATE SET
-                        balance_usd = balance_usd + excluded.balance_usd,
+                        balance_usd = credit_accounts.balance_usd + excluded.balance_usd,
                         updated_at = excluded.updated_at
                     """,
                     (user["id"], amount, now),
@@ -10334,6 +10624,291 @@ class CommercialService:
             "amount_usd": amount,
             "balance_usd": round(balance, 6),
         }
+
+    def billing_options(self) -> dict[str, Any]:
+        return self.billing.payment_options()
+
+    def list_billing_profiles(self, auth: dict[str, Any]) -> dict[str, Any]:
+        user = self._require_user(auth)
+        return {"profiles": self.billing.list_billing_profiles(user["id"])}
+
+    def save_billing_profile(
+        self,
+        auth: dict[str, Any],
+        payload: dict[str, Any],
+        *,
+        ip_hash: str = "",
+        user_agent: str = "",
+    ) -> dict[str, Any]:
+        user = self._require_user(auth)
+        try:
+            return self.billing.save_billing_profile(user["id"], payload)
+        except BillingError as error:
+            self._raise_billing(error)
+        raise AssertionError("unreachable")
+
+    def quote_credit_purchase(
+        self, auth: dict[str, Any], payload: dict[str, Any]
+    ) -> dict[str, Any]:
+        self._require_user(auth)
+        try:
+            return self.billing.quote(payload)
+        except BillingError as error:
+            self._raise_billing(error)
+        raise AssertionError("unreachable")
+
+    def create_payment_order(
+        self,
+        auth: dict[str, Any],
+        payload: dict[str, Any],
+        *,
+        idempotency_key: str,
+        ip_hash: str = "",
+        user_agent: str = "",
+    ) -> dict[str, Any]:
+        user = self._require_user(auth)
+        try:
+            return self.billing.create_payment_order(
+                user["id"], payload, idempotency_key=idempotency_key
+            )
+        except BillingError as error:
+            self._raise_billing(error)
+        raise AssertionError("unreachable")
+
+    def list_payment_orders(self, auth: dict[str, Any]) -> dict[str, Any]:
+        user = self._require_user(auth)
+        return {"orders": self.billing.list_orders(user["id"])}
+
+    def payment_order(self, auth: dict[str, Any], order_id: str) -> dict[str, Any]:
+        user = self._require_user(auth)
+        try:
+            return self.billing.get_order(user["id"], order_id)
+        except BillingError as error:
+            self._raise_billing(error)
+        raise AssertionError("unreachable")
+
+    def reconcile_payment_order(
+        self, auth: dict[str, Any], order_id: str
+    ) -> dict[str, Any]:
+        user = self._require_user(auth)
+        try:
+            self.billing.get_order(user["id"], order_id)
+            return self.billing.reconcile_order(order_id, actor="customer_return")
+        except BillingError as error:
+            self._raise_billing(error)
+        raise AssertionError("unreachable")
+
+    def list_invoices(self, auth: dict[str, Any]) -> dict[str, Any]:
+        user = self._require_user(auth)
+        return {"invoices": self.billing.list_invoices(user["id"])}
+
+    def invoice_pdf(
+        self, auth: dict[str, Any], invoice_id: str
+    ) -> tuple[bytes, str, str]:
+        user = self._require_user(auth)
+        try:
+            return self.billing.download_invoice_pdf(user["id"], invoice_id)
+        except BillingError as error:
+            self._raise_billing(error)
+        raise AssertionError("unreachable")
+
+    def handle_revolut_webhook(self, raw_body: bytes, headers: Any) -> None:
+        try:
+            self.billing.handle_webhook(raw_body, headers)
+        except BillingError as error:
+            self._raise_billing(error)
+
+    def admin_financial_overview(self, auth: dict[str, Any]) -> dict[str, Any]:
+        self._require_financial_admin(auth)
+        overview = self._overview()
+        data = self.billing.admin_financial_overview(
+            gpu_inventory=list(overview.get("gpus") or [])
+        )
+        summary = overview.get("summary") or {}
+        data["gpu_utilization"] = {
+            "summary": {
+                "gpus_total": int(summary.get("gpus_total") or 0),
+                "gpus_available": int(summary.get("gpus_available") or 0),
+                "gpus_mining": int(summary.get("gpus_mining") or 0),
+                "gpus_rented": int(summary.get("gpus_rented") or 0),
+            },
+            "gpus": [
+                {
+                    "gpu_uuid": item.get("uuid"),
+                    "host_id": item.get("host_id"),
+                    "model": item.get("model"),
+                    "state": item.get("state"),
+                    "utilization_percent": item.get("gpu_utilization_percent"),
+                    "utilization_quality": item.get("gpu_utilization_quality"),
+                    "power_draw_w": item.get("power_draw_w"),
+                    "temperature_c": item.get("temperature_c"),
+                }
+                for item in overview.get("gpus") or []
+            ],
+        }
+        return data
+
+    def admin_financial_export(
+        self,
+        auth: dict[str, Any],
+        dataset: str,
+        *,
+        ip_hash: str = "",
+        user_agent: str = "",
+    ) -> tuple[str, bytes]:
+        actor = self._require_financial_admin(auth)
+        try:
+            filename, payload = self.billing.export_financial_csv(dataset)
+        except BillingError as error:
+            self._raise_billing(error)
+        now = self._now()
+        connection = self._connection()
+        try:
+            with self.database.transaction(connection):
+                self._audit(
+                    connection,
+                    "admin.financial_export",
+                    actor_user_id=actor["id"],
+                    actor_role="admin",
+                    target_type="financial_export",
+                    target_id=dataset,
+                    ip_hash=ip_hash,
+                    user_agent=user_agent,
+                    detail={"dataset": dataset, "bytes": len(payload)},
+                    now=now,
+                )
+        finally:
+            connection.close()
+        return filename, payload
+
+    def admin_refund_payment(
+        self,
+        auth: dict[str, Any],
+        order_id: str,
+        payload: dict[str, Any],
+        *,
+        idempotency_key: str,
+        ip_hash: str = "",
+        user_agent: str = "",
+    ) -> dict[str, Any]:
+        actor = self._require_financial_admin(auth)
+        if payload.get("confirm_refund") is not True:
+            raise ServiceError(
+                400,
+                "REFUND_CONFIRMATION_REQUIRED",
+                "Explicit refund confirmation is required",
+            )
+        try:
+            amount_minor = int(payload.get("amount_minor"))
+        except (TypeError, ValueError) as error:
+            raise ServiceError(
+                400, "INVALID_REFUND_AMOUNT", "amount_minor must be an integer"
+            ) from error
+        try:
+            result = self.billing.refund_payment_order(
+                order_id,
+                amount_minor=amount_minor,
+                reason=str(payload.get("reason") or ""),
+                idempotency_key=idempotency_key,
+                actor=actor["id"],
+            )
+        except BillingError as error:
+            self._raise_billing(error)
+        now = self._now()
+        connection = self._connection()
+        try:
+            with self.database.transaction(connection):
+                self._audit(
+                    connection,
+                    "admin.refund_reconciled",
+                    actor_user_id=actor["id"],
+                    actor_role="admin",
+                    target_type="payment_order",
+                    target_id=order_id,
+                    ip_hash=ip_hash,
+                    user_agent=user_agent,
+                    detail={"refund_id": result.get("id"), "amount_minor": amount_minor},
+                    now=now,
+                )
+        finally:
+            connection.close()
+        return result
+
+    def admin_adjust_real_credit(
+        self,
+        auth: dict[str, Any],
+        user_id: str,
+        payload: dict[str, Any],
+        *,
+        idempotency_key: str,
+        ip_hash: str = "",
+        user_agent: str = "",
+    ) -> dict[str, Any]:
+        actor = self._require_financial_admin(auth)
+        if payload.get("confirm_adjustment") is not True:
+            raise ServiceError(
+                400,
+                "ADJUSTMENT_CONFIRMATION_REQUIRED",
+                "Explicit adjustment confirmation is required",
+            )
+        if not re.fullmatch(r"[A-Za-z0-9._:-]{8,180}", idempotency_key or ""):
+            raise ServiceError(
+                400,
+                "IDEMPOTENCY_KEY_REQUIRED",
+                "A bounded Idempotency-Key header is required",
+            )
+        try:
+            result = self.billing.manual_adjust_real_credit(
+                user_id,
+                amount_usd=payload.get("amount_usd"),
+                entry_type=str(payload.get("entry_type") or "ADMIN_ADJUSTMENT"),
+                reason=str(payload.get("reason") or ""),
+                actor=actor["id"],
+                idempotency_key=idempotency_key,
+            )
+        except BillingError as error:
+            self._raise_billing(error)
+        return result
+
+    def admin_retry_invoice(
+        self,
+        auth: dict[str, Any],
+        invoice_id: str,
+        payload: dict[str, Any],
+        *,
+        ip_hash: str = "",
+        user_agent: str = "",
+    ) -> dict[str, Any]:
+        actor = self._require_financial_admin(auth)
+        if payload.get("confirm_retry") is not True:
+            raise ServiceError(
+                400,
+                "INVOICE_RETRY_CONFIRMATION_REQUIRED",
+                "Explicit invoice retry confirmation is required",
+            )
+        try:
+            result = self.billing.retry_invoice(invoice_id, actor=actor["id"])
+        except BillingError as error:
+            self._raise_billing(error)
+        now = self._now()
+        connection = self._connection()
+        try:
+            with self.database.transaction(connection):
+                self._audit(
+                    connection,
+                    "admin.invoice_retry",
+                    actor_user_id=actor["id"],
+                    actor_role="admin",
+                    target_type="invoice",
+                    target_id=invoice_id,
+                    ip_hash=ip_hash,
+                    user_agent=user_agent,
+                    detail={"status": result.get("status")},
+                    now=now,
+                )
+        finally:
+            connection.close()
+        return result
 
     def _admin_overview_data(self) -> dict[str, Any]:
         overview = self._overview()
@@ -11400,7 +11975,7 @@ class CommercialService:
                     INSERT INTO credit_accounts(user_id, balance_usd, updated_at)
                     VALUES (?, ?, ?)
                     ON CONFLICT(user_id) DO UPDATE SET
-                        balance_usd = balance_usd + excluded.balance_usd,
+                        balance_usd = credit_accounts.balance_usd + excluded.balance_usd,
                         updated_at = excluded.updated_at
                     """,
                     (user_id, amount, now),
@@ -11919,17 +12494,34 @@ class CommercialService:
                     finally:
                         connection.close()
             if self.config.get("balance_enforcement", True):
-                self._enforce_simulated_balances()
+                self._enforce_balances()
+            try:
+                self.billing.reconcile_due()
+            except Exception:
+                # Payment and invoice retries are durable; a transient provider
+                # outage must not interrupt usage or scheduler reconciliation.
+                pass
+            try:
+                self.transactional_email.process_due(limit=20)
+            except Exception:
+                # The outbox is durable and retries on the next tick when the
+                # owner has configured official SMTP credentials.
+                pass
         finally:
             self._background_lock.release()
 
-    def _enforce_simulated_balances(self) -> None:
+    def _enforce_balances(self) -> None:
         connection = self._connection()
         try:
             rows = connection.execute(
                 """
                 SELECT d.id, d.user_id, d.infra_instance_id, d.status,
+                       d.funding_mode, d.name,
                        COALESCE(c.balance_usd, 0) AS balance_usd,
+                       COALESCE((
+                           SELECT SUM(l.amount_units) FROM real_credit_ledger l
+                           WHERE l.user_id = d.user_id
+                       ), 0) AS real_balance_units,
                        COALESCE((
                            SELECT SUM(s.cost_usd) FROM usage_snapshots s
                            WHERE s.deployment_id = d.id AND s.stopped_at IS NULL
@@ -11943,7 +12535,59 @@ class CommercialService:
         finally:
             connection.close()
         for row in rows:
-            if float(row["balance_usd"]) - float(row["open_cost"]) > 0:
+            is_real = str(row["funding_mode"]) == "REAL"
+            if is_real:
+                open_units = int(
+                    (
+                        Decimal(str(row["open_cost"] or 0))
+                        * Decimal(100_000_000)
+                    ).quantize(Decimal("1"))
+                )
+                available_units = int(row["real_balance_units"] or 0) - open_units
+                threshold_units = int(
+                    Decimal(
+                        str(
+                            self.config["billing"][
+                                "low_balance_threshold_usd"
+                            ]
+                        )
+                    )
+                    * Decimal(100_000_000)
+                )
+                if 0 < available_units <= threshold_units:
+                    now = self._now()
+                    connection = self._connection()
+                    try:
+                        with self.database.transaction(connection):
+                            connection.execute(
+                                """
+                                INSERT OR IGNORE INTO billing_notification_events(
+                                    id, user_id, kind, deduplication_key,
+                                    payload_json, status, created_at
+                                ) VALUES (?, ?, 'LOW_BALANCE', ?, ?, 'PENDING_EMAIL_CREDENTIALS', ?)
+                                """,
+                                (
+                                    f"notif-{uuid.uuid4()}",
+                                    row["user_id"],
+                                    "low:"
+                                    + str(row["user_id"])
+                                    + ":"
+                                    + time.strftime("%Y%m%d%H", time.gmtime(now)),
+                                    json.dumps(
+                                        {
+                                            "available_units": available_units,
+                                            "deployment_id": row["id"],
+                                        },
+                                        sort_keys=True,
+                                    ),
+                                    now,
+                                ),
+                            )
+                    finally:
+                        connection.close()
+                if available_units > 0:
+                    continue
+            elif float(row["balance_usd"]) - float(row["open_cost"]) > 0:
                 continue
             if row["status"] != "READY":
                 now = self._now()
@@ -11968,11 +12612,14 @@ class CommercialService:
                                 (
                                     row["id"],
                                     (
-                                        "Simulated balance no longer covers "
-                                        "open usage and reserved-capacity "
-                                        "charges. Capacity stays reserved; "
-                                        "terminate the instance to release it "
-                                        "or add test credit."
+                                        (
+                                            "Paid USD service-credit balance no "
+                                            "longer covers open usage. "
+                                            if is_real
+                                            else "Simulated balance no longer covers "
+                                        )
+                                        + "Capacity stays reserved; terminate "
+                                        "the instance to release it or add credit."
                                     ),
                                     now,
                                 ),
@@ -11992,11 +12639,17 @@ class CommercialService:
                         """
                         UPDATE deployments
                         SET status = 'STOPPING',
-                            status_reason = 'simulated_balance_exhausted',
+                            status_reason = ?,
                             updated_at = ?
                         WHERE id = ?
                         """,
-                        (now, row["id"]),
+                        (
+                            "real_balance_exhausted"
+                            if is_real
+                            else "simulated_balance_exhausted",
+                            now,
+                            row["id"],
+                        ),
                     )
                     connection.execute(
                         """
@@ -12007,9 +12660,15 @@ class CommercialService:
                         (
                             row["id"],
                             (
-                                "Simulated test balance was exhausted; the "
-                                "workload was stopped while resources and data "
-                                "remain reserved."
+                                    (
+                                        "The paid USD service-credit balance was "
+                                        "exhausted; the workload was stopped while "
+                                        "encrypted storage and its reservation remain."
+                                        if is_real
+                                        else "Simulated test balance was exhausted; "
+                                        "the workload was stopped while resources "
+                                        "and data remain reserved."
+                                    )
                             ),
                             now,
                         ),
@@ -12021,7 +12680,7 @@ class CommercialService:
                         actor_role="customer",
                         target_type="deployment",
                         target_id=row["id"],
-                        detail={"simulated": True, "action": "stop"},
+                        detail={"simulated": not is_real, "action": "stop"},
                         now=now,
                     )
             finally:

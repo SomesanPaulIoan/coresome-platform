@@ -49,6 +49,7 @@ import { formatGpuModels } from "./gpu";
 import { useApi } from "./hooks";
 import { Link } from "./router";
 import { SupportListPage } from "./SupportPages";
+import { BillingPanel as CommercialBillingPanel } from "./BillingPage";
 import { openWorkspaceWindow, type WorkspaceTool } from "./workspace";
 import type {
   AuditEvent,
@@ -171,7 +172,7 @@ export function DashboardPage({
 }) {
   if (section === "overview") return <OverviewPanel user={user} />;
   if (section === "instances") return <InstancesPanel user={user} />;
-  if (section === "billing") return <BillingPanel />;
+  if (section === "billing") return <CommercialBillingPanel user={user} />;
   if (section === "ssh-keys") return <SshKeysPanel />;
   if (section === "security") return <SecurityPanel />;
   return <SupportListPage user={user} />;

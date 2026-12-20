@@ -212,7 +212,8 @@ export function Modal({
   description,
   onClose,
   children,
-  footer
+  footer,
+  size = "default"
 }: {
   open: boolean;
   title: string;
@@ -220,6 +221,7 @@ export function Modal({
   onClose: () => void;
   children?: React.ReactNode;
   footer?: React.ReactNode;
+  size?: "default" | "wide";
 }) {
   const titleId = useId();
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -265,7 +267,7 @@ export function Modal({
     <div className="modal-backdrop" onMouseDown={onClose}>
       <div
         ref={dialogRef}
-        className="modal"
+        className={`modal ${size === "wide" ? "modal-wide" : ""}`}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
@@ -560,7 +562,13 @@ export function SiteFooter() {
           <h3>Legal</h3>
           <Link to="/privacy">Privacy</Link>
           <Link to="/terms">Terms</Link>
-          <span className="footer-note">Draft placeholders · pending review</span>
+          <Link to="/acceptable-use">Acceptable use</Link>
+          <Link to="/payment-credit-policy">Payments &amp; credits</Link>
+          <Link to="/refund-policy">Refunds</Link>
+          <Link to="/storage-retention-policy">Storage retention</Link>
+          <Link to="/security-shared-responsibility">Security</Link>
+          <Link to="/legal">Company information</Link>
+          <span className="footer-note">Prepared for legal review · live billing gated</span>
         </div>
       </div>
       <div className="container footer-bottom">

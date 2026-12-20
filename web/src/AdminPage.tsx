@@ -45,6 +45,7 @@ import { useApi } from "./hooks";
 import { useRouter } from "./router";
 import { AdminSupportPanel } from "./SupportPages";
 import { AdminSecurityPanel } from "./AdminSecurityPanel";
+import { AdminFinancialPanel } from "./AdminFinancialPanel";
 import type { AdminOverview, User } from "./types";
 
 type AdminTab =
@@ -54,6 +55,7 @@ type AdminTab =
   | "instances"
   | "pricing"
   | "templates"
+  | "financial"
   | "events"
   | "notifications"
   | "support";
@@ -65,6 +67,7 @@ const ADMIN_TAB_IDS: AdminTab[] = [
   "instances",
   "pricing",
   "templates",
+  "financial",
   "events",
   "notifications",
   "support",
@@ -99,7 +102,8 @@ export function AdminPage({ user }: { user: User }) {
       : "fleet";
   const supportView = tab === "support";
   const notificationsView = tab === "notifications";
-  const overviewView = !supportView && !notificationsView;
+  const financialView = tab === "financial";
+  const overviewView = !supportView && !notificationsView && !financialView;
   const [error, setError] = useState("");
   const [inviteOpen, setInviteOpen] = useState(false);
   const [inviteEmail, setInviteEmail] = useState("");
@@ -371,6 +375,8 @@ export function AdminPage({ user }: { user: User }) {
               ? "Support queue"
               : notificationsView
                 ? "Security & alerts"
+                : financialView
+                  ? "Financial administration"
                 : "Operations"
           }
           description={
@@ -378,6 +384,8 @@ export function AdminPage({ user }: { user: User }) {
               ? "Review, reply to, assign and close customer support tickets."
               : notificationsView
                 ? "Manage administrator MFA, operational email policy and independent monitoring status."
+                : financialView
+                  ? "Reconcile revenue, credits, Revolut payments, invoices, exchange rates and accounting exports."
                 : "Infrastructure actions require confirmation and are audited."
           }
           actions={
@@ -387,9 +395,11 @@ export function AdminPage({ user }: { user: User }) {
                   <Plus size={16} /> Invite customer
                 </Button>
               )}
-              <Button variant="quiet" onClick={overview.reload}>
-                <RefreshCw size={16} /> Refresh
-              </Button>
+              {!financialView && (
+                <Button variant="quiet" onClick={overview.reload}>
+                  <RefreshCw size={16} /> Refresh
+                </Button>
+              )}
             </>
           }
         />
@@ -435,6 +445,7 @@ export function AdminPage({ user }: { user: User }) {
             { id: "instances", label: "Instances", count: data.instances.length },
             { id: "pricing", label: "Pricing" },
             { id: "templates", label: "Templates" },
+            { id: "financial", label: "Financial" },
             { id: "events", label: "Events" },
             { id: "notifications", label: "Security & alerts" },
             { id: "support", label: "Support", count: data.support.unread_tickets }
@@ -447,6 +458,8 @@ export function AdminPage({ user }: { user: User }) {
             navigate(nextTab === "fleet" ? "/admin" : `/admin?tab=${encodeURIComponent(nextTab)}`);
           }}
         />
+
+        {financialView && <AdminFinancialPanel />}
 
         {(tab === "accounts" || tab === "instances") && <input className="admin-search" type="search" aria-label="Filter records" placeholder="Filter by name or ID" value={search} onChange={e=>setSearch(e.target.value)}/>}
         {tab === "fleet" && (

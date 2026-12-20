@@ -545,6 +545,313 @@ class Orchestrator:
             "changed_by": clean_actor,
         }
 
+    def record_gpu_sanitization(
+        self,
+        gpu_uuid: str,
+        payload: dict[str, Any],
+        *,
+        actor: str,
+        approved_by: str,
+    ) -> dict[str, Any]:
+        """Record append-only sanitization evidence and fail closed on failure."""
+        if not isinstance(payload, dict):
+            raise CoreError("sanitization payload must be an object")
+        procedure = str(payload.get("procedure") or "").strip()
+        procedure_version = str(payload.get("procedure_version") or "").strip()
+        scope = str(payload.get("scope") or "").strip().upper()
+        outcome = str(payload.get("outcome") or "").strip().upper()
+        clean_actor = str(actor or "").strip()[:80]
+        clean_approver = str(approved_by or "").strip()[:80]
+        evidence = payload.get("evidence")
+        marker_hash = str(payload.get("synthetic_marker_hash") or "").strip().lower()
+        if len(procedure) < 3 or len(procedure) > 160 or len(procedure_version) > 80:
+            raise CoreError("sanitization procedure and version are required")
+        if scope not in {"ISOLATED_CANARY", "APPROVED_MAINTENANCE"}:
+            raise CoreError("sanitization scope is invalid")
+        if outcome not in {"PASSED", "FAILED", "RECOVERY_REQUIRED", "UNSUPPORTED"}:
+            raise CoreError("sanitization outcome is invalid")
+        if not isinstance(evidence, dict):
+            raise CoreError("sanitization evidence must be a JSON object")
+        if len(clean_actor) < 3 or len(clean_approver) < 3:
+            raise CoreError("sanitization actor and approver are required")
+
+        def reject_secret_material(value: object, path: str = "evidence") -> None:
+            if isinstance(value, dict):
+                for key, child in value.items():
+                    lowered = str(key).lower()
+                    if any(
+                        token in lowered
+                        for token in (
+                            "password",
+                            "api_key",
+                            "private_key",
+                            "access_token",
+                            "authorization",
+                            "secret",
+                        )
+                    ):
+                        raise CoreError(
+                            f"sanitization evidence cannot contain credential field {path}.{key}"
+                        )
+                    reject_secret_material(child, f"{path}.{key}")
+            elif isinstance(value, list):
+                for index, child in enumerate(value):
+                    reject_secret_material(child, f"{path}[{index}]")
+
+        reject_secret_material(evidence)
+        if outcome == "PASSED":
+            required_true = {
+                "exact_gpu_uuid_verified": True,
+                "previous_workload_stopped": True,
+                "processes_terminated": True,
+                "sessions_and_grants_revoked": True,
+                "contexts_released": True,
+                "adjacent_devices_idle": True,
+                "synthetic_marker_written": True,
+                "marker_recovery_blocked": True,
+                "post_cleanup_cuda_ok": True,
+                "siblings_preserved": True,
+                "no_hardware_error_increment": True,
+            }
+            missing = [
+                key
+                for key, expected in required_true.items()
+                if evidence.get(key) is not expected
+            ]
+            if missing:
+                raise CoreError(
+                    "sanitization PASSED evidence is incomplete: "
+                    + ", ".join(missing)
+                )
+            for key in ("driver_version", "kernel_version", "reset_mechanism", "gpu_model"):
+                if len(str(evidence.get(key) or "").strip()) < 1:
+                    raise CoreError(f"sanitization PASSED requires evidence.{key}")
+            if not re.fullmatch(r"[0-9a-f]{64}", marker_hash):
+                raise CoreError(
+                    "sanitization PASSED requires a SHA-256 synthetic marker hash"
+                )
+            if len(str(evidence.get("pre_state") or "")) < 1 or len(
+                str(evidence.get("post_state") or "")
+            ) < 1:
+                raise CoreError(
+                    "sanitization PASSED requires measured pre_state and post_state evidence"
+                )
+            if scope == "APPROVED_MAINTENANCE" and len(
+                str(evidence.get("owner_approval_reference") or "").strip()
+            ) < 6:
+                raise CoreError(
+                    "approved-maintenance sanitization requires an owner approval reference"
+                )
+        else:
+            if len(str(evidence.get("failure_reason") or "").strip()) < 5:
+                raise CoreError("failed sanitization requires evidence.failure_reason")
+
+        captured_raw = payload.get("captured_at")
+        try:
+            captured_at = (
+                float(captured_raw)
+                if captured_raw is not None
+                else utc_now()
+            )
+        except (TypeError, ValueError) as error:
+            raise CoreError("sanitization captured_at must be an epoch timestamp") from error
+        if not math.isfinite(captured_at) or captured_at <= 0:
+            raise CoreError("sanitization captured_at must be a positive timestamp")
+        now = utc_now()
+        canonical = json.dumps(
+            {
+                "gpu_uuid": gpu_uuid,
+                "procedure": procedure,
+                "procedure_version": procedure_version,
+                "scope": scope,
+                "outcome": outcome,
+                "synthetic_marker_hash": marker_hash or None,
+                "evidence": evidence,
+                "operator_id": clean_actor,
+                "approved_by": clean_approver,
+                "captured_at": captured_at,
+            },
+            sort_keys=True,
+            separators=(",", ":"),
+        )
+        evidence_sha256 = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+        connection = self.database.connect()
+        try:
+            with self.database.transaction(connection):
+                gpu = connection.execute(
+                    "SELECT * FROM gpus WHERE gpu_uuid = ?", (gpu_uuid,)
+                ).fetchone()
+                if gpu is None:
+                    raise CoreError("GPU not found")
+                claim = connection.execute(
+                    "SELECT 1 FROM gpu_claims WHERE gpu_uuid = ? LIMIT 1",
+                    (gpu_uuid,),
+                ).fetchone()
+                if outcome == "PASSED":
+                    if claim is not None:
+                        raise CoreError(
+                            "release the active GPU claim before recording a passed sanitization"
+                        )
+                    if str(gpu["health_status"]) == "unhealthy":
+                        raise CoreError("an unhealthy GPU cannot be sanitization-verified")
+                evidence_id = f"san-{uuid.uuid4()}"
+                target_operator_quarantine = False
+                try:
+                    connection.execute(
+                        """
+                        INSERT INTO gpu_sanitization_evidence(
+                            id, gpu_uuid, host_id, procedure, procedure_version,
+                            scope, outcome, synthetic_marker_hash, evidence_sha256,
+                            evidence_json, operator_id, approved_by,
+                            captured_at, recorded_at
+                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        """,
+                        (
+                            evidence_id,
+                            gpu_uuid,
+                            gpu["host_id"],
+                            procedure,
+                            procedure_version,
+                            scope,
+                            outcome,
+                            marker_hash or None,
+                            evidence_sha256,
+                            canonical,
+                            clean_actor,
+                            clean_approver,
+                            captured_at,
+                            now,
+                        ),
+                    )
+                except sqlite3.IntegrityError as error:
+                    raise CoreError("identical GPU sanitization evidence already exists") from error
+
+                static_quarantine = self.config.get("quarantined_gpu_uuids") or {}
+                if outcome == "PASSED":
+                    operator_quarantined = bool(gpu["operator_quarantine"])
+                    operator_reason = str(gpu["operator_quarantine_reason"] or "")
+                    sanitization_related_quarantine = operator_quarantined and operator_reason.lower().startswith(
+                        "sanitization"
+                    )
+                    target_operator_quarantine = bool(
+                        operator_quarantined
+                        and not sanitization_related_quarantine
+                    )
+                    target_status = "sanitization_verified"
+                    commercial_qualified = (
+                        0
+                        if (operator_quarantined and not sanitization_related_quarantine)
+                        or gpu_uuid in static_quarantine
+                        else 1
+                    )
+                    qualification_reason = static_quarantine.get(gpu_uuid)
+                    connection.execute(
+                        """
+                        UPDATE gpus
+                        SET sanitization_status = 'sanitization_verified',
+                            sanitization_evidence = ?,
+                            operator_quarantine = ?,
+                            operator_quarantine_reason = ?,
+                            operator_quarantine_changed_at = ?,
+                            operator_quarantine_changed_by = ?,
+                            commercial_qualified = ?,
+                            qualification_reason = ?,
+                            updated_at = ?
+                        WHERE gpu_uuid = ?
+                        """,
+                        (
+                            json.dumps(
+                                {
+                                    "evidence_id": evidence_id,
+                                    "evidence_sha256": evidence_sha256,
+                                    "procedure": procedure,
+                                    "procedure_version": procedure_version,
+                                    "scope": scope,
+                                    "approved_by": clean_approver,
+                                    "recorded_at": now,
+                                },
+                                sort_keys=True,
+                            ),
+                            1 if target_operator_quarantine else 0,
+                            operator_reason if (operator_quarantined and not sanitization_related_quarantine) else None,
+                            now,
+                            clean_actor,
+                            commercial_qualified,
+                            qualification_reason,
+                            now,
+                            gpu_uuid,
+                        ),
+                    )
+                else:
+                    target_operator_quarantine = True
+                    target_status = {
+                        "FAILED": "quarantined",
+                        "RECOVERY_REQUIRED": "recovery_required",
+                        "UNSUPPORTED": "unsupported",
+                    }[outcome]
+                    reason = f"sanitization {outcome.lower()}: {procedure}"[:200]
+                    connection.execute(
+                        """
+                        UPDATE gpus
+                        SET operator_quarantine = 1,
+                            operator_quarantine_reason = ?,
+                            operator_quarantine_changed_at = ?,
+                            operator_quarantine_changed_by = ?,
+                            sanitization_status = ?,
+                            sanitization_evidence = ?,
+                            commercial_qualified = 0,
+                            qualification_reason = ?,
+                            updated_at = ?
+                        WHERE gpu_uuid = ?
+                        """,
+                        (
+                            reason,
+                            now,
+                            clean_actor,
+                            target_status,
+                            json.dumps(
+                                {
+                                    "evidence_sha256": evidence_sha256,
+                                    "procedure": procedure,
+                                    "outcome": outcome,
+                                    "approved_by": clean_approver,
+                                },
+                                sort_keys=True,
+                            ),
+                            reason,
+                            now,
+                            gpu_uuid,
+                        ),
+                    )
+                add_event(
+                    connection,
+                    "gpu_sanitization_recorded",
+                    f"GPU {gpu_uuid} sanitization recorded: {outcome}",
+                    severity="info" if outcome == "PASSED" else "warning",
+                    host_id=gpu["host_id"],
+                    gpu_uuid=gpu_uuid,
+                    detail={
+                        "procedure": procedure,
+                        "procedure_version": procedure_version,
+                        "scope": scope,
+                        "outcome": outcome,
+                        "evidence_sha256": evidence_sha256,
+                        "operator_id": clean_actor,
+                        "approved_by": clean_approver,
+                        "active_claim_preserved": bool(claim),
+                    },
+                )
+        finally:
+            connection.close()
+        return {
+            "gpu_uuid": gpu_uuid,
+            "outcome": outcome,
+            "sanitization_status": target_status,
+            "evidence_sha256": evidence_sha256,
+            "operator_quarantine": target_operator_quarantine,
+            "recorded_at": utc_iso(now),
+        }
+
     def heartbeat(self, host_id: str, payload: dict[str, Any]) -> dict[str, Any]:
         if not isinstance(payload, dict):
             raise CoreError("heartbeat body must be an object")
@@ -4357,7 +4664,7 @@ class Orchestrator:
                               AND known.allocation_id = local.allocation_id
                         )
                   )
-                GROUP BY g.host_id, g.model
+                GROUP BY g.host_id, h.name, g.model
                 ORDER BY g.host_id, g.model
                 """
             ).fetchall()

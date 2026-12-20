@@ -1,0 +1,43 @@
+{
+  "phase": "5",
+  "generated_at": "2026-12-20T13:01:33Z",
+  "python": {
+    "command": "CORESOME_TEST_POSTGRES_ADMIN_URL=<isolated-local-pg> python -m unittest discover -s tests -v",
+    "tests_run": 310,
+    "passed": 310,
+    "failed": 0,
+    "skipped": 0,
+    "isolated_postgresql_17_tests": 4,
+    "postgresql_70_gpu_concurrency_included": true
+  },
+  "frontend": {
+    "command": "npm run build",
+    "typescript": "passed",
+    "commercial_bundle": "passed",
+    "workspace_bundle": "passed",
+    "npm_audit": {
+      "level": "high",
+      "vulnerabilities": 0
+    }
+  },
+  "browser": {
+    "command": "npm run test:phase5-billing",
+    "synthetic_data_only": true,
+    "checks_passed": 12,
+    "checks_total": 12,
+    "browser_console_errors": 0,
+    "http_or_csp_errors": 0,
+    "screenshots": 10,
+    "evidence": "docs/evidence/phase5/billing-browser.json"
+  },
+  "postgresql": {
+    "rehearsal": "docs/evidence/phase5/postgresql-rehearsal.json",
+    "concurrency": "docs/evidence/phase5/postgresql-70-gpu-concurrency.json",
+    "production_cutover_performed": false
+  },
+  "sanitization": {
+    "production_reset_performed": false,
+    "gpu_status": "all_20_qualified_unsanitized",
+    "preflight_evidence_rigs": 4
+  }
+}

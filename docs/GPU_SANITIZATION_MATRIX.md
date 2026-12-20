@@ -15,6 +15,61 @@ deployment preserved 20/20 mining GPUs and zero active claims. No row in this
 matrix has been promoted to `sanitization_verified`; the honest production
 classification remains `qualified_unsanitized` for all 20 devices.
 
+## Phase 5 implementation update (2026-12-20)
+
+The Phase 5 release adds an executable, fail-closed sanitization evidence path
+without performing any production reset:
+
+- control migration `019_phase5_gpu_sanitization.sql` adds append-only
+  `gpu_sanitization_evidence` with a unique evidence digest per GPU UUID;
+- `Orchestrator.record_gpu_sanitization()` accepts only a complete measured
+  evidence contract for `PASSED`, including exact UUID verification, stopped
+  workload, terminated processes, revoked sessions, released contexts, idle
+  adjacent devices, synthetic marker write/recovery denial, post-cleanup CUDA,
+  sibling preservation, no hardware-error increment, driver/kernel/reset
+  mechanism, pre/post state and a SHA-256 synthetic marker;
+- embedded credential/secret field names are rejected from evidence;
+- `FAILED`, `RECOVERY_REQUIRED` and `UNSUPPORTED` outcomes automatically
+  quarantine and commercially disqualify the exact GPU UUID while preserving
+  any active fence for acknowledged cleanup;
+- a manually quarantined GPU remains manually quarantined even if sanitization
+  evidence later passes;
+- a request/configuration `require_gpu_sanitization` gate prevents allocation
+  of `qualified_unsanitized` devices when the sanitization-sensitive policy is
+  active;
+- `scripts/phase5/gpu_sanitization_preflight.py` is read-only and contains no
+  reset, driver-unload, power, container or mining mutation path;
+- `coresome-ctl record-gpu-sanitization` requires a private evidence file,
+  explicit actor and separate approver, and records the evidence in one
+  transaction.
+
+The read-only preflight was executed on all four physical hosts. Redacted
+machine-readable results are stored as
+`docs/evidence/phase5/gpu-sanitization-preflight-rig1.json` through
+`rig4.json`.
+
+| Host | Driver / topology observed | GPU count | Active mining | Shared reset domain | Safe to reset now |
+|---|---|---:|---:|---|---:|
+| Rig 1 | 580.178.04; IOMMU groups 2,3,5,7; `flr bus` capabilities | 4 | 4/4 | none | 0 |
+| Rig 2 | 580.178.04; IOMMU groups 0,2,13,15,49; `flr` capability | 5 | 5/5 | none; historical Remapped Rows on `GPU-4d894d9b` | 0 |
+| Rig 3 | 580.178.04; groups 0,15,30,32,47; two GPUs share group 32 | 6 | 6/6 | group 32 | 0 |
+| Rig 4 | 580.196.07; IOMMU groups 0,15,30,32,47; `flr` capability | 5 | 5/5 | none | 0 |
+
+The preflight correctly reports `mutations_performed=false` and no GPU eligible
+for reset while production mining is active. No actual sanitization run,
+reset, marker-write test or driver reload has been executed in Phase 5.
+
+### Remaining hardware gate
+
+All 20 production devices remain `qualified_unsanitized`. A real reset or
+memory-sanitization test on a production rig would interrupt mining, may affect
+adjacent PCIe/IOMMU devices, and requires a specific owner-approved maintenance
+window or dedicated isolated canary hardware. None was approved or available
+in this phase. Until a vendor-supported procedure is measured on isolated
+hardware and then per physical GPU with the evidence contract above,
+sanitization-sensitive workloads remain prohibited and the scheduler gate must
+not be waived.
+
 No production GPU reset, PCIe reset, driver unload, or destructive memory
 test was run. Read-only assessment used
 `scripts/phase2a2/assess-gpu-reset.py` on all four rigs on 2026-12-20. Full

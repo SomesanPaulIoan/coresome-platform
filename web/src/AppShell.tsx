@@ -15,12 +15,13 @@ import {
   Menu,
   Server,
   ShieldCheck,
+  Wallet,
   X,
 } from "lucide-react";
-import { api } from "./api";
+import { api, formatUsd } from "./api";
 import { Badge, Logo, ThemeToggle } from "./components";
 import { Link, useRouter } from "./router";
-import type { SupportNotifications, User } from "./types";
+import type { BillingSummary, SupportNotifications, User } from "./types";
 
 type NavItem = {
   to: string;
@@ -87,6 +88,7 @@ export function AppShell({
     null,
   );
   const [notificationError, setNotificationError] = useState("");
+  const [billingSummary, setBillingSummary] = useState<BillingSummary | null>(null);
   const notificationRef = useRef<HTMLDivElement>(null);
   const accountRef = useRef<HTMLDivElement>(null);
 
@@ -102,12 +104,29 @@ export function AppShell({
     }
   }, []);
 
+  const refreshHeaderBalance = useCallback(async () => {
+    try {
+      setBillingSummary(await api<BillingSummary>("/api/v1/billing/summary"));
+    } catch {
+      setBillingSummary(null);
+    }
+  }, []);
+
   useEffect(() => {
     setMobileOpen(false);
     setNotificationsOpen(false);
     setAccountOpen(false);
-    if (!adminVariant) void refreshNotifications();
-  }, [pathname, adminVariant, refreshNotifications]);
+    if (!adminVariant) {
+      void refreshNotifications();
+      void refreshHeaderBalance();
+    }
+  }, [pathname, adminVariant, refreshNotifications, refreshHeaderBalance]);
+
+  useEffect(() => {
+    if (adminVariant) return;
+    const timer = window.setInterval(() => void refreshHeaderBalance(), 30_000);
+    return () => window.clearInterval(timer);
+  }, [adminVariant, refreshHeaderBalance]);
 
   useEffect(() => {
     if (adminVariant) return;
@@ -363,6 +382,22 @@ export function AppShell({
           <Link to="/docs" className="app-header-link">
             <BookOpen size={16} /> <span>Docs</span>
           </Link>
+          {!adminVariant && billingSummary && (() => {
+            const real = billingSummary.real && "balance_usd" in billingSummary.real ? billingSummary.real : null;
+            const realMode = billingSummary.funding_mode === "REAL";
+            const amount = realMode && real ? real.available_after_open_usage_usd : billingSummary.available_after_open_usage_usd;
+            return (
+              <Link
+                to="/dashboard/billing"
+                className={`app-balance-pill ${realMode && amount <= 0 ? "is-low" : ""}`}
+                aria-label={`${realMode ? "Available USD service credit" : "Simulated available balance"}: ${formatUsd(amount, 2)}`}
+              >
+                <Wallet size={15} />
+                <span>{formatUsd(amount, 2)}</span>
+                {realMode && real?.low_balance && <i aria-hidden="true" />}
+              </Link>
+            );
+          })()}
           <ThemeToggle persist />
           {!adminVariant && (
             <div className="app-popover-wrap" ref={notificationRef}>

@@ -1,0 +1,445 @@
+import React, { useState } from "react";
+import {
+  AlertTriangle,
+  BadgeDollarSign,
+  Ban,
+  CheckCircle2,
+  Download,
+  FileText,
+  Landmark,
+  RefreshCw,
+  ReceiptText,
+  Wallet,
+} from "lucide-react";
+import {
+  api,
+  apiErrorTitle,
+  ApiError,
+  formatDate,
+  formatUsd,
+  newIdempotencyKey,
+} from "./api";
+import {
+  Badge,
+  Button,
+  Card,
+  EmptyState,
+  ErrorState,
+  Field,
+  LoadingBlock,
+  Modal,
+  Notice,
+  Stat,
+} from "./components";
+import { useApi } from "./hooks";
+
+
+type FinancialOrder = {
+  id: string;
+  customer_email: string | null;
+  customer_name: string | null;
+  merchant_reference: string;
+  status: string;
+  requested_credit_usd: string;
+  checkout_currency: string;
+  checkout_total: string;
+  checkout_total_minor?: number;
+  tax_amount: string;
+  exchange_rate: string | null;
+  created_at: string;
+};
+
+type FinancialInvoice = {
+  id: string;
+  payment_order_id: string;
+  customer_email?: string;
+  series: string;
+  number: string | null;
+  status: string;
+  currency: string;
+  total: string;
+  tax: string;
+  attempt_count: number;
+  last_error: string | null;
+  created_at: string;
+  issued_at: string | null;
+};
+
+type CustomerBalance = {
+  user_id: string;
+  email: string;
+  display_name: string;
+  status: string;
+  balance_usd: number;
+  balance_exact: string;
+};
+
+type FinancialOverview = {
+  generated_at: string;
+  revenue: {
+    funds_collected_by_currency: Record<string, { orders: number; amount: string; amount_minor: number }>;
+    outstanding_customer_credits_usd: number;
+    outstanding_customer_credits_exact: string;
+    gpu_consumed_usd: number;
+    storage_consumed_usd: number;
+    refunds_usd: number;
+    chargebacks_usd: number;
+    payment_processing_fees: { available: boolean; reason?: string };
+  };
+  payment_statuses: Array<{ status: string; count: number; amount_minor: number }>;
+  orders: FinancialOrder[];
+  pending_payments: FinancialOrder[];
+  failed_payments: FinancialOrder[];
+  refunds: Array<Record<string, unknown>>;
+  disputes: Array<Record<string, unknown>>;
+  invoices: FinancialInvoice[];
+  customer_balances: CustomerBalance[];
+  adjustments: Array<Record<string, unknown>>;
+  revenue_by_rig: Record<string, { gpu_rental_revenue_usd: number; storage_revenue_usd: number }>;
+  revenue_by_gpu: Array<{ gpu_uuid: string; host_id: string | null; model: string | null; state: string | null; gpu_rental_revenue_usd: number }>;
+  exchange_rates: Array<{ publication_date: string; currency: string; rate: string; retrieved_at: string; sha256: string }>;
+  reconciliation: {
+    ok: boolean;
+    issues: string[];
+    completed_orders_missing_credit: Array<Record<string, unknown>>;
+    completed_orders_missing_invoice: Array<Record<string, unknown>>;
+    pending_webhooks: Array<Record<string, unknown>>;
+    negative_wallets: Array<Record<string, unknown>>;
+  };
+  integration_health: Record<string, unknown>;
+  gpu_utilization: {
+    summary: { gpus_total: number; gpus_available: number; gpus_mining: number; gpus_rented: number };
+    gpus: Array<{ gpu_uuid: string | null; host_id: string | null; model: string | null; state: string | null; utilization_percent: number | null; utilization_quality: string | null; power_draw_w: number | null; temperature_c: number | null }>;
+  };
+};
+
+
+function tone(status: string): "green" | "amber" | "red" | "blue" | "neutral" {
+  if (["COMPLETED", "ISSUED"].includes(status)) return "green";
+  if (["PENDING", "CREATING", "QUEUED", "SUBMITTING", "PENDING_FISCAL_REVIEW", "REQUESTED"].includes(status)) return "blue";
+  if (["FAILED", "CANCELLED", "EXPIRED", "CHARGEBACK"].includes(status)) return "red";
+  if (["REFUNDED", "PARTIALLY_REFUNDED", "AMBIGUOUS", "DISPUTED"].includes(status)) return "amber";
+  return "neutral";
+}
+
+
+export function AdminFinancialPanel() {
+  const overview = useApi<FinancialOverview>("/api/v1/admin/financial/overview");
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState("");
+  const [refundOrder, setRefundOrder] = useState<FinancialOrder | null>(null);
+  const [refundAmount, setRefundAmount] = useState("");
+  const [refundReason, setRefundReason] = useState("");
+  const [refundConfirm, setRefundConfirm] = useState("");
+  const [adjustAccount, setAdjustAccount] = useState<CustomerBalance | null>(null);
+  const [adjustAmount, setAdjustAmount] = useState("");
+  const [adjustType, setAdjustType] = useState("ADMIN_ADJUSTMENT");
+  const [adjustReason, setAdjustReason] = useState("");
+  const [adjustConfirm, setAdjustConfirm] = useState(false);
+
+  const data = overview.data;
+  const currencyCollected = data?.revenue.funds_collected_by_currency ?? {};
+  const primaryCollected = Object.entries(currencyCollected);
+
+  async function submitRefund() {
+    if (!refundOrder || refundConfirm !== "REFUND") return;
+    const amount = Number(refundAmount);
+    if (!Number.isFinite(amount) || amount <= 0) {
+      setError("Enter a valid refund amount.");
+      return;
+    }
+    setBusy("refund");
+    setError("");
+    try {
+      await api(`/api/v1/admin/financial/orders/${encodeURIComponent(refundOrder.id)}/refund`, {
+        method: "POST",
+        idempotencyKey: newIdempotencyKey(),
+        body: {
+          amount_minor: Math.round(amount * 100),
+          reason: refundReason,
+          confirm_refund: true,
+        },
+      });
+      setRefundOrder(null);
+      setRefundAmount("");
+      setRefundReason("");
+      setRefundConfirm("");
+      overview.reload();
+    } catch (caught) {
+      setError(caught instanceof ApiError ? caught.message : "Refund could not be requested.");
+    } finally {
+      setBusy("");
+    }
+  }
+
+  async function submitAdjustment() {
+    if (!adjustAccount || !adjustConfirm || adjustReason.trim().length < 8) return;
+    setBusy("adjust");
+    setError("");
+    try {
+      await api(`/api/v1/admin/financial/accounts/${encodeURIComponent(adjustAccount.user_id)}/adjust`, {
+        method: "POST",
+        idempotencyKey: newIdempotencyKey(),
+        body: {
+          amount_usd: adjustAmount,
+          entry_type: adjustType,
+          reason: adjustReason,
+          confirm_adjustment: true,
+        },
+      });
+      setAdjustAccount(null);
+      setAdjustAmount("");
+      setAdjustReason("");
+      setAdjustConfirm(false);
+      overview.reload();
+    } catch (caught) {
+      setError(caught instanceof ApiError ? caught.message : "Adjustment could not be applied.");
+    } finally {
+      setBusy("");
+    }
+  }
+
+  async function retryInvoice(invoice: FinancialInvoice) {
+    if (!window.confirm(`Retry invoice ${invoice.number ?? invoice.id}? Ambiguous submissions are never retried automatically.`)) return;
+    setBusy(`invoice:${invoice.id}`);
+    setError("");
+    try {
+      await api(`/api/v1/admin/financial/invoices/${encodeURIComponent(invoice.id)}/retry`, {
+        method: "POST",
+        body: { confirm_retry: true },
+      });
+      overview.reload();
+    } catch (caught) {
+      setError(caught instanceof ApiError ? caught.message : "Invoice retry failed.");
+    } finally {
+      setBusy("");
+    }
+  }
+
+  if (overview.loading && !data) return <LoadingBlock label="Loading financial reconciliation" />;
+  if (overview.error || !data) {
+    return <ErrorState title={apiErrorTitle(overview.error, "Financial administration unavailable")} message={overview.error?.message ?? "Administrator MFA enrollment is required."} retry={overview.reload} />;
+  }
+
+  return (
+    <div className="admin-financial5">
+      {error && <Notice tone="danger" title="Financial action failed">{error}</Notice>}
+      <Notice tone={data.reconciliation.ok ? "info" : "warning"} title={data.reconciliation.ok ? "Ledger reconciliation passed" : "Reconciliation requires review"}>
+        {data.reconciliation.ok
+          ? "Completed payments, credit ledger entries and invoice records are internally consistent in this database snapshot."
+          : data.reconciliation.issues.join(" · ")}
+      </Notice>
+
+      <div className="stat-grid four">
+        <Stat
+          label="Funds collected"
+          value={primaryCollected.length ? primaryCollected.map(([currency, item]) => `${item.amount} ${currency}`).join(" · ") : "$0.00"}
+          detail={`${data.orders.filter((order) => order.status === "COMPLETED").length} completed payment orders`}
+          icon={<BadgeDollarSign size={17} />}
+        />
+        <Stat label="Outstanding credits" value={formatUsd(data.revenue.outstanding_customer_credits_usd, 4)} detail="Unconsumed customer service credits; not revenue yet" icon={<Wallet size={17} />} />
+        <Stat label="GPU + storage consumed" value={formatUsd(data.revenue.gpu_consumed_usd + data.revenue.storage_consumed_usd, 4)} detail={`${formatUsd(data.revenue.gpu_consumed_usd, 4)} GPU · ${formatUsd(data.revenue.storage_consumed_usd, 4)} storage`} icon={<Landmark size={17} />} />
+        <Stat label="Refunds + chargebacks" value={formatUsd(data.revenue.refunds_usd + data.revenue.chargebacks_usd, 2)} detail={`${formatUsd(data.revenue.refunds_usd, 2)} refunds · ${formatUsd(data.revenue.chargebacks_usd, 2)} chargebacks`} icon={<Ban size={17} />} />
+      </div>
+
+      <Notice tone="warning" title="Payment processing fees unavailable">
+        {data.revenue.payment_processing_fees.reason}. Fees are not deduced or estimated until a reconciled Revolut statement is imported.
+      </Notice>
+
+      <Card className="table-card admin-financial-card">
+        <div className="card-heading">
+          <div><h2>Accounting exports</h2><p>Authenticated private CSV downloads. Every export is written to the administrator audit log.</p></div>
+          <Button variant="quiet" onClick={overview.reload}><RefreshCw size={15} /> Refresh</Button>
+        </div>
+        <div className="admin-export-grid">
+          {[
+            ["ledger", "Financial ledger"],
+            ["payment_orders", "Payment orders"],
+            ["invoices", "Invoices"],
+            ["balances", "Customer balances"],
+            ["exchange_rates", "BNR exchange rates"],
+            ["adjustments", "Adjustments & corrections"],
+          ].map(([dataset, label]) => (
+            <a key={dataset} className="button button-secondary button-sm" href={`/api/v1/admin/financial/export?dataset=${dataset}`} download>
+              <Download size={14} /> {label}
+            </a>
+          ))}
+        </div>
+      </Card>
+
+      <div className="admin-financial-grid">
+        <Card className="table-card admin-financial-card">
+          <div className="card-heading"><div><h2>Payment orders</h2><p>Revolut lifecycle, pending payments and failures. Refunds require explicit confirmation.</p></div></div>
+          {data.orders.length === 0 ? <EmptyState icon={<ReceiptText size={26} />} title="No payment orders" description="Verified and pending Revolut orders will appear here." /> : (
+            <div className="responsive-table">
+              <table>
+                <thead><tr><th>Customer</th><th>Credits</th><th>Payment</th><th>Status</th><th>Created</th><th></th></tr></thead>
+                <tbody>
+                  {data.orders.slice(0, 100).map((order) => (
+                    <tr key={order.id}>
+                      <td><strong>{order.customer_name ?? order.customer_email}</strong><small>{order.customer_email}</small></td>
+                      <td>${order.requested_credit_usd} USD<small>{order.exchange_rate ? `BNR ${order.exchange_rate}` : "USD checkout"}</small></td>
+                      <td>{order.checkout_total} {order.checkout_currency}<small>Tax {order.tax_amount}</small></td>
+                      <td><Badge tone={tone(order.status)}>{order.status.replaceAll("_", " ")}</Badge></td>
+                      <td>{formatDate(order.created_at)}</td>
+                      <td>{["COMPLETED", "PARTIALLY_REFUNDED"].includes(order.status) && <Button variant="secondary" size="sm" onClick={() => { setRefundOrder(order); setRefundAmount(order.checkout_total); }}>Refund</Button>}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </Card>
+
+        <Card className="table-card admin-financial-card">
+          <div className="card-heading"><div><h2>Invoice management</h2><p>Durable fiscal queue. Ambiguous provider outcomes cannot be blindly retried.</p></div></div>
+          {data.invoices.length === 0 ? <EmptyState icon={<FileText size={26} />} title="No invoices" description="Invoice records appear after verified payments." /> : (
+            <div className="responsive-table">
+              <table>
+                <thead><tr><th>Invoice</th><th>Customer</th><th>Total</th><th>Status</th><th>Attempts</th><th></th></tr></thead>
+                <tbody>
+                  {data.invoices.slice(0, 100).map((invoice) => (
+                    <tr key={invoice.id}>
+                      <td><strong>{invoice.number ?? invoice.series}</strong><small>{invoice.payment_order_id}</small></td>
+                      <td>{invoice.customer_email ?? invoice.payment_order_id}</td>
+                      <td>{invoice.total} {invoice.currency}<small>Tax {invoice.tax}</small></td>
+                      <td><Badge tone={tone(invoice.status)}>{invoice.status.replaceAll("_", " ")}</Badge>{invoice.last_error && <small>{invoice.last_error}</small>}</td>
+                      <td>{invoice.attempt_count}</td>
+                      <td>{invoice.status === "FAILED" && <Button variant="secondary" size="sm" disabled={busy === `invoice:${invoice.id}`} onClick={() => void retryInvoice(invoice)}>Retry</Button>}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </Card>
+
+        <Card className="table-card admin-financial-card">
+          <div className="card-heading"><div><h2>Customer real balances</h2><p>Actual USD service credits from the append-only ledger. Simulated balances are excluded.</p></div></div>
+          {data.customer_balances.length === 0 ? <EmptyState title="No customer wallets" description="No customer real-credit balances exist yet." /> : (
+            <div className="responsive-table">
+              <table>
+                <thead><tr><th>Customer</th><th>Balance</th><th>Account</th><th></th></tr></thead>
+                <tbody>
+                  {data.customer_balances.map((customer) => (
+                    <tr key={customer.user_id}>
+                      <td><strong>{customer.display_name}</strong><small>{customer.email}</small></td>
+                      <td className={customer.balance_usd < 0 ? "amount-minus" : "amount-plus"}>{customer.balance_exact} USD</td>
+                      <td><Badge tone={customer.status === "APPROVED" ? "green" : "amber"}>{customer.status}</Badge></td>
+                      <td><Button variant="secondary" size="sm" onClick={() => { setAdjustAccount(customer); setAdjustAmount(""); }}>Adjust</Button></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </Card>
+
+        <Card className="table-card admin-financial-card">
+          <div className="card-heading"><div><h2>Revenue per rig</h2><p>Finalized real GPU and storage consumption by physical host.</p></div></div>
+          {Object.keys(data.revenue_by_rig).length === 0 ? <EmptyState title="No real service revenue yet" description="Real GPU and storage consumption will be grouped by rig." /> : (
+            <div className="responsive-table">
+              <table>
+                <thead><tr><th>Rig</th><th>GPU rental</th><th>Storage</th><th>Total consumed</th></tr></thead>
+                <tbody>
+                  {Object.entries(data.revenue_by_rig).map(([rig, item]) => (
+                    <tr key={rig}><td><strong>{rig}</strong></td><td>{formatUsd(item.gpu_rental_revenue_usd, 4)}</td><td>{formatUsd(item.storage_revenue_usd, 4)}</td><td>{formatUsd(item.gpu_rental_revenue_usd + item.storage_revenue_usd, 4)}</td></tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </Card>
+
+        <Card className="table-card admin-financial-card">
+          <div className="card-heading"><div><h2>GPU utilization and revenue</h2><p>Current state from scheduler telemetry plus real GPU rental consumption attributed by GPU UUID.</p></div></div>
+          <div className="responsive-table">
+            <table>
+              <thead><tr><th>GPU UUID</th><th>Rig</th><th>State</th><th>Utilization</th><th>Power / temp</th><th>GPU revenue</th></tr></thead>
+              <tbody>
+                {data.gpu_utilization.gpus.map((gpu) => {
+                  const financial = data.revenue_by_gpu.find((item) => item.gpu_uuid === gpu.gpu_uuid);
+                  return (
+                    <tr key={gpu.gpu_uuid ?? gpu.host_id}>
+                      <td><code>{gpu.gpu_uuid}</code><small>{gpu.model}</small></td>
+                      <td>{gpu.host_id}</td>
+                      <td><Badge tone={gpu.state === "RENTED" ? "blue" : gpu.state === "MINING" ? "green" : "neutral"}>{gpu.state}</Badge></td>
+                      <td>{gpu.utilization_percent === null ? "Unavailable" : `${gpu.utilization_percent}%`}<small>{gpu.utilization_quality}</small></td>
+                      <td>{gpu.power_draw_w ?? "—"} W<small>{gpu.temperature_c ?? "—"} °C</small></td>
+                      <td>{formatUsd(financial?.gpu_rental_revenue_usd ?? 0, 4)}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </Card>
+
+        <Card className="table-card admin-financial-card">
+          <div className="card-heading"><div><h2>Exchange-rate history</h2><p>Verified official BNR USD/RON publications stored with retrieval timestamps and response hashes.</p></div></div>
+          {data.exchange_rates.length === 0 ? <EmptyState icon={<Landmark size={26} />} title="No BNR rates stored" description="Romanian checkout quotes will disable until a valid official rate is available." /> : (
+            <div className="responsive-table">
+              <table>
+                <thead><tr><th>Publication</th><th>Rate</th><th>Retrieved</th><th>Source hash</th></tr></thead>
+                <tbody>
+                  {data.exchange_rates.slice(0, 50).map((rate, index) => (
+                    <tr key={`${rate.publication_date}:${index}`}><td>{rate.publication_date}</td><td>{rate.rate} RON/USD</td><td>{formatDate(rate.retrieved_at)}</td><td><code>{rate.sha256.slice(0, 16)}…</code></td></tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </Card>
+      </div>
+
+      <Card className="admin-financial-health">
+        <div className="card-heading"><div><h2>Payment integration health</h2><p>Feature flags, secret availability and current fiscal gate. Secret values are never included.</p></div></div>
+        <div className="admin-health-grid">
+          <div><span>Payments enabled</span><Badge tone={data.integration_health.payments_enabled ? "green" : "amber"}>{String(data.integration_health.payments_enabled)}</Badge></div>
+          <div><span>Checkout enabled</span><Badge tone={data.integration_health.checkout_enabled ? "green" : "amber"}>{String(data.integration_health.checkout_enabled)}</Badge></div>
+          <div><span>Revolut API version</span><code>{String(data.integration_health.revolut_api_version ?? "—")}</code></div>
+          <div><span>Revolut secret file</span><Badge tone={data.integration_health.revolut_secret_configured ? "green" : "red"}>{data.integration_health.revolut_secret_configured ? "Configured" : "Missing"}</Badge></div>
+          <div><span>Webhook secret file</span><Badge tone={data.integration_health.revolut_webhook_secret_configured ? "green" : "red"}>{data.integration_health.revolut_webhook_secret_configured ? "Configured" : "Missing"}</Badge></div>
+          <div><span>Invoicing enabled</span><Badge tone={data.integration_health.invoicing_enabled ? "green" : "amber"}>{String(data.integration_health.invoicing_enabled)}</Badge></div>
+          <div><span>Fiscal gate approved</span><Badge tone={data.integration_health.fiscal_gate_approved ? "green" : "amber"}>{String(data.integration_health.fiscal_gate_approved)}</Badge></div>
+          <div><span>Invoice series</span><code>{String(data.integration_health.invoice_series ?? "—")}</code></div>
+        </div>
+      </Card>
+
+      <Modal
+        open={Boolean(refundOrder)}
+        title="Confirm Revolut refund"
+        description="This creates a provider refund with an idempotency key. Credits are debited only after the refund is verified as completed."
+        onClose={() => { if (!busy) setRefundOrder(null); }}
+      >
+        {refundOrder && (
+          <div className="admin-financial-modal">
+            <p><strong>{refundOrder.customer_email}</strong> · {refundOrder.merchant_reference}</p>
+            <Field label={`Refund amount (${refundOrder.checkout_currency})`} htmlFor="admin-refund-amount"><input id="admin-refund-amount" inputMode="decimal" value={refundAmount} onChange={(event) => setRefundAmount(event.target.value.replace(/[^0-9.]/g, ""))} /></Field>
+            <Field label="Audit reason" htmlFor="admin-refund-reason"><textarea id="admin-refund-reason" rows={3} value={refundReason} onChange={(event) => setRefundReason(event.target.value)} /></Field>
+            <Field label="Type REFUND to confirm" htmlFor="admin-refund-confirm"><input id="admin-refund-confirm" value={refundConfirm} onChange={(event) => setRefundConfirm(event.target.value)} autoComplete="off" /></Field>
+            <div className="billing5-modal-actions"><Button variant="ghost" onClick={() => setRefundOrder(null)}>Cancel</Button><Button variant="danger" disabled={busy === "refund" || refundConfirm !== "REFUND" || refundReason.trim().length < 8} onClick={() => void submitRefund()}>{busy === "refund" ? "Requesting..." : "Submit refund"}</Button></div>
+          </div>
+        )}
+      </Modal>
+
+      <Modal
+        open={Boolean(adjustAccount)}
+        title="Apply real-credit adjustment"
+        description="Every adjustment is append-only, attributed to the authenticated administrator and requires explicit confirmation."
+        onClose={() => { if (!busy) setAdjustAccount(null); }}
+      >
+        {adjustAccount && (
+          <div className="admin-financial-modal">
+            <p><strong>{adjustAccount.display_name}</strong> · {adjustAccount.email} · current {adjustAccount.balance_exact} USD</p>
+            <Field label="Amount in USD (negative debits, positive credits)" htmlFor="admin-adjust-amount"><input id="admin-adjust-amount" inputMode="decimal" value={adjustAmount} onChange={(event) => setAdjustAmount(event.target.value.replace(/[^0-9.-]/g, ""))} /></Field>
+            <Field label="Entry type" htmlFor="admin-adjust-type"><select id="admin-adjust-type" value={adjustType} onChange={(event) => setAdjustType(event.target.value)}><option value="ADMIN_ADJUSTMENT">Administrative adjustment</option><option value="PROMOTIONAL_CREDIT">Promotional credit</option><option value="CORRECTION">Correction</option></select></Field>
+            <Field label="Audit reason" htmlFor="admin-adjust-reason"><textarea id="admin-adjust-reason" rows={3} value={adjustReason} onChange={(event) => setAdjustReason(event.target.value)} /></Field>
+            <label className="billing5-save-check"><input type="checkbox" checked={adjustConfirm} onChange={(event) => setAdjustConfirm(event.target.checked)} /><span>I reviewed the balance impact and authorize this append-only ledger adjustment.</span></label>
+            <div className="billing5-modal-actions"><Button variant="ghost" onClick={() => setAdjustAccount(null)}>Cancel</Button><Button disabled={busy === "adjust" || !adjustConfirm || adjustReason.trim().length < 8} onClick={() => void submitAdjustment()}>{busy === "adjust" ? "Applying..." : "Apply adjustment"}</Button></div>
+          </div>
+        )}
+      </Modal>
+    </div>
+  );
+}

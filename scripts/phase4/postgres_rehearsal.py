@@ -435,6 +435,87 @@ def build_load_sql(
     return "\n".join(parts) + "\n", counts
 
 
+def build_baseline_copy_sql(
+    connection: sqlite3.Connection,
+    baseline_tables: list[str],
+    identity_columns: list[tuple[str, str]],
+) -> tuple[str, dict[str, int]]:
+    """Load source rows into the checked-in PostgreSQL baseline schema."""
+    allowed_tables = [*baseline_tables, "schema_migrations"]
+    parts = [
+        "BEGIN;",
+        "SET LOCAL session_replication_role = replica;",
+        "TRUNCATE TABLE "
+        + ", ".join(quote_ident(table) for table in allowed_tables)
+        + " RESTART IDENTITY CASCADE;",
+    ]
+    counts: dict[str, int] = {}
+    for table in table_names(connection):
+        if table not in allowed_tables:
+            raise RehearsalError(
+                f"source table is missing from the PostgreSQL baseline: {table}"
+            )
+        columns = [row[1] for row in table_columns(connection, table)]
+        rows = connection.execute(
+            "SELECT "
+            + ", ".join(quote_ident(column) for column in columns)
+            + " FROM "
+            + quote_ident(table)
+        ).fetchall()
+        counts[table] = len(rows)
+        parts.append(
+            "COPY "
+            + quote_ident(table)
+            + " ("
+            + ", ".join(quote_ident(column) for column in columns)
+            + ") FROM STDIN;"
+        )
+        for row in rows:
+            parts.append(
+                "\t".join(
+                    copy_value(
+                        value,
+                        money=(table, columns[index]) in REQUIRED_MONEY_COLUMNS,
+                    )
+                    for index, value in enumerate(row)
+                )
+            )
+        parts.append("\\.")
+    for table, column in identity_columns:
+        parts.append(
+            "SELECT setval(pg_get_serial_sequence('public."
+            + table.replace("'", "''")
+            + "', '"
+            + column.replace("'", "''")
+            + "'), COALESCE(MAX("
+            + quote_ident(column)
+            + "), 1), COUNT(*) > 0) FROM "
+            + quote_ident(table)
+            + ";"
+        )
+    parts.append("COMMIT;")
+    return "\n".join(parts) + "\n", counts
+
+
+def baseline_metadata(baseline_sql: str) -> tuple[list[str], list[tuple[str, str]]]:
+    tables = re.findall(r'CREATE\s+TABLE\s+"([^"]+)"', baseline_sql, flags=re.IGNORECASE)
+    identities: list[tuple[str, str]] = []
+    for match in re.finditer(
+        r'CREATE\s+TABLE\s+"([^"]+)"\s*\((.*?)\n\);',
+        baseline_sql,
+        flags=re.IGNORECASE | re.DOTALL,
+    ):
+        table = match.group(1)
+        identity_match = re.search(
+            r'"([^"]+)"\s+BIGINT\s+GENERATED\s+BY\s+DEFAULT\s+AS\s+IDENTITY',
+            match.group(2),
+            flags=re.IGNORECASE,
+        )
+        if identity_match:
+            identities.append((table, identity_match.group(1)))
+    return tables, identities
+
+
 def grant_application_role(
     psql: Psql, database: str, owner: str, app: str
 ) -> None:
@@ -597,6 +678,7 @@ def rehearse_one(
     label: str,
     source: Path,
     prefix: str,
+    baseline: Path | None = None,
 ) -> dict[str, Any]:
     connection = sqlite3.connect(f"file:{source}?mode=ro", uri=True)
     try:
@@ -607,8 +689,25 @@ def rehearse_one(
                 f"sanitized {label} snapshot failed integrity or foreign-key checks"
             )
         database, owner, app = create_roles_and_database(psql, prefix, label)
-        load_sql, source_counts = build_load_sql(connection, owner)
-        psql.run(database, load_sql)
+        if baseline is not None:
+            baseline_sql = baseline.read_text(encoding="utf-8")
+            baseline_tables, identity_columns = baseline_metadata(baseline_sql)
+            schema_sql = (
+                "BEGIN;\n"
+                "SET LOCAL ROLE " + quote_ident(owner) + ";\n"
+                "CREATE TABLE IF NOT EXISTS schema_migrations ("
+                "version TEXT PRIMARY KEY, applied_at DOUBLE PRECISION NOT NULL);\n"
+                + baseline_sql
+                + "\nCOMMIT;\n"
+            )
+            psql.run(database, schema_sql)
+            load_sql, source_counts = build_baseline_copy_sql(
+                connection, baseline_tables, identity_columns
+            )
+            psql.run(database, load_sql)
+        else:
+            load_sql, source_counts = build_load_sql(connection, owner)
+            psql.run(database, load_sql)
         grant_application_role(psql, database, owner, app)
         tables: dict[str, Any] = {}
         for table in table_names(connection):
@@ -668,6 +767,12 @@ def main() -> int:
     args = parser.parse_args()
     prefix = normalized_prefix(args.database_prefix)
     psql = Psql(args.docker_container)
+    repo_root = Path(__file__).resolve().parents[2]
+    baseline_paths = {
+        "control": repo_root / "migrations" / "postgres" / "001_baseline.sql",
+        "commercial": repo_root / "commercial" / "migrations" / "postgres" / "001_baseline.sql",
+        "gateway": repo_root / "gateway" / "migrations" / "postgres" / "001_baseline.sql",
+    }
     report: dict[str, Any] = {
         "generated_at": datetime.now(timezone.utc)
         .isoformat()
@@ -680,8 +785,11 @@ def main() -> int:
         source = args.source_dir / f"{label}.db"
         if not source.is_file():
             raise SystemExit(f"missing sanitized snapshot: {source}")
+        baseline = baseline_paths[label]
+        if not baseline.is_file():
+            raise SystemExit(f"missing PostgreSQL baseline: {baseline}")
         report["services"][label] = rehearse_one(
-            psql, label, source, prefix
+            psql, label, source, prefix, baseline=baseline
         )
     rendered = json.dumps(report, indent=2, sort_keys=True) + "\n"
     if args.report:
