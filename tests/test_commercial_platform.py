@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import http.cookiejar
 import os
 import signal
 import socket
@@ -12,8 +13,10 @@ import threading
 import time
 import unittest
 import urllib.request
+import urllib.error
 import uuid
 from pathlib import Path
+from unittest import mock
 
 from commercial.config import load_config
 from commercial.infra import InfraError
@@ -366,6 +369,10 @@ class CommercialPublicConfigTests(unittest.TestCase):
             path.write_text(json.dumps(payload), encoding="utf-8")
             loaded = load_config(path)
             self.assertEqual(
+                loaded["admin_origin"],
+                "http://100.119.169.43:8443",
+            )
+            self.assertEqual(
                 loaded["secure_origins"],
                 ["https://31.97.46.227:8443"],
             )
@@ -375,6 +382,11 @@ class CommercialPublicConfigTests(unittest.TestCase):
                 ]["jupyter"],
                 "https://srv1988733.hstgr.cloud:9445",
             )
+            payload["admin_origin"] = "http://unapproved-admin.example:8443"
+            path.write_text(json.dumps(payload), encoding="utf-8")
+            with self.assertRaisesRegex(RuntimeError, "admin_origin"):
+                load_config(path)
+            payload.pop("admin_origin")
             payload["secure_origins"] = ["https://not-allowed.example"]
             path.write_text(json.dumps(payload), encoding="utf-8")
             with self.assertRaisesRegex(RuntimeError, "allowed_origins"):
@@ -521,6 +533,48 @@ class CommercialPlatformTests(unittest.TestCase):
         )
         self.assertNotIn("host_id", json.dumps(offer))
         self.assertNotIn("GPU-fake", json.dumps(offer))
+        self.assertEqual(
+            overview["fleet"],
+            {
+                "qualified_gpu_count": 4,
+                "available_gpu_count": 3,
+                "hosts_with_offers": 1,
+            },
+        )
+        connection = self.f.service._connection()
+        try:
+            connection.execute(
+                """
+                INSERT INTO offers(
+                    public_id, host_id, model, nominal_vram_mb,
+                    created_at, updated_at, active, pricing_mode,
+                    gpu_models_json
+                ) VALUES (?, 'rig2', 'Mixed NVIDIA GPUs', 24564,
+                          strftime('%s','now'), strftime('%s','now'),
+                          1, 'mixed_rates', ?)
+                """,
+                ("off_mixed_overlap_test", json.dumps([MODEL])),
+            )
+        finally:
+            connection.close()
+        overlapping = self.f.service.public_offers()
+        self.assertEqual(overlapping["count"], 2)
+        self.assertEqual(
+            overlapping["fleet"],
+            {
+                "qualified_gpu_count": 4,
+                "available_gpu_count": 3,
+                "hosts_with_offers": 1,
+            },
+        )
+        connection = self.f.service._connection()
+        try:
+            connection.execute(
+                "DELETE FROM offers WHERE public_id = ?",
+                ("off_mixed_overlap_test",),
+            )
+        finally:
+            connection.close()
         status = self.f.service.public_status()
         locations = {item["id"]: item for item in status["locations"]}
         self.assertEqual(status["fleet"]["locations_total"], 2)
@@ -720,6 +774,30 @@ class CommercialPlatformTests(unittest.TestCase):
             "outside the qualified range",
             driver_templates["pytorch-cuda"]["disabled_reason"],
         )
+
+    def test_unscoped_template_catalog_is_safe_for_public_gpu_cloud_filters(self) -> None:
+        catalog = self.f.service.public_templates(None)
+        templates = {item["id"]: item for item in catalog["templates"]}
+        self.assertIsNone(catalog["offer_id"])
+        self.assertIsNone(catalog["gpu_count"])
+        self.assertGreaterEqual(len(templates), 10)
+        self.assertIn("ubuntu-cuda", templates)
+        self.assertIn("vllm-cuda", templates)
+        for template in templates.values():
+            self.assertIsInstance(template["max_gpu_count"], int)
+            self.assertGreaterEqual(template["max_gpu_count"], 1)
+            self.assertFalse(template["compatible"])
+            self.assertEqual(
+                template["disabled_reason"],
+                "Select a GPU offer and quantity to check compatibility.",
+            )
+
+    def test_admin_origin_is_exposed_only_to_administrators(self) -> None:
+        self.assertEqual(
+            self.f.admin_auth["user"]["admin_origin"],
+            "https://100.119.169.43:8443",
+        )
+        self.assertNotIn("admin_origin", self.f.customer_auth["user"])
 
     def test_template_declared_count_max_is_enforced_in_catalog_and_quote(self) -> None:
         self.f.infra.overview_data["instances"] = []
@@ -1469,6 +1547,101 @@ class CommercialPlatformTests(unittest.TestCase):
             self.assertTrue(all("; Secure" not in value for value in private_cookies))
             self.assertIsNone(
                 private_headers.get("Strict-Transport-Security")
+            )
+        finally:
+            server.shutdown()
+            server.server_close()
+            thread.join(timeout=3)
+
+    def test_public_templates_and_admin_origin_api_contracts(self) -> None:
+        self.f.config.update(
+            {
+                "session_cookie": "coresome_session",
+                "csrf_cookie": "coresome_csrf",
+                "cookie_secure": False,
+            }
+        )
+        server = CommercialHTTPServer(
+            ("127.0.0.1", 0),
+            Handler,
+            {"service": self.f.service, "config": self.f.config},
+        )
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        base = f"http://127.0.0.1:{server.server_address[1]}"
+
+        def opener_for(email: str, password: str) -> tuple[urllib.request.OpenerDirector, dict]:
+            jar = http.cookiejar.CookieJar()
+            opener = urllib.request.build_opener(
+                urllib.request.HTTPCookieProcessor(jar)
+            )
+            request = urllib.request.Request(
+                base + "/api/v1/auth/login",
+                data=json.dumps({"email": email, "password": password}).encode("utf-8"),
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+            with opener.open(request, timeout=5) as response:
+                return opener, json.loads(response.read().decode("utf-8"))
+
+        try:
+            with urllib.request.urlopen(
+                base + "/api/v1/public/templates", timeout=5
+            ) as response:
+                self.assertEqual(response.status, 200)
+                public_catalog = json.loads(response.read().decode("utf-8"))
+            self.assertIsNone(public_catalog["offer_id"])
+            self.assertIsNone(public_catalog["gpu_count"])
+            self.assertTrue(public_catalog["templates"])
+            self.assertTrue(
+                all(
+                    isinstance(item["max_gpu_count"], int)
+                    and item["max_gpu_count"] >= 1
+                    and not item["compatible"]
+                    for item in public_catalog["templates"]
+                )
+            )
+
+            customer, _ = opener_for(
+                "customer-a@coresome.test", "Customer-A-Password-42!"
+            )
+            with self.assertRaises(urllib.error.HTTPError) as denied:
+                customer.open(base + "/api/v1/admin/overview", timeout=5)
+            denied_body = json.loads(
+                denied.exception.read().decode("utf-8")
+            )
+            self.assertEqual(denied.exception.code, 403)
+            self.assertEqual(denied_body["error"], "ADMIN_REQUIRED")
+
+            admin, login = opener_for(
+                "owner@coresome.test", "Owner-Test-Password-42!"
+            )
+            self.assertEqual(
+                login["user"]["admin_origin"],
+                "https://100.119.169.43:8443",
+            )
+            with admin.open(base + "/api/v1/admin/overview", timeout=5) as response:
+                self.assertEqual(response.status, 200)
+                overview = json.loads(response.read().decode("utf-8"))
+            self.assertIn("infrastructure", overview)
+
+            with mock.patch.object(
+                self.f.service,
+                "public_offers",
+                side_effect=RuntimeError("simulated backend failure"),
+            ):
+                with self.assertLogs("coresome.commercial", level="ERROR") as logs:
+                    with self.assertRaises(urllib.error.HTTPError) as failed:
+                        urllib.request.urlopen(
+                            base + "/api/v1/public/offers", timeout=5
+                        )
+            failure_body = json.loads(failed.exception.read().decode("utf-8"))
+            self.assertEqual(failed.exception.code, 500)
+            self.assertEqual(failure_body["error"], "INTERNAL_ERROR")
+            self.assertRegex(failure_body["request_id"], r"^[0-9a-f]{12}$")
+            self.assertIn(
+                f"request_id={failure_body['request_id']}",
+                "\n".join(logs.output),
             )
         finally:
             server.shutdown()

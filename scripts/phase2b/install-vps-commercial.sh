@@ -115,6 +115,7 @@ config = {
     "bind": local_bind,
     "port": int(local_port),
     "public_origin": f"http://{tailnet_ip}:{tailnet_port}",
+    "admin_origin": f"http://{tailnet_ip}:{tailnet_port}",
     "session_cookie": "coresome_session",
     "csrf_cookie": "coresome_csrf",
     # Tailscale provides the encrypted private transport in userspace mode.

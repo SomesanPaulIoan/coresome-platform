@@ -12,6 +12,7 @@ import signal
 import threading
 import time
 import urllib.parse
+import uuid
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -515,12 +516,14 @@ class Handler(BaseHTTPRequestHandler):
                 },
             )
         except Exception:
-            LOG.exception("commercial GET failed")
+            request_id = uuid.uuid4().hex[:12]
+            LOG.exception("commercial GET failed request_id=%s", request_id)
             self.send_json(
                 HTTPStatus.INTERNAL_SERVER_ERROR,
                 {
                     "error": "INTERNAL_ERROR",
                     "message": "The request could not be completed",
+                    "request_id": request_id,
                 },
             )
 
@@ -822,12 +825,14 @@ class Handler(BaseHTTPRequestHandler):
                 },
             )
         except Exception:
-            LOG.exception("commercial write failed")
+            request_id = uuid.uuid4().hex[:12]
+            LOG.exception("commercial write failed request_id=%s", request_id)
             self.send_json(
                 HTTPStatus.INTERNAL_SERVER_ERROR,
                 {
                     "error": "INTERNAL_ERROR",
                     "message": "The request could not be completed",
+                    "request_id": request_id,
                 },
             )
 

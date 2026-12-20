@@ -8,6 +8,7 @@ import {
   ChevronRight,
   CircuitBoard,
   CreditCard,
+  ExternalLink,
   KeyRound,
   LayoutDashboard,
   LifeBuoy,
@@ -28,6 +29,7 @@ type NavItem = {
   icon: React.ReactNode;
   exact?: boolean;
   badge?: number;
+  external?: boolean;
 };
 
 function isActive(pathname: string, item: Pick<NavItem, "to" | "exact">) {
@@ -52,12 +54,29 @@ function SidebarLink({
       to={item.to}
       className={`app-nav-link ${active ? "active" : ""}`}
       aria-current={active ? "page" : undefined}
-      aria-label={collapsed ? item.label : undefined}
-      title={collapsed ? item.label : undefined}
+      aria-label={
+        collapsed
+          ? item.external
+            ? `${item.label} on private origin`
+            : item.label
+          : undefined
+      }
+      title={
+        item.external
+          ? "Open the private Coresome operations origin"
+          : collapsed
+            ? item.label
+            : undefined
+      }
+      target={item.external ? "_blank" : undefined}
+      rel={item.external ? "noopener noreferrer" : undefined}
       onClick={onClick}
     >
       <span className="app-nav-icon">{item.icon}</span>
       <span className="app-nav-label">{item.label}</span>
+      {item.external && (
+        <ExternalLink className="app-nav-external" size={13} aria-hidden="true" />
+      )}
       {item.badge ? (
         <span className="app-nav-badge" aria-label={`${item.badge} unread`}>
           {item.badge > 99 ? "99+" : item.badge}
@@ -211,6 +230,20 @@ export function AppShell({
       badge: unreadCount,
     },
   ];
+  const configuredAdminOrigin = (() => {
+    if (!user.admin_origin) return "";
+    try {
+      return new URL(user.admin_origin).origin;
+    } catch {
+      return "";
+    }
+  })();
+  const externalAdmin =
+    Boolean(configuredAdminOrigin) &&
+    configuredAdminOrigin !== window.location.origin;
+  const adminDestination = externalAdmin
+    ? `${configuredAdminOrigin}/admin`
+    : "/admin";
 
   const sidebar = (
     <aside id="app-sidebar" className="app-sidebar" aria-label="Workspace navigation">
@@ -293,10 +326,11 @@ export function AppShell({
                 <span className="app-nav-heading">Administration</span>
                 <SidebarLink
                   item={{
-                    to: "/admin",
+                    to: adminDestination,
                     label: "Operations",
                     icon: <ShieldCheck size={17} />,
-                    exact: true,
+                    exact: !externalAdmin,
+                    external: externalAdmin,
                   }}
                   pathname={pathname}
                   collapsed={collapsed}

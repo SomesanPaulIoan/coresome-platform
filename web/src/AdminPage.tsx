@@ -18,13 +18,21 @@ import {
   Square,
   Trash2
 } from "lucide-react";
-import { api, ApiError, formatBytes, formatDate, formatUsd } from "./api";
+import {
+  api,
+  apiErrorTitle,
+  ApiError,
+  formatBytes,
+  formatDate,
+  formatUsd
+} from "./api";
 import {
   Badge,
   Button,
   Card,
   ErrorState,
   Field,
+  LinkButton,
   LoadingBlock,
   Modal,
   Notice,
@@ -50,7 +58,22 @@ type AdminTab =
 
 export function AdminPage({ user }: { user: User }) {
   const { query } = useRouter();
-  const overview = useApi<AdminOverview>(user.role === "admin" ? "/api/v1/admin/overview" : null);
+  const configuredAdminOrigin = (() => {
+    if (!user.admin_origin) return "";
+    try {
+      return new URL(user.admin_origin).origin;
+    } catch {
+      return "";
+    }
+  })();
+  const privateOriginRequired =
+    Boolean(configuredAdminOrigin) &&
+    configuredAdminOrigin !== window.location.origin;
+  const overview = useApi<AdminOverview>(
+    user.role === "admin" && !privateOriginRequired
+      ? "/api/v1/admin/overview"
+      : null,
+  );
   const [search, setSearch] = useState("");
   const [tab, setTab] = useState<AdminTab>(() =>
     query.get("tab") === "support" ? "support" : "fleet"
@@ -80,6 +103,29 @@ export function AdminPage({ user }: { user: User }) {
       </main>
     );
   }
+  if (privateOriginRequired) {
+    const destination = `${configuredAdminOrigin}/admin`;
+    return (
+      <main className="page">
+        <div className="container narrow">
+          <PageHeader
+            eyebrow="Administration"
+            title="Open Operations on the private Coresome origin"
+            description="The public website intentionally does not serve infrastructure administration endpoints."
+          />
+          <Card>
+            <h2>Private infrastructure access</h2>
+            <p>
+              Administration and Operations are available only through the
+              private Tailscale origin. Open that origin and sign in there to
+              view hosts, GPUs, customers, pricing and operational controls.
+            </p>
+            <LinkButton to={destination}>Open private Operations</LinkButton>
+          </Card>
+        </div>
+      </main>
+    );
+  }
   if (overview.loading && !overview.data) {
     return (
       <main className="page">
@@ -92,6 +138,7 @@ export function AdminPage({ user }: { user: User }) {
       <main className="page">
         <div className="container">
           <ErrorState
+            title={apiErrorTitle(overview.error, "Administration unavailable")}
             message={overview.error?.message ?? "Administration data is unavailable."}
             retry={overview.reload}
           />

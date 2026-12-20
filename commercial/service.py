@@ -188,7 +188,7 @@ class CommercialService:
 
     def _user_public(self, row: sqlite3.Row, credit: float = 0.0) -> dict[str, Any]:
         status = row["status"]
-        return {
+        user = {
             "id": row["id"],
             "email": row["email"],
             "display_name": row["display_name"],
@@ -209,6 +209,13 @@ class CommercialService:
             "approved_at": self._iso(row["approved_at"]),
             "last_login_at": self._iso(row["last_login_at"]),
         }
+        if row["role"] == "admin":
+            user["admin_origin"] = str(
+                self.config.get("admin_origin")
+                or self.config.get("public_origin")
+                or ""
+            ).rstrip("/")
+        return user
 
     def _auth_context(
         self, connection: sqlite3.Connection, row: sqlite3.Row
@@ -1699,6 +1706,7 @@ class CommercialService:
         return {
             "offers": offers,
             "count": len(offers),
+            "fleet": self._public_fleet_counts(overview),
             "filters": {
                 "models": sorted({offer["model"] for offer in offers}),
                 "locations": sorted({offer["location"] for offer in offers}),
@@ -1706,6 +1714,73 @@ class CommercialService:
             },
             "access": "private-internal-testing",
             "generated_at": overview.get("generated_at"),
+        }
+
+    def _public_fleet_counts(self, overview: dict[str, Any]) -> dict[str, int]:
+        """Count physical GPUs once even when mixed and model offers overlap."""
+        connection = self._connection()
+        try:
+            offers = connection.execute(
+                "SELECT * FROM offers WHERE active = 1"
+            ).fetchall()
+            policy_row = self._standard_policy(connection)
+        finally:
+            connection.close()
+        capacity_index = self._standard_capacity_index(overview, policy_row)
+        hosts = {
+            str(host.get("host_id")): host
+            for host in overview.get("hosts", [])
+        }
+        covered_gpu_uuids: set[str] = set()
+        for row in offers:
+            host_id = str(row["host_id"])
+            if self._is_mixed_offer(row):
+                allowed_models = set(json.loads(row["gpu_models_json"] or "[]"))
+                matching = [
+                    gpu
+                    for gpu in overview.get("gpus", [])
+                    if str(gpu.get("host_id")) == host_id
+                    and str(gpu.get("model")) in allowed_models
+                ]
+            else:
+                matching = [
+                    gpu
+                    for gpu in overview.get("gpus", [])
+                    if str(gpu.get("host_id")) == host_id
+                    and str(gpu.get("model")) == str(row["model"])
+                ]
+            covered_gpu_uuids.update(str(gpu["uuid"]) for gpu in matching)
+        qualified_uuids = {
+            str(gpu["uuid"])
+            for gpu in overview.get("gpus", [])
+            if str(gpu["uuid"]) in covered_gpu_uuids
+            and bool(gpu.get("commercial_qualified"))
+        }
+        available_uuids: set[str] = set()
+        offered_host_ids: set[str] = set()
+        for gpu in overview.get("gpus", []):
+            uuid = str(gpu["uuid"])
+            if uuid not in qualified_uuids:
+                continue
+            host_id = str(gpu.get("host_id"))
+            offered_host_ids.add(host_id)
+            host = hosts.get(host_id) or {}
+            available_set = set(
+                (capacity_index.get(host_id) or {}).get(
+                    "available_rentable_gpu_uuids"
+                )
+                or []
+            )
+            if (
+                host.get("status") == "ONLINE"
+                and self._offer_gpu_available(gpu)
+                and uuid in available_set
+            ):
+                available_uuids.add(uuid)
+        return {
+            "qualified_gpu_count": len(qualified_uuids),
+            "available_gpu_count": len(available_uuids),
+            "hosts_with_offers": len(offered_host_ids),
         }
 
     def public_pricing(self) -> dict[str, Any]:
@@ -1832,6 +1907,7 @@ class CommercialService:
         templates = []
         for row in rows:
             template = dict(row)
+            template_max = self._template_max_gpu_count(row)
             template["active"] = bool(template["active"])
             template["template_version"] = template.get("template_version")
             template["cuda_version"] = template.get("cuda_version")
@@ -1860,7 +1936,6 @@ class CommercialService:
                     or []
                 )
                 lower = max(1, int(row["min_gpu_count"]))
-                template_max = self._template_max_gpu_count(row)
                 upper = min(template_max, available_slots)
                 for candidate_count in range(lower, upper + 1):
                     if candidate_count == gpu_count and decision is not None:

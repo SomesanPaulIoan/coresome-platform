@@ -4,18 +4,32 @@ export class ApiError extends Error {
   status: number;
   code: string;
   details: Record<string, unknown>;
+  requestId: string;
 
   constructor(
     status: number,
     code: string,
     message: string,
-    details: Record<string, unknown> = {}
+    details: Record<string, unknown> = {},
+    requestId = ""
   ) {
     super(message);
     this.status = status;
     this.code = code;
     this.details = details;
+    this.requestId = requestId;
   }
+}
+
+export function apiErrorTitle(error: ApiError | null, fallback = "Something went wrong"): string {
+  if (!error) return fallback;
+  if (error.status === 0) return "Connection problem";
+  if (error.status === 401) return "Sign in required";
+  if (error.status === 403) return "Permission required";
+  if (error.status === 404) return "Not available on this origin";
+  if (error.status === 429) return "Please wait and try again";
+  if (error.status >= 500) return "Service temporarily unavailable";
+  return fallback;
 }
 
 function cookie(name: string): string {
@@ -68,13 +82,49 @@ export async function api<T>(
       "Coresome could not be reached. Check your connection and try again."
     );
   }
-  const payload = await response.json().catch(() => null);
+  const raw = await response.text();
+  let payload: Record<string, unknown> | null = null;
+  if (raw) {
+    try {
+      const parsed: unknown = JSON.parse(raw);
+      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+        payload = parsed as Record<string, unknown>;
+      }
+    } catch {
+      payload = null;
+    }
+  }
   if (!response.ok) {
+    const requestId =
+      typeof payload?.request_id === "string" ? payload.request_id : "";
+    let code =
+      typeof payload?.error === "string" ? payload.error : "REQUEST_FAILED";
+    let message =
+      typeof payload?.message === "string"
+        ? payload.message
+        : response.status === 401
+          ? "Your session has expired. Sign in again to continue."
+          : response.status === 403
+            ? "Your account does not have permission for this action."
+            : response.status === 404
+              ? "This feature is not available on the current Coresome origin."
+              : response.status === 429
+                ? "Too many requests were sent. Wait briefly and try again."
+                : response.status >= 500
+                  ? "Coresome's backend is temporarily unavailable. Try again shortly."
+                  : "The request could not be completed.";
+    if (code === "AUTH_REQUIRED") {
+      message = "Your session has expired. Sign in again to continue.";
+    }
+    if (requestId) {
+      message = `${message} Reference: ${requestId}.`;
+    }
     throw new ApiError(
       response.status,
-      payload?.error ?? "REQUEST_FAILED",
-      payload?.message ?? "The request could not be completed.",
-      payload && typeof payload === "object" ? payload : {}
+      code,
+      message,
+      payload ?? {},
+      requestId
     );
   }
   return payload as T;

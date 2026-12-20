@@ -27,7 +27,7 @@ import {
   Notice,
   PageHeader,
 } from "./components";
-import { formatBytes, formatUsd } from "./api";
+import { apiErrorTitle, formatBytes, formatUsd } from "./api";
 import { useApi, useOfferTemplates } from "./hooks";
 import { Link } from "./router";
 import { ComputeDie } from "./ComputeDie";
@@ -550,10 +550,6 @@ export function GpuCloudPage() {
       (!params.vram || o.vram_per_gpu_gb >= Number(params.vram)) &&
       (!params.availability || o.availability === params.availability),
   );
-  const totalAvailable = filtered.reduce(
-    (total, offer) => total + offer.available_count,
-    0,
-  );
   const storageRate = rows[0]?.price.additional_storage_rates;
   return (
     <main className="page">
@@ -565,8 +561,11 @@ export function GpuCloudPage() {
           actions={
             <Button
               variant="secondary"
-              onClick={offers.reload}
-              disabled={offers.loading}
+              onClick={() => {
+                offers.reload();
+                catalog.reload();
+              }}
+              disabled={offers.loading || catalog.loading}
             >
               <RefreshCw size={15} /> Refresh
             </Button>
@@ -680,10 +679,18 @@ export function GpuCloudPage() {
         </div>
         {offers.loading && <LoadingBlock />}
         {offers.error && (
-          <ErrorState message={offers.error.message} retry={offers.reload} />
+          <ErrorState
+            title={apiErrorTitle(offers.error, "GPU Cloud unavailable")}
+            message={offers.error.message}
+            retry={offers.reload}
+          />
         )}
         {catalog.error && (
-          <ErrorState message={catalog.error.message} retry={catalog.reload} />
+          <ErrorState
+            title={apiErrorTitle(catalog.error, "Environment catalog unavailable")}
+            message={catalog.error.message}
+            retry={catalog.reload}
+          />
         )}
         {offers.data && (
           <>
@@ -691,8 +698,10 @@ export function GpuCloudPage() {
               <span>
                 <strong>{filtered.length}</strong> matching offer
                 {filtered.length === 1 ? "" : "s"} ·{" "}
-                <strong>{totalAvailable}</strong> available GPU
-                {totalAvailable === 1 ? "" : "s"}
+                <strong>{offers.data.fleet.available_gpu_count}</strong>{" "}
+                available ·{" "}
+                <strong>{offers.data.fleet.qualified_gpu_count}</strong>{" "}
+                commercially qualified fleet-wide
               </span>
               <small>Checked {offers.data.generated_at}</small>
             </div>
@@ -713,9 +722,13 @@ export function GpuCloudPage() {
                 filter={params.template}
               />
             ))}
-            <p className="no-match" role="status">
-              No offers match. Try fewer GPUs or reset your filters.
-            </p>
+            {filtered.length === 0 && (
+              <p className="no-match" role="status">
+                {rows.length === 0
+                  ? "No GPU offers are currently published. The fleet may be temporarily offline or under maintenance."
+                  : "No offers match. Try fewer GPUs or reset your filters."}
+              </p>
+            )}
             </div>
           </>
         )}

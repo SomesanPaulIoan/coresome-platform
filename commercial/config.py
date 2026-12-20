@@ -105,6 +105,14 @@ def load_config(path: str | Path) -> dict[str, Any]:
         normalized = _origin(item, "commercial allowed_origins")
         if normalized not in allowed_origins:
             allowed_origins.append(normalized)
+    admin_origin = _origin(
+        merged.get("admin_origin") or public_origin,
+        "commercial admin_origin",
+    )
+    if admin_origin not in allowed_origins:
+        raise RuntimeError(
+            "commercial admin_origin must be included in allowed_origins"
+        )
     secure_raw = merged.get("secure_origins", [])
     if not isinstance(secure_raw, list):
         raise RuntimeError("commercial secure_origins must be a list")
@@ -147,6 +155,7 @@ def load_config(path: str | Path) -> dict[str, Any]:
             )
         normalized_map[origin] = mapped
     merged["public_origin"] = public_origin
+    merged["admin_origin"] = admin_origin
     merged["allowed_origins"] = allowed_origins
     merged["secure_origins"] = secure_origins
     merged["trusted_forwarded_hosts"] = trusted_hosts

@@ -11,6 +11,7 @@ export type User = {
   created_at: string | number | null;
   approved_at: string | number | null;
   last_login_at: string | number | null;
+  admin_origin?: string | null;
 };
 
 export type SessionResponse = {
@@ -199,6 +200,11 @@ export type Offer = {
 export type OffersResponse = {
   offers: Offer[];
   count: number;
+  fleet: {
+    qualified_gpu_count: number;
+    available_gpu_count: number;
+    hosts_with_offers: number;
+  };
   filters: {
     models: string[];
     locations: string[];
