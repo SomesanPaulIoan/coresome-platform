@@ -9,6 +9,12 @@ There are two distinct administrative surfaces:
 2. The infrastructure control-plane admin API on `127.0.0.2:29444`, protected
    by the full root-managed bearer token and used only from the VPS.
 
+The commercial administration UI is reachable only through the private
+Tailscale origin, currently `http://100.119.169.43:8443/admin`. Public Caddy
+intentionally returns 404 for `/admin*` and `/api/v1/admin*`. An administrator
+who signs in on the public website sees an **Operations** link that opens the
+private origin in a new tab; it never calls the public administration API.
+
 The browser and commercial service do not possess the full control-plane admin
 token. The `/admin` page controls customer accounts, prices, templates,
 simulated credit, and confirmed compute lifecycle actions through the

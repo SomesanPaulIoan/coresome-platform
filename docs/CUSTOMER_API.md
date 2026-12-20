@@ -35,6 +35,10 @@ Errors use:
 {"error": "STABLE_CODE", "message": "Human-readable explanation"}
 ```
 
+Unexpected backend failures return HTTP 500 with the same shape plus a safe
+12-character `request_id` for support correlation. The browser displays that
+reference without exposing stack traces, host paths or database details.
+
 The browser never receives a control-plane bearer token.
 
 ## Public endpoints
@@ -361,6 +365,9 @@ payment provider or real charge is involved.
 ## Administration endpoints
 
 All require an administrator role and CSRF-bound session.
+
+These endpoints are available only through the private Tailscale commercial
+origin. Public Caddy intentionally returns 404 for `/api/v1/admin*`.
 
 - `GET /api/v1/admin/overview`;
 - `POST /api/v1/admin/invites`;

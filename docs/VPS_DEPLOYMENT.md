@@ -244,3 +244,22 @@ independent mining containers. The protected `zle-prod` container IDs and
 `zecelaexamene.ro` HTTP 200 were unchanged.
 
 Evidence: [`evidence/phase3d-production-rollout.json`](evidence/phase3d-production-rollout.json).
+
+## Phase 3D.1 production hotfix
+
+The GPU Cloud and Administration regression hotfix was deployed from commit
+`270c662` as `phase3d1-270c662-commercial` and
+`phase3d1-270c662-gateway`. The control plane and public SSH ingress were not
+redeployed; all host agents remained `0.4.13`. Consistent control, commercial
+and gateway snapshots were taken first under
+`/var/backups/coresome-phase3d1/20261220T074358Z/` and reported SQLite
+integrity `ok`.
+
+The public Caddy policy remains unchanged: `/admin*` and `/api/v1/admin*`
+return 404 on the public origin. The administrator UI now opens the private
+Tailscale operations origin for authorized administrators. Post-deploy API
+and browser checks passed, the full public SSH regression passed, all 20 GPUs
+returned to mining with zero active instances, and the protected `zle-prod`
+container identities remained unchanged. See
+[`PHASE_3D_1_REPORT.md`](PHASE_3D_1_REPORT.md) and
+[`evidence/phase3d1-production-rollout.json`](evidence/phase3d1-production-rollout.json).

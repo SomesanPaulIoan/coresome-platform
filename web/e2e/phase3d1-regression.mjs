@@ -243,8 +243,13 @@ try {
   await login(unauthorized, PRIVATE_ADMIN_URL, customer);
   await unauthorized.goto(`${PRIVATE_ADMIN_URL}/admin`, { waitUntil: "domcontentloaded", timeout: 30_000 });
   await unauthorized.getByText("Administrator access required", { exact: true }).waitFor({ timeout: 30_000 });
-  const adminDenied = unauthorizedEvents.find((event) => event.kind === "http" && event.status === 403 && event.url.includes("/api/v1/admin/overview"));
-  assert.ok(adminDenied, "customer was not denied administrator overview");
+  const adminDenied = await unauthorized.evaluate(async () => {
+    const response = await fetch("/api/v1/admin/overview", { credentials: "same-origin" });
+    const body = await response.json().catch(() => ({}));
+    return { status: response.status, code: body.error };
+  });
+  assert.equal(adminDenied.status, 403);
+  assert.equal(adminDenied.code, "ADMIN_REQUIRED");
   result.authorization = { customer_admin_denied: true };
   await unauthorizedContext.close();
 
@@ -300,6 +305,19 @@ try {
   await capture(adminPage, "admin-operations-after-dark-1440");
   result.pages.push({ name: "administrator-operations", url: "<private-admin>/admin", events: adminEvents, checks: { hosts_online_4_of_4: true, all_tabs_loaded: true }, screenshot: "admin-operations-after-light-1440.png" });
   if (adminEvents.length) result.failures.push(`administrator-operations: ${JSON.stringify(adminEvents.slice(0, 4))}`);
+
+  const supportQueuePage = await adminContext.newPage();
+  const supportQueueEvents = [];
+  attach(supportQueuePage, supportQueueEvents);
+  const supportResponse = supportQueuePage.waitForResponse((response) => response.url().includes("/api/v1/admin/support/tickets") && response.status() === 200);
+  await supportQueuePage.goto(`${PRIVATE_ADMIN_URL}/admin?tab=support`, { waitUntil: "domcontentloaded", timeout: 30_000 });
+  assert.equal((await supportResponse).status(), 200);
+  await supportQueuePage.locator(".admin-support").waitFor({ timeout: 30_000 });
+  await supportQueuePage.getByText("Ticket queue", { exact: false }).waitFor({ timeout: 20_000 });
+  await capture(supportQueuePage, "admin-support-queue-after-light-1440");
+  result.pages.push({ name: "administrator-support-queue", url: "<private-admin>/admin?tab=support", events: supportQueueEvents, checks: { ticket_queue_loaded: true }, screenshot: "admin-support-queue-after-light-1440.png" });
+  if (supportQueueEvents.length) result.failures.push(`administrator-support-queue: ${JSON.stringify(supportQueueEvents.slice(0, 4))}`);
+  await supportQueuePage.close();
   await adminContext.close();
 
   // Actionable empty, backend-failure and temporary-connection states.

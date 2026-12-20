@@ -1,0 +1,140 @@
+{
+  "administration": {
+    "all_admin_tabs_loaded": true,
+    "customer_admin_denied": true,
+    "operations_page_real_gpus": 20,
+    "operations_page_real_hosts": 4,
+    "private_overview_http": 200,
+    "public_admin_link_target": "<private-admin>/admin",
+    "public_paths": {
+      "/admin": 404,
+      "/api/v1/admin/overview": 404
+    },
+    "support_queue_loaded": true,
+    "unauthorized_customer_status": 403
+  },
+  "backups": {
+    "automatic_commercial_pre_release": "/var/backups/coresome-commercial/phase3d1-270c662-commercial-before.db",
+    "commercial": {
+      "integrity": "ok",
+      "sha256": "c15fe65f984383932d263877da0808b17d09e978ccee282b1289f67b29871ca6"
+    },
+    "control": {
+      "integrity": "ok",
+      "sha256": "e278564549fff8427ee1599c1e880458a90a717a248e573eb96dfc8f85c2f795"
+    },
+    "gateway": {
+      "integrity": "ok",
+      "sha256": "b531b7feb551762091b228ca9826fb65bfc375a09ee326a31c6f6b55519ada85"
+    },
+    "snapshot_root": "/var/backups/coresome-phase3d1/20261220T074358Z"
+  },
+  "browser_regression": {
+    "authorization": {
+      "customer_admin_denied": true,
+      "public_admin_endpoints_denied": true,
+      "public_admin_link_target": "<private-admin>/admin",
+      "public_stale_admin_route_guided": true
+    },
+    "error_handling": {
+      "backend_failure_reference": true,
+      "empty_inventory": true,
+      "expired_authentication": true,
+      "temporary_connection": true
+    },
+    "evidence": "docs/evidence/phase3d1-production-regression.json",
+    "failures": [],
+    "page_checks": 25,
+    "passed": true,
+    "screenshots": [
+      "gpu-cloud-after-light-1440.png",
+      "gpu-cloud-after-dark-1440.png",
+      "gpu-cloud-after-light-390.png",
+      "customer-model-first-after-light-1440.png",
+      "admin-operations-after-light-1440.png",
+      "admin-operations-after-dark-1440.png",
+      "admin-support-queue-after-light-1440.png"
+    ]
+  },
+  "code_commits": [
+    "a9d63b5",
+    "d1d4325",
+    "270c662"
+  ],
+  "credentials_recorded": false,
+  "fleet": {
+    "gpus_mining": 20,
+    "gpus_rented": 0,
+    "gpus_total": 20,
+    "hosts_online": 4,
+    "hosts_total": 4,
+    "instances_active": 0,
+    "stopped_workspaces": 0
+  },
+  "host_agents": {
+    "rig1": {
+      "status": "ONLINE",
+      "version": "0.4.13"
+    },
+    "rig2": {
+      "status": "ONLINE",
+      "version": "0.4.13"
+    },
+    "rig3": {
+      "status": "ONLINE",
+      "version": "0.4.13"
+    },
+    "rig4": {
+      "status": "ONLINE",
+      "version": "0.4.13"
+    }
+  },
+  "phase": "3D.1-production-rollout",
+  "protected_containers": [
+    "27f3c9f251b1 zle-prod-app-1",
+    "66e392389e1f zle-prod-caddy-1",
+    "d9ae6154d8f2 zle-prod-postgres-1"
+  ],
+  "public_api": {
+    "apps_count": 10,
+    "apps_deployable": 10,
+    "models_count": 26,
+    "models_deployable": 20,
+    "offers_count": 6,
+    "offers_fleet": {
+      "available_gpu_count": 20,
+      "hosts_with_offers": 4,
+      "qualified_gpu_count": 20
+    },
+    "offers_http": 200,
+    "template_count": 13,
+    "templates_http": 200
+  },
+  "public_ssh_regression": {
+    "active_grants": 0,
+    "active_leases": 0,
+    "evidence": "docs/evidence/phase3d1-public-ssh-regression.json",
+    "gateway_restart_recovery": true,
+    "mining_restored_gpus": 20,
+    "passed": true
+  },
+  "releases": {
+    "commercial": "phase3d1-270c662-commercial",
+    "control": "phase3d-b33b005-control",
+    "gateway": "phase3d1-270c662-gateway",
+    "public_ssh": "phase3d-10b8f39-public-ssh"
+  },
+  "services": {
+    "coresome-commercial": "active",
+    "coresome-control-plane": "active",
+    "coresome-gateway": "active",
+    "coresome-public-ssh": "active"
+  },
+  "tests": {
+    "python_unittest_count": 233,
+    "python_unittest_result": "passed",
+    "web_build": "passed"
+  },
+  "verified_at": "2026-12-20T08:01:13Z",
+  "zecelaexamene_http": 200
+}
