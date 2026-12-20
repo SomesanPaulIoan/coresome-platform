@@ -1,6 +1,7 @@
 package main
 
 import (
+	"net"
 	"os"
 	"path/filepath"
 	"testing"
@@ -74,6 +75,33 @@ func TestConnectionLimiterEnforcesConcurrencyAndRate(t *testing.T) {
 	if limiter.authAllowed("203.0.113.20") {
 		t.Fatal("authentication failure limit was not enforced")
 	}
+}
+
+func TestConnectionLimiterGroupsIPv6ByPrefixAndNormalizesIPv4(t *testing.T) {
+	limiter := newConnectionLimiter(testConfig())
+	first := net.ParseIP("2001:db8:10:20::1").String()
+	second := net.ParseIP("2001:db8:10:20::ffff").String()
+	other := net.ParseIP("2001:db8:10:21::1").String()
+	if rateLimitKey(first) != rateLimitKey(second) {
+		t.Fatal("IPv6 addresses in the same /64 must share a limiter key")
+	}
+	if rateLimitKey(first) == rateLimitKey(other) {
+		t.Fatal("different IPv6 /64 prefixes must have separate limiter keys")
+	}
+	if rateLimitKey("::ffff:198.51.100.10") != "198.51.100.10" {
+		t.Fatal("IPv4-mapped IPv6 must normalize to the IPv4 limiter key")
+	}
+	if !limiter.allowConnection(first) {
+		t.Fatal("first IPv6 client should be allowed")
+	}
+	if limiter.allowConnection(second) {
+		t.Fatal("address rotation inside the same IPv6 /64 bypassed the limit")
+	}
+	limiter.release(first)
+	if !limiter.allowConnection(other) {
+		t.Fatal("an unrelated IPv6 /64 should not inherit another prefix limit")
+	}
+	limiter.release(other)
 }
 
 func TestSOCKS5RejectsNonLoopbackProxy(t *testing.T) {

@@ -57,7 +57,7 @@ func (limiter *connectionLimiter) stateLocked(ip string) *ipState {
 func (limiter *connectionLimiter) allowConnection(ip string) bool {
 	limiter.mu.Lock()
 	defer limiter.mu.Unlock()
-	state := limiter.stateLocked(ip)
+	state := limiter.stateLocked(rateLimitKey(ip))
 	if state.active >= limiter.maxActive || state.connects >= limiter.connectsRate || state.failures >= limiter.failuresRate {
 		return false
 	}
@@ -69,7 +69,7 @@ func (limiter *connectionLimiter) allowConnection(ip string) bool {
 func (limiter *connectionLimiter) release(ip string) {
 	limiter.mu.Lock()
 	defer limiter.mu.Unlock()
-	state := limiter.stateLocked(ip)
+	state := limiter.stateLocked(rateLimitKey(ip))
 	if state.active > 0 {
 		state.active--
 	}
@@ -78,14 +78,14 @@ func (limiter *connectionLimiter) release(ip string) {
 func (limiter *connectionLimiter) authAllowed(ip string) bool {
 	limiter.mu.Lock()
 	defer limiter.mu.Unlock()
-	state := limiter.stateLocked(ip)
+	state := limiter.stateLocked(rateLimitKey(ip))
 	return state.failures < limiter.failuresRate
 }
 
 func (limiter *connectionLimiter) recordAuthFailure(ip string) {
 	limiter.mu.Lock()
 	defer limiter.mu.Unlock()
-	limiter.stateLocked(ip).failures++
+	limiter.stateLocked(rateLimitKey(ip)).failures++
 }
 
 func (limiter *connectionLimiter) prune() {
@@ -148,6 +148,20 @@ func remoteIP(address net.Addr) string {
 		return host
 	}
 	return ""
+}
+
+// rateLimitKey normalizes IPv4 and groups IPv6 clients by /64. A single IPv6
+// customer normally receives at least a /64, so per-/128 keys would let it
+// bypass connection and authentication-failure limits by rotating addresses.
+func rateLimitKey(ip string) string {
+	parsed := net.ParseIP(ip)
+	if parsed == nil {
+		return ip
+	}
+	if ipv4 := parsed.To4(); ipv4 != nil {
+		return ipv4.String()
+	}
+	return parsed.Mask(net.CIDRMask(64, 128)).String() + "/64"
 }
 
 func hashedSource(ip string) string {
