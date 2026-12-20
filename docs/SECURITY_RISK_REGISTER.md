@@ -28,7 +28,7 @@ Severity is the current operational rating after implemented controls.
 
 1. Enroll owner TOTP through Administration → Security & alerts and securely
    store the one-time recovery codes.
-2. Provide the official `coresome.ai` sender and scoped authenticated SMTP
+2. Provide the official `coresome.eu` sender and scoped authenticated SMTP
    credentials in Phase 5, configure SPF/DKIM/DMARC, then deliver and verify
    one test message. Telegram is not required.
 3. Approve or reject public hostile multi-tenancy under the Docker-only

@@ -235,7 +235,7 @@ function TerminalWorkspace({ deploymentId }: { deploymentId: string }) {
     <main className={`workspace-page terminal-workspace ${embedded ? "workspace-embedded" : ""}`}>
       <header className="workspace-header">
         <div>
-          <span className="brand-symbol" role="img" aria-label="Coresome.ai" />
+          <span className="brand-symbol" role="img" aria-label="Coresome — Web Terminal" />
           <h1>Web Terminal</h1>
         </div>
         <div className="workspace-header-actions">
@@ -1194,7 +1194,7 @@ function FileManager({ deploymentId }: { deploymentId: string }) {
     >
       <header className="workspace-header">
         <div>
-          <span className="brand-symbol" role="img" aria-label="Coresome.ai" />
+          <span className="brand-symbol" role="img" aria-label="Coresome — File Manager" />
           <h1>File Manager</h1>
           <p>Drop files here to upload. Encrypted files survive restarts and are deleted on termination.</p>
         </div>

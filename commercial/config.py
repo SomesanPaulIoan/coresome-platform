@@ -63,6 +63,9 @@ DEFAULTS: dict[str, Any] = {
         "secret_key_file": "",
         "webhook_secret_file": "",
         "webhook_path": "/api/v1/payments/revolut/webhook",
+        "webhook_url": "https://coresome.eu/api/v1/payments/revolut/webhook",
+        "return_url": "https://coresome.eu/dashboard/billing?payment=return",
+        "cancel_url": "https://coresome.eu/dashboard/billing?payment=cancelled",
         "merchant_account_reference": "zlg-coresome",
         "order_reference_prefix": "CORESOME-",
         "minimum_credit_usd": "5.00",
@@ -88,8 +91,8 @@ DEFAULTS: dict[str, Any] = {
     "email_delivery": {
         "enabled": False,
         "smtp_config_file": "/etc/coresome-alerting/smtp.json",
-        "public_base_url": "https://coresome.ai",
-        "allowed_sender_domains": ["coresome.ai"],
+        "public_base_url": "https://coresome.eu",
+        "allowed_sender_domains": ["coresome.eu"],
         "retry_base_seconds": 120,
         "retry_max_seconds": 21600,
     },
@@ -126,6 +129,19 @@ def _origin(value: object, label: str) -> str:
             f"{label} must be an absolute HTTP(S) origin without a path"
         )
     return f"{parsed.scheme}://{parsed.netloc}".rstrip("/")
+
+
+def _https_url(value: object, label: str) -> str:
+    text = str(value or "").strip()
+    parsed = urlsplit(text)
+    if (
+        parsed.scheme != "https"
+        or not parsed.hostname
+        or parsed.username is not None
+        or parsed.password is not None
+    ):
+        raise RuntimeError(f"{label} must be an absolute HTTPS URL")
+    return text
 
 
 def _decimal_setting(value: object, label: str) -> Decimal:
@@ -177,6 +193,15 @@ def _validate_financial_settings(merged: dict[str, Any]) -> None:
     api_url = urlsplit(str(payments.get("api_base_url") or ""))
     if api_url.scheme != "https" or not api_url.hostname or api_url.path not in {"", "/"}:
         raise RuntimeError("payments.api_base_url must be an HTTPS origin")
+    for key in ("return_url", "cancel_url", "webhook_url"):
+        payments[key] = _https_url(
+            payments.get(key) or DEFAULTS["payments"][key],
+            f"payments.{key}",
+        )
+    if urlsplit(str(payments["webhook_url"])).path != str(
+        payments.get("webhook_path") or ""
+    ):
+        raise RuntimeError("payments.webhook_url path must match payments.webhook_path")
     if billing.get("terms_version", "").startswith("phase5-draft") or billing.get("privacy_version", "").startswith("phase5-draft"):
         if payments.get("checkout_enabled"):
             raise RuntimeError("checkout cannot be enabled while legal document versions are drafts")

@@ -26,8 +26,8 @@ def _brand_shell(title: str, intro: str, body: str) -> str:
 <body style="margin:0;background:#f4f7fc;font-family:Inter,Arial,sans-serif;color:#0b1628">
 <div style="max-width:620px;margin:0 auto;padding:32px 18px">
   <div style="padding:22px 24px;border-radius:14px 14px 0 0;background:#07101d;color:#fff">
-    <div style="font-size:20px;font-weight:800;letter-spacing:-0.02em">Coresome.ai</div>
-    <div style="margin-top:5px;color:#9fb6d8;font-size:13px">GPU cloud infrastructure</div>
+    <div style="font-size:20px;font-weight:800;letter-spacing:-0.02em">Coresome<span style="color:#73a7ff">.eu</span></div>
+    <div style="margin-top:5px;color:#9fb6d8;font-size:13px">European GPU Cloud</div>
   </div>
   <div style="padding:26px 24px;background:#fff;border:1px solid #dbe5f3;border-top:0;border-radius:0 0 14px 14px">
     <h1 style="margin:0 0 10px;font-size:22px;line-height:1.25">{html.escape(title)}</h1>
@@ -212,7 +212,7 @@ class TransactionalEmailService:
         rendered = render_template(
             template,
             variables,
-            base_url=str(self.config.get("public_base_url") or "https://coresome.ai"),
+            base_url=str(self.config.get("public_base_url") or "https://coresome.eu"),
         )
         status = "QUEUED" if self.available() else "PENDING_CREDENTIALS"
         inserted = connection.execute(
@@ -277,7 +277,7 @@ class TransactionalEmailService:
         )
         result = {"account_processed": len(rows), "account_sent": 0, "billing_processed": 0, "billing_sent": 0}
         transport = self._transport_override or SMTPTransport(smtp)
-        base_url = str(self.config.get("public_base_url") or "https://coresome.ai")
+        base_url = str(self.config.get("public_base_url") or "https://coresome.eu")
         for row in rows:
             try:
                 variables = json.loads(row["variables_json"] or "{}")

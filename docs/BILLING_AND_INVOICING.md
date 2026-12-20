@@ -68,7 +68,7 @@ the `%PDF-` signature and size bound, and streams
 file and is not stored on the one-vCPU VPS.
 
 An invoice-issued email is queued in the durable notification table. Real
-delivery remains disabled until official `coresome.ai` sender credentials are
+delivery remains disabled until official `coresome.eu` sender credentials are
 configured. No test customer email is sent to any existing Zece la Info user.
 
 ## Currency and amount

@@ -39,6 +39,8 @@ export function applyTheme(theme: Theme | ThemePreference, preference?: ThemePre
   root.style.colorScheme = resolved;
   const color = getComputedStyle(root).getPropertyValue("--bg").trim();
   if (color) document.querySelector('meta[name="theme-color"]')?.setAttribute("content", color);
+  const favicon = document.querySelector<HTMLLinkElement>("#theme-favicon");
+  if (favicon?.dataset[resolved]) favicon.href = favicon.dataset[resolved]!;
   try {
     localStorage.setItem(THEME_KEY, resolved);
     localStorage.setItem(THEME_PREFERENCE_KEY, savedPreference);

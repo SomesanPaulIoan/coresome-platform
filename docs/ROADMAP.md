@@ -1,4 +1,4 @@
-# Coresome.ai Roadmap
+# Coresome Roadmap
 
 The dates are intentionally absent until the operational prerequisites for each
 stage are met.

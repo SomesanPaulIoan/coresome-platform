@@ -153,11 +153,11 @@ def verify_totp(
 
 
 def totp_provisioning_uri(secret: str, email: str) -> str:
-    label = urllib.parse.quote(f"Coresome.ai:{email}", safe=":")
+    label = urllib.parse.quote(f"Coresome:{email}", safe=":")
     query = urllib.parse.urlencode(
         {
             "secret": secret,
-            "issuer": "Coresome.ai",
+            "issuer": "Coresome",
             "algorithm": "SHA1",
             "digits": 6,
             "period": 30,

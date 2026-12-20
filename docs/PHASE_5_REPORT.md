@@ -291,8 +291,8 @@ See `DOMAIN_AND_EMAIL_SETUP.md` and `COMMERCIAL_LAUNCH_CHECKLIST.md`.
    provide dedicated Coresome credentials and a separate Coresome webhook
    secret, register the webhook after public domain/TLS preparation, and run a
    small owner-controlled purchase only after legal/fiscal approval.
-5. **Domain and DNS:** purchase `coresome.ai`, create the approved DNS records,
-   apply the domain migration, and verify certificates, cookies, CORS/CSP and
+5. **Domain and DNS:** configure the approved `coresome.eu` DNS records, apply
+   the prepared domain migration, and verify certificates, cookies, CORS/CSP and
    route isolation while retaining the IP endpoint during validation.
 6. **Official email:** provide the approved `coresome.ai` sender/SMTP secrets
    and DNS records; verify SPF, DKIM and DMARC before enabling delivery.

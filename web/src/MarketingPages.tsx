@@ -110,7 +110,7 @@ export function LandingPage() {
     <main>
       <section className="container introduction">
         <div>
-          <p className="eyebrow">European GPU cloud</p>
+          <p className="eyebrow">European GPU Cloud</p>
           <h1>
             GPU compute.
             <br />
@@ -1007,7 +1007,7 @@ export function AboutPage() {
         <PageHeader
           eyebrow="About Coresome"
           title="Serious infrastructure for ambitious compute."
-          description="Coresome.ai is building European GPU cloud infrastructure for developers, researchers, startups, creators, and enterprises."
+          description="Coresome is building European GPU Cloud infrastructure for developers, researchers, startups, creators, and enterprises."
         />
         <div className="prose">
           <p>
@@ -1295,7 +1295,7 @@ function LegalPage({ type }: { type: "privacy" | "terms" }) {
         <div className="prose">
           <h2>Status</h2>
           <p>
-            The final {isPrivacy ? "privacy policy" : "terms"} for Coresome.ai
+            The final {isPrivacy ? "privacy policy" : "terms"} for Coresome
             is pending legal review. This placeholder records the intended scope
             and does not create binding public-service terms.
           </p>

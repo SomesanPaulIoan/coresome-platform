@@ -2,7 +2,7 @@
 
 ## Scope and decision
 
-This document describes the deployed Coresome.ai architecture after the Phase
+This document describes the deployed Coresome architecture after the Phase
 4 controls were added. The owner selected Docker as the exclusive commercial
 workload runtime; KVM, QEMU, Kata Containers, and VM-backed workloads are not
 part of this implementation. Residual shared-kernel and NVIDIA-driver risks

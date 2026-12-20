@@ -886,6 +886,9 @@ export type PaymentOptions = {
   checkout_enabled: boolean;
   provider: string;
   api_version: string;
+  return_url?: string;
+  cancel_url?: string;
+  webhook_url?: string;
   funding_mode: "SIMULATED" | "REAL";
   currency: "USD";
   minimum_credit_usd: string;

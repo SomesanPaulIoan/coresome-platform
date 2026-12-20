@@ -183,7 +183,7 @@ QR service.
 
 ## SMTP configuration for Phase 5
 
-The owner will supply the official `coresome.ai` sender address and provider
+The owner will supply the official `coresome.eu` sender address and provider
 credentials after purchasing and configuring the domain. Do not use a
 personal Gmail sender and do not store a normal Gmail password.
 
@@ -202,7 +202,7 @@ non-secret routing values in `smtp.json`:
 {
   "host": "smtp.provider.example",
   "port": 587,
-  "from_address": "alerts@coresome.ai",
+  "from_address": "alerts@coresome.eu",
   "username": "provider-smtp-username",
   "password_file": "/etc/coresome-alerting/smtp-password",
   "security": "starttls",

@@ -212,7 +212,7 @@ const minimalAdminOverview = {
 };
 
 function contentFor(file) {
-  const types = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".woff2": "font/woff2", ".webp": "image/webp", ".png": "image/png" };
+  const types = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".woff2": "font/woff2", ".webp": "image/webp", ".png": "image/png", ".svg": "image/svg+xml" };
   return types[path.extname(file)] || "application/octet-stream";
 }
 
@@ -297,8 +297,22 @@ try {
   assert.deepEqual(new Set([initialTheme, alternateTheme]), new Set(["dark", "light"]));
   await themeToggle.click();
   assert.equal(await page.locator("html").getAttribute("data-theme"), initialTheme);
+  const brandState = await page.evaluate(async () => {
+    const link = document.querySelector("a.logo");
+    const art = link?.querySelector(".brand-art");
+    const src = art ? getComputedStyle(art).backgroundImage.match(/url\("([^"]+)"\)/)?.[1] : "";
+    const image = new Image();
+    image.src = src || "";
+    let loaded = false;
+    try { await image.decode(); loaded = image.naturalWidth > 0; } catch (_) {}
+    return { label: link?.getAttribute("aria-label") || "", src, loaded };
+  });
+  assert.equal(brandState.label, "Coresome — European GPU Cloud");
+  assert.match(brandState.src, /coresome-horizontal-dark-.*\.svg/);
+  assert.equal(brandState.loaded, true);
   evidence.checks.theme_toggle_is_icon_only = true;
   evidence.checks.theme_has_only_light_and_dark = true;
+  evidence.checks.coresome_eu_brand_artwork_loaded = true;
   evidence.checks.desktop_billing_rendered = true;
   evidence.checks.real_balance_visible = (await page.locator("body").innerText()).includes("$82.45");
   evidence.checks.invoice_history_visible = (await page.locator("body").innerText()).includes("CORE-0001");

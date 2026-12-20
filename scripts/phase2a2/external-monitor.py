@@ -51,13 +51,13 @@ VPS_PING_URL = "https://100.119.169.43:9443/api/v1/agent/ping"
 VPS_SYNC_URL = "https://100.119.169.43:9443/api/v1/agent/external-monitor/sync"
 PRODUCTION_URL = "https://zecelaexamene.ro"
 PUBLIC_WEB_URL = os.environ.get(
-    "CORESOME_PUBLIC_WEB_URL", "https://31.97.46.227:8443"
+    "CORESOME_PUBLIC_WEB_URL", "https://coresome.eu"
 )
 PUBLIC_API_URL = os.environ.get(
     "CORESOME_PUBLIC_API_URL",
-    "https://31.97.46.227:8443/api/v1/public/status",
+    "https://coresome.eu/api/v1/public/status",
 )
-PUBLIC_SSH_HOST = os.environ.get("CORESOME_PUBLIC_SSH_HOST", "31.97.46.227")
+PUBLIC_SSH_HOST = os.environ.get("CORESOME_PUBLIC_SSH_HOST", "coresome.eu")
 PUBLIC_SSH_PORT = int(os.environ.get("CORESOME_PUBLIC_SSH_PORT", "2222"))
 EXPECTED_PUBLIC_SSH_FINGERPRINT = os.environ.get(
     "CORESOME_PUBLIC_SSH_FINGERPRINT",

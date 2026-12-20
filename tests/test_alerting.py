@@ -214,7 +214,7 @@ class AlertingTests(unittest.TestCase):
                     {
                         "host": "127.0.0.1",
                         "port": server.port,
-                        "from_address": "alerts@coresome.ai",
+                        "from_address": "alerts@coresome.eu",
                         "username": "mailer",
                         "password_file": str(password_path),
                         "security": "none",
@@ -238,7 +238,7 @@ class AlertingTests(unittest.TestCase):
             self.assertEqual(len(server.messages), 1)
             envelope = server.messages[0]
             self.assertEqual(envelope["to"], ["paul.somesan02@gmail.com"])
-            self.assertEqual(envelope["from"], "alerts@coresome.ai")
+            self.assertEqual(envelope["from"], "alerts@coresome.eu")
             raw = str(envelope["raw"])
             message = message_from_string(raw, policy=email_policy)
             self.assertEqual(
@@ -255,7 +255,7 @@ class AlertingTests(unittest.TestCase):
             combined = "\n".join(bodies)
             for required in (
                 "paul.somesan02@gmail.com",
-                "Coresome.ai",
+                "Coresome",
                 "Europe/Bucharest",
                 "UTC",
                 "Severity",
@@ -274,7 +274,7 @@ class AlertingTests(unittest.TestCase):
                 json.dumps(
                     {
                         "host": "smtp.example.invalid",
-                        "from_address": "alerts@coresome.ai",
+                        "from_address": "alerts@coresome.eu",
                         "security": "none",
                     }
                 ),
@@ -287,7 +287,7 @@ class AlertingTests(unittest.TestCase):
                 json.dumps(
                     {
                         "host": "smtp.example.invalid",
-                        "from_address": "alerts@coresome.ai",
+                        "from_address": "alerts@coresome.eu",
                         "security": "starttls",
                     }
                 ),
@@ -323,7 +323,7 @@ class AlertingTests(unittest.TestCase):
             if event["incidents"][0]["category"] == "fleet.host_offline"
         )
         host_message = alerting.render_email(
-            host_event, settings, sender="alerts@coresome.ai"
+            host_event, settings, sender="alerts@coresome.eu"
         )
         self.assertEqual(host_message["Subject"], "[Coresome] CRITICAL — Rig 3 is offline")
 
@@ -336,7 +336,7 @@ class AlertingTests(unittest.TestCase):
         smtp = alerting.SMTPConfig(
             host="127.0.0.1",
             port=1,
-            from_address="alerts@coresome.ai",
+            from_address="alerts@coresome.eu",
             security="none",
             allow_insecure_loopback=True,
         )
@@ -364,7 +364,7 @@ class AlertingTests(unittest.TestCase):
         )
         self.assertEqual(
             alerting.render_email(
-                resolved_host, settings, sender="alerts@coresome.ai"
+                resolved_host, settings, sender="alerts@coresome.eu"
             )["Subject"],
             "[Coresome] RESOLVED — Rig 3 is back online",
         )
@@ -389,7 +389,7 @@ class AlertingTests(unittest.TestCase):
         self.assertTrue(event["grouped"])
         self.assertEqual(len(event["incidents"]), 2)
         rendered = alerting.render_email(
-            event, settings, sender="alerts@coresome.ai"
+            event, settings, sender="alerts@coresome.eu"
         )
         self.assertIn("2 incidents require attention", rendered["Subject"])
 
@@ -428,7 +428,7 @@ class AlertingTests(unittest.TestCase):
         smtp = alerting.SMTPConfig(
             host="127.0.0.1",
             port=1,
-            from_address="alerts@coresome.ai",
+            from_address="alerts@coresome.eu",
             security="none",
             allow_insecure_loopback=True,
         )
@@ -492,7 +492,7 @@ class AlertingTests(unittest.TestCase):
             now=50_000,
         )
         message = alerting.render_email(
-            state["outbox"][0], settings, sender="alerts@coresome.ai"
+            state["outbox"][0], settings, sender="alerts@coresome.eu"
         )
         combined = "\n".join(
             part.get_content()

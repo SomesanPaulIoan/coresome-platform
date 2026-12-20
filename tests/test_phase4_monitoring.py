@@ -223,7 +223,7 @@ class ExternalEmailMonitorTests(unittest.TestCase):
             smtp = alerting.SMTPConfig(
                 host="127.0.0.1",
                 port=server.port,
-                from_address="alerts@coresome.ai",
+                from_address="alerts@coresome.eu",
                 security="none",
                 allow_insecure_loopback=True,
             )
@@ -298,7 +298,7 @@ class ExternalEmailMonitorTests(unittest.TestCase):
             smtp = alerting.SMTPConfig(
                 host="127.0.0.1",
                 port=server.port,
-                from_address="alerts@coresome.ai",
+                from_address="alerts@coresome.eu",
                 security="none",
                 allow_insecure_loopback=True,
             )

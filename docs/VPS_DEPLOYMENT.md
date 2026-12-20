@@ -156,9 +156,10 @@ template. It keeps these values external to code:
   overlap windows;
 - state/configuration roots.
 
-The `coresome.ai` domain has not been purchased or configured. A future move
-to `coresome.ai` changes the rendered URLs/ports and ingress layer; scheduler,
-agent protocol, database, and lifecycle code do not change.
+The owner has purchased `coresome.eu`. DNS has not yet been pointed at this
+VPS, so the verified IP origins remain active while the domain block is staged.
+Moving to `https://coresome.eu` changes the rendered URLs and ingress layer;
+scheduler, agent protocol, database, and lifecycle code do not change.
 
 ## Deployment and removal
 

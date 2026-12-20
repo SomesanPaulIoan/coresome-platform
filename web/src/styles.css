@@ -17,11 +17,13 @@
 }
 :root {
   --display: "Plus Jakarta Sans", Inter, system-ui, sans-serif;
-  --brand-blue: #0061fe;
+  --brand-blue: #005bff;
   --action: #0059e8;
   --action-hover: #004ac8;
-  --brand-lockup: url("./brand/on-dark.webp");
-  --brand-symbol: url("./brand/symbol-dark.webp");
+  --brand-lockup: url("./brand/coresome-eu-horizontal-dark.svg");
+  --brand-wordmark: url("./brand/coresome-horizontal-dark.svg");
+  --brand-stacked: url("./brand/coresome-eu-stacked-dark.svg");
+  --brand-symbol: url("./brand/coresome-symbol-dark.svg");
   --motion: 150ms ease;
   --space: 8px;
   --gutter: clamp(16px, 3vw, 32px);
@@ -72,8 +74,10 @@
 }
 
 :root[data-theme="light"] {
-  --brand-lockup: url("./brand/on-light.webp");
-  --brand-symbol: url("./brand/symbol.webp");
+  --brand-lockup: url("./brand/coresome-eu-horizontal-light.svg");
+  --brand-wordmark: url("./brand/coresome-horizontal-light.svg");
+  --brand-stacked: url("./brand/coresome-eu-stacked-light.svg");
+  --brand-symbol: url("./brand/coresome-symbol-light.svg");
   color-scheme: light;
   --bg: #f7f9fc;
   --bg-elevated: #ffffff;
@@ -264,13 +268,19 @@ pre {
 
 .brand-art {
   display: block;
-  width: 166px;
+  width: 174px;
   height: 38px;
   background: var(--brand-lockup) left center / contain no-repeat;
 }
 
-.site-footer .brand-art {
+.brand-art-wordmark {
   width: 146px;
+  background-image: var(--brand-wordmark);
+}
+
+.site-footer .brand-art {
+  width: 154px;
+  height: 34px;
 }
 
 .auth-brand .brand-art {
@@ -279,11 +289,10 @@ pre {
 }
 
 @media (min-height: 760px) {
-  :root[data-theme="light"] .auth-brand .brand-art {
-    width: 148px;
+  .auth-brand .brand-art {
+    width: 140px;
     height: 93px;
-    background-image: url("./brand/stacked.webp");
-    mix-blend-mode: multiply;
+    background-image: var(--brand-stacked);
   }
 }
 
@@ -2923,7 +2932,7 @@ input[type="range"] {
   display: inline-block;
   vertical-align: middle;
   width: 32px;
-  height: 33px;
+  height: 32px;
   background: var(--brand-symbol) center / contain no-repeat;
   margin-right: 10px;
 }
@@ -4394,7 +4403,7 @@ td {
 }
 .terminal-workspace .brand-symbol {
   width: 25px;
-  height: 26px;
+  height: 25px;
 }
 .terminal-workspace h1 {
   display: inline;
@@ -4720,7 +4729,7 @@ td {
 }
 
 .app-header .brand-art {
-  width: 142px;
+  width: 126px;
   height: 32px;
 }
 
@@ -6422,7 +6431,7 @@ td {
   }
 
   .app-header .brand-art {
-    width: 126px;
+    width: 112px;
     height: 29px;
   }
 

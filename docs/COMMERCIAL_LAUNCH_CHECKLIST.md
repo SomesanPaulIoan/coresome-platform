@@ -29,7 +29,7 @@ as complete because code exists.
 | SmartBill `CORE` series under ZECE LA GRILE S.R.L. | **CREATED / CONFIGURED / READ-ONLY LIVE VERIFIED** | HTTP 200, CIF `53193948`, series `CORE`, `GAM`, `ZLB`, `ZLG` |
 | GPU sanitization evidence/quarantine implementation | **IMPLEMENTED / AUTOMATED TESTS PASSED** | No production reset |
 | Read-only sanitization preflight on 4 rigs / 20 GPUs | **LIVE READ-ONLY VERIFIED** | All 20 mining; 0 eligible for reset while active |
-| Domain migration script and rollback | **PREPARED / NOT APPLIED** | DNS/domain purchase pending |
+| Domain migration script and rollback | **IMPLEMENTED / PREPARED** | `coresome.eu` purchased; DNS records and cutover pending |
 | Independent security review package | **PREPARED / REVIEW NOT COMPLETED** | This document set and evidence |
 
 ## Payment activation gates

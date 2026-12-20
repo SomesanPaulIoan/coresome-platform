@@ -387,7 +387,7 @@ try {
     assert.equal(response.status, 404, `${pathname} must remain private`);
   }
   const publicHtml = await (await fetch(BASE_URL + "/")).text();
-  assert.match(publicHtml, /Coresome\.ai/);
+  assert.match(publicHtml, /European GPU Cloud/);
   summary.tests.public_content_and_private_admin = true;
 
   await login(pageA, accountA);

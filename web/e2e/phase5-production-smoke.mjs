@@ -78,9 +78,31 @@ try {
     assert.equal((await themeButton.innerText()).trim(), "");
     assert.equal(await themeButton.locator("svg").count(), 1);
   }
+  const brandState = await customerPage.evaluate(() => {
+    const logo = document.querySelector("a.logo");
+    const artwork = logo?.querySelector(".brand-art");
+    return {
+      title: document.title,
+      logoLabel: logo?.getAttribute("aria-label"),
+      artwork: artwork ? getComputedStyle(artwork).backgroundImage : "",
+      canonical: document.querySelector('link[rel="canonical"]')?.getAttribute("href"),
+      ogUrl: document.querySelector('meta[property="og:url"]')?.getAttribute("content"),
+      favicon: document.querySelector("#theme-favicon")?.getAttribute("href"),
+      footer: document.querySelector("footer")?.textContent ?? "",
+    };
+  });
+  assert.match(brandState.title, /Coresome — European GPU Cloud/);
+  assert.equal(brandState.logoLabel, "Coresome — European GPU Cloud");
+  assert.match(brandState.artwork, /coresome-eu-horizontal-(dark|light)-.*\.svg/);
+  assert.equal(brandState.canonical, "https://coresome.eu/");
+  assert.equal(brandState.ogUrl, "https://coresome.eu/");
+  assert.equal(brandState.favicon, `/favicon-${initialTheme}.svg`);
+  assert.match(brandState.footer, /European GPU Cloud/);
   const body = await customerPage.locator("body").innerText();
   evidence.checks.theme_toggle_is_icon_only = true;
   evidence.checks.theme_has_only_light_and_dark = true;
+  evidence.checks.coresome_eu_brand_assets_loaded = true;
+  evidence.checks.official_domain_metadata_correct = true;
   evidence.checks.billing_page_live = true;
   evidence.checks.simulated_mode_disclosed = body.includes("Simulated funding mode") && /simulated/i.test(body);
   evidence.checks.add_credits_visible = (await customerPage.getByRole("button", { name: "Add credits", exact: true }).count()) === 1;

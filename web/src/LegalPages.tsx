@@ -80,7 +80,7 @@ export function TermsPage() {
   return (
     <LegalShell eyebrow="Commercial terms" title="Terms and Conditions" description="Proposed contractual terms for approved Coresome customers using GPU infrastructure and related services.">
       <h2>1. Contracting party and scope</h2>
-      <p>Coresome.ai services are operated by {COMPANY.name}. These terms describe GPU compute, applications, encrypted local storage, browser workspace access and prepaid USD service credits made available to approved accounts. Registration and infrastructure access remain invitation-only until launch approval.</p>
+      <p>Coresome services are operated by {COMPANY.name}. These terms describe GPU compute, applications, encrypted local storage, browser workspace access and prepaid USD service credits made available to approved accounts. Registration and infrastructure access remain invitation-only until launch approval.</p>
       <h2>2. Accounts and authorization</h2>
       <p>Customers must provide accurate account and billing information, protect authentication credentials, and use only resources assigned to their account. Coresome may suspend access for security, payment, legal or abuse reasons. Suspension or Stop does not by itself delete retained customer storage.</p>
       <h2>3. Prepaid service credits</h2>
@@ -225,7 +225,7 @@ export function LegalCompanyPage() {
       <h2>Verification evidence</h2>
       <p>The legal name, tax identifier, registration number, address and VAT status were cross-checked against the official Romanian ANAF public taxpayer service on 20 December 2026 and against the existing SmartBill account mapping. Formal company documents, bank details and provider ownership confirmations must be retained by the owner outside Git and reviewed before live activation.</p>
       <h2>Public contact</h2>
-      <p>Official Coresome email addresses and the public coresome.ai domain remain pending owner purchase and DNS credentials. Until then, the authenticated support channel and the owner-approved operational recipient are used for platform communication.</p>
+      <p>The official public domain is <code>coresome.eu</code>. Official Coresome email addresses and DNS routing are being finalized by the owner. Until then, the authenticated support channel and the owner-approved operational recipient are used for platform communication.</p>
     </LegalShell>
   );
 }

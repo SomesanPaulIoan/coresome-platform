@@ -391,7 +391,7 @@
       meta = await request("/api/meta");
       FILE_ROOTS = meta.kind === "audio" ? AUDIO_FILE_ROOTS : COMFY_FILE_ROOTS;
       $("app-name").textContent = meta.name || "Application workspace";
-      document.title = `${meta.name || "Application workspace"} · Coresome.ai`;
+      document.title = `${meta.name || "Application workspace"} · Coresome`;
       $("headline").textContent = meta.kind === "audio"
         ? "Transcribe audio with timestamps"
         : meta.kind === "comfyui"

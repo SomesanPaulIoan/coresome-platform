@@ -497,7 +497,7 @@ class Phase5PostgresRuntimeTests(unittest.TestCase):
         fake_invoice = FakeInvoiceClient()
         billing_config = {
             "funding_mode": "real",
-            "public_origin": "https://coresome.ai",
+            "public_origin": "https://coresome.eu",
             "legal_company": copy.deepcopy(DEFAULTS["legal_company"]),
             "billing": {
                 **copy.deepcopy(DEFAULTS["billing"]),

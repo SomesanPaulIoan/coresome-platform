@@ -13,11 +13,13 @@
   "jupyter_origin": "https://TAILSCALE_DNS_NAME:9445",
   "workspace_origins": [
     "https://TAILSCALE_DNS_NAME:9444",
-    "https://31.97.46.227:8443"
+    "https://31.97.46.227:8443",
+    "https://coresome.eu"
   ],
   "jupyter_origins": [
     "https://TAILSCALE_DNS_NAME:9445",
-    "https://srv1988733.hstgr.cloud:9445"
+    "https://srv1988733.hstgr.cloud:9445",
+    "https://jupyter.coresome.eu"
   ],
   "allow_public_origins": true,
   "commercial_origin": "https://100.119.169.43:8443",

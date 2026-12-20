@@ -21,7 +21,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 DEFAULT_RECIPIENT = "paul.somesan02@gmail.com"
 DEFAULT_ADMIN_URL = "http://100.119.169.43:8443/admin?tab=notifications"
-BRAND_NAME = "Coresome.ai"
+BRAND_NAME = "Coresome"
 EMAIL_RE = re.compile(r"^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+$")
 SENSITIVE_KEY_RE = re.compile(
     r"(?i)(?:password|passwd|token|secret|api[_-]?key|authorization|private[_-]?key)"
@@ -570,7 +570,7 @@ def render_email(
     event: dict[str, Any],
     settings: dict[str, Any],
     *,
-    sender: str = "alerts@coresome.ai",
+    sender: str = "alerts@coresome.eu",
 ) -> EmailMessage:
     incidents = _event_incidents(event)
     kind = str(event.get("kind") or "firing")
@@ -666,7 +666,7 @@ def render_email(
     body_html = f"""<!doctype html><html><body style="margin:0;background:#f4f7fb;color:#172033;font-family:Inter,Arial,sans-serif">
 <div style="max-width:720px;margin:0 auto;padding:28px 16px">
 <div style="background:#0b1728;color:#fff;padding:20px 24px;border-radius:10px 10px 0 0">
-<div style="font-size:20px;font-weight:750;letter-spacing:-.02em">Coresome<span style="color:#73a7ff">.ai</span></div>
+<div style="font-size:20px;font-weight:750;letter-spacing:-.02em">Coresome<span style="color:#73a7ff">.eu</span></div>
 <div style="font-size:13px;color:#b7c5dc;margin-top:4px">Operations notification</div>
 </div>
 <div style="background:#fff;padding:22px 24px;border:1px solid #dbe3ee;border-top:0;border-radius:0 0 10px 10px">

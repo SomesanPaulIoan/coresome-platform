@@ -8,6 +8,7 @@ export default defineConfig({
   build: {
     outDir: "../workspace-dist",
     emptyOutDir: true,
+    assetsInlineLimit: 0,
     sourcemap: false,
     target: "es2021"
   }

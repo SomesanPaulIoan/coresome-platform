@@ -79,6 +79,18 @@ APPLICATION_INLINE_TYPES = {
     ".webm": "video/webm",
     ".mp4": "video/mp4",
 }
+BRAND_ASSETS = frozenset(
+    {
+        "coresome-eu-horizontal-dark.svg",
+        "coresome-eu-horizontal-light.svg",
+        "coresome-horizontal-dark.svg",
+        "coresome-horizontal-light.svg",
+        "coresome-symbol-dark.svg",
+        "coresome-symbol-light.svg",
+        "favicon-dark.svg",
+        "favicon-light.svg",
+    }
+)
 ZIP_FLAGS = 0x0808  # UTF-8 names plus streaming data descriptors
 ZIP_LOCAL_HEADER = struct.Struct("<IHHHHHIIIHH")
 ZIP_DATA_DESCRIPTOR = struct.Struct("<IIII")
@@ -825,6 +837,12 @@ class Handler(BaseHTTPRequestHandler):
             if path == "/connect.js":
                 self._serve_gateway_static("connect.js")
                 return
+            if path.startswith("/static-brand/"):
+                asset = path.removeprefix("/static-brand/")
+                if asset not in BRAND_ASSETS:
+                    raise ServiceClientError(404, "Gateway asset not found")
+                self._serve_gateway_static("brand/" + asset)
+                return
             if self.role == "workspace":
                 if path.startswith("/workspace-ui/"):
                     self._serve_ui(path.removeprefix("/workspace-ui/"))
@@ -899,11 +917,9 @@ class Handler(BaseHTTPRequestHandler):
             )
 
     def _serve_gateway_static(self, name: str) -> None:
-        root = (
-            Path(__file__).resolve().parent / "static"
-        )
+        root = (Path(__file__).resolve().parent / "static").resolve()
         candidate = (root / name).resolve()
-        if candidate.parent != root or not candidate.is_file():
+        if root not in candidate.parents or not candidate.is_file():
             raise ServiceClientError(404, "Gateway asset not found")
         body = candidate.read_bytes()
         frame = "DENY"
@@ -927,11 +943,13 @@ class Handler(BaseHTTPRequestHandler):
                 + self._embedded_frame_ancestors()
                 + "; form-action 'none'"
             )
-        content_type = (
-            "text/html; charset=utf-8"
-            if name.endswith(".html")
-            else "application/javascript; charset=utf-8"
-        )
+        content_type = {
+            ".html": "text/html; charset=utf-8",
+            ".js": "application/javascript; charset=utf-8",
+            ".svg": "image/svg+xml",
+            ".png": "image/png",
+            ".ico": "image/x-icon",
+        }.get(candidate.suffix, "application/octet-stream")
         self._serve_bytes(
             body,
             content_type,
@@ -2126,6 +2144,12 @@ class Handler(BaseHTTPRequestHandler):
             if parsed.path == base + "/application-theme-init.js":
                 self._serve_application_asset("application-theme-init.js")
                 return
+            if parsed.path.startswith(base + "/brand/"):
+                asset = parsed.path.removeprefix(base + "/brand/")
+                if asset not in BRAND_ASSETS:
+                    raise ServiceClientError(404, "Application asset not found")
+                self._serve_application_asset("brand/" + asset)
+                return
         files_prefix = base + "/files"
         if parsed.path == files_prefix or parsed.path.startswith(
             files_prefix + "/"
@@ -2753,16 +2777,18 @@ class Handler(BaseHTTPRequestHandler):
         return ("\r\n".join(lines) + "\r\n\r\n").encode("latin-1") + body
 
     def _serve_application_asset(self, name: str) -> None:
-        root = Path(__file__).resolve().parent / "static"
-        candidate = root / name
-        if not candidate.is_file():
+        root = (Path(__file__).resolve().parent / "static").resolve()
+        candidate = (root / name).resolve()
+        if root not in candidate.parents or not candidate.is_file():
             raise ServiceClientError(404, "Application asset not found")
         body = candidate.read_bytes()
-        content_type = (
-            "text/html; charset=utf-8"
-            if name.endswith(".html")
-            else "application/javascript; charset=utf-8"
-        )
+        content_type = {
+            ".html": "text/html; charset=utf-8",
+            ".js": "application/javascript; charset=utf-8",
+            ".svg": "image/svg+xml",
+            ".png": "image/png",
+            ".ico": "image/x-icon",
+        }.get(candidate.suffix, "application/octet-stream")
         csp = (
             "default-src 'self'; script-src 'self'; style-src 'self' "
             "'unsafe-inline'; connect-src 'self'; img-src 'self' data: blob:; "

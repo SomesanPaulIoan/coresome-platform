@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-# Prepare and apply the reviewed coresome.ai ingress after the owner has
+# Prepare and apply the reviewed coresome.eu ingress after the owner has
 # purchased the domain and created DNS. Default mode is non-mutating.
 #
 # Usage: configure-coresome-domain.sh --apply
@@ -14,19 +14,23 @@ elif [[ $# -ne 0 ]]; then
   exit 2
 fi
 
-domain=${CORESOME_DOMAIN:-coresome.ai}
-jupyter_domain=${CORESOME_JUPYTER_DOMAIN:-jupyter.coresome.ai}
+domain=${CORESOME_DOMAIN:-coresome.eu}
+www_domain=${CORESOME_WWW_DOMAIN:-www.${domain}}
+jupyter_domain=${CORESOME_JUPYTER_DOMAIN:-jupyter.${domain}}
 public_ip=${CORESOME_PUBLIC_IP:-31.97.46.227}
+public_ipv6=${CORESOME_PUBLIC_IPV6:-2a02:4780:41:78d::1}
 caddy_container=zle-prod-caddy-1
 caddyfile=/root/zecelaexamene-app/Caddyfile
 commercial_config=/etc/coresome-commercial/config.json
 gateway_config=/etc/coresome-gateway/config.json
-start_marker='# BEGIN CORESOME AI DOMAIN INGRESS'
-end_marker='# END CORESOME AI DOMAIN INGRESS'
+start_marker='# BEGIN CORESOME EU DOMAIN INGRESS'
+end_marker='# END CORESOME EU DOMAIN INGRESS'
 
 [[ ${domain} =~ ^[a-z0-9]([a-z0-9.-]*[a-z0-9])?$ ]] || { echo "invalid domain" >&2; exit 2; }
+[[ ${www_domain} =~ ^[a-z0-9]([a-z0-9.-]*[a-z0-9])?$ ]] || { echo "invalid www domain" >&2; exit 2; }
 [[ ${jupyter_domain} =~ ^[a-z0-9]([a-z0-9.-]*[a-z0-9])?$ ]] || { echo "invalid Jupyter domain" >&2; exit 2; }
 [[ ${public_ip} =~ ^[0-9.]+$ ]] || { echo "invalid public IP" >&2; exit 2; }
+[[ ${public_ipv6} =~ ^[0-9a-fA-F:]+$ ]] || { echo "invalid public IPv6" >&2; exit 2; }
 
 resolve_a() {
   local host=$1
@@ -37,19 +41,33 @@ resolve_a() {
   fi
 }
 
-for host in "${domain}" "${jupyter_domain}"; do
+resolve_aaaa() {
+  local host=$1
+  if command -v dig >/dev/null 2>&1; then
+    dig +short AAAA "${host}" | sort -u
+  else
+    getent ahostsv6 "${host}" | awk '{print $1}' | sort -u
+  fi
+}
+
+for host in "${domain}" "${www_domain}" "${jupyter_domain}"; do
   addresses=$(resolve_a "${host}" || true)
   if [[ ${addresses} != "${public_ip}" ]]; then
     echo "DNS_NOT_READY host=${host} expected=${public_ip} actual=${addresses:-none}" >&2
     exit 1
   fi
+  addresses6=$(resolve_aaaa "${host}" || true)
+  if [[ -n ${addresses6} && ${addresses6} != "${public_ipv6}" ]]; then
+    echo "DNS_AAAA_MISMATCH host=${host} expected=${public_ipv6} actual=${addresses6}" >&2
+    exit 1
+  fi
 done
 
 if [[ ${apply} != true ]]; then
-  printf 'DRY_RUN domains=%s,%s public_ip=%s target_container=%s changes_not_applied\n' \
-    "${domain}" "${jupyter_domain}" "${public_ip}" "${caddy_container}"
-  printf 'Required DNS: %s A %s; %s A %s; optional ssh.coresome.ai A %s for port 2222\n' \
-    "${domain}" "${public_ip}" "${jupyter_domain}" "${public_ip}" "${public_ip}"
+  printf 'DRY_RUN domains=%s,%s,%s public_ip=%s public_ipv6=%s target_container=%s changes_not_applied\n' \
+    "${domain}" "${www_domain}" "${jupyter_domain}" "${public_ip}" "${public_ipv6}" "${caddy_container}"
+  printf 'Required DNS: %s A %s; %s CNAME %s; %s A %s; optional verified AAAA %s\n' \
+    "${domain}" "${public_ip}" "${www_domain}" "${domain}" "${jupyter_domain}" "${public_ip}" "${public_ipv6}"
   exit 0
 fi
 
@@ -77,6 +95,14 @@ http://${domain} {
 	redir https://${domain}{uri} permanent
 }
 
+http://${www_domain} {
+	redir https://${domain}{uri} permanent
+}
+
+https://${www_domain} {
+	redir https://${domain}{uri} permanent
+}
+
 https://${domain} {
 	encode zstd gzip
 	@blocked path /admin* /api/v1/admin* /internal*
@@ -100,11 +126,17 @@ https://${domain} {
 
 https://${jupyter_domain} {
 	encode zstd gzip
-	reverse_proxy https://172.18.0.1:29486 {
-		flush_interval -1
-		transport http {
-			tls_server_name ${tailscale_dns}
-			tls_trust_pool file /etc/ssl/certs/ca-certificates.crt
+	@blocked path /admin* /api/v1/admin* /internal*
+	handle @blocked {
+		respond "Not found" 404
+	}
+	handle {
+		reverse_proxy https://172.18.0.1:29486 {
+			flush_interval -1
+			transport http {
+				tls_server_name ${tailscale_dns}
+				tls_trust_pool file /etc/ssl/certs/ca-certificates.crt
+			}
 		}
 	}
 }
@@ -172,6 +204,25 @@ origin_map = dict(commercial.get("workspace_origin_map") or {})
 origin_map[private] = origin_map.get(private) or {"terminal": workspace, "files": workspace, "jupyter": private_jupyter}
 origin_map[origin] = {"terminal": origin, "files": origin, "jupyter": jupyter}
 commercial.update({"allowed_origins": allowed, "secure_origins": secure, "trusted_forwarded_hosts": trusted, "workspace_origin_map": origin_map})
+payments = dict(commercial.get("payments") or {})
+webhook_path = str(payments.get("webhook_path") or "/api/v1/payments/revolut/webhook")
+payments.update(
+    {
+        "webhook_url": f"{origin}{webhook_path}",
+        "return_url": f"{origin}/dashboard/billing?payment=return",
+        "cancel_url": f"{origin}/dashboard/billing?payment=cancelled",
+    }
+)
+commercial["payments"] = payments
+email_delivery = dict(commercial.get("email_delivery") or {})
+email_delivery.update(
+    {"public_base_url": origin, "allowed_sender_domains": [domain]}
+)
+commercial["email_delivery"] = email_delivery
+public_ssh = commercial.get("public_ssh")
+if isinstance(public_ssh, dict):
+    public_ssh["host"] = domain
+    commercial["public_ssh"] = public_ssh
 
 workspace_origins = list(gateway.get("workspace_origins") or [])
 for value in (origin,):
@@ -212,7 +263,7 @@ docker exec -i "${caddy_container}" caddy validate --config /dev/stdin --adapter
 rollback() {
   local status=$?
   trap - ERR
-  echo "ROLLBACK coresome.ai domain ingress" >&2
+  echo "ROLLBACK coresome.eu domain ingress" >&2
   cp "${backup_dir}/Caddyfile" "${temporary}/Caddyfile.rollback"
   python3 - "${caddyfile}" "${temporary}/Caddyfile.rollback" <<'PY'
 import os, sys
@@ -241,7 +292,8 @@ systemctl restart coresome-commercial.service coresome-gateway.service
 systemctl is-active --quiet coresome-commercial.service coresome-gateway.service
 
 for attempt in $(seq 1 90); do
-  if curl -fsS --max-time 10 "https://${domain}/healthz" >/dev/null 2>&1 && \
+  if curl -fsS --max-time 10 "https://${domain}/" >/dev/null 2>&1 && \
+     curl -fsS --max-time 10 "https://${domain}/healthz" >/dev/null 2>&1 && \
      curl -fsS --max-time 10 "https://${jupyter_domain}/healthz" >/dev/null 2>&1; then
     break
   fi
@@ -256,11 +308,28 @@ docker ps -q | sort > "${backup_dir}/docker-ids-after.txt"
 diff -u "${backup_dir}/docker-ids-before.txt" "${backup_dir}/docker-ids-after.txt"
 [[ $(curl -sS -o /dev/null --max-time 15 -w '%{http_code}' https://zecelaexamene.ro/) == 200 ]]
 
+for request_url in "http://${domain}/probe" "http://${www_domain}/probe"; do
+  redirect=$(curl -sS -o /dev/null --max-time 10 -w '%{http_code} %{redirect_url}' "${request_url}")
+  case "${redirect}" in
+    "301 https://${domain}/probe"|"308 https://${domain}/probe") ;;
+    *) echo "unexpected HTTP redirect: ${request_url} -> ${redirect}" >&2; false ;;
+  esac
+done
+www_redirect=$(curl -sS -o /dev/null --max-time 10 -w '%{http_code} %{redirect_url}' "https://${www_domain}/probe")
+case "${www_redirect}" in
+  "301 https://${domain}/probe"|"308 https://${domain}/probe") ;;
+  *) echo "unexpected www redirect: ${www_redirect}" >&2; false ;;
+esac
+[[ $(curl -sS -o /dev/null --max-time 15 -w '%{http_code}' "https://${domain}/") == 200 ]]
+[[ $(curl -k -sS -o /dev/null --max-time 15 -w '%{http_code}' https://${public_ip}:8443/) == 200 ]]
+
 for path in /admin /api/v1/admin/overview /internal/v1/workspace/authorize; do
   code=$(curl -sS -o /dev/null --max-time 10 -w '%{http_code}' "https://${domain}${path}")
   [[ ${code} == 404 ]] || { echo "private path exposed: ${path} status=${code}" >&2; false; }
+  jcode=$(curl -sS -o /dev/null --max-time 10 -w '%{http_code}' "https://${jupyter_domain}${path}")
+  [[ ${jcode} == 404 ]] || { echo "private path exposed on Jupyter origin: ${path} status=${jcode}" >&2; false; }
 done
 
 trap - ERR
-printf 'CORESOME_DOMAIN_READY domain=https://%s jupyter=https://%s public_ssh=ssh.%s:2222 backup=%s caddy_restarted=false\n' \
-  "${domain}" "${jupyter_domain}" "${domain}" "${backup_dir}"
+printf 'CORESOME_DOMAIN_READY domain=https://%s www=https://%s jupyter=https://%s public_ssh=%s:2222 backup=%s caddy_restarted=false\n' \
+  "${domain}" "${www_domain}" "${jupyter_domain}" "${domain}" "${backup_dir}"

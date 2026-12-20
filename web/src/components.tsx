@@ -21,10 +21,10 @@ import {
   type ThemePreference
 } from "./theme";
 
-export function Logo({ to = "/" }: { to?: string }) {
+export function Logo({ to = "/", wordmark = false }: { to?: string; wordmark?: boolean }) {
   return (
-    <Link className="logo" to={to} aria-label="Coresome.ai home">
-      <span className="brand-art" aria-hidden="true" />
+    <Link className="logo" to={to} aria-label="Coresome — European GPU Cloud">
+      <span className={`brand-art${wordmark ? " brand-art-wordmark" : ""}`} aria-hidden="true" />
     </Link>
   );
 }
@@ -569,8 +569,8 @@ export function SiteFooter() {
         </div>
       </div>
       <div className="container footer-bottom">
-        <span>© {new Date().getFullYear()} Coresome.ai</span>
-        <span>Europe · Romania</span>
+        <span>© {new Date().getFullYear()} Coresome</span>
+        <span>European GPU Cloud · Romania</span>
       </div>
     </footer>
   );

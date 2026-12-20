@@ -106,7 +106,8 @@ class CommercialEmailNotificationTests(unittest.TestCase):
         self.assertEqual(result["delivery"]["status"], "pending_credentials")
         self.assertFalse(result["delivery"]["operational"])
         self.assertTrue(result["delivery"]["credentials_pending"])
-        self.assertIn("Phase 5", result["delivery"]["note"])
+        self.assertIn("Coresome.eu", result["delivery"]["note"])
+        self.assertIn("pending", result["delivery"]["note"])
 
     def test_admin_test_message_is_queued_once_with_audit_reference(self) -> None:
         result = self.f.service.admin_request_notification_test(

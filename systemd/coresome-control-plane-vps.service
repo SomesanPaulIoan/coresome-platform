@@ -1,5 +1,5 @@
 [Unit]
-Description=Coresome.ai isolated control plane (single authoritative scheduler)
+Description=Coresome isolated control plane (single authoritative scheduler)
 Documentation=file:///opt/coresome/current/docs/CONTROL_PLANE.md
 After=network-online.target cloudgaming-hostinger-tailscaled.service
 Wants=network-online.target cloudgaming-hostinger-tailscaled.service

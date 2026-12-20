@@ -146,7 +146,7 @@ class SmartBillClient:
             "deliveryDate": today,
             "seriesName": self.config.series,
             "isDraft": False,
-            "observations": f"Coresome credit order {order_reference}"[:500],
+            "observations": f"Coresome.eu European GPU Cloud credit order {order_reference}"[:500],
             "products": products,
         }
         result = self._json_request("POST", "/invoice/v2", payload)
@@ -256,7 +256,7 @@ class InvoiceProcessor:
             return str(existing["id"])
         invoice_id = f"inv-{__import__('uuid').uuid4()}"
         status = "QUEUED" if self.issuance_ready() else "PENDING_FISCAL_REVIEW"
-        base_name = "Coresome USD service credits"
+        base_name = "Coresome.eu European GPU Cloud USD service credits"
         lines: list[dict[str, Any]] = [
             {
                 "name": f"{base_name} — ${int(order['requested_credit_minor']) / 100:.2f}",

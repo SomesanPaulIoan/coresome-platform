@@ -1476,7 +1476,7 @@ class CommercialService:
                 "ready": False,
                 "recipient": settings["recipient"],
                 "note": (
-                    "Official Coresome.ai sender credentials are pending Phase 5 configuration."
+                    "Official Coresome.eu sender credentials are pending configuration."
                 ),
             }
         else:

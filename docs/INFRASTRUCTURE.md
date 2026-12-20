@@ -190,7 +190,8 @@ legacy CloudGaming au fost identificate separat. Nu au fost șterse în Phase
 | `coresome-control-plane-backup.timer` | Rig 2 → snapshot DB VPS | zilnic 03:17 UTC + restore drill |
 
 Niciun listener Coresome nu este deschis pe adresa publică a VPS-ului.
-Domeniul `coresome.ai` nu este încă achiziționat sau configurat.
+Domeniul `coresome.eu` a fost achiziționat; înregistrările DNS și certificatul
+public rămân de configurat înainte de mutarea traficului.
 
 ### Porturi rezervate pentru ingress-ul viitor
 

@@ -1,8 +1,9 @@
-# Coresome.ai Product Vision
+# Coresome Product Vision
 
 ## Purpose
 
-Coresome.ai is a distributed GPU cloud platform for international customers.
+Coresome is a European GPU Cloud platform for international customers, with
+its official public domain at `coresome.eu`.
 It starts with four self-operated Linux GPU rigs and a small, deterministic
 orchestrator. The same control and host interfaces are intended to support
 external providers, additional locations, and thousands of physical hosts

@@ -274,7 +274,7 @@ export function BillingPanel({ user }: { user: User }) {
   const [acceptTerms, setAcceptTerms] = useState(false);
   const [ackPrivacy, setAckPrivacy] = useState(false);
   const [saveProfile, setSaveProfile] = useState(true);
-  const [returnState, setReturnState] = useState<"idle" | "checking" | "done" | "error">("idle");
+  const [returnState, setReturnState] = useState<"idle" | "checking" | "done" | "cancelled" | "error">("idle");
   const [returnMessage, setReturnMessage] = useState("");
 
   useEffect(() => {
@@ -284,7 +284,13 @@ export function BillingPanel({ user }: { user: User }) {
 
   useEffect(() => {
     const orderId = router.query.get("order");
-    if (router.query.get("payment") !== "return" || !orderId || returnState !== "idle") return;
+    const paymentState = router.query.get("payment");
+    if ((paymentState === "cancel" || paymentState === "cancelled") && returnState === "idle") {
+      setReturnState("cancelled");
+      setReturnMessage("Checkout was cancelled. No USD service credit was added.");
+      return;
+    }
+    if (paymentState !== "return" || !orderId || returnState !== "idle") return;
     setReturnState("checking");
     setReturnMessage("Verifying the payment directly with Revolut...");
     api<PaymentOrder>(`/api/v1/billing/payments/${encodeURIComponent(orderId)}/reconcile`, {
@@ -480,6 +486,7 @@ export function BillingPanel({ user }: { user: User }) {
         {billing.error && <ErrorState title={apiErrorTitle(billing.error, "Billing unavailable")} message={billing.error.message} retry={billing.reload} />}
         {returnState === "checking" && <Notice tone="info" title="Verifying payment">{returnMessage}</Notice>}
         {returnState === "done" && <Notice tone="info" title="Payment return verified">{returnMessage}</Notice>}
+        {returnState === "cancelled" && <Notice tone="warning" title="Checkout cancelled">{returnMessage}</Notice>}
         {returnState === "error" && <Notice tone="danger" title="Verification pending">{returnMessage}</Notice>}
         {notice && <Notice tone="info" title="Billing profile saved">{notice}</Notice>}
         {error && <Notice tone="danger" title="Billing action could not be completed">{error}</Notice>}

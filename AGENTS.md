@@ -140,7 +140,7 @@
   Tailscale Serve (`100.119.169.43:9443` to `127.0.0.2:29443`). Never expose
   the admin API or database to tailnet peers.
 - Do not configure Coresome DNS, public TLS, or a public listener until the
-  `coresome.ai` domain and deployment plan are approved. Render URLs, ports,
+  `coresome.eu` domain, DNS records, and deployment plan are verified. Render URLs, ports,
   and future domains from environment variables; changing those values must
   not require an architectural rewrite.
 - Every authenticated agent POST carries a fresh 128-bit nonce and UTC

@@ -26,18 +26,18 @@ class CaptureTransport:
         self.messages.append(message)
 
 
-def test_config(*, enabled: bool = True, sender: str = "noreply@coresome.ai") -> dict:
+def test_config(*, enabled: bool = True, sender: str = "noreply@coresome.eu") -> dict:
     return {
         "email_delivery": {
             **DEFAULTS["email_delivery"],
             "enabled": enabled,
-            "public_base_url": "https://coresome.ai",
+            "public_base_url": "https://coresome.eu",
             "smtp_config_file": "/unused",
         }
     }
 
 
-def smtp(sender: str = "noreply@coresome.ai") -> SMTPConfig:
+def smtp(sender: str = "noreply@coresome.eu") -> SMTPConfig:
     return SMTPConfig(
         host="smtp.example.test",
         port=587,
@@ -102,12 +102,12 @@ class TransactionalEmailTests(unittest.TestCase):
         self.assertEqual(result["account_sent"], 1)
         self.assertEqual(len(self.transport.messages), 1)
         message = self.transport.messages[0]
-        self.assertEqual(message["From"], "noreply@coresome.ai")
+        self.assertEqual(message["From"], "noreply@coresome.eu")
         self.assertEqual(message["To"], "buyer@example.test")
         text = message.get_body(preferencelist=("plain",)).get_content()
         html = message.get_body(preferencelist=("html",)).get_content()
-        self.assertIn("https://coresome.ai/verify-email?token=one-time-safe-token-1234567890", text)
-        self.assertIn("Coresome.ai", html)
+        self.assertIn("https://coresome.eu/verify-email?token=one-time-safe-token-1234567890", text)
+        self.assertIn("Coresome", html)
         self.assertNotIn("<script>", html)
         self.assertIn("&lt;script&gt;", html)
         connection = self.database.connect()

@@ -1,7 +1,8 @@
-# Coresome.ai
+# Coresome
 
-Coresome.ai is an international GPU-cloud infrastructure platform under
-controlled development. The product is an owned GPU cloud for GPU compute,
+**European GPU Cloud** — Coresome is an owned GPU-cloud infrastructure platform
+under controlled development. The official public domain is
+[coresome.eu](https://coresome.eu). The product provides GPU compute,
 local encrypted workspace storage, AI inference/training, browser workspaces,
 and independent idle-GPU mining.
 

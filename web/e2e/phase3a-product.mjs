@@ -546,7 +546,7 @@ try {
       await page.goto(`${BASE_URL}/dashboard`);
       const current = await page.locator("html").getAttribute("data-theme");
       if (current !== theme) {
-        await page.getByRole("button", { name: `Use ${theme} mode` }).click();
+        await page.locator("button.theme-toggle").first().click();
       }
       for (const route of ["/", "/gpus", "/apps", "/dashboard", "/dashboard/instances", "/dashboard/billing", "/dashboard/ssh-keys", "/dashboard/security", "/dashboard/support"]) {
         await page.goto(`${BASE_URL}${route}`, { waitUntil: "domcontentloaded" });

@@ -248,7 +248,7 @@ export function AppShell({
   const sidebar = (
     <aside id="app-sidebar" className="app-sidebar" aria-label="Workspace navigation">
       <div className="app-sidebar-mobile-head">
-        <Logo to={adminVariant ? "/admin" : "/dashboard"} />
+        <Logo to={adminVariant ? "/admin" : "/dashboard"} wordmark />
         <button
           type="button"
           className="icon-button"
@@ -373,7 +373,7 @@ export function AppShell({
         >
           {mobileOpen ? <X size={19} /> : <Menu size={19} />}
         </button>
-        <Logo to={adminVariant ? "/admin" : "/dashboard"} />
+        <Logo to={adminVariant ? "/admin" : "/dashboard"} wordmark />
         <div className="app-header-context">
           <span>{adminVariant ? "Administration" : "Customer workspace"}</span>
           <small>{adminVariant ? "Private infrastructure operations" : "GPU compute console"}</small>

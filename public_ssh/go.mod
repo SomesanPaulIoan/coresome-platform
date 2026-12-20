@@ -1,4 +1,4 @@
-module coresome.ai/public-ssh
+module coresome.eu/public-ssh
 
 go 1.25.0
 

@@ -11,7 +11,7 @@ The financial implementation is deployed behind separate server-side flags:
 | `payments.checkout_enabled` | `false` | Allows a Revolut hosted checkout |
 | `invoicing.enabled` | `false` | Enables the SmartBill submission worker |
 | `invoicing.fiscal_gate_approved` | `false` | Requires accountant/owner approval before issuance |
-| `email_delivery.enabled` | `false` | Requires official `coresome.ai` SMTP credentials |
+| `email_delivery.enabled` | `false` | Requires official `coresome.eu` SMTP credentials |
 
 The Phase 5 production rollout keeps live commercial controls disabled. No
 real payment, real customer credit, or real invoice is produced by deployment.
@@ -63,8 +63,10 @@ bills only the real ledger.
    persists an immutable order and `CORESOME-...` merchant reference.
 7. The backend creates or recovers the Revolut order and returns its hosted
    checkout URL.
-8. Revolut redirects the customer back. The return page asks the backend to
-   reconcile, but returning in the browser is not proof of payment.
+8. Revolut redirects the customer to the configured `coresome.eu` return page.
+   The billing page asks the backend to reconcile, while the prepared
+   `payment=cancelled` state tells the customer no credit was added. Neither
+   browser URL is proof of payment.
 9. The backend retrieves the order directly from Revolut with the server secret
    and verifies ID, amount, currency, state and merchant reference.
 10. One serialized transaction marks the order completed, appends one

@@ -3,7 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Coresome workspace</title>
+  <meta name="theme-color" content="#05070e">
+  <meta name="application-name" content="Coresome">
+  <link id="theme-favicon" rel="icon" type="image/svg+xml" href="/static-brand/favicon-dark.svg" data-light="/static-brand/favicon-light.svg" data-dark="/static-brand/favicon-dark.svg">
+  <title>Coresome.eu — Opening workspace</title>
   <script>
     (function () {
       var p = new URLSearchParams(location.hash.slice(1));
@@ -11,6 +14,9 @@
       if (pref !== "light" && pref !== "dark") pref = "dark";
       var theme = pref;
       document.documentElement.dataset.theme = theme;
+      document.documentElement.style.colorScheme = theme;
+      var favicon = document.querySelector("#theme-favicon");
+      if (favicon && favicon.dataset[theme]) favicon.href = favicon.dataset[theme];
       try {
         localStorage.setItem("coresome-theme-preference", pref);
         localStorage.setItem("coresome-theme", theme);
@@ -24,6 +30,11 @@
       background: var(--bg); color: var(--text); font: 15px/1.5 system-ui, sans-serif; }
     main { width: min(420px, calc(100vw - 48px)); padding: 28px;
       border: 1px solid var(--border); border-radius: 14px; background: var(--surface); }
+    .brand-lockup { width: 174px; height: 38px; margin: 0 auto 20px; }
+    .brand-lockup img { display: block; width: 100%; height: 100%; object-fit: contain; }
+    .brand-light { display: none; }
+    :root[data-theme="light"] .brand-dark { display: none; }
+    :root[data-theme="light"] .brand-light { display: block; }
     h1 { margin: 0 0 10px; font-size: 20px; }
     p { margin: 0; color: var(--muted); }
     a { color: #8ca4ff; }
@@ -31,6 +42,10 @@
 </head>
 <body>
   <main>
+    <div class="brand-lockup">
+      <img class="brand-dark" src="/static-brand/coresome-eu-horizontal-dark.svg" alt="Coresome.eu — European GPU Cloud">
+      <img class="brand-light" src="/static-brand/coresome-eu-horizontal-light.svg" alt="">
+    </div>
     <h1>Opening your workspace</h1>
     <p id="status">Checking your one-time access link…</p>
   </main>

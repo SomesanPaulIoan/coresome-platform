@@ -6,20 +6,33 @@ Show what a customer can rent, what it costs and what they can do next. Keep har
 
 ## Brand artwork
 
-Use the owner's Coresome.ai symbol and lettering together as supplied. The interlocking dark and blue shapes, capital C and blue .ai form one image. Preserve the native aspect ratio of each variant. Keep the approved spacing between the mark and the letters. Use the complete name as the accessible label, even where space only permits the symbol.
+The official company brand is **Coresome**, positioned as **European GPU
+Cloud**, with the public domain **coresome.eu**. The owner-supplied
+`Coresome_EU_Brand_Kit.zip` is the authoritative source for the revised
+artwork. Preserve the native aspect ratio of every supplied SVG and keep the
+approved spacing around the symbol.
 
-The six source images in `~/coresome-logos/` were inspected at their original sizes. The following table maps them to the optimized renditions in [web/src/brand](../web/src/brand/). Source files remain unmodified. The web exports trim blank margins and scale the raster proportionally. WebP encoding is lossless at the exported size.
+Use the SVG originals for web display in [web/src/brand](../web/src/brand/):
 
-| Owner reference | Application |
+| Asset family | Application |
 | --- | --- |
-| LogouriCoresome.png | Horizontal light reference. Its dominant ink and blue set the palette and the lettering guides headings. |
-| LogouriCoresome1.png | Stacked logo on light sign-in, invitation, recovery and verification layouts at least 760 px tall. |
-| LogouriCoresome2.png | Standalone mark on white with clear space. Both HTML entry points use a 64 px browser icon and a 180 px touch icon. |
-| LogouriCoresome3.png | Transparent light-theme horizontal logo in navigation, footer and short authentication layouts. |
-| LogouriCoresome4.png | Transparent symbol in compact light headers and browser tools. The illustration places it on the silver lid in the plane of the package. |
-| LogouriCoresome5.png | Original dark horizontal logo on the near-black canvas. Its symbol also appears alone in compact dark layouts. |
+| `coresome-eu-horizontal-{light,dark}.svg` | Public homepage, navigation, footer and short authentication layouts |
+| `coresome-eu-stacked-{light,dark}.svg` | Stacked sign-in and verification layouts at least 760 px tall |
+| `coresome-horizontal-{light,dark}.svg` | Brand-only Coresome wordmark in customer dashboard, administration, guided applications, documentation and invoices |
+| `coresome-symbol-{light,dark}.svg` | Compact headers, browser terminal, File Manager and application icons |
 
-Use the shared `Logo` home link. The horizontal image fits within 166 × 38 px in navigation and 138 × 32 px on mobile. At 365 px and below only the symbol appears in the header, keeping the invitation or dashboard action visible. The footer retains the full name. Browser tools use a non-interactive symbol so a click cannot accidentally navigate away from a running session.
+The transparent PNG renditions are published under `web/public/brand/` for
+omni-channel or email use. Favicons and application icons use the supplied
+SVG Light/Dark variants plus the 16, 32, 48, 180, 192 and 512 PNG sizes and
+multi-size ICO. The theme prepaint script switches the SVG favicon with the
+selected Light/Dark theme.
+
+Use the shared `Logo` home link with the accessible label **Coresome —
+European GPU Cloud**. The domain lockup fits within 174 × 38 px in navigation
+and 138 × 32 px on mobile. At 365 px and below only the symbol appears in the
+header, keeping the invitation or dashboard action visible. The footer keeps
+the domain lockup. Browser tools use a non-interactive symbol so a click
+cannot accidentally navigate away from a running session.
 
 ## Foundations
 
@@ -34,7 +47,7 @@ The commercial app and separate gateway import `web/src/styles.css`. The two ent
 | Supporting text | #C0CBDA | #42526A |
 | Muted text | #9AA8BE | #51627A |
 | Focus and accent text | #79B4FF | #004FCE |
-| Brand blue | #0061FE | #0061FE |
+| Brand blue | #005BFF | #005BFF |
 | Primary action fill | #0059E8 | #0059E8 |
 | Success | #48D597 | #087249 |
 | Warning | #E5B85C | #855909 |

@@ -1,5 +1,5 @@
 [Unit]
-Description=Coresome.ai customer commercial platform
+Description=Coresome customer commercial platform
 Documentation=file:///opt/coresome-commercial/current/docs/COMMERCIAL_PLATFORM.md
 After=network-online.target coresome-control-plane.service
 Wants=network-online.target coresome-control-plane.service

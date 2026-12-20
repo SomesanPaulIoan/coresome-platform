@@ -15,12 +15,12 @@ try {
 
   for (const route of ["/", "/gpus", "/login", "/register"]) {
     await page.goto(new URL(route, origin).href);
-    const logo = page.getByRole("link", { name: "Coresome.ai home" }).first();
+    const logo = page.getByRole("link", { name: "Coresome — European GPU Cloud" }).first();
     await logo.waitFor();
     await page.evaluate(() => document.fonts.ready);
     for (const theme of ["dark", "light"]) {
       if (await page.locator("html").getAttribute("data-theme") !== theme) {
-        await page.getByRole("button", { name: `Use ${theme} mode` }).click();
+        await page.locator("button.theme-toggle").first().click();
       }
       for (const width of widths) {
         await page.setViewportSize({ width, height: 844 });
@@ -41,20 +41,33 @@ try {
           };
         });
         const auth = route === "/login" || route === "/register";
-        const expected = auth && theme === "light" ? "stacked"
-          : !auth && width <= 365 ? (theme === "light" ? "symbol" : "symbol-dark")
-          : "on-" + theme;
+        const expected = auth
+          ? `coresome-eu-stacked-${theme}`
+          : width <= 365
+            ? `coresome-symbol-${theme}`
+            : `coresome-eu-horizontal-${theme}`;
         const label = `${route} ${theme} ${width}px`;
         assert.equal(state.theme, theme, label);
         assert.equal(state.toolbar, state.canvas, label);
         assert.equal(state.overflow, false, label);
-        assert.match(state.file, new RegExp(`^${expected}(-[\\w-]{8})?\\.webp$`), label);
+        assert.match(state.file, new RegExp(`^${expected}(-[\\w-]{8})?\\.svg$`), label);
+        assert.equal(
+          await page.locator("#theme-favicon").getAttribute("href"),
+          `/favicon-${theme}.svg`,
+          label
+        );
       }
     }
   }
 
-  for (const [rel, size] of [["icon", 64], ["apple-touch-icon", 180]]) {
-    const dimensions = await page.locator(`link[rel="${rel}"]`).evaluate(async link => {
+  for (const [rel, href, size] of [
+    ["icon", "/favicon-16.png", 16],
+    ["icon", "/favicon-32.png", 32],
+    ["apple-touch-icon", "/favicon-180.png", 180],
+    ["icon", "/favicon-192.png", 192],
+    ["icon", "/favicon-512.png", 512],
+  ]) {
+    const dimensions = await page.locator(`link[rel="${rel}"][href="${href}"]`).evaluate(async link => {
       const image = new Image();
       image.src = link.href;
       await image.decode();

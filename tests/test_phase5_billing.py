@@ -131,7 +131,7 @@ class Phase5BillingTests(unittest.TestCase):
         self.invoice_client = FakeInvoiceClient()
         self.config = {
             "funding_mode": "real",
-            "public_origin": "https://coresome.ai",
+            "public_origin": "https://coresome.eu",
             "legal_company": copy.deepcopy(DEFAULTS["legal_company"]),
             "billing": {
                 **copy.deepcopy(DEFAULTS["billing"]),
@@ -292,6 +292,25 @@ class Phase5BillingTests(unittest.TestCase):
         self.assertEqual(order["id"], replay["id"])
         self.assertEqual(order["checkout_total"], "225.00")
         self.assertEqual(order["exchange_rate"], "4.5000")
+        provider_order = self.revolut.orders[order["provider_order_id"]]
+        self.assertTrue(
+            provider_order["redirect_url"].startswith(
+                "https://coresome.eu/dashboard/billing?payment=return&order="
+            )
+        )
+        options = self.billing.payment_options()
+        self.assertEqual(
+            options["return_url"],
+            "https://coresome.eu/dashboard/billing?payment=return",
+        )
+        self.assertEqual(
+            options["cancel_url"],
+            "https://coresome.eu/dashboard/billing?payment=cancelled",
+        )
+        self.assertEqual(
+            options["webhook_url"],
+            "https://coresome.eu/api/v1/payments/revolut/webhook",
+        )
         connection = self.database.connect()
         try:
             with self.assertRaises(Exception):
@@ -612,7 +631,7 @@ class Phase5BillingTests(unittest.TestCase):
                 "database": str(root / "commercial.db"),
                 "migrations_dir": str(MIGRATIONS),
                 "static_dir": str(root / "static"),
-                "public_origin": "https://coresome.ai",
+                "public_origin": "https://coresome.eu",
                 "infra": {"base_url": "https://x", "ca_cert": "x", "token_file": "x"},
                 "payments": {
                     "enabled": True,

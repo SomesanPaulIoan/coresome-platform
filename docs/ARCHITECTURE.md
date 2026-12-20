@@ -1,4 +1,4 @@
-# Coresome.ai Phase 1 Architecture
+# Coresome Phase 1 Architecture
 
 ## Phase 5 production update
 

@@ -168,6 +168,9 @@ class BillingPlatform:
             "checkout_enabled": bool(self.payments_config.get("checkout_enabled")),
             "provider": "revolut",
             "api_version": self.payments_config["api_version"],
+            "return_url": self.payments_config.get("return_url"),
+            "cancel_url": self.payments_config.get("cancel_url"),
+            "webhook_url": self.payments_config.get("webhook_url"),
             "funding_mode": self.funding_mode,
             "currency": "USD",
             "minimum_credit_usd": format(minimum, ".2f"),
@@ -725,10 +728,23 @@ class BillingPlatform:
                 full_existing = client.get_order(str(existing.get("id") or ""))
                 self._attach_provider_order(order_id, full_existing)
             else:
-                redirect_url = (
-                    str(self.config["public_origin"]).rstrip("/")
-                    + "/dashboard/billing?payment=return&order="
-                    + urllib.parse.quote(order_id)
+                base_return_url = str(
+                    self.payments_config.get("return_url")
+                    or "https://coresome.eu/dashboard/billing?payment=return"
+                )
+                return_parts = urllib.parse.urlsplit(base_return_url)
+                return_query = urllib.parse.parse_qsl(
+                    return_parts.query, keep_blank_values=True
+                )
+                return_query.append(("order", order_id))
+                redirect_url = urllib.parse.urlunsplit(
+                    (
+                        return_parts.scheme,
+                        return_parts.netloc,
+                        return_parts.path,
+                        urllib.parse.urlencode(return_query),
+                        "",
+                    )
                 )
                 profile = json.loads(order["billing_snapshot_json"])
                 customer_name = (
@@ -739,7 +755,7 @@ class BillingPlatform:
                 created = client.create_order(
                     amount_minor=int(order["checkout_total_minor"]),
                     currency=str(order["checkout_currency"]),
-                    description=f"Coresome USD service credits ${int(order['requested_credit_minor']) / 100:.2f}",
+                    description=f"Coresome European GPU Cloud USD service credits ${int(order['requested_credit_minor']) / 100:.2f}",
                     redirect_url=redirect_url,
                     customer_name=str(customer_name),
                     customer_email=str(profile.get("billing_email") or ""),
@@ -1947,6 +1963,9 @@ class BillingPlatform:
                 "revolut_secret_configured": payment_secret_ok,
                 "revolut_webhook_secret_configured": webhook_secret_ok,
                 "revolut_webhook_path": self.payments_config.get("webhook_path"),
+                "revolut_webhook_url": self.payments_config.get("webhook_url"),
+                "payment_return_url": self.payments_config.get("return_url"),
+                "payment_cancel_url": self.payments_config.get("cancel_url"),
                 "last_webhook": dict(latest_webhook) if latest_webhook is not None else None,
                 "invoicing_enabled": bool(self.invoicing_config.get("enabled")),
                 "fiscal_gate_approved": bool(self.invoicing_config.get("fiscal_gate_approved")),

@@ -12,7 +12,7 @@ fs.mkdirSync(screenshotDir, { recursive: true, mode: 0o700 });
 async function setTheme(page, theme) {
   const current = await page.locator("html").getAttribute("data-theme");
   if (current !== theme) {
-    await page.getByRole("button", { name: `Use ${theme} mode` }).click();
+    await page.locator("button.theme-toggle").first().click();
     await page.waitForTimeout(120);
   }
 }

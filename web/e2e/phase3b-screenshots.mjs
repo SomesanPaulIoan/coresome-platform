@@ -18,7 +18,7 @@ const browser = await chromium.launch({
 async function theme(page, wanted) {
   const current = await page.locator("html").getAttribute("data-theme");
   if (current !== wanted) {
-    await page.getByRole("button", { name: `Use ${wanted} mode` }).click();
+    await page.locator("button.theme-toggle").first().click();
     await page.waitForTimeout(100);
   }
 }

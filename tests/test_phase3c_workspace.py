@@ -1296,6 +1296,19 @@ class CommercialModelAndThemeTests(unittest.TestCase):
         )
         self.assertNotIn("localStorage.getItem", commercial)
         self.assertNotIn("localStorage.getItem", workspace)
+        self.assertIn("Coresome — European GPU Cloud", commercial)
+        self.assertIn('href="https://coresome.eu/"', commercial)
+        self.assertIn('content="https://coresome.eu/og-coresome-eu.png"', commercial)
+        self.assertIn('data-light="/favicon-light.svg"', commercial)
+        self.assertIn('data-light="/workspace-ui/favicon-light.svg"', workspace)
+        manifest = json.loads(
+            (root / "web/public/site.webmanifest").read_text(encoding="utf-8")
+        )
+        self.assertEqual(manifest["short_name"], "Coresome")
+        self.assertTrue((root / "web/public/og-coresome-eu.png").is_file())
+        self.assertTrue(
+            (root / "web/src/brand/coresome-eu-horizontal-dark.svg").is_file()
+        )
         for relative in (
             "web/public/theme-init.js",
             "web/workspace/public/theme-init.js",

@@ -3,7 +3,7 @@
 ## Purpose and boundary
 
 This package gives an independent reviewer the architecture, controls,
-evidence, known limitations and decisions needed to assess Coresome.ai. The
+evidence, known limitations and decisions needed to assess Coresome. The
 coding agent cannot approve its own implementation or replace an independent
 security review. Unrestricted hostile multi-tenancy and real payments remain
 gated.
@@ -166,8 +166,8 @@ hardware sanitization, or a complete public security certification.
    encrypted backup/restore drill and rollback dry run completed. The database
    container is capped at 384 MiB RAM and 0.25 vCPU on the shared 1-vCPU VPS;
    Hostinger KVM 2 is the measured fallback upgrade if resource pressure grows.
-9. The `coresome.ai` domain and official SMTP sender are prepared in code and
-   runbooks, but DNS/certificates/credentials remain owner actions.
+9. `coresome.eu` is purchased and the domain/email code and runbooks are
+   prepared, but DNS/certificates/credentials remain owner actions.
 10. All 20 GPUs remain `qualified_unsanitized`; the scheduler gate and evidence
     contract fail closed rather than implying hardware sanitization.
 

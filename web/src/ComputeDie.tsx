@@ -1,5 +1,5 @@
 /** Exploded axonometric view. Reuse the same engraved tile across the die. */
-const symbol = new URL("./brand/symbol.webp", import.meta.url).href;
+const symbol = new URL("./brand/coresome-symbol-light.svg", import.meta.url).href;
 
 export function ComputeDie() {
   const range = (n: number) => Array.from({ length: n }, (_, i) => i);

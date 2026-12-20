@@ -160,7 +160,7 @@ product.
   grouping, minimum duration, reminders, bounded retries, recovery messages,
   maintenance suppression, local QR-code MFA enrollment and private
   administration controls are implemented and mock-SMTP tested.
-- [ ] Official `coresome.ai` sender address and scoped SMTP credentials are
+- [ ] Official `coresome.eu` sender address and scoped SMTP credentials are
   configured in Phase 5, SPF/DKIM/DMARC are validated, and one owner test
   message is confirmed delivered to `paul.somesan02@gmail.com`. Real delivery
   is currently `pending_credentials`; no unapproved sender was used.
@@ -244,6 +244,6 @@ hardware/driver qualification proves them.
 
 | Decision | Owner | Date | Scope / conditions |
 |---|---|---|---|
-| Public Coresome.ai website + approved browser workspace | **authorized and deployed** | 2026-12-18 | Public HTTPS; invitation-only/approved accounts; no real payments or hostile workloads |
+| Public Coresome website + approved browser workspace | **authorized and deployed** | 2026-12-18 | Public HTTPS; invitation-only/approved accounts; no real payments or hostile workloads |
 | Public Coresome Compute hostile-multi-tenant / commercial launch | **not approved** | — | All unresolved blockers above required |
 | Public Coresome Secure launch | **not approved** | — | Requires stronger isolation and sanitization qualification |

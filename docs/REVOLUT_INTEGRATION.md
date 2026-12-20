@@ -58,8 +58,15 @@ reference after any ambiguous response.
 Default route:
 
 ```text
-POST /api/v1/payments/revolut/webhook
+POST https://coresome.eu/api/v1/payments/revolut/webhook
 ```
+
+The checkout return target is
+`https://coresome.eu/dashboard/billing?payment=return`, with the local order id
+added as a query parameter. The prepared cancellation target is
+`https://coresome.eu/dashboard/billing?payment=cancelled`. Revolut Merchant API
+`2025-12-04` documents `redirect_url` as the hosted-checkout redirect; Coresome
+does not send an undocumented cancellation field.
 
 The dedicated route is served by the commercial service before browser
 authentication/origin/CSRF enforcement. Required headers:
@@ -123,6 +130,9 @@ Required non-secret config (all live flags remain false in this deployment):
     "provider": "revolut",
     "api_base_url": "https://merchant.revolut.com",
     "api_version": "2025-12-04",
+    "webhook_url": "https://coresome.eu/api/v1/payments/revolut/webhook",
+    "return_url": "https://coresome.eu/dashboard/billing?payment=return",
+    "cancel_url": "https://coresome.eu/dashboard/billing?payment=cancelled",
     "secret_key_file": "/etc/coresome-commercial/secrets/revolut-secret.key",
     "webhook_secret_file": "/etc/coresome-commercial/secrets/revolut-webhook.key",
     "merchant_account_reference": "zlg-coresome"

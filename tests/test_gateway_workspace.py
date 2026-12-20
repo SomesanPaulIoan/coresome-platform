@@ -167,6 +167,9 @@ class GatewayApplicationProxyTests(unittest.TestCase):
         self.assertNotIn(">Theme</button>", html)
         self.assertIn('id="theme-toggle"', html)
         self.assertIn("<svg", html)
+        self.assertIn('id="theme-favicon"', html)
+        self.assertIn("brand/coresome-horizontal-dark.svg", html)
+        self.assertNotIn("Coresome.ai", html)
         script = (
             ROOT / "gateway/static/application-theme-init.js"
         ).read_text(encoding="utf-8")
@@ -181,6 +184,23 @@ class GatewayApplicationProxyTests(unittest.TestCase):
         self.assertIn("themeIcon(theme)", application)
         self.assertNotIn('=== "System"', application)
         self.assertNotIn('["system", "light", "dark"]', application)
+        connect = (ROOT / "gateway/static/connect.html").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn("/static-brand/coresome-eu-horizontal-dark.svg", connect)
+        self.assertIn("/static-brand/favicon-dark.svg", connect)
+        self.assertNotIn("Coresome.ai", connect)
+        for asset in (
+            "coresome-eu-horizontal-dark.svg",
+            "coresome-eu-horizontal-light.svg",
+            "coresome-horizontal-dark.svg",
+            "coresome-horizontal-light.svg",
+            "coresome-symbol-dark.svg",
+            "coresome-symbol-light.svg",
+            "favicon-dark.svg",
+            "favicon-light.svg",
+        ):
+            self.assertTrue((ROOT / "gateway/static/brand" / asset).is_file())
 
     def test_proxy_strips_credentials_and_rejects_traversal(self) -> None:
         headers = Message()
