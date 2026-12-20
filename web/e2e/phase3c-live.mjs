@@ -501,7 +501,9 @@ try {
     page_shows_28_vcpu: /28 vCPU/i.test(deployText),
     page_shows_64_gib: /64 GiB/i.test(deployText),
     page_shows_078: /0\.78/.test(deployText),
-    page_shows_exact_models: /1 × RTX 4080 \+ 3 × RTX 4080 SUPER/.test(deployText),
+    page_shows_exact_models:
+      /1 × RTX 4080(?! SUPER)/.test(deployText) &&
+      /3 × RTX 4080 SUPER/.test(deployText),
   };
   assert.equal(result.adaptive_gpu_first.page_shows_28_vcpu, true);
   assert.equal(result.adaptive_gpu_first.page_shows_64_gib, true);

@@ -2,6 +2,11 @@
 
 Date: 2026-12-20 UTC
 
+> Follow-up: the six-row catalog described in this historical hotfix report
+> was subsequently consolidated so Rig 1 appears once as **RTX 4080 Series**.
+> The implementation, live acceptance and deployment evidence are in
+> [`PHASE_3D_1_RTX4080_SERIES_REPORT.md`](PHASE_3D_1_RTX4080_SERIES_REPORT.md).
+
 ## Outcome
 
 Both reported production regressions are fixed, deployed and independently

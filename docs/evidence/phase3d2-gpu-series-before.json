@@ -1,0 +1,116 @@
+{
+  "phase": "3D.2-gpu-series",
+  "mode": "before",
+  "started_at": 1797755160,
+  "completed_at": 1797755170,
+  "passed": true,
+  "credentials_recorded": false,
+  "browser_events": [],
+  "screenshots": [
+    "gpu-cloud-light-1440.png",
+    "gpu-cloud-dark-1440.png",
+    "gpu-cloud-light-390.png",
+    "configuration-review-light-1440.png",
+    "configuration-review-dark-1440.png"
+  ],
+  "fleet": {
+    "available_gpu_count": 20,
+    "hosts_with_offers": 4,
+    "qualified_gpu_count": 20
+  },
+  "offers": [
+    {
+      "id": "off_b3dc55b7a119fd60ded9",
+      "model": "NVIDIA GeForce RTX 5080",
+      "location": "Bistrița, Romania",
+      "available_count": 6,
+      "supported_gpu_counts": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "pricing_mode": "single_model",
+      "gpu_models": [],
+      "gpu_hour_usd": 0.27
+    },
+    {
+      "id": "off_9e8f74ba871c47c68512",
+      "model": "NVIDIA GeForce RTX 4090",
+      "location": "Bistrița, Romania",
+      "available_count": 5,
+      "supported_gpu_counts": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "pricing_mode": "single_model",
+      "gpu_models": [],
+      "gpu_hour_usd": 0.35
+    },
+    {
+      "id": "off_6fc3c1b70b767ae532fd",
+      "model": "NVIDIA GeForce RTX 5080",
+      "location": "Năsăud, Romania",
+      "available_count": 5,
+      "supported_gpu_counts": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "pricing_mode": "single_model",
+      "gpu_models": [],
+      "gpu_hour_usd": 0.27
+    },
+    {
+      "id": "off_mixed_rig1",
+      "model": "Mixed NVIDIA GPUs",
+      "location": "Bistrița, Romania",
+      "available_count": 4,
+      "supported_gpu_counts": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "pricing_mode": "mixed_rates",
+      "gpu_models": [
+        "NVIDIA GeForce RTX 4080",
+        "NVIDIA GeForce RTX 4080 SUPER"
+      ],
+      "gpu_hour_usd": 0.18
+    },
+    {
+      "id": "off_24f6dff7ea8865a5449c",
+      "model": "NVIDIA GeForce RTX 4080 SUPER",
+      "location": "Bistrița, Romania",
+      "available_count": 3,
+      "supported_gpu_counts": [
+        1,
+        2,
+        3
+      ],
+      "pricing_mode": "single_model",
+      "gpu_models": [],
+      "gpu_hour_usd": 0.2
+    },
+    {
+      "id": "off_12eeb2ac5b21db51cdcb",
+      "model": "NVIDIA GeForce RTX 4080",
+      "location": "Bistrița, Romania",
+      "available_count": 1,
+      "supported_gpu_counts": [
+        1
+      ],
+      "pricing_mode": "single_model",
+      "gpu_models": [],
+      "gpu_hour_usd": 0.18
+    }
+  ]
+}

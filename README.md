@@ -275,6 +275,9 @@ The complete evidence and deployment record are in
 [`docs/PUBLIC_SSH_SECURITY.md`](docs/PUBLIC_SSH_SECURITY.md) and
 [`docs/DEVELOPER_QUICKSTART.md`](docs/DEVELOPER_QUICKSTART.md).
 
+The follow-up Rig 1 catalog consolidation is documented in
+[`docs/PHASE_3D_1_RTX4080_SERIES_REPORT.md`](docs/PHASE_3D_1_RTX4080_SERIES_REPORT.md).
+
 ## Documentation
 
 - [`AGENTS.md`](AGENTS.md): permanent engineering, safety, GPU, and storage

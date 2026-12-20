@@ -1,0 +1,116 @@
+{
+  "phase": "3D.2-gpu-series",
+  "mode": "after",
+  "started_at": 1797755254,
+  "completed_at": 1797755346,
+  "passed": true,
+  "credentials_recorded": false,
+  "browser_events": [],
+  "screenshots": [
+    "gpu-cloud-light-1440.png",
+    "gpu-cloud-dark-1440.png",
+    "gpu-cloud-light-390.png",
+    "configuration-review-light-1440.png",
+    "configuration-review-dark-1440.png",
+    "instance-details-light-1440.png",
+    "instance-details-dark-1440.png"
+  ],
+  "fleet": {
+    "available_gpu_count": 20,
+    "hosts_with_offers": 4,
+    "qualified_gpu_count": 20
+  },
+  "offers": [
+    {
+      "id": "off_b3dc55b7a119fd60ded9",
+      "model": "NVIDIA GeForce RTX 5080",
+      "location": "Bistrița, Romania",
+      "available_count": 6,
+      "supported_gpu_counts": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "pricing_mode": "single_model",
+      "gpu_models": [],
+      "gpu_hour_usd": 0.27
+    },
+    {
+      "id": "off_9e8f74ba871c47c68512",
+      "model": "NVIDIA GeForce RTX 4090",
+      "location": "Bistrița, Romania",
+      "available_count": 5,
+      "supported_gpu_counts": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "pricing_mode": "single_model",
+      "gpu_models": [],
+      "gpu_hour_usd": 0.35
+    },
+    {
+      "id": "off_6fc3c1b70b767ae532fd",
+      "model": "NVIDIA GeForce RTX 5080",
+      "location": "Năsăud, Romania",
+      "available_count": 5,
+      "supported_gpu_counts": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "pricing_mode": "single_model",
+      "gpu_models": [],
+      "gpu_hour_usd": 0.27
+    },
+    {
+      "id": "off_mixed_rig1",
+      "model": "RTX 4080 Series",
+      "location": "Bistrița, Romania",
+      "available_count": 4,
+      "supported_gpu_counts": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "pricing_mode": "mixed_rates",
+      "gpu_models": [
+        "NVIDIA GeForce RTX 4080",
+        "NVIDIA GeForce RTX 4080 SUPER"
+      ],
+      "gpu_hour_usd": 0.18
+    }
+  ],
+  "cleanup": {
+    "deployment_terminated": true,
+    "deployment_id": "dep-c5c09860-4e9b-473e-bbe1-964dffa3e442"
+  },
+  "final_fleet": {
+    "capacity_shortfall": 0,
+    "commercially_rentable_gpus": 20,
+    "cpu_models": [
+      "AMD EPYC 7402 24-Core Processor",
+      "AMD EPYC 7402P 24-Core Processor",
+      "Intel(R) Core(TM) i9-10980XE CPU @ 3.00GHz"
+    ],
+    "currently_available_gpus": 20,
+    "gpus_installed": 20,
+    "hardware_qualified_gpus": 20,
+    "hosts_online": 4,
+    "hosts_total": 4,
+    "internal_only_gpus": 0,
+    "locations_total": 2,
+    "physical_storage_available_bytes": 6520178872320,
+    "reserved_or_rented_gpus": 0,
+    "standard_package_capacity_shortfall": 3,
+    "standard_package_rentable_gpus": 17
+  }
+}

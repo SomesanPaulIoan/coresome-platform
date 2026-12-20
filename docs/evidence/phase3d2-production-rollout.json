@@ -1,0 +1,189 @@
+{
+  "phase": "3d1-rtx4080-series-followup",
+  "completed_at": "2026-12-20T08:35:00Z",
+  "commit": "6a54c4348043b9dfb9650a8acff409952d27dac2",
+  "release": "phase3d2-6a54c43-commercial",
+  "previous_release": "phase3d1-270c662-commercial",
+  "artifact_sha256": "579b3c625dcd7a417e6400f73878d1ab327c9a9739b77782e2b4d424ef739200",
+  "credentials_recorded": false,
+  "backups": {
+    "pre_deployment": {
+      "root": "/var/backups/coresome-phase3d2/20261220T082633Z",
+      "control": {
+        "path": "/var/backups/coresome-phase3d2/20261220T082633Z/control-before.db",
+        "integrity": "ok",
+        "sha256": "1282d64e8d1821b5b31f8a52f513a99e66a7cd2afa9a8d4aee88b7eb5d179d58"
+      },
+      "commercial": {
+        "path": "/var/backups/coresome-phase3d2/20261220T082633Z/commercial-before.db",
+        "integrity": "ok",
+        "sha256": "52ff807fd041323573572e8f034b491dc12ebd554bb5d6ee2d4ff9a0d9f24541"
+      }
+    },
+    "installer_commercial": {
+      "path": "/var/backups/coresome-commercial/phase3d2-6a54c43-commercial-before.db",
+      "integrity": "ok",
+      "sha256": "fa53fcd9513f54df5181524ddd0a9a4cae987dbe13455842bf4784c81a7ce2c7"
+    }
+  },
+  "before": {
+    "active_offer_count": 6,
+    "rig1_rows": [
+      "Mixed NVIDIA GPUs",
+      "NVIDIA GeForce RTX 4080 SUPER",
+      "NVIDIA GeForce RTX 4080"
+    ],
+    "fleet": {
+      "hosts": 4,
+      "qualified_gpus": 20,
+      "available_gpus": 20,
+      "reserved_or_rented_gpus": 0
+    },
+    "commercial_database_integrity": "ok"
+  },
+  "after": {
+    "active_offer_count": 4,
+    "active_offer_models": [
+      "NVIDIA GeForce RTX 5080",
+      "NVIDIA GeForce RTX 4090",
+      "NVIDIA GeForce RTX 5080",
+      "RTX 4080 Series"
+    ],
+    "retired_rows": [
+      {
+        "public_id": "off_12eeb2ac5b21db51cdcb",
+        "model": "NVIDIA GeForce RTX 4080",
+        "active": false
+      },
+      {
+        "public_id": "off_24f6dff7ea8865a5449c",
+        "model": "NVIDIA GeForce RTX 4080 SUPER",
+        "active": false
+      }
+    ],
+    "series_offer": {
+      "public_id": "off_mixed_rig1",
+      "model": "RTX 4080 Series",
+      "available_count": 4,
+      "supported_gpu_counts": [1, 2, 3, 4],
+      "gpu_models": [
+        "NVIDIA GeForce RTX 4080",
+        "NVIDIA GeForce RTX 4080 SUPER"
+      ]
+    },
+    "pricing_unchanged": {
+      "NVIDIA GeForce RTX 4080": 0.18,
+      "NVIDIA GeForce RTX 4080 SUPER": 0.2,
+      "NVIDIA GeForce RTX 4090": 0.35,
+      "NVIDIA GeForce RTX 5080": 0.27
+    },
+    "fleet": {
+      "hosts": 4,
+      "qualified_gpus": 20,
+      "available_gpus": 20,
+      "reserved_or_rented_gpus": 0
+    },
+    "commercial_database_integrity": "ok",
+    "control_database_integrity": "ok",
+    "control_gpu_states": {
+      "MINING": 20
+    },
+    "control_commercial_qualified_mining_gpus": 20,
+    "control_active_allocations": 0,
+    "control_active_instances": 0
+  },
+  "live_quote_matrix": {
+    "ubuntu_1": {
+      "hourly_usd": 0.18,
+      "gpu_models": ["NVIDIA GeForce RTX 4080"],
+      "vcpus": 8,
+      "memory_mb": 16384
+    },
+    "ubuntu_2": {
+      "hourly_usd": 0.38,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 4080 SUPER",
+        "NVIDIA GeForce RTX 4080"
+      ],
+      "vcpus": 16,
+      "memory_mb": 32768
+    },
+    "ubuntu_3": {
+      "hourly_usd": 0.58,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 4080 SUPER",
+        "NVIDIA GeForce RTX 4080",
+        "NVIDIA GeForce RTX 4080 SUPER"
+      ],
+      "vcpus": 24,
+      "memory_mb": 49152
+    },
+    "ubuntu_4": {
+      "hourly_usd": 0.78,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 4080 SUPER",
+        "NVIDIA GeForce RTX 4080",
+        "NVIDIA GeForce RTX 4080 SUPER",
+        "NVIDIA GeForce RTX 4080 SUPER"
+      ],
+      "vcpus": 28,
+      "memory_mb": 65536
+    },
+    "vllm_super_1": {
+      "model_configuration_id": "mc-phase3d-vllm-qwen3-14b-awq-rig1-4080-super-single",
+      "hourly_usd": 0.2,
+      "gpu_models": ["NVIDIA GeForce RTX 4080 SUPER"]
+    },
+    "vllm_dp_super_2": {
+      "model_configuration_id": "mc-phase3d-vllm-qwen3-14b-awq-rig1-4080-super-2g-dp2",
+      "hourly_usd": 0.4,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 4080 SUPER",
+        "NVIDIA GeForce RTX 4080 SUPER"
+      ]
+    },
+    "vllm_dp_super_3": {
+      "model_configuration_id": "mc-phase3d-vllm-qwen3-14b-awq-rig1-4080-super-3g-dp3",
+      "hourly_usd": 0.6,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 4080 SUPER",
+        "NVIDIA GeForce RTX 4080 SUPER",
+        "NVIDIA GeForce RTX 4080 SUPER"
+      ]
+    }
+  },
+  "mining_container_preservation": {
+    "before_miner_containers": 20,
+    "after_miner_containers": 20,
+    "unchanged_unallocated_miner_containers": 19,
+    "allocated_gpu": "NVIDIA GeForce RTX 4080 on rig1",
+    "restored_allocated_gpu_miner": "41caf180d3c2 coresome-pearl-c4883078",
+    "restored_after_deployment_termination": true
+  },
+  "live_acceptance": {
+    "deployment_id": "dep-c5c09860-4e9b-473e-bbe1-964dffa3e442",
+    "deployment_terminated": true,
+    "instance_exact_models": [
+      {
+        "model": "NVIDIA GeForce RTX 4080",
+        "count": 1,
+        "vram_per_gpu_mb": 16376
+      }
+    ],
+    "instance_running_hourly_usd": 0.18,
+    "browser_evidence": "docs/evidence/phase3d2-gpu-series-after.json",
+    "full_page_regression": "docs/evidence/phase3d2-full-regression.json",
+    "full_page_regression_pages": 25,
+    "browser_console_page_network_errors": 0
+  },
+  "unrelated_production_services": {
+    "zle_prod_container_ids": [
+      "27f3c9f251b1 zle-prod-app-1",
+      "66e392389e1f zle-prod-caddy-1",
+      "d9ae6154d8f2 zle-prod-postgres-1"
+    ],
+    "zecelaexamene_ro_http_status": 200,
+    "docker_container_identities_unchanged_by_installer": true,
+    "rig_reboot_or_driver_change": false
+  }
+}
