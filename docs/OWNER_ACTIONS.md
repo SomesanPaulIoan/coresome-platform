@@ -7,17 +7,34 @@ None of these items was approved or enrolled by the implementation agent.
 
 ## 1. Revolut legal entity and credentials
 
-1. Sign in to Revolut Business and confirm the production merchant account,
-   settlement bank account and API console belong to **ZECE LA GRILE S.R.L.,
-   CIF 53193948**.
-2. Confirm whether dedicated Coresome API and webhook credentials will be
-   created or an existing ZECE LA GRILE credential is approved for reuse.
-   Reusing a credential requires written approval and confirmation that it
-   cannot affect the educational platform. Never use ZECE LA INFORMATICA.
-3. Install the dedicated Merchant secret key in a regular `0600` file at the
-   path configured by `payments.secret_key_file`. Do not paste the key into
-   commands, chat, Git, JSON or screenshots.
-4. After the commercial release is deployed, register the dedicated webhook:
+The read-only inspection confirmed that the existing production Merchant
+credential exposes two educational/legacy webhooks and is configured alongside
+SmartBill CIF `53193948`, but the Merchant API cannot return the legal entity,
+CIF or full currency list. No existing credential or webhook was changed.
+
+1. In Revolut Business, open the production Merchant account and confirm the
+   legal entity is **ZECE LA GRILE S.R.L., CIF 53193948**, the settlement
+   account is correct, and whether both **RON and USD** are enabled. Do not use
+   the meditation account or any ZECE LA INFORMATICA credential.
+2. Prefer a dedicated Coresome API key. In the Revolut API Console create a
+   production Secret key for that merchant with only the required permissions:
+   `merchant-orders:read`, `merchant-orders:write`,
+   `merchant-disputes:read`, `merchant-webhooks:read`, and
+   `merchant-webhooks:write`. Do not grant payouts, customer, report,
+   subscription or unrelated write permissions.
+3. If Revolut does not permit a second key, explicitly approve reuse of the
+   existing main ZECE LA GRILE key in writing after confirming it cannot affect
+   zecelainfo.ro. Reuse is not approved merely because the key exists.
+4. Run the protected interactive installer. It verifies the key by read-only
+   probe and writes it as `0600` owned by the commercial service:
+
+   ```bash
+   sudo /opt/coresome-commercial/current/scripts/phase5/install_revolut_credentials.py
+   ```
+
+5. Register the dedicated Coresome webhook and install its separate signing
+   secret; this script never deletes or updates the two educational/legacy
+   webhooks:
 
    ```bash
    sudo python3 /opt/coresome-commercial/current/scripts/phase5/configure_revolut_webhook.py \
@@ -25,8 +42,8 @@ None of these items was approved or enrolled by the implementation agent.
    sudo python3 /opt/coresome-commercial/current/scripts/phase5/configure_revolut_webhook.py
    ```
 
-   The script installs the webhook signing secret as `0600` without printing it
-   and does not touch educational webhooks or enable payments.
+   The script installs the webhook signing secret as `0600`, owned by the
+   commercial service, without printing it and without enabling payments.
 
 ## 2. Accountant and legal policy approval
 
@@ -69,7 +86,7 @@ Before any real charge, approve the following concrete proposal in writing:
 | Field | Proposed controlled test |
 |---|---|
 | Service credits | `5.00 USD` (configured minimum) |
-| Payment currency | `RON` for a Romanian billing profile using the official BNR USD/RON rate; `USD` for a non-Romanian billing profile |
+| Payment currency | `RON` for a Romanian billing profile; at BNR `4.9910` dated 2026-12-18, five USD is `24.96 RON`, with the checkout-time quote authoritative. `USD` is available only if Revolut confirms USD for the merchant and the customer bills outside Romania. |
 | Credit received | Exactly `$5.00` USD service credit, independent of card/provider markup |
 | Taxes | `$0.00` currently because no fiscal policy is approved; this test cannot proceed as a fiscal/invoice test without accountant approval |
 | Invoice | No real fiscal invoice until the fiscal gate is approved; if activated, exactly one SmartBill CORE document |
@@ -86,15 +103,20 @@ simulated balance and (only if approved) one invoice.
 
 ## 5. GPU sanitization window or isolated canary
 
-No production GPU reset is authorized. Choose one:
+The controlled canary work established a hardware/driver constraint without
+changing any GPU: the target miner, CUDA processes, monitor and
+`nvidia-persistenced` can all be stopped for one GPU, but NVIDIA's per-GPU
+default FLR still returns `In use by another client` while any sibling GPU
+mining client remains active on the same host driver. Current host-wide reset,
+PCIe bus reset and driver unload are prohibited. Choose one:
 
 - provide dedicated isolated canary hardware with no mining or customer data;
   or
-- approve a specific production maintenance window listing exact host, GPU
-  UUID(s), stop/start procedure, expected mining downtime, adjacent IOMMU/PCIe
-  impact, rollback and recovery steps.
+- approve a specific maintenance window in which **every GPU on one rig is
+  idle**, listing exact host/GPU UUIDs, stop/start procedure, expected mining
+  downtime, adjacent IOMMU/PCIe impact, rollback and recovery steps; or
 
-Start with the isolated canary. Rig 3's shared IOMMU group 32 and Rig 2's
+Start with dedicated isolated hardware. Rig 3's shared IOMMU group 32 and Rig 2's
 historical remapped rows must be respected. The approval must say explicitly
 that reset/sanitization testing is authorized and identify the exact target;
 generic maintenance approval is insufficient. No GPU is promoted from

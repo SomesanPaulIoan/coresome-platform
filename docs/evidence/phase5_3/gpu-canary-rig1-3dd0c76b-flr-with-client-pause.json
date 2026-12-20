@@ -1,0 +1,315 @@
+{
+  "before": {
+    "gpu_state": {
+      "gpus": [
+        {
+          "driver_version": "580.178.04",
+          "index": "0",
+          "name": "NVIDIA GeForce RTX 4080",
+          "pcie_gen": "3",
+          "pcie_width": "16",
+          "power_draw_w": "318.94",
+          "power_limit_w": "320.00",
+          "pstate": "P2",
+          "temperature_c": "77",
+          "uuid": "GPU-c4883078-f9cb-def5-46a3-559bfc229111",
+          "vram_total_mib": "16376",
+          "vram_used_mib": "542"
+        },
+        {
+          "driver_version": "580.178.04",
+          "index": "1",
+          "name": "NVIDIA GeForce RTX 4080 SUPER",
+          "pcie_gen": "3",
+          "pcie_width": "16",
+          "power_draw_w": "319.31",
+          "power_limit_w": "320.00",
+          "pstate": "P2",
+          "temperature_c": "74",
+          "uuid": "GPU-e2a3a153-00dc-ac83-badb-ce72f77e37bd",
+          "vram_total_mib": "16376",
+          "vram_used_mib": "533"
+        },
+        {
+          "driver_version": "580.178.04",
+          "index": "2",
+          "name": "NVIDIA GeForce RTX 4080 SUPER",
+          "pcie_gen": "3",
+          "pcie_width": "8",
+          "power_draw_w": "318.52",
+          "power_limit_w": "320.00",
+          "pstate": "P2",
+          "temperature_c": "70",
+          "uuid": "GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae",
+          "vram_total_mib": "16376",
+          "vram_used_mib": "533"
+        },
+        {
+          "driver_version": "580.178.04",
+          "index": "3",
+          "name": "NVIDIA GeForce RTX 4080 SUPER",
+          "pcie_gen": "3",
+          "pcie_width": "8",
+          "power_draw_w": "318.15",
+          "power_limit_w": "320.00",
+          "pstate": "P2",
+          "temperature_c": "75",
+          "uuid": "GPU-efdf3787-4161-781d-77eb-2a325347a6bd",
+          "vram_total_mib": "16376",
+          "vram_used_mib": "533"
+        }
+      ],
+      "returncode": 0,
+      "stderr": ""
+    },
+    "kernel_xid_count": 0,
+    "pearl_containers": {
+      "coresome-pearl-3dd0c76b": "5aa5906e718b",
+      "coresome-pearl-c4883078": "d12d30730d96",
+      "coresome-pearl-e2a3a153": "3ae1903e86d2",
+      "coresome-pearl-efdf3787": "23654f4fe53e"
+    },
+    "target_compute_processes": [
+      {
+        "gpu_uuid": "GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae",
+        "pid": "362888",
+        "process_name": "/app/miner-cuda13",
+        "used_memory_mib": "522"
+      }
+    ],
+    "target_miner_unit": {
+      "command": "systemctl",
+      "returncode": 0,
+      "stderr": "",
+      "stdout": "active"
+    }
+  },
+  "checks": {
+    "all_gpus_visible_after_reset": false,
+    "default_flr_succeeded": false,
+    "host_gpu_clients_restored": true,
+    "no_new_kernel_xid": true,
+    "other_miner_ids_preserved": true,
+    "post_reset_cuda_ok": false,
+    "post_reset_marker_sequence_hits": -1,
+    "power_limits_preserved": true,
+    "processes_terminated": true,
+    "target_miner_restored": true,
+    "target_stopped_cleanly": true
+  },
+  "driver_unload_performed": false,
+  "error": "RuntimeError: synthetic writer workload failed",
+  "generated_at": "2026-12-20T20:19:05Z",
+  "gpu_uuid": "GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae",
+  "hardware_sanitization_proven": false,
+  "host_clients_before": {
+    "gpu_monitor_timer": {
+      "command": "systemctl",
+      "returncode": 0,
+      "stderr": "",
+      "stdout": "active"
+    },
+    "nvidia_persistenced": {
+      "command": "systemctl",
+      "returncode": 0,
+      "stderr": "",
+      "stdout": "active"
+    }
+  },
+  "host_clients_during_test": {
+    "gpu_monitor_timer": {
+      "command": "systemctl",
+      "returncode": 3,
+      "stderr": "",
+      "stdout": "inactive"
+    },
+    "nvidia_persistenced": {
+      "command": "systemctl",
+      "returncode": 3,
+      "stderr": "",
+      "stdout": "inactive"
+    },
+    "nvidiactl_holders": {
+      "command": "fuser",
+      "returncode": 0,
+      "stderr": "/dev/nvidiactl:",
+      "stdout": "364134"
+    }
+  },
+  "host_reboot_performed": false,
+  "image_id": "sha256:644e03ca22761a95bfa6ec818e11fbd59c14a60b433c54775629605c11cffed3",
+  "limitations": [
+    "NVIDIA default FLR resets hardware state but is not an NVIDIA-supported full physical VRAM sanitization certificate.",
+    "The synthetic scan covers accessible CUDA allocations only; reserved and inaccessible memory is not inspected.",
+    "Absence of the marker reduces observed residual-state risk but does not prove every physical VRAM cell was cleared.",
+    "Scheduler classification remains qualified_unsanitized regardless of mechanical success."
+  ],
+  "marker_bytes": 8589934592,
+  "miner_restart": {
+    "command": "/usr/local/sbin/coresome-gpu-miner",
+    "returncode": 0,
+    "stderr": "Created symlink /etc/systemd/system/multi-user.target.wants/coresome-miner@GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae.service \u2192 /etc/systemd/system/coresome-miner@.service.",
+    "stdout": ""
+  },
+  "miner_stop": {
+    "command": "/usr/local/sbin/coresome-gpu-miner",
+    "returncode": 0,
+    "stderr": "Removed \"/etc/systemd/system/multi-user.target.wants/coresome-miner@GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae.service\".",
+    "stdout": ""
+  },
+  "model": "NVIDIA GeForce RTX 4080 SUPER",
+  "passed_mechanical_checks": false,
+  "pause_gpu_monitor": {
+    "command": "systemctl",
+    "returncode": 0,
+    "stderr": "",
+    "stdout": ""
+  },
+  "pause_nvidia_persistenced": {
+    "command": "systemctl",
+    "returncode": 0,
+    "stderr": "",
+    "stdout": ""
+  },
+  "pcie_bus_reset_performed": false,
+  "procedure": "NVIDIA default Function Level Reset via nvidia-smi --gpu-reset -i <exact UUID>",
+  "procedure_scope": "ONE_GPU_FLR_WITH_SYNTHETIC_ACCESSIBLE_MEMORY_TEST",
+  "qualification_classification": "qualified_unsanitized",
+  "restart_gpu_monitor": {
+    "command": "systemctl",
+    "returncode": 0,
+    "stderr": "",
+    "stdout": ""
+  },
+  "restart_nvidia_persistenced": {
+    "command": "systemctl",
+    "returncode": 0,
+    "stderr": "",
+    "stdout": ""
+  },
+  "restored": {
+    "gpu_monitor_timer": {
+      "command": "systemctl",
+      "returncode": 0,
+      "stderr": "",
+      "stdout": "active"
+    },
+    "gpu_state": {
+      "gpus": [
+        {
+          "driver_version": "580.178.04",
+          "index": "0",
+          "name": "NVIDIA GeForce RTX 4080",
+          "pcie_gen": "3",
+          "pcie_width": "16",
+          "power_draw_w": "317.64",
+          "power_limit_w": "320.00",
+          "pstate": "P2",
+          "temperature_c": "74",
+          "uuid": "GPU-c4883078-f9cb-def5-46a3-559bfc229111",
+          "vram_total_mib": "16376",
+          "vram_used_mib": "542"
+        },
+        {
+          "driver_version": "580.178.04",
+          "index": "1",
+          "name": "NVIDIA GeForce RTX 4080 SUPER",
+          "pcie_gen": "3",
+          "pcie_width": "16",
+          "power_draw_w": "319.37",
+          "power_limit_w": "320.00",
+          "pstate": "P2",
+          "temperature_c": "73",
+          "uuid": "GPU-e2a3a153-00dc-ac83-badb-ce72f77e37bd",
+          "vram_total_mib": "16376",
+          "vram_used_mib": "533"
+        },
+        {
+          "driver_version": "580.178.04",
+          "index": "2",
+          "name": "NVIDIA GeForce RTX 4080 SUPER",
+          "pcie_gen": "3",
+          "pcie_width": "8",
+          "power_draw_w": "34.62",
+          "power_limit_w": "320.00",
+          "pstate": "P2",
+          "temperature_c": "39",
+          "uuid": "GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae",
+          "vram_total_mib": "16376",
+          "vram_used_mib": "259"
+        },
+        {
+          "driver_version": "580.178.04",
+          "index": "3",
+          "name": "NVIDIA GeForce RTX 4080 SUPER",
+          "pcie_gen": "3",
+          "pcie_width": "8",
+          "power_draw_w": "319.35",
+          "power_limit_w": "320.00",
+          "pstate": "P2",
+          "temperature_c": "75",
+          "uuid": "GPU-efdf3787-4161-781d-77eb-2a325347a6bd",
+          "vram_total_mib": "16376",
+          "vram_used_mib": "533"
+        }
+      ],
+      "returncode": 0,
+      "stderr": ""
+    },
+    "kernel_xid_count": 0,
+    "nvidia_persistenced": {
+      "command": "systemctl",
+      "returncode": 0,
+      "stderr": "",
+      "stdout": "active"
+    },
+    "pearl_containers": {
+      "coresome-pearl-3dd0c76b": "da0464ff6b06",
+      "coresome-pearl-c4883078": "d12d30730d96",
+      "coresome-pearl-e2a3a153": "3ae1903e86d2",
+      "coresome-pearl-efdf3787": "23654f4fe53e"
+    },
+    "target_compute_processes": [
+      {
+        "gpu_uuid": "GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae",
+        "pid": "368013",
+        "process_name": "/app/miner-cuda13",
+        "used_memory_mib": "248"
+      }
+    ],
+    "target_miner_unit": {
+      "command": "systemctl",
+      "returncode": 0,
+      "stderr": "",
+      "stdout": "active"
+    }
+  },
+  "stopped_state": {
+    "pearl_containers": {
+      "coresome-pearl-c4883078": "d12d30730d96",
+      "coresome-pearl-e2a3a153": "3ae1903e86d2",
+      "coresome-pearl-efdf3787": "23654f4fe53e"
+    },
+    "target_compute_processes": [],
+    "target_device_client_probe": {
+      "command": "fuser",
+      "returncode": 0,
+      "stderr": "USER        PID ACCESS COMMAND\n/dev/nvidia2:        nvidia-persistenced  F.... nvidia-persiste\n                     root      F.... nvidia-smi",
+      "stdout": "1706 364100"
+    },
+    "target_device_node": "/dev/nvidia2",
+    "target_miner_unit": {
+      "command": "systemctl",
+      "returncode": 3,
+      "stderr": "",
+      "stdout": "inactive"
+    }
+  },
+  "synthetic_marker_raw_recorded": false,
+  "synthetic_marker_sha256": "3a5a385ae95100d1034b6d29855bb694d711ccc3c796fc0ffa51a63d09190caf",
+  "writer": {
+    "result": null,
+    "returncode": 127,
+    "stderr_tail": "docker: Error response from daemon: failed to create task for container: failed to create shim task: OCI runtime create failed: runc create failed: unable to start container process: error during container init: failed to fulfil mount request: open /run/nvidia-persistenced/socket: no such file or directory\n\nRun 'docker run --help' for more information"
+  }
+}

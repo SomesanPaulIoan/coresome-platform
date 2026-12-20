@@ -285,7 +285,12 @@ class Phase5BillingTests(unittest.TestCase):
         return str(order["id"])
 
     def _webhook(self, order: dict, event: str = "ORDER_COMPLETED") -> None:
-        body = json.dumps({"event": event, "order_id": order["provider_order_id"]}, separators=(",", ":")).encode()
+        self._webhook_payload(
+            {"event": event, "order_id": order["provider_order_id"]}
+        )
+
+    def _webhook_payload(self, payload: dict) -> None:
+        body = json.dumps(payload, separators=(",", ":")).encode()
         timestamp = str(int(self.now * 1000))
         digest = hmac.new(
             self.revolut.config.webhook_secret.encode(),
@@ -915,6 +920,115 @@ class Phase5BillingTests(unittest.TestCase):
         self.assertEqual(self.billing.list_orders("usr-2"), [])
         self.assertEqual(self.billing.list_invoices("usr-2"), [])
 
+    def test_refund_order_webhooks_reconcile_without_duplicate_credit(self) -> None:
+        order = self.billing.create_payment_order(
+            "usr-1", self._payment_payload("US"), idempotency_key="webhook-refund-order"
+        )
+        provider_payment = self.revolut.orders[order["provider_order_id"]]
+        provider_payment.update({"state": "completed", "outstanding_amount": 0})
+        self._webhook(order)
+        refund = self.billing.refund_payment_order(
+            order["id"],
+            amount_minor=provider_payment["amount"],
+            reason="Synthetic webhook-driven refund qualification",
+            idempotency_key="webhook-refund-idempotency",
+            actor="admin-test",
+        )
+        refund_provider_id = refund["provider_refund_id"]
+        # Simulate the documented race where the refund-order webhook arrives
+        # before the original order aggregate exposes refunded_amount.
+        provider_payment["refunded_amount"] = 0
+        self.revolut.orders[refund_provider_id]["state"] = "completed"
+        payload = {"event": "ORDER_COMPLETED", "order_id": refund_provider_id}
+        self._webhook_payload(payload)
+        self._webhook_payload(payload)
+        self.assertEqual(self.billing.get_order("usr-1", order["id"])["status"], "REFUNDED")
+        connection = self.database.connect()
+        try:
+            self.assertEqual(
+                connection.execute(
+                    "SELECT status FROM payment_refunds WHERE provider_refund_id = ?",
+                    (refund_provider_id,),
+                ).fetchone()[0],
+                "COMPLETED",
+            )
+            self.assertEqual(
+                connection.execute(
+                    "SELECT count(*) FROM real_credit_ledger WHERE entry_type = 'REFUND'"
+                ).fetchone()[0],
+                1,
+            )
+            self.assertEqual(
+                connection.execute(
+                    "SELECT SUM(amount_units) FROM real_credit_ledger WHERE user_id = 'usr-1'"
+                ).fetchone()[0],
+                0,
+            )
+            webhook_row = connection.execute(
+                "SELECT outcome, duplicate_count FROM payment_webhook_events "
+                "WHERE provider_order_id = ?",
+                (refund_provider_id,),
+            ).fetchone()
+            self.assertEqual(webhook_row["outcome"], "PROCESSED")
+            self.assertEqual(int(webhook_row["duplicate_count"]), 1)
+        finally:
+            connection.close()
+        overview = self.billing.admin_financial_overview(gpu_inventory=[])
+        self.assertTrue(
+            any(
+                item["provider_order_id"] == refund_provider_id
+                and item["outcome"] == "PROCESSED"
+                for item in overview["webhooks"]
+            )
+        )
+        self.assertTrue(
+            any(
+                item["event_type"] == "refund.webhook_reconciled"
+                for item in overview["payment_events"]
+            )
+        )
+
+    def test_failed_refund_order_webhook_does_not_debit_credit(self) -> None:
+        order = self.billing.create_payment_order(
+            "usr-1", self._payment_payload("US"), idempotency_key="webhook-refund-failed"
+        )
+        provider_payment = self.revolut.orders[order["provider_order_id"]]
+        provider_payment.update({"state": "completed", "outstanding_amount": 0})
+        self._webhook(order)
+        refund = self.billing.refund_payment_order(
+            order["id"],
+            amount_minor=1_000,
+            reason="Synthetic failed refund qualification",
+            idempotency_key="webhook-refund-failure-idempotency",
+            actor="admin-test",
+        )
+        refund_provider_id = refund["provider_refund_id"]
+        self.revolut.orders[refund_provider_id]["state"] = "failed"
+        self._webhook_payload({"event": "ORDER_FAILED", "order_id": refund_provider_id})
+        connection = self.database.connect()
+        try:
+            self.assertEqual(
+                connection.execute(
+                    "SELECT status FROM payment_refunds WHERE provider_refund_id = ?",
+                    (refund_provider_id,),
+                ).fetchone()[0],
+                "FAILED",
+            )
+            self.assertEqual(
+                connection.execute(
+                    "SELECT count(*) FROM real_credit_ledger WHERE entry_type = 'REFUND'"
+                ).fetchone()[0],
+                0,
+            )
+            self.assertEqual(
+                connection.execute(
+                    "SELECT SUM(amount_units) FROM real_credit_ledger WHERE user_id = 'usr-1'"
+                ).fetchone()[0],
+                5_000_000_000,
+            )
+        finally:
+            connection.close()
+
     def test_checkout_cannot_enable_with_draft_legal_versions(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
@@ -934,6 +1048,33 @@ class Phase5BillingTests(unittest.TestCase):
             }
             config_path.write_text(json.dumps(payload), encoding="utf-8")
             with self.assertRaisesRegex(RuntimeError, "legal document versions are drafts"):
+                load_config(config_path)
+
+    def test_payment_environment_must_match_revolut_origin(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            config_path = root / "config.json"
+            config_path.write_text(
+                json.dumps(
+                    {
+                        "database": str(root / "commercial.db"),
+                        "migrations_dir": str(MIGRATIONS),
+                        "static_dir": str(root / "static"),
+                        "public_origin": "https://coresome.eu",
+                        "infra": {
+                            "base_url": "https://x",
+                            "ca_cert": "x",
+                            "token_file": "x",
+                        },
+                        "payments": {
+                            "environment": "production",
+                            "api_base_url": "https://sandbox-merchant.revolut.com",
+                        },
+                    }
+                ),
+                encoding="utf-8",
+            )
+            with self.assertRaisesRegex(RuntimeError, "does not match payments.environment"):
                 load_config(config_path)
 
 

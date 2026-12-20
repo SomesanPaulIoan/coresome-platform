@@ -23,7 +23,7 @@
       "title": "Dedicated Coresome Revolut API and webhook-signing credentials installed",
       "satisfied": false,
       "status": "BLOCKED_OWNER_ACTION_REQUIRED",
-      "evidence": "Owner must create or explicitly approve dedicated credentials, install them root-protected, and run scripts/phase5/configure_revolut_webhook.py."
+      "evidence": "Read-only discovery is in docs/evidence/phase5_3/revolut-upstream-discovery.json. No dedicated Coresome API key exists; Merchant API cannot create keys. Owner must create one in the production API Console or explicitly approve reuse of the main ZECE LA GRILE key, then run install_revolut_credentials.py."
     },
     {
       "id": "webhook_signature_verification",
@@ -33,11 +33,18 @@
       "evidence": "tests/test_phase5_billing.py; tests/test_phase5_financial_core.py; commercial/revolut.py; commercial/billing.py"
     },
     {
+      "id": "production_webhook_registered",
+      "title": "Dedicated Coresome production webhook registered and signing secret qualified",
+      "satisfied": false,
+      "status": "BLOCKED_OWNER_ACTION_REQUIRED",
+      "evidence": "Coresome webhook URL is not registered. configure_revolut_webhook.py is ready and preserves the two existing educational/legacy webhooks. Registration requires the owner-created dedicated key or approved reuse."
+    },
+    {
       "id": "controlled_real_payment_completed",
       "title": "Owner-approved controlled real checkout reconciled end to end",
       "satisfied": false,
       "status": "BLOCKED_OWNER_ACTION_REQUIRED",
-      "evidence": "No real charge, real credit, or real invoice has been initiated. The $5-equivalent proposal and refund method require explicit owner approval."
+      "evidence": "No real charge, real credit or real invoice has been initiated. Current BNR publication 2026-12-18 at 4.9910 gives 24.96 RON for five USD; the quote-time rate remains authoritative. Owner must approve and manually complete Hosted Checkout after credentials and fiscal gates close."
     },
     {
       "id": "fiscal_policy_approved",
@@ -51,7 +58,7 @@
       "title": "SmartBill CORE integration approved and verified for the approved fiscal policy",
       "satisfied": false,
       "status": "BLOCKED_OWNER_ACTION_REQUIRED",
-      "evidence": "The CORE series and company CIF mapping were read-verified in Phase 5. No live invoice was issued because the fiscal gate remains closed."
+      "evidence": "docs/evidence/phase5_3/smartbill-credential-preflight.json confirms HTTP 200 for CIF 53193948 with series CORE, GAM, ZLB and ZLG and a successful authentication probe. No live invoice was issued because the fiscal gate remains closed."
     },
     {
       "id": "owner_mfa_enrolled",
@@ -65,7 +72,7 @@
       "title": "Per-UUID GPU sanitization status measured and unsafe reset attempts avoided",
       "satisfied": false,
       "status": "UNSUPPORTED_DOCUMENTED_LIMITATION",
-      "evidence": "All 20 GPUs remain qualified_unsanitized. Production mining is active on every GPU, including a shared IOMMU reset domain on Rig 3. No reset or sanitization proof was fabricated."
+      "evidence": "All 20 GPUs remain qualified_unsanitized. Three controlled Rig 1 canary attempts completed 8 GiB synthetic writer/uninitialized scans and restored all miners, but NVIDIA refused default FLR because of the primary-GPU restriction and active sibling driver clients. No reset or sanitization proof was fabricated. docs/evidence/phase5_3/gpu-canary-*.json"
     },
     {
       "id": "internal_security_assessment",

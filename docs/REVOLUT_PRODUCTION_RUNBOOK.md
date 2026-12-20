@@ -41,6 +41,40 @@ The Revolut key should have only the permissions required for order, refund,
 dispute and webhook operations. Do not place credentials in JSON, systemd CLI
 arguments, shell history, Git or browser code.
 
+## Existing ZECE LA GRILE integration discovered read-only
+
+The authorized `zecelainfo-vps` inspection confirmed that the main educational
+integration uses production `https://merchant.revolut.com`, API version
+`2025-12-04`, SmartBill CIF `53193948`, and has existing production webhooks
+for `zecelainfo.ro` and `cloudgaming.ro`. The separate meditations integration
+uses SmartBill CIF `53408044` and a different Revolut credential; it must not
+be used for Coresome. Evidence:
+`docs/evidence/phase5_3/revolut-upstream-discovery.json`.
+
+The Merchant API does not return the merchant legal company name, CIF or a
+complete supported-currency list, and it cannot create a Merchant API secret
+key. The owner must confirm the merchant/settlement account and USD support in
+Revolut Business before installing a dedicated key or approving reuse of the
+existing ZECE LA GRILE key. Existing observed orders were RON only; that does
+not prove USD is disabled. No educational credential or webhook was copied,
+modified or revoked.
+
+## Installing the Coresome API secret
+
+After the protected paths are configured and the owner has created a dedicated
+key or explicitly approved reuse, run as root on the commercial VPS:
+
+```bash
+sudo /opt/coresome-commercial/current/scripts/phase5/install_revolut_credentials.py
+```
+
+The installer requires typing `ZECE LA GRILE S.R.L.`, reads the key with echo
+disabled, verifies it with a read-only webhook-list request, and writes it
+atomically as mode `0600` owned by `coresome-commercial`. It never changes the
+payment flags or prints the key. The configured environment must be
+`production` with base URL `https://merchant.revolut.com`; mismatches are
+rejected by configuration validation.
+
 ## Registering or rotating the dedicated webhook
 
 Use the root-protected installation on the commercial VPS:
@@ -65,6 +99,12 @@ The script:
 - never deletes or modifies the educational-platform webhook;
 - writes the returned signing secret atomically as mode `0600`;
 - never changes payment or invoicing flags.
+
+Revolut represents refunds as `Order` objects with `type=refund`; the Merchant
+API has no separate refund-completed event name. Coresome subscribes to the
+order events, fetches the signed event's provider order, and follows
+`related_order_id` to the original purchase. A completed refund debits the
+proportional USD credit once; a failed refund leaves the balance unchanged.
 
 If rotation succeeds at Revolut but local installation fails, the overlap
 period keeps dual signatures valid while the operator reruns the script or
@@ -108,8 +148,12 @@ window and only after the machine checklist passes.
 No real charge may start until the owner explicitly approves the amount,
 currency, expected USD credits, BNR rate when applicable, taxes, invoice
 behavior and refund method. A proposed test is 5.00 USD of credits at the
-configured minimum, paid in RON for a Romanian billing profile or USD for a
-non-Romanian profile, subject to Revolut minimums.
+configured minimum. At the BNR publication of `4.9910` dated 2026-12-18, the
+Romanian RON total for five USD is `24.96 RON`; a valid quote generated at
+checkout time remains authoritative until expiry. A non-Romanian USD profile
+would pay `5.00 USD` only after Revolut confirms USD support for the merchant.
+Taxes remain subject to the approved fiscal policy; no real invoice is allowed
+while the fiscal gate is closed.
 
 The owner completes Hosted Checkout manually. Afterward verify:
 

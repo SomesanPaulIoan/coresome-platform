@@ -24,6 +24,7 @@ if str(ROOT) not in sys.path:
 
 from coresome.core import Orchestrator
 from coresome.database import Database
+from commercial.financial_ledger import FinancialLedger
 
 
 def database_url(base: str, name: str) -> str:
@@ -54,13 +55,55 @@ def main() -> int:
             "refusing to create a benchmark database on a remote PostgreSQL host"
         )
     name = "coresome_p5_bench_" + secrets.token_hex(5)
+    finance_name = name + "_finance"
     target_url = database_url(args.admin_url, name)
+    finance_url = database_url(args.admin_url, finance_name)
     admin = psycopg.connect(args.admin_url, autocommit=True)
     try:
         admin.execute(f'CREATE DATABASE "{name}" TEMPLATE template0 ENCODING \'UTF8\'')
-        database = Database(target_url, ROOT / "migrations")
+        admin.execute(
+            f'CREATE DATABASE "{finance_name}" TEMPLATE template0 ENCODING \'UTF8\''
+        )
+        database = Database(
+            target_url, ROOT / "migrations", postgres_pool_max=16
+        )
+        finance_database = Database(
+            finance_url,
+            ROOT / "commercial" / "migrations",
+            postgres_pool_max=16,
+        )
         try:
             database.migrate()
+            finance_database.migrate()
+            ledger = FinancialLedger(finance_database)
+            finance_connection = finance_database.connect()
+            try:
+                with finance_database.transaction(finance_connection):
+                    finance_connection.execute(
+                        """
+                        INSERT INTO users(
+                            id, email, display_name, password_hash, role, status,
+                            email_verified, theme_preference, created_at, updated_at
+                        ) VALUES (
+                            'bench-owner', 'bench-finance@example.invalid',
+                            'Benchmark Owner', 'synthetic', 'customer', 'APPROVED',
+                            1, 'dark', ?, ?
+                        )
+                        """,
+                        (1, 1),
+                    )
+                    ledger.append(
+                        finance_connection,
+                        user_id="bench-owner",
+                        entry_type="CREDIT_PURCHASE",
+                        amount_units=1_000_000_000_000,
+                        idempotency_key="benchmark-finance-seed",
+                        description="Synthetic benchmark opening credit",
+                        created_by="benchmark",
+                        now=1,
+                    )
+            finally:
+                finance_connection.close()
             config = {
                 "heartbeat_timeout_s": 60,
                 "command_timeout_s": 120,
@@ -125,6 +168,7 @@ def main() -> int:
                 )
             ssh_key = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAITestKeyForUnitTestsOnly test@coresome"
             results: list[tuple[bool, float, str]] = []
+            financial_results: list[tuple[bool, float, str]] = []
 
             def allocate(index: int) -> None:
                 started = time.monotonic()
@@ -151,11 +195,46 @@ def main() -> int:
                     )
                 results.append(result)
 
+            def financial_event(index: int) -> None:
+                started = time.monotonic()
+                connection = finance_database.connect()
+                try:
+                    with finance_database.transaction(connection):
+                        ledger.append(
+                            connection,
+                            user_id="bench-owner",
+                            entry_type="ADMIN_ADJUSTMENT",
+                            amount_units=1_000,
+                            idempotency_key=f"benchmark-finance-{index:04d}",
+                            description="Concurrent benchmark credit adjustment",
+                            created_by="benchmark",
+                        )
+                    result = (True, (time.monotonic() - started) * 1000, "")
+                except Exception as error:
+                    result = (
+                        False,
+                        (time.monotonic() - started) * 1000,
+                        type(error).__name__,
+                    )
+                finally:
+                    connection.close()
+                financial_results.append(result)
+
             started = time.monotonic()
             with concurrent.futures.ThreadPoolExecutor(max_workers=args.workers) as executor:
-                list(executor.map(allocate, range(args.requests)))
+                allocation_futures = [
+                    executor.submit(allocate, index)
+                    for index in range(args.requests)
+                ]
+                financial_futures = [
+                    executor.submit(financial_event, index)
+                    for index in range(args.requests)
+                ]
+                for future in allocation_futures + financial_futures:
+                    future.result()
             elapsed = time.monotonic() - started
             latencies = sorted(item[1] for item in results)
+            finance_latencies = sorted(item[1] for item in financial_results)
             connection = database.connect()
             try:
                 counts = connection.execute(
@@ -167,8 +246,36 @@ def main() -> int:
                 ).fetchone()["c"]
             finally:
                 connection.close()
+            finance_connection = finance_database.connect()
+            try:
+                finance_counts = finance_connection.execute(
+                    """
+                    SELECT
+                        (SELECT count(*) FROM real_credit_ledger) AS entries,
+                        (SELECT count(*) FROM real_credit_ledger
+                          WHERE entry_type = 'ADMIN_ADJUSTMENT') AS concurrent_entries,
+                        (SELECT COALESCE(SUM(amount_units), 0) FROM real_credit_ledger) AS balance_units,
+                        (SELECT count(*) FROM (
+                            SELECT balance_after_units,
+                                   SUM(amount_units) OVER (
+                                       PARTITION BY user_id
+                                       ORDER BY created_at, id
+                                       ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+                                   ) AS running_units
+                            FROM real_credit_ledger
+                        ) mismatch WHERE balance_after_units <> running_units) AS chain_mismatches
+                    """
+                ).fetchone()
+            finally:
+                finance_connection.close()
             p50 = latencies[max(0, math.ceil(len(latencies) * 0.50) - 1)]
             p95 = latencies[max(0, math.ceil(len(latencies) * 0.95) - 1)]
+            finance_p50 = finance_latencies[
+                max(0, math.ceil(len(finance_latencies) * 0.50) - 1)
+            ]
+            finance_p95 = finance_latencies[
+                max(0, math.ceil(len(finance_latencies) * 0.95) - 1)
+            ]
             report = {
                 "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
                 "backend": "postgresql",
@@ -192,6 +299,30 @@ def main() -> int:
                     "max": round(max(latencies), 3),
                 },
                 "elapsed_seconds": round(elapsed, 3),
+                "concurrent_financial_events": {
+                    "requests": args.requests,
+                    "successful": sum(1 for item in financial_results if item[0]),
+                    "unexpected_errors": sorted(
+                        {
+                            item[2]
+                            for item in financial_results
+                            if not item[0]
+                        }
+                    ),
+                    "ledger_entries": int(finance_counts["entries"]),
+                    "concurrent_entries": int(finance_counts["concurrent_entries"]),
+                    "balance_units": int(finance_counts["balance_units"]),
+                    "expected_balance_units": 1_000_000_000_000
+                    + args.requests * 1_000,
+                    "balance_chain_mismatches": int(
+                        finance_counts["chain_mismatches"]
+                    ),
+                    "latency_ms": {
+                        "p50": round(finance_p50, 3),
+                        "p95": round(finance_p95, 3),
+                        "max": round(max(finance_latencies), 3),
+                    },
+                },
             }
             rendered = json.dumps(report, indent=2, sort_keys=True) + "\n"
             if args.output:
@@ -205,17 +336,28 @@ def main() -> int:
                 or report["unique_claimed_gpus"] != 70
                 or report["duplicate_gpu_claims"] != 0
                 or report["unexpected_errors"]
+                or report["concurrent_financial_events"]["successful"]
+                != args.requests
+                or report["concurrent_financial_events"]["unexpected_errors"]
+                or report["concurrent_financial_events"]["concurrent_entries"]
+                != args.requests
+                or report["concurrent_financial_events"]["balance_units"]
+                != report["concurrent_financial_events"]["expected_balance_units"]
+                or report["concurrent_financial_events"]["balance_chain_mismatches"]
+                != 0
             ):
                 return 1
         finally:
             database.close()
+            finance_database.close()
     finally:
-        admin.execute(
-            "SELECT pg_terminate_backend(pid) FROM pg_stat_activity "
-            "WHERE datname = %s AND pid <> pg_backend_pid()",
-            (name,),
-        )
-        admin.execute(f'DROP DATABASE IF EXISTS "{name}"')
+        for database_name in (name, finance_name):
+            admin.execute(
+                "SELECT pg_terminate_backend(pid) FROM pg_stat_activity "
+                "WHERE datname = %s AND pid <> pg_backend_pid()",
+                (database_name,),
+            )
+            admin.execute(f'DROP DATABASE IF EXISTS "{database_name}"')
         admin.close()
     return 0
 

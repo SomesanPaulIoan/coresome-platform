@@ -99,10 +99,14 @@ class Phase5PostgresRuntimeTests(unittest.TestCase):
             database = self._db(service)
             applied = database.migrate()
             expected = ["postgres:001_baseline"]
+            if service == "control":
+                expected.append("postgres:002_phase5_2_commercial_observations")
             if service == "commercial":
                 expected.append("postgres:002_theme_preference_two_state")
                 expected.append("postgres:003_phase5_1_email_integration")
                 expected.append("postgres:004_billing_notification_cancelled_status")
+                expected.append("postgres:005_phase5_2_payment_hardening")
+                expected.append("postgres:006_phase5_2_financial_monitoring")
             self.assertEqual(applied, expected)
             self.assertEqual(database.migrate(), [])
 

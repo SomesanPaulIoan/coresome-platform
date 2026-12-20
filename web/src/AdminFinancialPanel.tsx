@@ -92,6 +92,26 @@ type FinancialOverview = {
   failed_payments: FinancialOrder[];
   refunds: Array<Record<string, unknown>>;
   disputes: Array<Record<string, unknown>>;
+  webhooks: Array<{
+    provider_event_type: string;
+    provider_order_id: string | null;
+    merchant_reference: string | null;
+    outcome: string;
+    failure_reason: string | null;
+    duplicate_count: number;
+    received_at: string;
+    processed_at: string | null;
+  }>;
+  payment_events: Array<{
+    order_id: string;
+    merchant_reference: string;
+    event_type: string;
+    actor: string;
+    provider_event_type: string | null;
+    outcome: string;
+    detail: Record<string, unknown>;
+    created_at: string;
+  }>;
   invoices: FinancialInvoice[];
   customer_balances: CustomerBalance[];
   adjustments: Array<Record<string, unknown>>;
@@ -310,6 +330,52 @@ export function AdminFinancialPanel() {
                       <td><Badge tone={tone(order.status)}>{order.status.replaceAll("_", " ")}</Badge></td>
                       <td>{formatDate(order.created_at)}</td>
                       <td>{["COMPLETED", "PARTIALLY_REFUNDED"].includes(order.status) && <Button variant="secondary" size="sm" onClick={() => { setRefundOrder(order); setRefundAmount(order.checkout_total); }}>Refund</Button>}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </Card>
+
+        <Card className="table-card admin-financial-card">
+          <div className="card-heading"><div><h2>Revolut webhook delivery</h2><p>Verified signed deliveries, retry state and exact duplicate suppression. Secret material and raw callback bodies are never exposed.</p></div></div>
+          {data.webhooks.length === 0 ? <EmptyState icon={<RefreshCw size={26} />} title="No webhook deliveries" description="Real signed Revolut events will appear here after production activation." /> : (
+            <div className="responsive-table">
+              <table>
+                <thead><tr><th>Received</th><th>Event</th><th>Order / reference</th><th>Outcome</th><th>Duplicates</th><th>Processing note</th></tr></thead>
+                <tbody>
+                  {data.webhooks.slice(0, 100).map((webhook, index) => (
+                    <tr key={`${webhook.provider_event_type}:${webhook.received_at}:${index}`}>
+                      <td>{formatDate(webhook.received_at)}</td>
+                      <td><Badge tone="blue">{webhook.provider_event_type.replaceAll("_", " ")}</Badge></td>
+                      <td><code>{webhook.provider_order_id ?? "—"}</code><small>{webhook.merchant_reference ?? "Unmatched reference"}</small></td>
+                      <td><Badge tone={webhook.outcome === "PROCESSED" ? "green" : webhook.outcome === "RETRY_PENDING" ? "red" : "amber"}>{webhook.outcome.replaceAll("_", " ")}</Badge></td>
+                      <td>{webhook.duplicate_count}</td>
+                      <td>{webhook.failure_reason ?? (webhook.processed_at ? "Authoritative state reconciled" : "Awaiting processing")}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </Card>
+
+        <Card className="table-card admin-financial-card">
+          <div className="card-heading"><div><h2>Payment lifecycle audit</h2><p>Server-side order transitions, webhook reconciliation, refunds and disputes without customer payment credentials.</p></div></div>
+          {data.payment_events.length === 0 ? <EmptyState icon={<ReceiptText size={26} />} title="No payment lifecycle events" description="Order creation and verified provider transitions appear here." /> : (
+            <div className="responsive-table">
+              <table>
+                <thead><tr><th>Time</th><th>Reference</th><th>Event</th><th>Actor</th><th>Outcome</th><th>Detail</th></tr></thead>
+                <tbody>
+                  {data.payment_events.slice(0, 100).map((event, index) => (
+                    <tr key={`${event.order_id}:${event.event_type}:${event.created_at}:${index}`}>
+                      <td>{formatDate(event.created_at)}</td>
+                      <td><code>{event.merchant_reference}</code></td>
+                      <td><Badge tone="blue">{event.event_type.replaceAll(".", " ")}</Badge></td>
+                      <td>{event.actor}</td>
+                      <td><Badge tone={event.outcome === "success" ? "green" : "amber"}>{event.outcome}</Badge></td>
+                      <td><code>{JSON.stringify(event.detail).slice(0, 180)}</code></td>
                     </tr>
                   ))}
                 </tbody>

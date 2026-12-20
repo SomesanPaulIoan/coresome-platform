@@ -154,6 +154,7 @@ class BillingPlatform:
                     secret_key=secret_key,
                     webhook_secret=webhook_secret,
                     api_version=str(self.payments_config["api_version"]),
+                    environment=str(self.payments_config.get("environment") or "production"),
                 )
             )
         return self._revolut
@@ -170,6 +171,7 @@ class BillingPlatform:
             "payments_enabled": bool(self.payments_config.get("enabled")),
             "checkout_enabled": bool(self.payments_config.get("checkout_enabled")),
             "provider": "revolut",
+            "environment": str(self.payments_config.get("environment") or "production"),
             "api_version": self.payments_config["api_version"],
             "return_url": self.payments_config.get("return_url"),
             "cancel_url": self.payments_config.get("cancel_url"),
@@ -1258,7 +1260,24 @@ class BillingPlatform:
         client = self._revolut_client()
         provider_order = client.get_order(str(order["provider_order_id"]))
         self._verify_provider_identity(order, provider_order)
-        refunded_minor = int(provider_order.get("refunded_amount") or 0)
+        connection = self.database.connect()
+        try:
+            completed_local_minor = int(
+                connection.execute(
+                    """
+                    SELECT COALESCE(SUM(amount_minor), 0) FROM payment_refunds
+                    WHERE payment_order_id = ? AND status = 'COMPLETED'
+                    """,
+                    (order["id"],),
+                ).fetchone()[0]
+            )
+        finally:
+            connection.close()
+        provider_refunded_minor = int(provider_order.get("refunded_amount") or 0)
+        # The original order's aggregate can lag its refund order webhook. A
+        # locally COMPLETED refund is itself backed by an authoritative
+        # provider refund-order lookup, so use the larger verified total.
+        refunded_minor = max(provider_refunded_minor, completed_local_minor)
         if refunded_minor <= 0:
             connection = self.database.connect()
             try:
@@ -1393,7 +1412,13 @@ class BillingPlatform:
                 finally:
                     connection.close()
                 if local is None:
-                    outcome = "IGNORED"
+                    handled_refund = bool(
+                        order_id
+                        and self._reconcile_refund_order_webhook(
+                            order_id, actor="revolut_webhook"
+                        )
+                    )
+                    outcome = "PROCESSED" if handled_refund else "IGNORED"
                 else:
                     self.reconcile_order(str(local["id"]), actor="revolut_webhook")
                     outcome = "PROCESSED"
@@ -1410,6 +1435,130 @@ class BillingPlatform:
             self._finish_webhook(fingerprint, "RETRY_PENDING", str(error)[:300])
             raise
         self._finish_webhook(fingerprint, outcome, None)
+
+    def _reconcile_refund_order_webhook(
+        self, provider_refund_id: str, *, actor: str
+    ) -> bool:
+        """Process a signed webhook for a Revolut order whose type is refund."""
+        client = self._revolut_client()
+        provider_refund = client.get_order(provider_refund_id)
+        if str(provider_refund.get("type") or "").lower() != "refund":
+            return False
+        related_order_id = str(provider_refund.get("related_order_id") or "").strip()
+        if not related_order_id:
+            raise BillingError(
+                409,
+                "REFUND_ORDER_MISMATCH",
+                "Revolut refund order does not identify the original payment",
+            )
+        connection = self.database.connect()
+        try:
+            original = connection.execute(
+                "SELECT * FROM payment_orders WHERE provider_order_id = ?",
+                (related_order_id,),
+            ).fetchone()
+        finally:
+            connection.close()
+        if original is None:
+            return False
+        amount_minor = int(provider_refund.get("amount") or 0)
+        currency = str(provider_refund.get("currency") or "").upper()
+        if amount_minor <= 0 or currency != str(original["checkout_currency"]):
+            raise BillingError(
+                409,
+                "REFUND_AMOUNT_MISMATCH",
+                "Revolut refund amount or currency does not match the original payment",
+            )
+        self._verify_provider_refund(
+            original,
+            provider_refund,
+            provider_refund_id=provider_refund_id,
+            amount_minor=amount_minor,
+            currency=currency,
+        )
+        state = str(
+            provider_refund.get("state") or provider_refund.get("status") or "pending"
+        ).lower()
+        status = (
+            "COMPLETED"
+            if state in {"completed", "succeeded", "success"}
+            else "FAILED"
+            if state in {"failed", "cancelled", "canceled"}
+            else "PENDING"
+        )
+        now = self._now()
+        connection = self.database.connect()
+        try:
+            with self.database.transaction(connection):
+                existing = connection.execute(
+                    "SELECT * FROM payment_refunds WHERE provider_refund_id = ?",
+                    (provider_refund_id,),
+                ).fetchone()
+                if existing is None:
+                    # A refund API response and its webhook can race. If the
+                    # local request row exists without a provider ID, attach it
+                    # instead of creating a duplicate.
+                    existing = connection.execute(
+                        """
+                        SELECT * FROM payment_refunds
+                        WHERE payment_order_id = ? AND provider_refund_id IS NULL
+                          AND amount_minor = ? AND currency = ?
+                          AND status IN ('REQUESTED', 'PENDING')
+                        ORDER BY created_at ASC LIMIT 1
+                        """,
+                        (original["id"], amount_minor, currency),
+                    ).fetchone()
+                if existing is not None:
+                    refund_record_id = str(existing["id"])
+                    connection.execute(
+                        """
+                        UPDATE payment_refunds
+                        SET provider_refund_id = ?, status = ?, updated_at = ?
+                        WHERE id = ?
+                        """,
+                        (provider_refund_id, status, now, refund_record_id),
+                    )
+                else:
+                    refund_record_id = f"ref-webhook-{uuid.uuid4()}"
+                    connection.execute(
+                        """
+                        INSERT INTO payment_refunds(
+                            id, payment_order_id, provider_refund_id, amount_minor,
+                            currency, status, idempotency_key, reason, created_at,
+                            updated_at
+                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        """,
+                        (
+                            refund_record_id,
+                            original["id"],
+                            provider_refund_id,
+                            amount_minor,
+                            currency,
+                            status,
+                            f"revolut-webhook-refund:{provider_refund_id}",
+                            "Revolut refund observed through signed webhook",
+                            now,
+                            now,
+                        ),
+                    )
+                self._order_event(
+                    connection,
+                    str(original["id"]),
+                    "refund.webhook_reconciled",
+                    actor,
+                    provider_order_id=provider_refund_id,
+                    detail={
+                        "refund_id": refund_record_id,
+                        "status": status,
+                        "provider_state": state.upper(),
+                    },
+                    now=now,
+                )
+        finally:
+            connection.close()
+        if status == "COMPLETED":
+            self._reconcile_provider_refunds(original, actor=actor)
+        return True
 
     def _finish_webhook(self, fingerprint: str, outcome: str, reason: str | None) -> None:
         now = self._now()
@@ -2251,7 +2400,15 @@ class BillingPlatform:
                 "SELECT * FROM payment_webhook_events WHERE outcome IN ('RECEIVED', 'RETRY_PENDING') ORDER BY received_at DESC LIMIT 100"
             ).fetchall()
             recent_webhooks = connection.execute(
-                "SELECT * FROM payment_webhook_events ORDER BY received_at DESC LIMIT 20"
+                "SELECT * FROM payment_webhook_events ORDER BY received_at DESC LIMIT 300"
+            ).fetchall()
+            payment_event_rows = connection.execute(
+                """
+                SELECT e.*, o.merchant_reference
+                FROM payment_order_events e
+                JOIN payment_orders o ON o.id = e.order_id
+                ORDER BY e.created_at DESC, e.id DESC LIMIT 500
+                """
             ).fetchall()
         finally:
             connection.close()
@@ -2356,6 +2513,8 @@ class BillingPlatform:
                 for row in outstanding_row
             ],
             "adjustments": [self.ledger.public_entry(self.ledger._row(row), iso=utc_iso) | {"customer_email": row["customer_email"]} for row in adjustments],
+            "webhooks": [self._webhook_admin_public(row) for row in recent_webhooks],
+            "payment_events": [self._payment_event_public(row) for row in payment_event_rows],
             "revenue_by_rig": {
                 host: {
                     "gpu_rental_revenue_usd": float(units_to_decimal(values["gpu_units"])),
@@ -2572,6 +2731,53 @@ class BillingPlatform:
             "customer_name": row["customer_name"] if "customer_name" in row.keys() else None,
             "tax_policy_id": row["tax_policy_id"],
             "reverse_charge": bool(row["reverse_charge"]),
+        }
+
+    @staticmethod
+    def _webhook_admin_public(row: Any) -> dict[str, Any]:
+        return {
+            "provider_event_type": row["provider_event_type"],
+            "provider_order_id": row["provider_order_id"],
+            "merchant_reference": row["merchant_reference"],
+            "outcome": row["outcome"],
+            "failure_reason": row["failure_reason"],
+            "duplicate_count": int(row["duplicate_count"] or 0),
+            "last_duplicate_at": (
+                utc_iso(float(row["last_duplicate_at"]))
+                if row["last_duplicate_at"] is not None
+                else None
+            ),
+            "received_at": utc_iso(float(row["received_at"])),
+            "processed_at": (
+                utc_iso(float(row["processed_at"]))
+                if row["processed_at"] is not None
+                else None
+            ),
+        }
+
+    @staticmethod
+    def _payment_event_public(row: Any) -> dict[str, Any]:
+        try:
+            detail = json.loads(row["detail_json"] or "{}")
+        except (TypeError, ValueError):
+            detail = {}
+        if not isinstance(detail, dict):
+            detail = {}
+        safe_detail = {
+            str(key): value
+            for key, value in detail.items()
+            if not re.search(r"(?i)(secret|token|password|private.?key)", str(key))
+        }
+        return {
+            "order_id": row["order_id"],
+            "merchant_reference": row["merchant_reference"],
+            "event_type": row["event_type"],
+            "actor": row["actor"],
+            "provider_event_type": row["provider_event_type"],
+            "provider_order_id": row["provider_order_id"],
+            "outcome": row["outcome"],
+            "detail": safe_detail,
+            "created_at": utc_iso(float(row["created_at"])),
         }
 
     @staticmethod

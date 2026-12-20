@@ -1,0 +1,341 @@
+{
+  "after_reset": {
+    "gpu_state": {
+      "gpus": [
+        {
+          "driver_version": "580.178.04",
+          "index": "0",
+          "name": "NVIDIA GeForce RTX 4080",
+          "pcie_gen": "3",
+          "pcie_width": "16",
+          "power_draw_w": "318.53",
+          "power_limit_w": "320.00",
+          "pstate": "P2",
+          "temperature_c": "78",
+          "uuid": "GPU-c4883078-f9cb-def5-46a3-559bfc229111",
+          "vram_total_mib": "16376",
+          "vram_used_mib": "542"
+        },
+        {
+          "driver_version": "580.178.04",
+          "index": "1",
+          "name": "NVIDIA GeForce RTX 4080 SUPER",
+          "pcie_gen": "3",
+          "pcie_width": "16",
+          "power_draw_w": "49.94",
+          "power_limit_w": "320.00",
+          "pstate": "P3",
+          "temperature_c": "46",
+          "uuid": "GPU-e2a3a153-00dc-ac83-badb-ce72f77e37bd",
+          "vram_total_mib": "16376",
+          "vram_used_mib": "1"
+        },
+        {
+          "driver_version": "580.178.04",
+          "index": "2",
+          "name": "NVIDIA GeForce RTX 4080 SUPER",
+          "pcie_gen": "3",
+          "pcie_width": "8",
+          "power_draw_w": "319.40",
+          "power_limit_w": "320.00",
+          "pstate": "P2",
+          "temperature_c": "70",
+          "uuid": "GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae",
+          "vram_total_mib": "16376",
+          "vram_used_mib": "533"
+        },
+        {
+          "driver_version": "580.178.04",
+          "index": "3",
+          "name": "NVIDIA GeForce RTX 4080 SUPER",
+          "pcie_gen": "3",
+          "pcie_width": "8",
+          "power_draw_w": "318.27",
+          "power_limit_w": "320.00",
+          "pstate": "P2",
+          "temperature_c": "75",
+          "uuid": "GPU-efdf3787-4161-781d-77eb-2a325347a6bd",
+          "vram_total_mib": "16376",
+          "vram_used_mib": "533"
+        }
+      ],
+      "returncode": 0,
+      "stderr": ""
+    },
+    "target_compute_processes": []
+  },
+  "before": {
+    "gpu_state": {
+      "gpus": [
+        {
+          "driver_version": "580.178.04",
+          "index": "0",
+          "name": "NVIDIA GeForce RTX 4080",
+          "pcie_gen": "3",
+          "pcie_width": "16",
+          "power_draw_w": "318.50",
+          "power_limit_w": "320.00",
+          "pstate": "P2",
+          "temperature_c": "78",
+          "uuid": "GPU-c4883078-f9cb-def5-46a3-559bfc229111",
+          "vram_total_mib": "16376",
+          "vram_used_mib": "542"
+        },
+        {
+          "driver_version": "580.178.04",
+          "index": "1",
+          "name": "NVIDIA GeForce RTX 4080 SUPER",
+          "pcie_gen": "3",
+          "pcie_width": "16",
+          "power_draw_w": "319.38",
+          "power_limit_w": "320.00",
+          "pstate": "P2",
+          "temperature_c": "74",
+          "uuid": "GPU-e2a3a153-00dc-ac83-badb-ce72f77e37bd",
+          "vram_total_mib": "16376",
+          "vram_used_mib": "533"
+        },
+        {
+          "driver_version": "580.178.04",
+          "index": "2",
+          "name": "NVIDIA GeForce RTX 4080 SUPER",
+          "pcie_gen": "3",
+          "pcie_width": "8",
+          "power_draw_w": "318.26",
+          "power_limit_w": "320.00",
+          "pstate": "P2",
+          "temperature_c": "70",
+          "uuid": "GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae",
+          "vram_total_mib": "16376",
+          "vram_used_mib": "533"
+        },
+        {
+          "driver_version": "580.178.04",
+          "index": "3",
+          "name": "NVIDIA GeForce RTX 4080 SUPER",
+          "pcie_gen": "3",
+          "pcie_width": "8",
+          "power_draw_w": "319.44",
+          "power_limit_w": "320.00",
+          "pstate": "P2",
+          "temperature_c": "75",
+          "uuid": "GPU-efdf3787-4161-781d-77eb-2a325347a6bd",
+          "vram_total_mib": "16376",
+          "vram_used_mib": "533"
+        }
+      ],
+      "returncode": 0,
+      "stderr": ""
+    },
+    "kernel_xid_count": 0,
+    "pearl_containers": {
+      "coresome-pearl-3dd0c76b": "21eea73a1a02",
+      "coresome-pearl-c4883078": "d12d30730d96",
+      "coresome-pearl-e2a3a153": "d881091e1eb1",
+      "coresome-pearl-efdf3787": "23654f4fe53e"
+    },
+    "target_compute_processes": [
+      {
+        "gpu_uuid": "GPU-e2a3a153-00dc-ac83-badb-ce72f77e37bd",
+        "pid": "231647",
+        "process_name": "/app/miner-cuda13",
+        "used_memory_mib": "522"
+      }
+    ],
+    "target_miner_unit": {
+      "command": "systemctl",
+      "returncode": 0,
+      "stderr": "",
+      "stdout": "active"
+    }
+  },
+  "checks": {
+    "all_gpus_visible_after_reset": true,
+    "default_flr_succeeded": false,
+    "no_new_kernel_xid": true,
+    "other_miner_ids_preserved": true,
+    "post_reset_cuda_ok": false,
+    "post_reset_marker_sequence_hits": -1,
+    "power_limits_preserved": true,
+    "processes_terminated": true,
+    "target_miner_restored": true,
+    "target_stopped_cleanly": true
+  },
+  "contexts_after_writer": [],
+  "driver_unload_performed": false,
+  "error": "RuntimeError: NVIDIA default FLR returned non-zero",
+  "generated_at": "2026-12-20T20:17:17Z",
+  "gpu_uuid": "GPU-e2a3a153-00dc-ac83-badb-ce72f77e37bd",
+  "hardware_sanitization_proven": false,
+  "host_reboot_performed": false,
+  "image_id": "sha256:644e03ca22761a95bfa6ec818e11fbd59c14a60b433c54775629605c11cffed3",
+  "limitations": [
+    "NVIDIA default FLR resets hardware state but is not an NVIDIA-supported full physical VRAM sanitization certificate.",
+    "The synthetic scan covers accessible CUDA allocations only; reserved and inaccessible memory is not inspected.",
+    "Absence of the marker reduces observed residual-state risk but does not prove every physical VRAM cell was cleared.",
+    "Scheduler classification remains qualified_unsanitized regardless of mechanical success."
+  ],
+  "marker_bytes": 8589934592,
+  "miner_restart": {
+    "command": "/usr/local/sbin/coresome-gpu-miner",
+    "returncode": 0,
+    "stderr": "Created symlink /etc/systemd/system/multi-user.target.wants/coresome-miner@GPU-e2a3a153-00dc-ac83-badb-ce72f77e37bd.service \u2192 /etc/systemd/system/coresome-miner@.service.",
+    "stdout": ""
+  },
+  "miner_stop": {
+    "command": "/usr/local/sbin/coresome-gpu-miner",
+    "returncode": 0,
+    "stderr": "Removed \"/etc/systemd/system/multi-user.target.wants/coresome-miner@GPU-e2a3a153-00dc-ac83-badb-ce72f77e37bd.service\".",
+    "stdout": ""
+  },
+  "model": "NVIDIA GeForce RTX 4080 SUPER",
+  "passed_mechanical_checks": false,
+  "pcie_bus_reset_performed": false,
+  "pre_reset_scan": {
+    "result": {
+      "allocated_bytes_per_round": [
+        8589934592
+      ],
+      "device_count": 1,
+      "marker1_hits": 0,
+      "marker2_hits": 0,
+      "ok": true,
+      "post_cleanup_cuda_ok": true,
+      "sequence_hits": 0,
+      "visible_gpus": [
+        "GPU 0: NVIDIA GeForce RTX 4080 SUPER (UUID: GPU-e2a3a153-00dc-ac83-badb-ce72f77e37bd)"
+      ]
+    },
+    "returncode": 0,
+    "stderr_tail": ""
+  },
+  "procedure": "NVIDIA default Function Level Reset via nvidia-smi --gpu-reset -i <exact UUID>",
+  "procedure_scope": "ONE_GPU_FLR_WITH_SYNTHETIC_ACCESSIBLE_MEMORY_TEST",
+  "qualification_classification": "qualified_unsanitized",
+  "reset": {
+    "command": "nvidia-smi",
+    "returncode": 3,
+    "stderr": "",
+    "stdout": "GPU Reset couldn't run because GPU 00000000:65:00.0 is the primary GPU."
+  },
+  "restored": {
+    "gpu_state": {
+      "gpus": [
+        {
+          "driver_version": "580.178.04",
+          "index": "0",
+          "name": "NVIDIA GeForce RTX 4080",
+          "pcie_gen": "3",
+          "pcie_width": "16",
+          "power_draw_w": "318.14",
+          "power_limit_w": "320.00",
+          "pstate": "P2",
+          "temperature_c": "78",
+          "uuid": "GPU-c4883078-f9cb-def5-46a3-559bfc229111",
+          "vram_total_mib": "16376",
+          "vram_used_mib": "542"
+        },
+        {
+          "driver_version": "580.178.04",
+          "index": "1",
+          "name": "NVIDIA GeForce RTX 4080 SUPER",
+          "pcie_gen": "3",
+          "pcie_width": "16",
+          "power_draw_w": "40.56",
+          "power_limit_w": "320.00",
+          "pstate": "P2",
+          "temperature_c": "46",
+          "uuid": "GPU-e2a3a153-00dc-ac83-badb-ce72f77e37bd",
+          "vram_total_mib": "16376",
+          "vram_used_mib": "259"
+        },
+        {
+          "driver_version": "580.178.04",
+          "index": "2",
+          "name": "NVIDIA GeForce RTX 4080 SUPER",
+          "pcie_gen": "3",
+          "pcie_width": "8",
+          "power_draw_w": "320.10",
+          "power_limit_w": "320.00",
+          "pstate": "P2",
+          "temperature_c": "70",
+          "uuid": "GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae",
+          "vram_total_mib": "16376",
+          "vram_used_mib": "533"
+        },
+        {
+          "driver_version": "580.178.04",
+          "index": "3",
+          "name": "NVIDIA GeForce RTX 4080 SUPER",
+          "pcie_gen": "3",
+          "pcie_width": "8",
+          "power_draw_w": "318.10",
+          "power_limit_w": "320.00",
+          "pstate": "P2",
+          "temperature_c": "75",
+          "uuid": "GPU-efdf3787-4161-781d-77eb-2a325347a6bd",
+          "vram_total_mib": "16376",
+          "vram_used_mib": "533"
+        }
+      ],
+      "returncode": 0,
+      "stderr": ""
+    },
+    "kernel_xid_count": 0,
+    "pearl_containers": {
+      "coresome-pearl-3dd0c76b": "21eea73a1a02",
+      "coresome-pearl-c4883078": "d12d30730d96",
+      "coresome-pearl-e2a3a153": "3ae1903e86d2",
+      "coresome-pearl-efdf3787": "23654f4fe53e"
+    },
+    "target_compute_processes": [
+      {
+        "gpu_uuid": "GPU-e2a3a153-00dc-ac83-badb-ce72f77e37bd",
+        "pid": "361038",
+        "process_name": "/app/miner-cuda13",
+        "used_memory_mib": "248"
+      }
+    ],
+    "target_miner_unit": {
+      "command": "systemctl",
+      "returncode": 0,
+      "stderr": "",
+      "stdout": "active"
+    }
+  },
+  "stopped_state": {
+    "pearl_containers": {
+      "coresome-pearl-3dd0c76b": "21eea73a1a02",
+      "coresome-pearl-c4883078": "d12d30730d96",
+      "coresome-pearl-efdf3787": "23654f4fe53e"
+    },
+    "target_compute_processes": [],
+    "target_device_client_probe": {
+      "command": "fuser",
+      "returncode": 1,
+      "stderr": "",
+      "stdout": ""
+    },
+    "target_device_node": "/dev/nvidia1",
+    "target_miner_unit": {
+      "command": "systemctl",
+      "returncode": 3,
+      "stderr": "",
+      "stdout": "inactive"
+    }
+  },
+  "synthetic_marker_raw_recorded": false,
+  "synthetic_marker_sha256": "effceb52b915efe081769c254c05c7ed8be0ca694ef5480eb14d7aa4ce1d4d08",
+  "writer": {
+    "result": {
+      "allocated_bytes": 8589934592,
+      "device_count": 1,
+      "ok": true,
+      "visible_gpus": [
+        "GPU 0: NVIDIA GeForce RTX 4080 SUPER (UUID: GPU-e2a3a153-00dc-ac83-badb-ce72f77e37bd)"
+      ]
+    },
+    "returncode": 0,
+    "stderr_tail": ""
+  }
+}

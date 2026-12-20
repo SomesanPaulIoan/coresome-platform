@@ -9,9 +9,11 @@ legal-entity verification and approve activation.
 from __future__ import annotations
 
 import argparse
+import grp
 import json
 import os
 from pathlib import Path
+import pwd
 import sys
 import tempfile
 
@@ -28,7 +30,13 @@ from commercial.revolut import (  # noqa: E402
 )
 
 
-def _atomic_secret_write(path: Path, value: str) -> None:
+def _atomic_secret_write(
+    path: Path,
+    value: str,
+    *,
+    owner: str = "",
+    group: str = "",
+) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     descriptor, temporary = tempfile.mkstemp(prefix=".revolut-webhook.", dir=path.parent)
     try:
@@ -37,6 +45,11 @@ def _atomic_secret_write(path: Path, value: str) -> None:
             stream.write(value.strip() + "\n")
             stream.flush()
             os.fsync(stream.fileno())
+        if os.geteuid() == 0:
+            if owner:
+                os.chown(temporary, pwd.getpwnam(owner).pw_uid, -1)
+            if group:
+                os.chown(temporary, -1, grp.getgrnam(group).gr_gid)
         os.replace(temporary, path)
         os.chmod(path, 0o600)
     except BaseException:
@@ -84,6 +97,16 @@ def main() -> int:
         action="store_true",
         help="Atomically replace the configured 0600 webhook secret file",
     )
+    parser.add_argument(
+        "--owner",
+        default="coresome-commercial",
+        help="Service owner for the installed webhook signing secret",
+    )
+    parser.add_argument(
+        "--group",
+        default="coresome-commercial",
+        help="Service group for the installed webhook signing secret",
+    )
     args = parser.parse_args()
 
     config = json.loads(Path(args.config).read_text(encoding="utf-8"))
@@ -102,6 +125,7 @@ def main() -> int:
             base_url=str(payments.get("api_base_url") or "https://merchant.revolut.com"),
             secret_key=api_secret,
             api_version=str(payments.get("api_version") or "2025-12-04"),
+            environment=str(payments.get("environment") or "production"),
         )
     )
     webhooks = client.list_webhooks()
@@ -145,14 +169,21 @@ def main() -> int:
                 raise SystemExit(
                     "Provider rotation completed but local secret was retained; rerun with --replace-secret-file immediately and verify webhooks"
                 )
-            _atomic_secret_write(secret_path, signing_secret)
+            _atomic_secret_write(
+                secret_path, signing_secret, owner=args.owner, group=args.group
+            )
             action = "rotated"
         elif action == "existing":
             signing_secret = str(webhook.get("signing_secret") or "").strip()
             if not secret_path.exists() or args.replace_secret_file:
                 if not signing_secret:
                     raise SystemExit("Revolut did not return a signing secret for installation")
-                _atomic_secret_write(secret_path, signing_secret)
+                _atomic_secret_write(
+                    secret_path,
+                    signing_secret,
+                    owner=args.owner,
+                    group=args.group,
+                )
                 action = "secret-installed"
     else:
         if args.check_only or args.rotate_secret:
@@ -161,7 +192,9 @@ def main() -> int:
         signing_secret = str(webhook.get("signing_secret") or "").strip()
         if not signing_secret:
             raise SystemExit("Revolut did not return a signing secret for the new webhook")
-        _atomic_secret_write(secret_path, signing_secret)
+        _atomic_secret_write(
+            secret_path, signing_secret, owner=args.owner, group=args.group
+        )
         action = "created"
     print(
         json.dumps(

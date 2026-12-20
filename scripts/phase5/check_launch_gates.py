@@ -23,6 +23,7 @@ REQUIRED_GATES = {
     "revolut_legal_entity_verified",
     "dedicated_payment_credentials",
     "webhook_signature_verification",
+    "production_webhook_registered",
     "controlled_real_payment_completed",
     "fiscal_policy_approved",
     "smartbill_core_invoicing_verified",
@@ -84,6 +85,11 @@ def evaluate(
         "webhook_signature_verification",
         payments_enabled or checkout_enabled,
         "hosted checkout requires qualified webhook verification",
+    )
+    require(
+        "production_webhook_registered",
+        payments_enabled or checkout_enabled,
+        "payment activation requires the dedicated production webhook and signing secret",
     )
     require(
         "controlled_real_payment_completed",

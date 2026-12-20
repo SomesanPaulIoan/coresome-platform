@@ -60,6 +60,7 @@ DEFAULTS: dict[str, Any] = {
         "enabled": False,
         "checkout_enabled": False,
         "provider": "revolut",
+        "environment": "production",
         "api_base_url": "https://merchant.revolut.com",
         "api_version": "2025-12-04",
         "secret_key_file": "",
@@ -199,11 +200,24 @@ def _validate_financial_settings(merged: dict[str, Any]) -> None:
             raise RuntimeError("suggested credit amounts must be within the purchase limits")
     if payments.get("provider") != "revolut":
         raise RuntimeError("payments.provider must be revolut")
+    environment = str(payments.get("environment") or "production").strip().lower()
+    if environment not in {"production", "sandbox"}:
+        raise RuntimeError("payments.environment must be production or sandbox")
+    payments["environment"] = environment
     if payments.get("api_version") != "2025-12-04":
         raise RuntimeError("payments.api_version must be pinned to 2025-12-04")
     api_url = urlsplit(str(payments.get("api_base_url") or ""))
     if api_url.scheme != "https" or not api_url.hostname or api_url.path not in {"", "/"}:
         raise RuntimeError("payments.api_base_url must be an HTTPS origin")
+    expected_revolut_host = (
+        "sandbox-merchant.revolut.com"
+        if environment == "sandbox"
+        else "merchant.revolut.com"
+    )
+    if str(api_url.hostname).lower() != expected_revolut_host:
+        raise RuntimeError(
+            "payments.api_base_url host does not match payments.environment"
+        )
     for key in ("return_url", "cancel_url", "webhook_url"):
         payments[key] = _https_url(
             payments.get(key) or DEFAULTS["payments"][key],

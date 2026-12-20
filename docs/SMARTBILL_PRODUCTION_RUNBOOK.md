@@ -15,6 +15,18 @@
 The PII and bank details shown on a Coresome invoice must match the verified
 operating company and approved legal documents.
 
+Production preflight on 2026-12-20 verified the protected Coresome credential
+against SmartBill V1:
+
+- `GET /series?cif=53193948&type=f` returned HTTP 200 with
+  `CORE`, `GAM`, `ZLB`, `ZLG` and no `errorText`;
+- `GET /invoice/paymentstatus?cif=53193948&seriesname=CORE&number=__PREFLIGHT__`
+  returned the expected invoice-not-found result, proving authentication and
+  company access without creating a document.
+
+Evidence: `docs/evidence/phase5_3/smartbill-credential-preflight.json`. No live
+invoice or provider mutation occurred; both activation flags remain false.
+
 ## Hard fiscal gate
 
 The production configuration must keep both values false until the accountant

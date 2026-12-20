@@ -27,6 +27,9 @@ WEBHOOK_ORDER_EVENTS = (
     "ORDER_PAYMENT_DECLINED",
     "ORDER_PAYMENT_FAILED",
 )
+# Revolut represents refunds as Order objects with type=refund. Their
+# ORDER_COMPLETED, ORDER_FAILED and ORDER_CANCELLED role is reconciled by
+# fetching the provider order and following related_order_id.
 WEBHOOK_DISPUTE_EVENTS = (
     "DISPUTE_ACTION_REQUIRED",
     "DISPUTE_UNDER_REVIEW",
@@ -92,6 +95,7 @@ class RevolutConfig:
     secret_key: str = ""
     webhook_secret: str = ""
     api_version: str = SUPPORTED_API_VERSION
+    environment: str = "production"
     timeout_s: float = 15.0
 
     def validate(self, *, require_webhook: bool = False) -> None:
@@ -108,6 +112,13 @@ class RevolutConfig:
             raise RevolutError("Revolut base URL must be an HTTPS origin")
         if self.api_version != SUPPORTED_API_VERSION:
             raise RevolutError(f"unsupported Revolut API version; expected {SUPPORTED_API_VERSION}")
+        expected_host = (
+            "sandbox-merchant.revolut.com"
+            if self.environment == "sandbox"
+            else "merchant.revolut.com"
+        )
+        if self.environment not in {"production", "sandbox"} or parsed.hostname != expected_host:
+            raise RevolutError("Revolut environment does not match the configured API origin")
         if not self.secret_key:
             raise RevolutError("Revolut secret key is not configured")
         if require_webhook and not self.webhook_secret:

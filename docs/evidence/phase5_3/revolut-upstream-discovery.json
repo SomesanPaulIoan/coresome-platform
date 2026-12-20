@@ -1,0 +1,46 @@
+{
+  "generated_at": "2026-12-20T20:20:00Z",
+  "scope": "READ_ONLY_INSPECTION_OF_AUTHORIZED_ZECELAINFO_VPS",
+  "source_mutations_performed": false,
+  "secret_values_recorded": false,
+  "api_version": "2025-12-04",
+  "api_base_url": "https://merchant.revolut.com",
+  "main_business_environment": {
+    "smartbill_company_tax_id": "53193948",
+    "smartbill_series": "ZLG",
+    "redacted_webhooks": [
+      {
+        "host": "zecelainfo.ro",
+        "path": "/api/payments/revolut/webhook/main",
+        "events": ["ORDER_COMPLETED"]
+      },
+      {
+        "host": "cloudgaming.ro",
+        "path": "/api/webhooks/revolut",
+        "events": ["ORDER_COMPLETED", "ORDER_CANCELLED", "ORDER_AUTHORISED"]
+      }
+    ],
+    "recent_order_sample_count": 100,
+    "observed_currencies": {"RON": 100},
+    "observed_states": {"completed": 77, "failed": 22, "pending": 1},
+    "usd_support_confirmed": false
+  },
+  "separate_meditations_environment": {
+    "smartbill_company_tax_id": "53408044",
+    "smartbill_series": "ZLI",
+    "redacted_webhook": {
+      "host": "zecelainfo.ro",
+      "path": "/api/payments/revolut/webhook/meditations",
+      "events": ["ORDER_COMPLETED"]
+    },
+    "usable_for_coresome": false
+  },
+  "findings": [
+    "The main zecelainfo Revolut credential is production-only and can list the two existing production webhooks without reading signing secrets.",
+    "The main business configuration uses ZECE LA GRILE S.R.L. CIF 53193948 and ZLG SmartBill series, while meditations uses a separate entity/account.",
+    "The Merchant API 2025-12-04 has no read endpoint that returns legal company name, CIF or a complete supported-currency list; final merchant ownership and USD enablement require confirmation in Revolut Business.",
+    "No dedicated Coresome Revolut API credential exists in the inspected environment and Merchant API does not create API keys; the owner must create one in the Revolut API Console or explicitly approve reuse of the main ZECE LA GRILE credential.",
+    "Coresome production secret files were absent during this pre-activation inspection.",
+    "Existing educational and legacy webhooks were not modified, revoked or overwritten."
+  ]
+}
