@@ -102,6 +102,61 @@ revokes every current session for the account.
 Generated workload keys and customer private keys never enter the commercial
 database, VPS configuration, Git, or logs.
 
+## Administrator MFA and recovery
+
+Administrator TOTP is implemented with RFC 6238 SHA-1, six digits and a
+30-second period. The secret is 160-bit random data; ±1 time step is accepted
+for clock skew, and a successfully used time step cannot be replayed. Recovery
+codes are 128-bit random values stored only as SHA-256 hashes and are single
+use.
+
+Enrollment is deliberately two-phase. Beginning setup does not disable the
+existing owner login until the operator enters a valid authenticator code:
+
+```bash
+# Run as the isolated service user over a private administrative terminal.
+sudo -u coresome-commercial env \
+  PYTHONPATH=/opt/coresome-commercial/current \
+  python3 -m commercial.cli \
+  --config /etc/coresome-commercial/config.json \
+  mfa-begin --email owner@example.com
+```
+
+Add the displayed secret/provisioning URI to the owner's authenticator, then
+confirm within the 15-minute enrollment window:
+
+```bash
+sudo -u coresome-commercial env \
+  PYTHONPATH=/opt/coresome-commercial/current \
+  python3 -m commercial.cli \
+  --config /etc/coresome-commercial/config.json \
+  mfa-confirm --email owner@example.com --code 123456
+```
+
+Confirmation enables MFA, revokes existing sessions and prints the recovery
+codes once. Store them offline in separate protected locations; never place
+them in Git, logs, support tickets or screenshots. A new temporary enrollment
+does not replace a currently active MFA secret until confirmation succeeds.
+
+If the authenticator is unavailable, the owner can sign in with one unused
+recovery code. If both the authenticator and recovery codes are unavailable,
+an operator with VPS root access must perform the audited break-glass reset,
+then immediately begin enrollment again:
+
+```bash
+sudo -u coresome-commercial env \
+  PYTHONPATH=/opt/coresome-commercial/current \
+  python3 -m commercial.cli \
+  --config /etc/coresome-commercial/config.json \
+  mfa-reset --email owner@example.com \
+  --reason "owner lost authenticator and recovery codes"
+```
+
+The reset clears MFA state and revokes all sessions for that administrator.
+The action is appended to the commercial audit log. Existing administrator
+access remains usable after this deployment until the owner enrolls MFA;
+public launch requires enrollment to be complete.
+
 ## Authorization
 
 Roles are `customer` and `admin`.
