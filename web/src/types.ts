@@ -901,6 +901,7 @@ export type AdminOverview = {
     hosts: Array<Record<string, unknown>>;
     gpus: Array<Record<string, unknown>>;
     infrastructure_events: Array<Record<string, unknown>>;
+    gpu_history: Array<Record<string, unknown>>;
     operations: Record<string, unknown>;
     standard_package: {
       hardware_qualified_gpus: number;
@@ -962,6 +963,8 @@ export type AdminOverview = {
     customer_email: string;
     name: string;
     status: string;
+    status_reason?: string | null;
+    error?: string | null;
     model: string;
     gpu_count: number;
     host_id: string;

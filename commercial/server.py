@@ -1047,6 +1047,40 @@ class Handler(BaseHTTPRequestHandler):
                 ),
             )
             return
+        if (
+            len(parts) == 7
+            and parts[4] == "hosts"
+            and parts[6] == "operator-state"
+            and method == "POST"
+        ):
+            self.send_json(
+                HTTPStatus.OK,
+                self.service.admin_set_host_state(
+                    auth,
+                    urllib.parse.unquote(parts[5]),
+                    body,
+                    ip_hash=self._client_ip_hash(),
+                    user_agent=self._user_agent(),
+                ),
+            )
+            return
+        if (
+            len(parts) == 7
+            and parts[4] == "gpus"
+            and parts[6] == "operator-state"
+            and method == "POST"
+        ):
+            self.send_json(
+                HTTPStatus.OK,
+                self.service.admin_set_gpu_operator_state(
+                    auth,
+                    urllib.parse.unquote(parts[5]),
+                    body,
+                    ip_hash=self._client_ip_hash(),
+                    user_agent=self._user_agent(),
+                ),
+            )
+            return
         raise ServiceError(404, "NOT_FOUND", "Resource not found")
 
     def _send_with_cookie_clear(self, status: int, payload: object) -> None:

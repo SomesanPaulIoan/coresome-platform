@@ -9863,6 +9863,10 @@ class CommercialService:
     def _admin_overview_data(self) -> dict[str, Any]:
         overview = self._overview()
         try:
+            gpu_history = self.infra.gpu_events()
+        except InfraError:
+            gpu_history = []
+        try:
             operations = self.infra.operations_status()
         except InfraError:
             operations = {
@@ -9870,12 +9874,13 @@ class CommercialService:
                 "backup": None,
                 "monitor": None,
             }
-        return self._admin_overview_from(overview, operations)
+        return self._admin_overview_from(overview, operations, gpu_history)
 
     def _admin_overview_from(
         self,
         overview: dict[str, Any],
         operations: dict[str, Any],
+        gpu_history: list[dict[str, Any]] | None = None,
     ) -> dict[str, Any]:
         now = self._now()
         connection = self._connection()
@@ -10015,6 +10020,11 @@ class CommercialService:
                     "customer_email": row["customer_email"],
                     "name": row["name"],
                     "status": status,
+                    "status_reason": (
+                        (live or {}).get("status_reason")
+                        or row["status_reason"]
+                    ),
+                    "error": (live or {}).get("error"),
                     "model": row["model"],
                     "gpu_count": row["gpu_count"],
                     "host_id": row["host_id"],
@@ -10104,6 +10114,19 @@ class CommercialService:
                             host_locations.get(str(host["host_id"])) or {}
                         ).get("display_name", "Romania"),
                         "status": host["status"],
+                        "scheduling_enabled": bool(
+                            host.get("scheduling_enabled", True)
+                        ),
+                        "operator_state": host.get("operator_state") or "NORMAL",
+                        "operator_state_reason": host.get(
+                            "operator_state_reason"
+                        ),
+                        "operator_state_changed_at": host.get(
+                            "operator_state_changed_at"
+                        ),
+                        "operator_state_changed_by": host.get(
+                            "operator_state_changed_by"
+                        ),
                         "agent_version": host.get("agent_version"),
                         "last_seen": host.get("last_seen"),
                         "cpu_model": host.get("cpu_model"),
@@ -10131,6 +10154,24 @@ class CommercialService:
                         "qualification_reason": gpu.get(
                             "qualification_reason"
                         ),
+                        "operator_quarantine": bool(
+                            gpu.get("operator_quarantine", False)
+                        ),
+                        "operator_quarantine_reason": gpu.get(
+                            "operator_quarantine_reason"
+                        ),
+                        "operator_quarantine_changed_at": gpu.get(
+                            "operator_quarantine_changed_at"
+                        ),
+                        "operator_quarantine_changed_by": gpu.get(
+                            "operator_quarantine_changed_by"
+                        ),
+                        "sanitization_status": gpu.get(
+                            "sanitization_status", "qualified_unsanitized"
+                        ),
+                        "sanitization_evidence": gpu.get(
+                            "sanitization_evidence"
+                        ),
                         "health_status": gpu["health_status"],
                         "temperature_c": gpu.get("temperature_c"),
                         "power_draw_w": gpu.get("power_draw_w"),
@@ -10142,6 +10183,7 @@ class CommercialService:
                     for gpu in overview.get("gpus", [])
                 ],
                 "infrastructure_events": overview.get("events", [])[:200],
+                "gpu_history": (gpu_history or [])[:200],
                 "operations": operations,
                 "standard_package": {
                     "hardware_qualified_gpus": sum(
@@ -10993,6 +11035,182 @@ class CommercialService:
             "accepted_status": accepted.get("status"),
             "audit_created": True,
         }
+
+    def admin_set_host_state(
+        self,
+        auth: dict[str, Any],
+        host_id: str,
+        payload: dict[str, Any],
+        *,
+        ip_hash: str = "",
+        user_agent: str = "",
+    ) -> dict[str, Any]:
+        actor = self._require_user(auth, admin=True)
+        if str(payload.get("confirm_host_id") or "") != host_id:
+            raise ServiceError(
+                400,
+                "CONFIRMATION_REQUIRED",
+                "Confirm the exact host ID before changing scheduling state",
+            )
+        state = str(payload.get("state") or "").strip().upper()
+        if state not in {"NORMAL", "DRAINING", "MAINTENANCE"}:
+            raise ServiceError(
+                400,
+                "INVALID_HOST_STATE",
+                "Host state must be NORMAL, DRAINING or MAINTENANCE",
+            )
+        reason = " ".join(str(payload.get("reason") or "").split())
+        if len(reason) < 3 or len(reason) > 200:
+            raise ServiceError(
+                400,
+                "INVALID_REASON",
+                "Enter an operator reason between 3 and 200 characters",
+            )
+        try:
+            result = self.infra.host_operator_state(
+                host_id, {"state": state, "reason": reason}
+            )
+        except InfraError as error:
+            status = error.status if error.status in {400, 404, 409} else 503
+            raise ServiceError(
+                status,
+                (
+                    "HOST_OPERATION_REJECTED"
+                    if status < 500
+                    else "CONTROL_PLANE_UNAVAILABLE"
+                ),
+                (
+                    str(error)
+                    if status < 500
+                    else "The infrastructure control plane is temporarily unavailable"
+                ),
+            ) from error
+        now = self._now()
+        connection = self._connection()
+        try:
+            with self.database.transaction(connection):
+                self._audit(
+                    connection,
+                    "admin.host_state_changed",
+                    actor_user_id=actor["id"],
+                    actor_role="admin",
+                    target_type="host",
+                    target_id=host_id,
+                    ip_hash=ip_hash,
+                    user_agent=user_agent,
+                    detail={
+                        "state": state,
+                        "reason": reason,
+                        "confirmed_host_id": host_id,
+                        "scheduling_enabled": bool(
+                            result.get("scheduling_enabled")
+                        ),
+                    },
+                    now=now,
+                )
+        finally:
+            connection.close()
+        return result
+
+    def admin_set_gpu_operator_state(
+        self,
+        auth: dict[str, Any],
+        gpu_uuid: str,
+        payload: dict[str, Any],
+        *,
+        ip_hash: str = "",
+        user_agent: str = "",
+    ) -> dict[str, Any]:
+        actor = self._require_user(auth, admin=True)
+        if str(payload.get("confirm_gpu_uuid") or "") != gpu_uuid:
+            raise ServiceError(
+                400,
+                "CONFIRMATION_REQUIRED",
+                "Confirm the exact GPU UUID before changing operator state",
+            )
+        action = str(payload.get("action") or "").strip().lower()
+        if action not in {"quarantine", "requalify"}:
+            raise ServiceError(
+                400,
+                "INVALID_GPU_ACTION",
+                "GPU action must be quarantine or requalify",
+            )
+        reason = " ".join(str(payload.get("reason") or "").split())
+        evidence = " ".join(str(payload.get("evidence") or "").split())
+        sanitization_status = str(
+            payload.get("sanitization_status") or "qualified_unsanitized"
+        ).strip()
+        if len(reason) < 3 or len(reason) > 200:
+            raise ServiceError(
+                400,
+                "INVALID_REASON",
+                "Enter an operator reason between 3 and 200 characters",
+            )
+        if action == "requalify" and len(evidence) < 3:
+            raise ServiceError(
+                400,
+                "EVIDENCE_REQUIRED",
+                "Requalification requires a measured evidence reference",
+            )
+        if sanitization_status not in {
+            "qualified_unsanitized",
+            "sanitization_verified",
+        }:
+            raise ServiceError(
+                400,
+                "INVALID_SANITIZATION_STATE",
+                "Requalification status is not supported",
+            )
+        try:
+            result = self.infra.gpu_operator_state(
+                gpu_uuid,
+                {
+                    "action": action,
+                    "reason": reason,
+                    "evidence": evidence,
+                    "sanitization_status": sanitization_status,
+                },
+            )
+        except InfraError as error:
+            status = error.status if error.status in {400, 404, 409} else 503
+            raise ServiceError(
+                status,
+                (
+                    "GPU_OPERATION_REJECTED"
+                    if status < 500
+                    else "CONTROL_PLANE_UNAVAILABLE"
+                ),
+                (
+                    str(error)
+                    if status < 500
+                    else "The infrastructure control plane is temporarily unavailable"
+                ),
+            ) from error
+        now = self._now()
+        connection = self._connection()
+        try:
+            with self.database.transaction(connection):
+                self._audit(
+                    connection,
+                    "admin.gpu_operator_state_changed",
+                    actor_user_id=actor["id"],
+                    actor_role="admin",
+                    target_type="gpu",
+                    target_id=gpu_uuid,
+                    ip_hash=ip_hash,
+                    user_agent=user_agent,
+                    detail={
+                        "action": action,
+                        "reason": reason,
+                        "evidence": evidence,
+                        "sanitization_status": sanitization_status,
+                        "confirmed_gpu_uuid": gpu_uuid,
+                    },
+                    now=now,
+                )
+        finally:
+            connection.close()
+        return result
 
     def admin_model_cache_action(
         self,

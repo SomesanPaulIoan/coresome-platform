@@ -104,6 +104,26 @@ export function AdminPage({ user }: { user: User }) {
   } | null>(null);
   const [confirmation, setConfirmation] = useState("");
   const [cacheBusy, setCacheBusy] = useState("");
+  const [operatorAction, setOperatorAction] = useState<
+    | {
+        kind: "host";
+        id: string;
+        label: string;
+        state: "NORMAL" | "DRAINING" | "MAINTENANCE";
+      }
+    | {
+        kind: "gpu";
+        id: string;
+        label: string;
+        action: "quarantine" | "requalify";
+      }
+    | null
+  >(null);
+  const [operatorReason, setOperatorReason] = useState("");
+  const [operatorEvidence, setOperatorEvidence] = useState("");
+  const [operatorSanitization, setOperatorSanitization] = useState(
+    "qualified_unsanitized"
+  );
 
   if (user.role !== "admin") {
     return (
@@ -266,6 +286,58 @@ export function AdminPage({ user }: { user: User }) {
       overview.reload();
     } catch (caught) {
       setError(caught instanceof ApiError ? caught.message : "Action failed.");
+    }
+  }
+
+  async function confirmOperatorAction() {
+    if (
+      !operatorAction ||
+      confirmation !== operatorAction.id ||
+      operatorReason.trim().length < 3
+    ) {
+      return;
+    }
+    setError("");
+    try {
+      if (operatorAction.kind === "host") {
+        await api(
+          `/api/v1/admin/hosts/${encodeURIComponent(operatorAction.id)}/operator-state`,
+          {
+            method: "POST",
+            body: {
+              state: operatorAction.state,
+              reason: operatorReason.trim(),
+              confirm_host_id: operatorAction.id
+            }
+          }
+        );
+      } else {
+        await api(
+          `/api/v1/admin/gpus/${encodeURIComponent(operatorAction.id)}/operator-state`,
+          {
+            method: "POST",
+            body: {
+              action: operatorAction.action,
+              reason: operatorReason.trim(),
+              evidence: operatorEvidence.trim(),
+              sanitization_status: operatorSanitization,
+              confirm_gpu_uuid: operatorAction.id
+            }
+          }
+        );
+      }
+      setOperatorAction(null);
+      setConfirmation("");
+      setOperatorReason("");
+      setOperatorEvidence("");
+      setOperatorSanitization("qualified_unsanitized");
+      overview.reload();
+    } catch (caught) {
+      setError(
+        caught instanceof ApiError
+          ? caught.message
+          : "Operational state update failed."
+      );
     }
   }
 
@@ -433,6 +505,7 @@ export function AdminPage({ user }: { user: User }) {
                       <th>CPU</th>
                       <th>Memory</th>
                       <th>Storage remaining</th>
+                      <th>Actions</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -441,11 +514,35 @@ export function AdminPage({ user }: { user: User }) {
                       return (
                         <tr key={host.host_id}>
                           <td><strong>{host.host_id}</strong><small>{host.name}</small></td>
-                          <td><Badge tone={host.status === "ONLINE" ? "green" : "red"}>{host.status}</Badge></td>
+                          <td>
+                            <Badge tone={host.status === "ONLINE" ? "green" : "red"}>{host.status}</Badge>
+                            {host.operator_state && host.operator_state !== "NORMAL" && (
+                              <small>{host.operator_state} · {host.operator_state_reason}</small>
+                            )}
+                          </td>
                           <td>{host.agent_version ?? "—"}</td>
                           <td>{host.cpu_threads} threads · {host.usable_vcpus} usable</td>
                           <td>{(host.memory_total_mb / 1024).toFixed(0)} GiB</td>
                           <td>{((host.storage?.remaining_uncommitted_bytes ?? 0) / 1024 ** 3).toFixed(1)} GiB</td>
+                          <td>
+                            <div className="row-actions">
+                              {host.operator_state !== "DRAINING" && (
+                                <Button size="sm" variant="quiet" onClick={() => {setOperatorAction({kind:"host", id:host.host_id, label:"Drain host", state:"DRAINING"}); setConfirmation(""); setOperatorReason("");}}>
+                                  <Ban size={14} /> Drain
+                                </Button>
+                              )}
+                              {host.operator_state !== "MAINTENANCE" && (
+                                <Button size="sm" variant="quiet" onClick={() => {setOperatorAction({kind:"host", id:host.host_id, label:"Enter maintenance", state:"MAINTENANCE"}); setConfirmation(""); setOperatorReason("");}}>
+                                  <ShieldAlert size={14} /> Maintenance
+                                </Button>
+                              )}
+                              {host.operator_state !== "NORMAL" && (
+                                <Button size="sm" variant="quiet" onClick={() => {setOperatorAction({kind:"host", id:host.host_id, label:"Resume scheduling", state:"NORMAL"}); setConfirmation(""); setOperatorReason("");}}>
+                                  <Play size={14} /> Resume
+                                </Button>
+                              )}
+                            </div>
+                          </td>
                         </tr>
                       );
                     })}
@@ -468,8 +565,10 @@ export function AdminPage({ user }: { user: User }) {
                       <th>Host / Model</th>
                       <th>State</th>
                       <th>Qualification</th>
+                      <th>Sanitization</th>
                       <th>Health</th>
                       <th>Telemetry</th>
+                      <th>Actions</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -480,9 +579,34 @@ export function AdminPage({ user }: { user: User }) {
                           <td><code>{gpu.uuid}</code></td>
                           <td><strong>{gpu.host_id}</strong><small>{gpu.model}</small></td>
                           <td><Badge tone={gpu.state === "RENTED" ? "blue" : gpu.state === "MINING" ? "green" : "neutral"}>{gpu.state}</Badge></td>
-                          <td>{gpu.commercial_qualified ? <Badge tone="green">Qualified</Badge> : <Badge tone="amber">Internal only</Badge>}</td>
+                          <td>
+                            {gpu.operator_quarantine ? (
+                              <Badge tone="red">Quarantined</Badge>
+                            ) : gpu.commercial_qualified ? (
+                              <Badge tone="green">Qualified</Badge>
+                            ) : (
+                              <Badge tone="amber">Internal only</Badge>
+                            )}
+                            {(gpu.operator_quarantine_reason || gpu.qualification_reason) && (
+                              <small>{gpu.operator_quarantine_reason || gpu.qualification_reason}</small>
+                            )}
+                          </td>
+                          <td><code>{gpu.sanitization_status}</code></td>
                           <td>{gpu.health_status}</td>
                           <td>{gpu.temperature_c ?? "—"}°C · {gpu.power_draw_w?.toFixed(0) ?? "—"} W · {gpu.gpu_utilization_percent ?? "—"}%</td>
+                          <td>
+                            <div className="row-actions">
+                              {!gpu.operator_quarantine ? (
+                                <Button size="sm" variant="quiet" onClick={() => {setOperatorAction({kind:"gpu", id:gpu.uuid, label:"Quarantine GPU", action:"quarantine"}); setConfirmation(""); setOperatorReason(""); setOperatorEvidence("");}}>
+                                  <Ban size={14} /> Quarantine
+                                </Button>
+                              ) : (
+                                <Button size="sm" variant="quiet" onClick={() => {setOperatorAction({kind:"gpu", id:gpu.uuid, label:"Requalify GPU", action:"requalify"}); setConfirmation(""); setOperatorReason(""); setOperatorEvidence(""); setOperatorSanitization("qualified_unsanitized");}}>
+                                  <CheckCircle2 size={14} /> Requalify
+                                </Button>
+                              )}
+                            </div>
+                          </td>
                         </tr>
                       );
                     })}
@@ -783,7 +907,11 @@ export function AdminPage({ user }: { user: User }) {
                     <tr key={instance.id}>
                       <td><strong>{instance.name}</strong><small>{instance.id}</small></td>
                       <td>{instance.customer_email}</td>
-                      <td><StatusBadge status={instance.status} /></td>
+                      <td>
+                        <StatusBadge status={instance.status} />
+                        {instance.status_reason && <small>{instance.status_reason}</small>}
+                        {instance.error && <small>{instance.error}</small>}
+                      </td>
                       <td><strong>{instance.host_id}</strong><small>{instance.gpu_count} × {instance.model.replace("NVIDIA GeForce ", "")}</small></td>
                       <td>{instance.vcpus} vCPU · {instance.memory_mb / 1024} GiB · {instance.storage_gb} GiB</td>
                       <td>{formatUsd(instance.estimated_cost_usd, 4)}</td>
@@ -880,7 +1008,8 @@ export function AdminPage({ user }: { user: User }) {
         )}
 
         {tab === "events" && (
-          <div className="two-column event-columns">
+          <>
+            <div className="two-column event-columns">
             <Card className="table-card">
               <h2>Security and administrative events</h2>
               <div className="event-compact-list">
@@ -906,7 +1035,27 @@ export function AdminPage({ user }: { user: User }) {
                 })}
               </div>
             </Card>
-          </div>
+            </div>
+            <Card className="table-card">
+              <h2>GPU state and health history</h2>
+              <div className="event-compact-list">
+                {data.infrastructure.gpu_history.slice(0, 120).map((raw) => {
+                  const event = raw as Record<string, any>;
+                  return (
+                    <div key={event.id}>
+                      <Badge tone={event.to_state === "UNHEALTHY" ? "red" : "neutral"}>
+                        {event.from_state ?? "new"} → {event.to_state}
+                      </Badge>
+                      <span>
+                        <strong>{event.reason}</strong>
+                        <small>{event.gpu_uuid} · {formatDate(event.created_at)}</small>
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            </Card>
+          </>
         )}
         {tab === "support" && <AdminSupportPanel adminId={user.id} />}
       </div>
@@ -989,6 +1138,79 @@ export function AdminPage({ user }: { user: User }) {
             autoComplete="off"
             onChange={(event) => setConfirmation(event.target.value)}
           />
+        </div>
+      </Modal>
+      <Modal
+        open={Boolean(operatorAction)}
+        title={operatorAction?.label ?? "Operational state"}
+        description="This changes future allocation eligibility and creates an audited operator event. It never stops a running workload."
+        onClose={() => {setOperatorAction(null); setConfirmation(""); setOperatorReason(""); setOperatorEvidence("");}}
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setOperatorAction(null)}>Cancel</Button>
+            <Button
+              variant={operatorAction?.kind === "gpu" && operatorAction.action === "quarantine" ? "danger" : "primary"}
+              disabled={
+                !operatorAction ||
+                confirmation !== operatorAction.id ||
+                operatorReason.trim().length < 3 ||
+                (operatorAction.kind === "gpu" &&
+                  operatorAction.action === "requalify" &&
+                  operatorEvidence.trim().length < 3)
+              }
+              onClick={confirmOperatorAction}
+            >
+              Confirm
+            </Button>
+          </>
+        }
+      >
+        <div className="stack-form">
+          <Notice tone="warning" title="Existing workloads remain active">
+            A host drain, maintenance state, or GPU quarantine prevents only
+            new allocations. Release or terminate an active workload through
+            its normal lifecycle when that is safe.
+          </Notice>
+          <Field label="Exact operator confirmation" htmlFor="admin-operator-confirm">
+            <input
+              id="admin-operator-confirm"
+              value={confirmation}
+              autoComplete="off"
+              placeholder={operatorAction?.id}
+              onChange={(event) => setConfirmation(event.target.value)}
+            />
+          </Field>
+          <Field label="Reason" htmlFor="admin-operator-reason">
+            <input
+              id="admin-operator-reason"
+              value={operatorReason}
+              maxLength={200}
+              onChange={(event) => setOperatorReason(event.target.value)}
+            />
+          </Field>
+          {operatorAction?.kind === "gpu" && operatorAction.action === "requalify" && (
+            <>
+              <Field label="Measured evidence reference" htmlFor="admin-operator-evidence">
+                <input
+                  id="admin-operator-evidence"
+                  value={operatorEvidence}
+                  maxLength={500}
+                  placeholder="docs/evidence/... or qualification record"
+                  onChange={(event) => setOperatorEvidence(event.target.value)}
+                />
+              </Field>
+              <Field label="Sanitization status" htmlFor="admin-sanitization-status">
+                <select
+                  id="admin-sanitization-status"
+                  value={operatorSanitization}
+                  onChange={(event) => setOperatorSanitization(event.target.value)}
+                >
+                  <option value="qualified_unsanitized">Qualified, unverified sanitization</option>
+                  <option value="sanitization_verified">Sanitization verified within tested threat model</option>
+                </select>
+              </Field>
+            </>
+          )}
         </div>
       </Modal>
     </main>

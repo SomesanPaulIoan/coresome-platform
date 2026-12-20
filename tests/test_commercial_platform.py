@@ -163,6 +163,29 @@ class FakeInfra:
             "monitor": {"ok": True},
         }
 
+    def gpu_events(self) -> list[dict]:
+        return []
+
+    def host_operator_state(self, host_id: str, payload: dict) -> dict:
+        self.calls.append(("host_operator_state", host_id, payload))
+        return {
+            "host_id": host_id,
+            "operator_state": payload["state"],
+            "scheduling_enabled": payload["state"] == "NORMAL",
+            "reason": payload["reason"],
+        }
+
+    def gpu_operator_state(self, gpu_uuid: str, payload: dict) -> dict:
+        self.calls.append(("gpu_operator_state", gpu_uuid, payload))
+        return {
+            "gpu_uuid": gpu_uuid,
+            "action": payload["action"],
+            "operator_quarantine": payload["action"] == "quarantine",
+            "sanitization_status": payload.get(
+                "sanitization_status", "qualified_unsanitized"
+            ),
+        }
+
     def standard_package_policy(self) -> dict:
         return dict(self.standard_policy)
 

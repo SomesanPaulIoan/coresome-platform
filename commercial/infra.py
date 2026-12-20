@@ -92,6 +92,33 @@ class InfraClient:
     def operations_status(self) -> dict[str, Any]:
         return self._request("GET", "/api/v1/operations-status")
 
+    def gpu_events(self) -> list[dict[str, Any]]:
+        payload = self._request("GET", "/api/v1/gpu-events")
+        events = payload.get("events") if isinstance(payload, dict) else None
+        return events if isinstance(events, list) else []
+
+    def host_operator_state(
+        self, host_id: str, payload: dict[str, Any]
+    ) -> dict[str, Any]:
+        return self._request(
+            "POST",
+            "/api/v1/hosts/"
+            + urllib.parse.quote(host_id, safe="")
+            + "/operator-state",
+            body=payload,
+        )
+
+    def gpu_operator_state(
+        self, gpu_uuid: str, payload: dict[str, Any]
+    ) -> dict[str, Any]:
+        return self._request(
+            "POST",
+            "/api/v1/gpus/"
+            + urllib.parse.quote(gpu_uuid, safe="")
+            + "/operator-state",
+            body=payload,
+        )
+
     def standard_package_policy(self) -> dict[str, Any]:
         return self._request("GET", "/api/v1/standard-package-policy")
 

@@ -467,6 +467,46 @@ class AdminHandler(BaseHandler):
                     },
                 )
                 return
+            operator_host_match = re.fullmatch(
+                r"/api/v1/hosts/([^/]+)/operator-state", path
+            )
+            if operator_host_match:
+                if scope not in {"admin", "commercial"}:
+                    self.send_json(
+                        HTTPStatus.FORBIDDEN,
+                        {"error": "host operations are forbidden for this token"},
+                    )
+                    return
+                body = self.read_json()
+                result = core.set_host_operator_state(
+                    operator_host_match.group(1),
+                    body.get("state"),
+                    body.get("reason"),
+                    actor=f"{scope}:operations",
+                )
+                self.send_json(HTTPStatus.OK, result)
+                return
+            operator_gpu_match = re.fullmatch(
+                r"/api/v1/gpus/([^/]+)/operator-state", path
+            )
+            if operator_gpu_match:
+                if scope not in {"admin", "commercial"}:
+                    self.send_json(
+                        HTTPStatus.FORBIDDEN,
+                        {"error": "GPU operations are forbidden for this token"},
+                    )
+                    return
+                body = self.read_json()
+                result = core.set_gpu_operator_state(
+                    operator_gpu_match.group(1),
+                    body.get("action"),
+                    body.get("reason"),
+                    actor=f"{scope}:operations",
+                    sanitization_status=body.get("sanitization_status"),
+                    evidence=body.get("evidence"),
+                )
+                self.send_json(HTTPStatus.OK, result)
+                return
             if path == "/api/v1/instances":
                 body = self.read_json()
                 if scope == "commercial":
@@ -612,6 +652,7 @@ class AdminHandler(BaseHandler):
         if path in {
             "/api/v1/overview",
             "/api/v1/instances",
+            "/api/v1/gpu-events",
             "/api/v1/operations-status",
             "/api/v1/standard-package-policy",
             "/api/v1/usage",

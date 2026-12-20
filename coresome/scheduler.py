@@ -996,6 +996,7 @@ class Scheduler:
         timeout = float(self.config.get("heartbeat_timeout_s", 30))
         clauses = [
             "h.status = 'ONLINE'",
+            "h.scheduling_enabled = 1",
             "h.last_seen >= ?",
             "g.commercial_qualified = 1",
             "g.state IN ('AVAILABLE', 'MINING')",
@@ -1013,6 +1014,8 @@ class Scheduler:
                   )
             )""",
         ]
+        if bool(self.config.get("require_gpu_sanitization", False)):
+            clauses.append("g.sanitization_status = 'sanitization_verified'")
         params: list[Any] = [now - timeout]
         if request.get("preferred_host"):
             clauses.append("h.host_id = ?")

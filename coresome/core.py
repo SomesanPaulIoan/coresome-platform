@@ -327,6 +327,224 @@ class Orchestrator:
         finally:
             connection.close()
 
+    def set_host_operator_state(
+        self,
+        host_id: str,
+        state: object,
+        reason: object,
+        *,
+        actor: str,
+    ) -> dict[str, Any]:
+        """Fence future allocations without interrupting running workloads."""
+        normalized = str(state or "").strip().upper()
+        if normalized not in {"NORMAL", "DRAINING", "MAINTENANCE"}:
+            raise CoreError("host operator state must be NORMAL, DRAINING or MAINTENANCE")
+        clean_reason = " ".join(str(reason or "").split())
+        if len(clean_reason) < 3 or len(clean_reason) > 200:
+            raise CoreError("host operator reason must be between 3 and 200 characters")
+        clean_actor = str(actor or "operator").strip()[:80]
+        now = utc_now()
+        connection = self.database.connect()
+        try:
+            with self.database.transaction(connection):
+                host = connection.execute(
+                    "SELECT * FROM hosts WHERE host_id = ?", (host_id,)
+                ).fetchone()
+                if host is None:
+                    raise CoreError("host not found")
+                scheduling_enabled = 1 if normalized == "NORMAL" else 0
+                connection.execute(
+                    """
+                    UPDATE hosts
+                    SET scheduling_enabled = ?, operator_state = ?,
+                        operator_state_reason = ?, operator_state_changed_at = ?,
+                        operator_state_changed_by = ?, updated_at = ?
+                    WHERE host_id = ?
+                    """,
+                    (
+                        scheduling_enabled,
+                        normalized,
+                        clean_reason,
+                        now,
+                        clean_actor,
+                        now,
+                        host_id,
+                    ),
+                )
+                add_event(
+                    connection,
+                    "host_operator_state_changed",
+                    f"Host {host_id} scheduling state changed to {normalized}",
+                    severity="warning" if normalized != "NORMAL" else "info",
+                    host_id=host_id,
+                    detail={
+                        "previous_state": host["operator_state"],
+                        "state": normalized,
+                        "scheduling_enabled": bool(scheduling_enabled),
+                        "reason": clean_reason,
+                        "actor": clean_actor,
+                    },
+                )
+        finally:
+            connection.close()
+        return {
+            "host_id": host_id,
+            "operator_state": normalized,
+            "scheduling_enabled": bool(scheduling_enabled),
+            "reason": clean_reason,
+            "changed_at": utc_iso(now),
+            "changed_by": clean_actor,
+        }
+
+    def set_gpu_operator_state(
+        self,
+        gpu_uuid: str,
+        action: object,
+        reason: object,
+        *,
+        actor: str,
+        sanitization_status: object = None,
+        evidence: object = None,
+    ) -> dict[str, Any]:
+        """Quarantine a GPU or restore it after an explicit requalification."""
+        normalized_action = str(action or "").strip().lower()
+        if normalized_action not in {"quarantine", "requalify"}:
+            raise CoreError("GPU operator action must be quarantine or requalify")
+        clean_reason = " ".join(str(reason or "").split())
+        clean_evidence = " ".join(str(evidence or "").split())
+        if len(clean_reason) < 3 or len(clean_reason) > 200:
+            raise CoreError("GPU operator reason must be between 3 and 200 characters")
+        if normalized_action == "requalify" and not 3 <= len(clean_evidence) <= 500:
+            raise CoreError(
+                "GPU requalification requires evidence between 3 and 500 characters"
+            )
+        clean_actor = str(actor or "operator").strip()[:80]
+        now = utc_now()
+        connection = self.database.connect()
+        try:
+            with self.database.transaction(connection):
+                gpu = connection.execute(
+                    "SELECT * FROM gpus WHERE gpu_uuid = ?", (gpu_uuid,)
+                ).fetchone()
+                if gpu is None:
+                    raise CoreError("GPU not found")
+                claim = connection.execute(
+                    "SELECT 1 FROM gpu_claims WHERE gpu_uuid = ? LIMIT 1",
+                    (gpu_uuid,),
+                ).fetchone()
+                if normalized_action == "quarantine":
+                    connection.execute(
+                        """
+                        UPDATE gpus
+                        SET operator_quarantine = 1,
+                            operator_quarantine_reason = ?,
+                            operator_quarantine_changed_at = ?,
+                            operator_quarantine_changed_by = ?,
+                            commercial_qualified = 0,
+                            qualification_reason = ?,
+                            sanitization_status = 'quarantined',
+                            updated_at = ?
+                        WHERE gpu_uuid = ?
+                        """,
+                        (
+                            clean_reason,
+                            now,
+                            clean_actor,
+                            clean_reason,
+                            now,
+                            gpu_uuid,
+                        ),
+                    )
+                    target_sanitization = "quarantined"
+                else:
+                    if gpu["health_status"] == "unhealthy":
+                        raise CoreError(
+                            "an unhealthy GPU cannot be restored to commercial scheduling"
+                        )
+                    if claim is not None:
+                        raise CoreError(
+                            "release the active GPU claim before requalification"
+                        )
+                    target_sanitization = str(
+                        sanitization_status or "qualified_unsanitized"
+                    ).strip()
+                    if target_sanitization not in {
+                        "qualified_unsanitized",
+                        "sanitization_verified",
+                    }:
+                        raise CoreError(
+                            "requalification status must be qualified_unsanitized or sanitization_verified"
+                        )
+                    if (
+                        target_sanitization == "sanitization_verified"
+                        and len(clean_evidence) < 10
+                    ):
+                        raise CoreError(
+                            "sanitization_verified requires detailed measured evidence"
+                        )
+                    static_quarantine = self.config.get("quarantined_gpu_uuids") or {}
+                    static_reason = static_quarantine.get(gpu_uuid)
+                    commercial_qualified = 0 if static_reason else 1
+                    qualification_reason = static_reason
+                    connection.execute(
+                        """
+                        UPDATE gpus
+                        SET operator_quarantine = 0,
+                            operator_quarantine_reason = NULL,
+                            operator_quarantine_changed_at = ?,
+                            operator_quarantine_changed_by = ?,
+                            sanitization_status = ?,
+                            sanitization_evidence = ?,
+                            commercial_qualified = ?,
+                            qualification_reason = ?,
+                            updated_at = ?
+                        WHERE gpu_uuid = ?
+                        """,
+                        (
+                            now,
+                            clean_actor,
+                            target_sanitization,
+                            clean_evidence,
+                            commercial_qualified,
+                            qualification_reason,
+                            now,
+                            gpu_uuid,
+                        ),
+                    )
+                add_event(
+                    connection,
+                    "gpu_operator_state_changed",
+                    f"GPU {gpu_uuid} operator action {normalized_action}",
+                    severity=(
+                        "warning"
+                        if normalized_action == "quarantine"
+                        else "info"
+                    ),
+                    host_id=gpu["host_id"],
+                    gpu_uuid=gpu_uuid,
+                    detail={
+                        "action": normalized_action,
+                        "reason": clean_reason,
+                        "evidence": clean_evidence,
+                        "sanitization_status": target_sanitization,
+                        "active_claim": bool(claim),
+                        "actor": clean_actor,
+                    },
+                )
+        finally:
+            connection.close()
+        return {
+            "gpu_uuid": gpu_uuid,
+            "action": normalized_action,
+            "operator_quarantine": normalized_action == "quarantine",
+            "sanitization_status": target_sanitization,
+            "reason": clean_reason,
+            "evidence": clean_evidence or None,
+            "active_claim_preserved": bool(claim),
+            "changed_at": utc_iso(now),
+            "changed_by": clean_actor,
+        }
+
     def heartbeat(self, host_id: str, payload: dict[str, Any]) -> dict[str, Any]:
         if not isinstance(payload, dict):
             raise CoreError("heartbeat body must be an object")
@@ -811,8 +1029,22 @@ class Orchestrator:
             health_status = "unknown"
         mining_active = 1 if bool(gpu.get("mining_active")) else 0
         mining_enabled = 1 if bool(gpu.get("mining_enabled")) else 0
+        existing = connection.execute(
+            "SELECT * FROM gpus WHERE gpu_uuid = ?", (gpu_uuid,)
+        ).fetchone()
+        operator_quarantined = bool(
+            existing is not None and existing["operator_quarantine"]
+        )
+        operator_reason = (
+            str(existing["operator_quarantine_reason"] or "")
+            if operator_quarantined and existing is not None
+            else ""
+        )
         is_quarantined = gpu_uuid in quarantine
-        if is_quarantined:
+        if operator_quarantined:
+            commercial_qualified = 0
+            qualification_reason = operator_reason or "operator quarantine"
+        elif is_quarantined:
             commercial_qualified = 0
             qualification_reason = quarantine[gpu_uuid]
         elif health_status == "unhealthy":
@@ -821,9 +1053,6 @@ class Orchestrator:
         else:
             commercial_qualified = 1
             qualification_reason = None
-        existing = connection.execute(
-            "SELECT * FROM gpus WHERE gpu_uuid = ?", (gpu_uuid,)
-        ).fetchone()
         common_values = {
             "alias": gpu.get("alias"),
             "pci_bus_id": gpu.get("pci_bus_id"),
@@ -867,7 +1096,11 @@ class Orchestrator:
             ),
             "health_status": health_status,
             "health_detail": (
-                quarantine[gpu_uuid] if is_quarantined else health_detail
+                operator_reason
+                if operator_quarantined
+                else (
+                    quarantine[gpu_uuid] if is_quarantined else health_detail
+                )
             ),
             "commercial_qualified": commercial_qualified,
             "qualification_reason": qualification_reason,
@@ -3931,6 +4164,15 @@ class Orchestrator:
                     "hostname": row["hostname"],
                     "location": row["location"],
                     "status": row["status"],
+                    "scheduling_enabled": bool(row["scheduling_enabled"]),
+                    "operator_state": row["operator_state"],
+                    "operator_state_reason": row["operator_state_reason"],
+                    "operator_state_changed_at": utc_iso(
+                        row["operator_state_changed_at"]
+                    ),
+                    "operator_state_changed_by": row[
+                        "operator_state_changed_by"
+                    ],
                     "agent_version": row["agent_version"],
                     "last_seen": utc_iso(row["last_seen"]),
                     "cpu_model": row["cpu_model"],
@@ -4017,6 +4259,18 @@ class Orchestrator:
                     "state": row["state"],
                     "commercial_qualified": bool(row["commercial_qualified"]),
                     "qualification_reason": row["qualification_reason"],
+                    "operator_quarantine": bool(row["operator_quarantine"]),
+                    "operator_quarantine_reason": row[
+                        "operator_quarantine_reason"
+                    ],
+                    "operator_quarantine_changed_at": utc_iso(
+                        row["operator_quarantine_changed_at"]
+                    ),
+                    "operator_quarantine_changed_by": row[
+                        "operator_quarantine_changed_by"
+                    ],
+                    "sanitization_status": row["sanitization_status"],
+                    "sanitization_evidence": row["sanitization_evidence"],
                     "health_status": row["health_status"],
                     "health_detail": row["health_detail"],
                     "hashrate_hs": row["hashrate_hs"],
