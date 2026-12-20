@@ -1,0 +1,75 @@
+{
+  "commercial_api": {
+    "concurrency": 32,
+    "failures": 0,
+    "latency": {
+      "count": 400,
+      "max_ms": 1242.848,
+      "mean_ms": 423.122,
+      "p50_ms": 364.151,
+      "p95_ms": 909.014,
+      "p99_ms": 1092.013
+    },
+    "offers": 4,
+    "requests": 400,
+    "successful_2xx": 400
+  },
+  "fleet": {
+    "gpus": 70,
+    "hosts": 4,
+    "models": [
+      "NVIDIA GeForce RTX 4080",
+      "NVIDIA GeForce RTX 4080 SUPER",
+      "NVIDIA GeForce RTX 4090",
+      "NVIDIA GeForce RTX 5080"
+    ]
+  },
+  "real_hardware_measured": false,
+  "scheduler": {
+    "duplicate_idempotency_latency": {
+      "count": 20,
+      "max_ms": 35.682,
+      "mean_ms": 12.994,
+      "p50_ms": 13.293,
+      "p95_ms": 24.434,
+      "p99_ms": 35.682
+    },
+    "invariants": {
+      "duplicate_gpu_claims": 0,
+      "duplicate_requests": 20,
+      "duplicate_unique_instance_ids": 1,
+      "expected_gpus": 70,
+      "final_gpu_claims": 70,
+      "gpus_available_after": 0,
+      "gpus_available_before": 70,
+      "initial_gpus": 70,
+      "overcommitted_hosts": 0,
+      "overflow_rejected": 40,
+      "overflow_succeeded": 0,
+      "unique_create_failures": 0,
+      "unique_create_successes": 69
+    },
+    "passed": true,
+    "unique_create_latency": {
+      "count": 69,
+      "max_ms": 1376.335,
+      "mean_ms": 249.293,
+      "p50_ms": 90.471,
+      "p95_ms": 1056.464,
+      "p99_ms": 1259.97
+    }
+  },
+  "simulated_capacity": true,
+  "single_cpu_affinity": true,
+  "telemetry": {
+    "heartbeats": 40,
+    "latency": {
+      "count": 40,
+      "max_ms": 4.085,
+      "mean_ms": 3.607,
+      "p50_ms": 3.624,
+      "p95_ms": 4.021,
+      "p99_ms": 4.085
+    }
+  }
+}
