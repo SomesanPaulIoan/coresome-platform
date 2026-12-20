@@ -22,6 +22,7 @@ from .database import Database
 TEST_REQUEST_RE = re.compile(r"^[0-9a-f]{16,64}$")
 MONITOR_HOST_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$")
 ALLOWED_TEST_STATUSES = {"delivered", "failed", "pending_credentials"}
+FAILURE_EVENT_ALERT_WINDOW_S = 3600
 
 
 def _clean(value: Any, *, depth: int = 0, limit: int = 1000) -> Any:
@@ -151,8 +152,10 @@ def build_fleet_observations(
         display = f"{model} {uuid[:16]} on {gpu.get('host_name') or host_id}"
         health = str(gpu.get("health_status") or "unknown").lower()
         detail = str(gpu.get("health_detail") or "")
-        if health not in {"ok", "unknown", ""}:
-            xid_match = re.search(r"(?i)\bxid\s*[:#-]?\s*([0-9]+)", detail)
+        xid_match = re.search(r"(?i)\bxid\s*[:#-]?\s*([0-9]+)", detail)
+        if health not in {"ok", "unknown", "", "warning"} or (
+            health == "warning" and xid_match
+        ):
             category = "fleet.gpu_xid" if xid_match else "fleet.gpu_failure"
             observations.append(
                 {
@@ -291,6 +294,17 @@ def build_fleet_observations(
         status = str(instance.get("status") or "").upper()
         if status not in {"FAILED", "INTERRUPTED"}:
             continue
+        observed_at = _parse_iso(
+            instance.get("updated_at") or instance.get("created_at")
+        )
+        if (
+            status == "FAILED"
+            and (
+                observed_at is None
+                or observed - observed_at > FAILURE_EVENT_ALERT_WINDOW_S
+            )
+        ):
+            continue
         instance_id = str(instance.get("id") or "unknown-instance")
         category = (
             "workload.unexpected_termination"
@@ -307,6 +321,7 @@ def build_fleet_observations(
                 "host": instance.get("host_id"),
                 "service": "Coresome scheduler",
                 "severity": "error",
+                "one_shot": status == "FAILED",
                 "summary": str(
                     instance.get("error")
                     or instance.get("status_reason")

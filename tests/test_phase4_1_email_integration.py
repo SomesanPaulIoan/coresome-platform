@@ -485,6 +485,57 @@ class ControlAlertingStoreTests(unittest.TestCase):
         xid = next(item for item in observations if item["category"] == "fleet.gpu_xid")
         self.assertEqual(xid["subject_id"], "GPU-0007")
 
+    def test_old_test_failures_and_historical_gpu_warnings_do_not_page(self) -> None:
+        overview = {
+            "hosts": [
+                {
+                    "host_id": "rig2",
+                    "name": "Rig 2",
+                    "status": "ONLINE",
+                    "storage": {"physical_available_bytes": 2 * 1024**4},
+                }
+            ],
+            "gpus": [
+                {
+                    "uuid": "GPU-known-warning",
+                    "host_id": "rig2",
+                    "host_name": "Rig 2",
+                    "model": "NVIDIA GeForce RTX 4090",
+                    "commercial_qualified": True,
+                    "state": "MINING",
+                    "health_status": "warning",
+                    "health_detail": "historical Remapped Rows uncorrectable counter=2",
+                    "temperature_c": 70,
+                    "operator_quarantine": False,
+                    "orphaned_local_claim": False,
+                }
+            ],
+            "instances": [
+                {
+                    "id": "inst-old-test",
+                    "host_id": "rig2",
+                    "status": "FAILED",
+                    "created_at": "2026-12-19T17:39:02Z",
+                    "gpus": [],
+                }
+            ],
+        }
+        from coresome.alerting import default_settings, validate_settings
+
+        now = 1_797_760_000  # 2026-12-20T10:13:20Z
+        observations = build_fleet_observations(
+            overview, validate_settings(default_settings()), now=now
+        )
+        self.assertEqual(observations, [])
+
+        overview["instances"][0]["created_at"] = "2026-12-20T09:55:00Z"
+        recent = build_fleet_observations(
+            overview, validate_settings(default_settings()), now=now
+        )
+        self.assertEqual(len(recent), 1)
+        self.assertEqual(recent[0]["category"], "workload.provisioning_failed")
+        self.assertTrue(recent[0]["one_shot"])
+
 
 if __name__ == "__main__":
     unittest.main()

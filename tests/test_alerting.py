@@ -513,7 +513,41 @@ class AlertingTests(unittest.TestCase):
             self.assertEqual(stat.S_IMODE(path.stat().st_mode), 0o600)
             loaded = alerting.load_state(path)
             self.assertIn("fingerprint", loaded["incidents"])
-            self.assertEqual(loaded["version"], 3)
+            self.assertEqual(loaded["version"], 4)
+
+    def test_discrete_workload_failure_notifies_once_without_false_recovery(self) -> None:
+        settings = self.settings()
+        settings["categories"]["workload.provisioning_failed"][
+            "min_duration_s"
+        ] = 0
+        state = alerting.new_state()
+        failed = observation(
+            category="workload.provisioning_failed",
+            subject_id="inst-synthetic-001",
+            subject_name="Customer instance inst-synthetic",
+            condition="status:FAILED",
+            one_shot=True,
+        )
+        self.assertEqual(
+            len(
+                alerting.evaluate_observations(
+                    state, [failed], settings, now=70_000
+                )
+            ),
+            1,
+        )
+        self.assertEqual(len(state["outbox"]), 1)
+        self.assertEqual(
+            alerting.evaluate_observations(
+                state, [failed], settings, now=70_060
+            ),
+            [],
+        )
+        self.assertEqual(len(state["outbox"]), 1)
+        alerting.evaluate_observations(state, [], settings, now=70_120)
+        self.assertFalse(
+            any(event["kind"] == "resolved" for event in state["outbox"])
+        )
 
 
 if __name__ == "__main__":

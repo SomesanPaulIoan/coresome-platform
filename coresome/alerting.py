@@ -434,10 +434,11 @@ def incident_reference(fingerprint: str, first_seen: float) -> str:
 
 def new_state() -> dict[str, Any]:
     return {
-        "version": 3,
+        "version": 4,
         "incidents": {},
         "outbox": [],
         "history": [],
+        "event_receipts": {},
         "delivery": {
             "configured": False,
             "ready": False,
@@ -456,12 +457,17 @@ def load_state(path: Path) -> dict[str, Any]:
         raw = json.loads(path.read_text(encoding="utf-8"))
     except (FileNotFoundError, json.JSONDecodeError, OSError):
         return new_state()
-    if not isinstance(raw, dict) or raw.get("version") != 3:
+    if not isinstance(raw, dict) or raw.get("version") not in {3, 4}:
         return new_state()
     state = new_state()
     state["incidents"] = raw.get("incidents") if isinstance(raw.get("incidents"), dict) else {}
     state["outbox"] = raw.get("outbox") if isinstance(raw.get("outbox"), list) else []
     state["history"] = raw.get("history") if isinstance(raw.get("history"), list) else []
+    state["event_receipts"] = (
+        raw.get("event_receipts")
+        if isinstance(raw.get("event_receipts"), dict)
+        else {}
+    )
     if isinstance(raw.get("delivery"), dict):
         state["delivery"].update(raw["delivery"])
     return state
@@ -764,6 +770,7 @@ def evaluate_observations(
     """
     observed = time.time() if now is None else float(now)
     seen: dict[str, dict[str, Any]] = {}
+    one_shot: list[dict[str, Any]] = []
     for raw in observations:
         if not isinstance(raw, dict) or not raw.get("category"):
             continue
@@ -789,6 +796,9 @@ def evaluate_observations(
             if observation.get(field_name) is not None:
                 observation[field_name] = _safe_value(observation[field_name])[:160]
         observation["fingerprint"] = observation_fingerprint(observation)
+        if bool(observation.get("one_shot")):
+            one_shot.append(observation)
+            continue
         seen[observation["fingerprint"]] = observation
 
     incidents = state.setdefault("incidents", {})
@@ -814,6 +824,70 @@ def evaluate_observations(
         incidents.pop(fingerprint, None)
 
     queued: list[str] = []
+    receipts = state.setdefault("event_receipts", {})
+    if not isinstance(receipts, dict):
+        receipts = {}
+        state["event_receipts"] = receipts
+    for observation in one_shot:
+        fingerprint = str(observation["fingerprint"])
+        if fingerprint in receipts:
+            continue
+        # One-shot failures are discrete operational events. Record the receipt
+        # so repeated snapshots do not re-alert and an absent snapshot never
+        # emits a misleading recovery message.
+        receipts[fingerprint] = observed
+        category = observation["category"]
+        rule = settings["categories"].get(category) or {}
+        severity = str(
+            observation.get("severity")
+            or rule.get("severity")
+            or CATEGORY_DEFINITIONS[category]["severity"]
+        ).lower()
+        if severity not in SEVERITY_RANK:
+            severity = "critical"
+        if not severity_allowed(settings, category, severity):
+            continue
+        if maintenance_suppression(settings, observation, observed):
+            continue
+        incident = {
+            "fingerprint": fingerprint,
+            "reference": incident_reference(fingerprint, observed),
+            "category": category,
+            "subject_id": observation["subject_id"],
+            "subject_name": observation["subject_name"],
+            "condition": observation["condition"],
+            "severity": severity,
+            "summary": _safe_value(observation.get("summary")),
+            "action": _safe_value(observation.get("action")),
+            "service": observation.get("service"),
+            "host": observation.get("host"),
+            "gpu": observation.get("gpu"),
+            "measured": _safe_measurements(observation.get("measured")),
+            "first_seen": observed,
+            "last_seen": observed,
+            "state": "firing",
+            "one_shot": True,
+            "last_notified": None,
+            "last_attempt_at": None,
+            "next_reminder_at": None,
+            "delivery_status": "pending",
+            "delivery_error": None,
+            "suppressed": False,
+            "suppressed_reason": None,
+        }
+        _queue_event(state, "firing", incident, settings, observed)
+        queued.append(fingerprint)
+    receipt_cutoff = observed - 14 * 86_400
+    receipts = {
+        key: value
+        for key, value in receipts.items()
+        if float(value or 0) >= receipt_cutoff
+    }
+    if len(receipts) > 1000:
+        receipts = dict(
+            sorted(receipts.items(), key=lambda item: float(item[1]))[-1000:]
+        )
+    state["event_receipts"] = receipts
     for fingerprint, observation in seen.items():
         category = observation["category"]
         rule = settings["categories"].get(category) or {}
