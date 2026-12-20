@@ -51,7 +51,7 @@ missing GPUs are quarantined rather than advertised.
   certificate expiry (<14 days).
 
 The live run on 2026-12-20 reported 4/4 hosts online, 20 GPUs, HTTP 200 and
-56.47 days of certificate validity with no failures.
+56.43 days of certificate validity with no failures in the final snapshot.
 
 ### External monitoring
 

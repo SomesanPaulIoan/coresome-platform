@@ -1,56 +1,56 @@
 {
   "backup": {
-    "age_s": 759.75,
-    "completed_at": "2026-12-20T10:08:01Z",
+    "age_s": 12.56,
+    "completed_at": "2026-12-20T11:13:58Z",
     "integrity": "ok",
     "restore_drill": "ok"
   },
   "control_plane": {
-    "gpus_mining": 19,
+    "gpus_mining": 20,
     "gpus_total": 20,
     "gpus_unhealthy": [],
     "hosts_online": 4,
     "hosts_total": 4,
-    "latency_ms": 96.95,
+    "latency_ms": 97.06,
     "ok": true,
-    "recent_warning_events": 2
+    "recent_warning_events": 3
   },
   "database": {
     "counts": {
-      "gpu_claims": 1,
+      "gpu_claims": 0,
       "gpus": 20,
       "hosts": 4,
-      "request_nonces": 526
+      "request_nonces": 513
     },
     "integrity": "ok",
-    "latency_ms": 34.48,
-    "size_bytes": 13746176,
+    "latency_ms": 83.1,
+    "size_bytes": 14282752,
     "wal_size_bytes": 0
   },
   "failures": [],
   "platform": {
-    "active_instances": 1,
+    "active_instances": 0,
     "model_cache_used_bytes": 379108340965,
-    "remaining_allocatable_storage_bytes": 6302022754304,
+    "remaining_allocatable_storage_bytes": 6302004760576,
     "reserved_customer_storage_bytes": 0,
     "stopped_workspaces": 0,
-    "total_hashrate_hs": 4581960000000000.0,
-    "total_power_w": 5995.83
+    "total_hashrate_hs": 4871960000000000.0,
+    "total_power_w": 6230.4
   },
-  "timestamp": "2026-12-20T10:20:40Z",
+  "timestamp": "2026-12-20T11:14:10Z",
   "vps": {
-    "disk_available_bytes": 30803206144,
+    "disk_available_bytes": 30841593856,
     "disk_total_bytes": 50839412736,
-    "load_1m": 0.18,
-    "memory_available_bytes": 2166489088,
+    "load_1m": 0.17,
+    "memory_available_bytes": 2147078144,
     "memory_total_bytes": 4099969024,
-    "network_rx_bytes_per_s": 65927.77,
-    "network_tx_bytes_per_s": 66909.17
+    "network_rx_bytes_per_s": 47308.7,
+    "network_tx_bytes_per_s": 160536.87
   },
   "zecelaexamene": {
     "bytes": 81871,
-    "certificate_days_remaining": 56.47,
-    "latency_ms": 410.57,
+    "certificate_days_remaining": 56.43,
+    "latency_ms": 243.4,
     "ok": true,
     "status": 200
   }

@@ -178,14 +178,20 @@ The browser workspace is available only to approved accounts through the
 reviewed HTTPS gateway. It does not remove the shared-kernel, NVIDIA,
 sanitization, registry or independent-review launch blockers.
 
-## Phase 4 direction
+## Phase 4 — deployed hardening and reliability
 
 The owner has selected Docker as the exclusive commercial workload runtime.
-Phase 4 focuses on hardening that runtime, exact per-tenant controls, safe GPU
-handoff, operational reliability, PostgreSQL migration preparation, monitoring,
-backup/restore drills, and an independent-review package. The decision and
-residual shared-kernel/NVIDIA risks are recorded in
-[`docs/PHASE_4_ARCHITECTURE_DECISION.md`](docs/PHASE_4_ARCHITECTURE_DECISION.md).
+Phase 4 delivered hardened HTTP/server limits, administrator TOTP MFA,
+audited host/GPU operations controls, all-service encrypted backups with a
+Rig 4 ciphertext replica, expanded monitoring and recovery alerts, GPU
+hardware/reset handoff assessment, a sanitized PostgreSQL migration
+rehearsal, a 70-GPU synthetic load benchmark, and the independent-review
+documentation package. The decision and residual shared-kernel/NVIDIA risks
+are recorded in
+[`docs/PHASE_4_ARCHITECTURE_DECISION.md`](docs/PHASE_4_ARCHITECTURE_DECISION.md);
+the deployment record is [`docs/PHASE_4_REPORT.md`](docs/PHASE_4_REPORT.md).
+Unrestricted hostile multi-tenancy, real payments and independent approval
+remain gated.
 
 ## Phase 3A customer workspace
 

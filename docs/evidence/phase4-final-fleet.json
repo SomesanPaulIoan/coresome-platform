@@ -1,0 +1,132 @@
+{
+  "generated_at": "2026-12-20T11:14:29.434318Z",
+  "public_ssh_host_key": "256 SHA256:Vbg88RcVOIZkrmitYPiandl5J81QOfz4J90aIQZdtUs [31.97.46.227]:2222 (ED25519)",
+  "rigs": {
+    "rig1": {
+      "agent": "active",
+      "instance_containers": [],
+      "mining_containers": [
+        "41caf180d3c2",
+        "84e583f219c0",
+        "9ebbe006ce5a",
+        "ed2e37679faa"
+      ],
+      "mining_count": 4
+    },
+    "rig2": {
+      "agent": "active",
+      "instance_containers": [],
+      "mining_containers": [
+        "70f9ee4316f5",
+        "af4231cfafbc",
+        "b2b7cebc344f",
+        "b3752ea9318f",
+        "c66fb6ea880f"
+      ],
+      "mining_count": 5
+    },
+    "rig3": {
+      "agent": "active",
+      "instance_containers": [],
+      "mining_containers": [
+        "0182e3a804f7",
+        "157e113183de",
+        "35d9ad4a7353",
+        "6bb1a3a5b199",
+        "8683ff863b61",
+        "961f6f803789"
+      ],
+      "mining_count": 6
+    },
+    "rig4": {
+      "agent": "active",
+      "instance_containers": [],
+      "mining_containers": [
+        "61bb3f106521",
+        "799034a93f42",
+        "91b67d565a0b",
+        "c130a7235693",
+        "d7c87e1d995e"
+      ],
+      "mining_count": 5
+    }
+  },
+  "total_mining_containers": 20,
+  "vps": {
+    "/opt/coresome-commercial/current": "/opt/coresome-commercial/releases/phase4-370262d-commercial",
+    "/opt/coresome-gateway/current": "/opt/coresome-gateway/releases/phase3d1-270c662-gateway",
+    "/opt/coresome-public-ssh/current": "/opt/coresome-public-ssh/releases/phase4-fdaad2e-public-ssh",
+    "/opt/coresome/current": "/opt/coresome/releases/phase4-370262d-control",
+    "/var/lib/coresome-commercial/commercial.db": {
+      "integrity": "ok"
+    },
+    "/var/lib/coresome-gateway/gateway.db": {
+      "integrity": "ok"
+    },
+    "/var/lib/coresome/control.db": {
+      "integrity": "ok"
+    },
+    "commercial_active_deployments": 0,
+    "control_counts": {
+      "active_instances": 0,
+      "gpu_claims": 0,
+      "gpus": 20,
+      "hosts": 4
+    },
+    "coresome-commercial.service": "active",
+    "coresome-control-plane.service": "active",
+    "coresome-gateway.service": "active",
+    "coresome-public-ssh.service": "active",
+    "gateway_active": {
+      "grants": 0,
+      "public_ssh_leases": 0
+    },
+    "hosts": [
+      {
+        "host_id": "rig1",
+        "operator_state": "NORMAL",
+        "scheduling_enabled": true,
+        "status": "ONLINE"
+      },
+      {
+        "host_id": "rig2",
+        "operator_state": "NORMAL",
+        "scheduling_enabled": true,
+        "status": "ONLINE"
+      },
+      {
+        "host_id": "rig3",
+        "operator_state": "NORMAL",
+        "scheduling_enabled": true,
+        "status": "ONLINE"
+      },
+      {
+        "host_id": "rig4",
+        "operator_state": "NORMAL",
+        "scheduling_enabled": true,
+        "status": "ONLINE"
+      }
+    ],
+    "overview_summary": {
+      "gpus_available": 20,
+      "gpus_mining": 20,
+      "gpus_rented": 0,
+      "gpus_total": 20,
+      "hosts_online": 4,
+      "hosts_total": 4,
+      "instances_active": 0,
+      "model_cache_used_bytes": 379108340965,
+      "remaining_allocatable_storage_bytes": 6302004666368,
+      "reserved_customer_storage_bytes": 0,
+      "stopped_workspaces": 0,
+      "total_hashrate_hs": 4871010000000000.0,
+      "total_power_w": 6231.37
+    },
+    "protected_containers": [
+      "27f3c9f251b1 zle-prod-app-1",
+      "66e392389e1f zle-prod-caddy-1",
+      "d9ae6154d8f2 zle-prod-postgres-1"
+    ],
+    "zecelaexamene_status": 200
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "generated_at": "2026-12-20T11:15:00Z",
+  "runtime_commit": "370262d",
+  "releases": {
+    "control": "phase4-370262d-control",
+    "commercial": "phase4-370262d-commercial",
+    "gateway": "phase3d1-270c662-gateway",
+    "public_ssh": "phase4-fdaad2e-public-ssh",
+    "external_monitor": "phase4-370262d-external",
+    "backup_host": "phase4-370262d-backup",
+    "host_agents": "0.4.13"
+  },
+  "migrations_applied": {
+    "control": "017_phase4_operations_state",
+    "commercial": "021_phase4_admin_mfa"
+  },
+  "pre_rollout_backup": {
+    "file": "control-plane-20261220T100759Z.tar.gz.gpg",
+    "integrity": "ok",
+    "restore_drill": "ok",
+    "second_replica_verified": true,
+    "services": ["control", "commercial", "gateway"]
+  },
+  "final_backup": {
+    "file": "control-plane-20261220T111356Z.tar.gz.gpg",
+    "completed_at": "2026-12-20T11:13:58Z",
+    "integrity": "ok",
+    "restore_drill": "ok",
+    "second_replica_verified": true,
+    "restored_hosts": 4,
+    "restored_gpus": 20,
+    "offsite_replicas": 2
+  },
+  "protected_containers": [
+    "27f3c9f251b1 zle-prod-app-1",
+    "66e392389e1f zle-prod-caddy-1",
+    "d9ae6154d8f2 zle-prod-postgres-1"
+  ],
+  "public_site_status": 200,
+  "public_ssh_host_key_fingerprint": "SHA256:Vbg88RcVOIZkrmitYPiandl5J81QOfz4J90aIQZdtUs",
+  "final_fleet": {
+    "hosts_online": 4,
+    "gpus_total": 20,
+    "mining_containers": 20,
+    "gpu_claims": 0,
+    "active_instances": 0,
+    "active_deployments": 0,
+    "active_workspace_grants": 0,
+    "active_public_ssh_leases": 0,
+    "instance_containers": 0
+  },
+  "validation": {
+    "python_tests_passed": 254,
+    "frontend_builds_passed": true,
+    "npm_vulnerabilities": 0,
+    "go_mod_verify_test_vet": "passed",
+    "trivy_high_critical_vulnerabilities": 0,
+    "trivy_secrets": 0,
+    "trivy_ds0002_assessed": 8,
+    "browser_regression_pages": 25,
+    "workspace_browser_passed": true,
+    "video_browser_passed": true,
+    "ollama_browser_passed": true,
+    "jupyter_vllm_browser_passed": true,
+    "operations_browser_passed": true,
+    "public_ssh_two_account": "passed",
+    "public_ssh_four_gpu_mining_preservation": "passed",
+    "postgres_rehearsal": "passed",
+    "load_70_gpu_invariants": "passed"
+  },
+  "rollback": {
+    "control_database_backup": "/var/backups/coresome-control/phase4-370262d-control-before.db",
+    "commercial_database_backup": "/var/backups/coresome-commercial/phase4-370262d-commercial-before.db",
+    "previous_control_release": "phase3d-b33b005-control",
+    "previous_commercial_release": "phase3d1-admin-nav-def6c50-commercial"
+  }
+}
