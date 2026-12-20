@@ -1,0 +1,212 @@
+{
+  "gpus": [
+    {
+      "active_compute_apps": [
+        {
+          "memory": "554 MiB",
+          "pid": 3185424,
+          "process": "/app/miner-cuda13"
+        }
+      ],
+      "assessment": "requires-isolated-canary",
+      "bdf": "0000:01:00.0",
+      "compute_mode": "Default",
+      "driver": "nvidia",
+      "individual_reset_safety_qualified": false,
+      "iommu_group": 47,
+      "iommu_group_members": [
+        "0000:00:01.0",
+        "0000:00:01.1",
+        "0000:01:00.0",
+        "0000:01:00.1"
+      ],
+      "linux_reset_method": "flr bus",
+      "mig_mode": "[N/A]",
+      "model": "NVIDIA GeForce RTX 5080",
+      "pcie_flr_advertised": true,
+      "reset_executed": false,
+      "reset_file_present": true,
+      "same_slot_functions": [
+        "0000:01:00.0",
+        "0000:01:00.1"
+      ],
+      "shares_iommu_group_with_gpu": false,
+      "uuid": "GPU-15f5fa6c-2058-17c3-89f8-dc2075380927"
+    },
+    {
+      "active_compute_apps": [
+        {
+          "memory": "554 MiB",
+          "pid": 3185323,
+          "process": "/app/miner-cuda13"
+        }
+      ],
+      "assessment": "requires-isolated-canary",
+      "bdf": "0000:41:00.0",
+      "compute_mode": "Default",
+      "driver": "nvidia",
+      "individual_reset_safety_qualified": false,
+      "iommu_group": 30,
+      "iommu_group_members": [
+        "0000:40:01.0",
+        "0000:40:01.1",
+        "0000:41:00.0",
+        "0000:41:00.1"
+      ],
+      "linux_reset_method": "flr bus",
+      "mig_mode": "[N/A]",
+      "model": "NVIDIA GeForce RTX 5080",
+      "pcie_flr_advertised": true,
+      "reset_executed": false,
+      "reset_file_present": true,
+      "same_slot_functions": [
+        "0000:41:00.0",
+        "0000:41:00.1"
+      ],
+      "shares_iommu_group_with_gpu": false,
+      "uuid": "GPU-5c86d729-b623-7d02-7b9f-dd6e25035c7d"
+    },
+    {
+      "active_compute_apps": [
+        {
+          "memory": "554 MiB",
+          "pid": 3185422,
+          "process": "/app/miner-cuda13"
+        }
+      ],
+      "assessment": "requires-isolated-canary",
+      "bdf": "0000:42:00.0",
+      "compute_mode": "Default",
+      "driver": "nvidia",
+      "individual_reset_safety_qualified": false,
+      "iommu_group": 32,
+      "iommu_group_members": [
+        "0000:40:03.0",
+        "0000:40:03.1",
+        "0000:40:03.2",
+        "0000:42:00.0",
+        "0000:42:00.1",
+        "0000:43:00.0",
+        "0000:43:00.1"
+      ],
+      "linux_reset_method": "flr bus",
+      "mig_mode": "[N/A]",
+      "model": "NVIDIA GeForce RTX 5080",
+      "pcie_flr_advertised": true,
+      "reset_executed": false,
+      "reset_file_present": true,
+      "same_slot_functions": [
+        "0000:42:00.0",
+        "0000:42:00.1"
+      ],
+      "shares_iommu_group_with_gpu": true,
+      "uuid": "GPU-281bcb28-66ac-20fa-7a28-ac0a064b755f"
+    },
+    {
+      "active_compute_apps": [
+        {
+          "memory": "554 MiB",
+          "pid": 3185815,
+          "process": "/app/miner-cuda13"
+        }
+      ],
+      "assessment": "requires-isolated-canary",
+      "bdf": "0000:43:00.0",
+      "compute_mode": "Default",
+      "driver": "nvidia",
+      "individual_reset_safety_qualified": false,
+      "iommu_group": 32,
+      "iommu_group_members": [
+        "0000:40:03.0",
+        "0000:40:03.1",
+        "0000:40:03.2",
+        "0000:42:00.0",
+        "0000:42:00.1",
+        "0000:43:00.0",
+        "0000:43:00.1"
+      ],
+      "linux_reset_method": "flr bus",
+      "mig_mode": "[N/A]",
+      "model": "NVIDIA GeForce RTX 5080",
+      "pcie_flr_advertised": true,
+      "reset_executed": false,
+      "reset_file_present": true,
+      "same_slot_functions": [
+        "0000:43:00.0",
+        "0000:43:00.1"
+      ],
+      "shares_iommu_group_with_gpu": true,
+      "uuid": "GPU-8473b220-75da-33f4-79f5-a1c442d95226"
+    },
+    {
+      "active_compute_apps": [
+        {
+          "memory": "554 MiB",
+          "pid": 3185420,
+          "process": "/app/miner-cuda13"
+        }
+      ],
+      "assessment": "requires-isolated-canary",
+      "bdf": "0000:81:00.0",
+      "compute_mode": "Default",
+      "driver": "nvidia",
+      "individual_reset_safety_qualified": false,
+      "iommu_group": 15,
+      "iommu_group_members": [
+        "0000:80:03.0",
+        "0000:80:03.1",
+        "0000:81:00.0",
+        "0000:81:00.1"
+      ],
+      "linux_reset_method": "flr bus",
+      "mig_mode": "[N/A]",
+      "model": "NVIDIA GeForce RTX 5080",
+      "pcie_flr_advertised": true,
+      "reset_executed": false,
+      "reset_file_present": true,
+      "same_slot_functions": [
+        "0000:81:00.0",
+        "0000:81:00.1"
+      ],
+      "shares_iommu_group_with_gpu": false,
+      "uuid": "GPU-2804e3f2-bcc7-950c-3c56-103474b7ae03"
+    },
+    {
+      "active_compute_apps": [
+        {
+          "memory": "554 MiB",
+          "pid": 3185818,
+          "process": "/app/miner-cuda13"
+        }
+      ],
+      "assessment": "requires-isolated-canary",
+      "bdf": "0000:c1:00.0",
+      "compute_mode": "Default",
+      "driver": "nvidia",
+      "individual_reset_safety_qualified": false,
+      "iommu_group": 0,
+      "iommu_group_members": [
+        "0000:c0:01.0",
+        "0000:c0:01.1",
+        "0000:c1:00.0",
+        "0000:c1:00.1"
+      ],
+      "linux_reset_method": "flr bus",
+      "mig_mode": "[N/A]",
+      "model": "NVIDIA GeForce RTX 5080",
+      "pcie_flr_advertised": true,
+      "reset_executed": false,
+      "reset_file_present": true,
+      "same_slot_functions": [
+        "0000:c1:00.0",
+        "0000:c1:00.1"
+      ],
+      "shares_iommu_group_with_gpu": false,
+      "uuid": "GPU-8939991c-0fdf-e964-83bb-0350e4382890"
+    }
+  ],
+  "host": "paul-ioan-somesan-rig-ai-3",
+  "kernel": "6.8.0-155-generic",
+  "read_only_assessment": true,
+  "reset_executed": false
+}

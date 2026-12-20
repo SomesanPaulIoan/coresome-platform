@@ -1,0 +1,173 @@
+{
+  "gpus": [
+    {
+      "active_compute_apps": [
+        {
+          "memory": "762 MiB",
+          "pid": 3418288,
+          "process": "/app/miner-cuda13"
+        }
+      ],
+      "assessment": "requires-isolated-canary",
+      "bdf": "0000:01:00.0",
+      "compute_mode": "Default",
+      "driver": "nvidia",
+      "individual_reset_safety_qualified": false,
+      "iommu_group": 49,
+      "iommu_group_members": [
+        "0000:00:01.0",
+        "0000:00:01.1",
+        "0000:01:00.0",
+        "0000:01:00.1"
+      ],
+      "linux_reset_method": "flr",
+      "mig_mode": "[N/A]",
+      "model": "NVIDIA GeForce RTX 4090",
+      "pcie_flr_advertised": true,
+      "reset_executed": false,
+      "reset_file_present": true,
+      "same_slot_functions": [
+        "0000:01:00.0",
+        "0000:01:00.1"
+      ],
+      "shares_iommu_group_with_gpu": false,
+      "uuid": "GPU-1ec8e934-9f53-ad06-d20c-20b151963b46"
+    },
+    {
+      "active_compute_apps": [
+        {
+          "memory": "762 MiB",
+          "pid": 3417435,
+          "process": "/app/miner-cuda13"
+        }
+      ],
+      "assessment": "requires-isolated-canary",
+      "bdf": "0000:81:00.0",
+      "compute_mode": "Default",
+      "driver": "nvidia",
+      "individual_reset_safety_qualified": false,
+      "iommu_group": 13,
+      "iommu_group_members": [
+        "0000:80:01.0",
+        "0000:80:01.1",
+        "0000:81:00.0",
+        "0000:81:00.1"
+      ],
+      "linux_reset_method": "flr",
+      "mig_mode": "[N/A]",
+      "model": "NVIDIA GeForce RTX 4090",
+      "pcie_flr_advertised": true,
+      "reset_executed": false,
+      "reset_file_present": true,
+      "same_slot_functions": [
+        "0000:81:00.0",
+        "0000:81:00.1"
+      ],
+      "shares_iommu_group_with_gpu": false,
+      "uuid": "GPU-4d894d9b-859c-f833-0513-6f42e8c491be"
+    },
+    {
+      "active_compute_apps": [
+        {
+          "memory": "762 MiB",
+          "pid": 2790452,
+          "process": "/app/miner-cuda13"
+        }
+      ],
+      "assessment": "requires-isolated-canary",
+      "bdf": "0000:82:00.0",
+      "compute_mode": "Default",
+      "driver": "nvidia",
+      "individual_reset_safety_qualified": false,
+      "iommu_group": 15,
+      "iommu_group_members": [
+        "0000:80:03.0",
+        "0000:80:03.1",
+        "0000:82:00.0",
+        "0000:82:00.1"
+      ],
+      "linux_reset_method": "flr",
+      "mig_mode": "[N/A]",
+      "model": "NVIDIA GeForce RTX 4090",
+      "pcie_flr_advertised": true,
+      "reset_executed": false,
+      "reset_file_present": true,
+      "same_slot_functions": [
+        "0000:82:00.0",
+        "0000:82:00.1"
+      ],
+      "shares_iommu_group_with_gpu": false,
+      "uuid": "GPU-26bda789-6e57-3c63-21b5-e09b564a35ca"
+    },
+    {
+      "active_compute_apps": [
+        {
+          "memory": "762 MiB",
+          "pid": 3409164,
+          "process": "/app/miner-cuda13"
+        }
+      ],
+      "assessment": "requires-isolated-canary",
+      "bdf": "0000:c1:00.0",
+      "compute_mode": "Default",
+      "driver": "nvidia",
+      "individual_reset_safety_qualified": false,
+      "iommu_group": 0,
+      "iommu_group_members": [
+        "0000:c0:01.0",
+        "0000:c0:01.1",
+        "0000:c1:00.0",
+        "0000:c1:00.1"
+      ],
+      "linux_reset_method": "flr",
+      "mig_mode": "[N/A]",
+      "model": "NVIDIA GeForce RTX 4090",
+      "pcie_flr_advertised": true,
+      "reset_executed": false,
+      "reset_file_present": true,
+      "same_slot_functions": [
+        "0000:c1:00.0",
+        "0000:c1:00.1"
+      ],
+      "shares_iommu_group_with_gpu": false,
+      "uuid": "GPU-06177836-e3bb-94f3-4a27-93c4de292fe6"
+    },
+    {
+      "active_compute_apps": [
+        {
+          "memory": "762 MiB",
+          "pid": 2790472,
+          "process": "/app/miner-cuda13"
+        }
+      ],
+      "assessment": "requires-isolated-canary",
+      "bdf": "0000:c2:00.0",
+      "compute_mode": "Default",
+      "driver": "nvidia",
+      "individual_reset_safety_qualified": false,
+      "iommu_group": 2,
+      "iommu_group_members": [
+        "0000:c0:03.0",
+        "0000:c0:03.1",
+        "0000:c2:00.0",
+        "0000:c2:00.1"
+      ],
+      "linux_reset_method": "flr",
+      "mig_mode": "[N/A]",
+      "model": "NVIDIA GeForce RTX 4090",
+      "pcie_flr_advertised": true,
+      "reset_executed": false,
+      "reset_file_present": true,
+      "same_slot_functions": [
+        "0000:c2:00.0",
+        "0000:c2:00.1"
+      ],
+      "shares_iommu_group_with_gpu": false,
+      "uuid": "GPU-95d7455c-26bc-cbc8-90e6-0c6f79355311"
+    }
+  ],
+  "host": "paul-ioan-somesan-rig-ai-2",
+  "kernel": "6.8.0-147-generic",
+  "read_only_assessment": true,
+  "reset_executed": false
+}

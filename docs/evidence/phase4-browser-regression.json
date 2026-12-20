@@ -1,0 +1,267 @@
+{
+  "phase": "3D.1-production-regression",
+  "started_at": 1797761370,
+  "completed_at": 1797761420,
+  "passed": true,
+  "credentials_recorded": false,
+  "screenshots": [
+    "gpu-cloud-after-light-1440.png",
+    "gpu-cloud-after-dark-1440.png",
+    "gpu-cloud-after-light-390.png",
+    "customer-model-first-after-light-1440.png",
+    "admin-operations-after-light-1440.png",
+    "admin-operations-after-dark-1440.png",
+    "admin-support-queue-after-light-1440.png"
+  ],
+  "pages": [
+    {
+      "name": "public-homepage",
+      "url": "<public>/",
+      "events": [],
+      "checks": {},
+      "screenshot": null,
+      "http_status": 200,
+      "generic_error_visible": false
+    },
+    {
+      "name": "public-gpu-cloud",
+      "url": "<public>/gpus",
+      "events": [],
+      "checks": {
+        "fleet_20_available": true,
+        "four_offers_visible": true,
+        "rtx_4080_series_visible": true,
+        "retired_rows_absent": true,
+        "environment_catalog_loaded": true,
+        "multi_gpu_configure_enabled": true
+      },
+      "screenshot": "gpu-cloud-after-light-1440.png",
+      "http_status": 200,
+      "generic_error_visible": false
+    },
+    {
+      "name": "public-apps",
+      "url": "<public>/apps",
+      "events": [],
+      "checks": {},
+      "screenshot": null,
+      "http_status": 200,
+      "generic_error_visible": false
+    },
+    {
+      "name": "public-pricing",
+      "url": "<public>/pricing",
+      "events": [],
+      "checks": {},
+      "screenshot": null,
+      "http_status": 200,
+      "generic_error_visible": false
+    },
+    {
+      "name": "public-documentation",
+      "url": "<public>/docs",
+      "events": [],
+      "checks": {},
+      "screenshot": null,
+      "http_status": 200,
+      "generic_error_visible": false
+    },
+    {
+      "name": "public-status",
+      "url": "<public>/status",
+      "events": [],
+      "checks": {},
+      "screenshot": null,
+      "http_status": 200,
+      "generic_error_visible": false
+    },
+    {
+      "name": "public-about",
+      "url": "<public>/about",
+      "events": [],
+      "checks": {},
+      "screenshot": null,
+      "http_status": 200,
+      "generic_error_visible": false
+    },
+    {
+      "name": "public-faq",
+      "url": "<public>/faq",
+      "events": [],
+      "checks": {},
+      "screenshot": null,
+      "http_status": 200,
+      "generic_error_visible": false
+    },
+    {
+      "name": "public-contact",
+      "url": "<public>/contact",
+      "events": [],
+      "checks": {},
+      "screenshot": null,
+      "http_status": 200,
+      "generic_error_visible": false
+    },
+    {
+      "name": "public-privacy",
+      "url": "<public>/privacy",
+      "events": [],
+      "checks": {},
+      "screenshot": null,
+      "http_status": 200,
+      "generic_error_visible": false
+    },
+    {
+      "name": "public-terms",
+      "url": "<public>/terms",
+      "events": [],
+      "checks": {},
+      "screenshot": null,
+      "http_status": 200,
+      "generic_error_visible": false
+    },
+    {
+      "name": "customer-overview",
+      "url": "<public>/dashboard",
+      "events": [],
+      "checks": {},
+      "screenshot": null,
+      "http_status": 200,
+      "generic_error_visible": false
+    },
+    {
+      "name": "customer-instances",
+      "url": "<public>/dashboard/instances",
+      "events": [],
+      "checks": {},
+      "screenshot": null,
+      "http_status": 200,
+      "generic_error_visible": false
+    },
+    {
+      "name": "customer-apps",
+      "url": "<public>/apps",
+      "events": [],
+      "checks": {},
+      "screenshot": null,
+      "http_status": 200,
+      "generic_error_visible": false
+    },
+    {
+      "name": "customer-model-catalog",
+      "url": "<public>/apps/deploy?app=vllm-cuda",
+      "events": [],
+      "checks": {},
+      "screenshot": null,
+      "http_status": 200,
+      "generic_error_visible": false
+    },
+    {
+      "name": "customer-gpu-cloud",
+      "url": "<public>/gpus",
+      "events": [],
+      "checks": {},
+      "screenshot": null,
+      "http_status": 200,
+      "generic_error_visible": false
+    },
+    {
+      "name": "customer-deployment-wizard",
+      "url": "<public>/deploy?offer=off_b3dc55b7a119fd60ded9&count=6&template=ubuntu-cuda",
+      "events": [],
+      "checks": {
+        "six_gpu_selection_visible": true
+      },
+      "screenshot": null,
+      "http_status": 200,
+      "generic_error_visible": false
+    },
+    {
+      "name": "customer-billing",
+      "url": "<public>/dashboard/billing",
+      "events": [],
+      "checks": {},
+      "screenshot": null,
+      "http_status": 200,
+      "generic_error_visible": false
+    },
+    {
+      "name": "customer-ssh-keys",
+      "url": "<public>/dashboard/ssh-keys",
+      "events": [],
+      "checks": {},
+      "screenshot": null,
+      "http_status": 200,
+      "generic_error_visible": false
+    },
+    {
+      "name": "customer-security",
+      "url": "<public>/dashboard/security",
+      "events": [],
+      "checks": {},
+      "screenshot": null,
+      "http_status": 200,
+      "generic_error_visible": false
+    },
+    {
+      "name": "customer-support",
+      "url": "<public>/dashboard/support",
+      "events": [],
+      "checks": {},
+      "screenshot": null,
+      "http_status": 200,
+      "generic_error_visible": false
+    },
+    {
+      "name": "customer-documentation",
+      "url": "<public>/docs",
+      "events": [],
+      "checks": {},
+      "screenshot": null,
+      "http_status": 200,
+      "generic_error_visible": false
+    },
+    {
+      "name": "customer-model-first-interaction",
+      "url": "<public>/apps/deploy?app=vllm-cuda",
+      "events": [],
+      "checks": {
+        "real_multi_gpu_configs": true
+      },
+      "screenshot": "customer-model-first-after-light-1440.png"
+    },
+    {
+      "name": "administrator-operations",
+      "url": "<private-admin>/admin",
+      "events": [],
+      "checks": {
+        "hosts_online_4_of_4": true,
+        "all_tabs_loaded": true
+      },
+      "screenshot": "admin-operations-after-light-1440.png"
+    },
+    {
+      "name": "administrator-support-queue",
+      "url": "<private-admin>/admin?tab=support",
+      "events": [],
+      "checks": {
+        "ticket_queue_loaded": true
+      },
+      "screenshot": "admin-support-queue-after-light-1440.png"
+    }
+  ],
+  "failures": [],
+  "error_handling": {
+    "expired_authentication": true,
+    "empty_inventory": true,
+    "backend_failure_reference": true,
+    "temporary_connection": true
+  },
+  "authorization": {
+    "customer_admin_denied": true,
+    "public_admin_endpoints_denied": true,
+    "public_admin_link_target": "<private-admin>/admin",
+    "public_admin_link_same_tab": true,
+    "public_stale_admin_route_guided": true
+  }
+}

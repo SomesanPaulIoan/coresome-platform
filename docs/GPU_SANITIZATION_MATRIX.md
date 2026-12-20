@@ -1,0 +1,95 @@
+# GPU Sanitization and Safe Handoff Matrix
+
+## Current status
+
+All 20 production GPUs are commercially qualified for the existing
+trusted-internal Docker platform. **None has verified hardware sanitization**
+within a defined threat model. The API/database default is
+`qualified_unsanitized`; sanitization-sensitive workloads remain prohibited.
+The scheduler has a `require_gpu_sanitization` gate that restricts allocation
+to GPUs marked `sanitization_verified`.
+
+No production GPU reset, PCIe reset, driver unload, or destructive memory
+test was run. Read-only assessment used
+`scripts/phase2a2/assess-gpu-reset.py` on all four rigs on 2026-12-20. Full
+per-host JSON is under `docs/evidence/phase4-gpu-reset-rig*.json`.
+
+The companion read-only `tools/phase4_hardware_inventory.py` run recorded:
+
+| Host | CPU / virtualization flags | NUMA nodes | IOMMU groups visible | GPU families |
+|---|---|---:|---:|---|
+| Rig 1 | Intel i9-10980XE, `vmx` | 0 | 86 | 1 × RTX 4080, 3 × RTX 4080 SUPER |
+| Rig 2 | AMD EPYC 7402P, `svm`, `sev`, `sev_es` | 0 | 65 | 5 × RTX 4090 |
+| Rig 3 | AMD EPYC 7402, `svm`, `sev`, `sev_es` | 0-3 | 63 | 6 × RTX 5080 |
+| Rig 4 | AMD EPYC 7402, `svm`, `sev`, `sev_es` | 0-3 | 63 | 5 × RTX 5080 |
+
+No host had an explicit iommu kernel argument in `/proc/cmdline`; the kernel's
+default configuration still exposed IOMMU groups and each GPU resolved to an
+IOMMU group through sysfs. This is evidence of the current boot state, not a
+claim that all DMA translation is configured or that VFIO is safe. No unsafe
+ACS override or DMA-protection weakening was performed. Full machine-readable
+inventory is in `docs/evidence/phase4-hardware-inventory-rig*.json`.
+
+## Per-GPU handoff status
+
+| Host | GPU UUID | Model | IOMMU group | Shared GPU group | FLR | Reset method | Handoff status | Reset safety |
+|---|---|---|---:|---|---|---|---|---|
+| Rig 1 | `GPU-c4883078-f9cb-def5-46a3-559bfc229111` | RTX 4080 | 7 | No | Yes | `flr bus` | `qualified_unsanitized` | requires isolated canary |
+| Rig 1 | `GPU-e2a3a153-00dc-ac83-badb-ce72f77e37bd` | RTX 4080 SUPER | 5 | No | Yes | `flr bus` | `qualified_unsanitized` | requires isolated canary |
+| Rig 1 | `GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae` | RTX 4080 SUPER | 2 | No | Yes | `flr bus` | `qualified_unsanitized` | requires isolated canary |
+| Rig 1 | `GPU-efdf3787-4161-781d-77eb-2a325347a6bd` | RTX 4080 SUPER | 3 | No | Yes | `flr bus` | `qualified_unsanitized` | requires isolated canary |
+| Rig 2 | `GPU-1ec8e934-9f53-ad06-d20c-20b151963b46` | RTX 4090 | 49 | No | Yes | `flr` | `qualified_unsanitized` | requires isolated canary |
+| Rig 2 | `GPU-4d894d9b-859c-f833-0513-6f42e8c491be` | RTX 4090 | 13 | No | Yes | `flr` | `qualified_unsanitized` | historical Remapped Rows count 2; no production reset |
+| Rig 2 | `GPU-26bda789-6e57-3c63-21b5-e09b564a35ca` | RTX 4090 | 15 | No | Yes | `flr` | `qualified_unsanitized` | requires isolated canary |
+| Rig 2 | `GPU-06177836-e3bb-94f3-4a27-93c4de292fe6` | RTX 4090 | 0 | No | Yes | `flr` | `qualified_unsanitized` | requires isolated canary |
+| Rig 2 | `GPU-95d7455c-26bc-cbc8-90e6-0c6f79355311` | RTX 4090 | 2 | No | Yes | `flr` | `qualified_unsanitized` | requires isolated canary |
+| Rig 3 | `GPU-15f5fa6c-2058-17c3-89f8-dc2075380927` | RTX 5080 | 47 | No | Yes | `flr bus` | `qualified_unsanitized` | requires isolated canary |
+| Rig 3 | `GPU-5c86d729-b623-7d02-7b9f-dd6e25035c7d` | RTX 5080 | 30 | No | Yes | `flr bus` | `qualified_unsanitized` | requires isolated canary |
+| Rig 3 | `GPU-281bcb28-66ac-20fa-7a28-ac0a064b755f` | RTX 5080 | 32 | Yes | Yes | `flr bus` | `qualified_unsanitized` | shared reset domain |
+| Rig 3 | `GPU-8473b220-75da-33f4-79f5-a1c442d95226` | RTX 5080 | 32 | Yes | Yes | `flr bus` | `qualified_unsanitized` | shared reset domain |
+| Rig 3 | `GPU-2804e3f2-bcc7-950c-3c56-103474b7ae03` | RTX 5080 | 15 | No | Yes | `flr bus` | `qualified_unsanitized` | requires isolated canary |
+| Rig 3 | `GPU-8939991c-0fdf-e964-83bb-0350e4382890` | RTX 5080 | 0 | No | Yes | `flr bus` | `qualified_unsanitized` | requires isolated canary |
+| Rig 4 | `GPU-771d085f-6921-12e9-2f44-df31e78fdec8` | RTX 5080 | 47 | No | Yes | `flr` | `qualified_unsanitized` | requires isolated canary |
+| Rig 4 | `GPU-56ecb253-e236-149b-015c-315783c66531` | RTX 5080 | 30 | No | Yes | `flr` | `qualified_unsanitized` | requires isolated canary |
+| Rig 4 | `GPU-14adb696-1c6e-c7a8-e4f1-306bfb82118a` | RTX 5080 | 32 | No | Yes | `flr` | `qualified_unsanitized` | requires isolated canary |
+| Rig 4 | `GPU-bb8fe53c-aa4c-5a3d-ffa6-0377b25d678c` | RTX 5080 | 15 | No | Yes | `flr` | `qualified_unsanitized` | requires isolated canary |
+| Rig 4 | `GPU-665ab39b-4d12-ebd5-ebe4-08920b21dbc7` | RTX 5080 | 0 | No | Yes | `flr` | `qualified_unsanitized` | requires isolated canary |
+
+FLR capability is hardware evidence only, not a production reset guarantee.
+Rig 3's two GPUs in IOMMU group 32 share a reset domain. Rig 2's
+`GPU-4d894d9b` has a historical uncorrectable Remapped Rows counter of 2 and
+must not be reset while the rig is producing.
+
+## Safe handoff procedure for trusted-internal reuse
+
+1. Confirm the workload/container is stopped and the allocation fence is
+   acknowledged by the agent.
+2. Confirm no customer container, OpenSSH process, LUKS mapping, or NVIDIA
+   compute process remains for that allocation. Do not use `nvidia-smi`
+   health alone as sanitization proof.
+3. Do not reset a GPU while any GPU in a shared IOMMU/PCIe reset dependency is
+   active. Never run production resets.
+4. Release only the exact GPU UUIDs and restart the corresponding independent
+   miner unit. Preserve all unrelated mining container IDs.
+5. Record the GPU as `qualified_unsanitized`; it remains usable only for the
+   approved trusted-internal model. It is not `sanitization_verified`.
+6. If stop/cleanup evidence is uncertain, keep the claim/quarantine fence
+   and require acknowledged recovery; never advertise the GPU as available.
+
+## Future isolated-canary qualification
+
+Only dedicated canary hardware with no mining or customer workload may run:
+
+- a disposable CUDA allocation filled with a unique synthetic byte pattern
+  (never real customer data), followed by destruction of all contexts and
+  verification of process/context termination;
+- the vendor-supported reset/sanitization path for the exact GPU, recording
+  driver state, Xid, Remapped Rows, temperature, power, and PCIe link;
+- a fresh context under a separate test identity that scans only synthetic
+  uninitialized allocations; a single allocator result is not proof;
+- sibling-GPU and unrelated-process preservation checks, including shared
+  PCIe/IOMMU topology;
+- repetition on every GPU family/board/driver pair before changing status.
+
+Until that exists, the honest status is **not sanitized**. The platform must
+disclose the limitation and prohibit sanitization-sensitive workloads.

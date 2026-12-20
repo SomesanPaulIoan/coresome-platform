@@ -342,15 +342,49 @@ This tier is not implemented or enabled.
 
 - no independent audit/owner approval for shared-kernel native Docker;
 - no verified per-GPU sanitization workflow;
-- no production-grade VM isolation for hostile tenants;
+- no independent review/owner risk acceptance for the owner-selected
+  Docker-only shared-kernel/NVIDIA boundary;
 - no independent security review of the browser gateway, file bridge and
   Jupyter origin/token integration;
 - no public-scale bulk-transfer data path; the control-plane VPS remains in
   the customer file path;
 - no fine-grained registry identity/signing-key rotation/HSM;
 - no production egress proxy and automated abuse enforcement;
-- backup data remains only on Rig 2 even though keys are escrowed;
 - no externally configured alert destination/on-call owner;
-- no PostgreSQL migration or controller HA.
+- no PostgreSQL production cutover or independent controller HA/failover.
 
 These blockers must remain documented until evidence and approvals close them.
+
+## Phase 4 addendum — Docker-only operations and reliability
+
+The owner selected Docker as the exclusive commercial workload runtime. The
+shared-kernel, rootful daemon, NVIDIA driver and VRAM-remanence threats remain
+residual risks rather than a VM migration deliverable.
+
+Phase 4 added these controls:
+
+- **T19 — Administrator session takeover:** scrypt passwords, hashed session
+  tokens, private admin origin, login rate limiting, CSRF/origin checks and
+  optional RFC 6238 TOTP with replay prevention, one-time hashed recovery
+  codes and a local audited break-glass reset. Residual: owner enrollment is
+  still required.
+- **T20 — Operator misuse or accidental fencing:** drain, maintenance, GPU
+  quarantine and requalification require admin authorization, exact-ID
+  confirmation, reason/evidence and audits in both services. Running
+  workloads are never stopped by these controls.
+- **T21 — Public SSH IPv6 limit evasion:** limits are keyed by IPv4 address or
+  IPv6 `/64`, closing prefix-rotation bypass.
+- **T22 — Slowloris/thread exhaustion:** commercial and control HTTP servers
+  have bounded request slots, queued backlog limits, 15-second read timeouts
+  and generic 500 responses.
+- **T23 — Backup failure domain:** backups include all three service
+  databases/config/PKI, run a live restore drill, and replicate ciphertext to
+  Rig 4 without the decryption key.
+- **T24 — Alerting blind spot:** Rig 2 external monitoring supports
+  severity-filtered webhook/Telegram channels, retry, deduplication, reminders
+  and recovery events; missing destinations report `ready=false`.
+- **T25 — SQLite saturation at 70 GPUs:** synthetic load preserved all
+  allocation invariants but exposed serialized writes and >1 s P95 create
+  latency. PostgreSQL cutover/HA remains required before commercial billing.
+- **T26 — Local workspace loss:** control-plane backups do not cover customer
+  local SSD files; there is no NAS or cross-host replication.

@@ -1,0 +1,20 @@
+{
+  "phase": "4-operations-browser",
+  "passed": true,
+  "credentials_recorded": false,
+  "browser_events": [],
+  "checks": {
+    "drain_controls_visible": true,
+    "maintenance_controls_visible": true,
+    "gpu_quarantine_controls_visible": true,
+    "sanitization_status_visible": true,
+    "drain_non_interrupting_notice": true,
+    "exact_confirmation_enables_control": true,
+    "control_action_not_mutated": true,
+    "quarantine_requires_confirmation": true,
+    "gpu_history_visible": true
+  },
+  "screenshots": [
+    "operations-controls-light-1440.png"
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "generated_at": "2026-12-20T10:00:00Z",
+  "npm_audit": {
+    "all_dependencies": {
+      "critical": 0,
+      "high": 0,
+      "moderate": 0,
+      "low": 0,
+      "info": 0
+    },
+    "production_dependencies": {
+      "critical": 0,
+      "high": 0,
+      "moderate": 0,
+      "low": 0,
+      "info": 0
+    }
+  },
+  "go": {
+    "toolchain": "go1.27.5",
+    "module": "coresome.ai/public-ssh",
+    "golang_org_x_crypto": "v0.55.0",
+    "fixed_advisories": [
+      "CVE-2026-39828",
+      "CVE-2026-39829",
+      "CVE-2026-39830",
+      "CVE-2026-39831",
+      "CVE-2026-39832",
+      "CVE-2026-39835",
+      "CVE-2026-42508",
+      "CVE-2026-46595",
+      "CVE-2026-46597",
+      "CVE-2026-56854"
+    ],
+    "go_mod_verify": "passed",
+    "go_test": "passed",
+    "go_vet": "passed"
+  },
+  "trivy": {
+    "version": "0.77.0",
+    "scanners": "vuln,misconfig,secret",
+    "threshold": "HIGH,CRITICAL",
+    "high_critical_vulnerabilities": 0,
+    "secrets": 0,
+    "assessed_misconfigurations": [
+      {
+        "id": "DS-0002",
+        "severity": "HIGH",
+        "count": 8,
+        "assessment": "In-container root is required by the approved minimal sshd/runtime-supervisor design; all container capabilities, namespaces, mounts and Linux security options are constrained and post-create checked. Residual risk remains open for independent review."
+      }
+    ]
+  },
+  "images": {
+    "runtime_profile": "native Docker profile v3; exact CDI UUID and local sha256 image ID",
+    "registry": "private Tailscale/loopback TLS authentication; no public exposure",
+    "signature_and_sbom": "cosign manifest digest and signed SPDX SBOM modes remain in the admission path; legacy catalog rows remain gated as documented"
+  }
+}

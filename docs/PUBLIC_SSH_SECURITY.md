@@ -128,6 +128,13 @@ existing tables, Tailscale rules, `zle-prod` rules or host SSH rules.
 Connection limits are also enforced in the Go process, so a firewall reload
 cannot silently remove the application-level ceiling.
 
+IPv4 limits are keyed by the normalized address. IPv6 limits are grouped by
+the client `/64`, preventing address rotation inside one customer prefix from
+resetting the connection or authentication-failure counters. The gateway uses
+the maintained `golang.org/x/crypto` SSH package; Phase 4 updated it to the
+released fix for the 2026 SSH authorization and resource-exhaustion advisories
+and reran `go test` and `go vet` before redeploying the dedicated ingress.
+
 Rate-limit and authentication events are appended to the gateway's audit
 database with privacy-hashed source addresses, bounded reason codes and no key
 material or command text. Authentication and lease records store hashes or

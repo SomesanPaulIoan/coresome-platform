@@ -1,0 +1,310 @@
+{
+  "architecture": "x86_64",
+  "cpu_model": "AMD EPYC 7402 24-Core Processor",
+  "cpu_virtualization_flags": [
+    "sev",
+    "sev_es",
+    "svm"
+  ],
+  "gpus": [
+    {
+      "bdf": "0000:01:00.0",
+      "driver_bound": "nvidia",
+      "driver_version": "580.196.07",
+      "individual_reset_safety_qualified": false,
+      "iommu_group": 47,
+      "iommu_group_members": [
+        "0000:00:01.0",
+        "0000:00:01.1",
+        "0000:01:00.0",
+        "0000:01:00.1"
+      ],
+      "linux_reset_method": "flr",
+      "memory_total": "16303 MiB",
+      "model": "NVIDIA GeForce RTX 5080",
+      "pcie_flr_advertised": true,
+      "pcie_gen_current": "3",
+      "pcie_gen_max": "3",
+      "pcie_width_current": "16",
+      "pcie_width_max": "16",
+      "power_draw": "320.01 W",
+      "power_limit": "320.00 W",
+      "reset_executed": false,
+      "reset_file_present": true,
+      "shares_iommu_group_with_gpu": false,
+      "slot_functions": [
+        "0000:01:00.0",
+        "0000:01:00.1"
+      ],
+      "temperature_c": "74",
+      "uuid": "GPU-771d085f-6921-12e9-2f44-df31e78fdec8"
+    },
+    {
+      "bdf": "0000:41:00.0",
+      "driver_bound": "nvidia",
+      "driver_version": "580.196.07",
+      "individual_reset_safety_qualified": false,
+      "iommu_group": 30,
+      "iommu_group_members": [
+        "0000:40:01.0",
+        "0000:40:01.1",
+        "0000:41:00.0",
+        "0000:41:00.1"
+      ],
+      "linux_reset_method": "flr",
+      "memory_total": "16303 MiB",
+      "model": "NVIDIA GeForce RTX 5080",
+      "pcie_flr_advertised": true,
+      "pcie_gen_current": "3",
+      "pcie_gen_max": "3",
+      "pcie_width_current": "16",
+      "pcie_width_max": "16",
+      "power_draw": "319.97 W",
+      "power_limit": "320.00 W",
+      "reset_executed": false,
+      "reset_file_present": true,
+      "shares_iommu_group_with_gpu": false,
+      "slot_functions": [
+        "0000:41:00.0",
+        "0000:41:00.1"
+      ],
+      "temperature_c": "75",
+      "uuid": "GPU-56ecb253-e236-149b-015c-315783c66531"
+    },
+    {
+      "bdf": "0000:42:00.0",
+      "driver_bound": "nvidia",
+      "driver_version": "580.196.07",
+      "individual_reset_safety_qualified": false,
+      "iommu_group": 32,
+      "iommu_group_members": [
+        "0000:40:03.0",
+        "0000:40:03.1",
+        "0000:42:00.0",
+        "0000:42:00.1"
+      ],
+      "linux_reset_method": "flr",
+      "memory_total": "16303 MiB",
+      "model": "NVIDIA GeForce RTX 5080",
+      "pcie_flr_advertised": true,
+      "pcie_gen_current": "2",
+      "pcie_gen_max": "2",
+      "pcie_width_current": "16",
+      "pcie_width_max": "16",
+      "power_draw": "319.87 W",
+      "power_limit": "320.00 W",
+      "reset_executed": false,
+      "reset_file_present": true,
+      "shares_iommu_group_with_gpu": false,
+      "slot_functions": [
+        "0000:42:00.0",
+        "0000:42:00.1"
+      ],
+      "temperature_c": "69",
+      "uuid": "GPU-14adb696-1c6e-c7a8-e4f1-306bfb82118a"
+    },
+    {
+      "bdf": "0000:81:00.0",
+      "driver_bound": "nvidia",
+      "driver_version": "580.196.07",
+      "individual_reset_safety_qualified": false,
+      "iommu_group": 15,
+      "iommu_group_members": [
+        "0000:80:03.0",
+        "0000:80:03.1",
+        "0000:81:00.0",
+        "0000:81:00.1"
+      ],
+      "linux_reset_method": "flr",
+      "memory_total": "16303 MiB",
+      "model": "NVIDIA GeForce RTX 5080",
+      "pcie_flr_advertised": true,
+      "pcie_gen_current": "3",
+      "pcie_gen_max": "3",
+      "pcie_width_current": "8",
+      "pcie_width_max": "16",
+      "power_draw": "319.94 W",
+      "power_limit": "320.00 W",
+      "reset_executed": false,
+      "reset_file_present": true,
+      "shares_iommu_group_with_gpu": false,
+      "slot_functions": [
+        "0000:81:00.0",
+        "0000:81:00.1"
+      ],
+      "temperature_c": "73",
+      "uuid": "GPU-bb8fe53c-aa4c-5a3d-ffa6-0377b25d678c"
+    },
+    {
+      "bdf": "0000:c1:00.0",
+      "driver_bound": "nvidia",
+      "driver_version": "580.196.07",
+      "individual_reset_safety_qualified": false,
+      "iommu_group": 0,
+      "iommu_group_members": [
+        "0000:c0:01.0",
+        "0000:c0:01.1",
+        "0000:c1:00.0",
+        "0000:c1:00.1"
+      ],
+      "linux_reset_method": "flr",
+      "memory_total": "16303 MiB",
+      "model": "NVIDIA GeForce RTX 5080",
+      "pcie_flr_advertised": true,
+      "pcie_gen_current": "3",
+      "pcie_gen_max": "3",
+      "pcie_width_current": "16",
+      "pcie_width_max": "16",
+      "power_draw": "320.02 W",
+      "power_limit": "320.00 W",
+      "reset_executed": false,
+      "reset_file_present": true,
+      "shares_iommu_group_with_gpu": false,
+      "slot_functions": [
+        "0000:c1:00.0",
+        "0000:c1:00.1"
+      ],
+      "temperature_c": "75",
+      "uuid": "GPU-665ab39b-4d12-ebd5-ebe4-08920b21dbc7"
+    }
+  ],
+  "host": "paul-ioan-somesan-rig-ai-4",
+  "iommu_groups_total": 63,
+  "iommu_kernel_args": [],
+  "kernel": "6.8.0-155-generic",
+  "numa_nodes_online": [
+    "0",
+    "1",
+    "2",
+    "3"
+  ],
+  "pci_gpu_functions": [
+    {
+      "bdf": "0000:01:00.0",
+      "class": "0x030000",
+      "device": "0x2c02",
+      "driver": "nvidia",
+      "iommu_group": 47,
+      "iommu_group_members": [
+        "0000:00:01.0",
+        "0000:00:01.1",
+        "0000:01:00.0",
+        "0000:01:00.1"
+      ],
+      "linux_reset_method": "flr",
+      "reset_file_present": true,
+      "slot_functions": [
+        "0000:01:00.0",
+        "0000:01:00.1"
+      ],
+      "vendor": "0x10de"
+    },
+    {
+      "bdf": "0000:03:00.0",
+      "class": "0x030000",
+      "device": "0x2000",
+      "driver": "ast",
+      "iommu_group": 49,
+      "iommu_group_members": [
+        "0000:00:03.0",
+        "0000:00:03.1",
+        "0000:00:03.3",
+        "0000:00:03.5",
+        "0000:00:03.6",
+        "0000:02:00.0",
+        "0000:03:00.0",
+        "0000:04:00.0",
+        "0000:05:00.0",
+        "0000:06:00.0"
+      ],
+      "linux_reset_method": "pm bus",
+      "reset_file_present": true,
+      "slot_functions": [
+        "0000:03:00.0"
+      ],
+      "vendor": "0x1a03"
+    },
+    {
+      "bdf": "0000:41:00.0",
+      "class": "0x030000",
+      "device": "0x2c02",
+      "driver": "nvidia",
+      "iommu_group": 30,
+      "iommu_group_members": [
+        "0000:40:01.0",
+        "0000:40:01.1",
+        "0000:41:00.0",
+        "0000:41:00.1"
+      ],
+      "linux_reset_method": "flr",
+      "reset_file_present": true,
+      "slot_functions": [
+        "0000:41:00.0",
+        "0000:41:00.1"
+      ],
+      "vendor": "0x10de"
+    },
+    {
+      "bdf": "0000:42:00.0",
+      "class": "0x030000",
+      "device": "0x2c02",
+      "driver": "nvidia",
+      "iommu_group": 32,
+      "iommu_group_members": [
+        "0000:40:03.0",
+        "0000:40:03.1",
+        "0000:42:00.0",
+        "0000:42:00.1"
+      ],
+      "linux_reset_method": "flr",
+      "reset_file_present": true,
+      "slot_functions": [
+        "0000:42:00.0",
+        "0000:42:00.1"
+      ],
+      "vendor": "0x10de"
+    },
+    {
+      "bdf": "0000:81:00.0",
+      "class": "0x030000",
+      "device": "0x2c02",
+      "driver": "nvidia",
+      "iommu_group": 15,
+      "iommu_group_members": [
+        "0000:80:03.0",
+        "0000:80:03.1",
+        "0000:81:00.0",
+        "0000:81:00.1"
+      ],
+      "linux_reset_method": "flr",
+      "reset_file_present": true,
+      "slot_functions": [
+        "0000:81:00.0",
+        "0000:81:00.1"
+      ],
+      "vendor": "0x10de"
+    },
+    {
+      "bdf": "0000:c1:00.0",
+      "class": "0x030000",
+      "device": "0x2c02",
+      "driver": "nvidia",
+      "iommu_group": 0,
+      "iommu_group_members": [
+        "0000:c0:01.0",
+        "0000:c0:01.1",
+        "0000:c1:00.0",
+        "0000:c1:00.1"
+      ],
+      "linux_reset_method": "flr",
+      "reset_file_present": true,
+      "slot_functions": [
+        "0000:c1:00.0",
+        "0000:c1:00.1"
+      ],
+      "vendor": "0x10de"
+    }
+  ],
+  "read_only": true,
+  "reset_executed": false
+}

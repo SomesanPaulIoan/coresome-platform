@@ -1,0 +1,136 @@
+{
+  "phase": "3C-browser-acceptance",
+  "started_at": 1797761465,
+  "screenshots": [],
+  "fleet_offers": [
+    {
+      "model": "NVIDIA GeForce RTX 5080",
+      "location": "Bistrița, Romania",
+      "max_gpu_count": 6,
+      "supported_gpu_counts": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "available_count": 6,
+      "gpu_hour_usd": 0.27,
+      "pricing_mode": "single_model"
+    },
+    {
+      "model": "NVIDIA GeForce RTX 4090",
+      "location": "Bistrița, Romania",
+      "max_gpu_count": 5,
+      "supported_gpu_counts": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "available_count": 5,
+      "gpu_hour_usd": 0.35,
+      "pricing_mode": "single_model"
+    },
+    {
+      "model": "NVIDIA GeForce RTX 5080",
+      "location": "Năsăud, Romania",
+      "max_gpu_count": 5,
+      "supported_gpu_counts": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "available_count": 5,
+      "gpu_hour_usd": 0.27,
+      "pricing_mode": "single_model"
+    },
+    {
+      "model": "RTX 4080 Series",
+      "location": "Bistrița, Romania",
+      "max_gpu_count": 4,
+      "supported_gpu_counts": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "available_count": 4,
+      "gpu_hour_usd": 0.18,
+      "pricing_mode": "mixed_rates"
+    }
+  ],
+  "adaptive_gpu_first": {
+    "series_four_hourly_usd": 0.78,
+    "series_four_vcpus": 28,
+    "series_four_memory_mb": 65536,
+    "page_shows_28_vcpu": true,
+    "page_shows_64_gib": true,
+    "page_shows_078": true,
+    "page_shows_exact_models": true
+  },
+  "stop_modal": {
+    "shows_running_cost": true,
+    "shows_retained_storage": true,
+    "shows_stopped_cost": true,
+    "shows_30_day_cost": true,
+    "warns_processes_stop": true,
+    "allows_file_download_without_gpu": true
+  },
+  "stopped_file_access": {
+    "gpu_released": true,
+    "integrated_file_manager_opened": true,
+    "download_sha256_matches_upload": true
+  },
+  "unified_workspace": {
+    "terminal_connected": true,
+    "terminal_command_verified": true,
+    "terminal_multiple_tabs": true,
+    "repeated_open_kept_one_session_frame": true,
+    "terminal_resize_height_before": 420,
+    "terminal_resize_height_after": 514,
+    "terminal_minimize_restore": true,
+    "terminal_expand_dock": true,
+    "terminal_fullscreen": true,
+    "terminal_and_files_coexisted": true,
+    "file_upload_verified": true
+  },
+  "creative_studio": {
+    "inherited_dark_theme": true,
+    "inherited_light_theme_after_reload": true,
+    "shared_model_pre_downloaded": true,
+    "text_to_image_1024": true,
+    "direct_browser_download": {
+      "width": 1024,
+      "height": 1024,
+      "bytes": 1709224,
+      "sha256": "3afdc872d0b50661f1c1f985fe788aedd15d715ca45dba99f2577cf7933eb6b3"
+    },
+    "drag_drop_input": true,
+    "reuse_output_as_input": true,
+    "image_to_image_1024": true,
+    "automatic_outputs": 3,
+    "thumbnails_decoded": true,
+    "multi_select_zip": {
+      "entries": [
+        "coresome-image_00001_.png",
+        "coresome-image_00002_.png"
+      ],
+      "bytes": 2991790
+    },
+    "mobile_responsive": true
+  },
+  "cleanup": {
+    "generic": "TERMINATED",
+    "creative": "TERMINATED"
+  },
+  "csp_errors": 0,
+  "passed": true,
+  "finished_at": 1797761722,
+  "credentials_recorded": false,
+  "one_time_connect_urls_recorded": false
+}

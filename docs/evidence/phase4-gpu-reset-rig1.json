@@ -1,0 +1,132 @@
+{
+  "gpus": [
+    {
+      "active_compute_apps": [
+        {
+          "memory": "532 MiB",
+          "pid": 3876897,
+          "process": "/app/miner-cuda13"
+        }
+      ],
+      "assessment": "requires-isolated-canary",
+      "bdf": "0000:17:00.0",
+      "compute_mode": "Default",
+      "driver": "nvidia",
+      "individual_reset_safety_qualified": false,
+      "iommu_group": 7,
+      "iommu_group_members": [
+        "0000:17:00.0",
+        "0000:17:00.1"
+      ],
+      "linux_reset_method": "flr bus",
+      "mig_mode": "[N/A]",
+      "model": "NVIDIA GeForce RTX 4080",
+      "pcie_flr_advertised": true,
+      "reset_executed": false,
+      "reset_file_present": true,
+      "same_slot_functions": [
+        "0000:17:00.0",
+        "0000:17:00.1"
+      ],
+      "shares_iommu_group_with_gpu": false,
+      "uuid": "GPU-c4883078-f9cb-def5-46a3-559bfc229111"
+    },
+    {
+      "active_compute_apps": [
+        {
+          "memory": "522 MiB",
+          "pid": 3349897,
+          "process": "/app/miner-cuda13"
+        }
+      ],
+      "assessment": "requires-isolated-canary",
+      "bdf": "0000:65:00.0",
+      "compute_mode": "Default",
+      "driver": "nvidia",
+      "individual_reset_safety_qualified": false,
+      "iommu_group": 5,
+      "iommu_group_members": [
+        "0000:65:00.0",
+        "0000:65:00.1"
+      ],
+      "linux_reset_method": "flr bus",
+      "mig_mode": "[N/A]",
+      "model": "NVIDIA GeForce RTX 4080 SUPER",
+      "pcie_flr_advertised": true,
+      "reset_executed": false,
+      "reset_file_present": true,
+      "same_slot_functions": [
+        "0000:65:00.0",
+        "0000:65:00.1"
+      ],
+      "shares_iommu_group_with_gpu": false,
+      "uuid": "GPU-e2a3a153-00dc-ac83-badb-ce72f77e37bd"
+    },
+    {
+      "active_compute_apps": [
+        {
+          "memory": "522 MiB",
+          "pid": 3349889,
+          "process": "/app/miner-cuda13"
+        }
+      ],
+      "assessment": "requires-isolated-canary",
+      "bdf": "0000:b3:00.0",
+      "compute_mode": "Default",
+      "driver": "nvidia",
+      "individual_reset_safety_qualified": false,
+      "iommu_group": 2,
+      "iommu_group_members": [
+        "0000:b3:00.0",
+        "0000:b3:00.1"
+      ],
+      "linux_reset_method": "flr bus",
+      "mig_mode": "[N/A]",
+      "model": "NVIDIA GeForce RTX 4080 SUPER",
+      "pcie_flr_advertised": true,
+      "reset_executed": false,
+      "reset_file_present": true,
+      "same_slot_functions": [
+        "0000:b3:00.0",
+        "0000:b3:00.1"
+      ],
+      "shares_iommu_group_with_gpu": false,
+      "uuid": "GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae"
+    },
+    {
+      "active_compute_apps": [
+        {
+          "memory": "522 MiB",
+          "pid": 3349895,
+          "process": "/app/miner-cuda13"
+        }
+      ],
+      "assessment": "requires-isolated-canary",
+      "bdf": "0000:b4:00.0",
+      "compute_mode": "Default",
+      "driver": "nvidia",
+      "individual_reset_safety_qualified": false,
+      "iommu_group": 3,
+      "iommu_group_members": [
+        "0000:b4:00.0",
+        "0000:b4:00.1"
+      ],
+      "linux_reset_method": "flr bus",
+      "mig_mode": "[N/A]",
+      "model": "NVIDIA GeForce RTX 4080 SUPER",
+      "pcie_flr_advertised": true,
+      "reset_executed": false,
+      "reset_file_present": true,
+      "same_slot_functions": [
+        "0000:b4:00.0",
+        "0000:b4:00.1"
+      ],
+      "shares_iommu_group_with_gpu": false,
+      "uuid": "GPU-efdf3787-4161-781d-77eb-2a325347a6bd"
+    }
+  ],
+  "host": "paul-ioan-somesan-rig-ai-1",
+  "kernel": "6.8.0-155-generic",
+  "read_only_assessment": true,
+  "reset_executed": false
+}

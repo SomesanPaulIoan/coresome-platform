@@ -25,20 +25,23 @@ The backup pipeline:
 
 1. connects to the VPS over authenticated Tailscale SSH with strict host-key
    checking;
-2. uses SQLite's online backup API to make a transactionally consistent
-   snapshot;
-3. includes `/etc/coresome/config.json`, admin token, CA/server certificates,
-   and private keys in a streaming tar;
+2. uses SQLite's online backup API to make transactionally consistent
+   snapshots of control, commercial and gateway databases;
+3. includes their configuration, tokens, certificates and private keys in a
+   streaming tar;
 4. encrypts on Rig 2 with GPG AES-256, SHA-512 S2K, and a high iteration count;
-5. writes only the encrypted artifact and SHA-256 sidecar to
-   `/var/backups/coresome/vps/`;
-6. deletes the temporary plaintext snapshot on the VPS and does not place a
+5. writes the encrypted artifact and SHA-256 sidecar to
+   `/var/backups/coresome/vps/` and copies both over SSH to Rig 4's
+   `/home/paul-ioan-somesan-rig-ai-4/coresome-backup-replica/` at mode 0600,
+   comparing remote and local SHA-256;
+6. deletes the temporary plaintext snapshots on the VPS and does not place a
    backup copy on the VPS.
 
 The 48-byte random passphrase is root-only at
 `/etc/coresome-backup/vps-config.key` on Rig 2. It is not in Git, logs, or the
-VPS. Future production hardening should add a second offline/key-escrow copy;
-the single Rig 2 encryption key is an explicit disaster-recovery limitation.
+VPS. Rig 4 stores ciphertext only; no decryption key is copied there. The
+separate escrow-rig key material is not a substitute for the Rig 4 ciphertext
+replica.
 
 ## Automatic restore drill
 
@@ -47,13 +50,16 @@ reports success:
 
 1. decrypt into a root-only temporary directory;
 2. reject absolute paths, `..`, links, or special archive members;
-3. run SQLite `PRAGMA integrity_check`;
-4. require exactly four hosts, 20 GPUs, and zero active claims;
+3. run SQLite `PRAGMA integrity_check` and `PRAGMA foreign_key_check` for all
+   three databases;
+4. require non-empty host/GPU and account/catalog state and zero active GPU
+   claims, without a hardcoded host or GPU count;
 5. validate the admin token length and copy the restored PKI/config;
 6. start a second controller **only in an isolated temporary directory**, on
    ephemeral ports bound to `127.0.0.2`;
-7. validate `/healthz` with the restored CA and fetch four hosts through the
-   restored bearer-authenticated admin API;
+7. validate `/healthz` with the restored CA and fetch hosts through the
+   restored bearer-authenticated admin API, requiring its host count to match
+   the restored control database;
 8. terminate the drill controller and remove the temporary plaintext tree.
 
 The live drill on 2026-12-17 returned:

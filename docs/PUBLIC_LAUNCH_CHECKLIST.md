@@ -2,7 +2,7 @@
 
 Status: **PUBLIC WEBSITE RELEASE APPROVED AND DEPLOYED; GENERAL HOSTILE-MULTI-TENANT / COMMERCIAL LAUNCH IS NOT APPROVED**
 
-Date reviewed: 2026-12-18 UTC
+Date reviewed: 2026-12-20 UTC
 
 Phase 2C.1 publishes the website and approved-customer browser workspace over
 trusted HTTPS at the owner's direction. It does not complete the independent
@@ -88,13 +88,17 @@ Evidence is recorded in
 - [ ] A supported per-GPU reset and hardware sanitization procedure is
   qualified on an isolated canary without affecting mining or adjacent IOMMU
   peers.
-- [ ] The public workload runtime provides a tested VM/microVM or equivalent
-  hostile-workload boundary with exact GPU UUID and management-network denial.
+- [ ] The owner-selected Docker-only runtime has an independent review and
+  measured evidence for exact GPU UUID, capability, namespace, filesystem and
+  management-network denial; no VM migration is assumed under the Phase 4
+  decision.
 - [ ] Shared-IOMMU and PCIe reset dependencies are represented in placement
   and sanitization policy.
 
-Current status: native Docker remains trusted-internal only. nvproxy/gVisor
-is not an approved runtime. Memory-marker scans are not sanitization evidence.
+Current status: native Docker remains trusted-internal only. The owner chose
+Docker as the exclusive runtime; independent risk acceptance remains required.
+nvproxy/gVisor is not approved. Memory-marker scans are not sanitization
+evidence.
 
 ### Browser ingress and data plane
 
@@ -151,16 +155,25 @@ product.
   security-policy drift.
 - [ ] External paging has a configured destination, tested delivery and a
   named on-call owner with escalation.
-- [ ] A second off-Rig-2 encrypted copy of critical backups exists and its
-  restore is drilled.
+- [x] A second off-Rig-2 encrypted copy exists on Rig 4 and matches the Rig 2
+  checksum without holding the decryption key; restore drills pass.
 - [ ] The SQLite scheduler and commercial databases have been migrated to a
   reviewed PostgreSQL HA design with transaction constraints preserved.
+- [x] Administrator TOTP MFA, hashed one-time recovery codes, replay
+  protection and audited break-glass reset are implemented and tested; owner
+  enrollment remains a documented operational action.
+- [x] Audited host drain/maintenance and GPU quarantine/requalification
+  controls exist with exact-ID confirmation and no interruption of running
+  workloads.
+- [x] A 70-GPU synthetic scheduler/API load run passed allocation invariants;
+  SQLite write latency remains a scale limitation.
 - [ ] Public recovery objectives, capacity headroom and incident runbooks are
   approved.
 
-Current status: encrypted offsite snapshots, key escrow and an external
-monitor exist, but no external paging destination/on-call owner or second
-backup copy is confirmed.
+Current status: all-service encrypted snapshots, isolated restore drill, key
+escrow, Rig 4 ciphertext replica, external Rig 2 checks and deduplicated
+recovery alert routing are implemented. No external paging destination/on-call
+owner is configured, and the service remains PostgreSQL/HA single-authority.
 
 ### Commercial and legal
 

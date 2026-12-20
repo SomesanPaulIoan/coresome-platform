@@ -1,0 +1,308 @@
+{
+  "architecture": "x86_64",
+  "cpu_model": "AMD EPYC 7402P 24-Core Processor",
+  "cpu_virtualization_flags": [
+    "sev",
+    "sev_es",
+    "svm"
+  ],
+  "gpus": [
+    {
+      "bdf": "0000:01:00.0",
+      "driver_bound": "nvidia",
+      "driver_version": "580.178.04",
+      "individual_reset_safety_qualified": false,
+      "iommu_group": 49,
+      "iommu_group_members": [
+        "0000:00:01.0",
+        "0000:00:01.1",
+        "0000:01:00.0",
+        "0000:01:00.1"
+      ],
+      "linux_reset_method": "flr",
+      "memory_total": "24564 MiB",
+      "model": "NVIDIA GeForce RTX 4090",
+      "pcie_flr_advertised": true,
+      "pcie_gen_current": "4",
+      "pcie_gen_max": "4",
+      "pcie_width_current": "8",
+      "pcie_width_max": "16",
+      "power_draw": "303.33 W",
+      "power_limit": "320.00 W",
+      "reset_executed": false,
+      "reset_file_present": true,
+      "shares_iommu_group_with_gpu": false,
+      "slot_functions": [
+        "0000:01:00.0",
+        "0000:01:00.1"
+      ],
+      "temperature_c": "70",
+      "uuid": "GPU-1ec8e934-9f53-ad06-d20c-20b151963b46"
+    },
+    {
+      "bdf": "0000:81:00.0",
+      "driver_bound": "nvidia",
+      "driver_version": "580.178.04",
+      "individual_reset_safety_qualified": false,
+      "iommu_group": 13,
+      "iommu_group_members": [
+        "0000:80:01.0",
+        "0000:80:01.1",
+        "0000:81:00.0",
+        "0000:81:00.1"
+      ],
+      "linux_reset_method": "flr",
+      "memory_total": "24564 MiB",
+      "model": "NVIDIA GeForce RTX 4090",
+      "pcie_flr_advertised": true,
+      "pcie_gen_current": "4",
+      "pcie_gen_max": "4",
+      "pcie_width_current": "16",
+      "pcie_width_max": "16",
+      "power_draw": "320.35 W",
+      "power_limit": "320.00 W",
+      "reset_executed": false,
+      "reset_file_present": true,
+      "shares_iommu_group_with_gpu": false,
+      "slot_functions": [
+        "0000:81:00.0",
+        "0000:81:00.1"
+      ],
+      "temperature_c": "76",
+      "uuid": "GPU-4d894d9b-859c-f833-0513-6f42e8c491be"
+    },
+    {
+      "bdf": "0000:82:00.0",
+      "driver_bound": "nvidia",
+      "driver_version": "580.178.04",
+      "individual_reset_safety_qualified": false,
+      "iommu_group": 15,
+      "iommu_group_members": [
+        "0000:80:03.0",
+        "0000:80:03.1",
+        "0000:82:00.0",
+        "0000:82:00.1"
+      ],
+      "linux_reset_method": "flr",
+      "memory_total": "24564 MiB",
+      "model": "NVIDIA GeForce RTX 4090",
+      "pcie_flr_advertised": true,
+      "pcie_gen_current": "3",
+      "pcie_gen_max": "3",
+      "pcie_width_current": "16",
+      "pcie_width_max": "16",
+      "power_draw": "272.93 W",
+      "power_limit": "320.00 W",
+      "reset_executed": false,
+      "reset_file_present": true,
+      "shares_iommu_group_with_gpu": false,
+      "slot_functions": [
+        "0000:82:00.0",
+        "0000:82:00.1"
+      ],
+      "temperature_c": "65",
+      "uuid": "GPU-26bda789-6e57-3c63-21b5-e09b564a35ca"
+    },
+    {
+      "bdf": "0000:c1:00.0",
+      "driver_bound": "nvidia",
+      "driver_version": "580.178.04",
+      "individual_reset_safety_qualified": false,
+      "iommu_group": 0,
+      "iommu_group_members": [
+        "0000:c0:01.0",
+        "0000:c0:01.1",
+        "0000:c1:00.0",
+        "0000:c1:00.1"
+      ],
+      "linux_reset_method": "flr",
+      "memory_total": "24564 MiB",
+      "model": "NVIDIA GeForce RTX 4090",
+      "pcie_flr_advertised": true,
+      "pcie_gen_current": "4",
+      "pcie_gen_max": "4",
+      "pcie_width_current": "16",
+      "pcie_width_max": "16",
+      "power_draw": "319.79 W",
+      "power_limit": "320.00 W",
+      "reset_executed": false,
+      "reset_file_present": true,
+      "shares_iommu_group_with_gpu": false,
+      "slot_functions": [
+        "0000:c1:00.0",
+        "0000:c1:00.1"
+      ],
+      "temperature_c": "64",
+      "uuid": "GPU-06177836-e3bb-94f3-4a27-93c4de292fe6"
+    },
+    {
+      "bdf": "0000:c2:00.0",
+      "driver_bound": "nvidia",
+      "driver_version": "580.178.04",
+      "individual_reset_safety_qualified": false,
+      "iommu_group": 2,
+      "iommu_group_members": [
+        "0000:c0:03.0",
+        "0000:c0:03.1",
+        "0000:c2:00.0",
+        "0000:c2:00.1"
+      ],
+      "linux_reset_method": "flr",
+      "memory_total": "24564 MiB",
+      "model": "NVIDIA GeForce RTX 4090",
+      "pcie_flr_advertised": true,
+      "pcie_gen_current": "4",
+      "pcie_gen_max": "4",
+      "pcie_width_current": "16",
+      "pcie_width_max": "16",
+      "power_draw": "319.42 W",
+      "power_limit": "320.00 W",
+      "reset_executed": false,
+      "reset_file_present": true,
+      "shares_iommu_group_with_gpu": false,
+      "slot_functions": [
+        "0000:c2:00.0",
+        "0000:c2:00.1"
+      ],
+      "temperature_c": "62",
+      "uuid": "GPU-95d7455c-26bc-cbc8-90e6-0c6f79355311"
+    }
+  ],
+  "host": "paul-ioan-somesan-rig-ai-2",
+  "iommu_groups_total": 65,
+  "iommu_kernel_args": [],
+  "kernel": "6.8.0-147-generic",
+  "numa_nodes_online": [
+    "0"
+  ],
+  "pci_gpu_functions": [
+    {
+      "bdf": "0000:01:00.0",
+      "class": "0x030000",
+      "device": "0x2684",
+      "driver": "nvidia",
+      "iommu_group": 49,
+      "iommu_group_members": [
+        "0000:00:01.0",
+        "0000:00:01.1",
+        "0000:01:00.0",
+        "0000:01:00.1"
+      ],
+      "linux_reset_method": "flr",
+      "reset_file_present": true,
+      "slot_functions": [
+        "0000:01:00.0",
+        "0000:01:00.1"
+      ],
+      "vendor": "0x10de"
+    },
+    {
+      "bdf": "0000:43:00.0",
+      "class": "0x030000",
+      "device": "0x2000",
+      "driver": "ast",
+      "iommu_group": 32,
+      "iommu_group_members": [
+        "0000:40:03.0",
+        "0000:40:03.3",
+        "0000:40:03.4",
+        "0000:40:03.5",
+        "0000:40:03.6",
+        "0000:41:00.0",
+        "0000:42:00.0",
+        "0000:43:00.0",
+        "0000:44:00.0",
+        "0000:45:00.0",
+        "0000:45:00.1"
+      ],
+      "linux_reset_method": "pm bus",
+      "reset_file_present": true,
+      "slot_functions": [
+        "0000:43:00.0"
+      ],
+      "vendor": "0x1a03"
+    },
+    {
+      "bdf": "0000:81:00.0",
+      "class": "0x030000",
+      "device": "0x2684",
+      "driver": "nvidia",
+      "iommu_group": 13,
+      "iommu_group_members": [
+        "0000:80:01.0",
+        "0000:80:01.1",
+        "0000:81:00.0",
+        "0000:81:00.1"
+      ],
+      "linux_reset_method": "flr",
+      "reset_file_present": true,
+      "slot_functions": [
+        "0000:81:00.0",
+        "0000:81:00.1"
+      ],
+      "vendor": "0x10de"
+    },
+    {
+      "bdf": "0000:82:00.0",
+      "class": "0x030000",
+      "device": "0x2684",
+      "driver": "nvidia",
+      "iommu_group": 15,
+      "iommu_group_members": [
+        "0000:80:03.0",
+        "0000:80:03.1",
+        "0000:82:00.0",
+        "0000:82:00.1"
+      ],
+      "linux_reset_method": "flr",
+      "reset_file_present": true,
+      "slot_functions": [
+        "0000:82:00.0",
+        "0000:82:00.1"
+      ],
+      "vendor": "0x10de"
+    },
+    {
+      "bdf": "0000:c1:00.0",
+      "class": "0x030000",
+      "device": "0x2684",
+      "driver": "nvidia",
+      "iommu_group": 0,
+      "iommu_group_members": [
+        "0000:c0:01.0",
+        "0000:c0:01.1",
+        "0000:c1:00.0",
+        "0000:c1:00.1"
+      ],
+      "linux_reset_method": "flr",
+      "reset_file_present": true,
+      "slot_functions": [
+        "0000:c1:00.0",
+        "0000:c1:00.1"
+      ],
+      "vendor": "0x10de"
+    },
+    {
+      "bdf": "0000:c2:00.0",
+      "class": "0x030000",
+      "device": "0x2684",
+      "driver": "nvidia",
+      "iommu_group": 2,
+      "iommu_group_members": [
+        "0000:c0:03.0",
+        "0000:c0:03.1",
+        "0000:c2:00.0",
+        "0000:c2:00.1"
+      ],
+      "linux_reset_method": "flr",
+      "reset_file_present": true,
+      "slot_functions": [
+        "0000:c2:00.0",
+        "0000:c2:00.1"
+      ],
+      "vendor": "0x10de"
+    }
+  ],
+  "read_only": true,
+  "reset_executed": false
+}

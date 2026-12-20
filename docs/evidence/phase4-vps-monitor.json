@@ -1,0 +1,57 @@
+{
+  "backup": {
+    "age_s": 759.75,
+    "completed_at": "2026-12-20T10:08:01Z",
+    "integrity": "ok",
+    "restore_drill": "ok"
+  },
+  "control_plane": {
+    "gpus_mining": 19,
+    "gpus_total": 20,
+    "gpus_unhealthy": [],
+    "hosts_online": 4,
+    "hosts_total": 4,
+    "latency_ms": 96.95,
+    "ok": true,
+    "recent_warning_events": 2
+  },
+  "database": {
+    "counts": {
+      "gpu_claims": 1,
+      "gpus": 20,
+      "hosts": 4,
+      "request_nonces": 526
+    },
+    "integrity": "ok",
+    "latency_ms": 34.48,
+    "size_bytes": 13746176,
+    "wal_size_bytes": 0
+  },
+  "failures": [],
+  "platform": {
+    "active_instances": 1,
+    "model_cache_used_bytes": 379108340965,
+    "remaining_allocatable_storage_bytes": 6302022754304,
+    "reserved_customer_storage_bytes": 0,
+    "stopped_workspaces": 0,
+    "total_hashrate_hs": 4581960000000000.0,
+    "total_power_w": 5995.83
+  },
+  "timestamp": "2026-12-20T10:20:40Z",
+  "vps": {
+    "disk_available_bytes": 30803206144,
+    "disk_total_bytes": 50839412736,
+    "load_1m": 0.18,
+    "memory_available_bytes": 2166489088,
+    "memory_total_bytes": 4099969024,
+    "network_rx_bytes_per_s": 65927.77,
+    "network_tx_bytes_per_s": 66909.17
+  },
+  "zecelaexamene": {
+    "bytes": 81871,
+    "certificate_days_remaining": 56.47,
+    "latency_ms": 410.57,
+    "ok": true,
+    "status": 200
+  }
+}

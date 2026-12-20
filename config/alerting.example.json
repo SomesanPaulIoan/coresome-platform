@@ -1,0 +1,18 @@
+{
+  "channels": [
+    {
+      "type": "webhook",
+      "name": "owner-webhook",
+      "url": "https://alerts.example.invalid/coresome",
+      "token_file": "/etc/coresome-alerting/owner-webhook.token",
+      "severities": ["critical", "warning"]
+    },
+    {
+      "type": "telegram",
+      "name": "owner-telegram",
+      "chat_id": "REPLACE_WITH_OWNER_CHAT_ID",
+      "bot_token_file": "/etc/coresome-alerting/telegram.token",
+      "severities": ["critical"]
+    }
+  ]
+}
