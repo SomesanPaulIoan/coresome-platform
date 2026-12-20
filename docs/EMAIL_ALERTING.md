@@ -2,16 +2,19 @@
 
 ## Status
 
-The Phase 4.1 email alerting system is implemented, deployed on Rig 2 and
-validated with an in-process SMTP server on loopback. The fixed owner
-recipient is **paul.somesan02@gmail.com**.
+The Phase 4.1 email alerting engine is implemented and deployed on Rig 2. The
+Phase 5.1 integration installed the protected `alerts@coresome.eu` Purelymail
+credential on Rig 2, verified SMTP authentication and changed the monitor to
+`configured=true`, `credentials_pending=false`. The fixed owner recipient is
+**paul.somesan02@gmail.com**.
 
-Real email delivery is intentionally **pending Phase 5 credentials**. No
-temporary personal sender, Gmail password, paid service or unverified domain
-was used. The production monitor currently reports
-`configured=false`, `credentials_pending=true`, `ready=false` in the
-administration interface and control plane. That status is honest and does
-not block other Coresome monitoring or operations.
+Outbound delivery is **blocked at the provider**: Purelymail rejects messages
+with `503 5.3.2 Cannot send mail from coresome.eu: check SPF or DKIM records`.
+Purelymail's official documentation requires the owner to click **Save** in
+the Purelymail Account Admin domain form after the DNS checks pass. The
+monitor therefore reports `ready=false` and `last_error=SMTPSenderRefused`.
+No live delivery is claimed until that provider step and a successful
+controlled send are confirmed.
 
 ## Architecture
 
@@ -181,57 +184,41 @@ The QR code is generated locally in the browser by the MIT-licensed
 `qrcode-generator` package. The provisioning secret is never sent to a remote
 QR service.
 
-## SMTP configuration for Phase 5
+## Purelymail configuration
 
-The owner will supply the official `coresome.eu` sender address and provider
-credentials after purchasing and configuring the domain. Do not use a
-personal Gmail sender and do not store a normal Gmail password.
+Purelymail is the exclusive provider. The installed alert configuration uses
+`smtp.purelymail.com` on port 465 with implicit TLS and full-address AUTH.
+The root-only files are `/etc/coresome-alerting/smtp.json` and
+`/etc/coresome-alerting/smtp-password`; the directory is `0700 root:root` and
+the files are `0600 root:root`. Password values never enter Git, logs,
+reports, the VPS or this repository.
 
-On Rig 2, create the configuration outside Git:
+Install or rotate the alerting credential interactively from Rig 2:
 
 ```bash
-install -d -m 0700 /etc/coresome-alerting
-install -m 0600 /dev/null /etc/coresome-alerting/smtp-password
-install -m 0600 /dev/null /etc/coresome-alerting/smtp.json
+sudo /home/paul-ioan-somesan-rig-ai-2/coresome-platform/scripts/phase5/install_purelymail_credentials.py \
+  --scope alerting
 ```
 
-Place only the provider password/token in `smtp-password` and configure the
-non-secret routing values in `smtp.json`:
+The script prompts with echo disabled, verifies SMTP login before writing,
+and atomically installs the files with modes `0600`/`0700`. It does not put a
+password in command arguments. The `alerts` identity is deliberately not
+installed on the commercial VPS; the commercial service shows its status from
+the independent monitor's signed report.
 
-```json
-{
-  "host": "smtp.provider.example",
-  "port": 587,
-  "from_address": "alerts@coresome.eu",
-  "username": "provider-smtp-username",
-  "password_file": "/etc/coresome-alerting/smtp-password",
-  "security": "starttls",
-  "timeout_s": 15
-}
-```
+Required DNS records are published and verified through authoritative and
+three public resolvers: MX `50 mailserver.purelymail.com.`, SPF
+`v=spf1 include:_spf.purelymail.com ~all`, three `purelymailN._domainkey`
+CNAMEs under `dkimroot.purelymail.com`, `_dmarc` CNAME under
+`dmarcroot.purelymail.com`, and `autoconfig` CNAME.
 
-Use `security: "ssl"` for implicit TLS on port 465 and `starttls` for port
-587. Plaintext SMTP is accepted only for explicit loopback mock testing and
-is rejected for remote hosts. The monitor requires both files to be mode
-`0600` or stricter when run as root. The password file must remain root-owned
-and must never be copied into Git, logs, reports, the VPS or this repository.
-
-The provider must authorize the exact sender address. Configure SPF, DKIM and
-DMARC as required by the provider before public operation. Example provider
-names and usernames above are placeholders, not active credentials.
-
-After installing credentials:
-
-1. Start `coresome-external-monitor.service` and verify
-   `notification.configured=true` and no configuration error.
-2. Use **Security & alerts → Send test email** once.
-3. Confirm the message reaches `paul.somesan02@gmail.com` and that its test
-   request reaches `delivered`.
-4. Verify the headers/authentication results and only then treat real email
-   delivery as operational.
-
-The owner has not yet provided sender credentials, so real delivery remains
-pending and is not claimed as complete.
+The provider currently rejects outbound sends with the domain-not-saved 503
+error described in Purelymail's official troubleshooting article. The owner
+must sign in at `https://purelymail.com/manage/login`, open Domains, select
+`coresome.eu`, click **Recheck DNS records**, and click **Save**. Rechecking
+without Save does not activate signing. After Save, use the private
+administration **Send test email** action and verify the received headers
+before marking delivery verified.
 
 ## Verification
 
@@ -249,17 +236,21 @@ Automated coverage is in:
   host-key validation, backup checksum, outage/recovery email, test-email
   queue, proportional short-lived certificate thresholds and secret removal.
 
-The Phase 4.1 focused run passed 28 tests; the complete backend suite passed
-277 tests. Production live validation queued one test message through the
-administration UI and confirmed that Rig 2 reported `pending_credentials`
-without attempting delivery. Evidence is stored in
-`docs/evidence/phase4_1-security-alerts-browser.json` and
-`docs/evidence/phase4_1-external-monitor.json`.
+The final Phase 5.1 run passed 340 unique backend tests, including the
+PostgreSQL 17 runtime suite, plus the TypeScript/Vite builds and browser
+regressions. The Rig 2 monitor report currently shows `configured=true`,
+`credentials_pending=false`, `ready=false`, `last_error=SMTPSenderRefused` and
+`pending_queue=7`. Evidence is stored in
+`docs/evidence/phase5_1/email-integration.json`,
+`docs/evidence/phase5_1/email-dns.json`, and
+`docs/evidence/phase5_1/production-verification.json`.
 
 ## Remaining limitations
 
-- Real SMTP delivery, SPF/DKIM/DMARC authentication and provider bounce
-  handling cannot be qualified until the owner supplies Phase 5 credentials.
+- End-to-end outbound delivery, received SPF/DKIM/DMARC headers and provider
+  bounce behavior remain blocked until the owner clicks Save in Purelymail.
+- SMTP login is verified, but a successful login is not reported as successful
+  delivery; provider rejections remain visible as `FAILED` with sanitized logs.
 - Rig 2 is the independent watcher for VPS failure. Loss of Rig 2 itself is
   not independently alerted; a second monitor in a separate failure domain is
   recommended with the Phase 5/HA infrastructure.

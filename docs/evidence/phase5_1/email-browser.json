@@ -1,0 +1,24 @@
+{
+  "phase": "5.1-email-browser",
+  "synthetic_data_only": true,
+  "credentials_recorded": false,
+  "passed": true,
+  "checks": {
+    "contact_form_validation_and_submission": true,
+    "contact_mobile_no_overflow": true,
+    "identity_health_visible": true,
+    "test_all_and_retry_actions": true,
+    "email_health_mobile_no_overflow": true,
+    "support_email_inbox_and_reply": true,
+    "zero_browser_errors": true
+  },
+  "screenshots": [
+    "contact-form-light-1440.png",
+    "contact-form-dark-390.png",
+    "email-health-light-1440.png",
+    "email-health-dark-1440.png",
+    "email-health-dark-390.png",
+    "support-email-inbox-light-1440.png"
+  ],
+  "browser_events": []
+}

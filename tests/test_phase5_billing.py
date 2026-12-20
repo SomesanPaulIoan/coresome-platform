@@ -492,6 +492,11 @@ class Phase5BillingTests(unittest.TestCase):
             self.assertEqual(int(balance), 0)
             refunds = connection.execute("SELECT count(*) FROM real_credit_ledger WHERE entry_type = 'REFUND'").fetchone()[0]
             self.assertEqual(refunds, 1)
+            notifications = connection.execute(
+                "SELECT identity FROM billing_notification_events WHERE kind = 'REFUND_CONFIRMED'"
+            ).fetchall()
+            self.assertEqual(len(notifications), 1)
+            self.assertEqual(notifications[0]["identity"], "billing")
         finally:
             connection.close()
 
@@ -548,6 +553,11 @@ class Phase5BillingTests(unittest.TestCase):
         try:
             self.assertEqual(connection.execute("SELECT SUM(amount_units) FROM real_credit_ledger WHERE user_id='usr-1'").fetchone()[0], 0)
             self.assertEqual(connection.execute("SELECT status FROM payment_orders WHERE id=?", (order["id"],)).fetchone()[0], "CHARGEBACK")
+            resolved = connection.execute(
+                "SELECT identity FROM billing_notification_events WHERE kind = 'CHARGEBACK_RESOLVED'"
+            ).fetchall()
+            self.assertEqual(len(resolved), 1)
+            self.assertEqual(resolved[0]["identity"], "billing")
         finally:
             connection.close()
         dispute["state"] = "won"
@@ -557,6 +567,46 @@ class Phase5BillingTests(unittest.TestCase):
         try:
             self.assertEqual(connection.execute("SELECT SUM(amount_units) FROM real_credit_ledger WHERE user_id='usr-1'").fetchone()[0], 5_000_000_000)
             self.assertEqual(connection.execute("SELECT count(*) FROM real_credit_ledger WHERE entry_type='REVERSAL'").fetchone()[0], 1)
+        finally:
+            connection.close()
+
+    def test_payment_failure_and_chargeback_opening_notifications(self) -> None:
+        failed_order = self.billing.create_payment_order(
+            "usr-1", self._payment_payload("US"), idempotency_key="payment-failure-notify"
+        )
+        failed_provider = self.revolut.orders[failed_order["provider_order_id"]]
+        failed_provider["state"] = "failed"
+        self.billing.reconcile_order(failed_order["id"])
+        self.billing.reconcile_order(failed_order["id"])
+
+        disputed_order = self.billing.create_payment_order(
+            "usr-1", self._payment_payload("US"), idempotency_key="payment-dispute-open-notify"
+        )
+        disputed_provider = self.revolut.orders[disputed_order["provider_order_id"]]
+        disputed_provider.update({"state": "completed", "outstanding_amount": 0})
+        self.billing.reconcile_order(disputed_order["id"])
+        dispute = {
+            "id": "dispute-open-notify",
+            "state": "needs_response",
+            "amount": disputed_provider["amount"],
+            "currency": disputed_provider["currency"],
+            "reason_description": "Synthetic dispute",
+            "payment": {"order_id": disputed_provider["id"]},
+        }
+        self.billing._reconcile_dispute(dispute, actor="test")
+        self.billing._reconcile_dispute(dispute, actor="test")
+        connection = self.database.connect()
+        try:
+            failed = connection.execute(
+                "SELECT identity FROM billing_notification_events WHERE kind = 'PAYMENT_FAILED'"
+            ).fetchall()
+            opened = connection.execute(
+                "SELECT identity FROM billing_notification_events WHERE kind = 'CHARGEBACK_OPENED'"
+            ).fetchall()
+            self.assertEqual(len(failed), 1)
+            self.assertEqual(failed[0]["identity"], "billing")
+            self.assertEqual(len(opened), 1)
+            self.assertEqual(opened[0]["identity"], "billing")
         finally:
             connection.close()
 

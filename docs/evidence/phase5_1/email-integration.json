@@ -1,0 +1,144 @@
+{
+  "configuration": {
+    "allowed_sender_domains": [
+      "coresome.eu"
+    ],
+    "attachment_dir": "/var/lib/coresome-commercial/email-attachments",
+    "checkout_enabled": false,
+    "enabled": true,
+    "identity_config_dir": "/etc/coresome-commercial/email",
+    "imap_sync_enabled": true,
+    "invoicing_enabled": false,
+    "invoicing_fiscal_gate_approved": false,
+    "invoicing_series": "CORE",
+    "payments_enabled": false,
+    "provider": "purelymail",
+    "registration_mode": "invite",
+    "suppress_test_recipient_domains": true
+  },
+  "credential_files": {
+    "alerting_directory_mode": "0700 root:root",
+    "alerting_file_mode": "0600 root:root",
+    "alerting_identity": [
+      "/etc/coresome-alerting/smtp.json",
+      "/etc/coresome-alerting/smtp-password"
+    ],
+    "commercial_directory_mode": "0750 root:coresome-commercial",
+    "commercial_file_mode": "0600 coresome-commercial:coresome-commercial",
+    "commercial_identities": [
+      "/etc/coresome-commercial/email/billing/{smtp.json,smtp-password}",
+      "/etc/coresome-commercial/email/noreply/{smtp.json,smtp-password}",
+      "/etc/coresome-commercial/email/support/{smtp.json,smtp-password,imap.json,imap-password}",
+      "/etc/coresome-commercial/email/contact/{smtp.json,smtp-password,imap.json,imap-password}"
+    ]
+  },
+  "credentials_recorded": false,
+  "deployment": {
+    "commercial_release": "phase51-8ba586f-20261220",
+    "external_monitor_release": "phase5-83c3024-domain-staged",
+    "postgresql_migration": "postgres:003_phase5_1_email_integration",
+    "service": "coresome-commercial.service",
+    "service_state": "active"
+  },
+  "generated_at": "2026-12-20T18:49:20.278881Z",
+  "identities": {
+    "alerts": {
+      "address": "alerts@coresome.eu",
+      "delivery_test_error": "SMTPSenderRefused",
+      "delivery_test_status": "FAILED",
+      "external_monitor_configured": true,
+      "external_monitor_last_error": "SMTPSenderRefused",
+      "external_monitor_pending_queue": 7,
+      "external_monitor_ready": false,
+      "managed_by": "rig2-external-monitor",
+      "observed_external_monitor_status": "CONFIGURED",
+      "smtp_authentication_verified": true
+    },
+    "billing": {
+      "address": "billing@coresome.eu",
+      "delivery_test_error": "SMTP_SMTPSENDERREFUSED",
+      "delivery_test_status": "FAILED",
+      "imap_required": false,
+      "imap_status": "NOT_APPLICABLE",
+      "observed_last_test_status": "FAILED",
+      "observed_smtp_status": "AUTHENTICATED",
+      "provider": "purelymail",
+      "smtp_authentication_verified": true,
+      "smtp_host": "smtp.purelymail.com",
+      "smtp_port": 465,
+      "smtp_security": "ssl"
+    },
+    "contact": {
+      "address": "contact@coresome.eu",
+      "delivery_test_error": "SMTP_SMTPSENDERREFUSED",
+      "delivery_test_status": "FAILED",
+      "imap_required": true,
+      "imap_status": "READY",
+      "observed_last_test_status": "FAILED",
+      "observed_smtp_status": "AUTHENTICATED",
+      "provider": "purelymail",
+      "smtp_authentication_verified": true,
+      "smtp_host": "smtp.purelymail.com",
+      "smtp_port": 465,
+      "smtp_security": "ssl"
+    },
+    "noreply": {
+      "address": "noreply@coresome.eu",
+      "delivery_test_error": "SMTP_SMTPSENDERREFUSED",
+      "delivery_test_status": "FAILED",
+      "imap_required": false,
+      "imap_status": "NOT_APPLICABLE",
+      "observed_last_test_status": "FAILED",
+      "observed_smtp_status": "AUTHENTICATED",
+      "provider": "purelymail",
+      "smtp_authentication_verified": true,
+      "smtp_host": "smtp.purelymail.com",
+      "smtp_port": 465,
+      "smtp_security": "ssl"
+    },
+    "support": {
+      "address": "support@coresome.eu",
+      "delivery_test_error": "SMTP_SMTPSENDERREFUSED",
+      "delivery_test_status": "FAILED",
+      "imap_required": true,
+      "imap_status": "READY",
+      "observed_last_test_status": "FAILED",
+      "observed_smtp_status": "AUTHENTICATED",
+      "provider": "purelymail",
+      "smtp_authentication_verified": true,
+      "smtp_host": "smtp.purelymail.com",
+      "smtp_port": 465,
+      "smtp_security": "ssl"
+    }
+  },
+  "ingress_hygiene": {
+    "inbound_email_auto_replies_enabled": false,
+    "provider_generated_enquiries_removed": 2,
+    "provider_generated_outbox_messages_cancelled": 2,
+    "provider_noise_domain_policy": "purelymail.com ignored for mailboxes",
+    "provider_onboarding_messages_filtered": 2
+  },
+  "live_delivery_verified": false,
+  "observed_at": "2026-12-20T18:54:12Z",
+  "outbox": {
+    "billing_provider_failures": 4,
+    "billing_status_counts": {
+      "FAILED": 19
+    },
+    "billing_test_domain_suppressed": 15,
+    "real_invoices_created": 0,
+    "real_payments_created": 0,
+    "transactional_status_counts": {
+      "CANCELLED": 4
+    }
+  },
+  "phase": "5.1-purelymail-integration",
+  "provider_delivery_failure": {
+    "blocked_owner_action": true,
+    "documentation_url": "https://support.purelymail.com/support/solutions/articles/159000430773-smtp-error-503-cannot-send-mail-check-spf-or-dkim-records-",
+    "official_requirement": "Purelymail requires the verified custom domain to be explicitly saved in the Account Admin portal before outbound sending is enabled.",
+    "provider_message": "SMTP_SMTPSENDERREFUSED: (503, b'5.3.2 Cannot send mail from coresome.eu: check SPF or DKIM records', 'billing@coresome.eu')"
+  },
+  "secrets_recorded": false,
+  "status": "BLOCKED - OWNER ACTION REQUIRED"
+}

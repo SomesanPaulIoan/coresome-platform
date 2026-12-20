@@ -20,7 +20,13 @@ as complete because code exists.
 | Customer Usage & Billing redesign and Add Credits modal | **IMPLEMENTED / BROWSER VERIFIED WITH SYNTHETIC DATA** | `screenshots/phase5/`, `docs/evidence/phase5/billing-browser.json` |
 | Header real-balance indicator | **IMPLEMENTED** | Browser synthetic validation |
 | Legal structured pages and acceptance versioning | **IMPLEMENTED / PROFESSIONAL REVIEW PENDING** | `web/src/LegalPages.tsx` |
-| Transactional email templates/outbox/retry | **IMPLEMENTED / MOCK TRANSPORT PASSED** | Live sender disabled |
+| Purelymail five-identity integration and protected credential files | **IMPLEMENTED / DEPLOYED / SMTP AUTH VERIFIED** | `docs/evidence/phase5_1/email-integration.json`; least-privilege Rig 2 vs VPS separation |
+| Transactional email templates, routed outbox and retry | **IMPLEMENTED / DEPLOYED / AUTOMATED TESTS PASSED** | 340 tests; live delivery blocked by Purelymail domain Save |
+| Support/contact IMAP threading, dedupe, attachments and enquiries | **IMPLEMENTED / DEPLOYED / IMAP AUTH VERIFIED** | Automated threading/attachment/loop tests; real IMAP login passed |
+| Public contact page and private administration email inbox | **IMPLEMENTED / DEPLOYED / BROWSER VERIFIED** | `screenshots/phase5_1/`, `docs/evidence/phase5_1/email-browser.json` |
+| Administration email health, retry, sanitized logs and test controls | **IMPLEMENTED / DEPLOYED / BROWSER VERIFIED** | Private Operations UI; no secrets exposed |
+| Live outbound email delivery and received SPF/DKIM/DMARC headers | **BLOCKED — OWNER ACTION REQUIRED** | Purelymail returns 503 until domain records are saved in its Account Admin portal |
+| PostgreSQL Phase 5.1 email migration | **DEPLOYED / LIVE VERIFIED** | `postgres:003_phase5_1_email_integration`; additive schema; app-role DML verified |
 | Private financial administration and CSV exports | **IMPLEMENTED / BROWSER VERIFIED WITH SYNTHETIC DATA** | MFA gate, audit, screenshots |
 | PostgreSQL application adapters/baselines | **IMPLEMENTED / AUTOMATED TESTS PASSED / LIVE VERIFIED** | 5 PostgreSQL 17 runtime tests; least-privilege app-role coverage |
 | Production PostgreSQL cutover and reconciliation | **DEPLOYED / LIVE VERIFIED** | All table digests, keys and indexes matched; fleet restored |
@@ -85,7 +91,11 @@ Current production flags remain disabled.
   independently provisioned and actually failover-tested before any HA claim.
 - [x] Public domain/DNS/ACME configured; `/admin*`, `/api/v1/admin*` and
   `/internal*` return 404 publicly.
-- [ ] SPF, DKIM and DMARC verified from an actual received message.
+- [x] SPF, all three DKIM CNAMEs, DMARC, Autoconfig and MX published and
+  independently verified through authoritative and three public resolvers.
+- [ ] Owner clicks **Recheck DNS records** and **Save** for `coresome.eu` in
+  Purelymail Account Admin, then a controlled message and received SPF/DKIM/
+  DMARC headers are verified.
 - [ ] External paging/on-call destination independent of the VPS is configured
   and tested.
 - [ ] Public browser workspace ingress reviewed independently or remain private.
@@ -111,8 +121,12 @@ Current production flags remain disabled.
 Unrestricted real payments, public onboarding and hostile multi-tenancy remain
 **disabled**. The Coresome.eu brand migration, DNS cutover, trusted HTTPS,
 isolated Jupyter origin and `coresome.eu:2222` public SSH are live and
-validated; the legacy IP origin remains for rollback and continuity. The
-owner-approved legal/fiscal review, Revolut credentials, independent security
-review and GPU sanitization qualification are still required. The single-VPS
-PostgreSQL cutover, encrypted backup and `CORE` configuration are complete;
-high availability is not claimed and no separate VPS is required for Phase 5.
+validated; the legacy IP origin remains for rollback and continuity. Phase 5.1
+email code, PostgreSQL schema, protected credentials, IMAP support/contact
+integration and administration UI are deployed. Purelymail still rejects
+outbound sends until the owner saves the verified domain in the provider's
+Account Admin portal. The owner-approved legal/fiscal review, Revolut
+credentials, independent security review and GPU sanitization qualification
+are still required. The single-VPS PostgreSQL cutover, encrypted backup,
+Phase 5.1 migration and `CORE` configuration are complete; high availability
+is not claimed and no separate VPS is required for Phase 5.

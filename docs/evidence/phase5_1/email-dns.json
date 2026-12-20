@@ -1,0 +1,81 @@
+{
+  "generated_at": "2026-12-20T18:49:08.705746Z",
+  "note": "The Rig 2 local resolver cache briefly returned legacy Hostinger MX answers; all three independent public resolvers and the authoritative Hostinger DNS servers returned the Purelymail records.",
+  "phase": "5.1-email-dns",
+  "public_resolvers": {
+    "1.1.1.1": {
+      "_dmarc.coresome.eu|CNAME": [
+        "dmarcroot.purelymail.com."
+      ],
+      "autoconfig.coresome.eu|CNAME": [
+        "autoconfig.purelymail.com."
+      ],
+      "coresome.eu|MX": [
+        "50 mailserver.purelymail.com."
+      ],
+      "coresome.eu|TXT": [
+        "\"v=spf1 include:_spf.purelymail.com ~all\"",
+        "\"purelymail_ownership_proof=fb7a0c6eaa26d8075eb59e791a179d64c071b3e912252c0be0f94a5eed95a3a16718ddd7af818f8459ab3df5bdeb7e6d9a73af0dfaca3a965bc93cd64b907149\""
+      ],
+      "purelymail1._domainkey.coresome.eu|CNAME": [
+        "key1.dkimroot.purelymail.com."
+      ],
+      "purelymail2._domainkey.coresome.eu|CNAME": [
+        "key2.dkimroot.purelymail.com."
+      ],
+      "purelymail3._domainkey.coresome.eu|CNAME": [
+        "key3.dkimroot.purelymail.com."
+      ]
+    },
+    "8.8.8.8": {
+      "_dmarc.coresome.eu|CNAME": [
+        "dmarcroot.purelymail.com."
+      ],
+      "autoconfig.coresome.eu|CNAME": [
+        "autoconfig.purelymail.com."
+      ],
+      "coresome.eu|MX": [
+        "50 mailserver.purelymail.com."
+      ],
+      "coresome.eu|TXT": [
+        "\"purelymail_ownership_proof=fb7a0c6eaa26d8075eb59e791a179d64c071b3e912252c0be0f94a5eed95a3a16718ddd7af818f8459ab3df5bdeb7e6d9a73af0dfaca3a965bc93cd64b907149\"",
+        "\"v=spf1 include:_spf.purelymail.com ~all\""
+      ],
+      "purelymail1._domainkey.coresome.eu|CNAME": [
+        "key1.dkimroot.purelymail.com."
+      ],
+      "purelymail2._domainkey.coresome.eu|CNAME": [
+        "key2.dkimroot.purelymail.com."
+      ],
+      "purelymail3._domainkey.coresome.eu|CNAME": [
+        "key3.dkimroot.purelymail.com."
+      ]
+    },
+    "9.9.9.9": {
+      "_dmarc.coresome.eu|CNAME": [
+        "dmarcroot.purelymail.com."
+      ],
+      "autoconfig.coresome.eu|CNAME": [
+        "autoconfig.purelymail.com."
+      ],
+      "coresome.eu|MX": [
+        "50 mailserver.purelymail.com."
+      ],
+      "coresome.eu|TXT": [
+        "\"purelymail_ownership_proof=fb7a0c6eaa26d8075eb59e791a179d64c071b3e912252c0be0f94a5eed95a3a16718ddd7af818f8459ab3df5bdeb7e6d9a73af0dfaca3a965bc93cd64b907149\"",
+        "\"v=spf1 include:_spf.purelymail.com ~all\""
+      ],
+      "purelymail1._domainkey.coresome.eu|CNAME": [
+        "key1.dkimroot.purelymail.com."
+      ],
+      "purelymail2._domainkey.coresome.eu|CNAME": [
+        "key2.dkimroot.purelymail.com."
+      ],
+      "purelymail3._domainkey.coresome.eu|CNAME": [
+        "key3.dkimroot.purelymail.com."
+      ]
+    }
+  },
+  "purelymail_dns_records_verified": true,
+  "secrets_included": false
+}

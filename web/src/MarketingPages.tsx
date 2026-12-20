@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import {
   ArrowRight,
   AppWindow,
@@ -11,9 +11,11 @@ import {
   HardDrive,
   LifeBuoy,
   LockKeyhole,
+  Mail,
   MapPin,
   RefreshCw,
   Server,
+  Send,
   ShieldCheck,
   SquareTerminal,
 } from "lucide-react";
@@ -27,7 +29,7 @@ import {
   Notice,
   PageHeader,
 } from "./components";
-import { apiErrorTitle, formatBytes, formatUsd } from "./api";
+import { api, ApiError, apiErrorTitle, formatBytes, formatUsd } from "./api";
 import { useApi, useOfferTemplates } from "./hooks";
 import { Link } from "./router";
 import { ComputeDie } from "./ComputeDie";
@@ -1107,6 +1109,57 @@ export function FaqPage() {
 }
 
 export function ContactPage() {
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [company, setCompany] = useState("");
+  const [subject, setSubject] = useState("");
+  const [message, setMessage] = useState("");
+  const [privacyAcknowledged, setPrivacyAcknowledged] = useState(false);
+  const [website, setWebsite] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [reference, setReference] = useState("");
+
+  async function submitEnquiry(event: FormEvent) {
+    event.preventDefault();
+    setBusy(true);
+    setError("");
+    setReference("");
+    try {
+      const result = await api<{ accepted: boolean; reference?: string }>(
+        "/api/v1/public/contact",
+        {
+          method: "POST",
+          body: {
+            name,
+            email,
+            company,
+            subject,
+            message,
+            privacy_acknowledged: privacyAcknowledged,
+            website,
+          },
+        },
+      );
+      setReference(result.reference ?? "");
+      setName("");
+      setEmail("");
+      setCompany("");
+      setSubject("");
+      setMessage("");
+      setPrivacyAcknowledged(false);
+      setWebsite("");
+    } catch (caught) {
+      setError(
+        caught instanceof ApiError
+          ? caught.message
+          : "Your enquiry could not be sent. Try again shortly.",
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
     <main className="page">
       <div className="container narrow">
@@ -1130,6 +1183,11 @@ export function ContactPage() {
               lifecycle action, and the visible error. Never include passwords,
               access tokens, private SSH keys, or unrelated customer data.
             </p>
+            <p>
+              Approved customers can also email{" "}
+              <a href="mailto:support@coresome.eu">support@coresome.eu</a>. A
+              reply creates or continues the same workspace support thread.
+            </p>
             <LinkButton to="/login">
               Sign in to support <ArrowRight size={15} />
             </LinkButton>
@@ -1144,15 +1202,133 @@ export function ContactPage() {
               explicit account approval.
             </p>
             <p>
-              No public sales phone number or email inbox is published here
-              until one is configured and staffed. Do not send credentials or
-              private keys through any unverified channel.
+              Commercial and partnership enquiries can be sent securely to{" "}
+              <a href="mailto:contact@coresome.eu">contact@coresome.eu</a> or
+              through the form below. Never send credentials or private keys.
             </p>
             <LinkButton to="/register" variant="secondary">
               Use an invitation
             </LinkButton>
           </Card>
         </div>
+        <Card className="contact-enquiry-card">
+          <div className="card-heading">
+            <div>
+              <h2><Mail size={18} /> Contact Coresome</h2>
+              <p>
+                Send a commercial, partnership or pre-sales enquiry. The
+                message is delivered privately to the Coresome administration
+                inbox.
+              </p>
+            </div>
+          </div>
+          {reference && (
+            <Notice tone="success" title="Enquiry received">
+              Thank you. The Coresome team will reply to the email address you
+              provided.{reference ? ` Reference: ${reference}.` : ""}
+            </Notice>
+          )}
+          {error && (
+            <Notice tone="danger" title="Enquiry not sent">
+              {error}
+            </Notice>
+          )}
+          <form className="contact-form-grid" onSubmit={(event) => void submitEnquiry(event)}>
+            <label className="contact-honeypot" aria-hidden="true">
+              Website
+              <input
+                tabIndex={-1}
+                autoComplete="off"
+                value={website}
+                onChange={(event) => setWebsite(event.target.value)}
+              />
+            </label>
+            <label>
+              Full name
+              <input
+                required
+                minLength={2}
+                maxLength={120}
+                autoComplete="name"
+                value={name}
+                onChange={(event) => setName(event.target.value)}
+              />
+            </label>
+            <label>
+              Work email
+              <input
+                required
+                type="email"
+                maxLength={254}
+                autoComplete="email"
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+              />
+            </label>
+            <label>
+              Company <span className="muted">(optional)</span>
+              <input
+                maxLength={160}
+                autoComplete="organization"
+                value={company}
+                onChange={(event) => setCompany(event.target.value)}
+              />
+            </label>
+            <label>
+              Subject
+              <input
+                required
+                minLength={4}
+                maxLength={180}
+                value={subject}
+                onChange={(event) => setSubject(event.target.value)}
+              />
+            </label>
+            <label className="contact-form-wide">
+              Message
+              <textarea
+                required
+                minLength={20}
+                maxLength={5000}
+                rows={7}
+                value={message}
+                onChange={(event) => setMessage(event.target.value)}
+                placeholder="Tell us about your GPU workload, timing and requirements."
+              />
+            </label>
+            <label className="check-field contact-form-wide">
+              <input
+                type="checkbox"
+                checked={privacyAcknowledged}
+                onChange={(event) => setPrivacyAcknowledged(event.target.checked)}
+              />
+              <span>
+                I acknowledge the Coresome{" "}
+                <Link to="/privacy">Privacy Policy</Link> and consent to being
+                contacted about this enquiry.
+              </span>
+            </label>
+            <div className="contact-form-wide contact-form-actions">
+              <Button
+                type="submit"
+                disabled={
+                  busy ||
+                  name.trim().length < 2 ||
+                  !email.trim() ||
+                  subject.trim().length < 4 ||
+                  message.trim().length < 20 ||
+                  !privacyAcknowledged
+                }
+              >
+                <Send size={15} /> {busy ? "Sending…" : "Send enquiry"}
+              </Button>
+              <span className="muted">
+                We reply from contact@coresome.eu. Never include passwords or
+                private keys.
+              </span>
+            </div>
+          </form>
+        </Card>
         <Notice tone="info" title="No public SSH or administrative support channel">
           Host SSH, the control plane, and administrative APIs remain private.
           Customer tickets are authenticated by account and can only be read by

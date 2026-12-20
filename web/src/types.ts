@@ -983,7 +983,17 @@ export type SupportMessage = {
   author_role: "customer" | "admin" | "system";
   author_name: string;
   body: string;
+  source?: "web" | "email" | string;
+  attachments?: SupportAttachment[];
   created_at: string | number | null;
+};
+
+export type SupportAttachment = {
+  id: string;
+  filename: string;
+  content_type: string;
+  size_bytes: number;
+  sha256?: string;
 };
 
 export type SupportDeploymentRef = {
@@ -1003,6 +1013,8 @@ export type SupportTicketSummary = {
   updated_at: string | number | null;
   closed_at: string | number | null;
   message_count: number;
+  source?: string;
+  requester_email?: string | null;
   deployment: SupportDeploymentRef | null;
   unread: boolean;
   customer?: {
@@ -1031,6 +1043,45 @@ export type SupportTicketsResponse = {
   has_more: boolean;
   categories: Record<SupportCategory, string>;
   statuses: Record<SupportStatus, string>;
+};
+
+export type EmailEnquirySummary = {
+  id: string;
+  identity: "support" | "contact";
+  name: string;
+  email: string;
+  company: string;
+  subject: string;
+  status: "OPEN" | "WAITING_FOR_CUSTOMER" | "WAITING_FOR_ADMIN" | "CLOSED";
+  unread: boolean;
+  message_count: number;
+  last_message: string;
+  assigned_to: { id: string; display_name: string } | null;
+  created_at: string | number | null;
+  updated_at: string | number | null;
+};
+
+export type EmailEnquiryMessage = {
+  id: string;
+  author_role: "customer" | "admin" | "system";
+  author_name: string;
+  author_email: string;
+  body: string;
+  attachments: SupportAttachment[];
+  created_at: string | number | null;
+};
+
+export type EmailEnquiryDetail = EmailEnquirySummary & {
+  closed_at: string | number | null;
+  messages: EmailEnquiryMessage[];
+};
+
+export type EmailEnquiriesResponse = {
+  enquiries: EmailEnquirySummary[];
+  total: number;
+  limit: number;
+  offset: number;
+  has_more: boolean;
 };
 
 export type SupportNotifications = {

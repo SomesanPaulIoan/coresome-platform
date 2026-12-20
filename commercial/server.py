@@ -132,6 +132,26 @@ class Handler(BaseHTTPRequestHandler):
         if self.command != "HEAD":
             self.wfile.write(data)
 
+    def send_download(self, data: bytes, filename: str) -> None:
+        safe_name = (
+            re.sub(r"[^A-Za-z0-9._()-]+", "_", filename)[:160]
+            or "coresome-attachment.bin"
+        )
+        self.send_response(HTTPStatus.OK)
+        self.send_header("Content-Type", "application/octet-stream")
+        self.send_header("Content-Disposition", f'attachment; filename="{safe_name}"')
+        self.send_header("Content-Length", str(len(data)))
+        self.send_header("Cache-Control", "private, no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("X-Frame-Options", "DENY")
+        self.send_header("Referrer-Policy", "no-referrer")
+        self.send_header(
+            "Content-Security-Policy", "default-src 'none'; sandbox"
+        )
+        self.end_headers()
+        if self.command != "HEAD":
+            self.wfile.write(data)
+
     def _cookies(self) -> dict[str, str]:
         result: dict[str, str] = {}
         for part in self.headers.get("Cookie", "").split(";"):
@@ -422,6 +442,18 @@ class Handler(BaseHTTPRequestHandler):
                     self.service.support_notifications(self._auth(True)),
                 )
                 return
+            if path.startswith("/api/v1/support/attachments/"):
+                parts = path.split("/")
+                if len(parts) == 6 and parts[5]:
+                    attachment = self.service.customer_email_attachment(
+                        self._auth(True),
+                        parts[5],
+                        ip_hash=self._client_ip_hash(),
+                        user_agent=self._user_agent(),
+                    )
+                    data = Path(str(attachment["path"])).read_bytes()
+                    self.send_download(data, str(attachment["filename"]))
+                    return
             if path == "/api/v1/support/tickets":
                 try:
                     support_limit = int(query.get("limit", "50"))
@@ -564,6 +596,53 @@ class Handler(BaseHTTPRequestHandler):
                     ),
                 )
                 return
+            if path == "/api/v1/admin/email/status":
+                self.send_json(
+                    HTTPStatus.OK,
+                    self.service.admin_email_status(self._auth(True)),
+                )
+                return
+            if path == "/api/v1/admin/email/enquiries":
+                try:
+                    enquiry_limit = int(query.get("limit", "50"))
+                    enquiry_offset = int(query.get("offset", "0"))
+                except ValueError as error:
+                    raise ServiceError(
+                        400, "INVALID_INPUT", "Pagination values must be integers"
+                    ) from error
+                self.send_json(
+                    HTTPStatus.OK,
+                    self.service.admin_email_enquiries(
+                        self._auth(True),
+                        identity=query.get("identity", ""),
+                        status=query.get("status", ""),
+                        limit=enquiry_limit,
+                        offset=enquiry_offset,
+                    ),
+                )
+                return
+            if path.startswith("/api/v1/admin/email/enquiries/"):
+                parts = path.split("/")
+                if len(parts) == 7 and parts[6]:
+                    self.send_json(
+                        HTTPStatus.OK,
+                        self.service.admin_email_enquiry(
+                            self._auth(True), parts[6]
+                        ),
+                    )
+                    return
+            if path.startswith("/api/v1/admin/email/attachments/"):
+                parts = path.split("/")
+                if len(parts) == 7 and parts[6]:
+                    attachment = self.service.admin_email_attachment(
+                        self._auth(True),
+                        parts[6],
+                        ip_hash=self._client_ip_hash(),
+                        user_agent=self._user_agent(),
+                    )
+                    data = Path(str(attachment["path"])).read_bytes()
+                    self.send_download(data, str(attachment["filename"]))
+                    return
             if path == "/api/v1/admin/mfa":
                 self.send_json(
                     HTTPStatus.OK,
@@ -602,6 +681,12 @@ class Handler(BaseHTTPRequestHandler):
                     )
                     return
             raise ServiceError(404, "NOT_FOUND", "Resource not found")
+        except (BrokenPipeError, ConnectionResetError):
+            # Browsers routinely close polling and navigation requests after
+            # receiving or cancelling them. The peer is already gone, so do
+            # not attempt to send a second error response.
+            self.close_connection = True
+            return
         except ServiceError as error:
             self.send_json(
                 error.status,
@@ -650,6 +735,17 @@ class Handler(BaseHTTPRequestHandler):
                 self.end_headers()
                 return
             self._check_origin()
+            if path == "/api/v1/public/contact" and method == "POST":
+                body = self.read_json()
+                self.send_json(
+                    HTTPStatus.ACCEPTED,
+                    self.service.create_public_contact_enquiry(
+                        body,
+                        ip_hash=self._client_ip_hash(),
+                        user_agent=self._user_agent(),
+                    ),
+                )
+                return
             auth = self._auth()
             body = self.read_json() if method in {"POST", "PUT"} else {}
             if path in {
@@ -968,6 +1064,9 @@ class Handler(BaseHTTPRequestHandler):
                 self._handle_admin_write(method, path, body)
                 return
             raise ServiceError(404, "NOT_FOUND", "Resource not found")
+        except (BrokenPipeError, ConnectionResetError):
+            self.close_connection = True
+            return
         except ServiceError as error:
             self.send_json(
                 error.status,
@@ -1072,6 +1171,74 @@ class Handler(BaseHTTPRequestHandler):
     ) -> None:
         auth = self._auth(True)
         parts = path.split("/")
+        if path == "/api/v1/admin/email/test" and method == "POST":
+            self.send_json(
+                HTTPStatus.OK,
+                self.service.admin_test_email(
+                    auth,
+                    body,
+                    ip_hash=self._client_ip_hash(),
+                    user_agent=self._user_agent(),
+                ),
+            )
+            return
+        if path == "/api/v1/admin/email/probe" and method == "POST":
+            self.send_json(
+                HTTPStatus.OK,
+                self.service.admin_probe_email(
+                    auth,
+                    body,
+                    ip_hash=self._client_ip_hash(),
+                    user_agent=self._user_agent(),
+                ),
+            )
+            return
+        if path == "/api/v1/admin/email/sync" and method == "POST":
+            self.send_json(
+                HTTPStatus.OK,
+                self.service.admin_sync_email(
+                    auth,
+                    ip_hash=self._client_ip_hash(),
+                    user_agent=self._user_agent(),
+                ),
+            )
+            return
+        if path == "/api/v1/admin/email/outbox/retry" and method == "POST":
+            self.send_json(
+                HTTPStatus.OK,
+                self.service.admin_retry_email(
+                    auth,
+                    body,
+                    ip_hash=self._client_ip_hash(),
+                    user_agent=self._user_agent(),
+                ),
+            )
+            return
+        if path.startswith("/api/v1/admin/email/enquiries/"):
+            if len(parts) == 8 and parts[6] and parts[7] == "messages" and method == "POST":
+                self.send_json(
+                    HTTPStatus.CREATED,
+                    self.service.admin_reply_email_enquiry(
+                        auth,
+                        parts[6],
+                        body,
+                        ip_hash=self._client_ip_hash(),
+                        user_agent=self._user_agent(),
+                    ),
+                )
+                return
+            if len(parts) == 7 and parts[6] and method == "PUT":
+                self.send_json(
+                    HTTPStatus.OK,
+                    self.service.admin_update_email_enquiry(
+                        auth,
+                        parts[6],
+                        body,
+                        ip_hash=self._client_ip_hash(),
+                        user_agent=self._user_agent(),
+                    ),
+                )
+                return
         if (
             len(parts) == 8
             and parts[4] == "financial"

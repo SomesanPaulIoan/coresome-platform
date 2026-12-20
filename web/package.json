@@ -25,6 +25,7 @@
     "test:phase5-domain": "node e2e/phase5-domain-screenshots.mjs",
     "test:phase5-production": "node e2e/phase5-production-smoke.mjs",
     "test:phase5-public-ssh-domain": "node e2e/phase5-public-ssh-domain.mjs",
+    "test:phase5_1-email": "node e2e/phase5_1-email-browser.mjs",
     "test:phase5-fleet": "node e2e/phase5-fleet-live.mjs",
     "test:phase4-jupyter-vllm": "node e2e/phase4-jupyter-vllm.mjs",
     "test:phase3a-ui": "node e2e/phase3a-product.mjs",

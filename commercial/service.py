@@ -29,6 +29,9 @@ from .gateway_client import GatewayClient, GatewayError
 from .infra import InfraClient, InfraError
 from .billing import BillingError, BillingPlatform
 from .config import DEFAULTS
+from .email_delivery import TEST_RECIPIENT, TRANSACTIONAL_IDENTITY_NAMES
+from .email_identities import IMAP_IDENTITIES
+from .email_inbox import UNSET, EmailInboxError, EmailInboxService
 from .transactional_email import TransactionalEmailService
 from .pricing import (
     PRICING_ENGINE_VERSION,
@@ -177,6 +180,9 @@ class CommercialService:
         self.transactional_email = TransactionalEmailService(
             self.database, self.config
         )
+        self.email_inbox = EmailInboxService(
+            self.database, self.transactional_email, self.config
+        )
 
     @staticmethod
     def _now() -> float:
@@ -193,6 +199,33 @@ class CommercialService:
             str(error),
             details=error.details,
         ) from error
+
+    def _queue_account_notification(
+        self,
+        connection: sqlite3.Connection,
+        user: Any,
+        *,
+        template: str,
+        variables: dict[str, Any],
+        deduplication_key: str,
+        now: float,
+        identity: str = "noreply",
+    ) -> bool:
+        try:
+            return self.transactional_email.queue_account_email(
+                connection,
+                user_id=str(user["id"]),
+                recipient_email=str(user["email"]),
+                template=template,
+                variables=variables,
+                deduplication_key=deduplication_key,
+                now=now,
+                identity=identity,
+            )
+        except Exception:
+            # An email-template or outbox failure must not abort an already
+            # authorized account, billing, deployment or security operation.
+            return False
 
     def _funding_mode(self) -> str:
         return (
@@ -406,18 +439,24 @@ class CommercialService:
                         (user_id, now),
                     )
                     verification = new_token()
+                    verification_ttl = max(
+                        300,
+                        min(
+                            int(self.config.get("email_verification_token_ttl_s", 3600)),
+                            86400,
+                        ),
+                    )
                     connection.execute(
                         """
                         INSERT INTO account_tokens(
                             token_hash, user_id, purpose, created_at, expires_at
                         ) VALUES (?, ?, 'verify_email', ?, ?)
                         """,
-                        (token_hash(verification), user_id, now, now + 86_400),
+                        (token_hash(verification), user_id, now, now + verification_ttl),
                     )
-                    self.transactional_email.queue_account_email(
+                    self._queue_account_notification(
                         connection,
-                        user_id=user_id,
-                        recipient_email=email,
+                        {"id": user_id, "email": email, "display_name": display_name},
                         template="email_verification",
                         variables={
                             "display_name": display_name,
@@ -691,6 +730,30 @@ class CommercialService:
                             detail=login_detail,
                             now=now,
                         )
+                        signed_in_at = datetime.fromtimestamp(
+                            now, timezone.utc
+                        ).strftime("%Y-%m-%d %H:%M UTC")
+                        self._queue_account_notification(
+                            connection,
+                            user,
+                            template="login_notification",
+                            variables={
+                                "display_name": user["display_name"],
+                                "message": (
+                                    "A new browser session was created for your "
+                                    f"Coresome account at {signed_in_at}."
+                                ),
+                            },
+                            deduplication_key=(
+                                "login_notification:"
+                                + str(user["id"])
+                                + ":"
+                                + token_hash(ip_hash or user_agent or "session")[:16]
+                                + ":"
+                                + str(int(now // 3600))
+                            ),
+                            now=now,
+                        )
                         credit = connection.execute(
                             "SELECT balance_usd FROM credit_accounts WHERE user_id = ?",
                             (user["id"],),
@@ -814,11 +877,34 @@ class CommercialService:
         connection = self._connection()
         try:
             with self.database.transaction(connection):
-                user = connection.execute(
-                    "SELECT id, role, email, display_name FROM users WHERE email = ?", (email,)
-                ).fetchone()
-                if user is not None:
+                suppressed = False
+                for rate_key in (
+                    "password-reset-ip:" + token_hash(ip_hash or "unknown")[:32],
+                    "password-reset-email:" + token_hash(email)[:32],
+                ):
+                    try:
+                        self._rate_limit_check(connection, rate_key, now)
+                        self._login_failed(connection, rate_key, now)
+                    except ServiceError:
+                        suppressed = True
+                        break
+                user = (
+                    connection.execute(
+                        "SELECT id, role, email, display_name FROM users WHERE email = ?",
+                        (email,),
+                    ).fetchone()
+                    if not suppressed
+                    else None
+                )
+                if not suppressed and user is not None:
                     token = new_token()
+                    reset_ttl = max(
+                        300,
+                        min(
+                            int(self.config.get("password_reset_token_ttl_s", 3600)),
+                            7200,
+                        ),
+                    )
                     connection.execute(
                         """
                         INSERT INTO account_tokens(
@@ -829,13 +915,12 @@ class CommercialService:
                             token_hash(token),
                             user["id"],
                             now,
-                            now + 3600,
+                            now + reset_ttl,
                         ),
                     )
-                    self.transactional_email.queue_account_email(
+                    self._queue_account_notification(
                         connection,
-                        user_id=user["id"],
-                        recipient_email=user["email"],
+                        user,
                         template="password_reset",
                         variables={
                             "display_name": user["display_name"],
@@ -1450,6 +1535,7 @@ class CommercialService:
             else None
         )
         external = external if isinstance(external, dict) else None
+        remote_alerting = self._remote_alerting_identity(control_status)
         notification = (
             external.get("notification")
             if isinstance(external, dict)
@@ -1520,7 +1606,12 @@ class CommercialService:
                 for key, value in CATEGORY_DEFINITIONS.items()
             },
             "delivery": delivery,
-            "transactional": self.transactional_email.public_status(),
+            "transactional": self.transactional_email.public_status(
+                remote_alerting=remote_alerting
+            ),
+            "email_integration": self.transactional_email.admin_status(
+                remote_alerting=remote_alerting
+            ),
             "control": {
                 "available": control_status is not None,
                 "error": control_error,
@@ -1558,6 +1649,38 @@ class CommercialService:
             return self.infra.notification_status(), None
         except InfraError as error:
             return None, f"control_plane_http_{error.status}"
+
+    @staticmethod
+    def _remote_alerting_identity(
+        control_status: dict[str, Any] | None,
+    ) -> dict[str, Any] | None:
+        if not isinstance(control_status, dict):
+            return None
+        external = control_status.get("external")
+        if not isinstance(external, dict):
+            return None
+        notification = external.get("notification")
+        if not isinstance(notification, dict):
+            return None
+        configured = bool(notification.get("configured"))
+        ready = bool(notification.get("ready"))
+        return {
+            "configured": configured,
+            "ready": ready,
+            "smtp_status": (
+                "READY"
+                if ready
+                else "CONFIGURED"
+                if configured
+                else "PENDING_CREDENTIALS"
+            ),
+            "last_attempt_at": notification.get("last_attempt_at"),
+            "last_success_at": notification.get("last_success_at"),
+            "last_error": notification.get("last_error"),
+            "last_test_status": "ACCEPTED" if ready else None,
+            "last_test_at": notification.get("last_success_at") if ready else None,
+            "last_test_error": None if ready else notification.get("last_error"),
+        }
 
     def admin_notification_settings(
         self, auth: dict[str, Any]
@@ -5610,6 +5733,8 @@ class CommercialService:
             "author_role": role,
             "author_name": author_name,
             "body": row["body"],
+            "source": str(row["source"] or "web"),
+            "attachments": json.loads(row["attachments_json"] or "[]"),
             "created_at": CommercialService._iso(row["created_at"]),
         }
 
@@ -5630,6 +5755,8 @@ class CommercialService:
             "updated_at": CommercialService._iso(row["updated_at"]),
             "closed_at": CommercialService._iso(row["closed_at"]),
             "message_count": int(row["message_count"] or 0),
+            "source": str(row["source"] or "web"),
+            "requester_email": row["requester_email"],
             "deployment": (
                 {
                     "id": row["deployment_id"],
@@ -5795,6 +5922,17 @@ class CommercialService:
                     """,
                     (message_id, ticket_id, user["id"], description, now),
                 )
+                try:
+                    ticket_row = connection.execute(
+                        "SELECT * FROM support_tickets WHERE id = ?", (ticket_id,)
+                    ).fetchone()
+                    self.email_inbox.queue_ticket_confirmation(
+                        connection, ticket=ticket_row, user=user, now=now
+                    )
+                except Exception:
+                    # The workspace ticket remains available while email
+                    # delivery is unavailable or awaiting credentials.
+                    pass
                 self._audit(
                     connection,
                     "support.ticket_created",
@@ -6085,6 +6223,410 @@ class CommercialService:
             ],
         }
 
+    @staticmethod
+    def _raise_email_inbox(error: EmailInboxError) -> None:
+        raise ServiceError(error.status, error.code, error.message) from error
+
+    def create_public_contact_enquiry(
+        self,
+        payload: dict[str, Any],
+        *,
+        ip_hash: str = "",
+        user_agent: str = "",
+    ) -> dict[str, Any]:
+        try:
+            return self.email_inbox.create_public_enquiry(
+                payload,
+                ip_hash=ip_hash,
+                user_agent=user_agent,
+            )
+        except EmailInboxError as error:
+            self._raise_email_inbox(error)
+            raise AssertionError("unreachable")
+
+    def admin_email_status(self, auth: dict[str, Any]) -> dict[str, Any]:
+        self._require_user(auth, admin=True)
+        control_status, control_error = self._notification_control_status()
+        remote_alerting = self._remote_alerting_identity(control_status)
+        payload = self.transactional_email.admin_status(
+            remote_alerting=remote_alerting
+        )
+        payload["alerting_monitor"] = {
+            "available": control_status is not None,
+            "error": control_error,
+            "identity": remote_alerting,
+        }
+        return payload
+
+    def admin_test_email(
+        self,
+        auth: dict[str, Any],
+        payload: dict[str, Any],
+        *,
+        ip_hash: str = "",
+        user_agent: str = "",
+    ) -> dict[str, Any]:
+        actor = self._require_user(auth, admin=True)
+        requested = str(payload.get("identity") or "all").strip().lower()
+        if requested == "all":
+            identities = list(TRANSACTIONAL_IDENTITY_NAMES)
+        elif requested in TRANSACTIONAL_IDENTITY_NAMES:
+            identities = [requested]
+        elif requested == "alerts":
+            raise ServiceError(
+                409,
+                "EXTERNAL_ALERTING_IDENTITY",
+                "alerts@coresome.eu is managed and tested by the independent alerting monitor",
+            )
+        else:
+            raise ServiceError(400, "INVALID_IDENTITY", "Choose a valid email identity")
+        now = self._now()
+        connection = self._connection()
+        try:
+            recent = connection.execute(
+                "SELECT count(*) FROM email_delivery_events WHERE event_type = 'SMTP_TEST' AND created_at >= ?",
+                (now - 3600,),
+            ).fetchone()[0]
+            if int(recent) + len(identities) > 20:
+                raise ServiceError(
+                    429,
+                    "EMAIL_TEST_RATE_LIMITED",
+                    "Too many SMTP test messages were sent in the last hour.",
+                )
+        finally:
+            connection.close()
+        results: list[dict[str, Any]] = []
+        for identity in identities:
+            result = self.transactional_email.send_test(identity, now=now)
+            if identity in IMAP_IDENTITIES:
+                probe = self.transactional_email.probe_identity(identity, now=now)
+                result["imap_status"] = probe["imap"]
+            results.append(result)
+        connection = self._connection()
+        try:
+            with self.database.transaction(connection):
+                self._audit(
+                    connection,
+                    "admin.email_test",
+                    actor_user_id=actor["id"],
+                    actor_role=actor["role"],
+                    target_type="email_identity",
+                    target_id=requested,
+                    ip_hash=ip_hash,
+                    user_agent=user_agent,
+                    detail={
+                        "identities": identities,
+                        "results": [
+                            {"identity": item["identity"], "status": item["status"]}
+                            for item in results
+                        ],
+                    },
+                    now=now,
+                )
+        finally:
+            connection.close()
+        return {"recipient": TEST_RECIPIENT, "results": results}
+
+    def admin_probe_email(
+        self,
+        auth: dict[str, Any],
+        payload: dict[str, Any],
+        *,
+        ip_hash: str = "",
+        user_agent: str = "",
+    ) -> dict[str, Any]:
+        actor = self._require_user(auth, admin=True)
+        requested = str(payload.get("identity") or "all").strip().lower()
+        if requested == "all":
+            identities = list(TRANSACTIONAL_IDENTITY_NAMES)
+        elif requested in TRANSACTIONAL_IDENTITY_NAMES:
+            identities = [requested]
+        elif requested == "alerts":
+            raise ServiceError(
+                409,
+                "EXTERNAL_ALERTING_IDENTITY",
+                "alerts@coresome.eu is managed and tested by the independent alerting monitor",
+            )
+        else:
+            raise ServiceError(400, "INVALID_IDENTITY", "Choose a valid email identity")
+        now = self._now()
+        results = [
+            self.transactional_email.probe_identity(identity, now=now)
+            for identity in identities
+        ]
+        connection = self._connection()
+        try:
+            with self.database.transaction(connection):
+                self._audit(
+                    connection,
+                    "admin.email_probe",
+                    actor_user_id=actor["id"],
+                    actor_role=actor["role"],
+                    target_type="email_identity",
+                    target_id=requested,
+                    ip_hash=ip_hash,
+                    user_agent=user_agent,
+                    detail={"identities": identities},
+                    now=now,
+                )
+        finally:
+            connection.close()
+        return {"results": results}
+
+    def admin_sync_email(
+        self,
+        auth: dict[str, Any],
+        *,
+        ip_hash: str = "",
+        user_agent: str = "",
+    ) -> dict[str, Any]:
+        actor = self._require_user(auth, admin=True)
+        result = self.email_inbox.sync_due(force=True)
+        connection = self._connection()
+        try:
+            with self.database.transaction(connection):
+                self._audit(
+                    connection,
+                    "admin.email_imap_sync",
+                    actor_user_id=actor["id"],
+                    actor_role=actor["role"],
+                    target_type="email_mailboxes",
+                    target_id="support,contact",
+                    ip_hash=ip_hash,
+                    user_agent=user_agent,
+                    detail={
+                        "results": [
+                            {"identity": item.get("identity"), "status": item.get("status")}
+                            for item in result.get("mailboxes", [])
+                        ]
+                    },
+                    now=self._now(),
+                )
+        finally:
+            connection.close()
+        return result
+
+    def admin_retry_email(
+        self,
+        auth: dict[str, Any],
+        payload: dict[str, Any],
+        *,
+        ip_hash: str = "",
+        user_agent: str = "",
+    ) -> dict[str, Any]:
+        actor = self._require_user(auth, admin=True)
+        source = str(payload.get("source") or "").strip().lower()
+        message_id = str(payload.get("id") or "").strip()
+        if source not in {"transactional", "billing"} or not message_id:
+            raise ServiceError(400, "INVALID_OUTBOX_ITEM", "Choose a failed message to retry")
+        try:
+            result = self.transactional_email.retry_failed(
+                source=source, message_id=message_id
+            )
+        except ValueError as error:
+            raise ServiceError(400, "INVALID_OUTBOX_ITEM", str(error)) from error
+        connection = self._connection()
+        try:
+            with self.database.transaction(connection):
+                self._audit(
+                    connection,
+                    "admin.email_outbox_retry",
+                    actor_user_id=actor["id"],
+                    actor_role=actor["role"],
+                    target_type="email_outbox",
+                    target_id=message_id,
+                    ip_hash=ip_hash,
+                    user_agent=user_agent,
+                    detail={"source": source, "retried": result["retried"]},
+                    now=self._now(),
+                )
+        finally:
+            connection.close()
+        return result
+
+    def admin_email_enquiries(
+        self,
+        auth: dict[str, Any],
+        *,
+        identity: str = "",
+        status: str = "",
+        limit: int = 50,
+        offset: int = 0,
+    ) -> dict[str, Any]:
+        self._require_user(auth, admin=True)
+        try:
+            return self.email_inbox.list_enquiries(
+                identity=identity, status=status, limit=limit, offset=offset
+            )
+        except EmailInboxError as error:
+            self._raise_email_inbox(error)
+            raise AssertionError("unreachable")
+
+    def admin_email_enquiry(
+        self, auth: dict[str, Any], enquiry_id: str
+    ) -> dict[str, Any]:
+        self._require_user(auth, admin=True)
+        try:
+            return self.email_inbox.get_enquiry(enquiry_id)
+        except EmailInboxError as error:
+            self._raise_email_inbox(error)
+            raise AssertionError("unreachable")
+
+    def admin_reply_email_enquiry(
+        self,
+        auth: dict[str, Any],
+        enquiry_id: str,
+        payload: dict[str, Any],
+        *,
+        ip_hash: str = "",
+        user_agent: str = "",
+    ) -> dict[str, Any]:
+        actor = self._require_user(auth, admin=True)
+        body = self._support_text(payload, "body", min_length=1, max_length=10_000)
+        try:
+            result = self.email_inbox.reply_to_enquiry(
+                enquiry_id, admin_user=actor, body=body
+            )
+        except EmailInboxError as error:
+            self._raise_email_inbox(error)
+            raise AssertionError("unreachable")
+        connection = self._connection()
+        try:
+            with self.database.transaction(connection):
+                self._audit(
+                    connection,
+                    "admin.email_enquiry_reply",
+                    actor_user_id=actor["id"],
+                    actor_role=actor["role"],
+                    target_type="email_enquiry",
+                    target_id=enquiry_id,
+                    ip_hash=ip_hash,
+                    user_agent=user_agent,
+                    now=self._now(),
+                )
+        finally:
+            connection.close()
+        return result
+
+    def admin_update_email_enquiry(
+        self,
+        auth: dict[str, Any],
+        enquiry_id: str,
+        payload: dict[str, Any],
+        *,
+        ip_hash: str = "",
+        user_agent: str = "",
+    ) -> dict[str, Any]:
+        actor = self._require_user(auth, admin=True)
+        if "status" not in payload and "assigned_to_user_id" not in payload:
+            raise ServiceError(400, "INVALID_INPUT", "Provide a status or assignment update")
+        try:
+            result = self.email_inbox.update_enquiry(
+                enquiry_id,
+                status=payload.get("status") if "status" in payload else None,
+                assigned_to_user_id=(
+                    payload.get("assigned_to_user_id")
+                    if "assigned_to_user_id" in payload
+                    else UNSET
+                ),
+            )
+        except EmailInboxError as error:
+            self._raise_email_inbox(error)
+            raise AssertionError("unreachable")
+        connection = self._connection()
+        try:
+            with self.database.transaction(connection):
+                self._audit(
+                    connection,
+                    "admin.email_enquiry_updated",
+                    actor_user_id=actor["id"],
+                    actor_role=actor["role"],
+                    target_type="email_enquiry",
+                    target_id=enquiry_id,
+                    ip_hash=ip_hash,
+                    user_agent=user_agent,
+                    detail={"status": result.get("status")},
+                    now=self._now(),
+                )
+        finally:
+            connection.close()
+        return result
+
+    def admin_email_attachment(
+        self,
+        auth: dict[str, Any],
+        attachment_id: str,
+        *,
+        ip_hash: str = "",
+        user_agent: str = "",
+    ) -> dict[str, Any]:
+        actor = self._require_user(auth, admin=True)
+        try:
+            result = self.email_inbox.get_attachment(attachment_id)
+        except EmailInboxError as error:
+            self._raise_email_inbox(error)
+            raise AssertionError("unreachable")
+        connection = self._connection()
+        try:
+            with self.database.transaction(connection):
+                self._audit(
+                    connection,
+                    "admin.email_attachment_downloaded",
+                    actor_user_id=actor["id"],
+                    actor_role=actor["role"],
+                    target_type="email_attachment",
+                    target_id=attachment_id,
+                    ip_hash=ip_hash,
+                    user_agent=user_agent,
+                    now=self._now(),
+                )
+        finally:
+            connection.close()
+        return result
+
+    def customer_email_attachment(
+        self,
+        auth: dict[str, Any],
+        attachment_id: str,
+        *,
+        ip_hash: str = "",
+        user_agent: str = "",
+    ) -> dict[str, Any]:
+        user = self._require_user(auth)
+        try:
+            result = self.email_inbox.get_attachment(attachment_id)
+        except EmailInboxError as error:
+            self._raise_email_inbox(error)
+            raise AssertionError("unreachable")
+        ticket_id = result.get("ticket_id")
+        connection = self._connection()
+        try:
+            owned = (
+                connection.execute(
+                    "SELECT 1 FROM support_tickets WHERE id = ? AND user_id = ?",
+                    (ticket_id, user["id"]),
+                ).fetchone()
+                if ticket_id
+                else None
+            )
+            if owned is None:
+                raise ServiceError(404, "ATTACHMENT_NOT_FOUND", "Attachment not found")
+            with self.database.transaction(connection):
+                self._audit(
+                    connection,
+                    "support.attachment_downloaded",
+                    actor_user_id=user["id"],
+                    actor_role=user["role"],
+                    target_type="support_ticket",
+                    target_id=str(ticket_id),
+                    ip_hash=ip_hash,
+                    user_agent=user_agent,
+                    now=self._now(),
+                )
+        finally:
+            connection.close()
+        return result
+
     def _admin_support_filters(
         self,
         *,
@@ -6246,6 +6788,7 @@ class CommercialService:
         )
         now = self._now()
         connection = self._connection()
+        email_queued = False
         try:
             with self.database.transaction(connection):
                 ticket = connection.execute(
@@ -6271,6 +6814,7 @@ class CommercialService:
                         "TICKET_MESSAGE_LIMIT",
                         "This ticket has reached its message limit.",
                     )
+                support_message_id = f"msg-{uuid.uuid4()}"
                 connection.execute(
                     """
                     INSERT INTO support_messages(
@@ -6278,7 +6822,7 @@ class CommercialService:
                         created_at
                     ) VALUES (?, ?, ?, 'admin', ?, ?)
                     """,
-                    (f"msg-{uuid.uuid4()}", ticket_id, user["id"], body, now),
+                    (support_message_id, ticket_id, user["id"], body, now),
                 )
                 connection.execute(
                     """
@@ -6291,6 +6835,28 @@ class CommercialService:
                     """,
                     (now, now, ticket_id),
                 )
+                try:
+                    customer = connection.execute(
+                        "SELECT id, email, display_name FROM users WHERE id = ?",
+                        (ticket["user_id"],),
+                    ).fetchone()
+                    if customer is not None:
+                        outbound_message_id = self.email_inbox.queue_ticket_reply(
+                            connection,
+                            ticket=ticket,
+                            customer=customer,
+                            admin_user=user,
+                            body=body,
+                            now=now,
+                        )
+                        email_queued = bool(outbound_message_id)
+                        if outbound_message_id:
+                            connection.execute(
+                                "UPDATE support_messages SET message_id = ?, source = 'email' WHERE id = ?",
+                                (outbound_message_id, support_message_id),
+                            )
+                except Exception:
+                    email_queued = False
                 self._audit(
                     connection,
                     "support.admin_reply",
@@ -6302,9 +6868,11 @@ class CommercialService:
                     user_agent=user_agent,
                     now=now,
                 )
-                return self._support_ticket_detail(
+                detail = self._support_ticket_detail(
                     connection, ticket_id, admin_view=True
                 )
+                detail["email_queued"] = email_queued
+                return detail
         finally:
             connection.close()
 
@@ -8519,6 +9087,38 @@ class CommercialService:
                 now=now,
                 exclude_tool="files" if preserve_stopped_files else None,
             )
+        template = {
+            "READY": "deployment_ready",
+            "FAILED": "deployment_failed",
+            "STOPPED": "deployment_stopped",
+            "TERMINATED": "deployment_terminated",
+        }.get(status)
+        if template and status != str(row["status"] or ""):
+            customer = connection.execute(
+                "SELECT id, email, display_name FROM users WHERE id = ?",
+                (row["user_id"],),
+            ).fetchone()
+            if customer is not None:
+                self._queue_account_notification(
+                    connection,
+                    customer,
+                    template=template,
+                    variables={
+                        "display_name": customer["display_name"],
+                        "deployment_id": row["id"],
+                        "deployment_name": row["name"],
+                        "detail": str(live.get("status_reason") or "")[:800],
+                    },
+                    deduplication_key=(
+                        "deployment_status:"
+                        + str(row["id"])
+                        + ":"
+                        + status
+                        + ":"
+                        + str(int(float(row["updated_at"] or 0)))
+                    ),
+                    now=now,
+                )
 
     def _owned_deployment(
         self,
@@ -9548,6 +10148,19 @@ class CommercialService:
                         """,
                         (deployment_id, message, self._now()),
                     )
+                    self._queue_account_notification(
+                        connection,
+                        user,
+                        template="deployment_failed",
+                        variables={
+                            "display_name": user["display_name"],
+                            "deployment_id": deployment_id,
+                            "deployment_name": name,
+                            "detail": message,
+                        },
+                        deduplication_key=f"deployment_failed:{deployment_id}",
+                        now=self._now(),
+                    )
             finally:
                 connection.close()
             raise ServiceError(
@@ -9601,6 +10214,18 @@ class CommercialService:
                     ip_hash=ip_hash,
                     user_agent=user_agent,
                     detail={"status": created["status"]},
+                    now=now,
+                )
+                self._queue_account_notification(
+                    connection,
+                    user,
+                    template="deployment_confirmed",
+                    variables={
+                        "display_name": user["display_name"],
+                        "deployment_id": deployment_id,
+                        "deployment_name": name,
+                    },
+                    deduplication_key=f"deployment_confirmed:{deployment_id}",
                     now=now,
                 )
                 row = connection.execute(
@@ -11488,6 +12113,27 @@ class CommercialService:
                     },
                     now=now,
                 )
+                if status == "SUSPENDED":
+                    self._queue_account_notification(
+                        connection,
+                        target,
+                        template="account_suspended",
+                        variables={
+                            "display_name": target["display_name"],
+                            "message": reason[:800],
+                        },
+                        deduplication_key=f"account_suspended:{user_id}:{int(now)}",
+                        now=now,
+                    )
+                elif status == "APPROVED" and target["status"] in {"SUSPENDED", "REJECTED"}:
+                    self._queue_account_notification(
+                        connection,
+                        target,
+                        template="account_reactivated",
+                        variables={"display_name": target["display_name"]},
+                        deduplication_key=f"account_reactivated:{user_id}:{int(now)}",
+                        now=now,
+                    )
                 updated = connection.execute(
                     "SELECT * FROM users WHERE id = ?", (user_id,)
                 ).fetchone()
@@ -12511,6 +13157,18 @@ class CommercialService:
                 # The outbox is durable and retries on the next tick when the
                 # owner has configured official SMTP credentials.
                 pass
+            try:
+                self.transactional_email.refresh_health(max_age_s=300)
+            except Exception:
+                # Provider health probing is operational evidence; a transient
+                # connection failure must not interrupt lifecycle or billing.
+                pass
+            try:
+                self.email_inbox.sync_due(limit=20)
+            except Exception:
+                # IMAP failures are recorded by the email health store and must
+                # not interrupt lifecycle reconciliation or billing.
+                pass
         finally:
             self._background_lock.release()
 
@@ -12566,9 +13224,9 @@ class CommercialService:
                             connection.execute(
                                 """
                                 INSERT OR IGNORE INTO billing_notification_events(
-                                    id, user_id, kind, deduplication_key,
+                                    id, user_id, identity, kind, deduplication_key,
                                     payload_json, status, created_at
-                                ) VALUES (?, ?, 'LOW_BALANCE', ?, ?, 'PENDING_EMAIL_CREDENTIALS', ?)
+                                ) VALUES (?, ?, 'noreply', 'LOW_BALANCE', ?, ?, 'PENDING_EMAIL_CREDENTIALS', ?)
                                 """,
                                 (
                                     f"notif-{uuid.uuid4()}",
@@ -12812,7 +13470,14 @@ class CommercialService:
         clean_email = normalize_email(email)
         token = new_token()
         now = self._now()
-        ttl = 3600 if purpose == "reset_password" else 86_400
+        ttl = (
+            max(300, min(int(self.config.get("password_reset_token_ttl_s", 3600)), 7200))
+            if purpose == "reset_password"
+            else max(
+                300,
+                min(int(self.config.get("email_verification_token_ttl_s", 3600)), 86400),
+            )
+        )
         connection = self._connection()
         try:
             with self.database.transaction(connection):

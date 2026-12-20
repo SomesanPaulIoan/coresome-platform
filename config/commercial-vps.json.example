@@ -100,10 +100,20 @@
     "retry_max_seconds": 21600
   },
   "email_delivery": {
+    "provider": "purelymail",
     "enabled": false,
-    "smtp_config_file": "/etc/coresome-alerting/smtp.json",
+    "identity_config_dir": "/etc/coresome-commercial/email",
+    "smtp_config_file": "",
+    "attachment_dir": "/var/lib/coresome-commercial/email-attachments",
     "public_base_url": "https://coresome.eu",
     "allowed_sender_domains": ["coresome.eu"],
+    "test_recipient": "paul.somesan02@gmail.com",
+    "suppress_test_recipient_domains": true,
+    "imap_sync_enabled": true,
+    "imap_sync_interval_s": 60,
+    "max_inbound_bytes": 10485760,
+    "max_attachment_bytes": 5242880,
+    "max_attachments": 5,
     "retry_base_seconds": 120,
     "retry_max_seconds": 21600
   },

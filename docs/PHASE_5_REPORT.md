@@ -2,6 +2,11 @@
 
 Date: 2026-12-20
 
+> Phase 5.1 subsequently implemented and deployed the Purelymail email
+> integration. The transactional-email status in this historical Phase 5
+> report is superseded by [`PHASE_5_1_REPORT.md`](PHASE_5_1_REPORT.md); payment,
+> checkout and invoicing gates remain unchanged.
+
 ## Outcome
 
 Phase 5 is implemented, committed, deployed and live-verified across all four

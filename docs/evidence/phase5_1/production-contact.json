@@ -1,0 +1,17 @@
+{
+  "phase": "5.1-production-contact-browser",
+  "credentials_recorded": false,
+  "passed": true,
+  "checks": {
+    "contact_form_live": true,
+    "privacy_checkbox_unselected": true,
+    "mobile_no_overflow": true,
+    "zero_browser_errors": true
+  },
+  "browser_events": [],
+  "screenshots": [
+    "production-contact-light-1440.png",
+    "production-contact-dark-1440.png",
+    "production-contact-dark-390.png"
+  ]
+}

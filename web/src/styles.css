@@ -5846,6 +5846,49 @@ td {
   overflow-wrap: anywhere;
 }
 
+.support-channel-label {
+  padding: 2px 6px;
+  border-radius: 999px;
+  color: var(--accent-bright);
+  background: var(--accent-soft);
+  font-size: 0.58rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.support-attachments {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.support-attachment {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 6px 9px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text-soft);
+  background: var(--bg-soft);
+  font-size: 0.7rem;
+  text-decoration: none;
+}
+
+.support-attachment span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.support-attachment small {
+  color: var(--muted);
+  white-space: nowrap;
+}
+
 .support-message-system {
   padding-block: 12px;
 }
@@ -5874,6 +5917,18 @@ td {
 .admin-support-filters {
   margin-bottom: 16px;
   padding: 18px;
+}
+
+.admin-support-view-toggle,
+.admin-email-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.admin-support-view-toggle {
+  margin-bottom: 14px;
 }
 
 .admin-support-filter-grid {
@@ -6035,6 +6090,64 @@ td {
 .security-admin-grid > .notice {
   grid-column: 1 / -1;
   margin: 0;
+}
+
+.email-health-panel {
+  margin-top: 18px;
+  padding: 22px;
+  min-width: 0;
+}
+
+.email-health-panel .security-actions {
+  margin-top: 14px;
+}
+
+.email-health-panel .notice {
+  margin-top: 14px;
+}
+
+.email-health-panel .responsive-table {
+  margin-top: 14px;
+}
+
+.email-health-panel table small {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 0.67rem;
+  line-height: 1.4;
+}
+
+.email-health-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin: 16px 0;
+}
+
+.email-health-grid > div,
+.email-health-section {
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-soft);
+}
+
+.email-health-grid h3,
+.email-health-section h3 {
+  margin: 0 0 8px;
+  font-size: 0.86rem;
+}
+
+.email-health-grid p {
+  margin: 4px 0;
+  color: var(--text-soft);
+  font-size: 0.75rem;
+  overflow-wrap: anywhere;
+}
+
+.email-health-section {
+  margin-top: 14px;
 }
 
 .security-admin-column {
@@ -6318,7 +6431,8 @@ td {
   .security-facts,
   .notification-global-grid,
   .maintenance-fields,
-  .recovery-code-grid {
+  .recovery-code-grid,
+  .email-health-grid {
     grid-template-columns: 1fr;
   }
 
@@ -8069,6 +8183,83 @@ td {
   margin-top: auto;
 }
 
+.contact-enquiry-card {
+  margin: 18px 0;
+  padding: 24px;
+}
+
+.contact-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 18px;
+}
+
+.contact-form-grid > label {
+  display: grid;
+  gap: 6px;
+  color: var(--text-soft);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.contact-form-grid input,
+.contact-form-grid textarea {
+  width: 100%;
+  min-height: 43px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  background: var(--bg-elevated);
+  outline: none;
+  transition: border-color var(--motion), box-shadow var(--motion);
+}
+
+.contact-form-grid textarea {
+  resize: vertical;
+  line-height: 1.55;
+}
+
+.contact-form-grid input:focus,
+.contact-form-grid textarea:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.contact-form-grid .contact-form-wide {
+  grid-column: 1 / -1;
+}
+
+.contact-form-grid .check-field {
+  align-items: flex-start;
+}
+
+.contact-form-grid .check-field input {
+  width: auto;
+  min-height: 0;
+  margin-top: 0.18rem;
+}
+
+.contact-form-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.contact-form-actions .muted {
+  font-size: 0.75rem;
+}
+
+.contact-honeypot {
+  position: absolute !important;
+  left: -10000px !important;
+  width: 1px !important;
+  height: 1px !important;
+  overflow: hidden !important;
+}
+
 .included-package-grid {
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
@@ -8115,7 +8306,8 @@ td {
   .home-section-head.split,
   .home-faq-layout,
   .environment-grid,
-  .public-support-grid {
+  .public-support-grid,
+  .contact-form-grid {
     grid-template-columns: 1fr;
   }
 

@@ -1,0 +1,87 @@
+{
+  "credentials_recorded": false,
+  "fleet": {
+    "capacity_shortfall": 0,
+    "commercially_rentable_gpus": 20,
+    "cpu_models": [
+      "AMD EPYC 7402 24-Core Processor",
+      "AMD EPYC 7402P 24-Core Processor",
+      "Intel(R) Core(TM) i9-10980XE CPU @ 3.00GHz"
+    ],
+    "currently_available_gpus": 20,
+    "gpus_installed": 20,
+    "hardware_qualified_gpus": 20,
+    "hosts_online": 4,
+    "hosts_total": 4,
+    "internal_only_gpus": 0,
+    "locations_total": 2,
+    "physical_storage_available_bytes": 6515923664896,
+    "reserved_or_rented_gpus": 0,
+    "standard_package_capacity_shortfall": 3,
+    "standard_package_rentable_gpus": 17
+  },
+  "generated_at": "2026-12-20T18:58:06.858358Z",
+  "mining_containers": {
+    "rig1": 4,
+    "rig2": 5,
+    "rig3": 6,
+    "rig4": 5,
+    "total": 20
+  },
+  "official_domain": {
+    "https://coresome.eu": 200,
+    "https://jupyter.coresome.eu": 404,
+    "https://www.coresome.eu": 301,
+    "https://zecelaexamene.ro": 200,
+    "https://zecelainfo.ro": 200
+  },
+  "phase": "5.1-production-verification",
+  "protected_zle_containers_unchanged": {
+    "zle-prod-app-1": true,
+    "zle-prod-caddy-1": true,
+    "zle-prod-postgres-1": true
+  },
+  "public_admin_isolation": {
+    "/admin": 404,
+    "/api/v1/admin/overview": 404,
+    "/internal/healthz": 404,
+    "tailnet_/admin": 200
+  },
+  "services": {
+    "control_plane": true,
+    "customer_api": true,
+    "gpu_agents": {
+      "online": 4,
+      "total": 4
+    }
+  },
+  "vps": {
+    "commercial_memory_bytes": 73588736,
+    "containers": {
+      "coresome-postgres": "331dcc667b24c86994b654c1e39a571306f6360db8f77546db4d1c09a26e002b 2026-12-20T13:50:42.485799885Z true",
+      "zle-prod-app-1": "27f3c9f251b1a46f20fdbc1e1d2a0caa45d8ef2b1f2267dae400df2750d179da 2026-10-17T18:11:30.116088765Z true",
+      "zle-prod-caddy-1": "66e392389e1fd8805fccd2309141996ad59af2b26ad1494aa925632397b2b4bd 2026-10-17T18:11:30.113931565Z true",
+      "zle-prod-postgres-1": "d9ae6154d8f2c2e7024e316cf16dd475fa4d4e4224aa8862ddc41a4f5940bc95 2026-10-17T18:11:30.120705967Z true"
+    },
+    "latest_backup": {
+      "completed_at": "2026-12-20T18:35:44Z",
+      "file": "control-plane-20261220T183522Z.tar.gz.gpg",
+      "integrity": "ok",
+      "offsite_replicas": 2,
+      "restore_drill": "ok",
+      "second_replica_verified": true,
+      "sha256": "cf41f6a59ad683ae7a1000aa7f78159a2665034c03f11e19f45316ed22fd2684"
+    },
+    "releases": {
+      "commercial": "/opt/coresome-commercial/releases/phase51-8ba586f-20261220",
+      "control": "/opt/coresome/releases/phase5-a8fb657-20261220",
+      "gateway": "/opt/coresome-gateway/releases/phase5-83c3024-20261220"
+    },
+    "services": {
+      "coresome-commercial.service": "active",
+      "coresome-control-plane.service": "active",
+      "coresome-gateway.service": "active",
+      "coresome-public-ssh.service": "active"
+    }
+  }
+}

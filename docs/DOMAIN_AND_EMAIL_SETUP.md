@@ -30,7 +30,7 @@ IPv6 delivery was verified before AAAA records were accepted. The Caddy
 cutover completed with an in-place reload; the Caddy container ID/start time
 and the protected `zle-prod` containers were unchanged.
 
-Commercial release `phase5-2e517f0-20261220`, gateway release
+Commercial release `phase51-37d10f4-20261220`, gateway release
 `phase5-83c3024-20261220`, and the PostgreSQL-safe control-plane update serve
 the Coresome.eu brand, canonical/Open Graph metadata, domain-aware origins,
 payment/email URLs and the validated cutover scripts. Public SSH remains on
@@ -55,27 +55,32 @@ dedicated `ssh` subdomain adds no technical isolation and is intentionally not
 required. The existing `jupyter.coresome.eu` separation is retained because it
 protects account cookies from Jupyter and guided applications.
 
-## Exact registrar/DNS changes
+## Current DNS state
 
-Use TTL **300 seconds** during the migration. After stability is verified, TTL
-may be raised to the provider default.
+The domain migration and Purelymail migration have been completed. The
+current records verified through the authoritative nameservers and public
+resolvers are:
 
-| Type | Host/name | Destination/value | Action |
-|---|---|---|---|
-| A | `@` (`coresome.eu`) | `31.97.46.227` | **Replace** the current `2.57.91.91` parking record |
-| AAAA | `@` (`coresome.eu`) | `2a02:4780:41:78d::1` | **Add**; IPv4 and IPv6 Caddy delivery were verified |
-| CNAME | `www` | `coresome.eu.` | **Preserve** the existing CNAME; do not create a second conflicting A record |
-| A | `jupyter` | `31.97.46.227` | **Add** |
-| AAAA | `jupyter` | `2a02:4780:41:78d::1` | **Add** |
-| NS | `@` | `orbit.dns-parking.com`, `horizon.dns-parking.com` | **Preserve** unless the registrar requires a separate DNS-panel migration; do not change nameservers unnecessarily |
-| MX | `@` | `0 .` | **Preserve** until the email provider is selected |
-| TXT | `@` | current `v=spf1 -all` | **Preserve for now**; replace only when the official mail provider supplies its SPF requirements |
-| CAA | `@` | none | **Preserve**; no CAA restriction is currently published |
+| Type | Host/name | Current value |
+|---|---|---|
+| A | `@` (`coresome.eu`) | `31.97.46.227` |
+| AAAA | `@` (`coresome.eu`) | `2a02:4780:41:78d::1` |
+| CNAME | `www` | `coresome.eu.` |
+| A / AAAA | `jupyter` | Coresome VPS IPv4 and IPv6 |
+| NS | `@` | `orbit.dns-parking.com`, `horizon.dns-parking.com` |
+| MX | `@` | `50 mailserver.purelymail.com.` |
+| TXT | `@` | `v=spf1 include:_spf.purelymail.com ~all` |
+| CNAME | `purelymail1._domainkey` | `key1.dkimroot.purelymail.com.` |
+| CNAME | `purelymail2._domainkey` | `key2.dkimroot.purelymail.com.` |
+| CNAME | `purelymail3._domainkey` | `key3.dkimroot.purelymail.com.` |
+| CNAME | `_dmarc` | `dmarcroot.purelymail.com.` |
+| CNAME | `autoconfig` | `autoconfig.purelymail.com.` |
+| CAA | `@` | none published |
 
 Do not add `AAAA` records manually to `www`; its CNAME inherits the apex
-addresses. Do not add `api` or `ssh` records. Do not alter MX or mail TXT
-records unless the owner has selected an official email provider and the
-provider's required values are known.
+addresses. Do not add `api` or `ssh` records. Mail changes are now governed by
+the selected Purelymail provider and must not be replaced with invented
+values.
 
 ## Applied reverse-proxy migration
 
@@ -159,40 +164,66 @@ values in active code, configuration, templates, scripts and living docs;
 historical evidence, migration comments, Git history and immutable financial
 or audit records are intentionally preserved.
 
-## Email preparation
+## Purelymail production email integration
 
-Proposed official addresses are:
+Purelymail is the selected provider for all five official mailboxes:
 
-- `alerts@coresome.eu`
-- `noreply@coresome.eu`
-- `support@coresome.eu`
-- `billing@coresome.eu`
+- `alerts@coresome.eu` — SMTP only; installed only on Rig 2;
+- `billing@coresome.eu` — SMTP only;
+- `noreply@coresome.eu` — SMTP only;
+- `support@coresome.eu` — SMTP and IMAP;
+- `contact@coresome.eu` — SMTP and IMAP.
 
 The existing operational incident recipient remains
-`paul.somesan02@gmail.com`. It is a recipient, not the From address. The
-personal Gmail address is not permitted as an application sender.
+`paul.somesan02@gmail.com`. It is a recipient, never a sender.
 
-The email renderer, queue, retry policy, HTML/plain-text templates and sender
-domain allowlist are implemented and use `coresome.eu`. Live delivery remains
-disabled until the owner provides the selected provider's official SMTP
-configuration and DNS values.
+The owner's DNS changes are present at both authoritative nameservers and
+Cloudflare, Google and Quad9:
 
-Once an email provider is selected:
+| Type | Host | Value |
+|---|---|---|
+| MX | `coresome.eu` | `50 mailserver.purelymail.com.` |
+| TXT | `coresome.eu` | `v=spf1 include:_spf.purelymail.com ~all` |
+| CNAME | `purelymail1._domainkey` | `key1.dkimroot.purelymail.com.` |
+| CNAME | `purelymail2._domainkey` | `key2.dkimroot.purelymail.com.` |
+| CNAME | `purelymail3._domainkey` | `key3.dkimroot.purelymail.com.` |
+| CNAME | `_dmarc` | `dmarcroot.purelymail.com.` |
+| CNAME | `autoconfig` | `autoconfig.purelymail.com.` |
 
-1. install provider credentials only in root-owned files outside Git;
-2. publish the provider's exact SPF include(s), replacing `v=spf1 -all` rather
-   than creating multiple SPF records;
-3. publish the provider's DKIM selectors and keep private keys outside Git;
-4. publish one DMARC record after alignment is measured, starting with the
-   provider/owner-approved monitoring or enforcement policy;
-5. preserve the existing MX until the provider's exact MX requirements are
-   confirmed;
-6. send one controlled message to `paul.somesan02@gmail.com` and verify SPF,
-   DKIM and DMARC pass headers;
-7. never send tests to existing Zece la Info customers.
+The existing ownership-proof TXT record is preserved. Rig 2's local resolver
+cache briefly served legacy Hostinger MX answers during verification, while
+the authoritative servers and three independent public resolvers converged on
+the Purelymail records above. No DNS edit was made by the deployment.
 
-No SMTP hostname, credential, DKIM key, selector, SPF include or DMARC policy
-is invented here. Those values depend on the provider selected by the owner.
+SMTP/IMAP settings are `smtp.purelymail.com:465` with implicit TLS and
+`imap.purelymail.com:993` with TLS. Full email-address authentication uses
+five separate Purelymail app passwords. The commercial four identities live
+in mode-`0600` files under `/etc/coresome-commercial/email`; `alerts@` lives
+only under root-only `/etc/coresome-alerting` on Rig 2. Rotation uses
+`scripts/phase5/install_purelymail_credentials.py` with hidden prompts and
+pre-write SMTP/IMAP verification.
+
+The Phase 5.1 commercial release and PostgreSQL migration
+`postgres:003_phase5_1_email_integration` are deployed. Support/contact IMAP
+authentication passes, and the platform routes account, billing, support and
+contact mail through the dedicated identities. The private administration
+panel shows connection health, sanitized delivery logs and bounded retry
+controls.
+
+**Outbound delivery remains blocked by Purelymail.** All five SMTP logins pass,
+but Purelymail rejects every sender with:
+
+```text
+503 5.3.2 Cannot send mail from coresome.eu: check SPF or DKIM records
+```
+
+Purelymail's official troubleshooting article says `Check DNS records` only
+tests live DNS and that **Save** must be clicked in the Account Admin domain
+form to commit outbound signing. The owner must sign in at
+`https://purelymail.com/manage/login`, open Domains, select `coresome.eu`,
+click Recheck DNS records, and click **Save**. Until a controlled message is
+accepted and received-headers are checked, live email delivery and SPF/DKIM/
+DMARC receipt are not claimed as verified.
 
 ## Verified cutover checks
 

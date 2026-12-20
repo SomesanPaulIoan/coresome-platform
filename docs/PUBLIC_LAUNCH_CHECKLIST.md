@@ -160,18 +160,23 @@ product.
   grouping, minimum duration, reminders, bounded retries, recovery messages,
   maintenance suppression, local QR-code MFA enrollment and private
   administration controls are implemented and mock-SMTP tested.
-- [ ] Official `coresome.eu` sender address and scoped SMTP credentials are
-  configured in Phase 5, SPF/DKIM/DMARC are validated, and one owner test
-  message is confirmed delivered to `paul.somesan02@gmail.com`. Real delivery
-  is currently `pending_credentials`; no unapproved sender was used.
+- [x] Five official `coresome.eu` mailboxes use separate Purelymail
+  credentials in protected files; all five SMTP logins and both IMAP logins
+  are verified. MX, SPF, DKIM, DMARC and Autoconfig records are published and
+  independently resolved.
+- [ ] Owner clicks **Recheck DNS records** and **Save** for `coresome.eu` in
+  Purelymail Account Admin, then a controlled message and received SPF/DKIM/
+  DMARC headers are verified. Purelymail currently rejects outbound mail with
+  its documented `503 5.3.2` domain-not-saved error.
 - [ ] A second external monitoring failure domain is added so loss of Rig 2
   is independently detected; Rig 2 remains a single external watcher.
 - [ ] A named on-call owner, escalation policy and coverage schedule are
   recorded for production incidents.
 - [x] A second off-Rig-2 encrypted copy exists on Rig 4 and matches the Rig 2
   checksum without holding the decryption key; restore drills pass.
-- [ ] The SQLite scheduler and commercial databases have been migrated to a
-  reviewed PostgreSQL HA design with transaction constraints preserved.
+- [x] The SQLite scheduler and commercial databases have been migrated to the
+  bounded PostgreSQL 17 service with transaction constraints preserved. This
+  is a single-VPS deployment, not an HA design.
 - [x] Administrator TOTP MFA, hashed one-time recovery codes, replay
   protection, audited break-glass reset, local QR-code enrollment and
   one-time recovery-code display are implemented in the private

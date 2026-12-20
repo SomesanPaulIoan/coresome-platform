@@ -917,8 +917,51 @@ class BillingPlatform:
                     (status, provider_state, provider_order_id, now, status, order_id),
                 )
                 self._order_event(connection, order_id, "order.status_changed", actor, provider_order_id=provider_order_id, detail={"status": status, "provider_state": provider_state}, now=now)
+                if status == "FAILED" and current["status"] != "FAILED":
+                    self._queue_billing_email(
+                        connection,
+                        user_id=str(current["user_id"]),
+                        identity="billing",
+                        kind="PAYMENT_FAILED",
+                        deduplication_key=f"payment_failed:{order_id}",
+                        payload={
+                            "order_id": order_id,
+                            "amount": f"{Decimal(int(current['checkout_total_minor'])) / Decimal(100):.2f}",
+                            "currency": current["checkout_currency"],
+                        },
+                        now=now,
+                    )
         finally:
             connection.close()
+
+    @staticmethod
+    def _queue_billing_email(
+        connection: Any,
+        *,
+        user_id: str,
+        identity: str,
+        kind: str,
+        deduplication_key: str,
+        payload: dict[str, Any],
+        now: float,
+    ) -> None:
+        connection.execute(
+            """
+            INSERT OR IGNORE INTO billing_notification_events(
+                id, user_id, identity, kind, deduplication_key,
+                payload_json, status, created_at
+            ) VALUES (?, ?, ?, ?, ?, ?, 'PENDING_EMAIL_CREDENTIALS', ?)
+            """,
+            (
+                f"notif-{uuid.uuid4()}",
+                user_id,
+                identity,
+                kind,
+                deduplication_key,
+                json.dumps(payload, sort_keys=True),
+                now,
+            ),
+        )
 
     def _complete_order(self, observed_order: Any, provider_order: dict[str, Any], *, actor: str) -> None:
         now = self._now()
@@ -1044,6 +1087,19 @@ class BillingPlatform:
                         metadata={"provider_refunded_minor": refunded_minor},
                         created_by=actor,
                         allow_negative=True,
+                        now=now,
+                    )
+                    self._queue_billing_email(
+                        connection,
+                        user_id=str(order["user_id"]),
+                        identity="billing",
+                        kind="REFUND_CONFIRMED",
+                        deduplication_key=f"refund_confirmed:{order['id']}:{refunded_minor}",
+                        payload={
+                            "order_id": str(order["id"]),
+                            "amount": f"{Decimal(refunded_minor) / Decimal(100):.2f}",
+                            "currency": str(order["checkout_currency"]),
+                        },
                         now=now,
                     )
                 status = "REFUNDED" if refunded_minor == total_minor else "PARTIALLY_REFUNDED"
@@ -1272,8 +1328,8 @@ class BillingPlatform:
                 connection.execute(
                     """
                     INSERT OR IGNORE INTO billing_notification_events(
-                        id, user_id, kind, deduplication_key, payload_json, status, created_at
-                    ) VALUES (?, ?, ?, ?, ?, 'PENDING_EMAIL_CREDENTIALS', ?)
+                        id, user_id, identity, kind, deduplication_key, payload_json, status, created_at
+                    ) VALUES (?, ?, 'noreply', ?, ?, ?, 'PENDING_EMAIL_CREDENTIALS', ?)
                     """,
                     (
                         f"notif-{uuid.uuid4()}", user_id,
@@ -1606,6 +1662,20 @@ class BillingPlatform:
                         "UPDATE payment_orders SET status = 'CHARGEBACK', updated_at = ? WHERE id = ?",
                         (now, order["id"]),
                     )
+                    self._queue_billing_email(
+                        connection,
+                        user_id=str(order["user_id"]),
+                        identity="billing",
+                        kind="CHARGEBACK_RESOLVED",
+                        deduplication_key=f"chargeback_resolved:{dispute_id}:lost",
+                        payload={
+                            "order_id": str(order["id"]),
+                            "dispute_id": dispute_id,
+                            "amount": f"{Decimal(amount_minor) / Decimal(100):.2f}",
+                            "currency": currency,
+                        },
+                        now=now,
+                    )
                 elif state in {"won", "needs_response", "under_review"}:
                     connection.execute(
                         "UPDATE payment_orders SET status = 'DISPUTED', updated_at = ? WHERE id = ? AND status = 'COMPLETED'",
@@ -1634,6 +1704,36 @@ class BillingPlatform:
                             "UPDATE payment_orders SET status = 'COMPLETED', updated_at = ? "
                             "WHERE id = ? AND status IN ('DISPUTED', 'CHARGEBACK')",
                             (now, order["id"]),
+                        )
+                    if existing is None and state in {"needs_response", "under_review"}:
+                        self._queue_billing_email(
+                            connection,
+                            user_id=str(order["user_id"]),
+                            identity="billing",
+                            kind="CHARGEBACK_OPENED",
+                            deduplication_key=f"chargeback_opened:{dispute_id}",
+                            payload={
+                                "order_id": str(order["id"]),
+                                "dispute_id": dispute_id,
+                                "amount": f"{Decimal(amount_minor) / Decimal(100):.2f}",
+                                "currency": currency,
+                            },
+                            now=now,
+                        )
+                    if state == "won":
+                        self._queue_billing_email(
+                            connection,
+                            user_id=str(order["user_id"]),
+                            identity="billing",
+                            kind="CHARGEBACK_RESOLVED",
+                            deduplication_key=f"chargeback_resolved:{dispute_id}:won",
+                            payload={
+                                "order_id": str(order["id"]),
+                                "dispute_id": dispute_id,
+                                "amount": f"{Decimal(amount_minor) / Decimal(100):.2f}",
+                                "currency": currency,
+                            },
+                            now=now,
                         )
         finally:
             connection.close()

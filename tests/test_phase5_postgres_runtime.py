@@ -101,6 +101,7 @@ class Phase5PostgresRuntimeTests(unittest.TestCase):
             expected = ["postgres:001_baseline"]
             if service == "commercial":
                 expected.append("postgres:002_theme_preference_two_state")
+                expected.append("postgres:003_phase5_1_email_integration")
             self.assertEqual(applied, expected)
             self.assertEqual(database.migrate(), [])
 
@@ -200,6 +201,65 @@ class Phase5PostgresRuntimeTests(unittest.TestCase):
         for thread in threads:
             thread.join()
         self.assertEqual(sorted(outcomes), ["insufficient", "ok"])
+
+    def test_phase51_email_schema_and_identity_columns_on_postgresql(self) -> None:
+        database = self._db("commercial")
+        self.assertIn("postgres:003_phase5_1_email_integration", database.migrate())
+        connection = database.connect()
+        try:
+            tables = {
+                row["table_name"]
+                for row in connection.execute(
+                    "SELECT table_name FROM information_schema.tables WHERE table_schema = 'public'"
+                ).fetchall()
+            }
+            self.assertTrue(
+                {
+                    "email_identity_health",
+                    "email_delivery_events",
+                    "email_mailbox_state",
+                    "email_threads",
+                    "email_messages",
+                    "email_attachments",
+                    "contact_enquiries",
+                    "contact_messages",
+                }.issubset(tables)
+            )
+            with database.transaction(connection):
+                connection.execute(
+                    "INSERT INTO users(id,email,display_name,password_hash,role,status,email_verified,created_at,updated_at) "
+                    "VALUES ('usr-pg-email','pg-email@example.test','Email','hash','customer','APPROVED',1,1,1)"
+                )
+                connection.execute(
+                    """
+                    INSERT INTO transactional_email_outbox(
+                        id,recipient_email,template,subject,variables_json,
+                        deduplication_key,status,created_at,updated_at
+                    ) VALUES ('mail-pg','pg-email@example.test','deployment_confirmed',
+                              'Deployment','{}','dedupe-pg','QUEUED',1,1)
+                    """
+                )
+                connection.execute(
+                    """
+                    INSERT INTO billing_notification_events(
+                        id,user_id,identity,kind,deduplication_key,payload_json,
+                        status,created_at
+                    ) VALUES ('billing-pg','usr-pg-email','billing','REFUND_CONFIRMED',
+                              'refund-pg','{}','PENDING_EMAIL_CREDENTIALS',1)
+                    """
+                )
+            outbox = connection.execute(
+                "SELECT identity FROM transactional_email_outbox WHERE id = 'mail-pg'"
+            ).fetchone()
+            self.assertEqual(outbox["identity"], "noreply")
+            self.assertEqual(
+                connection.execute(
+                    "SELECT count(*) FROM email_identity_health"
+                ).fetchone()[0],
+                5,
+            )
+        finally:
+            connection.close()
 
     def test_access_revocation_command_results_use_postgresql_boolean_parameters(self) -> None:
         database = self._db("control")

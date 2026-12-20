@@ -14,7 +14,7 @@ import {
   Smartphone,
   Trash2
 } from "lucide-react";
-import { api, ApiError, formatDate } from "./api";
+import { api, ApiError, apiErrorTitle, formatDate } from "./api";
 import {
   Badge,
   Button,
@@ -121,6 +121,77 @@ type NotificationPayload = {
   updated_at: string;
 };
 
+type EmailIdentityStatus = {
+  address: string;
+  remote_manager?: string;
+  smtp_configured: boolean;
+  smtp_error: string | null;
+  smtp_host: string;
+  smtp_port: number;
+  smtp_security: string;
+  imap_required: boolean;
+  imap_configured: boolean | null;
+  imap_error: string | null;
+  smtp_status: string;
+  imap_status: string;
+  smtp_last_checked_at: number | string | null;
+  smtp_last_success_at: number | string | null;
+  smtp_last_error: string | null;
+  imap_last_checked_at: number | string | null;
+  imap_last_success_at: number | string | null;
+  imap_last_error: string | null;
+  last_test_at: number | string | null;
+  last_test_status: string | null;
+  last_test_error: string | null;
+};
+
+type EmailIntegrationStatus = {
+  enabled: boolean;
+  provider: string;
+  configured: boolean;
+  credentials_pending: boolean;
+  identities: Record<string, EmailIdentityStatus>;
+  outbox: {
+    transactional: Record<string, number>;
+    billing: Record<string, number>;
+  };
+  failed_messages: Array<{
+    id: string;
+    source: "transactional" | "billing" | string;
+    identity: string;
+    template: string;
+    subject?: string;
+    status: string;
+    attempt_count: number;
+    error: string | null;
+    updated_at: number | string | null;
+    recipient: string | null;
+  }>;
+  events: Array<{
+    id: string;
+    identity: string;
+    direction: string;
+    event_type: string;
+    status: string;
+    message_id: string | null;
+    detail: Record<string, unknown>;
+    created_at: string | number | null;
+  }>;
+  mailboxes: Record<
+    string,
+    {
+      identity: string;
+      uidvalidity: string | null;
+      last_uid: number;
+      last_success_at: number | string | null;
+      last_error: string | null;
+      updated_at: number | string | null;
+    }
+  >;
+  test_recipient: string;
+  last_success_at: number | string | null;
+};
+
 type MfaStatus = {
   email: string;
   enabled: boolean;
@@ -166,6 +237,295 @@ function localQrDataUrl(value: string): string {
   qr.addData(value, "Byte");
   qr.make();
   return qr.createDataURL(6, 4);
+}
+
+const IDENTITY_ORDER = ["alerts", "billing", "noreply", "support", "contact"];
+
+function emailStatusTone(value: string): "green" | "amber" | "red" | "blue" {
+  if (value === "READY" || value === "CONNECTED") return "green";
+  if (value === "FAILED" || value === "INVALID_CONFIGURATION") return "red";
+  if (value === "CONFIGURED" || value === "AUTHENTICATED") return "blue";
+  return "amber";
+}
+
+function EmailHealthPanel() {
+  const status = useApi<EmailIntegrationStatus>("/api/v1/admin/email/status");
+  const [busy, setBusy] = useState("");
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+
+  async function runAction(
+    path: string,
+    body: Record<string, unknown>,
+    label: string,
+    success: string,
+  ) {
+    setBusy(label);
+    setError("");
+    setNotice("");
+    try {
+      const result = await api<Record<string, unknown>>(path, { method: "POST", body });
+      if (Array.isArray(result.results)) {
+        const results = result.results as Array<Record<string, unknown>>;
+        setNotice(
+          results
+            .map((item) => `${String(item.identity ?? "test")}: ${String(item.status ?? item.imap_status ?? "checked")}`)
+            .join(" · ") || success,
+        );
+      } else {
+        setNotice(success);
+      }
+      status.reload();
+    } catch (caught) {
+      setError(caught instanceof ApiError ? caught.message : "Email action could not be completed.");
+    } finally {
+      setBusy("");
+    }
+  }
+
+  async function retryMessage(item: EmailIntegrationStatus["failed_messages"][number]) {
+    setBusy(`retry:${item.id}`);
+    setError("");
+    setNotice("");
+    try {
+      const result = await api<{ retried: boolean }>("/api/v1/admin/email/outbox/retry", {
+        method: "POST",
+        body: { source: item.source, id: item.id },
+      });
+      setNotice(result.retried ? "Message queued for retry." : "Message was no longer eligible for retry.");
+      status.reload();
+    } catch (caught) {
+      setError(caught instanceof ApiError ? caught.message : "The message could not be retried.");
+    } finally {
+      setBusy("");
+    }
+  }
+
+  const data = status.data;
+  const deliveryFailed = Boolean(
+    data && (
+      data.failed_messages.some((item) => item.status === "FAILED") ||
+      Object.values(data.identities).some((row) => row.last_test_status === "FAILED")
+    )
+  );
+  const outbox = (counts: Record<string, number>) =>
+    Object.entries(counts)
+      .map(([key, value]) => `${key.replaceAll("_", " ").toLowerCase()} ${value}`)
+      .join(" · ") || "empty";
+
+  return (
+    <Card className="email-health-panel">
+      <div className="card-heading">
+        <div>
+          <h2><Mail size={17} /> Purelymail identity health</h2>
+          <p>
+            Five dedicated identities use SMTP over implicit TLS on port 465.
+            support@ and contact@ also use IMAP over TLS on port 993. Secrets
+            are loaded from protected server-side files and are never shown.
+          </p>
+        </div>
+        {data && (
+          <Badge tone={deliveryFailed ? "red" : data.configured && data.enabled ? "green" : "amber"}>
+            {deliveryFailed
+              ? "delivery failing"
+              : data.enabled
+                ? data.configured
+                  ? "active"
+                  : "credentials pending"
+                : "delivery disabled"}
+          </Badge>
+        )}
+      </div>
+      {error && <Notice tone="danger" title="Email action failed">{error}</Notice>}
+      {notice && <Notice tone="success" title="Email status">{notice}</Notice>}
+      {status.error && (
+        <ErrorState
+          title={apiErrorTitle(status.error, "Email health unavailable")}
+          message={status.error.message}
+          retry={status.reload}
+        />
+      )}
+      {data && (
+        <>
+          <div className="security-actions">
+            <Button
+              variant="secondary"
+              disabled={Boolean(busy)}
+              onClick={() => void runAction("/api/v1/admin/email/probe", { identity: "all" }, "probe", "SMTP and IMAP credentials verified.")}
+            >
+              <ShieldCheck size={15} /> {busy === "probe" ? "Verifying…" : "Verify credentials"}
+            </Button>
+            <Button
+              variant="secondary"
+              disabled={Boolean(busy)}
+              onClick={() => void runAction("/api/v1/admin/email/test", { identity: "all" }, "test", "Controlled test messages sent.")}
+            >
+              <Send size={15} /> {busy === "test" ? "Sending…" : "Test commercial identities"}
+            </Button>
+            <Button
+              variant="secondary"
+              disabled={Boolean(busy)}
+              onClick={() => void runAction("/api/v1/admin/email/sync", {}, "sync", "support@ and contact@ IMAP mailboxes synchronized.")}
+            >
+              <RefreshCw size={15} /> {busy === "sync" ? "Syncing…" : "Sync IMAP"}
+            </Button>
+            <Button variant="quiet" onClick={status.reload} disabled={status.loading}>
+              Refresh status
+            </Button>
+          </div>
+          <Notice tone="info" title="Controlled test recipient">
+            SMTP tests from this service are sent only to <code>{data.test_recipient}</code>.
+            The independent Rig 2 alert monitor tests <code>alerts@coresome.eu</code>.
+            Test messages are clearly labelled and are never sent to educational customers.
+          </Notice>
+          <div className="responsive-table">
+            <table>
+              <thead>
+                <tr>
+                  <th>Identity</th>
+                  <th>SMTP</th>
+                  <th>IMAP</th>
+                  <th>Last check</th>
+                  <th>Last test</th>
+                  <th />
+                </tr>
+              </thead>
+              <tbody>
+                {IDENTITY_ORDER.map((identity) => {
+                  const row = data.identities[identity];
+                  if (!row) return null;
+                  return (
+                    <tr key={identity}>
+                      <td>
+                        <strong>{row.address}</strong>
+                        <small>{row.smtp_host}:{row.smtp_port} · {row.smtp_security.toUpperCase()}</small>
+                      </td>
+                      <td>
+                        <Badge tone={emailStatusTone(row.smtp_status)}>{row.smtp_status.replaceAll("_", " ").toLowerCase()}</Badge>
+                        {row.smtp_last_error && <small>{row.smtp_last_error}</small>}
+                      </td>
+                      <td>
+                        {row.imap_required ? (
+                          <>
+                            <Badge tone={emailStatusTone(row.imap_status)}>{row.imap_status.replaceAll("_", " ").toLowerCase()}</Badge>
+                            {row.imap_last_error && <small>{row.imap_last_error}</small>}
+                          </>
+                        ) : (
+                          <span className="muted">SMTP only</span>
+                        )}
+                      </td>
+                      <td>{formatDate(row.smtp_last_success_at ?? row.smtp_last_checked_at)}</td>
+                      <td>{row.last_test_status ? `${row.last_test_status} · ${formatDate(row.last_test_at)}` : "Not tested"}</td>
+                      <td>
+                        {row.remote_manager === "external_monitor" ? (
+                          <span className="muted">External monitor</span>
+                        ) : (
+                          <Button
+                            variant="secondary"
+                            size="sm"
+                            disabled={Boolean(busy)}
+                            onClick={() => void runAction("/api/v1/admin/email/test", { identity }, `test:${identity}`, `${row.address} test message accepted by SMTP.`)}
+                          >
+                            {busy === `test:${identity}` ? "Sending…" : "Test"}
+                          </Button>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+          <div className="email-health-grid">
+            <div>
+              <h3>Outbox</h3>
+              <p><strong>Transactional:</strong> {outbox(data.outbox.transactional)}</p>
+              <p><strong>Billing:</strong> {outbox(data.outbox.billing)}</p>
+              <p><strong>Last successful send:</strong> {formatDate(data.last_success_at)}</p>
+            </div>
+            <div>
+              <h3>Mailbox sync</h3>
+              {Object.values(data.mailboxes).length === 0 ? (
+                <p className="muted">No IMAP synchronization has completed yet.</p>
+              ) : (
+                Object.values(data.mailboxes).map((mailbox) => (
+                  <p key={mailbox.identity}>
+                    <strong>{mailbox.identity}@coresome.eu:</strong> UID {mailbox.last_uid} · {" "}
+                    {formatDate(mailbox.last_success_at)}{mailbox.last_error ? ` · ${mailbox.last_error}` : ""}
+                  </p>
+                ))
+              )}
+            </div>
+          </div>
+          <section className="email-health-section">
+            <h3>Failed and pending messages</h3>
+            {data.failed_messages.length === 0 ? (
+              <p className="muted">No failed or credential-pending messages.</p>
+            ) : (
+              <div className="responsive-table">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Identity</th>
+                      <th>Message</th>
+                      <th>Status</th>
+                      <th>Attempts</th>
+                      <th>Updated</th>
+                      <th />
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {data.failed_messages.map((item) => (
+                      <tr key={`${item.source}:${item.id}`}>
+                        <td>{item.identity}</td>
+                        <td>
+                          <strong>{item.template}</strong>
+                          <small>{item.recipient ?? "recipient hidden"} {item.error ? `· ${item.error}` : ""}</small>
+                        </td>
+                        <td><Badge tone={item.status === "FAILED" ? "red" : "amber"}>{item.status.replaceAll("_", " ").toLowerCase()}</Badge></td>
+                        <td>{item.attempt_count}</td>
+                        <td>{formatDate(item.updated_at)}</td>
+                        <td>
+                          <Button
+                            variant="secondary"
+                            size="sm"
+                            disabled={Boolean(busy)}
+                            onClick={() => void retryMessage(item)}
+                          >
+                            {busy === `retry:${item.id}` ? "Queueing…" : "Retry"}
+                          </Button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
+          <section className="email-health-section">
+            <h3>Sanitized delivery log</h3>
+            {data.events.length === 0 ? (
+              <p className="muted">No email provider events recorded yet.</p>
+            ) : (
+              <div className="alert-history-list">
+                {data.events.slice(0, 20).map((event) => (
+                  <div key={event.id}>
+                    <Badge tone={event.status === "ACCEPTED" || event.status === "READY" || event.status === "COMPLETED" ? "green" : event.status === "FAILED" || event.status === "REJECTED" ? "red" : "blue"}>
+                      {event.status.toLowerCase()}
+                    </Badge>
+                    <span>
+                      <strong>{event.identity} · {event.event_type.replaceAll("_", " ").toLowerCase()}</strong>
+                      <small>{event.direction.toLowerCase()} · {formatDate(event.created_at)}</small>
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+        </>
+      )}
+    </Card>
+  );
 }
 
 
@@ -413,7 +773,7 @@ export function AdminSecurityPanel({ adminEmail }: { adminEmail: string }) {
             <div>
               <dt>Real sender</dt>
               <dd>
-                {payload.delivery.sender_address || "Pending Phase 5 credentials"}
+                {payload.delivery.sender_address || "Not configured"}
               </dd>
             </div>
             <div>
@@ -453,10 +813,9 @@ export function AdminSecurityPanel({ adminEmail }: { adminEmail: string }) {
           </dl>
           {payload.delivery.note && (
             <Notice tone="warning" title="Delivery not yet operational">
-              {payload.delivery.note} The integration, templates, retries,
-              recovery messages and mock SMTP tests are complete; actual
-              delivery will be marked operational only after the owner
-              configures the official sender and a test arrives.
+              {payload.delivery.note} The integration, templates and bounded
+              retries remain available; delivery is marked operational only
+              after the independent monitor reports a successful delivery.
             </Notice>
           )}
           <div className="security-actions">
@@ -862,6 +1221,8 @@ export function AdminSecurityPanel({ adminEmail }: { adminEmail: string }) {
           </section>
         </Card>
       </div>
+
+      <EmailHealthPanel />
 
       <Modal
         open={Boolean(mfaSetup)}

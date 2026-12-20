@@ -155,9 +155,11 @@ isolated second controller without touching the production authority. No
 customer workspace files are included in these backups.
 
 The deployed monitor now checks the latest archive age and streaming SHA-256
-checksum every minute. Its current report has `backup.ok=true`; email
-notification of a future backup failure will become active when the owner
-provides Phase 5 SMTP credentials.
+checksum every minute. Its current report has `backup.ok=true`. The Phase 5.1
+`alerts@coresome.eu` Purelymail credential is installed on Rig 2 and SMTP
+login is verified; outbound notification delivery will become operational
+after the owner saves the verified domain in Purelymail's Account Admin
+portal.
 
 ## Retention and remaining gaps
 

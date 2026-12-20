@@ -22,6 +22,8 @@ DEFAULTS: dict[str, Any] = {
     "cookie_secure": True,
     "session_ttl_s": 28_800,
     "session_idle_s": 7_200,
+    "email_verification_token_ttl_s": 3600,
+    "password_reset_token_ttl_s": 3600,
     "login_window_s": 900,
     "login_max_attempts": 5,
     "login_lockout_s": 900,
@@ -89,10 +91,20 @@ DEFAULTS: dict[str, Any] = {
         "retry_max_seconds": 21600,
     },
     "email_delivery": {
+        "provider": "purelymail",
         "enabled": False,
-        "smtp_config_file": "/etc/coresome-alerting/smtp.json",
+        "identity_config_dir": "/etc/coresome-commercial/email",
+        "smtp_config_file": "",
+        "attachment_dir": "/var/lib/coresome-commercial/email-attachments",
         "public_base_url": "https://coresome.eu",
         "allowed_sender_domains": ["coresome.eu"],
+        "test_recipient": "paul.somesan02@gmail.com",
+        "suppress_test_recipient_domains": False,
+        "imap_sync_enabled": True,
+        "imap_sync_interval_s": 60,
+        "max_inbound_bytes": 10 * 1024 * 1024,
+        "max_attachment_bytes": 5 * 1024 * 1024,
+        "max_attachments": 5,
         "retry_base_seconds": 120,
         "retry_max_seconds": 21600,
     },
@@ -221,13 +233,36 @@ def _validate_financial_settings(merged: dict[str, Any]) -> None:
         if str(invoicing.get("company_tax_id") or "") != str(company.get("tax_id") or ""):
             raise RuntimeError("invoicing company tax id does not match the verified operating company")
     if email_delivery.get("enabled"):
-        if not merged["public_origin"].startswith("https://"):
-            raise RuntimeError("transactional email requires an HTTPS public_origin")
         email_base = urlsplit(str(email_delivery.get("public_base_url") or ""))
         if email_base.scheme != "https" or not email_base.hostname or email_base.path not in {"", "/"}:
             raise RuntimeError("email_delivery.public_base_url must be an HTTPS origin")
-        if not str(email_delivery.get("smtp_config_file") or ""):
-            raise RuntimeError("email_delivery.smtp_config_file is required when enabled")
+        email_origin = f"{email_base.scheme}://{email_base.netloc}".rstrip("/")
+        approved_origins = {
+            str(merged.get("public_origin") or "").strip().rstrip("/"),
+            *(
+                str(item).strip().rstrip("/")
+                for item in merged.get("allowed_origins") or []
+            ),
+            *(
+                str(item).strip().rstrip("/")
+                for item in merged.get("secure_origins") or []
+            ),
+        }
+        approved_origins.discard("")
+        if email_origin not in approved_origins:
+            raise RuntimeError(
+                "email_delivery.public_base_url must be an approved HTTPS origin"
+            )
+        if str(email_delivery.get("provider") or "").strip().lower() != "purelymail":
+            raise RuntimeError("email_delivery.provider must be purelymail")
+        identity_dir = str(email_delivery.get("identity_config_dir") or "").strip()
+        if not identity_dir or not Path(identity_dir).is_absolute():
+            raise RuntimeError(
+                "email_delivery.identity_config_dir must be an absolute path"
+            )
+        attachment_dir = str(email_delivery.get("attachment_dir") or "").strip()
+        if not attachment_dir or not Path(attachment_dir).is_absolute():
+            raise RuntimeError("email_delivery.attachment_dir must be an absolute path")
 
 
 def load_config(path: str | Path) -> dict[str, Any]:

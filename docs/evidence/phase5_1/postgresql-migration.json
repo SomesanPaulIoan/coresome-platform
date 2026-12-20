@@ -1,0 +1,58 @@
+{
+  "application_role": "coresome_commercial_app",
+  "application_role_dml_only": true,
+  "backup": {
+    "file": "/var/backups/coresome/vps/control-plane-20261220T183522Z.tar.gz.gpg",
+    "integrity": "ok",
+    "offsite_replicas": 2,
+    "restore_drill": "ok",
+    "second_replica_verified": true,
+    "sha256": "cf41f6a59ad683ae7a1000aa7f78159a2665034c03f11e19f45316ed22fd2684"
+  },
+  "database": "coresome_commercial",
+  "deployed": true,
+  "generated_at": "2026-12-20T18:49:13.396216Z",
+  "identity_backfill": {
+    "BALANCE_EXHAUSTED": "noreply",
+    "historical_rows_preserved": true,
+    "legacy_transactional_outbox": "noreply"
+  },
+  "migration": "postgres:003_phase5_1_email_integration",
+  "missing_application_table_privileges": 0,
+  "new_tables": [
+    "email_identity_health",
+    "email_delivery_events",
+    "email_mailbox_state",
+    "email_threads",
+    "email_messages",
+    "email_attachments",
+    "contact_enquiries",
+    "contact_messages"
+  ],
+  "phase": "5.1-postgresql-email-migration",
+  "post_migration_immediate_counts": {
+    "billing_notification_events": 18,
+    "deployments": 291,
+    "invoice_records": 0,
+    "payment_orders": 0,
+    "real_credit_ledger_entries": 0,
+    "transactional_email_outbox": 0,
+    "users": 38
+  },
+  "pre_migration_counts": {
+    "billing_notification_events": 18,
+    "deployments": 291,
+    "invoice_records": 0,
+    "payment_orders": 0,
+    "real_credit_ledger_entries": 0,
+    "transactional_email_outbox": 0,
+    "users": 38
+  },
+  "protected_zle_database_modified": false,
+  "rollback_database": {
+    "matches_phase5_cutover_snapshot": true,
+    "path": "/var/lib/coresome-commercial/commercial.db",
+    "sha256": "950ef9afd5b94abe9938a5d149d2025c829787c0b550e9212f82836d44f08aec"
+  },
+  "table_owner": "coresome_commercial_owner"
+}
