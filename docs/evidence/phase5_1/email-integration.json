@@ -121,5 +121,6 @@
   },
   "phase": "5.1-purelymail-integration",
   "secrets_recorded": false,
+  "source_commit": "24a03d1",
   "status": "LIVE VERIFIED"
 }

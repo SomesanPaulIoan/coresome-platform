@@ -55,6 +55,7 @@
       "total": 4
     }
   },
+  "source_commit": "24a03d1",
   "vps": {
     "commercial_memory_bytes": 68292608,
     "containers": {

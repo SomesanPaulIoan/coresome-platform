@@ -26,6 +26,7 @@ exercised in production.
 
 | Component | Deployed version / value |
 |---|---|
+| Source commit | `24a03d1` (`fix: complete live Purelymail validation`) |
 | Control plane | `phase5-a8fb657-20261220` (unchanged) |
 | Commercial platform | `phase51-035b4b4-20261220` |
 | Browser gateway | `phase5-83c3024-20261220` (unchanged) |

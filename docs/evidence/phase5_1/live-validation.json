@@ -190,5 +190,6 @@
     "real_credit_ledger_entries": 0,
     "registration_mode": "invite",
     "temporary_pg_container_removed": true
-  }
+  },
+  "source_commit": "24a03d1"
 }
