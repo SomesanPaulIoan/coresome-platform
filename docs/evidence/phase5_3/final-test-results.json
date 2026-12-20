@@ -1,0 +1,54 @@
+{
+  "generated_at": "2026-12-20",
+  "python_full_suite": {
+    "command": "PYTHONPATH=/opt/coresome-backup/current/vendor:$PWD CORESOME_TEST_POSTGRES_ADMIN_URL=postgresql://postgres@127.0.0.1:55433/postgres python3 -m unittest discover -s tests -p 'test_*.py'",
+    "environment": "disposable loopback PostgreSQL 17.12 container on Rig 2; 384 MiB / 0.5 CPU caps; no production database",
+    "tests_run": 356,
+    "passed": 356,
+    "failed": 0,
+    "skipped": 0,
+    "ok": true
+  },
+  "previously_skipped_postgres_runtime": {
+    "tests_run": 8,
+    "passed": 8,
+    "skipped": 0,
+    "ok": true,
+    "evidence": "tests/test_phase5_postgres_runtime.py"
+  },
+  "go_public_ssh": {
+    "toolchain": "official go1.25.0 linux-amd64, sha256 2852af0cb20a13139b3448992e69b868e50ed0f8a1e5940ee1de9e19a123b613",
+    "go_mod_verify": "passed",
+    "go_test": {"passed": 7, "failed": 0, "skipped": 0},
+    "go_vet": "passed"
+  },
+  "frontend": {
+    "build_command": "npm run build",
+    "commercial_build": "passed",
+    "workspace_build": "passed",
+    "npm_audit_omit_dev_high": "0 vulnerabilities",
+    "synthetic_billing_browser": {"checks_passed": 20, "browser_errors": 0},
+    "production_browser": {"checks_passed": 17, "unexpected_browser_errors": 0, "expected_mfa_denial": 403}
+  },
+  "postgresql_load": {
+    "70_gpu_allocations": {"successful": 70, "no_capacity": 30, "unique_claimed_gpus": 70, "duplicates": 0, "unexpected_errors": 0, "p95_ms": 10271.262},
+    "concurrent_financial_events": {"successful": 100, "unexpected_errors": 0, "ledger_entries": 101, "expected_semantic_entries": 100, "balance_chain_mismatches": 0, "balance_units": 1000000100000, "p95_ms": 435.294},
+    "evidence": "docs/evidence/phase5_3/postgres-70gpu-financial-benchmark.json"
+  },
+  "security_checks": {
+    "repository_high_critical_vulnerabilities": 0,
+    "repository_secrets": 0,
+    "pearl_miner_high_critical_package_findings": 6,
+    "pearl_miner_secrets": 0,
+    "phase3d_pytorch_high_findings": 595,
+    "phase3d_pytorch_critical_findings": 43,
+    "phase3d_pytorch_secrets": 0,
+    "image_update_policy": "No image was silently rebuilt or upgraded; the existing image findings remain a customer-onboarding blocker.",
+    "evidence": "docs/evidence/phase5_3/image-security-postflight.json"
+  },
+  "notes": [
+    "PostgreSQL runtime tests ran against a disposable tmpfs container and the container was removed afterward.",
+    "Go toolchain was installed under /tmp from go.dev/dl and verified against the official sha256.",
+    "Skipped tests are reported as skipped and were zero in this final run."
+  ]
+}

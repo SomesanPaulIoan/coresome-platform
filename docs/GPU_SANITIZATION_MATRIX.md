@@ -91,6 +91,23 @@ container IDs and remaining limitation are recorded in
 `docs/evidence/phase5_3/gpu-health-qualification.json`. The classification
 remains `qualified_unsanitized` for all 20 devices.
 
+### Controlled canary result (2026-12-20)
+
+Three Rig 1 canaries were tested with synthetic CUDA allocations and exact
+one-UUID containers. The target miner was stopped each time and restored; all
+sibling miner container IDs and all 320 W limits were preserved. NVIDIA
+default FLR was refused on the two non-primary candidates: one because the
+host `nvidia-persistenced` client held the device, and one because sibling GPU
+mining clients remained active even after monitor/persistenced pause. The
+other candidate was the boot/primary GPU. No reset, bus reset, driver unload
+or host reboot occurred.
+
+The conclusion is operational, not a claim that the hardware is incapable:
+single-GPU FLR requires either dedicated isolated canary hardware or a
+separately approved maintenance window in which all GPUs on that rig are idle.
+All 20 GPUs remain `qualified_unsanitized`; sanitization-sensitive workloads
+remain prohibited.
+
 The companion read-only `tools/phase4_hardware_inventory.py` run recorded:
 
 | Host | CPU / virtualization flags | NUMA nodes | IOMMU groups visible | GPU families |

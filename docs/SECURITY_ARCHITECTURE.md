@@ -90,7 +90,9 @@ and monitors use separate users, sandboxing and minimal writable state.
   order.
 - Refund totals are cumulative and bounded; refund provider objects must match
   type, original order, amount and currency. A debit is appended only after
-  confirmed completion. Chargeback and won-dispute reversal are unique.
+  confirmed completion. Signed refund-order webhooks reconcile the provider
+  `related_order_id` directly and are deduplicated. Chargeback and
+  won-dispute reversal are unique.
 - SmartBill records are uniquely associated with payment orders, store an
   immutable customer/tax snapshot and use exact decimal JSON. Ambiguous
   provider outcomes stop for MFA-administrator reconciliation; no blind retry.
@@ -99,6 +101,9 @@ and monitors use separate users, sandboxing and minimal writable state.
 - Financial administration requires TOTP enrollment. Sensitive writes require
   exact confirmation, a reason and append-only audit; no client supplies a
   trusted price, amount, owner or account balance.
+- Financial administrators can inspect durable webhook outcomes, retry state,
+  duplicate counts and payment lifecycle audit through the private MFA-gated
+  interface without exposing signing secrets or raw callbacks.
 
 ## Session, MFA and browser controls
 
@@ -148,6 +153,11 @@ immutable. Customer data and credentials cannot enter it.
 - The scheduler's sanitization gate keeps `qualified_unsanitized` GPUs out of
   sanitization-sensitive workloads. All 20 production GPUs remain in that
   class. A reset/inaccessible-memory scan is not hardware sanitization proof.
+- Controlled Rig 1 canary attempts proved exact UUID exposure and 8 GiB
+  synthetic allocation scanning, but NVIDIA default FLR was blocked by the
+  primary-GPU rule, a persistenced client, or active sibling GPU clients on the
+  same host driver. The supported next step is isolated canary hardware or a
+  separately approved full-rig-idle maintenance window.
 - PCIe FLR/bus capability, IOMMU group and NUMA are recorded as topology, not
   as reset or sanitization guarantees. Rig 3 group 32 is a shared reset domain;
   Rig 2 has a GPU with historical uncorrectable remapped rows.
@@ -189,6 +199,9 @@ no HA or automatic failover is claimed.
 
 - Independent external security review and owner acceptance of native Docker/
   NVIDIA shared-kernel risk.
+- Patched, signed, SBOM-attested and workload-requalified customer images. The
+  current `phase3d` PyTorch scan found 595 HIGH and 43 CRITICAL Ubuntu package
+  records; images were not silently upgraded.
 - Stronger per-GPU sanitization evidence on an isolated canary or approved
   maintenance window; all current devices remain `qualified_unsanitized`.
 - Owner MFA enrollment and recovery-code custody.

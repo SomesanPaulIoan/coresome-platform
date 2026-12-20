@@ -121,16 +121,17 @@ resource lookup, not only at the UI.
 
 ## Evidence highlights and limits
 
-- Python regression: the final Phase 5.2/5.3 run executed 352 tests (344 passed),
-  with 8 PostgreSQL-only cases skipped when no test target was configured. The
-  PostgreSQL 17 runtime suite passed separately in Phase 5.1. This includes
+- Python regression: the final run executed **356 tests, all passed, zero
+  skipped**, against a disposable loopback PostgreSQL 17.12 container on Rig 2.
+  All eight PostgreSQL runtime cases passed in the full run. This includes
   SMTP loopback delivery, admin CSRF/role-isolation, signed quotes, provider
   concurrency, exact SmartBill JSON, invoice ambiguity, email attachment,
   billing owner isolation, launch-gate enforcement and commercial observation
   sanitization.
-- Public SSH: Go tests/vet passed in the prior Phase 4/5.1 validation; live
-  two-account and mining preservation evidence exists. Go was not installed in
-  the Phase 5.2/5.3 workspace, so that suite was not rerun in this session.
+- Public SSH: an official SHA-256-verified Go 1.25.0 toolchain ran the broker
+  suite in this session: 7 tests passed, 0 failed, 0 skipped, `go mod verify`
+  passed and `go vet ./...` passed. Live two-account and mining preservation
+  evidence also exists.
 - Browser: 25-page live regression, workspace/GPU-backed Phase 4 evidence,
   the Security & Alerts light/dark/mobile walkthrough and Operations-control
   walkthrough passed with zero browser/network errors.
@@ -153,10 +154,21 @@ resource lookup, not only at the UI.
   searchable Romanian county list, private financial admin, mobile layout,
   two-state light/dark themes and zero browser/CSP/network errors. Twelve
   screenshots are under `screenshots/phase5_2/` and contain synthetic data only.
-- Phase 5.3 GPU preflight was read-only on all 20 production devices while all
-  20 miners were active. All 20 containers exposed exactly one matching UUID and
-  all 20 limits were 320 W. Zero GPUs were eligible for reset. Hardware memory
-  recovery/sanitization remains unproven and no reset or sanitization test was run.
+- Phase 5.3 GPU canary work stopped only one target miner at a time, ran
+  8 GiB synthetic CUDA allocations and uninitialized scans, and restored all
+  miners with sibling container IDs and 320 W limits preserved. NVIDIA default
+  FLR refused the primary GPU, the persistenced-held GPU, and a non-primary GPU
+  with sibling mining clients still active. No reset, bus reset, driver unload
+  or host reboot occurred. All 20 GPUs remain `qualified_unsanitized`.
+- Final Postgres benchmark: 70 unique GPU claims, 30 expected no-capacity
+  responses, zero duplicate/over-claimed GPUs, plus 100 concurrent ledger
+  events with zero balance-chain mismatches and zero unexpected errors.
+- Image security: repository Trivy found 0 HIGH/CRITICAL and 0 secrets; the
+  pinned `phase3d` PyTorch image scan found 595 HIGH and 43 CRITICAL Ubuntu
+  package records with 0 secrets. No image was silently upgraded. Customer
+  onboarding remains blocked until a patched image is scanned, signed,
+  SBOM-attested and workload-requalified. The pinned Pearl miner image has 6
+  HIGH package records and 0 secrets.
 
 These are internal evidence. They do not constitute independent approval,
 hardware sanitization, or a complete public security certification.

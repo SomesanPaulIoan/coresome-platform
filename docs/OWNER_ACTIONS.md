@@ -145,11 +145,15 @@ above:
 1. Approve the restricted-beta cohort and invitation process.
 2. Keep public registration disabled. An invitation creates only a pending
    account; approval and verified identity remain required.
-3. Keep sanitization-sensitive workloads prohibited while GPUs remain
+3. Approve a reviewed customer-image maintenance plan for the current phase3d
+   base images. The PyTorch canary scan found 638 HIGH/CRITICAL Ubuntu package
+   records; build, scan, sign, attest an SBOM and requalify patched images before
+   onboarding customers. Do not silently upgrade production images.
+4. Keep sanitization-sensitive workloads prohibited while GPUs remain
    `qualified_unsanitized`.
-4. Approve each commercial flag change: `funding_mode`, `payments.enabled`,
+5. Approve each commercial flag change: `funding_mode`, `payments.enabled`,
    `payments.checkout_enabled`, `invoicing.enabled`.
-5. Run `scripts/phase5/check_launch_gates.py`; unresolved gates must block the
+6. Run `scripts/phase5/check_launch_gates.py`; unresolved gates must block the
    activation.
 
 ## 8. Controlled rotation of the five Purelymail app passwords

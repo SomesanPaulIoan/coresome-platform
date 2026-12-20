@@ -30,13 +30,21 @@ The controlled Phase 5.2 rollout completed on 2026-12-20:
 
 | Component | Deployed release / state |
 |---|---|
-| Control plane | `phase52-0058c91-20261220`; active; health 200 |
-| Commercial API/UI | `phase52-0058c91-20261220`; active; health 200 |
+| Control plane | `phase52-0058c91-20261220`; active; health 200; no further control change required |
+| Commercial API/UI | `phase5-final-ebae460-20261220`; active; health 200 |
 | Rig 2 external monitor | `phase52-0058c91-20261220`; successful run; zero pending alert events |
 | PostgreSQL migrations | `postgres:002_phase5_2_commercial_observations`, `postgres:005_phase5_2_payment_hardening`, `postgres:006_phase5_2_financial_monitoring` applied |
 | Pre-deployment encrypted backup | `control-plane-20261220T195837Z.tar.gz.gpg`; SHA-256 `1f63b8adfeef89189a441daef59d45cedf7f7b4e4d4ac39a036d7f7c0b8a0d93`; isolated restore/live-start and Rig 4 replica verified |
 | Protected containers | `zle-prod-app-1=27f3c9f251b1`, `zle-prod-caddy-1=66e392389e1f`, `zle-prod-postgres-1=d9ae6154d8f2`, `coresome-postgres=331dcc667b24`; unchanged |
 | Active work before deploy | zero GPU claims and zero active customer instances |
+
+The final commercial rollout staged the pinned production Revolut environment
+and protected secret-file paths while keeping `payments.enabled=false` and
+`checkout_enabled=false`. No secret file exists yet; an unsigned production
+webhook POST returned HTTP 503 `WEBHOOK_NOT_CONFIGURED` and inserted zero
+events. The final encrypted backup is
+`control-plane-20261220T203323Z.tar.gz.gpg`, SHA-256
+`2aa3cf8c0e9232c8cf570da6082417f11c5c8d7df8074e3d4f91e326230c2a28`.
 
 Only `coresome-control-plane.service` and `coresome-commercial.service` were
 restarted. Docker, Tailscale, Caddy, PostgreSQL and every `zle-prod` container

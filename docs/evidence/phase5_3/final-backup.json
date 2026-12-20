@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-20T20:02:08Z",
-  "file": "control-plane-20261220T200149Z.tar.gz.gpg",
-  "sha256": "b652ca030a2ba3df4000ac2e74fc8a5b2eb77022fc32268249f3d38532042add",
+  "generated_at": "2026-12-20T20:33:43Z",
+  "file": "control-plane-20261220T203323Z.tar.gz.gpg",
+  "sha256": "2aa3cf8c0e9232c8cf570da6082417f11c5c8d7df8074e3d4f91e326230c2a28",
   "integrity": "ok",
   "restore_drill": "ok",
   "offsite_replicas": 2,

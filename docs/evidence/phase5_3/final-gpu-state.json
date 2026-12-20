@@ -1,0 +1,419 @@
+{
+  "exact_uuid_isolation_count": 20,
+  "generated_at": "2026-12-20T20:32:57Z",
+  "gpu_count": 20,
+  "gpus": [
+    {
+      "container_visible_gpu_uuids": [
+        "GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae"
+      ],
+      "driver_version": "580.178.04",
+      "exact_uuid_isolation": true,
+      "iommu_group": 2,
+      "mining_container_id": "ac6363d64d9b",
+      "model": "NVIDIA GeForce RTX 4080 SUPER",
+      "numa_node": 0,
+      "power_draw_w": "319.33",
+      "power_limit_w": "320.00",
+      "reset_methods": [
+        "flr",
+        "bus"
+      ],
+      "rig": 1,
+      "sanitization_status": "qualified_unsanitized",
+      "temperature_c": "69",
+      "uuid": "GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae"
+    },
+    {
+      "container_visible_gpu_uuids": [
+        "GPU-c4883078-f9cb-def5-46a3-559bfc229111"
+      ],
+      "driver_version": "580.178.04",
+      "exact_uuid_isolation": true,
+      "iommu_group": 7,
+      "mining_container_id": "d12d30730d96",
+      "model": "NVIDIA GeForce RTX 4080",
+      "numa_node": 0,
+      "power_draw_w": "315.23",
+      "power_limit_w": "320.00",
+      "reset_methods": [
+        "flr",
+        "bus"
+      ],
+      "rig": 1,
+      "sanitization_status": "qualified_unsanitized",
+      "temperature_c": "76",
+      "uuid": "GPU-c4883078-f9cb-def5-46a3-559bfc229111"
+    },
+    {
+      "container_visible_gpu_uuids": [
+        "GPU-e2a3a153-00dc-ac83-badb-ce72f77e37bd"
+      ],
+      "driver_version": "580.178.04",
+      "exact_uuid_isolation": true,
+      "iommu_group": 5,
+      "mining_container_id": "3ae1903e86d2",
+      "model": "NVIDIA GeForce RTX 4080 SUPER",
+      "numa_node": 0,
+      "power_draw_w": "319.83",
+      "power_limit_w": "320.00",
+      "reset_methods": [
+        "flr",
+        "bus"
+      ],
+      "rig": 1,
+      "sanitization_status": "qualified_unsanitized",
+      "temperature_c": "73",
+      "uuid": "GPU-e2a3a153-00dc-ac83-badb-ce72f77e37bd"
+    },
+    {
+      "container_visible_gpu_uuids": [
+        "GPU-efdf3787-4161-781d-77eb-2a325347a6bd"
+      ],
+      "driver_version": "580.178.04",
+      "exact_uuid_isolation": true,
+      "iommu_group": 3,
+      "mining_container_id": "23654f4fe53e",
+      "model": "NVIDIA GeForce RTX 4080 SUPER",
+      "numa_node": 0,
+      "power_draw_w": "318.17",
+      "power_limit_w": "320.00",
+      "reset_methods": [
+        "flr",
+        "bus"
+      ],
+      "rig": 1,
+      "sanitization_status": "qualified_unsanitized",
+      "temperature_c": "75",
+      "uuid": "GPU-efdf3787-4161-781d-77eb-2a325347a6bd"
+    },
+    {
+      "container_visible_gpu_uuids": [
+        "GPU-06177836-e3bb-94f3-4a27-93c4de292fe6"
+      ],
+      "driver_version": "580.178.04",
+      "exact_uuid_isolation": true,
+      "iommu_group": 0,
+      "mining_container_id": "993dcf646cde",
+      "model": "NVIDIA GeForce RTX 4090",
+      "numa_node": -1,
+      "power_draw_w": "319.14",
+      "power_limit_w": "320.00",
+      "reset_methods": [
+        "flr"
+      ],
+      "rig": 2,
+      "sanitization_status": "qualified_unsanitized",
+      "temperature_c": "62",
+      "uuid": "GPU-06177836-e3bb-94f3-4a27-93c4de292fe6"
+    },
+    {
+      "container_visible_gpu_uuids": [
+        "GPU-1ec8e934-9f53-ad06-d20c-20b151963b46"
+      ],
+      "driver_version": "580.178.04",
+      "exact_uuid_isolation": true,
+      "iommu_group": 49,
+      "mining_container_id": "28ec8f39e85f",
+      "model": "NVIDIA GeForce RTX 4090",
+      "numa_node": -1,
+      "power_draw_w": "309.41",
+      "power_limit_w": "320.00",
+      "reset_methods": [
+        "flr"
+      ],
+      "rig": 2,
+      "sanitization_status": "qualified_unsanitized",
+      "temperature_c": "69",
+      "uuid": "GPU-1ec8e934-9f53-ad06-d20c-20b151963b46"
+    },
+    {
+      "container_visible_gpu_uuids": [
+        "GPU-26bda789-6e57-3c63-21b5-e09b564a35ca"
+      ],
+      "driver_version": "580.178.04",
+      "exact_uuid_isolation": true,
+      "iommu_group": 15,
+      "mining_container_id": "0919f9209135",
+      "model": "NVIDIA GeForce RTX 4090",
+      "numa_node": -1,
+      "power_draw_w": "276.83",
+      "power_limit_w": "320.00",
+      "reset_methods": [
+        "flr"
+      ],
+      "rig": 2,
+      "sanitization_status": "qualified_unsanitized",
+      "temperature_c": "64",
+      "uuid": "GPU-26bda789-6e57-3c63-21b5-e09b564a35ca"
+    },
+    {
+      "container_visible_gpu_uuids": [
+        "GPU-4d894d9b-859c-f833-0513-6f42e8c491be"
+      ],
+      "driver_version": "580.178.04",
+      "exact_uuid_isolation": true,
+      "iommu_group": 13,
+      "mining_container_id": "a0a78b9c4c7c",
+      "model": "NVIDIA GeForce RTX 4090",
+      "numa_node": -1,
+      "power_draw_w": "320.17",
+      "power_limit_w": "320.00",
+      "reset_methods": [
+        "flr"
+      ],
+      "rig": 2,
+      "sanitization_status": "qualified_unsanitized",
+      "temperature_c": "73",
+      "uuid": "GPU-4d894d9b-859c-f833-0513-6f42e8c491be"
+    },
+    {
+      "container_visible_gpu_uuids": [
+        "GPU-95d7455c-26bc-cbc8-90e6-0c6f79355311"
+      ],
+      "driver_version": "580.178.04",
+      "exact_uuid_isolation": true,
+      "iommu_group": 2,
+      "mining_container_id": "1f6780ce5730",
+      "model": "NVIDIA GeForce RTX 4090",
+      "numa_node": -1,
+      "power_draw_w": "319.76",
+      "power_limit_w": "320.00",
+      "reset_methods": [
+        "flr"
+      ],
+      "rig": 2,
+      "sanitization_status": "qualified_unsanitized",
+      "temperature_c": "61",
+      "uuid": "GPU-95d7455c-26bc-cbc8-90e6-0c6f79355311"
+    },
+    {
+      "container_visible_gpu_uuids": [
+        "GPU-15f5fa6c-2058-17c3-89f8-dc2075380927"
+      ],
+      "driver_version": "580.178.04",
+      "exact_uuid_isolation": true,
+      "iommu_group": 47,
+      "mining_container_id": "0220bbf26a7d",
+      "model": "NVIDIA GeForce RTX 5080",
+      "numa_node": 3,
+      "power_draw_w": "294.82",
+      "power_limit_w": "320.00",
+      "reset_methods": [
+        "flr",
+        "bus"
+      ],
+      "rig": 3,
+      "sanitization_status": "qualified_unsanitized",
+      "temperature_c": "72",
+      "uuid": "GPU-15f5fa6c-2058-17c3-89f8-dc2075380927"
+    },
+    {
+      "container_visible_gpu_uuids": [
+        "GPU-2804e3f2-bcc7-950c-3c56-103474b7ae03"
+      ],
+      "driver_version": "580.178.04",
+      "exact_uuid_isolation": true,
+      "iommu_group": 15,
+      "mining_container_id": "8d511c314143",
+      "model": "NVIDIA GeForce RTX 5080",
+      "numa_node": 1,
+      "power_draw_w": "293.88",
+      "power_limit_w": "320.00",
+      "reset_methods": [
+        "flr",
+        "bus"
+      ],
+      "rig": 3,
+      "sanitization_status": "qualified_unsanitized",
+      "temperature_c": "80",
+      "uuid": "GPU-2804e3f2-bcc7-950c-3c56-103474b7ae03"
+    },
+    {
+      "container_visible_gpu_uuids": [
+        "GPU-281bcb28-66ac-20fa-7a28-ac0a064b755f"
+      ],
+      "driver_version": "580.178.04",
+      "exact_uuid_isolation": true,
+      "iommu_group": 32,
+      "mining_container_id": "16128296bcc6",
+      "model": "NVIDIA GeForce RTX 5080",
+      "numa_node": 2,
+      "power_draw_w": "310.52",
+      "power_limit_w": "320.00",
+      "reset_methods": [
+        "flr",
+        "bus"
+      ],
+      "rig": 3,
+      "sanitization_status": "qualified_unsanitized",
+      "temperature_c": "69",
+      "uuid": "GPU-281bcb28-66ac-20fa-7a28-ac0a064b755f"
+    },
+    {
+      "container_visible_gpu_uuids": [
+        "GPU-5c86d729-b623-7d02-7b9f-dd6e25035c7d"
+      ],
+      "driver_version": "580.178.04",
+      "exact_uuid_isolation": true,
+      "iommu_group": 30,
+      "mining_container_id": "18f41d5c6c2f",
+      "model": "NVIDIA GeForce RTX 5080",
+      "numa_node": 2,
+      "power_draw_w": "294.72",
+      "power_limit_w": "320.00",
+      "reset_methods": [
+        "flr",
+        "bus"
+      ],
+      "rig": 3,
+      "sanitization_status": "qualified_unsanitized",
+      "temperature_c": "77",
+      "uuid": "GPU-5c86d729-b623-7d02-7b9f-dd6e25035c7d"
+    },
+    {
+      "container_visible_gpu_uuids": [
+        "GPU-8473b220-75da-33f4-79f5-a1c442d95226"
+      ],
+      "driver_version": "580.178.04",
+      "exact_uuid_isolation": true,
+      "iommu_group": 32,
+      "mining_container_id": "445c124c5cc8",
+      "model": "NVIDIA GeForce RTX 5080",
+      "numa_node": 2,
+      "power_draw_w": "315.63",
+      "power_limit_w": "320.00",
+      "reset_methods": [
+        "flr",
+        "bus"
+      ],
+      "rig": 3,
+      "sanitization_status": "qualified_unsanitized",
+      "temperature_c": "72",
+      "uuid": "GPU-8473b220-75da-33f4-79f5-a1c442d95226"
+    },
+    {
+      "container_visible_gpu_uuids": [
+        "GPU-8939991c-0fdf-e964-83bb-0350e4382890"
+      ],
+      "driver_version": "580.178.04",
+      "exact_uuid_isolation": true,
+      "iommu_group": 0,
+      "mining_container_id": "a4941b87e8a5",
+      "model": "NVIDIA GeForce RTX 5080",
+      "numa_node": 0,
+      "power_draw_w": "292.41",
+      "power_limit_w": "320.00",
+      "reset_methods": [
+        "flr",
+        "bus"
+      ],
+      "rig": 3,
+      "sanitization_status": "qualified_unsanitized",
+      "temperature_c": "75",
+      "uuid": "GPU-8939991c-0fdf-e964-83bb-0350e4382890"
+    },
+    {
+      "container_visible_gpu_uuids": [
+        "GPU-14adb696-1c6e-c7a8-e4f1-306bfb82118a"
+      ],
+      "driver_version": "580.196.07",
+      "exact_uuid_isolation": true,
+      "iommu_group": 32,
+      "mining_container_id": "53554a328dc6",
+      "model": "NVIDIA GeForce RTX 5080",
+      "numa_node": 2,
+      "power_draw_w": "320.00",
+      "power_limit_w": "320.00",
+      "reset_methods": [
+        "flr"
+      ],
+      "rig": 4,
+      "sanitization_status": "qualified_unsanitized",
+      "temperature_c": "69",
+      "uuid": "GPU-14adb696-1c6e-c7a8-e4f1-306bfb82118a"
+    },
+    {
+      "container_visible_gpu_uuids": [
+        "GPU-56ecb253-e236-149b-015c-315783c66531"
+      ],
+      "driver_version": "580.196.07",
+      "exact_uuid_isolation": true,
+      "iommu_group": 30,
+      "mining_container_id": "225c425d13a9",
+      "model": "NVIDIA GeForce RTX 5080",
+      "numa_node": 2,
+      "power_draw_w": "319.99",
+      "power_limit_w": "320.00",
+      "reset_methods": [
+        "flr"
+      ],
+      "rig": 4,
+      "sanitization_status": "qualified_unsanitized",
+      "temperature_c": "75",
+      "uuid": "GPU-56ecb253-e236-149b-015c-315783c66531"
+    },
+    {
+      "container_visible_gpu_uuids": [
+        "GPU-665ab39b-4d12-ebd5-ebe4-08920b21dbc7"
+      ],
+      "driver_version": "580.196.07",
+      "exact_uuid_isolation": true,
+      "iommu_group": 0,
+      "mining_container_id": "59cc581dc5f1",
+      "model": "NVIDIA GeForce RTX 5080",
+      "numa_node": 0,
+      "power_draw_w": "320.03",
+      "power_limit_w": "320.00",
+      "reset_methods": [
+        "flr"
+      ],
+      "rig": 4,
+      "sanitization_status": "qualified_unsanitized",
+      "temperature_c": "74",
+      "uuid": "GPU-665ab39b-4d12-ebd5-ebe4-08920b21dbc7"
+    },
+    {
+      "container_visible_gpu_uuids": [
+        "GPU-771d085f-6921-12e9-2f44-df31e78fdec8"
+      ],
+      "driver_version": "580.196.07",
+      "exact_uuid_isolation": true,
+      "iommu_group": 47,
+      "mining_container_id": "48a2e0dc439b",
+      "model": "NVIDIA GeForce RTX 5080",
+      "numa_node": 3,
+      "power_draw_w": "319.97",
+      "power_limit_w": "320.00",
+      "reset_methods": [
+        "flr"
+      ],
+      "rig": 4,
+      "sanitization_status": "qualified_unsanitized",
+      "temperature_c": "75",
+      "uuid": "GPU-771d085f-6921-12e9-2f44-df31e78fdec8"
+    },
+    {
+      "container_visible_gpu_uuids": [
+        "GPU-bb8fe53c-aa4c-5a3d-ffa6-0377b25d678c"
+      ],
+      "driver_version": "580.196.07",
+      "exact_uuid_isolation": true,
+      "iommu_group": 15,
+      "mining_container_id": "9ac3f9c2526e",
+      "model": "NVIDIA GeForce RTX 5080",
+      "numa_node": 1,
+      "power_draw_w": "319.91",
+      "power_limit_w": "320.00",
+      "reset_methods": [
+        "flr"
+      ],
+      "rig": 4,
+      "sanitization_status": "qualified_unsanitized",
+      "temperature_c": "73",
+      "uuid": "GPU-bb8fe53c-aa4c-5a3d-ffa6-0377b25d678c"
+    }
+  ],
+  "mining_container_count": 20,
+  "power_limit_320w_count": 20
+}

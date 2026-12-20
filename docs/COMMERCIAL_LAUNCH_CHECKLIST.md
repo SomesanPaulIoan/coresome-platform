@@ -44,8 +44,14 @@ gates.
 | Read-only sanitization preflight on 4 rigs / 20 GPUs | **LIVE READ-ONLY VERIFIED** | All 20 mining; 0 eligible for reset while active |
 | Exact per-GPU live evidence including UUID, topology, 320 W limits, miner IDs and one-UUID container visibility | **LIVE READ-ONLY VERIFIED** | `docs/GPU_SANITIZATION_EVIDENCE.md`, `docs/evidence/phase5_3/gpu-health-qualification.json` |
 | Financial/email/security observations to outside-VPS alerting | **IMPLEMENTED / AUTOMATED TESTS PASSED** | 45 alert categories; narrow commercial token; Phase 5.2 monitoring tests |
-| Phase 5.2 control/commercial release and additive PostgreSQL migrations | **DEPLOYED / LIVE VERIFIED** | Release `phase52-0058c91-20261220`; migrations `postgres:002`, `005`, `006`; protected container IDs unchanged |
+| Final commercial release | **DEPLOYED / LIVE VERIFIED** | `phase5-final-ebae460-20261220`; payment/invoicing flags remain disabled; protected container IDs unchanged |
+| Revolut refund-order webhook reconciliation and admin lifecycle visibility | **IMPLEMENTED / AUTOMATED TESTS PASSED / DEPLOYED** | Signed `ORDER_COMPLETED`/`ORDER_FAILED` refund orders reconciled through `related_order_id`; webhook and lifecycle audit visible to MFA administrators |
 | Deployed financial/email monitoring flow | **DEPLOYED / LIVE VERIFIED** | Sanitized report reached control DB; Rig 2 monitor exit 0 with zero pending events |
+| Production webhook endpoint fail-closed negative check | **LIVE VERIFIED** | Unsigned empty POST returned 503 `WEBHOOK_NOT_CONFIGURED`; zero durable webhook rows |
+| SmartBill CIF `53193948` / `CORE` read-only preflight | **LIVE READ-ONLY VERIFIED** | `/series?cif=53193948&type=f` returned HTTP 200 with `CORE`, `GAM`, `ZLB`, `ZLG`; auth probe succeeded; no invoice issued |
+| Customer-container image security | **BLOCKED — OWNER ACTION REQUIRED** | Pinned `phase3d` PyTorch scan found 595 HIGH + 43 CRITICAL Ubuntu package findings and 0 secrets; patched build, scan, signature, SBOM and requalification required |
+| Full PostgreSQL and Go test closure | **AUTOMATED TESTS PASSED** | 356 Python tests, 0 skipped, including 8 disposable PostgreSQL 17 tests; 7 Go tests, `go mod verify` and `go vet` passed |
+| 70-GPU and concurrent financial PostgreSQL benchmark | **AUTOMATED TESTS PASSED** | 70 unique claims, 0 duplicates, 0 unexpected errors; 100 concurrent ledger events, 0 chain mismatches |
 | Coresome.eu brand kit, favicons, social metadata and application branding | **IMPLEMENTED / AUTOMATED TESTS PASSED / DEPLOYED** | 34/34 supplied assets match; 8 domain browser screenshots with zero errors |
 | Domain defaults, payment/email URLs, Caddy route and rollback | **IMPLEMENTED / TESTED / DEPLOYED / LIVE VERIFIED** | `coresome.eu`, `www` redirect and isolated `jupyter.coresome.eu` active |
 | Public `https://coresome.eu` DNS/TLS cutover | **LIVE VERIFIED** | Trusted IPv4/IPv6 HTTPS, `www` redirect, public SSH and protected-site continuity passed |
@@ -143,9 +149,10 @@ validated; the legacy IP origin remains for rollback and continuity. Phase 5.1
 email code, PostgreSQL schema, protected credentials, IMAP support/contact
 integration and administration UI are deployed and live-verified, including
 outbound delivery, received authentication and support/contact threading.
-The owner-approved legal/fiscal review, Revolut legal-entity/credential action,
-controlled real payment, MFA enrollment, independent security review and GPU
-sanitization qualification are still required. All 20 GPUs remain
+The owner-approved legal/fiscal review, production Revolut webhook/credential
+action, controlled real payment, MFA enrollment, independent security review,
+customer-image patch/requalification and full-rig-idle GPU sanitization
+qualification are still required. All 20 GPUs remain
 `qualified_unsanitized`. The single-VPS PostgreSQL cutover, encrypted backup,
 Phase 5.1 migration and `CORE` configuration are complete; high availability
 is not claimed and no separate VPS is required for the current stage.

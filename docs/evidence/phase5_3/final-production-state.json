@@ -1,0 +1,107 @@
+{
+  "agents": {
+    "rig1": {
+      "agent": "active",
+      "cdi_refresh_path": "active",
+      "gpu_monitor_timer": "active",
+      "release": "/opt/coresome/releases/0.4.13"
+    },
+    "rig2": {
+      "agent": "active",
+      "cdi_refresh_path": "active",
+      "gpu_monitor_timer": "active",
+      "release": "/opt/coresome/releases/0.4.13"
+    },
+    "rig3": {
+      "agent": "active",
+      "cdi_refresh_path": "active",
+      "gpu_monitor_timer": "active",
+      "release": "/opt/coresome/releases/0.4.13"
+    },
+    "rig4": {
+      "agent": "active",
+      "cdi_refresh_path": "active",
+      "gpu_monitor_timer": "active",
+      "release": "/opt/coresome/releases/0.4.13"
+    }
+  },
+  "final_backup": {
+    "file": "control-plane-20261220T203323Z.tar.gz.gpg",
+    "integrity": "ok",
+    "offsite_replicas": 2,
+    "restore_drill": "ok",
+    "second_replica_verified": true,
+    "sha256": "2aa3cf8c0e9232c8cf570da6082417f11c5c8d7df8074e3d4f91e326230c2a28"
+  },
+  "generated_at": "2026-12-20T20:33:55Z",
+  "public_http": {
+    "coresome": {
+      "status": 200,
+      "tls_verify": 0
+    },
+    "zecelaexamene": {
+      "status": 200,
+      "tls_verify": 0
+    },
+    "zecelainfo": {
+      "status": 200,
+      "tls_verify": 0
+    }
+  },
+  "public_ssh_fingerprints": {
+    "ipv4": "SHA256:Vbg88RcVOIZkrmitYPiandl5J81QOfz4J90aIQZdtUs",
+    "ipv6": "SHA256:Vbg88RcVOIZkrmitYPiandl5J81QOfz4J90aIQZdtUs"
+  },
+  "release": "phase5-final-ebae460-20261220",
+  "vps": {
+    "commercial": {
+      "invoice_records": 0,
+      "payment_orders": 0,
+      "payment_webhooks": 0,
+      "real_ledger_entries": 0
+    },
+    "config": {
+      "funding_mode": "simulated",
+      "invoicing": {
+        "company_tax_id": "53193948",
+        "enabled": false,
+        "fiscal_gate_approved": false,
+        "series": "CORE"
+      },
+      "payments": {
+        "api_base_url": "https://merchant.revolut.com",
+        "api_version": "2025-12-04",
+        "checkout_enabled": false,
+        "enabled": false,
+        "environment": "production",
+        "secret_key_file": "/etc/coresome-commercial/secrets/revolut-secret.key",
+        "secret_key_present": false,
+        "webhook_secret_file": "/etc/coresome-commercial/secrets/revolut-webhook.key",
+        "webhook_secret_present": false,
+        "webhook_url": "https://coresome.eu/api/v1/payments/revolut/webhook"
+      },
+      "registration_mode": "invite"
+    },
+    "containers": [
+      "331dcc667b24 coresome-postgres 84962f84a57f",
+      "27f3c9f251b1 zle-prod-app-1 zle-prod-app",
+      "d9ae6154d8f2 zle-prod-postgres-1 postgres:16-alpine",
+      "66e392389e1f zle-prod-caddy-1 caddy:2-alpine"
+    ],
+    "control": {
+      "active_instances": 0,
+      "gpu_claims": 0,
+      "observation_reports": 1
+    },
+    "releases": {
+      "commercial": "/opt/coresome-commercial/releases/phase5-final-ebae460-20261220",
+      "control": "/opt/coresome/releases/phase52-0058c91-20261220"
+    },
+    "services": {
+      "coresome-commercial.service": "active",
+      "coresome-control-plane.service": "active",
+      "coresome-gateway.service": "active",
+      "coresome-public-ssh.service": "active"
+    }
+  }
+}

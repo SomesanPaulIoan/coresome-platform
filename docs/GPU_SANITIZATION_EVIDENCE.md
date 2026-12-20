@@ -93,3 +93,65 @@ allocation is not a substitute for NVIDIA-supported sanitization.
 
 Until then, sanitization-sensitive workloads are prohibited by policy and the
 scheduler's `require_gpu_sanitization` gate.
+
+## Controlled canary attempts — 2026-12-20
+
+The owner authorized controlled single-GPU maintenance. The qualification
+script stopped only the target miners, used a read-only image ID, ran an
+unprivileged container with no network, no mounts, no capabilities and only the
+exact CDI UUID, wrote an 8 GiB synthetic marker, scanned an uninitialized
+allocation from a different UID, and always restored the miner. No host reboot,
+driver unload, bus reset or broad reset was performed.
+
+Three Rig 1 devices were evaluated as canaries:
+
+| UUID | Synthetic work | NVIDIA default FLR result | Recovery |
+|---|---|---|---|
+| `GPU-c4883078-f9cb-def5-46a3-559bfc229111` | Target stopped; 1 GiB accessible marker scan | Refused: `nvidia-persistenced` held `/dev/nvidia0` | Miner, all GPUs and 320 W limits restored |
+| `GPU-e2a3a153-00dc-ac83-badb-ce72f77e37bd` | Target stopped; 8 GiB marker and uninitialized scan | Refused: device is primary/boot GPU | Miner, all GPUs and 320 W limits restored |
+| `GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae` | Target stopped; repeated 8 GiB marker and uninitialized scans | Refused: in use by another client even with target monitor/persistenced paused; sibling miners on the same host driver remain clients | Miner, monitor, persistenced, all GPUs and 320 W limits restored |
+
+The mechanical evidence proves exact target isolation, clean process exit,
+successful real CUDA allocations, clean sibling container preservation and safe
+restoration. **No hardware reset occurred.** NVIDIA's per-GPU reset path is
+therefore unsupported on a live multi-GPU mining host without stopping sibling
+GPU clients across the rig. That host-wide interruption was not authorized and
+was not performed. The remaining route is dedicated isolated canary hardware
+or a separately approved full-rig-idle maintenance window.
+
+Evidence files:
+
+- `docs/evidence/phase5_3/gpu-canary-rig1-c4883078-flr.json`
+- `docs/evidence/phase5_3/gpu-canary-rig1-e2a3a153-flr.json`
+- `docs/evidence/phase5_3/gpu-canary-rig1-3dd0c76b-flr.json`
+- `docs/evidence/phase5_3/gpu-canary-rig1-3dd0c76b-flr-final.json`
+
+## Final post-canary twenty-GPU matrix
+
+Captured `2026-12-20T20:32:57Z` in
+`docs/evidence/phase5_3/final-gpu-state.json`. All 20 miner containers are
+active, each exposes exactly one matching UUID, and every device retains its
+320 W limit.
+
+| Rig | GPU UUID | Model | IOMMU / NUMA | Final miner ID | Exact UUID | 320 W | Procedure / result | Classification |
+|---|---|---|---:|---|---|---|---|---|
+| 1 | `GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae` | RTX 4080 SUPER | 2 / 0 | `ac6363d64d9b` | yes | yes | 8 GiB scans; FLR refused with sibling clients active; restored | `qualified_unsanitized` |
+| 1 | `GPU-c4883078-f9cb-def5-46a3-559bfc229111` | RTX 4080 | 7 / 0 | `d12d30730d96` | yes | yes | 1 GiB scan; FLR refused by persistenced client; restored | `qualified_unsanitized` |
+| 1 | `GPU-e2a3a153-00dc-ac83-badb-ce72f77e37bd` | RTX 4080 SUPER | 5 / 0 | `3ae1903e86d2` | yes | yes | 8 GiB scan; FLR refused as primary GPU; restored | `qualified_unsanitized` |
+| 1 | `GPU-efdf3787-4161-781d-77eb-2a325347a6bd` | RTX 4080 SUPER | 3 / 0 | `23654f4fe53e` | yes | yes | Read-only; no reset attempted after canary constraint established | `qualified_unsanitized` |
+| 2 | `GPU-06177836-e3bb-94f3-4a27-93c4de292fe6` | RTX 4090 | 0 / -1 | `993dcf646cde` | yes | yes | Read-only; no reset attempted | `qualified_unsanitized` |
+| 2 | `GPU-1ec8e934-9f53-ad06-d20c-20b151963b46` | RTX 4090 | 49 / -1 | `28ec8f39e85f` | yes | yes | Read-only; no reset attempted | `qualified_unsanitized` |
+| 2 | `GPU-26bda789-6e57-3c63-21b5-e09b564a35ca` | RTX 4090 | 15 / -1 | `0919f9209135` | yes | yes | Read-only; no reset attempted | `qualified_unsanitized` |
+| 2 | `GPU-4d894d9b-859c-f833-0513-6f42e8c491be` | RTX 4090 | 13 / -1 | `a0a78b9c4c7c` | yes | yes | Read-only; no reset attempted; two historical remapped rows | `qualified_unsanitized` |
+| 2 | `GPU-95d7455c-26bc-cbc8-90e6-0c6f79355311` | RTX 4090 | 2 / -1 | `1f6780ce5730` | yes | yes | Read-only; no reset attempted | `qualified_unsanitized` |
+| 3 | `GPU-15f5fa6c-2058-17c3-89f8-dc2075380927` | RTX 5080 | 47 / 3 | `0220bbf26a7d` | yes | yes | Read-only; no reset attempted | `qualified_unsanitized` |
+| 3 | `GPU-2804e3f2-bcc7-950c-3c56-103474b7ae03` | RTX 5080 | 15 / 1 | `8d511c314143` | yes | yes | Read-only; no reset attempted | `qualified_unsanitized` |
+| 3 | `GPU-281bcb28-66ac-20fa-7a28-ac0a064b755f` | RTX 5080 | 32 / 2 | `16128296bcc6` | yes | yes | Read-only; shared IOMMU reset domain | `qualified_unsanitized` |
+| 3 | `GPU-5c86d729-b623-7d02-7b9f-dd6e25035c7d` | RTX 5080 | 30 / 2 | `18f41d5c6c2f` | yes | yes | Read-only; no reset attempted | `qualified_unsanitized` |
+| 3 | `GPU-8473b220-75da-33f4-79f5-a1c442d95226` | RTX 5080 | 32 / 2 | `445c124c5cc8` | yes | yes | Read-only; shared IOMMU reset domain | `qualified_unsanitized` |
+| 3 | `GPU-8939991c-0fdf-e964-83bb-0350e4382890` | RTX 5080 | 0 / 0 | `a4941b87e8a5` | yes | yes | Read-only; no reset attempted | `qualified_unsanitized` |
+| 4 | `GPU-14adb696-1c6e-c7a8-e4f1-306bfb82118a` | RTX 5080 | 32 / 2 | `53554a328dc6` | yes | yes | Read-only; no reset attempted | `qualified_unsanitized` |
+| 4 | `GPU-56ecb253-e236-149b-015c-315783c66531` | RTX 5080 | 30 / 2 | `225c425d13a9` | yes | yes | Read-only; no reset attempted | `qualified_unsanitized` |
+| 4 | `GPU-665ab39b-4d12-ebd5-ebe4-08920b21dbc7` | RTX 5080 | 0 / 0 | `59cc581dc5f1` | yes | yes | Read-only; no reset attempted | `qualified_unsanitized` |
+| 4 | `GPU-771d085f-6921-12e9-2f44-df31e78fdec8` | RTX 5080 | 47 / 3 | `48a2e0dc439b` | yes | yes | Read-only; no reset attempted | `qualified_unsanitized` |
+| 4 | `GPU-bb8fe53c-aa4c-5a3d-ffa6-0377b25d678c` | RTX 5080 | 15 / 1 | `9ac3f9c2526e` | yes | yes | Read-only; no reset attempted | `qualified_unsanitized` |

@@ -1,0 +1,12 @@
+{
+  "durable_webhook_rows_after": 0,
+  "generated_at": "2026-12-20T20:32:37Z",
+  "http_status": 503,
+  "request": "unsigned empty JSON webhook",
+  "response": {
+    "error": "WEBHOOK_NOT_CONFIGURED",
+    "message": "Revolut webhook verification is not configured"
+  },
+  "secret_values_recorded": false,
+  "url": "https://coresome.eu/api/v1/payments/revolut/webhook"
+}

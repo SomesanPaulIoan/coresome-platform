@@ -66,8 +66,20 @@ Read-only preflight ran on Rig 1-4 for all 20 exact UUIDs. It recorded model,
 driver/kernel, PCIe bus, IOMMU group, NUMA node, negotiated/max link, reset
 methods, active processes, mining unit, power draw/limit and temperature.
 Every mining container was queried with `nvidia-smi -L` and exposed exactly its
-own GPU UUID. All configured power limits were 320 W. No reset, driver unload,
-reboot or marker experiment was performed.
+own GPU UUID. All configured power limits were 320 W. The initial read-only
+preflight performed no reset, driver unload, reboot or marker experiment.
+
+The owner subsequently authorized controlled single-GPU maintenance. Rig 1 was
+used sequentially for three canary targets. Each target miner was stopped and
+restored; an unprivileged exact-CDI container wrote an 8 GiB synthetic marker,
+a different UID scanned an uninitialized CUDA allocation, and sibling miner
+container IDs were preserved. NVIDIA default FLR refused the devices because
+of the primary-GPU rule, a `nvidia-persistenced` client, or sibling GPU mining
+clients remaining active on the host driver. With the target idle and monitor
+and persistenced paused, the driver still refused a per-GPU reset while the
+other miners were active. No reset, bus reset, driver unload or host reboot
+occurred. Full-rig-idle maintenance or dedicated isolated canary hardware is
+the supported next step. All 20 GPUs remain `qualified_unsanitized`.
 
 Exceptions that must remain visible:
 
@@ -130,6 +142,23 @@ The generated Caddy 404 header gap is low risk because `/admin*`,
 not modify unrelated educational Caddy routes merely to add cosmetic headers;
 any future Coresome-specific 404 handler must remain inside its route block.
 
+### Customer image security postflight
+
+Trivy 0.77.0 was run without global ignores or unfixed suppression. The
+repository scan found 0 HIGH/CRITICAL vulnerabilities and 0 secrets,
+`npm audit` found 0 vulnerabilities, and `go mod verify` passed. The pinned
+Pearl miner image had 6 HIGH package records, 3 unique IDs and 0 secrets. The
+current `phase3d` PyTorch customer image completed an extended scan and reported
+595 HIGH and 43 CRITICAL Ubuntu package findings with 0 secrets. These are real
+image findings, not repository false positives.
+
+Per the patch policy, no production image was silently rebuilt, retagged,
+replaced or globally ignored. Customer onboarding remains blocked until a
+patched base is built, scanned under `IMAGE_SECURITY_ASSESSMENT.md`, signed,
+SBOM-attested and requalified for CUDA/PyTorch/NCCL/vLLM/Jupyter workloads.
+Payment checkout is a separate financial gate and is not blocked by this image
+qualification item.
+
 ## Two-account and lifecycle validation
 
 The regression suite retains the earlier two-account fleet/storage evidence
@@ -186,16 +215,17 @@ review.
 
 ## Final automated verification
 
-On 2026-12-20 the suite completed **352 Python tests**
-(344 passed; 8 PostgreSQL-only tests skipped because the isolated PostgreSQL
-test target was not configured in this shell). The complete frontend build
+On 2026-12-20 the final suite completed **356 Python tests, all passed, zero
+skipped**, using a disposable isolated PostgreSQL 17.12 container on Rig 2.
+All eight previously skipped PostgreSQL runtime cases passed. The complete frontend build
 passed, `npm audit --omit=dev --audit-level=high` reported zero vulnerabilities,
 the 18-check synthetic billing browser suite passed with zero browser errors,
 and the 17-check production browser smoke passed with one expected 403 denial
-from the MFA-gated financial administration endpoint. The `go` binary was not
-installed in this workspace, so the existing Go broker build/test/vet was not
-re-run in this session; its prior Phase 4/5.1 source and live evidence remains
-unchanged. These limits are recorded rather than inferred as a pass.
+from the MFA-gated financial administration endpoint. An official
+SHA-256-verified Go 1.25.0 toolchain was extracted under `/tmp`;
+`go mod verify`, seven Go broker tests and `go vet ./...` all passed with zero
+skips. The 70-GPU plus 100-concurrent-ledger PostgreSQL benchmark also passed
+with zero duplicate claims and zero balance-chain mismatches.
 
 ## External review package and open gates
 
