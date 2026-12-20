@@ -32,12 +32,16 @@ cp -a "${source_dir}/migrations" "${release}/migrations"
 cp -a "${source_dir}/scripts/phase2a" "${release}/scripts-phase2a"
 install -d -m 0755 "${release}/scripts"
 mv "${release}/scripts-phase2a" "${release}/scripts/phase2a"
+install -d -m 0755 "${release}/scripts/phase5"
+install -m 0644 "${source_dir}/scripts/phase5/verify_postgres_backup.py" \
+  "${release}/scripts/phase5/verify_postgres_backup.py"
 find "${release}" -type d -exec chmod 0755 {} +
 find "${release}" -type f -exec chmod 0644 {} +
 chmod 0755 \
   "${release}/scripts/phase2a/backup-control-plane.sh" \
   "${release}/scripts/phase2a/export-control-plane-backup.py" \
-  "${release}/scripts/phase2a/verify-control-plane-backup.py"
+  "${release}/scripts/phase2a/verify-control-plane-backup.py" \
+  "${release}/scripts/phase5/verify_postgres_backup.py"
 
 replacement=/opt/coresome-backup/.current-new
 ln -sfn "releases/${release_id}" "${replacement}"

@@ -1,0 +1,43 @@
+{
+  "generated_at": "2026-12-20",
+  "python": {
+    "command": "python3 -m unittest discover -s tests -p 'test_*.py'",
+    "tests_run": 352,
+    "passed": 344,
+    "skipped": 8,
+    "ok": true,
+    "skip_reason": "PostgreSQL-only runtime cases require an explicit isolated CORESOME_TEST_POSTGRES_* target; the Phase 5.1 PostgreSQL 17 runtime suite passed separately."
+  },
+  "focused_after_backup_script_update": {
+    "command": "python3 -m unittest tests.test_backup_restore tests.test_phase5_2_launch_gates tests.test_phase4_monitoring tests.test_alerting",
+    "tests_run": 22,
+    "passed": 22,
+    "ok": true
+  },
+  "frontend": {
+    "build_command": "npm run build",
+    "build_ok": true,
+    "synthetic_browser_command": "npm run test:phase5-billing",
+    "synthetic_checks": 18,
+    "synthetic_browser_errors": 0,
+    "synthetic_screenshots": 12,
+    "npm_audit_omit_dev_high": "0 vulnerabilities"
+  },
+  "production_browser": {
+    "command": "CORESOME_PHASE5_BROWSER_OUTPUT=docs/evidence/phase5_2/production-browser.json npm run test:phase5-production",
+    "checks": 17,
+    "unexpected_browser_errors": 0,
+    "expected_denials": [
+      {
+        "path": "/api/v1/admin/financial/overview",
+        "status": 403,
+        "reason": "Administrator MFA enrollment is required"
+      }
+    ],
+    "ok": true
+  },
+  "limitations": [
+    "Go was not installed in this workspace; go test/vet was not rerun in this session.",
+    "No real payment, real invoice or GPU reset was executed."
+  ]
+}

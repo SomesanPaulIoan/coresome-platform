@@ -44,6 +44,8 @@ gates.
 | Read-only sanitization preflight on 4 rigs / 20 GPUs | **LIVE READ-ONLY VERIFIED** | All 20 mining; 0 eligible for reset while active |
 | Exact per-GPU live evidence including UUID, topology, 320 W limits, miner IDs and one-UUID container visibility | **LIVE READ-ONLY VERIFIED** | `docs/GPU_SANITIZATION_EVIDENCE.md`, `docs/evidence/phase5_3/gpu-health-qualification.json` |
 | Financial/email/security observations to outside-VPS alerting | **IMPLEMENTED / AUTOMATED TESTS PASSED** | 45 alert categories; narrow commercial token; Phase 5.2 monitoring tests |
+| Phase 5.2 control/commercial release and additive PostgreSQL migrations | **DEPLOYED / LIVE VERIFIED** | Release `phase52-0058c91-20261220`; migrations `postgres:002`, `005`, `006`; protected container IDs unchanged |
+| Deployed financial/email monitoring flow | **DEPLOYED / LIVE VERIFIED** | Sanitized report reached control DB; Rig 2 monitor exit 0 with zero pending events |
 | Coresome.eu brand kit, favicons, social metadata and application branding | **IMPLEMENTED / AUTOMATED TESTS PASSED / DEPLOYED** | 34/34 supplied assets match; 8 domain browser screenshots with zero errors |
 | Domain defaults, payment/email URLs, Caddy route and rollback | **IMPLEMENTED / TESTED / DEPLOYED / LIVE VERIFIED** | `coresome.eu`, `www` redirect and isolated `jupyter.coresome.eu` active |
 | Public `https://coresome.eu` DNS/TLS cutover | **LIVE VERIFIED** | Trusted IPv4/IPv6 HTTPS, `www` redirect, public SSH and protected-site continuity passed |

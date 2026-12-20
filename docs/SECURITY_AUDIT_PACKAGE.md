@@ -121,15 +121,16 @@ resource lookup, not only at the UI.
 
 ## Evidence highlights and limits
 
-- Python regression: the final Phase 5.2/5.3 run executed 351 tests, with 8
-  PostgreSQL-only cases skipped when no test target was configured. The
+- Python regression: the final Phase 5.2/5.3 run executed 352 tests (344 passed),
+  with 8 PostgreSQL-only cases skipped when no test target was configured. The
   PostgreSQL 17 runtime suite passed separately in Phase 5.1. This includes
   SMTP loopback delivery, admin CSRF/role-isolation, signed quotes, provider
   concurrency, exact SmartBill JSON, invoice ambiguity, email attachment,
   billing owner isolation, launch-gate enforcement and commercial observation
   sanitization.
-- Public SSH: Go tests/vet passed; live two-account and mining preservation
-  evidence exists.
+- Public SSH: Go tests/vet passed in the prior Phase 4/5.1 validation; live
+  two-account and mining preservation evidence exists. Go was not installed in
+  the Phase 5.2/5.3 workspace, so that suite was not rerun in this session.
 - Browser: 25-page live regression, workspace/GPU-backed Phase 4 evidence,
   the Security & Alerts light/dark/mobile walkthrough and Operations-control
   walkthrough passed with zero browser/network errors.

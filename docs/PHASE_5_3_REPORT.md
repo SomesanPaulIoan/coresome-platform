@@ -28,7 +28,7 @@ registration, real payments and sanitization-sensitive workloads remain gated.
 | Secret handling | **IMPLEMENTED / AUTOMATED SCAN PASSED** | Protected files outside Git; current-tree and commit-history pattern scan found no real provider/private secret |
 | PostgreSQL production security | **DEPLOYED / LIVE READ-ONLY VERIFIED** | PostgreSQL 17.12, loopback-only, SCRAM least privilege, bounded resources, append-only triggers, 7/40 connections in captured preflight |
 | Backup/restore recovery | **LIVE VERIFIED** | Encrypted off-VPS backup, isolated restore/live start, Rig 4 ciphertext replica; current freshness monitored |
-| Security/financial monitoring | **IMPLEMENTED / AUTOMATED TESTS PASSED / DEPLOYMENT PENDING** | Sanitized commercial observations enter the Rig 2 alert lifecycle |
+| Security/financial monitoring | **DEPLOYED / LIVE VERIFIED** | Sanitized commercial observation reached control DB; Rig 2 external monitor ran successfully with zero pending events |
 
 ## Docker-only architecture and residual risk
 
@@ -183,6 +183,19 @@ The controlled replacement procedure is documented in
 [`OWNER_ACTIONS.md`](OWNER_ACTIONS.md): install and verify replacements first,
 then revoke old app passwords. No credential was printed or copied during this
 review.
+
+## Final automated verification
+
+On 2026-12-20 the suite completed **352 Python tests**
+(344 passed; 8 PostgreSQL-only tests skipped because the isolated PostgreSQL
+test target was not configured in this shell). The complete frontend build
+passed, `npm audit --omit=dev --audit-level=high` reported zero vulnerabilities,
+the 18-check synthetic billing browser suite passed with zero browser errors,
+and the 17-check production browser smoke passed with one expected 403 denial
+from the MFA-gated financial administration endpoint. The `go` binary was not
+installed in this workspace, so the existing Go broker build/test/vet was not
+re-run in this session; its prior Phase 4/5.1 source and live evidence remains
+unchanged. These limits are recorded rather than inferred as a pass.
 
 ## External review package and open gates
 

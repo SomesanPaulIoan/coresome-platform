@@ -16,17 +16,55 @@ accountant gates.
 | Revolut order, quote and webhook lifecycle | **IMPLEMENTED / AUTOMATED TESTS PASSED** | `commercial/revolut.py`, `commercial/billing.py`, Phase 5.2 billing tests |
 | Revolut production credentials and webhook registration | **IMPLEMENTED / BLOCKED — OWNER ACTION REQUIRED** | Dedicated merchant verification and credentials; `configure_revolut_webhook.py` ready |
 | BNR USD/RON exact snapshots | **IMPLEMENTED / AUTOMATED TESTS PASSED / LIVE READ-ONLY VERIFIED** | Official XML, freshness and fail-closed tests; Phase 5 recorded `4.9910 RON/USD` on 2026-12-18 |
-| Credit-purchase UI | **IMPLEMENTED / AUTOMATED TESTS PASSED** | Signed quote, searchable Romanian county, filters, active/retained charges, refunds, light/dark desktop/mobile screenshots |
+| Credit-purchase UI | **DEPLOYED / LIVE BROWSER VERIFIED** | Signed quote, searchable Romanian county, filters, active/retained charges, refunds, light/dark desktop/mobile screenshots |
 | Financial ledger and reconciliation | **IMPLEMENTED / AUTOMATED TESTS PASSED** | Exact 1e-8 USD units, append-only triggers, concurrent idempotency, chain monitoring |
 | SmartBill CORE client and invoice queue | **IMPLEMENTED / AUTOMATED TESTS PASSED / MOCK VALIDATED** | Exact decimal JSON, PDF attachment, ambiguity stop and evidence-based reconciliation |
 | Production SmartBill issuance | **BLOCKED — OWNER ACTION REQUIRED** | Accountant fiscal policy and legal document approval; `fiscal_gate_approved=false` |
-| Operational financial/email monitoring | **IMPLEMENTED / AUTOMATED TESTS PASSED** | Validated observations forwarded through narrow commercial token to Rig 2 alerting |
+| Operational financial/email monitoring | **DEPLOYED / LIVE VERIFIED** | Sanitized observation report reached control DB; Rig 2 external monitor completed with zero pending alerts |
 | Controlled real payment | **BLOCKED — OWNER ACTION REQUIRED** | No real charge, ledger credit or invoice initiated; `$5` proposal in `OWNER_ACTIONS.md` |
 | Public registration / unrestricted onboarding | **DISABLED** | Invitation-only and account approval preserved |
 
-Deployment and final production live verification status are recorded below
-after the controlled Phase 5.2 rollout. Working code alone is not represented
-as a live financial qualification.
+## Production deployment and live verification
+
+The controlled Phase 5.2 rollout completed on 2026-12-20:
+
+| Component | Deployed release / state |
+|---|---|
+| Control plane | `phase52-0058c91-20261220`; active; health 200 |
+| Commercial API/UI | `phase52-0058c91-20261220`; active; health 200 |
+| Rig 2 external monitor | `phase52-0058c91-20261220`; successful run; zero pending alert events |
+| PostgreSQL migrations | `postgres:002_phase5_2_commercial_observations`, `postgres:005_phase5_2_payment_hardening`, `postgres:006_phase5_2_financial_monitoring` applied |
+| Pre-deployment encrypted backup | `control-plane-20261220T195837Z.tar.gz.gpg`; SHA-256 `1f63b8adfeef89189a441daef59d45cedf7f7b4e4d4ac39a036d7f7c0b8a0d93`; isolated restore/live-start and Rig 4 replica verified |
+| Protected containers | `zle-prod-app-1=27f3c9f251b1`, `zle-prod-caddy-1=66e392389e1f`, `zle-prod-postgres-1=d9ae6154d8f2`, `coresome-postgres=331dcc667b24`; unchanged |
+| Active work before deploy | zero GPU claims and zero active customer instances |
+
+Only `coresome-control-plane.service` and `coresome-commercial.service` were
+restarted. Docker, Tailscale, Caddy, PostgreSQL and every `zle-prod` container
+remained up with unchanged IDs. The deployed financial flags remain
+`funding_mode=simulated`, `payments.enabled=false`,
+`payments.checkout_enabled=false`, `invoicing.enabled=false`,
+`invoicing.fiscal_gate_approved=false`, and `registration_mode=invite`.
+
+Post-deployment live checks:
+
+- `https://coresome.eu`, `https://zecelaexamene.ro` and
+  `https://zecelainfo.ro` returned HTTP 200 with valid TLS;
+- public SSH `coresome.eu:2222` returned the same pinned Ed25519 fingerprint
+  on IPv4 and IPv6;
+- 4/4 host agents, GPU monitor timers and CDI refresh paths remained active;
+- all 20 independent mining container IDs matched the pre-deployment capture
+  and all 20 containers still exposed exactly one matching GPU UUID;
+- the commercial email identities remained healthy (`billing`, `noreply`,
+  `support`, `contact` authenticated; `support` and `contact` IMAP ready);
+- the first sanitized commercial observation report reached
+  `alert_commercial_observations` on the control database;
+- the production browser smoke passed 17 checks with zero unexpected browser
+  errors and preserved the closed checkout and MFA-gated financial admin;
+- no payment order, real ledger entry or invoice record exists.
+
+Evidence:
+`docs/evidence/phase5_2/deployment-verification.json` and
+`docs/evidence/phase5_2/production-browser.json`.
 
 ## Revolut Merchant integration
 

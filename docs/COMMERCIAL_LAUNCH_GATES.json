@@ -91,9 +91,9 @@
     {
       "id": "monitoring_and_recovery",
       "title": "Financial, email, fleet, backup and TLS monitoring plus recovery procedures configured",
-      "satisfied": false,
-      "status": "IMPLEMENTED",
-      "evidence": "Implemented and automated-tested; production observation flow must be deployed and live-verified in the controlled Phase 5.2 rollout."
+      "satisfied": true,
+      "status": "DEPLOYED",
+      "evidence": "docs/evidence/phase5_2/deployment-verification.json; commercial observation reached control DB; Rig 2 external monitor completed with zero pending alerts; encrypted backup/restore/replica verified."
     }
   ]
 }

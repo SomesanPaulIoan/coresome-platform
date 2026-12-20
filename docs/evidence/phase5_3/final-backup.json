@@ -1,0 +1,11 @@
+{
+  "generated_at": "2026-12-20T20:02:08Z",
+  "file": "control-plane-20261220T200149Z.tar.gz.gpg",
+  "sha256": "b652ca030a2ba3df4000ac2e74fc8a5b2eb77022fc32268249f3d38532042add",
+  "integrity": "ok",
+  "restore_drill": "ok",
+  "offsite_replicas": 2,
+  "second_replica_verified": true,
+  "post_deployment_schema_verified": true,
+  "note": "Encrypted backup and verification only; no decrypted artifact or encryption key is stored in Git or on the VPS."
+}

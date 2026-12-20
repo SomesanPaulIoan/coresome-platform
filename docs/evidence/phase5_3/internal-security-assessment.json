@@ -1,0 +1,65 @@
+{
+  "generated_at": "2026-12-20",
+  "assessment_type": "INTERNAL_AUTOMATED_AND_MANUAL_REVIEW",
+  "independent_audit": false,
+  "asvs_target": "OWASP ASVS 5.0 Level 2",
+  "result": "internal_controls_verified_external_review_required",
+  "fixed_findings": [
+    "signed immutable payment quote and quote-replay prevention",
+    "parallel provider creation claim",
+    "cumulative refund cap and same-currency refund identity checks",
+    "webhook order/reference association check",
+    "exact-decimal SmartBill payload serialization",
+    "ambiguous SmartBill invoice reconciliation without blind retry",
+    "verified invoice PDF attachment in billing email",
+    "billing refund/dispute/history/date filtering UI",
+    "sanitized commercial financial/email/security observation pipeline",
+    "PostgreSQL connection/capacity monitoring"
+  ],
+  "live_read_only_checks": {
+    "coresome_https_ipv4": {"http_status": 200, "tls_verify_result": 0},
+    "coresome_https_ipv6": {"http_status": 200, "tls_verify_result": 0},
+    "zecelaexamene_http": 200,
+    "zecelainfo_http": 200,
+    "public_ssh_ipv4_fingerprint": "SHA256:Vbg88RcVOIZkrmitYPiandl5J81QOfz4J90aIQZdtUs",
+    "public_ssh_ipv6_fingerprint": "SHA256:Vbg88RcVOIZkrmitYPiandl5J81QOfz4J90aIQZdtUs",
+    "public_admin_route_status": 404,
+    "application_security_headers": [
+      "Content-Security-Policy",
+      "Strict-Transport-Security",
+      "X-Content-Type-Options",
+      "Referrer-Policy",
+      "Permissions-Policy",
+      "X-Frame-Options",
+      "Cache-Control"
+    ]
+  },
+  "secret_scan": {
+    "working_tree_real_secret_matches": 0,
+    "commit_history_pattern_matches": 1,
+    "classification": "false_positive_dynamic_shell_template",
+    "path": "scripts/phase5/deploy-production-postgres.sh"
+  },
+  "dependency_checks": {
+    "npm_audit_omit_dev_high": "0 vulnerabilities",
+    "go_test_vet": "NOT_RUN_TOOL_UNAVAILABLE",
+    "python_pip_environment_note": "Host Python lacked unrelated oslo packages' tzdata; project tests use standard-library runtime plus optional psycopg."
+  },
+  "gpu_security": {
+    "gpu_count": 20,
+    "mining_active": 20,
+    "exact_one_uuid_visibility": 20,
+    "power_limit_320w": 20,
+    "eligible_for_reset_now": 0,
+    "sanitization_status": "qualified_unsanitized",
+    "reset_or_marker_test_executed": false
+  },
+  "residual_gates": [
+    "independent external security review",
+    "owner acceptance of shared-kernel Docker/NVIDIA risk",
+    "owner MFA enrollment",
+    "approved GPU sanitization procedure on isolated canary",
+    "Revolut entity/credentials/controlled payment",
+    "accountant-approved fiscal policy"
+  ]
+}

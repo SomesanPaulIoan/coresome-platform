@@ -1,0 +1,208 @@
+{
+  "agents": {
+    "rig1": {
+      "agent": "active",
+      "cdi_refresh_path": "active",
+      "gpu_monitor_timer": "active",
+      "release": "/opt/coresome/releases/0.4.13"
+    },
+    "rig2": {
+      "agent": "active",
+      "cdi_refresh_path": "active",
+      "gpu_monitor_timer": "active",
+      "release": "/opt/coresome/releases/0.4.13"
+    },
+    "rig3": {
+      "agent": "active",
+      "cdi_refresh_path": "active",
+      "gpu_monitor_timer": "active",
+      "release": "/opt/coresome/releases/0.4.13"
+    },
+    "rig4": {
+      "agent": "active",
+      "cdi_refresh_path": "active",
+      "gpu_monitor_timer": "active",
+      "release": "/opt/coresome/releases/0.4.13"
+    }
+  },
+  "generated_at": "2026-12-20T20:01:09Z",
+  "gpu_mining": {
+    "all_exposed_one_uuid": true,
+    "same_container_ids": true,
+    "sanitization_status": "qualified_unsanitized",
+    "total": 20
+  },
+  "mutations_to_gpu_or_mining": false,
+  "protected_container_ids_unchanged": true,
+  "public_http": {
+    "coresome": {
+      "curl_exit": 0,
+      "http_status": 200,
+      "tls_verify_result": 0
+    },
+    "zecelaexamene": {
+      "curl_exit": 0,
+      "http_status": 200,
+      "tls_verify_result": 0
+    },
+    "zecelainfo": {
+      "curl_exit": 0,
+      "http_status": 200,
+      "tls_verify_result": 0
+    }
+  },
+  "public_ssh_fingerprints": {
+    "ipv4": "SHA256:Vbg88RcVOIZkrmitYPiandl5J81QOfz4J90aIQZdtUs",
+    "ipv6": "SHA256:Vbg88RcVOIZkrmitYPiandl5J81QOfz4J90aIQZdtUs"
+  },
+  "release_id": "phase52-0058c91-20261220",
+  "vps": {
+    "commercial": {
+      "connections_current": 2,
+      "database": "coresome_commercial",
+      "deployments": 291,
+      "email_health": [
+        {
+          "identity": "alerts",
+          "imap_last_error": false,
+          "imap_status": "NOT_APPLICABLE",
+          "smtp_last_error": false,
+          "smtp_status": "PENDING_CREDENTIALS"
+        },
+        {
+          "identity": "billing",
+          "imap_last_error": false,
+          "imap_status": "NOT_APPLICABLE",
+          "smtp_last_error": false,
+          "smtp_status": "AUTHENTICATED"
+        },
+        {
+          "identity": "contact",
+          "imap_last_error": false,
+          "imap_status": "READY",
+          "smtp_last_error": false,
+          "smtp_status": "AUTHENTICATED"
+        },
+        {
+          "identity": "noreply",
+          "imap_last_error": false,
+          "imap_status": "NOT_APPLICABLE",
+          "smtp_last_error": false,
+          "smtp_status": "AUTHENTICATED"
+        },
+        {
+          "identity": "support",
+          "imap_last_error": false,
+          "imap_status": "READY",
+          "smtp_last_error": false,
+          "smtp_status": "AUTHENTICATED"
+        }
+      ],
+      "invoice_records": 0,
+      "ledger_chain_mismatches": 0,
+      "migrations": [
+        "001_commercial_platform",
+        "002_standard_package_pricing",
+        "003_template_qualification",
+        "004_signed_image_admissions",
+        "005_qualification_topology_limits",
+        "006_phase2b2_signed_catalog",
+        "007_phase2c_browser_workspace",
+        "008_support_tickets",
+        "009_infrastructure_locations",
+        "010_phase3b_app_workspace",
+        "011_phase3b_retire_legacy_comfyui",
+        "012_phase3b_qualified_catalog",
+        "013_phase3c_unified_workspace_models",
+        "014_phase3c_fleet_capacity",
+        "015_phase3c_advanced_models",
+        "016_phase3c_adaptive_ubuntu_minimums",
+        "017_phase3d_public_ssh",
+        "018_phase3d_model_configurations",
+        "019_phase3d_qualified_models",
+        "020_rtx4080_series_offer",
+        "021_phase4_admin_mfa",
+        "022_phase4_1_email_notifications",
+        "023_phase5_financial_platform",
+        "024_phase5_transactional_email",
+        "postgres:001_baseline",
+        "postgres:002_theme_preference_two_state",
+        "postgres:003_phase5_1_email_integration",
+        "postgres:004_billing_notification_cancelled_status",
+        "postgres:005_phase5_2_payment_hardening",
+        "postgres:006_phase5_2_financial_monitoring"
+      ],
+      "negative_real_wallets": 0,
+      "payment_orders": 0,
+      "pending_billing_email": 0,
+      "pending_email": 0,
+      "real_ledger_entries": 0,
+      "users": 38
+    },
+    "containers": [
+      "331dcc667b24 coresome-postgres 84962f84a57f",
+      "27f3c9f251b1 zle-prod-app-1 zle-prod-app",
+      "d9ae6154d8f2 zle-prod-postgres-1 postgres:16-alpine",
+      "66e392389e1f zle-prod-caddy-1 caddy:2-alpine"
+    ],
+    "control": {
+      "active_instances": 0,
+      "commercial_observation_generated_at": "2026-12-20T20:00:09Z",
+      "commercial_observation_reports": 1,
+      "connections_current": 6,
+      "database": "coresome_control",
+      "gpu_claims": 0,
+      "migrations": [
+        "001_initial",
+        "002_storage_and_topology",
+        "003_materialized_storage_accounting",
+        "004_concurrency_and_reconciliation",
+        "005_request_replay_and_cert_rotation",
+        "006_gpu_telemetry",
+        "007_standard_package_policy",
+        "008_template_qualification_contract",
+        "009_ssh_host_identity",
+        "010_telemetry_diagnostics",
+        "011_workspace_access",
+        "012_workspace_application_access",
+        "013_phase3c_compute_storage_lifecycle",
+        "014_model_cache_state",
+        "015_phase3c_fleet_capacity",
+        "016_phase3d_public_ssh_access",
+        "017_phase4_operations_state",
+        "018_phase4_1_email_alerting",
+        "019_phase5_gpu_sanitization",
+        "postgres:001_baseline",
+        "postgres:002_phase5_2_commercial_observations"
+      ]
+    },
+    "gateway": {
+      "connections_current": 4,
+      "database": "coresome_gateway",
+      "migrations": [
+        "001_gateway",
+        "002_application_workspace",
+        "003_public_ssh",
+        "postgres:001_baseline"
+      ]
+    },
+    "releases": {
+      "commercial": "/opt/coresome-commercial/releases/phase52-0058c91-20261220",
+      "control": "/opt/coresome/releases/phase52-0058c91-20261220"
+    },
+    "services": {
+      "coresome-commercial.service": "active",
+      "coresome-control-plane.service": "active",
+      "coresome-gateway.service": "active",
+      "coresome-public-ssh.service": "active"
+    },
+    "settings": {
+      "checkout_enabled": false,
+      "fiscal_gate_approved": false,
+      "funding_mode": "simulated",
+      "invoicing_enabled": false,
+      "payments_enabled": false,
+      "registration_mode": "invite"
+    }
+  }
+}

@@ -27,7 +27,10 @@ SERVICES = {
     "gateway": ("coresome_gateway", "coresome_gateway_restore"),
 }
 REQUIRED_TABLES = {
-    "control": {"hosts", "gpus", "gpu_claims", "allocations", "storage_allocations", "schema_migrations"},
+    "control": {
+        "hosts", "gpus", "gpu_claims", "allocations", "storage_allocations",
+        "alert_commercial_observations", "schema_migrations",
+    },
     "commercial": {"users", "deployments", "credit_accounts", "billing_entries", "real_credit_ledger", "payment_orders", "invoice_records", "schema_migrations"},
     "gateway": {"access_grants", "browser_sessions", "public_ssh_grants", "public_ssh_leases", "gateway_audit"},
 }
