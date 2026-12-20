@@ -10,17 +10,11 @@
 
 ## Current state on 2026-12-20
 
-The owner purchased `coresome.eu`. At the audit time:
-
-- `coresome.eu` resolved to `2.57.91.91`, the registrar/parking address rather
-  than the Coresome VPS;
-- `www.coresome.eu` was a CNAME to `coresome.eu`;
-- `jupyter.coresome.eu` did not exist;
-- authoritative nameservers were `orbit.dns-parking.com` and
-  `horizon.dns-parking.com`;
-- MX was the null record `0 .`;
-- TXT had `v=spf1 -all`;
-- no AAAA, DKIM or DMARC record was present.
+The owner completed the production DNS configuration and the domain cutover
+was applied at **2026-12-20 17:19 UTC**. Authoritative and public DNS answers
+now resolve `coresome.eu`, `www.coresome.eu` and `jupyter.coresome.eu` to the
+Coresome VPS over IPv4 and IPv6. The preserved `www` CNAME points to
+`coresome.eu.`.
 
 The existing VPS was independently measured at:
 
@@ -32,21 +26,17 @@ The existing VPS was independently measured at:
 | Caddy HTTP/HTTPS bindings | `0.0.0.0` and `[::]` on ports 80 and 443 |
 | IPv6 end-to-end test | HTTPS response `200` over the VPS IPv6 address |
 
-Because IPv6 routing and Caddy delivery were verified, AAAA records are safe
-to add. No AAAA record is currently published for `coresome.eu` or the
-existing protected websites.
+IPv6 delivery was verified before AAAA records were accepted. The Caddy
+cutover completed with an in-place reload; the Caddy container ID/start time
+and the protected `zle-prod` containers were unchanged.
 
-No DNS records were changed by implementation work. The public
-`https://coresome.eu` cutover is therefore **BLOCKED — OWNER DNS ACTION
-REQUIRED**. The existing IP origins remain available during the transition.
-
-The application side of the migration is deployed. Commercial release
-`phase5-2e517f0-20261220` and gateway release
-`phase5-83c3024-20261220` serve the Coresome.eu brand, canonical and Open
-Graph metadata, domain-aware origins, payment/email URLs and the validated
-cutover scripts. The existing database records, payment/invoicing gates and
-public SSH host key were preserved. The current Caddyfile still has no
-`CORESOME EU DOMAIN INGRESS` marker, and the domain is not advertised as live.
+Commercial release `phase5-2e517f0-20261220`, gateway release
+`phase5-83c3024-20261220`, and the PostgreSQL-safe control-plane update serve
+the Coresome.eu brand, canonical/Open Graph metadata, domain-aware origins,
+payment/email URLs and the validated cutover scripts. Public SSH remains on
+the same ingress host key and port, with hostname `coresome.eu:2222`. The
+legacy `https://31.97.46.227:8443` origin remains available as a rollback and
+transition endpoint.
 
 ## Required hostname design
 
@@ -87,10 +77,11 @@ addresses. Do not add `api` or `ssh` records. Do not alter MX or mail TXT
 records unless the owner has selected an official email provider and the
 provider's required values are known.
 
-## Prepared reverse-proxy migration
+## Applied reverse-proxy migration
 
 `scripts/phase5/configure-coresome-domain.sh` is updated for `coresome.eu` and
-is intentionally **not applied** while DNS is incorrect. It:
+was applied after the owner's DNS configuration passed the read-only
+preflight. It:
 
 1. requires `coresome.eu`, `www.coresome.eu` and `jupyter.coresome.eu` to
    resolve to `31.97.46.227`; CNAME target names in `dig +short` output are
@@ -118,9 +109,9 @@ is intentionally **not applied** while DNS is incorrect. It:
     `zecelaexamene.ro` and `zecelainfo.ro` HTTP 200, and unchanged Docker
     container identities.
 
-Before DNS changed, the complete candidate was validated read-only through
-Caddy and returned `Valid configuration`. Its generated block also verified
-that `https://coresome.eu` is added to the workspace origin set while
+The complete candidate was validated read-only through Caddy and returned
+`Valid configuration` before the apply. Its generated block adds
+`https://coresome.eu` to the workspace origin set while
 `https://jupyter.coresome.eu` remains the only new Jupyter origin. The
 existing private Tailscale origins and legacy IP origins remain allowed.
 
@@ -129,14 +120,10 @@ It never performs a global firewall, DNS or container replacement operation.
 It leaves the existing `https://31.97.46.227:8443` and private Tailscale routes
 intact.
 
-Run after DNS is configured:
+The applied cutover backed up the production configuration at:
 
-```bash
-# Read-only DNS/TLS readiness check
-scripts/phase5/configure-coresome-domain.sh
-
-# Apply only after the dry run reports DRY_RUN
-scripts/phase5/configure-coresome-domain.sh --apply
+```text
+/var/backups/coresome-domain/20261220T171903Z
 ```
 
 Rollback restores the exact Caddyfile and Coresome configurations captured by
@@ -144,7 +131,7 @@ the script:
 
 ```bash
 scripts/phase5/rollback-coresome-domain.sh \
-  /var/backups/coresome-domain/<timestamp>
+  /var/backups/coresome-domain/20261220T171903Z
 ```
 
 ## Web, payment and monitoring configuration
@@ -207,23 +194,22 @@ Once an email provider is selected:
 No SMTP hostname, credential, DKIM key, selector, SPF include or DMARC policy
 is invented here. Those values depend on the provider selected by the owner.
 
-## Final verification after DNS is supplied
+## Verified cutover checks
 
-The cutover is not complete until all of the following pass:
+The following production checks passed:
 
 - `coresome.eu`, `www.coresome.eu` and `jupyter.coresome.eu` resolve to the
   verified VPS addresses;
-- `https://coresome.eu` presents a publicly trusted, automatically renewed
-  certificate;
+- Let's Encrypt certificates for `coresome.eu`, `www.coresome.eu` and
+  `jupyter.coresome.eu` validate successfully and expire on 2027-03-20;
 - HTTP redirects to HTTPS and `www` redirects permanently to the apex;
 - home, login, registration, dashboard, GPU Cloud, catalog, billing,
   workspace, WebSocket, upload/download and streaming application routes work;
 - `/admin`, `/api/v1/admin/*` and `/internal/*` return 404 publicly and
   administration remains Tailscale-only with MFA and existing authorization;
-- the old IP origin still works during transition;
+- the legacy IP origin still works;
 - `zecelaexamene.ro` and `zecelainfo.ro` remain healthy and all `zle-prod`
   container IDs are unchanged;
 - all 20 GPUs, PostgreSQL records, backups and mining processes remain intact.
 
-Only after these checks may the domain be declared **LIVE VERIFIED** and the
-public SSH configuration be updated to show `coresome.eu:2222`.
+The public domain and `coresome.eu:2222` SSH target are **LIVE VERIFIED**.

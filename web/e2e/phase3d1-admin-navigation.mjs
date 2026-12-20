@@ -6,7 +6,7 @@ import { chromium } from "@playwright/test";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const publicUrl = (
-  process.env.CORESOME_ADMIN_NAV_PUBLIC_URL ?? "https://31.97.46.227:8443"
+  process.env.CORESOME_ADMIN_NAV_PUBLIC_URL ?? "https://coresome.eu"
 ).replace(/\/$/, "");
 const privateUrl = (
   process.env.CORESOME_ADMIN_NAV_PRIVATE_URL ??

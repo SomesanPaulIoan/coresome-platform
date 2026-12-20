@@ -14,7 +14,7 @@ or current authorization is uncertain. It must not provide a route to host
 SSH, the Tailscale management address, internal services, Docker, databases,
 other customer workloads or arbitrary destination addresses.
 
-The public endpoint is `31.97.46.227:2222` with the stable Ed25519 host key
+The public endpoint is `coresome.eu:2222` with the stable Ed25519 host key
 fingerprint:
 
 ```text

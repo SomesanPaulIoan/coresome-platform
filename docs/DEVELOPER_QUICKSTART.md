@@ -6,7 +6,7 @@ workspace or conventional SSH. No Tailscale or VPN client is required.
 ## 1. Create an account and register a key
 
 Accounts remain invitation-only and administrator-approved. After you receive
-an invitation and sign in at `https://31.97.46.227:8443`, open **Account → SSH
+an invitation and sign in at `https://coresome.eu`, open **Account → SSH
 Keys** and add your public key.
 
 Generate an Ed25519 key pair locally. The private key stays on your computer;
@@ -51,7 +51,7 @@ shows the real route and command; copy that command rather than inventing a
 username or port. A command has this form:
 
 ```bash
-ssh -p 2222 -i ~/.ssh/coresome_customer cs-0123456789abcdef0123@31.97.46.227
+ssh -p 2222 -i ~/.ssh/coresome_customer cs-0123456789abcdef0123@coresome.eu
 ```
 
 The real `cs-...` route is unique to your deployment. The public ingress host
@@ -89,25 +89,25 @@ recreate the instance.
 Upload one file:
 
 ```bash
-scp -P 2222 -i ~/.ssh/coresome_customer ./model-notes.txt cs-0123456789abcdef0123@31.97.46.227:/workspace/
+scp -P 2222 -i ~/.ssh/coresome_customer ./model-notes.txt cs-0123456789abcdef0123@coresome.eu:/workspace/
 ```
 
 Download one file:
 
 ```bash
-scp -P 2222 -i ~/.ssh/coresome_customer cs-0123456789abcdef0123@31.97.46.227:/workspace/result.json .
+scp -P 2222 -i ~/.ssh/coresome_customer cs-0123456789abcdef0123@coresome.eu:/workspace/result.json .
 ```
 
 Copy a directory recursively:
 
 ```bash
-scp -r -P 2222 -i ~/.ssh/coresome_customer ./dataset-notes cs-0123456789abcdef0123@31.97.46.227:/workspace/
+scp -r -P 2222 -i ~/.ssh/coresome_customer ./dataset-notes cs-0123456789abcdef0123@coresome.eu:/workspace/
 ```
 
 SFTP:
 
 ```bash
-sftp -P 2222 -i ~/.ssh/coresome_customer cs-0123456789abcdef0123@31.97.46.227
+sftp -P 2222 -i ~/.ssh/coresome_customer cs-0123456789abcdef0123@coresome.eu
 ```
 
 Use `put`, `get`, `mkdir`, `ls` and `bye` inside SFTP. Windows PowerShell uses
@@ -126,7 +126,7 @@ dashboard:
 
 ```sshconfig
 Host coresome-workload
-  HostName 31.97.46.227
+  HostName coresome.eu
   Port 2222
   User cs-0123456789abcdef0123
   IdentityFile ~/.ssh/coresome_customer

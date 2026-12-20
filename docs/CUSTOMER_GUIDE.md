@@ -5,7 +5,7 @@
 Open the public Coresome website from any Internet connection:
 
 ```text
-https://31.97.46.227:8443
+https://coresome.eu
 ```
 
 No Tailscale, VPN or local software is required. The private Tailscale route
@@ -134,13 +134,13 @@ No personal SSH key is required. Closing a browser tool tab does not stop the
 deployment or change its price. See
 [`BROWSER_WORKSPACE.md`](BROWSER_WORKSPACE.md).
 
-Conventional public SSH is available at `31.97.46.227:2222` without a VPN or
+Conventional public SSH is available at `coresome.eu:2222` without a VPN or
 Tailscale. Generate an Ed25519 key locally, paste only its `.pub` file into
 **Account → SSH Keys**, and wait for the instance to reach **READY**. The
 instance page then provides the actual route and command:
 
 ```bash
-ssh -p 2222 -i ~/.ssh/coresome_customer cs-0123456789abcdef0123@31.97.46.227
+ssh -p 2222 -i ~/.ssh/coresome_customer cs-0123456789abcdef0123@coresome.eu
 ```
 
 The real `cs-...` username is unique to one deployment and is shown on the

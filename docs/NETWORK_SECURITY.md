@@ -4,9 +4,9 @@
 
 | Zone | Listener / path | Exposure | Purpose |
 |---|---|---|---|
-| Public HTTPS | `31.97.46.227:8443` | Public | Coresome website/API; public admin routes return 404 |
-| Public Jupyter | `srv1988733.hstgr.cloud:9445` | Public, authenticated | Separate-origin Jupyter workload access |
-| Public SSH | `31.97.46.227:2222` | Public | Approved-customer SSH/SCP/SFTP gateway; no forwarding |
+| Public HTTPS | `coresome.eu` | Public | Coresome website/API; public admin routes return 404 |
+| Public Jupyter | `jupyter.coresome.eu` | Public, authenticated | Separate-origin Jupyter workload access |
+| Public SSH | `coresome.eu:2222` | Public | Approved-customer SSH/SCP/SFTP gateway; no forwarding |
 | Coresome commercial | `127.0.0.3:29480` | Loopback only | Commercial API/static assets behind private/public relays |
 | Coresome control agent | `127.0.0.2:29443` | Private mTLS; Tailscale Serve maps `100.119.169.43:9443` | Agent heartbeat/commands |
 | Coresome control admin | `127.0.0.2:29444` | Loopback only | Private administration; never exposed to Tailnet/public |

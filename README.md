@@ -278,7 +278,7 @@ browser evidence is in [`docs/PHASE_3C_REPORT.md`](docs/PHASE_3C_REPORT.md),
   tensor/pipeline vLLM on the RTX 5080 hosts;
 - working LoRA, QLoRA and JupyterLab fine-tuning with read-only shared base
   weights, customer-owned checkpoints and resume verified on real GPUs;
-- conventional public SSH at `31.97.46.227:2222`, with public-key-only
+- conventional public SSH at `coresome.eu:2222`, with public-key-only
   authentication, server-side opaque routing, per-deployment host-key
   verification, SCP/SFTP, lifecycle revocation and disabled forwarding;
 - model-first recommendations showing exact qualified GPU count, VRAM,

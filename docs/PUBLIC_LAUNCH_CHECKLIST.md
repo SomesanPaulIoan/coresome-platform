@@ -47,7 +47,7 @@ required for a general hostile-multi-tenant or real-payment launch.
 ### Public website release
 
 - [x] Public website and approved-customer dashboard are reachable at
-  `https://31.97.46.227:8443`.
+  `https://coresome.eu`.
 - [x] Homepage, GPU marketplace, simulated pricing, documentation,
   registration and login are publicly reachable.
 - [x] No Tailscale, VPN, client software, IP allowlist or extra access gate is
@@ -56,7 +56,7 @@ required for a general hostile-multi-tenant or real-payment launch.
   require explicit administrator approval.
 - [x] Web Terminal and File Manager operate through the public IPv4 origin.
 - [x] JupyterLab has a genuinely separate public origin,
-  `https://srv1988733.hstgr.cloud:9445`, rather than only a different port on
+  `https://jupyter.coresome.eu`, rather than only a different port on
   the dashboard IP.
 - [x] Dashboard and Jupyter cookies/origins were verified as isolated.
 - [x] Public certificate identities are Let's Encrypt IP/hostname

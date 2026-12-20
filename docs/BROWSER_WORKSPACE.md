@@ -6,8 +6,8 @@ SSH key. All tools connect to the deployment already reserved and billed by
 the scheduler.
 
 Phase 2C.1 publishes it over trusted HTTPS at
-`https://31.97.46.227:8443`; no client Tailscale is required. JupyterLab uses
-the separate public origin `https://srv1988733.hstgr.cloud:9445`.
+`https://coresome.eu`; no client Tailscale is required. JupyterLab uses
+the separate public origin `https://jupyter.coresome.eu`.
 
 This document describes the customer/UI lifecycle contract. Protocol and
 security details are in [`ACCESS_GATEWAY.md`](ACCESS_GATEWAY.md),

@@ -4,7 +4,7 @@
 
 Phase 2B adds the first complete customer-facing product on the existing
 Hostinger VPS. Phase 2C.1 publishes the website and approved-customer browser
-workspace at `https://31.97.46.227:8443`; registration and compute access
+workspace at `https://coresome.eu`; registration and compute access
 remain invitation-only and administrator-approved.
 
 The commercial application is deliberately separate from the infrastructure
@@ -264,7 +264,7 @@ Tailscale mapping remains for infrastructure administration/rollback.
   the exact cross-NUMA counts that passed qualification;
 - simulated credit is not a payment or financial ledger;
 - SQLite remains the single-authority phase database;
-- public SSH is enabled at `31.97.46.227:2222` only for approved accounts and
+- public SSH is enabled at `coresome.eu:2222` only for approved accounts and
   owned READY instances, with public-key-only authentication, server-side
   routing, session revocation and forwarding disabled; see
   [`PUBLIC_SSH_SECURITY.md`](PUBLIC_SSH_SECURITY.md).

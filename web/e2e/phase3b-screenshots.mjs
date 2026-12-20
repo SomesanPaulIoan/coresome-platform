@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { chromium } from "@playwright/test";
 
-const BASE_URL = (process.env.CORESOME_PHASE3B_PUBLIC_URL ?? "https://31.97.46.227:8443").replace(/\/$/, "");
+const BASE_URL = (process.env.CORESOME_PHASE3B_PUBLIC_URL ?? "https://coresome.eu").replace(/\/$/, "");
 const accountPath = process.env.CORESOME_PHASE3B_ACCOUNT_A;
 const screenshotDir = process.env.CORESOME_PHASE3B_SCREENSHOT_DIR ?? "/tmp/coresome-phase3b-screenshots";
 if (!accountPath) throw new Error("Set CORESOME_PHASE3B_ACCOUNT_A");

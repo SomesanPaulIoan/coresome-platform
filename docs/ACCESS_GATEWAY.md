@@ -4,7 +4,7 @@ Status: public website + approved-account browser workspace (Phase 2C.1,
 2026-12-18 UTC); private Tailscale route retained
 
 Phase 3D adds a separate public conventional SSH ingress
-(`31.97.46.227:2222`) that reuses the gateway's server-side authorization
+(`coresome.eu:2222`) that reuses the gateway's server-side authorization
 broker and ephemeral workload leases. It has its own unprivileged binary,
 systemd sandbox and firewall chain; see
 [`PUBLIC_SSH_ARCHITECTURE.md`](PUBLIC_SSH_ARCHITECTURE.md) and
@@ -21,8 +21,8 @@ control-plane credential.
 The owner-authorized public entry point is:
 
 ```text
-https://31.97.46.227:8443                  website + Terminal/File Manager
-https://srv1988733.hstgr.cloud:9445        separate JupyterLab origin
+https://coresome.eu                  website + Terminal/File Manager
+https://jupyter.coresome.eu        separate JupyterLab origin
 ```
 
 The public edge terminates trusted TLS in the existing `zle-prod` Caddy
@@ -109,7 +109,7 @@ The Phase 2C.1 public topology adds:
 
 | Listener | Purpose |
 |---|---|
-| `31.97.46.227:8443` | public website, login, dashboard, Terminal and File Manager |
+| `coresome.eu` | public website, login, dashboard, Terminal and File Manager |
 | `31.97.46.227:9445` | public Jupyter hostname over IPv4 |
 | `[2a02:4780:41:78d::1]:9445` | same Jupyter hostname over IPv6 |
 | `172.18.0.1:29484` | fixed bridge relay to commercial `127.0.0.3:29480` |

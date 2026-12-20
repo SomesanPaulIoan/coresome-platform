@@ -1,7 +1,7 @@
 # Coresome Compute Customer Quickstart
 
 This guide is for invitation-approved customer accounts. The public website is
-available at `https://31.97.46.227:8443`; no Tailscale, VPN or client software
+available at `https://coresome.eu`; no Tailscale, VPN or client software
 is required. Public registration, real payments and hostile-multi-tenant
 workloads remain disabled.
 
@@ -27,7 +27,7 @@ not create another GPU reservation.
 
 ## 1. Launch an instance
 
-1. Open `https://31.97.46.227:8443` and sign in with your approved account.
+1. Open `https://coresome.eu` and sign in with your approved account.
 2. Open **Deploy**.
 3. Choose a live GPU model/site and quantity. Available templates are
    recalculated for that exact host, GPU family, quantity and topology.
@@ -110,7 +110,7 @@ partial data, and always download important results before termination.
 Choose the JupyterLab template, deploy it, wait for `READY`, then select
 **Open JupyterLab**. Jupyter runs inside the workload container on loopback and
 is reached through the authenticated gateway; no token URL is required. The
-public JupyterLab origin is `https://srv1988733.hstgr.cloud:9445`, intentionally
+public JupyterLab origin is `https://jupyter.coresome.eu`, intentionally
 separate from the IPv4 dashboard origin for cookie isolation.
 
 Notebooks and files are saved under `/workspace`. The example notebooks under
@@ -120,7 +120,7 @@ training, model download, LLM inference and qualified multi-GPU NCCL.
 ## 3. Connect with conventional public SSH
 
 Public SSH is available directly over the Internet at
-`31.97.46.227:2222`; no Tailscale or VPN client is required. Generate an
+`coresome.eu:2222`; no Tailscale or VPN client is required. Generate an
 Ed25519 key on your computer and paste only the `.pub` file into
 **Account → SSH Keys**:
 
@@ -133,7 +133,7 @@ When the deployment is **READY**, the instance page displays its actual
 single-deployment route and command:
 
 ```bash
-ssh -p 2222 -i ~/.ssh/coresome_customer cs-0123456789abcdef0123@31.97.46.227
+ssh -p 2222 -i ~/.ssh/coresome_customer cs-0123456789abcdef0123@coresome.eu
 ```
 
 The real `cs-...` username is unique to your deployment and is never reused or
@@ -304,8 +304,8 @@ exact public SCP/SFTP commands. The ingress port is `2222` and the route is
 the deployment-specific `cs-...` username:
 
 ```bash
-scp -P 2222 -i ~/.ssh/coresome_customer ./data.bin cs-0123456789abcdef0123@31.97.46.227:/workspace/
-sftp -P 2222 -i ~/.ssh/coresome_customer cs-0123456789abcdef0123@31.97.46.227
+scp -P 2222 -i ~/.ssh/coresome_customer ./data.bin cs-0123456789abcdef0123@coresome.eu:/workspace/
+sftp -P 2222 -i ~/.ssh/coresome_customer cs-0123456789abcdef0123@coresome.eu
 ```
 
 The File Manager also supports folders, rename, move, copy, delete,

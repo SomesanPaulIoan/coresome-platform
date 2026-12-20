@@ -1,0 +1,27 @@
+{
+  "phase": "5-domain-public-ssh-regression",
+  "credentials_recorded": false,
+  "one_time_routes_recorded": false,
+  "passed": true,
+  "public_host": "coresome.eu",
+  "public_port": 2222,
+  "checks": {
+    "host_key_verified": true,
+    "authenticated_ssh": true,
+    "single_gpu_visible": true,
+    "pty_session": true,
+    "scp_upload_download": true,
+    "sftp_upload_download": true,
+    "forwarding_denied": true,
+    "dashboard_domain_instructions": true,
+    "unrelated_miners_preserved": true,
+    "mining_restored": true,
+    "public_fleet_restored": true,
+    "temporary_key_revoked": true
+  },
+  "cleanup": {
+    "instance_terminated": true,
+    "mining_restored": true,
+    "temporary_key_revoked": true
+  }
+}

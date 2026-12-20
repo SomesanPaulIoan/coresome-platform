@@ -1,6 +1,6 @@
 {
   "phase": "5-domain-migration-browser",
-  "public_origin": "https://31.97.46.227:8443",
+  "public_origin": "https://coresome.eu",
   "credentials_recorded": false,
   "passed": true,
   "checks": {

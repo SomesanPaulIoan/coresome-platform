@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { chromium } from "@playwright/test";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const BASE_URL = (process.env.CORESOME_PHASE4_PUBLIC_URL ?? "https://31.97.46.227:8443").replace(/\/$/, "");
+const BASE_URL = (process.env.CORESOME_PHASE4_PUBLIC_URL ?? "https://coresome.eu").replace(/\/$/, "");
 const accountPath = process.env.CORESOME_PHASE4_ACCOUNT ?? "/tmp/phase3c-browser-account-a.json";
 const screenshotDir = process.env.CORESOME_PHASE4_APP_SCREENSHOT_DIR ?? path.join(repoRoot, "screenshots/phase4/applications");
 const outputPath = process.env.CORESOME_PHASE4_JUPYTER_VLLM_OUTPUT ?? path.join(repoRoot, "docs/evidence/phase4-jupyter-vllm-browser.json");

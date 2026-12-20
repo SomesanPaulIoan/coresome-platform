@@ -5,7 +5,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { chromium } from "@playwright/test";
 
-const PUBLIC_URL = process.env.CORESOME_PHASE3A_PUBLIC_URL ?? "https://31.97.46.227:8443";
+const PUBLIC_URL = process.env.CORESOME_PHASE3A_PUBLIC_URL ?? "https://coresome.eu";
 const PRIVATE_URL = process.env.CORESOME_PHASE3A_PRIVATE_URL ?? "http://100.119.169.43:8443";
 const accountAPath = process.env.CORESOME_PHASE3A_ACCOUNT_A;
 const accountBPath = process.env.CORESOME_PHASE3A_ACCOUNT_B;

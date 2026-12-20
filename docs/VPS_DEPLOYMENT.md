@@ -30,8 +30,8 @@ archive is encrypted and is not stored only on the VPS.
 The owner-authorized public website is:
 
 ```text
-https://31.97.46.227:8443
-https://srv1988733.hstgr.cloud:9445   separate JupyterLab origin
+https://coresome.eu
+https://jupyter.coresome.eu   separate JupyterLab origin
 ```
 
 The existing protected `zle-prod-caddy-1` process was preserved without a
@@ -63,7 +63,7 @@ infrastructure administration.
 
 ## Phase 3D public SSH ingress
 
-The approved-customer public SSH endpoint is `31.97.46.227:2222`. It is served
+The approved-customer public SSH endpoint is `coresome.eu:2222`. It is served
 by the dedicated unprivileged `coresome-public-ssh.service`, which binds only
 the configured port, has no administrative token or private-network route,
 and asks the existing gateway broker over a peer-UID-checked Unix socket.

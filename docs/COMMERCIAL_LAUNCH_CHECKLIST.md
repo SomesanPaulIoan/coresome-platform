@@ -30,8 +30,8 @@ as complete because code exists.
 | GPU sanitization evidence/quarantine implementation | **IMPLEMENTED / AUTOMATED TESTS PASSED** | No production reset |
 | Read-only sanitization preflight on 4 rigs / 20 GPUs | **LIVE READ-ONLY VERIFIED** | All 20 mining; 0 eligible for reset while active |
 | Coresome.eu brand kit, favicons, social metadata and application branding | **IMPLEMENTED / AUTOMATED TESTS PASSED / DEPLOYED** | 34/34 supplied assets match; 8 domain browser screenshots with zero errors |
-| Domain defaults, payment/email URLs, Caddy candidate and rollback | **IMPLEMENTED / CANDIDATE VALIDATED / DEPLOYED** | `coresome.eu`; no domain ingress applied until DNS is verified |
-| Public `https://coresome.eu` DNS/TLS cutover | **BLOCKED — OWNER DNS ACTION REQUIRED** | Apex still resolves to `2.57.91.91`; legacy IP origin remains live |
+| Domain defaults, payment/email URLs, Caddy route and rollback | **IMPLEMENTED / TESTED / DEPLOYED / LIVE VERIFIED** | `coresome.eu`, `www` redirect and isolated `jupyter.coresome.eu` active |
+| Public `https://coresome.eu` DNS/TLS cutover | **LIVE VERIFIED** | Trusted IPv4/IPv6 HTTPS, `www` redirect, public SSH and protected-site continuity passed |
 | Independent security review package | **PREPARED / REVIEW NOT COMPLETED** | This document set and evidence |
 
 ## Payment activation gates
@@ -83,7 +83,7 @@ Current production flags remain disabled.
   restore/live-start drill passed.
 - [ ] Shared-failure-domain HA, PITR/WAL replication and automatic failover are
   independently provisioned and actually failover-tested before any HA claim.
-- [ ] Public domain/DNS/ACME configured; `/admin*`, `/api/v1/admin*` and
+- [x] Public domain/DNS/ACME configured; `/admin*`, `/api/v1/admin*` and
   `/internal*` return 404 publicly.
 - [ ] SPF, DKIM and DMARC verified from an actual received message.
 - [ ] External paging/on-call destination independent of the VPS is configured
@@ -109,11 +109,10 @@ Current production flags remain disabled.
 ## Current launch decision
 
 Unrestricted real payments, public onboarding and hostile multi-tenancy remain
-**disabled**. The Coresome.eu brand migration and domain-ready configuration
-are deployed, but registrar DNS still points to the parking address, so
-`https://coresome.eu` is not live yet and the legacy IP origin remains the
-active public endpoint. The owner-approved legal/fiscal review, Revolut
-credentials, independent security review and GPU sanitization qualification
-are still required. The single-VPS PostgreSQL cutover, encrypted backup and
-`CORE` configuration are complete; high availability is not claimed and no
-separate VPS is required for Phase 5.
+**disabled**. The Coresome.eu brand migration, DNS cutover, trusted HTTPS,
+isolated Jupyter origin and `coresome.eu:2222` public SSH are live and
+validated; the legacy IP origin remains for rollback and continuity. The
+owner-approved legal/fiscal review, Revolut credentials, independent security
+review and GPU sanitization qualification are still required. The single-VPS
+PostgreSQL cutover, encrypted backup and `CORE` configuration are complete;
+high availability is not claimed and no separate VPS is required for Phase 5.

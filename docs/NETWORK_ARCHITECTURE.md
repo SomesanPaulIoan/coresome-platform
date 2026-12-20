@@ -91,7 +91,7 @@ interchangeable.
 
 ## Phase 3D public SSH ingress
 
-The public customer SSH listener is `31.97.46.227:2222`. It is a separate
+The public customer SSH listener is `coresome.eu:2222`. It is a separate
 systemd-sandboxed Go service with no host SSH, Docker, database or private
 network access. The path is:
 

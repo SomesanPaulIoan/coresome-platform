@@ -1,7 +1,7 @@
 {
   "phase": "5-production-browser-smoke",
-  "public_origin": "https://31.97.46.227:8443",
-  "official_domain_cutover_complete": false,
+  "public_origin": "https://coresome.eu",
+  "official_domain_cutover_complete": true,
   "credentials_recorded": false,
   "passed": true,
   "checks": {

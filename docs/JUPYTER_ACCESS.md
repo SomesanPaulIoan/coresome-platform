@@ -8,7 +8,7 @@ management network.
 For the public Phase 2C.1 website, approved customers reach Jupyter through:
 
 ```text
-https://srv1988733.hstgr.cloud:9445
+https://jupyter.coresome.eu
 ```
 
 This is intentionally a distinct trusted public hostname/origin, not a
@@ -100,7 +100,7 @@ the configured Jupyter origin.
 
 Jupyter uses its own public hostname, port, TLS identity, origin and cookie
 path. The customer dashboard remains on the distinct IPv4 product origin
-`https://31.97.46.227:8443`. This separates
+`https://coresome.eu`. This separates
 customer-controlled notebook JavaScript from the privileged account and
 administration dashboard:
 

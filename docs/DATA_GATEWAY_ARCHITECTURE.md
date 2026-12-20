@@ -11,7 +11,7 @@ or exposing raw rigs:
 - browser downloads use bounded streaming rather than loading an entire file
   into VPS memory;
 - uploads are chunked/resumable with authorization and quota enforcement;
-- public SSH at `31.97.46.227:2222` supports SCP/SFTP and BCP through the
+- public SSH at `coresome.eu:2222` supports SCP/SFTP and BCP through the
   hardened gateway with ownership checks, no forwarding and short leases;
 - applications such as JupyterLab, vLLM, Ollama and ComfyUI use the existing
   authenticated workspace/origin model;

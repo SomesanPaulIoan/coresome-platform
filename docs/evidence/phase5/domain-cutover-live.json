@@ -1,0 +1,206 @@
+{
+  "phase": "5-coresome-eu-domain-cutover-live",
+  "generated_at": "2026-12-20T18:10:28Z",
+  "status": "DEPLOYED / LIVE VERIFIED",
+  "official_domain": "https://coresome.eu",
+  "cutover": {
+    "applied_at": "2026-12-20T17:19:03Z",
+    "caddy_restarted": false,
+    "backup": "/var/backups/coresome-domain/20261220T171903Z",
+    "http_to_https": true,
+    "www_to_apex": true
+  },
+  "dns": {
+    "coresome.eu": {
+      "A": [
+        "31.97.46.227"
+      ],
+      "AAAA": [
+        "2a02:4780:41:78d::1"
+      ]
+    },
+    "www.coresome.eu": {
+      "CNAME": [
+        "coresome.eu."
+      ],
+      "inherits_apex": true
+    },
+    "jupyter.coresome.eu": {
+      "A": [
+        "31.97.46.227"
+      ],
+      "AAAA": [
+        "2a02:4780:41:78d::1"
+      ]
+    }
+  },
+  "tls": {
+    "coresome.eu": {
+      "issuer": "Let's Encrypt YE1",
+      "valid_through": "2027-03-20T16:20:37Z",
+      "verified": true
+    },
+    "www.coresome.eu": {
+      "issuer": "Let's Encrypt YE2",
+      "valid_through": "2027-03-20T16:20:38Z",
+      "verified": true
+    },
+    "jupyter.coresome.eu": {
+      "issuer": "Let's Encrypt YE2",
+      "valid_through": "2027-03-20T16:20:38Z",
+      "verified": true
+    }
+  },
+  "routing": {
+    "apex_home": 200,
+    "apex_login": 200,
+    "apex_api_public_status": 200,
+    "apex_health": 200,
+    "jupyter_health": 200,
+    "public_admin_paths": 404,
+    "public_internal_paths": 404,
+    "legacy_ip_origin": 200,
+    "zecelaexamene.ro": 200,
+    "zecelainfo.ro": 200,
+    "ipv4_https": 200,
+    "ipv6_https": 200
+  },
+  "production": {
+    "control_release": "phase5-a8fb657-20261220",
+    "commercial_release": "phase5-2e517f0-20261220",
+    "gateway_release": "phase5-83c3024-20261220",
+    "public_ssh": "coresome.eu:2222",
+    "public_ssh_fingerprint": "SHA256:Vbg88RcVOIZkrmitYPiandl5J81QOfz4J90aIQZdtUs",
+    "external_monitor_release": "phase5-83c3024-domain-staged",
+    "external_monitor_checks": "6/6 ok",
+    "protected_containers": {
+      "zle-prod-app-1": "27f3c9f251b1",
+      "zle-prod-caddy-1": "66e392389e1f",
+      "zle-prod-postgres-1": "d9ae6154d8f2"
+    },
+    "protected_container_ids_and_start_times_unchanged": true
+  },
+  "validation": {
+    "page_regression": {
+      "passed": true,
+      "pages": 25,
+      "failures": []
+    },
+    "workspace_regression": {
+      "passed": true,
+      "csp_errors": 0,
+      "cleanup": {
+        "generic": "TERMINATED",
+        "creative": "TERMINATED"
+      }
+    },
+    "public_ssh_regression": {
+      "passed": true,
+      "checks": {
+        "host_key_verified": true,
+        "authenticated_ssh": true,
+        "single_gpu_visible": true,
+        "pty_session": true,
+        "scp_upload_download": true,
+        "sftp_upload_download": true,
+        "forwarding_denied": true,
+        "dashboard_domain_instructions": true,
+        "unrelated_miners_preserved": true,
+        "mining_restored": true,
+        "public_fleet_restored": true,
+        "temporary_key_revoked": true
+      },
+      "cleanup": {
+        "instance_terminated": true,
+        "mining_restored": true,
+        "temporary_key_revoked": true
+      }
+    },
+    "fleet_regression": {
+      "passed": true,
+      "checks": {
+        "all_four_hosts_exercised": true,
+        "all_twenty_gpus_exercised_sequentially": true,
+        "rig2_four_gpu_preserved_fifth_miner": true,
+        "unrelated_rig_container_ids_preserved": true,
+        "stop_start_restart_verified": true,
+        "stopped_storage_billing_verified": true,
+        "cross_account_denial_verified": true,
+        "final_20_20_mining": true,
+        "zero_residual_instances": true
+      },
+      "scenarios": [
+        "rig1-4gpu",
+        "rig2-4gpu-preservation",
+        "rig2-5gpu",
+        "rig3-6gpu",
+        "rig4-5gpu"
+      ]
+    },
+    "domain_browser": {
+      "passed": true,
+      "checks": {
+        "brand_artwork_loaded": true,
+        "light_and_dark_assets_used": true,
+        "desktop_and_mobile_layouts_rendered": true,
+        "favicons_follow_theme": true,
+        "canonical_domain_is_coresome_eu": true,
+        "zero_browser_overflow": true,
+        "zero_unexpected_browser_errors": true
+      },
+      "screenshots": [
+        "public-home-light-1440.png",
+        "public-home-dark-1440.png",
+        "public-home-light-390.png",
+        "public-home-dark-360.png",
+        "login-light-1440.png",
+        "login-dark-390.png",
+        "register-dark-1440.png",
+        "register-light-390.png"
+      ]
+    },
+    "production_smoke": {
+      "passed": true,
+      "checks": {
+        "theme_toggle_is_icon_only": true,
+        "theme_has_only_light_and_dark": true,
+        "public_coresome_eu_brand_loaded": true,
+        "dashboard_coresome_brand_loaded": true,
+        "official_domain_metadata_correct": true,
+        "billing_page_live": true,
+        "simulated_mode_disclosed": true,
+        "add_credits_visible": true,
+        "invoice_and_ledger_sections_visible": true,
+        "modal_rendered": true,
+        "payments_disabled_live": true,
+        "checkout_gate_closed": true,
+        "customer_mobile_no_overflow": true,
+        "legal_company_pages_live": true,
+        "financial_admin_route_private": true,
+        "financial_admin_fails_closed_until_admin_mfa": true,
+        "zero_unexpected_browser_errors": true
+      },
+      "browser_events": []
+    },
+    "final_fleet": {
+      "hosts_online": 4,
+      "gpus_available": 20,
+      "reserved_or_rented": 0,
+      "mining": {
+        "rig1": 4,
+        "rig2": 5,
+        "rig3": 6,
+        "rig4": 5
+      }
+    }
+  },
+  "evidence": {
+    "production_regression": "docs/evidence/phase5/domain-production-regression.json",
+    "workspace": "docs/evidence/phase5/domain-workspace-regression.json",
+    "public_ssh": "docs/evidence/phase5/domain-public-ssh-regression.json",
+    "fleet": "docs/evidence/phase5/domain-fleet-regression.json",
+    "browser": "docs/evidence/phase5/domain-migration-browser.json",
+    "production_smoke": "docs/evidence/phase5/production-browser.json"
+  },
+  "remaining_domain_owner_actions": []
+}

@@ -6,10 +6,10 @@ import { chromium } from "@playwright/test";
 
 const BASE_URL =
   process.env.CORESOME_PUBLIC_ACCEPTANCE_URL ??
-  "https://31.97.46.227:8443";
+  "https://coresome.eu";
 const JUPYTER_ORIGIN =
   process.env.CORESOME_PUBLIC_JUPYTER_ORIGIN ??
-  "https://srv1988733.hstgr.cloud:9445";
+  "https://jupyter.coresome.eu";
 const accountAFile = process.env.CORESOME_PUBLIC_ACCOUNT_A;
 const accountBFile = process.env.CORESOME_PUBLIC_ACCOUNT_B;
 const workDir = process.env.CORESOME_PUBLIC_WORKDIR;
@@ -803,7 +803,7 @@ try {
   const crossOriginSession = await jupyterPage.evaluate(async () => {
     try {
       const response = await fetch(
-        "https://31.97.46.227:8443/api/v1/auth/session",
+        "https://coresome.eu/api/v1/auth/session",
         { credentials: "include" }
       );
       return { readable: true, status: response.status };

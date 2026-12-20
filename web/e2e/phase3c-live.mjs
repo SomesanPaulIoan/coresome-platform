@@ -6,7 +6,7 @@ import { execFileSync } from "node:child_process";
 import { chromium } from "@playwright/test";
 
 const BASE_URL = (
-  process.env.CORESOME_PHASE3C_PUBLIC_URL ?? "https://31.97.46.227:8443"
+  process.env.CORESOME_PHASE3C_PUBLIC_URL ?? "https://coresome.eu"
 ).replace(/\/$/, "");
 const accountPath = process.env.CORESOME_PHASE3C_ACCOUNT_A;
 const screenshotDir =
@@ -492,6 +492,14 @@ try {
   await page.getByRole("heading", { name: /Calculate capacity|Capacity|Choose resources|Resources/i }).first().waitFor({ timeout: 30_000 }).catch(async () => {
     await page.locator(".quantity-picker, .resource-controls, .resource-grid").first().waitFor({ timeout: 30_000 });
   });
+  await page.waitForFunction(
+    () => {
+      const text = document.querySelector("main")?.innerText ?? "";
+      return /28 vCPU/i.test(text) && /64 GiB/i.test(text) && /0\.78/.test(text) && !/Updating price/i.test(text);
+    },
+    null,
+    { timeout: 30_000 },
+  );
   await page.waitForTimeout(500);
   const deployText = await page.locator("main").innerText();
   result.adaptive_gpu_first = {

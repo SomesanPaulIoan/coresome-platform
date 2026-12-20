@@ -26,14 +26,14 @@ underlying LUKS workspace key is also destroyed.
 
 ## Connection commands
 
-Conventional public SSH is available at `31.97.46.227:2222` without Tailscale
+Conventional public SSH is available at `coresome.eu:2222` without Tailscale
 or a VPN. Register only your public key in **Account → SSH Keys**, then copy
 the exact command from the READY instance page. It has the form:
 
 ```bash
-ssh -p 2222 -i ~/.ssh/coresome_customer cs-0123456789abcdef0123@31.97.46.227
-scp -P 2222 -i ~/.ssh/coresome_customer ./file.bin cs-0123456789abcdef0123@31.97.46.227:/workspace/
-sftp -P 2222 -i ~/.ssh/coresome_customer cs-0123456789abcdef0123@31.97.46.227
+ssh -p 2222 -i ~/.ssh/coresome_customer cs-0123456789abcdef0123@coresome.eu
+scp -P 2222 -i ~/.ssh/coresome_customer ./file.bin cs-0123456789abcdef0123@coresome.eu:/workspace/
+sftp -P 2222 -i ~/.ssh/coresome_customer cs-0123456789abcdef0123@coresome.eu
 ```
 
 The actual `cs-...` route is unique to the deployment and is selected

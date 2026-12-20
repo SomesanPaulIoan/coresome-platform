@@ -6,7 +6,7 @@ import { execFileSync } from "node:child_process";
 import { chromium } from "@playwright/test";
 
 const COMMERCIAL_URL = (
-  process.env.CORESOME_PHASE3B_COMMERCIAL_URL ?? "https://31.97.46.227:8443"
+  process.env.CORESOME_PHASE3B_COMMERCIAL_URL ?? "https://coresome.eu"
 ).replace(/\/$/, "");
 const accountPath = process.env.CORESOME_PHASE3B_ACCOUNT_A;
 const accountBPath = process.env.CORESOME_PHASE3B_ACCOUNT_B;

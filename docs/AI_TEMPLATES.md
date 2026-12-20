@@ -278,7 +278,7 @@ qualified catalog options.
 Open WebUI remains unavailable because its current official reverse-proxy
 requirements require the application at the root of its own hostname with no
 base-path mode. The approved gateway keeps applications on the isolated
-`srv1988733.hstgr.cloud:9445` hostname under `/workspace/<path-id>/`; adding
+`jupyter.coresome.eu` hostname under `/workspace/<path-id>/`; adding
 a second root hostname would require a reviewed public DNS/TLS/cookie
 boundary and is not done in Phase 3B.
 

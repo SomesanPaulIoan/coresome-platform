@@ -21,7 +21,7 @@ Every run performs six checks in parallel:
 |---|---|---|
 | Control plane | mTLS `POST /api/v1/agent/ping` with fresh nonce and UTC timestamp | `platform.control_plane` |
 | `zecelaexamene.ro` | HTTPS status and certificate validity | `platform.public_website` |
-| Coresome public website | HTTPS `https://31.97.46.227:8443/` until the `coresome.eu` DNS cutover; then `https://coresome.eu/`, HTML marker and certificate | `platform.public_website` |
+| Coresome public website | HTTPS `https://coresome.eu/`, HTML marker and certificate | `platform.public_website` |
 | Commercial API | HTTPS `/api/v1/public/status`, HTTP status and JSON contract | `platform.commercial_api` |
 | Public SSH | `ssh-keyscan` Ed25519 key plus exact SHA-256 host-key comparison | `platform.public_ssh` |
 | Encrypted backup | Latest Rig 2 archive age, SHA-256 sidecar and streaming digest | `backup.failure` or `backup.integrity` |
@@ -109,25 +109,18 @@ remain on disk for rollback, but it is not read by the deployed monitor.
 
 ## Live production status
 
-Release: `phase41-16650b5-external` (the final repository commit is
-`16650b5`; the control-plane runtime was deployed at `457e9c0`, which differs
-only in monitor-only fixes after that commit).
-
-The domain-aware monitor code is staged separately at:
+Release: `phase5-83c3024-domain-staged` (repository commit `83c3024`).
+The release is installed at:
 
 ```text
 /opt/coresome-external/releases/phase5-83c3024-domain-staged
 ```
 
 Its `external-monitor.py` and `coresome/alerting.py` match repository commit
-`83c3024` byte-for-byte. The live `/opt/coresome-external/current` symlink
-intentionally remains on `phase41-16650b5-external`: switching before DNS and
-TLS are verified would send the checks to the registrar parking address and
-create false outages. After the cutover, switch the symlink atomically and
-run `coresome-external-monitor.service` once before declaring monitoring
-healthy.
+`83c3024` byte-for-byte. The live `/opt/coresome-external/current` symlink was
+switched atomically after the Caddy cutover and TLS checks passed.
 
-On 2026-12-20 the live monitor reported:
+After the domain cutover, the live monitor reported:
 
 - `controller`, `production_site`, `public_website`, `commercial_api`,
   `public_ssh` and `backup`: all `ok=true`;
@@ -135,6 +128,9 @@ On 2026-12-20 the live monitor reported:
 - active incidents: `0`;
 - `notification.configured=false`, `credentials_pending=true`, `ready=false`;
 - fixed recipient `paul.somesan02@gmail.com`.
+
+The same run checked `https://coresome.eu/` and `coresome.eu:2222`; all six
+checks returned `ok=true` with zero failures.
 
 The administration live test queued one clearly labelled test message. The
 monitor processed it and reported `pending_credentials`; no email was sent.
@@ -161,8 +157,6 @@ checks and mock SMTP.
 ## Remaining gaps
 
 - Real email delivery awaits the owner's Phase 5 SMTP sender credentials.
-- The external monitor remains on the legacy IP origin until the owner changes
-  DNS, the Caddy cutover passes, and the staged domain release is activated.
 - Rig 2 is still a single external monitoring failure domain; add a second
   independent watcher when separate infrastructure is approved.
 - Long-term metric storage and dashboarding remain outside the one-vCPU VPS

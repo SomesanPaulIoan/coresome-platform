@@ -119,12 +119,12 @@ Completed for the approved private environment:
 
 Completed in Phase 2C.1:
 
-- public HTTPS website at `https://31.97.46.227:8443` without client
+- public HTTPS website at `https://coresome.eu` without client
   Tailscale, VPN, IP allowlist or extra gate;
 - additive Caddy IP/hostname certificate automation, graceful reload,
   monitoring and rollback without restarting `zle-prod`;
 - browser workspace on the public IPv4 origin and JupyterLab on the distinct
-  public hostname `https://srv1988733.hstgr.cloud:9445`;
+  public hostname `https://jupyter.coresome.eu`;
 - external no-Tailscale acceptance on real GPU deployments, including two
   RTX 5080 GPUs, File Manager transfers and lifecycle/revocation tests.
 
@@ -156,7 +156,7 @@ Completed in Phase 3A–3D:
 - genuine multi-GPU qualification across 2–6 GPUs, including TP/PP and
   explicitly labelled independent data-parallel replicas;
 - conventional authenticated public SSH, SCP/SFTP and headless Remote-SSH
-  transport at `31.97.46.227:2222` without Tailscale or VPN.
+  transport at `coresome.eu:2222` without Tailscale or VPN.
 
 The following remain launch gates and are not completed by Phase 3D:
 

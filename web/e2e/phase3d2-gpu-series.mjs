@@ -7,7 +7,7 @@ import { chromium } from "@playwright/test";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const baseUrl = (
-  process.env.CORESOME_GPU_SERIES_URL ?? "https://31.97.46.227:8443"
+  process.env.CORESOME_GPU_SERIES_URL ?? "https://coresome.eu"
 ).replace(/\/$/, "");
 const mode = process.env.CORESOME_GPU_SERIES_MODE ?? "after";
 const deployLive = process.env.CORESOME_GPU_SERIES_DEPLOY === "1";

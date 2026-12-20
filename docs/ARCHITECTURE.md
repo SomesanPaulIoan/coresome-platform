@@ -60,13 +60,13 @@ evidence are recorded in [`PHASE_3B_REPORT.md`](PHASE_3B_REPORT.md).
 ## Phase 2C.1 public website update
 
 The owner-authorized public entry point is
-`https://31.97.46.227:8443`. Existing `zle-prod` Caddy terminates public TLS
+`https://coresome.eu`. Existing `zle-prod` Caddy terminates public TLS
 using a Let's Encrypt short-lived IP certificate and an appended isolated site
 block. Fixed systemd relays connect it only to the commercial service and
 loopback workspace gateway.
 
 JupyterLab uses the distinct public origin
-`https://srv1988733.hstgr.cloud:9445`, over both IPv4 and IPv6, so customer
+`https://jupyter.coresome.eu`, over both IPv4 and IPv6, so customer
 notebooks do not share browser cookies or an origin with the account dashboard.
 The existing private Tailscale Serve routes remain for infrastructure
 administration and rollback.

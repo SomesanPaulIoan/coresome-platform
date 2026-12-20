@@ -11,7 +11,7 @@ personal SSH keys.
 The deployed customer endpoint is:
 
 ```text
-31.97.46.227:2222
+coresome.eu:2222
 host key algorithm: ssh-ed25519
 host key fingerprint: SHA256:Vbg88RcVOIZkrmitYPiandl5J81QOfz4J90aIQZdtUs
 ```
@@ -50,7 +50,7 @@ gateway UID, checked with `SO_PEERCRED`.
 SSH client
   |  public-key authentication to the Coresome ingress host key
   v
-coresome-public-ssh (31.97.46.227:2222)
+coresome-public-ssh (coresome.eu:2222)
   |  peer-UID-checked Unix socket: opaque route + offered public key
   v
 coresome-gateway broker
@@ -179,7 +179,7 @@ Recommended client workflow:
 
 ```bash
 ssh-keygen -t ed25519 -f ~/.ssh/coresome_customer
-ssh -p 2222 -i ~/.ssh/coresome_customer cs-0123456789abcdef0123@31.97.46.227
+ssh -p 2222 -i ~/.ssh/coresome_customer cs-0123456789abcdef0123@coresome.eu
 ```
 
 On first connection, compare the `SHA256:...` value shown by OpenSSH with the

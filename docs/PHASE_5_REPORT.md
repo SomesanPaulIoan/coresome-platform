@@ -29,22 +29,20 @@ represented as independent security certification.
 
 | Component | Deployed release / version | Verified state |
 |---|---|---|
-| Control plane | `phase5-178922c-20261220` | active, health 200, PostgreSQL `coresome_control` |
+| Control plane | `phase5-a8fb657-20261220` | active, health 200, PostgreSQL `coresome_control`; access-key command boolean fix |
 | Commercial API/UI | `phase5-2e517f0-20261220` | active, health 200, PostgreSQL `coresome_commercial`, Coresome.eu branding and cutover tooling |
 | Browser/public SSH gateway | `phase5-83c3024-20261220` | active, Tailscale TLS and both listeners healthy, PostgreSQL `coresome_gateway`, Coresome.eu branding |
 | Backup and restore drill | `/opt/coresome-backup/current` at `phase5-178922c-20261220` | PostgreSQL backup, isolated restore and Rig 4 replica verification passed |
 | Host agents | `0.4.13` | 4/4 ONLINE, no update or restart required |
 | Public SSH ingress | `phase4-fdaad2e-public-ssh` | retained; host key unchanged |
 
-The transitional Coresome origin remains available at
-`https://31.97.46.227:8443`. The owner purchased `coresome.eu`; the supplied
-brand kit, application defaults, reverse-proxy candidate, payment/email URLs
-and customer SSH target are prepared and deployed behind a DNS gate.
-Registrar DNS still resolves `coresome.eu` to the parking address
-`2.57.91.91`, and `jupyter.coresome.eu` has no record, so the Caddy domain
-block and final hostname switch have not been applied. `https://coresome.eu`
-is therefore **BLOCKED — OWNER DNS ACTION REQUIRED**. Private administration
-remains Tailscale-only.
+The official Coresome origin is live at **https://coresome.eu** with
+`https://www.coresome.eu` redirecting to the apex and
+`https://jupyter.coresome.eu` serving the isolated application origin.
+Let's Encrypt certificates for all three hostnames validate successfully, and
+IPv4/IPv6 HTTP and HTTPS routes were verified. The legacy
+`https://31.97.46.227:8443` origin remains available for rollback and
+continuity. Private administration remains Tailscale-only.
 
 Protected educational containers retained their exact IDs:
 
@@ -268,6 +266,9 @@ and no orphaned test volumes. Cross-account access returned 404.
   favicon assets, plus generated Open Graph and web-manifest metadata;
 - full post-cutover fleet regression: **9/9 checks** across all four rigs and
   all 20 GPUs;
+- live domain cutover regression: **25 routes**, workspace WebSocket/File
+  Manager, public SSH/SCP/SFTP and the full 20-GPU fleet passed after the switch
+  to `coresome.eu`;
 - encrypted PostgreSQL backup, Rig 4 ciphertext replica and disposable PG
   restore/live-start drill: **passed**;
 - rollback snapshot validation and non-mutating rollback dry run: **passed**.
@@ -282,14 +283,11 @@ Payment and Credit, Refunds, Storage Retention and Deletion,
 Security/Shared Responsibility and Legal Company Information. They name
 ZECE LA GRILE S.R.L. and do not claim unverified SLAs or security guarantees.
 
-`coresome.eu` is purchased and its brand kit is deployed across the public
-site, customer and administration interfaces, workspace applications, email
-and invoice rendering, favicons and metadata. Domain/Caddy/TLS automation and
-the Caddy candidate have been validated, but DNS still points to the registrar
-parking address, so the public domain cutover has not been applied. The email
-engine/templates/retry queue use `coresome.eu` and are mock-tested; official
-sender/SMTP/DNS credentials have not been provided, so live delivery remains
-disabled. No test email was sent to educational customers.
+`coresome.eu` is purchased, branded and live with trusted HTTPS certificates,
+automatic renewal, apex routing, `www` redirect, isolated Jupyter origin and
+`coresome.eu:2222` public SSH. The email engine/templates/retry queue use
+`coresome.eu`; Phase 5.1 completes provider configuration and live delivery in
+`PHASE_5_1_REPORT.md`. No test email was sent to educational customers.
 
 See `DOMAIN_AND_EMAIL_SETUP.md`, `DOMAIN_MIGRATION_REPORT.md`,
 `docs/evidence/phase5/coresome-eu-domain-migration.json` and
@@ -346,6 +344,6 @@ See `DOMAIN_AND_EMAIL_SETUP.md`, `DOMAIN_MIGRATION_REPORT.md`,
 | Transactional email engine | **IMPLEMENTED / MOCK VALIDATED**; live delivery **BLOCKED — OFFICIAL SMTP/DNS CREDENTIALS** |
 | Coresome.eu brand assets, metadata and application branding | **IMPLEMENTED / AUTOMATED TESTS PASSED / DEPLOYED** |
 | Domain defaults, Caddy candidate, payment/email URLs and cutover tooling | **IMPLEMENTED / AUTOMATED TESTS PASSED / DEPLOYED** |
-| Public `https://coresome.eu` DNS/TLS cutover | **BLOCKED — OWNER DNS ACTION REQUIRED**; candidate syntax validated and legacy IP origin retained |
+| Public `https://coresome.eu` DNS/TLS cutover | **DEPLOYED / LIVE VERIFIED**; apex, `www`, IPv6, Jupyter origin, public SSH and protected-site continuity passed |
 | Legal pages | **DEPLOYED AS REVIEW-GATED DOCUMENTS**; professional approval and live activation **BLOCKED** |
 | Full regression | **AUTOMATED TESTS PASSED** (310 default tests passed, 6 PostgreSQL-only skips + 6 previously validated PostgreSQL runtime tests; browser and fleet checks) |

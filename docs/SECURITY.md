@@ -185,8 +185,8 @@ commercial bulk-transfer data plane. See
 ### Phase 2C.1 public website controls
 
 The owner authorized public publication of the website and approved-account
-browser workspace at `https://31.97.46.227:8443`, with a separate JupyterLab
-origin at `https://srv1988733.hstgr.cloud:9445`. No client Tailscale, VPN,
+browser workspace at `https://coresome.eu`, with a separate JupyterLab
+origin at `https://jupyter.coresome.eu`. No client Tailscale, VPN,
 allowlist or additional access gate is required. Registration remains
 invitation-only and compute access remains approval-gated.
 

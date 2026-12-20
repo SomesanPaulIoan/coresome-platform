@@ -8,7 +8,7 @@ import { chromium } from "@playwright/test";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const BASE_URL = (
-  process.env.CORESOME_PHASE3D_PUBLIC_URL ?? "https://31.97.46.227:8443"
+  process.env.CORESOME_PHASE3D_PUBLIC_URL ?? "https://coresome.eu"
 ).replace(/\/$/, "");
 const accountPath =
   process.env.CORESOME_PHASE3D_ACCOUNT ?? "/tmp/phase3c-browser-account-a.json";
@@ -372,7 +372,7 @@ try {
   await page.locator(".ssh-card").waitFor({ timeout: 45_000 });
   const connectText = await page.locator(".ssh-card").innerText();
   assert.match(connectText, /ssh -p 2222 /);
-  assert.match(connectText, /@31\.97\.46\.227/);
+  assert.match(connectText, /@coresome\.eu/);
   assert.match(connectText, /SHA256:Vbg88RcVOIZkrmitYPiandl5J81QOfz4J90aIQZdtUs/);
   const detail = await sessionFetch(
     page,
@@ -392,7 +392,7 @@ try {
     command_rendered: true,
     scp_rendered: /scp -P 2222 /.test(connectText),
     sftp_rendered: /sftp -P 2222 /.test(connectText),
-    vs_code_rendered: /HostName 31\.97\.46\.227/.test(connectText),
+    vs_code_rendered: /HostName coresome\.eu/.test(connectText),
   };
   await setTheme(page, "light");
   await capture(page, "instance-connect-light-1440", { fullPage: true });

@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import { chromium } from "@playwright/test";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const PUBLIC_URL = (process.env.CORESOME_PHASE3D1_PUBLIC_URL ?? "https://31.97.46.227:8443").replace(/\/$/, "");
+const PUBLIC_URL = (process.env.CORESOME_PHASE3D1_PUBLIC_URL ?? "https://coresome.eu").replace(/\/$/, "");
 const PRIVATE_ADMIN_URL = (process.env.CORESOME_PHASE3D1_ADMIN_URL ?? "http://100.119.169.43:8443").replace(/\/$/, "");
 const adminPath = process.env.CORESOME_PHASE3D1_ADMIN_ACCOUNT ?? "/tmp/coresome-phase3a-accounts-5ed72a7/admin.account.json";
 const customerPath = process.env.CORESOME_PHASE3D1_CUSTOMER_ACCOUNT ?? "/tmp/phase3c-browser-account-a.json";
@@ -80,6 +80,16 @@ async function audit(context, name, url, readySelector, { screenshot, fullPage =
     const response = await page.goto(url, { waitUntil: "domcontentloaded", timeout: 30_000 });
     record.http_status = response?.status() ?? 0;
     await page.locator(readySelector).first().waitFor({ timeout: 40_000 });
+    if (url.includes("/deploy?offer=")) {
+      await page.waitForFunction(
+        () => {
+          const text = document.body.innerText;
+          return /GPU quantity/i.test(text) && !/Updating price/i.test(text);
+        },
+        null,
+        { timeout: 40_000 },
+      );
+    }
     await page.waitForTimeout(700);
     const body = await page.locator("body").innerText();
     record.generic_error_visible = /Something went wrong|The request could not be completed/i.test(body);

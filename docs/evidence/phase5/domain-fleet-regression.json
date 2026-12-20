@@ -1,0 +1,111 @@
+{
+  "phase": "5-fleet-live-validation",
+  "credentials_recorded": false,
+  "passed": true,
+  "scenarios": [
+    {
+      "name": "rig1-4gpu",
+      "rig": "rig1",
+      "gpu_count": 4,
+      "deployment_id_prefix": "dep-ab78",
+      "status": "READY",
+      "untouched_rigs": {
+        "rig2": true,
+        "rig3": true,
+        "rig4": true
+      },
+      "preserved_unallocated_miner": false,
+      "restart_ready_at_advanced": true,
+      "terminated": true,
+      "mining_restored": true
+    },
+    {
+      "name": "rig2-4gpu-preservation",
+      "rig": "rig2",
+      "gpu_count": 4,
+      "deployment_id_prefix": "dep-4636",
+      "status": "READY",
+      "untouched_rigs": {
+        "rig1": true,
+        "rig3": true,
+        "rig4": true
+      },
+      "preserved_unallocated_miner": true,
+      "terminated": true,
+      "mining_restored": true
+    },
+    {
+      "name": "rig2-5gpu",
+      "rig": "rig2",
+      "gpu_count": 5,
+      "deployment_id_prefix": "dep-1048",
+      "status": "READY",
+      "untouched_rigs": {
+        "rig1": true,
+        "rig3": true,
+        "rig4": true
+      },
+      "preserved_unallocated_miner": false,
+      "stopped_storage_open": true,
+      "stopped_rate_usd_hour": 0.00416667,
+      "stop_start_ready_at_advanced": true,
+      "terminated": true,
+      "mining_restored": true
+    },
+    {
+      "name": "rig3-6gpu",
+      "rig": "rig3",
+      "gpu_count": 6,
+      "deployment_id_prefix": "dep-5d28",
+      "status": "READY",
+      "untouched_rigs": {
+        "rig1": true,
+        "rig2": true,
+        "rig4": true
+      },
+      "preserved_unallocated_miner": false,
+      "terminated": true,
+      "mining_restored": true
+    },
+    {
+      "name": "rig4-5gpu",
+      "rig": "rig4",
+      "gpu_count": 5,
+      "deployment_id_prefix": "dep-9ef1",
+      "status": "READY",
+      "untouched_rigs": {
+        "rig1": true,
+        "rig2": true,
+        "rig3": true
+      },
+      "preserved_unallocated_miner": false,
+      "terminated": true,
+      "mining_restored": true
+    }
+  ],
+  "checks": {
+    "all_four_hosts_exercised": true,
+    "all_twenty_gpus_exercised_sequentially": true,
+    "rig2_four_gpu_preserved_fifth_miner": true,
+    "unrelated_rig_container_ids_preserved": true,
+    "stop_start_restart_verified": true,
+    "stopped_storage_billing_verified": true,
+    "cross_account_denial_verified": true,
+    "final_20_20_mining": true,
+    "zero_residual_instances": true
+  },
+  "residual_instances": [],
+  "simulated_balance_before": 24.745068,
+  "mining_before": {
+    "rig1": 4,
+    "rig2": 5,
+    "rig3": 6,
+    "rig4": 5
+  },
+  "final_mining": {
+    "rig1": 4,
+    "rig2": 5,
+    "rig3": 6,
+    "rig4": 5
+  }
+}
