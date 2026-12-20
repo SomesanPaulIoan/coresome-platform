@@ -415,8 +415,18 @@ try {
     ["NVIDIA GeForce RTX 4090", "Bistrița, Romania", 5],
     ["NVIDIA GeForce RTX 5080", "Bistrița, Romania", 6],
     ["NVIDIA GeForce RTX 5080", "Năsăud, Romania", 5],
-    ["Mixed NVIDIA GPUs", "Bistrița, Romania", 4],
+    ["RTX 4080 Series", "Bistrița, Romania", 4],
   ];
+  assert.equal(liveOffers.length, 4);
+  assert.equal(liveOffers.some((offer) => offer.model === "Mixed NVIDIA GPUs"), false);
+  assert.equal(
+    liveOffers.some((offer) => offer.model === "NVIDIA GeForce RTX 4080"),
+    false,
+  );
+  assert.equal(
+    liveOffers.some((offer) => offer.model === "NVIDIA GeForce RTX 4080 SUPER"),
+    false,
+  );
   for (const [model, location, count] of expectedCounts) {
     const offer = liveOffers.find((item) => item.model === model && item.location === location);
     assert.ok(offer, `missing offer ${model} ${location}`);
@@ -456,15 +466,18 @@ try {
   await page.setViewportSize({ width: 390, height: 844 });
   await capture(page, "gpu-cloud-light-390", { fullPage: true });
 
-  const mixed = liveOffers.find((item) => item.pricing_mode === "mixed_rates");
-  assert.ok(mixed);
-  const mixedQuote = await quote(mixed.id, "ubuntu-cuda", 4, 80);
-  assert.equal(mixedQuote.totals.per_hour_usd, 0.78);
-  assert.equal(mixedQuote.configuration.vcpus, 28);
-  assert.equal(mixedQuote.configuration.memory_mb, 64 * 1024);
+  const series = liveOffers.find((item) => item.model === "RTX 4080 Series");
+  assert.ok(series);
+  assert.equal(series.available_count, 4);
+  assert.deepEqual(series.supported_gpu_counts, [1, 2, 3, 4]);
+  const seriesQuote = await quote(series.id, "ubuntu-cuda", 4, 80);
+  assert.equal(seriesQuote.totals.per_hour_usd, 0.78);
+  assert.equal(seriesQuote.configuration.vcpus, 28);
+  assert.equal(seriesQuote.configuration.memory_mb, 64 * 1024);
+  assert.equal(seriesQuote.gpu_breakdown.length, 4);
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto(
-    `${BASE_URL}/deploy?offer=${encodeURIComponent(mixed.id)}&count=4&template=ubuntu-cuda`,
+    `${BASE_URL}/deploy?offer=${encodeURIComponent(series.id)}&count=4&template=ubuntu-cuda`,
     { waitUntil: "domcontentloaded" },
   );
   await page.getByRole("heading", { name: "Choose a live GPU offer" }).waitFor();
@@ -482,16 +495,18 @@ try {
   await page.waitForTimeout(500);
   const deployText = await page.locator("main").innerText();
   result.adaptive_gpu_first = {
-    mixed_four_hourly_usd: mixedQuote.totals.per_hour_usd,
-    mixed_four_vcpus: mixedQuote.configuration.vcpus,
-    mixed_four_memory_mb: mixedQuote.configuration.memory_mb,
+    series_four_hourly_usd: seriesQuote.totals.per_hour_usd,
+    series_four_vcpus: seriesQuote.configuration.vcpus,
+    series_four_memory_mb: seriesQuote.configuration.memory_mb,
     page_shows_28_vcpu: /28 vCPU/i.test(deployText),
     page_shows_64_gib: /64 GiB/i.test(deployText),
     page_shows_078: /0\.78/.test(deployText),
+    page_shows_exact_models: /1 × RTX 4080 \+ 3 × RTX 4080 SUPER/.test(deployText),
   };
   assert.equal(result.adaptive_gpu_first.page_shows_28_vcpu, true);
   assert.equal(result.adaptive_gpu_first.page_shows_64_gib, true);
   assert.equal(result.adaptive_gpu_first.page_shows_078, true);
+  assert.equal(result.adaptive_gpu_first.page_shows_exact_models, true);
   await setAccountThemeNoReload(page, "light");
   await capture(page, "gpu-first-adaptive-light-1440", { fullPage: true });
 

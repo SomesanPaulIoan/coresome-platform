@@ -192,8 +192,20 @@ class FakeInfra:
             f"GPU-fake-4090-{index}"
             for index in range(2, 2 + int(payload["gpu_count"]))
         ]
+        overview_gpus = {
+            str(gpu.get("uuid")): gpu
+            for gpu in self.overview_data.get("gpus", [])
+        }
         models = {
-            uuid: MODEL
+            uuid: str(
+                (overview_gpus.get(uuid) or {}).get("model") or MODEL
+            )
+            for uuid in gpu_uuids
+        }
+        vram_by_uuid = {
+            uuid: int(
+                (overview_gpus.get(uuid) or {}).get("vram_mb") or 24564
+            )
             for uuid in gpu_uuids
         }
         self.instances[instance_id] = {
@@ -209,7 +221,7 @@ class FakeInfra:
                     "gpu_uuid": uuid,
                     "host_id": payload["preferred_host"],
                     "model": models[uuid],
-                    "vram_mb": 24564,
+                    "vram_mb": vram_by_uuid[uuid],
                     "topology": {},
                 }
                 for uuid in gpu_uuids
@@ -558,7 +570,7 @@ class CommercialPlatformTests(unittest.TestCase):
         finally:
             connection.close()
         overlapping = self.f.service.public_offers()
-        self.assertEqual(overlapping["count"], 2)
+        self.assertEqual(overlapping["count"], 1)
         self.assertEqual(
             overlapping["fleet"],
             {
@@ -572,6 +584,14 @@ class CommercialPlatformTests(unittest.TestCase):
             connection.execute(
                 "DELETE FROM offers WHERE public_id = ?",
                 ("off_mixed_overlap_test",),
+            )
+            connection.execute(
+                """
+                UPDATE offers
+                SET active = 1, updated_at = strftime('%s','now')
+                WHERE host_id = 'rig2' AND model = ?
+                """,
+                (MODEL,),
             )
         finally:
             connection.close()

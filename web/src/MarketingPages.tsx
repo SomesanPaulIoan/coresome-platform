@@ -180,6 +180,7 @@ export function LandingPage() {
                 <Capacity offer={o} />
               </span>
               <strong>
+                {o.pricing_mode === "mixed_rates" ? "From " : ""}
                 {formatUsd(o.price.gpu_hour_usd)} <small>/ GPU-h</small>
               </strong>
               <ArrowRight size={16} />
@@ -507,8 +508,15 @@ function MarketplaceRow({
         )}
       </div>
       <div>
-        <strong>{formatUsd(o.price.gpu_hour_usd)}</strong>
-        <small>/ GPU-hour</small>
+        <strong>
+          {o.pricing_mode === "mixed_rates" ? "From " : ""}
+          {formatUsd(o.price.gpu_hour_usd)}
+        </strong>
+        <small>
+          {o.pricing_mode === "mixed_rates"
+            ? "/ GPU-hour · exact rate by allocated model"
+            : "/ GPU-hour"}
+        </small>
       </div>
       {canConfigure ? (
         <LinkButton

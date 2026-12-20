@@ -31,6 +31,7 @@ import {
   PageHeader,
   StatusBadge,
 } from "./components";
+import { formatGpuModels } from "./gpu";
 import { useApi } from "./hooks";
 import { Link, useRouter } from "./router";
 import type {
@@ -358,7 +359,7 @@ export function SupportListPage({ user }: { user: User }) {
                 <option value="">No instance</option>
                 {instances.data?.instances.map((instance) => (
                   <option key={instance.id} value={instance.id}>
-                    {instance.name} · {instance.status} · {instance.gpu.model.replace("NVIDIA GeForce ", "")}
+                    {instance.name} · {instance.status} · {formatGpuModels(instance.gpu.models, instance.gpu.model, instance.gpu.count)}
                   </option>
                 ))}
               </select>

@@ -25,6 +25,7 @@ import {
   PageHeader,
 } from "./components";
 import { useApi, useOfferTemplates } from "./hooks";
+import { formatQuoteGpuBreakdown } from "./gpu";
 import { Link, useRouter } from "./router";
 import type {
   ConfigurationConstraints,
@@ -975,17 +976,9 @@ export function DeployPage({ user }: { user: User }) {
                       </div>
                       {activeQuote?.gpu_breakdown?.length ? (
                         <div>
-                          <dt>Mixed GPU set</dt>
+                          <dt>Allocated GPU models</dt>
                           <dd>
-                            {Array.from(activeQuote.gpu_breakdown
-                              .map((gpu) => gpu.model.replace("NVIDIA GeForce ", ""))
-                              .reduce((counts, model) => {
-                                counts.set(model, (counts.get(model) || 0) + 1);
-                                return counts;
-                              }, new Map<string, number>())
-                              .entries())
-                              .map(([model, count]) => `${count} × ${model}`)
-                              .join(" + ")}
+                            {formatQuoteGpuBreakdown(activeQuote.gpu_breakdown)}
                           </dd>
                         </div>
                       ) : null}

@@ -179,9 +179,12 @@ is calculated from current free CPU, RAM, SSD and selected GPU VRAM. The
 standard-package count and any capacity shortfall remain visible separately.
 
 At the Phase 3C live baseline, **20 of 20 physical GPUs are commercially
-qualified** and exposed across every same-host count: Rig 1 1–4 including
-mixed RTX 4080 / RTX 4080 SUPER, Rig 2 1–5 RTX 4090, Rig 3 1–6 RTX 5080 and
-Rig 4 1–5 RTX 5080. No safety reserve is removed to advertise capacity.
+qualified** and exposed across every same-host count: Rig 1 as one 1–4 GPU
+**RTX 4080 Series** offer (one RTX 4080 and three RTX 4080 SUPER), Rig 2 1–5
+RTX 4090, Rig 3 1–6 RTX 5080 and Rig 4 1–5 RTX 5080. The series catalog row
+preserves the $0.18/h RTX 4080 and $0.20/h RTX 4080 SUPER rates; quotes sum
+the exact models selected for the allocation. No safety reserve is removed to
+advertise capacity.
 
 ## Phase 2C boundary
 

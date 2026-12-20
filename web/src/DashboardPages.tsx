@@ -45,6 +45,7 @@ import {
   StatusBadge,
 } from "./components";
 import { parseTimestamp } from "./datetime";
+import { formatGpuModels } from "./gpu";
 import { useApi } from "./hooks";
 import { Link } from "./router";
 import { SupportListPage } from "./SupportPages";
@@ -329,7 +330,7 @@ function OverviewPanel({ user }: { user: User }) {
                           <tr key={instance.id}>
                             <td><Link to={`/dashboard/instances/${instance.id}`}><strong>{instance.name}</strong></Link><small>{formatDate(instance.created_at)}</small></td>
                             <td><StatusBadge status={instance.status} /></td>
-                            <td>{instance.gpu.count} × {instance.gpu.model.replace("NVIDIA GeForce ", "")}</td>
+                            <td>{formatGpuModels(instance.gpu.models, instance.gpu.model, instance.gpu.count)}</td>
                             <td>{formatUsd(instance.hourly_estimate_usd, 4)}</td>
                             <td>{formatUsd(instance.estimated_cost_usd, 4)}</td>
                             <td><Link to={`/dashboard/instances/${instance.id}`} className="row-link" aria-label={`Open ${instance.name}`}><ArrowRight size={16} /></Link></td>
@@ -472,7 +473,7 @@ function InstancesPanel({ user }: { user: User }) {
                         </td>
                         <td><StatusBadge status={instance.status} /></td>
                         <td>
-                          <strong>{instance.gpu.count} × {instance.gpu.model.replace("NVIDIA GeForce ", "")}</strong>
+                          <strong>{formatGpuModels(instance.gpu.models, instance.gpu.model, instance.gpu.count)}</strong>
                           <small>{(instance.gpu.aggregate_vram_mb / 1024).toFixed(1)} GB aggregate · distributed VRAM</small>
                         </td>
                         <td>

@@ -16,7 +16,7 @@ from commercial.pricing import (
     quote_snapshot,
     snapshot_from_pricing_row,
 )
-from commercial.service import CommercialService
+from commercial.service import CommercialService, ServiceError
 from coresome.agent import Agent
 from coresome.model_cache import HostModelCache, ModelCacheError, validate_manifest
 from tests.test_commercial_platform import (
@@ -1467,17 +1467,235 @@ class CommercialModelAndThemeTests(unittest.TestCase):
                 },
             }
         )
-        offers = self.fixture.service.public_offers()["offers"]
+        catalog = self.fixture.service.public_offers()
+        offers = catalog["offers"]
+        self.assertEqual(len(offers), 4)
         self.assertEqual(
-            sum(offer["available_count"] for offer in offers if offer["model"] != "Mixed NVIDIA GPUs"),
-            20,
+            catalog["fleet"],
+            {
+                "qualified_gpu_count": 20,
+                "available_gpu_count": 20,
+                "hosts_with_offers": 4,
+            },
         )
-        mixed = next(
-            offer for offer in offers if offer["pricing_mode"] == "mixed_rates"
+        self.assertEqual(sum(offer["available_count"] for offer in offers), 20)
+        self.assertEqual(
+            {offer["model"] for offer in offers},
+            {
+                "RTX 4080 Series",
+                "NVIDIA GeForce RTX 4090",
+                "NVIDIA GeForce RTX 5080",
+            },
         )
-        self.assertEqual(mixed["max_gpu_count"], 4)
+        self.assertNotIn("Mixed NVIDIA GPUs", catalog["filters"]["models"])
+        self.assertNotIn(
+            "NVIDIA GeForce RTX 4080", catalog["filters"]["models"]
+        )
+        self.assertNotIn(
+            "NVIDIA GeForce RTX 4080 SUPER", catalog["filters"]["models"]
+        )
+        series = next(
+            offer for offer in offers if offer["model"] == "RTX 4080 Series"
+        )
+        self.assertEqual(series["pricing_mode"], "mixed_rates")
+        self.assertEqual(series["available_count"], 4)
+        self.assertEqual(series["hardware_qualified_count"], 4)
+        self.assertEqual(series["supported_gpu_counts"], [1, 2, 3, 4])
+        self.assertEqual(
+            series["gpu_models"],
+            [
+                "NVIDIA GeForce RTX 4080",
+                "NVIDIA GeForce RTX 4080 SUPER",
+            ],
+        )
+        series_one_quote = self.fixture.service.pricing_quote(
+            series["id"], "ubuntu-cuda", gpu_count=1, storage_gb=20
+        )
+        self.assertAlmostEqual(
+            series_one_quote["totals"]["per_hour_usd"], 0.18, places=8
+        )
+        self.assertEqual(
+            [gpu["model"] for gpu in series_one_quote["gpu_breakdown"]],
+            ["NVIDIA GeForce RTX 4080"],
+        )
+        series_two_quote = self.fixture.service.pricing_quote(
+            series["id"], "ubuntu-cuda", gpu_count=2, storage_gb=40
+        )
+        self.assertAlmostEqual(
+            series_two_quote["totals"]["per_hour_usd"], 0.38, places=8
+        )
+        self.assertEqual(
+            sorted(gpu["model"] for gpu in series_two_quote["gpu_breakdown"]),
+            [
+                "NVIDIA GeForce RTX 4080",
+                "NVIDIA GeForce RTX 4080 SUPER",
+            ],
+        )
+        series_three_quote = self.fixture.service.pricing_quote(
+            series["id"], "ubuntu-cuda", gpu_count=3, storage_gb=60
+        )
+        self.assertAlmostEqual(
+            series_three_quote["totals"]["per_hour_usd"], 0.58, places=8
+        )
+        self.assertEqual(len(series_three_quote["gpu_breakdown"]), 3)
+        super_configuration_id = (
+            "mc-phase3d-vllm-qwen3-14b-awq-rig1-4080-super-single"
+        )
+        exact_super_quote = self.fixture.service.pricing_quote(
+            series["id"],
+            "vllm-cuda",
+            gpu_count=1,
+            storage_gb=20,
+            model_configuration_id=super_configuration_id,
+        )
+        self.assertAlmostEqual(
+            exact_super_quote["totals"]["per_hour_usd"], 0.20, places=8
+        )
+        self.assertEqual(
+            [gpu["model"] for gpu in exact_super_quote["gpu_breakdown"]],
+            ["NVIDIA GeForce RTX 4080 SUPER"],
+        )
+        super_dp2_configuration_id = (
+            "mc-phase3d-vllm-qwen3-14b-awq-rig1-4080-super-2g-dp2"
+        )
+        super_dp2_constraints = self.fixture.service.configuration_constraints(
+            series["id"],
+            "vllm-dp-cuda",
+            2,
+            model_configuration_id=super_dp2_configuration_id,
+        )
+        self.assertAlmostEqual(
+            super_dp2_constraints["quote"]["totals"]["per_hour_usd"],
+            0.40,
+            places=8,
+        )
+        self.assertEqual(
+            {
+                gpu["model"]
+                for gpu in super_dp2_constraints["gpu_breakdown"]
+            },
+            {"NVIDIA GeForce RTX 4080 SUPER"},
+        )
+
+        rig1_host = next(host for host in hosts if host["host_id"] == "rig1")
+        rig1_host["model_cache"] = {
+            "budget_bytes": 200 * 1024**3,
+            "used_bytes": 10 * 1024**3,
+            "free_bytes": 190 * 1024**3,
+            "entries": [
+                {"cache_id": "qwen3-14b-awq", "state": "ready"}
+            ],
+        }
+        model_catalog = self.fixture.service.public_models()
+        vllm_model = next(
+            model
+            for model in model_catalog["models"]
+            if model["id"] == "vllm-qwen3-14b-awq"
+        )
+        rig1_configs = [
+            item
+            for item in vllm_model["configurations"]
+            if item["offer_id"] == series["id"]
+        ]
+        self.assertTrue(rig1_configs)
+        self.assertTrue(
+            any(
+                item["gpu_model"] == "NVIDIA GeForce RTX 4080 SUPER"
+                and item["configuration_id"] == super_configuration_id
+                and abs(item["hourly_usd"] - 0.20) < 0.00000001
+                for item in rig1_configs
+            )
+        )
+        self.assertTrue(
+            any(
+                item["gpu_model"] == "NVIDIA GeForce RTX 4080"
+                and abs(item["hourly_usd"] - 0.18) < 0.00000001
+                for item in rig1_configs
+            )
+        )
+
+        super_gpus = [
+            gpu
+            for gpu in gpus
+            if gpu["host_id"] == "rig1"
+            and gpu["model"] == "NVIDIA GeForce RTX 4080 SUPER"
+        ]
+        for unavailable in super_gpus[:2]:
+            unavailable["state"] = "RENTED"
+        with self.assertRaises(ServiceError) as unavailable_runtime:
+            self.fixture.service.pricing_quote(
+                series["id"],
+                "vllm-dp-cuda",
+                gpu_count=2,
+                storage_gb=40,
+                model_configuration_id=super_dp2_configuration_id,
+            )
+        self.assertEqual(
+            unavailable_runtime.exception.code, "OFFER_CHANGED"
+        )
+        for restored in super_gpus[:2]:
+            restored["state"] = "MINING"
+
+        exact_key = self.fixture.service.add_ssh_key(
+            self.fixture.customer_auth,
+            {"name": "exact-super", "public_key": SSH_KEY},
+        )
+        exact_deployment = self.fixture.service.deploy_instance(
+            self.fixture.customer_auth,
+            {
+                "name": "exact-rig1-super-model-first",
+                "offer_id": series["id"],
+                "template_id": "vllm-cuda",
+                "model_id": "vllm-qwen3-14b-awq",
+                "model_configuration_id": super_configuration_id,
+                "gpu_count": 1,
+                "storage_gb": 20,
+                "ssh_key_id": exact_key["id"],
+                "expected_pricing_version": exact_super_quote[
+                    "pricing_version"
+                ],
+                "expected_policy_version": exact_super_quote[
+                    "policy_version"
+                ],
+                "expected_hourly_usd": exact_super_quote["totals"][
+                    "per_hour_usd"
+                ],
+            },
+            idempotency_key="exact-rig1-super-deploy",
+        )
+        exact_create = next(
+            call
+            for call in reversed(self.fixture.infra.calls)
+            if call[0] == "create"
+        )[1]
+        self.assertEqual(len(exact_create["gpu_uuids"]), 1)
+        exact_gpu = next(
+            gpu
+            for gpu in gpus
+            if gpu["uuid"] == exact_create["gpu_uuids"][0]
+        )
+        self.assertEqual(exact_gpu["model"], "NVIDIA GeForce RTX 4080 SUPER")
+        self.assertAlmostEqual(
+            exact_deployment["pricing"]["totals"]["per_hour_usd"],
+            0.20,
+            places=8,
+        )
+        self.assertEqual(
+            exact_deployment["gpu"]["models"],
+            [
+                {
+                    "model": "NVIDIA GeForce RTX 4080 SUPER",
+                    "count": 1,
+                    "vram_per_gpu_mb": 16384,
+                }
+            ],
+        )
+        # Test the independent four-GPU quote from a clean host state after
+        # verifying the exact model-first deployment above.
+        self.fixture.infra.instances.clear()
+
         mixed_quote = self.fixture.service.pricing_quote(
-            mixed["id"], "ubuntu-cuda", gpu_count=4, storage_gb=80
+            series["id"], "ubuntu-cuda", gpu_count=4, storage_gb=80
         )
         self.assertAlmostEqual(
             mixed_quote["totals"]["per_hour_usd"], 0.78, places=8
@@ -1485,15 +1703,11 @@ class CommercialModelAndThemeTests(unittest.TestCase):
         self.assertEqual(mixed_quote["configuration"]["vcpus"], 28)
         self.assertEqual(mixed_quote["configuration"]["memory_mb"], 64 * 1024)
         self.assertEqual(len(mixed_quote["gpu_breakdown"]), 4)
-        mixed_key = self.fixture.service.add_ssh_key(
-            self.fixture.customer_auth,
-            {"name": "mixed-pool", "public_key": SSH_KEY},
-        )
         mixed_deployment = self.fixture.service.deploy_instance(
             self.fixture.customer_auth,
             {
                 "name": "mixed-rig1-four",
-                "offer_id": mixed["id"],
+                "offer_id": series["id"],
                 "template_id": "ubuntu-cuda",
                 "gpu_count": 4,
                 "storage_gb": 80,
@@ -1501,7 +1715,7 @@ class CommercialModelAndThemeTests(unittest.TestCase):
                 "memory_mb": 64 * 1024,
                 "expected_vcpus": 28,
                 "expected_memory_mb": 64 * 1024,
-                "ssh_key_id": mixed_key["id"],
+                "ssh_key_id": exact_key["id"],
                 "expected_pricing_version": mixed_quote["pricing_version"],
                 "expected_policy_version": mixed_quote["policy_version"],
                 "expected_hourly_usd": mixed_quote["totals"]["per_hour_usd"],
@@ -1527,6 +1741,48 @@ class CommercialModelAndThemeTests(unittest.TestCase):
             mixed_deployment["pricing"]["totals"]["per_hour_usd"],
             0.78,
             places=8,
+        )
+        self.assertEqual(
+            mixed_deployment["gpu"]["model"], "RTX 4080 Series"
+        )
+        self.assertEqual(
+            {
+                item["model"]: item["count"]
+                for item in mixed_deployment["gpu"]["models"]
+            },
+            {
+                "NVIDIA GeForce RTX 4080": 1,
+                "NVIDIA GeForce RTX 4080 SUPER": 3,
+            },
+        )
+        self.assertEqual(
+            mixed_deployment["gpu"]["aggregate_vram_mb"], 64 * 1024
+        )
+        connection = self.fixture.service._connection()
+        try:
+            stored_deployment = connection.execute(
+                "SELECT gpu_uuids_json, pricing_json FROM deployments WHERE id = ?",
+                (mixed_deployment["id"],),
+            ).fetchone()
+        finally:
+            connection.close()
+        stored_uuids = json.loads(stored_deployment["gpu_uuids_json"])
+        stored_pricing = json.loads(stored_deployment["pricing_json"])
+        stored_components = stored_pricing["mixed_components"]
+        self.assertEqual(
+            sorted(stored_uuids),
+            sorted(item["gpu_uuid"] for item in stored_components),
+        )
+        self.assertEqual(
+            {
+                item["model"]
+                for item in stored_components
+                if item["gpu_uuid"] in stored_uuids
+            },
+            {
+                "NVIDIA GeForce RTX 4080",
+                "NVIDIA GeForce RTX 4080 SUPER",
+            },
         )
         self.assertEqual(
             mixed_deployment["pricing"]["configuration"]["vcpus"], 28

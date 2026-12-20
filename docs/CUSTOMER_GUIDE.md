@@ -32,8 +32,18 @@ with mode `0600` and is never uploaded.
 
 ## Choose an offer
 
-Every advertised offer is one GPU model on one physical host. Coresome does not
-combine GPUs from separate hosts.
+Every advertised offer maps to one physical host. Most offers contain one GPU
+model. Rig 1 is presented as one **RTX 4080 Series** offer covering its one
+RTX 4080 and three RTX 4080 SUPER GPUs, so customers can rent one through four
+GPUs without seeing three overlapping catalog rows. Coresome never combines
+GPUs from separate hosts.
+
+The exact physical models remain distinct behind that series row. Generic
+Ubuntu may combine them only through its explicit mixed-hardware qualification;
+application runtimes use their measured concrete-model rules and only receive
+a homogeneous RTX 4080 or RTX 4080 SUPER set unless a mixed rule was qualified.
+The configuration review shows the exact allocated model breakdown and total
+hourly price, using $0.18/h for RTX 4080 and $0.20/h for RTX 4080 SUPER.
 
 Read the availability distinctions:
 

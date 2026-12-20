@@ -865,6 +865,14 @@ class CommercialService:
         overview: dict[str, Any],
         now: float,
     ) -> None:
+        mixed_models_by_host: dict[str, set[str]] = defaultdict(set)
+        for row in connection.execute(
+            "SELECT * FROM offers WHERE active = 1"
+        ).fetchall():
+            if self._is_mixed_offer(row):
+                mixed_models_by_host[str(row["host_id"])].update(
+                    self._offer_model_names(row)
+                )
         pairs: dict[tuple[str, str], int] = {}
         for gpu in overview.get("gpus", []):
             if not gpu.get("host_id") or not gpu.get("model"):
@@ -874,15 +882,20 @@ class CommercialService:
                 pairs.get(key, 0), int(gpu.get("vram_mb") or 0)
             )
         for (host_id, model), nominal_vram_mb in sorted(pairs.items()):
+            covered_by_series = model in mixed_models_by_host.get(
+                host_id, set()
+            )
+            update_active = ", active = 0" if covered_by_series else ""
             connection.execute(
-                """
+                f"""
                 INSERT INTO offers(
                     public_id, host_id, model, nominal_vram_mb,
                     created_at, updated_at, active
-                ) VALUES (?, ?, ?, ?, ?, ?, 1)
+                ) VALUES (?, ?, ?, ?, ?, ?, ?)
                 ON CONFLICT(host_id, model) DO UPDATE SET
                     nominal_vram_mb = excluded.nominal_vram_mb,
                     updated_at = excluded.updated_at
+                    {update_active}
                 """,
                 (
                     self._opaque_offer_id(host_id, model),
@@ -891,6 +904,7 @@ class CommercialService:
                     nominal_vram_mb,
                     now,
                     now,
+                    0 if covered_by_series else 1,
                 ),
             )
 
@@ -2108,6 +2122,12 @@ class CommercialService:
                     "SELECT * FROM offers WHERE active = 1"
                 ).fetchall()
             }
+            pricing_rows = {
+                str(row["model"]): row
+                for row in connection.execute(
+                    "SELECT * FROM pricing WHERE active = 1"
+                ).fetchall()
+            }
         finally:
             connection.close()
         capacity_index = self._standard_capacity_index(
@@ -2151,10 +2171,42 @@ class CommercialService:
                         capacity_index=capacity_index,
                     )
                     if decision.qualified:
+                        selected_set = set(decision.selected_gpu_uuids)
+                        selected_models = [
+                            str(gpu.get("model") or "")
+                            for gpu in overview.get("gpus", [])
+                            if str(gpu.get("uuid") or "") in selected_set
+                        ]
+                        if (
+                            len(selected_models) != count
+                            or any(
+                                model not in pricing_rows
+                                for model in selected_models
+                            )
+                        ):
+                            continue
+                        distinct_models = sorted(set(selected_models))
+                        gpu_model = (
+                            distinct_models[0]
+                            if len(distinct_models) == 1
+                            else str(offer["model"])
+                        )
+                        available_allocations = (
+                            self._offer_allocation_available_count(
+                                overview,
+                                str(offer_rows[offer["id"]]["host_id"]),
+                                decision.selected_gpu_uuids,
+                                capacity_index,
+                            )
+                        )
+                        exact_hourly_usd = sum(
+                            float(pricing_rows[model]["gpu_hour_usd"])
+                            for model in selected_models
+                        )
                         candidates.append(
                             {
                                 "offer_id": offer["id"],
-                                "gpu_model": offer["model"],
+                                "gpu_model": gpu_model,
                                 "gpu_count": count,
                                 "location": offer["location"],
                                 "location_id": offer["location_id"],
@@ -2162,11 +2214,8 @@ class CommercialService:
                                 "aggregate_vram_gb": round(
                                     offer["vram_per_gpu_gb"] * count, 1
                                 ),
-                                "available_count": offer["available_count"],
-                                "hourly_usd": round(
-                                    offer["price"]["gpu_hour_usd"] * count,
-                                    8,
-                                ),
+                                "available_count": available_allocations,
+                                "hourly_usd": round(exact_hourly_usd, 8),
                                 "recommendation": "",
                             }
                         )
@@ -2346,6 +2395,7 @@ class CommercialService:
         overview: dict[str, Any],
         policy_row: sqlite3.Row,
         capacity_index: dict[str, Any],
+        pricing_rows: dict[str, sqlite3.Row],
     ) -> tuple[list[dict[str, Any]], list[str]]:
         candidates: list[dict[str, Any]] = []
         unavailable: list[str] = []
@@ -2363,7 +2413,9 @@ class CommercialService:
                     if item["id"] in offer_rows
                     and str(offer_rows[item["id"]]["host_id"])
                     == config["host_id"]
-                    and item.get("model") == config["gpu_model"]
+                    and self._offer_supports_gpu_model(
+                        offer_rows[item["id"]], config["gpu_model"]
+                    )
                 ),
                 None,
             )
@@ -2400,12 +2452,14 @@ class CommercialService:
                 count
                 * int(policy_row["included_storage_gib_per_gpu"]),
             )
+            pricing_row = pricing_rows.get(str(config["gpu_model"]))
+            if pricing_row is None:
+                unavailable.append(
+                    f"Pricing is unavailable for {config['gpu_model']}"
+                )
+                continue
             snapshot = snapshot_from_pricing_row(
-                {
-                    "gpu_hour_usd": offer["price"]["gpu_hour_usd"],
-                    "pricing_version": offer["price"]["pricing_version"],
-                    "model": offer["model"],
-                },
+                pricing_row,
                 policy_row,
                 now=self._now(),
                 nominal_vram_mb=int(offer["vram_per_gpu_mb"]),
@@ -2432,10 +2486,17 @@ class CommercialService:
                 vcpus=int(configuration["vcpus"]),
                 memory_mb=int(configuration["memory_mb"]),
                 storage_bytes=storage_gb * 1024**3,
+                required_gpu_model=str(config["gpu_model"]),
             )
             if not decision.qualified:
                 unavailable.append(decision.reason)
                 continue
+            available_count = self._offer_model_available_count(
+                overview,
+                str(config["host_id"]),
+                str(config["gpu_model"]),
+                capacity_index,
+            )
             benchmarks = {**model["benchmarks"], **config["benchmarks"]}
             candidates.append(
                 {
@@ -2444,7 +2505,8 @@ class CommercialService:
                     "template_id": config["template_id"],
                     "template_name": template.get("name"),
                     "offer_id": offer["id"],
-                    "gpu_model": offer["model"],
+                    "offer_model": offer["model"],
+                    "gpu_model": config["gpu_model"],
                     "gpu_count": count,
                     "parallelism": config["parallelism"],
                     "parallel_size": config["parallel_size"],
@@ -2456,8 +2518,8 @@ class CommercialService:
                     "aggregate_vram_gb": round(
                         float(offer["vram_per_gpu_gb"]) * count, 1
                     ),
-                    "available_count": offer["available_count"],
-                    "available": int(offer["available_count"] or 0) >= count,
+                    "available_count": available_count,
+                    "available": available_count >= count,
                     "included_vcpus": configuration["vcpus"],
                     "included_memory_gib": configuration["memory_gib"],
                     "included_storage_gib": configuration[
@@ -2506,6 +2568,12 @@ class CommercialService:
                 row["public_id"]: row
                 for row in connection.execute(
                     "SELECT * FROM offers WHERE active = 1"
+                ).fetchall()
+            }
+            pricing_rows = {
+                str(row["model"]): row
+                for row in connection.execute(
+                    "SELECT * FROM pricing WHERE active = 1"
                 ).fetchall()
             }
             rules: dict[str, list[dict[str, Any]]] = defaultdict(list)
@@ -2560,18 +2628,21 @@ class CommercialService:
                     overview=overview,
                     policy_row=policy_row,
                     capacity_index=capacity_index,
+                    pricing_rows=pricing_rows,
                 )
             supported_models = set(model["supported_gpu_models"])
             for offer in ([] if model_configurations else offers):
                 if not offer.get("deployable") or offer["id"] not in offer_rows:
                     continue
-                if not str(offer.get("model") or ""):
+                offer_row = offer_rows[offer["id"]]
+                compatible_models = [
+                    gpu_model
+                    for gpu_model in self._offer_model_names(offer_row)
+                    if not supported_models or gpu_model in supported_models
+                ]
+                if not compatible_models:
                     continue
-                if supported_models and offer["model"] not in supported_models:
-                    continue
-                if float(offer.get("vram_per_gpu_gb") or 0) < model["required_vram_gb"]:
-                    continue
-                offer_host_id = str(offer_rows[offer["id"]]["host_id"])
+                offer_host_id = str(offer_row["host_id"])
                 host = hosts.get(offer_host_id) or next(
                     (
                         item
@@ -2595,78 +2666,119 @@ class CommercialService:
                     int(offer.get("max_gpu_count") or 1),
                     self._template_max_gpu_count(template),
                 )
-                for count in range(minimum, maximum + 1):
-                    included_storage = count * int(
-                        policy_row["included_storage_gib_per_gpu"]
-                    )
-                    quote = quote_snapshot(
-                        snapshot_from_pricing_row(
-                            {
-                                "gpu_hour_usd": offer["price"]["gpu_hour_usd"],
-                                "pricing_version": offer["price"]["pricing_version"],
-                                "model": offer["model"],
-                            },
-                            policy_row,
-                            now=self._now(),
-                            nominal_vram_mb=int(offer["vram_per_gpu_mb"]),
-                        ),
-                        gpu_count=count,
-                        storage_gb=included_storage,
-                    )
-                    configuration = quote["configuration"]
-                    decision = self._evaluate_template_decision(
-                        connection=None,
-                        overview=overview,
-                        offer=offer_rows[offer["id"]],
-                        template=template or {},
-                        rules=rules.get(model["template_id"], []),
-                        gpu_count=count,
-                        policy_row=policy_row,
-                        capacity_index=capacity_index,
-                        vcpus=int(configuration["vcpus"]),
-                        memory_mb=int(configuration["memory_mb"]),
-                        storage_bytes=included_storage * 1024**3,
-                    )
-                    if not decision.qualified:
+                for exact_model in compatible_models:
+                    pricing_row = pricing_rows.get(exact_model)
+                    if pricing_row is None:
+                        unavailable_reasons.append(
+                            f"Pricing is unavailable for {exact_model}"
+                        )
                         continue
-                    candidates.append(
-                        {
-                            "id": f"{offer['id']}:{count}",
-                            "offer_id": offer["id"],
-                            "gpu_model": offer["model"],
-                            "gpu_count": count,
-                            "location": offer["location"],
-                            "location_id": offer.get("location_id"),
-                            "vram_per_gpu_gb": offer["vram_per_gpu_gb"],
-                            "aggregate_vram_gb": round(
-                                float(offer["vram_per_gpu_gb"]) * count, 1
-                            ),
-                            "available_count": offer["available_count"],
-                            "included_vcpus": configuration["vcpus"],
-                            "included_memory_gib": configuration["memory_gib"],
-                            "included_storage_gib": configuration[
-                                "included_storage_gib"
-                            ],
-                            "hourly_usd": quote["totals"]["per_hour_usd"],
-                            "daily_usd": quote["totals"]["per_24h_usd"],
-                            "monthly_usd": quote["totals"]["per_30d_usd"],
-                            "stopped_hourly_usd": quote["stopped_totals"][
-                                "per_hour_usd"
-                            ],
-                            "stopped_monthly_usd": quote["stopped_totals"][
-                                "per_30d_usd"
-                            ],
-                            "cache_state": (
-                                "pre_downloaded"
-                                if model["cache_id"]
-                                else "customer_download"
-                            ),
-                            "expected_performance": model["benchmarks"],
-                            "recommended": False,
-                            "lowest_cost": False,
-                            "higher_performance": False,
-                        }
+                    exact_gpu = next(
+                        (
+                            gpu
+                            for gpu in overview.get("gpus", [])
+                            if str(gpu.get("host_id") or "")
+                            == offer_host_id
+                            and str(gpu.get("model") or "") == exact_model
+                        ),
+                        None,
                     )
+                    exact_vram_mb = int(
+                        (exact_gpu or {}).get("vram_mb")
+                        or offer["vram_per_gpu_mb"]
+                        or 0
+                    )
+                    if exact_vram_mb // 1024 < model["required_vram_gb"]:
+                        continue
+                    available_count = self._offer_model_available_count(
+                        overview,
+                        offer_host_id,
+                        exact_model,
+                        capacity_index,
+                    )
+                    for count in range(minimum, maximum + 1):
+                        included_storage = count * int(
+                            policy_row["included_storage_gib_per_gpu"]
+                        )
+                        quote = quote_snapshot(
+                            snapshot_from_pricing_row(
+                                pricing_row,
+                                policy_row,
+                                now=self._now(),
+                                nominal_vram_mb=exact_vram_mb,
+                            ),
+                            gpu_count=count,
+                            storage_gb=included_storage,
+                        )
+                        configuration = quote["configuration"]
+                        decision = self._evaluate_template_decision(
+                            connection=None,
+                            overview=overview,
+                            offer=offer_row,
+                            template=template or {},
+                            rules=rules.get(model["template_id"], []),
+                            gpu_count=count,
+                            policy_row=policy_row,
+                            capacity_index=capacity_index,
+                            vcpus=int(configuration["vcpus"]),
+                            memory_mb=int(configuration["memory_mb"]),
+                            storage_bytes=included_storage * 1024**3,
+                            required_gpu_model=exact_model,
+                        )
+                        if not decision.qualified:
+                            continue
+                        candidates.append(
+                            {
+                                "id": f"{offer['id']}:{count}:{exact_model}",
+                                "offer_id": offer["id"],
+                                "offer_model": offer["model"],
+                                "gpu_model": exact_model,
+                                "gpu_count": count,
+                                "location": offer["location"],
+                                "location_id": offer.get("location_id"),
+                                "vram_per_gpu_gb": round(
+                                    exact_vram_mb / 1024, 1
+                                ),
+                                "aggregate_vram_gb": round(
+                                    exact_vram_mb * count / 1024, 1
+                                ),
+                                "available_count": available_count,
+                                "available": available_count >= count,
+                                "included_vcpus": configuration["vcpus"],
+                                "included_memory_gib": configuration[
+                                    "memory_gib"
+                                ],
+                                "included_storage_gib": configuration[
+                                    "included_storage_gib"
+                                ],
+                                "hourly_usd": quote["totals"][
+                                    "per_hour_usd"
+                                ],
+                                "daily_usd": quote["totals"][
+                                    "per_24h_usd"
+                                ],
+                                "monthly_usd": quote["totals"][
+                                    "per_30d_usd"
+                                ],
+                                "stopped_hourly_usd": quote[
+                                    "stopped_totals"
+                                ]["per_hour_usd"],
+                                "stopped_monthly_usd": quote[
+                                    "stopped_totals"
+                                ]["per_30d_usd"],
+                                "cache_state": (
+                                    "pre_downloaded"
+                                    if model["cache_id"]
+                                    else "customer_download"
+                                ),
+                                "expected_performance": model[
+                                    "benchmarks"
+                                ],
+                                "recommended": False,
+                                "lowest_cost": False,
+                                "higher_performance": False,
+                            }
+                        )
             runtime_available = bool(template and template.get("active"))
             if model_configurations:
                 runtime_available = any(
@@ -2851,6 +2963,128 @@ class CommercialService:
         values = dict(offer)
         return values.get("pricing_mode") == "mixed_rates"
 
+    @classmethod
+    def _offer_model_names(
+        cls, offer: sqlite3.Row | dict[str, Any]
+    ) -> list[str]:
+        """Return the concrete physical GPU models represented by an offer."""
+        values = dict(offer)
+        if cls._is_mixed_offer(values):
+            return [
+                str(model)
+                for model in json.loads(values.get("gpu_models_json") or "[]")
+                if model
+            ]
+        model = str(values.get("model") or "")
+        return [model] if model else []
+
+    @classmethod
+    def _offer_supports_gpu_model(
+        cls, offer: sqlite3.Row | dict[str, Any], gpu_model: str
+    ) -> bool:
+        return str(gpu_model) in cls._offer_model_names(offer)
+
+    def _offer_model_configuration(
+        self,
+        connection: sqlite3.Connection,
+        configuration_id: str,
+        *,
+        offer: sqlite3.Row | dict[str, Any],
+        template_id: str,
+        gpu_count: int,
+    ) -> sqlite3.Row | None:
+        """Validate an optional exact model configuration for a quote/deploy."""
+        if not configuration_id:
+            return None
+        row = connection.execute(
+            """
+            SELECT c.*, m.active AS model_active,
+                   m.qualification_state AS model_qualification_state
+            FROM model_configurations c
+            JOIN model_catalog m ON m.id = c.model_id
+            WHERE c.id = ?
+            """,
+            (configuration_id,),
+        ).fetchone()
+        values = dict(row) if row is not None else {}
+        if (
+            row is None
+            or not bool(values.get("active"))
+            or not bool(values.get("model_active"))
+            or values.get("qualification_state") != "qualified"
+            or values.get("model_qualification_state") != "qualified"
+            or str(values.get("template_id")) != str(template_id)
+            or str(values.get("host_id")) != str(offer["host_id"])
+            or int(values.get("gpu_count") or 0) != int(gpu_count)
+            or not self._offer_supports_gpu_model(
+                offer, str(values.get("gpu_model") or "")
+            )
+        ):
+            raise ServiceError(
+                409,
+                "MODEL_CONFIGURATION_UNAVAILABLE",
+                (
+                    "This exact model, runtime, host, GPU model and GPU "
+                    "count combination is not qualified"
+                ),
+            )
+        return row
+
+    @staticmethod
+    def _offer_model_available_count(
+        overview: dict[str, Any],
+        host_id: str,
+        gpu_model: str,
+        capacity_index: dict[str, dict[str, Any]],
+    ) -> int:
+        available = set(
+            (capacity_index.get(host_id) or {}).get(
+                "available_rentable_gpu_uuids"
+            )
+            or []
+        )
+        return sum(
+            1
+            for gpu in overview.get("gpus", [])
+            if str(gpu.get("host_id") or "") == str(host_id)
+            and str(gpu.get("model") or "") == str(gpu_model)
+            and str(gpu.get("uuid") or "") in available
+            and CommercialService._offer_gpu_available(gpu)
+        )
+
+    @classmethod
+    def _offer_allocation_available_count(
+        cls,
+        overview: dict[str, Any],
+        host_id: str,
+        selected_gpu_uuids: list[str] | tuple[str, ...],
+        capacity_index: dict[str, dict[str, Any]],
+    ) -> int:
+        selected = list(selected_gpu_uuids)
+        if not selected:
+            return 0
+        gpus_by_uuid = {
+            str(gpu.get("uuid") or ""): gpu
+            for gpu in overview.get("gpus", [])
+            if str(gpu.get("host_id") or "") == str(host_id)
+        }
+        required: dict[str, int] = defaultdict(int)
+        for gpu_uuid in selected:
+            gpu = gpus_by_uuid.get(str(gpu_uuid))
+            if gpu is None:
+                return 0
+            required[str(gpu.get("model") or "")] += 1
+        return min(
+            cls._offer_model_available_count(
+                overview,
+                host_id,
+                gpu_model,
+                capacity_index,
+            )
+            // count
+            for gpu_model, count in required.items()
+        )
+
     def _offer_candidate_gpu_uuids(
         self,
         overview: dict[str, Any],
@@ -2866,17 +3100,7 @@ class CommercialService:
             overview, policy_row
         ).get(host_id, {})
         available = set(capacity.get("available_rentable_gpu_uuids") or [])
-        if preferred:
-            selected = [
-                uuid for uuid in preferred if str(uuid) in available
-            ]
-            return selected[:gpu_count]
-        if self._is_mixed_offer(values):
-            allowed_models = set(
-                json.loads(values.get("gpu_models_json") or "[]")
-            )
-        else:
-            allowed_models = {str(values.get("model") or "")}
+        allowed_models = set(self._offer_model_names(values))
         candidates = [
             gpu
             for gpu in overview.get("gpus", [])
@@ -2885,9 +3109,30 @@ class CommercialService:
             and str(gpu.get("model") or "") in allowed_models
             and self._offer_gpu_available(gpu)
         ]
+        candidates_by_uuid = {
+            str(gpu["uuid"]): gpu for gpu in candidates
+        }
+        if preferred:
+            selected = list(
+                dict.fromkeys(str(gpu_uuid) for gpu_uuid in preferred)
+            )[:gpu_count]
+            if (
+                len(selected) != gpu_count
+                or any(
+                    gpu_uuid not in candidates_by_uuid
+                    for gpu_uuid in selected
+                )
+            ):
+                raise ServiceError(
+                    409,
+                    "OFFER_CHANGED",
+                    "The selected GPU set changed. Refresh the offer and try again.",
+                )
+            return selected
         candidates.sort(
             key=lambda gpu: (
                 nominal_vram_gib(int(gpu.get("vram_mb") or 0)),
+                str(gpu.get("model") or ""),
                 str(gpu.get("uuid") or ""),
             )
         )
@@ -2900,8 +3145,20 @@ class CommercialService:
         offer: sqlite3.Row,
         policy_row: sqlite3.Row,
         gpu_count: int,
+        *,
+        preferred: list[str] | None = None,
+        required_gpu_model: str | None = None,
     ) -> tuple[dict[str, Any], list[str], list[dict[str, Any]]]:
         if not self._is_mixed_offer(offer):
+            if (
+                required_gpu_model
+                and str(required_gpu_model) != str(offer["model"])
+            ):
+                raise ServiceError(
+                    409,
+                    "OFFER_CHANGED",
+                    "The selected GPU model is not part of this offer.",
+                )
             row = connection.execute(
                 "SELECT * FROM pricing WHERE model = ? AND active = 1",
                 (offer["model"],),
@@ -2922,9 +3179,13 @@ class CommercialService:
                 [],
                 [],
             )
-        allowed_models = set(
-            json.loads(offer["gpu_models_json"] or "[]")
-        )
+        allowed_models = set(self._offer_model_names(offer))
+        if required_gpu_model and required_gpu_model not in allowed_models:
+            raise ServiceError(
+                409,
+                "OFFER_CHANGED",
+                "The selected GPU model is not part of this offer.",
+            )
         capacity = self._standard_capacity_index(
             overview, policy_row
         ).get(str(offer["host_id"]), {})
@@ -2941,6 +3202,10 @@ class CommercialService:
             if (
                 gpu.get("host_id") == offer["host_id"]
                 and model in allowed_models
+                and (
+                    not required_gpu_model
+                    or model == str(required_gpu_model)
+                )
                 and str(gpu.get("uuid")) in available
                 and self._offer_gpu_available(gpu)
                 and model in rate_rows
@@ -2953,14 +3218,38 @@ class CommercialService:
                         gpu,
                     )
                 )
-        candidates.sort(key=lambda item: (item[0], item[1], item[2]))
         if len(candidates) < gpu_count:
             raise ServiceError(
                 409,
                 "OFFER_CHANGED",
-                "The selected mixed GPU offer no longer has enough eligible GPUs.",
+                "The selected GPU offer no longer has enough eligible GPUs.",
             )
-        selected = candidates[:gpu_count]
+        if preferred is not None:
+            candidates_by_uuid = {
+                str(item[2]): item for item in candidates
+            }
+            selected_uuids = list(
+                dict.fromkeys(str(gpu_uuid) for gpu_uuid in preferred)
+            )[:gpu_count]
+            if (
+                len(selected_uuids) != gpu_count
+                or any(
+                    gpu_uuid not in candidates_by_uuid
+                    for gpu_uuid in selected_uuids
+                )
+            ):
+                raise ServiceError(
+                    409,
+                    "OFFER_CHANGED",
+                    "The selected GPU set changed. Refresh the offer and try again.",
+                )
+            selected = [
+                candidates_by_uuid[gpu_uuid]
+                for gpu_uuid in selected_uuids
+            ]
+        else:
+            candidates.sort(key=lambda item: (item[0], item[1], item[2]))
+            selected = candidates[:gpu_count]
         components = []
         total_rate = 0.0
         nominal_total_mb = 0
@@ -2981,8 +3270,9 @@ class CommercialService:
         selected_uuids = [item[2] for item in selected]
         average_rate = round(total_rate / gpu_count, 8)
         nominal_average_mb = int(nominal_total_mb / gpu_count)
+        offer_model = str(offer["model"])
         synthetic_row = {
-            "model": "Mixed NVIDIA GPUs",
+            "model": offer_model,
             "gpu_hour_usd": average_rate,
             "pricing_version": max(versions or [1]),
         }
@@ -2992,7 +3282,7 @@ class CommercialService:
             now=self._now(),
             nominal_vram_mb=nominal_average_mb,
         )
-        snapshot["model"] = "Mixed NVIDIA GPUs"
+        snapshot["model"] = offer_model
         snapshot["mixed_components"] = components
         snapshot["mixed_rate_total_gpu_hour_usd"] = round(total_rate, 8)
         return snapshot, selected_uuids, components
@@ -3012,13 +3302,12 @@ class CommercialService:
         memory_mb: int | None = None,
         storage_bytes: int | None = None,
         preferred_gpu_uuids: list[str] | None = None,
+        required_gpu_model: str | None = None,
     ) -> TemplateQualificationDecision:
         host_id = str(offer["host_id"])
-        model = (
-            "__MIXED__"
-            if self._is_mixed_offer(offer)
-            else str(offer["model"])
-        )
+        mixed_offer = self._is_mixed_offer(offer)
+        offer_models = self._offer_model_names(offer)
+        model = "__MIXED__" if mixed_offer else str(offer["model"])
         if rules is None:
             if connection is None:
                 raise ValueError("template rules require a database connection")
@@ -3031,12 +3320,7 @@ class CommercialService:
         available_rentable = set(
             capacity.get("available_rentable_gpu_uuids") or []
         )
-        mixed_offer = self._is_mixed_offer(offer)
-        mixed_models = (
-            set(json.loads(offer["gpu_models_json"] or "[]"))
-            if mixed_offer
-            else set()
-        )
+        mixed_models = set(offer_models) if mixed_offer else set()
         eligible_gpus = [
             gpu
             for gpu in overview.get("gpus", [])
@@ -3050,14 +3334,17 @@ class CommercialService:
             )
             and gpu.get("uuid") in available_rentable
         ]
-        if preferred_gpu_uuids:
-            positions = {
-                str(gpu_uuid): index
-                for index, gpu_uuid in enumerate(preferred_gpu_uuids)
-            }
-            eligible_gpus.sort(
-                key=lambda gpu: positions.get(str(gpu.get("uuid")), 10_000)
+        positions = {
+            str(gpu_uuid): index
+            for index, gpu_uuid in enumerate(preferred_gpu_uuids or [])
+        }
+        eligible_gpus.sort(
+            key=lambda gpu: (
+                positions.get(str(gpu.get("uuid")), 10_000),
+                str(gpu.get("model") or ""),
+                str(gpu.get("uuid") or ""),
             )
+        )
         host = next(
             (
                 item
@@ -3068,18 +3355,80 @@ class CommercialService:
         )
         template_payload = dict(template)
         template_payload["active"] = bool(template_payload.get("active"))
-        return evaluate_template_qualification(
-            template=template_payload,
-            rules=rules,
-            host=host,
-            eligible_gpus=eligible_gpus,
-            gpu_model=model,
-            gpu_count=gpu_count,
-            capacity=capacity,
-            vcpus=vcpus,
-            memory_mb=memory_mb,
-            storage_bytes=storage_bytes,
-        )
+
+        def evaluate_scope(
+            scope_model: str,
+            scope_gpus: list[dict[str, Any]],
+        ) -> TemplateQualificationDecision:
+            return evaluate_template_qualification(
+                template=template_payload,
+                rules=rules or [],
+                host=host,
+                eligible_gpus=scope_gpus,
+                gpu_model=scope_model,
+                gpu_count=gpu_count,
+                capacity=capacity,
+                vcpus=vcpus,
+                memory_mb=memory_mb,
+                storage_bytes=storage_bytes,
+            )
+
+        if not mixed_offer:
+            return evaluate_scope(model, eligible_gpus)
+
+        if required_gpu_model:
+            required = str(required_gpu_model)
+            if required not in mixed_models:
+                return TemplateQualificationDecision(
+                    False,
+                    "TEMPLATE_NOT_QUALIFIED_ON_OFFER",
+                    (
+                        "This template has not been qualified for the "
+                        "selected concrete GPU model."
+                    ),
+                )
+            return evaluate_scope(
+                required,
+                [
+                    gpu
+                    for gpu in eligible_gpus
+                    if str(gpu.get("model") or "") == required
+                ],
+            )
+
+        # Only rules that explicitly recorded a mixed scope may combine
+        # different physical GPU models. General runtimes remain confined to
+        # one concrete model even when the customer chose a series offer.
+        mixed_decision = evaluate_scope("__MIXED__", eligible_gpus)
+        if mixed_decision.qualified:
+            return mixed_decision
+
+        ordered_models: list[str] = []
+        for gpu in eligible_gpus:
+            gpu_model = str(gpu.get("model") or "")
+            if gpu_model and gpu_model not in ordered_models:
+                ordered_models.append(gpu_model)
+        for offer_model in offer_models:
+            if offer_model not in ordered_models:
+                ordered_models.append(offer_model)
+
+        concrete_decisions: list[TemplateQualificationDecision] = []
+        for concrete_model in ordered_models:
+            concrete_gpus = [
+                gpu
+                for gpu in eligible_gpus
+                if str(gpu.get("model") or "") == concrete_model
+            ]
+            decision = evaluate_scope(concrete_model, concrete_gpus)
+            if decision.qualified:
+                return decision
+            concrete_decisions.append(decision)
+
+        candidates = [mixed_decision, *concrete_decisions]
+        for decision in candidates:
+            if decision.code != "TEMPLATE_NOT_QUALIFIED_ON_OFFER":
+                return decision
+        return concrete_decisions[0] if concrete_decisions else mixed_decision
 
     @staticmethod
     def _raise_unqualified_template(
@@ -3290,6 +3639,8 @@ class CommercialService:
         offer_id: str,
         template_id: str,
         gpu_count: int,
+        *,
+        model_configuration_id: str = "",
     ) -> dict[str, Any]:
         max_gpus = 256
         if not (1 <= gpu_count <= max_gpus):
@@ -3310,16 +3661,24 @@ class CommercialService:
                 """,
                 (template_id,),
             ).fetchone()
-            pricing_row = (
-                None
-                if self._is_mixed_offer(offer)
-                else connection.execute(
-                    "SELECT * FROM pricing WHERE model = ? AND active = 1",
-                    (offer["model"],),
-                ).fetchone()
-            )
             policy_row = self._standard_policy(connection)
             rules = self._template_rules(connection, template["id"]) if template else []
+            model_configuration = (
+                self._offer_model_configuration(
+                    connection,
+                    model_configuration_id,
+                    offer=offer,
+                    template_id=template_id,
+                    gpu_count=gpu_count,
+                )
+                if template is not None
+                else None
+            )
+            required_gpu_model = (
+                str(model_configuration["gpu_model"])
+                if model_configuration is not None
+                else None
+            )
         finally:
             connection.close()
         max_gpus = self._max_gpus_per_allocation(policy_row)
@@ -3341,6 +3700,20 @@ class CommercialService:
                 "INVALID_GPU_COUNT",
                 "The selected template does not support that GPU count",
             )
+        pricing_connection = self._connection()
+        try:
+            _sample_snapshot, preferred_gpu_uuids, _breakdown = (
+                self._offer_pricing_snapshot(
+                    pricing_connection,
+                    overview,
+                    offer,
+                    policy_row,
+                    gpu_count,
+                    required_gpu_model=required_gpu_model,
+                )
+            )
+        finally:
+            pricing_connection.close()
         decision = self._evaluate_template_decision(
             connection=None,
             overview=overview,
@@ -3349,12 +3722,11 @@ class CommercialService:
             rules=rules,
             gpu_count=gpu_count,
             policy_row=policy_row,
+            preferred_gpu_uuids=preferred_gpu_uuids,
+            required_gpu_model=required_gpu_model,
         )
         if not decision.qualified:
             self._raise_unqualified_template(decision)
-        capacity = self._standard_capacity_index(
-            overview, policy_row
-        ).get(offer["host_id"], {})
         eligible = list(decision.selected_gpu_uuids)
         limits = self._host_fair_share_limits(
             overview,
@@ -3363,17 +3735,40 @@ class CommercialService:
             policy_row,
             selected_gpu_uuids=eligible,
         )
-        selected_for_quote = eligible or [
-            str(gpu["uuid"])
-            for gpu in overview.get("gpus", [])
-            if gpu.get("host_id") == offer["host_id"]
-            and gpu.get("model") == offer["model"]
-        ]
-        vram = int(eligible and next(
-            gpu["vram_mb"]
-            for gpu in overview["gpus"]
-            if gpu["uuid"] == eligible[0]
-        ) or int(offer["nominal_vram_mb"] or 0))
+        included_storage = limits["included_storage_gb"]
+        sample_vcpus = limits["recommended_vcpus_per_gpu"] * gpu_count
+        sample_memory_mb = (
+            limits["recommended_memory_gib_per_gpu"] * gpu_count * 1024
+        )
+        decision = self._evaluate_template_decision(
+            connection=None,
+            overview=overview,
+            offer=offer,
+            template=template,
+            rules=rules,
+            gpu_count=gpu_count,
+            policy_row=policy_row,
+            vcpus=sample_vcpus,
+            memory_mb=sample_memory_mb,
+            storage_bytes=included_storage * 1024**3,
+            preferred_gpu_uuids=eligible,
+            required_gpu_model=required_gpu_model,
+        )
+        if not decision.qualified:
+            self._raise_unqualified_template(decision)
+        eligible = list(decision.selected_gpu_uuids)
+        limits = self._host_fair_share_limits(
+            overview,
+            offer["host_id"],
+            gpu_count,
+            policy_row,
+            selected_gpu_uuids=eligible,
+        )
+        included_storage = limits["included_storage_gb"]
+        sample_vcpus = limits["recommended_vcpus_per_gpu"] * gpu_count
+        sample_memory_mb = (
+            limits["recommended_memory_gib_per_gpu"] * gpu_count * 1024
+        )
         pricing_connection = self._connection()
         try:
             sample_snapshot, _preferred, _breakdown = (
@@ -3383,27 +3778,46 @@ class CommercialService:
                     offer,
                     policy_row,
                     gpu_count,
+                    preferred=eligible,
+                    required_gpu_model=required_gpu_model,
                 )
             )
         finally:
             pricing_connection.close()
-        included_storage = limits["included_storage_gb"]
+        selected_gpus = {
+            str(gpu["uuid"]): gpu
+            for gpu in overview.get("gpus", [])
+            if str(gpu.get("host_id")) == str(offer["host_id"])
+        }
+        vram_total_mb = sum(
+            int((selected_gpus.get(gpu_uuid) or {}).get("vram_mb") or 0)
+            for gpu_uuid in eligible
+        )
+        if vram_total_mb <= 0:
+            vram_total_mb = int(offer["nominal_vram_mb"] or 0) * gpu_count
         sample_quote = quote_snapshot(
             sample_snapshot,
             gpu_count=gpu_count,
             storage_gb=included_storage,
-            vcpus=limits["recommended_vcpus_per_gpu"] * gpu_count,
-            memory_mb=limits["recommended_memory_gib_per_gpu"]
-            * gpu_count
-            * 1024,
+            vcpus=sample_vcpus,
+            memory_mb=sample_memory_mb,
             gpu_hour_override_usd=sample_snapshot.get(
                 "mixed_rate_total_gpu_hour_usd"
             ),
+        )
+        sample_quote.update(
+            {
+                "selected_gpu_uuids": eligible,
+                "gpu_breakdown": _breakdown,
+            }
         )
         return {
             "offer_id": offer_id,
             "template_id": template_id,
             "gpu_count": gpu_count,
+            "model_configuration_id": model_configuration_id or None,
+            "selected_gpu_uuids": eligible,
+            "gpu_breakdown": _breakdown,
             "limits": {
                 "min_storage_gb": included_storage,
                 "included_vcpus": limits["standard_vcpus_per_gpu"]
@@ -3443,7 +3857,7 @@ class CommercialService:
             ),
             "quote": sample_quote,
             "standard_package": sample_quote["standard_package"],
-            "aggregate_vram_gb": round(vram * gpu_count / 1024, 1),
+            "aggregate_vram_gb": round(vram_total_mb / 1024, 1),
             "vram_note": (
                 "Aggregate VRAM is the sum of physically separate GPU memory."
             ),
@@ -3463,6 +3877,7 @@ class CommercialService:
         storage_gb: int,
         vcpus: int | None = None,
         memory_mb: int | None = None,
+        model_configuration_id: str = "",
     ) -> dict[str, Any]:
         maximum_gpus = 256
         if not (1 <= gpu_count <= maximum_gpus):
@@ -3488,12 +3903,24 @@ class CommercialService:
                 """,
                 (template_id,),
             ).fetchone()
-            pricing_row = connection.execute(
-                "SELECT * FROM pricing WHERE model = ? AND active = 1",
-                (offer["model"],),
-            ).fetchone()
             policy_row = self._standard_policy(connection)
             rules = self._template_rules(connection, template["id"]) if template else []
+            model_configuration = (
+                self._offer_model_configuration(
+                    connection,
+                    model_configuration_id,
+                    offer=offer,
+                    template_id=template_id,
+                    gpu_count=gpu_count,
+                )
+                if template is not None
+                else None
+            )
+            required_gpu_model = (
+                str(model_configuration["gpu_model"])
+                if model_configuration is not None
+                else None
+            )
         finally:
             connection.close()
         if template is None:
@@ -3511,13 +3938,14 @@ class CommercialService:
         overview = self._overview()
         pricing_connection = self._connection()
         try:
-            snapshot, preferred_gpu_uuids, gpu_breakdown = (
+            _sample_snapshot, preferred_gpu_uuids, _breakdown = (
                 self._offer_pricing_snapshot(
                     pricing_connection,
                     overview,
                     offer,
                     policy_row,
                     gpu_count,
+                    required_gpu_model=required_gpu_model,
                 )
             )
             policy_row = self._standard_policy(pricing_connection)
@@ -3530,13 +3958,20 @@ class CommercialService:
                 "INVALID_GPU_COUNT",
                 f"Choose between one and {maximum_gpus} GPUs",
             )
-        selected_for_limits = self._offer_candidate_gpu_uuids(
-            overview,
-            offer,
-            policy_row,
-            gpu_count,
-            preferred_gpu_uuids,
+        decision = self._evaluate_template_decision(
+            connection=None,
+            overview=overview,
+            offer=offer,
+            template=template,
+            rules=rules,
+            gpu_count=gpu_count,
+            policy_row=policy_row,
+            preferred_gpu_uuids=preferred_gpu_uuids,
+            required_gpu_model=required_gpu_model,
         )
+        if not decision.qualified:
+            self._raise_unqualified_template(decision)
+        selected_for_limits = list(decision.selected_gpu_uuids)
         limits = self._host_fair_share_limits(
             overview,
             offer["host_id"],
@@ -3554,26 +3989,30 @@ class CommercialService:
             if memory_mb is None
             else int(memory_mb)
         )
-        if not (
-            limits["minimum_vcpus_total"]
-            <= effective_vcpus
-            <= limits["maximum_vcpus_total"]
-        ):
-            raise ServiceError(
-                400,
-                "INVALID_VCPU_ALLOCATION",
-                "Requested vCPU allocation is outside the host's safe range",
-            )
-        if not (
-            limits["minimum_memory_mb_total"]
-            <= effective_memory_mb
-            <= limits["maximum_memory_mb_total"]
-        ):
-            raise ServiceError(
-                400,
-                "INVALID_MEMORY_ALLOCATION",
-                "Requested RAM allocation is outside the host's safe range",
-            )
+
+        def validate_resource_limits(current_limits: dict[str, int]) -> None:
+            if not (
+                current_limits["minimum_vcpus_total"]
+                <= effective_vcpus
+                <= current_limits["maximum_vcpus_total"]
+            ):
+                raise ServiceError(
+                    400,
+                    "INVALID_VCPU_ALLOCATION",
+                    "Requested vCPU allocation is outside the host's safe range",
+                )
+            if not (
+                current_limits["minimum_memory_mb_total"]
+                <= effective_memory_mb
+                <= current_limits["maximum_memory_mb_total"]
+            ):
+                raise ServiceError(
+                    400,
+                    "INVALID_MEMORY_ALLOCATION",
+                    "Requested RAM allocation is outside the host's safe range",
+                )
+
+        validate_resource_limits(limits)
         decision = self._evaluate_template_decision(
             connection=None,
             overview=overview,
@@ -3585,10 +4024,43 @@ class CommercialService:
             vcpus=effective_vcpus,
             memory_mb=effective_memory_mb,
             storage_bytes=storage_gb * 1024**3,
-            preferred_gpu_uuids=preferred_gpu_uuids,
+            preferred_gpu_uuids=selected_for_limits,
+            required_gpu_model=required_gpu_model,
         )
         if not decision.qualified:
             self._raise_unqualified_template(decision)
+        selected_gpu_uuids = list(decision.selected_gpu_uuids)
+        limits = self._host_fair_share_limits(
+            overview,
+            offer["host_id"],
+            gpu_count,
+            policy_row,
+            selected_gpu_uuids=selected_gpu_uuids,
+        )
+        if vcpus is None:
+            effective_vcpus = (
+                gpu_count * limits["recommended_vcpus_per_gpu"]
+            )
+        if memory_mb is None:
+            effective_memory_mb = (
+                gpu_count * limits["recommended_memory_gib_per_gpu"] * 1024
+            )
+        validate_resource_limits(limits)
+        pricing_connection = self._connection()
+        try:
+            snapshot, selected_gpu_uuids, gpu_breakdown = (
+                self._offer_pricing_snapshot(
+                    pricing_connection,
+                    overview,
+                    offer,
+                    policy_row,
+                    gpu_count,
+                    preferred=selected_gpu_uuids,
+                    required_gpu_model=required_gpu_model,
+                )
+            )
+        finally:
+            pricing_connection.close()
         try:
             quote = quote_snapshot(
                 snapshot,
@@ -3606,9 +4078,10 @@ class CommercialService:
             {
                 "offer_id": offer_id,
                 "template_id": template_id,
+                "model_configuration_id": model_configuration_id or None,
                 "calculated_at": self._iso(self._now()),
                 "resource_limits": limits,
-                "selected_gpu_uuids": preferred_gpu_uuids,
+                "selected_gpu_uuids": selected_gpu_uuids,
                 "gpu_breakdown": gpu_breakdown,
             }
         )
@@ -5272,6 +5745,17 @@ class CommercialService:
         pricing: dict[str, Any],
         now: float,
     ) -> None:
+        mixed_components = pricing.get("mixed_components") or []
+        mixed_models = [
+            str(item.get("model") or "")
+            for item in mixed_components
+            if item.get("gpu_uuid") and item.get("model")
+        ]
+        usage_gpu_models = (
+            mixed_models
+            if len(mixed_models) == int(deployment["gpu_count"])
+            else [deployment["model"]] * int(deployment["gpu_count"])
+        )
         connection.execute(
             """
             INSERT INTO usage_snapshots(
@@ -5300,9 +5784,7 @@ class CommercialService:
                 seconds,
                 gpu_seconds,
                 int(deployment["gpu_count"]),
-                json.dumps(
-                    [deployment["model"]] * int(deployment["gpu_count"])
-                ),
+                json.dumps(usage_gpu_models),
                 int(deployment["vcpus"]),
                 int(deployment["memory_mb"]),
                 int(deployment["storage_gb"]),
@@ -6337,6 +6819,117 @@ class CommercialService:
             storage_gb=row["storage_gb"],
         )
 
+    @staticmethod
+    def _deployment_gpu_summary(
+        row: sqlite3.Row,
+        live: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        """Return exact allocated models without exposing internal GPU UUIDs."""
+        live = live or {}
+        pricing = normalize_snapshot(
+            json.loads(row["pricing_json"] or "{}")
+        )
+        components = pricing.get("mixed_components") or []
+        component_map = {
+            str(item.get("gpu_uuid") or ""): item
+            for item in components
+            if item.get("gpu_uuid") and item.get("model")
+        }
+        stored_uuids = [
+            str(item)
+            for item in json.loads(row["gpu_uuids_json"] or "[]")
+            if item
+        ]
+        live_gpus = {
+            str(item.get("gpu_uuid") or ""): item
+            for item in (live.get("gpus") or [])
+            if item.get("gpu_uuid")
+        }
+        nominal_vram_mb = (
+            int(
+                (pricing.get("standard_package") or {}).get(
+                    "nominal_vram_gib_per_gpu"
+                )
+                or 0
+            )
+            * 1024
+        )
+        allocation: list[dict[str, Any]] = []
+        if len(live_gpus) >= int(row["gpu_count"] or 0):
+            for live_gpu in list(live_gpus.values())[: int(row["gpu_count"] or 0)]:
+                allocation.append(
+                    {
+                        "model": str(live_gpu.get("model") or row["model"]),
+                        "vram_per_gpu_mb": int(
+                            live_gpu.get("vram_mb") or nominal_vram_mb or 0
+                        ),
+                    }
+                )
+        elif stored_uuids or component_map:
+            ordered_uuids = list(stored_uuids)
+            for component_uuid in component_map:
+                if component_uuid not in ordered_uuids:
+                    ordered_uuids.append(component_uuid)
+            for gpu_uuid in ordered_uuids[: int(row["gpu_count"] or 0)]:
+                component = component_map.get(gpu_uuid) or {}
+                live_gpu = live_gpus.get(gpu_uuid) or {}
+                model = str(
+                    component.get("model")
+                    or live_gpu.get("model")
+                    or row["model"]
+                )
+                vram_mb = int(
+                    live_gpu.get("vram_mb")
+                    or nominal_vram_mb
+                    or 0
+                )
+                allocation.append(
+                    {
+                        "model": model,
+                        "vram_per_gpu_mb": vram_mb,
+                    }
+                )
+        if not allocation:
+            allocation = [
+                {
+                    "model": str(row["model"]),
+                    "vram_per_gpu_mb": nominal_vram_mb,
+                }
+                for _ in range(int(row["gpu_count"] or 0))
+            ]
+
+        grouped: dict[str, dict[str, Any]] = {}
+        for item in allocation:
+            model = str(item["model"])
+            group = grouped.setdefault(
+                model,
+                {
+                    "model": model,
+                    "count": 0,
+                    "vram_per_gpu_mb": 0,
+                },
+            )
+            group["count"] += 1
+            group["vram_per_gpu_mb"] = max(
+                int(group["vram_per_gpu_mb"]),
+                int(item.get("vram_per_gpu_mb") or 0),
+            )
+        models = list(grouped.values())
+        vram_per_gpu_mb = max(
+            (int(item.get("vram_per_gpu_mb") or 0) for item in allocation),
+            default=0,
+        )
+        aggregate_vram_mb = sum(
+            int(item.get("vram_per_gpu_mb") or 0) for item in allocation
+        )
+        return {
+            "model": models[0]["model"] if len(models) == 1 else row["model"],
+            "models": models,
+            "count": int(row["gpu_count"] or 0),
+            "vram_per_gpu_mb": vram_per_gpu_mb,
+            "aggregate_vram_mb": aggregate_vram_mb,
+        }
+
     def _deployment_public(
         self,
         connection: sqlite3.Connection,
@@ -6514,15 +7107,7 @@ class CommercialService:
         if ready_at and row["ready_at"] is None:
             # SQLite rows are read-only; the caller persists the timestamp.
             pass
-        model = row["model"]
-        vram_mb = next(
-            (
-                int(item.get("vram_mb") or 0)
-                for item in (live.get("gpus") or [])
-                if item.get("model") == model
-            ),
-            0,
-        )
+        gpu_summary = self._deployment_gpu_summary(row, live)
         events: list[dict[str, Any]] = []
         if include_events:
             events = [
@@ -6684,10 +7269,7 @@ class CommercialService:
             "status": status,
             "status_reason": live.get("status_reason") or row["status_reason"],
             "gpu": {
-                "model": model,
-                "count": row["gpu_count"],
-                "vram_per_gpu_mb": vram_mb,
-                "aggregate_vram_mb": vram_mb * row["gpu_count"],
+                **gpu_summary,
                 "aggregate_vram_note": (
                     "Physically distributed GPU memory; compatible multi-GPU "
                     "software is required."
@@ -7038,6 +7620,7 @@ class CommercialService:
 
         overview = self._overview()
         connection = self._connection()
+        required_gpu_model: str | None = None
         try:
             offer = self._offer_record(connection, offer_id)
             template = connection.execute(
@@ -7075,6 +7658,32 @@ class CommercialService:
                 if template
                 else []
             )
+            model_configuration = (
+                self._offer_model_configuration(
+                    connection,
+                    model_configuration_id,
+                    offer=offer,
+                    template_id=template_id,
+                    gpu_count=gpu_count,
+                )
+                if template is not None
+                else None
+            )
+            if model_configuration is not None:
+                if (
+                    not model_id
+                    or str(model_configuration["model_id"])
+                    != str(model_id)
+                ):
+                    raise ServiceError(
+                        409,
+                        "MODEL_CONFIGURATION_UNAVAILABLE",
+                        (
+                            "The selected model configuration does not belong "
+                            "to the selected model"
+                        ),
+                    )
+                required_gpu_model = str(model_configuration["gpu_model"])
             pricing = snapshot_from_pricing_row(
                 pricing_row,
                 policy_row,
@@ -7090,6 +7699,7 @@ class CommercialService:
                         offer,
                         policy_row,
                         gpu_count,
+                        required_gpu_model=required_gpu_model,
                     )
                 )
             finally:
@@ -7203,7 +7813,9 @@ class CommercialService:
                     if configuration["qualification_state"] == "qualified"
                     and configuration["template_id"] == template_id
                     and configuration["host_id"] == offer["host_id"]
-                    and configuration["gpu_model"] == offer["model"]
+                    and self._offer_supports_gpu_model(
+                        offer, str(configuration["gpu_model"])
+                    )
                     and int(configuration["gpu_count"]) == gpu_count
                     and (
                         not model_configuration_id
@@ -7248,12 +7860,19 @@ class CommercialService:
                 supported_models = json.loads(
                     model_row["supported_gpu_models_json"] or "[]"
                 )
-                if supported_models and offer["model"] not in supported_models:
+                compatible_offer_models = [
+                    gpu_model
+                    for gpu_model in self._offer_model_names(offer)
+                    if not supported_models or gpu_model in supported_models
+                ]
+                if not compatible_offer_models:
                     raise ServiceError(
                         409,
                         "MODEL_GPU_INCOMPATIBLE",
                         "This model is not qualified for the selected GPU model",
                     )
+                if len(compatible_offer_models) == 1:
+                    required_gpu_model = compatible_offer_models[0]
                 if not (
                     int(model_row["min_gpu_count"])
                     <= gpu_count
@@ -7316,6 +7935,7 @@ class CommercialService:
             memory_mb=int(resources["memory_mb"]),
             storage_bytes=storage_gb * 1024**3,
             preferred_gpu_uuids=preferred_gpu_uuids,
+            required_gpu_model=required_gpu_model,
         )
         if not decision.qualified:
             self._raise_unqualified_template(decision)
@@ -7328,6 +7948,38 @@ class CommercialService:
             policy_row,
             selected_gpu_uuids=eligible,
         )
+        pricing_connection = self._connection()
+        try:
+            pricing, eligible, gpu_breakdown = (
+                self._offer_pricing_snapshot(
+                    pricing_connection,
+                    overview,
+                    offer,
+                    policy_row,
+                    gpu_count,
+                    preferred=eligible,
+                    required_gpu_model=required_gpu_model,
+                )
+            )
+        finally:
+            pricing_connection.close()
+        resources = standard_resources(
+            pricing,
+            gpu_count=gpu_count,
+            total_storage_gib=storage_gb,
+            vcpus=int(resources["vcpus"]),
+            memory_mb=int(resources["memory_mb"]),
+        )
+        quote = quote_snapshot(
+            pricing,
+            gpu_count=gpu_count,
+            storage_gb=storage_gb,
+            vcpus=int(resources["vcpus"]),
+            memory_mb=int(resources["memory_mb"]),
+            gpu_hour_override_usd=pricing.get(
+                "mixed_rate_total_gpu_hour_usd"
+            ),
+        )
         if storage_gb > limits["max_storage_gb"]:
             raise ServiceError(
                 409,
@@ -7337,6 +7989,11 @@ class CommercialService:
                     "configuring this instance. Refresh the estimate."
                 ),
             )
+        connection = self._connection()
+        try:
+            balance = self._balance(connection, user["id"])
+        finally:
+            connection.close()
         if balance + 1e-9 < quote["totals"]["per_hour_usd"]:
             raise ServiceError(
                 402,
@@ -7370,6 +8027,7 @@ class CommercialService:
                 placeholder_public,
                 placeholder_fingerprint,
             )
+        accepted_gpu_uuids = list(eligible)
         connection = self._connection()
         try:
             with self.database.transaction(connection):
@@ -7404,6 +8062,7 @@ class CommercialService:
                         offer,
                         current_policy_row,
                         gpu_count,
+                        required_gpu_model=required_gpu_model,
                     )
                 )
                 current_template = connection.execute(
@@ -7511,6 +8170,7 @@ class CommercialService:
                     memory_mb=int(accepted_memory_mb),
                     storage_bytes=storage_gb * 1024**3,
                     preferred_gpu_uuids=current_preferred,
+                    required_gpu_model=required_gpu_model,
                 )
                 current_contract = (
                     current_decision.contract(dict(current_template))
@@ -7531,6 +8191,38 @@ class CommercialService:
                             "you were configuring the instance. Review the "
                             "current template before deploying."
                         ),
+                    )
+                accepted_gpu_uuids = list(
+                    current_decision.selected_gpu_uuids
+                )
+                current_snapshot, current_preferred, current_breakdown = (
+                    self._offer_pricing_snapshot(
+                        connection,
+                        overview,
+                        offer,
+                        current_policy_row,
+                        gpu_count,
+                        preferred=accepted_gpu_uuids,
+                        required_gpu_model=required_gpu_model,
+                    )
+                )
+                current_limits = self._host_fair_share_limits(
+                    overview,
+                    offer["host_id"],
+                    gpu_count,
+                    current_policy_row,
+                    selected_gpu_uuids=accepted_gpu_uuids,
+                )
+                if requested_vcpus is None:
+                    accepted_vcpus = (
+                        gpu_count
+                        * current_limits["recommended_vcpus_per_gpu"]
+                    )
+                if requested_memory_mb is None:
+                    accepted_memory_mb = (
+                        gpu_count
+                        * current_limits["recommended_memory_gib_per_gpu"]
+                        * 1024
                     )
                 accepted_snapshot = current_snapshot
                 accepted_snapshot["snapshot_at"] = now
@@ -7746,7 +8438,7 @@ class CommercialService:
             "name": name,
             "image": template["image"],
             "gpu_count": gpu_count,
-            "gpu_uuids": eligible[:gpu_count],
+            "gpu_uuids": accepted_gpu_uuids[:gpu_count],
             "vcpus": vcpus,
             "memory_mb": memory_mb,
             "storage_gb": storage_gb,

@@ -51,6 +51,7 @@ import {
   StatusBadge,
   Tabs
 } from "./components";
+import { formatGpuModels, gpuModelName } from "./gpu";
 import { useApi } from "./hooks";
 import { Link, useRouter } from "./router";
 import type { Deployment, MetricsResponse } from "./types";
@@ -335,6 +336,18 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
 
   const instance = detail.data;
   const status = instance.status;
+  const gpuModels = instance.gpu.models ?? [];
+  const heterogeneousGpus = gpuModels.length > 1;
+  const gpuAllocation = formatGpuModels(
+    gpuModels,
+    instance.gpu.model,
+    instance.gpu.count,
+  );
+  const gpuStatValue = heterogeneousGpus
+    ? `${instance.gpu.count} GPUs`
+    : `${instance.gpu.count} × ${gpuModelName(
+        gpuModels[0]?.model ?? instance.gpu.model,
+      )}`;
   const running = status === "READY";
   const stopped = status === "STOPPED";
   const terminal = ["TERMINATED", "FAILED"].includes(status);
@@ -517,8 +530,12 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
         <div className="stat-grid four">
           <Stat
             label="GPUs"
-            value={`${instance.gpu.count} × ${instance.gpu.model.replace("NVIDIA GeForce ", "")}`}
-            detail={`${(instance.gpu.aggregate_vram_mb / 1024).toFixed(1)} GB aggregate VRAM`}
+            value={gpuStatValue}
+            detail={
+              heterogeneousGpus
+                ? `${gpuAllocation} · ${(instance.gpu.aggregate_vram_mb / 1024).toFixed(1)} GB aggregate VRAM`
+                : `${(instance.gpu.aggregate_vram_mb / 1024).toFixed(1)} GB aggregate VRAM`
+            }
             icon={<Gauge size={17} />}
           />
           <Stat
@@ -870,6 +887,11 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
                         ? ` · ${instance.template_version}`
                         : ""}
                     </dd>
+                  </div>
+                  <div><dt>Allocated GPUs</dt><dd>{gpuAllocation}</dd></div>
+                  <div>
+                    <dt>Running GPU rate</dt>
+                    <dd>{formatUsd(instance.pricing.totals.per_hour_usd, 4)} / hour simulated</dd>
                   </div>
                   <div><dt>Location</dt><dd>{instance.location}</dd></div>
                   <div><dt>Storage</dt><dd>{instance.resources.storage_type}</dd></div>

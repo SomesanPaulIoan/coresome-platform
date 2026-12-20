@@ -132,7 +132,9 @@ try {
       screenshot: "gpu-cloud-after-light-1440",
       checks: [
         ["fleet_20_available", (body) => /20\s+available/.test(body) && /20\s+commercially qualified/.test(body)],
-        ["six_offers_visible", (_, page) => page.locator(".offer-line:not(.columns)").count().then((count) => count >= 6)],
+        ["four_offers_visible", (_, page) => page.locator(".offer-line:not(.columns)").count().then((count) => count === 4)],
+        ["rtx_4080_series_visible", (body) => /RTX 4080 Series/.test(body) && /4 available/.test(body)],
+        ["retired_rows_absent", (body) => !/Mixed NVIDIA GPUs/.test(body)],
         ["environment_catalog_loaded", (_, page) => page.getByLabel("Environment", { exact: true }).locator('option[value="ubuntu-cuda"]').count().then((count) => count === 1)],
       ],
     },
@@ -142,6 +144,13 @@ try {
   attach(publicGpuPage, publicGpuEvents);
   await publicGpuPage.goto(`${PUBLIC_URL}/gpus`, { waitUntil: "domcontentloaded", timeout: 30_000 });
   await publicGpuPage.locator(".offer-line:not(.columns)").first().waitFor({ timeout: 30_000 });
+  await publicGpuPage.getByLabel("GPU model", { exact: true }).selectOption("RTX 4080 Series");
+  await publicGpuPage.waitForTimeout(250);
+  assert.equal(await publicGpuPage.locator(".offer-line:not(.columns)").count(), 1);
+  const seriesRowText = await publicGpuPage.locator(".offer-line:not(.columns)").innerText();
+  assert.match(seriesRowText, /4 available/);
+  assert.match(seriesRowText, /From \$0\.18/);
+  await publicGpuPage.getByRole("button", { name: "Reset filters" }).click();
   await publicGpuPage.getByLabel("GPU model", { exact: true }).selectOption("NVIDIA GeForce RTX 4090");
   await publicGpuPage.waitForTimeout(250);
   assert.equal(await publicGpuPage.locator(".offer-line:not(.columns)").count(), 1);

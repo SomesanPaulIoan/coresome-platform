@@ -206,7 +206,7 @@ export function AppDeployPage({ user }: { user: User }) {
   const templates = useOfferTemplates(selectedConfig?.offer_id, selectedConfig?.gpu_count ?? 1);
   const exactTemplate = templates.data?.templates.find((item) => item.id === selectedTemplateId);
   const configurationPath = selectedConfig
-    ? `/api/v1/public/configuration?offer_id=${encodeURIComponent(selectedConfig.offer_id)}&template_id=${encodeURIComponent(selectedTemplateId)}&gpu_count=${selectedConfig.gpu_count}`
+    ? `/api/v1/public/configuration?offer_id=${encodeURIComponent(selectedConfig.offer_id)}&template_id=${encodeURIComponent(selectedTemplateId)}&gpu_count=${selectedConfig.gpu_count}${selectedConfig.configuration_id ? `&model_configuration_id=${encodeURIComponent(selectedConfig.configuration_id)}` : ""}`
     : null;
   const constraints = useApi<ConfigurationConstraints>(configurationPath);
 
@@ -257,12 +257,14 @@ export function AppDeployPage({ user }: { user: User }) {
   );
   const quotePath =
     selectedConfig && exactTemplate?.compatible && storageValid && debouncedStorage === storageGb
-      ? `/api/v1/public/pricing/quote?offer_id=${encodeURIComponent(selectedConfig.offer_id)}&template_id=${encodeURIComponent(selectedTemplateId)}&gpu_count=${selectedConfig.gpu_count}&storage_gb=${debouncedStorage}`
+      ? `/api/v1/public/pricing/quote?offer_id=${encodeURIComponent(selectedConfig.offer_id)}&template_id=${encodeURIComponent(selectedTemplateId)}&gpu_count=${selectedConfig.gpu_count}&storage_gb=${debouncedStorage}${selectedConfig.configuration_id ? `&model_configuration_id=${encodeURIComponent(selectedConfig.configuration_id)}` : ""}`
       : null;
   const liveQuote = useApi<PricingQuote>(quotePath);
   const quoteMatches =
     liveQuote.data?.offer_id === selectedConfig?.offer_id &&
     liveQuote.data?.template_id === selectedTemplateId &&
+    (liveQuote.data?.model_configuration_id ?? "") ===
+      (selectedConfig?.configuration_id ?? "") &&
     liveQuote.data?.configuration.gpu_count === selectedConfig?.gpu_count &&
     liveQuote.data?.configuration.storage_gib === storageGb;
   const activeQuote = priceChangeQuote ?? (quoteMatches ? liveQuote.data : null);

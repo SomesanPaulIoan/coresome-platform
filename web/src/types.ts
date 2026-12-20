@@ -95,6 +95,7 @@ export type PricingQuote = {
   model?: string;
   offer_id?: string;
   template_id?: string;
+  model_configuration_id?: string | null;
   gpu_breakdown?: Array<{
     gpu_uuid: string;
     model: string;
@@ -149,6 +150,8 @@ export type PricingQuote = {
 export type Offer = {
   id: string;
   model: string;
+  pricing_mode: "single_model" | "mixed_rates";
+  gpu_models: string[];
   vram_per_gpu_mb: number;
   vram_per_gpu_gb: number;
   available_count: number;
@@ -216,6 +219,7 @@ export type OffersResponse = {
 
 export type ApplicationConfiguration = {
   offer_id: string;
+  offer_model?: string;
   gpu_model: string;
   gpu_count: number;
   location: string;
@@ -223,6 +227,7 @@ export type ApplicationConfiguration = {
   vram_per_gpu_gb: number;
   aggregate_vram_gb: number;
   available_count: number;
+  available?: boolean;
   hourly_usd: number;
   recommended: boolean;
   recommendation: string;
@@ -268,6 +273,7 @@ export type ModelConfiguration = {
   template_id?: string;
   template_name?: string;
   offer_id: string;
+  offer_model?: string;
   gpu_model: string;
   gpu_count: number;
   location: string;
@@ -433,6 +439,7 @@ export type ConfigurationConstraints = {
   offer_id: string;
   template_id: string;
   gpu_count: number;
+  model_configuration_id?: string | null;
   limits: {
     max_storage_gb: number;
     min_storage_gb: number;
@@ -565,6 +572,11 @@ export type Deployment = {
   status_reason: string | null;
   gpu: {
     model: string;
+    models?: Array<{
+      model: string;
+      count: number;
+      vram_per_gpu_mb: number;
+    }>;
     count: number;
     vram_per_gpu_mb: number;
     aggregate_vram_mb: number;

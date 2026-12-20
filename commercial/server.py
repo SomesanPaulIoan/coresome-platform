@@ -306,6 +306,9 @@ class Handler(BaseHTTPRequestHandler):
                         query.get("offer_id", ""),
                         query.get("template_id", ""),
                         int(query.get("gpu_count", "1")),
+                        model_configuration_id=query.get(
+                            "model_configuration_id", ""
+                        ),
                     ),
                 )
                 return
@@ -314,6 +317,9 @@ class Handler(BaseHTTPRequestHandler):
                     quote_args = {
                         "gpu_count": int(query.get("gpu_count", "1")),
                         "storage_gb": int(query.get("storage_gb", "0")),
+                        "model_configuration_id": query.get(
+                            "model_configuration_id", ""
+                        ),
                     }
                     if query.get("vcpus"):
                         quote_args["vcpus"] = int(query["vcpus"])

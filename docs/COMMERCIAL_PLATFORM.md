@@ -96,8 +96,17 @@ against the signed-in account. Cross-account lookups return `404`.
 
 ## GPU offer model
 
-Customers see offers grouped by one physical host and one GPU model. The
-backend derives:
+Customers see offers grouped by one physical host. A single-model offer covers
+one concrete GPU model. A series offer uses `pricing_mode=mixed_rates` and a
+`gpu_models_json` allowlist to present related physical models as one catalog
+row; the production example is Rig 1's **RTX 4080 Series**, covering its one
+RTX 4080 and three RTX 4080 SUPER GPUs.
+
+A series offer never erases the concrete model identity. Offer counting uses
+the unique physical GPU UUIDs, pricing snapshots retain one component per
+selected UUID, and template qualification is evaluated against each exact GPU
+model. Only an explicit `__MIXED__` rule may combine concrete models in one
+workload. The backend derives:
 
 - available count from eligible unclaimed scheduler GPUs;
 - hardware-qualified, reserved/rented, and internal-only counts separately;
@@ -111,6 +120,9 @@ backend derives:
 
 Private host IDs and GPU UUIDs are retained by the backend. Customers receive
 opaque offer IDs and, only for their own instance, SSH connection details.
+The configuration quote returns the exact selected model breakdown, and the
+instance API persists the allocated UUID/model set so model counts, prices and
+details remain accurate while running or stopped.
 
 Every rented GPU includes 8 vCPU, system RAM equal to nominal GPU VRAM, and
 20 GiB encrypted local SSD. The package scales linearly with GPU quantity and

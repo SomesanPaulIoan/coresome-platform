@@ -236,8 +236,9 @@ distribution. See [`docs/PHASE_3B_REPORT.md`](docs/PHASE_3B_REPORT.md),
 - a model-first deployment wizard, a detailed advanced model catalog and a
   responsive GPU-first configurator with adaptive CPU/RAM packages;
 - all **20 physical GPUs commercially qualified and mining when unused**, with
-  every same-host count exposed: Rig 1 1–4 including mixed RTX 4080 / RTX
-  4080 SUPER, Rig 2 1–5 RTX 4090, Rig 3 1–6 RTX 5080 and Rig 4 1–5 RTX 5080.
+  every same-host count exposed: Rig 1 as one 1–4 GPU RTX 4080 Series offer
+  containing its one RTX 4080 and three RTX 4080 SUPER GPUs, Rig 2 1–5 RTX
+  4090, Rig 3 1–6 RTX 5080 and Rig 4 1–5 RTX 5080.
 
 The measured fleet qualification, canary, lifecycle, billing, cache and
 browser evidence is in [`docs/PHASE_3C_REPORT.md`](docs/PHASE_3C_REPORT.md),
