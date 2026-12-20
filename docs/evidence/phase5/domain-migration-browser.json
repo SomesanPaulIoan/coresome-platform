@@ -1,0 +1,26 @@
+{
+  "phase": "5-domain-migration-browser",
+  "public_origin": "https://31.97.46.227:8443",
+  "credentials_recorded": false,
+  "passed": true,
+  "checks": {
+    "brand_artwork_loaded": true,
+    "light_and_dark_assets_used": true,
+    "desktop_and_mobile_layouts_rendered": true,
+    "favicons_follow_theme": true,
+    "canonical_domain_is_coresome_eu": true,
+    "zero_browser_overflow": true,
+    "zero_unexpected_browser_errors": true
+  },
+  "screenshots": [
+    "public-home-light-1440.png",
+    "public-home-dark-1440.png",
+    "public-home-light-390.png",
+    "public-home-dark-360.png",
+    "login-light-1440.png",
+    "login-dark-390.png",
+    "register-dark-1440.png",
+    "register-light-390.png"
+  ],
+  "browser_events": []
+}

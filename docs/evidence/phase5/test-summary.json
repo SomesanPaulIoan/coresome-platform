@@ -1,10 +1,10 @@
 {
   "phase": "5",
-  "generated_at": "2026-12-20T16:27:00Z",
+  "generated_at": "2026-12-20T17:11:07Z",
   "python": {
     "default_suite_command": "python3 -m unittest discover -s tests",
-    "default_suite_tests_run": 312,
-    "default_suite_passed": 306,
+    "default_suite_tests_run": 316,
+    "default_suite_passed": 310,
     "default_suite_skipped_postgresql": 6,
     "default_suite_failed": 0,
     "postgresql_suite_command": "CORESOME_TEST_POSTGRES_ADMIN_URL=127.0.0.1:55432 python3 -m unittest -v tests.test_phase5_postgres_runtime",
@@ -27,8 +27,8 @@
   "browser": {
     "command": "npm run test:phase5-billing",
     "synthetic_data_only": true,
-    "checks_passed": 14,
-    "checks_total": 14,
+    "checks_passed": 15,
+    "checks_total": 15,
     "browser_console_errors": 0,
     "http_or_csp_errors": 0,
     "screenshots": 10,
@@ -46,8 +46,8 @@
   },
   "production_browser": {
     "command": "node e2e/phase5-production-smoke.mjs",
-    "checks_passed": 14,
-    "checks_total": 14,
+    "checks_passed": 17,
+    "checks_total": 17,
     "expected_admin_mfa_denial": true,
     "browser_console_errors": 0,
     "http_csp_or_page_errors": 0,
@@ -63,5 +63,31 @@
     "production_reset_performed": false,
     "gpu_status": "all_20_qualified_unsanitized",
     "preflight_evidence_rigs": 4
+  },
+  "domain_migration": {
+    "focused_tests": {
+      "command": "python3 -m unittest -v tests.test_phase5_domain_migration",
+      "tests_run": 4,
+      "passed": 4,
+      "failed": 0
+    },
+    "brand_kit": {
+      "exact_comparisons": 34,
+      "matched": 34,
+      "mismatched": 0,
+      "evidence": "docs/evidence/phase5/coresome-eu-brand-assets.json"
+    },
+    "browser": {
+      "checks_passed": 7,
+      "checks_total": 7,
+      "screenshots": 8,
+      "browser_errors": 0,
+      "public_origin": "https://31.97.46.227:8443",
+      "evidence": "docs/evidence/phase5/domain-migration-browser.json"
+    },
+    "candidate_caddy_validation": "Valid configuration",
+    "dns_cutover_applied": false,
+    "public_domain_status": "BLOCKED \u2014 OWNER DNS ACTION REQUIRED",
+    "evidence": "docs/evidence/phase5/coresome-eu-domain-migration.json"
   }
 }

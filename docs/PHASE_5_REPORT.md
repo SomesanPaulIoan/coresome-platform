@@ -30,15 +30,21 @@ represented as independent security certification.
 | Component | Deployed release / version | Verified state |
 |---|---|---|
 | Control plane | `phase5-178922c-20261220` | active, health 200, PostgreSQL `coresome_control` |
-| Commercial API/UI | `phase5-831dc3c-20261220` | active, health 200, PostgreSQL `coresome_commercial` |
-| Browser/public SSH gateway | `phase5-831dc3c-20261220` | active, Tailscale TLS and both listeners healthy, PostgreSQL `coresome_gateway` |
+| Commercial API/UI | `phase5-2e517f0-20261220` | active, health 200, PostgreSQL `coresome_commercial`, Coresome.eu branding and cutover tooling |
+| Browser/public SSH gateway | `phase5-83c3024-20261220` | active, Tailscale TLS and both listeners healthy, PostgreSQL `coresome_gateway`, Coresome.eu branding |
 | Backup and restore drill | `/opt/coresome-backup/current` at `phase5-178922c-20261220` | PostgreSQL backup, isolated restore and Rig 4 replica verification passed |
 | Host agents | `0.4.13` | 4/4 ONLINE, no update or restart required |
 | Public SSH ingress | `phase4-fdaad2e-public-ssh` | retained; host key unchanged |
 
-The public Coresome origin remains available at
-`https://31.97.46.227:8443`; `coresome.ai` has not yet been purchased or
-configured. Private administration remains Tailscale-only.
+The transitional Coresome origin remains available at
+`https://31.97.46.227:8443`. The owner purchased `coresome.eu`; the supplied
+brand kit, application defaults, reverse-proxy candidate, payment/email URLs
+and customer SSH target are prepared and deployed behind a DNS gate.
+Registrar DNS still resolves `coresome.eu` to the parking address
+`2.57.91.91`, and `jupyter.coresome.eu` has no record, so the Caddy domain
+block and final hostname switch have not been applied. `https://coresome.eu`
+is therefore **BLOCKED — OWNER DNS ACTION REQUIRED**. Private administration
+remains Tailscale-only.
 
 Protected educational containers retained their exact IDs:
 
@@ -241,16 +247,25 @@ and no orphaned test volumes. Cross-account access returned 404.
 
 ## Regression and verification
 
-- Python default suite: **312 tests completed — 306 passed, 6 PostgreSQL-only
+- Python default suite: **316 tests completed — 310 passed, 6 PostgreSQL-only
   cases skipped** when no test PG target was configured;
+- domain-migration regression suite: **4/4 passed**, covering CNAME-chain DNS
+  filtering, parking-address rejection, unexpected AAAA rejection and gateway
+  origin separation in the configuration transform;
 - isolated PostgreSQL 17 runtime suite: **6/6 passed**, including least-privilege
   startup, append-only ledger concurrency, commercial payment flow, gateway
   one-time grants and 70-GPU scheduling;
 - actual VPS 70-GPU benchmark: **passed** with zero duplicate/overcommitted
   claims;
-- production browser smoke: **14/14 checks**, including icon-only two-state
-  theme validation, expected 403 at the private
-  financial administration gate, zero unexpected browser/API/CSP errors;
+- production browser smoke: **17/17 checks**, including Coresome.eu public and
+  dashboard branding, icon-only two-state theme validation, expected 403 at
+  the private financial administration gate, and zero unexpected browser/API/CSP
+  errors;
+- domain migration browser capture: **7/7 checks and 8 screenshots** across
+  public, login and invitation pages in light/dark desktop/mobile layouts, with
+  zero unexpected browser or network errors;
+- supplied brand kit comparison: **34/34 exact file matches** for SVG, PNG and
+  favicon assets, plus generated Open Graph and web-manifest metadata;
 - full post-cutover fleet regression: **9/9 checks** across all four rigs and
   all 20 GPUs;
 - encrypted PostgreSQL backup, Rig 4 ciphertext replica and disposable PG
@@ -267,13 +282,18 @@ Payment and Credit, Refunds, Storage Retention and Deletion,
 Security/Shared Responsibility and Legal Company Information. They name
 ZECE LA GRILE S.R.L. and do not claim unverified SLAs or security guarantees.
 
-`coresome.ai` is not bought or configured. Domain/Caddy/TLS automation exists
-but has not been applied. The email engine/templates/retry queue are
-implemented and mock-tested; official sender/SMTP/DNS credentials have not
-been provided, so live delivery remains disabled. No test email was sent to
-educational customers.
+`coresome.eu` is purchased and its brand kit is deployed across the public
+site, customer and administration interfaces, workspace applications, email
+and invoice rendering, favicons and metadata. Domain/Caddy/TLS automation and
+the Caddy candidate have been validated, but DNS still points to the registrar
+parking address, so the public domain cutover has not been applied. The email
+engine/templates/retry queue use `coresome.eu` and are mock-tested; official
+sender/SMTP/DNS credentials have not been provided, so live delivery remains
+disabled. No test email was sent to educational customers.
 
-See `DOMAIN_AND_EMAIL_SETUP.md` and `COMMERCIAL_LAUNCH_CHECKLIST.md`.
+See `DOMAIN_AND_EMAIL_SETUP.md`, `DOMAIN_MIGRATION_REPORT.md`,
+`docs/evidence/phase5/coresome-eu-domain-migration.json` and
+`COMMERCIAL_LAUNCH_CHECKLIST.md`.
 
 ## Remaining owner actions
 
@@ -294,7 +314,7 @@ See `DOMAIN_AND_EMAIL_SETUP.md` and `COMMERCIAL_LAUNCH_CHECKLIST.md`.
 5. **Domain and DNS:** configure the approved `coresome.eu` DNS records, apply
    the prepared domain migration, and verify certificates, cookies, CORS/CSP and
    route isolation while retaining the IP endpoint during validation.
-6. **Official email:** provide the approved `coresome.ai` sender/SMTP secrets
+6. **Official email:** provide the approved `coresome.eu` sender/SMTP secrets
    and DNS records; verify SPF, DKIM and DMARC before enabling delivery.
 7. **GPU sanitization:** provide isolated canary hardware or approve a specific
    maintenance window for a supported reset/sanitization procedure and
@@ -303,10 +323,11 @@ See `DOMAIN_AND_EMAIL_SETUP.md` and `COMMERCIAL_LAUNCH_CHECKLIST.md`.
 8. **Independent security review:** review the shared-kernel Docker/rootful
    daemon/NVIDIA trust boundary, ingress, storage, supply chain and residual
    risks, then record owner acceptance or remediation.
-9. **HA decision, separate from current production:** if higher availability
-   becomes a business requirement, approve an independent PostgreSQL replica,
-   WAL/PITR and tested failover. This is not required for the completed
-   single-VPS production cutover and is not claimed today.
+9. **Future HA decision, separate from current production:** the shared-VPS
+   failure domain is documented and no separate VPS is required for Phase 5.
+   If higher availability later becomes a business requirement, approve an
+   independent PostgreSQL replica, WAL/PITR and tested failover. This is not
+   claimed today.
 10. **Operational recipients:** preserve `paul.somesan02@gmail.com` until an
    approved operational mailbox and on-call ownership model are configured.
 
@@ -319,10 +340,12 @@ See `DOMAIN_AND_EMAIL_SETUP.md` and `COMMERCIAL_LAUNCH_CHECKLIST.md`.
 | SmartBill client, durable invoice queue, PDF and retry | **IMPLEMENTED / MOCK VALIDATED**; `CORE` series **CREATED AND CONFIGURED**; live issuance **BLOCKED — ACCOUNTANT/OWNER APPROVAL** |
 | PostgreSQL adapters, cutover, concurrency, backup and rollback | **IMPLEMENTED / AUTOMATED TESTS PASSED / LIVE VERIFIED / DEPLOYED** |
 | Shared-VPS PostgreSQL capacity and resource bounds | **MEASURED / LIVE VERIFIED**; Hostinger KVM 2 is the documented fallback upgrade |
-| PostgreSQL high availability / automatic failover | **BLOCKED — OWNER INFRASTRUCTURE DECISION REQUIRED**; not claimed |
+| PostgreSQL high availability / automatic failover | **NOT IMPLEMENTED / NOT CLAIMED**; shared-VPS failure domain documented; no separate VPS required for Phase 5 |
 | GPU sanitization evidence and quarantine | **IMPLEMENTED / READ-ONLY LIVE PREFLIGHT**; hardware sanitization **BLOCKED — OWNER CANARY/MAINTENANCE APPROVAL REQUIRED** |
 | Docker isolation and fleet lifecycle | **LIVE VERIFIED**; independent security review remains open |
 | Transactional email engine | **IMPLEMENTED / MOCK VALIDATED**; live delivery **BLOCKED — OFFICIAL SMTP/DNS CREDENTIALS** |
-| Domain migration automation | **IMPLEMENTED / DRY-RUN NOT APPLIED**; **BLOCKED — OWNER DOMAIN/DNS ACTION REQUIRED** |
+| Coresome.eu brand assets, metadata and application branding | **IMPLEMENTED / AUTOMATED TESTS PASSED / DEPLOYED** |
+| Domain defaults, Caddy candidate, payment/email URLs and cutover tooling | **IMPLEMENTED / AUTOMATED TESTS PASSED / DEPLOYED** |
+| Public `https://coresome.eu` DNS/TLS cutover | **BLOCKED — OWNER DNS ACTION REQUIRED**; candidate syntax validated and legacy IP origin retained |
 | Legal pages | **DEPLOYED AS REVIEW-GATED DOCUMENTS**; professional approval and live activation **BLOCKED** |
-| Full regression | **AUTOMATED TESTS PASSED** (306 default tests passed + 6 PostgreSQL runtime tests passed; browser and fleet checks) |
+| Full regression | **AUTOMATED TESTS PASSED** (310 default tests passed, 6 PostgreSQL-only skips + 6 previously validated PostgreSQL runtime tests; browser and fleet checks) |

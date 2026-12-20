@@ -1,0 +1,311 @@
+{
+  "phase": "5-coresome-eu-brand-kit",
+  "generated_at": "2026-12-20T17:10:27Z",
+  "source_archive": "~/Coresome_EU_Brand_Kit.zip",
+  "source_directory_on_rig2": "/tmp/coresome-brand-kit.aYJDx3/Coresome_EU_Brand_Kit",
+  "exact_match_count": 34,
+  "exact_match_total": 34,
+  "mismatch_count": 0,
+  "assets": [
+    {
+      "category": "svg",
+      "source": "svg/coresome-eu-horizontal-dark.svg",
+      "target": "web/src/brand/coresome-eu-horizontal-dark.svg",
+      "sha256": "9a06c0088021eadb941267108906002bd26ca3a5932f1851a47d110de6263736",
+      "bytes": 11059,
+      "exact_match_to_brand_kit": true
+    },
+    {
+      "category": "svg",
+      "source": "svg/coresome-eu-horizontal-light.svg",
+      "target": "web/src/brand/coresome-eu-horizontal-light.svg",
+      "sha256": "f937eea68eb0e42c7f42035ebcef70993b1f245d4e18adfd1a4cfe09d2e5dca0",
+      "bytes": 11059,
+      "exact_match_to_brand_kit": true
+    },
+    {
+      "category": "svg",
+      "source": "svg/coresome-eu-stacked-dark.svg",
+      "target": "web/src/brand/coresome-eu-stacked-dark.svg",
+      "sha256": "8bc05e67974f147392aa22a98c9500f8d99de5ee3208acc714a934e7006fe36a",
+      "bytes": 11164,
+      "exact_match_to_brand_kit": true
+    },
+    {
+      "category": "svg",
+      "source": "svg/coresome-eu-stacked-light.svg",
+      "target": "web/src/brand/coresome-eu-stacked-light.svg",
+      "sha256": "91da812af3df95e3244d4ef17bef081daec593f665a06abb1a7a09d9830628b9",
+      "bytes": 11164,
+      "exact_match_to_brand_kit": true
+    },
+    {
+      "category": "svg",
+      "source": "svg/coresome-horizontal-dark.svg",
+      "target": "web/src/brand/coresome-horizontal-dark.svg",
+      "sha256": "54a03553d9b97c356c507fa9e5e0d7853ea388d5efb361681b9080ea92da4ef1",
+      "bytes": 9360,
+      "exact_match_to_brand_kit": true
+    },
+    {
+      "category": "svg",
+      "source": "svg/coresome-horizontal-light.svg",
+      "target": "web/src/brand/coresome-horizontal-light.svg",
+      "sha256": "402f767b8557e21a10c5425468448f68c4f4650e72dcdfc4e830fa17b5043e45",
+      "bytes": 9360,
+      "exact_match_to_brand_kit": true
+    },
+    {
+      "category": "svg",
+      "source": "svg/coresome-symbol-dark.svg",
+      "target": "web/src/brand/coresome-symbol-dark.svg",
+      "sha256": "68057dc5b4774e30df40c081a782510a79bfb6cfa064204919df413e83486bb3",
+      "bytes": 2762,
+      "exact_match_to_brand_kit": true
+    },
+    {
+      "category": "svg",
+      "source": "svg/coresome-symbol-light.svg",
+      "target": "web/src/brand/coresome-symbol-light.svg",
+      "sha256": "fdecd037da5a81d50a0a115a47df2857c732abd2da5ff4f91723e70fe52647cc",
+      "bytes": 2762,
+      "exact_match_to_brand_kit": true
+    },
+    {
+      "category": "png",
+      "source": "png/coresome-eu-horizontal-dark.png",
+      "target": "web/public/brand/coresome-eu-horizontal-dark.png",
+      "sha256": "ce9834f349187dc15bd724b0cd4ec6466b584a7bc2179e274603e87b6fb541b0",
+      "bytes": 61452,
+      "exact_match_to_brand_kit": true
+    },
+    {
+      "category": "png",
+      "source": "png/coresome-eu-horizontal-light.png",
+      "target": "web/public/brand/coresome-eu-horizontal-light.png",
+      "sha256": "8aeeda6bba66824414526d818a1fd58fa920a105b3ba7d1eb71009c66bfdcbfe",
+      "bytes": 72516,
+      "exact_match_to_brand_kit": true
+    },
+    {
+      "category": "png",
+      "source": "png/coresome-eu-stacked-dark.png",
+      "target": "web/public/brand/coresome-eu-stacked-dark.png",
+      "sha256": "d51b3490291a528930e0c8b714b1b151a693d72043393ddd630f2e72ae732bdc",
+      "bytes": 63819,
+      "exact_match_to_brand_kit": true
+    },
+    {
+      "category": "png",
+      "source": "png/coresome-eu-stacked-light.png",
+      "target": "web/public/brand/coresome-eu-stacked-light.png",
+      "sha256": "1c054e8e78aa6cf8af7328ee4b94a85d422a7598d1686798e58cfe7b840817fc",
+      "bytes": 73500,
+      "exact_match_to_brand_kit": true
+    },
+    {
+      "category": "png",
+      "source": "png/coresome-horizontal-dark.png",
+      "target": "web/public/brand/coresome-horizontal-dark.png",
+      "sha256": "a3e05756b09af85766daa1a8e96e697731ac7a05f6599448729912d9e1aabcd9",
+      "bytes": 64116,
+      "exact_match_to_brand_kit": true
+    },
+    {
+      "category": "png",
+      "source": "png/coresome-horizontal-light.png",
+      "target": "web/public/brand/coresome-horizontal-light.png",
+      "sha256": "f3ed85c008756cb7c4ba62886c90cc9c2d1156034ca79c7cb15ad966e7398bfc",
+      "bytes": 77732,
+      "exact_match_to_brand_kit": true
+    },
+    {
+      "category": "png",
+      "source": "png/coresome-symbol-dark.png",
+      "target": "web/public/brand/coresome-symbol-dark.png",
+      "sha256": "65f8f92854b7806966a2bff93a66bdfdc79f1e9a642c4756e1230a57d770e993",
+      "bytes": 52194,
+      "exact_match_to_brand_kit": true
+    },
+    {
+      "category": "png",
+      "source": "png/coresome-symbol-light.png",
+      "target": "web/public/brand/coresome-symbol-light.png",
+      "sha256": "c0c04e0dd4c9996e9185e2d36153fe6cf2763038249b3d98284044325b242ca7",
+      "bytes": 51794,
+      "exact_match_to_brand_kit": true
+    },
+    {
+      "category": "favicon",
+      "source": "favicons/favicon-16.png",
+      "target": "web/public/favicon-16.png",
+      "sha256": "d85c3e282f9d98e74b0d8dc8f5d0468901191e845093a0f6eb750242dc74571f",
+      "bytes": 609,
+      "exact_match_to_brand_kit": true
+    },
+    {
+      "category": "favicon",
+      "source": "favicons/favicon-16.png",
+      "target": "web/workspace/public/favicon-16.png",
+      "sha256": "d85c3e282f9d98e74b0d8dc8f5d0468901191e845093a0f6eb750242dc74571f",
+      "bytes": 609,
+      "exact_match_to_brand_kit": true
+    },
+    {
+      "category": "favicon",
+      "source": "favicons/favicon-180.png",
+      "target": "web/public/favicon-180.png",
+      "sha256": "a0552f5e77c6d3fad98407fd6b19adb80ef379e7730e53c85f602ddcde0b7daf",
+      "bytes": 6336,
+      "exact_match_to_brand_kit": true
+    },
+    {
+      "category": "favicon",
+      "source": "favicons/favicon-180.png",
+      "target": "web/workspace/public/favicon-180.png",
+      "sha256": "a0552f5e77c6d3fad98407fd6b19adb80ef379e7730e53c85f602ddcde0b7daf",
+      "bytes": 6336,
+      "exact_match_to_brand_kit": true
+    },
+    {
+      "category": "favicon",
+      "source": "favicons/favicon-192.png",
+      "target": "web/public/favicon-192.png",
+      "sha256": "dbb1aeaffbd15aff1fb35891fb64a0f8e2054d6a0dc80515ff4bcd0ef2c95852",
+      "bytes": 6842,
+      "exact_match_to_brand_kit": true
+    },
+    {
+      "category": "favicon",
+      "source": "favicons/favicon-192.png",
+      "target": "web/workspace/public/favicon-192.png",
+      "sha256": "dbb1aeaffbd15aff1fb35891fb64a0f8e2054d6a0dc80515ff4bcd0ef2c95852",
+      "bytes": 6842,
+      "exact_match_to_brand_kit": true
+    },
+    {
+      "category": "favicon",
+      "source": "favicons/favicon-32.png",
+      "target": "web/public/favicon-32.png",
+      "sha256": "dd1e420c4f11215b8e1f313c5e3242e6be22221cb9a901dba05c630bf08a6eaf",
+      "bytes": 1155,
+      "exact_match_to_brand_kit": true
+    },
+    {
+      "category": "favicon",
+      "source": "favicons/favicon-32.png",
+      "target": "web/workspace/public/favicon-32.png",
+      "sha256": "dd1e420c4f11215b8e1f313c5e3242e6be22221cb9a901dba05c630bf08a6eaf",
+      "bytes": 1155,
+      "exact_match_to_brand_kit": true
+    },
+    {
+      "category": "favicon",
+      "source": "favicons/favicon-48.png",
+      "target": "web/public/favicon-48.png",
+      "sha256": "cb88066f3030fcea3d3b5f163ec40447433901307dfb5a545e4edcc59a338af6",
+      "bytes": 1684,
+      "exact_match_to_brand_kit": true
+    },
+    {
+      "category": "favicon",
+      "source": "favicons/favicon-48.png",
+      "target": "web/workspace/public/favicon-48.png",
+      "sha256": "cb88066f3030fcea3d3b5f163ec40447433901307dfb5a545e4edcc59a338af6",
+      "bytes": 1684,
+      "exact_match_to_brand_kit": true
+    },
+    {
+      "category": "favicon",
+      "source": "favicons/favicon-512.png",
+      "target": "web/public/favicon-512.png",
+      "sha256": "acc8331052cfdc2986873dd9490563640ba1d2795900a83aa52baffb67cad11c",
+      "bytes": 19129,
+      "exact_match_to_brand_kit": true
+    },
+    {
+      "category": "favicon",
+      "source": "favicons/favicon-512.png",
+      "target": "web/workspace/public/favicon-512.png",
+      "sha256": "acc8331052cfdc2986873dd9490563640ba1d2795900a83aa52baffb67cad11c",
+      "bytes": 19129,
+      "exact_match_to_brand_kit": true
+    },
+    {
+      "category": "favicon",
+      "source": "favicons/favicon-dark.svg",
+      "target": "web/public/favicon-dark.svg",
+      "sha256": "68057dc5b4774e30df40c081a782510a79bfb6cfa064204919df413e83486bb3",
+      "bytes": 2762,
+      "exact_match_to_brand_kit": true
+    },
+    {
+      "category": "favicon",
+      "source": "favicons/favicon-dark.svg",
+      "target": "web/workspace/public/favicon-dark.svg",
+      "sha256": "68057dc5b4774e30df40c081a782510a79bfb6cfa064204919df413e83486bb3",
+      "bytes": 2762,
+      "exact_match_to_brand_kit": true
+    },
+    {
+      "category": "favicon",
+      "source": "favicons/favicon-light.svg",
+      "target": "web/public/favicon-light.svg",
+      "sha256": "fdecd037da5a81d50a0a115a47df2857c732abd2da5ff4f91723e70fe52647cc",
+      "bytes": 2762,
+      "exact_match_to_brand_kit": true
+    },
+    {
+      "category": "favicon",
+      "source": "favicons/favicon-light.svg",
+      "target": "web/workspace/public/favicon-light.svg",
+      "sha256": "fdecd037da5a81d50a0a115a47df2857c732abd2da5ff4f91723e70fe52647cc",
+      "bytes": 2762,
+      "exact_match_to_brand_kit": true
+    },
+    {
+      "category": "favicon",
+      "source": "favicons/favicon.ico",
+      "target": "web/public/favicon.ico",
+      "sha256": "c1bb28e6500576ac022a946386a77dcb5d03551c61cfc8b829f2a88a575bf9e8",
+      "bytes": 15086,
+      "exact_match_to_brand_kit": true
+    },
+    {
+      "category": "favicon",
+      "source": "favicons/favicon.ico",
+      "target": "web/workspace/public/favicon.ico",
+      "sha256": "c1bb28e6500576ac022a946386a77dcb5d03551c61cfc8b829f2a88a575bf9e8",
+      "bytes": 15086,
+      "exact_match_to_brand_kit": true
+    },
+    {
+      "category": "generated-web-metadata",
+      "source": "generated from supplied brand kit",
+      "target": "web/public/og-coresome-eu.png",
+      "sha256": "954da3535a31b695dc83a591a7b72ba4220e191ddf6f7d6c40cdec2ebe8f389b",
+      "bytes": 245671,
+      "exact_match_to_brand_kit": null
+    },
+    {
+      "category": "generated-web-metadata",
+      "source": "generated from supplied brand kit",
+      "target": "web/public/site.webmanifest",
+      "sha256": "c8b52679f16c694d12247e568affba8cbb8ef0832a705c1de3e024ca0a9ca544",
+      "bytes": 513,
+      "exact_match_to_brand_kit": null
+    }
+  ],
+  "applications_updated": [
+    "public homepage",
+    "navigation header and footer",
+    "customer dashboard and administration",
+    "login and invitation registration",
+    "browser terminal and File Manager",
+    "ComfyUI and guided application shell",
+    "documentation",
+    "transactional email and invoice rendering",
+    "favicons, application icons and web manifest",
+    "Open Graph social metadata"
+  ]
+}

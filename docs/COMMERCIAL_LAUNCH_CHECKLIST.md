@@ -29,7 +29,9 @@ as complete because code exists.
 | SmartBill `CORE` series under ZECE LA GRILE S.R.L. | **CREATED / CONFIGURED / READ-ONLY LIVE VERIFIED** | HTTP 200, CIF `53193948`, series `CORE`, `GAM`, `ZLB`, `ZLG` |
 | GPU sanitization evidence/quarantine implementation | **IMPLEMENTED / AUTOMATED TESTS PASSED** | No production reset |
 | Read-only sanitization preflight on 4 rigs / 20 GPUs | **LIVE READ-ONLY VERIFIED** | All 20 mining; 0 eligible for reset while active |
-| Domain migration script and rollback | **IMPLEMENTED / PREPARED** | `coresome.eu` purchased; DNS records and cutover pending |
+| Coresome.eu brand kit, favicons, social metadata and application branding | **IMPLEMENTED / AUTOMATED TESTS PASSED / DEPLOYED** | 34/34 supplied assets match; 8 domain browser screenshots with zero errors |
+| Domain defaults, payment/email URLs, Caddy candidate and rollback | **IMPLEMENTED / CANDIDATE VALIDATED / DEPLOYED** | `coresome.eu`; no domain ingress applied until DNS is verified |
+| Public `https://coresome.eu` DNS/TLS cutover | **BLOCKED — OWNER DNS ACTION REQUIRED** | Apex still resolves to `2.57.91.91`; legacy IP origin remains live |
 | Independent security review package | **PREPARED / REVIEW NOT COMPLETED** | This document set and evidence |
 
 ## Payment activation gates
@@ -107,8 +109,11 @@ Current production flags remain disabled.
 ## Current launch decision
 
 Unrestricted real payments, public onboarding and hostile multi-tenancy remain
-**disabled**. The application implementation is substantially ready behind
-gates, but the owner-approved legal/fiscal review, Revolut credentials,
-independent security review and GPU sanitization qualification are still
-required. The single-VPS PostgreSQL cutover, encrypted backup and `CORE`
-configuration are complete; high availability is not claimed.
+**disabled**. The Coresome.eu brand migration and domain-ready configuration
+are deployed, but registrar DNS still points to the parking address, so
+`https://coresome.eu` is not live yet and the legacy IP origin remains the
+active public endpoint. The owner-approved legal/fiscal review, Revolut
+credentials, independent security review and GPU sanitization qualification
+are still required. The single-VPS PostgreSQL cutover, encrypted backup and
+`CORE` configuration are complete; high availability is not claimed and no
+separate VPS is required for Phase 5.

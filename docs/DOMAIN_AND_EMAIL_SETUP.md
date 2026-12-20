@@ -40,6 +40,14 @@ No DNS records were changed by implementation work. The public
 `https://coresome.eu` cutover is therefore **BLOCKED — OWNER DNS ACTION
 REQUIRED**. The existing IP origins remain available during the transition.
 
+The application side of the migration is deployed. Commercial release
+`phase5-2e517f0-20261220` and gateway release
+`phase5-83c3024-20261220` serve the Coresome.eu brand, canonical and Open
+Graph metadata, domain-aware origins, payment/email URLs and the validated
+cutover scripts. The existing database records, payment/invoicing gates and
+public SSH host key were preserved. The current Caddyfile still has no
+`CORESOME EU DOMAIN INGRESS` marker, and the domain is not advertised as live.
+
 ## Required hostname design
 
 | Hostname | Purpose | Decision |
@@ -85,7 +93,8 @@ provider's required values are known.
 is intentionally **not applied** while DNS is incorrect. It:
 
 1. requires `coresome.eu`, `www.coresome.eu` and `jupyter.coresome.eu` to
-   resolve to `31.97.46.227`;
+   resolve to `31.97.46.227`; CNAME target names in `dig +short` output are
+   filtered so the preserved `www` CNAME validates correctly;
 2. verifies that any published AAAA record equals `2a02:4780:41:78d::1`;
 3. backs up the current Caddyfile and Coresome commercial/gateway configs under
    `/var/backups/coresome-domain/<timestamp>/`;
@@ -106,7 +115,14 @@ is intentionally **not applied** while DNS is incorrect. It:
 10. validates the candidate Caddyfile before reloading Caddy's existing
     process through its admin API;
 11. verifies TLS, redirects, private-path denial, IP-origin continuity,
-    `zecelaexamene.ro` HTTP 200 and unchanged Docker container identities.
+    `zecelaexamene.ro` and `zecelainfo.ro` HTTP 200, and unchanged Docker
+    container identities.
+
+Before DNS changed, the complete candidate was validated read-only through
+Caddy and returned `Valid configuration`. Its generated block also verified
+that `https://coresome.eu` is added to the workspace origin set while
+`https://jupyter.coresome.eu` remains the only new Jupyter origin. The
+existing private Tailscale origins and legacy IP origins remain allowed.
 
 The script never restarts Docker, the Caddy container, `zle-prod` or Tailscale.
 It never performs a global firewall, DNS or container replacement operation.

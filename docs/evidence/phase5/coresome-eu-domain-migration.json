@@ -1,0 +1,264 @@
+{
+  "phase": "5-coresome-eu-domain-migration",
+  "generated_at": "2026-12-20T17:10:27Z",
+  "official_domain": "https://coresome.eu",
+  "brand": "Coresome",
+  "positioning": "European GPU Cloud",
+  "operating_company": "ZECE LA GRILE S.R.L.",
+  "status": {
+    "branding_assets": "IMPLEMENTED / AUTOMATED TESTS PASSED / DEPLOYED",
+    "domain_defaults_and_cutover_tooling": "IMPLEMENTED / AUTOMATED TESTS PASSED / DEPLOYED",
+    "public_https_coresome_eu": "BLOCKED \u2014 OWNER DNS ACTION REQUIRED",
+    "legacy_ip_origin": "LIVE VERIFIED",
+    "dns_cutover_applied": false,
+    "caddy_domain_block_applied": false,
+    "external_monitor_domain_switch_applied": false,
+    "live_payments_activated": false,
+    "live_invoicing_activated": false,
+    "live_email_delivery_activated": false
+  },
+  "repository": {
+    "brand_and_domain_commit": "83c30248029b54427e8fe910f87237916da14552",
+    "cutover_hardening_commit": "2e517f002261de03bd89660f98ed728d2667fb9a"
+  },
+  "production_releases": {
+    "control": "phase5-178922c-20261220",
+    "commercial": "phase5-2e517f0-20261220",
+    "gateway": "phase5-83c3024-20261220",
+    "public_ssh": "phase4-fdaad2e-public-ssh",
+    "postgresql_container": "coresome-postgres"
+  },
+  "production_services": {
+    "coresome-control-plane.service": "active",
+    "coresome-commercial.service": "active",
+    "coresome-gateway.service": "active",
+    "coresome-public-ssh.service": "active"
+  },
+  "protected_containers": {
+    "zle-prod-app-1": "27f3c9f251b1",
+    "zle-prod-caddy-1": "66e392389e1f",
+    "zle-prod-postgres-1": "d9ae6154d8f2",
+    "identities_and_start_times_unchanged": true
+  },
+  "fleet": {
+    "hosts_online": 4,
+    "hosts_total": 4,
+    "gpus_installed": 20,
+    "currently_available_gpus": 20,
+    "reserved_or_rented_gpus": 0,
+    "gpu_reset_performed": false,
+    "mining_interrupted": false
+  },
+  "http": {
+    "legacy_ip_origin": "https://31.97.46.227:8443",
+    "legacy_ip_origin_status": 200,
+    "zecelaexamene.ro": 200,
+    "zecelainfo.ro": 200
+  },
+  "vps": {
+    "public_ipv4": "31.97.46.227",
+    "public_ipv6": "2a02:4780:41:78d::1",
+    "http_and_https_ipv4_bindings_verified": true,
+    "http_and_https_ipv6_bindings_verified": true,
+    "ipv6_sni_delivery_status_for_zecelaexamene": 200
+  },
+  "dns_current": {
+    "coresome.eu": {
+      "A": [
+        "2.57.91.91"
+      ],
+      "AAAA": [],
+      "expected_A": "31.97.46.227",
+      "ready": false
+    },
+    "www.coresome.eu": {
+      "CNAME": [
+        "coresome.eu."
+      ],
+      "A": [
+        "2.57.91.91"
+      ],
+      "expected_A": "31.97.46.227",
+      "ready": false
+    },
+    "jupyter.coresome.eu": {
+      "A": [],
+      "AAAA": [],
+      "expected_A": "31.97.46.227",
+      "ready": false
+    },
+    "nameservers": [
+      "horizon.dns-parking.com.",
+      "orbit.dns-parking.com."
+    ],
+    "mx": [
+      "0 ."
+    ],
+    "txt": [
+      "v=spf1 -all"
+    ],
+    "caa": [],
+    "dns_records_changed_by_coresome": false
+  },
+  "cutover_preflight": {
+    "script": "scripts/phase5/configure-coresome-domain.sh",
+    "dry_run_exit": 1,
+    "dry_run_message": "DNS_NOT_READY host=coresome.eu expected=31.97.46.227 actual=2.57.91.91",
+    "candidate_caddy_validation": "Valid configuration",
+    "candidate_caddy_sha256": "80b4508e04df061910f1763ebc99ef6b5dc5b6c5c6ed2094487fbd657c436bc3",
+    "cname_filter_regression_fixed": true,
+    "protected_sites_checked_before_and_after": [
+      "zecelaexamene.ro",
+      "zecelainfo.ro"
+    ],
+    "apply_command": "/opt/coresome-commercial/current/scripts/phase5/configure-coresome-domain.sh --apply"
+  },
+  "production_configuration": {
+    "funding_mode": "simulated",
+    "payments_enabled": false,
+    "checkout_enabled": false,
+    "revolut_api_version": "2025-12-04",
+    "payment_return_url": "https://coresome.eu/dashboard/billing?payment=return",
+    "payment_cancel_url": "https://coresome.eu/dashboard/billing?payment=cancelled",
+    "payment_webhook_url": "https://coresome.eu/api/v1/payments/revolut/webhook",
+    "invoicing_enabled": false,
+    "fiscal_gate_approved": false,
+    "invoice_series": "CORE",
+    "invoicing_company_key": "zlg-coresome",
+    "email_delivery_enabled": false,
+    "email_public_base_url": "https://coresome.eu",
+    "allowed_sender_domains": [
+      "coresome.eu"
+    ],
+    "public_ssh_host_before_cutover": "31.97.46.227",
+    "public_ssh_host_after_cutover": "coresome.eu",
+    "public_ssh_port": 2222,
+    "public_ssh_host_updated_before_dns": false,
+    "public_ssh_host_key_fingerprint_preserved": "SHA256:Vbg88RcVOIZkrmitYPiandl5J81QOfz4J90aIQZdtUs"
+  },
+  "launch_blockers": [
+    "Independent security review for Docker-only shared-kernel design and owner risk acceptance",
+    "Verified per-GPU hardware sanitization before untrusted multi-tenant reuse",
+    "Independent review and explicit approval of the browser workspace ingress",
+    "Configured external paging destination and on-call owner"
+  ],
+  "stale_postgresql_cutover_blocker_removed": true,
+  "shared_vps_failure_domain": {
+    "documented": true,
+    "high_availability_claimed": false,
+    "separate_vps_required_for_phase_5": false,
+    "encrypted_offsite_backups_preserved": true
+  },
+  "external_monitor": {
+    "current_symlink": "/opt/coresome-external/releases/phase41-16650b5-external",
+    "staged_release": "/opt/coresome-external/releases/phase5-83c3024-domain-staged",
+    "staged_release_present": true,
+    "staged_external_monitor_sha256": "536fe45cc9e66e4c8c0634956bf9fcb8a6e1194f0e4680b540ca100bf610e35c",
+    "staged_alerting_sha256": "95d5448603540a942e06ef7ec59e720a5593671b2709f88a2c623070817bcab5",
+    "switch_applied": false,
+    "reason": "The current monitor must remain on the live IP origin until DNS and TLS cutover are verified."
+  },
+  "validation": {
+    "python_default_suite": {
+      "tests_run": 316,
+      "passed": 310,
+      "skipped_postgresql_only": 6,
+      "failed": 0
+    },
+    "domain_migration_focused_tests": {
+      "tests_run": 4,
+      "passed": 4,
+      "failed": 0
+    },
+    "postgresql_runtime_suite_previously_validated": {
+      "tests_run": 6,
+      "passed": 6,
+      "failed": 0
+    },
+    "frontend_build": "passed",
+    "npm_audit_high": {
+      "vulnerabilities": 0
+    },
+    "brand_variant_browser_test": "passed",
+    "synthetic_billing_browser": {
+      "checks_passed": 15,
+      "checks_total": 15,
+      "browser_errors": 0
+    },
+    "production_browser_smoke_legacy_origin": {
+      "checks_passed": 17,
+      "checks_total": 17,
+      "browser_errors": 0
+    },
+    "domain_browser_screenshots_legacy_origin": {
+      "checks_passed": 7,
+      "checks_total": 7,
+      "screenshots": 8,
+      "browser_errors": 0
+    },
+    "brand_kit_exact_comparisons": {
+      "compared": 34,
+      "matched": 34,
+      "mismatched": 0
+    },
+    "post_cutover_domain_validation": "NOT RUN \u2014 WAITING FOR OWNER DNS"
+  },
+  "screenshots": [
+    {
+      "file": "screenshots/phase5/domain-migration/login-dark-390.png",
+      "sha256": "4192fb7f7d4592c562dfc4afdfe2b05cd3b2cfc34dc214c4aac56a000f830e3f",
+      "bytes": 31506
+    },
+    {
+      "file": "screenshots/phase5/domain-migration/login-light-1440.png",
+      "sha256": "4561a3fe2256959d3a45da335117b9f3aa8c03f15cedde807a90230516b3b7db",
+      "bytes": 37214
+    },
+    {
+      "file": "screenshots/phase5/domain-migration/public-home-dark-1440.png",
+      "sha256": "99923281286f25ce8c53c4a1076c181a4f478c8ed6db2de5ea5770e24b7000e0",
+      "bytes": 860349
+    },
+    {
+      "file": "screenshots/phase5/domain-migration/public-home-dark-360.png",
+      "sha256": "51d90bc58472b217430bdd782e643a581a686581e4dc4a45550e077e43153649",
+      "bytes": 667191
+    },
+    {
+      "file": "screenshots/phase5/domain-migration/public-home-light-1440.png",
+      "sha256": "c7165010ca7b566c8926cf5d7ce1f1578988c82201200fd49a6108196fb1261e",
+      "bytes": 858151
+    },
+    {
+      "file": "screenshots/phase5/domain-migration/public-home-light-390.png",
+      "sha256": "5e6f04accf3ee493df5a4ee0a6a68980b0b03a61456ac23fdda418133e9958cc",
+      "bytes": 677033
+    },
+    {
+      "file": "screenshots/phase5/domain-migration/register-dark-1440.png",
+      "sha256": "2c8d5c6bd8b16ae4a08050731facf983b015437712df858261a59735f64995b0",
+      "bytes": 51496
+    },
+    {
+      "file": "screenshots/phase5/domain-migration/register-light-390.png",
+      "sha256": "0de8a5f306d35cb367d6ddb7fb412b2786e5d3dbc8fbaba7a002a217acf1ca1f",
+      "bytes": 45144
+    }
+  ],
+  "evidence_files": {
+    "brand_assets": "docs/evidence/phase5/coresome-eu-brand-assets.json",
+    "domain_browser": "docs/evidence/phase5/domain-migration-browser.json",
+    "production_browser": "docs/evidence/phase5/production-browser.json",
+    "synthetic_billing_browser": "docs/evidence/phase5/billing-browser.json",
+    "fleet_live_regression": "docs/evidence/phase5/fleet-live-validation.json",
+    "postgresql_cutover": "docs/evidence/phase5/postgresql-production-final-state.json"
+  },
+  "remaining_owner_actions": [
+    "Replace coresome.eu A 2.57.91.91 with 31.97.46.227 (TTL 300).",
+    "Add coresome.eu AAAA 2a02:4780:41:78d::1 after the verified IPv6 delivery check (TTL 300).",
+    "Preserve www.coresome.eu CNAME coresome.eu.",
+    "Add jupyter.coresome.eu A 31.97.46.227 and AAAA 2a02:4780:41:78d::1 (TTL 300).",
+    "Keep current nameservers, MX and SPF until the email provider is selected.",
+    "After DNS propagates, run the prepared Caddy cutover dry run and apply, then switch the staged external monitor release and rerun domain browser/fleet verification."
+  ]
+}
