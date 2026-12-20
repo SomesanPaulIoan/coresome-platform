@@ -54,5 +54,6 @@
     "path": "/var/lib/coresome-commercial/commercial.db",
     "sha256": "950ef9afd5b94abe9938a5d149d2025c829787c0b550e9212f82836d44f08aec"
   },
+  "source_commit": "08b18f2",
   "table_owner": "coresome_commercial_owner"
 }

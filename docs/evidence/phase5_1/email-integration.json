@@ -140,5 +140,6 @@
     "provider_message": "SMTP_SMTPSENDERREFUSED: (503, b'5.3.2 Cannot send mail from coresome.eu: check SPF or DKIM records', 'billing@coresome.eu')"
   },
   "secrets_recorded": false,
+  "source_commit": "08b18f2",
   "status": "BLOCKED - OWNER ACTION REQUIRED"
 }

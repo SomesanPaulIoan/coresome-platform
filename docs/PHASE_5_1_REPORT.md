@@ -34,6 +34,7 @@ from any Coresome sender, so live email delivery is not marked complete.
 
 | Component | Deployed version / value |
 |---|---|
+| Source commit | `08b18f2` (`feat: integrate Purelymail email and support inboxes`) |
 | Control plane | `phase5-a8fb657-20261220` (unchanged) |
 | Commercial platform | `phase51-8ba586f-20261220` |
 | Browser gateway | `phase5-83c3024-20261220` (unchanged) |
