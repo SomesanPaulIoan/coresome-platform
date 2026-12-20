@@ -30,8 +30,8 @@ represented as independent security certification.
 | Component | Deployed release / version | Verified state |
 |---|---|---|
 | Control plane | `phase5-178922c-20261220` | active, health 200, PostgreSQL `coresome_control` |
-| Commercial API/UI | `phase5-178922c-20261220` | active, health 200, PostgreSQL `coresome_commercial` |
-| Browser/public SSH gateway | `phase5-178922c-20261220` | active, Tailscale TLS and both listeners healthy, PostgreSQL `coresome_gateway` |
+| Commercial API/UI | `phase5-831dc3c-20261220` | active, health 200, PostgreSQL `coresome_commercial` |
+| Browser/public SSH gateway | `phase5-831dc3c-20261220` | active, Tailscale TLS and both listeners healthy, PostgreSQL `coresome_gateway` |
 | Backup and restore drill | `/opt/coresome-backup/current` at `phase5-178922c-20261220` | PostgreSQL backup, isolated restore and Rig 4 replica verification passed |
 | Host agents | `0.4.13` | 4/4 ONLINE, no update or restart required |
 | Public SSH ingress | `phase4-fdaad2e-public-ssh` | retained; host key unchanged |
@@ -94,7 +94,9 @@ accounting and a strictly separate append-only real-credit ledger:
 The customer Usage & Billing experience includes real balance, pending usage,
 current hourly spend, GPU/storage breakdown, Add Credits modal, billing
 profiles, transaction and invoice history, usage charts and mobile/light/dark
-states. The private Financial administration tab exposes revenue, payments,
+states. Theme controls are icon-only and toggle only Light/Dark; legacy
+`system` values migrate to Dark and are no longer accepted by the API. The
+private Financial administration tab exposes revenue, payments,
 refunds/disputes, invoices, customer balances, adjustments, per-GPU/per-rig
 revenue, utilization, reconciliation, FX history, integration health and
 audited CSV exports, with administrator MFA and sensitive-action confirmation.
@@ -239,14 +241,15 @@ and no orphaned test volumes. Cross-account access returned 404.
 
 ## Regression and verification
 
-- Python default suite: **311 tests completed — 306 passed, 5 PostgreSQL-only
+- Python default suite: **312 tests completed — 306 passed, 6 PostgreSQL-only
   cases skipped** when no test PG target was configured;
-- isolated PostgreSQL 17 runtime suite: **5/5 passed**, including least-privilege
+- isolated PostgreSQL 17 runtime suite: **6/6 passed**, including least-privilege
   startup, append-only ledger concurrency, commercial payment flow, gateway
   one-time grants and 70-GPU scheduling;
 - actual VPS 70-GPU benchmark: **passed** with zero duplicate/overcommitted
   claims;
-- production browser smoke: **12/12 checks**, expected 403 at the private
+- production browser smoke: **14/14 checks**, including icon-only two-state
+  theme validation, expected 403 at the private
   financial administration gate, zero unexpected browser/API/CSP errors;
 - full post-cutover fleet regression: **9/9 checks** across all four rigs and
   all 20 GPUs;
@@ -322,4 +325,4 @@ See `DOMAIN_AND_EMAIL_SETUP.md` and `COMMERCIAL_LAUNCH_CHECKLIST.md`.
 | Transactional email engine | **IMPLEMENTED / MOCK VALIDATED**; live delivery **BLOCKED — OFFICIAL SMTP/DNS CREDENTIALS** |
 | Domain migration automation | **IMPLEMENTED / DRY-RUN NOT APPLIED**; **BLOCKED — OWNER DOMAIN/DNS ACTION REQUIRED** |
 | Legal pages | **DEPLOYED AS REVIEW-GATED DOCUMENTS**; professional approval and live activation **BLOCKED** |
-| Full regression | **AUTOMATED TESTS PASSED** (306 default tests passed + 5 PostgreSQL runtime tests passed; browser and fleet checks) |
+| Full regression | **AUTOMATED TESTS PASSED** (306 default tests passed + 6 PostgreSQL runtime tests passed; browser and fleet checks) |

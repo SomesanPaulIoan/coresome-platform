@@ -3,6 +3,8 @@
   "credentials_recorded": false,
   "passed": true,
   "checks": {
+    "theme_toggle_is_icon_only": true,
+    "theme_has_only_light_and_dark": true,
     "billing_page_live": true,
     "simulated_mode_disclosed": true,
     "add_credits_visible": true,

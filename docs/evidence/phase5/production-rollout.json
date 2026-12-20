@@ -1,11 +1,11 @@
 {
   "phase": "5-production-rollout-and-postgresql-cutover",
-  "generated_at": "2026-12-20T14:32:00Z",
-  "release_commit": "178922c",
+  "generated_at": "2026-12-20T16:27:00Z",
+  "release_commit": "831dc3c",
   "releases": {
     "control": "phase5-178922c-20261220",
-    "commercial": "phase5-178922c-20261220",
-    "gateway": "phase5-178922c-20261220",
+    "commercial": "phase5-831dc3c-20261220",
+    "gateway": "phase5-831dc3c-20261220",
     "backup": "phase5-178922c-20261220",
     "host_agents": "0.4.13",
     "public_ssh": "phase4-fdaad2e-public-ssh"
@@ -57,7 +57,9 @@
     "invoicing_enabled": false,
     "invoice_series": "CORE",
     "smartbill_company_key": "zlg-coresome",
-    "email_delivery_enabled": false
+    "email_delivery_enabled": false,
+    "theme_preference_values": ["light", "dark"],
+    "theme_toggle_icon_only": true
   },
   "public_origin": {
     "url": "https://31.97.46.227:8443",
@@ -106,12 +108,12 @@
   },
   "validation": {
     "python_default_suite_passed": 306,
-    "python_default_suite_skipped_postgresql": 5,
-    "postgresql_runtime_tests_passed": 5,
+    "python_default_suite_skipped_postgresql": 6,
+    "postgresql_runtime_tests_passed": 6,
     "frontend_builds_passed": true,
     "npm_audit_vulnerabilities": 0,
-    "browser_synthetic_checks": "12/12",
-    "browser_production_smoke_checks": "12/12",
+    "browser_synthetic_checks": "14/14",
+    "browser_production_smoke_checks": "14/14",
     "fleet_live_checks": "9/9",
     "recovery_checks_passed": true,
     "postgresql_import_table_digests_matched": true,
@@ -132,6 +134,7 @@
     "postgresql_backup": "docs/evidence/phase5/postgresql-production-final-backup.json",
     "postgresql_benchmark": "docs/evidence/phase5/postgresql-production-70-gpu-benchmark.json",
     "postgresql_rollback": "docs/evidence/phase5/postgresql-production-rollback-validation.json",
-    "company_provider": "docs/evidence/phase5/company-provider-verification.json"
+    "company_provider": "docs/evidence/phase5/company-provider-verification.json",
+    "theme_two_state": "docs/evidence/phase5/theme-two-state.json"
   }
 }

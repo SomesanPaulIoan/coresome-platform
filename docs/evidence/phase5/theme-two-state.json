@@ -1,0 +1,47 @@
+{
+  "phase": "theme-two-state-icon-toggle",
+  "generated_at": "2026-12-20T16:27:00Z",
+  "release_commit": "831dc3c",
+  "releases": {
+    "control": "phase5-178922c-20261220",
+    "commercial": "phase5-831dc3c-20261220",
+    "gateway": "phase5-831dc3c-20261220"
+  },
+  "migrations": {
+    "sqlite": "025_theme_preference_two_state",
+    "postgresql": "postgres:002_theme_preference_two_state",
+    "postgresql_applied": true,
+    "legacy_system_rows_remaining": 0
+  },
+  "account_preferences": {
+    "total_users": 38,
+    "dark": 36,
+    "light": 2,
+    "system": 0
+  },
+  "api_validation": {
+    "allowed": ["light", "dark"],
+    "system_rejected_with_400": true,
+    "legacy_system_normalized_to_dark": true
+  },
+  "ui_validation": {
+    "visible_toggle_text": "",
+    "toggle_icon": "sun-or-moon-svg",
+    "states": ["light", "dark"],
+    "system_state_removed": true,
+    "synthetic_billing_checks_passed": 14,
+    "production_browser_checks_passed": 14,
+    "browser_errors": 0
+  },
+  "tests": {
+    "python_default_suite": {"run": 312, "passed": 306, "skipped_postgresql": 6, "failed": 0},
+    "postgresql_runtime_suite": {"run": 6, "passed": 6, "failed": 0},
+    "targeted_workspace_and_gateway": {"run": 48, "passed": 48, "failed": 0},
+    "frontend_build": "passed"
+  },
+  "evidence": {
+    "production_browser": "docs/evidence/phase5/production-browser.json",
+    "synthetic_billing_browser": "docs/evidence/phase5/billing-browser.json",
+    "screenshots": "screenshots/phase5/"
+  }
+}
