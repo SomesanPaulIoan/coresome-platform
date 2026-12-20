@@ -5,12 +5,17 @@
   const hashParams = new URLSearchParams(rawHash);
   const code = hashParams.get("code") || rawHash;
   const requestedTheme = hashParams.get("theme");
-  const themePreference = ["light", "dark", "system"].includes(requestedTheme)
-    ? requestedTheme
-    : "system";
-  const resolvedTheme = themePreference === "system"
-    ? (window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark")
-    : themePreference;
+  let storedTheme = null;
+  try {
+    storedTheme = localStorage.getItem("coresome-theme-preference");
+  } catch (_) {
+    // Theme storage is visual only; authorization does not depend on it.
+  }
+  const candidateTheme = requestedTheme || storedTheme;
+  const themePreference = candidateTheme === "light" || candidateTheme === "dark"
+    ? candidateTheme
+    : "dark";
+  const resolvedTheme = themePreference;
   try {
     localStorage.setItem("coresome-theme-preference", themePreference);
     localStorage.setItem("coresome-theme", resolvedTheme);

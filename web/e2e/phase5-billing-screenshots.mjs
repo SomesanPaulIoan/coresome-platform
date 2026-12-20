@@ -22,7 +22,7 @@ const user = {
   email_verified: true,
   can_deploy: true,
   credit_balance_usd: 0,
-  theme_preference: "system",
+  theme_preference: "dark",
   created_at: now,
   approved_at: now,
   last_login_at: now,
@@ -287,6 +287,18 @@ try {
   await page.goto(`${base}/dashboard/billing`, { waitUntil: "domcontentloaded" });
   await page.getByRole("heading", { name: "Usage & billing", exact: true }).waitFor({ timeout: 20_000 });
   await page.getByText("CORE-0001").waitFor();
+  const themeToggle = page.locator("button.theme-toggle").first();
+  assert.equal((await themeToggle.innerText()).trim(), "");
+  assert.equal(await themeToggle.locator("svg").count(), 1);
+  const initialTheme = await page.locator("html").getAttribute("data-theme");
+  await themeToggle.click();
+  const alternateTheme = await page.locator("html").getAttribute("data-theme");
+  assert.notEqual(alternateTheme, initialTheme);
+  assert.deepEqual(new Set([initialTheme, alternateTheme]), new Set(["dark", "light"]));
+  await themeToggle.click();
+  assert.equal(await page.locator("html").getAttribute("data-theme"), initialTheme);
+  evidence.checks.theme_toggle_is_icon_only = true;
+  evidence.checks.theme_has_only_light_and_dark = true;
   evidence.checks.desktop_billing_rendered = true;
   evidence.checks.real_balance_visible = (await page.locator("body").innerText()).includes("$82.45");
   evidence.checks.invoice_history_visible = (await page.locator("body").innerText()).includes("CORE-0001");

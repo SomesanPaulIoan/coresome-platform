@@ -9,7 +9,6 @@ import {
   Cpu,
   LoaderCircle,
   Menu,
-  Monitor,
   Moon,
   Sun,
   X
@@ -429,7 +428,7 @@ export function SimpleLineChart({
 
 export function ThemeToggle({ persist = false }: { persist?: boolean }) {
   const [preference, setPreference] = React.useState<ThemePreference>(preferredThemePreference);
-  const order: ThemePreference[] = ["system", "light", "dark"];
+  const order: ThemePreference[] = ["light", "dark"];
   const next = order[(order.indexOf(preference) + 1) % order.length];
 
   React.useEffect(() => {
@@ -450,18 +449,16 @@ export function ThemeToggle({ persist = false }: { persist?: boolean }) {
     }
   }
 
-  const Label = preference === "system" ? Monitor : preference === "light" ? Sun : Moon;
+  const Label = preference === "light" ? Sun : Moon;
 
   return (
     <button
       type="button"
       className="icon-button theme-toggle"
-      aria-label={`Theme: ${preference}. Switch to ${next}`}
-      title={`Theme: ${preference}`}
+      aria-label={`Switch to ${next} mode`}
       onClick={toggle}
     >
       <Label size={17} />
-      <span className="sr-only">{preference}</span>
     </button>
   );
 }

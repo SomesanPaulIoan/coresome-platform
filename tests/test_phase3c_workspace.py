@@ -1217,6 +1217,37 @@ class CommercialModelAndThemeTests(unittest.TestCase):
     def test_theme_preference_persists_and_reaches_workspace_grant(self) -> None:
         gateway = FakeGateway()
         self.fixture.service.gateway = gateway
+        initial = self.fixture.service.account_summary(
+            self.fixture.customer_auth
+        )
+        self.assertEqual(initial["user"]["theme_preference"], "dark")
+        with self.assertRaises(ServiceError) as caught:
+            self.fixture.service.update_preferences(
+                self.fixture.customer_auth, {"theme": "system"}
+            )
+        self.assertEqual(caught.exception.status, 400)
+        self.assertEqual(caught.exception.code, "INVALID_THEME")
+
+        connection = self.fixture.service.database.connect()
+        try:
+            with self.fixture.service.database.transaction(connection):
+                connection.execute(
+                    "UPDATE users SET theme_preference = 'system' WHERE id = ?",
+                    (self.fixture.customer["id"],),
+                )
+        finally:
+            connection.close()
+        login = self.fixture.service.login(
+            {
+                "email": "customer-a@coresome.test",
+                "password": "Customer-A-Password-42!",
+            }
+        )
+        normalized = self.fixture.service.authenticate(login["session_token"])
+        self.assertIsNotNone(normalized)
+        assert normalized is not None
+        self.assertEqual(normalized["user"]["theme_preference"], "dark")
+
         updated = self.fixture.service.update_preferences(
             self.fixture.customer_auth, {"theme": "light"}
         )
@@ -1271,7 +1302,9 @@ class CommercialModelAndThemeTests(unittest.TestCase):
         ):
             script = (root / relative).read_text(encoding="utf-8")
             self.assertIn("document.documentElement.dataset.theme", script)
-            self.assertIn("prefers-color-scheme: dark", script)
+            self.assertIn('pref = "dark"', script)
+            self.assertNotIn("system", script)
+            self.assertNotIn("prefers-color-scheme", script)
 
     def test_stopped_storage_only_frees_commercial_compute_capacity(self) -> None:
         storage = 40 * 1024**3

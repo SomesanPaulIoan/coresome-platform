@@ -164,15 +164,23 @@ class GatewayApplicationProxyTests(unittest.TestCase):
             '<script src="application-theme-init.js"></script>', html
         )
         self.assertNotIn("localStorage.getItem", html)
+        self.assertNotIn(">Theme</button>", html)
+        self.assertIn('id="theme-toggle"', html)
+        self.assertIn("<svg", html)
         script = (
             ROOT / "gateway/static/application-theme-init.js"
         ).read_text(encoding="utf-8")
         self.assertIn("document.documentElement.dataset.theme", script)
+        self.assertNotIn("system", script)
+        self.assertNotIn("prefers-color-scheme", script)
         application = (
             ROOT / "gateway/static/application.js"
         ).read_text(encoding="utf-8")
         self.assertIn('image.addEventListener("error"', application)
         self.assertIn("previewAttempts >= 2", application)
+        self.assertIn("themeIcon(theme)", application)
+        self.assertNotIn('=== "System"', application)
+        self.assertNotIn('["system", "light", "dark"]', application)
 
     def test_proxy_strips_credentials_and_rejects_traversal(self) -> None:
         headers = Message()

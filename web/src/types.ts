@@ -7,7 +7,7 @@ export type User = {
   email_verified: boolean;
   can_deploy: boolean;
   credit_balance_usd: number;
-  theme_preference?: "light" | "dark" | "system";
+  theme_preference?: "light" | "dark";
   created_at: string | number | null;
   approved_at: string | number | null;
   last_login_at: string | number | null;

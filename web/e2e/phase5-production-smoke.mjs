@@ -59,7 +59,28 @@ try {
   await customerPage.getByRole("heading", { name: "Usage & billing", exact: true }).waitFor({ timeout: 30_000 });
   await customerPage.getByRole("heading", { name: "Invoices", exact: true }).waitFor({ timeout: 30_000 });
   await customerPage.getByRole("heading", { name: "Financial ledger", exact: true }).waitFor({ timeout: 30_000 });
+  const themeButton = customerPage.locator("button.theme-toggle").first();
+  const initialTheme = await customerPage.locator("html").getAttribute("data-theme");
+  assert.ok(initialTheme === "light" || initialTheme === "dark");
+  assert.equal((await themeButton.innerText()).trim(), "");
+  assert.equal(await themeButton.locator("svg").count(), 1);
+  const expectedTheme = initialTheme === "dark" ? "light" : "dark";
+  for (const wanted of [expectedTheme, initialTheme]) {
+    const saved = customerPage.waitForResponse(
+      (response) => new URL(response.url()).pathname === "/api/v1/account/preferences" && response.request().method() === "PUT",
+      { timeout: 30_000 }
+    );
+    await themeButton.click();
+    await saved;
+    await customerPage.locator(`html[data-theme="${wanted}"]`).waitFor({ state: "attached", timeout: 10_000 });
+    assert.equal(await customerPage.evaluate(() => localStorage.getItem("coresome-theme-preference")), wanted);
+    assert.notEqual(await customerPage.evaluate(() => localStorage.getItem("coresome-theme-preference")), "system");
+    assert.equal((await themeButton.innerText()).trim(), "");
+    assert.equal(await themeButton.locator("svg").count(), 1);
+  }
   const body = await customerPage.locator("body").innerText();
+  evidence.checks.theme_toggle_is_icon_only = true;
+  evidence.checks.theme_has_only_light_and_dark = true;
   evidence.checks.billing_page_live = true;
   evidence.checks.simulated_mode_disclosed = body.includes("Simulated funding mode") && /simulated/i.test(body);
   evidence.checks.add_credits_visible = (await customerPage.getByRole("button", { name: "Add credits", exact: true }).count()) === 1;

@@ -8,8 +8,10 @@ import json
 import math
 import os
 import secrets
+import shutil
 import sqlite3
 import statistics
+import tempfile
 import time
 import unittest
 from datetime import datetime, timezone
@@ -96,7 +98,10 @@ class Phase5PostgresRuntimeTests(unittest.TestCase):
         for service in ("control", "commercial", "gateway"):
             database = self._db(service)
             applied = database.migrate()
-            self.assertEqual(applied, ["postgres:001_baseline"])
+            expected = ["postgres:001_baseline"]
+            if service == "commercial":
+                expected.append("postgres:002_theme_preference_two_state")
+            self.assertEqual(applied, expected)
             self.assertEqual(database.migrate(), [])
 
         control = self._db("control")
@@ -123,20 +128,22 @@ class Phase5PostgresRuntimeTests(unittest.TestCase):
         try:
             with database.transaction(connection):
                 connection.execute(
-                    "INSERT OR IGNORE INTO users(id,email,display_name,password_hash,role,status,email_verified,created_at,updated_at) "
-                    "VALUES (?,?,?,?, 'customer','APPROVED',1,?,?)",
+                    "INSERT OR IGNORE INTO users(id,email,display_name,password_hash,role,status,email_verified,theme_preference,created_at,updated_at) "
+                    "VALUES (?,?,?,?, 'customer','APPROVED',1,'dark',?,?)",
                     ("usr-pg", "Pg@Example.Test", "PG User", "hash", 1, 1),
                 )
                 connection.execute(
-                    "INSERT OR IGNORE INTO users(id,email,display_name,password_hash,role,status,email_verified,created_at,updated_at) "
-                    "VALUES (?,?,?,?, 'customer','APPROVED',1,?,?)",
+                    "INSERT OR IGNORE INTO users(id,email,display_name,password_hash,role,status,email_verified,theme_preference,created_at,updated_at) "
+                    "VALUES (?,?,?,?, 'customer','APPROVED',1,'dark',?,?)",
                     ("usr-pg-dup", "pg@example.test", "Duplicate", "hash", 1, 1),
                 )
             row = connection.execute(
-                "SELECT id, email FROM users WHERE id = ?", ("usr-pg",)
+                "SELECT id, email, theme_preference FROM users WHERE id = ?",
+                ("usr-pg",),
             ).fetchone()
             self.assertEqual(row[0], "usr-pg")
             self.assertEqual(row["email"], "Pg@Example.Test")
+            self.assertEqual(row["theme_preference"], "dark")
             self.assertEqual(connection.execute("SELECT count(*) AS c FROM users").fetchone()["c"], 1)
             self.assertEqual(connection.execute("PRAGMA quick_check").fetchone()[0], "ok")
         finally:
@@ -245,6 +252,40 @@ class Phase5PostgresRuntimeTests(unittest.TestCase):
             )
         finally:
             connection.close()
+
+    def test_theme_migration_normalizes_legacy_system_preference(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="coresome-theme-migration-") as temporary:
+            migrations = Path(temporary)
+            postgres = migrations / "postgres"
+            postgres.mkdir()
+            source = ROOT / "commercial" / "migrations" / "postgres"
+            shutil.copy(source / "001_baseline.sql", postgres / "001_baseline.sql")
+            database = Database(self.databases["commercial"], migrations)
+            self._objects.append(database)
+            self.assertEqual(database.migrate(), ["postgres:001_baseline"])
+            connection = database.connect()
+            try:
+                with database.transaction(connection):
+                    connection.execute(
+                        "INSERT INTO users(id,email,display_name,password_hash,role,status,email_verified,theme_preference,created_at,updated_at) "
+                        "VALUES (?,?,?,?,'customer','APPROVED',1,'system',?,?)",
+                        ("usr-legacy-theme", "theme@example.test", "Theme", "hash", 1, 1),
+                    )
+                shutil.copy(
+                    source / "002_theme_preference_two_state.sql",
+                    postgres / "002_theme_preference_two_state.sql",
+                )
+                self.assertEqual(
+                    database.migrate(),
+                    ["postgres:002_theme_preference_two_state"],
+                )
+                row = connection.execute(
+                    "SELECT theme_preference FROM users WHERE id = ?",
+                    ("usr-legacy-theme",),
+                ).fetchone()
+                self.assertEqual(row["theme_preference"], "dark")
+            finally:
+                connection.close()
 
     def test_70_gpu_postgresql_scheduler_concurrency(self) -> None:
         database = self._db("control")

@@ -3,6 +3,8 @@
   "synthetic_data_only": true,
   "passed": true,
   "checks": {
+    "theme_toggle_is_icon_only": true,
+    "theme_has_only_light_and_dark": true,
     "desktop_billing_rendered": true,
     "real_balance_visible": true,
     "invoice_history_visible": true,

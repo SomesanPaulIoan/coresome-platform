@@ -259,10 +259,11 @@ class CommercialService:
                 or (status == "APPROVED" and bool(row["email_verified"]))
             ),
             "credit_balance_usd": round(float(credit), 6),
-            "theme_preference": str(
-                row["theme_preference"]
+            "theme_preference": (
+                str(row["theme_preference"])
                 if "theme_preference" in row.keys()
-                else "system"
+                and str(row["theme_preference"]) in {"light", "dark"}
+                else "dark"
             ),
             "created_at": self._iso(row["created_at"]),
             "approved_at": self._iso(row["approved_at"]),
@@ -388,8 +389,8 @@ class CommercialService:
                         """
                         INSERT INTO users(
                             id, email, display_name, password_hash, role, status,
-                            email_verified, created_at, updated_at
-                        ) VALUES (?, ?, ?, ?, 'customer', 'PENDING', 0, ?, ?)
+                            email_verified, theme_preference, created_at, updated_at
+                        ) VALUES (?, ?, ?, ?, 'customer', 'PENDING', 0, 'dark', ?, ?)
                         """,
                         (
                             user_id,
@@ -6412,11 +6413,11 @@ class CommercialService:
     ) -> dict[str, Any]:
         user = self._require_user(auth)
         theme = str(payload.get("theme") or "").strip()
-        if theme not in {"light", "dark", "system"}:
+        if theme not in {"light", "dark"}:
             raise ServiceError(
                 400,
                 "INVALID_THEME",
-                "Theme must be light, dark, or system",
+                "Theme must be light or dark",
             )
         now = self._now()
         connection = self._connection()
@@ -7583,8 +7584,11 @@ class CommercialService:
             }
             if application_kind:
                 grant_payload["application_kind"] = application_kind
-            grant_payload["theme_preference"] = str(
-                user.get("theme_preference") or "system"
+            theme_preference = str(user.get("theme_preference") or "dark")
+            grant_payload["theme_preference"] = (
+                theme_preference
+                if theme_preference in {"light", "dark"}
+                else "dark"
             )
             if grant_origin:
                 grant_payload["grant_origin"] = grant_origin
@@ -12712,8 +12716,9 @@ class CommercialService:
                     """
                     INSERT INTO users(
                         id, email, display_name, password_hash, role, status,
-                        email_verified, created_at, updated_at, approved_at
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        email_verified, theme_preference, created_at, updated_at,
+                        approved_at
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, 'dark', ?, ?, ?)
                     """,
                     (
                         user_id,

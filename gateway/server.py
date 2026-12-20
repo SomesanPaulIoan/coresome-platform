@@ -1184,8 +1184,10 @@ class Handler(BaseHTTPRequestHandler):
         payload = dict(body)
         if application_kind:
             payload["application_kind"] = application_kind
-        theme_preference = str(body.get("theme_preference") or "system")
-        if theme_preference not in {"light", "dark", "system"}:
+        theme_preference = str(body.get("theme_preference") or "dark").strip().lower()
+        if theme_preference == "system":
+            theme_preference = "dark"
+        if theme_preference not in {"light", "dark"}:
             raise ServiceClientError(
                 400, "Unsupported workspace theme preference"
             )

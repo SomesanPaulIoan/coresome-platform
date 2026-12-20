@@ -179,7 +179,7 @@ async function login(page) {
 async function setAccountThemeNoReload(page, wanted) {
   for (let attempt = 0; attempt < 4; attempt += 1) {
     const preference = await page.evaluate(
-      () => localStorage.getItem("coresome-theme-preference") ?? "system",
+      () => localStorage.getItem("coresome-theme-preference") ?? "dark",
     );
     if (preference === wanted) break;
     const response = page.waitForResponse(

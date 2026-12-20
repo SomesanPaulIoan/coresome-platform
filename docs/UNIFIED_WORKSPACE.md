@@ -3,18 +3,19 @@
 ## Theme architecture
 
 The customer theme preference is stored per account in the commercial
-database (`light`, `dark`, or `system`) and mirrored to browser storage for
-instant rendering. The `PUT /api/v1/account/preferences` endpoint requires the
-normal authenticated session and CSRF pair.
+database (only `light` or `dark`) and mirrored to browser storage for instant
+rendering. A legacy `system` value is normalized to `dark` during migration and
+on read; the API rejects new `system` updates. The
+`PUT /api/v1/account/preferences` endpoint requires the normal authenticated
+session and CSRF pair.
 
 Each public dashboard, workspace bundle, connect page and guided application
 loads a small same-origin pre-paint script before CSS. The script is an
 external classic asset so the strict `script-src 'self'` CSP remains intact.
 It reads
-`coresome-theme-preference`, resolves `system` with `prefers-color-scheme`, and
-sets `data-theme` and `color-scheme` immediately, avoiding a dark-first flash in
-light mode. Storage events synchronize same-origin tabs. System preference
-changes update open documents live.
+`coresome-theme-preference`, falls back to `dark`, and sets `data-theme` and
+`color-scheme` immediately, avoiding a dark-first flash in light mode. Storage
+events synchronize same-origin tabs.
 
 Cross-origin application launches carry the preference in the one-time URL
 fragment next to the connect code. The fragment never reaches access logs and
@@ -25,6 +26,10 @@ cookies. Changing account preferences affects the next launch on a genuinely
 separate origin. JupyterLab theme is supported only to the extent its upstream
 settings support the selected origin and is not used to weaken origin or
 cookie isolation.
+
+Theme controls expose only the current Light/Dark icon; no theme name is shown
+as button text. The desktop, authentication and guided-application buttons
+toggle directly between Light and Dark.
 
 ## Instance workspace
 

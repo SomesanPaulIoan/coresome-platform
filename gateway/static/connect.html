@@ -7,9 +7,9 @@
   <script>
     (function () {
       var p = new URLSearchParams(location.hash.slice(1));
-      var pref = p.get("theme") || localStorage.getItem("coresome-theme-preference") || "system";
-      if (pref !== "light" && pref !== "dark" && pref !== "system") pref = "system";
-      var theme = pref === "system" ? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light") : pref;
+      var pref = p.get("theme") || localStorage.getItem("coresome-theme-preference");
+      if (pref !== "light" && pref !== "dark") pref = "dark";
+      var theme = pref;
       document.documentElement.dataset.theme = theme;
       try {
         localStorage.setItem("coresome-theme-preference", pref);

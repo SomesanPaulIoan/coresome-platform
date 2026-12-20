@@ -137,7 +137,7 @@ resource lookup, not only at the UI.
   was issued.
 - Phase 5 browser evidence covers the real wallet UI, add-credit modal,
   Romanian RON and international USD review, unchecked legal controls, invoice
-  history, private financial admin, mobile layout, light/dark/system themes and
+  history, private financial admin, mobile layout, two-state light/dark themes and
   zero browser/CSP/network errors. Screenshots contain synthetic data only.
 - Phase 5 GPU preflight was read-only on all 20 production devices while all
   20 miners were active. No reset or sanitization hardware test was executed.

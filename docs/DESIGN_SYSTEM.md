@@ -23,7 +23,7 @@ Use the shared `Logo` home link. The horizontal image fits within 166 × 38 px i
 
 ## Foundations
 
-The commercial app and separate gateway import `web/src/styles.css`. The two entry points read the same local theme preference before React mounts. The header and authentication pages share a theme switch. The browser toolbar tracks the canvas color. A fresh browser defaults to dark. Terminal chrome follows the preference and the xterm canvas retains its high-contrast dark ANSI palette.
+The commercial app and separate gateway import `web/src/styles.css`. The two entry points read the same local theme preference before React mounts. The header and authentication pages share an icon-only switch between Light and Dark; the control shows only the current-state Sun/Moon icon, while accessible text remains in `aria-label`. The browser toolbar tracks the canvas color. A fresh browser defaults to dark. Terminal chrome follows the preference and the xterm canvas retains its high-contrast dark ANSI palette.
 
 | Role | Dark | Light |
 | --- | --- | --- |
