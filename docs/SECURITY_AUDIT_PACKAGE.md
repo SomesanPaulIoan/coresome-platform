@@ -87,7 +87,7 @@ resource lookup, not only at the UI.
 
 ## Evidence highlights and limits
 
-- Python regression: 251 tests passed (Phase 4 full suite).
+- Python regression: 254 tests passed (Phase 4 full suite).
 - Public SSH: Go tests/vet passed; live two-account and mining preservation
   evidence exists.
 - Browser: 25-page live regression, workspace/GPU-backed regression, and
