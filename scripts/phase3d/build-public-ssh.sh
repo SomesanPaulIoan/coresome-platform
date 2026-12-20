@@ -6,7 +6,7 @@ set -Eeuo pipefail
 # with the same toolchain version after reviewing the resulting checksum.
 
 repo_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
-output=${1:-${repo_dir}/build/phase3d/coresome-public-ssh}
+output_arg=${1:-${repo_dir}/build/phase3d/coresome-public-ssh}
 go_bin=${CORESOME_GO_BIN:-$(command -v go || true)}
 expected_go=go1.27.5
 
@@ -18,7 +18,8 @@ expected_go=go1.27.5
   echo "expected ${expected_go}, got $(${go_bin} env GOVERSION)" >&2
   exit 1
 }
-mkdir -p "$(dirname "${output}")"
+mkdir -p "$(dirname "${output_arg}")"
+output=$(cd "$(dirname "${output_arg}")" && pwd)/$(basename "${output_arg}")
 (
   cd "${repo_dir}/public_ssh"
   "${go_bin}" mod verify
