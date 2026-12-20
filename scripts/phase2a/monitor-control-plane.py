@@ -6,10 +6,12 @@ from __future__ import annotations
 import json
 import os
 import ssl
+import http.client
 import sys
 import time
 import calendar
 import urllib.error
+import urllib.parse
 import urllib.request
 from pathlib import Path
 
@@ -23,6 +25,7 @@ STATE_PATH = Path(
         "/var/lib/coresome/monitoring/state.json",
     )
 )
+REPORT_PATH = STATE_PATH.with_name("latest.json")
 
 
 def memory_bytes() -> tuple[int, int]:
@@ -65,19 +68,39 @@ def admin_request(
 
 def external_http(url: str) -> dict:
     started = time.monotonic()
-    request = urllib.request.Request(
-        url,
-        headers={"User-Agent": "Coresome-Phase2A-Monitor/1"},
+    parsed = urllib.parse.urlsplit(url)
+    if parsed.scheme != "https" or not parsed.hostname:
+        return {"ok": False, "error": "HTTPS URL required"}
+    context = ssl.create_default_context()
+    connection = http.client.HTTPSConnection(
+        parsed.hostname,
+        parsed.port or 443,
+        timeout=8,
+        context=context,
     )
     try:
-        with urllib.request.urlopen(request, timeout=8) as response:
-            body = response.read(256 * 1024)
-            return {
-                "ok": 200 <= response.status < 400,
-                "status": response.status,
-                "latency_ms": round((time.monotonic() - started) * 1000, 2),
-                "bytes": len(body),
-            }
+        connection.request(
+            "GET",
+            parsed.path or "/",
+            headers={"User-Agent": "Coresome-Phase2A-Monitor/1"},
+        )
+        response = connection.getresponse()
+        body = response.read(256 * 1024)
+        certificate = connection.sock.getpeercert() if connection.sock else {}
+        not_after = certificate.get("notAfter") if isinstance(certificate, dict) else None
+        certificate_days = (
+            round((ssl.cert_time_to_seconds(not_after) - time.time()) / 86400, 2)
+            if not_after
+            else None
+        )
+        return {
+            "ok": 200 <= response.status < 400
+            and (certificate_days is None or certificate_days > 14),
+            "status": response.status,
+            "latency_ms": round((time.monotonic() - started) * 1000, 2),
+            "bytes": len(body),
+            "certificate_days_remaining": certificate_days,
+        }
     except urllib.error.HTTPError as error:
         return {
             "ok": False,
@@ -90,6 +113,56 @@ def external_http(url: str) -> dict:
             "error": type(error).__name__,
             "latency_ms": round((time.monotonic() - started) * 1000, 2),
         }
+    finally:
+        connection.close()
+
+
+def observe_fleet(overview: dict) -> tuple[dict, list[str]]:
+    hosts = overview.get("hosts") or []
+    gpus = overview.get("gpus") or []
+    events = overview.get("events") or []
+    summary = overview.get("summary") or {}
+    online = sum(host.get("status") == "ONLINE" for host in hosts)
+    mining = sum(gpu.get("state") == "MINING" for gpu in gpus)
+    unhealthy = [
+        str(gpu.get("gpu_uuid") or "")
+        for gpu in gpus
+        if gpu.get("health_status") not in {"ok", "warning"}
+    ]
+    warning_events = sum(
+        event.get("severity") in {"warning", "error", "critical"}
+        for event in events[:100]
+    )
+    failures: list[str] = []
+    if not hosts or online != len(hosts):
+        failures.append("host_offline")
+    if not gpus:
+        failures.append("gpu_inventory_empty")
+    if unhealthy:
+        failures.append("gpu_unhealthy")
+    return {
+        "hosts_online": online,
+        "hosts_total": len(hosts),
+        "gpus_total": len(gpus),
+        "gpus_mining": mining,
+        "gpus_unhealthy": unhealthy,
+        "recent_warning_events": warning_events,
+        "platform": {
+            "active_instances": int(summary.get("instances_active") or 0),
+            "stopped_workspaces": int(summary.get("stopped_workspaces") or 0),
+            "reserved_customer_storage_bytes": int(
+                summary.get("reserved_customer_storage_bytes") or 0
+            ),
+            "remaining_allocatable_storage_bytes": int(
+                summary.get("remaining_allocatable_storage_bytes") or 0
+            ),
+            "model_cache_used_bytes": int(
+                summary.get("model_cache_used_bytes") or 0
+            ),
+            "total_power_w": float(summary.get("total_power_w") or 0),
+            "total_hashrate_hs": float(summary.get("total_hashrate_hs") or 0),
+        },
+    }, failures
 
 
 def main() -> int:
@@ -144,36 +217,15 @@ def main() -> int:
 
     try:
         overview, latency = admin_request(config, token, "/api/v1/overview")
-        hosts = overview["hosts"]
-        gpus = overview["gpus"]
-        events = overview.get("events", [])
-        online = sum(host["status"] == "ONLINE" for host in hosts)
-        mining = sum(gpu["state"] == "MINING" for gpu in gpus)
-        unhealthy = [
-            gpu["gpu_uuid"]
-            for gpu in gpus
-            if gpu.get("health_status") not in {"ok", "warning"}
-        ]
-        warning_events = sum(
-            event.get("severity") in {"warning", "error", "critical"}
-            for event in events[:100]
-        )
+        observation, fleet_failures = observe_fleet(overview)
+        platform = observation.pop("platform")
         report["control_plane"] = {
             "ok": True,
             "latency_ms": round(latency * 1000, 2),
-            "hosts_online": online,
-            "hosts_total": len(hosts),
-            "gpus_total": len(gpus),
-            "gpus_mining": mining,
-            "gpus_unhealthy": unhealthy,
-            "recent_warning_events": warning_events,
+            **observation,
         }
-        if online != 4 or len(hosts) != 4:
-            failures.append("host_membership_or_online_count")
-        if len(gpus) != 20:
-            failures.append("gpu_inventory_count")
-        if unhealthy:
-            failures.append("gpu_unhealthy")
+        failures.extend(fleet_failures)
+        report["platform"] = platform
     except Exception as error:
         report["control_plane"] = {
             "ok": False,
@@ -223,6 +275,15 @@ def main() -> int:
         failures.append("vps_disk_pressure")
     if memory_available < 256 * 1024**2:
         failures.append("vps_memory_pressure")
+
+    REPORT_PATH.parent.mkdir(parents=True, mode=0o700, exist_ok=True)
+    report_temporary = REPORT_PATH.with_name(".latest.json.new")
+    report_temporary.write_text(
+        json.dumps(report, indent=2, sort_keys=True) + "\n",
+        encoding="utf-8",
+    )
+    os.chmod(report_temporary, 0o600)
+    os.replace(report_temporary, REPORT_PATH)
 
     print(json.dumps(report, sort_keys=True))
     return 1 if failures else 0

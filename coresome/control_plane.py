@@ -730,7 +730,7 @@ class AdminHandler(BaseHandler):
                     "counts": counts,
                 },
                 "backup": safe_json("backup_status_file", "backup-status.json"),
-                "monitor": safe_json("monitor_state_file", "monitoring/state.json"),
+                "monitor": safe_json("monitor_state_file", "monitoring/latest.json"),
             },
         )
 

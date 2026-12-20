@@ -14,6 +14,12 @@ SPEC = importlib.util.spec_from_file_location("external_monitor_phase4", SCRIPT)
 assert SPEC is not None and SPEC.loader is not None
 MONITOR = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(MONITOR)
+VPS_SPEC = importlib.util.spec_from_file_location(
+    "vps_monitor_phase4", ROOT / "scripts" / "phase2a" / "monitor-control-plane.py"
+)
+assert VPS_SPEC is not None and VPS_SPEC.loader is not None
+VPS_MONITOR = importlib.util.module_from_spec(VPS_SPEC)
+VPS_SPEC.loader.exec_module(VPS_MONITOR)
 
 
 class Phase4MonitoringTests(unittest.TestCase):
@@ -152,6 +158,30 @@ class Phase4MonitoringTests(unittest.TestCase):
         self.assertEqual(results, [{"channel": "owner", "ok": True, "status": 204}])
         self.assertEqual(commands[0][1]["Authorization"], "Bearer super-secret-token")
         self.assertNotIn("super-secret-token", json.dumps(results))
+
+    def test_fleet_monitor_has_no_fixed_host_or_gpu_count(self) -> None:
+        overview = {
+            "hosts": [
+                {"status": "ONLINE"} for _ in range(7)
+            ],
+            "gpus": [
+                {"gpu_uuid": f"GPU-{index}", "state": "MINING", "health_status": "ok"}
+                for index in range(35)
+            ],
+            "events": [],
+            "summary": {"instances_active": 3, "stopped_workspaces": 2},
+        }
+        observation, failures = VPS_MONITOR.observe_fleet(overview)
+        self.assertEqual(failures, [])
+        self.assertEqual(observation["hosts_total"], 7)
+        self.assertEqual(observation["gpus_total"], 35)
+        self.assertEqual(observation["platform"]["active_instances"], 3)
+
+        overview["hosts"][0]["status"] = "OFFLINE"
+        overview["gpus"][0]["health_status"] = "unhealthy"
+        _, failures = VPS_MONITOR.observe_fleet(overview)
+        self.assertIn("host_offline", failures)
+        self.assertIn("gpu_unhealthy", failures)
 
 
 if __name__ == "__main__":

@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import hashlib
+import http.client
 import json
 import os
 import secrets
@@ -11,6 +12,7 @@ import socket
 import ssl
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from pathlib import Path
 from typing import Any
@@ -64,18 +66,37 @@ def check_controller() -> dict:
 
 def check_production() -> dict:
     started = time.monotonic()
-    request = urllib.request.Request(
-        PRODUCTION_URL,
-        headers={"User-Agent": "Coresome-External-Monitor/1"},
+    parsed = urllib.parse.urlsplit(PRODUCTION_URL)
+    connection = http.client.HTTPSConnection(
+        parsed.hostname or "",
+        parsed.port or 443,
+        timeout=8,
+        context=ssl.create_default_context(),
     )
-    with urllib.request.urlopen(request, timeout=8) as response:
+    try:
+        connection.request(
+            "GET",
+            parsed.path or "/",
+            headers={"User-Agent": "Coresome-External-Monitor/2"},
+        )
+        response = connection.getresponse()
         response.read(256 * 1024)
-        status = response.status
-    return {
-        "ok": 200 <= status < 400,
-        "status": status,
-        "latency_ms": round((time.monotonic() - started) * 1000, 2),
-    }
+        certificate = connection.sock.getpeercert() if connection.sock else {}
+        not_after = certificate.get("notAfter") if isinstance(certificate, dict) else None
+        days_remaining = (
+            round((ssl.cert_time_to_seconds(not_after) - time.time()) / 86400, 2)
+            if not_after
+            else None
+        )
+        return {
+            "ok": 200 <= response.status < 400
+            and (days_remaining is None or days_remaining > 14),
+            "status": response.status,
+            "latency_ms": round((time.monotonic() - started) * 1000, 2),
+            "certificate_days_remaining": days_remaining,
+        }
+    finally:
+        connection.close()
 
 
 def check_backup() -> dict:
