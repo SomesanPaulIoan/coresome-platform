@@ -201,6 +201,145 @@ class Phase5PostgresRuntimeTests(unittest.TestCase):
             thread.join()
         self.assertEqual(sorted(outcomes), ["insufficient", "ok"])
 
+    def test_access_revocation_command_results_use_postgresql_boolean_parameters(self) -> None:
+        database = self._db("control")
+        database.migrate()
+        now = 1_800_000_000.0
+        connection = database.connect()
+        try:
+            with database.transaction(connection):
+                connection.execute(
+                    "INSERT INTO hosts(host_id,name,location,status,created_at,updated_at) "
+                    "VALUES (?,?,?,?,?,?)",
+                    ("rig-pg", "Rig PG", "Test", "ONLINE", now, now),
+                )
+                connection.execute(
+                    "INSERT INTO allocations(id,instance_id,host_id,requested_gpu_count,"
+                    "vcpus,memory_mb,disk_gb,image,status,fence_token,idempotency_key,created_at) "
+                    "VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+                    (
+                        "alloc-pg",
+                        "inst-pg",
+                        "rig-pg",
+                        1,
+                        8,
+                        8192,
+                        20,
+                        "example/image",
+                        "ACTIVE",
+                        "fence-pg",
+                        "idem-pg",
+                        now,
+                    ),
+                )
+                connection.execute(
+                    "INSERT INTO instances(id,allocation_id,owner,name,host_id,image,"
+                    "gpu_count,vcpus,memory_mb,disk_gb,ssh_public_key,status,created_at,updated_at) "
+                    "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                    (
+                        "inst-pg",
+                        "alloc-pg",
+                        "owner-pg",
+                        "instance-pg",
+                        "rig-pg",
+                        "example/image",
+                        1,
+                        8,
+                        8192,
+                        20,
+                        "ssh-ed25519 AAAA",
+                        "READY",
+                        now,
+                        now,
+                    ),
+                )
+                for suffix in ("success", "failure"):
+                    connection.execute(
+                        "INSERT INTO workspace_access_sessions(id,instance_id,host_id,tool,"
+                        "public_key,key_fingerprint,state,command_id,created_at,expires_at) "
+                        "VALUES (?,?,?,?,?,?,?,?,?,?)",
+                        (
+                            f"access-{suffix}",
+                            "inst-pg",
+                            "rig-pg",
+                            "ssh",
+                            "ssh-ed25519 AAAA",
+                            "SHA256:test",
+                            "ACTIVE",
+                            f"cmd-{suffix}",
+                            now,
+                            now + 300,
+                        ),
+                    )
+                    connection.execute(
+                        "INSERT INTO commands(id,host_id,kind,instance_id,idempotency_key,"
+                        "payload_json,state,available_at,claimed_at,created_at) "
+                        "VALUES (?,?,?,?,?,?,?,?,?,?)",
+                        (
+                            f"cmd-{suffix}",
+                            "rig-pg",
+                            "revoke_access_key",
+                            "inst-pg",
+                            f"idem-{suffix}",
+                            json.dumps({"access_id": f"access-{suffix}"}),
+                            "inflight",
+                            now,
+                            now,
+                            now,
+                        ),
+                    )
+
+            orchestrator = Orchestrator(
+                database,
+                {
+                    "heartbeat_timeout_s": 60,
+                    "command_timeout_s": 120,
+                    "host_vcpu_reserve": 4,
+                    "host_memory_reserve_mb": 8192,
+                    "host_disk_reserve_gb": 50,
+                    "storage_infrastructure_reserve_gb": 50,
+                    "resource_fairness": {
+                        "gpu_proportional": True,
+                        "max_share_fraction": 1.0,
+                    },
+                    "quarantined_gpu_uuids": {},
+                },
+            )
+            self.assertEqual(
+                orchestrator.command_result(
+                    "rig-pg",
+                    "cmd-success",
+                    success=True,
+                    result={},
+                    error=None,
+                )["state"],
+                "completed",
+            )
+            self.assertEqual(
+                orchestrator.command_result(
+                    "rig-pg",
+                    "cmd-failure",
+                    success=False,
+                    result={},
+                    error="revocation failed",
+                )["state"],
+                "failed",
+            )
+            success_row = connection.execute(
+                "SELECT state,error FROM workspace_access_sessions WHERE id = ?",
+                ("access-success",),
+            ).fetchone()
+            failure_row = connection.execute(
+                "SELECT state,error FROM workspace_access_sessions WHERE id = ?",
+                ("access-failure",),
+            ).fetchone()
+            self.assertEqual(success_row["state"], "REVOKED")
+            self.assertIsNone(success_row["error"])
+            self.assertEqual(failure_row["state"], "REVOKED")
+            self.assertEqual(failure_row["error"], "revocation failed")
+        finally:
+            connection.close()
+
     def test_least_privilege_application_role_uses_imported_schema(self) -> None:
         for service in ("control", "commercial", "gateway"):
             self._db(service).migrate()

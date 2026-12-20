@@ -1983,7 +1983,7 @@ class Orchestrator:
                     """,
                     (
                         now,
-                        int(success),
+                        bool(success),
                         error or "access revocation failed",
                         access_id,
                     ),
