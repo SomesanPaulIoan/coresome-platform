@@ -14,6 +14,11 @@ vps_key=${CORESOME_VPS_SSH_KEY:-/home/paul-ioan-somesan-rig-ai-2/.ssh/pcg-hostin
 known_hosts=${CORESOME_VPS_KNOWN_HOSTS:-/home/paul-ioan-somesan-rig-ai-2/.ssh/known_hosts}
 backup_key=${CORESOME_BACKUP_KEY:-/etc/coresome-backup/vps-config.key}
 backup_dir=${CORESOME_BACKUP_DIR:-/var/backups/coresome/vps}
+replica_host=${CORESOME_BACKUP_REPLICA_HOST:-100.80.13.40}
+replica_user=${CORESOME_BACKUP_REPLICA_USER:-paul-ioan-somesan-rig-ai-4}
+replica_key=${CORESOME_BACKUP_REPLICA_KEY:-/home/paul-ioan-somesan-rig-ai-2/.ssh/pcg-rig-audit-ed25519}
+replica_known_hosts=${CORESOME_BACKUP_REPLICA_KNOWN_HOSTS:-/home/paul-ioan-somesan-rig-ai-2/.ssh/known_hosts}
+replica_dir=${CORESOME_BACKUP_REPLICA_DIR:-/home/paul-ioan-somesan-rig-ai-4/coresome-backup-replica}
 stamp=${1:-$(date -u +%Y%m%dT%H%M%SZ)}
 
 [[ ${stamp} =~ ^[0-9]{8}T[0-9]{6}Z$ ]] || {
@@ -22,6 +27,14 @@ stamp=${1:-$(date -u +%Y%m%dT%H%M%SZ)}
 }
 [[ -r ${vps_key} && -r ${known_hosts} && -r ${backup_key} ]] || {
   echo "VPS SSH key, known_hosts, or encryption key is missing" >&2
+  exit 1
+}
+[[ -r ${replica_key} && -r ${replica_known_hosts} ]] || {
+  echo "second off-site replica SSH key or known_hosts is missing" >&2
+  exit 1
+}
+[[ ${replica_dir} =~ ^/[A-Za-z0-9._/-]+$ && ${replica_dir} != *".."* ]] || {
+  echo "invalid second off-site replica directory" >&2
   exit 1
 }
 install -d -m 0700 "${backup_dir}"
@@ -58,6 +71,30 @@ verified_json=$(PYTHONPATH="${repo_dir}" python3 \
   "${scripts_dir}/verify-control-plane-backup.py" "${output}")
 digest=$(sha256sum "${output}" | awk '{print $1}')
 completed=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+
+replica_target="${replica_user}@${replica_host}"
+replica_ssh=(
+  ssh -i "${replica_key}" -o IdentitiesOnly=yes -o BatchMode=yes
+  -o StrictHostKeyChecking=yes
+  -o "UserKnownHostsFile=${replica_known_hosts}"
+  "${replica_target}"
+)
+"${replica_ssh[@]}" "umask 077; mkdir -p -- '${replica_dir}'"
+backup_name=$(basename "${output}")
+"${replica_ssh[@]}" \
+  "umask 077; cat > '${replica_dir}/${backup_name}.partial'" < "${output}"
+"${replica_ssh[@]}" \
+  "umask 077; cat > '${replica_dir}/${backup_name}.sha256.partial'" \
+  < "${output}.sha256"
+"${replica_ssh[@]}" \
+  "mv '${replica_dir}/${backup_name}.partial' '${replica_dir}/${backup_name}' && mv '${replica_dir}/${backup_name}.sha256.partial' '${replica_dir}/${backup_name}.sha256'"
+replica_digest=$("${replica_ssh[@]}" \
+  "sha256sum '${replica_dir}/${backup_name}'" | awk '{print $1}')
+[[ ${replica_digest} == "${digest}" ]] || {
+  echo "second off-site replica checksum did not match" >&2
+  exit 1
+}
+
 payload=$(python3 - "${completed}" "$(basename "${output}")" "${digest}" "${verified_json}" <<'PY'
 import json
 import sys
@@ -74,6 +111,8 @@ print(
             "integrity": "ok",
             "restore_drill": "ok",
             "backup_services": ["control", "commercial", "gateway"],
+            "offsite_replicas": 2,
+            "second_replica_verified": True,
         },
         sort_keys=True,
     )
