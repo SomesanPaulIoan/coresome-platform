@@ -45,7 +45,7 @@ class CommercialEmailNotificationTests(unittest.TestCase):
             initial["delivery"]["status"], "awaiting_external_monitor"
         )
         self.assertIn("fleet.host_offline", initial["settings"]["categories"])
-        self.assertEqual(len(initial["category_definitions"]), 35)
+        self.assertEqual(len(initial["category_definitions"]), 45)
 
         settings = json.loads(json.dumps(initial["settings"]))
         settings["reminder_interval_s"] = 900
@@ -417,6 +417,26 @@ class ControlAlertingStoreTests(unittest.TestCase):
             with urllib.request.urlopen(request, timeout=3) as response:
                 saved = json.loads(response.read())
             self.assertEqual(saved["settings"]["reminder_interval_s"], 1500)
+
+            observation_request = urllib.request.Request(
+                base + "/api/v1/commercial/observations",
+                data=json.dumps(
+                    {
+                        "source": "coresome-commercial",
+                        "generated_at": time.strftime(
+                            "%Y-%m-%dT%H:%M:%SZ", time.gmtime()
+                        ),
+                        "observations": [],
+                    }
+                ).encode(),
+                headers={
+                    "Authorization": "Bearer " + "c" * 40,
+                    "Content-Type": "application/json",
+                },
+                method="POST",
+            )
+            with urllib.request.urlopen(observation_request, timeout=3) as response:
+                self.assertEqual(response.status, 202)
 
             denied = urllib.request.Request(
                 base + "/api/v1/notification-tests",

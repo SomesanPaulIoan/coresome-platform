@@ -1,8 +1,14 @@
-# Commercial Launch Checklist — Phase 5
+# Commercial Launch Checklist — Phase 5.3
 
 This checklist distinguishes implemented software, automated validation, live
 verification, deployment and owner/security gates. No blocked item is treated
 as complete because code exists.
+
+The authoritative machine-readable gate file is
+[`COMMERCIAL_LAUNCH_GATES.json`](COMMERCIAL_LAUNCH_GATES.json). Deployment and
+pre/post-activation checks run `scripts/phase5/check_launch_gates.py`; it fails
+when payment, checkout, invoicing or open-onboarding flags exceed unsatisfied
+gates.
 
 ## Software and validation
 
@@ -12,12 +18,13 @@ as complete because code exists.
 | Exact fixed-point ledger with append-only triggers | **IMPLEMENTED / AUTOMATED TESTS PASSED** | SQLite + PostgreSQL triggers, concurrency tests |
 | Customer billing profile and country-aware validation | **IMPLEMENTED / AUTOMATED TESTS PASSED** | API + browser synthetic checkout |
 | Romanian RON / international USD checkout | **IMPLEMENTED / AUTOMATED TESTS PASSED** | Mock Revolut/BNR end-to-end tests |
-| Revolut hosted payment lifecycle and server verification | **IMPLEMENTED / SANDBOX MOCK VALIDATED** | No live purchase |
+| Signed immutable quotes, provider creation claim and pending-order expiration | **IMPLEMENTED / AUTOMATED TESTS PASSED** | Phase 5.2 quote tamper, BNR-change, replay and provider-lock tests |
+| Revolut hosted payment lifecycle and server verification | **IMPLEMENTED / AUTOMATED TESTS PASSED / SANDBOX MOCK VALIDATED** | No live purchase |
 | Signature, replay, duplicate and out-of-order webhook handling | **IMPLEMENTED / AUTOMATED TESTS PASSED** | Raw-body HMAC and unique fingerprint tests |
 | Refund, chargeback and idempotency reconciliation | **IMPLEMENTED / AUTOMATED TESTS PASSED** | Mock provider tests |
-| Automated SmartBill invoice queue and retry | **IMPLEMENTED / MOCK VALIDATED** | Real issuance gated |
-| Invoice history/PDF download | **IMPLEMENTED** | PDF proxy mock-tested; real provider not active |
-| Customer Usage & Billing redesign and Add Credits modal | **IMPLEMENTED / BROWSER VERIFIED WITH SYNTHETIC DATA** | `screenshots/phase5/`, `docs/evidence/phase5/billing-browser.json` |
+| Automated SmartBill CORE queue, exact Decimal JSON and safe ambiguity reconciliation | **IMPLEMENTED / AUTOMATED TESTS PASSED / MOCK VALIDATED** | Real issuance gated |
+| Invoice history/PDF download and billing email PDF attachment | **IMPLEMENTED / AUTOMATED TESTS PASSED** | Provider mock; real invoice not active |
+| Customer Usage & Billing redesign, Add Credits modal, filters, refunds and active/retained charges | **IMPLEMENTED / BROWSER VERIFIED WITH SYNTHETIC DATA** | `screenshots/phase5_2/`, `docs/evidence/phase5_2/billing-browser.json` (18 checks, zero browser errors) |
 | Header real-balance indicator | **IMPLEMENTED** | Browser synthetic validation |
 | Legal structured pages and acceptance versioning | **IMPLEMENTED / PROFESSIONAL REVIEW PENDING** | `web/src/LegalPages.tsx` |
 | Purelymail five-identity integration and protected credential files | **IMPLEMENTED / DEPLOYED / LIVE VERIFIED** | `docs/evidence/phase5_1/email-integration.json`; least-privilege Rig 2 vs VPS separation |
@@ -35,10 +42,13 @@ as complete because code exists.
 | SmartBill `CORE` series under ZECE LA GRILE S.R.L. | **CREATED / CONFIGURED / READ-ONLY LIVE VERIFIED** | HTTP 200, CIF `53193948`, series `CORE`, `GAM`, `ZLB`, `ZLG` |
 | GPU sanitization evidence/quarantine implementation | **IMPLEMENTED / AUTOMATED TESTS PASSED** | No production reset |
 | Read-only sanitization preflight on 4 rigs / 20 GPUs | **LIVE READ-ONLY VERIFIED** | All 20 mining; 0 eligible for reset while active |
+| Exact per-GPU live evidence including UUID, topology, 320 W limits, miner IDs and one-UUID container visibility | **LIVE READ-ONLY VERIFIED** | `docs/GPU_SANITIZATION_EVIDENCE.md`, `docs/evidence/phase5_3/gpu-health-qualification.json` |
+| Financial/email/security observations to outside-VPS alerting | **IMPLEMENTED / AUTOMATED TESTS PASSED** | 45 alert categories; narrow commercial token; Phase 5.2 monitoring tests |
 | Coresome.eu brand kit, favicons, social metadata and application branding | **IMPLEMENTED / AUTOMATED TESTS PASSED / DEPLOYED** | 34/34 supplied assets match; 8 domain browser screenshots with zero errors |
 | Domain defaults, payment/email URLs, Caddy route and rollback | **IMPLEMENTED / TESTED / DEPLOYED / LIVE VERIFIED** | `coresome.eu`, `www` redirect and isolated `jupyter.coresome.eu` active |
 | Public `https://coresome.eu` DNS/TLS cutover | **LIVE VERIFIED** | Trusted IPv4/IPv6 HTTPS, `www` redirect, public SSH and protected-site continuity passed |
-| Independent security review package | **PREPARED / REVIEW NOT COMPLETED** | This document set and evidence |
+| Internal ASVS-oriented security assessment | **IMPLEMENTED / AUTOMATED TESTS PASSED** | `docs/PHASE_5_3_REPORT.md`; not represented as independent audit |
+| Independent security review package | **PREPARED / REVIEW NOT COMPLETED** | `docs/SECURITY_AUDIT_PACKAGE.md` and evidence |
 
 ## Payment activation gates
 
@@ -54,6 +64,8 @@ as complete because code exists.
   reviewed and approved.
 - [ ] Revolut Business owner confirms legal entity and dedicated Coresome
   merchant key/webhook.
+- [ ] Owner verifies the merchant/settlement account is ZECE LA GRILE S.R.L.,
+  installs dedicated credentials and runs `configure_revolut_webhook.py`.
 - [ ] Root/service-owned Revolut secret and webhook files installed outside Git.
 - [ ] BNR fresh official rate retrieved and monitored; failure behavior tested on
   production deployment with checkout still disabled.
@@ -63,6 +75,7 @@ as complete because code exists.
   before being represented as compliant.
 - [ ] Low-balance and Stop behavior measured against a funded, controlled account;
   encrypted files retained; 20/20 mining restored afterward.
+- [ ] Machine launch check passes for every financial flag change.
 - [ ] Owner initiates one small real production payment only after all above are
   approved; confirm exactly one ledger credit and one permitted invoice.
 - [ ] Enable quote/checkout/payment/invoicing flags separately in that order.
@@ -91,6 +104,8 @@ Current production flags remain disabled.
   independently provisioned and actually failover-tested before any HA claim.
 - [x] Public domain/DNS/ACME configured; `/admin*`, `/api/v1/admin*` and
   `/internal*` return 404 publicly.
+- [x] Public SSH port 2222 presents the same pinned Ed25519 fingerprint on IPv4
+  and IPv6; no forwarding or raw-rig endpoint.
 - [x] SPF, all three DKIM CNAMEs, DMARC, Autoconfig and MX published and
   independently verified through authoritative and three public resolvers.
 - [x] Purelymail domain signing is active; controlled delivery, received
@@ -114,6 +129,8 @@ Current production flags remain disabled.
   cleanup only.
 - [x] No credentials, private keys, tokens, webhook secrets, decrypted backups or
   customer billing PII leaked into Git/logs/reports/screenshots.
+- [x] Current-tree and commit-history secret-pattern scans found no real
+  provider/private secret; one PostgreSQL DSN match is a dynamic shell template.
 
 ## Current launch decision
 
@@ -124,8 +141,9 @@ validated; the legacy IP origin remains for rollback and continuity. Phase 5.1
 email code, PostgreSQL schema, protected credentials, IMAP support/contact
 integration and administration UI are deployed and live-verified, including
 outbound delivery, received authentication and support/contact threading.
-The owner-approved legal/fiscal review, Revolut
-credentials, independent security review and GPU sanitization qualification
-are still required. The single-VPS PostgreSQL cutover, encrypted backup,
+The owner-approved legal/fiscal review, Revolut legal-entity/credential action,
+controlled real payment, MFA enrollment, independent security review and GPU
+sanitization qualification are still required. All 20 GPUs remain
+`qualified_unsanitized`. The single-VPS PostgreSQL cutover, encrypted backup,
 Phase 5.1 migration and `CORE` configuration are complete; high availability
-is not claimed and no separate VPS is required for Phase 5.
+is not claimed and no separate VPS is required for the current stage.

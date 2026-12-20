@@ -1,0 +1,115 @@
+{
+  "agents": {
+    "rig1": {
+      "agent": "active",
+      "cdi_refresh_path": "active",
+      "gpu_monitor_timer": "active",
+      "release": "/opt/coresome/releases/0.4.13"
+    },
+    "rig2": {
+      "agent": "active",
+      "cdi_refresh_path": "active",
+      "gpu_monitor_timer": "active",
+      "release": "/opt/coresome/releases/0.4.13"
+    },
+    "rig3": {
+      "agent": "active",
+      "cdi_refresh_path": "active",
+      "gpu_monitor_timer": "active",
+      "release": "/opt/coresome/releases/0.4.13"
+    },
+    "rig4": {
+      "agent": "active",
+      "cdi_refresh_path": "active",
+      "gpu_monitor_timer": "active",
+      "release": "/opt/coresome/releases/0.4.13"
+    }
+  },
+  "generated_at": "2026-12-20T19:51:47Z",
+  "gpu_preflight": {
+    "container_exact_uuid_verified": 20,
+    "eligible_for_reset_now": 0,
+    "mining_active": 20,
+    "sanitization_status": "qualified_unsanitized",
+    "total": 20
+  },
+  "mutations_performed": false,
+  "public_http": {
+    "coresome_ipv4": {
+      "curl_exit": 0,
+      "http_status": 200,
+      "remote_ip": "31.97.46.227",
+      "tls_verify_result": 0
+    },
+    "coresome_ipv6": {
+      "curl_exit": 0,
+      "http_status": 200,
+      "remote_ip": "2a02:4780:41:78d::1",
+      "tls_verify_result": 0
+    },
+    "zecelaexamene_ipv4": {
+      "curl_exit": 0,
+      "http_status": 200,
+      "remote_ip": "31.97.46.227",
+      "tls_verify_result": 0
+    },
+    "zecelaexamene_ipv6": {
+      "curl_exit": 6,
+      "http_status": 0,
+      "remote_ip": "",
+      "tls_verify_result": 0
+    },
+    "zecelainfo_ipv4": {
+      "curl_exit": 0,
+      "http_status": 200,
+      "remote_ip": "82.29.168.56",
+      "tls_verify_result": 0
+    },
+    "zecelainfo_ipv6": {
+      "curl_exit": 6,
+      "http_status": 0,
+      "remote_ip": "",
+      "tls_verify_result": 0
+    }
+  },
+  "public_ssh_fingerprints": {
+    "ipv4": "SHA256:Vbg88RcVOIZkrmitYPiandl5J81QOfz4J90aIQZdtUs",
+    "ipv6": "SHA256:Vbg88RcVOIZkrmitYPiandl5J81QOfz4J90aIQZdtUs"
+  },
+  "vps": {
+    "commercial_release": "/opt/coresome-commercial/releases/phase51-035b4b4-20261220",
+    "containers": [
+      {
+        "id": "331dcc667b24",
+        "image": "84962f84a57f",
+        "name": "coresome-postgres",
+        "status": "Up 6 hours (healthy)"
+      },
+      {
+        "id": "27f3c9f251b1",
+        "image": "zle-prod-app",
+        "name": "zle-prod-app-1",
+        "status": "Up 2 months"
+      },
+      {
+        "id": "66e392389e1f",
+        "image": "caddy:2-alpine",
+        "name": "zle-prod-caddy-1",
+        "status": "Up 2 months"
+      },
+      {
+        "id": "d9ae6154d8f2",
+        "image": "postgres:16-alpine",
+        "name": "zle-prod-postgres-1",
+        "status": "Up 2 months"
+      }
+    ],
+    "services": {
+      "coresome-commercial.service": "active",
+      "coresome-control-plane.service": "active",
+      "coresome-gateway.service": "active",
+      "coresome-public-ssh.service": "active",
+      "docker": "active"
+    }
+  }
+}

@@ -1,0 +1,99 @@
+{
+  "version": 1,
+  "evaluated_at": "2026-12-20",
+  "status_vocabulary": [
+    "IMPLEMENTED",
+    "AUTOMATED_TESTS_PASSED",
+    "LIVE_VERIFIED",
+    "DEPLOYED",
+    "BLOCKED_OWNER_ACTION_REQUIRED",
+    "BLOCKED_EXTERNAL_REVIEW_REQUIRED",
+    "UNSUPPORTED_DOCUMENTED_LIMITATION"
+  ],
+  "gates": [
+    {
+      "id": "revolut_legal_entity_verified",
+      "title": "Revolut merchant account belongs to ZECE LA GRILE S.R.L., CIF 53193948",
+      "satisfied": false,
+      "status": "BLOCKED_OWNER_ACTION_REQUIRED",
+      "evidence": "Owner must verify the production merchant account in Revolut and record the account/legal-entity match. Credentials for ZECE LA INFORMATICA S.R.L. are prohibited."
+    },
+    {
+      "id": "dedicated_payment_credentials",
+      "title": "Dedicated Coresome Revolut API and webhook-signing credentials installed",
+      "satisfied": false,
+      "status": "BLOCKED_OWNER_ACTION_REQUIRED",
+      "evidence": "Owner must create or explicitly approve dedicated credentials, install them root-protected, and run scripts/phase5/configure_revolut_webhook.py."
+    },
+    {
+      "id": "webhook_signature_verification",
+      "title": "Raw-body webhook signatures, timestamp window, replay protection and order association are verified",
+      "satisfied": true,
+      "status": "AUTOMATED_TESTS_PASSED",
+      "evidence": "tests/test_phase5_billing.py; tests/test_phase5_financial_core.py; commercial/revolut.py; commercial/billing.py"
+    },
+    {
+      "id": "controlled_real_payment_completed",
+      "title": "Owner-approved controlled real checkout reconciled end to end",
+      "satisfied": false,
+      "status": "BLOCKED_OWNER_ACTION_REQUIRED",
+      "evidence": "No real charge, real credit, or real invoice has been initiated. The $5-equivalent proposal and refund method require explicit owner approval."
+    },
+    {
+      "id": "fiscal_policy_approved",
+      "title": "Accountant and owner approve customer/category VAT, place-of-supply and invoicing policies",
+      "satisfied": false,
+      "status": "BLOCKED_OWNER_ACTION_REQUIRED",
+      "evidence": "docs/FISCAL_POLICY_REVIEW.md; the production tax policy remains DRAFT and invoicing.fiscal_gate_approved=false."
+    },
+    {
+      "id": "smartbill_core_invoicing_verified",
+      "title": "SmartBill CORE integration approved and verified for the approved fiscal policy",
+      "satisfied": false,
+      "status": "BLOCKED_OWNER_ACTION_REQUIRED",
+      "evidence": "The CORE series and company CIF mapping were read-verified in Phase 5. No live invoice was issued because the fiscal gate remains closed."
+    },
+    {
+      "id": "owner_mfa_enrolled",
+      "title": "Production owner administrator enrolled TOTP and stored recovery codes offline",
+      "satisfied": false,
+      "status": "BLOCKED_OWNER_ACTION_REQUIRED",
+      "evidence": "Owner enrollment is intentionally not automatic. Financial administration already fails closed without MFA."
+    },
+    {
+      "id": "gpu_sanitization_status",
+      "title": "Per-UUID GPU sanitization status measured and unsafe reset attempts avoided",
+      "satisfied": false,
+      "status": "UNSUPPORTED_DOCUMENTED_LIMITATION",
+      "evidence": "All 20 GPUs remain qualified_unsanitized. Production mining is active on every GPU, including a shared IOMMU reset domain on Rig 3. No reset or sanitization proof was fabricated."
+    },
+    {
+      "id": "internal_security_assessment",
+      "title": "Internal ASVS-oriented security review and remediation",
+      "satisfied": true,
+      "status": "IMPLEMENTED",
+      "evidence": "docs/PHASE_5_3_REPORT.md; docs/SECURITY_AUDIT_PACKAGE.md; regression tests and live read-only checks"
+    },
+    {
+      "id": "independent_security_review",
+      "title": "Qualified external reviewer completes the launch security review",
+      "satisfied": false,
+      "status": "BLOCKED_EXTERNAL_REVIEW_REQUIRED",
+      "evidence": "An internal assessment is not an independent audit. The reviewer package is in docs/SECURITY_AUDIT_PACKAGE.md."
+    },
+    {
+      "id": "owner_residual_docker_nvidia_risk_acceptance",
+      "title": "Owner records informed acceptance of residual Docker/NVIDIA shared-kernel risk",
+      "satisfied": false,
+      "status": "BLOCKED_OWNER_ACTION_REQUIRED",
+      "evidence": "Required before any hostile public multi-tenant tier; native Docker remains trusted-internal only."
+    },
+    {
+      "id": "monitoring_and_recovery",
+      "title": "Financial, email, fleet, backup and TLS monitoring plus recovery procedures configured",
+      "satisfied": false,
+      "status": "IMPLEMENTED",
+      "evidence": "Implemented and automated-tested; production observation flow must be deployed and live-verified in the controlled Phase 5.2 rollout."
+    }
+  ]
+}

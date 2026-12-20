@@ -7,8 +7,8 @@ import { chromium } from "@playwright/test";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const dist = path.join(repoRoot, "web", "dist");
-const screenshotDir = path.join(repoRoot, "screenshots", "phase5");
-const evidencePath = path.join(repoRoot, "docs", "evidence", "phase5", "billing-browser.json");
+const screenshotDir = path.join(repoRoot, "screenshots", "phase5_2");
+const evidencePath = path.join(repoRoot, "docs", "evidence", "phase5_2", "billing-browser.json");
 fs.mkdirSync(screenshotDir, { recursive: true });
 fs.mkdirSync(path.dirname(evidencePath), { recursive: true, mode: 0o700 });
 
@@ -132,6 +132,10 @@ const realSummary = {
   ],
   payment_orders: orders,
   invoices,
+  refunds: [
+    { id: "ref-synthetic-1", payment_order_id: "pay-synthetic-1", amount: "12.50", currency: "RON", status: "PENDING", reason: "Synthetic partial refund confirmation", created_at: now, updated_at: now },
+  ],
+  disputes: [],
   billing_profiles: [roProfile, usProfile],
 };
 
@@ -253,12 +257,12 @@ async function setupPage(viewport) {
         requested_credit_usd: "50.00", checkout_currency: "RON", checkout_subtotal: "225.00", tax_amount: "0.00", checkout_total: "225.00",
         tax_treatment: "DEMO_ACCOUNTANT_APPROVED_POLICY", tax_rate_basis_points: 0, tax_inclusive: false, reverse_charge: false,
         exchange_rate: "4.5000", exchange_rate_publication_date: "2026-12-18", exchange_rate_source: "Banca Națională a României (official XML)",
-        quote_expires_at: now, country_code: "RO", account_type: body.billing_profile?.account_type ?? "BUSINESS",
+        quote_expires_at: now, quote_token: "synthetic-signed-quote-token", country_code: "RO", account_type: body.billing_profile?.account_type ?? "BUSINESS",
       } : {
         requested_credit_usd: "50.00", checkout_currency: "USD", checkout_subtotal: "50.00", tax_amount: "0.00", checkout_total: "50.00",
         tax_treatment: "DEMO_ACCOUNTANT_APPROVED_POLICY", tax_rate_basis_points: 0, tax_inclusive: false, reverse_charge: false,
         exchange_rate: null, exchange_rate_publication_date: null, exchange_rate_source: null,
-        quote_expires_at: now, country_code: "US", account_type: body.billing_profile?.account_type ?? "BUSINESS",
+        quote_expires_at: now, quote_token: "synthetic-signed-quote-token", country_code: "US", account_type: body.billing_profile?.account_type ?? "BUSINESS",
       };
     } else if (url.pathname === "/api/v1/admin/overview") payload = minimalAdminOverview;
     else if (url.pathname === "/api/v1/admin/financial/overview") payload = financialOverview;
@@ -317,6 +321,11 @@ try {
   evidence.checks.real_balance_visible = (await page.locator("body").innerText()).includes("$82.45");
   evidence.checks.invoice_history_visible = (await page.locator("body").innerText()).includes("CORE-0001");
   evidence.checks.usage_chart_visible = (await page.locator(".billing5-chart").count()) === 1;
+  evidence.checks.refund_history_visible = (await page.locator("body").innerText()).includes("Synthetic partial refund confirmation");
+  evidence.checks.active_charge_visible = (await page.locator("body").innerText()).includes("Active charges and retained storage");
+  await page.locator("#billing-history-search").fill("CORE-0001");
+  evidence.checks.billing_history_filter_works = (await page.locator("body").innerText()).includes("No matching wallet transactions");
+  await page.getByRole("button", { name: "Clear filters", exact: true }).click();
 
   await setTheme(page, "light");
   await capture(page, "billing-wallet-light-1440.png");
@@ -333,7 +342,7 @@ try {
   await capture(page, "payment-add-credits-light-1440.png");
   await page.getByRole("button", { name: /Continue/ }).click();
   await page.getByRole("heading", { name: "Billing details", exact: true }).waitFor();
-  evidence.checks.romanian_county_dropdown = await page.locator("#billing-region").evaluate((el) => el.tagName === "SELECT");
+  evidence.checks.romanian_county_searchable = await page.locator("#billing-region").evaluate((el) => el.tagName === "INPUT" && el.getAttribute("list") === "billing-romanian-counties");
   await capture(page, "checkout-billing-profile-light-1440.png");
   await page.getByRole("button", { name: /Review final amount/ }).click();
   await page.getByRole("heading", { name: "Review and pay", exact: true }).waitFor();
@@ -364,6 +373,10 @@ try {
   const mobile = await setupPage({ width: 390, height: 844 });
   await mobile.page.goto(`${base}/dashboard/billing`, { waitUntil: "domcontentloaded" });
   await mobile.page.getByRole("heading", { name: "Usage & billing", exact: true }).waitFor({ timeout: 20_000 });
+  await setTheme(mobile.page, "light");
+  await capture(mobile.page, "billing-wallet-mobile-light-390.png");
+  await setTheme(mobile.page, "dark");
+  await capture(mobile.page, "billing-wallet-mobile-dark-390.png");
   await mobile.page.getByRole("button", { name: "Add credits", exact: true }).click();
   await mobile.page.getByRole("heading", { name: "Add USD service credits", exact: true }).waitFor();
   evidence.checks.mobile_modal_no_overflow = await mobile.page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);

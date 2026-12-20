@@ -1,0 +1,154 @@
+#!/usr/bin/env python3
+"""Fail closed when production commercial flags exceed recorded launch gates."""
+
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+from typing import Any
+
+
+ROOT = Path(__file__).resolve().parents[2]
+ALLOWED_STATUSES = {
+    "IMPLEMENTED",
+    "AUTOMATED_TESTS_PASSED",
+    "LIVE_VERIFIED",
+    "DEPLOYED",
+    "BLOCKED_OWNER_ACTION_REQUIRED",
+    "BLOCKED_EXTERNAL_REVIEW_REQUIRED",
+    "UNSUPPORTED_DOCUMENTED_LIMITATION",
+}
+REQUIRED_GATES = {
+    "revolut_legal_entity_verified",
+    "dedicated_payment_credentials",
+    "webhook_signature_verification",
+    "controlled_real_payment_completed",
+    "fiscal_policy_approved",
+    "smartbill_core_invoicing_verified",
+    "owner_mfa_enrolled",
+    "gpu_sanitization_status",
+    "independent_security_review",
+    "owner_residual_docker_nvidia_risk_acceptance",
+}
+
+
+def evaluate(
+    checklist: dict[str, Any],
+    config: dict[str, Any],
+) -> dict[str, Any]:
+    gates_raw = checklist.get("gates")
+    if not isinstance(gates_raw, list):
+        raise ValueError("launch checklist gates must be a list")
+    gates: dict[str, dict[str, Any]] = {}
+    for item in gates_raw:
+        if not isinstance(item, dict) or not item.get("id"):
+            raise ValueError("launch gate entry is invalid")
+        gate_id = str(item["id"])
+        if gate_id in gates:
+            raise ValueError(f"duplicate launch gate: {gate_id}")
+        status = str(item.get("status") or "")
+        if status not in ALLOWED_STATUSES:
+            raise ValueError(f"invalid launch gate status: {gate_id}")
+        if not isinstance(item.get("satisfied"), bool):
+            raise ValueError(f"launch gate satisfied must be boolean: {gate_id}")
+        gates[gate_id] = item
+    missing = sorted(REQUIRED_GATES - set(gates))
+    if missing:
+        raise ValueError("missing required launch gates: " + ", ".join(missing))
+
+    violations: list[str] = []
+
+    def require(gate_id: str, condition: bool, reason: str) -> None:
+        if condition and not gates[gate_id]["satisfied"]:
+            violations.append(f"{gate_id}: {reason}")
+
+    payments = config.get("payments") or {}
+    invoicing = config.get("invoicing") or {}
+    payments_enabled = bool(payments.get("enabled"))
+    checkout_enabled = bool(payments.get("checkout_enabled"))
+    invoicing_enabled = bool(invoicing.get("enabled"))
+    real_funding = str(config.get("funding_mode") or "simulated").lower() == "real"
+
+    require(
+        "revolut_legal_entity_verified",
+        payments_enabled or checkout_enabled or real_funding,
+        "payment funding requires verified ZECE LA GRILE S.R.L. merchant ownership",
+    )
+    require(
+        "dedicated_payment_credentials",
+        payments_enabled or checkout_enabled or real_funding,
+        "payment funding requires dedicated installed Revolut credentials",
+    )
+    require(
+        "webhook_signature_verification",
+        payments_enabled or checkout_enabled,
+        "hosted checkout requires qualified webhook verification",
+    )
+    require(
+        "controlled_real_payment_completed",
+        checkout_enabled,
+        "checkout activation requires the controlled reconciled real payment",
+    )
+    require(
+        "fiscal_policy_approved",
+        checkout_enabled or invoicing_enabled,
+        "checkout and invoicing require approved customer/category fiscal policy",
+    )
+    require(
+        "smartbill_core_invoicing_verified",
+        invoicing_enabled,
+        "live invoicing requires approved SmartBill CORE qualification",
+    )
+    if str(config.get("registration_mode") or "invite") != "invite":
+        for gate_id in (
+            "owner_mfa_enrolled",
+            "independent_security_review",
+            "owner_residual_docker_nvidia_risk_acceptance",
+        ):
+            require(gate_id, True, "public or open onboarding requires completed launch gates")
+
+    return {
+        "ok": not violations,
+        "violations": violations,
+        "flags": {
+            "payments_enabled": payments_enabled,
+            "checkout_enabled": checkout_enabled,
+            "invoicing_enabled": invoicing_enabled,
+            "funding_mode": "real" if real_funding else "simulated",
+            "registration_mode": str(config.get("registration_mode") or "invite"),
+        },
+        "unsatisfied_gates": [
+            gate_id for gate_id, item in sorted(gates.items()) if not item["satisfied"]
+        ],
+    }
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(
+        description="Verify commercial flags against the machine-readable launch checklist."
+    )
+    parser.add_argument(
+        "--checklist",
+        type=Path,
+        default=ROOT / "docs" / "COMMERCIAL_LAUNCH_GATES.json",
+    )
+    parser.add_argument(
+        "--config",
+        type=Path,
+        default=Path("/etc/coresome-commercial/config.json"),
+    )
+    parser.add_argument("--allow-pending", action="store_true")
+    args = parser.parse_args()
+    result = evaluate(
+        json.loads(args.checklist.read_text(encoding="utf-8")),
+        json.loads(args.config.read_text(encoding="utf-8")),
+    )
+    print(json.dumps(result, indent=2, sort_keys=True))
+    if not result["ok"] and not args.allow_pending:
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,0 +1,40 @@
+{
+  "phase": "5-billing-browser",
+  "synthetic_data_only": true,
+  "passed": true,
+  "checks": {
+    "theme_toggle_is_icon_only": true,
+    "theme_has_only_light_and_dark": true,
+    "coresome_eu_brand_artwork_loaded": true,
+    "desktop_billing_rendered": true,
+    "real_balance_visible": true,
+    "invoice_history_visible": true,
+    "usage_chart_visible": true,
+    "refund_history_visible": true,
+    "active_charge_visible": true,
+    "billing_history_filter_works": true,
+    "romanian_county_searchable": true,
+    "romanian_quote_ron": true,
+    "terms_not_preselected": true,
+    "international_quote_usd": true,
+    "financial_admin_rendered": true,
+    "fee_unavailable_disclosed": true,
+    "mobile_modal_no_overflow": true,
+    "zero_browser_errors": true
+  },
+  "screenshots": [
+    "billing-wallet-light-1440.png",
+    "billing-wallet-dark-1440.png",
+    "payment-add-credits-dark-1440.png",
+    "payment-add-credits-light-1440.png",
+    "checkout-billing-profile-light-1440.png",
+    "checkout-romanian-review-light-1440.png",
+    "checkout-international-review-light-1440.png",
+    "admin-financial-light-1440.png",
+    "admin-financial-dark-1440.png",
+    "billing-wallet-mobile-light-390.png",
+    "billing-wallet-mobile-dark-390.png",
+    "payment-modal-mobile-390.png"
+  ],
+  "browser_events": []
+}

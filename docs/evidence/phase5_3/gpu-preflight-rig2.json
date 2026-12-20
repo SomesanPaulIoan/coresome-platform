@@ -1,0 +1,274 @@
+{
+  "docker_containers": [
+    {
+      "image": "pearlfortune/pearl-miner:v2.3.7",
+      "name": "coresome-pearl-95d7455c",
+      "status": "Up 2 hours"
+    },
+    {
+      "image": "pearlfortune/pearl-miner:v2.3.7",
+      "name": "coresome-pearl-4d894d9b",
+      "status": "Up 2 hours"
+    },
+    {
+      "image": "pearlfortune/pearl-miner:v2.3.7",
+      "name": "coresome-pearl-26bda789",
+      "status": "Up 2 hours"
+    },
+    {
+      "image": "pearlfortune/pearl-miner:v2.3.7",
+      "name": "coresome-pearl-1ec8e934",
+      "status": "Up 2 hours"
+    },
+    {
+      "image": "pearlfortune/pearl-miner:v2.3.7",
+      "name": "coresome-pearl-06177836",
+      "status": "Up 2 hours"
+    },
+    {
+      "image": "registry:3",
+      "name": "coresome-registry",
+      "status": "Up 3 days"
+    }
+  ],
+  "driver": "NVRM version: NVIDIA UNIX Open Kernel Module for x86_64  580.178.04  Release Build  (dvs-builder@U22-I3-AE18-16-4)  Tue Jul  7 12:18:12 UTC 2026\nGCC version:  gcc version 13.3.0 (Ubuntu 13.3.0-6ubuntu2~24.04.1)",
+  "evidence_contract": {
+    "captured_at": "<epoch seconds after all checks>",
+    "evidence": {
+      "adjacent_devices_idle": true,
+      "contexts_released": true,
+      "driver_version": "<installed version>",
+      "exact_gpu_uuid_verified": true,
+      "gpu_model": "<measured model>",
+      "kernel_version": "<installed kernel>",
+      "limitations": "<tested threat model and residual limitation>",
+      "marker_recovery_blocked": true,
+      "no_hardware_error_increment": true,
+      "post_cleanup_cuda_ok": true,
+      "post_state": "<Xid, remapped rows, temp, power, PCIe, IOMMU>",
+      "pre_state": "<Xid, remapped rows, temp, power, PCIe, IOMMU>",
+      "previous_workload_stopped": true,
+      "processes_terminated": true,
+      "reset_mechanism": "<approved mechanism>",
+      "sessions_and_grants_revoked": true,
+      "siblings_preserved": true,
+      "synthetic_marker_written": true
+    },
+    "outcome": "PASSED",
+    "procedure": "vendor-supported GPU reset/sanitization on isolated canary",
+    "procedure_version": "phase5-v1",
+    "scope": "ISOLATED_CANARY",
+    "synthetic_marker_hash": "<sha256 of unique synthetic marker, never customer data>"
+  },
+  "generated_at": "2026-12-20T19:50:22Z",
+  "gpus": [
+    {
+      "blocking_conditions": [
+        "compute processes are attached to this GPU",
+        "production mining service is active",
+        "isolated canary hardware and owner maintenance approval are required"
+      ],
+      "compute_processes": [
+        {
+          "pid": "98651",
+          "process_name": "/app/miner-cuda13",
+          "used_memory_mib": "762"
+        }
+      ],
+      "driver_version": "580.178.04",
+      "eligible_for_reset_now": false,
+      "mining_service_active": true,
+      "model": "NVIDIA GeForce RTX 4090",
+      "pci": {
+        "current_link_speed": "16.0 GT/s PCIe",
+        "current_link_width": "8",
+        "iommu_group": 49,
+        "max_link_speed": "16.0 GT/s PCIe",
+        "max_link_width": "16",
+        "numa_node": -1,
+        "present": true,
+        "reset": null,
+        "reset_methods": [
+          "flr"
+        ],
+        "sysfs_path": "/sys/bus/pci/devices/0000:01:00.0"
+      },
+      "pci_bus_id": "00000000:01:00.0",
+      "power_draw_w": "308.48",
+      "pstate": "P2",
+      "reset_performed": false,
+      "sanitization_status": "qualified_unsanitized",
+      "shared_reset_topology": false,
+      "temperature_c": "69",
+      "uuid": "GPU-1ec8e934-9f53-ad06-d20c-20b151963b46",
+      "vram_mib": "24564"
+    },
+    {
+      "blocking_conditions": [
+        "compute processes are attached to this GPU",
+        "production mining service is active",
+        "isolated canary hardware and owner maintenance approval are required"
+      ],
+      "compute_processes": [
+        {
+          "pid": "98711",
+          "process_name": "/app/miner-cuda13",
+          "used_memory_mib": "762"
+        }
+      ],
+      "driver_version": "580.178.04",
+      "eligible_for_reset_now": false,
+      "mining_service_active": true,
+      "model": "NVIDIA GeForce RTX 4090",
+      "pci": {
+        "current_link_speed": "16.0 GT/s PCIe",
+        "current_link_width": "16",
+        "iommu_group": 13,
+        "max_link_speed": "16.0 GT/s PCIe",
+        "max_link_width": "16",
+        "numa_node": -1,
+        "present": true,
+        "reset": null,
+        "reset_methods": [
+          "flr"
+        ],
+        "sysfs_path": "/sys/bus/pci/devices/0000:81:00.0"
+      },
+      "pci_bus_id": "00000000:81:00.0",
+      "power_draw_w": "319.81",
+      "pstate": "P2",
+      "reset_performed": false,
+      "sanitization_status": "qualified_unsanitized",
+      "shared_reset_topology": false,
+      "temperature_c": "74",
+      "uuid": "GPU-4d894d9b-859c-f833-0513-6f42e8c491be",
+      "vram_mib": "24564"
+    },
+    {
+      "blocking_conditions": [
+        "compute processes are attached to this GPU",
+        "production mining service is active",
+        "isolated canary hardware and owner maintenance approval are required"
+      ],
+      "compute_processes": [
+        {
+          "pid": "98736",
+          "process_name": "/app/miner-cuda13",
+          "used_memory_mib": "762"
+        }
+      ],
+      "driver_version": "580.178.04",
+      "eligible_for_reset_now": false,
+      "mining_service_active": true,
+      "model": "NVIDIA GeForce RTX 4090",
+      "pci": {
+        "current_link_speed": "8.0 GT/s PCIe",
+        "current_link_width": "16",
+        "iommu_group": 15,
+        "max_link_speed": "16.0 GT/s PCIe",
+        "max_link_width": "16",
+        "numa_node": -1,
+        "present": true,
+        "reset": null,
+        "reset_methods": [
+          "flr"
+        ],
+        "sysfs_path": "/sys/bus/pci/devices/0000:82:00.0"
+      },
+      "pci_bus_id": "00000000:82:00.0",
+      "power_draw_w": "275.14",
+      "pstate": "P2",
+      "reset_performed": false,
+      "sanitization_status": "qualified_unsanitized",
+      "shared_reset_topology": false,
+      "temperature_c": "64",
+      "uuid": "GPU-26bda789-6e57-3c63-21b5-e09b564a35ca",
+      "vram_mib": "24564"
+    },
+    {
+      "blocking_conditions": [
+        "compute processes are attached to this GPU",
+        "production mining service is active",
+        "isolated canary hardware and owner maintenance approval are required"
+      ],
+      "compute_processes": [
+        {
+          "pid": "98737",
+          "process_name": "/app/miner-cuda13",
+          "used_memory_mib": "762"
+        }
+      ],
+      "driver_version": "580.178.04",
+      "eligible_for_reset_now": false,
+      "mining_service_active": true,
+      "model": "NVIDIA GeForce RTX 4090",
+      "pci": {
+        "current_link_speed": "16.0 GT/s PCIe",
+        "current_link_width": "16",
+        "iommu_group": 0,
+        "max_link_speed": "16.0 GT/s PCIe",
+        "max_link_width": "16",
+        "numa_node": -1,
+        "present": true,
+        "reset": null,
+        "reset_methods": [
+          "flr"
+        ],
+        "sysfs_path": "/sys/bus/pci/devices/0000:c1:00.0"
+      },
+      "pci_bus_id": "00000000:C1:00.0",
+      "power_draw_w": "318.96",
+      "pstate": "P2",
+      "reset_performed": false,
+      "sanitization_status": "qualified_unsanitized",
+      "shared_reset_topology": false,
+      "temperature_c": "63",
+      "uuid": "GPU-06177836-e3bb-94f3-4a27-93c4de292fe6",
+      "vram_mib": "24564"
+    },
+    {
+      "blocking_conditions": [
+        "compute processes are attached to this GPU",
+        "production mining service is active",
+        "isolated canary hardware and owner maintenance approval are required"
+      ],
+      "compute_processes": [
+        {
+          "pid": "98744",
+          "process_name": "/app/miner-cuda13",
+          "used_memory_mib": "762"
+        }
+      ],
+      "driver_version": "580.178.04",
+      "eligible_for_reset_now": false,
+      "mining_service_active": true,
+      "model": "NVIDIA GeForce RTX 4090",
+      "pci": {
+        "current_link_speed": "16.0 GT/s PCIe",
+        "current_link_width": "16",
+        "iommu_group": 2,
+        "max_link_speed": "16.0 GT/s PCIe",
+        "max_link_width": "16",
+        "numa_node": -1,
+        "present": true,
+        "reset": null,
+        "reset_methods": [
+          "flr"
+        ],
+        "sysfs_path": "/sys/bus/pci/devices/0000:c2:00.0"
+      },
+      "pci_bus_id": "00000000:C2:00.0",
+      "power_draw_w": "319.44",
+      "pstate": "P2",
+      "reset_performed": false,
+      "sanitization_status": "qualified_unsanitized",
+      "shared_reset_topology": false,
+      "temperature_c": "62",
+      "uuid": "GPU-95d7455c-26bc-cbc8-90e6-0c6f79355311",
+      "vram_mib": "24564"
+    }
+  ],
+  "hostname": "paul-ioan-somesan-rig-ai-2",
+  "kernel": "6.8.0-147-generic",
+  "mutations_performed": false
+}

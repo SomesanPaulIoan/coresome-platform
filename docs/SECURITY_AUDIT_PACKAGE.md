@@ -38,6 +38,8 @@ gated.
 | Phase 5 PostgreSQL | `POSTGRESQL_PRODUCTION_CUTOVER.md`, `commercial/migrations/postgres/`, `docs/evidence/phase5/postgresql-*.json` |
 | Phase 5 GPU handoff | `GPU_SANITIZATION_MATRIX.md`, `scripts/phase5/gpu_sanitization_preflight.py`, `docs/evidence/phase5/gpu-sanitization-preflight-rig*.json` |
 | Phase 5 domain/email | `DOMAIN_AND_EMAIL_SETUP.md`, `scripts/phase5/configure-coresome-domain.sh`, `commercial/transactional_email.py` |
+| Phase 5.2 commercial hardening | `PHASE_5_2_REPORT.md`, `FISCAL_POLICY_REVIEW.md`, `REVOLUT_PRODUCTION_RUNBOOK.md`, `SMARTBILL_PRODUCTION_RUNBOOK.md`, `OWNER_ACTIONS.md`, `COMMERCIAL_LAUNCH_GATES.json` |
+| Phase 5.3 security qualification | `PHASE_5_3_REPORT.md`, `SECURITY_ARCHITECTURE.md`, `GPU_SANITIZATION_EVIDENCE.md`, `INCIDENT_RESPONSE_RUNBOOK.md`, `docs/evidence/phase5_3/`, `screenshots/phase5_2/` |
 
 ## Privilege boundaries to inspect
 
@@ -64,7 +66,7 @@ gated.
 - Customer lifecycle: `/api/v1/instances`, instance detail/metrics/logs, deploy/stop/start/restart/terminate, workspace grants/revocation, billing and usage.
 - Phase 5 customer financial: `/api/v1/billing/{summary,options,profiles,quote,payments,invoices}`, invoice PDF, payment reconciliation, hosted Revolut return; all account/billing queries are owner-scoped.
 - Phase 5 webhook: `POST /api/v1/payments/revolut/webhook` bypasses browser session/origin/CSRF only after raw-body HMAC signature and timestamp verification; it is not an unauthenticated value-grant endpoint.
-- Phase 5 private financial admin: `/api/v1/admin/financial/{overview,export,orders/*/refund,accounts/*/adjust,invoices/*/retry}`; administrator role plus MFA enrollment is required and sensitive mutations/exports are audited.
+- Phase 5 private financial admin: `/api/v1/admin/financial/{overview,export,orders/*/refund,accounts/*/adjust,invoices/*/retry,invoices/*/resolve}`; administrator role plus MFA enrollment is required and sensitive mutations/exports are audited. Ambiguous invoice resolution verifies the existing CORE number, exact total and PDF.
 - Administrator security: `/api/v1/admin/notifications` (GET/PUT),
   `/api/v1/admin/notifications/test` (POST), `/api/v1/admin/mfa` (GET),
   `/api/v1/admin/mfa/begin` (POST), `/api/v1/admin/mfa/confirm` (POST);
@@ -77,6 +79,10 @@ gated.
   `/api/v1/notification-status` (admin/commercial scope), test enqueue
   `/api/v1/notification-tests` (admin/commercial scope); SMTP secrets never
   traverse these endpoints.
+- Control-plane commercial observation stream:
+  `POST /api/v1/commercial/observations` (narrow commercial token only). It
+  accepts bounded sanitized billing/email/security/database health
+  observations and makes them available to the configured external monitor.
 - Control-plane admin/commercial routes: overview, instances, operator-state fencing, pricing/policy, support, usage, model-cache maintenance; no arbitrary shell route.
 - Public SSH: SSH session/exec/SFTP only; no forwarding or destination route from the client.
 
@@ -102,9 +108,11 @@ resource lookup, not only at the UI.
 - model-cache tamper/read-only tests and workspace quota evidence;
 - Docker/rootful/NVIDIA escape risk assessment and explicit residual-risk
   decision; a reviewer may conclude Docker-only is unacceptable for a tier.
-- payment tests for forged/replayed webhook, simultaneous callbacks, duplicate
-  event, provider mismatch, amount/currency mismatch, refund/chargeback and
-  double-credit prevention;
+- payment tests for signed quote tamper, amount/profile/currency substitution,
+  quote replay, parallel provider creation, pending expiration,
+  forged/replayed webhook, simultaneous callbacks, duplicate event, conflict
+  between order ID and merchant reference, refund identity/cumulative bounds,
+  chargeback and double-credit prevention;
 - private financial-admin authorization/MFA/CSRF/audit and CSV export tests;
 - PostgreSQL transaction/concurrency, fail-closed migration and append-only
   financial-ledger trigger tests;
@@ -113,10 +121,13 @@ resource lookup, not only at the UI.
 
 ## Evidence highlights and limits
 
-- Python regression: 311 default tests completed with 306 passed and 5
-  PostgreSQL-only cases skipped when no test target was configured; the 5-case
-  PostgreSQL 17 runtime suite passed separately. This includes SMTP loopback
-  delivery and admin CSRF/role-isolation tests.
+- Python regression: the final Phase 5.2/5.3 run executed 351 tests, with 8
+  PostgreSQL-only cases skipped when no test target was configured. The
+  PostgreSQL 17 runtime suite passed separately in Phase 5.1. This includes
+  SMTP loopback delivery, admin CSRF/role-isolation, signed quotes, provider
+  concurrency, exact SmartBill JSON, invoice ambiguity, email attachment,
+  billing owner isolation, launch-gate enforcement and commercial observation
+  sanitization.
 - Public SSH: Go tests/vet passed; live two-account and mining preservation
   evidence exists.
 - Browser: 25-page live regression, workspace/GPU-backed Phase 4 evidence,
@@ -135,12 +146,16 @@ resource lookup, not only at the UI.
 - Phase 5 payment/financial validations were performed with controlled mock
   providers and exact synthetic data. No real money moved and no real invoice
   was issued.
-- Phase 5 browser evidence covers the real wallet UI, add-credit modal,
+- Phase 5.2 browser evidence covers the real wallet UI, add-credit modal,
   Romanian RON and international USD review, unchecked legal controls, invoice
-  history, private financial admin, mobile layout, two-state light/dark themes and
-  zero browser/CSP/network errors. Screenshots contain synthetic data only.
-- Phase 5 GPU preflight was read-only on all 20 production devices while all
-  20 miners were active. No reset or sanitization hardware test was executed.
+  history, refund/dispute history, active/retained charges, history filters,
+  searchable Romanian county list, private financial admin, mobile layout,
+  two-state light/dark themes and zero browser/CSP/network errors. Twelve
+  screenshots are under `screenshots/phase5_2/` and contain synthetic data only.
+- Phase 5.3 GPU preflight was read-only on all 20 production devices while all
+  20 miners were active. All 20 containers exposed exactly one matching UUID and
+  all 20 limits were 320 W. Zero GPUs were eligible for reset. Hardware memory
+  recovery/sanitization remains unproven and no reset or sanitization test was run.
 
 These are internal evidence. They do not constitute independent approval,
 hardware sanitization, or a complete public security certification.
@@ -172,6 +187,13 @@ hardware sanitization, or a complete public security certification.
    HA activation remain owner-controlled gates.
 10. All 20 GPUs remain `qualified_unsanitized`; the scheduler gate and evidence
     contract fail closed rather than implying hardware sanitization.
+11. Signed quotes, provider creation claims, refund verification, exact
+    SmartBill JSON and ambiguity reconciliation are validated with synthetic
+    providers. They are not evidence that a Revolut production checkout or
+    fiscal invoice has been approved.
+12. The machine-readable production launch checklist is
+    `COMMERCIAL_LAUNCH_GATES.json`; `check_launch_gates.py` rejects financial,
+    invoicing or open-onboarding flags that exceed unsatisfied gates.
 
 ## Reviewer exit criteria
 

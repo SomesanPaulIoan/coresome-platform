@@ -1,0 +1,1169 @@
+{
+  "eligible_for_reset_now_count": 0,
+  "generated_at": "2026-12-20T19:51:02Z",
+  "gpu_count": 20,
+  "gpus": [
+    {
+      "blocking_conditions": [
+        "compute processes are attached to this GPU",
+        "production mining service is active",
+        "isolated canary hardware and owner maintenance approval are required"
+      ],
+      "compute_processes": [
+        {
+          "pid": "231648",
+          "process_name": "/app/miner-cuda13",
+          "used_memory_mib": "532"
+        }
+      ],
+      "container_exact_gpu_isolation_verified": true,
+      "container_visible_gpu_uuids": [
+        "GPU-c4883078-f9cb-def5-46a3-559bfc229111"
+      ],
+      "driver_version": "580.178.04",
+      "eligible_for_reset_now": false,
+      "mining_container": {
+        "container_id": "d200d97e7251",
+        "image": "pearlfortune/pearl-miner:v2.3.7"
+      },
+      "mining_service_active": true,
+      "model": "NVIDIA GeForce RTX 4080",
+      "pci": {
+        "current_link_speed": "8.0 GT/s PCIe",
+        "current_link_width": "16",
+        "iommu_group": 7,
+        "max_link_speed": "16.0 GT/s PCIe",
+        "max_link_width": "16",
+        "numa_node": 0,
+        "present": true,
+        "reset": null,
+        "reset_methods": [
+          "flr",
+          "bus"
+        ],
+        "sysfs_path": "/sys/bus/pci/devices/0000:17:00.0"
+      },
+      "pci_bus_id": "00000000:17:00.0",
+      "power_draw_w": "319.04",
+      "power_limit_w": "320.00",
+      "power_max_limit_w": "370.00",
+      "power_min_limit_w": "150.00",
+      "pstate": "P2",
+      "remapped_correctable": "[N/A]",
+      "remapped_failure": "[N/A]",
+      "remapped_uncorrectable": "[N/A]",
+      "reset_performed": false,
+      "retired_pages_pending": "[N/A]",
+      "rig": 1,
+      "sanitization_status": "qualified_unsanitized",
+      "shared_reset_topology": false,
+      "temperature_c": "77",
+      "uuid": "GPU-c4883078-f9cb-def5-46a3-559bfc229111",
+      "vram_mib": "16376"
+    },
+    {
+      "blocking_conditions": [
+        "compute processes are attached to this GPU",
+        "production mining service is active",
+        "isolated canary hardware and owner maintenance approval are required"
+      ],
+      "compute_processes": [
+        {
+          "pid": "231647",
+          "process_name": "/app/miner-cuda13",
+          "used_memory_mib": "522"
+        }
+      ],
+      "container_exact_gpu_isolation_verified": true,
+      "container_visible_gpu_uuids": [
+        "GPU-e2a3a153-00dc-ac83-badb-ce72f77e37bd"
+      ],
+      "driver_version": "580.178.04",
+      "eligible_for_reset_now": false,
+      "mining_container": {
+        "container_id": "d881091e1eb1",
+        "image": "pearlfortune/pearl-miner:v2.3.7"
+      },
+      "mining_service_active": true,
+      "model": "NVIDIA GeForce RTX 4080 SUPER",
+      "pci": {
+        "current_link_speed": "8.0 GT/s PCIe",
+        "current_link_width": "16",
+        "iommu_group": 5,
+        "max_link_speed": "16.0 GT/s PCIe",
+        "max_link_width": "16",
+        "numa_node": 0,
+        "present": true,
+        "reset": null,
+        "reset_methods": [
+          "flr",
+          "bus"
+        ],
+        "sysfs_path": "/sys/bus/pci/devices/0000:65:00.0"
+      },
+      "pci_bus_id": "00000000:65:00.0",
+      "power_draw_w": "319.44",
+      "power_limit_w": "320.00",
+      "power_max_limit_w": "352.00",
+      "power_min_limit_w": "150.00",
+      "pstate": "P2",
+      "remapped_correctable": "[N/A]",
+      "remapped_failure": "[N/A]",
+      "remapped_uncorrectable": "[N/A]",
+      "reset_performed": false,
+      "retired_pages_pending": "[N/A]",
+      "rig": 1,
+      "sanitization_status": "qualified_unsanitized",
+      "shared_reset_topology": false,
+      "temperature_c": "74",
+      "uuid": "GPU-e2a3a153-00dc-ac83-badb-ce72f77e37bd",
+      "vram_mib": "16376"
+    },
+    {
+      "blocking_conditions": [
+        "compute processes are attached to this GPU",
+        "production mining service is active",
+        "isolated canary hardware and owner maintenance approval are required"
+      ],
+      "compute_processes": [
+        {
+          "pid": "231650",
+          "process_name": "/app/miner-cuda13",
+          "used_memory_mib": "522"
+        }
+      ],
+      "container_exact_gpu_isolation_verified": true,
+      "container_visible_gpu_uuids": [
+        "GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae"
+      ],
+      "driver_version": "580.178.04",
+      "eligible_for_reset_now": false,
+      "mining_container": {
+        "container_id": "21eea73a1a02",
+        "image": "pearlfortune/pearl-miner:v2.3.7"
+      },
+      "mining_service_active": true,
+      "model": "NVIDIA GeForce RTX 4080 SUPER",
+      "pci": {
+        "current_link_speed": "8.0 GT/s PCIe",
+        "current_link_width": "8",
+        "iommu_group": 2,
+        "max_link_speed": "16.0 GT/s PCIe",
+        "max_link_width": "16",
+        "numa_node": 0,
+        "present": true,
+        "reset": null,
+        "reset_methods": [
+          "flr",
+          "bus"
+        ],
+        "sysfs_path": "/sys/bus/pci/devices/0000:b3:00.0"
+      },
+      "pci_bus_id": "00000000:B3:00.0",
+      "power_draw_w": "318.65",
+      "power_limit_w": "320.00",
+      "power_max_limit_w": "320.00",
+      "power_min_limit_w": "150.00",
+      "pstate": "P2",
+      "remapped_correctable": "[N/A]",
+      "remapped_failure": "[N/A]",
+      "remapped_uncorrectable": "[N/A]",
+      "reset_performed": false,
+      "retired_pages_pending": "[N/A]",
+      "rig": 1,
+      "sanitization_status": "qualified_unsanitized",
+      "shared_reset_topology": false,
+      "temperature_c": "70",
+      "uuid": "GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae",
+      "vram_mib": "16376"
+    },
+    {
+      "blocking_conditions": [
+        "compute processes are attached to this GPU",
+        "production mining service is active",
+        "isolated canary hardware and owner maintenance approval are required"
+      ],
+      "compute_processes": [
+        {
+          "pid": "231640",
+          "process_name": "/app/miner-cuda13",
+          "used_memory_mib": "522"
+        }
+      ],
+      "container_exact_gpu_isolation_verified": true,
+      "container_visible_gpu_uuids": [
+        "GPU-efdf3787-4161-781d-77eb-2a325347a6bd"
+      ],
+      "driver_version": "580.178.04",
+      "eligible_for_reset_now": false,
+      "mining_container": {
+        "container_id": "23654f4fe53e",
+        "image": "pearlfortune/pearl-miner:v2.3.7"
+      },
+      "mining_service_active": true,
+      "model": "NVIDIA GeForce RTX 4080 SUPER",
+      "pci": {
+        "current_link_speed": "8.0 GT/s PCIe",
+        "current_link_width": "8",
+        "iommu_group": 3,
+        "max_link_speed": "16.0 GT/s PCIe",
+        "max_link_width": "16",
+        "numa_node": 0,
+        "present": true,
+        "reset": null,
+        "reset_methods": [
+          "flr",
+          "bus"
+        ],
+        "sysfs_path": "/sys/bus/pci/devices/0000:b4:00.0"
+      },
+      "pci_bus_id": "00000000:B4:00.0",
+      "power_draw_w": "318.31",
+      "power_limit_w": "320.00",
+      "power_max_limit_w": "385.00",
+      "power_min_limit_w": "150.00",
+      "pstate": "P2",
+      "remapped_correctable": "[N/A]",
+      "remapped_failure": "[N/A]",
+      "remapped_uncorrectable": "[N/A]",
+      "reset_performed": false,
+      "retired_pages_pending": "[N/A]",
+      "rig": 1,
+      "sanitization_status": "qualified_unsanitized",
+      "shared_reset_topology": false,
+      "temperature_c": "75",
+      "uuid": "GPU-efdf3787-4161-781d-77eb-2a325347a6bd",
+      "vram_mib": "16376"
+    },
+    {
+      "blocking_conditions": [
+        "compute processes are attached to this GPU",
+        "production mining service is active",
+        "isolated canary hardware and owner maintenance approval are required"
+      ],
+      "compute_processes": [
+        {
+          "pid": "98651",
+          "process_name": "/app/miner-cuda13",
+          "used_memory_mib": "762"
+        }
+      ],
+      "container_exact_gpu_isolation_verified": true,
+      "container_visible_gpu_uuids": [
+        "GPU-1ec8e934-9f53-ad06-d20c-20b151963b46"
+      ],
+      "driver_version": "580.178.04",
+      "eligible_for_reset_now": false,
+      "mining_container": {
+        "container_id": "28ec8f39e85f",
+        "image": "pearlfortune/pearl-miner:v2.3.7"
+      },
+      "mining_service_active": true,
+      "model": "NVIDIA GeForce RTX 4090",
+      "pci": {
+        "current_link_speed": "16.0 GT/s PCIe",
+        "current_link_width": "8",
+        "iommu_group": 49,
+        "max_link_speed": "16.0 GT/s PCIe",
+        "max_link_width": "16",
+        "numa_node": -1,
+        "present": true,
+        "reset": null,
+        "reset_methods": [
+          "flr"
+        ],
+        "sysfs_path": "/sys/bus/pci/devices/0000:01:00.0"
+      },
+      "pci_bus_id": "00000000:01:00.0",
+      "power_draw_w": "308.48",
+      "power_limit_w": "320.00",
+      "power_max_limit_w": "600.00",
+      "power_min_limit_w": "150.00",
+      "pstate": "P2",
+      "remapped_correctable": "0",
+      "remapped_failure": "No",
+      "remapped_uncorrectable": "0",
+      "reset_performed": false,
+      "retired_pages_pending": "[N/A]",
+      "rig": 2,
+      "sanitization_status": "qualified_unsanitized",
+      "shared_reset_topology": false,
+      "temperature_c": "69",
+      "uuid": "GPU-1ec8e934-9f53-ad06-d20c-20b151963b46",
+      "vram_mib": "24564"
+    },
+    {
+      "blocking_conditions": [
+        "compute processes are attached to this GPU",
+        "production mining service is active",
+        "isolated canary hardware and owner maintenance approval are required"
+      ],
+      "compute_processes": [
+        {
+          "pid": "98711",
+          "process_name": "/app/miner-cuda13",
+          "used_memory_mib": "762"
+        }
+      ],
+      "container_exact_gpu_isolation_verified": true,
+      "container_visible_gpu_uuids": [
+        "GPU-4d894d9b-859c-f833-0513-6f42e8c491be"
+      ],
+      "driver_version": "580.178.04",
+      "eligible_for_reset_now": false,
+      "mining_container": {
+        "container_id": "a0a78b9c4c7c",
+        "image": "pearlfortune/pearl-miner:v2.3.7"
+      },
+      "mining_service_active": true,
+      "model": "NVIDIA GeForce RTX 4090",
+      "pci": {
+        "current_link_speed": "16.0 GT/s PCIe",
+        "current_link_width": "16",
+        "iommu_group": 13,
+        "max_link_speed": "16.0 GT/s PCIe",
+        "max_link_width": "16",
+        "numa_node": -1,
+        "present": true,
+        "reset": null,
+        "reset_methods": [
+          "flr"
+        ],
+        "sysfs_path": "/sys/bus/pci/devices/0000:81:00.0"
+      },
+      "pci_bus_id": "00000000:81:00.0",
+      "power_draw_w": "319.81",
+      "power_limit_w": "320.00",
+      "power_max_limit_w": "600.00",
+      "power_min_limit_w": "10.00",
+      "pstate": "P2",
+      "remapped_correctable": "0",
+      "remapped_failure": "No",
+      "remapped_uncorrectable": "2",
+      "reset_performed": false,
+      "retired_pages_pending": "[N/A]",
+      "rig": 2,
+      "sanitization_status": "qualified_unsanitized",
+      "shared_reset_topology": false,
+      "temperature_c": "74",
+      "uuid": "GPU-4d894d9b-859c-f833-0513-6f42e8c491be",
+      "vram_mib": "24564"
+    },
+    {
+      "blocking_conditions": [
+        "compute processes are attached to this GPU",
+        "production mining service is active",
+        "isolated canary hardware and owner maintenance approval are required"
+      ],
+      "compute_processes": [
+        {
+          "pid": "98736",
+          "process_name": "/app/miner-cuda13",
+          "used_memory_mib": "762"
+        }
+      ],
+      "container_exact_gpu_isolation_verified": true,
+      "container_visible_gpu_uuids": [
+        "GPU-26bda789-6e57-3c63-21b5-e09b564a35ca"
+      ],
+      "driver_version": "580.178.04",
+      "eligible_for_reset_now": false,
+      "mining_container": {
+        "container_id": "0919f9209135",
+        "image": "pearlfortune/pearl-miner:v2.3.7"
+      },
+      "mining_service_active": true,
+      "model": "NVIDIA GeForce RTX 4090",
+      "pci": {
+        "current_link_speed": "8.0 GT/s PCIe",
+        "current_link_width": "16",
+        "iommu_group": 15,
+        "max_link_speed": "16.0 GT/s PCIe",
+        "max_link_width": "16",
+        "numa_node": -1,
+        "present": true,
+        "reset": null,
+        "reset_methods": [
+          "flr"
+        ],
+        "sysfs_path": "/sys/bus/pci/devices/0000:82:00.0"
+      },
+      "pci_bus_id": "00000000:82:00.0",
+      "power_draw_w": "275.14",
+      "power_limit_w": "320.00",
+      "power_max_limit_w": "600.00",
+      "power_min_limit_w": "150.00",
+      "pstate": "P2",
+      "remapped_correctable": "0",
+      "remapped_failure": "No",
+      "remapped_uncorrectable": "0",
+      "reset_performed": false,
+      "retired_pages_pending": "[N/A]",
+      "rig": 2,
+      "sanitization_status": "qualified_unsanitized",
+      "shared_reset_topology": false,
+      "temperature_c": "64",
+      "uuid": "GPU-26bda789-6e57-3c63-21b5-e09b564a35ca",
+      "vram_mib": "24564"
+    },
+    {
+      "blocking_conditions": [
+        "compute processes are attached to this GPU",
+        "production mining service is active",
+        "isolated canary hardware and owner maintenance approval are required"
+      ],
+      "compute_processes": [
+        {
+          "pid": "98737",
+          "process_name": "/app/miner-cuda13",
+          "used_memory_mib": "762"
+        }
+      ],
+      "container_exact_gpu_isolation_verified": true,
+      "container_visible_gpu_uuids": [
+        "GPU-06177836-e3bb-94f3-4a27-93c4de292fe6"
+      ],
+      "driver_version": "580.178.04",
+      "eligible_for_reset_now": false,
+      "mining_container": {
+        "container_id": "993dcf646cde",
+        "image": "pearlfortune/pearl-miner:v2.3.7"
+      },
+      "mining_service_active": true,
+      "model": "NVIDIA GeForce RTX 4090",
+      "pci": {
+        "current_link_speed": "16.0 GT/s PCIe",
+        "current_link_width": "16",
+        "iommu_group": 0,
+        "max_link_speed": "16.0 GT/s PCIe",
+        "max_link_width": "16",
+        "numa_node": -1,
+        "present": true,
+        "reset": null,
+        "reset_methods": [
+          "flr"
+        ],
+        "sysfs_path": "/sys/bus/pci/devices/0000:c1:00.0"
+      },
+      "pci_bus_id": "00000000:C1:00.0",
+      "power_draw_w": "318.96",
+      "power_limit_w": "320.00",
+      "power_max_limit_w": "600.00",
+      "power_min_limit_w": "150.00",
+      "pstate": "P2",
+      "remapped_correctable": "0",
+      "remapped_failure": "No",
+      "remapped_uncorrectable": "0",
+      "reset_performed": false,
+      "retired_pages_pending": "[N/A]",
+      "rig": 2,
+      "sanitization_status": "qualified_unsanitized",
+      "shared_reset_topology": false,
+      "temperature_c": "63",
+      "uuid": "GPU-06177836-e3bb-94f3-4a27-93c4de292fe6",
+      "vram_mib": "24564"
+    },
+    {
+      "blocking_conditions": [
+        "compute processes are attached to this GPU",
+        "production mining service is active",
+        "isolated canary hardware and owner maintenance approval are required"
+      ],
+      "compute_processes": [
+        {
+          "pid": "98744",
+          "process_name": "/app/miner-cuda13",
+          "used_memory_mib": "762"
+        }
+      ],
+      "container_exact_gpu_isolation_verified": true,
+      "container_visible_gpu_uuids": [
+        "GPU-95d7455c-26bc-cbc8-90e6-0c6f79355311"
+      ],
+      "driver_version": "580.178.04",
+      "eligible_for_reset_now": false,
+      "mining_container": {
+        "container_id": "1f6780ce5730",
+        "image": "pearlfortune/pearl-miner:v2.3.7"
+      },
+      "mining_service_active": true,
+      "model": "NVIDIA GeForce RTX 4090",
+      "pci": {
+        "current_link_speed": "16.0 GT/s PCIe",
+        "current_link_width": "16",
+        "iommu_group": 2,
+        "max_link_speed": "16.0 GT/s PCIe",
+        "max_link_width": "16",
+        "numa_node": -1,
+        "present": true,
+        "reset": null,
+        "reset_methods": [
+          "flr"
+        ],
+        "sysfs_path": "/sys/bus/pci/devices/0000:c2:00.0"
+      },
+      "pci_bus_id": "00000000:C2:00.0",
+      "power_draw_w": "319.44",
+      "power_limit_w": "320.00",
+      "power_max_limit_w": "600.00",
+      "power_min_limit_w": "150.00",
+      "pstate": "P2",
+      "remapped_correctable": "0",
+      "remapped_failure": "No",
+      "remapped_uncorrectable": "0",
+      "reset_performed": false,
+      "retired_pages_pending": "[N/A]",
+      "rig": 2,
+      "sanitization_status": "qualified_unsanitized",
+      "shared_reset_topology": false,
+      "temperature_c": "62",
+      "uuid": "GPU-95d7455c-26bc-cbc8-90e6-0c6f79355311",
+      "vram_mib": "24564"
+    },
+    {
+      "blocking_conditions": [
+        "compute processes are attached to this GPU",
+        "production mining service is active",
+        "isolated canary hardware and owner maintenance approval are required"
+      ],
+      "compute_processes": [
+        {
+          "pid": "400452",
+          "process_name": "/app/miner-cuda13",
+          "used_memory_mib": "554"
+        }
+      ],
+      "container_exact_gpu_isolation_verified": true,
+      "container_visible_gpu_uuids": [
+        "GPU-15f5fa6c-2058-17c3-89f8-dc2075380927"
+      ],
+      "driver_version": "580.178.04",
+      "eligible_for_reset_now": false,
+      "mining_container": {
+        "container_id": "0220bbf26a7d",
+        "image": "pearlfortune/pearl-miner:v2.3.7"
+      },
+      "mining_service_active": true,
+      "model": "NVIDIA GeForce RTX 5080",
+      "pci": {
+        "current_link_speed": "8.0 GT/s PCIe",
+        "current_link_width": "16",
+        "iommu_group": 47,
+        "max_link_speed": "32.0 GT/s PCIe",
+        "max_link_width": "16",
+        "numa_node": 3,
+        "present": true,
+        "reset": null,
+        "reset_methods": [
+          "flr",
+          "bus"
+        ],
+        "sysfs_path": "/sys/bus/pci/devices/0000:01:00.0"
+      },
+      "pci_bus_id": "00000000:01:00.0",
+      "power_draw_w": "298.23",
+      "power_limit_w": "320.00",
+      "power_max_limit_w": "360.00",
+      "power_min_limit_w": "252.00",
+      "pstate": "P1",
+      "remapped_correctable": "[N/A]",
+      "remapped_failure": "[N/A]",
+      "remapped_uncorrectable": "[N/A]",
+      "reset_performed": false,
+      "retired_pages_pending": "[N/A]",
+      "rig": 3,
+      "sanitization_status": "qualified_unsanitized",
+      "shared_reset_topology": false,
+      "temperature_c": "74",
+      "uuid": "GPU-15f5fa6c-2058-17c3-89f8-dc2075380927",
+      "vram_mib": "16303"
+    },
+    {
+      "blocking_conditions": [
+        "compute processes are attached to this GPU",
+        "production mining service is active",
+        "isolated canary hardware and owner maintenance approval are required"
+      ],
+      "compute_processes": [
+        {
+          "pid": "400413",
+          "process_name": "/app/miner-cuda13",
+          "used_memory_mib": "554"
+        }
+      ],
+      "container_exact_gpu_isolation_verified": true,
+      "container_visible_gpu_uuids": [
+        "GPU-5c86d729-b623-7d02-7b9f-dd6e25035c7d"
+      ],
+      "driver_version": "580.178.04",
+      "eligible_for_reset_now": false,
+      "mining_container": {
+        "container_id": "18f41d5c6c2f",
+        "image": "pearlfortune/pearl-miner:v2.3.7"
+      },
+      "mining_service_active": true,
+      "model": "NVIDIA GeForce RTX 5080",
+      "pci": {
+        "current_link_speed": "8.0 GT/s PCIe",
+        "current_link_width": "16",
+        "iommu_group": 30,
+        "max_link_speed": "32.0 GT/s PCIe",
+        "max_link_width": "16",
+        "numa_node": 2,
+        "present": true,
+        "reset": null,
+        "reset_methods": [
+          "flr",
+          "bus"
+        ],
+        "sysfs_path": "/sys/bus/pci/devices/0000:41:00.0"
+      },
+      "pci_bus_id": "00000000:41:00.0",
+      "power_draw_w": "296.77",
+      "power_limit_w": "320.00",
+      "power_max_limit_w": "360.00",
+      "power_min_limit_w": "252.00",
+      "pstate": "P1",
+      "remapped_correctable": "[N/A]",
+      "remapped_failure": "[N/A]",
+      "remapped_uncorrectable": "[N/A]",
+      "reset_performed": false,
+      "retired_pages_pending": "[N/A]",
+      "rig": 3,
+      "sanitization_status": "qualified_unsanitized",
+      "shared_reset_topology": false,
+      "temperature_c": "78",
+      "uuid": "GPU-5c86d729-b623-7d02-7b9f-dd6e25035c7d",
+      "vram_mib": "16303"
+    },
+    {
+      "blocking_conditions": [
+        "compute processes are attached to this GPU",
+        "production mining service is active",
+        "another GPU shares the IOMMU/reset group",
+        "isolated canary hardware and owner maintenance approval are required"
+      ],
+      "compute_processes": [
+        {
+          "pid": "400545",
+          "process_name": "/app/miner-cuda13",
+          "used_memory_mib": "554"
+        }
+      ],
+      "container_exact_gpu_isolation_verified": true,
+      "container_visible_gpu_uuids": [
+        "GPU-281bcb28-66ac-20fa-7a28-ac0a064b755f"
+      ],
+      "driver_version": "580.178.04",
+      "eligible_for_reset_now": false,
+      "mining_container": {
+        "container_id": "16128296bcc6",
+        "image": "pearlfortune/pearl-miner:v2.3.7"
+      },
+      "mining_service_active": true,
+      "model": "NVIDIA GeForce RTX 5080",
+      "pci": {
+        "current_link_speed": "8.0 GT/s PCIe",
+        "current_link_width": "8",
+        "iommu_group": 32,
+        "max_link_speed": "32.0 GT/s PCIe",
+        "max_link_width": "16",
+        "numa_node": 2,
+        "present": true,
+        "reset": null,
+        "reset_methods": [
+          "flr",
+          "bus"
+        ],
+        "sysfs_path": "/sys/bus/pci/devices/0000:42:00.0"
+      },
+      "pci_bus_id": "00000000:42:00.0",
+      "power_draw_w": "311.72",
+      "power_limit_w": "320.00",
+      "power_max_limit_w": "360.00",
+      "power_min_limit_w": "252.00",
+      "pstate": "P1",
+      "remapped_correctable": "[N/A]",
+      "remapped_failure": "[N/A]",
+      "remapped_uncorrectable": "[N/A]",
+      "reset_performed": false,
+      "retired_pages_pending": "[N/A]",
+      "rig": 3,
+      "sanitization_status": "qualified_unsanitized",
+      "shared_reset_topology": true,
+      "temperature_c": "68",
+      "uuid": "GPU-281bcb28-66ac-20fa-7a28-ac0a064b755f",
+      "vram_mib": "16303"
+    },
+    {
+      "blocking_conditions": [
+        "compute processes are attached to this GPU",
+        "production mining service is active",
+        "another GPU shares the IOMMU/reset group",
+        "isolated canary hardware and owner maintenance approval are required"
+      ],
+      "compute_processes": [
+        {
+          "pid": "401086",
+          "process_name": "/app/miner-cuda13",
+          "used_memory_mib": "554"
+        }
+      ],
+      "container_exact_gpu_isolation_verified": true,
+      "container_visible_gpu_uuids": [
+        "GPU-8473b220-75da-33f4-79f5-a1c442d95226"
+      ],
+      "driver_version": "580.178.04",
+      "eligible_for_reset_now": false,
+      "mining_container": {
+        "container_id": "445c124c5cc8",
+        "image": "pearlfortune/pearl-miner:v2.3.7"
+      },
+      "mining_service_active": true,
+      "model": "NVIDIA GeForce RTX 5080",
+      "pci": {
+        "current_link_speed": "8.0 GT/s PCIe",
+        "current_link_width": "8",
+        "iommu_group": 32,
+        "max_link_speed": "32.0 GT/s PCIe",
+        "max_link_width": "16",
+        "numa_node": 2,
+        "present": true,
+        "reset": null,
+        "reset_methods": [
+          "flr",
+          "bus"
+        ],
+        "sysfs_path": "/sys/bus/pci/devices/0000:43:00.0"
+      },
+      "pci_bus_id": "00000000:43:00.0",
+      "power_draw_w": "320.03",
+      "power_limit_w": "320.00",
+      "power_max_limit_w": "360.00",
+      "power_min_limit_w": "250.00",
+      "pstate": "P1",
+      "remapped_correctable": "[N/A]",
+      "remapped_failure": "[N/A]",
+      "remapped_uncorrectable": "[N/A]",
+      "reset_performed": false,
+      "retired_pages_pending": "[N/A]",
+      "rig": 3,
+      "sanitization_status": "qualified_unsanitized",
+      "shared_reset_topology": true,
+      "temperature_c": "74",
+      "uuid": "GPU-8473b220-75da-33f4-79f5-a1c442d95226",
+      "vram_mib": "16303"
+    },
+    {
+      "blocking_conditions": [
+        "compute processes are attached to this GPU",
+        "production mining service is active",
+        "isolated canary hardware and owner maintenance approval are required"
+      ],
+      "compute_processes": [
+        {
+          "pid": "400546",
+          "process_name": "/app/miner-cuda13",
+          "used_memory_mib": "554"
+        }
+      ],
+      "container_exact_gpu_isolation_verified": true,
+      "container_visible_gpu_uuids": [
+        "GPU-2804e3f2-bcc7-950c-3c56-103474b7ae03"
+      ],
+      "driver_version": "580.178.04",
+      "eligible_for_reset_now": false,
+      "mining_container": {
+        "container_id": "8d511c314143",
+        "image": "pearlfortune/pearl-miner:v2.3.7"
+      },
+      "mining_service_active": true,
+      "model": "NVIDIA GeForce RTX 5080",
+      "pci": {
+        "current_link_speed": "8.0 GT/s PCIe",
+        "current_link_width": "8",
+        "iommu_group": 15,
+        "max_link_speed": "32.0 GT/s PCIe",
+        "max_link_width": "16",
+        "numa_node": 1,
+        "present": true,
+        "reset": null,
+        "reset_methods": [
+          "flr",
+          "bus"
+        ],
+        "sysfs_path": "/sys/bus/pci/devices/0000:81:00.0"
+      },
+      "pci_bus_id": "00000000:81:00.0",
+      "power_draw_w": "294.73",
+      "power_limit_w": "320.00",
+      "power_max_limit_w": "360.00",
+      "power_min_limit_w": "252.00",
+      "pstate": "P1",
+      "remapped_correctable": "[N/A]",
+      "remapped_failure": "[N/A]",
+      "remapped_uncorrectable": "[N/A]",
+      "reset_performed": false,
+      "retired_pages_pending": "[N/A]",
+      "rig": 3,
+      "sanitization_status": "qualified_unsanitized",
+      "shared_reset_topology": false,
+      "temperature_c": "80",
+      "uuid": "GPU-2804e3f2-bcc7-950c-3c56-103474b7ae03",
+      "vram_mib": "16303"
+    },
+    {
+      "blocking_conditions": [
+        "compute processes are attached to this GPU",
+        "production mining service is active",
+        "isolated canary hardware and owner maintenance approval are required"
+      ],
+      "compute_processes": [
+        {
+          "pid": "401078",
+          "process_name": "/app/miner-cuda13",
+          "used_memory_mib": "554"
+        }
+      ],
+      "container_exact_gpu_isolation_verified": true,
+      "container_visible_gpu_uuids": [
+        "GPU-8939991c-0fdf-e964-83bb-0350e4382890"
+      ],
+      "driver_version": "580.178.04",
+      "eligible_for_reset_now": false,
+      "mining_container": {
+        "container_id": "a4941b87e8a5",
+        "image": "pearlfortune/pearl-miner:v2.3.7"
+      },
+      "mining_service_active": true,
+      "model": "NVIDIA GeForce RTX 5080",
+      "pci": {
+        "current_link_speed": "8.0 GT/s PCIe",
+        "current_link_width": "8",
+        "iommu_group": 0,
+        "max_link_speed": "32.0 GT/s PCIe",
+        "max_link_width": "16",
+        "numa_node": 0,
+        "present": true,
+        "reset": null,
+        "reset_methods": [
+          "flr",
+          "bus"
+        ],
+        "sysfs_path": "/sys/bus/pci/devices/0000:c1:00.0"
+      },
+      "pci_bus_id": "00000000:C1:00.0",
+      "power_draw_w": "292.98",
+      "power_limit_w": "320.00",
+      "power_max_limit_w": "360.00",
+      "power_min_limit_w": "252.00",
+      "pstate": "P1",
+      "remapped_correctable": "[N/A]",
+      "remapped_failure": "[N/A]",
+      "remapped_uncorrectable": "[N/A]",
+      "reset_performed": false,
+      "retired_pages_pending": "[N/A]",
+      "rig": 3,
+      "sanitization_status": "qualified_unsanitized",
+      "shared_reset_topology": false,
+      "temperature_c": "76",
+      "uuid": "GPU-8939991c-0fdf-e964-83bb-0350e4382890",
+      "vram_mib": "16303"
+    },
+    {
+      "blocking_conditions": [
+        "compute processes are attached to this GPU",
+        "production mining service is active",
+        "isolated canary hardware and owner maintenance approval are required"
+      ],
+      "compute_processes": [
+        {
+          "pid": "357980",
+          "process_name": "/app/miner-cuda13",
+          "used_memory_mib": "554"
+        }
+      ],
+      "container_exact_gpu_isolation_verified": true,
+      "container_visible_gpu_uuids": [
+        "GPU-771d085f-6921-12e9-2f44-df31e78fdec8"
+      ],
+      "driver_version": "580.196.07",
+      "eligible_for_reset_now": false,
+      "mining_container": {
+        "container_id": "48a2e0dc439b",
+        "image": "pearlfortune/pearl-miner:v2.3.7"
+      },
+      "mining_service_active": true,
+      "model": "NVIDIA GeForce RTX 5080",
+      "pci": {
+        "current_link_speed": "8.0 GT/s PCIe",
+        "current_link_width": "16",
+        "iommu_group": 47,
+        "max_link_speed": "32.0 GT/s PCIe",
+        "max_link_width": "16",
+        "numa_node": 3,
+        "present": true,
+        "reset": null,
+        "reset_methods": [
+          "flr"
+        ],
+        "sysfs_path": "/sys/bus/pci/devices/0000:01:00.0"
+      },
+      "pci_bus_id": "00000000:01:00.0",
+      "power_draw_w": "320.01",
+      "power_limit_w": "320.00",
+      "power_max_limit_w": "380.00",
+      "power_min_limit_w": "250.00",
+      "pstate": "P1",
+      "remapped_correctable": "[N/A]",
+      "remapped_failure": "[N/A]",
+      "remapped_uncorrectable": "[N/A]",
+      "reset_performed": false,
+      "retired_pages_pending": "[N/A]",
+      "rig": 4,
+      "sanitization_status": "qualified_unsanitized",
+      "shared_reset_topology": false,
+      "temperature_c": "75",
+      "uuid": "GPU-771d085f-6921-12e9-2f44-df31e78fdec8",
+      "vram_mib": "16303"
+    },
+    {
+      "blocking_conditions": [
+        "compute processes are attached to this GPU",
+        "production mining service is active",
+        "isolated canary hardware and owner maintenance approval are required"
+      ],
+      "compute_processes": [
+        {
+          "pid": "357984",
+          "process_name": "/app/miner-cuda13",
+          "used_memory_mib": "554"
+        }
+      ],
+      "container_exact_gpu_isolation_verified": true,
+      "container_visible_gpu_uuids": [
+        "GPU-56ecb253-e236-149b-015c-315783c66531"
+      ],
+      "driver_version": "580.196.07",
+      "eligible_for_reset_now": false,
+      "mining_container": {
+        "container_id": "225c425d13a9",
+        "image": "pearlfortune/pearl-miner:v2.3.7"
+      },
+      "mining_service_active": true,
+      "model": "NVIDIA GeForce RTX 5080",
+      "pci": {
+        "current_link_speed": "8.0 GT/s PCIe",
+        "current_link_width": "16",
+        "iommu_group": 30,
+        "max_link_speed": "32.0 GT/s PCIe",
+        "max_link_width": "16",
+        "numa_node": 2,
+        "present": true,
+        "reset": null,
+        "reset_methods": [
+          "flr"
+        ],
+        "sysfs_path": "/sys/bus/pci/devices/0000:41:00.0"
+      },
+      "pci_bus_id": "00000000:41:00.0",
+      "power_draw_w": "319.94",
+      "power_limit_w": "320.00",
+      "power_max_limit_w": "450.00",
+      "power_min_limit_w": "250.00",
+      "pstate": "P1",
+      "remapped_correctable": "[N/A]",
+      "remapped_failure": "[N/A]",
+      "remapped_uncorrectable": "[N/A]",
+      "reset_performed": false,
+      "retired_pages_pending": "[N/A]",
+      "rig": 4,
+      "sanitization_status": "qualified_unsanitized",
+      "shared_reset_topology": false,
+      "temperature_c": "75",
+      "uuid": "GPU-56ecb253-e236-149b-015c-315783c66531",
+      "vram_mib": "16303"
+    },
+    {
+      "blocking_conditions": [
+        "compute processes are attached to this GPU",
+        "production mining service is active",
+        "isolated canary hardware and owner maintenance approval are required"
+      ],
+      "compute_processes": [
+        {
+          "pid": "357896",
+          "process_name": "/app/miner-cuda13",
+          "used_memory_mib": "554"
+        }
+      ],
+      "container_exact_gpu_isolation_verified": true,
+      "container_visible_gpu_uuids": [
+        "GPU-14adb696-1c6e-c7a8-e4f1-306bfb82118a"
+      ],
+      "driver_version": "580.196.07",
+      "eligible_for_reset_now": false,
+      "mining_container": {
+        "container_id": "53554a328dc6",
+        "image": "pearlfortune/pearl-miner:v2.3.7"
+      },
+      "mining_service_active": true,
+      "model": "NVIDIA GeForce RTX 5080",
+      "pci": {
+        "current_link_speed": "5.0 GT/s PCIe",
+        "current_link_width": "16",
+        "iommu_group": 32,
+        "max_link_speed": "32.0 GT/s PCIe",
+        "max_link_width": "16",
+        "numa_node": 2,
+        "present": true,
+        "reset": null,
+        "reset_methods": [
+          "flr"
+        ],
+        "sysfs_path": "/sys/bus/pci/devices/0000:42:00.0"
+      },
+      "pci_bus_id": "00000000:42:00.0",
+      "power_draw_w": "320.02",
+      "power_limit_w": "320.00",
+      "power_max_limit_w": "380.00",
+      "power_min_limit_w": "250.00",
+      "pstate": "P1",
+      "remapped_correctable": "[N/A]",
+      "remapped_failure": "[N/A]",
+      "remapped_uncorrectable": "[N/A]",
+      "reset_performed": false,
+      "retired_pages_pending": "[N/A]",
+      "rig": 4,
+      "sanitization_status": "qualified_unsanitized",
+      "shared_reset_topology": false,
+      "temperature_c": "69",
+      "uuid": "GPU-14adb696-1c6e-c7a8-e4f1-306bfb82118a",
+      "vram_mib": "16303"
+    },
+    {
+      "blocking_conditions": [
+        "compute processes are attached to this GPU",
+        "production mining service is active",
+        "isolated canary hardware and owner maintenance approval are required"
+      ],
+      "compute_processes": [
+        {
+          "pid": "358127",
+          "process_name": "/app/miner-cuda13",
+          "used_memory_mib": "554"
+        }
+      ],
+      "container_exact_gpu_isolation_verified": true,
+      "container_visible_gpu_uuids": [
+        "GPU-bb8fe53c-aa4c-5a3d-ffa6-0377b25d678c"
+      ],
+      "driver_version": "580.196.07",
+      "eligible_for_reset_now": false,
+      "mining_container": {
+        "container_id": "9ac3f9c2526e",
+        "image": "pearlfortune/pearl-miner:v2.3.7"
+      },
+      "mining_service_active": true,
+      "model": "NVIDIA GeForce RTX 5080",
+      "pci": {
+        "current_link_speed": "8.0 GT/s PCIe",
+        "current_link_width": "8",
+        "iommu_group": 15,
+        "max_link_speed": "32.0 GT/s PCIe",
+        "max_link_width": "16",
+        "numa_node": 1,
+        "present": true,
+        "reset": null,
+        "reset_methods": [
+          "flr"
+        ],
+        "sysfs_path": "/sys/bus/pci/devices/0000:81:00.0"
+      },
+      "pci_bus_id": "00000000:81:00.0",
+      "power_draw_w": "320.01",
+      "power_limit_w": "320.00",
+      "power_max_limit_w": "450.00",
+      "power_min_limit_w": "250.00",
+      "pstate": "P1",
+      "remapped_correctable": "[N/A]",
+      "remapped_failure": "[N/A]",
+      "remapped_uncorrectable": "[N/A]",
+      "reset_performed": false,
+      "retired_pages_pending": "[N/A]",
+      "rig": 4,
+      "sanitization_status": "qualified_unsanitized",
+      "shared_reset_topology": false,
+      "temperature_c": "73",
+      "uuid": "GPU-bb8fe53c-aa4c-5a3d-ffa6-0377b25d678c",
+      "vram_mib": "16303"
+    },
+    {
+      "blocking_conditions": [
+        "compute processes are attached to this GPU",
+        "production mining service is active",
+        "isolated canary hardware and owner maintenance approval are required"
+      ],
+      "compute_processes": [
+        {
+          "pid": "358021",
+          "process_name": "/app/miner-cuda13",
+          "used_memory_mib": "554"
+        }
+      ],
+      "container_exact_gpu_isolation_verified": true,
+      "container_visible_gpu_uuids": [
+        "GPU-665ab39b-4d12-ebd5-ebe4-08920b21dbc7"
+      ],
+      "driver_version": "580.196.07",
+      "eligible_for_reset_now": false,
+      "mining_container": {
+        "container_id": "59cc581dc5f1",
+        "image": "pearlfortune/pearl-miner:v2.3.7"
+      },
+      "mining_service_active": true,
+      "model": "NVIDIA GeForce RTX 5080",
+      "pci": {
+        "current_link_speed": "8.0 GT/s PCIe",
+        "current_link_width": "16",
+        "iommu_group": 0,
+        "max_link_speed": "32.0 GT/s PCIe",
+        "max_link_width": "16",
+        "numa_node": 0,
+        "present": true,
+        "reset": null,
+        "reset_methods": [
+          "flr"
+        ],
+        "sysfs_path": "/sys/bus/pci/devices/0000:c1:00.0"
+      },
+      "pci_bus_id": "00000000:C1:00.0",
+      "power_draw_w": "319.99",
+      "power_limit_w": "320.00",
+      "power_max_limit_w": "360.00",
+      "power_min_limit_w": "250.00",
+      "pstate": "P1",
+      "remapped_correctable": "[N/A]",
+      "remapped_failure": "[N/A]",
+      "remapped_uncorrectable": "[N/A]",
+      "reset_performed": false,
+      "retired_pages_pending": "[N/A]",
+      "rig": 4,
+      "sanitization_status": "qualified_unsanitized",
+      "shared_reset_topology": false,
+      "temperature_c": "74",
+      "uuid": "GPU-665ab39b-4d12-ebd5-ebe4-08920b21dbc7",
+      "vram_mib": "16303"
+    }
+  ],
+  "limitations": [
+    "No GPU or PCIe reset, driver unload, memory marker test, reboot or maintenance window was executed.",
+    "FLR and bus reset capability fields are hardware evidence only, not sanitization proof.",
+    "Production mining is active on all 20 GPUs; Rig 3 has a shared IOMMU group 32 reset domain.",
+    "Rig 2 GPU-4d894d9b reports historical two uncorrectable remapped rows and is not approved for reset."
+  ],
+  "mining_active_count": 20,
+  "mutations_performed": false,
+  "procedure_executed": false,
+  "qualification": "qualified_unsanitized"
+}

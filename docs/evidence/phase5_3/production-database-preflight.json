@@ -1,0 +1,62 @@
+{
+  "connections_current": 7,
+  "connections_limit": 40,
+  "connections_total_all_databases": 23,
+  "counts": {
+    "deployments": 291,
+    "invoice_records": 0,
+    "payment_orders": 0,
+    "payment_webhooks": 0,
+    "real_ledger_entries": 0,
+    "users": 38
+  },
+  "database": "coresome_commercial",
+  "database_size_bytes": 23934643,
+  "financial": {
+    "ambiguous_invoices": 0,
+    "failed_invoices": 0,
+    "failed_webhooks": 0,
+    "ledger_chain_mismatches": 0,
+    "negative_real_wallets": 0,
+    "pending_webhooks": 0,
+    "simulated_balance_usd": "1682.41655777"
+  },
+  "migrations": [
+    "001_commercial_platform",
+    "002_standard_package_pricing",
+    "003_template_qualification",
+    "004_signed_image_admissions",
+    "005_qualification_topology_limits",
+    "006_phase2b2_signed_catalog",
+    "007_phase2c_browser_workspace",
+    "008_support_tickets",
+    "009_infrastructure_locations",
+    "010_phase3b_app_workspace",
+    "011_phase3b_retire_legacy_comfyui",
+    "012_phase3b_qualified_catalog",
+    "013_phase3c_unified_workspace_models",
+    "014_phase3c_fleet_capacity",
+    "015_phase3c_advanced_models",
+    "016_phase3c_adaptive_ubuntu_minimums",
+    "017_phase3d_public_ssh",
+    "018_phase3d_model_configurations",
+    "019_phase3d_qualified_models",
+    "020_rtx4080_series_offer",
+    "021_phase4_admin_mfa",
+    "022_phase4_1_email_notifications",
+    "023_phase5_financial_platform",
+    "024_phase5_transactional_email",
+    "postgres:001_baseline",
+    "postgres:002_theme_preference_two_state",
+    "postgres:003_phase5_1_email_integration",
+    "postgres:004_billing_notification_cancelled_status"
+  ],
+  "server_version": "17.12",
+  "settings_flags": {
+    "checkout_enabled": false,
+    "fiscal_gate_approved": false,
+    "funding_mode": "simulated",
+    "invoicing_enabled": false,
+    "payments_enabled": false
+  }
+}

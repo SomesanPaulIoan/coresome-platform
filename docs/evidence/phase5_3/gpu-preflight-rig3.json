@@ -1,0 +1,323 @@
+{
+  "docker_containers": [
+    {
+      "image": "pearlfortune/pearl-miner:v2.3.7",
+      "name": "coresome-pearl-8939991c",
+      "status": "Up 2 hours"
+    },
+    {
+      "image": "pearlfortune/pearl-miner:v2.3.7",
+      "name": "coresome-pearl-8473b220",
+      "status": "Up 2 hours"
+    },
+    {
+      "image": "pearlfortune/pearl-miner:v2.3.7",
+      "name": "coresome-pearl-15f5fa6c",
+      "status": "Up 2 hours"
+    },
+    {
+      "image": "pearlfortune/pearl-miner:v2.3.7",
+      "name": "coresome-pearl-281bcb28",
+      "status": "Up 2 hours"
+    },
+    {
+      "image": "pearlfortune/pearl-miner:v2.3.7",
+      "name": "coresome-pearl-2804e3f2",
+      "status": "Up 2 hours"
+    },
+    {
+      "image": "pearlfortune/pearl-miner:v2.3.7",
+      "name": "coresome-pearl-5c86d729",
+      "status": "Up 2 hours"
+    }
+  ],
+  "driver": "NVRM version: NVIDIA UNIX Open Kernel Module for x86_64  580.178.04  Release Build  (dvs-builder@U22-I3-AE18-16-4)  Tue Jul  7 12:18:12 UTC 2026\nGCC version:  gcc version 13.3.0 (Ubuntu 13.3.0-6ubuntu2~24.04.1)",
+  "evidence_contract": {
+    "captured_at": "<epoch seconds after all checks>",
+    "evidence": {
+      "adjacent_devices_idle": true,
+      "contexts_released": true,
+      "driver_version": "<installed version>",
+      "exact_gpu_uuid_verified": true,
+      "gpu_model": "<measured model>",
+      "kernel_version": "<installed kernel>",
+      "limitations": "<tested threat model and residual limitation>",
+      "marker_recovery_blocked": true,
+      "no_hardware_error_increment": true,
+      "post_cleanup_cuda_ok": true,
+      "post_state": "<Xid, remapped rows, temp, power, PCIe, IOMMU>",
+      "pre_state": "<Xid, remapped rows, temp, power, PCIe, IOMMU>",
+      "previous_workload_stopped": true,
+      "processes_terminated": true,
+      "reset_mechanism": "<approved mechanism>",
+      "sessions_and_grants_revoked": true,
+      "siblings_preserved": true,
+      "synthetic_marker_written": true
+    },
+    "outcome": "PASSED",
+    "procedure": "vendor-supported GPU reset/sanitization on isolated canary",
+    "procedure_version": "phase5-v1",
+    "scope": "ISOLATED_CANARY",
+    "synthetic_marker_hash": "<sha256 of unique synthetic marker, never customer data>"
+  },
+  "generated_at": "2026-12-20T19:50:23Z",
+  "gpus": [
+    {
+      "blocking_conditions": [
+        "compute processes are attached to this GPU",
+        "production mining service is active",
+        "isolated canary hardware and owner maintenance approval are required"
+      ],
+      "compute_processes": [
+        {
+          "pid": "400452",
+          "process_name": "/app/miner-cuda13",
+          "used_memory_mib": "554"
+        }
+      ],
+      "driver_version": "580.178.04",
+      "eligible_for_reset_now": false,
+      "mining_service_active": true,
+      "model": "NVIDIA GeForce RTX 5080",
+      "pci": {
+        "current_link_speed": "8.0 GT/s PCIe",
+        "current_link_width": "16",
+        "iommu_group": 47,
+        "max_link_speed": "32.0 GT/s PCIe",
+        "max_link_width": "16",
+        "numa_node": 3,
+        "present": true,
+        "reset": null,
+        "reset_methods": [
+          "flr",
+          "bus"
+        ],
+        "sysfs_path": "/sys/bus/pci/devices/0000:01:00.0"
+      },
+      "pci_bus_id": "00000000:01:00.0",
+      "power_draw_w": "298.23",
+      "pstate": "P1",
+      "reset_performed": false,
+      "sanitization_status": "qualified_unsanitized",
+      "shared_reset_topology": false,
+      "temperature_c": "74",
+      "uuid": "GPU-15f5fa6c-2058-17c3-89f8-dc2075380927",
+      "vram_mib": "16303"
+    },
+    {
+      "blocking_conditions": [
+        "compute processes are attached to this GPU",
+        "production mining service is active",
+        "isolated canary hardware and owner maintenance approval are required"
+      ],
+      "compute_processes": [
+        {
+          "pid": "400413",
+          "process_name": "/app/miner-cuda13",
+          "used_memory_mib": "554"
+        }
+      ],
+      "driver_version": "580.178.04",
+      "eligible_for_reset_now": false,
+      "mining_service_active": true,
+      "model": "NVIDIA GeForce RTX 5080",
+      "pci": {
+        "current_link_speed": "8.0 GT/s PCIe",
+        "current_link_width": "16",
+        "iommu_group": 30,
+        "max_link_speed": "32.0 GT/s PCIe",
+        "max_link_width": "16",
+        "numa_node": 2,
+        "present": true,
+        "reset": null,
+        "reset_methods": [
+          "flr",
+          "bus"
+        ],
+        "sysfs_path": "/sys/bus/pci/devices/0000:41:00.0"
+      },
+      "pci_bus_id": "00000000:41:00.0",
+      "power_draw_w": "296.77",
+      "pstate": "P1",
+      "reset_performed": false,
+      "sanitization_status": "qualified_unsanitized",
+      "shared_reset_topology": false,
+      "temperature_c": "78",
+      "uuid": "GPU-5c86d729-b623-7d02-7b9f-dd6e25035c7d",
+      "vram_mib": "16303"
+    },
+    {
+      "blocking_conditions": [
+        "compute processes are attached to this GPU",
+        "production mining service is active",
+        "another GPU shares the IOMMU/reset group",
+        "isolated canary hardware and owner maintenance approval are required"
+      ],
+      "compute_processes": [
+        {
+          "pid": "400545",
+          "process_name": "/app/miner-cuda13",
+          "used_memory_mib": "554"
+        }
+      ],
+      "driver_version": "580.178.04",
+      "eligible_for_reset_now": false,
+      "mining_service_active": true,
+      "model": "NVIDIA GeForce RTX 5080",
+      "pci": {
+        "current_link_speed": "8.0 GT/s PCIe",
+        "current_link_width": "8",
+        "iommu_group": 32,
+        "max_link_speed": "32.0 GT/s PCIe",
+        "max_link_width": "16",
+        "numa_node": 2,
+        "present": true,
+        "reset": null,
+        "reset_methods": [
+          "flr",
+          "bus"
+        ],
+        "sysfs_path": "/sys/bus/pci/devices/0000:42:00.0"
+      },
+      "pci_bus_id": "00000000:42:00.0",
+      "power_draw_w": "311.72",
+      "pstate": "P1",
+      "reset_performed": false,
+      "sanitization_status": "qualified_unsanitized",
+      "shared_reset_topology": true,
+      "temperature_c": "68",
+      "uuid": "GPU-281bcb28-66ac-20fa-7a28-ac0a064b755f",
+      "vram_mib": "16303"
+    },
+    {
+      "blocking_conditions": [
+        "compute processes are attached to this GPU",
+        "production mining service is active",
+        "another GPU shares the IOMMU/reset group",
+        "isolated canary hardware and owner maintenance approval are required"
+      ],
+      "compute_processes": [
+        {
+          "pid": "401086",
+          "process_name": "/app/miner-cuda13",
+          "used_memory_mib": "554"
+        }
+      ],
+      "driver_version": "580.178.04",
+      "eligible_for_reset_now": false,
+      "mining_service_active": true,
+      "model": "NVIDIA GeForce RTX 5080",
+      "pci": {
+        "current_link_speed": "8.0 GT/s PCIe",
+        "current_link_width": "8",
+        "iommu_group": 32,
+        "max_link_speed": "32.0 GT/s PCIe",
+        "max_link_width": "16",
+        "numa_node": 2,
+        "present": true,
+        "reset": null,
+        "reset_methods": [
+          "flr",
+          "bus"
+        ],
+        "sysfs_path": "/sys/bus/pci/devices/0000:43:00.0"
+      },
+      "pci_bus_id": "00000000:43:00.0",
+      "power_draw_w": "320.03",
+      "pstate": "P1",
+      "reset_performed": false,
+      "sanitization_status": "qualified_unsanitized",
+      "shared_reset_topology": true,
+      "temperature_c": "74",
+      "uuid": "GPU-8473b220-75da-33f4-79f5-a1c442d95226",
+      "vram_mib": "16303"
+    },
+    {
+      "blocking_conditions": [
+        "compute processes are attached to this GPU",
+        "production mining service is active",
+        "isolated canary hardware and owner maintenance approval are required"
+      ],
+      "compute_processes": [
+        {
+          "pid": "400546",
+          "process_name": "/app/miner-cuda13",
+          "used_memory_mib": "554"
+        }
+      ],
+      "driver_version": "580.178.04",
+      "eligible_for_reset_now": false,
+      "mining_service_active": true,
+      "model": "NVIDIA GeForce RTX 5080",
+      "pci": {
+        "current_link_speed": "8.0 GT/s PCIe",
+        "current_link_width": "8",
+        "iommu_group": 15,
+        "max_link_speed": "32.0 GT/s PCIe",
+        "max_link_width": "16",
+        "numa_node": 1,
+        "present": true,
+        "reset": null,
+        "reset_methods": [
+          "flr",
+          "bus"
+        ],
+        "sysfs_path": "/sys/bus/pci/devices/0000:81:00.0"
+      },
+      "pci_bus_id": "00000000:81:00.0",
+      "power_draw_w": "294.73",
+      "pstate": "P1",
+      "reset_performed": false,
+      "sanitization_status": "qualified_unsanitized",
+      "shared_reset_topology": false,
+      "temperature_c": "80",
+      "uuid": "GPU-2804e3f2-bcc7-950c-3c56-103474b7ae03",
+      "vram_mib": "16303"
+    },
+    {
+      "blocking_conditions": [
+        "compute processes are attached to this GPU",
+        "production mining service is active",
+        "isolated canary hardware and owner maintenance approval are required"
+      ],
+      "compute_processes": [
+        {
+          "pid": "401078",
+          "process_name": "/app/miner-cuda13",
+          "used_memory_mib": "554"
+        }
+      ],
+      "driver_version": "580.178.04",
+      "eligible_for_reset_now": false,
+      "mining_service_active": true,
+      "model": "NVIDIA GeForce RTX 5080",
+      "pci": {
+        "current_link_speed": "8.0 GT/s PCIe",
+        "current_link_width": "8",
+        "iommu_group": 0,
+        "max_link_speed": "32.0 GT/s PCIe",
+        "max_link_width": "16",
+        "numa_node": 0,
+        "present": true,
+        "reset": null,
+        "reset_methods": [
+          "flr",
+          "bus"
+        ],
+        "sysfs_path": "/sys/bus/pci/devices/0000:c1:00.0"
+      },
+      "pci_bus_id": "00000000:C1:00.0",
+      "power_draw_w": "292.98",
+      "pstate": "P1",
+      "reset_performed": false,
+      "sanitization_status": "qualified_unsanitized",
+      "shared_reset_topology": false,
+      "temperature_c": "76",
+      "uuid": "GPU-8939991c-0fdf-e964-83bb-0350e4382890",
+      "vram_mib": "16303"
+    }
+  ],
+  "hostname": "paul-ioan-somesan-rig-ai-3",
+  "kernel": "6.8.0-155-generic",
+  "mutations_performed": false
+}

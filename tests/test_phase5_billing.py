@@ -870,6 +870,51 @@ class Phase5BillingTests(unittest.TestCase):
         self.assertEqual(ledger[0]["severity"], "critical")
         self.assertNotIn("usr-1", json.dumps(ledger[0]))
 
+    def test_payment_profiles_orders_and_invoices_are_owner_scoped(self) -> None:
+        connection = self.database.connect()
+        try:
+            with self.database.transaction(connection):
+                connection.execute(
+                    """
+                    INSERT INTO users(
+                        id,email,display_name,password_hash,role,status,
+                        email_verified,created_at,updated_at
+                    ) VALUES ('usr-2','other@example.test','Other','unused',
+                              'customer','APPROVED',1,?,?)
+                    """,
+                    (self.now, self.now),
+                )
+        finally:
+            connection.close()
+        order = self.billing.create_payment_order(
+            "usr-1",
+            self._payment_payload("US"),
+            idempotency_key="owner-scoped-order",
+        )
+        provider = self.revolut.orders[order["provider_order_id"]]
+        provider.update({"state": "completed", "outstanding_amount": 0})
+        self.billing.reconcile_order(order["id"])
+        with self.assertRaises(BillingError) as caught:
+            self.billing.get_order("usr-2", order["id"])
+        self.assertEqual(caught.exception.status, 404)
+        profile = self.billing.list_billing_profiles("usr-1")[0]
+        with self.assertRaises(BillingError) as caught:
+            self.billing.create_payment_order(
+                "usr-2",
+                {
+                    **self._payment_payload("US"),
+                    "billing_profile_id": profile["id"],
+                },
+                idempotency_key="cross-account-profile",
+            )
+        self.assertEqual(caught.exception.status, 404)
+        invoice = self.billing.list_invoices("usr-1")[0]
+        with self.assertRaises(BillingError) as caught:
+            self.billing.download_invoice_pdf("usr-2", invoice["id"])
+        self.assertEqual(caught.exception.status, 404)
+        self.assertEqual(self.billing.list_orders("usr-2"), [])
+        self.assertEqual(self.billing.list_invoices("usr-2"), [])
+
     def test_checkout_cannot_enable_with_draft_legal_versions(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)

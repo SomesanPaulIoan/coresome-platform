@@ -75,6 +75,22 @@ test was run. Read-only assessment used
 `scripts/phase2a2/assess-gpu-reset.py` on all four rigs on 2026-12-20. Full
 per-host JSON is under `docs/evidence/phase4-gpu-reset-rig*.json`.
 
+## Phase 5.3 live read-only requalification (2026-12-20)
+
+The read-only preflight was repeated on all four hosts and all 20 exact GPU
+UUIDs. The live snapshot confirmed 20/20 independent miners active, a 320 W
+configured power limit on every GPU, and exact one-UUID CDI visibility inside
+each corresponding miner container. No GPUs were eligible for a safe reset
+while production mining was active. Rig 3 IOMMU group 32 still contains two
+RTX 5080 GPUs, and Rig 2 `GPU-4d894d9b-859c-f833-0513-6f42e8c491be` still reports
+two historical uncorrectable remapped rows.
+
+The full per-UUID table, negotiated PCIe links, temperatures/draw, miner
+container IDs and remaining limitation are recorded in
+[`GPU_SANITIZATION_EVIDENCE.md`](GPU_SANITIZATION_EVIDENCE.md) and
+`docs/evidence/phase5_3/gpu-health-qualification.json`. The classification
+remains `qualified_unsanitized` for all 20 devices.
+
 The companion read-only `tools/phase4_hardware_inventory.py` run recorded:
 
 | Host | CPU / virtualization flags | NUMA nodes | IOMMU groups visible | GPU families |
