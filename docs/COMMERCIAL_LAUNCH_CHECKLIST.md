@@ -38,6 +38,8 @@ as complete because code exists.
   and approved by Romanian counsel with final version identifiers.
 - [ ] Accountant approves tax policies for every offered country/customer/VAT
   combination; the draft zero-rate test row is not used.
+- [ ] Owner enrolls TOTP MFA and stores one-time recovery codes; private
+  financial administration remains fail-closed until this is complete.
 - [x] Official SmartBill `CORE` series created under Zece la Grile and configured
   for Coresome; read-only provider check returned HTTP 200 for CIF `53193948`.
 - [ ] SmartBill company bank details, tax name and final accounting settings

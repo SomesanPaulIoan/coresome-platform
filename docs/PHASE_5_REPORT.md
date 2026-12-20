@@ -277,31 +277,34 @@ See `DOMAIN_AND_EMAIL_SETUP.md` and `COMMERCIAL_LAUNCH_CHECKLIST.md`.
 1. **Legal and accounting approval:** review the legal documents and approve
    VAT, place-of-supply, RO e-Factura, prepaid-credit, refund, chargeback and
    credit-note treatment for Coresome GPU/storage services.
-2. **SmartBill activation:** confirm company bank details and final tax
+2. **Administrator MFA:** enroll the owner's TOTP authenticator and store the
+   one-time recovery codes securely. Financial administration intentionally
+   fails closed until this is complete.
+3. **SmartBill activation:** confirm company bank details and final tax
    settings in SmartBill, then explicitly set `invoicing.fiscal_gate_approved`
    and `enabled` only after approval. The `CORE` series itself is already
    created and configured.
-3. **Revolut activation:** confirm the Zece la Grile merchant account,
+4. **Revolut activation:** confirm the Zece la Grile merchant account,
    provide dedicated Coresome credentials and a separate Coresome webhook
    secret, register the webhook after public domain/TLS preparation, and run a
    small owner-controlled purchase only after legal/fiscal approval.
-4. **Domain and DNS:** purchase `coresome.ai`, create the approved DNS records,
+5. **Domain and DNS:** purchase `coresome.ai`, create the approved DNS records,
    apply the domain migration, and verify certificates, cookies, CORS/CSP and
    route isolation while retaining the IP endpoint during validation.
-5. **Official email:** provide the approved `coresome.ai` sender/SMTP secrets
+6. **Official email:** provide the approved `coresome.ai` sender/SMTP secrets
    and DNS records; verify SPF, DKIM and DMARC before enabling delivery.
-6. **GPU sanitization:** provide isolated canary hardware or approve a specific
+7. **GPU sanitization:** provide isolated canary hardware or approve a specific
    maintenance window for a supported reset/sanitization procedure and
    independent review; keep sanitization-sensitive workloads prohibited until
    all 20 physical GPUs have real evidence.
-7. **Independent security review:** review the shared-kernel Docker/rootful
+8. **Independent security review:** review the shared-kernel Docker/rootful
    daemon/NVIDIA trust boundary, ingress, storage, supply chain and residual
    risks, then record owner acceptance or remediation.
-8. **HA decision, separate from current production:** if higher availability
+9. **HA decision, separate from current production:** if higher availability
    becomes a business requirement, approve an independent PostgreSQL replica,
    WAL/PITR and tested failover. This is not required for the completed
    single-VPS production cutover and is not claimed today.
-9. **Operational recipients:** preserve `paul.somesan02@gmail.com` until an
+10. **Operational recipients:** preserve `paul.somesan02@gmail.com` until an
    approved operational mailbox and on-call ownership model are configured.
 
 ## Explicit status classification
