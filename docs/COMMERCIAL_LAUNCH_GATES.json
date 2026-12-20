@@ -75,6 +75,13 @@
       "evidence": "All 20 GPUs remain qualified_unsanitized. Three controlled Rig 1 canary attempts completed 8 GiB synthetic writer/uninitialized scans and restored all miners, but NVIDIA refused default FLR because of the primary-GPU restriction and active sibling driver clients. No reset or sanitization proof was fabricated. docs/evidence/phase5_3/gpu-canary-*.json"
     },
     {
+      "id": "customer_image_security",
+      "title": "Customer catalog image passes HIGH/CRITICAL security policy after base-image maintenance",
+      "satisfied": false,
+      "status": "BLOCKED_OWNER_ACTION_REQUIRED",
+      "evidence": "docs/evidence/phase5_3/image-security-postflight.json: the pinned phase3d PyTorch image scan found 638 HIGH/CRITICAL Ubuntu package records and zero secrets. Per patch policy, images were not silently rebuilt or upgraded. A reviewed patched build, vulnerability assessment, signature, SBOM and workload requalification are required before customer onboarding; payment checkout is a separate gate."
+    },
+    {
       "id": "internal_security_assessment",
       "title": "Internal ASVS-oriented security review and remediation",
       "satisfied": true,

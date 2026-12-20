@@ -476,6 +476,20 @@ class Phase5BillingTests(unittest.TestCase):
         finally:
             connection.close()
 
+    def test_unconfigured_webhook_fails_closed_with_503(self) -> None:
+        platform = BillingPlatform(
+            self.database,
+            self.config,
+            bnr=self.bnr,
+            revolut=None,
+            invoices=self.invoices,
+            clock=lambda: self.now,
+        )
+        with self.assertRaises(BillingError) as caught:
+            platform.handle_webhook(b"{}", {})
+        self.assertEqual(caught.exception.status, 503)
+        self.assertEqual(caught.exception.code, "WEBHOOK_NOT_CONFIGURED")
+
     def test_concurrent_reconciliation_and_refund_reconcile_once(self) -> None:
         order = self.billing.create_payment_order("usr-1", self._payment_payload("US"), idempotency_key="payment-concurrent")
         provider = self.revolut.orders[order["provider_order_id"]]

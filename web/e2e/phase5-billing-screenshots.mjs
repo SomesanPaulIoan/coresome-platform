@@ -198,6 +198,8 @@ const financialOverview = {
   payment_statuses: [{ status: "COMPLETED", count: 1, amount_minor: 22500 }],
   orders: [{ ...orders[0], customer_email: user.email, customer_name: user.display_name }],
   pending_payments: [], failed_payments: [], refunds: [], disputes: [],
+  webhooks: [{ provider_event_type: "ORDER_COMPLETED", provider_order_id: "rev-synthetic-1", merchant_reference: "CORESOME-SYNTHETIC-0001", outcome: "PROCESSED", failure_reason: null, duplicate_count: 0, received_at: now, processed_at: now }],
+  payment_events: [{ order_id: "pay-synthetic-1", merchant_reference: "CORESOME-SYNTHETIC-0001", event_type: "order.completed", actor: "revolut_webhook", provider_event_type: "ORDER_COMPLETED", outcome: "success", detail: { verified_by: "server_to_server" }, created_at: now }],
   invoices: [{ ...invoices[0], customer_email: user.email, provider: "smartbill", company_key: "zlg-coresome", tax: "0.00", total: "225.00", attempt_count: 1, last_error: null }],
   customer_balances: [{ user_id: user.id, email: user.email, display_name: user.display_name, status: "APPROVED", balance_usd: 82.45, balance_exact: "82.45000000" }],
   adjustments: [],
@@ -365,6 +367,10 @@ try {
   await page.getByText("Funds collected", { exact: true }).waitFor();
   evidence.checks.financial_admin_rendered = true;
   evidence.checks.fee_unavailable_disclosed = (await page.locator("body").innerText()).includes("Payment processing fees unavailable");
+  const adminFinancialText = await page.locator("body").innerText();
+  evidence.checks.webhook_delivery_visible = adminFinancialText.includes("Revolut webhook delivery") && adminFinancialText.includes("ORDER COMPLETED");
+  evidence.checks.payment_lifecycle_audit_visible = adminFinancialText.includes("Payment lifecycle audit") && adminFinancialText.toLowerCase().includes("order completed");
+  await setTheme(page, "light");
   await capture(page, "admin-financial-light-1440.png");
   await setTheme(page, "dark");
   await capture(page, "admin-financial-dark-1440.png");

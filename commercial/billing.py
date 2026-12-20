@@ -1341,7 +1341,14 @@ class BillingPlatform:
             connection.close()
 
     def handle_webhook(self, raw_body: bytes, headers: Any) -> None:
-        client = self._revolut_client(require_webhook=True)
+        try:
+            client = self._revolut_client(require_webhook=True)
+        except RevolutError as error:
+            raise BillingError(
+                503,
+                "WEBHOOK_NOT_CONFIGURED",
+                "Revolut webhook verification is not configured",
+            ) from error
         signature = str(headers.get("Revolut-Signature") or headers.get("revolut-signature") or "")
         timestamp = str(headers.get("Revolut-Request-Timestamp") or headers.get("revolut-request-timestamp") or "")
         if len(raw_body) > 1_048_576 or not verify_webhook_signature(

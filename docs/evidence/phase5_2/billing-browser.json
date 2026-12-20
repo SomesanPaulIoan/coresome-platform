@@ -19,6 +19,8 @@
     "international_quote_usd": true,
     "financial_admin_rendered": true,
     "fee_unavailable_disclosed": true,
+    "webhook_delivery_visible": true,
+    "payment_lifecycle_audit_visible": true,
     "mobile_modal_no_overflow": true,
     "zero_browser_errors": true
   },

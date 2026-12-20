@@ -29,6 +29,7 @@ REQUIRED_GATES = {
     "smartbill_core_invoicing_verified",
     "owner_mfa_enrolled",
     "gpu_sanitization_status",
+    "customer_image_security",
     "independent_security_review",
     "owner_residual_docker_nvidia_risk_acceptance",
 }
@@ -111,6 +112,7 @@ def evaluate(
             "owner_mfa_enrolled",
             "independent_security_review",
             "owner_residual_docker_nvidia_risk_acceptance",
+            "customer_image_security",
         ):
             require(gate_id, True, "public or open onboarding requires completed launch gates")
 

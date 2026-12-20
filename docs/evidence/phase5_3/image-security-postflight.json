@@ -1,0 +1,43 @@
+{
+  "generated_at": "2026-12-20",
+  "tool": "Trivy 0.77.0",
+  "filters": {
+    "severity": ["HIGH", "CRITICAL"],
+    "global_ignores": false,
+    "unfixed_suppression": false
+  },
+  "repository": {
+    "scanners": ["vuln", "secret"],
+    "high_critical_vulnerabilities": 0,
+    "secrets": 0
+  },
+  "javascript_dependencies": {
+    "command": "npm audit --omit=dev --audit-level=high",
+    "result": "0 vulnerabilities"
+  },
+  "images": [
+    {
+      "image": "pearlfortune/pearl-miner:v2.3.7",
+      "scanners": ["vuln", "secret"],
+      "high_critical_package_findings": 6,
+      "unique_high_critical_ids": 3,
+      "secrets": 0,
+      "status": "EXISTING_PINNED_IMAGE_FINDINGS_NOT_SILENTLY_UPGRADED"
+    },
+    {
+      "image": "coresome/pytorch-cuda:phase3d",
+      "scanners": ["vuln", "secret"],
+      "high_findings": 595,
+      "critical_findings": 43,
+      "secrets": 0,
+      "scan_timeout_seconds": 1200,
+      "status": "CUSTOMER_IMAGE_UPDATE_AND_REQUALIFICATION_REQUIRED"
+    }
+  ],
+  "disposition": [
+    "No image was rebuilt, pulled, replaced or globally ignored during qualification.",
+    "The pinned Pearl image base packages require a reviewed miner-maintenance update without interrupting unrelated GPUs.",
+    "The current phase3d customer image scan found 638 HIGH/CRITICAL Ubuntu package findings. Customer onboarding remains blocked until a patched image is built, scanned under docs/IMAGE_SECURITY_ASSESSMENT.md, signed, SBOM-attested and workload-qualified.",
+    "No secret was found in the scanned repository or images."
+  ]
+}
