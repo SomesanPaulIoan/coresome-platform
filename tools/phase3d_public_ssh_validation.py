@@ -533,18 +533,25 @@ def public_offer(account: Account, gpu_count: int = 1) -> dict[str, Any]:
 
 
 def deploy_instance(
-    account: Account, name: str, offer_id: str
+    account: Account,
+    name: str,
+    offer_id: str,
+    *,
+    gpu_count: int = 1,
+    storage_gb: int | None = None,
+    template_id: str = "pytorch-cuda",
 ) -> tuple[str, dict[str, Any]]:
-    priced = quote(account, offer_id, "pytorch-cuda", 1, 20)
+    storage = storage_gb if storage_gb is not None else max(20, 20 * gpu_count)
+    priced = quote(account, offer_id, template_id, gpu_count, storage)
     status, payload = account.dashboard_write(
         "POST",
         "/api/v1/instances",
         {
             "name": name,
             "offer_id": offer_id,
-            "template_id": "pytorch-cuda",
-            "gpu_count": 1,
-            "storage_gb": 20,
+            "template_id": template_id,
+            "gpu_count": gpu_count,
+            "storage_gb": storage,
             "ssh_key_id": "",
             "expected_pricing_version": priced["pricing_version"],
             "expected_policy_version": priced["policy_version"],

@@ -1,0 +1,24 @@
+{
+  "allocated_gpu_containers_restored": {
+    "coresome-pearl-06177836": "c66fb6ea880f",
+    "coresome-pearl-1ec8e934": "b3752ea9318f",
+    "coresome-pearl-26bda789": "b2b7cebc344f",
+    "coresome-pearl-4d894d9b": "af4231cfafbc"
+  },
+  "allocated_gpu_count": 4,
+  "allocated_gpu_miners": [
+    "coresome-pearl-06177836",
+    "coresome-pearl-1ec8e934",
+    "coresome-pearl-26bda789",
+    "coresome-pearl-4d894d9b"
+  ],
+  "baseline_miner_count": 5,
+  "credentials_recorded": false,
+  "final_miner_count": 5,
+  "fleet_available_gpus": 20,
+  "passed": true,
+  "phase": "3D-public-ssh-mining-preservation",
+  "public_ssh_gpu_visible": 4,
+  "unrelated_miners_preserved_after_termination": 1,
+  "unrelated_miners_preserved_during_allocation": 1
+}

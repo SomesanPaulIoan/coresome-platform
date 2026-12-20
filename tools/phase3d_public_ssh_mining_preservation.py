@@ -61,8 +61,11 @@ def main() -> int:
     parser.add_argument("--admin-account", type=Path, required=True)
     parser.add_argument("--vps-ssh-key", type=Path, required=True)
     parser.add_argument("--vps-host", default="100.119.169.43")
+    parser.add_argument("--gpu-count", type=int, default=1)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
+    if not 1 <= args.gpu_count <= 4:
+        raise SystemExit("--gpu-count must be between 1 and 4 for Rig 2")
     admin_raw = json.loads(args.admin_account.read_text(encoding="utf-8"))
     admin = RemoteAdmin(
         args.vps_ssh_key,
@@ -87,9 +90,15 @@ def main() -> int:
             temp = Path(temp_text)
             key_path, public_key, _ = generate_key(temp, "mining")
             key = register_key(account, "Phase 3D mining test", public_key)
-            offer = public_offer(account, 1)
+            offer = public_offer(account, args.gpu_count)
             deployment_id, _ = deploy_instance(
-                account, "phase3d-public-ssh-mining", offer["id"]
+                account,
+                f"phase3d-public-ssh-mining-{args.gpu_count}g",
+                offer["id"],
+                gpu_count=args.gpu_count,
+                template_id=(
+                    "ubuntu-cuda" if args.gpu_count > 3 else "pytorch-cuda"
+                ),
             )
             ready = wait_for_status(account, deployment_id, {"READY"})
             during = mining_containers()
@@ -97,9 +106,10 @@ def main() -> int:
             unchanged_names = sorted(
                 name for name in set(baseline) & set(during) if baseline[name] == during[name]
             )
-            if len(removed) != 1 or len(unchanged_names) != 4:
+            expected_remaining = 5 - args.gpu_count
+            if len(removed) != args.gpu_count or len(unchanged_names) != expected_remaining:
                 raise RuntimeError(
-                    "one-GPU allocation did not preserve exactly four unrelated miners"
+                    "allocation did not preserve the expected unrelated miners"
                 )
             known_hosts = temp / "known_hosts"
             scan_host_key(known_hosts)
@@ -109,29 +119,33 @@ def main() -> int:
                 str(ready["ssh"]["route"]),
                 "nvidia-smi -L",
             )
-            if ssh_result.count("GPU ") != 1:
-                raise RuntimeError("public SSH workload did not expose exactly one GPU")
+            if ssh_result.count("GPU ") != args.gpu_count:
+                raise RuntimeError("public SSH workload did not expose the exact GPU count")
             terminate(account, deployment_id)
             deployment_id = ""
             restored = wait_mining_restored(account)
             final = mining_containers()
             if restored != 20 or len(final) != 5:
                 raise RuntimeError("mining did not return to five Rig 2 containers")
-            allocated_name = removed[0]
             final_unchanged = sorted(
                 name
                 for name, container_id in baseline.items()
-                if name != allocated_name and final.get(name) == container_id
+                if name not in removed and final.get(name) == container_id
             )
-            if len(final_unchanged) != 4 or allocated_name not in final:
+            if len(final_unchanged) != expected_remaining or any(
+                name not in final for name in removed
+            ):
                 raise RuntimeError("unrelated miner identities changed after cleanup")
             evidence.update(
                 {
-                    "allocated_gpu_miner": allocated_name,
-                    "allocated_gpu_container_restored": final[allocated_name],
-                    "unrelated_miners_preserved_during_allocation": 4,
-                    "unrelated_miners_preserved_after_termination": 4,
-                    "public_ssh_gpu_visible": 1,
+                    "allocated_gpu_count": args.gpu_count,
+                    "allocated_gpu_miners": removed,
+                    "allocated_gpu_containers_restored": {
+                        name: final[name] for name in removed if name in final
+                    },
+                    "unrelated_miners_preserved_during_allocation": expected_remaining,
+                    "unrelated_miners_preserved_after_termination": expected_remaining,
+                    "public_ssh_gpu_visible": args.gpu_count,
                     "final_miner_count": len(final),
                     "fleet_available_gpus": restored,
                     "passed": True,
