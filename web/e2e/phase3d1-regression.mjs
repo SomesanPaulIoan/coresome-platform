@@ -277,8 +277,10 @@ try {
   const linkHref = await operationsLink.getAttribute("href");
   const linkTarget = await operationsLink.getAttribute("target");
   assert.equal(linkHref, `${PRIVATE_ADMIN_URL}/admin`);
-  assert.equal(linkTarget, "_blank");
+  assert.equal(linkTarget, null);
+  assert.equal(await operationsLink.locator(".app-nav-external").count(), 0);
   result.authorization.public_admin_link_target = linkHref.replace(PRIVATE_ADMIN_URL, "<private-admin>");
+  result.authorization.public_admin_link_same_tab = true;
   await publicAdminLogin.goto(`${PUBLIC_URL}/dashboard`, { waitUntil: "domcontentloaded", timeout: 30_000 });
   await publicAdminLogin.evaluate(() => { window.history.pushState({}, "", "/admin"); window.dispatchEvent(new PopStateEvent("popstate")); });
   await publicAdminLogin.getByText("Private infrastructure access", { exact: true }).waitFor({ timeout: 20_000 });

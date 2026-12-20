@@ -56,8 +56,19 @@ type AdminTab =
   | "events"
   | "support";
 
+const ADMIN_TAB_IDS: AdminTab[] = [
+  "fleet",
+  "models",
+  "accounts",
+  "instances",
+  "pricing",
+  "templates",
+  "events",
+  "support",
+];
+
 export function AdminPage({ user }: { user: User }) {
-  const { query } = useRouter();
+  const { navigate, query } = useRouter();
   const configuredAdminOrigin = (() => {
     if (!user.admin_origin) return "";
     try {
@@ -75,9 +86,12 @@ export function AdminPage({ user }: { user: User }) {
       : null,
   );
   const [search, setSearch] = useState("");
-  const [tab, setTab] = useState<AdminTab>(() =>
-    query.get("tab") === "support" ? "support" : "fleet"
-  );
+  const requestedTab = query.get("tab") as AdminTab | null;
+  const tab: AdminTab =
+    requestedTab && ADMIN_TAB_IDS.includes(requestedTab)
+      ? requestedTab
+      : "fleet";
+  const supportView = tab === "support";
   const [error, setError] = useState("");
   const [inviteOpen, setInviteOpen] = useState(false);
   const [inviteEmail, setInviteEmail] = useState("");
@@ -272,13 +286,19 @@ export function AdminPage({ user }: { user: User }) {
       <div className="container">
         <PageHeader
           eyebrow="Coresome administration"
-          title="Operations"
-          description="Infrastructure actions require confirmation and are audited."
+          title={supportView ? "Support queue" : "Operations"}
+          description={
+            supportView
+              ? "Review, reply to, assign and close customer support tickets."
+              : "Infrastructure actions require confirmation and are audited."
+          }
           actions={
             <>
-              <Button variant="secondary" onClick={() => setInviteOpen(true)}>
-                <Plus size={16} /> Invite customer
-              </Button>
+              {!supportView && (
+                <Button variant="secondary" onClick={() => setInviteOpen(true)}>
+                  <Plus size={16} /> Invite customer
+                </Button>
+              )}
               <Button variant="quiet" onClick={overview.reload}>
                 <RefreshCw size={16} /> Refresh
               </Button>
@@ -286,35 +306,39 @@ export function AdminPage({ user }: { user: User }) {
           }
         />
         {error && <Notice tone="danger" title="Administrative action failed">{error}</Notice>}
-        <Notice tone="warning" title="Public launch remains blocked">
-          {data.launch_state.blockers.length} launch gates remaining. Approved internal workloads only.
-        </Notice>
-        <div className="stat-grid four">
-          <Stat
-            label="Hosts online"
-            value={`${summary.hosts_online ?? 0} / ${summary.hosts_total ?? 0}`}
-            detail="Agent heartbeat and certificate protected"
-            icon={<Server size={17} />}
-          />
-          <Stat
-            label="Available GPUs"
-            value={data.infrastructure.standard_package.currently_available_gpus}
-            detail={`${data.infrastructure.standard_package.rentable_gpus} standard-package rentable · ${data.infrastructure.standard_package.capacity_shortfall} capacity shortfall`}
-            icon={<Cpu size={17} />}
-          />
-          <Stat
-            label="Active allocations"
-            value={activeInstances}
-            detail={`${stoppedWorkspaces} stopped workspace${stoppedWorkspaces === 1 ? "" : "s"} retaining storage only`}
-            icon={<Activity size={17} />}
-          />
-          <Stat
-            label="Test customers"
-            value={data.customers.filter((item) => item.role === "customer").length}
-            detail={`${data.customers.filter((item) => item.status === "APPROVED").length} approved accounts`}
-            icon={<KeyRound size={17} />}
-          />
-        </div>
+        {!supportView && (
+          <>
+            <Notice tone="warning" title="Public launch remains blocked">
+              {data.launch_state.blockers.length} launch gates remaining. Approved internal workloads only.
+            </Notice>
+            <div className="stat-grid four">
+              <Stat
+                label="Hosts online"
+                value={`${summary.hosts_online ?? 0} / ${summary.hosts_total ?? 0}`}
+                detail="Agent heartbeat and certificate protected"
+                icon={<Server size={17} />}
+              />
+              <Stat
+                label="Available GPUs"
+                value={data.infrastructure.standard_package.currently_available_gpus}
+                detail={`${data.infrastructure.standard_package.rentable_gpus} standard-package rentable · ${data.infrastructure.standard_package.capacity_shortfall} capacity shortfall`}
+                icon={<Cpu size={17} />}
+              />
+              <Stat
+                label="Active allocations"
+                value={activeInstances}
+                detail={`${stoppedWorkspaces} stopped workspace${stoppedWorkspaces === 1 ? "" : "s"} retaining storage only`}
+                icon={<Activity size={17} />}
+              />
+              <Stat
+                label="Test customers"
+                value={data.customers.filter((item) => item.role === "customer").length}
+                detail={`${data.customers.filter((item) => item.status === "APPROVED").length} approved accounts`}
+                icon={<KeyRound size={17} />}
+              />
+            </div>
+          </>
+        )}
         <Tabs
           tabs={[
             { id: "fleet", label: "Fleet & health" },
@@ -327,7 +351,12 @@ export function AdminPage({ user }: { user: User }) {
             { id: "support", label: "Support", count: data.support.unread_tickets }
           ]}
           active={tab}
-          onChange={(id) => {setTab(id as AdminTab);setSearch("")}}
+          onChange={(id) => {
+            const nextTab = id as AdminTab;
+            setSearch("");
+            if (nextTab === tab) return;
+            navigate(nextTab === "fleet" ? "/admin" : `/admin?tab=${encodeURIComponent(nextTab)}`);
+          }}
         />
 
         {(tab === "accounts" || tab === "instances") && <input className="admin-search" type="search" aria-label="Filter records" placeholder="Filter by name or ID" value={search} onChange={e=>setSearch(e.target.value)}/>}

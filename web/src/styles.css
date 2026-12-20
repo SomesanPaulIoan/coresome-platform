@@ -5061,12 +5061,6 @@ td {
   white-space: nowrap;
 }
 
-.app-nav-external {
-  flex: none;
-  margin-left: auto;
-  color: var(--muted);
-}
-
 .app-nav-badge {
   min-width: 20px;
   margin-left: auto;
@@ -5151,10 +5145,6 @@ td {
 .sidebar-collapsed .app-nav-link {
   justify-content: center;
   padding-inline: 8px;
-}
-
-.sidebar-collapsed .app-nav-external {
-  display: none;
 }
 
 .sidebar-collapsed .app-nav-badge {

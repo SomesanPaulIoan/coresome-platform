@@ -8,7 +8,6 @@ import {
   ChevronRight,
   CircuitBoard,
   CreditCard,
-  ExternalLink,
   KeyRound,
   LayoutDashboard,
   LifeBuoy,
@@ -29,7 +28,6 @@ type NavItem = {
   icon: React.ReactNode;
   exact?: boolean;
   badge?: number;
-  external?: boolean;
 };
 
 function isActive(pathname: string, item: Pick<NavItem, "to" | "exact">) {
@@ -54,29 +52,12 @@ function SidebarLink({
       to={item.to}
       className={`app-nav-link ${active ? "active" : ""}`}
       aria-current={active ? "page" : undefined}
-      aria-label={
-        collapsed
-          ? item.external
-            ? `${item.label} on private origin`
-            : item.label
-          : undefined
-      }
-      title={
-        item.external
-          ? "Open the private Coresome operations origin"
-          : collapsed
-            ? item.label
-            : undefined
-      }
-      target={item.external ? "_blank" : undefined}
-      rel={item.external ? "noopener noreferrer" : undefined}
+      aria-label={collapsed ? item.label : undefined}
+      title={collapsed ? item.label : undefined}
       onClick={onClick}
     >
       <span className="app-nav-icon">{item.icon}</span>
       <span className="app-nav-label">{item.label}</span>
-      {item.external && (
-        <ExternalLink className="app-nav-external" size={13} aria-hidden="true" />
-      )}
       {item.badge ? (
         <span className="app-nav-badge" aria-label={`${item.badge} unread`}>
           {item.badge > 99 ? "99+" : item.badge}
@@ -265,6 +246,7 @@ export function AppShell({
             <Link
               to="/admin"
               className={`app-nav-link ${query.get("tab") !== "support" ? "active" : ""}`}
+              aria-current={query.get("tab") !== "support" ? "page" : undefined}
               onClick={() => setMobileOpen(false)}
             >
               <span className="app-nav-icon"><ShieldCheck size={17} /></span>
@@ -273,6 +255,7 @@ export function AppShell({
             <Link
               to="/admin?tab=support"
               className={`app-nav-link ${query.get("tab") === "support" ? "active" : ""}`}
+              aria-current={query.get("tab") === "support" ? "page" : undefined}
               onClick={() => setMobileOpen(false)}
             >
               <span className="app-nav-icon"><LifeBuoy size={17} /></span>
@@ -330,7 +313,6 @@ export function AppShell({
                     label: "Operations",
                     icon: <ShieldCheck size={17} />,
                     exact: !externalAdmin,
-                    external: externalAdmin,
                   }}
                   pathname={pathname}
                   collapsed={collapsed}

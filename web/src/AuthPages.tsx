@@ -14,6 +14,26 @@ import type { SessionResponse } from "./types";
 
 type Mode = "login" | "register" | "forgot" | "reset" | "verify";
 
+function safePostLoginDestination(raw: string | null): string {
+  if (!raw || !raw.startsWith("/") || raw.startsWith("//")) {
+    return "/dashboard";
+  }
+  try {
+    const destination = new URL(raw, window.location.origin);
+    if (destination.origin !== window.location.origin) return "/dashboard";
+    if (
+      ["/login", "/register", "/forgot-password", "/reset-password", "/verify-email"].includes(
+        destination.pathname,
+      )
+    ) {
+      return "/dashboard";
+    }
+    return destination.pathname + destination.search + destination.hash;
+  } catch {
+    return "/dashboard";
+  }
+}
+
 export function AuthPage({
   mode,
   refreshSession
@@ -58,9 +78,9 @@ export function AuthPage({
           body: { email: form.email, password: form.password }
         });
         await refreshSession();
-        const next = new URLSearchParams(query.get("next")?.split("?")[1]);
-        const target = query.get("next")?.split("?")[0];
-        navigate(target === "/deploy" ? "/deploy?" + next : "/dashboard");
+        navigate(safePostLoginDestination(query.get("next")), {
+          replace: true,
+        });
         return;
       }
       if (mode === "register") {

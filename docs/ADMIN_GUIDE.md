@@ -12,8 +12,17 @@ There are two distinct administrative surfaces:
 The commercial administration UI is reachable only through the private
 Tailscale origin, currently `http://100.119.169.43:8443/admin`. Public Caddy
 intentionally returns 404 for `/admin*` and `/api/v1/admin*`. An administrator
-who signs in on the public website sees an **Operations** link that opens the
-private origin in a new tab; it never calls the public administration API.
+who signs in on the public website sees an **Administration → Operations**
+link that navigates the current tab to the private origin; it never calls the
+public administration API. The private origin keeps its own session cookie,
+so it may ask the administrator to sign in there before returning directly to
+the requested private route.
+
+Within the private administration workspace, `/admin` is the infrastructure
+Operations page and `/admin?tab=support` is the customer Support Queue. The
+URL query is authoritative, so direct navigation, refresh, and browser
+back/forward navigation render the matching page and active sidebar item.
+The **Customer Workspace** link returns to `/dashboard` in the same tab.
 
 The browser and commercial service do not possess the full control-plane admin
 token. The `/admin` page controls customer accounts, prices, templates,
