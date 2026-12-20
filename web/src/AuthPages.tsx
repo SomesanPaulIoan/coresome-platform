@@ -48,12 +48,14 @@ export function AuthPage({
     display_name: "",
     invite_code: "",
     new_password: "",
-    token: ""
+    token: "",
+    mfa_code: ""
   });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [complete, setComplete] = useState(false);
+  const [mfaRequired, setMfaRequired] = useState(false);
 
   useEffect(() => {
     const token = query.get("token");
@@ -64,6 +66,7 @@ export function AuthPage({
     setError("");
     setMessage("");
     setComplete(false);
+    setMfaRequired(false);
   }, [mode]);
 
   async function submit(event: React.FormEvent) {
@@ -75,7 +78,11 @@ export function AuthPage({
       if (mode === "login") {
         await api("/api/v1/auth/login", {
           method: "POST",
-          body: { email: form.email, password: form.password }
+          body: {
+            email: form.email,
+            password: form.password,
+            mfa_code: form.mfa_code
+          }
         });
         await refreshSession();
         navigate(safePostLoginDestination(query.get("next")), {
@@ -127,9 +134,14 @@ export function AuthPage({
         setComplete(true);
       }
     } catch (caught) {
-      setError(
-        caught instanceof ApiError ? caught.message : "The request failed."
-      );
+      if (caught instanceof ApiError && caught.code === "MFA_REQUIRED") {
+        setMfaRequired(true);
+        setError("Enter your authenticator code or a one-time recovery code.");
+      } else {
+        setError(
+          caught instanceof ApiError ? caught.message : "The request failed."
+        );
+      }
     } finally {
       setBusy(false);
     }
@@ -275,6 +287,28 @@ export function AuthPage({
                         value={form.password}
                         onChange={(event) =>
                           setForm({ ...form, password: event.target.value })
+                        }
+                      />
+                    </div>
+                  </Field>
+                )}
+                {mode === "login" && mfaRequired && (
+                  <Field
+                    label="Authenticator or recovery code"
+                    htmlFor="auth-mfa-code"
+                    hint="Use a six-digit authenticator code or one unused recovery code."
+                  >
+                    <div className="input-with-icon">
+                      <ShieldCheck size={16} />
+                      <input
+                        id="auth-mfa-code"
+                        autoComplete="one-time-code"
+                        inputMode="text"
+                        maxLength={64}
+                        required
+                        value={form.mfa_code}
+                        onChange={(event) =>
+                          setForm({ ...form, mfa_code: event.target.value })
                         }
                       />
                     </div>

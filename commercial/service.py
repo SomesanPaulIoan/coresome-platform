@@ -37,16 +37,21 @@ from .qualification import (
 from .security import (
     ValidationError,
     generate_browser_only_placeholder_key,
+    generate_recovery_codes,
+    generate_totp_secret,
     hash_password,
     new_token,
     normalize_email,
+    normalize_recovery_code,
     privacy_hash,
     ssh_fingerprint,
     token_hash,
+    totp_provisioning_uri,
     validate_display_name,
     validate_password,
     validate_ssh_key_name,
     verify_password,
+    verify_totp,
 )
 
 
@@ -208,6 +213,11 @@ class CommercialService:
             "created_at": self._iso(row["created_at"]),
             "approved_at": self._iso(row["approved_at"]),
             "last_login_at": self._iso(row["last_login_at"]),
+            "mfa_enabled": bool(
+                row["mfa_enrolled_at"]
+                if "mfa_enrolled_at" in row.keys()
+                else None
+            ),
         }
         if row["role"] == "admin":
             user["admin_origin"] = str(
@@ -351,10 +361,9 @@ class CommercialService:
             ),
         }
 
-    def _login_rate_check(
-        self, connection: sqlite3.Connection, email: str, now: float
+    def _rate_limit_check(
+        self, connection: sqlite3.Connection, key: str, now: float
     ) -> str:
-        key = "login:" + token_hash(email)
         row = connection.execute(
             "SELECT * FROM auth_rate_limits WHERE key = ?", (key,)
         ).fetchone()
@@ -379,6 +388,13 @@ class CommercialService:
                 (key, now),
             )
         return key
+
+    def _login_rate_check(
+        self, connection: sqlite3.Connection, email: str, now: float
+    ) -> str:
+        return self._rate_limit_check(
+            connection, "login:" + token_hash(email), now
+        )
 
     def _login_failed(
         self, connection: sqlite3.Connection, key: str, now: float
@@ -414,9 +430,12 @@ class CommercialService:
         except ValidationError:
             email = str(payload.get("email") or "").strip().lower()[:254]
         password = str(payload.get("password") or "")[:256]
+        mfa_code = str(payload.get("mfa_code") or "").strip()[:64]
         now = self._now()
         connection = self._connection()
         invalid = False
+        mfa_required = False
+        mfa_failed = False
         result: dict[str, Any] | None = None
         try:
             with self.database.transaction(connection):
@@ -457,65 +476,157 @@ class CommercialService:
                     )
                     invalid = True
                 if not invalid:
-                    connection.execute(
-                        "DELETE FROM auth_rate_limits WHERE key = ?", (rate_key,)
-                    )
-                    session_token = new_token(32)
-                    csrf_token = new_token(24)
-                    ttl = int(self.config.get("session_ttl_s", 28_800))
-                    connection.execute(
-                        """
-                        INSERT INTO sessions(
-                            token_hash, user_id, csrf_hash, created_at,
-                            last_seen_at, expires_at, ip_hash, user_agent
-                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-                        """,
-                        (
-                            token_hash(session_token),
-                            user["id"],
-                            token_hash(csrf_token),
-                            now,
-                            now,
-                            now + ttl,
-                            ip_hash,
-                            user_agent[:240],
-                        ),
-                    )
-                    connection.execute(
-                        """
-                        UPDATE users
-                        SET failed_login_count = 0, login_locked_until = NULL,
-                            last_login_at = ?, updated_at = ?
-                        WHERE id = ?
-                        """,
-                        (now, now, user["id"]),
-                    )
-                    self._audit(
-                        connection,
-                        "auth.login",
-                        actor_user_id=user["id"],
-                        actor_role=user["role"],
-                        target_type="account",
-                        target_id=user["id"],
-                        ip_hash=ip_hash,
-                        user_agent=user_agent,
-                        now=now,
-                    )
-                    credit = connection.execute(
-                        "SELECT balance_usd FROM credit_accounts WHERE user_id = ?",
-                        (user["id"],),
-                    ).fetchone()
-                    result = {
-                        "session_token": session_token,
-                        "csrf_token": csrf_token,
-                        "expires_at": now + ttl,
-                        "user": self._user_public(
-                            user,
-                            float(credit["balance_usd"]) if credit else 0.0,
-                        ),
-                    }
+                    mfa_method = ""
+                    mfa_step: int | None = None
+                    mfa_rate_key: str | None = None
+                    mfa_valid = True
+                    if user["role"] == "admin" and user["mfa_enrolled_at"]:
+                        if not mfa_code:
+                            mfa_required = True
+                            mfa_valid = False
+                        else:
+                            mfa_rate_key = "mfa:" + str(user["id"])
+                            self._rate_limit_check(
+                                connection, mfa_rate_key, now
+                            )
+                            match = verify_totp(
+                                str(user["mfa_secret"] or ""),
+                                mfa_code,
+                                timestamp=now,
+                            )
+                            previous_step = (
+                                int(user["mfa_last_used_step"])
+                                if user["mfa_last_used_step"] is not None
+                                else -1
+                            )
+                            if match is not None and match > previous_step:
+                                mfa_method = "totp"
+                                mfa_step = match
+                            elif re.fullmatch(r"[0-9a-f]{32}", normalize_recovery_code(mfa_code)):
+                                recovery = connection.execute(
+                                    """
+                                    SELECT id FROM mfa_recovery_codes
+                                    WHERE user_id = ? AND code_hash = ?
+                                      AND used_at IS NULL
+                                    """,
+                                    (
+                                        user["id"],
+                                        token_hash(
+                                            normalize_recovery_code(mfa_code)
+                                        ),
+                                    ),
+                                ).fetchone()
+                                if recovery is not None:
+                                    connection.execute(
+                                        "UPDATE mfa_recovery_codes SET used_at = ? WHERE id = ?",
+                                        (now, recovery["id"]),
+                                    )
+                                    mfa_method = "recovery_code"
+                            if not mfa_method:
+                                self._login_failed(
+                                    connection, mfa_rate_key, now
+                                )
+                                self._audit(
+                                    connection,
+                                    "auth.mfa",
+                                    actor_user_id=user["id"],
+                                    actor_role=user["role"],
+                                    target_type="account",
+                                    target_id=user["id"],
+                                    outcome="failed",
+                                    ip_hash=ip_hash,
+                                    user_agent=user_agent,
+                                    detail={"reason": "invalid_code"},
+                                    now=now,
+                                )
+                                mfa_valid = False
+                                mfa_failed = True
+                                invalid = True
+                    if mfa_valid:
+                        connection.execute(
+                            "DELETE FROM auth_rate_limits WHERE key = ?",
+                            (rate_key,),
+                        )
+                        if mfa_rate_key:
+                            connection.execute(
+                                "DELETE FROM auth_rate_limits WHERE key = ?",
+                                (mfa_rate_key,),
+                            )
+                        session_token = new_token(32)
+                        csrf_token = new_token(24)
+                        ttl = int(self.config.get("session_ttl_s", 28_800))
+                        connection.execute(
+                            """
+                            INSERT INTO sessions(
+                                token_hash, user_id, csrf_hash, created_at,
+                                last_seen_at, expires_at, ip_hash, user_agent
+                            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                            """,
+                            (
+                                token_hash(session_token),
+                                user["id"],
+                                token_hash(csrf_token),
+                                now,
+                                now,
+                                now + ttl,
+                                ip_hash,
+                                user_agent[:240],
+                            ),
+                        )
+                        connection.execute(
+                            """
+                            UPDATE users
+                            SET failed_login_count = 0, login_locked_until = NULL,
+                                last_login_at = ?, updated_at = ?,
+                                mfa_last_used_step = COALESCE(?, mfa_last_used_step)
+                            WHERE id = ?
+                            """,
+                            (now, now, mfa_step, user["id"]),
+                        )
+                        login_detail = (
+                            {"mfa": mfa_method} if mfa_method else {}
+                        )
+                        self._audit(
+                            connection,
+                            "auth.login",
+                            actor_user_id=user["id"],
+                            actor_role=user["role"],
+                            target_type="account",
+                            target_id=user["id"],
+                            ip_hash=ip_hash,
+                            user_agent=user_agent,
+                            detail=login_detail,
+                            now=now,
+                        )
+                        credit = connection.execute(
+                            "SELECT balance_usd FROM credit_accounts WHERE user_id = ?",
+                            (user["id"],),
+                        ).fetchone()
+                        result = {
+                            "session_token": session_token,
+                            "csrf_token": csrf_token,
+                            "expires_at": now + ttl,
+                            "user": self._user_public(
+                                user,
+                                float(credit["balance_usd"])
+                                if credit
+                                else 0.0,
+                            ),
+                        }
         finally:
             connection.close()
+        if mfa_required:
+            raise ServiceError(
+                401,
+                "MFA_REQUIRED",
+                "Enter a six-digit authenticator code or a recovery code",
+            )
+        if mfa_failed:
+            raise ServiceError(
+                401,
+                "INVALID_MFA_CODE",
+                "The authenticator or recovery code is invalid",
+            )
         if invalid or result is None:
             raise ServiceError(
                 401, "INVALID_CREDENTIALS", "Email or password is incorrect"
@@ -756,6 +867,229 @@ class CommercialService:
         finally:
             connection.close()
         return {"verified": True}
+
+    def _admin_mfa_account(
+        self, connection: sqlite3.Connection, email: str
+    ) -> sqlite3.Row:
+        try:
+            normalized = normalize_email(email)
+        except ValidationError as error:
+            raise ServiceError(
+                400, "INVALID_INPUT", "Enter a valid administrator email"
+            ) from error
+        row = connection.execute(
+            "SELECT * FROM users WHERE email = ? AND role = 'admin'",
+            (normalized,),
+        ).fetchone()
+        if row is None:
+            raise ServiceError(
+                404, "ADMIN_NOT_FOUND", "Administrator account not found"
+            )
+        return row
+
+    def admin_mfa_begin(self, email: str) -> dict[str, Any]:
+        now = self._now()
+        secret = generate_totp_secret()
+        ttl = max(
+            120,
+            min(3600, int(self.config.get("mfa_enrollment_ttl_s", 900))),
+        )
+        connection = self._connection()
+        try:
+            with self.database.transaction(connection):
+                user = self._admin_mfa_account(connection, email)
+                if user["status"] != "APPROVED":
+                    raise ServiceError(
+                        409,
+                        "ADMIN_NOT_ACTIVE",
+                        "Only an approved administrator can enroll MFA",
+                    )
+                connection.execute(
+                    """
+                    UPDATE users
+                    SET mfa_pending_secret = ?, mfa_pending_created_at = ?,
+                        updated_at = ?
+                    WHERE id = ?
+                    """,
+                    (secret, now, now, user["id"]),
+                )
+                self._audit(
+                    connection,
+                    "admin.mfa_setup_started",
+                    actor_role="operator",
+                    target_type="account",
+                    target_id=user["id"],
+                    detail={"replacing_enabled": bool(user["mfa_enrolled_at"])},
+                    now=now,
+                )
+        finally:
+            connection.close()
+        return {
+            "email": user["email"],
+            "secret": secret,
+            "provisioning_uri": totp_provisioning_uri(secret, user["email"]),
+            "expires_at": self._iso(now + ttl),
+            "mfa_currently_enabled": bool(user["mfa_enrolled_at"]),
+        }
+
+    def admin_mfa_confirm(self, email: str, code: object) -> dict[str, Any]:
+        now = self._now()
+        ttl = max(
+            120,
+            min(3600, int(self.config.get("mfa_enrollment_ttl_s", 900))),
+        )
+        recovery_count = max(
+            6, min(20, int(self.config.get("mfa_recovery_code_count", 10)))
+        )
+        recovery_codes = generate_recovery_codes(recovery_count)
+        connection = self._connection()
+        invalid_code = False
+        revoked = 0
+        try:
+            with self.database.transaction(connection):
+                user = self._admin_mfa_account(connection, email)
+                if (
+                    not user["mfa_pending_secret"]
+                    or user["mfa_pending_created_at"] is None
+                    or float(user["mfa_pending_created_at"]) + ttl < now
+                ):
+                    raise ServiceError(
+                        409,
+                        "MFA_SETUP_EXPIRED",
+                        "Start administrator MFA enrollment again",
+                    )
+                matched_step = verify_totp(
+                    str(user["mfa_pending_secret"]), code, timestamp=now
+                )
+                if matched_step is None:
+                    self._audit(
+                        connection,
+                        "admin.mfa_setup_confirmed",
+                        actor_role="operator",
+                        target_type="account",
+                        target_id=user["id"],
+                        outcome="failed",
+                        detail={"reason": "invalid_code"},
+                        now=now,
+                    )
+                    invalid_code = True
+                else:
+                    connection.execute(
+                        "DELETE FROM mfa_recovery_codes WHERE user_id = ?",
+                        (user["id"],),
+                    )
+                    for recovery_code in recovery_codes:
+                        connection.execute(
+                            """
+                            INSERT INTO mfa_recovery_codes(
+                                user_id, code_hash, created_at
+                            ) VALUES (?, ?, ?)
+                            """,
+                            (user["id"], token_hash(recovery_code), now),
+                        )
+                    connection.execute(
+                        """
+                        UPDATE users
+                        SET mfa_secret = mfa_pending_secret,
+                            mfa_enrolled_at = ?,
+                            mfa_last_used_step = ?,
+                            mfa_pending_secret = NULL,
+                            mfa_pending_created_at = NULL,
+                            updated_at = ?
+                        WHERE id = ?
+                        """,
+                        (now, matched_step, now, user["id"]),
+                    )
+                    revoked = connection.execute(
+                        """
+                        UPDATE sessions SET revoked_at = ?
+                        WHERE user_id = ? AND revoked_at IS NULL
+                        """,
+                        (now, user["id"]),
+                    ).rowcount
+                    self._audit(
+                        connection,
+                        "admin.mfa_enabled",
+                        actor_role="operator",
+                        target_type="account",
+                        target_id=user["id"],
+                        detail={
+                            "recovery_codes": recovery_count,
+                            "sessions_revoked": revoked,
+                        },
+                        now=now,
+                    )
+        finally:
+            connection.close()
+        if invalid_code:
+            raise ServiceError(
+                400,
+                "INVALID_MFA_CODE",
+                "The authenticator code did not verify",
+            )
+        return {
+            "email": user["email"],
+            "enabled": True,
+            "enrolled_at": self._iso(now),
+            "sessions_revoked": revoked,
+            "recovery_codes": recovery_codes,
+        }
+
+    def admin_mfa_reset(self, email: str, reason: object) -> dict[str, Any]:
+        clean_reason = " ".join(str(reason or "").split())
+        if len(clean_reason) < 3 or len(clean_reason) > 200:
+            raise ServiceError(
+                400,
+                "INVALID_INPUT",
+                "A recovery reason between 3 and 200 characters is required",
+            )
+        now = self._now()
+        connection = self._connection()
+        try:
+            with self.database.transaction(connection):
+                user = self._admin_mfa_account(connection, email)
+                connection.execute(
+                    "DELETE FROM mfa_recovery_codes WHERE user_id = ?",
+                    (user["id"],),
+                )
+                connection.execute(
+                    """
+                    UPDATE users
+                    SET mfa_secret = NULL, mfa_enrolled_at = NULL,
+                        mfa_last_used_step = NULL,
+                        mfa_pending_secret = NULL,
+                        mfa_pending_created_at = NULL,
+                        updated_at = ?
+                    WHERE id = ?
+                    """,
+                    (now, user["id"]),
+                )
+                revoked = connection.execute(
+                    """
+                    UPDATE sessions SET revoked_at = ?
+                    WHERE user_id = ? AND revoked_at IS NULL
+                    """,
+                    (now, user["id"]),
+                ).rowcount
+                self._audit(
+                    connection,
+                    "admin.mfa_reset",
+                    actor_role="operator",
+                    target_type="account",
+                    target_id=user["id"],
+                    detail={
+                        "reason": clean_reason,
+                        "sessions_revoked": revoked,
+                    },
+                    now=now,
+                )
+        finally:
+            connection.close()
+        return {
+            "email": user["email"],
+            "enabled": False,
+            "sessions_revoked": revoked,
+        }
 
     def _require_user(
         self,

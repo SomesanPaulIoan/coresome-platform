@@ -24,6 +24,8 @@ DEFAULTS: dict[str, Any] = {
     "login_window_s": 900,
     "login_max_attempts": 5,
     "login_lockout_s": 900,
+    "mfa_enrollment_ttl_s": 900,
+    "mfa_recovery_code_count": 10,
     "registration_mode": "invite",
     "billing_sync_interval_s": 15,
     "balance_enforcement": True,

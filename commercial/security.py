@@ -6,8 +6,11 @@ import hmac
 import os
 import re
 import secrets
+import struct
 import subprocess
 import tempfile
+import time
+import urllib.parse
 from pathlib import Path
 
 from coresome.common import validate_ssh_public_key
@@ -106,6 +109,70 @@ def new_token(nbytes: int = 32) -> str:
 
 def token_hash(value: str) -> str:
     return hashlib.sha256(value.encode("utf-8")).hexdigest()
+
+
+def generate_totp_secret() -> str:
+    return base64.b32encode(secrets.token_bytes(20)).decode("ascii").rstrip("=")
+
+
+def totp_code(secret: str, timestamp: float | None = None) -> str:
+    normalized = re.sub(r"[\s-]", "", str(secret or "")).upper()
+    padding = "=" * ((8 - len(normalized) % 8) % 8)
+    try:
+        key = base64.b32decode(normalized + padding, casefold=True)
+    except (ValueError, TypeError) as error:
+        raise ValidationError("Authenticator secret is invalid") from error
+    counter = int((time.time() if timestamp is None else timestamp) // 30)
+    digest = hmac.new(
+        key, struct.pack(">Q", counter), hashlib.sha1
+    ).digest()
+    offset = digest[-1] & 0x0F
+    value = int.from_bytes(digest[offset : offset + 4], "big") & 0x7FFFFFFF
+    return f"{value % 1_000_000:06d}"
+
+
+def verify_totp(
+    secret: str,
+    code: object,
+    *,
+    timestamp: float | None = None,
+    window: int = 1,
+) -> int | None:
+    candidate = str(code or "").strip()
+    if not re.fullmatch(r"[0-9]{6}", candidate):
+        return None
+    now = time.time() if timestamp is None else timestamp
+    counter = int(now // 30)
+    for offset in range(-window, window + 1):
+        step = counter + offset
+        if step < 0:
+            continue
+        if hmac.compare_digest(totp_code(secret, step * 30), candidate):
+            return step
+    return None
+
+
+def totp_provisioning_uri(secret: str, email: str) -> str:
+    label = urllib.parse.quote(f"Coresome.ai:{email}", safe=":")
+    query = urllib.parse.urlencode(
+        {
+            "secret": secret,
+            "issuer": "Coresome.ai",
+            "algorithm": "SHA1",
+            "digits": 6,
+            "period": 30,
+        }
+    )
+    return f"otpauth://totp/{label}?{query}"
+
+
+def generate_recovery_codes(count: int = 10) -> list[str]:
+    safe_count = max(6, min(20, int(count)))
+    return [secrets.token_hex(16) for _ in range(safe_count)]
+
+
+def normalize_recovery_code(value: object) -> str:
+    return re.sub(r"[\s-]", "", str(value or "")).casefold()
 
 
 def privacy_hash(value: str) -> str:

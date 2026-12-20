@@ -98,6 +98,23 @@ def build_parser() -> argparse.ArgumentParser:
         required=True,
     )
     status.add_argument("--reason", default="")
+
+    mfa_begin = sub.add_parser(
+        "mfa-begin", help="start TOTP enrollment for an administrator"
+    )
+    mfa_begin.add_argument("--email", required=True)
+
+    mfa_confirm = sub.add_parser(
+        "mfa-confirm", help="confirm TOTP enrollment and issue recovery codes"
+    )
+    mfa_confirm.add_argument("--email", required=True)
+    mfa_confirm.add_argument("--code", required=True)
+
+    mfa_reset = sub.add_parser(
+        "mfa-reset", help="break-glass reset of an administrator's MFA"
+    )
+    mfa_reset.add_argument("--email", required=True)
+    mfa_reset.add_argument("--reason", required=True)
     return parser
 
 
@@ -203,6 +220,32 @@ def main(argv: list[str] | None = None) -> int:
             print(
                 f"ACCOUNT_STATUS user_id={target['id']} "
                 f"status={result['status']}"
+            )
+            return 0
+        if args.command == "mfa-begin":
+            result = service.admin_mfa_begin(args.email)
+            print(f"MFA_SETUP email={result['email']} expires_at={result['expires_at']}")
+            print(f"secret={result['secret']}")
+            print(f"uri={result['provisioning_uri']}")
+            print(
+                "The current MFA configuration remains active until mfa-confirm succeeds."
+            )
+            return 0
+        if args.command == "mfa-confirm":
+            result = service.admin_mfa_confirm(args.email, args.code)
+            print(
+                f"MFA_ENABLED email={result['email']} "
+                f"sessions_revoked={result['sessions_revoked']}"
+            )
+            print("Save these one-time recovery codes now; they will not be shown again:")
+            for recovery_code in result["recovery_codes"]:
+                print(recovery_code)
+            return 0
+        if args.command == "mfa-reset":
+            result = service.admin_mfa_reset(args.email, args.reason)
+            print(
+                f"MFA_RESET email={result['email']} enabled=false "
+                f"sessions_revoked={result['sessions_revoked']}"
             )
             return 0
     except ServiceError as error:
