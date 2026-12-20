@@ -154,6 +154,42 @@ class TransactionalEmailTests(unittest.TestCase):
         self.assertIn("Payment confirmed", message["Subject"])
         self.assertIn("$50.00", message.get_body(preferencelist=("plain",)).get_content())
 
+    def test_issued_invoice_email_attaches_the_verified_pdf(self) -> None:
+        class InvoiceProcessorStub:
+            def download_pdf(self, invoice_id: str):
+                self.requested = invoice_id
+                return b"%PDF-1.4\n% invoice attachment\n%%EOF\n", "0" * 64
+
+        invoices = InvoiceProcessorStub()
+        service = TransactionalEmailService(
+            self.database,
+            test_config(),
+            smtp_config=smtp("billing@coresome.eu"),
+            transport=self.transport,
+            clock=lambda: 1_800_000_001.0,
+            invoice_processor=invoices,
+        )
+        connection = self.database.connect()
+        try:
+            connection.execute(
+                """
+                INSERT INTO billing_notification_events(
+                    id,user_id,kind,deduplication_key,payload_json,status,created_at
+                ) VALUES ('bn-invoice','usr-mail','INVOICE_ISSUED','invoice:test',?,
+                          'PENDING_EMAIL_CREDENTIALS',1800000000)
+                """,
+                (json.dumps({"invoice_id": "inv-test", "number": "CORE-0042"}),),
+            )
+        finally:
+            connection.close()
+        result = service.process_due()
+        self.assertEqual(result["billing_sent"], 1)
+        self.assertEqual(invoices.requested, "inv-test")
+        attachments = self.transport.messages[0].iter_attachments()
+        attachment = next(attachments)
+        self.assertEqual(attachment.get_content_type(), "application/pdf")
+        self.assertEqual(attachment.get_filename(), "Coresome-CORE-0042.pdf")
+
     def test_non_coresome_sender_is_rejected_and_failure_retries(self) -> None:
         wrong_sender = TransactionalEmailService(
             self.database,

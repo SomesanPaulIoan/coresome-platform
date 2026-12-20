@@ -14,6 +14,7 @@ import {
   ReceiptText,
   RefreshCw,
   Save,
+  Search,
   ShieldCheck,
   Wallet,
 } from "lucide-react";
@@ -276,6 +277,11 @@ export function BillingPanel({ user }: { user: User }) {
   const [saveProfile, setSaveProfile] = useState(true);
   const [returnState, setReturnState] = useState<"idle" | "checking" | "done" | "cancelled" | "error">("idle");
   const [returnMessage, setReturnMessage] = useState("");
+  const [historySearch, setHistorySearch] = useState("");
+  const [historyType, setHistoryType] = useState("all");
+  const [historyFrom, setHistoryFrom] = useState("");
+  const [historyTo, setHistoryTo] = useState("");
+  const data = billing.data;
 
   useEffect(() => {
     const timer = window.setInterval(billing.reload, 20_000);
@@ -318,6 +324,30 @@ export function BillingPanel({ user }: { user: User }) {
     return value && "balance_usd" in value ? value : null;
   }, [billing.data]);
   const savedProfiles = profiles.data?.profiles ?? real?.billing_profiles ?? [];
+  const historyFilterActive = Boolean(historySearch.trim() || historyType !== "all" || historyFrom || historyTo);
+  const historyMatches = (timestamp: string | null | undefined, text: string, type = "") => {
+    const day = timestamp ? timestamp.slice(0, 10) : "";
+    if (historyFrom && day && day < historyFrom) return false;
+    if (historyTo && day && day > historyTo) return false;
+    if (historyFrom && !day) return false;
+    if (historyTo && !day) return false;
+    if (historyType !== "all" && type !== historyType) return false;
+    const needle = historySearch.trim().toLowerCase();
+    return !needle || text.toLowerCase().includes(needle);
+  };
+  const filteredTransactions = (real?.transactions ?? []).filter((entry) =>
+    historyMatches(entry.created_at, `${entry.entry_type} ${entry.description} ${entry.reference_id ?? ""}`, entry.entry_type),
+  );
+  const filteredOrders = (real?.payment_orders ?? []).filter((order) =>
+    historyMatches(order.created_at, `${order.status} ${order.merchant_reference} ${order.id}`, order.status),
+  );
+  const filteredInvoices = (real?.invoices ?? []).filter((invoice) =>
+    historyMatches(invoice.created_at, `${invoice.status} ${invoice.number ?? ""} ${invoice.series}`, invoice.status),
+  );
+  const filteredUsage = (data?.usage ?? []).filter((usage) =>
+    historyMatches(usage.started_at, `${usage.deployment_name} ${usage.charge_kind} ${usage.deployment_id}`, usage.charge_kind),
+  );
+  const openUsage = (data?.usage ?? []).filter((usage) => usage.open);
 
   function openCredits(nextStep: 1 | 2 = 1, profile?: BillingProfile) {
     setError("");
@@ -394,6 +424,10 @@ export function BillingPanel({ user }: { user: User }) {
   }
 
   async function startCheckout() {
+    if (!quote) {
+      setError("Request a fresh payment quote before continuing.");
+      return;
+    }
     if (!acceptTerms || !ackPrivacy) {
       setError("Accept the Terms and Conditions and acknowledge the Privacy Policy before continuing.");
       return;
@@ -412,6 +446,7 @@ export function BillingPanel({ user }: { user: User }) {
           credit_amount_usd: effectiveAmount,
           billing_profile: form,
           billing_profile_id: form.id || undefined,
+          quote_token: quote.quote_token,
           accept_terms: acceptTerms,
           acknowledge_privacy: ackPrivacy,
           terms_version: options.data.terms_version,
@@ -421,6 +456,10 @@ export function BillingPanel({ user }: { user: User }) {
       if (!order.checkout_url) throw new ApiError(503, "CHECKOUT_UNAVAILABLE", "Revolut checkout is not available right now.");
       window.location.assign(order.checkout_url);
     } catch (caught) {
+      if (caught instanceof ApiError && caught.code.startsWith("QUOTE_")) {
+        setQuote(null);
+        setStep(2);
+      }
       setError(caught instanceof ApiError ? caught.message : "Checkout could not be started.");
     } finally {
       setBusy(false);
@@ -456,7 +495,6 @@ export function BillingPanel({ user }: { user: User }) {
     }
   }
 
-  const data = billing.data;
   const fundingMode = data?.funding_mode ?? options.data?.funding_mode ?? "SIMULATED";
   const checkoutEnabled = Boolean(options.data?.checkout_enabled);
   const displayBalance = fundingMode === "REAL" && real ? real.balance_usd : data?.balance_usd ?? 0;
@@ -513,6 +551,27 @@ export function BillingPanel({ user }: { user: User }) {
               </Notice>
             )}
 
+            {openUsage.length > 0 && (
+              <Card className="table-card billing5-history-card">
+                <div className="card-heading"><div><h2>Active charges and retained storage</h2><p>Open metered intervals appear as estimates until reconciliation finalizes them. Stopped workspaces continue billing the entire reserved SSD.</p></div></div>
+                <div className="responsive-table">
+                  <table>
+                    <thead><tr><th>Instance</th><th>Charge</th><th>Started</th><th>Current estimate</th></tr></thead>
+                    <tbody>
+                      {openUsage.map((usage) => (
+                        <tr key={usage.id}>
+                          <td><Link to={`/dashboard/instances/${usage.deployment_id}`}><strong>{usage.deployment_name}</strong></Link></td>
+                          <td><Badge tone={usage.charge_kind.includes("STORAGE") ? "cyan" : "blue"}>{usage.charge_kind.replaceAll("_", " ")}</Badge></td>
+                          <td>{formatDate(usage.started_at)}</td>
+                          <td>{formatUsd(usage.cost_usd, 6)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </Card>
+            )}
+
             <div className="billing5-grid-two">
               <Card className="billing5-breakdown-card">
                 <div className="billing5-card-title">
@@ -535,6 +594,35 @@ export function BillingPanel({ user }: { user: User }) {
             <Notice tone="info" title="Stopping preserves files; termination deletes them">
               Stop confirms workload shutdown, returns the GPU to its independent miner, and keeps the encrypted workspace on its original host. Termination requires explicit confirmation and permanently deletes that instance&apos;s workspace.
             </Notice>
+
+            <Card className="billing5-history-card billing5-filter-card">
+              <div className="card-heading">
+                <div><h2>Filter billing history</h2><p>Search and limit payment, invoice, ledger and metered usage records by UTC date.</p></div>
+                {historyFilterActive && <Button variant="ghost" size="sm" onClick={() => { setHistorySearch(""); setHistoryType("all"); setHistoryFrom(""); setHistoryTo(""); }}>Clear filters</Button>}
+              </div>
+              <div className="billing5-filter-grid">
+                <Field label="Search" htmlFor="billing-history-search">
+                  <div className="billing5-search-input"><Search size={15} /><input id="billing-history-search" type="search" value={historySearch} onChange={(event) => setHistorySearch(event.target.value)} placeholder="Reference, description, status" /></div>
+                </Field>
+                <Field label="Record type or status" htmlFor="billing-history-type">
+                  <select id="billing-history-type" value={historyType} onChange={(event) => setHistoryType(event.target.value)}>
+                    <option value="all">All records</option>
+                    <option value="CREDIT_PURCHASE">Credit purchase</option>
+                    <option value="GPU_USAGE">GPU usage</option>
+                    <option value="STORAGE_USAGE">Storage usage</option>
+                    <option value="REFUND">Refund</option>
+                    <option value="CHARGEBACK">Chargeback</option>
+                    <option value="COMPLETED">Completed payment</option>
+                    <option value="PENDING">Pending payment</option>
+                    <option value="FAILED">Failed</option>
+                    <option value="ISSUED">Issued invoice</option>
+                    <option value="AMBIGUOUS">Ambiguous invoice</option>
+                  </select>
+                </Field>
+                <Field label="From date (UTC)" htmlFor="billing-history-from"><input id="billing-history-from" type="date" value={historyFrom} max={historyTo || undefined} onChange={(event) => setHistoryFrom(event.target.value)} /></Field>
+                <Field label="To date (UTC)" htmlFor="billing-history-to"><input id="billing-history-to" type="date" value={historyTo} min={historyFrom || undefined} onChange={(event) => setHistoryTo(event.target.value)} /></Field>
+              </div>
+            </Card>
 
             <div className="billing5-grid-two billing5-profiles">
               <Card className="billing5-breakdown-card">
@@ -583,14 +671,14 @@ export function BillingPanel({ user }: { user: User }) {
 
             <Card className="table-card billing5-history-card">
               <div className="card-heading"><div><h2>Payment orders</h2><p>Server-created Revolut orders tied to immutable Coresome quotes · UTC</p></div></div>
-              {!real || real.payment_orders.length === 0 ? (
-                <EmptyState icon={<CreditCard size={28} />} title="No real payment orders" description={checkoutEnabled ? "Add credits to create a server-side payment order and continue to Revolut hosted checkout." : "Real checkout is currently disabled by a launch feature flag."} />
+              {filteredOrders.length === 0 ? (
+                <EmptyState icon={<CreditCard size={28} />} title={historyFilterActive ? "No matching payment orders" : "No real payment orders"} description={historyFilterActive ? "Change or clear the billing history filters." : checkoutEnabled ? "Add credits to create a server-side payment order and continue to Revolut hosted checkout." : "Real checkout is currently disabled by a launch feature flag."} />
               ) : (
                 <div className="responsive-table">
                   <table>
                     <thead><tr><th>Created</th><th>Credits</th><th>Payment</th><th>Status</th><th>Reference</th><th></th></tr></thead>
                     <tbody>
-                      {real.payment_orders.map((order) => (
+                      {filteredOrders.map((order) => (
                         <tr key={order.id}>
                           <td>{formatDate(order.created_at)}</td>
                           <td><strong>${order.requested_credit_usd} USD</strong><small>{order.exchange_rate ? `BNR ${order.exchange_rate} · ${order.exchange_rate_publication_date}` : "Direct USD checkout"}</small></td>
@@ -606,18 +694,39 @@ export function BillingPanel({ user }: { user: User }) {
               )}
             </Card>
 
-            <InvoiceTable invoices={real?.invoices ?? []} onDownload={downloadInvoice} />
+            <InvoiceTable invoices={filteredInvoices} onDownload={downloadInvoice} />
+
+            <Card className="table-card billing5-history-card">
+              <div className="card-heading"><div><h2>Refunds and disputes</h2><p>Provider-verified refund progress and payment disputes. USD credits are debited only after authoritative confirmation.</p></div></div>
+              {!real || (real.refunds.length === 0 && real.disputes.length === 0) ? (
+                <EmptyState icon={<RefreshCw size={28} />} title="No refunds or disputes" description="Refunds and chargebacks appear here after an administrator or Revolut records one for your account." />
+              ) : (
+                <div className="responsive-table">
+                  <table>
+                    <thead><tr><th>Recorded</th><th>Type</th><th>Payment order</th><th>Amount</th><th>Status</th><th>Reason</th></tr></thead>
+                    <tbody>
+                      {real.refunds.map((refund) => (
+                        <tr key={refund.id}><td>{formatDate(refund.created_at)}</td><td><Badge tone="amber">Refund</Badge></td><td><code>{refund.payment_order_id}</code></td><td>{moneyText(refund.amount, refund.currency)}</td><td><Badge tone={statusTone(refund.status)}>{refund.status.replaceAll("_", " ")}</Badge></td><td>{refund.reason}</td></tr>
+                      ))}
+                      {real.disputes.map((dispute) => (
+                        <tr key={dispute.id}><td>{formatDate(dispute.created_at)}</td><td><Badge tone="red">Dispute</Badge></td><td><code>{dispute.payment_order_id}</code></td><td>{moneyText(dispute.amount, dispute.currency)}</td><td><Badge tone={statusTone(dispute.status)}>{dispute.status.replaceAll("_", " ")}</Badge></td><td>{dispute.reason || "Provider dispute"}</td></tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </Card>
 
             <Card className="table-card billing5-history-card">
               <div className="card-heading"><div><h2>Financial ledger</h2><p>Append-only USD credit purchases, usage charges, refunds, credits and adjustments · UTC</p></div></div>
-              {!real || real.transactions.length === 0 ? (
-                <EmptyState icon={<Wallet size={28} />} title="No real wallet transactions" description="Verified credit purchases and metered charges appear here." />
+              {filteredTransactions.length === 0 ? (
+                <EmptyState icon={<Wallet size={28} />} title={historyFilterActive ? "No matching wallet transactions" : "No real wallet transactions"} description={historyFilterActive ? "Change or clear the billing history filters." : "Verified credit purchases and metered charges appear here."} />
               ) : (
                 <div className="responsive-table">
                   <table>
                     <thead><tr><th>Date</th><th>Type</th><th>Description</th><th>Amount</th><th>Balance after</th></tr></thead>
                     <tbody>
-                      {real.transactions.map((entry) => (
+                      {filteredTransactions.map((entry) => (
                         <tr key={entry.id}>
                           <td>{formatDate(entry.created_at)}</td>
                           <td><Badge tone={entry.amount_usd >= 0 ? "green" : "blue"}>{entryLabel(entry.entry_type)}</Badge></td>
@@ -634,14 +743,14 @@ export function BillingPanel({ user }: { user: User }) {
 
             <Card className="table-card billing5-history-card">
               <div className="card-heading"><div><h2>Metered usage</h2><p>GPU rental, additional SSD and retained full-SSD intervals · UTC</p></div></div>
-              {data.usage.length === 0 ? (
-                <EmptyState title="No metered usage yet" description="Usage begins only after an instance reaches READY." />
+              {filteredUsage.length === 0 ? (
+                <EmptyState title={historyFilterActive ? "No matching metered usage" : "No metered usage yet"} description={historyFilterActive ? "Change or clear the billing history filters." : "Usage begins only after an instance reaches READY."} />
               ) : (
                 <div className="responsive-table">
                   <table>
                     <thead><tr><th>Instance</th><th>Charge</th><th>Started</th><th>Duration</th><th>GPU seconds</th><th>Cost</th><th>State</th></tr></thead>
                     <tbody>
-                      {data.usage.map((usage) => (
+                      {filteredUsage.map((usage) => (
                         <tr key={usage.id}>
                           <td><Link to={`/dashboard/instances/${usage.deployment_id}`}><strong>{usage.deployment_name}</strong></Link><small>{usage.gpu_count} × {usage.gpu_models.map((model) => model.replace("NVIDIA GeForce ", "")).join(", ")}</small></td>
                           <td><Badge tone={usage.charge_kind.includes("STORAGE") ? "cyan" : "blue"}>{usage.charge_kind.replaceAll("_", " ")}</Badge></td>
@@ -741,9 +850,12 @@ export function BillingPanel({ user }: { user: User }) {
               {form.account_type === "BUSINESS" && <Field label="Legal company name" htmlFor="billing-company-name"><input id="billing-company-name" value={form.legal_company_name} onChange={(event) => updateForm("legal_company_name", event.target.value)} autoComplete="organization" required /></Field>}
               <Field label="Billing email" htmlFor="billing-email"><input id="billing-email" type="email" value={form.billing_email} onChange={(event) => updateForm("billing_email", event.target.value)} autoComplete="email" required /></Field>
               <Field label="Country" hint="Select the billing country explicitly." htmlFor="billing-country"><select id="billing-country" value={form.country_code} onChange={(event) => { updateForm("country_code", event.target.value); updateForm("region", ""); }} required><option value="">Select country</option>{options.data.countries.map((country) => <option key={country.code} value={country.code}>{country.name} ({country.code})</option>)}</select></Field>
-              <Field label={form.country_code === "RO" ? "County / Bucharest" : "County / State / Province / Region"} htmlFor="billing-region">
+              <Field label={form.country_code === "RO" ? "County / Bucharest" : "County / State / Province / Region"} hint={form.country_code === "RO" ? "Start typing to search the Romanian county list." : undefined} htmlFor="billing-region">
                 {form.country_code === "RO" ? (
-                  <select id="billing-region" value={form.region} onChange={(event) => updateForm("region", event.target.value)} required><option value="">Select Romanian county</option>{options.data.romanian_counties.map((county) => <option key={county} value={county}>{county}</option>)}</select>
+                  <>
+                    <input id="billing-region" list="billing-romanian-counties" value={form.region} onChange={(event) => updateForm("region", event.target.value)} placeholder="Search Romanian county" autoComplete="address-level1" required />
+                    <datalist id="billing-romanian-counties">{options.data.romanian_counties.map((county) => <option key={county} value={county} />)}</datalist>
+                  </>
                 ) : (
                   <input id="billing-region" value={form.region} onChange={(event) => updateForm("region", event.target.value)} autoComplete="address-level1" />
                 )}

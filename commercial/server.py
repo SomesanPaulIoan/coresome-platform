@@ -1295,6 +1295,25 @@ class Handler(BaseHTTPRequestHandler):
                 ),
             )
             return
+        if (
+            len(parts) == 8
+            and parts[4] == "financial"
+            and parts[5] == "invoices"
+            and parts[6]
+            and parts[7] == "resolve"
+            and method == "POST"
+        ):
+            self.send_json(
+                HTTPStatus.OK,
+                self.service.admin_resolve_ambiguous_invoice(
+                    auth,
+                    parts[6],
+                    body,
+                    ip_hash=self._client_ip_hash(),
+                    user_agent=self._user_agent(),
+                ),
+            )
+            return
         if path == "/api/v1/admin/notifications" and method == "PUT":
             self.send_json(
                 HTTPStatus.OK,

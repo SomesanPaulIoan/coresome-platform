@@ -17,7 +17,13 @@ from pathlib import Path
 from commercial.billing import BillingError, BillingPlatform
 from commercial.bnr import BNRService
 from commercial.config import DEFAULTS, load_config
-from commercial.invoicing import InvoiceProcessor, IssuedInvoice
+from commercial.invoicing import (
+    InvoiceProcessor,
+    IssuedInvoice,
+    SmartBillClient,
+    SmartBillConfig,
+    _exact_json,
+)
 from commercial.revolut import RevolutConfig, verify_webhook_signature
 from commercial.server import CommercialHTTPServer, Handler
 from commercial.service import ServiceError
@@ -47,7 +53,7 @@ class FakeRevolut:
         self.refund_state = "pending"
         self.counter = 0
 
-    def create_order(self, *, amount_minor: int, currency: str, description: str, redirect_url: str, customer_name: str, customer_email: str, merchant_reference: str) -> dict:
+    def create_order(self, *, amount_minor: int, currency: str, description: str, redirect_url: str, customer_name: str, customer_email: str, merchant_reference: str, expire_pending_after: str = "") -> dict:
         self.counter += 1
         order_id = f"rev-{self.counter}"
         order = {
@@ -62,6 +68,7 @@ class FakeRevolut:
             "description": description,
             "customer": {"full_name": customer_name, "email": customer_email},
             "merchant_order_data": {"reference": merchant_reference},
+            "expire_pending_after": expire_pending_after,
         }
         self.orders[order_id] = order
         self.by_reference[merchant_reference] = order_id
@@ -118,6 +125,15 @@ class FakeInvoiceClient:
 
     def download_invoice_pdf(self, external_number: str) -> bytes:
         return b"%PDF-1.4\n% synthetic coresome invoice\n%%EOF\n"
+
+    def verify_existing_invoice(self, external_number: str, *, expected_total_minor: int) -> IssuedInvoice:
+        self.calls.append({"verify": external_number, "total_minor": expected_total_minor})
+        return IssuedInvoice(
+            external_id="sb-reconciled",
+            number=external_number,
+            series=external_number.split("-", 1)[0],
+            pdf_url="https://ws.smartbill.test/invoice/reconciled",
+        )
 
 
 class Phase5BillingTests(unittest.TestCase):
@@ -672,6 +688,164 @@ class Phase5BillingTests(unittest.TestCase):
                 connection.close()
         finally:
             fixture.close()
+
+    def test_quote_token_preserves_exact_bnr_quote_and_rejects_tampering(self) -> None:
+        profile = self._profile("RO")
+        quote = self.billing.quote(
+            {"credit_amount_usd": "50.00", "billing_profile": profile},
+            user_id="usr-1",
+        )
+        token = quote["quote_token"]
+        self.assertTrue(token)
+        self.bnr.current_usd_ron = lambda: __import__(
+            "commercial.bnr", fromlist=["BNRRate"]
+        ).BNRRate(
+            currency="USD",
+            publication_date="2026-12-20",
+            rate=Decimal("5.0000"),
+            rate_units=500_000_000,
+            source_url="https://curs.bnr.ro/nbrfxrates.xml",
+            retrieved_at=self.now,
+            response_sha256="0" * 64,
+        )
+        payload = {**self._payment_payload("RO"), "quote_token": token}
+        order = self.billing.create_payment_order("usr-1", payload, idempotency_key="signed-quote-1")
+        self.assertEqual(order["checkout_total"], "225.00")
+        self.assertEqual(order["exchange_rate"], "4.5000")
+        self.assertEqual(
+            self.revolut.orders[order["provider_order_id"]]["expire_pending_after"],
+            "PT1800S",
+        )
+        replay = self.billing.create_payment_order(
+            "usr-1", payload, idempotency_key="signed-quote-different-key"
+        )
+        self.assertEqual(replay["id"], order["id"])
+        with self.assertRaises(BillingError) as caught:
+            self.billing.create_payment_order(
+                "usr-1",
+                {**payload, "quote_token": token[:-1] + ("A" if token[-1] != "A" else "B")},
+                idempotency_key="signed-quote-tampered",
+            )
+        self.assertEqual(caught.exception.code, "INVALID_QUOTE_TOKEN")
+        with self.assertRaises(BillingError) as caught:
+            self.billing.create_payment_order(
+                "usr-1",
+                {**payload, "billing_profile": {**profile, "city": "Cluj-Napoca"}},
+                idempotency_key="signed-quote-profile-change",
+            )
+        self.assertEqual(caught.exception.code, "QUOTE_PROFILE_CHANGED")
+
+    def test_provider_creation_lock_prevents_parallel_duplicate_orders(self) -> None:
+        order = self.billing.create_payment_order(
+            "usr-1", self._payment_payload("US"), idempotency_key="locked-provider-order"
+        )
+        connection = self.database.connect()
+        try:
+            connection.execute(
+                "UPDATE payment_orders SET provider_order_id = NULL, provider_checkout_url = NULL, "
+                "provider_create_lock_until = ?, provider_create_lock_token = 'other-worker' WHERE id = ?",
+                (self.now + 30, order["id"]),
+            )
+        finally:
+            connection.close()
+        before = self.revolut.counter
+        with self.assertRaises(BillingError) as caught:
+            self.billing._ensure_provider_order(order["id"])
+        self.assertEqual(caught.exception.code, "PAYMENT_CREATION_IN_PROGRESS")
+        self.assertEqual(self.revolut.counter, before)
+
+    def test_partial_refunds_cannot_exceed_payment_total(self) -> None:
+        order = self.billing.create_payment_order(
+            "usr-1", self._payment_payload("US"), idempotency_key="refund-limit-order"
+        )
+        provider = self.revolut.orders[order["provider_order_id"]]
+        provider.update({"state": "completed", "outstanding_amount": 0})
+        self.billing.reconcile_order(order["id"])
+        self.billing.refund_payment_order(
+            order["id"],
+            amount_minor=3_000,
+            reason="First synthetic partial refund",
+            idempotency_key="partial-refund-first",
+            actor="admin-test",
+        )
+        with self.assertRaises(BillingError) as caught:
+            self.billing.refund_payment_order(
+                order["id"],
+                amount_minor=2_500,
+                reason="Second synthetic partial refund exceeding total",
+                idempotency_key="partial-refund-second",
+                actor="admin-test",
+            )
+        self.assertEqual(caught.exception.code, "REFUND_EXCEEDS_PAYMENT")
+
+    def test_smartbill_payload_uses_exact_decimal_json_and_reconciles_ambiguity(self) -> None:
+        payload = {"price": Decimal("10.25"), "taxPercentage": Decimal("19.0000")}
+        self.assertEqual(
+            _exact_json(payload),
+            '{"price":10.25,"taxPercentage":19.0000}',
+        )
+        config = SmartBillConfig(
+            base_url="https://ws.smartbill.test",
+            username="synthetic-user",
+            token="synthetic-token",
+            company_tax_id="53193948",
+            series="CORE",
+            tax_name="",
+        )
+        captured: list[bytes] = []
+
+        class Response:
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *_args):
+                return False
+
+            def read(self, _limit):
+                return b'{"errorText":"","series":"CORE","number":"0042","documentId":42}'
+
+        def opener(request, timeout):
+            captured.append(request.data)
+            return Response()
+
+        client = SmartBillClient(config, opener=opener)
+        issued = client.create_invoice(
+            client={"name": "Synthetic SRL", "country": "RO"},
+            lines=[{"name": "Credits", "total_minor": 1025, "tax_rate_basis_points": 1900}],
+            currency="RON",
+            order_reference="pay-synthetic",
+        )
+        self.assertEqual(issued.external_id, "42")
+        self.assertEqual(issued.number, "CORE-0042")
+        self.assertIn(b'"price":10.25', captured[0])
+        self.assertIn(b'"taxPercentage":19.0000', captured[0])
+
+        order = self.billing.create_payment_order(
+            "usr-1", self._payment_payload("US"), idempotency_key="invoice-ambiguity-order"
+        )
+        provider = self.revolut.orders[order["provider_order_id"]]
+        provider.update({"state": "completed", "outstanding_amount": 0})
+        self.billing.reconcile_order(order["id"])
+        connection = self.database.connect()
+        try:
+            invoice = connection.execute(
+                "SELECT * FROM invoice_records WHERE payment_order_id = ?", (order["id"],)
+            ).fetchone()
+            connection.execute(
+                "UPDATE invoice_records SET status = 'AMBIGUOUS' WHERE id = ?",
+                (invoice["id"],),
+            )
+        finally:
+            connection.close()
+        resolved = self.invoices.resolve_ambiguous(
+            invoice["id"],
+            external_number="CORE-0042",
+            evidence="Checked SmartBill CORE-0042 and matching payment reference",
+            actor="admin-test",
+        )
+        self.assertEqual(resolved["status"], "ISSUED")
+        self.assertEqual(resolved["external_number"], "CORE-0042")
+        self.assertEqual(resolved["resolved_by"], "admin-test")
 
     def test_checkout_cannot_enable_with_draft_legal_versions(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:

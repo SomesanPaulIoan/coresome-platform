@@ -860,10 +860,30 @@ export type RealBillingSummary = {
   transactions: RealLedgerEntry[];
   payment_orders: PaymentOrder[];
   invoices: InvoiceRecord[];
+  refunds: Array<{
+    id: string;
+    payment_order_id: string;
+    amount: string;
+    currency: string;
+    status: string;
+    reason: string;
+    created_at: string;
+    updated_at: string;
+  }>;
+  disputes: Array<{
+    id: string;
+    payment_order_id: string;
+    amount: string;
+    currency: string;
+    status: string;
+    reason: string;
+    created_at: string;
+  }>;
   billing_profiles: BillingProfile[];
 };
 
 export type BillingQuote = {
+  quote_token?: string;
   requested_credit_usd: string;
   checkout_currency: "RON" | "USD";
   checkout_subtotal: string;

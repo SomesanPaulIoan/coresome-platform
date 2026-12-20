@@ -9,7 +9,7 @@ import urllib.parse
 import urllib.request
 from dataclasses import dataclass
 from datetime import datetime, timezone
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 from pathlib import Path
 from typing import Any
 
@@ -61,6 +61,34 @@ class IssuedInvoice:
     pdf_url: str
 
 
+def _exact_json(value: Any) -> str:
+    """Serialize financial payloads without converting Decimal to binary float."""
+    if value is None:
+        return "null"
+    if value is True:
+        return "true"
+    if value is False:
+        return "false"
+    if isinstance(value, int):
+        return str(value)
+    if isinstance(value, Decimal):
+        if not value.is_finite():
+            raise SmartBillError("SmartBill payload contains a non-finite decimal")
+        return format(value, "f")
+    if isinstance(value, str):
+        return json.dumps(value, ensure_ascii=False)
+    if isinstance(value, (list, tuple)):
+        return "[" + ",".join(_exact_json(item) for item in value) + "]"
+    if isinstance(value, dict):
+        encoded: list[str] = []
+        for key, item in value.items():
+            if not isinstance(key, str):
+                raise SmartBillError("SmartBill payload keys must be strings")
+            encoded.append(json.dumps(key, ensure_ascii=False) + ":" + _exact_json(item))
+        return "{" + ",".join(encoded) + "}"
+    raise SmartBillError(f"unsupported SmartBill payload type: {type(value).__name__}")
+
+
 class SmartBillClient:
     def __init__(self, config: SmartBillConfig, *, opener: Any | None = None) -> None:
         self.config = config
@@ -70,16 +98,15 @@ class SmartBillClient:
         raw = f"{self.config.username}:{self.config.token}".encode("utf-8")
         return "Basic " + base64.b64encode(raw).decode("ascii")
 
-    def _json_request(self, method: str, path: str, payload: dict[str, Any]) -> dict[str, Any]:
+    def _json_request(self, method: str, path: str, payload: dict[str, Any] | None = None) -> dict[str, Any]:
         self.config.validate()
         request = urllib.request.Request(
             self.config.base_url.rstrip("/") + path,
-            data=json.dumps(payload, separators=(",", ":")).encode("utf-8"),
+            data=_exact_json(payload).encode("utf-8") if payload is not None else None,
             headers={
                 "Authorization": self._authorization(),
-                "Content-Type": "application/json",
                 "Accept": "application/json",
-            },
+            } | ({"Content-Type": "application/json"} if payload is not None else {}),
             method=method,
         )
         try:
@@ -89,7 +116,14 @@ class SmartBillClient:
             raw = error.read(65_536)
             try:
                 parsed = json.loads(raw.decode("utf-8"))
-                message = str(parsed.get("errorText") or parsed.get("message") or "")[:300]
+                error_items = parsed.get("errors") if isinstance(parsed, dict) else None
+                first_error = error_items[0] if isinstance(error_items, list) and error_items else {}
+                message = str(
+                    parsed.get("errorText")
+                    or parsed.get("message")
+                    or (first_error.get("message") if isinstance(first_error, dict) else "")
+                    or ""
+                )[:300]
             except Exception:
                 message = ""
             raise SmartBillError(
@@ -104,6 +138,12 @@ class SmartBillClient:
                 code="SMARTBILL_UNCERTAIN",
                 uncertain=True,
             ) from error
+        if len(raw) > 1_048_576:
+            raise SmartBillError(
+                "SmartBill returned an oversized response",
+                code="SMARTBILL_UNCERTAIN",
+                uncertain=True,
+            )
         try:
             result = json.loads(raw.decode("utf-8") or "{}")
         except (UnicodeDecodeError, json.JSONDecodeError) as error:
@@ -123,16 +163,20 @@ class SmartBillClient:
         today = datetime.now(timezone.utc).date().isoformat()
         products = []
         for line in lines:
-            tax_percentage = Decimal(int(line.get("tax_rate_basis_points") or 0)) / Decimal(100)
+            tax_percentage = (
+                Decimal(int(line.get("tax_rate_basis_points") or 0)) / Decimal(100)
+            ).quantize(Decimal("0.0001"), rounding=ROUND_HALF_UP)
             product = {
                 "name": str(line["name"])[:200],
                 "isService": True,
-                "quantity": 1,
+                "quantity": Decimal(1),
                 "measuringUnitName": "buc",
                 "currency": currency,
-                "price": float(Decimal(int(line["total_minor"])) / Decimal(100)),
+                "price": (
+                    Decimal(int(line["total_minor"])) / Decimal(100)
+                ).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP),
                 "isTaxIncluded": False,
-                "taxPercentage": float(tax_percentage),
+                "taxPercentage": tax_percentage,
                 "saveToDb": False,
             }
             if self.config.tax_name:
@@ -159,7 +203,7 @@ class SmartBillClient:
                 uncertain=True,
             )
         external_number = f"{series}-{number}"
-        pdf_url = str(result.get("url") or "").strip()
+        pdf_url = str(result.get("documentViewUrl") or "").strip()
         if not pdf_url:
             pdf_url = (
                 self.config.base_url.rstrip("/")
@@ -169,17 +213,104 @@ class SmartBillClient:
                 )
             )
         return IssuedInvoice(
-            external_id=str(result.get("id") or "") or None,
+            external_id=str(result.get("documentId") or result.get("id") or "") or None,
             number=external_number,
             series=series,
             pdf_url=pdf_url,
         )
 
+    @staticmethod
+    def _split_external_number(external_number: str) -> tuple[str, str]:
+        value = str(external_number or "").strip()
+        if "-" not in value:
+            raise SmartBillError("invoice number is invalid", code="INVALID_INVOICE_NUMBER")
+        series, number = value.split("-", 1)
+        if series != "CORE" or not number or len(number) > 32 or not number.isalnum():
+            raise SmartBillError("invoice number is invalid", code="INVALID_INVOICE_NUMBER")
+        return series, number
+
+    def verify_existing_invoice(self, external_number: str, *, expected_total_minor: int) -> IssuedInvoice:
+        """Verify a manually reported SmartBill invoice before resolving ambiguity."""
+        series, number = self._split_external_number(external_number)
+        query = urllib.parse.urlencode(
+            {"cif": self.config.company_tax_id, "seriesname": series, "number": number}
+        )
+        result = self._json_request("GET", "/invoice/paymentstatus?" + query)
+        raw_total = result.get("invoiceTotalAmount")
+        try:
+            observed_total = Decimal(str(raw_total)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+        except (InvalidOperation, ValueError) as error:
+            raise SmartBillError(
+                "SmartBill returned an invalid invoice total",
+                code="SMARTBILL_TOTAL_INVALID",
+                uncertain=True,
+            ) from error
+        expected_total = (
+            Decimal(int(expected_total_minor)) / Decimal(100)
+        ).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+        if observed_total != expected_total:
+            raise SmartBillError(
+                "The existing SmartBill invoice total does not match the Coresome payment",
+                code="SMARTBILL_TOTAL_MISMATCH",
+            )
+        self.download_invoice_pdf(f"{series}-{number}")
+        return IssuedInvoice(
+            external_id=None,
+            number=f"{series}-{number}",
+            series=series,
+            pdf_url=(
+                self.config.base_url.rstrip("/")
+                + "/invoice/pdf?"
+                + urllib.parse.urlencode(
+                    {"cif": self.config.company_tax_id, "seriesname": series, "number": number}
+                )
+            ),
+        )
+
+    def reverse_invoice(self, external_number: str) -> IssuedInvoice:
+        """Issue a SmartBill storno document for a full invoice reversal."""
+        series, number = self._split_external_number(external_number)
+        result = self._json_request(
+            "POST",
+            "/invoice/reverse",
+            {
+                "companyVatCode": self.config.company_tax_id,
+                "seriesName": series,
+                "number": number,
+            },
+        )
+        reverse_series = str(result.get("series") or result.get("seriesName") or series).strip()
+        reverse_number = str(result.get("number") or "").strip()
+        if not reverse_number:
+            raise SmartBillError(
+                "SmartBill storno response did not contain an invoice number",
+                code="SMARTBILL_UNCERTAIN",
+                uncertain=True,
+            )
+        external = f"{reverse_series}-{reverse_number}"
+        pdf_url = str(result.get("documentViewUrl") or "").strip()
+        if not pdf_url:
+            pdf_url = (
+                self.config.base_url.rstrip("/")
+                + "/invoice/pdf?"
+                + urllib.parse.urlencode(
+                    {
+                        "cif": self.config.company_tax_id,
+                        "seriesname": reverse_series,
+                        "number": reverse_number,
+                    }
+                )
+            )
+        return IssuedInvoice(
+            external_id=str(result.get("documentId") or result.get("id") or "") or None,
+            number=external,
+            series=reverse_series,
+            pdf_url=pdf_url,
+        )
+
     def download_invoice_pdf(self, external_number: str) -> bytes:
         self.config.validate()
-        if "-" not in external_number:
-            raise SmartBillError("invoice number is invalid")
-        series, number = external_number.split("-", 1)
+        series, number = self._split_external_number(external_number)
         query = urllib.parse.urlencode(
             {"cif": self.config.company_tax_id, "seriesname": series, "number": number}
         )
@@ -466,3 +597,103 @@ class InvoiceProcessor:
             raise SmartBillError("invoice PDF is not available", code="PDF_NOT_AVAILABLE")
         data = self._configured_client().download_invoice_pdf(str(row["external_number"]))
         return data, hashlib.sha256(data).hexdigest()
+
+    def resolve_ambiguous(
+        self,
+        invoice_id: str,
+        *,
+        external_number: str,
+        evidence: str,
+        actor: str,
+    ) -> dict[str, Any]:
+        if not self.issuance_ready():
+            raise SmartBillError("Invoice processing is disabled by the fiscal gate", code="INVOICING_GATED")
+        evidence = str(evidence or "").strip()
+        if len(evidence) < 12 or len(evidence) > 500:
+            raise SmartBillError(
+                "Record the manual SmartBill reconciliation evidence",
+                code="RECONCILIATION_EVIDENCE_REQUIRED",
+            )
+        connection = self.database.connect()
+        try:
+            row = connection.execute(
+                "SELECT * FROM invoice_records WHERE id = ?", (invoice_id,)
+            ).fetchone()
+        finally:
+            connection.close()
+        if row is None:
+            raise SmartBillError("Invoice not found", code="INVOICE_NOT_FOUND")
+        if row["status"] != "AMBIGUOUS":
+            raise SmartBillError("Only an ambiguous invoice can be resolved manually", code="INVOICE_NOT_AMBIGUOUS")
+        client = self._configured_client()
+        try:
+            issued = client.verify_existing_invoice(
+                external_number,
+                expected_total_minor=int(row["total_minor"]),
+            )
+        except SmartBillError:
+            raise
+        now = float(self.clock())
+        connection = self.database.connect()
+        try:
+            with self.database.transaction(connection):
+                conflict = connection.execute(
+                    "SELECT id FROM invoice_records WHERE external_number = ? AND id <> ?",
+                    (issued.number, invoice_id),
+                ).fetchone()
+                if conflict is not None:
+                    raise SmartBillError(
+                        "That SmartBill invoice is already associated with another payment",
+                        code="INVOICE_NUMBER_CONFLICT",
+                    )
+                connection.execute(
+                    """
+                    UPDATE invoice_records
+                    SET status = 'ISSUED', external_id = ?, external_number = ?,
+                        external_pdf_url = ?, issued_at = ?, locked_until = NULL,
+                        next_attempt_at = NULL, last_error = NULL,
+                        resolution_evidence = ?, resolved_by = ?, resolved_at = ?,
+                        updated_at = ?
+                    WHERE id = ? AND status = 'AMBIGUOUS'
+                    """,
+                    (
+                        issued.external_id,
+                        issued.number,
+                        issued.pdf_url,
+                        now,
+                        evidence,
+                        actor[:200],
+                        now,
+                        now,
+                        invoice_id,
+                    ),
+                )
+                self._event(
+                    connection,
+                    invoice_id,
+                    "invoice.manually_reconciled",
+                    actor,
+                    {"external_number": issued.number, "evidence": evidence[:200]},
+                    now,
+                )
+                connection.execute(
+                    """
+                    INSERT OR IGNORE INTO billing_notification_events(
+                        id, user_id, kind, deduplication_key, payload_json,
+                        status, created_at
+                    ) VALUES (?, ?, 'INVOICE_ISSUED', ?, ?, 'PENDING_EMAIL_CREDENTIALS', ?)
+                    """,
+                    (
+                        f"notif-{__import__('uuid').uuid4()}",
+                        row["user_id"],
+                        f"invoice:{invoice_id}",
+                        json.dumps({"invoice_id": invoice_id, "number": issued.number}),
+                        now,
+                    ),
+                )
+                updated = connection.execute(
+                    "SELECT * FROM invoice_records WHERE id = ?", (invoice_id,)
+                ).fetchone()
+                return dict(updated)
+        finally:
+            connection.close()

@@ -190,11 +190,14 @@ class TransactionalEmailService:
         transport: Any | None = None,
         clock: Any | None = None,
         identity_registry: EmailIdentityRegistry | None = None,
+        invoice_processor: Any | None = None,
     ) -> None:
         self.database = database
+        self.commercial_config = config
         self.config = config["email_delivery"]
         self.clock = clock or time.time
         self._transport_override = transport
+        self._invoice_processor = invoice_processor
         self.identities = identity_registry or EmailIdentityRegistry(
             self.config,
             smtp_override=smtp_config,
@@ -393,6 +396,7 @@ class TransactionalEmailService:
         auto_submitted: str | None = "auto-generated",
         headers: dict[str, str] | None = None,
         attachments: list[dict[str, Any]] | None = None,
+        binary_attachments: list[tuple[bytes, str, str]] | None = None,
     ) -> EmailMessage:
         message = EmailMessage()
         message["From"] = smtp.from_address
@@ -440,6 +444,18 @@ class TransactionalEmailService:
                 maintype=maintype,
                 subtype=subtype,
                 filename=filename,
+            )
+        for content, content_type, filename in binary_attachments or []:
+            if len(content) > 5 * 1024 * 1024:
+                raise ValueError("outbound binary attachment exceeds the size limit")
+            maintype, _, subtype = content_type.partition("/")
+            if not maintype or not subtype:
+                maintype, subtype = "application", "octet-stream"
+            message.add_attachment(
+                content,
+                maintype=maintype,
+                subtype=subtype,
+                filename=_safe_text(filename, 160),
             )
         return message
 
@@ -754,6 +770,22 @@ class TransactionalEmailService:
             transport = self._transport_override or SMTPTransport(smtp)
             try:
                 payload = json.loads(row["payload_json"] or "{}")
+                binary_attachments: list[tuple[bytes, str, str]] = []
+                if str(row["kind"]) == "INVOICE_ISSUED":
+                    invoice_id = str(payload.get("invoice_id") or "")
+                    if not invoice_id:
+                        raise ValueError("invoice notification lacks an invoice id")
+                    from .invoicing import InvoiceProcessor
+
+                    processor = self._invoice_processor or InvoiceProcessor(
+                        self.database, self.commercial_config, clock=self.clock
+                    )
+                    pdf, _digest = processor.download_pdf(invoice_id)
+                    number = _safe_text(payload.get("number") or invoice_id, 100)
+                    number = re.sub(r"[^A-Za-z0-9._-]+", "_", number) or invoice_id
+                    binary_attachments.append(
+                        (pdf, "application/pdf", f"Coresome-{number}.pdf")
+                    )
                 rendered = _render_billing(
                     row["kind"],
                     payload,
@@ -765,6 +797,7 @@ class TransactionalEmailService:
                     recipient,
                     rendered,
                     reply_to=_default_reply_to(identity),
+                    binary_attachments=binary_attachments,
                 )
                 transport.send(message)
             except Exception as error:

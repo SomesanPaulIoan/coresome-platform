@@ -136,6 +136,9 @@ export function AdminFinancialPanel() {
   const [adjustType, setAdjustType] = useState("ADMIN_ADJUSTMENT");
   const [adjustReason, setAdjustReason] = useState("");
   const [adjustConfirm, setAdjustConfirm] = useState(false);
+  const [resolveInvoice, setResolveInvoice] = useState<FinancialInvoice | null>(null);
+  const [resolveNumber, setResolveNumber] = useState("");
+  const [resolveEvidence, setResolveEvidence] = useState("");
 
   const data = overview.data;
   const currencyCollected = data?.revenue.funds_collected_by_currency ?? {};
@@ -211,6 +214,30 @@ export function AdminFinancialPanel() {
       overview.reload();
     } catch (caught) {
       setError(caught instanceof ApiError ? caught.message : "Invoice retry failed.");
+    } finally {
+      setBusy("");
+    }
+  }
+
+  async function submitInvoiceResolution() {
+    if (!resolveInvoice || !resolveNumber.trim() || resolveEvidence.trim().length < 12) return;
+    setBusy(`resolve:${resolveInvoice.id}`);
+    setError("");
+    try {
+      await api(`/api/v1/admin/financial/invoices/${encodeURIComponent(resolveInvoice.id)}/resolve`, {
+        method: "POST",
+        body: {
+          external_number: resolveNumber.trim(),
+          evidence: resolveEvidence.trim(),
+          confirm_resolve: true,
+        },
+      });
+      setResolveInvoice(null);
+      setResolveNumber("");
+      setResolveEvidence("");
+      overview.reload();
+    } catch (caught) {
+      setError(caught instanceof ApiError ? caught.message : "Invoice reconciliation failed.");
     } finally {
       setBusy("");
     }
@@ -305,7 +332,10 @@ export function AdminFinancialPanel() {
                       <td>{invoice.total} {invoice.currency}<small>Tax {invoice.tax}</small></td>
                       <td><Badge tone={tone(invoice.status)}>{invoice.status.replaceAll("_", " ")}</Badge>{invoice.last_error && <small>{invoice.last_error}</small>}</td>
                       <td>{invoice.attempt_count}</td>
-                      <td>{invoice.status === "FAILED" && <Button variant="secondary" size="sm" disabled={busy === `invoice:${invoice.id}`} onClick={() => void retryInvoice(invoice)}>Retry</Button>}</td>
+                      <td>
+                        {invoice.status === "FAILED" && <Button variant="secondary" size="sm" disabled={busy === `invoice:${invoice.id}`} onClick={() => void retryInvoice(invoice)}>Retry</Button>}
+                        {invoice.status === "AMBIGUOUS" && <Button variant="secondary" size="sm" onClick={() => { setResolveInvoice(invoice); setResolveNumber(""); setResolveEvidence(""); }}>Reconcile</Button>}
+                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -405,6 +435,23 @@ export function AdminFinancialPanel() {
           <div><span>Invoice series</span><code>{String(data.integration_health.invoice_series ?? "—")}</code></div>
         </div>
       </Card>
+
+      <Modal
+        open={Boolean(resolveInvoice)}
+        title="Reconcile ambiguous SmartBill invoice"
+        description="Confirm the existing CORE invoice in SmartBill. Coresome verifies its exact total and PDF before associating it; no new invoice is created."
+        onClose={() => { if (!busy) setResolveInvoice(null); }}
+      >
+        {resolveInvoice && (
+          <div className="admin-financial-modal">
+            <p><strong>{resolveInvoice.customer_email ?? resolveInvoice.payment_order_id}</strong> · expected {resolveInvoice.total} {resolveInvoice.currency}</p>
+            <Field label="Existing SmartBill number (for example CORE-0042)" htmlFor="admin-invoice-resolve-number"><input id="admin-invoice-resolve-number" value={resolveNumber} onChange={(event) => setResolveNumber(event.target.value.toUpperCase())} autoComplete="off" /></Field>
+            <Field label="Manual reconciliation evidence" htmlFor="admin-invoice-resolve-evidence"><textarea id="admin-invoice-resolve-evidence" rows={3} value={resolveEvidence} onChange={(event) => setResolveEvidence(event.target.value)} placeholder="Record the SmartBill screen, operator check and matching payment reference." /></Field>
+            <Notice tone="warning" title="No automatic retry">Confirm only after checking SmartBill that this document matches the listed Coresome payment reference. A mismatch is rejected.</Notice>
+            <div className="billing5-modal-actions"><Button variant="ghost" onClick={() => setResolveInvoice(null)}>Cancel</Button><Button disabled={busy === `resolve:${resolveInvoice.id}` || !resolveNumber.trim() || resolveEvidence.trim().length < 12} onClick={() => void submitInvoiceResolution()}>{busy === `resolve:${resolveInvoice.id}` ? "Verifying..." : "Verify and associate"}</Button></div>
+          </div>
+        )}
+      </Modal>
 
       <Modal
         open={Boolean(refundOrder)}

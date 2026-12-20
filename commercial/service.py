@@ -11279,9 +11279,9 @@ class CommercialService:
     def quote_credit_purchase(
         self, auth: dict[str, Any], payload: dict[str, Any]
     ) -> dict[str, Any]:
-        self._require_user(auth)
+        user = self._require_user(auth)
         try:
-            return self.billing.quote(payload)
+            return self.billing.quote(payload, user_id=user["id"])
         except BillingError as error:
             self._raise_billing(error)
         raise AssertionError("unreachable")
@@ -11533,6 +11533,53 @@ class CommercialService:
                     ip_hash=ip_hash,
                     user_agent=user_agent,
                     detail={"status": result.get("status")},
+                    now=now,
+                )
+        finally:
+            connection.close()
+        return result
+
+    def admin_resolve_ambiguous_invoice(
+        self,
+        auth: dict[str, Any],
+        invoice_id: str,
+        payload: dict[str, Any],
+        *,
+        ip_hash: str = "",
+        user_agent: str = "",
+    ) -> dict[str, Any]:
+        actor = self._require_financial_admin(auth)
+        if payload.get("confirm_resolve") is not True:
+            raise ServiceError(
+                400,
+                "INVOICE_RESOLVE_CONFIRMATION_REQUIRED",
+                "Explicit reconciliation confirmation is required",
+            )
+        external_number = str(payload.get("external_number") or "").strip()
+        evidence = str(payload.get("evidence") or "").strip()
+        try:
+            result = self.billing.resolve_ambiguous_invoice(
+                invoice_id,
+                external_number=external_number,
+                evidence=evidence,
+                actor=actor["id"],
+            )
+        except BillingError as error:
+            self._raise_billing(error)
+        now = self._now()
+        connection = self._connection()
+        try:
+            with self.database.transaction(connection):
+                self._audit(
+                    connection,
+                    "admin.invoice_ambiguity_resolved",
+                    actor_user_id=actor["id"],
+                    actor_role="admin",
+                    target_type="invoice",
+                    target_id=invoice_id,
+                    ip_hash=ip_hash,
+                    user_agent=user_agent,
+                    detail={"external_number": external_number, "evidence": evidence[:200]},
                     now=now,
                 )
         finally:

@@ -16,6 +16,24 @@ from typing import Any
 
 SUPPORTED_API_VERSION = "2025-12-04"
 WEBHOOK_TOLERANCE_MS = 5 * 60 * 1000
+WEBHOOK_ORDER_EVENTS = (
+    "ORDER_COMPLETED",
+    "ORDER_AUTHORISED",
+    "ORDER_CANCELLED",
+    "ORDER_FAILED",
+    "ORDER_PAYMENT_AUTHENTICATION_CHALLENGED",
+    "ORDER_PAYMENT_AUTHENTICATED",
+    "ORDER_PAYMENT_AUTHORISATION_STARTED",
+    "ORDER_PAYMENT_DECLINED",
+    "ORDER_PAYMENT_FAILED",
+)
+WEBHOOK_DISPUTE_EVENTS = (
+    "DISPUTE_ACTION_REQUIRED",
+    "DISPUTE_UNDER_REVIEW",
+    "DISPUTE_WON",
+    "DISPUTE_LOST",
+)
+WEBHOOK_EVENTS = WEBHOOK_ORDER_EVENTS + WEBHOOK_DISPUTE_EVENTS
 
 
 class RevolutError(RuntimeError):
@@ -78,7 +96,15 @@ class RevolutConfig:
 
     def validate(self, *, require_webhook: bool = False) -> None:
         parsed = urllib.parse.urlsplit(self.base_url)
-        if parsed.scheme != "https" or not parsed.hostname or parsed.username or parsed.password:
+        if (
+            parsed.scheme != "https"
+            or not parsed.hostname
+            or parsed.username
+            or parsed.password
+            or parsed.path not in {"", "/"}
+            or parsed.query
+            or parsed.fragment
+        ):
             raise RevolutError("Revolut base URL must be an HTTPS origin")
         if self.api_version != SUPPORTED_API_VERSION:
             raise RevolutError(f"unsupported Revolut API version; expected {SUPPORTED_API_VERSION}")
@@ -130,21 +156,33 @@ class RevolutClient:
             raise RevolutError("Revolut returned an unexpected response")
         return result
 
-    def create_order(self, *, amount_minor: int, currency: str, description: str, redirect_url: str, customer_name: str, customer_email: str, merchant_reference: str) -> dict[str, Any]:
+    def create_order(
+        self,
+        *,
+        amount_minor: int,
+        currency: str,
+        description: str,
+        redirect_url: str,
+        customer_name: str,
+        customer_email: str,
+        merchant_reference: str,
+        expire_pending_after: str = "",
+    ) -> dict[str, Any]:
         if currency not in {"RON", "USD"} or int(amount_minor) <= 0:
             raise RevolutError("unsupported checkout amount or currency")
-        return self._request(
-            "POST",
-            "/api/orders",
-            {
-                "amount": int(amount_minor),
-                "currency": currency,
-                "description": description[:256],
-                "redirect_url": redirect_url,
-                "customer": {"full_name": customer_name[:200], "email": customer_email[:254]},
-                "merchant_order_data": {"reference": merchant_reference[:256]},
-            },
-        )
+        if expire_pending_after and not re.fullmatch(r"PT[1-9][0-9]{0,6}S", expire_pending_after):
+            raise RevolutError("invalid pending-order expiration duration")
+        payload: dict[str, Any] = {
+            "amount": int(amount_minor),
+            "currency": currency,
+            "description": description[:256],
+            "redirect_url": redirect_url,
+            "customer": {"full_name": customer_name[:200], "email": customer_email[:254]},
+            "merchant_order_data": {"reference": merchant_reference[:256]},
+        }
+        if expire_pending_after:
+            payload["expire_pending_after"] = expire_pending_after
+        return self._request("POST", "/api/orders", payload)
 
     def get_order(self, order_id: str) -> dict[str, Any]:
         if not order_id or len(order_id) > 128:
@@ -169,11 +207,72 @@ class RevolutClient:
         return self._request("POST", f"/api/orders/{urllib.parse.quote(order_id, safe='')}/cancel", {})
 
     def refund_order(self, order_id: str, *, amount_minor: int, currency: str, idempotency_key: str, description: str) -> dict[str, Any]:
+        if currency not in {"RON", "USD"} or int(amount_minor) <= 0:
+            raise RevolutError("unsupported refund amount or currency")
+        if not idempotency_key or len(idempotency_key) > 180:
+            raise RevolutError("refund idempotency key is required")
         return self._request(
             "POST",
             f"/api/orders/{urllib.parse.quote(order_id, safe='')}/refund",
             {"amount": int(amount_minor), "currency": currency, "description": description[:256]},
             idempotency_key=idempotency_key,
+        )
+
+    def list_webhooks(self) -> list[dict[str, Any]]:
+        result = self._request("GET", "/api/webhooks")
+        webhooks = result.get("webhooks")
+        if not isinstance(webhooks, list):
+            raise RevolutError("Revolut returned an invalid webhook list")
+        return [item for item in webhooks if isinstance(item, dict)]
+
+    def create_webhook(self, *, url: str, events: tuple[str, ...] = WEBHOOK_EVENTS) -> dict[str, Any]:
+        parsed = urllib.parse.urlsplit(url)
+        if (
+            parsed.scheme != "https"
+            or not parsed.hostname
+            or parsed.username
+            or parsed.password
+            or not events
+            or any(event not in WEBHOOK_EVENTS for event in events)
+        ):
+            raise RevolutError("invalid webhook registration")
+        return self._request("POST", "/api/webhooks", {"url": url, "events": list(events)})
+
+    def update_webhook(
+        self,
+        webhook_id: str,
+        *,
+        url: str,
+        events: tuple[str, ...] = WEBHOOK_EVENTS,
+    ) -> dict[str, Any]:
+        parsed = urllib.parse.urlsplit(url)
+        if (
+            not webhook_id
+            or len(webhook_id) > 128
+            or parsed.scheme != "https"
+            or not parsed.hostname
+            or not events
+            or any(event not in WEBHOOK_EVENTS for event in events)
+        ):
+            raise RevolutError("invalid webhook update")
+        return self._request(
+            "PATCH",
+            f"/api/webhooks/{urllib.parse.quote(webhook_id, safe='')}",
+            {"url": url, "events": list(events)},
+        )
+
+    def rotate_webhook_secret(self, webhook_id: str, *, overlap_hours: int = 24) -> dict[str, Any]:
+        if not webhook_id or len(webhook_id) > 128:
+            raise RevolutError("invalid Revolut webhook id")
+        if not (0 <= int(overlap_hours) <= 168):
+            raise RevolutError("webhook secret rotation overlap must be between 0 and 168 hours")
+        payload: dict[str, Any] = {}
+        if overlap_hours:
+            payload["expiration_period"] = f"PT{int(overlap_hours)}H"
+        return self._request(
+            "POST",
+            f"/api/webhooks/{urllib.parse.quote(webhook_id, safe='')}/rotate-signing-secret",
+            payload,
         )
 
     def get_dispute(self, dispute_id: str) -> dict[str, Any]:

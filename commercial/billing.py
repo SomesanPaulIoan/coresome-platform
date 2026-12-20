@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import hashlib
 import csv
+import base64
+import hmac
 import io
 import json
 import re
@@ -59,6 +61,7 @@ REVOLUT_DISPUTE_EVENTS = {
     "DISPUTE_LOST",
 }
 REGION_REQUIRED_COUNTRIES = {"AU", "BR", "CA", "CN", "IN", "MX", "US"}
+QUOTE_TOKEN_PREFIX = "coresome-quote-v1."
 
 
 class BillingError(RuntimeError):
@@ -491,12 +494,143 @@ class BillingPlatform:
             "quote_expires_at": now + max(300, int(self.payments_config["quote_ttl_seconds"])),
         }
 
-    def quote(self, payload: dict[str, Any]) -> dict[str, Any]:
+    @staticmethod
+    def _profile_fingerprint(profile: dict[str, Any]) -> str:
+        fields = (
+            "account_type",
+            "full_name",
+            "legal_company_name",
+            "billing_email",
+            "country_code",
+            "region",
+            "city",
+            "postal_code",
+            "address_line1",
+            "address_line2",
+            "tax_id",
+            "vat_id",
+            "trade_registry_number",
+        )
+        normalized = {field: profile.get(field) or "" for field in fields}
+        return hashlib.sha256(
+            json.dumps(normalized, sort_keys=True, separators=(",", ":")).encode("utf-8")
+        ).hexdigest()
+
+    def _sign_quote_token(self, quote: dict[str, Any], *, user_id: str, profile: dict[str, Any]) -> str:
+        payload = {
+            "version": 1,
+            "user_id": user_id,
+            "profile_fingerprint": self._profile_fingerprint(profile),
+            "requested_credit_minor": int(quote["requested_credit_minor"]),
+            "credit_amount_units": int(quote["credit_amount_units"]),
+            "checkout_currency": str(quote["checkout_currency"]),
+            "checkout_subtotal_minor": int(quote["checkout_subtotal_minor"]),
+            "checkout_tax_minor": int(quote["checkout_tax_minor"]),
+            "checkout_total_minor": int(quote["checkout_total_minor"]),
+            "tax_policy_id": str(quote["tax_policy_id"]),
+            "tax_treatment": str(quote["tax_treatment"]),
+            "tax_rate_basis_points": int(quote["tax_rate_basis_points"]),
+            "tax_inclusive": int(quote["tax_inclusive"]),
+            "reverse_charge": int(quote["reverse_charge"]),
+            "fx_rate_units": quote["fx_rate_units"],
+            "fx_rate_decimal": quote["fx_rate_decimal"],
+            "fx_publication_date": quote["fx_publication_date"],
+            "fx_retrieved_at": quote["fx_retrieved_at"],
+            "fx_source_url": quote["fx_source_url"],
+            "quote_expires_at": float(quote["quote_expires_at"]),
+        }
+        encoded = base64.urlsafe_b64encode(
+            json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
+        ).rstrip(b"=").decode("ascii")
+        secret = self._quote_signing_key()
+        signature = base64.urlsafe_b64encode(
+            hmac.new(
+                secret,
+                QUOTE_TOKEN_PREFIX.encode("ascii") + encoded.encode("ascii"),
+                hashlib.sha256,
+            ).digest()
+        ).rstrip(b"=").decode("ascii")
+        return f"{encoded}.{signature}"
+
+    def _verify_quote_token(
+        self,
+        token: str,
+        *,
+        user_id: str,
+        profile: dict[str, Any],
+        credit_input: Any,
+    ) -> dict[str, Any]:
+        if not token or len(token) > 4096 or token.count(".") != 1:
+            raise BillingError(400, "INVALID_QUOTE_TOKEN", "The payment quote is invalid")
+        encoded, supplied_signature = token.split(".", 1)
+        secret = self._quote_signing_key()
+        expected = base64.urlsafe_b64encode(
+            hmac.new(
+                secret,
+                QUOTE_TOKEN_PREFIX.encode("ascii") + encoded.encode("ascii"),
+                hashlib.sha256,
+            ).digest()
+        ).rstrip(b"=").decode("ascii")
+        try:
+            supplied_bytes = supplied_signature.encode("ascii")
+        except UnicodeEncodeError as error:
+            raise BillingError(400, "INVALID_QUOTE_TOKEN", "The payment quote could not be verified") from error
+        if not hmac.compare_digest(supplied_bytes, expected.encode("ascii")):
+            raise BillingError(400, "INVALID_QUOTE_TOKEN", "The payment quote could not be verified")
+        try:
+            decoded = base64.urlsafe_b64decode(encoded + "=" * (-len(encoded) % 4))
+            payload = json.loads(decoded.decode("utf-8"))
+        except (ValueError, UnicodeDecodeError, json.JSONDecodeError) as error:
+            raise BillingError(400, "INVALID_QUOTE_TOKEN", "The payment quote is invalid") from error
+        if not isinstance(payload, dict) or payload.get("version") != 1:
+            raise BillingError(400, "INVALID_QUOTE_TOKEN", "The payment quote is invalid")
+        if str(payload.get("user_id") or "") != user_id:
+            raise BillingError(409, "QUOTE_ACCOUNT_MISMATCH", "This payment quote belongs to another account")
+        if str(payload.get("profile_fingerprint") or "") != self._profile_fingerprint(profile):
+            raise BillingError(409, "QUOTE_PROFILE_CHANGED", "Review the billing details again before paying")
+        try:
+            credit_minor, credit_units = parse_credit_usd(credit_input)
+        except MoneyError as error:
+            raise BillingError(400, "INVALID_CREDIT_AMOUNT", str(error)) from error
+        if credit_minor != int(payload.get("requested_credit_minor") or -1):
+            raise BillingError(409, "QUOTE_AMOUNT_CHANGED", "Review the credit amount again before paying")
+        if credit_units != int(payload.get("credit_amount_units") or -1):
+            raise BillingError(400, "INVALID_QUOTE_TOKEN", "The payment quote is invalid")
+        if self._now() > float(payload.get("quote_expires_at") or 0):
+            raise BillingError(409, "QUOTE_EXPIRED", "This payment quote has expired. Request a fresh quote before paying.")
+        return {
+            "requested_credit_minor": int(payload["requested_credit_minor"]),
+            "credit_amount_units": int(payload["credit_amount_units"]),
+            "checkout_currency": str(payload["checkout_currency"]),
+            "checkout_subtotal_minor": int(payload["checkout_subtotal_minor"]),
+            "checkout_tax_minor": int(payload["checkout_tax_minor"]),
+            "checkout_total_minor": int(payload["checkout_total_minor"]),
+            "tax_policy_id": str(payload["tax_policy_id"]),
+            "tax_treatment": str(payload["tax_treatment"]),
+            "tax_rate_basis_points": int(payload["tax_rate_basis_points"]),
+            "tax_inclusive": int(payload["tax_inclusive"]),
+            "reverse_charge": int(payload["reverse_charge"]),
+            "fx_rate_units": payload.get("fx_rate_units"),
+            "fx_rate_decimal": payload.get("fx_rate_decimal"),
+            "fx_publication_date": payload.get("fx_publication_date"),
+            "fx_retrieved_at": payload.get("fx_retrieved_at"),
+            "fx_source_url": payload.get("fx_source_url"),
+            "quote_expires_at": float(payload["quote_expires_at"]),
+        }
+
+    def _quote_signing_key(self) -> bytes:
+        raw = self._revolut_client().config.secret_key.encode("utf-8")
+        return hmac.new(raw, b"coresome-payment-quote-signing-v1", hashlib.sha256).digest()
+
+    def quote(self, payload: dict[str, Any], *, user_id: str = "") -> dict[str, Any]:
         if not self.payments_config.get("enabled"):
             raise BillingError(503, "PAYMENTS_DISABLED", "Real credit purchases are not enabled")
         profile = self._validate_profile_payload(payload.get("billing_profile") or {})
         quote = self._calculate_quote(profile, payload.get("credit_amount_usd"), self._now())
-        return self._quote_public(quote, profile)
+        public = self._quote_public(quote, profile)
+        if user_id:
+            public["quote_token"] = self._sign_quote_token(quote, user_id=user_id, profile=profile)
+        return public
 
     @staticmethod
     def _quote_public(quote: dict[str, Any], profile: dict[str, Any]) -> dict[str, Any]:
@@ -562,20 +696,44 @@ class BillingPlatform:
             profile = self._profile_public(profile_row)
             saved_profile_id = str(profile_row["id"])
         else:
-            profile = self.save_billing_profile(user_id, payload.get("billing_profile") or {})
-            saved_profile_id = str(profile["id"])
+            profile = self._validate_profile_payload(payload.get("billing_profile") or {})
+            saved_profile_id = ""
         now = self._now()
-        quote = self._calculate_quote(profile, payload.get("credit_amount_usd"), now)
+        quote_token = str(payload.get("quote_token") or "").strip()
+        quote_token_hash: str | None = None
+        if quote_token:
+            quote = self._verify_quote_token(
+                quote_token,
+                user_id=user_id,
+                profile=profile,
+                credit_input=payload.get("credit_amount_usd"),
+            )
+            quote_token_hash = hashlib.sha256(quote_token.encode("utf-8")).hexdigest()
+        else:
+            quote = self._calculate_quote(profile, payload.get("credit_amount_usd"), now)
+        if not saved_profile_id:
+            profile = self.save_billing_profile(
+                user_id, payload.get("billing_profile") or {}
+            )
+            saved_profile_id = str(profile["id"])
         order_id = f"pay-{uuid.uuid4()}"
         merchant_reference = str(self.payments_config["order_reference_prefix"]) + str(uuid.uuid4())
         connection = self.database.connect()
         try:
             with self.database.transaction(connection):
+                quoted = None
+                if quote_token_hash:
+                    quoted = connection.execute(
+                        "SELECT id FROM payment_orders WHERE quote_token_hash = ?",
+                        (quote_token_hash,),
+                    ).fetchone()
                 raced = connection.execute(
                     "SELECT id FROM payment_orders WHERE user_id = ? AND idempotency_key = ?",
                     (user_id, key),
                 ).fetchone()
-                if raced is not None:
+                if quoted is not None:
+                    order_id = str(quoted["id"])
+                elif raced is not None:
                     order_id = str(raced["id"])
                 else:
                     connection.execute(
@@ -590,10 +748,11 @@ class BillingPlatform:
                             fx_rate_units, fx_rate_decimal, fx_publication_date,
                             fx_retrieved_at, fx_source_url, quote_expires_at,
                             billing_snapshot_json, terms_version, terms_accepted_at,
-                            privacy_version, privacy_acknowledged_at, created_at, updated_at
+                            privacy_version, privacy_acknowledged_at, quote_token_hash,
+                            created_at, updated_at
                         ) VALUES (
                             ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
-                            ?, ?, ?, ?, ?, ?, ?, ?
+                            ?, ?, ?, ?, ?, ?, ?, ?, ?
                         )
                         """,
                         (
@@ -608,7 +767,8 @@ class BillingPlatform:
                             quote["fx_retrieved_at"], quote["fx_source_url"],
                             quote["quote_expires_at"],
                             json.dumps(profile, sort_keys=True), self.billing_config["terms_version"],
-                            now, self.billing_config["privacy_version"], now, now, now,
+                            now, self.billing_config["privacy_version"], now,
+                            quote_token_hash, now, now,
                         ),
                     )
                     self._order_event(
@@ -700,6 +860,12 @@ class BillingPlatform:
             connection.close()
 
     def _verify_provider_identity(self, order: Any, provider_order: dict[str, Any]) -> None:
+        if provider_order.get("type") and str(provider_order["type"]).lower() != "payment":
+            raise BillingError(
+                409,
+                "PAYMENT_ORDER_MISMATCH",
+                "Revolut returned a non-payment order for a credit purchase",
+            )
         if provider_order.get("id") and str(provider_order["id"]) != str(order["provider_order_id"] or provider_order["id"]):
             raise BillingError(409, "PAYMENT_ORDER_MISMATCH", "Revolut order identity does not match the Coresome order")
         if provider_order.get("amount") is not None and int(provider_order["amount"]) != int(order["checkout_total_minor"]):
@@ -721,6 +887,33 @@ class BillingPlatform:
             raise BillingError(404, "PAYMENT_ORDER_NOT_FOUND", "Payment order not found")
         if order["provider_order_id"] and order["provider_checkout_url"]:
             return self._order_public(order)
+        now = self._now()
+        lock_token = f"create-{uuid.uuid4()}"
+        connection = self.database.connect()
+        try:
+            with self.database.transaction(connection):
+                claimed = connection.execute(
+                    """
+                    UPDATE payment_orders
+                    SET provider_create_lock_token = ?, provider_create_lock_until = ?, updated_at = ?
+                    WHERE id = ? AND provider_order_id IS NULL
+                      AND (provider_create_lock_until IS NULL OR provider_create_lock_until <= ?)
+                    """,
+                    (lock_token, now + 45, now, order_id, now),
+                )
+                if claimed.rowcount != 1:
+                    current = connection.execute(
+                        "SELECT * FROM payment_orders WHERE id = ?", (order_id,)
+                    ).fetchone()
+                    if current is not None and current["provider_order_id"] and current["provider_checkout_url"]:
+                        return self._order_public(current)
+                    raise BillingError(
+                        409,
+                        "PAYMENT_CREATION_IN_PROGRESS",
+                        "Revolut checkout is already being prepared. Retry with the same payment request.",
+                    )
+        finally:
+            connection.close()
         try:
             client = self._revolut_client()
             existing = client.find_order_by_reference(str(order["merchant_reference"]))
@@ -760,6 +953,7 @@ class BillingPlatform:
                     customer_name=str(customer_name),
                     customer_email=str(profile.get("billing_email") or ""),
                     merchant_reference=str(order["merchant_reference"]),
+                    expire_pending_after=f"PT{max(60, min(86400, int(max(0.0, float(order['quote_expires_at']) - now) or 60)))}S",
                 )
                 self._attach_provider_order(order_id, created)
         except (RevolutError, BillingError) as error:
@@ -778,6 +972,20 @@ class BillingPlatform:
             finally:
                 connection.close()
             raise BillingError(503, "PAYMENT_PROVIDER_UNAVAILABLE", "Revolut checkout could not be prepared. Retry with the same payment request.") from error
+        finally:
+            connection = self.database.connect()
+            try:
+                with self.database.transaction(connection):
+                    connection.execute(
+                        """
+                        UPDATE payment_orders
+                        SET provider_create_lock_until = NULL, provider_create_lock_token = NULL
+                        WHERE id = ? AND provider_create_lock_token = ?
+                        """,
+                        (order_id, lock_token),
+                    )
+            finally:
+                connection.close()
         connection = self.database.connect()
         try:
             order = connection.execute("SELECT * FROM payment_orders WHERE id = ?", (order_id,)).fetchone()
@@ -1167,11 +1375,12 @@ class BillingPlatform:
                         local = connection.execute("SELECT * FROM payment_orders WHERE provider_order_id = ?", (order_id,)).fetchone()
                     if local is None and reference:
                         local = connection.execute("SELECT * FROM payment_orders WHERE merchant_reference = ?", (reference,)).fetchone()
-                    if local is None and order_id:
-                        local = connection.execute(
-                            "SELECT * FROM payment_orders WHERE merchant_reference = ?",
-                            (str(payload.get("merchant_order_ext_ref") or ""),),
-                        ).fetchone()
+                    if local is not None and reference and str(local["merchant_reference"]) != reference:
+                        raise BillingError(
+                            409,
+                            "WEBHOOK_ORDER_ASSOCIATION_MISMATCH",
+                            "Webhook order and merchant reference belong to different payment orders",
+                        )
                 finally:
                     connection.close()
                 if local is None:
@@ -1306,6 +1515,22 @@ class BillingPlatform:
                 "SELECT * FROM invoice_records WHERE user_id = ? ORDER BY created_at DESC LIMIT 100",
                 (user_id,),
             ).fetchall()
+            refund_rows = connection.execute(
+                """
+                SELECT r.* FROM payment_refunds r
+                JOIN payment_orders o ON o.id = r.payment_order_id
+                WHERE o.user_id = ? ORDER BY r.created_at DESC LIMIT 100
+                """,
+                (user_id,),
+            ).fetchall()
+            dispute_rows = connection.execute(
+                """
+                SELECT d.* FROM payment_disputes d
+                JOIN payment_orders o ON o.id = d.payment_order_id
+                WHERE o.user_id = ? ORDER BY d.created_at DESC LIMIT 100
+                """,
+                (user_id,),
+            ).fetchall()
             spending = connection.execute(
                 """
                 SELECT
@@ -1358,6 +1583,8 @@ class BillingPlatform:
                 ],
                 "payment_orders": self.list_orders_for_connection(connection, user_id),
                 "invoices": [self._invoice_public(row) for row in invoice_rows],
+                "refunds": [self._refund_public(row) for row in refund_rows],
+                "disputes": [self._dispute_public(row) for row in dispute_rows],
                 "billing_profiles": [self._profile_public(row) for row in profile_rows],
             }
         finally:
@@ -1494,6 +1721,20 @@ class BillingPlatform:
             refund_id = str(existing["id"]) if existing is not None else f"ref-{uuid.uuid4()}"
             if existing is None:
                 with self.database.transaction(connection):
+                    committed = connection.execute(
+                        """
+                        SELECT COALESCE(SUM(amount_minor), 0)
+                        FROM payment_refunds
+                        WHERE payment_order_id = ? AND status <> 'FAILED'
+                        """,
+                        (order_id,),
+                    ).fetchone()[0]
+                    if int(committed) + int(amount_minor) > int(order["checkout_total_minor"]):
+                        raise BillingError(
+                            409,
+                            "REFUND_EXCEEDS_PAYMENT",
+                            "The requested refund would exceed the original payment total",
+                        )
                     connection.execute(
                         """
                         INSERT INTO payment_refunds(
@@ -1527,6 +1768,13 @@ class BillingPlatform:
         provider_id = str(response.get("id") or response.get("order_id") or "").strip()
         if not provider_id:
             raise BillingError(502, "REFUND_PROVIDER_INVALID_RESPONSE", "Revolut returned an incomplete refund response")
+        self._verify_provider_refund(
+            order,
+            response,
+            provider_refund_id=provider_id,
+            amount_minor=int(amount_minor),
+            currency=str(order["checkout_currency"]),
+        )
         state = str(response.get("state") or response.get("status") or "pending").upper()
         status = "COMPLETED" if state in {"COMPLETED", "SUCCEEDED", "SUCCESS"} else "FAILED" if state == "FAILED" else "PENDING"
         now = self._now()
@@ -1547,9 +1795,34 @@ class BillingPlatform:
             return self.reconcile_order(order_id, actor=actor)
         connection = self.database.connect()
         try:
-            return self._refund_public(connection.execute("SELECT * FROM payment_refunds WHERE id = ?", (refund_id,)).fetchone())
+            return self._refund_public(
+                connection.execute(
+                    "SELECT * FROM payment_refunds WHERE id = ?", (refund_id,)
+                ).fetchone()
+            )
         finally:
             connection.close()
+
+    @staticmethod
+    def _verify_provider_refund(
+        order: Any,
+        refund_order: dict[str, Any],
+        *,
+        provider_refund_id: str,
+        amount_minor: int,
+        currency: str,
+    ) -> None:
+        if refund_order.get("id") and str(refund_order["id"]) != provider_refund_id:
+            raise BillingError(409, "REFUND_IDENTITY_MISMATCH", "Revolut refund identity does not match")
+        if refund_order.get("type") and str(refund_order["type"]).lower() != "refund":
+            raise BillingError(409, "REFUND_IDENTITY_MISMATCH", "Revolut returned a non-refund order")
+        related = str(refund_order.get("related_order_id") or "").strip()
+        if related and related != str(order["provider_order_id"]):
+            raise BillingError(409, "REFUND_ORDER_MISMATCH", "Revolut refund belongs to another payment order")
+        if refund_order.get("amount") is not None and int(refund_order["amount"]) != int(amount_minor):
+            raise BillingError(409, "REFUND_AMOUNT_MISMATCH", "Revolut refund amount does not match the request")
+        if refund_order.get("currency") and str(refund_order["currency"]).upper() != currency:
+            raise BillingError(409, "REFUND_CURRENCY_MISMATCH", "Revolut refund currency does not match the payment")
 
     @staticmethod
     def _refund_public(row: Any) -> dict[str, Any]:
@@ -1576,13 +1849,27 @@ class BillingPlatform:
             connection.close()
         for row in rows:
             try:
+                connection = self.database.connect()
+                try:
+                    original_order = connection.execute(
+                        "SELECT * FROM payment_orders WHERE id = ?", (row["payment_order_id"],)
+                    ).fetchone()
+                finally:
+                    connection.close()
+                if original_order is None:
+                    continue
                 observed = self._revolut_client().get_order(str(row["provider_refund_id"]))
-            except RevolutError:
+                self._verify_provider_refund(
+                    original_order,
+                    observed,
+                    provider_refund_id=str(row["provider_refund_id"]),
+                    amount_minor=int(row["amount_minor"]),
+                    currency=str(row["currency"]),
+                )
+            except (RevolutError, BillingError):
                 continue
             state = str(observed.get("state") or "").upper()
             status = "COMPLETED" if state in {"COMPLETED", "SUCCEEDED", "SUCCESS"} else "FAILED" if state in {"FAILED", "CANCELLED"} else "PENDING"
-            if int(observed.get("amount") or -1) != int(row["amount_minor"]):
-                status = "FAILED"
             now = self._now()
             connection = self.database.connect()
             try:
@@ -1591,9 +1878,6 @@ class BillingPlatform:
                         "UPDATE payment_refunds SET status = ?, updated_at = ? WHERE id = ?",
                         (status, now, row["id"]),
                     )
-                original_order = connection.execute(
-                    "SELECT * FROM payment_orders WHERE id = ?", (row["payment_order_id"],)
-                ).fetchone()
             finally:
                 connection.close()
             if status == "COMPLETED" and original_order is not None:
@@ -1761,6 +2045,33 @@ class BillingPlatform:
         finally:
             connection.close()
 
+    def resolve_ambiguous_invoice(
+        self,
+        invoice_id: str,
+        *,
+        external_number: str,
+        evidence: str,
+        actor: str,
+    ) -> dict[str, Any]:
+        if not self.invoices.issuance_ready():
+            raise BillingError(409, "INVOICING_GATED", "Automatic invoicing is disabled by the fiscal review gate")
+        try:
+            result = self.invoices.resolve_ambiguous(
+                invoice_id,
+                external_number=external_number,
+                evidence=evidence,
+                actor=actor,
+            )
+        except SmartBillError as error:
+            status = 404 if error.code == "INVOICE_NOT_FOUND" else 409 if error.code in {
+                "INVOICE_NOT_AMBIGUOUS",
+                "SMARTBILL_TOTAL_MISMATCH",
+                "INVOICE_NUMBER_CONFLICT",
+                "INVOICING_GATED",
+            } else 503
+            raise BillingError(status, error.code, str(error)) from error
+        return self._invoice_admin_public(result)
+
     def manual_adjust_real_credit(
         self,
         user_id: str,
@@ -1827,6 +2138,13 @@ class BillingPlatform:
             "tax_treatment": row["tax_treatment"],
             "attempt_count": int(row["attempt_count"]),
             "last_error": row["last_error"],
+            "resolution_evidence": row["resolution_evidence"] if "resolution_evidence" in row.keys() else None,
+            "resolved_by": row["resolved_by"] if "resolved_by" in row.keys() else None,
+            "resolved_at": (
+                utc_iso(float(row["resolved_at"]))
+                if "resolved_at" in row.keys() and row["resolved_at"] is not None
+                else None
+            ),
             "issued_at": utc_iso(float(row["issued_at"])) if row["issued_at"] is not None else None,
             "created_at": utc_iso(float(row["created_at"])),
         }
