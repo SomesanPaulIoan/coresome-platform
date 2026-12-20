@@ -16,7 +16,7 @@ import {
   ShieldCheck,
   UserRound,
 } from "lucide-react";
-import { api, ApiError, formatDate } from "./api";
+import { api, apiErrorTitle, ApiError, formatDate } from "./api";
 import {
   Badge,
   Button,
@@ -238,7 +238,7 @@ export function SupportListPage({ user }: { user: User }) {
         </div>
         <Card className="support-list-card">
           {tickets.loading && !tickets.data && <LoadingBlock label="Loading support tickets" />}
-          {tickets.error && <ErrorState message={tickets.error.message} retry={tickets.reload} />}
+          {tickets.error && <ErrorState title={apiErrorTitle(tickets.error, "Support tickets unavailable")} message={tickets.error.message} retry={tickets.reload} />}
           {tickets.data && !tickets.loading && tickets.data.tickets.length === 0 && (
             <EmptyState
               icon={<LifeBuoy size={27} />}
@@ -662,7 +662,7 @@ export function AdminSupportPanel({ adminId }: { adminId: string }) {
       <div className="admin-support-layout">
         <Card className="admin-support-queue">
           {tickets.loading && !tickets.data && <LoadingBlock label="Loading support queue" />}
-          {tickets.error && <ErrorState message={tickets.error.message} retry={tickets.reload} />}
+          {tickets.error && <ErrorState title={apiErrorTitle(tickets.error, "Support queue unavailable")} message={tickets.error.message} retry={tickets.reload} />}
           {tickets.data && tickets.data.tickets.length === 0 && (
             <EmptyState title="No tickets match" description="Adjust the filters to review other support tickets." />
           )}
@@ -700,7 +700,7 @@ export function AdminSupportPanel({ adminId }: { adminId: string }) {
         <Card className="admin-support-detail">
           {!selectedId && <EmptyState icon={<LifeBuoy size={27} />} title="Select a ticket" description="Choose a support ticket from the queue to read and respond." />}
           {detail.loading && !current && <LoadingBlock label="Loading ticket" />}
-          {detail.error && <ErrorState message={detail.error.message} retry={detail.reload} />}
+          {detail.error && <ErrorState title={apiErrorTitle(detail.error, "Ticket unavailable")} message={detail.error.message} retry={detail.reload} />}
           {current && (
             <>
               <div className="admin-support-detail-head">

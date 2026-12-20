@@ -15,7 +15,7 @@ import {
   RefreshCw,
   ShieldCheck,
 } from "lucide-react";
-import { api, ApiError, formatBytes, formatUsd, newIdempotencyKey } from "./api";
+import { api, apiErrorTitle, ApiError, formatBytes, formatUsd, newIdempotencyKey } from "./api";
 import {
   Badge,
   Button,
@@ -95,7 +95,7 @@ export function AppsCatalogPage() {
           ))}
         </div>
         {catalog.loading && !catalog.data && <LoadingBlock label="Reading application catalog" />}
-        {catalog.error && <ErrorState message={catalog.error.message} retry={catalog.reload} />}
+        {catalog.error && <ErrorState title={apiErrorTitle(catalog.error, "Applications unavailable")} message={catalog.error.message} retry={catalog.reload} />}
         {catalog.data && visible.length === 0 && (
           <Card className="apps-empty"><h2>No applications in this category yet</h2><p>Applications appear only after their images and real GPU workflows pass qualification.</p></Card>
         )}
@@ -332,7 +332,7 @@ export function AppDeployPage({ user }: { user: User }) {
     return <main className="app-page"><div className="app-page-container"><LoadingBlock label="Calculating model-first recommendations" /></div></main>;
   }
   if (catalog.error || !app || modelCatalog.error) {
-    return <main className="app-page"><div className="app-page-container narrow"><ErrorState title="Application unavailable" message={catalog.error?.message ?? modelCatalog.error?.message ?? "This application is not in the qualified catalog."} retry={() => { catalog.reload(); modelCatalog.reload(); }} /><LinkButton to="/apps" variant="secondary"><ArrowLeft size={15} /> Back to Apps</LinkButton></div></main>;
+    return <main className="app-page"><div className="app-page-container narrow"><ErrorState title={apiErrorTitle(catalog.error ?? modelCatalog.error, "Application unavailable")} message={catalog.error?.message ?? modelCatalog.error?.message ?? "This application is not in the qualified catalog."} retry={() => { catalog.reload(); modelCatalog.reload(); }} /><LinkButton to="/apps" variant="secondary"><ArrowLeft size={15} /> Back to Apps</LinkButton></div></main>;
   }
 
   if (!availableModels.length) {
@@ -452,7 +452,7 @@ export function AppDeployPage({ user }: { user: User }) {
               <Card className="wizard-card">
                 <div className="card-heading"><div><p className="eyebrow">Step 4</p><h2>Local encrypted storage</h2><p>Included SSD scales with the GPU count. Additional SSD is reserved locally and billed at the documented rate.</p></div></div>
                 {constraints.loading && <LoadingBlock />}
-                {constraints.error && <ErrorState message={constraints.error.message} retry={constraints.reload} />}
+                {constraints.error && <ErrorState title={apiErrorTitle(constraints.error, "Storage constraints unavailable")} message={constraints.error.message} retry={constraints.reload} />}
                 {constraints.data && (
                   <div className="app-storage-form">
                     <div className="included-package-grid">
@@ -499,7 +499,7 @@ export function AppDeployPage({ user }: { user: User }) {
               </Card>
             )}
 
-            {templates.error && <ErrorState message={templates.error.message} retry={templates.reload} />}
+            {templates.error && <ErrorState title={apiErrorTitle(templates.error, "Template qualification unavailable")} message={templates.error.message} retry={templates.reload} />}
             {templates.data && exactTemplate && !exactTemplate.compatible && <Notice tone="danger" title="Configuration changed">{exactTemplate.disabled_reason || "This application is no longer qualified for the selected GPU configuration."}</Notice>}
             <div className="wizard-nav">
               <Button variant="secondary" disabled={step === 1 || busy} onClick={() => setStep(step - 1)}><ArrowLeft size={15} /> Back</Button>

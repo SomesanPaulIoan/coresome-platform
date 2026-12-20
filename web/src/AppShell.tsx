@@ -381,7 +381,7 @@ export function AppShell({
           <Link to="/docs" className="app-header-link">
             <BookOpen size={16} /> <span>Docs</span>
           </Link>
-          <ThemeToggle />
+          <ThemeToggle persist />
           {!adminVariant && (
             <div className="app-popover-wrap" ref={notificationRef}>
               <button

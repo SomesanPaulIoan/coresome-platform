@@ -29,6 +29,7 @@ import {
 } from "lucide-react";
 import {
   api,
+  apiErrorTitle,
   ApiError,
   formatBytes,
   formatDate,
@@ -1121,7 +1122,7 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
               </>
             )}
             {metrics.error && (
-              <ErrorState message={metrics.error.message} retry={metrics.reload} />
+              <ErrorState title={apiErrorTitle(metrics.error, "Metrics unavailable")} message={metrics.error.message} retry={metrics.reload} />
             )}
           </div>
         )}

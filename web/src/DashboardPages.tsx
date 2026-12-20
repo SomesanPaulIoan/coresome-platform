@@ -24,6 +24,7 @@ import {
 } from "lucide-react";
 import {
   api,
+  apiErrorTitle,
   ApiError,
   formatDate,
   formatDuration,
@@ -217,7 +218,7 @@ function OverviewPanel({ user }: { user: User }) {
         />
         <AccountGate user={user} />
         {overview.loading && !overview.data && <LoadingBlock label="Loading account overview" />}
-        {overview.error && <ErrorState message={overview.error.message} retry={overview.reload} />}
+        {overview.error && <ErrorState title={apiErrorTitle(overview.error, "Overview unavailable")} message={overview.error.message} retry={overview.reload} />}
         {overview.data && summary && (
           <>
             {overview.data.notifications.length > 0 && (
@@ -443,7 +444,7 @@ function InstancesPanel({ user }: { user: User }) {
             </label>
           </div>
           {instances.loading && !instances.data && <LoadingBlock label="Loading instances" />}
-          {instances.error && <ErrorState message={instances.error.message} retry={instances.reload} />}
+          {instances.error && <ErrorState title={apiErrorTitle(instances.error, "Instances unavailable")} message={instances.error.message} retry={instances.reload} />}
           {instances.data && !instances.loading && visible.length === 0 && (
             <EmptyState
               icon={<Server size={28} />}
@@ -552,7 +553,7 @@ function BillingPanel() {
           actions={<Badge tone="amber">Simulated test data</Badge>}
         />
         {billing.loading && !data && <LoadingBlock label="Loading simulated billing" />}
-        {billing.error && <ErrorState message={billing.error.message} retry={billing.reload} />}
+        {billing.error && <ErrorState title={apiErrorTitle(billing.error, "Billing unavailable")} message={billing.error.message} retry={billing.reload} />}
         {data && (
           <>
             <Notice tone={data.available_after_open_usage_usd <= 0 ? "danger" : "info"} title="Simulated balance">
@@ -727,7 +728,7 @@ function SshKeysPanel() {
           <Card className="keys-list">
             <h2>Saved keys</h2>
             {keys.loading && <LoadingBlock />}
-            {keys.error && <ErrorState message={keys.error.message} retry={keys.reload} />}
+            {keys.error && <ErrorState title={apiErrorTitle(keys.error, "SSH keys unavailable")} message={keys.error.message} retry={keys.reload} />}
             {keys.data?.ssh_keys.map((key) => (
               <div key={key.id} className="key-row">
                 <div><strong>{key.name}</strong><code>{key.fingerprint}</code><small>Added {formatDate(key.created_at)}</small></div>
@@ -809,7 +810,7 @@ function SecurityPanel() {
         </Card>
         <Card className="table-card security-activity-card">
           {events.loading && !data && <LoadingBlock label="Loading security activity" />}
-          {events.error && <ErrorState message={events.error.message} retry={events.reload} />}
+          {events.error && <ErrorState title={apiErrorTitle(events.error, "Security activity unavailable")} message={events.error.message} retry={events.reload} />}
           {data && data.events.length === 0 && (
             <EmptyState title={filtered ? "No events match" : "No security events yet"} description={filtered ? "Clear the filters to view other account activity." : "Sign-ins and account changes will appear here with UTC timestamps."} />
           )}

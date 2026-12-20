@@ -151,6 +151,7 @@ export function LandingPage() {
           {inventory.loading && <LoadingBlock />}
           {inventory.error && (
             <ErrorState
+              title={apiErrorTitle(inventory.error, "Live capacity unavailable")}
               message={inventory.error.message}
               retry={inventory.reload}
             />
@@ -199,7 +200,7 @@ export function LandingPage() {
             </div>
           </div>
           {applications.loading && <LoadingBlock label="Reading qualified apps" />}
-          {applications.error && <ErrorState message={applications.error.message} retry={applications.reload} />}
+          {applications.error && <ErrorState title={apiErrorTitle(applications.error, "Qualified apps unavailable")} message={applications.error.message} retry={applications.reload} />}
           {featuredApps.length > 0 && (
             <div className="home-apps-grid">
               {featuredApps.map((app) => (
@@ -267,7 +268,7 @@ export function LandingPage() {
             </p>
           </div>
           {templates.loading && <LoadingBlock label="Loading environments" />}
-          {templates.error && <ErrorState message={templates.error.message} retry={templates.reload} />}
+          {templates.error && <ErrorState title={apiErrorTitle(templates.error, "Environments unavailable")} message={templates.error.message} retry={templates.reload} />}
           {environments.length > 0 && (
             <div className="environment-grid">
               {environments.map((environment) => (
@@ -349,7 +350,7 @@ export function LandingPage() {
             </p>
           </div>
           {platform.loading && <LoadingBlock label="Reading infrastructure status" />}
-          {platform.error && <ErrorState message={platform.error.message} retry={platform.reload} />}
+          {platform.error && <ErrorState title={apiErrorTitle(platform.error, "Platform status unavailable")} message={platform.error.message} retry={platform.reload} />}
           {platform.data && (
             <>
               <div className="infra-metrics">
@@ -786,7 +787,7 @@ export function PricingPage() {
         />
         {pricing.loading && <LoadingBlock />}
         {pricing.error && (
-          <ErrorState message={pricing.error.message} retry={pricing.reload} />
+          <ErrorState title={apiErrorTitle(pricing.error, "Pricing unavailable")} message={pricing.error.message} retry={pricing.reload} />
         )}
         {pricing.data && (
           <>
@@ -1166,7 +1167,7 @@ export function StatusPage() {
         />
         {status.loading && <LoadingBlock />}
         {status.error && (
-          <ErrorState message={status.error.message} retry={status.reload} />
+          <ErrorState title={apiErrorTitle(status.error, "Platform status unavailable")} message={status.error.message} retry={status.reload} />
         )}
         {status.data && (
           <>

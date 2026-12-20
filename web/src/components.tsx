@@ -425,7 +425,7 @@ export function SimpleLineChart({
   </div>;
 }
 
-export function ThemeToggle() {
+export function ThemeToggle({ persist = false }: { persist?: boolean }) {
   const [preference, setPreference] = React.useState<ThemePreference>(preferredThemePreference);
   const order: ThemePreference[] = ["system", "light", "dark"];
   const next = order[(order.indexOf(preference) + 1) % order.length];
@@ -443,7 +443,9 @@ export function ThemeToggle() {
   function toggle() {
     setThemePreference(next);
     setPreference(next);
-    void api("/api/v1/account/preferences", { method: "PUT", body: { theme: next } }).catch(() => undefined);
+    if (persist) {
+      void api("/api/v1/account/preferences", { method: "PUT", body: { theme: next } }).catch(() => undefined);
+    }
   }
 
   const Label = preference === "system" ? Monitor : preference === "light" ? Sun : Moon;
@@ -486,7 +488,7 @@ export function SiteHeader({ authenticated }: { authenticated: boolean }) {
           ))}
         </nav>
         <div className="header-actions">
-          <ThemeToggle />
+          <ThemeToggle persist={authenticated} />
           {authenticated ? (
             <LinkButton to="/dashboard" size="sm">
               Dashboard <ArrowRight size={15} />

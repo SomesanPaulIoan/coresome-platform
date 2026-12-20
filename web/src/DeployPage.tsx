@@ -12,7 +12,7 @@ import {
   ShieldCheck,
   TerminalSquare,
 } from "lucide-react";
-import { api, ApiError, formatUsd, newIdempotencyKey } from "./api";
+import { api, apiErrorTitle, ApiError, formatUsd, newIdempotencyKey } from "./api";
 import {
   Badge,
   Button,
@@ -405,6 +405,7 @@ export function DeployPage({ user }: { user: User }) {
         {offers.loading && <LoadingBlock />}
         {offers.error && (
           <ErrorState
+            title={apiErrorTitle(offers.error, "GPU offers unavailable")}
             message={offers.error.message}
             retry={() => {
               offers.reload();
@@ -513,6 +514,7 @@ export function DeployPage({ user }: { user: User }) {
                     {templates.loading && <LoadingBlock />}
                     {templates.error && (
                       <ErrorState
+                        title={apiErrorTitle(templates.error, "Environment compatibility unavailable")}
                         message={templates.error.message}
                         retry={templates.reload}
                       />
@@ -594,6 +596,7 @@ export function DeployPage({ user }: { user: User }) {
                   {constraints.loading && <LoadingBlock />}
                   {constraints.error && (
                     <ErrorState
+                      title={apiErrorTitle(constraints.error, "Resource limits unavailable")}
                       message={constraints.error.message}
                       retry={constraints.reload}
                     />
@@ -748,6 +751,7 @@ export function DeployPage({ user }: { user: User }) {
                   {keys.loading && <LoadingBlock />}
                   {keys.error && (
                     <ErrorState
+                      title={apiErrorTitle(keys.error, "SSH keys unavailable")}
                       message={keys.error.message}
                       retry={keys.reload}
                     />
