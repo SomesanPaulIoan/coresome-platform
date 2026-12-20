@@ -215,8 +215,8 @@ real payments or public registration. Phase 3D adds an explicitly scoped
 public conventional SSH ingress for approved account keys and owned READY
 instances; it is documented in [`PUBLIC_SSH_SECURITY.md`](PUBLIC_SSH_SECURITY.md)
 and does not weaken the browser gateway or expose host/private-network
-services. The shared-kernel/NVIDIA TCB, sanitization, VM isolation,
-independent security review, public-scale data path, WAF/DDoS/abuse controls
+services. The shared-kernel/NVIDIA TCB, sanitization, independent security
+review, public-scale data path, WAF/DDoS/abuse controls
 and remaining operating-company blockers remain open.
 
 ### Workload isolation decision
@@ -226,11 +226,11 @@ Native Docker remains for trusted internal testing only. The gVisor
 but exposed all four host GPUs to CUDA. The runtime was removed from the
 candidate configuration and is not schedulable.
 
-Public workloads require a stronger runtime, proposed as VM/microVM isolation
-with exact GPU and IOMMU-aware placement. Public launch remains blocked until
-that runtime proves GPU-UUID denial, management-network denial, CUDA,
-PyTorch/NCCL/vLLM compatibility, resource limits, storage encryption, reboot,
-mining transition, and performance requirements.
+The owner selected Docker as the exclusive commercial runtime for Phase 4.
+Public hostile multi-tenancy therefore remains blocked unless an independent
+review and explicit owner risk acceptance accept the shared kernel, rootful
+Docker, and NVIDIA driver trust boundary after measured isolation and
+sanitization evidence. The coding agent cannot approve that boundary itself.
 
 The full decisions and acceptance evidence are in
 `TENANT_ISOLATION.md`, `NETWORK_ARCHITECTURE.md`,
@@ -336,14 +336,16 @@ a GPU that may still host a customer workload.
 
 ## Production requirements before public customers
 
-Ordinary Docker containers share the host kernel. Public multi-tenant access
-therefore requires stronger isolation, at minimum VM or microVM GPU
-passthrough with one security domain per trusted tenant or instance. The
-following must be implemented before public launch:
+Ordinary Docker containers share the host kernel. The owner selected Docker as
+the exclusive commercial runtime, so public multi-tenant access requires an
+independent review of that shared-kernel/rootful-daemon/NVIDIA boundary and
+explicit risk acceptance. The following must be implemented before public
+launch:
 
 - separate public authentication, tenant identities, and fine-grained
   authorization;
-- VM/microVM isolation and reviewed IOMMU/VFIO topology for that mode;
+- measured exact-GPU, capability, filesystem, namespace, and network denial
+  evidence for the Docker-only runtime;
 - per-tenant firewall and egress policy, including metadata and control-plane
   denial;
 - customer SSH ingress through controlled gateways or isolated addresses;
@@ -354,7 +356,8 @@ following must be implemented before public launch:
   admission policy;
 - certificate rotation, revocation, device enrollment, and key recovery;
 - rate limiting, quotas, abuse detection, and audit-log tamper protection;
-- encrypted backups, restore tests, and a highly available database;
+- encrypted cross-site backups, restore drills, and a highly available
+  PostgreSQL database with independent failover;
 - secrets management outside host files;
 - signed agent releases with rollback and staged rollout;
 - monitoring/alerting for GPU Xid, row remap, PCIe, SMART/NVMe, temperature,

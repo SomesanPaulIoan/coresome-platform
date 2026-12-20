@@ -137,8 +137,9 @@ Remaining Phase 2C public-production work:
 - public identity verification, onboarding policy, and support workflow;
 - public ingress architecture with authenticated gateways and isolated data
   paths;
-- independent review, owner risk acceptance, managed GPU sanitization, and
-  production VM/microVM isolation qualification.
+- independent review and owner risk acceptance of the Docker-only
+  shared-kernel/NVIDIA trust boundary, plus managed GPU sanitization of the
+  measured hardware.
 
 ## Phase 3 — local storage, advanced models and public SSH
 

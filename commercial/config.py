@@ -39,10 +39,8 @@ DEFAULTS: dict[str, Any] = {
     "launch_blockers": [
         "Independent security review for shared-kernel native Docker",
         "Verified per-GPU hardware sanitization before CPU/GPU reuse",
-        "Production VM/microVM isolation canary",
         "Independent review and explicit approval of the browser workspace ingress",
-        "PostgreSQL migration and highly available controller",
-        "Second off-site encrypted backup copy",
+        "PostgreSQL production cutover and independent controller failover",
         "Configured external paging destination and on-call owner",
     ],
 }

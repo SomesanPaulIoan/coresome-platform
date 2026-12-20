@@ -366,10 +366,11 @@ Do not remove the public-launch blocker.
 3. **gVisor/nvproxy:** rejected until exact CDI/DRA GPU isolation is fixed and
    verified by a dedicated test fleet. Never re-enable it based only on CUDA
    startup or performance.
-4. **Untrusted public multi-tenancy:** pilot Kata Containers or direct
-   QEMU/KVM with VFIO on dedicated test hardware, respecting IOMMU groups.
-   Compare CUDA, PyTorch, NCCL P2P, vLLM, shared-PCIe, reboot, GPU reset, and
-   provisioning before selecting one.
+4. **Untrusted public multi-tenancy:** remains prohibited under the owner's
+   Docker-only Phase 4 decision unless an independent reviewer and the owner
+   explicitly accept the shared-kernel, rootful-daemon, and NVIDIA risks
+   after measured isolation and sanitization evidence. The Phase 4 work does
+   not silently reintroduce a VM-backed runtime.
 5. **GPU sanitization:** define and verify a supported reset flow before any
    claim of confidential sequential reuse. Otherwise state the limitation in
    product policy and prohibit sanitization-sensitive workloads.

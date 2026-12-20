@@ -150,8 +150,11 @@ blocks host/private/Tailscale/cross-instance destinations without replacing
 global firewall rules.
 
 Native Docker remains trusted-internal-only. gVisor/nvproxy failed the exact
-GPU-UUID isolation canary and is not schedulable. The proposed public runtime
-is VM/microVM isolation, subject to the launch gates in
+GPU-UUID isolation canary and is not schedulable. The owner selected Docker as
+the exclusive commercial runtime for Phase 4; VM-backed migration is no
+longer part of the implementation plan. The decision and its residual risk
+are recorded in
+[`PHASE_4_ARCHITECTURE_DECISION.md`](PHASE_4_ARCHITECTURE_DECISION.md) and
 [`TENANT_ISOLATION.md`](TENANT_ISOLATION.md).
 
 Phase 2A.1 hardened the native path with explicit native CDI UUID devices,
