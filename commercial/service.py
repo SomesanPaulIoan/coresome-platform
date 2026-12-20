@@ -174,6 +174,7 @@ class CommercialService:
         )
         self._dummy_password_hash = hash_password(new_token())
         self._background_lock = threading.Lock()
+        self._last_commercial_observations_at = 0.0
         self._workspace_live_lock = threading.Lock()
         self._workspace_live_cache: dict[str, tuple[float, bool]] = {}
         self.billing = BillingPlatform(self.database, self.config)
@@ -13216,8 +13217,152 @@ class CommercialService:
                 # IMAP failures are recorded by the email health store and must
                 # not interrupt lifecycle reconciliation or billing.
                 pass
+            try:
+                self._publish_commercial_observations()
+            except Exception:
+                # Monitoring export is isolated from scheduling and billing.
+                # The bounded report is replaced on the next healthy tick.
+                pass
         finally:
             self._background_lock.release()
+
+    def _security_operational_observations(self, now: float) -> list[dict[str, Any]]:
+        since = now - 900
+        connection = self._connection()
+        try:
+            mfa_failures = int(
+                connection.execute(
+                    """
+                    SELECT count(*) FROM audit_events
+                    WHERE action = 'auth.mfa' AND outcome = 'failed' AND created_at >= ?
+                    """,
+                    (since,),
+                ).fetchone()[0]
+            )
+            login_failures = int(
+                connection.execute(
+                    """
+                    SELECT count(*) FROM audit_events
+                    WHERE action = 'auth.login' AND outcome = 'failed' AND created_at >= ?
+                    """,
+                    (since,),
+                ).fetchone()[0]
+            )
+            access_denials = int(
+                connection.execute(
+                    """
+                    SELECT count(*) FROM audit_events
+                    WHERE action IN (
+                        'account.public_ssh_denied', 'workspace.access_denied',
+                        'gateway.access_denied'
+                    ) AND outcome = 'denied' AND created_at >= ?
+                    """,
+                    (since,),
+                ).fetchone()[0]
+            )
+        finally:
+            connection.close()
+        observations: list[dict[str, Any]] = []
+        if mfa_failures >= 3:
+            observations.append(
+                {
+                    "category": "security.admin_mfa_failure",
+                    "subject_id": "administrator-mfa",
+                    "subject_name": "Administrator TOTP verification",
+                    "condition": "repeated_verification_failure",
+                    "service": "Coresome commercial security",
+                    "severity": "warning",
+                    "summary": "Repeated failed administrator MFA attempts were recorded.",
+                    "measured": {"failures_15m": mfa_failures},
+                }
+            )
+        if login_failures >= 20:
+            observations.append(
+                {
+                    "category": "security.suspicious_auth",
+                    "subject_id": "customer-login",
+                    "subject_name": "Coresome account authentication",
+                    "condition": "repeated_login_failure",
+                    "service": "Coresome commercial security",
+                    "severity": "warning",
+                    "summary": "An elevated number of failed customer sign-in attempts was recorded.",
+                    "measured": {"failures_15m": login_failures},
+                }
+            )
+        if access_denials >= 10:
+            observations.append(
+                {
+                    "category": "security.unauthorized_access",
+                    "subject_id": "public-workspace-access",
+                    "subject_name": "Public SSH and browser workspace authorization",
+                    "condition": "repeated_denied_access",
+                    "service": "Coresome commercial security",
+                    "severity": "warning",
+                    "summary": "Repeated denied SSH or workspace access attempts were recorded.",
+                    "measured": {"denials_15m": access_denials},
+                }
+            )
+        return observations
+
+    def _database_operational_observations(self) -> list[dict[str, Any]]:
+        if self.database.backend != "postgresql":
+            return []
+        connection = self._connection()
+        try:
+            current_row = connection.execute(
+                """
+                SELECT count(*) AS current_connections
+                FROM pg_stat_activity WHERE datname = current_database()
+                """
+            ).fetchone()
+            limit_row = connection.execute(
+                "SELECT current_setting('max_connections') AS connection_limit"
+            ).fetchone()
+        finally:
+            connection.close()
+        current = int(current_row["current_connections"] or 0)
+        limit = max(1, int(limit_row["connection_limit"] or 1))
+        ratio = current / limit
+        if ratio < 0.8:
+            return []
+        return [
+            {
+                "category": "platform.database",
+                "subject_id": "postgresql-connections",
+                "subject_name": "Production PostgreSQL connection capacity",
+                "condition": "connection_pressure",
+                "service": "Coresome PostgreSQL",
+                "severity": "error",
+                "summary": "Production PostgreSQL connections are approaching the configured server limit.",
+                "measured": {
+                    "current_connections": current,
+                    "connection_limit": limit,
+                    "utilization_percent": round(ratio * 100, 1),
+                },
+            }
+        ]
+
+    def _publish_commercial_observations(self) -> None:
+        now = self._now()
+        if now - self._last_commercial_observations_at < 60:
+            return
+        submit = getattr(self.infra, "submit_commercial_observations", None)
+        if not callable(submit):
+            return
+        self._last_commercial_observations_at = now
+        observations = (
+            self.billing.operational_observations()
+            + self.transactional_email.operational_observations()
+            + self._security_operational_observations(now)
+            + self._database_operational_observations()
+        )
+        submit(
+            {
+                "source": "coresome-commercial",
+                "generated_at": utc_iso(now),
+                "observations": observations[:50],
+            }
+        )
 
     def _enforce_balances(self) -> None:
         connection = self._connection()

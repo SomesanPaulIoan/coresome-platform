@@ -1347,7 +1347,7 @@ class BillingPlatform:
         now = self._now()
         connection = self.database.connect()
         try:
-            connection.execute(
+            inserted = connection.execute(
                 """
                 INSERT OR IGNORE INTO payment_webhook_events(
                     event_fingerprint, provider, provider_event_type,
@@ -1356,7 +1356,16 @@ class BillingPlatform:
                 ) VALUES (?, 'revolut', ?, ?, ?, ?, ?, 'RECEIVED')
                 """,
                 (fingerprint, event, order_id or None, reference or None, int(timestamp), now),
-            )
+            ).rowcount
+            if inserted == 0:
+                connection.execute(
+                    """
+                    UPDATE payment_webhook_events
+                    SET duplicate_count = duplicate_count + 1, last_duplicate_at = ?
+                    WHERE event_fingerprint = ?
+                    """,
+                    (now, fingerprint),
+                )
             row = connection.execute(
                 "SELECT * FROM payment_webhook_events WHERE event_fingerprint = ?", (fingerprint,)
             ).fetchone()
@@ -2392,6 +2401,168 @@ class BillingPlatform:
                 "bnr_latest": dict(latest_rate) if latest_rate is not None else None,
             },
         }
+
+    def operational_observations(self) -> list[dict[str, Any]]:
+        """Return sanitized, bounded observations for the external alert pipeline."""
+        now = self._now()
+        recent = now - 900
+        connection = self.database.connect()
+        try:
+            webhook_failures = int(
+                connection.execute(
+                    """
+                    SELECT count(*) FROM payment_webhook_events
+                    WHERE outcome = 'RETRY_PENDING' AND received_at >= ?
+                      AND (processed_at IS NULL OR processed_at < ?)
+                    """,
+                    (recent, now - 120),
+                ).fetchone()[0]
+            )
+            duplicate_attempts = int(
+                connection.execute(
+                    """
+                    SELECT COALESCE(SUM(duplicate_count), 0) FROM payment_webhook_events
+                    WHERE last_duplicate_at >= ?
+                    """,
+                    (now - 3600,),
+                ).fetchone()[0]
+            )
+            missing_credits = int(
+                connection.execute(
+                    """
+                    SELECT count(*) FROM payment_orders o
+                    LEFT JOIN real_credit_ledger l ON l.idempotency_key = 'payment:' || o.id
+                    WHERE o.status IN ('COMPLETED', 'PARTIALLY_REFUNDED', 'REFUNDED', 'DISPUTED', 'CHARGEBACK')
+                      AND l.id IS NULL
+                    """
+                ).fetchone()[0]
+            )
+            missing_invoices = int(
+                connection.execute(
+                    """
+                    SELECT count(*) FROM payment_orders o
+                    LEFT JOIN invoice_records i ON i.payment_order_id = o.id
+                    WHERE o.status IN ('COMPLETED', 'PARTIALLY_REFUNDED', 'REFUNDED', 'DISPUTED', 'CHARGEBACK')
+                      AND i.id IS NULL
+                    """
+                ).fetchone()[0]
+            )
+            negative_wallets = int(
+                connection.execute(
+                    "SELECT count(*) FROM (SELECT user_id FROM real_credit_ledger "
+                    "GROUP BY user_id HAVING SUM(amount_units) < 0)"
+                ).fetchone()[0]
+            )
+            ledger_mismatches = int(
+                connection.execute(
+                    """
+                    SELECT count(*) FROM (
+                        SELECT balance_after_units,
+                               SUM(amount_units) OVER (
+                                   PARTITION BY user_id ORDER BY created_at, id
+                                   ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+                               ) AS running_units
+                        FROM real_credit_ledger
+                    ) WHERE balance_after_units <> running_units
+                    """
+                ).fetchone()[0]
+            )
+            failed_invoices = int(
+                connection.execute(
+                    "SELECT count(*) FROM invoice_records WHERE status = 'FAILED' AND updated_at <= ?",
+                    (now - 300,),
+                ).fetchone()[0]
+            )
+            ambiguous_invoices = int(
+                connection.execute(
+                    "SELECT count(*) FROM invoice_records WHERE status = 'AMBIGUOUS'"
+                ).fetchone()[0]
+            )
+            stale_refunds = int(
+                connection.execute(
+                    "SELECT count(*) FROM payment_refunds WHERE status IN ('REQUESTED', 'PENDING') AND updated_at <= ?",
+                    (now - 86400,),
+                ).fetchone()[0]
+            )
+        finally:
+            connection.close()
+        observations: list[dict[str, Any]] = []
+        if webhook_failures:
+            observations.append(
+                {
+                    "category": "billing.payment_webhook_failed",
+                    "subject_id": "revolut-webhook",
+                    "subject_name": "Revolut payment webhook",
+                    "condition": "retry_pending",
+                    "service": "Coresome commercial billing",
+                    "severity": "error",
+                    "summary": "Verified Revolut webhook events failed processing and require reconciliation.",
+                    "measured": {"failed_events": webhook_failures},
+                }
+            )
+        if duplicate_attempts >= 3:
+            observations.append(
+                {
+                    "category": "billing.duplicate_event_attempt",
+                    "subject_id": "revolut-webhook",
+                    "subject_name": "Revolut payment webhook",
+                    "condition": "duplicate_delivery_rate",
+                    "service": "Coresome commercial billing",
+                    "severity": "warning",
+                    "summary": "Repeated signed financial event deliveries were suppressed by event fingerprints.",
+                    "measured": {"duplicate_attempts_1h": duplicate_attempts},
+                }
+            )
+        if missing_credits or negative_wallets or ledger_mismatches:
+            observations.append(
+                {
+                    "category": "billing.ledger_inconsistency",
+                    "subject_id": "real-credit-ledger",
+                    "subject_name": "Append-only USD service-credit ledger",
+                    "condition": "ledger_reconciliation_failed",
+                    "service": "Coresome commercial billing",
+                    "severity": "critical",
+                    "summary": "Financial ledger totals, balance snapshots or completed-order credits do not reconcile.",
+                    "measured": {
+                        "completed_missing_credit": missing_credits,
+                        "negative_wallets": negative_wallets,
+                        "balance_snapshot_mismatches": ledger_mismatches,
+                    },
+                }
+            )
+        if missing_invoices or stale_refunds:
+            observations.append(
+                {
+                    "category": "billing.reconciliation_discrepancy",
+                    "subject_id": "provider-reconciliation",
+                    "subject_name": "Revolut and SmartBill reconciliation",
+                    "condition": "durable_record_missing_or_stale",
+                    "service": "Coresome commercial billing",
+                    "severity": "critical",
+                    "summary": "Completed payments lack an invoice record or provider refunds remain unresolved.",
+                    "measured": {
+                        "missing_invoice_records": missing_invoices,
+                        "stale_refunds": stale_refunds,
+                    },
+                }
+            )
+        if failed_invoices or ambiguous_invoices:
+            observations.append(
+                {
+                    "category": "billing.invoice_failure",
+                    "subject_id": "smartbill-invoices",
+                    "subject_name": "SmartBill invoice queue",
+                    "condition": "ambiguous" if ambiguous_invoices else "failed",
+                    "service": "Coresome commercial billing",
+                    "severity": "error",
+                    "summary": "SmartBill invoice processing has failed or requires manual reconciliation before retry.",
+                    "measured": {
+                        "failed_invoices": failed_invoices,
+                        "ambiguous_invoices": ambiguous_invoices,
+                    },
+                }
+            )
+        return observations
 
     @staticmethod
     def _admin_order_public(row: Any) -> dict[str, Any]:

@@ -383,6 +383,121 @@ class TransactionalEmailService:
             "test_recipient": TEST_RECIPIENT,
         }
 
+    def operational_observations(self) -> list[dict[str, Any]]:
+        if not self.config.get("enabled"):
+            return []
+        now = self._now()
+        recent = now - 900
+        connection = self.database.connect()
+        try:
+            transaction = connection.execute(
+                """
+                SELECT count(*) AS pending_count, MIN(created_at) AS oldest_at
+                FROM transactional_email_outbox
+                WHERE status IN ('PENDING_CREDENTIALS', 'QUEUED', 'FAILED')
+                """
+            ).fetchone()
+            billing = connection.execute(
+                """
+                SELECT count(*) AS pending_count, MIN(created_at) AS oldest_at
+                FROM billing_notification_events
+                WHERE status IN ('PENDING_EMAIL_CREDENTIALS', 'QUEUED', 'FAILED')
+                """
+            ).fetchone()
+            failures = int(
+                connection.execute(
+                    """
+                    SELECT count(*) FROM email_delivery_events
+                    WHERE status = 'FAILED' AND created_at >= ?
+                    """,
+                    (recent,),
+                ).fetchone()[0]
+            )
+            identities = connection.execute(
+                "SELECT * FROM email_identity_health"
+            ).fetchall()
+        finally:
+            connection.close()
+        pending = int(transaction["pending_count"] or 0) + int(billing["pending_count"] or 0)
+        oldest_candidates = [
+            float(value)
+            for value in (transaction["oldest_at"], billing["oldest_at"])
+            if value is not None
+        ]
+        oldest_age = max(0.0, now - min(oldest_candidates)) if oldest_candidates else 0.0
+        observations: list[dict[str, Any]] = []
+        if pending >= 100 or (pending > 0 and oldest_age >= 900):
+            observations.append(
+                {
+                    "category": "email.queue_backlog",
+                    "subject_id": "transactional-outbox",
+                    "subject_name": "Coresome transactional email queue",
+                    "condition": "oldest_pending" if oldest_age >= 900 else "queue_depth",
+                    "service": "Coresome transactional email",
+                    "severity": "warning",
+                    "summary": "Transactional or billing email messages remain pending beyond the delivery objective.",
+                    "measured": {
+                        "pending_messages": pending,
+                        "oldest_pending_seconds": round(oldest_age, 1),
+                    },
+                }
+            )
+        if failures:
+            observations.append(
+                {
+                    "category": "email.delivery_failure",
+                    "subject_id": "purelymail-smtp",
+                    "subject_name": "Purelymail transactional delivery",
+                    "condition": "recent_delivery_failures",
+                    "service": "Coresome transactional email",
+                    "severity": "error",
+                    "summary": "Recent transactional email attempts failed and remain in the durable retry queue.",
+                    "measured": {"failed_attempts_15m": failures},
+                }
+            )
+        smtp_failed = [
+            str(row["identity"])
+            for row in identities
+            if row["smtp_last_error"]
+            and row["smtp_last_checked_at"] is not None
+            and float(row["smtp_last_checked_at"]) >= now - 3600
+            and str(row["identity"]) != "alerts"
+        ]
+        imap_failed = [
+            str(row["identity"])
+            for row in identities
+            if row["imap_last_error"]
+            and row["imap_last_checked_at"] is not None
+            and float(row["imap_last_checked_at"]) >= now - 3600
+        ]
+        if smtp_failed:
+            observations.append(
+                {
+                    "category": "email.delivery_failure",
+                    "subject_id": "purelymail-smtp-auth",
+                    "subject_name": "Purelymail SMTP authentication",
+                    "condition": "identity_failure",
+                    "service": "Coresome transactional email",
+                    "severity": "error",
+                    "summary": "One or more Purelymail sending identities failed a recent health check.",
+                    "measured": {"failed_identity_count": len(smtp_failed)},
+                }
+            )
+        if imap_failed:
+            observations.append(
+                {
+                    "category": "email.mailbox_failure",
+                    "subject_id": "purelymail-imap",
+                    "subject_name": "Purelymail support and contact mailboxes",
+                    "condition": "identity_failure",
+                    "service": "Coresome support inbox",
+                    "severity": "error",
+                    "summary": "One or more Purelymail IMAP mailbox health checks failed recently.",
+                    "measured": {"failed_mailbox_count": len(imap_failed)},
+                }
+            )
+        return observations
+
     def _message(
         self,
         smtp: SMTPConfig,

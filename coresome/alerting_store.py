@@ -23,6 +23,8 @@ TEST_REQUEST_RE = re.compile(r"^[0-9a-f]{16,64}$")
 MONITOR_HOST_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$")
 ALLOWED_TEST_STATUSES = {"delivered", "failed", "pending_credentials"}
 FAILURE_EVENT_ALERT_WINDOW_S = 3600
+COMMERCIAL_OBSERVATION_PREFIXES = ("billing.", "email.", "security.", "platform.database")
+COMMERCIAL_OBSERVATION_MAX_AGE_S = 1800
 
 
 def _clean(value: Any, *, depth: int = 0, limit: int = 1000) -> Any:
@@ -636,14 +638,125 @@ class AlertingStore:
             },
         }
 
+    def record_commercial_observations(
+        self,
+        payload: dict[str, Any],
+        *,
+        now: float | None = None,
+    ) -> dict[str, Any]:
+        observed = time.time() if now is None else float(now)
+        source = re.sub(r"[^A-Za-z0-9_.-]", "", str(payload.get("source") or "commercial"))[:64]
+        if not source:
+            raise ValueError("commercial observation source is invalid")
+        generated_at = str(payload.get("generated_at") or "")[:64]
+        generated_ts = _parse_iso(generated_at)
+        if generated_ts is None:
+            raise ValueError("commercial observation generated_at is invalid")
+        raw_observations = payload.get("observations")
+        if not isinstance(raw_observations, list) or len(raw_observations) > 50:
+            raise ValueError("commercial observations must be a bounded list")
+        cleaned: list[dict[str, Any]] = []
+        for raw in raw_observations:
+            if not isinstance(raw, dict):
+                continue
+            category = str(raw.get("category") or "")
+            if (
+                category not in CATEGORY_DEFINITIONS
+                or not category.startswith(COMMERCIAL_OBSERVATION_PREFIXES)
+            ):
+                continue
+            subject_id = re.sub(r"[^A-Za-z0-9_.:@-]", "", str(raw.get("subject_id") or ""))[:120]
+            if not subject_id:
+                continue
+            definition = CATEGORY_DEFINITIONS[category]
+            severity = str(raw.get("severity") or definition["severity"]).lower()
+            if severity not in {"warning", "error", "critical"}:
+                severity = definition["severity"]
+            cleaned.append(
+                _clean(
+                    {
+                        "category": category,
+                        "subject_id": subject_id,
+                        "subject_name": str(raw.get("subject_name") or category)[:160],
+                        "condition": str(raw.get("condition") or "commercial_health_failed")[:120],
+                        "service": str(raw.get("service") or "Coresome commercial service")[:160],
+                        "severity": severity,
+                        "summary": str(raw.get("summary") or definition["label"])[:600],
+                        "action": definition["action"],
+                        "measured": raw.get("measured") if isinstance(raw.get("measured"), dict) else {},
+                    }
+                )
+            )
+        connection = self.database.connect()
+        try:
+            with self.database.transaction(connection):
+                existing = connection.execute(
+                    "SELECT generated_at FROM alert_commercial_observations WHERE id = 1"
+                ).fetchone()
+                if existing is not None:
+                    existing_ts = _parse_iso(existing["generated_at"])
+                    if existing_ts is not None and generated_ts < existing_ts:
+                        raise ValueError("commercial observation report is older than the stored report")
+                connection.execute(
+                    """
+                    INSERT INTO alert_commercial_observations(
+                        id, source, generated_at, received_at, observations_json
+                    ) VALUES (1, ?, ?, ?, ?)
+                    ON CONFLICT(id) DO UPDATE SET
+                        source = excluded.source,
+                        generated_at = excluded.generated_at,
+                        received_at = excluded.received_at,
+                        observations_json = excluded.observations_json
+                    """,
+                    (
+                        source,
+                        datetime.fromtimestamp(generated_ts, timezone.utc)
+                        .isoformat()
+                        .replace("+00:00", "Z"),
+                        observed,
+                        json.dumps(cleaned, sort_keys=True),
+                    ),
+                )
+        finally:
+            connection.close()
+        return {
+            "stored": True,
+            "source": source,
+            "observations": len(cleaned),
+            "received_at": datetime.fromtimestamp(observed, timezone.utc)
+            .isoformat()
+            .replace("+00:00", "Z"),
+        }
+
+    def _commercial_observations(self, overview: dict[str, Any]) -> list[dict[str, Any]]:
+        del overview
+        connection = self.database.connect()
+        try:
+            row = connection.execute(
+                "SELECT * FROM alert_commercial_observations WHERE id = 1"
+            ).fetchone()
+        finally:
+            connection.close()
+        if row is None:
+            return []
+        generated = _parse_iso(row["generated_at"])
+        if generated is None or time.time() - generated > COMMERCIAL_OBSERVATION_MAX_AGE_S:
+            return []
+        try:
+            observations = json.loads(row["observations_json"] or "[]")
+        except (TypeError, json.JSONDecodeError):
+            return []
+        return [item for item in observations if isinstance(item, dict)][:50]
+
     def sync_context(self, overview: dict[str, Any]) -> dict[str, Any]:
         settings = self.get_settings()
         return {
             "settings": settings,
             "test_requests": self.pending_tests(),
-            "fleet_observations": build_fleet_observations(
-                overview, validate_settings(settings)
-            ),
+            "fleet_observations": (
+                build_fleet_observations(overview, validate_settings(settings))
+                + self._commercial_observations(overview)
+            )[:500],
             "generated_at": datetime.now(timezone.utc)
             .isoformat()
             .replace("+00:00", "Z"),

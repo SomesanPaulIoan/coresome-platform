@@ -847,6 +847,29 @@ class Phase5BillingTests(unittest.TestCase):
         self.assertEqual(resolved["external_number"], "CORE-0042")
         self.assertEqual(resolved["resolved_by"], "admin-test")
 
+    def test_financial_operational_observations_detect_ledger_drift_without_pii(self) -> None:
+        self.assertEqual(self.billing.operational_observations(), [])
+        connection = self.database.connect()
+        try:
+            connection.execute(
+                """
+                INSERT INTO real_credit_ledger(
+                    id,user_id,entry_type,amount_units,balance_after_units,
+                    idempotency_key,reference_type,reference_id,description,
+                    metadata_json,created_by,created_at
+                ) VALUES ('led-drift','usr-1','CORRECTION',100000000,99900000000,
+                          'synthetic-drift','test','drift','Synthetic drift','{}','test',?)
+                """,
+                (self.now,),
+            )
+        finally:
+            connection.close()
+        observations = self.billing.operational_observations()
+        ledger = [item for item in observations if item["category"] == "billing.ledger_inconsistency"]
+        self.assertEqual(len(ledger), 1)
+        self.assertEqual(ledger[0]["severity"], "critical")
+        self.assertNotIn("usr-1", json.dumps(ledger[0]))
+
     def test_checkout_cannot_enable_with_draft_legal_versions(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)

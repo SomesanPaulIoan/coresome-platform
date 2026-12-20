@@ -182,6 +182,46 @@ CATEGORY_DEFINITIONS: dict[str, dict[str, Any]] = {
         "severity": "error", "min_duration_s": 120,
         "action": "Inspect the service journal for the failed billing/sync/reconciliation job and its last successful run.",
     },
+    "billing.payment_webhook_failed": {
+        "group": "Payments and billing", "label": "Payment webhook processing failure",
+        "severity": "error", "min_duration_s": 120,
+        "action": "Inspect the registered Revolut webhook, raw-body signature checks and the commercial service journal. Never credit from a redirect or forged callback.",
+    },
+    "billing.reconciliation_discrepancy": {
+        "group": "Payments and billing", "label": "Payment or refund reconciliation discrepancy",
+        "severity": "critical", "min_duration_s": 120,
+        "action": "Compare the immutable Coresome order with Revolut's authoritative server-side state. Keep financial gates closed until the discrepancy is explained.",
+    },
+    "billing.invoice_failure": {
+        "group": "Payments and billing", "label": "SmartBill invoice processing failure",
+        "severity": "error", "min_duration_s": 120,
+        "action": "Inspect the durable invoice queue and reconcile SmartBill before retrying. Never retry an ambiguous submission blindly.",
+    },
+    "billing.duplicate_event_attempt": {
+        "group": "Payments and billing", "label": "Repeated financial event delivery",
+        "severity": "warning", "min_duration_s": 300,
+        "action": "Confirm the duplicates were suppressed by event fingerprints and inspect provider delivery health; do not create additional credits.",
+    },
+    "billing.ledger_inconsistency": {
+        "group": "Payments and billing", "label": "Financial ledger inconsistency",
+        "severity": "critical", "min_duration_s": 60,
+        "action": "Freeze real-balance spending, preserve the append-only ledger and reconcile the exact entry chain before accepting further financial mutations.",
+    },
+    "email.delivery_failure": {
+        "group": "Payments and billing", "label": "Transactional email delivery failure",
+        "severity": "error", "min_duration_s": 300,
+        "action": "Inspect Purelymail SMTP authentication, the exact identity credential and the commercial outbox; verify one controlled delivery after repair.",
+    },
+    "email.mailbox_failure": {
+        "group": "Payments and billing", "label": "Support or contact mailbox synchronization failure",
+        "severity": "error", "min_duration_s": 300,
+        "action": "Inspect TLS-only IMAP connectivity and the mailbox UID state. Keep customer replies available through the authenticated workspace.",
+    },
+    "email.queue_backlog": {
+        "group": "Payments and billing", "label": "Transactional email queue backlog",
+        "severity": "warning", "min_duration_s": 600,
+        "action": "Inspect outbox age, worker progress, SMTP rate limits and retry scheduling. Avoid duplicate manual sends.",
+    },
     "platform.tls_certificate": {
         "group": "Platform operations", "label": "TLS certificate approaching expiration",
         "severity": "warning", "min_duration_s": 0,
@@ -221,6 +261,16 @@ CATEGORY_DEFINITIONS: dict[str, dict[str, Any]] = {
         "group": "Backup and security", "label": "Critical vulnerability requires attention",
         "severity": "critical", "min_duration_s": 0,
         "action": "Review the vulnerability report and remediation policy; do not deploy an unqualified image or driver change automatically.",
+    },
+    "security.admin_mfa_failure": {
+        "group": "Backup and security", "label": "Repeated administrator MFA failures",
+        "severity": "warning", "min_duration_s": 60,
+        "action": "Review the hashed source and administrator audit events, preserve rate limits and verify whether the owner is attempting legitimate enrollment or login.",
+    },
+    "security.unauthorized_access": {
+        "group": "Backup and security", "label": "Repeated unauthorized access attempts",
+        "severity": "warning", "min_duration_s": 120,
+        "action": "Review denied API, public-SSH and gateway audit events by source hash. Revoke affected credentials if abuse is confirmed.",
     },
 }
 

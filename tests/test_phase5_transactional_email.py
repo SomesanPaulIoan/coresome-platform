@@ -190,6 +190,42 @@ class TransactionalEmailTests(unittest.TestCase):
         self.assertEqual(attachment.get_content_type(), "application/pdf")
         self.assertEqual(attachment.get_filename(), "Coresome-CORE-0042.pdf")
 
+    def test_operational_email_observations_report_only_sanitized_health(self) -> None:
+        service = TransactionalEmailService(
+            self.database,
+            test_config(),
+            smtp_config=smtp(),
+            transport=self.transport,
+            clock=lambda: 1_800_000_001.0,
+        )
+        connection = self.database.connect()
+        try:
+            connection.execute(
+                """
+                INSERT INTO transactional_email_outbox(
+                    id,user_id,recipient_email,template,subject,variables_json,
+                    deduplication_key,status,created_at,updated_at
+                ) VALUES ('old-pending','usr-mail','buyer@example.test','password_reset',
+                          'Queued','{}','old-pending-key','PENDING_CREDENTIALS',
+                          1799990000,1799990000)
+                """
+            )
+            connection.execute(
+                """
+                UPDATE email_identity_health
+                SET smtp_last_error = 'SMTP_AUTHENTICATION_FAILED',
+                    smtp_last_checked_at = 1800000000
+                WHERE identity = 'billing'
+                """
+            )
+        finally:
+            connection.close()
+        observations = service.operational_observations()
+        categories = {item["category"] for item in observations}
+        self.assertIn("email.queue_backlog", categories)
+        self.assertIn("email.delivery_failure", categories)
+        self.assertNotIn("buyer@example.test", str(observations))
+
     def test_non_coresome_sender_is_rejected_and_failure_retries(self) -> None:
         wrong_sender = TransactionalEmailService(
             self.database,

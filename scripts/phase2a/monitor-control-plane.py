@@ -246,6 +246,10 @@ def main() -> int:
         }
         if database_health.get("integrity") != "ok":
             failures.append("database_integrity")
+        current = int(database_health.get("connections_current") or 0)
+        limit = int(database_health.get("connections_limit") or 0)
+        if limit > 0 and current / limit >= 0.8:
+            failures.append("database_connections")
     except Exception as error:
         report["database"] = {"ok": False, "error": type(error).__name__}
         failures.append("database_unavailable")

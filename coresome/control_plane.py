@@ -13,6 +13,7 @@ import time
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler
 from pathlib import Path
+from typing import Any
 from urllib.parse import parse_qs, urlsplit
 
 from .alerting_store import AlertingStore, allowed_monitor_hosts
@@ -374,6 +375,8 @@ class AdminHandler(BaseHandler):
             elif path == "/api/v1/usage":
                 self._usage()
             elif path == "/api/v1/database-health":
+                database = self.ctx["database"]
+                backend = str(getattr(database, "backend", "sqlite"))
                 connection = self.ctx["database"].connect()
                 try:
                     integrity = connection.execute(
@@ -390,21 +393,47 @@ class AdminHandler(BaseHandler):
                             """
                         ).fetchone()
                     )
+                    postgres_metrics: dict[str, Any] = {}
+                    if backend == "postgresql":
+                        storage = connection.execute(
+                            "SELECT pg_database_size(current_database()) AS size_bytes"
+                        ).fetchone()
+                        sessions = connection.execute(
+                            """
+                            SELECT count(*) AS active_connections
+                            FROM pg_stat_activity WHERE datname = current_database()
+                            """
+                        ).fetchone()
+                        limit_row = connection.execute(
+                            "SELECT current_setting('max_connections') AS value"
+                        ).fetchone()
+                        postgres_metrics = {
+                            "database_size_bytes": int(storage["size_bytes"] or 0),
+                            "connections_current": int(sessions["active_connections"] or 0),
+                            "connections_limit": int(limit_row["value"]),
+                        }
                 finally:
                     connection.close()
-                database_path = Path(self.ctx["config"]["database"])
-                wal_path = Path(f"{database_path}-wal")
-                self.send_json(
-                    HTTPStatus.OK,
-                    {
+                if backend == "postgresql":
+                    payload = {
                         "integrity": integrity,
                         "counts": counts,
+                        "backend": "postgresql",
+                        **postgres_metrics,
+                    }
+                else:
+                    database_path = Path(self.ctx["config"]["database"])
+                    wal_path = Path(f"{database_path}-wal")
+                    payload = {
+                        "integrity": integrity,
+                        "counts": counts,
+                        "backend": "sqlite",
                         "size_bytes": database_path.stat().st_size,
                         "wal_size_bytes": wal_path.stat().st_size
                         if wal_path.exists()
                         else 0,
-                    },
-                )
+                    }
+                self.send_json(HTTPStatus.OK, payload)
             elif path == "/api/v1/operations-status":
                 self._operations_status()
             elif path == "/api/v1/notification-settings":
@@ -493,6 +522,18 @@ class AdminHandler(BaseHandler):
                         )
                     },
                 )
+                return
+            if path == "/api/v1/commercial/observations":
+                if scope != "commercial":
+                    self.send_json(
+                        HTTPStatus.FORBIDDEN,
+                        {"error": "commercial token is required for this observation stream"},
+                    )
+                    return
+                result = self.ctx["alerting"].record_commercial_observations(
+                    self.read_json(262_144)
+                )
+                self.send_json(HTTPStatus.ACCEPTED, result)
                 return
             if path == "/api/v1/notification-settings":
                 if scope not in {"admin", "commercial"}:

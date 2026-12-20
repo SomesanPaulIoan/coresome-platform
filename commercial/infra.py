@@ -155,6 +155,16 @@ class InfraClient:
             body={"id": request_id, "actor": actor},
         )
 
+    def submit_commercial_observations(
+        self, payload: dict[str, Any]
+    ) -> dict[str, Any]:
+        return self._request(
+            "POST",
+            "/api/v1/commercial/observations",
+            body=payload,
+            timeout=8,
+        )
+
     def instance(self, instance_id: str) -> dict[str, Any]:
         return self._request(
             "GET", "/api/v1/instances/" + urllib.parse.quote(instance_id, safe="")
