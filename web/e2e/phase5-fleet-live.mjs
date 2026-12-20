@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { chromium } from "@playwright/test";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const base = (process.env.CORESOME_PHASE5_PUBLIC_URL ?? "https://31.97.46.227:8443").replace(/\/$/, "");
+const base = (process.env.CORESOME_PHASE5_PUBLIC_URL ?? "https://coresome.eu").replace(/\/$/, "");
 const accountA = JSON.parse(fs.readFileSync(process.env.CORESOME_PHASE5_ACCOUNT_A ?? "/tmp/coresome-phase3a-accounts-5ed72a7/a.account.json", "utf8"));
 const accountB = JSON.parse(fs.readFileSync(process.env.CORESOME_PHASE5_ACCOUNT_B ?? "/tmp/coresome-phase3a-accounts-5ed72a7/b.account.json", "utf8"));
 const outputPath = process.env.CORESOME_PHASE5_FLEET_OUTPUT ?? path.join(repoRoot, "docs", "evidence", "phase5", "fleet-live-validation.json");

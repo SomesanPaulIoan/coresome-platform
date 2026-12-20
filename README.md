@@ -238,8 +238,9 @@ distribution. See [`docs/PHASE_3B_REPORT.md`](docs/PHASE_3B_REPORT.md),
 
 ## Phase 3C unified workspace and full fleet
 
-- one account-level light, dark or system theme propagated without weakening
-  application-origin or cookie isolation;
+- one account-level light or dark theme propagated without weakening
+  application-origin or cookie isolation; legacy `system` values are migrated
+  to dark and are no longer offered or accepted;
 - a unified instance workspace with an integrated docked terminal and
   resizable File Manager, plus the redesigned ComfyUI creative studio and
   persistent Inputs/Outputs asset panel;

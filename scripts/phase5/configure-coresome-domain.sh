@@ -35,7 +35,9 @@ end_marker='# END CORESOME EU DOMAIN INGRESS'
 resolve_a() {
   local host=$1
   if command -v dig >/dev/null 2>&1; then
-    dig +short A "${host}" | sort -u
+    # A CNAME chain makes +short emit the target name as well as its address.
+    # Keep only actual IPv4 answers so www.coresome.eu validates correctly.
+    dig +short A "${host}" | awk '/^([0-9]{1,3}\.){3}[0-9]{1,3}$/' | sort -u
   else
     getent ahostsv4 "${host}" | awk '{print $1}' | sort -u
   fi
@@ -44,7 +46,8 @@ resolve_a() {
 resolve_aaaa() {
   local host=$1
   if command -v dig >/dev/null 2>&1; then
-    dig +short AAAA "${host}" | sort -u
+    # Ignore CNAME target names; they are not AAAA records.
+    dig +short AAAA "${host}" | awk '/^[0-9a-fA-F:]+$/' | sort -u
   else
     getent ahostsv6 "${host}" | awk '{print $1}' | sort -u
   fi
@@ -146,6 +149,8 @@ EOF
 
 initial_zecela=$(curl -sS -o /dev/null --max-time 15 -w '%{http_code}' https://zecelaexamene.ro/ || true)
 [[ ${initial_zecela} == 200 ]] || { echo "zecelaexamene.ro is unhealthy before change" >&2; exit 1; }
+initial_zecelainfo=$(curl -sS -o /dev/null --max-time 15 -w '%{http_code}' https://zecelainfo.ro/ || true)
+[[ ${initial_zecelainfo} == 200 ]] || { echo "zecelainfo.ro is unhealthy before change" >&2; exit 1; }
 
 temporary=$(mktemp -d)
 cleanup() { find "${temporary}" -depth -delete 2>/dev/null || true; }
@@ -193,9 +198,8 @@ for value in (origin,):
     if value not in allowed:
         allowed.append(value)
 secure = list(commercial.get("secure_origins") or [])
-for value in (origin, jupyter):
-    if value not in secure and value != jupyter:
-        secure.append(value)
+if origin not in secure:
+    secure.append(origin)
 trusted = list(commercial.get("trusted_forwarded_hosts") or [])
 for value in (domain, jupyter_domain):
     if value not in trusted:
@@ -229,9 +233,8 @@ for value in (origin,):
     if value not in workspace_origins:
         workspace_origins.append(value)
 jupyter_origins = list(gateway.get("jupyter_origins") or [])
-for value in (jupyter, origin):
-    if value not in jupyter_origins:
-        jupyter_origins.append(value)
+if jupyter not in jupyter_origins:
+    jupyter_origins.append(jupyter)
 gateway.update({"workspace_origins": workspace_origins, "jupyter_origins": jupyter_origins, "allow_public_origins": True})
 
 for path, value in ((commercial_path, commercial), (gateway_path, gateway)):
@@ -307,6 +310,7 @@ after_state=$(docker inspect --format 'id={{.Id}} started_at={{.State.StartedAt}
 docker ps -q | sort > "${backup_dir}/docker-ids-after.txt"
 diff -u "${backup_dir}/docker-ids-before.txt" "${backup_dir}/docker-ids-after.txt"
 [[ $(curl -sS -o /dev/null --max-time 15 -w '%{http_code}' https://zecelaexamene.ro/) == 200 ]]
+[[ $(curl -sS -o /dev/null --max-time 15 -w '%{http_code}' https://zecelainfo.ro/) == 200 ]]
 
 for request_url in "http://${domain}/probe" "http://${www_domain}/probe"; do
   redirect=$(curl -sS -o /dev/null --max-time 10 -w '%{http_code} %{redirect_url}' "${request_url}")

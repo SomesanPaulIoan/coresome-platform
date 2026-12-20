@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import { chromium } from "@playwright/test";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const publicUrl = (process.env.CORESOME_PHASE5_PUBLIC_URL ?? "https://31.97.46.227:8443").replace(/\/$/, "");
+const publicUrl = (process.env.CORESOME_PHASE5_PUBLIC_URL ?? "https://coresome.eu").replace(/\/$/, "");
 const privateUrl = (process.env.CORESOME_PHASE5_PRIVATE_URL ?? "http://100.119.169.43:8443").replace(/\/$/, "");
 const customerPath = process.env.CORESOME_PHASE5_CUSTOMER_ACCOUNT ?? "/tmp/coresome-phase3a-accounts-5ed72a7/a.account.json";
 const adminPath = process.env.CORESOME_PHASE5_ADMIN_ACCOUNT ?? "/tmp/coresome-phase3a-accounts-5ed72a7/admin.account.json";
@@ -13,7 +13,16 @@ const outputPath = process.env.CORESOME_PHASE5_BROWSER_OUTPUT ?? path.join(repoR
 const customer = JSON.parse(fs.readFileSync(customerPath, "utf8"));
 const admin = JSON.parse(fs.readFileSync(adminPath, "utf8"));
 
-const evidence = { phase: "5-production-browser-smoke", credentials_recorded: false, passed: false, checks: {}, expected_denials: [], browser_events: [] };
+const evidence = {
+  phase: "5-production-browser-smoke",
+  public_origin: publicUrl,
+  official_domain_cutover_complete: publicUrl === "https://coresome.eu",
+  credentials_recorded: false,
+  passed: false,
+  checks: {},
+  expected_denials: [],
+  browser_events: [],
+};
 const browser = await chromium.launch({ executablePath: process.env.CORESOME_CHROME ?? "/usr/bin/google-chrome", headless: true, args: ["--no-sandbox", "--no-proxy-server"] });
 
 function attach(page, expected = () => false, expectedConsole = () => false) {
@@ -51,6 +60,33 @@ async function setTheme(page, wanted) {
 }
 
 try {
+  const publicContext = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
+  const publicPage = await publicContext.newPage();
+  attach(publicPage);
+  await publicPage.goto(`${publicUrl}/`, { waitUntil: "domcontentloaded", timeout: 30_000 });
+  await publicPage.getByRole("link", { name: "Coresome — European GPU Cloud" }).first().waitFor({ timeout: 30_000 });
+  const publicBrandState = await publicPage.evaluate(() => {
+    const logo = document.querySelector("a.logo");
+    const artwork = logo?.querySelector(".brand-art");
+    return {
+      title: document.title,
+      logoLabel: logo?.getAttribute("aria-label"),
+      artwork: artwork ? getComputedStyle(artwork).backgroundImage : "",
+      canonical: document.querySelector('link[rel="canonical"]')?.getAttribute("href"),
+      ogUrl: document.querySelector('meta[property="og:url"]')?.getAttribute("content"),
+      favicon: document.querySelector("#theme-favicon")?.getAttribute("href"),
+      footer: document.querySelector("footer")?.textContent ?? "",
+    };
+  });
+  assert.equal(publicBrandState.title, "Coresome — European GPU Cloud");
+  assert.equal(publicBrandState.logoLabel, "Coresome — European GPU Cloud");
+  assert.match(publicBrandState.artwork, /coresome-eu-horizontal-(dark|light)-.*\.svg/);
+  assert.equal(publicBrandState.canonical, "https://coresome.eu/");
+  assert.equal(publicBrandState.ogUrl, "https://coresome.eu/");
+  assert.match(publicBrandState.favicon, /\/favicon-(dark|light)\.svg$/);
+  assert.match(publicBrandState.footer, /European GPU Cloud/);
+  await publicContext.close();
+
   const customerContext = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
   const customerPage = await customerContext.newPage();
   attach(customerPage);
@@ -88,20 +124,19 @@ try {
       canonical: document.querySelector('link[rel="canonical"]')?.getAttribute("href"),
       ogUrl: document.querySelector('meta[property="og:url"]')?.getAttribute("content"),
       favicon: document.querySelector("#theme-favicon")?.getAttribute("href"),
-      footer: document.querySelector("footer")?.textContent ?? "",
     };
   });
   assert.match(brandState.title, /Coresome — European GPU Cloud/);
   assert.equal(brandState.logoLabel, "Coresome — European GPU Cloud");
-  assert.match(brandState.artwork, /coresome-eu-horizontal-(dark|light)-.*\.svg/);
+  assert.match(brandState.artwork, /coresome-horizontal-(dark|light)-.*\.svg/);
   assert.equal(brandState.canonical, "https://coresome.eu/");
   assert.equal(brandState.ogUrl, "https://coresome.eu/");
-  assert.equal(brandState.favicon, `/favicon-${initialTheme}.svg`);
-  assert.match(brandState.footer, /European GPU Cloud/);
+  assert.match(brandState.favicon, new RegExp(`/favicon-${initialTheme}\\.svg$`));
   const body = await customerPage.locator("body").innerText();
   evidence.checks.theme_toggle_is_icon_only = true;
   evidence.checks.theme_has_only_light_and_dark = true;
-  evidence.checks.coresome_eu_brand_assets_loaded = true;
+  evidence.checks.public_coresome_eu_brand_loaded = true;
+  evidence.checks.dashboard_coresome_brand_loaded = true;
   evidence.checks.official_domain_metadata_correct = true;
   evidence.checks.billing_page_live = true;
   evidence.checks.simulated_mode_disclosed = body.includes("Simulated funding mode") && /simulated/i.test(body);
