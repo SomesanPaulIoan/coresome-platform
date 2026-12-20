@@ -11,13 +11,14 @@ import ssl
 import threading
 import time
 from http import HTTPStatus
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from http.server import BaseHTTPRequestHandler
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
 from .common import load_json, utc_now
 from .core import CoreError, Orchestrator
 from .database import Database
+from .http_server import BoundedThreadingHTTPServer
 from .pki import PKIError, Phase1PKI
 from .scheduler import ConflictError, SchedulingError
 
@@ -25,18 +26,14 @@ LOG = logging.getLogger("coresome.control")
 NONCE_RE = re.compile(r"^[0-9a-f]{32,128}$")
 
 
-class CoresomeHTTPServer(ThreadingHTTPServer):
-    daemon_threads = True
-    allow_reuse_address = True
-
-    def __init__(self, address: tuple[str, int], handler: type[BaseHTTPRequestHandler], context: dict):
-        self.context = context
-        super().__init__(address, handler)
+class CoresomeHTTPServer(BoundedThreadingHTTPServer):
+    pass
 
 
 class BaseHandler(BaseHTTPRequestHandler):
     server_version = "Coresome"
     sys_version = ""
+    timeout = 15
 
     @property
     def ctx(self) -> dict:
@@ -113,7 +110,10 @@ class AgentHandler(BaseHandler):
             self.send_json(HTTPStatus.BAD_REQUEST, {"error": str(error)})
         except Exception as error:
             LOG.exception("agent request failed")
-            self.send_json(HTTPStatus.INTERNAL_SERVER_ERROR, {"error": str(error)})
+            self.send_json(
+                HTTPStatus.INTERNAL_SERVER_ERROR,
+                {"error": "internal server error"},
+            )
 
     def do_GET(self) -> None:
         path = urlsplit(self.path).path
@@ -399,7 +399,10 @@ class AdminHandler(BaseHandler):
             self.send_json(HTTPStatus.NOT_FOUND, {"error": str(error)})
         except Exception as error:
             LOG.exception("admin GET failed")
-            self.send_json(HTTPStatus.INTERNAL_SERVER_ERROR, {"error": str(error)})
+            self.send_json(
+                HTTPStatus.INTERNAL_SERVER_ERROR,
+                {"error": "internal server error"},
+            )
 
     def do_POST(self) -> None:
         scope = self._auth_scope()
@@ -577,7 +580,10 @@ class AdminHandler(BaseHandler):
             self.send_json(HTTPStatus.CONFLICT, {"error": str(error)})
         except Exception as error:
             LOG.exception("admin POST failed")
-            self.send_json(HTTPStatus.INTERNAL_SERVER_ERROR, {"error": str(error)})
+            self.send_json(
+                HTTPStatus.INTERNAL_SERVER_ERROR,
+                {"error": "internal server error"},
+            )
 
     def _auth_scope(self) -> str | None:
         provided = self.headers.get("Authorization", "")

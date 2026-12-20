@@ -14,36 +14,29 @@ import time
 import urllib.parse
 import uuid
 from http import HTTPStatus
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from http.server import BaseHTTPRequestHandler
 from pathlib import Path
 from typing import Any
 
 from .config import load_config
 from .security import privacy_hash, token_hash
 from .service import CommercialService, ServiceError
+from coresome.http_server import BoundedThreadingHTTPServer
 
 
 LOG = logging.getLogger("coresome.commercial")
 MAX_JSON_BYTES = 1_048_576
 
 
-class CommercialHTTPServer(ThreadingHTTPServer):
-    daemon_threads = True
-    allow_reuse_address = True
-
-    def __init__(
-        self,
-        address: tuple[str, int],
-        handler: type[BaseHTTPRequestHandler],
-        context: dict[str, Any],
-    ) -> None:
-        self.context = context
-        super().__init__(address, handler)
+class CommercialHTTPServer(BoundedThreadingHTTPServer):
+    pass
 
 
 class Handler(BaseHTTPRequestHandler):
     server: CommercialHTTPServer
     server_version = "CoresomeCommercial/0.1"
+    sys_version = ""
+    timeout = 15
 
     @property
     def service(self) -> CommercialService:

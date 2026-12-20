@@ -9,6 +9,8 @@ from urllib.parse import urlsplit
 DEFAULTS: dict[str, Any] = {
     "bind": "127.0.0.3",
     "port": 29480,
+    "max_connections": 64,
+    "listen_backlog": 128,
     "public_origin": "https://100.119.169.43:8443",
     "allowed_origins": [],
     "secure_origins": [],
