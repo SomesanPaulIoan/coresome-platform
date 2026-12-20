@@ -1,0 +1,66 @@
+{
+  "active_incidents": 0,
+  "checks": {
+    "backup": {
+      "age_s": 779.75,
+      "checksum": true,
+      "fresh": true,
+      "ok": true
+    },
+    "commercial_api": {
+      "certificate_days_remaining": 4.95,
+      "certificate_lifetime_days": 6.67,
+      "latency_ms": 1699.55,
+      "ok": true,
+      "status": 200
+    },
+    "controller": {
+      "latency_ms": 747.98,
+      "ok": true
+    },
+    "production_site": {
+      "certificate_days_remaining": 56.41,
+      "certificate_lifetime_days": 90.0,
+      "latency_ms": 2474.53,
+      "ok": true,
+      "status": 200
+    },
+    "public_ssh": {
+      "host_key_matches": true,
+      "latency_ms": 799.69,
+      "ok": true
+    },
+    "public_website": {
+      "certificate_days_remaining": 4.95,
+      "certificate_lifetime_days": 6.67,
+      "latency_ms": 2226.12,
+      "ok": true,
+      "status": 200
+    }
+  },
+  "control_release": "phase41-457e9c0-control",
+  "control_sync": {
+    "context": "ok",
+    "report": "ok"
+  },
+  "external_monitor_release": "phase41-16650b5-external",
+  "failures": [],
+  "fleet_observations": 0,
+  "generated_at": "2026-12-20T11:49:44.065466Z",
+  "monitor_host": "rig2",
+  "note": "Real SMTP delivery remains pending owner-supplied Phase 5 sender credentials; no email was sent.",
+  "notification": {
+    "configuration_error": null,
+    "configured": false,
+    "credentials_pending": true,
+    "failed_24h": 0,
+    "pending_queue": 0,
+    "ready": false,
+    "recipient": "paul.somesan02@gmail.com",
+    "sender_address": null,
+    "smtp_security": null
+  },
+  "outbox_events": 0,
+  "phase": "4.1-external-monitor",
+  "release_commit": "16650b5"
+}

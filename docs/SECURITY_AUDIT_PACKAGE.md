@@ -28,10 +28,10 @@ gated.
 | Scheduling | `GPU_SCHEDULER.md`, `INSTANCE_LIFECYCLE.md`, `BILLING_LIFECYCLE.md`, `coresome/scheduler.py` |
 | Database/HA | `POSTGRESQL_MIGRATION.md`, `HIGH_AVAILABILITY_ARCHITECTURE.md`, `docs/evidence/phase4-postgres-rehearsal.json` |
 | Backup/DR | `BACKUP_AND_DISASTER_RECOVERY.md`, `BACKUP_AND_RECOVERY.md` |
-| Monitoring | `MONITORING_AND_ALERTING.md`, `config/alerting.example.json` |
+| Monitoring/alerting | `MONITORING_AND_ALERTING.md`, `EMAIL_ALERTING.md`, `EXTERNAL_MONITORING.md`, `scripts/phase2a2/external-monitor.py`, `coresome/alerting.py` |
 | Host onboarding | `HOST_ONBOARDING.md`, `PATCH_MANAGEMENT.md`, onboarding scripts |
 | Load/capacity | `CAPACITY_AND_LOAD_TESTING.md`, `docs/evidence/phase4-load-test.json` |
-| Browser/security evidence | `docs/evidence/phase4-browser-regression.json`, `phase4-workspace-browser.json`, `phase4-operations-browser.json`, `phase4-public-ssh*.json` |
+| Browser/security evidence | `docs/evidence/phase4-browser-regression.json`, `phase4-workspace-browser.json`, `phase4-operations-browser.json`, `phase4_1-security-alerts-browser.json`, `phase4-public-ssh*.json` |
 | Launch gates | `PUBLIC_LAUNCH_CHECKLIST.md`, `INDEPENDENT_SECURITY_AUDIT_CHECKLIST.md` |
 
 ## Privilege boundaries to inspect
@@ -57,8 +57,18 @@ gated.
 - Public: `/healthz`, `/api/v1/public/{status,offers,pricing,apps,models,templates,configuration,pricing/quote}`.
 - Auth/account: `/api/v1/auth/{login,register,forgot-password,reset-password,verify-email,session,logout}`, account preferences, SSH keys, security events, support.
 - Customer lifecycle: `/api/v1/instances`, instance detail/metrics/logs, deploy/stop/start/restart/terminate, workspace grants/revocation, billing and usage.
+- Administrator security: `/api/v1/admin/notifications` (GET/PUT),
+  `/api/v1/admin/notifications/test` (POST), `/api/v1/admin/mfa` (GET),
+  `/api/v1/admin/mfa/begin` (POST), `/api/v1/admin/mfa/confirm` (POST);
+  admin role and CSRF are enforced server-side.
 - Internal gateway authorization: `/internal/v1/workspace/authorize`, `/internal/v1/public-ssh/authorize` (service-token protected).
-- Control-plane agent: enrollment, heartbeat, ping, command claim/result, certificate rotation, typed command actions.
+- Control-plane agent: enrollment, heartbeat, ping, mTLS external-monitor
+  sync/report, command claim/result, certificate rotation, typed command
+  actions.
+- Control-plane notification mirror: `/api/v1/notification-settings` and
+  `/api/v1/notification-status` (admin/commercial scope), test enqueue
+  `/api/v1/notification-tests` (admin/commercial scope); SMTP secrets never
+  traverse these endpoints.
 - Control-plane admin/commercial routes: overview, instances, operator-state fencing, pricing/policy, support, usage, model-cache maintenance; no arbitrary shell route.
 - Public SSH: SSH session/exec/SFTP only; no forwarding or destination route from the client.
 
@@ -87,11 +97,14 @@ resource lookup, not only at the UI.
 
 ## Evidence highlights and limits
 
-- Python regression: 254 tests passed (Phase 4 full suite).
+- Python regression: 277 tests passed (Phase 4.1 full suite), including real
+  stdlib SMTP authentication/delivery against a loopback mock server and
+  admin CSRF/role-isolation tests.
 - Public SSH: Go tests/vet passed; live two-account and mining preservation
   evidence exists.
-- Browser: 25-page live regression, workspace/GPU-backed regression, and
-  Operations-control walkthrough passed with zero browser/network errors.
+- Browser: 25-page live regression, workspace/GPU-backed Phase 4 evidence,
+  the Security & Alerts light/dark/mobile walkthrough and Operations-control
+  walkthrough passed with zero browser/network errors.
 - Backup: all-service encrypted backup, isolated live restore drill and Rig 4
   ciphertext replica passed; exact hosts/GPUs are recorded in evidence JSON.
 - PostgreSQL: sanitized production-compatible rehearsal passed every table
@@ -111,8 +124,11 @@ hardware sanitization, or a complete public security certification.
 2. No GPU sanitization claim is made without measured isolated-canary evidence.
 3. No PostgreSQL production claim is made; current authority remains SQLite.
 4. No HA claim is made; one VPS/controller and one scheduler authority remain.
-5. No real payments or public onboarding are enabled.
-6. Internal tests/penetration attempts do not replace independent review.
+5. Email implementation/templates/retries are complete and mock-tested, but
+   real SMTP delivery is pending the owner's Phase 5 sender credentials; no
+   unapproved sender was used.
+6. No real payments or public onboarding are enabled.
+7. Internal tests/penetration attempts do not replace independent review.
 
 ## Reviewer exit criteria
 

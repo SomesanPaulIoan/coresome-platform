@@ -59,59 +59,81 @@ Rig 2 is outside the VPS failure domain and runs
 `coresome-external-monitor.timer` every minute. It checks:
 
 - VPS agent mTLS ping with the host certificate and replay headers;
-- `zecelaexamene.ro` HTTP status and served TLS certificate age;
-- presence, age, checksum and successful restore drill of the latest encrypted
+- Coresome public HTTPS page content and certificate validity;
+- the public commercial API contract;
+- the public SSH protocol and exact Ed25519 host-key fingerprint;
+- `zecelaexamene.ro` HTTP status and served TLS certificate validity;
+- presence, age and streaming SHA-256 verification of the latest encrypted
   backup.
 
 The Rig 4 encrypted backup replica provides an additional survivable copy.
-The external monitor does not rely on the VPS monitor being healthy.
+The external monitor does not rely on the VPS monitor being healthy. It also
+exchanges bounded fleet context and test-message requests with the control
+plane over its existing mTLS agent identity and caches the last validated
+settings locally for complete-VPS-outage notification.
 
 ## Alert routing and lifecycle
 
-`scripts/phase2a2/external-monitor.py` supports a backward-compatible single
-webhook and a multi-channel `channels` configuration (`webhook` or
-`telegram`). Channel credentials are read from root-only files at runtime and
-never appear in logs, state, reports, or Git.
+`scripts/phase2a2/external-monitor.py` uses the shared Coresome email engine
+from `coresome/alerting.py`. Email to `paul.somesan02@gmail.com` is the primary
+notification channel; Telegram is not a production dependency. SMTP routing
+is stored in `/etc/coresome-alerting/smtp.json` and the provider secret in a
+separate root-only `0600` file outside Git. Credentials never appear in logs,
+state, API output, reports or email bodies.
 
 Implemented behavior:
 
-- a firing event is sent once per incident, not every minute;
-- a failed delivery/channel is retried without marking the incident notified;
-- an unresolved incident gets a reminder after six hours;
-- a recovery event is sent when the check returns healthy;
-- events include severity, source, timestamp and fingerprint, are appended to
-  `/var/lib/coresome-alerts/alerts.jsonl` mode `0600`, and are pruned from the
-  active state only after successful delivery;
-- missing/invalid routing configuration is reported as `notification.ready=false`
-  rather than silently claiming paging works.
+- 35 categories cover hardware/fleet, customer workloads, platform operations
+  and backup/security events;
+- minimum durations prevent one-sample transient email;
+- incidents are deduplicated by category/subject/condition and grouped inside
+  the configured window;
+- firing and reminder retries use bounded backoff and remain visible in
+  delivery health when exhausted;
+- unresolved incidents receive configurable reminders (default six hours);
+- healthy recovery emits a separate `RESOLVED` notification;
+- discrete provisioning failures notify once without a false recovery;
+- maintenance windows suppress expected events;
+- missing SMTP credentials are reported as `credentials_pending`, never as
+  successful delivery;
+- every message includes severity, category, affected host/service/GPU,
+  Europe/Bucharest and UTC timestamps, duration, measurements, explanation,
+  operator action, incident reference and the private administration link.
 
-Configuration template: `config/alerting.example.json`. Install the chosen
-file at `/etc/coresome-alerting/webhook.json` mode `0600` and put referenced
-tokens in mode `0600` root-only files. The owner must provide the actual
-webhook/Telegram destination; no synthetic recipient was contacted.
+The administration **Security & alerts** tab exposes the recipient, category
+enablement/severity/minimum duration, thresholds, grouping, reminders,
+maintenance windows, delivery health, test requests, recent alerts and local
+QR-code TOTP enrollment. A server-side versioned settings record is mirrored
+to the control plane; customer sessions cannot read or modify it.
+
+Detailed configuration, Phase 5 credential handoff and validation evidence
+are in [`EMAIL_ALERTING.md`](EMAIL_ALERTING.md) and
+[`EXTERNAL_MONITORING.md`](EXTERNAL_MONITORING.md).
 
 ## Current alert coverage
 
 | Required category | Source/check |
 |---|---|
-| Host offline | Control overview host status; VPS monitor `host_offline` |
-| GPU unhealthy / temperature / Xid / driver error | Agent telemetry and controlled health status; `gpu_unhealthy` |
-| Mining failure | Per-GPU miner telemetry/state and maintenance reconciliation |
-| Customer instance failure | Instance status/events and reconciler error paths |
-| Scheduler inconsistency / orphaned claim | Heartbeat reconciliation, local-claim quarantine and system events |
-| Storage capacity exhaustion | Host storage accounting, VPS disk/memory thresholds |
-| Database failure | VPS integrity/availability checks and controller 5xx audit |
-| Backup failure | External checksum/age check and monitor backup age |
-| Public website outage | External and VPS HTTP/TLS checks |
-| SSH gateway outage | Public SSH health/systemd checks and external controller/site checks |
-| Certificate expiry | Served TLS certificate check with 14-day threshold |
+| Host offline | Authoritative host status plus independent mTLS controller check |
+| GPU unhealthy / temperature / Xid / quarantine | Agent telemetry and exact-UUID observations |
+| Mining failure | Per-GPU miner state and maintenance reconciliation |
+| Customer instance failure | Recent failed provisioning (one-shot) and interrupted state |
+| Scheduler inconsistency / orphaned claim | Local-claim quarantine, reconciliation and host state |
+| Storage capacity exhaustion | Host physical bytes and configured critical threshold |
+| Database failure | Controller/database integrity checks and service failures |
+| Backup failure | Streaming SHA-256, archive age and restore-drill status |
+| Public website outage | External Coresome HTML and `zecelaexamene.ro` checks |
+| SSH gateway outage | Exact public SSH key/protocol check |
+| Certificate expiry | Lifetime-aware TLS threshold (14 days or 20% for short-lived IP certs) |
 | Suspicious authentication | Login rate limits/audit events; public SSH auth failure limits |
 | Resource saturation | Host/GPU CPU, RAM, storage, power, network and connection limits |
 
 ## Known gaps
 
-- No external notification destination is configured, so owner paging is not
-  complete.
+- Email integration, templates, deduplication, retry, recovery and admin
+  settings are complete and mock-validated, but real owner delivery awaits
+  the official Phase 5 sender credentials. No email has been sent from an
+  unapproved address.
 - The lightweight collectors do not provide long-term time-series storage or
   graph dashboards. Add an external Prometheus/Alertmanager or equivalent
   service on monitoring infrastructure independent of the VPS before a large

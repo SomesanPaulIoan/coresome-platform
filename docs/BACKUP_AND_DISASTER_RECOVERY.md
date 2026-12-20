@@ -114,6 +114,39 @@ Rollback between releases uses the installers' pre-release SQLite snapshots
 and immutable previous release symlinks. A failed backup never replaces the
 last verified archive.
 
+## Phase 4.1 production validation (2026-12-20)
+
+Before the email/control/commercial rollout, Rig 2 ran the all-service
+encrypted backup and restore drill at `20261220T113643Z`:
+
+```text
+/var/backups/coresome/vps/control-plane-20261220T113643Z.tar.gz.gpg
+integrity=ok
+restore_drill=ok
+second_replica_verified=true
+offsite_replicas=2
+```
+
+The control and commercial installers independently snapshotted their SQLite
+databases before activating immutable releases:
+
+```text
+/var/backups/coresome-control/phase41-457e9c0-control-before.db
+/var/backups/coresome-commercial/phase41-16650b5-commercial-before.db
+```
+
+The encrypted archive remains on Rig 2 and the independent Rig 4 ciphertext
+replica; the decryption key remains outside both backup-data locations in the
+approved key-escrow workflow. The automatic restore drill restored all three
+databases, found 4 hosts/20 GPUs and zero active claims, and started an
+isolated second controller without touching the production authority. No
+customer workspace files are included in these backups.
+
+The deployed monitor now checks the latest archive age and streaming SHA-256
+checksum every minute. Its current report has `backup.ok=true`; email
+notification of a future backup failure will become active when the owner
+provides Phase 5 SMTP credentials.
+
 ## Retention and remaining gaps
 
 No automatic deletion of old backups is enabled. That avoids deleting a

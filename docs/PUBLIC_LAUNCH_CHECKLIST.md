@@ -153,15 +153,31 @@ product.
 - [ ] Central production monitoring covers control plane, gateway, agents,
   GPU Xid/row-remap/PCIe/temperature/power, NVMe/SMART, disk pressure and
   security-policy drift.
-- [ ] External paging has a configured destination, tested delivery and a
-  named on-call owner with escalation.
+- [x] Rig 2 runs outside the VPS failure domain and checks controller mTLS,
+  public Coresome HTML/API, public SSH protocol/host key, zecelaexamene.ro,
+  backup age/checksum and TLS validity every minute.
+- [x] Coresome-branded email alert engine, 35 alert categories, deduplication,
+  grouping, minimum duration, reminders, bounded retries, recovery messages,
+  maintenance suppression, local QR-code MFA enrollment and private
+  administration controls are implemented and mock-SMTP tested.
+- [ ] Official `coresome.ai` sender address and scoped SMTP credentials are
+  configured in Phase 5, SPF/DKIM/DMARC are validated, and one owner test
+  message is confirmed delivered to `paul.somesan02@gmail.com`. Real delivery
+  is currently `pending_credentials`; no unapproved sender was used.
+- [ ] A second external monitoring failure domain is added so loss of Rig 2
+  is independently detected; Rig 2 remains a single external watcher.
+- [ ] A named on-call owner, escalation policy and coverage schedule are
+  recorded for production incidents.
 - [x] A second off-Rig-2 encrypted copy exists on Rig 4 and matches the Rig 2
   checksum without holding the decryption key; restore drills pass.
 - [ ] The SQLite scheduler and commercial databases have been migrated to a
   reviewed PostgreSQL HA design with transaction constraints preserved.
 - [x] Administrator TOTP MFA, hashed one-time recovery codes, replay
-  protection and audited break-glass reset are implemented and tested; owner
-  enrollment remains a documented operational action.
+  protection, audited break-glass reset, local QR-code enrollment and
+  one-time recovery-code display are implemented in the private
+  Security & Alerts interface and tested.
+- [ ] The owner completes MFA enrollment and stores recovery codes securely;
+  the coding agent does not enroll MFA on the owner's behalf.
 - [x] Audited host drain/maintenance and GPU quarantine/requalification
   controls exist with exact-ID confirmation and no interruption of running
   workloads.

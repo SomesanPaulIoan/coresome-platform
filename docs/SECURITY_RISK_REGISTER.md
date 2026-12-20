@@ -17,8 +17,8 @@ Severity is the current operational rating after implemented controls.
 | R-10 | Storage exhaustion or quota bypass | High | Large writes or repeated workspaces | Host SSD, Docker, other customers | Byte reservations; hard filesystem quota; read-only root; tmpfs limits; infrastructure reserve; fair-share capacity checks | Storage tests; 6 GiB write into 5 GiB workspace failed with host movement ~16 KiB | Local SSD failure remains unrecoverable without an approved future data path; no NAS. |
 | R-11 | Malicious image or dependency | Critical | Registry/credential compromise or mutable tag | Tenant code, host boundary, customer data | `--pull=never`; local SHA-256 ID; signature/SBOM verification modes; Trivy/Cosign/Syft; dependency audit | `npm audit` zero vulnerabilities; Go mod verify; model catalog evidence | Signature admission is not global for legacy rows; registry ACL/HSM review remains a gate. |
 | R-12 | Backup loss, key loss, or corrupt restore | High | VPS/Rig failure, failed backup overwriting good copy, lost key | Accounts, billing, pricing, deployments, inventory, config | Encrypted all-service backup; restore drill; atomic output; last-good retention; Rig 4 ciphertext replica; escrow keys on separate rigs | Live 2-replica SHA-256 match and restore drill | Periodic key-recovery and retention drills remain necessary; customer local files are not included. |
-| R-13 | Critical incident without owner notification | High | Outage while no webhook configured | Availability, customer trust | External Rig 2 monitor checks controller/site/backup; deduplication, reminders, recovery events, webhook/Telegram routing | `tests/test_phase4_monitoring.py`; live monitor reports `configured=false` | **Blocked:** owner notification credential/destination is not configured. |
-| R-14 | Administrator account takeover | High | Phishing/password compromise without second factor | Fleet, accounts, pricing, support | TOTP MFA, replay protection, recovery codes, rate limit, session revocation on enrollment; private admin origin; server-side admin checks | `tests/test_phase4_mfa.py`, 254 Python tests | Owner has not enrolled TOTP; existing access preserved per instruction. |
+| R-13 | Critical incident without owner notification | High | Complete VPS outage while SMTP is unconfigured or provider fails | Availability, customer trust | Rig 2 external monitor checks controller, public website, commercial API, public SSH host key, zecelaexamene.ro and backup; branded email engine, 35 categories, deduplication, grouping, retries, reminders, recovery, maintenance suppression and admin settings | 277 Python tests; loopback ESMTP delivery test; live monitor all checks `ok`; `docs/evidence/phase4_1-external-monitor.json` reports `pending_credentials` | **Real delivery blocked:** Phase 5 official sender/SMTP credentials not yet supplied. No email was sent from an unapproved address. Rig 2 remains a single external watcher; a second failure domain is recommended. |
+| R-14 | Administrator account takeover | High | Phishing/password compromise without second factor | Fleet, accounts, pricing, support | TOTP MFA, replay protection, recovery codes, rate limit, session revocation on enrollment; local QR-code enrollment and one-time recovery-code display in Security & Alerts; private admin origin; server-side admin checks + CSRF | `tests/test_phase4_mfa.py`, `test_phase4_1_email_integration.py`; 277 Python tests; live admin UI enrollment control verified without auto-enrolling | Owner has not completed enrollment or stored recovery codes. Existing owner access remains active until the owner deliberately confirms enrollment. |
 | R-15 | Controller/service outage without independent failover | High | VPS failure, single DB/controller failure, Tailscale outage | API, scheduling, support, billing | Agents retain local fences during outage; restore drill; isolated systemd services | Restore drill; `HIGH_AVAILABILITY_ARCHITECTURE.md` | Single VPS/controller remains a single point of failure; no HA claim. |
 | R-16 | VPS becomes data-transfer/gateway bottleneck | Medium | 70-GPU adoption, large datasets | Upload/download latency, gateway availability | Bounded gateway concurrency/bytes; resumable chunks; workspace local on rigs; private registry path | `CAPACITY_AND_LOAD_TESTING.md`, Phase 3 transfer evidence | Bulk public scale needs a reviewed authenticated data path; never expose raw rig endpoints. |
 | R-17 | Host/kernel/image drift or unpatched CVE | High | New vulnerability, automatic upgrade, unqualified patch | Entire fleet | Pinned kernels/drivers/images; patch policy; canary rollout; Xid/temperature alerts | `docs/PATCH_MANAGEMENT.md`, live hardware evidence | Ongoing operations risk; no unattended production driver/kernel upgrades. |
@@ -26,10 +26,18 @@ Severity is the current operational rating after implemented controls.
 
 ## Owner decisions required
 
-1. Enroll owner TOTP and securely store the one-time recovery codes.
-2. Configure an external webhook or Telegram destination and on-call owner.
+1. Enroll owner TOTP through Administration → Security & alerts and securely
+   store the one-time recovery codes.
+2. Provide the official `coresome.ai` sender and scoped authenticated SMTP
+   credentials in Phase 5, configure SPF/DKIM/DMARC, then deliver and verify
+   one test message. Telegram is not required.
 3. Approve or reject public hostile multi-tenancy under the Docker-only
    shared-kernel/NVIDIA risk boundary after independent review.
 4. Approve funding/schedule for PostgreSQL cutover and independent failover.
-5. Decide whether sanitization-sensitive workloads remain prohibited until
+5. Approve a specific isolated canary reset/maintenance procedure or confirm
+   that sanitization-sensitive workloads remain prohibited until
    isolated canary reset qualification is funded.
+6. Approve a second independent external-monitor failure domain so Rig 2
+   failure is also detectable.
+7. Approve funding and a dedicated failure domain for PostgreSQL/HA and an
+   authenticated data gateway before scaling toward 70 GPUs.

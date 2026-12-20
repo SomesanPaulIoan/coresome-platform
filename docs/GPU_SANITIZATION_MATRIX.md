@@ -9,6 +9,12 @@ within a defined threat model. The API/database default is
 The scheduler has a `require_gpu_sanitization` gate that restricts allocation
 to GPUs marked `sanitization_verified`.
 
+Phase 4.1 update (2026-12-20): no production GPU reset, bus reset, NVIDIA
+driver unload, reboot or destructive memory test was executed. The final
+deployment preserved 20/20 mining GPUs and zero active claims. No row in this
+matrix has been promoted to `sanitization_verified`; the honest production
+classification remains `qualified_unsanitized` for all 20 devices.
+
 No production GPU reset, PCIe reset, driver unload, or destructive memory
 test was run. Read-only assessment used
 `scripts/phase2a2/assess-gpu-reset.py` on all four rigs on 2026-12-20. Full
@@ -93,3 +99,29 @@ Only dedicated canary hardware with no mining or customer workload may run:
 
 Until that exists, the honest status is **not sanitized**. The platform must
 disclose the limitation and prohibit sanitization-sensitive workloads.
+
+## Phase 4.1 canary plan awaiting explicit owner approval
+
+No approval was requested automatically because any reset on a production rig
+is disruptive. When isolated canary hardware or an approved maintenance
+window with all adjacent GPUs idle is available, the procedure must:
+
+1. record the exact GPU UUID, PCIe functions, IOMMU/reset dependencies,
+   driver/kernel version, temperature, power, Xid and Remapped Rows state;
+2. allocate a disposable synthetic workload containing only unique test
+   markers, never customer weights, prompts, files or memory contents;
+3. confirm context destruction, no residual process/container, ownership
+   fence acknowledgment and absence of adjacent active workloads;
+4. execute only the vendor-supported reset/sanitization path approved for
+   that GPU family, logging every driver/kernel event and checking sibling
+   GPU preservation after each step;
+5. start a new identity/context and evaluate only synthetic uninitialized
+   allocations plus whether any prior marker is reachable; a negative scan is
+   evidence for the tested threat model, not proof of all hardware state;
+6. repeat on each GPU family/board/driver revision, record results under
+   `docs/evidence/`, then update the per-GPU status: `sanitization_verified`,
+   `recovery_required`, `unsupported` or `quarantined`.
+
+Until step 6 succeeds and is independently reviewed, no GPU is released to a
+new untrusted customer on the basis of a standalone process kill, `nvidia-smi`
+result, FLR capability or memory-marker scan alone.

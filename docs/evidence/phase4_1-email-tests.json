@@ -1,0 +1,64 @@
+{
+  "phase": "4.1-email-alerting-validation",
+  "date_utc": "2026-12-20",
+  "commit": "16650b5",
+  "real_email_delivery_verified": false,
+  "real_email_status": "pending_credentials",
+  "unapproved_sender_used": false,
+  "recipient_fixed": "paul.somesan02@gmail.com",
+  "tests": {
+    "full_python_suite": {
+      "command": "python3 -m unittest discover -s tests -q",
+      "passed": 277,
+      "failed": 0
+    },
+    "focused_email_alerting_monitor": {
+      "command": "python3 -m unittest -q tests.test_phase4_monitoring tests.test_alerting tests.test_phase4_1_email_integration",
+      "passed": 28,
+      "failed": 0
+    },
+    "mock_smtp_transport": {
+      "implementation": "stdlib smtplib against loopback MockSMTPServer with AUTH PLAIN",
+      "verified": [
+        "authenticated message acceptance",
+        "fixed recipient and sender envelope",
+        "plain-text and branded HTML multipart rendering",
+        "Europe/Bucharest and UTC timestamps",
+        "incident reference and operator action",
+        "credential absent from message and API/state representation"
+      ]
+    },
+    "alert_lifecycle": {
+      "verified": [
+        "minimum duration",
+        "deduplication",
+        "grouping",
+        "reminders",
+        "recovery notification",
+        "maintenance suppression",
+        "bounded retry backoff",
+        "terminal failure history",
+        "one-shot provisioning failure without false recovery",
+        "secret redaction"
+      ]
+    },
+    "admin_security": {
+      "verified": [
+        "customer denied admin notification and MFA routes",
+        "CSRF required for settings and test writes",
+        "versioned settings audit",
+        "owner recipient cannot be changed through API",
+        "pending credentials reported without false operational status"
+      ]
+    },
+    "frontend": {
+      "strict_typescript_build": "passed",
+      "vite_commercial_build": "passed",
+      "vite_workspace_build": "passed",
+      "npm_audit_vulnerabilities": 0,
+      "live_security_alerts_browser": "passed",
+      "live_full_browser_regression_pages": 25,
+      "operations_browser": "passed"
+    }
+  }
+}

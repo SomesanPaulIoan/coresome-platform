@@ -1,0 +1,30 @@
+{
+  "phase": "4.1-security-alerts-browser",
+  "passed": true,
+  "credentials_recorded": false,
+  "browser_events": [],
+  "checks": {
+    "security_alerts_navigation": true,
+    "fixed_owner_recipient_visible": true,
+    "credential_pending_visible": true,
+    "phase5_sender_note_visible": true,
+    "all_four_alert_groups_visible": true,
+    "alert_categories_visible": true,
+    "mfa_enrollment_action_visible": true,
+    "send_test_button_visible": true,
+    "operations_support_tabs_preserved": true,
+    "light_and_dark_themes_rendered": true,
+    "test_queue_acknowledged": true,
+    "pending_credentials_reporting": true,
+    "mobile_no_horizontal_overflow": true
+  },
+  "test_request": {
+    "id_prefix": "7eda0881",
+    "status": "pending_credentials"
+  },
+  "screenshots": [
+    "security-alerts-light-1440.png",
+    "security-alerts-dark-1440.png",
+    "security-alerts-mobile-390.png"
+  ]
+}

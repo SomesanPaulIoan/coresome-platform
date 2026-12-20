@@ -1,7 +1,7 @@
 {
   "phase": "3D.1-production-regression",
-  "started_at": 1797753021,
-  "completed_at": 1797753067,
+  "started_at": 1797766921,
+  "completed_at": 1797766970,
   "passed": true,
   "credentials_recorded": false,
   "screenshots": [
@@ -29,7 +29,9 @@
       "events": [],
       "checks": {
         "fleet_20_available": true,
-        "six_offers_visible": true,
+        "four_offers_visible": true,
+        "rtx_4080_series_visible": true,
+        "retired_rows_absent": true,
         "environment_catalog_loaded": true,
         "multi_gpu_configure_enabled": true
       },
@@ -259,6 +261,7 @@
     "customer_admin_denied": true,
     "public_admin_endpoints_denied": true,
     "public_admin_link_target": "<private-admin>/admin",
+    "public_admin_link_same_tab": true,
     "public_stale_admin_route_guided": true
   }
 }

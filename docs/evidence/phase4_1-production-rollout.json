@@ -1,0 +1,109 @@
+{
+  "databases": {
+    "commercial": {
+      "active_deployments": 0,
+      "integrity": "ok",
+      "notification_migration": 1
+    },
+    "control": {
+      "active_instances": 0,
+      "external_reports": 1,
+      "gpu_claims": 0,
+      "gpus": 20,
+      "hosts": 4,
+      "integrity": "ok",
+      "notification_migration": 1
+    },
+    "gateway": {
+      "active_public_ssh_leases": 0,
+      "active_workspace_grants": 0,
+      "integrity": "ok"
+    }
+  },
+  "email_delivery": {
+    "operational": false,
+    "real_email_sent": false,
+    "reason": "Official Coresome.ai sender/SMTP credentials are deferred to Phase 5 by owner instruction.",
+    "recipient": "paul.somesan02@gmail.com",
+    "status": "pending_credentials"
+  },
+  "final_fleet": {
+    "gpu_claims": 0,
+    "gpus_mining": 20,
+    "gpus_rented": 0,
+    "gpus_total": 20,
+    "hosts_online": 4,
+    "hosts_total": 4,
+    "instances_active": 0,
+    "storage_reserved_bytes": 0
+  },
+  "generated_at": "2026-12-20T11:45:58Z",
+  "latest_backup_status": {
+    "active_claims": 0,
+    "backup_services": [
+      "control",
+      "commercial",
+      "gateway"
+    ],
+    "completed_at": "2026-12-20T11:36:45Z",
+    "file": "control-plane-20261220T113643Z.tar.gz.gpg",
+    "integrity": "ok",
+    "offsite_replicas": 2,
+    "restore_drill": "ok",
+    "restored_gpus": 20,
+    "restored_hosts": 4,
+    "second_replica_verified": true
+  },
+  "migrations": {
+    "commercial": "022_phase4_1_email_notifications",
+    "control": "018_phase4_1_email_alerting"
+  },
+  "phase": "4.1-production-rollout",
+  "pre_rollout_backup": {
+    "file": "control-plane-20261220T113643Z.tar.gz.gpg",
+    "integrity": "ok",
+    "restore_drill": "ok",
+    "second_replica_verified": true,
+    "sqlite_snapshots": [
+      "/var/backups/coresome-control/phase41-457e9c0-control-before.db",
+      "/var/backups/coresome-commercial/phase41-16650b5-commercial-before.db"
+    ]
+  },
+  "protected_containers": {
+    "zle-prod-app-1": "27f3c9f251b1",
+    "zle-prod-caddy-1": "66e392389e1f",
+    "zle-prod-postgres-1": "d9ae6154d8f2"
+  },
+  "public_ssh_host_key_fingerprint": "SHA256:Vbg88RcVOIZkrmitYPiandl5J81QOfz4J90aIQZdtUs",
+  "release_commit": "16650b5",
+  "releases": {
+    "commercial": "phase41-16650b5-commercial",
+    "control": "phase41-457e9c0-control",
+    "external_monitor": "phase41-16650b5-external",
+    "gateway": "phase3d1-270c662-gateway",
+    "host_agents": "0.4.13",
+    "public_ssh": "phase4-fdaad2e-public-ssh"
+  },
+  "rollback": {
+    "previous_commercial_release": "phase4-370262d-commercial",
+    "previous_control_release": "phase41-5fe38b2-control",
+    "previous_external_monitor_release": "phase4-370262d-external"
+  },
+  "services": {
+    "coresome-commercial.service": "active",
+    "coresome-control-plane.service": "active",
+    "coresome-gateway.service": "active",
+    "coresome-public-ssh.service": "active"
+  },
+  "validation": {
+    "frontend_builds_passed": true,
+    "full_browser_regression_pages": 25,
+    "live_monitor_checks_passed": 6,
+    "npm_vulnerabilities": 0,
+    "operations_browser_passed": true,
+    "public_ssh_four_gpu_mining_preservation": "passed",
+    "python_tests_passed": 277,
+    "security_alerts_browser_passed": true,
+    "targeted_email_monitor_tests_passed": 28
+  }
+}
