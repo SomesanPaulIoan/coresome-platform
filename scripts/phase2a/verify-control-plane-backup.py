@@ -74,6 +74,47 @@ def free_ports(count: int) -> list[int]:
             sock.close()
 
 
+def verify_sqlite_database(
+    path: Path, required_tables: set[str]
+) -> tuple[dict[str, int], int]:
+    if not path.is_file():
+        raise SystemExit(f"restored database is missing: {path.name}")
+    connection = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
+    try:
+        integrity = connection.execute("PRAGMA integrity_check").fetchone()[0]
+        if integrity != "ok":
+            raise SystemExit(f"restored {path.name} integrity_check failed")
+        foreign_key_errors = connection.execute(
+            "PRAGMA foreign_key_check"
+        ).fetchall()
+        if foreign_key_errors:
+            raise SystemExit(
+                f"restored {path.name} has {len(foreign_key_errors)} foreign-key errors"
+            )
+        tables = {
+            row[0]
+            for row in connection.execute(
+                "SELECT name FROM sqlite_master WHERE type = 'table'"
+            ).fetchall()
+        }
+        missing = sorted(required_tables - tables)
+        if missing:
+            raise SystemExit(
+                f"restored {path.name} is missing tables: {', '.join(missing)}"
+            )
+        counts = {
+            table: int(
+                connection.execute(
+                    'SELECT count(*) FROM "' + table.replace('"', '""') + '"'
+                ).fetchone()[0]
+            )
+            for table in sorted(required_tables)
+        }
+        return counts, len(foreign_key_errors)
+    finally:
+        connection.close()
+
+
 def main() -> int:
     if len(sys.argv) != 2:
         raise SystemExit("usage: verify-control-plane-backup.py BACKUP")
@@ -114,27 +155,55 @@ def main() -> int:
                     raise SystemExit("backup contains an unsafe archive member")
             tar.extractall(restored, filter="data")
 
-        database = sqlite3.connect(
-            f"file:{restored / 'control.db'}?mode=ro", uri=True
+        control_counts, _ = verify_sqlite_database(
+            restored / "control.db",
+            {"hosts", "gpus", "gpu_claims", "request_nonces"},
         )
-        database.row_factory = sqlite3.Row
-        integrity = database.execute("PRAGMA integrity_check").fetchone()[0]
-        if integrity != "ok":
-            raise SystemExit("restored SQLite integrity_check failed")
-        counts = dict(
-            database.execute(
-                """
-                SELECT
-                    (SELECT count(*) FROM hosts) AS hosts,
-                    (SELECT count(*) FROM gpus) AS gpus,
-                    (SELECT count(*) FROM gpu_claims) AS claims,
-                    (SELECT count(*) FROM request_nonces) AS nonces
-                """
-            ).fetchone()
+        commercial_counts, _ = verify_sqlite_database(
+            restored / "commercial.db",
+            {
+                "users",
+                "pricing",
+                "templates",
+                "deployments",
+                "credit_accounts",
+                "billing_entries",
+            },
         )
-        database.close()
-        if counts["hosts"] != 4 or counts["gpus"] != 20 or counts["claims"] != 0:
-            raise SystemExit(f"unexpected fleet state in backup: {counts}")
+        gateway_counts, _ = verify_sqlite_database(
+            restored / "gateway.db",
+            {
+                "access_grants",
+                "browser_sessions",
+                "public_ssh_grants",
+                "public_ssh_leases",
+                "gateway_audit",
+            },
+        )
+        if (
+            control_counts["hosts"] < 1
+            or control_counts["gpus"] < 1
+            or control_counts["gpu_claims"] != 0
+        ):
+            raise SystemExit(
+                f"unexpected fleet state in backup: {control_counts}"
+            )
+        if commercial_counts["users"] < 1 or commercial_counts["pricing"] < 1:
+            raise SystemExit("restored commercial catalog is incomplete")
+
+        for required in (
+            "commercial/config.json",
+            "commercial/control.token",
+            "commercial/gateway-client.token",
+            "commercial/gateway-inbound.token",
+            "gateway/config.json",
+            "gateway/commercial-call.token",
+            "gateway/control-access.token",
+            "gateway/inbound-service.token",
+            "gateway/tls/access.key",
+        ):
+            if not (restored / required).is_file():
+                raise SystemExit(f"backup is missing {required}")
 
         config = json.loads((restored / "config.json").read_text(encoding="utf-8"))
         token = (restored / "admin.token").read_text(encoding="utf-8").strip()
@@ -214,8 +283,10 @@ def main() -> int:
                 request, context=context, timeout=5
             ) as response:
                 hosts = json.loads(response.read().decode("utf-8"))["hosts"]
-            if len(hosts) != 4:
-                raise SystemExit("restored admin API did not return four hosts")
+            if len(hosts) != control_counts["hosts"]:
+                raise SystemExit(
+                    "restored admin API host count differs from restored SQLite"
+                )
         finally:
             process.send_signal(signal.SIGTERM)
             try:
@@ -228,8 +299,12 @@ def main() -> int:
             {
                 "backup_integrity": "ok",
                 "sqlite_integrity": "ok",
-                "restored_hosts": 4,
-                "restored_gpus": 20,
+                "commercial_integrity": "ok",
+                "gateway_integrity": "ok",
+                "restored_hosts": control_counts["hosts"],
+                "restored_gpus": control_counts["gpus"],
+                "restored_commercial_users": commercial_counts["users"],
+                "restored_gateway_grants": gateway_counts["access_grants"],
                 "active_claims": 0,
                 "admin_api": "healthy",
             },

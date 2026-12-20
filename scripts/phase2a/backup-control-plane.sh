@@ -54,12 +54,32 @@ sha256sum "${output}" > "${output}.sha256"
 chmod 0600 "${output}.sha256"
 trap - EXIT
 
-PYTHONPATH="${repo_dir}" python3 \
-  "${scripts_dir}/verify-control-plane-backup.py" "${output}"
+verified_json=$(PYTHONPATH="${repo_dir}" python3 \
+  "${scripts_dir}/verify-control-plane-backup.py" "${output}")
 digest=$(sha256sum "${output}" | awk '{print $1}')
 completed=$(date -u +%Y-%m-%dT%H:%M:%SZ)
-payload=$(printf '{"completed_at":"%s","file":"%s","sha256":"%s","integrity":"ok","restore_drill":"ok","restored_hosts":4,"restored_gpus":20}\n' \
-  "${completed}" "$(basename "${output}")" "${digest}")
+payload=$(python3 - "${completed}" "$(basename "${output}")" "${digest}" "${verified_json}" <<'PY'
+import json
+import sys
+
+completed, filename, digest, raw = sys.argv[1:]
+verified = json.loads(raw)
+print(
+    json.dumps(
+        {
+            **verified,
+            "completed_at": completed,
+            "file": filename,
+            "sha256": digest,
+            "integrity": "ok",
+            "restore_drill": "ok",
+            "backup_services": ["control", "commercial", "gateway"],
+        },
+        sort_keys=True,
+    )
+)
+PY
+)
 printf '%s\n' "${payload}" | ssh -i "${vps_key}" \
   -o IdentitiesOnly=yes -o BatchMode=yes \
   -o StrictHostKeyChecking=yes -o UserKnownHostsFile="${known_hosts}" \

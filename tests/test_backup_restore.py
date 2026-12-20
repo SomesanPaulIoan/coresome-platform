@@ -45,6 +45,35 @@ class BackupRestoreTests(unittest.TestCase):
             connection = sqlite3.connect(database)
             connection.execute("CREATE TABLE marker(value TEXT)")
             connection.close()
+            commercial_db = root / "commercial.db"
+            gateway_db = root / "gateway.db"
+            for path in (commercial_db, gateway_db):
+                connection = sqlite3.connect(path)
+                connection.execute("CREATE TABLE marker(value TEXT)")
+                connection.close()
+            commercial_config = root / "etc-commercial"
+            gateway_config = root / "etc-gateway"
+            (gateway_config / "tls").mkdir(parents=True)
+            commercial_config.mkdir(parents=True)
+            (commercial_config / "config.json").write_text("{}", encoding="utf-8")
+            (gateway_config / "config.json").write_text("{}", encoding="utf-8")
+            for name in (
+                "control.token",
+                "model-cache-control.token",
+                "gateway-client.token",
+                "gateway-inbound.token",
+                "control-ca.crt",
+            ):
+                (commercial_config / name).write_text("test", encoding="utf-8")
+            for name in (
+                "commercial-call.token",
+                "control-access.token",
+                "inbound-service.token",
+                "control-ca.crt",
+            ):
+                (gateway_config / name).write_text("test", encoding="utf-8")
+            for name in ("access.crt", "access.key"):
+                (gateway_config / "tls" / name).write_text("test", encoding="utf-8")
             config = {
                 "admin_token_file": "/etc/coresome/admin.token",
                 "commercial_token_file": "/etc/coresome/commercial.token",
@@ -67,7 +96,11 @@ class BackupRestoreTests(unittest.TestCase):
             archive = root / "backup.tar.gz"
             exporter = load_export_module()
             exporter.SOURCE_DB = database
+            exporter.COMMERCIAL_DB = commercial_db
+            exporter.GATEWAY_DB = gateway_db
             exporter.CONFIG_ROOT = config_root
+            exporter.COMMERCIAL_CONFIG_ROOT = commercial_config
+            exporter.GATEWAY_CONFIG_ROOT = gateway_config
             with archive.open("wb") as stream:
                 exporter.write_backup(stream)
             restored = root / "restored"
@@ -78,6 +111,10 @@ class BackupRestoreTests(unittest.TestCase):
             self.assertIn("commercial.token", names)
             self.assertIn("gateway.token", names)
             self.assertIn("model-cache.token", names)
+            self.assertIn("commercial.db", names)
+            self.assertIn("gateway.db", names)
+            self.assertIn("commercial/config.json", names)
+            self.assertIn("gateway/tls/access.key", names)
 
             restored_config = json.loads(
                 (restored / "config.json").read_text(encoding="utf-8")
