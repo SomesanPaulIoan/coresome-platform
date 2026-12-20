@@ -20,6 +20,7 @@
     "test:admin-navigation-local": "node e2e/phase3d1-admin-navigation-local.mjs",
     "test:admin-navigation": "node e2e/phase3d1-admin-navigation.mjs",
     "test:phase4-operations": "node e2e/phase4-operations.mjs",
+    "test:phase4-jupyter-vllm": "node e2e/phase4-jupyter-vllm.mjs",
     "test:phase3a-ui": "node e2e/phase3a-product.mjs",
     "test:phase3a-live": "node e2e/phase3a-live.mjs",
     "test:phase3c": "node e2e/phase3c-live.mjs"

@@ -18,7 +18,7 @@ import subprocess
 import sys
 from collections import Counter
 from datetime import datetime, timezone
-from decimal import Decimal
+from decimal import Decimal, ROUND_HALF_UP
 from pathlib import Path
 from typing import Any
 
@@ -248,7 +248,7 @@ def copy_value(value: object, *, money: bool = False) -> str:
     if isinstance(value, float):
         amount = Decimal(str(value))
         if money:
-            amount = amount.quantize(Decimal("0.00000001"))
+            amount = amount.quantize(Decimal("0.00000001"), rounding=ROUND_HALF_UP)
         return format(amount, "f")
     return (
         str(value)
@@ -263,7 +263,7 @@ def sqlite_normal_value(value: object, *, money: bool = False) -> object:
     if isinstance(value, float):
         amount = Decimal(str(value))
         if money:
-            amount = amount.quantize(Decimal("0.00000001"))
+            amount = amount.quantize(Decimal("0.00000001"), rounding=ROUND_HALF_UP)
         return amount.normalize()
     if isinstance(value, bytes):
         return r"\x" + value.hex()
@@ -548,13 +548,15 @@ def reconciliation_summary(
                             "SELECT COALESCE(SUM(balance_usd), 0) FROM credit_accounts"
                         ).fetchone()[0]
                     )
-                ).quantize(Decimal("0.00000001"))
+                ).quantize(Decimal("0.00000001"), rounding=ROUND_HALF_UP)
             ),
             "historical_charges_by_kind": {
                 str(kind): {
                     "count": int(count),
                     "amount_usd": str(
-                        Decimal(str(amount)).quantize(Decimal("0.00000001"))
+                        Decimal(str(amount)).quantize(
+                            Decimal("0.00000001"), rounding=ROUND_HALF_UP
+                        )
                     ),
                 }
                 for kind, count, amount in charge_rows
@@ -566,7 +568,7 @@ def reconciliation_summary(
                             "SELECT COALESCE(SUM(cost_usd), 0) FROM usage_snapshots"
                         ).fetchone()[0]
                     )
-                ).quantize(Decimal("0.00000001"))
+                ).quantize(Decimal("0.00000001"), rounding=ROUND_HALF_UP)
             ),
             "deployments_by_status": dict(
                 connection.execute(

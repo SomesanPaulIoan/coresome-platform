@@ -1,0 +1,13 @@
+{
+  "allocated_gpu_container_restored": "35eb52d92730",
+  "allocated_gpu_miner": "coresome-pearl-06177836",
+  "baseline_miner_count": 5,
+  "credentials_recorded": false,
+  "final_miner_count": 5,
+  "fleet_available_gpus": 20,
+  "passed": true,
+  "phase": "3D-public-ssh-mining-preservation",
+  "public_ssh_gpu_visible": 1,
+  "unrelated_miners_preserved_after_termination": 4,
+  "unrelated_miners_preserved_during_allocation": 4
+}

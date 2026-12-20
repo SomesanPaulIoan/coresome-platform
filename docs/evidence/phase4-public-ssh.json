@@ -1,0 +1,66 @@
+{
+  "checks": {
+    "account_suspension_and_restore": true,
+    "agent_forwarding_denied": true,
+    "approved_invitation_accounts_created": 2,
+    "browser_logout_leaves_ssh_independent": true,
+    "deployment_ready_seconds": 73.341,
+    "direct_internet_route": "31.97.46.227 via 192.168.1.1 dev eno1 src 192.168.1.136 uid 1000 \n    cache",
+    "directory_transfer": true,
+    "final_instance_statuses": {
+      "a": "TERMINATED",
+      "b": "TERMINATED"
+    },
+    "gateway_active_records_after_termination": {
+      "active_grants": 0,
+      "active_leases": 0
+    },
+    "host_key_verification": "matched",
+    "hourly_rate_usd": 0.35,
+    "interactive_pty": true,
+    "key_revocation_and_restore": true,
+    "mining_restored_gpus": 20,
+    "pytorch_cuda": {
+      "cuda": "12.8",
+      "devices": 1,
+      "gpu": "NVIDIA GeForce RTX 4090",
+      "sum": 3.843065955399762e+17,
+      "torch": "2.10.0+cu128",
+      "vscode": "/workspace/.vscode-server"
+    },
+    "readonly_root_preserved": true,
+    "registered_key_fingerprints": [
+      "SHA256:tjdq7nktUX5J3v7d3RHIExq35ztBg1qzDzXj2KAJazU",
+      "SHA256:x022X7esqrE5r9KrlZHhb5ZVZr6AKXrULvUJDDFvjWQ"
+    ],
+    "restart_revokes_and_restores_ssh": true,
+    "reverse_forwarding_denied": true,
+    "scanned_host_key_fingerprint": "SHA256:Vbg88RcVOIZkrmitYPiandl5J81QOfz4J90aIQZdtUs",
+    "scp_sha256": "8768a7bacb487949b9f1f4234e6a67dd7161f240a10bab7bb26a7df76e6f3343",
+    "sftp_sha256": "44636a5054c2d0547dc0b84eb8295e390c8de62dfacd8592711499fd22f6ada1",
+    "start_restores_ssh_and_workspace": true,
+    "stop_revokes_ssh_and_preserves_files": true,
+    "terminate_revokes_route_and_preserves_other_account": true,
+    "two_account_isolation": true,
+    "vscode_remote_transport": {
+      "agent_forwarding_disabled": true,
+      "edit_persisted_across_reconnect": true,
+      "full_gui_automation": false,
+      "limitation": "Headless acceptance validated the complete SSH transport and workspace-backed Remote-SSH bootstrap contract; it did not automate the desktop Electron UI.",
+      "remote_python_and_cuda": true,
+      "ssh_config_expanded": true,
+      "strict_host_key": true,
+      "workspace_server_folder": "/workspace/.vscode-server"
+    },
+    "workspace_capacity_bytes": 20940668928
+  },
+  "cleanup": {},
+  "credentials_recorded": false,
+  "external_endpoint": "31.97.46.227:2222",
+  "finished_at": 1797763687,
+  "passed": true,
+  "phase": "3D-public-ssh",
+  "private_keys_recorded": false,
+  "started_at": 1797763233,
+  "transport": "direct public IPv4; no Tailscale or VPN route"
+}

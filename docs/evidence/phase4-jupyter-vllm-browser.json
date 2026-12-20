@@ -1,0 +1,21 @@
+{
+  "phase": "4-jupyter-vllm-browser",
+  "passed": true,
+  "credentials_recorded": false,
+  "browser_events": [],
+  "checks": {
+    "jupyter_browser_loaded": true,
+    "jupyter_no_token_in_url": true,
+    "jupyter_session_cookie_isolated": true,
+    "jupyter_kernel_cuda_single_gpu": true,
+    "jupyter_terminated": true,
+    "vllm_model_configuration_selected": true,
+    "vllm_import_in_browser_terminal": true,
+    "vllm_exact_single_gpu": true,
+    "vllm_terminated": true
+  },
+  "screenshots": [
+    "jupyterlab-light-1440.png",
+    "vllm-terminal-light-1440.png"
+  ]
+}
