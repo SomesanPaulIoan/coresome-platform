@@ -4673,8 +4673,10 @@ class Orchestrator:
                     "host_id": row["host_id"],
                     "host_name": row["host_name"],
                     "model": row["model"],
-                    "count": row["available_count"],
-                    "aggregate_vram_mb": row["aggregate_vram_mb"],
+                    # PostgreSQL returns NUMERIC for SUM(BIGINT), while SQLite
+                    # returns an integer. The API contract is an integer MiB.
+                    "count": int(row["available_count"] or 0),
+                    "aggregate_vram_mb": int(row["aggregate_vram_mb"] or 0),
                     "vram_note": "Aggregate VRAM is physically distributed across GPUs",
                     "topology": {
                         "gpu_uuids": [

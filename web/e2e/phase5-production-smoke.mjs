@@ -97,8 +97,14 @@ try {
     (text) => text.includes("403 (Forbidden)"),
   );
   await login(adminPage, privateUrl, admin);
+  const financialResponse = adminPage.waitForResponse(
+    (response) => new URL(response.url()).pathname === "/api/v1/admin/financial/overview",
+    { timeout: 30_000 }
+  );
   await adminPage.goto(`${privateUrl}/admin?tab=financial`, { waitUntil: "domcontentloaded", timeout: 30_000 });
   await adminPage.getByRole("heading", { name: "Financial administration", exact: true }).waitFor({ timeout: 30_000 });
+  assert.equal((await financialResponse).status(), 403);
+  await adminPage.getByText(/Administrator MFA|MFA enrollment is required/i).first().waitFor({ timeout: 30_000 });
   const adminText = await adminPage.locator("body").innerText();
   evidence.checks.financial_admin_route_private = true;
   evidence.checks.financial_admin_fails_closed_until_admin_mfa = /MFA/i.test(adminText) && /required|enroll/i.test(adminText);

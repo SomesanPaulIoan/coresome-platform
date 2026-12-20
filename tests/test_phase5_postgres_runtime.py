@@ -53,6 +53,7 @@ class Phase5PostgresRuntimeTests(unittest.TestCase):
     def setUp(self) -> None:
         self.prefix = "c5_" + secrets.token_hex(5)
         self.databases = {}
+        self.roles: list[str] = []
         admin = psycopg.connect(ADMIN_URL, autocommit=True)
         try:
             for service in ("control", "commercial", "gateway"):
@@ -76,6 +77,8 @@ class Phase5PostgresRuntimeTests(unittest.TestCase):
                     (name,),
                 )
                 admin.execute(f'DROP DATABASE IF EXISTS "{name}"')
+            for role in self.roles:
+                admin.execute(f'DROP ROLE IF EXISTS "{role}"')
         finally:
             admin.close()
 
@@ -191,6 +194,58 @@ class Phase5PostgresRuntimeTests(unittest.TestCase):
             thread.join()
         self.assertEqual(sorted(outcomes), ["insufficient", "ok"])
 
+    def test_least_privilege_application_role_uses_imported_schema(self) -> None:
+        for service in ("control", "commercial", "gateway"):
+            self._db(service).migrate()
+        role = f"{self.prefix}_app"
+        password = secrets.token_hex(16)
+        database = urlsplit(self.databases["control"]).path.lstrip("/")
+        admin = psycopg.connect(ADMIN_URL, autocommit=True)
+        target_admin = psycopg.connect(self.databases["control"], autocommit=True)
+        try:
+            admin.execute(
+                f'CREATE ROLE "{role}" LOGIN NOSUPERUSER NOCREATEDB '
+                f"NOCREATEROLE NOINHERIT NOREPLICATION NOBYPASSRLS "
+                f"PASSWORD '{password}'"
+            )
+            self.roles.append(role)
+            admin.execute(f'REVOKE ALL ON DATABASE "{database}" FROM PUBLIC')
+            admin.execute(
+                f'GRANT CONNECT, TEMPORARY ON DATABASE "{database}" TO "{role}"'
+            )
+            target_admin.execute('REVOKE ALL ON SCHEMA public FROM PUBLIC')
+            target_admin.execute(f'GRANT USAGE ON SCHEMA public TO "{role}"')
+            target_admin.execute(
+                f'GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO "{role}"'
+            )
+            target_admin.execute(
+                f'GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO "{role}"'
+            )
+        finally:
+            target_admin.close()
+            admin.close()
+        parsed = urlsplit(self.databases["control"])
+        host = parsed.hostname or "127.0.0.1"
+        port = parsed.port or 5432
+        app_url = f"postgresql://{role}:{password}@{host}:{port}/{database}"
+        database_app = Database(app_url, ROOT / "migrations")
+        self._objects.append(database_app)
+        self.assertEqual(database_app.migrate(), [])
+        connection = database_app.connect()
+        try:
+            self.assertFalse(
+                connection.execute(
+                    "SELECT has_schema_privilege(current_user, 'public', 'CREATE') AS allowed"
+                ).fetchone()["allowed"]
+            )
+            self.assertIsNotNone(
+                connection.execute(
+                    "SELECT version FROM schema_migrations WHERE version = 'postgres:001_baseline'"
+                ).fetchone()
+            )
+        finally:
+            connection.close()
+
     def test_70_gpu_postgresql_scheduler_concurrency(self) -> None:
         database = self._db("control")
         database.migrate()
@@ -256,6 +311,10 @@ class Phase5PostgresRuntimeTests(unittest.TestCase):
                 },
             )
 
+        overview = core.overview()
+        self.assertIsInstance(overview["available_groups"][0]["aggregate_vram_mb"], int)
+        json.dumps(overview, sort_keys=True)
+
         ssh_key = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAITestKeyForUnitTestsOnly test@coresome"
         latencies: list[float] = []
         results: list[tuple[bool, float, str]] = []
@@ -311,7 +370,6 @@ class Phase5PostgresRuntimeTests(unittest.TestCase):
         finally:
             connection.close()
         self.assertGreater(p95, 0)
-
     def test_commercial_service_and_revolut_financial_flow_on_postgresql(self) -> None:
         url = self.databases["commercial"]
         config = {

@@ -487,14 +487,25 @@ class Database:
         applied: list[str] = []
         connection = self.connect()
         try:
-            connection.execute(
+            migration_table = connection.execute(
                 """
-                CREATE TABLE IF NOT EXISTS schema_migrations (
-                    version TEXT PRIMARY KEY,
-                    applied_at DOUBLE PRECISION NOT NULL
+                SELECT table_name FROM information_schema.tables
+                WHERE table_schema = 'public'
+                  AND table_name = 'schema_migrations'
+                """
+            ).fetchone()
+            if migration_table is None:
+                # PostgreSQL checks CREATE privilege even for IF NOT EXISTS.
+                # Controlled cutovers grant the application role DML only, so
+                # probe first and avoid requiring schema ownership at startup.
+                connection.execute(
+                    """
+                    CREATE TABLE schema_migrations (
+                        version TEXT PRIMARY KEY,
+                        applied_at DOUBLE PRECISION NOT NULL
+                    )
+                    """
                 )
-                """
-            )
             versions = {
                 str(row["version"])
                 for row in connection.execute(

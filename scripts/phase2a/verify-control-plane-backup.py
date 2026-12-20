@@ -155,41 +155,77 @@ def main() -> int:
                     raise SystemExit("backup contains an unsafe archive member")
             tar.extractall(restored, filter="data")
 
-        control_counts, _ = verify_sqlite_database(
-            restored / "control.db",
-            {"hosts", "gpus", "gpu_claims", "request_nonces"},
+        manifest_path = restored / "manifest.json"
+        manifest = (
+            json.loads(manifest_path.read_text(encoding="utf-8"))
+            if manifest_path.is_file()
+            else {"format": "sqlite"}
         )
-        commercial_counts, _ = verify_sqlite_database(
-            restored / "commercial.db",
-            {
-                "users",
-                "pricing",
-                "templates",
-                "deployments",
-                "credit_accounts",
-                "billing_entries",
-            },
-        )
-        gateway_counts, _ = verify_sqlite_database(
-            restored / "gateway.db",
-            {
-                "access_grants",
-                "browser_sessions",
-                "public_ssh_grants",
-                "public_ssh_leases",
-                "gateway_audit",
-            },
-        )
-        if (
-            control_counts["hosts"] < 1
-            or control_counts["gpus"] < 1
-            or control_counts["gpu_claims"] != 0
-        ):
-            raise SystemExit(
-                f"unexpected fleet state in backup: {control_counts}"
+        backup_format = str(manifest.get("format", "sqlite"))
+        postgres_session = None
+        postgres_results: dict[str, object] | None = None
+        if backup_format == "postgresql":
+            sys.path.insert(0, str(ROOT / "scripts" / "phase5"))
+            from verify_postgres_backup import IsolatedPostgresRestore
+
+            postgres_session = IsolatedPostgresRestore()
+            try:
+                postgres_results = postgres_session.restore(restored, manifest)
+            except BaseException:
+                postgres_session.close()
+                raise
+            control_counts = {
+                key: int(value)
+                for key, value in postgres_results["control"]["metrics"].items()
+            }
+            commercial_counts = {
+                key: value
+                for key, value in postgres_results["commercial"]["metrics"].items()
+            }
+            gateway_counts = {
+                key: int(value)
+                for key, value in postgres_results["gateway"]["metrics"].items()
+            }
+            if control_counts["hosts"] < 1 or control_counts["gpus"] < 1:
+                raise SystemExit(f"unexpected fleet state in PostgreSQL backup: {control_counts}")
+            if int(commercial_counts["users"]) < 1:
+                raise SystemExit("restored PostgreSQL commercial catalog is incomplete")
+        elif backup_format == "sqlite":
+            control_counts, _ = verify_sqlite_database(
+                restored / "control.db",
+                {"hosts", "gpus", "gpu_claims", "request_nonces"},
             )
-        if commercial_counts["users"] < 1 or commercial_counts["pricing"] < 1:
-            raise SystemExit("restored commercial catalog is incomplete")
+            commercial_counts, _ = verify_sqlite_database(
+                restored / "commercial.db",
+                {
+                    "users",
+                    "pricing",
+                    "templates",
+                    "deployments",
+                    "credit_accounts",
+                    "billing_entries",
+                },
+            )
+            gateway_counts, _ = verify_sqlite_database(
+                restored / "gateway.db",
+                {
+                    "access_grants",
+                    "browser_sessions",
+                    "public_ssh_grants",
+                    "public_ssh_leases",
+                    "gateway_audit",
+                },
+            )
+            if (
+                control_counts["hosts"] < 1
+                or control_counts["gpus"] < 1
+                or control_counts["gpu_claims"] != 0
+            ):
+                raise SystemExit(f"unexpected fleet state in backup: {control_counts}")
+            if commercial_counts["users"] < 1 or commercial_counts["pricing"] < 1:
+                raise SystemExit("restored commercial catalog is incomplete")
+        else:
+            raise SystemExit(f"unsupported backup format: {backup_format}")
 
         for required in (
             "commercial/config.json",
@@ -242,11 +278,17 @@ def main() -> int:
             json.dumps(config, indent=2, sort_keys=True) + "\n",
             encoding="utf-8",
         )
+        python_paths = [str(ROOT)]
+        if (ROOT / "vendor").is_dir():
+            python_paths.append(str(ROOT / "vendor"))
         environment = {
             **os.environ,
-            "PYTHONPATH": str(ROOT),
+            "PYTHONPATH": os.pathsep.join(python_paths),
             "CORESOME_CONTROL_CONFIG": str(config_path),
         }
+        if postgres_session is not None:
+            environment["CORESOME_DATABASE_URL"] = postgres_session.control_dsn()
+            environment.pop("CORESOME_DATABASE_URL_FILE", None)
         process = subprocess.Popen(
             [sys.executable, "-m", "coresome.control_plane"],
             cwd=ROOT,
@@ -255,61 +297,85 @@ def main() -> int:
             stderr=subprocess.PIPE,
         )
         try:
-            context = ssl.create_default_context(
-                cafile=str(restored / "pki/ca.crt")
-            )
-            health_url = f"https://127.0.0.2:{admin_port}/healthz"
-            deadline = time.monotonic() + 15
-            while True:
-                if process.poll() is not None:
-                    stderr = process.stderr.read().decode("utf-8", errors="replace")[-1000:]
-                    raise SystemExit(f"restored controller exited early: {stderr}")
-                try:
-                    with urllib.request.urlopen(
-                        health_url, context=context, timeout=2
-                    ) as response:
-                        health = json.loads(response.read().decode("utf-8"))
-                        if health.get("ok"):
-                            break
-                except OSError:
-                    if time.monotonic() >= deadline:
-                        raise SystemExit("restored controller did not become healthy")
-                    time.sleep(0.25)
-            request = urllib.request.Request(
-                f"https://127.0.0.2:{admin_port}/api/v1/hosts",
-                headers={"Authorization": f"Bearer {token}"},
-            )
-            with urllib.request.urlopen(
-                request, context=context, timeout=5
-            ) as response:
-                hosts = json.loads(response.read().decode("utf-8"))["hosts"]
-            if len(hosts) != control_counts["hosts"]:
-                raise SystemExit(
-                    "restored admin API host count differs from restored SQLite"
-                )
-        finally:
-            process.send_signal(signal.SIGTERM)
             try:
-                process.wait(timeout=10)
-            except subprocess.TimeoutExpired:
-                process.kill()
-                process.wait(timeout=5)
-    print(
-        json.dumps(
-            {
-                "backup_integrity": "ok",
-                "sqlite_integrity": "ok",
-                "commercial_integrity": "ok",
-                "gateway_integrity": "ok",
-                "restored_hosts": control_counts["hosts"],
-                "restored_gpus": control_counts["gpus"],
-                "restored_commercial_users": commercial_counts["users"],
-                "restored_gateway_grants": gateway_counts["access_grants"],
-                "active_claims": 0,
-                "admin_api": "healthy",
+                context = ssl.create_default_context(
+                    cafile=str(restored / "pki/ca.crt")
+                )
+                health_url = f"https://127.0.0.2:{admin_port}/healthz"
+                deadline = time.monotonic() + 15
+                while True:
+                    if process.poll() is not None:
+                        stderr = process.stderr.read().decode("utf-8", errors="replace")[-1000:]
+                        raise SystemExit(f"restored controller exited early: {stderr}")
+                    try:
+                        with urllib.request.urlopen(
+                            health_url, context=context, timeout=2
+                        ) as response:
+                            health = json.loads(response.read().decode("utf-8"))
+                            if health.get("ok"):
+                                break
+                    except OSError:
+                        if time.monotonic() >= deadline:
+                            raise SystemExit("restored controller did not become healthy")
+                        time.sleep(0.25)
+                request = urllib.request.Request(
+                    f"https://127.0.0.2:{admin_port}/api/v1/hosts",
+                    headers={"Authorization": f"Bearer {token}"},
+                )
+                with urllib.request.urlopen(
+                    request, context=context, timeout=5
+                ) as response:
+                    hosts = json.loads(response.read().decode("utf-8"))["hosts"]
+                if len(hosts) != control_counts["hosts"]:
+                    raise SystemExit(
+                        "restored admin API host count differs from restored database"
+                    )
+            finally:
+                process.send_signal(signal.SIGTERM)
+                try:
+                    process.wait(timeout=10)
+                except subprocess.TimeoutExpired:
+                    process.kill()
+                    process.wait(timeout=5)
+        finally:
+            if postgres_session is not None:
+                postgres_session.close()
+    if postgres_results is not None:
+        summary = {
+            "backup_format": "postgresql",
+            "backup_integrity": "ok",
+            "postgresql_integrity": "ok",
+            "commercial_integrity": "ok",
+            "gateway_integrity": "ok",
+            "restored_hosts": control_counts["hosts"],
+            "restored_gpus": control_counts["gpus"],
+            "active_claims": control_counts["gpu_claims"],
+            "restored_commercial_users": int(commercial_counts["users"]),
+            "restored_gateway_grants": gateway_counts["access_grants"],
+            "financial_reconciliation": {
+                "simulated_balance_usd": commercial_counts["simulated_balance_usd"],
+                "simulated_billing_sum_usd": commercial_counts["simulated_billing_sum_usd"],
+                "real_ledger_units": commercial_counts["real_ledger_units"],
             },
-            sort_keys=True,
-        )
+            "postgresql_services": postgres_results,
+            "admin_api": "healthy",
+        }
+    else:
+        summary = {
+            "backup_format": "sqlite",
+            "backup_integrity": "ok",
+            "sqlite_integrity": "ok",
+            "commercial_integrity": "ok",
+            "gateway_integrity": "ok",
+            "restored_hosts": control_counts["hosts"],
+            "restored_gpus": control_counts["gpus"],
+            "restored_commercial_users": commercial_counts["users"],
+            "restored_gateway_grants": gateway_counts["access_grants"],
+            "active_claims": 0,
+            "admin_api": "healthy",
+        }
+    print(
+        json.dumps(summary, sort_keys=True)
     )
     return 0
 

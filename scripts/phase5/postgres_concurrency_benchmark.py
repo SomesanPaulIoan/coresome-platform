@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import concurrent.futures
 import hashlib
+import ipaddress
 import json
 import math
 import os
@@ -44,9 +45,11 @@ def main() -> int:
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
     host = urlsplit(args.admin_url).hostname or ""
-    if host not in {"127.0.0.1", "localhost", "::1"} and not os.environ.get(
-        "CORESOME_BENCH_ALLOW_REMOTE"
-    ):
+    try:
+        loopback = host == "localhost" or ipaddress.ip_address(host).is_loopback
+    except ValueError:
+        loopback = False
+    if not loopback and not os.environ.get("CORESOME_BENCH_ALLOW_REMOTE"):
         raise SystemExit(
             "refusing to create a benchmark database on a remote PostgreSQL host"
         )
