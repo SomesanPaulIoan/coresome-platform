@@ -1,0 +1,53 @@
+{
+  "databases": {
+    "commercial": {
+      "integrity": "ok",
+      "nonterminal_deployments": 0,
+      "payment_orders": 0,
+      "users": 38
+    },
+    "control": {
+      "gpu_claims": 0,
+      "gpus": 20,
+      "hosts_online": 4,
+      "integrity": "ok",
+      "local_claims": 0,
+      "nonterminal_allocations": 0,
+      "nonterminal_instances": 0,
+      "pending_commands": 0
+    },
+    "gateway": {
+      "active_browser_sessions": 0,
+      "active_ssh_leases": 0,
+      "integrity": "ok"
+    }
+  },
+  "generated_at": "2026-12-20T13:55:20.694605Z",
+  "postgres_container": {
+    "cap_drop": "[\"ALL\"]",
+    "host_ip": "127.0.0.3",
+    "host_port": "55432",
+    "image": "postgres@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325",
+    "memory_bytes": 402653184,
+    "memory_swap_bytes": 402653184,
+    "nano_cpus": 250000000,
+    "oom_score_adj": 500,
+    "pids_limit": 64,
+    "read_only_root": true,
+    "security_options": "[\"no-new-privileges:true\"]",
+    "user": "70:70"
+  },
+  "protected_containers": {
+    "zle-prod-app-1": "27f3c9f251b1",
+    "zle-prod-caddy-1": "66e392389e1f",
+    "zle-prod-postgres-1": "d9ae6154d8f2"
+  },
+  "result": "passed",
+  "services": {
+    "commercial": true,
+    "control": true,
+    "gateway": true
+  },
+  "stage": "preflight",
+  "zecelaexamene_http": 200
+}

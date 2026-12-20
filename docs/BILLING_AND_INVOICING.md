@@ -8,10 +8,12 @@ Invoices must be issued exclusively by **ZECE LA GRILE S.R.L.**, CIF
 
 The existing Zece la Info integration uses SmartBill. Coresome implements a
 dedicated SmartBill client against the official `ws.smartbill.ro/SBORO/api`
-contract and proposes the dedicated series `CORE`. That series must be created
-in the Zece la Grile SmartBill account before activation. The code rejects any
-series other than `CORE`, and configuration rejects a company tax ID that does
-not match the verified operating company.
+contract and uses the dedicated series `CORE`. The owner created `CORE` under
+the Zece la Grile SmartBill account, and the Coresome VPS configuration was
+verified read-only on 2026-12-20: the provider returned HTTP 200 for CIF
+`53193948` with series `CORE`, `GAM`, `ZLB` and `ZLG`. Coresome is configured
+for `CORE` only. The code rejects any other series, and configuration rejects a
+company tax ID that does not match the verified operating company.
 
 The educational/tutoring company and `ZLI` series are excluded.
 
@@ -21,7 +23,8 @@ Invoice generation is implemented but remains disabled:
 
 - `invoicing.enabled=false`;
 - `invoicing.fiscal_gate_approved=false`;
-- the `CORE` series is not yet confirmed in SmartBill;
+- the `CORE` series is present and configured, but company bank details,
+  applicable VAT treatment and accountant approval remain open;
 - the applicable tax policy remains `DRAFT` pending accountant review.
 
 The service will not issue an invoice until all gates are satisfied. A
@@ -124,7 +127,9 @@ confirmation, and are audited.
 - SmartBill client, queue, retry, ambiguity handling, PDF proxy, customer
   history and admin view: **IMPLEMENTED and AUTOMATED TESTS PASSED** with a mock
   provider.
+- SmartBill `CORE` series and ZECE LA GRILE S.R.L. CIF mapping:
+  **CREATED / READ-ONLY LIVE VERIFIED / CONFIGURED** on the Coresome VPS.
 - Live SmartBill issuance: **BLOCKED — OWNER/ACCOUNTANT ACTION REQUIRED**
-  (CORE series, company/tax configuration, statutory review and activation).
+  (company/bank/tax configuration, statutory review and activation).
 - Real invoice validation: **not performed**. No unnecessary real invoice was
   issued.

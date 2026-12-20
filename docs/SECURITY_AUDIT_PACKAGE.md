@@ -113,26 +113,25 @@ resource lookup, not only at the UI.
 
 ## Evidence highlights and limits
 
-- Python regression: 277 tests passed (Phase 4.1 full suite), including real
-  stdlib SMTP authentication/delivery against a loopback mock server and
-  admin CSRF/role-isolation tests.
+- Python regression: 311 default tests completed with 306 passed and 5
+  PostgreSQL-only cases skipped when no test target was configured; the 5-case
+  PostgreSQL 17 runtime suite passed separately. This includes SMTP loopback
+  delivery and admin CSRF/role-isolation tests.
 - Public SSH: Go tests/vet passed; live two-account and mining preservation
   evidence exists.
 - Browser: 25-page live regression, workspace/GPU-backed Phase 4 evidence,
   the Security & Alerts light/dark/mobile walkthrough and Operations-control
   walkthrough passed with zero browser/network errors.
-- Backup: all-service encrypted backup, isolated live restore drill and Rig 4
-  ciphertext replica passed; exact hosts/GPUs are recorded in evidence JSON.
-- PostgreSQL: sanitized production-compatible rehearsal passed every table
-  digest and row count in an isolated no-network PostgreSQL 17 instance; this
-  is a rehearsal, not a production cutover.
-- Load: 70-GPU synthetic load passed allocation invariants; SQLite write
-  serialization remains a scale limitation.
-- Phase 5 PostgreSQL compatibility: all three application adapters, checked-in
-  baselines, append-only ledger/evidence triggers, sanitized current-production
-  rehearsal and PostgreSQL 70-GPU concurrency run passed. The rehearsal reached
-  70 unique claims, zero duplicate claims, zero unexpected errors; production is
-  not cut over.
+- Backup: encrypted PostgreSQL backup, disposable PG 17 restore, isolated live
+  control start and Rig 4 ciphertext replica passed; exact hosts/GPUs/balances
+  are recorded in `postgresql-production-final-backup.json`.
+- Load: the production-VPS PostgreSQL 70-GPU run reached 70 unique claims,
+  zero duplicate/overcommitted GPU claims and zero unexpected errors. The live
+  post-cutover fleet suite then exercised all 20 physical GPUs sequentially.
+- PostgreSQL: all three production databases were imported with matching row
+  digests, keys and indexes, activated sequentially and verified live. The
+  service is bounded at 384 MiB RAM and 0.25 vCPU on the shared VPS; this is a
+  production cutover without HA, not a failover claim.
 - Phase 5 payment/financial validations were performed with controlled mock
   providers and exact synthetic data. No real money moved and no real invoice
   was issued.
@@ -152,16 +151,21 @@ hardware sanitization, or a complete public security certification.
    residual risks that cannot be mitigated within it and require a different
    owner decision before public launch.
 2. No GPU sanitization claim is made without measured isolated-canary evidence.
-3. No PostgreSQL production claim is made; current authority remains SQLite.
-4. No HA claim is made; one VPS/controller and one scheduler authority remain.
+3. PostgreSQL is the deployed production authority in the bounded
+   `coresome-postgres` container. It shares the existing VPS failure domain
+   with Coresome and `zecelaexamene.ro`; this is isolation and recovery, not HA.
+4. No HA claim is made; one VPS, one PostgreSQL instance and one scheduler
+   authority remain. Independent replication and failover require a separate
+   owner infrastructure decision.
 5. Email implementation/templates/retries are complete and mock-tested, but
    real SMTP delivery is pending the owner's Phase 5 sender credentials; no
    unapproved sender was used.
 6. No real payments or public onboarding are enabled.
 7. Internal tests/penetration attempts do not replace independent review.
-8. PostgreSQL application compatibility is implemented and rehearsed, but the
-   production authority is still SQLite because no dedicated database
-   infrastructure is provisioned.
+8. The production PostgreSQL import, live fleet regression, 70-GPU benchmark,
+   encrypted backup/restore drill and rollback dry run completed. The database
+   container is capped at 384 MiB RAM and 0.25 vCPU on the shared 1-vCPU VPS;
+   Hostinger KVM 2 is the measured fallback upgrade if resource pressure grows.
 9. The `coresome.ai` domain and official SMTP sender are prepared in code and
    runbooks, but DNS/certificates/credentials remain owner actions.
 10. All 20 GPUs remain `qualified_unsanitized`; the scheduler gate and evidence
@@ -173,5 +177,6 @@ An independent reviewer should return a written finding set with severity,
 reproduction, affected trust boundary, remediation and retest evidence. Public
 launch requires closure or explicit owner risk acceptance for every High/Critical
 finding, including shared-kernel/NVIDIA and sanitization limitations, plus
-production HA/backup/alerting readiness. The owner must record the decision;
+backup/alerting readiness and, separately before any HA claim, tested
+replication/failover. The owner must record the decision;
 the coding agent cannot self-approve.

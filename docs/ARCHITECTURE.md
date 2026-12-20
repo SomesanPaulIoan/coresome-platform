@@ -1,5 +1,15 @@
 # Coresome.ai Phase 1 Architecture
 
+## Phase 5 production update
+
+Coresome's production control, commercial and gateway services now use the
+dedicated `coresome-postgres` PostgreSQL 17 container on the existing VPS,
+bound to `127.0.0.3:55432` with least-privilege roles, bounded resources and
+encrypted off-host backups. The SQLite descriptions in historical Phase 1/2
+sections below record the state at those phases; Phase 5 supersedes them. The
+database and Coresome still share the VPS failure domain, so this is not high
+availability or automatic failover. See `POSTGRESQL_PRODUCTION_CUTOVER.md`.
+
 ## Phase 3B Coresome Apps update
 
 Coresome Apps extends the existing commercial platform without adding a
@@ -88,14 +98,16 @@ container and is authenticated by a per-deployment bridge secret that never
 reaches the browser. See [`ACCESS_GATEWAY.md`](ACCESS_GATEWAY.md) and
 [`BROWSER_WORKSPACE.md`](BROWSER_WORKSPACE.md).
 
-The public website interface is now authorized; independent security review,
+The public website interface is authorized; independent security review,
 stronger isolation, sanitization, public-scale data transfer, external paging
-and PostgreSQL/HA remain general commercial/hostile-tenant launch blockers.
+and independent HA remain general commercial/hostile-tenant launch blockers.
+The single-VPS PostgreSQL cutover is complete.
 
 ## Phase 2B.1 commercial update
 
-The customer-facing platform is a separate `coresome-commercial` systemd
-service and SQLite database on the VPS. It binds only to `127.0.0.3`, is
+At Phase 2B.1 the customer-facing platform was a separate
+`coresome-commercial` systemd service and SQLite database on the VPS (now the
+PostgreSQL database `coresome_commercial`). It binds only to `127.0.0.3`, is
 published only through the private Tailscale Serve mapping on port 8443, and
 uses a narrow bearer token for scheduler inventory and compute lifecycle. It
 does not expose the control-plane admin API to the browser.
@@ -135,9 +147,10 @@ own Compose project. Coresome has a dedicated user, directories, systemd
 unit, PKI, token, database, backups, logs, network, and CPU/RAM limits. It
 does not use the VPS Docker daemon.
 
-SQLite remains authoritative for one controller because PostgreSQL would
-consume scarce VPS capacity without providing high availability. PostgreSQL
-is required before commercial billing or a second concurrent controller.
+At Phase 2A, SQLite remained authoritative because the VPS did not yet have a
+qualified bounded PostgreSQL deployment. Phase 5 later deployed PostgreSQL
+within enforced resource limits on the same VPS; high availability remains a
+separate open architecture decision.
 
 Agents are authenticated by per-host certificates and send a unique nonce plus
 timestamp. Certificate rotation uses a bounded overlap and administrative

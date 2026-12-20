@@ -1,0 +1,43 @@
+{
+  "phase": "5-postgresql-production-final-state",
+  "generated_at": "2026-12-20T14:33:00Z",
+  "services": {
+    "coresome-control-plane.service": "active",
+    "coresome-commercial.service": "active",
+    "coresome-gateway.service": "active"
+  },
+  "control": {
+    "hosts": 4,
+    "hosts_online": 4,
+    "gpus": 20,
+    "gpu_claims": 0,
+    "active_instances": 0,
+    "nonreleased_allocations": 0
+  },
+  "commercial": {
+    "users": 38,
+    "payment_orders": 0,
+    "real_ledger_entries": 0,
+    "simulated_balance_usd": "1682.53304396"
+  },
+  "containers": {
+    "zle-prod-app-1": "27f3c9f251b1",
+    "zle-prod-caddy-1": "66e392389e1f",
+    "zle-prod-postgres-1": "d9ae6154d8f2",
+    "coresome-postgres": "331dcc667b24"
+  },
+  "http": {
+    "zecelaexamene.ro": 200,
+    "zecelainfo.ro": 200,
+    "coresome_ip_origin": 200
+  },
+  "mining_containers": {
+    "rig1": 4,
+    "rig2": 5,
+    "rig3": 6,
+    "rig4": 5,
+    "total": 20
+  },
+  "ha_claim": false,
+  "shared_vps_failure_domain": true
+}

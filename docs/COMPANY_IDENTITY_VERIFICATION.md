@@ -31,9 +31,8 @@ Tailscale SSH account. The discovery established the following account
 mapping without reading secret values into this repository:
 
 - the main Zece la Info SmartBill configuration identifies company CIF
-  `53193948`;
-- authenticated SmartBill read-only discovery for that CIF returned invoice
-  series `GAM`, `ZLG`, and `ZLB`, confirming access to the ZLG company account;
+  `53193948`; initial authenticated discovery returned `GAM`, `ZLG` and `ZLB`,
+  and a post-creation read-only check returned `CORE`, `GAM`, `ZLG` and `ZLB`;
 - the main application code uses the main `REVOLUT_*` and `SMARTBILL_*`
   settings for `zecelainfo.ro` and invoice series `ZLG`;
 - the meditation implementation uses separately named
@@ -78,11 +77,13 @@ Before live payments:
    verified Zece la Grile merchant account. Never reuse the meditation key.
 2. Confirm the merchant account legal entity name in Revolut Business with
    the owner.
-3. Create a dedicated SmartBill invoice series `CORE` in the Zece la Grile
-   account and confirm the applicable tax name/rate with the accountant.
-4. Store all provider secrets in root/service-owned files outside Git with
-   restrictive permissions.
+3. The dedicated SmartBill series `CORE` has been created under Zece la Grile
+   and configured in Coresome. Confirm the applicable tax name/rate and company
+   bank details with the accountant before invoicing activation.
+4. SmartBill credentials are stored in root/service-owned files outside Git
+   with restrictive permissions. Revolut credentials remain pending.
 5. Confirm company bank details in SmartBill only after accountant approval.
 
-The current Phase 5 deployment keeps checkout, invoicing, and live email
-delivery disabled. No real payment or real invoice is created by this release.
+The current Phase 5 deployment has `CORE` configured and SmartBill credentials
+stored securely, while checkout, invoicing, and live email delivery remain
+disabled. No real payment or real invoice is created by this release.

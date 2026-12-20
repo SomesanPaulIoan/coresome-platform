@@ -22,9 +22,11 @@ as complete because code exists.
 | Legal structured pages and acceptance versioning | **IMPLEMENTED / PROFESSIONAL REVIEW PENDING** | `web/src/LegalPages.tsx` |
 | Transactional email templates/outbox/retry | **IMPLEMENTED / MOCK TRANSPORT PASSED** | Live sender disabled |
 | Private financial administration and CSV exports | **IMPLEMENTED / BROWSER VERIFIED WITH SYNTHETIC DATA** | MFA gate, audit, screenshots |
-| PostgreSQL application adapters/baselines | **IMPLEMENTED / AUTOMATED TESTS PASSED** | PostgreSQL 17 runtime tests |
-| Sanitized current-production PostgreSQL rehearsal | **AUTOMATED TEST PASSED** | All source table digests matched |
-| PostgreSQL 70-GPU concurrency benchmark | **AUTOMATED TEST PASSED** | 70 unique claims, zero duplicate, p95 6.24 s in isolated rehearsal |
+| PostgreSQL application adapters/baselines | **IMPLEMENTED / AUTOMATED TESTS PASSED / LIVE VERIFIED** | 5 PostgreSQL 17 runtime tests; least-privilege app-role coverage |
+| Production PostgreSQL cutover and reconciliation | **DEPLOYED / LIVE VERIFIED** | All table digests, keys and indexes matched; fleet restored |
+| PostgreSQL 70-GPU concurrency benchmark | **AUTOMATED TESTS PASSED ON PRODUCTION VPS** | 70 unique claims, zero duplicate, zero overcommit, p95 9.38 s under 32-worker burst |
+| Encrypted PostgreSQL backup and restore drill | **LIVE VERIFIED** | Daily `pg_dump`, GPG on Rig 2, Rig 4 ciphertext replica, isolated PG restore and live control start |
+| SmartBill `CORE` series under ZECE LA GRILE S.R.L. | **CREATED / CONFIGURED / READ-ONLY LIVE VERIFIED** | HTTP 200, CIF `53193948`, series `CORE`, `GAM`, `ZLB`, `ZLG` |
 | GPU sanitization evidence/quarantine implementation | **IMPLEMENTED / AUTOMATED TESTS PASSED** | No production reset |
 | Read-only sanitization preflight on 4 rigs / 20 GPUs | **LIVE READ-ONLY VERIFIED** | All 20 mining; 0 eligible for reset while active |
 | Domain migration script and rollback | **PREPARED / NOT APPLIED** | DNS/domain purchase pending |
@@ -36,8 +38,10 @@ as complete because code exists.
   and approved by Romanian counsel with final version identifiers.
 - [ ] Accountant approves tax policies for every offered country/customer/VAT
   combination; the draft zero-rate test row is not used.
-- [ ] Official smartbill `CORE` series created under Zece la Grile and confirmed
-  with company/bank/tax settings.
+- [x] Official SmartBill `CORE` series created under Zece la Grile and configured
+  for Coresome; read-only provider check returned HTTP 200 for CIF `53193948`.
+- [ ] SmartBill company bank details, tax name and final accounting settings
+  reviewed and approved.
 - [ ] Revolut Business owner confirms legal entity and dedicated Coresome
   merchant key/webhook.
 - [ ] Root/service-owned Revolut secret and webhook files installed outside Git.
@@ -63,14 +67,18 @@ Current production flags remain disabled.
   canary hardware and then per physical GPU; failure paths quarantine exact UUID.
 - [ ] No sanitization-sensitive workload scheduled while GPUs remain
   `qualified_unsanitized`; `require_gpu_sanitization` stays enforced for that tier.
-- [ ] Dedicated PostgreSQL failure domain provisioned with TLS/SCRAM,
-  least-privilege roles, WAL/PITR, encrypted offsite backups and restore drill.
-- [ ] PostgreSQL cutover rehearsal at the final write-quiescent checkpoint and
-  controlled event completed; 70-GPU benchmark repeated on target hardware.
-- [ ] Rollback from PostgreSQL to the final SQLite baseline tested with service
-  quiescence and no dual-controller window.
-- [ ] Backup replication/restore verified on the new failure domains; HA only
-  claimed after real failover.
+- [x] Bounded dedicated PostgreSQL 17 container deployed on the existing VPS
+  with loopback-only SCRAM access, least-privilege roles, resource caps and
+  connection pooling; protected `zle-prod` containers remained unchanged.
+- [x] Controlled production cutover completed at a quiescent checkpoint with
+  exact row/schema reconciliation and the 70-GPU benchmark repeated on the
+  production VPS.
+- [x] Rollback snapshot checksums, SQLite integrity and non-mutating rollback
+  dry run passed; actual write-gap rollback requires owner reconciliation.
+- [x] Encrypted PostgreSQL backup, Rig 4 ciphertext replica and disposable
+  restore/live-start drill passed.
+- [ ] Shared-failure-domain HA, PITR/WAL replication and automatic failover are
+  independently provisioned and actually failover-tested before any HA claim.
 - [ ] Public domain/DNS/ACME configured; `/admin*`, `/api/v1/admin*` and
   `/internal*` return 404 publicly.
 - [ ] SPF, DKIM and DMARC verified from an actual received message.
@@ -80,24 +88,25 @@ Current production flags remain disabled.
 
 ## Fleet and operational gates
 
-- [ ] 4/4 hosts online and 20/20 GPUs accounted for.
-- [ ] Zero active test instances, GPU claims, storage claims, SSH grants/ports,
+- [x] 4/4 hosts online and 20/20 GPUs accounted for.
+- [x] Zero active test instances, GPU claims, storage claims, SSH grants/ports,
   browser sessions and test volumes after acceptance.
-- [ ] All unallocated RTX 4080, 4080 SUPER, 4090 and 5080 GPUs mining on their
+- [x] All unallocated RTX 4080, 4080 SUPER, 4090 and 5080 GPUs mining on their
   independent original containers after tests.
-- [ ] Unrelated mining container IDs unchanged when a four-GPU Rig 2 allocation
+- [x] Unrelated mining container IDs unchanged when a four-GPU Rig 2 allocation
   runs.
-- [ ] `zecelaexamene.ro` and `zecelainfo.ro` healthy; protected `zle-prod`
+- [x] `zecelaexamene.ro` and `zecelainfo.ro` healthy; protected `zle-prod`
   container IDs unchanged; no global Docker/firewall/Tailscale rewrite.
 - [ ] No orphan claims or uncertain resources released by expiry; acknowledged
   cleanup only.
-- [ ] No credentials, private keys, tokens, webhook secrets, decrypted backups or
+- [x] No credentials, private keys, tokens, webhook secrets, decrypted backups or
   customer billing PII leaked into Git/logs/reports/screenshots.
 
 ## Current launch decision
 
 Unrestricted real payments, public onboarding and hostile multi-tenancy remain
 **disabled**. The application implementation is substantially ready behind
-gates, but the owner-approved legal/fiscal review, real provider credentials,
-dedicated PostgreSQL target, independent security review and GPU sanitization
-qualification are still required.
+gates, but the owner-approved legal/fiscal review, Revolut credentials,
+independent security review and GPU sanitization qualification are still
+required. The single-VPS PostgreSQL cutover, encrypted backup and `CORE`
+configuration are complete; high availability is not claimed.

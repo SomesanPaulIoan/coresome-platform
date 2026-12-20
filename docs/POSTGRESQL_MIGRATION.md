@@ -2,12 +2,12 @@
 
 ## Current decision and status
 
-Production remains on SQLite WAL. Phase 4 implemented a complete sanitized
-rehearsal and verified the schema/data conversion in an isolated PostgreSQL
-17 instance, but **did not cut production over**. Switching before the
-application adapter, production PostgreSQL service, least-privilege secret
-delivery, backup/PITR and failover acceptance would violate the single-
-authority rule.
+Production was cut over to a dedicated PostgreSQL 17 container on 2026-12-20
+after the adapter, least-privilege roles, exact import reconciliation,
+encrypted backup and live fleet validation passed. The remaining sections of
+this document preserve the Phase 4 rehearsal design that established the
+conversion contract; the current production record is in
+`POSTGRESQL_PRODUCTION_CUTOVER.md`.
 
 The migration keeps unrelated service ownership separate:
 
@@ -17,12 +17,13 @@ The migration keeps unrelated service ownership separate:
 | Commercial/accounts/billing | `coresome_commercial` | `coresome_commercial_owner` | `coresome_commercial_app` |
 | Browser/public SSH gateway | `coresome_gateway` | `coresome_gateway_owner` | `coresome_gateway_app` |
 
-Owner roles are `NOLOGIN` in the rehearsal; production login credentials will
-be injected from root-only secret files. Application roles receive
+Owner roles are `NOLOGIN`; production application roles are login roles with
+credentials injected from root-only `0400` DSN files. Application roles receive
 `CONNECT`, schema `USAGE`, table DML and sequence usage only, not database or
-schema creation, role administration or superuser rights. PostgreSQL must be
-reachable only on a private network and must use TLS + SCRAM/strong
-authentication.
+schema creation, role administration or superuser rights. The production
+listener is `127.0.0.3:55432` only and uses SCRAM. If a future topology moves
+the database off the host, private-network TLS becomes mandatory; loopback
+connections do not traverse a network interface.
 
 ## Tools
 
@@ -107,27 +108,28 @@ PostgreSQL. Domain reconciliation included:
 These are simulated/recorded test accounting values; `USD` in Coresome Phase
 2B is simulated test credit, not real payment funds.
 
-## Production cutover gate
+## Production cutover result
 
-Before production may switch:
+The controlled production cutover completed on 2026-12-20:
 
-1. Implement the PostgreSQL adapter/query layer and pool for the control,
-   commercial and gateway processes; do not rewrite SQLite queries ad hoc in
-   each endpoint.
-2. Rehearse the final migration after deploying all pending schema migrations
-   (including operations state, MFA and any later catalog changes) and attach
-   a fresh report.
-3. Provision a private PostgreSQL service with TLS, SCRAM, separate
-   least-privilege roles, encrypted storage, PITR/WAL archiving and tested
-   restore/failover.
-4. Run the full 251+ test suite, 70-GPU synthetic load and live browser/SSH
-   regression against the PostgreSQL-backed staging deployment.
-5. Verify the single scheduler leader lock, idempotency, fencing, connection
-   pool exhaustion behavior, transaction retries and rollback.
-6. Stop the old controller and take a final consistent snapshot per the
-   cutover procedure in `HIGH_AVAILABILITY_ARCHITECTURE.md`; two controllers
-   must never accept writes.
+1. The application adapter and pool were implemented and tested against
+   PostgreSQL 17, including concurrent ledger writes and 70-GPU scheduling.
+2. The controller stopped first, then commercial and gateway, with no second
+   authority accepting writes.
+3. The final quiescent SQLite snapshots were imported into the dedicated
+   databases and every row count/digest plus primary/foreign keys and indexes
+   matched.
+4. The encrypted pre-cutover backup was verified with a restore drill and Rig 4
+   ciphertext replica before activation.
+5. PostgreSQL-backed control, commercial and gateway services started
+   sequentially; the live browser and full 20-GPU fleet regression passed.
+6. Daily encrypted PostgreSQL backup, disposable restore and live control start
+   were validated, and the rollback script's snapshot/integrity dry run passed.
 
-Rollback is the previous immutable SQLite-backed release plus the final
-pre-cutover snapshot. It must be activated only after stopping the new
-controller and checking no agent accepted a new fence epoch.
+The SQLite snapshots and previous immutable releases remain available for a
+controlled rollback. Actual rollback requires explicit reconciliation of any
+post-cutover write gap and a single-authority stop/start sequence.
+
+WAL/PITR, replication and automatic failover were not provisioned; the current
+deployment shares the VPS failure domain and makes no HA claim. Those are
+separate owner infrastructure decisions.

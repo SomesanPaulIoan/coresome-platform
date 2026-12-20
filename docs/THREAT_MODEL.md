@@ -190,10 +190,12 @@ fence, admin endpoint exposure.
 
 **Controls:** mTLS, one-time enrollment, certificate-to-host mapping, unique
 nonce/timestamp, overlap-bounded rotation, revocation, loopback admin, fence
-tokens, idempotency, durable SQLite transactions.
+tokens, idempotency, durable PostgreSQL transactions with advisory write
+serialization and append-only constraints.
 
-**Residual:** single SQLite authority and no HA; before billing or multiple
-controllers Coresome must migrate to PostgreSQL with equivalent constraints.
+**Residual:** the single PostgreSQL instance shares the VPS failure domain and
+has no HA/failover; split-brain prevention still requires one controller
+authority.
 
 ### T10 — VPS production collateral damage
 
@@ -351,7 +353,8 @@ This tier is not implemented or enabled.
 - no fine-grained registry identity/signing-key rotation/HSM;
 - no production egress proxy and automated abuse enforcement;
 - no externally configured alert destination/on-call owner;
-- no PostgreSQL production cutover or independent controller HA/failover.
+- no independent PostgreSQL replication, automatic failover or HA-tested
+  controller deployment.
 
 These blockers must remain documented until evidence and approvals close them.
 
@@ -377,14 +380,16 @@ Phase 4 added these controls:
 - **T22 — Slowloris/thread exhaustion:** commercial and control HTTP servers
   have bounded request slots, queued backlog limits, 15-second read timeouts
   and generic 500 responses.
-- **T23 — Backup failure domain:** backups include all three service
-  databases/config/PKI, run a live restore drill, and replicate ciphertext to
-  Rig 4 without the decryption key.
+- **T23 — Backup failure domain:** backups include all three PostgreSQL dumps
+  (or SQLite fallback), config/PKI, a disposable PostgreSQL restore and live
+  control start, and replicate ciphertext to Rig 4 without the decryption key.
 - **T24 — Alerting blind spot:** Rig 2 external monitoring supports
   severity-filtered webhook/Telegram channels, retry, deduplication, reminders
   and recovery events; missing destinations report `ready=false`.
-- **T25 — SQLite saturation at 70 GPUs:** synthetic load preserved all
-  allocation invariants but exposed serialized writes and >1 s P95 create
-  latency. PostgreSQL cutover/HA remains required before commercial billing.
+- **T25 — Shared-VPS saturation:** the 70-GPU PostgreSQL run preserved all
+  allocation invariants and produced 70 unique claims with no duplicates.
+  PostgreSQL is capped at 384 MiB RAM and 0.25 vCPU; Hostinger KVM 2 is the
+  measured fallback if normal load threatens the protected educational
+  services.
 - **T26 — Local workspace loss:** control-plane backups do not cover customer
   local SSD files; there is no NAS or cross-host replication.

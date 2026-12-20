@@ -1,0 +1,46 @@
+{
+  "phase": "5-existing-vps-capacity-assessment",
+  "measured_at": "2026-12-20T13:46:00Z",
+  "host": {
+    "hostname": "srv1988733",
+    "platform": "KVM",
+    "os": "Ubuntu 26.04.1",
+    "kernel": "7.0.0-38-generic",
+    "cpu_count": 1,
+    "cpu_model": "AMD EPYC 9354P",
+    "memory_total_mib": 3910,
+    "memory_used_mib": 1875,
+    "memory_available_mib": 2034,
+    "swap_mib": 0,
+    "root_filesystem": "ext4 on /dev/sda1",
+    "disk_total_bytes": 50839412736,
+    "disk_used_bytes": 20078641152,
+    "disk_available_bytes": 30743994368,
+    "load_average": [0.31, 0.30, 0.23]
+  },
+  "pressure": {
+    "cpu_some": {"avg10": 1.63, "avg60": 4.36, "avg300": 6.84},
+    "io_some": {"avg10": 0.04, "avg60": 0.35, "avg300": 0.48},
+    "memory_full": {"avg10": 0.0, "avg60": 0.0, "avg300": 0.0}
+  },
+  "protected_container_memory_mib": {
+    "zle-prod-app-1": 165,
+    "zle-prod-caddy-1": 34,
+    "zle-prod-postgres-1": 29
+  },
+  "direct_io_probe": {
+    "scope": "64 MiB probe under ionice -c3 nice -n19; temporary file removed",
+    "write_seconds": 0.13,
+    "write_mib_per_second": 492,
+    "read_seconds": 0.06,
+    "read_mib_per_second": 1024
+  },
+  "decision": {
+    "dedicated_bounded_postgresql_container_safe": true,
+    "deployment": "coresome-postgres",
+    "limits": {"memory_mib": 384, "cpu": 0.25, "pids": 64},
+    "shared_failure_domain": true,
+    "high_availability_claimed": false,
+    "exact_fallback_upgrade_if_pressure_develops": "Hostinger KVM 2: 2 vCPU, 8 GB RAM, 100 GB NVMe"
+  }
+}

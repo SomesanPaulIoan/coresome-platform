@@ -3,18 +3,25 @@
 ## Implemented backup set
 
 The Rig 2 backup host streams a consistent snapshot from the VPS and encrypts
-it outside the VPS failure domain. The encrypted archive now contains:
+it outside the VPS failure domain. For the active PostgreSQL deployment the
+encrypted archive contains:
 
-- `control.db` (hosts, GPUs, claims, allocations, ports, storage, usage,
-  credentials and workspace leases);
-- `commercial.db` (accounts, invitations, pricing versions, catalog,
-  qualification, deployments, simulated balances, billing history, support,
-  audit events and MFA metadata);
-- `gateway.db` (browser grants/sessions, public SSH grants/leases and gateway
-  audit);
+- `postgres/control.dump` (hosts, GPUs, claims, allocations, ports, storage,
+  usage, credentials and workspace leases);
+- `postgres/commercial.dump` (accounts, invitations, pricing versions, catalog,
+  qualification, deployments, simulated balances, real-credit ledger,
+  payment/invoice state, support, audit events and MFA metadata);
+- `postgres/gateway.dump` (browser grants/sessions, public SSH grants/leases
+  and gateway audit);
+- an integrity manifest with dump SHA-256 values and private reconciliation
+  metrics;
 - control, commercial, and gateway configuration files;
+- service DSN files inside the encrypted archive;
 - control CA/server PKI and the distinct loopback service tokens;
 - gateway TLS key/certificate and commercial gateway credentials.
+
+When the service drop-ins select SQLite, the exporter uses the fallback
+`control.db`, `commercial.db`, `gateway.db` online-backup path instead.
 
 Secrets exist only inside the encrypted archive and the root-only service
 configuration locations. They are never written to Git, reports, or logs.
@@ -24,8 +31,9 @@ configuration locations. They are never written to Git, reports, or logs.
 `coresome-control-plane-backup.timer` runs daily at 03:17 UTC with a random
 delay on Rig 2. The script:
 
-1. inserts a consistent SQLite online-backup snapshot for all three databases
-   into a temporary root-only directory on the VPS;
+1. detects the active service backend and writes either custom-format
+   `pg_dump` files or SQLite online-backup snapshots into a temporary root-only
+   directory on the VPS;
 2. streams a tar archive over authenticated Tailscale SSH with strict host-key
    checking;
 3. encrypts it on Rig 2 with GPG AES-256, SHA-512 S2K and a high iteration
@@ -43,19 +51,23 @@ rigs and is not copied to Git or the VPS. Rig 4 holds ciphertext only.
 ## Automatic restore drill
 
 `verify-control-plane-backup.py` runs after every backup. It rejects unsafe
-archive paths, links and special files; checks `PRAGMA integrity_check` and
-`PRAGMA foreign_key_check` for all three databases; checks service config and
-secret presence; verifies the control/admin API; and live-starts a second
-controller on ephemeral `127.0.0.2` ports in a temporary directory. It never
-starts two production controllers.
+archive paths, links and special files; verifies dump hashes; restores all
+three PostgreSQL dumps into a disposable loopback-only PG 17 container (or
+checks SQLite integrity in fallback mode); validates service config and secret
+presence; checks financial reconciliation and restored foreign keys/triggers;
+verifies the control/admin API; and live-starts a second controller on
+ephemeral `127.0.0.2` ports using the restored database. It never starts two
+production controllers.
 
-The live drill on 2026-12-20 restored 4 hosts, 20 GPUs and zero active claims,
-validated commercial catalog/account state and gateway grants, and returned:
+The final PostgreSQL live drill on 2026-12-20 restored 4 hosts, 20 GPUs,
+38 commercial users, exact simulated balance/billing reconciliation and all
+gateway grants, then live-started the restored control plane:
 
 ```json
 {
   "backup_integrity": "ok",
-  "sqlite_integrity": "ok",
+  "backup_format": "postgresql",
+  "postgresql_integrity": "ok",
   "commercial_integrity": "ok",
   "gateway_integrity": "ok",
   "restored_hosts": 4,

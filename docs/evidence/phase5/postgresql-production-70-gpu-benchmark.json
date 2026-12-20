@@ -1,0 +1,50 @@
+{
+  "phase": "5-production-vps-postgresql-70-gpu-concurrency",
+  "generated_at": "2026-12-20T13:51:21Z",
+  "host": {
+    "cpu_count": 1,
+    "memory_total_mib": 3910,
+    "memory_available_before_mib": 2001,
+    "memory_available_after_mib": 1991,
+    "swap_mib": 0,
+    "cpu_pressure_some_before": {"avg10": 18.33, "avg60": 21.05, "avg300": 14.91},
+    "cpu_pressure_some_after": {"avg10": 69.75, "avg60": 35.28, "avg300": 18.48},
+    "memory_pressure_full_after": {"avg10": 0.13, "avg60": 0.06, "avg300": 0.01},
+    "io_pressure_full_after": {"avg10": 0.29, "avg60": 0.41, "avg300": 0.34}
+  },
+  "bounded_container": {
+    "memory_limit_bytes": 402653184,
+    "cpu_limit": 0.25,
+    "memory_peak_bytes": 146046976,
+    "memory_peak_mib": 139.28,
+    "cpu_usage_usec": 4683451,
+    "cgroup_periods": 211,
+    "cgroup_throttled_periods": 181,
+    "cgroup_throttled_usec": 8797078
+  },
+  "benchmark": {
+    "backend": "postgresql",
+    "gpus": 70,
+    "requests": 100,
+    "workers": 32,
+    "successful_allocations": 70,
+    "no_capacity_responses": 30,
+    "claims": 70,
+    "unique_claimed_gpus": 70,
+    "duplicate_gpu_claims": 0,
+    "unexpected_errors": [],
+    "elapsed_seconds": 14.505,
+    "latency_ms": {"p50": 4022.012, "p95": 9383.298, "max": 10580.923}
+  },
+  "assessment": {
+    "result": "passed",
+    "zero_duplicate_claims": true,
+    "zero_overcommit": true,
+    "production_container": "coresome-postgres",
+    "notes": [
+      "The benchmark ran against the production VPS while the control and commercial services were still on SQLite.",
+      "The synthetic 32-worker burst deliberately saturated the 0.25-vCPU quota; steady-state database use is substantially lower.",
+      "The container stayed below 140 MiB of its 384 MiB limit and the host kept about 1.99 GiB available."
+    ]
+  }
+}

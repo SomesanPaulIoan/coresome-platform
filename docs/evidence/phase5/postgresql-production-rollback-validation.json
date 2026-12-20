@@ -1,0 +1,22 @@
+{
+  "phase": "5-postgresql-rollback-validation",
+  "generated_at": "2026-12-20T14:31:00Z",
+  "snapshot_directory": "/var/backups/coresome-postgres-cutover/20261220T135516Z",
+  "snapshot_manifest_checksums": "verified",
+  "sqlite_integrity_check": "ok",
+  "sqlite_foreign_key_check": "ok",
+  "dry_run_command": "rollback-postgres-cutover.sh /var/backups/coresome-postgres-cutover/20261220T135516Z",
+  "dry_run_result": "passed",
+  "rollback_requires_write_gap_confirmation": true,
+  "actual_rollback_executed": false,
+  "reason_actual_rollback_not_executed": "Production PostgreSQL is healthy and contains post-cutover validation writes; executing rollback would intentionally discard them.",
+  "pre_cutover_encrypted_backup": {
+    "file": "control-plane-20261220T135516Z.tar.gz.gpg",
+    "format": "sqlite",
+    "integrity": "ok",
+    "restore_drill": "ok",
+    "second_replica_verified": true
+  },
+  "postgresql_era_files_preserved_on_real_rollback": true,
+  "postgresql_container_preserved_on_real_rollback": true
+}

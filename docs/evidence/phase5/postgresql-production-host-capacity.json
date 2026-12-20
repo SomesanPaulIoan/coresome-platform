@@ -1,0 +1,114 @@
+{
+  "containers": [
+    {
+      "CPUPerc": "1.98%",
+      "MemUsage": "145.7MiB / 384MiB",
+      "Name": "coresome-postgres",
+      "PIDs": "22"
+    },
+    {
+      "CPUPerc": "0.00%",
+      "MemUsage": "157.6MiB / 3.818GiB",
+      "Name": "zle-prod-app-1",
+      "PIDs": "11"
+    },
+    {
+      "CPUPerc": "0.00%",
+      "MemUsage": "29.69MiB / 3.818GiB",
+      "Name": "zle-prod-caddy-1",
+      "PIDs": "8"
+    },
+    {
+      "CPUPerc": "0.00%",
+      "MemUsage": "35.79MiB / 3.818GiB",
+      "Name": "zle-prod-postgres-1",
+      "PIDs": "6"
+    }
+  ],
+  "generated_at": "2026-12-20T14:20:44Z",
+  "host": {
+    "cpu_count": 1,
+    "disk_free_bytes": 30086045696,
+    "disk_total_bytes": 50839412736,
+    "disk_used_bytes": 20736589824,
+    "loadavg": [
+      1.96630859375,
+      2.3642578125,
+      1.88134765625
+    ],
+    "memory_available_bytes": 1960239104,
+    "memory_total_bytes": 4099969024,
+    "pressure": {
+      "cpu": {
+        "full": {
+          "avg10": 0.0,
+          "avg300": 0.0,
+          "avg60": 0.0,
+          "total": 0.0
+        },
+        "some": {
+          "avg10": 40.45,
+          "avg300": 77.56,
+          "avg60": 71.2,
+          "total": 49737657867.0
+        }
+      },
+      "io": {
+        "full": {
+          "avg10": 0.0,
+          "avg300": 0.0,
+          "avg60": 0.0,
+          "total": 3759056761.0
+        },
+        "some": {
+          "avg10": 0.14,
+          "avg300": 0.35,
+          "avg60": 0.4,
+          "total": 6300185304.0
+        }
+      },
+      "memory": {
+        "full": {
+          "avg10": 0.0,
+          "avg300": 0.0,
+          "avg60": 0.0,
+          "total": 569734101.0
+        },
+        "some": {
+          "avg10": 0.0,
+          "avg300": 0.0,
+          "avg60": 0.0,
+          "total": 949441458.0
+        }
+      }
+    },
+    "swap_total_bytes": 0
+  },
+  "postgresql": {
+    "database_bytes": {
+      "coresome_commercial": 21665459,
+      "coresome_control": 27539123,
+      "coresome_gateway": 11196083
+    },
+    "settings": {
+      "effective_cache_size": "128MB",
+      "fsync": "on",
+      "full_page_writes": "on",
+      "maintenance_work_mem": "16MB",
+      "max_connections": "40",
+      "shared_buffers": "48MB",
+      "synchronous_commit": "on",
+      "work_mem": "2MB"
+    }
+  },
+  "protected_container_ids": {
+    "zle-prod-app-1": "27f3c9f251b1",
+    "zle-prod-caddy-1": "66e392389e1f",
+    "zle-prod-postgres-1": "d9ae6154d8f2"
+  },
+  "services": {
+    "coresome-commercial.service": "active",
+    "coresome-control-plane.service": "active",
+    "coresome-gateway.service": "active"
+  }
+}

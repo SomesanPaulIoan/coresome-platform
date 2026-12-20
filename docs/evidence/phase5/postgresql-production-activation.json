@@ -1,0 +1,16 @@
+{
+  "generated_at": "2026-12-20T13:58:40.515156Z",
+  "protected_containers": {
+    "zle-prod-app-1": "27f3c9f251b1",
+    "zle-prod-caddy-1": "66e392389e1f",
+    "zle-prod-postgres-1": "d9ae6154d8f2"
+  },
+  "result": "passed",
+  "services": {
+    "commercial": true,
+    "control": true,
+    "gateway": true
+  },
+  "stage": "activate",
+  "zecelaexamene_http": 200
+}

@@ -4,8 +4,9 @@
 
 Production currently has one Hostinger VPS running the control plane,
 commercial service, browser gateway, public SSH broker, and monitors. The
-control and commercial services use SQLite WAL on that VPS. Agents are
-outbound and retain local claims while disconnected, which prevents mining
+control, commercial and gateway services use the bounded `coresome-postgres`
+container on that VPS. Agents are outbound and retain local claims while
+disconnected, which prevents mining
 from being restarted on claimed GPUs during an outage. That is crash
 containment, not high availability.
 
@@ -13,8 +14,8 @@ This is an explicit single point of failure:
 
 - loss of the VPS stops new scheduling, account login, support and browser
   entry;
-- a single SQLite scheduler authority is intentionally used to prevent split
-  brain;
+- a single PostgreSQL instance and scheduler authority are intentionally used
+  to prevent split brain;
 - Rig 2 monitors the VPS externally and stores the encrypted backup, and Rig 4
   now stores a second ciphertext copy, so backup loss is reduced but service
   continuity is unchanged;
@@ -88,7 +89,7 @@ Source: [Hostinger European VPS pricing comparison](https://www.hostinger.com/tu
 |---|---|---|
 | Control process crash | systemd restart; agents retry; local claims remain fenced | One of two stateless instances takes traffic; leader lock prevents duplicate scheduling |
 | VPS loss | API unavailable; external monitor detects; callback after restore | Load balancer removes failed instance; Postgres leader/standby and second app node continue |
-| Database leader loss | SQLite file unavailable | Patroni promotes a synchronized replica; agents continue with fenced commands |
+| PostgreSQL/VPS loss | Coresome API and database unavailable; local claims remain fenced | Patroni promotes a synchronized replica; agents continue with fenced commands |
 | Agent/rig loss | Host goes OFFLINE; its local claims stop being advertised | Same; no automatic release of uncertain GPU claims |
 | Rig SSD loss | Local workspace lost | No full recovery for local-only workspace; disclosed product limitation |
 | Backup host loss | Rig 4 still has ciphertext; restore requires verified key path | Off-site PITR/WAL and periodic restore drills |
@@ -111,7 +112,9 @@ Source: [Hostinger European VPS pricing comparison](https://www.hostinger.com/tu
    stops the new controller first, restores the snapshot, starts the previous
    release, and moves agents back only after an explicit fence check.
 
-Current status: design, migration tool and sanitized production rehearsal are
-complete; production remains on SQLite. The PostgreSQL adapter/cutover, real
-replication/failover test and funded HA infrastructure are still required
-before claiming HA.
+Current status: the single-VPS PostgreSQL 17 cutover, bounded resource limits,
+encrypted backup/restore drill and fleet regression are complete and live
+verified. PostgreSQL shares the VPS failure domain with Coresome and
+`zecelaexamene.ro`. The owner has explicitly deferred a separate HA VPS at this
+stage. Real replication, WAL/PITR, automatic failover and independent
+failure-domain testing are still required before claiming HA.

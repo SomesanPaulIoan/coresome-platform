@@ -1,0 +1,50 @@
+{
+  "phase": "5-postgresql-production-30s-steady-state",
+  "generated_at": "2026-12-20T14:35:25Z",
+  "measurement_window_seconds": 30.001,
+  "host": {
+    "cpu_count": 1,
+    "host_cpu_busy_percent": 40.45,
+    "host_cpu_idle_percent": 59.55,
+    "memory_available_start_bytes": 1954684928,
+    "memory_available_end_bytes": 1953103872,
+    "load_average_start": [0.41796875, 0.91015625, 1.2734375],
+    "load_average_end": [0.41064453125, 0.86767578125, 1.24755859375],
+    "pressure_end": {
+      "cpu_some": {"avg10": 31.90, "avg60": 38.26, "avg300": 41.73},
+      "memory_full": {"avg10": 0.0, "avg60": 0.0, "avg300": 0.0},
+      "io_full": {"avg10": 0.04, "avg60": 0.02, "avg300": 0.0}
+    }
+  },
+  "containers": {
+    "coresome-postgres": {
+      "cpu_seconds_delta": 3.4407,
+      "cpu_percent_of_host_vcpu": 11.469,
+      "memory_current_bytes": 257892352,
+      "memory_current_mib": 245.95,
+      "memory_peak_bytes": 276185088,
+      "memory_peak_mib": 263.39,
+      "memory_limit_bytes": 402653184,
+      "cpu_quota_fraction_of_host": 0.25
+    },
+    "zle-prod-app-1": {
+      "cpu_percent_of_host_vcpu": 0.272,
+      "memory_current_bytes": 216133632
+    },
+    "zle-prod-caddy-1": {
+      "cpu_percent_of_host_vcpu": 0.043,
+      "memory_current_bytes": 57479168
+    },
+    "zle-prod-postgres-1": {
+      "cpu_percent_of_host_vcpu": 0.38,
+      "memory_current_bytes": 42278912
+    }
+  },
+  "assessment": {
+    "safe_with_current_bounds": true,
+    "memory_pressure": "none",
+    "host_headroom": "about 1.82 GiB available; CPU quota leaves protected services priority",
+    "fallback_upgrade_if_pressure_persists": "Hostinger KVM 2: 2 vCPU, 8 GB RAM, 100 GB NVMe",
+    "high_availability_claimed": false
+  }
+}

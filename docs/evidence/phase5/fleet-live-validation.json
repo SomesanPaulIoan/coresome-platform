@@ -7,7 +7,7 @@
       "name": "rig1-4gpu",
       "rig": "rig1",
       "gpu_count": 4,
-      "deployment_id_prefix": "dep-6d61",
+      "deployment_id_prefix": "dep-e105",
       "status": "READY",
       "untouched_rigs": {
         "rig2": true,
@@ -23,7 +23,7 @@
       "name": "rig2-4gpu-preservation",
       "rig": "rig2",
       "gpu_count": 4,
-      "deployment_id_prefix": "dep-7972",
+      "deployment_id_prefix": "dep-8337",
       "status": "READY",
       "untouched_rigs": {
         "rig1": true,
@@ -38,7 +38,7 @@
       "name": "rig2-5gpu",
       "rig": "rig2",
       "gpu_count": 5,
-      "deployment_id_prefix": "dep-72b3",
+      "deployment_id_prefix": "dep-ab0f",
       "status": "READY",
       "untouched_rigs": {
         "rig1": true,
@@ -56,7 +56,7 @@
       "name": "rig3-6gpu",
       "rig": "rig3",
       "gpu_count": 6,
-      "deployment_id_prefix": "dep-1c48",
+      "deployment_id_prefix": "dep-d9a8",
       "status": "READY",
       "untouched_rigs": {
         "rig1": true,
@@ -71,7 +71,7 @@
       "name": "rig4-5gpu",
       "rig": "rig4",
       "gpu_count": 5,
-      "deployment_id_prefix": "dep-88f2",
+      "deployment_id_prefix": "dep-6e24",
       "status": "READY",
       "untouched_rigs": {
         "rig1": true,
@@ -95,7 +95,7 @@
     "zero_residual_instances": true
   },
   "residual_instances": [],
-  "simulated_balance_before": 24.900605,
+  "simulated_balance_before": 24.861199,
   "mining_before": {
     "rig1": 4,
     "rig2": 5,

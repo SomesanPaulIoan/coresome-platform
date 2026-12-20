@@ -1,13 +1,17 @@
 {
   "phase": "5",
-  "generated_at": "2026-12-20T13:01:33Z",
+  "generated_at": "2026-12-20T14:32:00Z",
   "python": {
-    "command": "CORESOME_TEST_POSTGRES_ADMIN_URL=<isolated-local-pg> python -m unittest discover -s tests -v",
-    "tests_run": 310,
-    "passed": 310,
+    "default_suite_command": "python3 -m unittest discover -s tests",
+    "default_suite_tests_run": 311,
+    "default_suite_passed": 306,
+    "default_suite_skipped_postgresql": 5,
+    "default_suite_failed": 0,
+    "postgresql_suite_command": "CORESOME_TEST_POSTGRES_ADMIN_URL=127.0.0.1:55432 python3 -m unittest -v tests.test_phase5_postgres_runtime",
+    "postgresql_suite_tests_run": 5,
+    "postgresql_suite_passed": 5,
     "failed": 0,
-    "skipped": 0,
-    "isolated_postgresql_17_tests": 4,
+    "isolated_postgresql_17_tests": 5,
     "postgresql_70_gpu_concurrency_included": true
   },
   "frontend": {
@@ -33,7 +37,27 @@
   "postgresql": {
     "rehearsal": "docs/evidence/phase5/postgresql-rehearsal.json",
     "concurrency": "docs/evidence/phase5/postgresql-70-gpu-concurrency.json",
-    "production_cutover_performed": false
+    "production_vps_concurrency": "docs/evidence/phase5/postgresql-production-70-gpu-benchmark.json",
+    "production_cutover_performed": true,
+    "production_import": "docs/evidence/phase5/postgresql-production-import.json",
+    "production_live_verification": "docs/evidence/phase5/postgresql-production-post-fleet-verification.json",
+    "production_backup_restore": "docs/evidence/phase5/postgresql-production-final-backup.json",
+    "rollback_dry_run": "docs/evidence/phase5/postgresql-production-rollback-validation.json"
+  },
+  "production_browser": {
+    "command": "node e2e/phase5-production-smoke.mjs",
+    "checks_passed": 12,
+    "checks_total": 12,
+    "expected_admin_mfa_denial": true,
+    "browser_console_errors": 0,
+    "http_csp_or_page_errors": 0,
+    "evidence": "docs/evidence/phase5/production-browser.json"
+  },
+  "fleet_live": {
+    "checks_passed": 9,
+    "checks_total": 9,
+    "database_backend": "postgresql",
+    "evidence": "docs/evidence/phase5/fleet-live-validation.json"
   },
   "sanitization": {
     "production_reset_performed": false,

@@ -1,0 +1,40 @@
+{
+  "commercial": {
+    "credit_balance_usd": "1682.58750562",
+    "nonterminal_deployments": 0,
+    "payment_orders": 0,
+    "users": 38
+  },
+  "control": {
+    "active_instances": 0,
+    "gpu_claims": 0,
+    "gpus": 20,
+    "hosts": 4,
+    "hosts_online": 4,
+    "nonreleased_allocations": 0
+  },
+  "database_connections": {
+    "coresome_commercial": 1,
+    "coresome_control": 5,
+    "coresome_gateway": 1
+  },
+  "gateway": {
+    "access_grants": 352,
+    "browser_sessions": 347,
+    "public_ssh_grants": 162,
+    "public_ssh_leases": 161
+  },
+  "generated_at": "2026-12-20T13:58:43.626547Z",
+  "protected_containers": {
+    "zle-prod-app-1": "27f3c9f251b1",
+    "zle-prod-caddy-1": "66e392389e1f",
+    "zle-prod-postgres-1": "d9ae6154d8f2"
+  },
+  "result": "passed",
+  "services": {
+    "commercial": true,
+    "control": true,
+    "gateway": true
+  },
+  "stage": "verify"
+}

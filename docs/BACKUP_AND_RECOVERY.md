@@ -25,9 +25,15 @@ The backup pipeline:
 
 1. connects to the VPS over authenticated Tailscale SSH with strict host-key
    checking;
-2. uses SQLite's online backup API to make transactionally consistent
-   snapshots of control, commercial and gateway databases;
-3. includes their configuration, tokens, certificates and private keys in a
+2. detects whether the services are PostgreSQL- or SQLite-backed:
+   - PostgreSQL: runs `pg_dump --format=custom --no-owner --no-privileges` for
+     `coresome_control`, `coresome_commercial` and `coresome_gateway`, verifies
+     each dump header and `pg_restore --list`, and records private metrics in
+     the encrypted manifest;
+   - SQLite fallback: uses SQLite's online backup API for consistent snapshots
+     of the three databases;
+3. includes database dumps/snapshots, their configuration, service DSNs,
+   tokens, certificates and private keys in a
    streaming tar;
 4. encrypts on Rig 2 with GPG AES-256, SHA-512 S2K, and a high iteration count;
 5. writes the encrypted artifact and SHA-256 sidecar to
@@ -50,28 +56,37 @@ reports success:
 
 1. decrypt into a root-only temporary directory;
 2. reject absolute paths, `..`, links, or special archive members;
-3. run SQLite `PRAGMA integrity_check` and `PRAGMA foreign_key_check` for all
-   three databases;
-4. require non-empty host/GPU and account/catalog state and zero active GPU
-   claims, without a hardcoded host or GPU count;
+3. for SQLite, run `PRAGMA integrity_check` and `PRAGMA foreign_key_check` for
+   all three databases; for PostgreSQL, verify dump SHA-256 digests and restore
+   all three custom dumps into a disposable loopback-only PostgreSQL 17
+   container with owner roles and application grants;
+4. require non-empty host/GPU and account/catalog state, consistent simulated
+   balance/billing totals and restored foreign keys/audit triggers; active GPU
+   claims are allowed in a live PostgreSQL backup;
 5. validate the admin token length and copy the restored PKI/config;
 6. start a second controller **only in an isolated temporary directory**, on
-   ephemeral ports bound to `127.0.0.2`;
+   ephemeral ports bound to `127.0.0.2`, using the restored SQLite file or the
+   disposable restored PostgreSQL database and least-privilege app role;
 7. validate `/healthz` with the restored CA and fetch hosts through the
    restored bearer-authenticated admin API, requiring its host count to match
    the restored control database;
 8. terminate the drill controller and remove the temporary plaintext tree.
 
-The live drill on 2026-12-17 returned:
+The final live PostgreSQL drill on 2026-12-20 returned:
 
 ```json
 {
-  "active_claims": 0,
   "admin_api": "healthy",
   "backup_integrity": "ok",
+  "backup_format": "postgresql",
+  "financial_reconciliation": {
+    "simulated_balance_usd": "1682.53304396",
+    "simulated_billing_sum_usd": "1682.53304396"
+  },
+  "pg_restore": "ok",
   "restored_gpus": 20,
   "restored_hosts": 4,
-  "sqlite_integrity": "ok"
+  "second_replica_verified": true
 }
 ```
 
@@ -87,8 +102,11 @@ For a VPS loss:
 1. provision a replacement only after repeating the production-service audit;
 2. install the same approved Coresome release and systemd unit;
 3. decrypt the latest verified archive on the replacement under mode 0700;
-4. restore `control.db` to `/var/lib/coresome/control.db` with owner
-   `coresome:coresome` and mode 0600;
+4. for PostgreSQL, create the dedicated bounded PostgreSQL 17 container,
+   owner/app roles and databases, restore each dump as its non-login owner role,
+   grant application DML/sequence privileges and install `0400` service DSNs;
+   for SQLite fallback, restore the three `.db` files with their original
+   service ownership and mode 0600;
 5. generate a new server private key/certificate from the preserved CA; keep a
    new server SAN for the replacement address;
 6. rotate the admin bearer token;
