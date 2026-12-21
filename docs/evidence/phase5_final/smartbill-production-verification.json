@@ -1,0 +1,34 @@
+{
+  "company": {
+    "configured_company_tax_id": "53193948",
+    "excluded_entity": "ZECE LA INFORMATICA S.R.L.",
+    "legal_name": "ZECE LA GRILE S.R.L.",
+    "matches": true,
+    "tax_id": "53193948"
+  },
+  "evidence_files": [
+    "docs/evidence/phase5_final/smartbill-preflight.json",
+    "docs/evidence/phase5_3/smartbill-credential-preflight.json"
+  ],
+  "generated_at": "2026-12-21T08:50:58Z",
+  "production_gates": {
+    "fiscal_gate_approved": false,
+    "invoice_created": false,
+    "invoicing_enabled": false,
+    "note": "Automatic real invoicing remains disabled until the accountant/owner fiscal policy, tax rows, final legal versions and CORE wording are approved.",
+    "real_invoice_issued": false,
+    "tax_policy_status": "DRAFT"
+  },
+  "smartbill": {
+    "api_base_url": "https://ws.smartbill.ro/SBORO/api",
+    "auth_probe": "Authenticated payment-status lookup succeeded with expected invoice-not-found result",
+    "secret_files_mode": "0600",
+    "secret_files_owner": "coresome-commercial:coresome-commercial",
+    "secret_values_recorded": false,
+    "series_configured": "CORE",
+    "series_probe": "CORE present; account also returned GAM, ZLB, ZLG",
+    "token_file": "/etc/coresome-commercial/secrets/smartbill-token",
+    "username_file": "/etc/coresome-commercial/secrets/smartbill-username"
+  },
+  "status": "LIVE_READ_ONLY_VERIFIED"
+}

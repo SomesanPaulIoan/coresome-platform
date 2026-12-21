@@ -107,6 +107,7 @@ const orders = [
 ];
 
 const realSummary = {
+  checkout_allowed: true,
   balance_usd: 82.45,
   balance_exact_usd: "82.45000000",
   pending_usage_usd: 0.31,
@@ -162,6 +163,7 @@ const billingSummary = {
 const options = {
   payments_enabled: true,
   checkout_enabled: true,
+  checkout_restricted: true,
   provider: "revolut",
   api_version: "2025-12-04",
   funding_mode: "REAL",
