@@ -1,0 +1,35 @@
+{
+  "backend": "postgresql",
+  "claims": 70,
+  "concurrent_financial_events": {
+    "balance_chain_mismatches": 0,
+    "balance_units": 1000000100000,
+    "concurrent_entries": 100,
+    "expected_balance_units": 1000000100000,
+    "latency_ms": {
+      "max": 405.991,
+      "p50": 72.916,
+      "p95": 340.6
+    },
+    "ledger_entries": 101,
+    "requests": 100,
+    "successful": 100,
+    "unexpected_errors": []
+  },
+  "database": "coresome_p5_bench_b68725b77b",
+  "duplicate_gpu_claims": 0,
+  "elapsed_seconds": 9.354,
+  "generated_at": "2026-12-21T11:16:00Z",
+  "gpus": 70,
+  "latency_ms": {
+    "max": 9025.613,
+    "p50": 1904.277,
+    "p95": 8990.108
+  },
+  "no_capacity_responses": 30,
+  "requests": 100,
+  "successful_allocations": 70,
+  "unexpected_errors": [],
+  "unique_claimed_gpus": 70,
+  "workers": 32
+}

@@ -228,7 +228,7 @@ prohibited.
 | Repository Trivy | 0 HIGH/CRITICAL vulnerabilities, 0 secrets |
 | Customer image scans | 9 images: 0 secrets, 0 blocked findings; 638 documented header-only records per image |
 | Real workload requalification | **57/57 passed** |
-| 70-GPU PostgreSQL concurrency | passed in isolated PostgreSQL runtime |
+| 70-GPU PostgreSQL concurrency benchmark | 70 unique claims, 30 expected no-capacity responses, 0 duplicates/errors; 100/100 concurrent financial events, 0 balance-chain mismatches; p95 allocation 8990.108 ms, p95 financial 340.6 ms |
 
 Evidence: `docs/evidence/phase5_final/validation-gaps.json`,
 `docs/evidence/phase5_final/image-remediation-publications.json`,

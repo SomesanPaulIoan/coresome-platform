@@ -69,5 +69,22 @@
     "critical": 0,
     "high": 0,
     "secrets": 0
+  },
+  "standalone_70gpu_financial_benchmark": {
+    "balance_chain_mismatches": 0,
+    "claims": 70,
+    "concurrent_financial_errors": [],
+    "concurrent_financial_requests": 100,
+    "concurrent_financial_successful": 100,
+    "duplicate_gpu_claims": 0,
+    "evidence": "docs/evidence/phase5_final/postgres-70gpu-financial-benchmark.json",
+    "expected_no_capacity": 30,
+    "gpus": 70,
+    "production_database_used": false,
+    "requests": 100,
+    "successful_allocations": 70,
+    "unexpected_errors": [],
+    "unique_claimed_gpus": 70,
+    "workers": 32
   }
 }
