@@ -1,0 +1,165 @@
+{
+  "cost_estimate_basis": {
+    "condition": "Ollama runtime eval_count divided by eval_duration during the qualified long-context request",
+    "hourly_usd": 0.27
+  },
+  "cpu_offload_gb": 0.0,
+  "cpu_threads": 8,
+  "data_parallel_replicas": 1,
+  "estimated_cost_per_million_generated_tokens_usd": 0.12627538135165167,
+  "finished_at": 1797848567,
+  "gpu_count": 1,
+  "gpu_models": [
+    "NVIDIA GeForce RTX 5080"
+  ],
+  "gpu_uuids_requested": null,
+  "hourly_usd": 0.27,
+  "max_model_len": 4096,
+  "model_id": "ollama-qwen2.5-0.5b",
+  "parallel_size": 1,
+  "parallelism": "single",
+  "passed": true,
+  "phase": "3D",
+  "precision": "Q4_K_M",
+  "requested_at": 1797848291,
+  "result": {
+    "deployment_id": "inst-ad270de0-eb5a-4501-997c-7348926fd1e7",
+    "gpu_count": 1,
+    "gpu_driver_versions": {
+      "GPU-14adb696-1c6e-c7a8-e4f1-306bfb82118a": "580.196.07"
+    },
+    "gpu_model": "NVIDIA GeForce RTX 5080",
+    "gpu_models": [
+      "NVIDIA GeForce RTX 5080"
+    ],
+    "gpu_topologies": {
+      "GPU-14adb696-1c6e-c7a8-e4f1-306bfb82118a": {
+        "bdf": "0000:42:00.0",
+        "iommu_group": 32,
+        "local_cpulist": "12-17,36-41",
+        "numa_node": 2,
+        "pcie_parent": "0000:40:03.1",
+        "pcie_path": [
+          "0000:40:03.1"
+        ],
+        "pcie_root_complex": "0000:40",
+        "pcie_root_port": "0000:40:03.1",
+        "physical_slot_group": "pci0000:40:0000:40:03.1",
+        "shares_iommu_group_with_gpus": false,
+        "shares_pcie_parent_with_gpus": false,
+        "shares_pcie_root_with_gpus": false,
+        "sysfs_path": "/sys/devices/pci0000:40/0000:40:03.1/0000:42:00.0"
+      }
+    },
+    "gpu_uuids": [
+      "GPU-14adb696-1c6e-c7a8-e4f1-306bfb82118a"
+    ],
+    "host_key_fingerprint": "SHA256:mlx7OSHLlnwT/CfVzRg3LnQ8QSQKnS94lftq5wftcIY",
+    "image_id": "sha256:c18ea72a5b751081eb7d99a936e652f88ed00413ffc530a767866e2f3f2b5e45",
+    "image_ref": "100.106.202.56:9500/phase5s/ollama@sha256:d1c83847cc5a1a53ae616cb6cc1d106d590bdc9a30376780eab2132afcaf17bf",
+    "model_cache_ids": [
+      "ollama-qwen2.5-0.5b"
+    ],
+    "model_id": "ollama-qwen2.5-0.5b",
+    "name": "qual-phase3d-ollama-rig4-1g-1797848296",
+    "power_limits_unchanged": true,
+    "provisioning_seconds": 127.704,
+    "registry_digest": "sha256:d1c83847cc5a1a53ae616cb6cc1d106d590bdc9a30376780eab2132afcaf17bf",
+    "requested_resources": {
+      "memory_mb": 16384,
+      "storage_gb": 20,
+      "vcpus": 8
+    },
+    "rig": "rig4",
+    "suite": "phase3d-ollama",
+    "terminated": true,
+    "unrelated_miners_verified": 4,
+    "workload": {
+      "application_ready_seconds": 0.13054169801762328,
+      "cache_id": "ollama-qwen2.5-0.5b",
+      "cache_ids": [
+        "ollama-qwen2.5-0.5b"
+      ],
+      "concurrent_generated_tokens": 134,
+      "concurrent_requests": 2,
+      "concurrent_successful": 2,
+      "concurrent_wall_seconds": 0.35590442997636274,
+      "configured_context_window": 4096,
+      "gpu_compute_processes": [
+        "1250, /usr/lib/ollama/llama-server, 732"
+      ],
+      "long_context": {
+        "done": true,
+        "eval_count": 25,
+        "eval_duration_s": 0.042,
+        "load_duration_s": 0.002,
+        "model": "qwen2.5:0.5b",
+        "num_ctx": 4096,
+        "prompt_eval_count": 3402,
+        "prompt_eval_duration_s": 0.062,
+        "prompt_tokens_per_second": 54791.43,
+        "response": "A distributed inference platform must account for weights, KV cache, activation memory, transport latency and runtime overhead on every device.",
+        "time_to_first_token_estimate_s": 0.064,
+        "tokens_per_second": 593.94,
+        "total_duration_s": 0.15,
+        "wall_seconds": 0.24240204802481458
+      },
+      "manifest_v2_symlink_verified": true,
+      "model_id": "qwen2.5:0.5b",
+      "model_license": "Apache-2.0",
+      "model_load_seconds": 45.619,
+      "model_manifest_files_verified": 7,
+      "model_revision": "sha256:a8b0c51577010a279d933d14c2a8ab4b268079d44c5c8830c0a93900f1827c67",
+      "peak_container_memory_bytes": 1379274752,
+      "peak_gpu_memory_mb": 774,
+      "peak_gpu_utilization_percent": 73.0,
+      "prompt_tokens_per_second": 54791.43,
+      "response_preview": "A distributed inference platform must account for weights, KV cache, activation memory, transport latency and runtime overhead on every device.",
+      "shared_checkpoint_readonly": true,
+      "suite": "phase3d-ollama",
+      "sustained_requests": 3,
+      "sustained_results": [
+        {
+          "eval_count": 89,
+          "eval_duration_s": 0.154,
+          "tokens_per_second": 579.58,
+          "wall_seconds": 3.813397967023775
+        },
+        {
+          "eval_count": 69,
+          "eval_duration_s": 0.106,
+          "tokens_per_second": 652.97,
+          "wall_seconds": 7.329003204009496
+        },
+        {
+          "eval_count": 51,
+          "eval_duration_s": 0.09,
+          "tokens_per_second": 566.6,
+          "wall_seconds": 0.20266034203814343
+        }
+      ],
+      "tested_prompt_tokens": 3402,
+      "time_to_first_token_estimate_s": 0.064,
+      "tokens_per_second": 593.94,
+      "warmup": {
+        "done": true,
+        "eval_count": 46,
+        "eval_duration_s": 8.802,
+        "load_duration_s": 45.619,
+        "model": "qwen2.5:0.5b",
+        "num_ctx": 4096,
+        "prompt_eval_count": 38,
+        "prompt_eval_duration_s": 62.189,
+        "prompt_tokens_per_second": 0.61,
+        "response": "GPU memory refers to the amount of high-speed, volatile storage used by the graphics processing unit (GPU) to store and manipulate the complex mathematical operations necessary for real-time rendering and processing of video games and other complex visual applications.",
+        "time_to_first_token_estimate_s": 107.808,
+        "tokens_per_second": 5.23,
+        "total_duration_s": 116.615,
+        "wall_seconds": 116.72103141102707
+      },
+      "workspace_model_files": 0
+    }
+  },
+  "rig": "rig4",
+  "suite": "ollama"
+}

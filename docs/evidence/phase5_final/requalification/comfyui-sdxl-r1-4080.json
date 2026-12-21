@@ -1,0 +1,85 @@
+{
+  "deployment_id": "inst-aed7da53-402b-4534-aa7b-87c0394568d4",
+  "gpu_count": 1,
+  "gpu_driver_versions": {
+    "GPU-c4883078-f9cb-def5-46a3-559bfc229111": "580.178.04"
+  },
+  "gpu_model": "NVIDIA GeForce RTX 4080",
+  "gpu_models": [
+    "NVIDIA GeForce RTX 4080"
+  ],
+  "gpu_topologies": {
+    "GPU-c4883078-f9cb-def5-46a3-559bfc229111": {
+      "bdf": "0000:17:00.0",
+      "iommu_group": 7,
+      "local_cpulist": "0-35",
+      "numa_node": 0,
+      "pcie_parent": "0000:16:00.0",
+      "pcie_path": [
+        "0000:16:00.0"
+      ],
+      "pcie_root_complex": "0000:16",
+      "pcie_root_port": "0000:16:00.0",
+      "physical_slot_group": "pci0000:16:0000:16:00.0",
+      "shares_iommu_group_with_gpus": false,
+      "shares_pcie_parent_with_gpus": false,
+      "shares_pcie_root_with_gpus": false,
+      "sysfs_path": "/sys/devices/pci0000:16/0000:16:00.0/0000:17:00.0"
+    }
+  },
+  "gpu_uuids": [
+    "GPU-c4883078-f9cb-def5-46a3-559bfc229111"
+  ],
+  "host_key_fingerprint": "SHA256:TSXBcDYV9smX6R2XM4/0nemC6jNOvGhkBl3S9UV4b84",
+  "image_id": "sha256:04254f31e0b112fee70657a7d6c61667b112685893370ec7a1bda71454c2dfde",
+  "image_ref": "100.106.202.56:9500/phase5s/comfyui@sha256:04254f31e0b112fee70657a7d6c61667b112685893370ec7a1bda71454c2dfde",
+  "model_cache_ids": [
+    "sdxl-base-1.0"
+  ],
+  "model_id": "sdxl-base-1.0",
+  "name": "qual-comfyui-sdxl-rig1-1g-1797847030",
+  "power_limits_unchanged": true,
+  "provisioning_seconds": 126.752,
+  "registry_digest": "sha256:04254f31e0b112fee70657a7d6c61667b112685893370ec7a1bda71454c2dfde",
+  "requested_resources": {
+    "memory_mb": 16384,
+    "storage_gb": 20,
+    "vcpus": 8
+  },
+  "rig": "rig1",
+  "suite": "comfyui-sdxl",
+  "terminated": true,
+  "unrelated_miners_verified": 3,
+  "workload": {
+    "application_model_id": "sdxl-base-1.0",
+    "cache_ids": [
+      "sdxl-base-1.0"
+    ],
+    "catalog_model_id": "sdxl-base-1.0",
+    "gpu_compute_processes": [
+      "1128666, [Not Found], 7008"
+    ],
+    "image_to_image": {
+      "bytes": 1516747,
+      "height": 1024,
+      "peak_gpu_memory_mb": 7465,
+      "seconds": 3.1709094420075417,
+      "sha256": "ba45f78f35ebf2edd6a2871ecdb873440cbb632821143a08b3f4fc58b463aa0d",
+      "width": 1024
+    },
+    "selected_model_id": "sdxl-base-1.0",
+    "server_ready_seconds": 0.027031108969822526,
+    "shared_checkpoint_readonly": true,
+    "shared_source": "shared-cache",
+    "suite": "comfyui-sdxl",
+    "text_to_image": {
+      "bytes": 1602853,
+      "height": 1024,
+      "peak_gpu_memory_mb": 7267,
+      "seconds": 8.902961493004113,
+      "sha256": "2139456eb7a2983e1a9d9d6686474b54b4c69dfc251bbb24b20a52cc2ab75b5b",
+      "width": 1024
+    },
+    "workspace_model_bytes": 0
+  }
+}

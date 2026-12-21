@@ -1,0 +1,277 @@
+{
+  "cases_failed": 0,
+  "cases_passed": 15,
+  "cases_total": 15,
+  "generated_at": "2026-12-21T10:26:01Z",
+  "manifest": "/home/paul-ioan-somesan-rig-ai-2/coresome-platform/docs/evidence/phase5_final/requalification/batch2-manifest.json",
+  "results": [
+    {
+      "elapsed_seconds": 0.0,
+      "evidence": "docs/evidence/phase5_final/requalification/comfyui-sdxl-r1-4080.json",
+      "gpu_count": 1,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 4080"
+      ],
+      "id": "comfyui-sdxl-r1-4080",
+      "image": "comfyui",
+      "log": "docs/evidence/phase5_final/requalification/comfyui-sdxl-r1-4080.log",
+      "passed": true,
+      "resumed_existing_evidence": true,
+      "returncode": 0,
+      "rig": "rig1",
+      "started_at": "2026-12-21T10:18:11Z",
+      "suite": "comfyui-sdxl",
+      "template_id": "comfyui-image"
+    },
+    {
+      "elapsed_seconds": 0.0,
+      "evidence": "docs/evidence/phase5_final/requalification/comfyui-sdxl-r1-4080s.json",
+      "gpu_count": 1,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 4080 SUPER"
+      ],
+      "id": "comfyui-sdxl-r1-4080s",
+      "image": "comfyui",
+      "log": "docs/evidence/phase5_final/requalification/comfyui-sdxl-r1-4080s.log",
+      "passed": true,
+      "resumed_existing_evidence": true,
+      "returncode": 0,
+      "rig": "rig1",
+      "started_at": "2026-12-21T10:22:29Z",
+      "suite": "comfyui-sdxl",
+      "template_id": "comfyui-image"
+    },
+    {
+      "elapsed_seconds": 257.431,
+      "evidence": "docs/evidence/phase5_final/requalification/ollama-r1-4080.json",
+      "gpu_count": 1,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 4080"
+      ],
+      "id": "ollama-r1-4080",
+      "image": "ollama",
+      "log": "docs/evidence/phase5_final/requalification/ollama-r1-4080.log",
+      "passed": true,
+      "returncode": 0,
+      "rig": "rig1",
+      "started_at": "2026-12-21T10:18:11Z",
+      "suite": "ollama",
+      "template_id": "ollama"
+    },
+    {
+      "elapsed_seconds": 212.74,
+      "evidence": "docs/evidence/phase5_final/requalification/ollama-r1-4080s.json",
+      "gpu_count": 1,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 4080 SUPER"
+      ],
+      "id": "ollama-r1-4080s",
+      "image": "ollama",
+      "log": "docs/evidence/phase5_final/requalification/ollama-r1-4080s.log",
+      "passed": true,
+      "returncode": 0,
+      "rig": "rig1",
+      "started_at": "2026-12-21T10:22:29Z",
+      "suite": "ollama",
+      "template_id": "ollama"
+    },
+    {
+      "elapsed_seconds": 0.0,
+      "evidence": "docs/evidence/phase5_final/requalification/vllm-single-r1-4080.json",
+      "gpu_count": 1,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 4080"
+      ],
+      "id": "vllm-single-r1-4080",
+      "image": "vllm-cuda",
+      "log": "docs/evidence/phase5_final/requalification/vllm-single-r1-4080.log",
+      "passed": true,
+      "resumed_existing_evidence": true,
+      "returncode": 0,
+      "rig": "rig1",
+      "started_at": "2026-12-21T10:22:29Z",
+      "suite": "vllm",
+      "template_id": "vllm-cuda"
+    },
+    {
+      "elapsed_seconds": 0.0,
+      "evidence": "docs/evidence/phase5_final/requalification/vllm-single-r1-4080s.json",
+      "gpu_count": 1,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 4080 SUPER"
+      ],
+      "id": "vllm-single-r1-4080s",
+      "image": "vllm-cuda",
+      "log": "docs/evidence/phase5_final/requalification/vllm-single-r1-4080s.log",
+      "passed": true,
+      "resumed_existing_evidence": true,
+      "returncode": 0,
+      "rig": "rig1",
+      "started_at": "2026-12-21T10:26:01Z",
+      "suite": "vllm",
+      "template_id": "vllm-cuda"
+    },
+    {
+      "elapsed_seconds": 0.0,
+      "evidence": "docs/evidence/phase5_final/requalification/vllm-tp2-r1-4080s.json",
+      "gpu_count": 2,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 4080 SUPER"
+      ],
+      "id": "vllm-tp2-r1-4080s",
+      "image": "vllm-cuda",
+      "log": "docs/evidence/phase5_final/requalification/vllm-tp2-r1-4080s.log",
+      "passed": true,
+      "resumed_existing_evidence": true,
+      "returncode": 0,
+      "rig": "rig1",
+      "started_at": "2026-12-21T10:26:01Z",
+      "suite": "vllm",
+      "template_id": "vllm-cuda"
+    },
+    {
+      "elapsed_seconds": 0.0,
+      "evidence": "docs/evidence/phase5_final/requalification/comfyui-sdxl-r3-5080.json",
+      "gpu_count": 1,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 5080"
+      ],
+      "id": "comfyui-sdxl-r3-5080",
+      "image": "comfyui",
+      "log": "docs/evidence/phase5_final/requalification/comfyui-sdxl-r3-5080.log",
+      "passed": true,
+      "resumed_existing_evidence": true,
+      "returncode": 0,
+      "rig": "rig3",
+      "started_at": "2026-12-21T10:18:11Z",
+      "suite": "comfyui-sdxl",
+      "template_id": "comfyui-image"
+    },
+    {
+      "elapsed_seconds": 280.745,
+      "evidence": "docs/evidence/phase5_final/requalification/ollama-r3-5080.json",
+      "gpu_count": 1,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 5080"
+      ],
+      "id": "ollama-r3-5080",
+      "image": "ollama",
+      "log": "docs/evidence/phase5_final/requalification/ollama-r3-5080.log",
+      "passed": true,
+      "returncode": 0,
+      "rig": "rig3",
+      "started_at": "2026-12-21T10:18:11Z",
+      "suite": "ollama",
+      "template_id": "ollama"
+    },
+    {
+      "elapsed_seconds": 0.0,
+      "evidence": "docs/evidence/phase5_final/requalification/vllm-single-r3-5080.json",
+      "gpu_count": 1,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 5080"
+      ],
+      "id": "vllm-single-r3-5080",
+      "image": "vllm-cuda",
+      "log": "docs/evidence/phase5_final/requalification/vllm-single-r3-5080.log",
+      "passed": true,
+      "resumed_existing_evidence": true,
+      "returncode": 0,
+      "rig": "rig3",
+      "started_at": "2026-12-21T10:22:52Z",
+      "suite": "vllm",
+      "template_id": "vllm-cuda"
+    },
+    {
+      "elapsed_seconds": 0.0,
+      "evidence": "docs/evidence/phase5_final/requalification/vllm-tp2-r3-numa.json",
+      "gpu_count": 2,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 5080"
+      ],
+      "id": "vllm-tp2-r3-numa",
+      "image": "vllm-cuda",
+      "log": "docs/evidence/phase5_final/requalification/vllm-tp2-r3-numa.log",
+      "passed": true,
+      "resumed_existing_evidence": true,
+      "returncode": 0,
+      "rig": "rig3",
+      "started_at": "2026-12-21T10:22:52Z",
+      "suite": "vllm",
+      "template_id": "vllm-cuda"
+    },
+    {
+      "elapsed_seconds": 0.0,
+      "evidence": "docs/evidence/phase5_final/requalification/comfyui-sdxl-r4-5080.json",
+      "gpu_count": 1,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 5080"
+      ],
+      "id": "comfyui-sdxl-r4-5080",
+      "image": "comfyui",
+      "log": "docs/evidence/phase5_final/requalification/comfyui-sdxl-r4-5080.log",
+      "passed": true,
+      "resumed_existing_evidence": true,
+      "returncode": 0,
+      "rig": "rig4",
+      "started_at": "2026-12-21T10:18:11Z",
+      "suite": "comfyui-sdxl",
+      "template_id": "comfyui-image"
+    },
+    {
+      "elapsed_seconds": 275.814,
+      "evidence": "docs/evidence/phase5_final/requalification/ollama-r4-5080.json",
+      "gpu_count": 1,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 5080"
+      ],
+      "id": "ollama-r4-5080",
+      "image": "ollama",
+      "log": "docs/evidence/phase5_final/requalification/ollama-r4-5080.log",
+      "passed": true,
+      "returncode": 0,
+      "rig": "rig4",
+      "started_at": "2026-12-21T10:18:11Z",
+      "suite": "ollama",
+      "template_id": "ollama"
+    },
+    {
+      "elapsed_seconds": 0.0,
+      "evidence": "docs/evidence/phase5_final/requalification/vllm-single-r4-5080.json",
+      "gpu_count": 1,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 5080"
+      ],
+      "id": "vllm-single-r4-5080",
+      "image": "vllm-cuda",
+      "log": "docs/evidence/phase5_final/requalification/vllm-single-r4-5080.log",
+      "passed": true,
+      "resumed_existing_evidence": true,
+      "returncode": 0,
+      "rig": "rig4",
+      "started_at": "2026-12-21T10:22:47Z",
+      "suite": "vllm",
+      "template_id": "vllm-cuda"
+    },
+    {
+      "elapsed_seconds": 0.0,
+      "evidence": "docs/evidence/phase5_final/requalification/vllm-tp2-r4-numa.json",
+      "gpu_count": 2,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 5080"
+      ],
+      "id": "vllm-tp2-r4-numa",
+      "image": "vllm-cuda",
+      "log": "docs/evidence/phase5_final/requalification/vllm-tp2-r4-numa.log",
+      "passed": true,
+      "resumed_existing_evidence": true,
+      "returncode": 0,
+      "rig": "rig4",
+      "started_at": "2026-12-21T10:22:47Z",
+      "suite": "vllm",
+      "template_id": "vllm-cuda"
+    }
+  ],
+  "started_at": "2026-12-21T10:18:11Z",
+  "version": "phase5s"
+}

@@ -1,0 +1,150 @@
+{
+  "cpu_offload_gb": 0.0,
+  "cpu_threads": 8,
+  "data_parallel_replicas": 1,
+  "finished_at": 1797848931,
+  "gpu_count": 1,
+  "gpu_models": [
+    "NVIDIA GeForce RTX 5080"
+  ],
+  "gpu_uuids_requested": null,
+  "hourly_usd": 0.27,
+  "max_model_len": 2048,
+  "model_id": "faster-whisper-large-v3",
+  "parallel_size": 1,
+  "parallelism": "single",
+  "passed": true,
+  "phase": "3D",
+  "precision": "bfloat16",
+  "requested_at": 1797848772,
+  "result": {
+    "deployment_id": "inst-6c445173-27cb-48b0-ae4d-fcecdbc020ce",
+    "gpu_count": 1,
+    "gpu_driver_versions": {
+      "GPU-14adb696-1c6e-c7a8-e4f1-306bfb82118a": "580.196.07"
+    },
+    "gpu_model": "NVIDIA GeForce RTX 5080",
+    "gpu_models": [
+      "NVIDIA GeForce RTX 5080"
+    ],
+    "gpu_topologies": {
+      "GPU-14adb696-1c6e-c7a8-e4f1-306bfb82118a": {
+        "bdf": "0000:42:00.0",
+        "iommu_group": 32,
+        "local_cpulist": "12-17,36-41",
+        "numa_node": 2,
+        "pcie_parent": "0000:40:03.1",
+        "pcie_path": [
+          "0000:40:03.1"
+        ],
+        "pcie_root_complex": "0000:40",
+        "pcie_root_port": "0000:40:03.1",
+        "physical_slot_group": "pci0000:40:0000:40:03.1",
+        "shares_iommu_group_with_gpus": false,
+        "shares_pcie_parent_with_gpus": false,
+        "shares_pcie_root_with_gpus": false,
+        "sysfs_path": "/sys/devices/pci0000:40/0000:40:03.1/0000:42:00.0"
+      }
+    },
+    "gpu_uuids": [
+      "GPU-14adb696-1c6e-c7a8-e4f1-306bfb82118a"
+    ],
+    "host_key_fingerprint": "SHA256:HsriNvLMpRcZNbsnhacSyTqAizTUvR94FKGoWedLxP8",
+    "image_id": "sha256:bb19a0459d0576a501459a1913e8bdbdb9b49b21d61c525c96724eaf6684bd69",
+    "image_ref": "100.106.202.56:9500/phase5s/audio@sha256:a36bab6341eed47f2c31bfe69c139721941f28c35b468ce6558cffb35b4e43e3",
+    "model_cache_ids": [
+      "faster-whisper-large-v3"
+    ],
+    "model_id": "faster-whisper-large-v3",
+    "name": "qual-phase3d-audio-rig4-1g-1797848777",
+    "power_limits_unchanged": true,
+    "provisioning_seconds": 134.622,
+    "registry_digest": "sha256:a36bab6341eed47f2c31bfe69c139721941f28c35b468ce6558cffb35b4e43e3",
+    "requested_resources": {
+      "memory_mb": 16384,
+      "storage_gb": 20,
+      "vcpus": 8
+    },
+    "rig": "rig4",
+    "suite": "phase3d-audio",
+    "terminated": true,
+    "unrelated_miners_verified": 4,
+    "workload": {
+      "application_ready_seconds": 0.024190836993511766,
+      "cache_ids": [
+        "faster-whisper-large-v3"
+      ],
+      "english_auto_detect": {
+        "inference_seconds": 0.353,
+        "language": "en",
+        "language_probability": 0.9785,
+        "outputs": [
+          {
+            "bytes": 98,
+            "filename": "35ca6a812efb4495a806b4b9a6193564.txt",
+            "format": "txt",
+            "path": "/audio/output/35ca6a812efb4495a806b4b9a6193564.txt",
+            "sha256": "4c26f3940234c0df950e1b184b9f8560a8d79f4f6db5b005134a6ecfbba16327"
+          },
+          {
+            "bytes": 130,
+            "filename": "35ca6a812efb4495a806b4b9a6193564.srt",
+            "format": "srt",
+            "path": "/audio/output/35ca6a812efb4495a806b4b9a6193564.srt",
+            "sha256": "7021a343f27ee8f687f78d276c8cd174376b045faf5ce04c47de8ddb5fbb3708"
+          },
+          {
+            "bytes": 136,
+            "filename": "35ca6a812efb4495a806b4b9a6193564.vtt",
+            "format": "vtt",
+            "path": "/audio/output/35ca6a812efb4495a806b4b9a6193564.vtt",
+            "sha256": "4e3f8a61e038c3f79af2bd409b1439c846df652928ba693e403d2f9d3d9e04e6"
+          }
+        ],
+        "segments": 1,
+        "text": "Welcome to Corsum. This recording verifies English speech recognition and downloadable subtitles."
+      },
+      "gpu_compute_processes": [
+        "64, /usr/bin/python3, 3380"
+      ],
+      "model_id": "faster-whisper-large-v3",
+      "model_license": "MIT",
+      "model_manifest_files_verified": 5,
+      "model_revision": "edaa852ec7e145841d8ffdb056a99866b5f0a478",
+      "peak_gpu_memory_mb": 3644,
+      "romanian": {
+        "inference_seconds": 5.658,
+        "language": "ro",
+        "outputs": [
+          {
+            "bytes": 128,
+            "filename": "df9d48e4a30345b28a8958072a842e53.txt",
+            "format": "txt",
+            "path": "/audio/output/df9d48e4a30345b28a8958072a842e53.txt",
+            "sha256": "77ca1cd990f580dbab11623c5bd9a016320068c32b78c4dc228cb76100ead529"
+          },
+          {
+            "bytes": 160,
+            "filename": "df9d48e4a30345b28a8958072a842e53.srt",
+            "format": "srt",
+            "path": "/audio/output/df9d48e4a30345b28a8958072a842e53.srt",
+            "sha256": "edd27573cb5513ef475892bac985e15234096849e06a8a3db6ae7b4b33c68ad5"
+          },
+          {
+            "bytes": 166,
+            "filename": "df9d48e4a30345b28a8958072a842e53.vtt",
+            "format": "vtt",
+            "path": "/audio/output/df9d48e4a30345b28a8958072a842e53.vtt",
+            "sha256": "b5f883443a0efc74d909e58a1bf533fadb34267464db385ea7f35c758d111113"
+          }
+        ],
+        "segments": 1,
+        "text": "Bun\u0103 ziua! Aceasta este un registrare de test pentru transcriere audio \u00een limba rom\u00e2n\u0103, cu marcaje de timp \u0219i subtitr\u0103ri."
+      },
+      "shared_checkpoint_readonly": true,
+      "suite": "phase3d-audio"
+    }
+  },
+  "rig": "rig4",
+  "suite": "audio"
+}

@@ -1,0 +1,1019 @@
+{
+  "cases_failed": 0,
+  "cases_passed": 57,
+  "cases_total": 57,
+  "generated_at": "2026-12-21T11:05:07Z",
+  "manifest": "/home/paul-ioan-somesan-rig-ai-2/coresome-platform/docs/evidence/phase5_final/customer-image-manifest.json",
+  "results": [
+    {
+      "elapsed_seconds": 150.246,
+      "evidence": "docs/evidence/phase5_final/requalification/audio-r1-4080.json",
+      "gpu_count": 1,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 4080"
+      ],
+      "id": "audio-r1-4080",
+      "image": "audio",
+      "log": "docs/evidence/phase5_final/requalification/audio-r1-4080.log",
+      "passed": true,
+      "returncode": 0,
+      "rig": "rig1",
+      "started_at": "2026-12-21T10:26:12Z",
+      "suite": "audio",
+      "template_id": "audio-transcribe"
+    },
+    {
+      "elapsed_seconds": 114.231,
+      "evidence": "docs/evidence/phase5_final/requalification/audio-r1-4080s.json",
+      "gpu_count": 1,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 4080 SUPER"
+      ],
+      "id": "audio-r1-4080s",
+      "image": "audio",
+      "log": "docs/evidence/phase5_final/requalification/audio-r1-4080s.log",
+      "passed": true,
+      "returncode": 0,
+      "rig": "rig1",
+      "started_at": "2026-12-21T10:28:42Z",
+      "suite": "audio",
+      "template_id": "audio-transcribe"
+    },
+    {
+      "elapsed_seconds": 0.0,
+      "evidence": "docs/evidence/phase5_final/requalification/comfyui-sdxl-r1-4080.json",
+      "gpu_count": 1,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 4080"
+      ],
+      "id": "comfyui-sdxl-r1-4080",
+      "image": "comfyui",
+      "log": "docs/evidence/phase5_final/requalification/comfyui-sdxl-r1-4080.log",
+      "passed": true,
+      "resumed_existing_evidence": true,
+      "returncode": 0,
+      "rig": "rig1",
+      "started_at": "2026-12-21T10:26:12Z",
+      "suite": "comfyui-sdxl",
+      "template_id": "comfyui-image"
+    },
+    {
+      "elapsed_seconds": 0.0,
+      "evidence": "docs/evidence/phase5_final/requalification/comfyui-sdxl-r1-4080s.json",
+      "gpu_count": 1,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 4080 SUPER"
+      ],
+      "id": "comfyui-sdxl-r1-4080s",
+      "image": "comfyui",
+      "log": "docs/evidence/phase5_final/requalification/comfyui-sdxl-r1-4080s.log",
+      "passed": true,
+      "resumed_existing_evidence": true,
+      "returncode": 0,
+      "rig": "rig1",
+      "started_at": "2026-12-21T10:28:42Z",
+      "suite": "comfyui-sdxl",
+      "template_id": "comfyui-image"
+    },
+    {
+      "elapsed_seconds": 111.584,
+      "evidence": "docs/evidence/phase5_final/requalification/finetune-qlora-r1-4080s.json",
+      "gpu_count": 1,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 4080 SUPER"
+      ],
+      "id": "finetune-qlora-r1-4080s",
+      "image": "pytorch-finetune",
+      "log": "docs/evidence/phase5_final/requalification/finetune-qlora-r1-4080s.log",
+      "passed": true,
+      "returncode": 0,
+      "rig": "rig1",
+      "started_at": "2026-12-21T10:30:36Z",
+      "suite": "finetune",
+      "template_id": "pytorch-finetune"
+    },
+    {
+      "elapsed_seconds": 0.0,
+      "evidence": "docs/evidence/phase5_final/requalification/jupyter-r1-4080.json",
+      "gpu_count": 1,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 4080"
+      ],
+      "id": "jupyter-r1-4080",
+      "image": "jupyterlab",
+      "log": "docs/evidence/phase5_final/requalification/jupyter-r1-4080.log",
+      "passed": true,
+      "resumed_existing_evidence": true,
+      "returncode": 0,
+      "rig": "rig1",
+      "started_at": "2026-12-21T10:26:12Z",
+      "suite": "jupyterlab",
+      "template_id": "jupyterlab"
+    },
+    {
+      "elapsed_seconds": 0.0,
+      "evidence": "docs/evidence/phase5_final/requalification/jupyter-r1-4080s.json",
+      "gpu_count": 1,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 4080 SUPER"
+      ],
+      "id": "jupyter-r1-4080s",
+      "image": "jupyterlab",
+      "log": "docs/evidence/phase5_final/requalification/jupyter-r1-4080s.log",
+      "passed": true,
+      "resumed_existing_evidence": true,
+      "returncode": 0,
+      "rig": "rig1",
+      "started_at": "2026-12-21T10:28:42Z",
+      "suite": "jupyterlab",
+      "template_id": "jupyterlab"
+    },
+    {
+      "elapsed_seconds": 0.0,
+      "evidence": "docs/evidence/phase5_final/requalification/jupyter-r1-4g-mixed.json",
+      "gpu_count": 4,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 4080",
+        "NVIDIA GeForce RTX 4080 SUPER"
+      ],
+      "id": "jupyter-r1-4g-mixed",
+      "image": "jupyterlab",
+      "log": "docs/evidence/phase5_final/requalification/jupyter-r1-4g-mixed.log",
+      "passed": true,
+      "resumed_existing_evidence": true,
+      "returncode": 0,
+      "rig": "rig1",
+      "started_at": "2026-12-21T10:30:36Z",
+      "suite": "jupyterlab",
+      "template_id": "jupyterlab"
+    },
+    {
+      "elapsed_seconds": 0.0,
+      "evidence": "docs/evidence/phase5_final/requalification/ollama-r1-4080.json",
+      "gpu_count": 1,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 4080"
+      ],
+      "id": "ollama-r1-4080",
+      "image": "ollama",
+      "log": "docs/evidence/phase5_final/requalification/ollama-r1-4080.log",
+      "passed": true,
+      "resumed_existing_evidence": true,
+      "returncode": 0,
+      "rig": "rig1",
+      "started_at": "2026-12-21T10:28:42Z",
+      "suite": "ollama",
+      "template_id": "ollama"
+    },
+    {
+      "elapsed_seconds": 0.0,
+      "evidence": "docs/evidence/phase5_final/requalification/ollama-r1-4080s.json",
+      "gpu_count": 1,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 4080 SUPER"
+      ],
+      "id": "ollama-r1-4080s",
+      "image": "ollama",
+      "log": "docs/evidence/phase5_final/requalification/ollama-r1-4080s.log",
+      "passed": true,
+      "resumed_existing_evidence": true,
+      "returncode": 0,
+      "rig": "rig1",
+      "started_at": "2026-12-21T10:30:36Z",
+      "suite": "ollama",
+      "template_id": "ollama"
+    },
+    {
+      "elapsed_seconds": 0.0,
+      "evidence": "docs/evidence/phase5_final/requalification/pytorch-r1-4080.json",
+      "gpu_count": 1,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 4080"
+      ],
+      "id": "pytorch-r1-4080",
+      "image": "pytorch-cuda",
+      "log": "docs/evidence/phase5_final/requalification/pytorch-r1-4080.log",
+      "passed": true,
+      "resumed_existing_evidence": true,
+      "returncode": 0,
+      "rig": "rig1",
+      "started_at": "2026-12-21T10:26:12Z",
+      "suite": "pytorch-cuda",
+      "template_id": "pytorch-cuda"
+    },
+    {
+      "elapsed_seconds": 0.0,
+      "evidence": "docs/evidence/phase5_final/requalification/pytorch-r1-4080s.json",
+      "gpu_count": 1,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 4080 SUPER"
+      ],
+      "id": "pytorch-r1-4080s",
+      "image": "pytorch-cuda",
+      "log": "docs/evidence/phase5_final/requalification/pytorch-r1-4080s.log",
+      "passed": true,
+      "resumed_existing_evidence": true,
+      "returncode": 0,
+      "rig": "rig1",
+      "started_at": "2026-12-21T10:28:42Z",
+      "suite": "pytorch-cuda",
+      "template_id": "pytorch-cuda"
+    },
+    {
+      "elapsed_seconds": 0.0,
+      "evidence": "docs/evidence/phase5_final/requalification/pytorch-r1-4g-mixed.json",
+      "gpu_count": 4,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 4080",
+        "NVIDIA GeForce RTX 4080 SUPER"
+      ],
+      "id": "pytorch-r1-4g-mixed",
+      "image": "pytorch-cuda",
+      "log": "docs/evidence/phase5_final/requalification/pytorch-r1-4g-mixed.log",
+      "passed": true,
+      "resumed_existing_evidence": true,
+      "returncode": 0,
+      "rig": "rig1",
+      "started_at": "2026-12-21T10:30:36Z",
+      "suite": "pytorch-cuda",
+      "template_id": "pytorch-cuda"
+    },
+    {
+      "elapsed_seconds": 0.0,
+      "evidence": "docs/evidence/phase5_final/requalification/ubuntu-r1-4080.json",
+      "gpu_count": 1,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 4080"
+      ],
+      "id": "ubuntu-r1-4080",
+      "image": "ubuntu-cuda",
+      "log": "docs/evidence/phase5_final/requalification/ubuntu-r1-4080.log",
+      "passed": true,
+      "resumed_existing_evidence": true,
+      "returncode": 0,
+      "rig": "rig1",
+      "started_at": "2026-12-21T10:26:12Z",
+      "suite": "ubuntu-cuda",
+      "template_id": "ubuntu-cuda"
+    },
+    {
+      "elapsed_seconds": 0.0,
+      "evidence": "docs/evidence/phase5_final/requalification/ubuntu-r1-4080s.json",
+      "gpu_count": 1,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 4080 SUPER"
+      ],
+      "id": "ubuntu-r1-4080s",
+      "image": "ubuntu-cuda",
+      "log": "docs/evidence/phase5_final/requalification/ubuntu-r1-4080s.log",
+      "passed": true,
+      "resumed_existing_evidence": true,
+      "returncode": 0,
+      "rig": "rig1",
+      "started_at": "2026-12-21T10:28:42Z",
+      "suite": "ubuntu-cuda",
+      "template_id": "ubuntu-cuda"
+    },
+    {
+      "elapsed_seconds": 0.0,
+      "evidence": "docs/evidence/phase5_final/requalification/ubuntu-r1-4g-mixed.json",
+      "gpu_count": 4,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 4080",
+        "NVIDIA GeForce RTX 4080 SUPER"
+      ],
+      "id": "ubuntu-r1-4g-mixed",
+      "image": "ubuntu-cuda",
+      "log": "docs/evidence/phase5_final/requalification/ubuntu-r1-4g-mixed.log",
+      "passed": true,
+      "resumed_existing_evidence": true,
+      "returncode": 0,
+      "rig": "rig1",
+      "started_at": "2026-12-21T10:30:36Z",
+      "suite": "ubuntu-cuda",
+      "template_id": "ubuntu-cuda"
+    },
+    {
+      "elapsed_seconds": 0.0,
+      "evidence": "docs/evidence/phase5_final/requalification/vllm-single-r1-4080.json",
+      "gpu_count": 1,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 4080"
+      ],
+      "id": "vllm-single-r1-4080",
+      "image": "vllm-cuda",
+      "log": "docs/evidence/phase5_final/requalification/vllm-single-r1-4080.log",
+      "passed": true,
+      "resumed_existing_evidence": true,
+      "returncode": 0,
+      "rig": "rig1",
+      "started_at": "2026-12-21T10:28:42Z",
+      "suite": "vllm",
+      "template_id": "vllm-cuda"
+    },
+    {
+      "elapsed_seconds": 0.0,
+      "evidence": "docs/evidence/phase5_final/requalification/vllm-single-r1-4080s.json",
+      "gpu_count": 1,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 4080 SUPER"
+      ],
+      "id": "vllm-single-r1-4080s",
+      "image": "vllm-cuda",
+      "log": "docs/evidence/phase5_final/requalification/vllm-single-r1-4080s.log",
+      "passed": true,
+      "resumed_existing_evidence": true,
+      "returncode": 0,
+      "rig": "rig1",
+      "started_at": "2026-12-21T10:30:36Z",
+      "suite": "vllm",
+      "template_id": "vllm-cuda"
+    },
+    {
+      "elapsed_seconds": 0.0,
+      "evidence": "docs/evidence/phase5_final/requalification/vllm-tp2-r1-4080s.json",
+      "gpu_count": 2,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 4080 SUPER"
+      ],
+      "id": "vllm-tp2-r1-4080s",
+      "image": "vllm-cuda",
+      "log": "docs/evidence/phase5_final/requalification/vllm-tp2-r1-4080s.log",
+      "passed": true,
+      "resumed_existing_evidence": true,
+      "returncode": 0,
+      "rig": "rig1",
+      "started_at": "2026-12-21T10:30:36Z",
+      "suite": "vllm",
+      "template_id": "vllm-cuda"
+    },
+    {
+      "elapsed_seconds": 97.106,
+      "evidence": "docs/evidence/phase5_final/requalification/audio-r2-4090.json",
+      "gpu_count": 1,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "id": "audio-r2-4090",
+      "image": "audio",
+      "log": "docs/evidence/phase5_final/requalification/audio-r2-4090.log",
+      "passed": true,
+      "returncode": 0,
+      "rig": "rig2",
+      "started_at": "2026-12-21T10:34:59Z",
+      "suite": "audio",
+      "template_id": "audio-transcribe"
+    },
+    {
+      "elapsed_seconds": 114.587,
+      "evidence": "docs/evidence/phase5_final/requalification/comfyui-sdxl-r2-4090.json",
+      "gpu_count": 1,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "id": "comfyui-sdxl-r2-4090",
+      "image": "comfyui",
+      "log": "docs/evidence/phase5_final/requalification/comfyui-sdxl-r2-4090.log",
+      "passed": true,
+      "returncode": 0,
+      "rig": "rig2",
+      "started_at": "2026-12-21T10:33:04Z",
+      "suite": "comfyui-sdxl",
+      "template_id": "comfyui-image"
+    },
+    {
+      "elapsed_seconds": 226.06,
+      "evidence": "docs/evidence/phase5_final/requalification/comfyui-wan-r2.json",
+      "gpu_count": 1,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "id": "comfyui-wan-r2",
+      "image": "comfyui",
+      "log": "docs/evidence/phase5_final/requalification/comfyui-wan-r2.log",
+      "passed": true,
+      "returncode": 0,
+      "rig": "rig2",
+      "started_at": "2026-12-21T10:49:31Z",
+      "suite": "comfyui-wan",
+      "template_id": "comfyui-video"
+    },
+    {
+      "elapsed_seconds": 109.785,
+      "evidence": "docs/evidence/phase5_final/requalification/jupyter-r2-4090.json",
+      "gpu_count": 1,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "id": "jupyter-r2-4090",
+      "image": "jupyterlab",
+      "log": "docs/evidence/phase5_final/requalification/jupyter-r2-4090.log",
+      "passed": true,
+      "returncode": 0,
+      "rig": "rig2",
+      "started_at": "2026-12-21T10:31:14Z",
+      "suite": "jupyterlab",
+      "template_id": "jupyterlab"
+    },
+    {
+      "elapsed_seconds": 128.403,
+      "evidence": "docs/evidence/phase5_final/requalification/jupyter-r2-4g.json",
+      "gpu_count": 4,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "id": "jupyter-r2-4g",
+      "image": "jupyterlab",
+      "log": "docs/evidence/phase5_final/requalification/jupyter-r2-4g.log",
+      "passed": true,
+      "returncode": 0,
+      "rig": "rig2",
+      "started_at": "2026-12-21T10:47:23Z",
+      "suite": "jupyterlab",
+      "template_id": "jupyterlab"
+    },
+    {
+      "elapsed_seconds": 211.042,
+      "evidence": "docs/evidence/phase5_final/requalification/ollama-r2-4090.json",
+      "gpu_count": 1,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "id": "ollama-r2-4090",
+      "image": "ollama",
+      "log": "docs/evidence/phase5_final/requalification/ollama-r2-4090.log",
+      "passed": true,
+      "returncode": 0,
+      "rig": "rig2",
+      "started_at": "2026-12-21T10:36:36Z",
+      "suite": "ollama",
+      "template_id": "ollama"
+    },
+    {
+      "elapsed_seconds": 144.683,
+      "evidence": "docs/evidence/phase5_final/requalification/pytorch-r2-4090.json",
+      "gpu_count": 1,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "id": "pytorch-r2-4090",
+      "image": "pytorch-cuda",
+      "log": "docs/evidence/phase5_final/requalification/pytorch-r2-4090.log",
+      "passed": true,
+      "returncode": 0,
+      "rig": "rig2",
+      "started_at": "2026-12-21T10:28:50Z",
+      "suite": "pytorch-cuda",
+      "template_id": "pytorch-cuda"
+    },
+    {
+      "elapsed_seconds": 128.556,
+      "evidence": "docs/evidence/phase5_final/requalification/pytorch-r2-4g.json",
+      "gpu_count": 4,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "id": "pytorch-r2-4g",
+      "image": "pytorch-cuda",
+      "log": "docs/evidence/phase5_final/requalification/pytorch-r2-4g.log",
+      "passed": true,
+      "returncode": 0,
+      "rig": "rig2",
+      "started_at": "2026-12-21T10:45:14Z",
+      "suite": "pytorch-cuda",
+      "template_id": "pytorch-cuda"
+    },
+    {
+      "elapsed_seconds": 158.103,
+      "evidence": "docs/evidence/phase5_final/requalification/ubuntu-r2-4090.json",
+      "gpu_count": 1,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "id": "ubuntu-r2-4090",
+      "image": "ubuntu-cuda",
+      "log": "docs/evidence/phase5_final/requalification/ubuntu-r2-4090.log",
+      "passed": true,
+      "returncode": 0,
+      "rig": "rig2",
+      "started_at": "2026-12-21T10:26:12Z",
+      "suite": "ubuntu-cuda",
+      "template_id": "ubuntu-cuda"
+    },
+    {
+      "elapsed_seconds": 100.059,
+      "evidence": "docs/evidence/phase5_final/requalification/ubuntu-r2-4g.json",
+      "gpu_count": 4,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "id": "ubuntu-r2-4g",
+      "image": "ubuntu-cuda",
+      "log": "docs/evidence/phase5_final/requalification/ubuntu-r2-4g.log",
+      "passed": true,
+      "returncode": 0,
+      "rig": "rig2",
+      "started_at": "2026-12-21T10:43:34Z",
+      "suite": "ubuntu-cuda",
+      "template_id": "ubuntu-cuda"
+    },
+    {
+      "elapsed_seconds": 246.437,
+      "evidence": "docs/evidence/phase5_final/requalification/vllm-dp2-r2.json",
+      "gpu_count": 2,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "id": "vllm-dp2-r2",
+      "image": "vllm-cuda",
+      "log": "docs/evidence/phase5_final/requalification/vllm-dp2-r2.log",
+      "passed": true,
+      "returncode": 0,
+      "rig": "rig2",
+      "started_at": "2026-12-21T11:01:01Z",
+      "suite": "vllm",
+      "template_id": "vllm-dp-cuda"
+    },
+    {
+      "elapsed_seconds": 238.833,
+      "evidence": "docs/evidence/phase5_final/requalification/vllm-pp4-r2.json",
+      "gpu_count": 4,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "id": "vllm-pp4-r2",
+      "image": "vllm-cuda",
+      "log": "docs/evidence/phase5_final/requalification/vllm-pp4-r2.log",
+      "passed": true,
+      "returncode": 0,
+      "rig": "rig2",
+      "started_at": "2026-12-21T10:57:02Z",
+      "suite": "vllm",
+      "template_id": "vllm-multigpu-cuda"
+    },
+    {
+      "elapsed_seconds": 207.326,
+      "evidence": "docs/evidence/phase5_final/requalification/vllm-single-r2-4090.json",
+      "gpu_count": 1,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "id": "vllm-single-r2-4090",
+      "image": "vllm-cuda",
+      "log": "docs/evidence/phase5_final/requalification/vllm-single-r2-4090.log",
+      "passed": true,
+      "returncode": 0,
+      "rig": "rig2",
+      "started_at": "2026-12-21T10:40:07Z",
+      "suite": "vllm",
+      "template_id": "vllm-cuda"
+    },
+    {
+      "elapsed_seconds": 224.511,
+      "evidence": "docs/evidence/phase5_final/requalification/vllm-tp2-r2.json",
+      "gpu_count": 2,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "id": "vllm-tp2-r2",
+      "image": "vllm-cuda",
+      "log": "docs/evidence/phase5_final/requalification/vllm-tp2-r2.log",
+      "passed": true,
+      "returncode": 0,
+      "rig": "rig2",
+      "started_at": "2026-12-21T10:53:17Z",
+      "suite": "vllm",
+      "template_id": "vllm-cuda"
+    },
+    {
+      "elapsed_seconds": 162.572,
+      "evidence": "docs/evidence/phase5_final/requalification/audio-r3-5080.json",
+      "gpu_count": 1,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 5080"
+      ],
+      "id": "audio-r3-5080",
+      "image": "audio",
+      "log": "docs/evidence/phase5_final/requalification/audio-r3-5080.log",
+      "passed": true,
+      "returncode": 0,
+      "rig": "rig3",
+      "started_at": "2026-12-21T10:26:12Z",
+      "suite": "audio",
+      "template_id": "audio-transcribe"
+    },
+    {
+      "elapsed_seconds": 0.0,
+      "evidence": "docs/evidence/phase5_final/requalification/comfyui-sdxl-r3-5080.json",
+      "gpu_count": 1,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 5080"
+      ],
+      "id": "comfyui-sdxl-r3-5080",
+      "image": "comfyui",
+      "log": "docs/evidence/phase5_final/requalification/comfyui-sdxl-r3-5080.log",
+      "passed": true,
+      "resumed_existing_evidence": true,
+      "returncode": 0,
+      "rig": "rig3",
+      "started_at": "2026-12-21T10:26:12Z",
+      "suite": "comfyui-sdxl",
+      "template_id": "comfyui-image"
+    },
+    {
+      "elapsed_seconds": 0.0,
+      "evidence": "docs/evidence/phase5_final/requalification/jupyter-r3-3g-numa.json",
+      "gpu_count": 3,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 5080"
+      ],
+      "id": "jupyter-r3-3g-numa",
+      "image": "jupyterlab",
+      "log": "docs/evidence/phase5_final/requalification/jupyter-r3-3g-numa.log",
+      "passed": true,
+      "resumed_existing_evidence": true,
+      "returncode": 0,
+      "rig": "rig3",
+      "started_at": "2026-12-21T10:28:54Z",
+      "suite": "jupyterlab",
+      "template_id": "jupyterlab"
+    },
+    {
+      "elapsed_seconds": 0.0,
+      "evidence": "docs/evidence/phase5_final/requalification/jupyter-r3-5080.json",
+      "gpu_count": 1,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 5080"
+      ],
+      "id": "jupyter-r3-5080",
+      "image": "jupyterlab",
+      "log": "docs/evidence/phase5_final/requalification/jupyter-r3-5080.log",
+      "passed": true,
+      "resumed_existing_evidence": true,
+      "returncode": 0,
+      "rig": "rig3",
+      "started_at": "2026-12-21T10:26:12Z",
+      "suite": "jupyterlab",
+      "template_id": "jupyterlab"
+    },
+    {
+      "elapsed_seconds": 0.0,
+      "evidence": "docs/evidence/phase5_final/requalification/ollama-r3-5080.json",
+      "gpu_count": 1,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 5080"
+      ],
+      "id": "ollama-r3-5080",
+      "image": "ollama",
+      "log": "docs/evidence/phase5_final/requalification/ollama-r3-5080.log",
+      "passed": true,
+      "resumed_existing_evidence": true,
+      "returncode": 0,
+      "rig": "rig3",
+      "started_at": "2026-12-21T10:28:54Z",
+      "suite": "ollama",
+      "template_id": "ollama"
+    },
+    {
+      "elapsed_seconds": 0.0,
+      "evidence": "docs/evidence/phase5_final/requalification/pytorch-r3-3g-numa.json",
+      "gpu_count": 3,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 5080"
+      ],
+      "id": "pytorch-r3-3g-numa",
+      "image": "pytorch-cuda",
+      "log": "docs/evidence/phase5_final/requalification/pytorch-r3-3g-numa.log",
+      "passed": true,
+      "resumed_existing_evidence": true,
+      "returncode": 0,
+      "rig": "rig3",
+      "started_at": "2026-12-21T10:28:54Z",
+      "suite": "pytorch-cuda",
+      "template_id": "pytorch-cuda"
+    },
+    {
+      "elapsed_seconds": 0.0,
+      "evidence": "docs/evidence/phase5_final/requalification/pytorch-r3-5080.json",
+      "gpu_count": 1,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 5080"
+      ],
+      "id": "pytorch-r3-5080",
+      "image": "pytorch-cuda",
+      "log": "docs/evidence/phase5_final/requalification/pytorch-r3-5080.log",
+      "passed": true,
+      "resumed_existing_evidence": true,
+      "returncode": 0,
+      "rig": "rig3",
+      "started_at": "2026-12-21T10:26:12Z",
+      "suite": "pytorch-cuda",
+      "template_id": "pytorch-cuda"
+    },
+    {
+      "elapsed_seconds": 0.0,
+      "evidence": "docs/evidence/phase5_final/requalification/ubuntu-r3-3g-numa.json",
+      "gpu_count": 3,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 5080"
+      ],
+      "id": "ubuntu-r3-3g-numa",
+      "image": "ubuntu-cuda",
+      "log": "docs/evidence/phase5_final/requalification/ubuntu-r3-3g-numa.log",
+      "passed": true,
+      "resumed_existing_evidence": true,
+      "returncode": 0,
+      "rig": "rig3",
+      "started_at": "2026-12-21T10:28:54Z",
+      "suite": "ubuntu-cuda",
+      "template_id": "ubuntu-cuda"
+    },
+    {
+      "elapsed_seconds": 0.0,
+      "evidence": "docs/evidence/phase5_final/requalification/ubuntu-r3-5080.json",
+      "gpu_count": 1,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 5080"
+      ],
+      "id": "ubuntu-r3-5080",
+      "image": "ubuntu-cuda",
+      "log": "docs/evidence/phase5_final/requalification/ubuntu-r3-5080.log",
+      "passed": true,
+      "resumed_existing_evidence": true,
+      "returncode": 0,
+      "rig": "rig3",
+      "started_at": "2026-12-21T10:26:12Z",
+      "suite": "ubuntu-cuda",
+      "template_id": "ubuntu-cuda"
+    },
+    {
+      "elapsed_seconds": 0.0,
+      "evidence": "docs/evidence/phase5_final/requalification/vllm-single-r3-5080.json",
+      "gpu_count": 1,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 5080"
+      ],
+      "id": "vllm-single-r3-5080",
+      "image": "vllm-cuda",
+      "log": "docs/evidence/phase5_final/requalification/vllm-single-r3-5080.log",
+      "passed": true,
+      "resumed_existing_evidence": true,
+      "returncode": 0,
+      "rig": "rig3",
+      "started_at": "2026-12-21T10:28:54Z",
+      "suite": "vllm",
+      "template_id": "vllm-cuda"
+    },
+    {
+      "elapsed_seconds": 0.0,
+      "evidence": "docs/evidence/phase5_final/requalification/vllm-tp2-r3-numa.json",
+      "gpu_count": 2,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 5080"
+      ],
+      "id": "vllm-tp2-r3-numa",
+      "image": "vllm-cuda",
+      "log": "docs/evidence/phase5_final/requalification/vllm-tp2-r3-numa.log",
+      "passed": true,
+      "resumed_existing_evidence": true,
+      "returncode": 0,
+      "rig": "rig3",
+      "started_at": "2026-12-21T10:28:54Z",
+      "suite": "vllm",
+      "template_id": "vllm-cuda"
+    },
+    {
+      "elapsed_seconds": 159.068,
+      "evidence": "docs/evidence/phase5_final/requalification/audio-r4-5080.json",
+      "gpu_count": 1,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 5080"
+      ],
+      "id": "audio-r4-5080",
+      "image": "audio",
+      "log": "docs/evidence/phase5_final/requalification/audio-r4-5080.log",
+      "passed": true,
+      "returncode": 0,
+      "rig": "rig4",
+      "started_at": "2026-12-21T10:26:12Z",
+      "suite": "audio",
+      "template_id": "audio-transcribe"
+    },
+    {
+      "elapsed_seconds": 0.0,
+      "evidence": "docs/evidence/phase5_final/requalification/comfyui-sdxl-r4-5080.json",
+      "gpu_count": 1,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 5080"
+      ],
+      "id": "comfyui-sdxl-r4-5080",
+      "image": "comfyui",
+      "log": "docs/evidence/phase5_final/requalification/comfyui-sdxl-r4-5080.log",
+      "passed": true,
+      "resumed_existing_evidence": true,
+      "returncode": 0,
+      "rig": "rig4",
+      "started_at": "2026-12-21T10:26:12Z",
+      "suite": "comfyui-sdxl",
+      "template_id": "comfyui-image"
+    },
+    {
+      "elapsed_seconds": 148.249,
+      "evidence": "docs/evidence/phase5_final/requalification/finetune-jupyter-r4-5080.json",
+      "gpu_count": 1,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 5080"
+      ],
+      "id": "finetune-jupyter-r4-5080",
+      "image": "jupyter-finetune",
+      "log": "docs/evidence/phase5_final/requalification/finetune-jupyter-r4-5080.log",
+      "passed": true,
+      "returncode": 0,
+      "rig": "rig4",
+      "started_at": "2026-12-21T10:31:36Z",
+      "suite": "finetune",
+      "template_id": "jupyter-finetune"
+    },
+    {
+      "elapsed_seconds": 165.525,
+      "evidence": "docs/evidence/phase5_final/requalification/finetune-lora-r4-5080.json",
+      "gpu_count": 1,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 5080"
+      ],
+      "id": "finetune-lora-r4-5080",
+      "image": "pytorch-finetune",
+      "log": "docs/evidence/phase5_final/requalification/finetune-lora-r4-5080.log",
+      "passed": true,
+      "returncode": 0,
+      "rig": "rig4",
+      "started_at": "2026-12-21T10:28:51Z",
+      "suite": "finetune",
+      "template_id": "pytorch-finetune"
+    },
+    {
+      "elapsed_seconds": 0.0,
+      "evidence": "docs/evidence/phase5_final/requalification/jupyter-r4-2g-numa.json",
+      "gpu_count": 2,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 5080"
+      ],
+      "id": "jupyter-r4-2g-numa",
+      "image": "jupyterlab",
+      "log": "docs/evidence/phase5_final/requalification/jupyter-r4-2g-numa.log",
+      "passed": true,
+      "resumed_existing_evidence": true,
+      "returncode": 0,
+      "rig": "rig4",
+      "started_at": "2026-12-21T10:28:51Z",
+      "suite": "jupyterlab",
+      "template_id": "jupyterlab"
+    },
+    {
+      "elapsed_seconds": 0.0,
+      "evidence": "docs/evidence/phase5_final/requalification/jupyter-r4-5080.json",
+      "gpu_count": 1,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 5080"
+      ],
+      "id": "jupyter-r4-5080",
+      "image": "jupyterlab",
+      "log": "docs/evidence/phase5_final/requalification/jupyter-r4-5080.log",
+      "passed": true,
+      "resumed_existing_evidence": true,
+      "returncode": 0,
+      "rig": "rig4",
+      "started_at": "2026-12-21T10:26:12Z",
+      "suite": "jupyterlab",
+      "template_id": "jupyterlab"
+    },
+    {
+      "elapsed_seconds": 0.0,
+      "evidence": "docs/evidence/phase5_final/requalification/ollama-r4-5080.json",
+      "gpu_count": 1,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 5080"
+      ],
+      "id": "ollama-r4-5080",
+      "image": "ollama",
+      "log": "docs/evidence/phase5_final/requalification/ollama-r4-5080.log",
+      "passed": true,
+      "resumed_existing_evidence": true,
+      "returncode": 0,
+      "rig": "rig4",
+      "started_at": "2026-12-21T10:28:51Z",
+      "suite": "ollama",
+      "template_id": "ollama"
+    },
+    {
+      "elapsed_seconds": 0.0,
+      "evidence": "docs/evidence/phase5_final/requalification/pytorch-r4-2g-numa.json",
+      "gpu_count": 2,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 5080"
+      ],
+      "id": "pytorch-r4-2g-numa",
+      "image": "pytorch-cuda",
+      "log": "docs/evidence/phase5_final/requalification/pytorch-r4-2g-numa.log",
+      "passed": true,
+      "resumed_existing_evidence": true,
+      "returncode": 0,
+      "rig": "rig4",
+      "started_at": "2026-12-21T10:28:51Z",
+      "suite": "pytorch-cuda",
+      "template_id": "pytorch-cuda"
+    },
+    {
+      "elapsed_seconds": 0.0,
+      "evidence": "docs/evidence/phase5_final/requalification/pytorch-r4-5080.json",
+      "gpu_count": 1,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 5080"
+      ],
+      "id": "pytorch-r4-5080",
+      "image": "pytorch-cuda",
+      "log": "docs/evidence/phase5_final/requalification/pytorch-r4-5080.log",
+      "passed": true,
+      "resumed_existing_evidence": true,
+      "returncode": 0,
+      "rig": "rig4",
+      "started_at": "2026-12-21T10:26:12Z",
+      "suite": "pytorch-cuda",
+      "template_id": "pytorch-cuda"
+    },
+    {
+      "elapsed_seconds": 0.0,
+      "evidence": "docs/evidence/phase5_final/requalification/ubuntu-r4-2g-numa.json",
+      "gpu_count": 2,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 5080"
+      ],
+      "id": "ubuntu-r4-2g-numa",
+      "image": "ubuntu-cuda",
+      "log": "docs/evidence/phase5_final/requalification/ubuntu-r4-2g-numa.log",
+      "passed": true,
+      "resumed_existing_evidence": true,
+      "returncode": 0,
+      "rig": "rig4",
+      "started_at": "2026-12-21T10:28:51Z",
+      "suite": "ubuntu-cuda",
+      "template_id": "ubuntu-cuda"
+    },
+    {
+      "elapsed_seconds": 0.0,
+      "evidence": "docs/evidence/phase5_final/requalification/ubuntu-r4-5080.json",
+      "gpu_count": 1,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 5080"
+      ],
+      "id": "ubuntu-r4-5080",
+      "image": "ubuntu-cuda",
+      "log": "docs/evidence/phase5_final/requalification/ubuntu-r4-5080.log",
+      "passed": true,
+      "resumed_existing_evidence": true,
+      "returncode": 0,
+      "rig": "rig4",
+      "started_at": "2026-12-21T10:26:12Z",
+      "suite": "ubuntu-cuda",
+      "template_id": "ubuntu-cuda"
+    },
+    {
+      "elapsed_seconds": 0.0,
+      "evidence": "docs/evidence/phase5_final/requalification/vllm-single-r4-5080.json",
+      "gpu_count": 1,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 5080"
+      ],
+      "id": "vllm-single-r4-5080",
+      "image": "vllm-cuda",
+      "log": "docs/evidence/phase5_final/requalification/vllm-single-r4-5080.log",
+      "passed": true,
+      "resumed_existing_evidence": true,
+      "returncode": 0,
+      "rig": "rig4",
+      "started_at": "2026-12-21T10:28:51Z",
+      "suite": "vllm",
+      "template_id": "vllm-cuda"
+    },
+    {
+      "elapsed_seconds": 0.0,
+      "evidence": "docs/evidence/phase5_final/requalification/vllm-tp2-r4-numa.json",
+      "gpu_count": 2,
+      "gpu_models": [
+        "NVIDIA GeForce RTX 5080"
+      ],
+      "id": "vllm-tp2-r4-numa",
+      "image": "vllm-cuda",
+      "log": "docs/evidence/phase5_final/requalification/vllm-tp2-r4-numa.log",
+      "passed": true,
+      "resumed_existing_evidence": true,
+      "returncode": 0,
+      "rig": "rig4",
+      "started_at": "2026-12-21T10:28:51Z",
+      "suite": "vllm",
+      "template_id": "vllm-cuda"
+    }
+  ],
+  "started_at": "2026-12-21T10:26:12Z",
+  "version": "phase5s"
+}

@@ -1,0 +1,160 @@
+{
+  "deployment_id": "inst-e65b0d4e-f130-486b-b550-aa3175bc092b",
+  "gpu_count": 4,
+  "gpu_driver_versions": {
+    "GPU-06177836-e3bb-94f3-4a27-93c4de292fe6": "580.178.04",
+    "GPU-1ec8e934-9f53-ad06-d20c-20b151963b46": "580.178.04",
+    "GPU-26bda789-6e57-3c63-21b5-e09b564a35ca": "580.178.04",
+    "GPU-4d894d9b-859c-f833-0513-6f42e8c491be": "580.178.04"
+  },
+  "gpu_model": "NVIDIA GeForce RTX 4090",
+  "gpu_models": [
+    "NVIDIA GeForce RTX 4090"
+  ],
+  "gpu_topologies": {
+    "GPU-06177836-e3bb-94f3-4a27-93c4de292fe6": {
+      "bdf": "0000:c1:00.0",
+      "iommu_group": 0,
+      "local_cpulist": "0-47",
+      "numa_node": -1,
+      "pcie_parent": "0000:c0:01.1",
+      "pcie_path": [
+        "0000:c0:01.1"
+      ],
+      "pcie_root_complex": "0000:c0",
+      "pcie_root_port": "0000:c0:01.1",
+      "physical_slot_group": "pci0000:c0:0000:c0:01.1",
+      "shares_iommu_group_with_gpus": false,
+      "shares_pcie_parent_with_gpus": false,
+      "shares_pcie_root_with_gpus": false,
+      "sysfs_path": "/sys/devices/pci0000:c0/0000:c0:01.1/0000:c1:00.0"
+    },
+    "GPU-1ec8e934-9f53-ad06-d20c-20b151963b46": {
+      "bdf": "0000:01:00.0",
+      "iommu_group": 49,
+      "local_cpulist": "0-47",
+      "numa_node": -1,
+      "pcie_parent": "0000:00:01.1",
+      "pcie_path": [
+        "0000:00:01.1"
+      ],
+      "pcie_root_complex": "0000:00",
+      "pcie_root_port": "0000:00:01.1",
+      "physical_slot_group": "pci0000:00:0000:00:01.1",
+      "shares_iommu_group_with_gpus": false,
+      "shares_pcie_parent_with_gpus": false,
+      "shares_pcie_root_with_gpus": false,
+      "sysfs_path": "/sys/devices/pci0000:00/0000:00:01.1/0000:01:00.0"
+    },
+    "GPU-26bda789-6e57-3c63-21b5-e09b564a35ca": {
+      "bdf": "0000:82:00.0",
+      "iommu_group": 15,
+      "local_cpulist": "0-47",
+      "numa_node": -1,
+      "pcie_parent": "0000:80:03.1",
+      "pcie_path": [
+        "0000:80:03.1"
+      ],
+      "pcie_root_complex": "0000:80",
+      "pcie_root_port": "0000:80:03.1",
+      "physical_slot_group": "pci0000:80:0000:80:03.1",
+      "shares_iommu_group_with_gpus": false,
+      "shares_pcie_parent_with_gpus": false,
+      "shares_pcie_root_with_gpus": false,
+      "sysfs_path": "/sys/devices/pci0000:80/0000:80:03.1/0000:82:00.0"
+    },
+    "GPU-4d894d9b-859c-f833-0513-6f42e8c491be": {
+      "bdf": "0000:81:00.0",
+      "iommu_group": 13,
+      "local_cpulist": "0-47",
+      "numa_node": -1,
+      "pcie_parent": "0000:80:01.1",
+      "pcie_path": [
+        "0000:80:01.1"
+      ],
+      "pcie_root_complex": "0000:80",
+      "pcie_root_port": "0000:80:01.1",
+      "physical_slot_group": "pci0000:80:0000:80:01.1",
+      "shares_iommu_group_with_gpus": false,
+      "shares_pcie_parent_with_gpus": false,
+      "shares_pcie_root_with_gpus": false,
+      "sysfs_path": "/sys/devices/pci0000:80/0000:80:01.1/0000:81:00.0"
+    }
+  },
+  "gpu_uuids": [
+    "GPU-06177836-e3bb-94f3-4a27-93c4de292fe6",
+    "GPU-1ec8e934-9f53-ad06-d20c-20b151963b46",
+    "GPU-26bda789-6e57-3c63-21b5-e09b564a35ca",
+    "GPU-4d894d9b-859c-f833-0513-6f42e8c491be"
+  ],
+  "host_key_fingerprint": "SHA256:6cQq7bMhWdpEv+3nM1QPJnJDvqGXtl/DWWR5LjExwJs",
+  "image_id": "sha256:641da03cbe1460880e85bc963139743cfa94b2b84515a7cc3fb83a0f58bf4802",
+  "image_ref": "100.106.202.56:9500/phase5s/jupyterlab@sha256:641da03cbe1460880e85bc963139743cfa94b2b84515a7cc3fb83a0f58bf4802",
+  "model_cache_ids": [],
+  "model_id": null,
+  "name": "qual-jupyterlab-rig2-4g-1797850045",
+  "power_limits_unchanged": true,
+  "provisioning_seconds": 83.643,
+  "registry_digest": "sha256:641da03cbe1460880e85bc963139743cfa94b2b84515a7cc3fb83a0f58bf4802",
+  "requested_resources": {
+    "memory_mb": 98304,
+    "storage_gb": 80,
+    "vcpus": 32
+  },
+  "rig": "rig2",
+  "suite": "jupyterlab",
+  "terminated": true,
+  "unrelated_miners_verified": 1,
+  "workload": {
+    "cuda": "12.8",
+    "device_count": 4,
+    "finetune_notebook": null,
+    "nccl": {
+      "cuda_version": "12.8",
+      "mode": "nccl",
+      "torch_version": "2.10.0+cu128",
+      "workers": [
+        {
+          "all_reduce_gbps": 2.1302379696495803,
+          "iterations": 20,
+          "rank": 0,
+          "seconds": 1.8901793590048328,
+          "world_size": 4
+        },
+        {
+          "all_reduce_gbps": 2.130241002482966,
+          "iterations": 20,
+          "rank": 1,
+          "seconds": 1.8901766679482535,
+          "world_size": 4
+        },
+        {
+          "all_reduce_gbps": 2.1302382300824596,
+          "iterations": 20,
+          "rank": 2,
+          "seconds": 1.890179127920419,
+          "world_size": 4
+        },
+        {
+          "all_reduce_gbps": 2.130239671451677,
+          "iterations": 20,
+          "rank": 3,
+          "seconds": 1.8901778489816934,
+          "world_size": 4
+        }
+      ],
+      "world_size": 4
+    },
+    "notebook_executed": "/workspace/cuda-check-executed.ipynb",
+    "packages": {
+      "accelerate": "1.16.0",
+      "numpy": "2.5.5",
+      "torch": "2.10.0+cu128",
+      "transformers": "5.27.1"
+    },
+    "pip_check": "passed",
+    "python": "3.12.3",
+    "suite": "jupyterlab",
+    "torch": "2.10.0+cu128"
+  }
+}

@@ -1,0 +1,212 @@
+{
+  "cost_estimate_basis": {
+    "concurrent": "qualified concurrent request batch without changing max_num_seqs; aggregate generated tokens divided by concurrent wall time",
+    "hourly_usd": 0.35,
+    "single_request": "one streaming request; output tokens divided by total end-to-end generation seconds"
+  },
+  "cpu_offload_gb": 0.0,
+  "cpu_threads": 8,
+  "data_parallel_replicas": 1,
+  "estimated_cost_per_million_generated_tokens_concurrent_usd": 0.5771422776753617,
+  "estimated_cost_per_million_generated_tokens_usd": 4.359067896740708,
+  "finished_at": 1797850861,
+  "gpu_count": 4,
+  "gpu_models": [
+    "NVIDIA GeForce RTX 4090"
+  ],
+  "gpu_uuids_requested": null,
+  "hourly_usd": 0.35,
+  "max_model_len": 4096,
+  "model_id": "vllm-qwen2.5-72b-instruct-awq",
+  "parallel_size": 4,
+  "parallelism": "pipeline_parallel",
+  "passed": true,
+  "phase": "3D",
+  "precision": "float16",
+  "requested_at": 1797850622,
+  "result": {
+    "deployment_id": "inst-288503d1-e351-4b51-970a-c86472e292a9",
+    "gpu_count": 4,
+    "gpu_driver_versions": {
+      "GPU-06177836-e3bb-94f3-4a27-93c4de292fe6": "580.178.04",
+      "GPU-1ec8e934-9f53-ad06-d20c-20b151963b46": "580.178.04",
+      "GPU-26bda789-6e57-3c63-21b5-e09b564a35ca": "580.178.04",
+      "GPU-4d894d9b-859c-f833-0513-6f42e8c491be": "580.178.04"
+    },
+    "gpu_model": "NVIDIA GeForce RTX 4090",
+    "gpu_models": [
+      "NVIDIA GeForce RTX 4090"
+    ],
+    "gpu_topologies": {
+      "GPU-06177836-e3bb-94f3-4a27-93c4de292fe6": {
+        "bdf": "0000:c1:00.0",
+        "iommu_group": 0,
+        "local_cpulist": "0-47",
+        "numa_node": -1,
+        "pcie_parent": "0000:c0:01.1",
+        "pcie_path": [
+          "0000:c0:01.1"
+        ],
+        "pcie_root_complex": "0000:c0",
+        "pcie_root_port": "0000:c0:01.1",
+        "physical_slot_group": "pci0000:c0:0000:c0:01.1",
+        "shares_iommu_group_with_gpus": false,
+        "shares_pcie_parent_with_gpus": false,
+        "shares_pcie_root_with_gpus": false,
+        "sysfs_path": "/sys/devices/pci0000:c0/0000:c0:01.1/0000:c1:00.0"
+      },
+      "GPU-1ec8e934-9f53-ad06-d20c-20b151963b46": {
+        "bdf": "0000:01:00.0",
+        "iommu_group": 49,
+        "local_cpulist": "0-47",
+        "numa_node": -1,
+        "pcie_parent": "0000:00:01.1",
+        "pcie_path": [
+          "0000:00:01.1"
+        ],
+        "pcie_root_complex": "0000:00",
+        "pcie_root_port": "0000:00:01.1",
+        "physical_slot_group": "pci0000:00:0000:00:01.1",
+        "shares_iommu_group_with_gpus": false,
+        "shares_pcie_parent_with_gpus": false,
+        "shares_pcie_root_with_gpus": false,
+        "sysfs_path": "/sys/devices/pci0000:00/0000:00:01.1/0000:01:00.0"
+      },
+      "GPU-26bda789-6e57-3c63-21b5-e09b564a35ca": {
+        "bdf": "0000:82:00.0",
+        "iommu_group": 15,
+        "local_cpulist": "0-47",
+        "numa_node": -1,
+        "pcie_parent": "0000:80:03.1",
+        "pcie_path": [
+          "0000:80:03.1"
+        ],
+        "pcie_root_complex": "0000:80",
+        "pcie_root_port": "0000:80:03.1",
+        "physical_slot_group": "pci0000:80:0000:80:03.1",
+        "shares_iommu_group_with_gpus": false,
+        "shares_pcie_parent_with_gpus": false,
+        "shares_pcie_root_with_gpus": false,
+        "sysfs_path": "/sys/devices/pci0000:80/0000:80:03.1/0000:82:00.0"
+      },
+      "GPU-4d894d9b-859c-f833-0513-6f42e8c491be": {
+        "bdf": "0000:81:00.0",
+        "iommu_group": 13,
+        "local_cpulist": "0-47",
+        "numa_node": -1,
+        "pcie_parent": "0000:80:01.1",
+        "pcie_path": [
+          "0000:80:01.1"
+        ],
+        "pcie_root_complex": "0000:80",
+        "pcie_root_port": "0000:80:01.1",
+        "physical_slot_group": "pci0000:80:0000:80:01.1",
+        "shares_iommu_group_with_gpus": false,
+        "shares_pcie_parent_with_gpus": false,
+        "shares_pcie_root_with_gpus": false,
+        "sysfs_path": "/sys/devices/pci0000:80/0000:80:01.1/0000:81:00.0"
+      }
+    },
+    "gpu_uuids": [
+      "GPU-06177836-e3bb-94f3-4a27-93c4de292fe6",
+      "GPU-1ec8e934-9f53-ad06-d20c-20b151963b46",
+      "GPU-26bda789-6e57-3c63-21b5-e09b564a35ca",
+      "GPU-4d894d9b-859c-f833-0513-6f42e8c491be"
+    ],
+    "host_key_fingerprint": "SHA256:xsnw2nPd+gvc7Nt4GnB6m+cj7xoSrMjdljZkfpaL6tU",
+    "image_id": "sha256:07895a895ce19d1124ac276b1ca2c0a3067da4fb4827b022811767feac0b8cdc",
+    "image_ref": "100.106.202.56:9500/phase5s/vllm-cuda@sha256:07895a895ce19d1124ac276b1ca2c0a3067da4fb4827b022811767feac0b8cdc",
+    "model_cache_ids": [
+      "qwen2.5-72b-instruct-awq"
+    ],
+    "model_id": "vllm-qwen2.5-72b-instruct-awq",
+    "name": "qual-phase3d-vllm-rig2-4g-1797850624",
+    "power_limits_unchanged": true,
+    "provisioning_seconds": 98.216,
+    "registry_digest": "sha256:07895a895ce19d1124ac276b1ca2c0a3067da4fb4827b022811767feac0b8cdc",
+    "requested_resources": {
+      "memory_mb": 98304,
+      "storage_gb": 80,
+      "vcpus": 32
+    },
+    "rig": "rig2",
+    "suite": "phase3d-vllm",
+    "terminated": true,
+    "unrelated_miners_verified": 1,
+    "workload": {
+      "cache_ids": [
+        "qwen2.5-72b-instruct-awq"
+      ],
+      "completion_tokens": 192,
+      "concurrent_requests": 8,
+      "concurrent_successful": 8,
+      "concurrent_tokens_per_second": 168.4545145675656,
+      "concurrent_wall_seconds": 2.2795470990240574,
+      "configured_context_limit": 4096,
+      "cpu_offload_gb": 0.0,
+      "cpu_threads_per_worker": 8,
+      "data_parallel_size": 1,
+      "decode_tokens_per_second": 22.599452636031447,
+      "gpu_compute_processes": [
+        "443, VLLM::Worker_PP0, 19562",
+        "440, VLLM::Worker_PP1, 17436",
+        "442, VLLM::Worker_PP2, 17436",
+        "441, VLLM::Worker_PP3, 19716"
+      ],
+      "gpu_count": 4,
+      "gpu_memory_utilization": 0.86,
+      "inference_seconds": 8.608536372077651,
+      "long_context_completion_tokens": 64,
+      "long_context_prompt_tokens_per_second": 1486.7815252596506,
+      "long_context_time_to_first_token_s": 2.592849006061442,
+      "max_model_len": 4096,
+      "model_id": "vllm-qwen2.5-72b-instruct-awq",
+      "model_license": "LicenseRef-Qwen-2.5",
+      "model_manifest_files_verified": 19,
+      "model_placement": "distributed_model",
+      "model_revision": "698703eae6604af048a3d2f509995dc302088217",
+      "parallel_size": 4,
+      "parallelism": "pipeline_parallel",
+      "peak_container_memory_bytes": 14333800448,
+      "peak_gpu_utilization_percent_by_gpu": {
+        "GPU-06177836-e3bb-94f3-4a27-93c4de292fe6": 100.0,
+        "GPU-1ec8e934-9f53-ad06-d20c-20b151963b46": 100.0,
+        "GPU-26bda789-6e57-3c63-21b5-e09b564a35ca": 100.0,
+        "GPU-4d894d9b-859c-f833-0513-6f42e8c491be": 100.0
+      },
+      "peak_power_w": 331.17,
+      "peak_temperature_c": 67.0,
+      "peak_vram_mb_by_gpu": {
+        "GPU-06177836-e3bb-94f3-4a27-93c4de292fe6": 19726,
+        "GPU-1ec8e934-9f53-ad06-d20c-20b151963b46": 19572,
+        "GPU-26bda789-6e57-3c63-21b5-e09b564a35ca": 17446,
+        "GPU-4d894d9b-859c-f833-0513-6f42e8c491be": 17446
+      },
+      "precision": "float16",
+      "prompt_tokens": 66,
+      "prompt_tokens_per_second": 585.3378921976872,
+      "response_preview": "Tensor parallelism is a technique used to distribute the computation of large neural network models, particularly those with large tensor operations such as attention mechanisms, across multiple GPUs. In this approach, each layer or sub-layer of the model, such as the multi-head attention mechanism, is split into smaller, parallelizable components. For example, if a model has 16 attention heads, these can be divided among 4 GPUs, with each GPU handling 4 heads. This division allows each GPU to p",
+      "server_ready_seconds": 89.07428217295092,
+      "shared_checkpoint_readonly": true,
+      "suite": "phase3d-vllm",
+      "sustained_requests": 6,
+      "sustained_seconds": [
+        2.8670641960343346,
+        0.8951164850732312,
+        1.28774954599794,
+        1.2875162500422448,
+        1.2876308129634708,
+        1.2880885950289667
+      ],
+      "sustained_tokens_per_second": 21.989941904566862,
+      "tested_context_tokens": 3855,
+      "time_to_first_token_s": 0.11275538604240865,
+      "tokens_per_second": 22.303442966537787,
+      "unauthenticated_api_status": 401,
+      "warmup_seconds": 0.9141865579877049,
+      "workspace_weight_files": 0
+    }
+  },
+  "rig": "rig2",
+  "suite": "vllm"
+}
