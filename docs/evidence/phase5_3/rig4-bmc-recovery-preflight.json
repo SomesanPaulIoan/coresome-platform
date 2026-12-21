@@ -1,0 +1,45 @@
+{
+  "bmc_firmware_present": true,
+  "bmc_vendor_identified": true,
+  "captured_at": "2026-12-21T13:56:17Z",
+  "credential_config_files_present": [],
+  "decision": "STOP_BEFORE_REBOOT",
+  "host": "paul-ioan-somesan-rig-ai-4",
+  "inband_chassis_power_status": "on",
+  "inband_kcs_available": true,
+  "ipmi_users": {
+    "enabled_admin_count": 0,
+    "enabled_count": 0
+  },
+  "lan_channels": [
+    {
+      "channel": 1,
+      "dhcp_line_present": true,
+      "gateway_configured": false,
+      "lan_configured": false
+    },
+    {
+      "channel": 8,
+      "dhcp_line_present": false,
+      "gateway_configured": false,
+      "lan_configured": false
+    }
+  ],
+  "production_changes_performed": false,
+  "reason": "Both IPMI LAN channels (1 and 8) lack a configured IP address/gateway and no enabled IPMI administrator accounts exist. In-band KCS is available only while the OS is running and cannot recover a failed reboot.",
+  "recovery_gate_passed": false,
+  "remote_bmc_console_verified": false,
+  "remote_power_control_verified": false,
+  "remote_sol_verified": false,
+  "required_remediation": [
+    "Configure the Rig 4 BMC management network and gateway through an owner-approved BMC/firmware/console path; this is a persistent management change and was not performed.",
+    "Enable a unique BMC administrator account or verify an existing owner-controlled credential without exposing it.",
+    "From an independent machine, verify authenticated BMC web/IPMI reachability, remote chassis power status/control, and remote console (HTML5 KVM or SOL) through a simulated recovery check.",
+    "Record BMC recovery evidence and rerun the Rig 4 bundle renderer only after actual remote recovery is verified."
+  ],
+  "sol": {
+    "enabled": "true",
+    "force_encryption": "false",
+    "privilege": "USER"
+  }
+}

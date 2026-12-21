@@ -296,8 +296,15 @@ Evidence:
 - `docs/evidence/phase5_3/rig1-stage1-websites.json`
 
 Stage 2 preparation subsequently audited all four rigs read-only and produced
-a reversible Rig 1 one-shot headless bundle, mode-aware CDI refresh helper,
-independent lifecycle harness and positive/negative memory-isolation probes:
+a mode-aware CDI refresh helper, independent lifecycle harness and
+positive/negative memory-isolation probes. The owner then prioritized **Rig 4**
+for the first headless boot canary. Its reversible one-shot bundle is prepared
+with only `module_blacklist=nvidia_modeset,nvidia_drm`, preserving ASPEED,
+`simpledrm`/AST graphics, `nvidia`, `nvidia_uvm` and `ecc`. The canary stopped
+before fence/install/reboot because IPMI LAN channels 1 and 8 are unconfigured,
+no IPMI administrator is enabled and remote BMC recovery cannot be verified:
+[`RIG4_HEADLESS_CANARY_BLOCKER.md`](RIG4_HEADLESS_CANARY_BLOCKER.md). The Rig 1
+bundle remains a prepared fallback. See
 [`STAGE2_PERSISTENT_HEADLESS_PLAN.md`](STAGE2_PERSISTENT_HEADLESS_PLAN.md).
 No persistent boot, module, CDI or systemd change was applied and no reboot was
 performed; all 20 GPUs remain `qualified_unsanitized`.

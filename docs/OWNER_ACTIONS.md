@@ -20,12 +20,12 @@ None of these items was approved or enrolled by the implementation agent.
    exact approved test-account user ID. Then complete Hosted Checkout manually.
 4. Enroll the owner administrator in TOTP MFA and store the ten recovery codes
    offline in Security & Alerts.
-5. GPU sanitization remains open after the completed Rig 1 Stage 1 canary.
-   Unloading only `nvidia_drm`/`nvidia_modeset` made the non-primary B3 reset
-   succeed; all state was restored. If sanitization-sensitive workloads are
-   required, separately approve a Stage 2 persistent-headless boot canary or a
-   non-NVIDIA auxiliary display GPU for the primary boot GPU. Do not repeat the
-   identical B3 runtime reset or use a broad reset/reboot workaround.
+5. Rig 4 is the prioritized first Stage 2 headless canary, but the recovery
+   gate is **BLOCKED**: both IPMI LAN channels are unconfigured and no IPMI
+   administrator user is enabled. Configure a reachable BMC management LAN and
+   unique administrator credential, verify remote console and remote power
+   status from an independent machine, and record that evidence before any
+   Rig 4 reboot. No Rig 4 fence or production change has been made.
 6. Appoint a qualified independent security reviewer, provide
    [`SECURITY_AUDIT_PACKAGE.md`](SECURITY_AUDIT_PACKAGE.md), and record findings
    and owner acceptance/rejection of residual Docker/NVIDIA risk.
@@ -168,9 +168,12 @@ Evidence:
 - `docs/evidence/phase5_3/rig1-stage1-fence-restored.json`
 - `docs/evidence/phase5_3/stage2-headless-fleet-audit.json`
 - `docs/evidence/phase5_3/rig1-stage2-headless-render.json`
+- `docs/evidence/phase5_3/rig4-bmc-recovery-preflight.json`
+- `docs/evidence/phase5_3/rig4-stage2-headless-render.json`
 - [`RIG1_FULL_IDLE_SANITIZATION_PLAN.md`](RIG1_FULL_IDLE_SANITIZATION_PLAN.md)
 - [`RIG1_RESET_CAUSE_DIAGNOSTICS.md`](RIG1_RESET_CAUSE_DIAGNOSTICS.md)
 - [`STAGE2_PERSISTENT_HEADLESS_PLAN.md`](STAGE2_PERSISTENT_HEADLESS_PLAN.md)
+- [`RIG4_HEADLESS_CANARY_BLOCKER.md`](RIG4_HEADLESS_CANARY_BLOCKER.md)
 - [`GPU_SANITIZATION_MATRIX.md`](GPU_SANITIZATION_MATRIX.md)
 - [`GPU_SANITIZATION_EVIDENCE.md`](GPU_SANITIZATION_EVIDENCE.md)
 
@@ -180,10 +183,14 @@ The successful runtime unload identifies the display-module dependency but
 does not persist across reboot. If sanitization-sensitive workloads are
 required, the next decisions are:
 
-1. The Stage 2 one-shot headless bundle is prepared but not installed. Before
-   execution, verify the physical COM1/serial recovery path or physical
-   keyboard/monitor/KVM access, then explicitly approve the Rig 1 one-shot boot
-   window, installation of the mode-aware CDI wrapper and `grub-reboot`.
+1. Rig 4 is prioritized over Rig 1 for the first headless boot canary. The
+   Rig 4-specific reversible bundle is prepared, but the BMC recovery gate
+   failed: LAN channels 1 and 8 have no configured BMC address/gateway and no
+   enabled IPMI administrator exists. Configure the BMC management LAN and a
+   unique owner-controlled administrator account; verify authenticated remote
+   power status, HTML5 KVM or SOL, and reconnect without changing power state
+   from an independent machine. Record the evidence, then rerun the bundle with
+   `--bmc-recovery-confirmed`. No fence, install or reboot was performed.
 2. Designate two approved Coresome test accounts for the later commercial
    cross-account memory-isolation test after the GPU-level positive/negative
    controls. Different Unix container UIDs are not a substitute for distinct

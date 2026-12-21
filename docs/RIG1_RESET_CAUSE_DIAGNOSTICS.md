@@ -311,7 +311,12 @@ Stage 1 succeeded. The concrete all-rig audit, one-shot GRUB bundle, CDI
 refresh, lifecycle harness, memory-isolation probes, expected downtime,
 recovery requirements and rollback are prepared in
 [`STAGE2_PERSISTENT_HEADLESS_PLAN.md`](STAGE2_PERSISTENT_HEADLESS_PLAN.md).
-Nothing in Stage 2 has been installed on a rig and no reboot has occurred.
+The owner prioritized **Rig 4** as the first headless boot canary. Its bundle is
+prepared, but the canary stopped before fence/install/reboot because Rig 4's
+IPMI LAN channels are unconfigured and no remote BMC console can be verified:
+[`RIG4_HEADLESS_CANARY_BLOCKER.md`](RIG4_HEADLESS_CANARY_BLOCKER.md). The Rig 1
+bundle remains a prepared fallback. Nothing in Stage 2 has been installed on a
+rig and no reboot has occurred.
 
 - Keep `nvidia` and `nvidia_uvm` enabled.
 - The one-shot test uses `module_blacklist=nvidia_modeset,nvidia_drm` so the

@@ -243,7 +243,7 @@ def write_bundle(bundle_dir: Path, rendered: dict[str, Any]) -> None:
             "Actual remote BMC console recovery has not been verified.\n"
             "Configure and test BMC LAN/administrator/remote console access, rerun the renderer with --bmc-recovery-confirmed after owner verification, and obtain explicit reboot approval.\n"
         )
-    (bundle_dir / "apply-after-approval.txt").write_text(apply_text + "\n", encoding="utf-8")
+    (bundle_dir / "apply-after-approval.txt").write_text(apply_text.rstrip() + "\n", encoding="utf-8")
     (bundle_dir / "rollback.txt").write_text("\n".join(rendered["rollback_commands"]) + "\n", encoding="utf-8")
     manifest = dict(rendered)
     manifest["bundle_file_sha256"] = {

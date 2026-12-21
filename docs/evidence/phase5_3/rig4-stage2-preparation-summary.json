@@ -1,0 +1,114 @@
+{
+  "approval": "Rig 4-only controlled maintenance window up to 60 minutes, subject to actual BMC remote console and recovery verification.",
+  "canary_sequence_after_unblock": [
+    "Record renewed bundle render with --bmc-recovery-confirmed after actual remote BMC console verification and owner confirmation.",
+    "Fence Rig 4 and prove zero active customer instances and GPU claims.",
+    "Stage bundle, install one-shot GRUB/CDI helpers after explicit approval, verify default boot remains unchanged, select with grub-reboot.",
+    "Reboot Rig 4 only in the 60-minute window and verify ASPEED ast/astdrmfb, nvidia/ecc/nvidia_uvm, absence of nvidia_drm/nvidia_modeset, exact headless CDI, CUDA/Docker, five miners, 320 W and zero Xid.",
+    "Run independent reset qualification only for GPU-771d085f while four sibling miners continue, verifying IDs, PIDs, accepted shares, hashrate and Xid.",
+    "Run positive and negative memory-isolation controls and fixed multi-round scanner with synthetic markers only.",
+    "Restore normal mining and verify 20/20 fleet GPUs, agents and websites.",
+    "Rollback removes the one-shot entry and any installed CDI/systemd changes and restores the original default boot entry without automatic reboot."
+  ],
+  "classification": {
+    "all_gpus": "qualified_unsanitized",
+    "commercial_launch_gates_changed": false
+  },
+  "generated_at": "2026-12-21T13:56:34Z",
+  "owner_priority": "Rig 4 is prioritized over Rig 1 as the first headless boot canary.",
+  "post_readonly_fleet": {
+    "evidence": "docs/evidence/phase5_3/stage2-rig4-post-readonly-fleet.json",
+    "summary": {
+      "all_agent_persistenced_monitor_active": true,
+      "all_container_sets_unchanged": true,
+      "all_gpu_limits_320w": true,
+      "compute_process_count": 20,
+      "gpu_count": 20,
+      "kernel_xid_counts": {
+        "rig1": 0,
+        "rig2": 0,
+        "rig3": 0,
+        "rig4": 0
+      },
+      "pearl_container_count": 20,
+      "rig4_tmp_leftovers": [],
+      "websites": [
+        {
+          "https": true,
+          "status": 200,
+          "url": "https://coresome.eu/"
+        },
+        {
+          "https": true,
+          "status": 200,
+          "url": "https://zecelaexamene.ro/"
+        },
+        {
+          "https": true,
+          "status": 200,
+          "url": "https://zecelainfo.ro/"
+        }
+      ]
+    }
+  },
+  "prepared_configuration": {
+    "apply_file_contains_only_blocker": true,
+    "aspeed_framebuffer_preserved": true,
+    "boot_args": [
+      "root=UUID=f71709d0-cb1c-4cf7-a9bc-3155a95250c2",
+      "ro",
+      "module_blacklist=nvidia_modeset,nvidia_drm"
+    ],
+    "bundle": "docs/evidence/phase5_3/rig4-stage2-headless-bundle",
+    "current_full_mode_cdi_check": "docs/evidence/phase5_3/stage2-rig4-cdi-current-check.json",
+    "entry_id": "coresome-rig4-headless-canary",
+    "execution_blocked_before_reboot": true,
+    "manifest": "docs/evidence/phase5_3/rig4-stage2-headless-bundle/manifest.json",
+    "manifest_sha256": "8222cbb5d5d32c69debacbdb9d300955db38102979e34e8943b48ee2f776359f",
+    "module_blacklist": [
+      "nvidia_modeset",
+      "nvidia_drm"
+    ],
+    "nomodeset_used": false,
+    "preserved_modules": [
+      "nvidia",
+      "nvidia_uvm",
+      "ecc",
+      "ast",
+      "simpledrm"
+    ],
+    "render": "docs/evidence/phase5_3/rig4-stage2-headless-render.json",
+    "simpledrm_disabled": false
+  },
+  "production_state": {
+    "boot_configuration_installed": false,
+    "cdi_helper_installed": false,
+    "fence_applied": false,
+    "gpu_reset_executed": false,
+    "module_policy_installed": false,
+    "production_changes_performed": false,
+    "reboot_performed": false,
+    "synthetic_gpu_tests_executed": false
+  },
+  "recovery_gate": {
+    "decision": "STOP_BEFORE_REBOOT",
+    "enabled_ipmi_admins": 0,
+    "enabled_ipmi_users": 0,
+    "evidence": "docs/evidence/phase5_3/rig4-bmc-recovery-preflight.json",
+    "inband_kcs_available": true,
+    "passed": false,
+    "reason": "Both IPMI LAN channels (1 and 8) lack a configured IP address/gateway and no enabled IPMI administrator accounts exist. In-band KCS is available only while the OS is running and cannot recover a failed reboot.",
+    "remote_bmc_console_verified": false,
+    "remote_lan_configured": false,
+    "remote_power_control_verified": false,
+    "sol_enabled": "true"
+  },
+  "required_to_unblock": [
+    "Configure the Rig 4 BMC management network and gateway through an owner-approved BMC/firmware/console path; this is a persistent management change and was not performed.",
+    "Enable a unique BMC administrator account or verify an existing owner-controlled credential without exposing it.",
+    "From an independent machine, verify authenticated BMC web/IPMI reachability, remote chassis power status/control, and remote console (HTML5 KVM or SOL) through a simulated recovery check.",
+    "Record BMC recovery evidence and rerun the Rig 4 bundle renderer only after actual remote recovery is verified."
+  ],
+  "status": "BLOCKED_BEFORE_REBOOT",
+  "unit_tests_passed": 5
+}

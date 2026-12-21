@@ -2,7 +2,7 @@
 
 Date: 2026-12-21 UTC
 
-Status: **PREPARED — NO PRODUCTION CONFIGURATION, MODULE POLICY, BOOT ENTRY, REBOOT OR RESET EXECUTED**
+Status: **RIG 4 PRIORITIZED — BLOCKED BEFORE REBOOT ON BMC REMOTE RECOVERY; NO PRODUCTION CONFIGURATION, MODULE POLICY, BOOT ENTRY, FENCE, REBOOT OR RESET EXECUTED**
 
 This plan builds on the successful Stage 1 result: unloading `nvidia_drm` and
 `nvidia_modeset` while retaining `nvidia` and `nvidia_uvm` made the exact
@@ -14,6 +14,17 @@ No persistent production change was made while preparing this plan. All 20 GPUs
 remain `qualified_unsanitized`; no sanitization or unrestricted-onboarding gate
 is changed.
 
+## Current owner priority — Rig 4 first
+
+The owner prioritized Rig 4 over Rig 1 for the first headless boot canary
+because Rig 4 already uses an ASPEED AST2500 BMC as boot VGA and all five
+RTX 5080 GPUs have `boot_vga=0`. The Rig 4-specific reversible bundle is
+prepared, but **the recovery gate failed before any fence, install or reboot**:
+both IPMI LAN channels are unconfigured, no IPMI administrator is enabled and
+there is no verifiable remote BMC console. The canary is stopped pending the
+owner BMC remediation in [`RIG4_HEADLESS_CANARY_BLOCKER.md`](RIG4_HEADLESS_CANARY_BLOCKER.md).
+The Rig 1 bundle remains a prepared fallback and was not applied.
+
 Evidence and prepared artifacts:
 
 - `docs/evidence/phase5_3/stage2-headless-fleet-audit.json`
@@ -24,8 +35,12 @@ Evidence and prepared artifacts:
 - `docs/evidence/phase5_3/stage2-lifecycle-dryrun.json`
 - `docs/evidence/phase5_3/rig1-stage2-headless-render.json`
 - `docs/evidence/phase5_3/rig1-stage2-headless-bundle/`
+- `docs/evidence/phase5_3/rig4-bmc-recovery-preflight.json`
+- `docs/evidence/phase5_3/rig4-stage2-headless-render.json`
+- `docs/evidence/phase5_3/rig4-stage2-headless-bundle/`
 - `scripts/phase5/stage2/headless_cdi_refresh.py`
 - `scripts/phase5/stage2/rig1_headless_one_shot.py`
+- `scripts/phase5/stage2/rig4_headless_one_shot.py`
 - `scripts/phase5/stage2/gpu_lifecycle_canary.py`
 - `scripts/phase5/stage2/memory_isolation_probe.py`
 - `scripts/phase5/stage2/files/`
@@ -192,6 +207,12 @@ is completed. Rigs 2–4 have AST2500 BMCs and `/dev/ipmi0`; Rig 3/4 have
 separately before any future reboot.
 
 ## 3. Exact Stage 2 execution plan
+
+The current first execution target is **Rig 4**; its exact Rig 4-specific
+procedure and BMC blocker are in
+[`RIG4_HEADLESS_CANARY_BLOCKER.md`](RIG4_HEADLESS_CANARY_BLOCKER.md). The
+sequence below is the previously prepared Rig 1 fallback and remains
+unexecuted.
 
 ### Gate 0 — approval and backup before any change
 

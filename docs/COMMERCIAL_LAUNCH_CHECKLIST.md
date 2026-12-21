@@ -117,11 +117,14 @@ Current production flags remain disabled.
   four miners were restored, and 20/20 GPUs remained at 320 W with zero Xid.
   This is mechanical evidence only; primary-GPU reset, persistent headless
   operation and full sanitization remain open.
-- [ ] Stage 2 persistent-headless one-shot boot for Rig 1 installed and tested;
-  the reversible bundle and plan are prepared in
-  `docs/STAGE2_PERSISTENT_HEADLESS_PLAN.md`, but no GRUB, module-policy, CDI or
-  systemd production change was applied and no reboot was performed. Physical
-  serial/KVM recovery and explicit reboot approval are required first.
+- [ ] Stage 2 persistent-headless canary: **Rig 4 prioritized** and its
+  reversible one-shot bundle is prepared, but the canary is blocked before
+  fence/install/reboot because IPMI LAN channels 1 and 8 are unconfigured, no
+  IPMI administrator is enabled and remote BMC console recovery cannot be
+  verified. See `docs/RIG4_HEADLESS_CANARY_BLOCKER.md` and
+  `docs/evidence/phase5_3/rig4-bmc-recovery-preflight.json`. The Rig 1 fallback
+  bundle remains prepared but unapplied; no GRUB, module-policy, CDI or systemd
+  production change was made.
 - [ ] Independent exact-UUID lifecycle reset with real sibling Pearl miners
   active qualified per safe target; harness prepared in
   `scripts/phase5/stage2/gpu_lifecycle_canary.py`, not executed.

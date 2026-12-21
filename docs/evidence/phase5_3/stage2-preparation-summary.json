@@ -1,5 +1,10 @@
 {
   "audit_evidence": "docs/evidence/phase5_3/stage2-headless-fleet-audit.json",
+  "current_priority": {
+    "evidence": "docs/evidence/phase5_3/rig4-stage2-preparation-summary.json",
+    "rig": "rig4",
+    "status": "BLOCKED_BEFORE_REBOOT"
+  },
   "expected_downtime": {
     "full_headless_workload_requalification": "separate extended window; no mining-duration commitment before measurement",
     "lifecycle_target_canary": "20-60 seconds target-miner outage if reset succeeds; 15-30 minute per-target fenced window",
@@ -63,7 +68,7 @@
     "probe": "scripts/phase5/stage2/memory_isolation_probe.py",
     "real_gpu_validation_executed": false,
     "unit_test": "tests/test_stage2_headless_prep.py",
-    "unit_tests_passed": 4
+    "unit_tests_passed": 5
   },
   "post_readonly_fleet_evidence": "docs/evidence/phase5_3/stage2-post-readonly-fleet.json",
   "prepared_scripts": {

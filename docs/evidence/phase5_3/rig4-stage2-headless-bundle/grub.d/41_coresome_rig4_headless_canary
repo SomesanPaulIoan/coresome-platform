@@ -1,0 +1,12 @@
+#!/bin/sh
+# Generated for Coresome Rig 4 Stage 2; not applied by the renderer.
+exec tail -n +3 "$0"
+menuentry 'Coresome Rig 4 headless canary' --id 'coresome-rig4-headless-canary' --class ubuntu --class gnu-linux --class gnu --class os {
+    insmod gzio
+    if [ x$grub_platform = xxen ]; then insmod xzio; insmod lzopio; fi
+    insmod part_gpt
+    insmod ext2
+    search --no-floppy --fs-uuid --set=root f71709d0-cb1c-4cf7-a9bc-3155a95250c2
+    linux /boot/vmlinuz-6.8.0-155-generic root=UUID=f71709d0-cb1c-4cf7-a9bc-3155a95250c2 ro module_blacklist=nvidia_modeset,nvidia_drm
+    initrd /boot/initrd.img-6.8.0-155-generic
+}

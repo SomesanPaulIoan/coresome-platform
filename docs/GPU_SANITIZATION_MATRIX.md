@@ -36,6 +36,14 @@ zero Xid, and Rig 1 was unfenced. The reset succeeded mechanically, but all 20
 GPUs remain `qualified_unsanitized`; an accessible-memory scan and reset
 success do not prove complete hardware VRAM sanitization.
 
+Rig 4 Stage 2 update (2026-12-21): the owner prioritized Rig 4 for the first
+persistent-headless canary. Its reversible one-shot bundle is prepared with
+only `module_blacklist=nvidia_modeset,nvidia_drm`, preserving ASPEED and CUDA
+modules, but the canary stopped before fence/install/reboot because IPMI LAN
+channels 1 and 8 are unconfigured, no IPMI administrator is enabled and remote
+BMC console recovery cannot be verified. Rig 4 and all 20 GPUs were left
+untouched and mining. See [`RIG4_HEADLESS_CANARY_BLOCKER.md`](RIG4_HEADLESS_CANARY_BLOCKER.md).
+
 ## Phase 5 implementation update (2026-12-20)
 
 The Phase 5 release adds an executable, fail-closed sanitization evidence path

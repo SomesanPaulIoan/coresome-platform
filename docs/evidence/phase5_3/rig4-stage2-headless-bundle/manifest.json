@@ -1,0 +1,109 @@
+{
+  "apply_commands_after_explicit_approval": [],
+  "bmc_recovery_confirmed_by_operator": false,
+  "bmc_recovery_preflight": {
+    "enabled_ipmi_admins": 0,
+    "enabled_ipmi_users": 0,
+    "inband_chassis_power_on": true,
+    "inband_kcs": true,
+    "reason_remote_not_verified": "No BMC LAN address, gateway or enabled administrator account is configured; in-band KCS/SOL cannot provide recovery during a failed reboot.",
+    "remote_console_verified": false,
+    "remote_lan_channels": [
+      {
+        "channel": 1,
+        "configured": false,
+        "gateway_configured": false
+      },
+      {
+        "channel": 8,
+        "configured": false,
+        "gateway_configured": false
+      }
+    ],
+    "remote_lan_configured": false,
+    "sol_enabled": true
+  },
+  "boot_on_root": true,
+  "bundle_file_sha256": {
+    "apply-after-approval.txt": "fac82aec9bba886153566f5c9601811d332760c4f846acd0f4c9f32fc2d26162",
+    "files/99-coresome-headless.conf": "1cd29c0ee2c5f3111311a2cbd0eac97a226212f5d66feab2985b1ef34acf29ae",
+    "files/coresome-headless-cdi-refresh.py": "9eb4f82dc0767bce3c69af60d2b96ad6c394b20d5513a2d7194dcd066a966dbe",
+    "files/systemd/docker.service.d-20-coresome-headless-cdi.conf": "cb0fa8db9675bd6ae5f2852c60fd81e1cd9e42db8d873677fc3c9687b64c9088",
+    "files/systemd/nvidia-cdi-refresh.service.d-20-coresome-headless-cdi.conf": "7c15349f232859d48894c3a2780b7dfa9fbe4ecf97d37f69721c4d042926eeef",
+    "grub.d/41_coresome_rig4_headless_canary": "9002f7fa84a7cd6d4a2d84f8176fa09ba3ccd28c0bd7ad0d155adbc2997ceaf9",
+    "rollback.txt": "e83f0fa8863f0b44f6dc21cf926b60819d7cf93976cdc8b8168177d7c1ad78b1"
+  },
+  "current_cmdline": [
+    "BOOT_IMAGE=/boot/vmlinuz-6.8.0-155-generic",
+    "root=UUID=f71709d0-cb1c-4cf7-a9bc-3155a95250c2",
+    "ro"
+  ],
+  "do_not_reboot_automatically": true,
+  "execution_blocked_before_reboot": true,
+  "grub_custom_path": "/etc/grub.d/41_coresome_rig4_headless_canary",
+  "grub_entry_id": "coresome-rig4-headless-canary",
+  "grub_script": "#!/bin/sh\n# Generated for Coresome Rig 4 Stage 2; not applied by the renderer.\nexec tail -n +3 \"$0\"\nmenuentry 'Coresome Rig 4 headless canary' --id 'coresome-rig4-headless-canary' --class ubuntu --class gnu-linux --class gnu --class os {\n    insmod gzio\n    if [ x$grub_platform = xxen ]; then insmod xzio; insmod lzopio; fi\n    insmod part_gpt\n    insmod ext2\n    search --no-floppy --fs-uuid --set=root f71709d0-cb1c-4cf7-a9bc-3155a95250c2\n    linux /boot/vmlinuz-6.8.0-155-generic root=UUID=f71709d0-cb1c-4cf7-a9bc-3155a95250c2 ro module_blacklist=nvidia_modeset,nvidia_drm\n    initrd /boot/initrd.img-6.8.0-155-generic\n}\n",
+  "headless_boot_args": [
+    "root=UUID=f71709d0-cb1c-4cf7-a9bc-3155a95250c2",
+    "ro",
+    "module_blacklist=nvidia_modeset,nvidia_drm"
+  ],
+  "headless_module_policy": {
+    "aspeed_framebuffer_preserved": true,
+    "kernel_module_blacklist": [
+      "nvidia_modeset",
+      "nvidia_drm"
+    ],
+    "nomodeset_used": false,
+    "preserved_modules": [
+      "nvidia",
+      "nvidia_uvm",
+      "ecc",
+      "ast",
+      "simpledrm"
+    ],
+    "simpledrm_disabled": false
+  },
+  "host": "paul-ioan-somesan-rig-ai-4",
+  "kernel": "6.8.0-155-generic",
+  "one_shot_selection_command": "sudo grub-reboot coresome-rig4-headless-canary",
+  "persistent_module_policy_status": "prepared but not installed; one-shot kernel module_blacklist is the initial test mechanism",
+  "post_boot_verification_required": [
+    "ASPEED ast module and astdrmfb remain active; /proc/fb still shows astdrmfb and default tty0 console remains usable",
+    "nvidia, ecc and nvidia_uvm remain loaded; nvidia_drm and nvidia_modeset are absent",
+    "nvidia-smi -L lists exactly the five expected RTX 5080 UUIDs",
+    "headless CDI contains exact UUID to /dev/nvidiaN mappings with no /dev/dri or /dev/nvidia-modeset entries",
+    "Docker exact-CDI CUDA check succeeds and five independent Pearl miners remain active at 320 W",
+    "zero new Xid; SSH, Tailscale, BMC remote console and all production websites remain healthy",
+    "require_same_numa=1 remains enforced on RTX 5080 workflows"
+  ],
+  "prepared_apply_commands_after_bmc_and_owner_approval": [
+    "sudo install -d -m 0700 /var/backups/coresome/stage2-rig4-20261221T135634Z",
+    "sudo cp -a /etc/default/grub /etc/grub.d /boot/grub/grub.cfg /boot/grub/grubenv /var/run/cdi/nvidia.yaml /var/backups/coresome/stage2-rig4-20261221T135634Z/",
+    "sudo install -D -m 0755 /tmp/coresome-stage2-rig4/files/coresome-headless-cdi-refresh.py /usr/local/sbin/coresome-headless-cdi-refresh",
+    "sudo install -D -m 0644 /tmp/coresome-stage2-rig4/files/systemd/nvidia-cdi-refresh.service.d-20-coresome-headless-cdi.conf /etc/systemd/system/nvidia-cdi-refresh.service.d/20-coresome-headless-cdi.conf",
+    "sudo install -D -m 0644 /tmp/coresome-stage2-rig4/files/systemd/docker.service.d-20-coresome-headless-cdi.conf /etc/systemd/system/docker.service.d/20-coresome-headless-cdi.conf",
+    "sudo install -D -m 0755 /tmp/coresome-stage2-rig4/grub.d/41_coresome_rig4_headless_canary /etc/grub.d/41_coresome_rig4_headless_canary",
+    "sudo systemctl daemon-reload",
+    "sudo systemctl restart nvidia-cdi-refresh.service",
+    "sudo update-grub",
+    "sudo grub-reboot coresome-rig4-headless-canary"
+  ],
+  "production_changes_performed": false,
+  "recovery_gate_passed": false,
+  "rendered_at": "2026-12-21T13:56:34Z",
+  "rollback_commands": [
+    "sudo grub-editenv /boot/grub/grubenv unset next_entry",
+    "sudo test ! -e /etc/grub.d/41_coresome_rig4_headless_canary || sudo unlink /etc/grub.d/41_coresome_rig4_headless_canary",
+    "sudo update-grub",
+    "sudo test ! -e /etc/modprobe.d/99-coresome-headless.conf || sudo unlink /etc/modprobe.d/99-coresome-headless.conf",
+    "sudo test ! -e /etc/systemd/system/docker.service.d/20-coresome-headless-cdi.conf || sudo unlink /etc/systemd/system/docker.service.d/20-coresome-headless-cdi.conf",
+    "sudo test ! -e /etc/systemd/system/nvidia-cdi-refresh.service.d/20-coresome-headless-cdi.conf || sudo unlink /etc/systemd/system/nvidia-cdi-refresh.service.d/20-coresome-headless-cdi.conf",
+    "sudo test ! -e /usr/local/sbin/coresome-headless-cdi-refresh || sudo unlink /usr/local/sbin/coresome-headless-cdi-refresh",
+    "sudo systemctl daemon-reload",
+    "# Emergency fallback: restore the saved boot files from /var/backups/coresome/stage2-rig4-20261221T135634Z only after review"
+  ],
+  "root_source": "/dev/nvme0n1p2",
+  "root_uuid": "f71709d0-cb1c-4cf7-a9bc-3155a95250c2",
+  "search_uuid": "f71709d0-cb1c-4cf7-a9bc-3155a95250c2"
+}

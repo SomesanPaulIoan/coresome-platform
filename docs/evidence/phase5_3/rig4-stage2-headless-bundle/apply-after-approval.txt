@@ -1,0 +1,3 @@
+BLOCKED — DO NOT EXECUTE.
+Actual remote BMC console recovery has not been verified.
+Configure and test BMC LAN/administrator/remote console access, rerun the renderer with --bmc-recovery-confirmed after owner verification, and obtain explicit reboot approval.
