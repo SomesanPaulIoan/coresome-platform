@@ -27,6 +27,7 @@ EXPECTED_KERNEL = "6.8.0-155-generic"
 EXPECTED_DRIVER = "580.178.04"
 EXPECTED_POWER_LIMIT_W = 320.0
 EXPECTED_IMAGE_ID = "sha256:4e13bfe7565ab1b6190e16b5fe152071e4b96f86b2c5f6aba8e0fef6124bc0dd"
+RESET_CLIENT_QUIESCENCE_SECONDS = 15.0
 MINERS = "/usr/local/sbin/coresome-gpu-miner"
 
 # Owner-plan order: non-primary devices first, boot/primary GPU last.
@@ -199,6 +200,8 @@ def device_holders() -> dict[str, Any]:
 
 def nvidia_smi_processes() -> dict[str, Any]:
     result = run(["pgrep", "-a", "-x", "nvidia-smi"], timeout=10)
+    if result["returncode"] not in (0, 1):
+        raise RuntimeError("Unable to inspect nvidia-smi processes: " + json.dumps(result, sort_keys=True))
     return {
         "returncode": result["returncode"],
         "processes": result["stdout"].splitlines(),
@@ -343,6 +346,64 @@ def stop_persistenced() -> dict[str, Any]:
     raise RuntimeError(
         "GPU host clients remain after stopping nvidia-persistenced: "
         + json.dumps(holders, sort_keys=True)
+    )
+
+
+def wait_for_clear_device_holders(
+    required_clear_s: float,
+    timeout_s: float,
+) -> dict[str, Any]:
+    """Require a continuous clear interval without opening any GPU device.
+
+    fuser and pgrep inspect procfs only. Waiting prevents a just-exited CUDA or
+    nvidia-smi client from racing the reset and proves that no periodic host
+    client opens the devices during the quiescence interval.
+    """
+    started = time.monotonic()
+    clear_since: float | None = None
+    history: list[dict[str, Any]] = []
+    while time.monotonic() - started < timeout_s:
+        holders = device_holders()
+        processes = nvidia_smi_processes()
+        now = time.monotonic()
+        entry = {
+            "elapsed_s": round(now - started, 3),
+            "holder_returncode": holders["returncode"],
+            "holders": holders["stdout"],
+            "holder_stderr": holders["stderr"],
+            "nvidia_smi_processes": processes["processes"],
+        }
+        history.append(entry)
+        if holders["returncode"] not in (0, 1):
+            raise RuntimeError(
+                "Unable to verify GPU device-holder state during quiescence: "
+                + json.dumps(holders, sort_keys=True)
+            )
+        if holders["returncode"] == 1 and not processes["processes"]:
+            if clear_since is None:
+                clear_since = now
+            if now - clear_since >= required_clear_s:
+                return {
+                    "required_clear_s": required_clear_s,
+                    "timeout_s": timeout_s,
+                    "observed_clear_s": round(now - clear_since, 3),
+                    "total_wait_s": round(now - started, 3),
+                    "history_tail": history[-30:],
+                    "final_device_holders": holders,
+                }
+        else:
+            clear_since = None
+        time.sleep(0.5)
+    raise RuntimeError(
+        "GPU devices did not remain free of clients for the required reset quiescence interval: "
+        + json.dumps(
+            {
+                "required_clear_s": required_clear_s,
+                "timeout_s": timeout_s,
+                "history_tail": history[-30:],
+            },
+            sort_keys=True,
+        )
     )
 
 
@@ -553,10 +614,17 @@ def target_qualification(target: dict[str, str], image_id: str, marker_hash: str
         result["pre_reset_scan"] = pre_scan
         if pre_scan["returncode"] != 0 or not (pre_scan["result"] or {}).get("ok"):
             raise RuntimeError(f"pre-reset synthetic scan failed for {uuid}")
+        result["compute_processes_after_pre_reset_scan"] = compute_processes()
+        if any(row["gpu_uuid"] == uuid for row in result["compute_processes_after_pre_reset_scan"]):
+            raise RuntimeError(f"pre-reset scan CUDA context remained for {uuid}")
         # Synthetic containers need nvidia-persistenced; the reset path requires
         # it to be stopped and the entire rig idle.
         result["host_clients_before_reset"] = {"persistenced": service_active("nvidia-persistenced.service")}
         result["stop_persistenced"] = stop_persistenced()
+        result["reset_client_quiescence"] = wait_for_clear_device_holders(
+            RESET_CLIENT_QUIESCENCE_SECONDS,
+            RESET_CLIENT_QUIESCENCE_SECONDS + 25.0,
+        )
         reset = run(["nvidia-smi", "--gpu-reset", "-i", uuid], timeout=120)
         result["reset"] = reset
         result["restart_persistenced"] = start_persistenced()
@@ -719,6 +787,7 @@ def main() -> int:
         "image_id": args.image_id,
         "marker_bytes": marker_bytes,
         "synthetic_marker_sha256": marker_hash,
+        "reset_client_quiescence_required_s": RESET_CLIENT_QUIESCENCE_SECONDS,
         "reset_order": [target["uuid"] for target in TARGETS],
         "hardware_sanitization_proven": False,
         "qualification_classification": "qualified_unsanitized",
