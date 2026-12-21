@@ -1,0 +1,96 @@
+{
+  "dedicated_webhook": {
+    "event_count": 13,
+    "events": [
+      "DISPUTE_ACTION_REQUIRED",
+      "DISPUTE_LOST",
+      "DISPUTE_UNDER_REVIEW",
+      "DISPUTE_WON",
+      "ORDER_AUTHORISED",
+      "ORDER_CANCELLED",
+      "ORDER_COMPLETED",
+      "ORDER_FAILED",
+      "ORDER_PAYMENT_AUTHENTICATED",
+      "ORDER_PAYMENT_AUTHENTICATION_CHALLENGED",
+      "ORDER_PAYMENT_AUTHORISATION_STARTED",
+      "ORDER_PAYMENT_DECLINED",
+      "ORDER_PAYMENT_FAILED"
+    ],
+    "existing_webhooks": [
+      "https://zecelainfo.ro/api/payments/revolut/webhook/main",
+      "https://cloudgaming.ro/api/webhooks/revolut"
+    ],
+    "existing_webhooks_modified": false,
+    "id": "4ceb353d-6698-476a-bcb6-e9f97f8f000c",
+    "signing_secret_file": "/etc/coresome-commercial/secrets/revolut-webhook.key",
+    "signing_secret_file_mode": "0600",
+    "signing_secret_file_owner": "coresome-commercial:coresome-commercial",
+    "signing_secret_value_recorded": false,
+    "url": "https://coresome.eu/api/v1/payments/revolut/webhook"
+  },
+  "financial_state": {
+    "checkout_enabled": false,
+    "fiscal_gate_approved": false,
+    "funding_mode": "simulated",
+    "invoice_records": 0,
+    "invoicing_enabled": false,
+    "payment_order_events": 0,
+    "payment_orders": 0,
+    "payments_enabled": false,
+    "real_credit_ledger_entries": 0,
+    "registration_mode": "invite",
+    "tax_policy_status": "DRAFT"
+  },
+  "generated_at": "2026-12-21T08:40:51Z",
+  "merchant": {
+    "api_base_url": "https://merchant.revolut.com",
+    "api_version": "2025-12-04",
+    "environment": "production",
+    "legal_name": "ZECE LA GRILE S.R.L.",
+    "ownership_evidence": "Owner attestation for the dedicated Coresome production key; Revolut Merchant API does not expose a legal-entity/CIF lookup.",
+    "secret_file": "/etc/coresome-commercial/secrets/revolut-secret.key",
+    "secret_file_mode": "0600",
+    "secret_file_owner": "coresome-commercial:coresome-commercial",
+    "secret_value_recorded": false,
+    "tax_id": "53193948"
+  },
+  "post_deploy_webhook_checks": {
+    "configure_check_only": {
+      "event_count": 13,
+      "events_match": true,
+      "mutations_performed": false,
+      "secret_file_present": true
+    },
+    "note": "The signed synthetic probe targeted a cancelled currency-probe order and produced no money, credits or invoice.",
+    "public_https_invalid_signature_http_status": 401,
+    "real_payment_webhook_verified": false,
+    "replay_http_status": 204,
+    "synthetic_signed_cancelled_order_probe_http_status": 204,
+    "synthetic_stale_timestamp_http_status": 401,
+    "webhook_probe_duplicate_count": 1,
+    "webhook_probe_outcome": "IGNORED",
+    "webhook_rows_total": 1
+  },
+  "status": "LIVE_VERIFIED_NON_FINANCIAL",
+  "verified_capabilities": {
+    "disputes_read": true,
+    "least_privilege_scope_check": "Revolut Merchant API does not return the complete API-key scope list; owner must confirm the key has only order, dispute and webhook scopes.",
+    "orders_read": true,
+    "orders_write_pending_create_and_cancel": true,
+    "refund_write_not_tested": "Requires a completed real payment; no charge was initiated.",
+    "supported_currencies_probed": {
+      "RON": {
+        "amount_minor": 1000,
+        "cancel_succeeded": true,
+        "pending_create": true
+      },
+      "USD": {
+        "amount_minor": 1000,
+        "cancel_succeeded": true,
+        "pending_create": true
+      }
+    },
+    "webhooks_read": true,
+    "webhooks_write_dedicated_callback": true
+  }
+}

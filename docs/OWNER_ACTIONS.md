@@ -1,49 +1,43 @@
 # Owner Actions Required
 
-Date: 2026-12-20
+Date: 2026-12-21
 
 The software continues to fail closed until the actions below are recorded.
 None of these items was approved or enrolled by the implementation agent.
 
-## 1. Revolut legal entity and credentials
+## 1. Revolut production activation — COMPLETED
 
-The read-only inspection confirmed that the existing production Merchant
-credential exposes two educational/legacy webhooks and is configured alongside
-SmartBill CIF `53193948`, but the Merchant API cannot return the legal entity,
-CIF or full currency list. No existing credential or webhook was changed.
+The owner supplied a dedicated production Coresome API key. It was installed
+through the protected no-echo installer at
+`/etc/coresome-commercial/secrets/revolut-secret.key` with mode `0600` owned by
+`coresome-commercial`. No key value is present in Git, logs or reports.
 
-1. In Revolut Business, open the production Merchant account and confirm the
-   legal entity is **ZECE LA GRILE S.R.L., CIF 53193948**, the settlement
-   account is correct, and whether both **RON and USD** are enabled. Do not use
-   the meditation account or any ZECE LA INFORMATICA credential.
-2. Prefer a dedicated Coresome API key. In the Revolut API Console create a
-   production Secret key for that merchant with only the required permissions:
-   `merchant-orders:read`, `merchant-orders:write`,
-   `merchant-disputes:read`, `merchant-webhooks:read`, and
-   `merchant-webhooks:write`. Do not grant payouts, customer, report,
-   subscription or unrelated write permissions.
-3. If Revolut does not permit a second key, explicitly approve reuse of the
-   existing main ZECE LA GRILE key in writing after confirming it cannot affect
-   zecelainfo.ro. Reuse is not approved merely because the key exists.
-4. Run the protected interactive installer. It verifies the key by read-only
-   probe and writes it as `0600` owned by the commercial service:
+Verified against production `merchant.revolut.com` with API version
+`2025-12-04`:
 
-   ```bash
-   sudo /opt/coresome-commercial/current/scripts/phase5/install_revolut_credentials.py
-   ```
+- read-only order and dispute API access succeeded;
+- pending order creation and cancellation succeeded for **RON and USD**;
+- the dedicated Coresome webhook
+  `https://coresome.eu/api/v1/payments/revolut/webhook` is registered with the
+  13 supported order/payment/dispute events;
+- its separate signing secret is installed at
+  `/etc/coresome-commercial/secrets/revolut-webhook.key`, mode `0600`, owned by
+  `coresome-commercial`;
+- the existing `zecelainfo.ro` and `cloudgaming.ro` webhooks were listed and
+  left unchanged;
+- public HTTPS invalid-signature and stale-timestamp requests return `401`,
+  a valid signed non-financial probe returns `204`, replay is deduplicated in
+  PostgreSQL, and no real payment or credit was created.
 
-5. Register the dedicated Coresome webhook and install its separate signing
-   secret; this script never deletes or updates the two educational/legacy
-   webhooks:
+The Merchant API does not expose the merchant legal-entity name, CIF, complete
+permission set or a supported-currency list. Record the owner's confirmation
+that the production merchant account is **ZECE LA GRILE S.R.L., CIF 53193948**
+and that the key has only the operational scopes required for orders,
+disputes and webhooks. Do not supply or reinstall the key. Never use a
+ZECE LA INFORMATICA S.R.L. or meditation credential.
 
-   ```bash
-   sudo python3 /opt/coresome-commercial/current/scripts/phase5/configure_revolut_webhook.py \
-     --check-only
-   sudo python3 /opt/coresome-commercial/current/scripts/phase5/configure_revolut_webhook.py
-   ```
-
-   The script installs the webhook signing secret as `0600`, owned by the
-   commercial service, without printing it and without enabling payments.
+Evidence: `docs/evidence/phase5_final/revolut-api-probe.json`,
+`docs/evidence/phase5_final/revolut-webhook-transport-probe.json`.
 
 ## 2. Accountant and legal policy approval
 
@@ -86,16 +80,26 @@ Before any real charge, approve the following concrete proposal in writing:
 | Field | Proposed controlled test |
 |---|---|
 | Service credits | `5.00 USD` (configured minimum) |
-| Payment currency | `RON` for a Romanian billing profile; at BNR `4.9910` dated 2026-12-18, five USD is `24.96 RON`, with the checkout-time quote authoritative. `USD` is available only if Revolut confirms USD for the merchant and the customer bills outside Romania. |
+| Payment currency | `RON` for a Romanian billing profile; the official BNR publication checked on 2026-12-21 is `4.9910 RON/USD` dated 2026-12-18, giving a `24.96 RON` subtotal for `$5.00` credits. The checkout-time quote is authoritative. `USD` is available as a direct USD checkout for a non-Romanian profile. |
 | Credit received | Exactly `$5.00` USD service credit, independent of card/provider markup |
-| Taxes | `$0.00` currently because no fiscal policy is approved; this test cannot proceed as a fiscal/invoice test without accountant approval |
+| Taxes | **Blocked**: the production tax-policy row is still `DRAFT/PENDING_ACCOUNTANT_REVIEW`; no tax rate or final total is asserted |
 | Invoice | No real fiscal invoice until the fiscal gate is approved; if activated, exactly one SmartBill CORE document |
 | Refund | If desired, an administrator with MFA requests a full provider refund with a reason and idempotency key; USD credit is debited only after Revolut confirms completion |
 | Owner action | Complete Revolut Hosted Checkout manually using your own payment method |
 
+The production service now supports a per-account allowlist. Checkout remains
+closed globally until the owner and accountant approve the fiscal policy and
+final legal document versions, choose the exact approved test account user ID,
+and confirm the `$5.00` test purchase. The operator will then configure
+`payments.checkout_restrict_to_allowlist=true`, the one allowed user ID, the
+approved tax policy and the approved flags, run
+`scripts/phase5/check_launch_gates.py`, and only then generate the checkout
+link. Unlisted approved customers receive `403 CHECKOUT_NOT_ALLOWED`.
+
 Approve the exact currency/profile, confirm whether a refund is part of the
-test, and confirm that no fiscal document will be issued under the closed gate.
-The implementation agent will not initiate the charge.
+test, configure the approved tax treatment and final invoice behavior, and
+identify the approved test account. The implementation agent will not initiate
+the charge or enable unrestricted checkout.
 
 After the owner completes payment, verify one provider order, one webhook
 reconciliation, one USD ledger credit, the confirmation email, no change to
@@ -121,6 +125,15 @@ historical remapped rows must be respected. The approval must say explicitly
 that reset/sanitization testing is authorized and identify the exact target;
 generic maintenance approval is insufficient. No GPU is promoted from
 `qualified_unsanitized` from a command exit code or memory-marker scan alone.
+
+The full-rig-idle Rig 1 plan is now prepared in
+[`RIG1_FULL_IDLE_SANITIZATION_PLAN.md`](RIG1_FULL_IDLE_SANITIZATION_PLAN.md).
+It covers the four exact Rig 1 UUIDs, topology, synthetic tests, sequential
+exact-UUID reset order, 45–90 minute expected downtime, recovery and rollback.
+Approval is requested for **Rig 1 only**, in the proposed window
+**2026-12-22 02:00–04:00 UTC**, for all-rig idle maintenance and sequential
+`nvidia-smi --gpu-reset -i <UUID>` tests. It explicitly excludes a host reboot,
+PCIe bus reset, sysfs reset, driver unload and any Rig 2/3/4 change.
 
 ## 6. Independent security review and risk acceptance
 
