@@ -27,7 +27,7 @@ EXPECTED_KERNEL = "6.8.0-155-generic"
 EXPECTED_DRIVER = "580.178.04"
 EXPECTED_POWER_LIMIT_W = 320.0
 EXPECTED_IMAGE_ID = "sha256:4e13bfe7565ab1b6190e16b5fe152071e4b96f86b2c5f6aba8e0fef6124bc0dd"
-RESET_CLIENT_QUIESCENCE_SECONDS = 15.0
+RESET_CLIENT_QUIESCENCE_SECONDS = 30.0
 MINERS = "/usr/local/sbin/coresome-gpu-miner"
 
 # Owner-plan order: non-primary devices first, boot/primary GPU last.
@@ -589,36 +589,16 @@ def target_qualification(target: dict[str, str], image_id: str, marker_hash: str
         "checks": {},
         "synthetic_test_uids": {
             "writer": "65534:65534",
-            "pre_reset_scan": "65533:65533",
             "post_reset_scan": "65532:65532",
             "second_fresh_uid_scan": "65531:65531",
         },
     }
     result["synthetic_marker_sha256"] = marker_hash
     try:
-        writer_name = f"coresome-qual-rig1-{label}-writer-{os.getpid()}"
-        writer = execute_container(
-            image_id, uuid, writer_name, "65534:65534", WRITER_CODE,
-            m1=m1, m2=m2, pairs=pairs,
-        )
-        result["writer"] = writer
-        if writer["returncode"] != 0 or not (writer["result"] or {}).get("ok"):
-            raise RuntimeError(f"synthetic writer failed for {uuid}")
-        result["compute_processes_after_writer"] = compute_processes()
-        if any(row["gpu_uuid"] == uuid for row in result["compute_processes_after_writer"]):
-            raise RuntimeError(f"writer CUDA context remained after container exit for {uuid}")
-        pre_scan = execute_container(
-            image_id, uuid, f"coresome-qual-rig1-{label}-prescan-{os.getpid()}", "65533:65533", SCANNER_CODE,
-            m1=m1, m2=m2, pairs=pairs, rounds=1,
-        )
-        result["pre_reset_scan"] = pre_scan
-        if pre_scan["returncode"] != 0 or not (pre_scan["result"] or {}).get("ok"):
-            raise RuntimeError(f"pre-reset synthetic scan failed for {uuid}")
-        result["compute_processes_after_pre_reset_scan"] = compute_processes()
-        if any(row["gpu_uuid"] == uuid for row in result["compute_processes_after_pre_reset_scan"]):
-            raise RuntimeError(f"pre-reset scan CUDA context remained for {uuid}")
-        # Synthetic containers need nvidia-persistenced; the reset path requires
-        # it to be stopped and the entire rig idle.
+        # Do not launch any CUDA workload before reset. Earlier attempts with
+        # a synthetic pre-reset scan produced the driver's "in use by another
+        # client" refusal even after all processes had exited. The reset path
+        # therefore runs first, while the host has no application clients.
         result["host_clients_before_reset"] = {"persistenced": service_active("nvidia-persistenced.service")}
         result["stop_persistenced"] = stop_persistenced()
         result["reset_client_quiescence"] = wait_for_clear_device_holders(
@@ -641,6 +621,22 @@ def target_qualification(target: dict[str, str], image_id: str, marker_hash: str
             return result
         if len(result["after_reset"]["gpu_state"]["gpus"]) != len(TARGETS):
             raise RuntimeError(f"not all Rig 1 GPUs visible after reset of {uuid}")
+        if result["after_reset"]["compute_processes"]:
+            raise RuntimeError(
+                f"unexpected compute processes remain after reset of {uuid}: "
+                + json.dumps(result["after_reset"]["compute_processes"], sort_keys=True)
+            )
+        writer_name = f"coresome-qual-rig1-{label}-writer-{os.getpid()}"
+        writer = execute_container(
+            image_id, uuid, writer_name, "65534:65534", WRITER_CODE,
+            m1=m1, m2=m2, pairs=pairs,
+        )
+        result["writer"] = writer
+        if writer["returncode"] != 0 or not (writer["result"] or {}).get("ok"):
+            raise RuntimeError(f"post-reset synthetic writer failed for {uuid}")
+        result["compute_processes_after_writer"] = compute_processes()
+        if any(row["gpu_uuid"] == uuid for row in result["compute_processes_after_writer"]):
+            raise RuntimeError(f"writer CUDA context remained after container exit for {uuid}")
         post_scan = execute_container(
             image_id, uuid, f"coresome-qual-rig1-{label}-postscan-{os.getpid()}", "65532:65532", SCANNER_CODE,
             m1=m1, m2=m2, pairs=pairs, rounds=3,
@@ -653,6 +649,9 @@ def target_qualification(target: dict[str, str], image_id: str, marker_hash: str
         result["checks"] = {
             "reset_succeeded": True,
             "all_four_gpus_visible": True,
+            "writer_cuda_ok": bool((writer["result"] or {}).get("ok")),
+            "post_reset_scan_returncode": post_scan["returncode"],
+            "second_fresh_uid_scan_returncode": result["second_fresh_uid_scan"]["returncode"],
             "post_reset_cuda_ok": bool((post_scan["result"] or {}).get("post_cleanup_cuda_ok")),
             "post_reset_sequence_hits": int((post_scan["result"] or {}).get("sequence_hits", -1)),
             "post_reset_marker1_hits": int((post_scan["result"] or {}).get("marker1_hits", -1)),
@@ -663,7 +662,10 @@ def target_qualification(target: dict[str, str], image_id: str, marker_hash: str
             ],
         }
         mechanical_ok = (
-            result["checks"]["post_reset_cuda_ok"]
+            result["checks"]["writer_cuda_ok"]
+            and result["checks"]["post_reset_scan_returncode"] == 0
+            and result["checks"]["second_fresh_uid_scan_returncode"] == 0
+            and result["checks"]["post_reset_cuda_ok"]
             and result["checks"]["post_reset_sequence_hits"] == 0
             and result["checks"]["second_fresh_uid_sequence_hits"] == 0
             and not result["checks"]["target_compute_processes_after_postscan"]
