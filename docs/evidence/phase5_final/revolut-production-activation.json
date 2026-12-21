@@ -1,4 +1,5 @@
 {
+  "commercial_release": "phase5-checkout-allowlist-f342091-20261221",
   "dedicated_webhook": {
     "event_count": 13,
     "events": [
@@ -70,6 +71,17 @@
     "webhook_probe_duplicate_count": 1,
     "webhook_probe_outcome": "IGNORED",
     "webhook_rows_total": 1
+  },
+  "restricted_checkout_control": {
+    "allowlist_field": "payments.checkout_allowed_user_ids",
+    "config_flag": "payments.checkout_restrict_to_allowlist",
+    "fail_closed_when_empty": true,
+    "implemented": true,
+    "owner_test_account_configured": false,
+    "production_allowlist_count": 0,
+    "production_checkout_enabled": false,
+    "unlisted_account_error_code": "CHECKOUT_NOT_ALLOWED",
+    "unlisted_account_http_status": 403
   },
   "status": "LIVE_VERIFIED_NON_FINANCIAL",
   "verified_capabilities": {
