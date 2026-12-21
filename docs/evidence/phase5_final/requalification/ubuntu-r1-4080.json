@@ -1,0 +1,95 @@
+{
+  "deployment_id": "inst-92192d55-bd3a-4f47-97fa-2fb8f61defb1",
+  "gpu_count": 1,
+  "gpu_driver_versions": {
+    "GPU-c4883078-f9cb-def5-46a3-559bfc229111": "580.178.04"
+  },
+  "gpu_model": "NVIDIA GeForce RTX 4080",
+  "gpu_models": [
+    "NVIDIA GeForce RTX 4080"
+  ],
+  "gpu_topologies": {
+    "GPU-c4883078-f9cb-def5-46a3-559bfc229111": {
+      "bdf": "0000:17:00.0",
+      "iommu_group": 7,
+      "local_cpulist": "0-35",
+      "numa_node": 0,
+      "pcie_parent": "0000:16:00.0",
+      "pcie_path": [
+        "0000:16:00.0"
+      ],
+      "pcie_root_complex": "0000:16",
+      "pcie_root_port": "0000:16:00.0",
+      "physical_slot_group": "pci0000:16:0000:16:00.0",
+      "shares_iommu_group_with_gpus": false,
+      "shares_pcie_parent_with_gpus": false,
+      "shares_pcie_root_with_gpus": false,
+      "sysfs_path": "/sys/devices/pci0000:16/0000:16:00.0/0000:17:00.0"
+    }
+  },
+  "gpu_uuids": [
+    "GPU-c4883078-f9cb-def5-46a3-559bfc229111"
+  ],
+  "host_key_fingerprint": "SHA256:wchSnrcNe0BXIPKll55A8hIKhCBbNOqcn+J60fRyReg",
+  "image_id": "sha256:221446466acb3e403bc0b08b102a93840cb2880b57d91f81035141e340927c17",
+  "image_ref": "100.106.202.56:9500/phase5s/cuda-ubuntu@sha256:221446466acb3e403bc0b08b102a93840cb2880b57d91f81035141e340927c17",
+  "model_cache_ids": [],
+  "model_id": null,
+  "name": "qual-ubuntu-cuda-rig1-1g-1797844513",
+  "power_limits_unchanged": true,
+  "provisioning_seconds": 122.718,
+  "registry_digest": "sha256:221446466acb3e403bc0b08b102a93840cb2880b57d91f81035141e340927c17",
+  "requested_resources": {
+    "memory_mb": 16384,
+    "storage_gb": 20,
+    "vcpus": 8
+  },
+  "rig": "rig1",
+  "suite": "ubuntu-cuda",
+  "terminated": true,
+  "unrelated_miners_verified": 3,
+  "workload": {
+    "cuda_probe": {
+      "cuda_driver_ok": true,
+      "cuda_visible_devices": null,
+      "devices": [
+        {
+          "cuda_memcpy_ok": true,
+          "device_memory_copy_gbps": 612.0778340316348,
+          "device_to_host_gbps": 8.545168267283367,
+          "host_to_device_gbps": 7.768684796785497,
+          "name": "NVIDIA GeForce RTX 4080",
+          "ordinal": 0
+        }
+      ],
+      "peer": []
+    },
+    "python": "3.12.3",
+    "suite": "ubuntu-cuda",
+    "tools": {
+      "cmake": "/usr/bin/cmake",
+      "curl": "/usr/bin/curl",
+      "g++": "/usr/bin/g++",
+      "gcc": "/usr/bin/gcc",
+      "git": "/usr/bin/git",
+      "git-lfs": "/usr/bin/git-lfs",
+      "jq": "/usr/bin/jq",
+      "make": "/usr/bin/make",
+      "nano": "/usr/bin/nano",
+      "ninja": "/usr/bin/ninja",
+      "pip": "/usr/local/bin/pip",
+      "pip3": "/usr/local/bin/pip3",
+      "pkg-config": "/usr/bin/pkg-config",
+      "python": "/usr/local/bin/python",
+      "python3": "/usr/bin/python3",
+      "rsync": "/usr/bin/rsync",
+      "scp": "/usr/bin/scp",
+      "sftp": "/usr/bin/sftp",
+      "ssh": "/usr/bin/ssh",
+      "tmux": "/usr/bin/tmux",
+      "vim": "/usr/bin/vim",
+      "wget": "/usr/bin/wget"
+    },
+    "venv_package_install": "cowsay==6.1"
+  }
+}

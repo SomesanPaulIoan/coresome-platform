@@ -1,0 +1,152 @@
+{
+  "deployment_id": "inst-999ba837-d735-4a5e-92ec-6378023bc332",
+  "gpu_count": 2,
+  "gpu_driver_versions": {
+    "GPU-14adb696-1c6e-c7a8-e4f1-306bfb82118a": "580.196.07",
+    "GPU-56ecb253-e236-149b-015c-315783c66531": "580.196.07"
+  },
+  "gpu_model": "NVIDIA GeForce RTX 5080",
+  "gpu_models": [
+    "NVIDIA GeForce RTX 5080"
+  ],
+  "gpu_topologies": {
+    "GPU-14adb696-1c6e-c7a8-e4f1-306bfb82118a": {
+      "bdf": "0000:42:00.0",
+      "iommu_group": 32,
+      "local_cpulist": "12-17,36-41",
+      "numa_node": 2,
+      "pcie_parent": "0000:40:03.1",
+      "pcie_path": [
+        "0000:40:03.1"
+      ],
+      "pcie_root_complex": "0000:40",
+      "pcie_root_port": "0000:40:03.1",
+      "physical_slot_group": "pci0000:40:0000:40:03.1",
+      "shares_iommu_group_with_gpus": false,
+      "shares_pcie_parent_with_gpus": false,
+      "shares_pcie_root_with_gpus": false,
+      "sysfs_path": "/sys/devices/pci0000:40/0000:40:03.1/0000:42:00.0"
+    },
+    "GPU-56ecb253-e236-149b-015c-315783c66531": {
+      "bdf": "0000:41:00.0",
+      "iommu_group": 30,
+      "local_cpulist": "12-17,36-41",
+      "numa_node": 2,
+      "pcie_parent": "0000:40:01.1",
+      "pcie_path": [
+        "0000:40:01.1"
+      ],
+      "pcie_root_complex": "0000:40",
+      "pcie_root_port": "0000:40:01.1",
+      "physical_slot_group": "pci0000:40:0000:40:01.1",
+      "shares_iommu_group_with_gpus": false,
+      "shares_pcie_parent_with_gpus": false,
+      "shares_pcie_root_with_gpus": false,
+      "sysfs_path": "/sys/devices/pci0000:40/0000:40:01.1/0000:41:00.0"
+    }
+  },
+  "gpu_uuids": [
+    "GPU-14adb696-1c6e-c7a8-e4f1-306bfb82118a",
+    "GPU-56ecb253-e236-149b-015c-315783c66531"
+  ],
+  "host_key_fingerprint": "SHA256:icBbVM2/HExefbUMFYSg0D+2gt5922/yEkhcct0OzoU",
+  "image_id": "sha256:5b5225f8f40838b253edf3bb50c0b7d04f8343da3e890ac135459a5846d04d8d",
+  "image_ref": "100.106.202.56:9500/phase5s/pytorch-cuda@sha256:4e13bfe7565ab1b6190e16b5fe152071e4b96f86b2c5f6aba8e0fef6124bc0dd",
+  "model_cache_ids": [],
+  "model_id": null,
+  "name": "qual-pytorch-cuda-rig4-2g-1797845521",
+  "power_limits_unchanged": true,
+  "provisioning_seconds": 107.403,
+  "registry_digest": "sha256:4e13bfe7565ab1b6190e16b5fe152071e4b96f86b2c5f6aba8e0fef6124bc0dd",
+  "requested_resources": {
+    "memory_mb": 32768,
+    "storage_gb": 40,
+    "vcpus": 16
+  },
+  "rig": "rig4",
+  "suite": "pytorch-cuda",
+  "terminated": true,
+  "unrelated_miners_verified": 3,
+  "workload": {
+    "cuda": "12.8",
+    "device_count": 2,
+    "gpu_math": [
+      {
+        "bfloat16_tflops": 108.87983963879795,
+        "float16_tflops": 119.42988272171479,
+        "index": 0,
+        "name": "NVIDIA GeForce RTX 5080",
+        "total_vram_mib": 15839.9375
+      },
+      {
+        "bfloat16_tflops": 104.17745039366116,
+        "float16_tflops": 113.80684745865608,
+        "index": 1,
+        "name": "NVIDIA GeForce RTX 5080",
+        "total_vram_mib": 15839.9375
+      }
+    ],
+    "nccl": {
+      "cuda_version": "12.8",
+      "mode": "nccl",
+      "torch_version": "2.10.0+cu128",
+      "workers": [
+        {
+          "all_reduce_gbps": 3.8475595357437475,
+          "iterations": 20,
+          "rank": 0,
+          "seconds": 0.697677199030295,
+          "world_size": 2
+        },
+        {
+          "all_reduce_gbps": 3.847475050849576,
+          "iterations": 20,
+          "rank": 1,
+          "seconds": 0.6976925189956091,
+          "world_size": 2
+        }
+      ],
+      "world_size": 2
+    },
+    "packages": {
+      "PyYAML": "6.0.5",
+      "accelerate": "1.16.0",
+      "datasets": "5.2.0",
+      "einops": "0.8.2",
+      "httpx": "0.29.0",
+      "huggingface-hub": "2.8.0",
+      "ipython": "9.19.1",
+      "ipywidgets": "8.1.9",
+      "jupyterlab": "4.7.0",
+      "matplotlib": "3.11.2",
+      "notebook": "7.7.0",
+      "numpy": "2.5.5",
+      "opencv-python-headless": "5.1.0.95",
+      "pandas": "3.1.2",
+      "peft": "0.22.0",
+      "pillow": "13.0.0",
+      "plotly": "7.2.0",
+      "psutil": "7.2.2",
+      "requests": "2.34.2",
+      "safetensors": "0.8.0",
+      "scikit-learn": "1.10.0",
+      "scipy": "1.18.1",
+      "seaborn": "0.13.2",
+      "sentence-transformers": "6.3.0",
+      "sentencepiece": "0.2.3",
+      "tensorboard": "2.22.0",
+      "tiktoken": "0.14.0",
+      "tokenizers": "0.23.3",
+      "torch": "2.10.0+cu128",
+      "torchaudio": "2.10.0+cu128",
+      "torchvision": "0.25.0+cu128",
+      "tqdm": "4.70.2",
+      "transformers": "5.27.1",
+      "trl": "1.20.0"
+    },
+    "python": "3.12.3",
+    "suite": "pytorch-cuda",
+    "torch": "2.10.0+cu128",
+    "venv_package_install": "cowsay==6.1"
+  }
+}

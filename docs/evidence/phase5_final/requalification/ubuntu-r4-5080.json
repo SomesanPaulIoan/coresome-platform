@@ -1,0 +1,95 @@
+{
+  "deployment_id": "inst-418045f8-7ce3-4725-874e-fc2efa9ca760",
+  "gpu_count": 1,
+  "gpu_driver_versions": {
+    "GPU-14adb696-1c6e-c7a8-e4f1-306bfb82118a": "580.196.07"
+  },
+  "gpu_model": "NVIDIA GeForce RTX 5080",
+  "gpu_models": [
+    "NVIDIA GeForce RTX 5080"
+  ],
+  "gpu_topologies": {
+    "GPU-14adb696-1c6e-c7a8-e4f1-306bfb82118a": {
+      "bdf": "0000:42:00.0",
+      "iommu_group": 32,
+      "local_cpulist": "12-17,36-41",
+      "numa_node": 2,
+      "pcie_parent": "0000:40:03.1",
+      "pcie_path": [
+        "0000:40:03.1"
+      ],
+      "pcie_root_complex": "0000:40",
+      "pcie_root_port": "0000:40:03.1",
+      "physical_slot_group": "pci0000:40:0000:40:03.1",
+      "shares_iommu_group_with_gpus": false,
+      "shares_pcie_parent_with_gpus": false,
+      "shares_pcie_root_with_gpus": false,
+      "sysfs_path": "/sys/devices/pci0000:40/0000:40:03.1/0000:42:00.0"
+    }
+  },
+  "gpu_uuids": [
+    "GPU-14adb696-1c6e-c7a8-e4f1-306bfb82118a"
+  ],
+  "host_key_fingerprint": "SHA256:KJyH4ZpNi4G1F0nzJBHEcEk3h2XGTUoAFYN3L7O3iaw",
+  "image_id": "sha256:d89109e1afa996291e4279b46cef9ce549c271ce8a1e24bb7b734b1b064e10ac",
+  "image_ref": "100.106.202.56:9500/phase5s/cuda-ubuntu@sha256:221446466acb3e403bc0b08b102a93840cb2880b57d91f81035141e340927c17",
+  "model_cache_ids": [],
+  "model_id": null,
+  "name": "qual-ubuntu-cuda-rig4-1g-1797844513",
+  "power_limits_unchanged": true,
+  "provisioning_seconds": 124.996,
+  "registry_digest": "sha256:221446466acb3e403bc0b08b102a93840cb2880b57d91f81035141e340927c17",
+  "requested_resources": {
+    "memory_mb": 16384,
+    "storage_gb": 20,
+    "vcpus": 8
+  },
+  "rig": "rig4",
+  "suite": "ubuntu-cuda",
+  "terminated": true,
+  "unrelated_miners_verified": 4,
+  "workload": {
+    "cuda_probe": {
+      "cuda_driver_ok": true,
+      "cuda_visible_devices": null,
+      "devices": [
+        {
+          "cuda_memcpy_ok": true,
+          "device_memory_copy_gbps": 823.0852157322718,
+          "device_to_host_gbps": 7.148213023393875,
+          "host_to_device_gbps": 6.999533079364203,
+          "name": "NVIDIA GeForce RTX 5080",
+          "ordinal": 0
+        }
+      ],
+      "peer": []
+    },
+    "python": "3.12.3",
+    "suite": "ubuntu-cuda",
+    "tools": {
+      "cmake": "/usr/bin/cmake",
+      "curl": "/usr/bin/curl",
+      "g++": "/usr/bin/g++",
+      "gcc": "/usr/bin/gcc",
+      "git": "/usr/bin/git",
+      "git-lfs": "/usr/bin/git-lfs",
+      "jq": "/usr/bin/jq",
+      "make": "/usr/bin/make",
+      "nano": "/usr/bin/nano",
+      "ninja": "/usr/bin/ninja",
+      "pip": "/usr/local/bin/pip",
+      "pip3": "/usr/local/bin/pip3",
+      "pkg-config": "/usr/bin/pkg-config",
+      "python": "/usr/local/bin/python",
+      "python3": "/usr/bin/python3",
+      "rsync": "/usr/bin/rsync",
+      "scp": "/usr/bin/scp",
+      "sftp": "/usr/bin/sftp",
+      "ssh": "/usr/bin/ssh",
+      "tmux": "/usr/bin/tmux",
+      "vim": "/usr/bin/vim",
+      "wget": "/usr/bin/wget"
+    },
+    "venv_package_install": "cowsay==6.1"
+  }
+}

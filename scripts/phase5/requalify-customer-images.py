@@ -43,6 +43,9 @@ def live_case(
     require_same_numa: bool = False,
     model_id: str | None = None,
     model_cache_ids: list[str] | None = None,
+    vcpus: int | None = None,
+    memory_mb: int | None = None,
+    storage_gb: int | None = None,
 ) -> dict[str, Any]:
     return {
         "id": case_id,
@@ -57,6 +60,9 @@ def live_case(
         "require_same_numa": require_same_numa,
         "model_id": model_id,
         "model_cache_ids": model_cache_ids or [],
+        "vcpus": vcpus,
+        "memory_mb": memory_mb,
+        "storage_gb": storage_gb,
     }
 
 
@@ -138,7 +144,19 @@ def build_cases() -> list[dict[str, Any]]:
         ("pytorch", "pytorch-cuda", "pytorch-cuda", "pytorch-cuda", "12.8"),
         ("jupyter", "jupyterlab", "jupyterlab", "jupyterlab", "12.8"),
     ]:
-        cases.append(live_case(f"{role}-r1-4g-mixed", image, template, "rig1", suite, [GPU_4080, GPU_4080_SUPER], 4, cuda))
+        cases.append(
+            live_case(
+                f"{role}-r1-4g-mixed",
+                image,
+                template,
+                "rig1",
+                suite,
+                [GPU_4080, GPU_4080_SUPER],
+                4,
+                cuda,
+                vcpus=28,
+            )
+        )
         cases.append(live_case(f"{role}-r2-4g", image, template, "rig2", suite, [GPU_4090], 4, cuda))
         cases.append(live_case(f"{role}-r3-3g-numa", image, template, "rig3", suite, [GPU_5080], 3, cuda, require_same_numa=True))
         cases.append(live_case(f"{role}-r4-2g-numa", image, template, "rig4", suite, [GPU_5080], 2, cuda, require_same_numa=True))
@@ -186,6 +204,12 @@ def command_for(case: dict[str, Any], image: dict[str, Any], local_id: str, outp
             command.extend(["--gpu-model", model])
         if case.get("require_same_numa"):
             command.append("--require-same-numa")
+        if case.get("vcpus") is not None:
+            command.extend(["--vcpus", str(case["vcpus"])])
+        if case.get("memory_mb") is not None:
+            command.extend(["--memory-mb", str(case["memory_mb"])])
+        if case.get("storage_gb") is not None:
+            command.extend(["--storage-gb", str(case["storage_gb"])])
         if case.get("model_id"):
             command.extend(["--model-id", case["model_id"]])
         for cache_id in case.get("model_cache_ids") or []:

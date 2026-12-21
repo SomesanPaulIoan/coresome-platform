@@ -1,0 +1,219 @@
+{
+  "deployment_id": "inst-af2f534d-a7a5-4bb4-881c-58d3202eca52",
+  "gpu_count": 4,
+  "gpu_driver_versions": {
+    "GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae": "580.178.04",
+    "GPU-c4883078-f9cb-def5-46a3-559bfc229111": "580.178.04",
+    "GPU-e2a3a153-00dc-ac83-badb-ce72f77e37bd": "580.178.04",
+    "GPU-efdf3787-4161-781d-77eb-2a325347a6bd": "580.178.04"
+  },
+  "gpu_model": "__MIXED__",
+  "gpu_models": [
+    "NVIDIA GeForce RTX 4080",
+    "NVIDIA GeForce RTX 4080 SUPER"
+  ],
+  "gpu_topologies": {
+    "GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae": {
+      "bdf": "0000:b3:00.0",
+      "iommu_group": 2,
+      "local_cpulist": "0-35",
+      "numa_node": 0,
+      "pcie_parent": "0000:b2:00.0",
+      "pcie_path": [
+        "0000:b2:00.0"
+      ],
+      "pcie_root_complex": "0000:b2",
+      "pcie_root_port": "0000:b2:00.0",
+      "physical_slot_group": "pci0000:b2:0000:b2:00.0",
+      "shares_iommu_group_with_gpus": false,
+      "shares_pcie_parent_with_gpus": false,
+      "shares_pcie_root_with_gpus": false,
+      "sysfs_path": "/sys/devices/pci0000:b2/0000:b2:00.0/0000:b3:00.0"
+    },
+    "GPU-c4883078-f9cb-def5-46a3-559bfc229111": {
+      "bdf": "0000:17:00.0",
+      "iommu_group": 7,
+      "local_cpulist": "0-35",
+      "numa_node": 0,
+      "pcie_parent": "0000:16:00.0",
+      "pcie_path": [
+        "0000:16:00.0"
+      ],
+      "pcie_root_complex": "0000:16",
+      "pcie_root_port": "0000:16:00.0",
+      "physical_slot_group": "pci0000:16:0000:16:00.0",
+      "shares_iommu_group_with_gpus": false,
+      "shares_pcie_parent_with_gpus": false,
+      "shares_pcie_root_with_gpus": false,
+      "sysfs_path": "/sys/devices/pci0000:16/0000:16:00.0/0000:17:00.0"
+    },
+    "GPU-e2a3a153-00dc-ac83-badb-ce72f77e37bd": {
+      "bdf": "0000:65:00.0",
+      "iommu_group": 5,
+      "local_cpulist": "0-35",
+      "numa_node": 0,
+      "pcie_parent": "0000:64:00.0",
+      "pcie_path": [
+        "0000:64:00.0"
+      ],
+      "pcie_root_complex": "0000:64",
+      "pcie_root_port": "0000:64:00.0",
+      "physical_slot_group": "pci0000:64:0000:64:00.0",
+      "shares_iommu_group_with_gpus": false,
+      "shares_pcie_parent_with_gpus": false,
+      "shares_pcie_root_with_gpus": false,
+      "sysfs_path": "/sys/devices/pci0000:64/0000:64:00.0/0000:65:00.0"
+    },
+    "GPU-efdf3787-4161-781d-77eb-2a325347a6bd": {
+      "bdf": "0000:b4:00.0",
+      "iommu_group": 3,
+      "local_cpulist": "0-35",
+      "numa_node": 0,
+      "pcie_parent": "0000:b2:02.0",
+      "pcie_path": [
+        "0000:b2:02.0"
+      ],
+      "pcie_root_complex": "0000:b2",
+      "pcie_root_port": "0000:b2:02.0",
+      "physical_slot_group": "pci0000:b2:0000:b2:02.0",
+      "shares_iommu_group_with_gpus": false,
+      "shares_pcie_parent_with_gpus": false,
+      "shares_pcie_root_with_gpus": false,
+      "sysfs_path": "/sys/devices/pci0000:b2/0000:b2:02.0/0000:b4:00.0"
+    }
+  },
+  "gpu_uuids": [
+    "GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae",
+    "GPU-c4883078-f9cb-def5-46a3-559bfc229111",
+    "GPU-e2a3a153-00dc-ac83-badb-ce72f77e37bd",
+    "GPU-efdf3787-4161-781d-77eb-2a325347a6bd"
+  ],
+  "host_key_fingerprint": "SHA256:Gg05gmHQfbzccl7Q46NMKnJ2/pUxT2Gfhc+hIO9XwGo",
+  "image_id": "sha256:4e13bfe7565ab1b6190e16b5fe152071e4b96f86b2c5f6aba8e0fef6124bc0dd",
+  "image_ref": "100.106.202.56:9500/phase5s/pytorch-cuda@sha256:4e13bfe7565ab1b6190e16b5fe152071e4b96f86b2c5f6aba8e0fef6124bc0dd",
+  "model_cache_ids": [],
+  "model_id": null,
+  "name": "qual-pytorch-cuda-rig1-4g-1797846043",
+  "power_limits_unchanged": true,
+  "provisioning_seconds": 72.098,
+  "registry_digest": "sha256:4e13bfe7565ab1b6190e16b5fe152071e4b96f86b2c5f6aba8e0fef6124bc0dd",
+  "requested_resources": {
+    "memory_mb": 65536,
+    "storage_gb": 80,
+    "vcpus": 28
+  },
+  "rig": "rig1",
+  "suite": "pytorch-cuda",
+  "terminated": true,
+  "unrelated_miners_verified": 0,
+  "workload": {
+    "cuda": "12.8",
+    "device_count": 4,
+    "gpu_math": [
+      {
+        "bfloat16_tflops": 95.0067197224467,
+        "float16_tflops": 95.2039804285654,
+        "index": 0,
+        "name": "NVIDIA GeForce RTX 4080 SUPER",
+        "total_vram_mib": 15942.1875
+      },
+      {
+        "bfloat16_tflops": 94.49327275907473,
+        "float16_tflops": 94.5640339686346,
+        "index": 1,
+        "name": "NVIDIA GeForce RTX 4080 SUPER",
+        "total_vram_mib": 15943.6875
+      },
+      {
+        "bfloat16_tflops": 93.44191936711142,
+        "float16_tflops": 93.50437034150657,
+        "index": 2,
+        "name": "NVIDIA GeForce RTX 4080 SUPER",
+        "total_vram_mib": 15943.6875
+      },
+      {
+        "bfloat16_tflops": 94.82398712846492,
+        "float16_tflops": 94.86058838779552,
+        "index": 3,
+        "name": "NVIDIA GeForce RTX 4080",
+        "total_vram_mib": 15943.6875
+      }
+    ],
+    "nccl": {
+      "cuda_version": "12.8",
+      "mode": "nccl",
+      "torch_version": "2.10.0+cu128",
+      "workers": [
+        {
+          "all_reduce_gbps": 4.765582253153384,
+          "iterations": 20,
+          "rank": 0,
+          "seconds": 0.8449191779945977,
+          "world_size": 4
+        },
+        {
+          "all_reduce_gbps": 4.765611672979922,
+          "iterations": 20,
+          "rank": 1,
+          "seconds": 0.8449139620061032,
+          "world_size": 4
+        },
+        {
+          "all_reduce_gbps": 4.765590702493012,
+          "iterations": 20,
+          "rank": 2,
+          "seconds": 0.8449176799622364,
+          "world_size": 4
+        },
+        {
+          "all_reduce_gbps": 4.76559915711556,
+          "iterations": 20,
+          "rank": 3,
+          "seconds": 0.8449161809985526,
+          "world_size": 4
+        }
+      ],
+      "world_size": 4
+    },
+    "packages": {
+      "PyYAML": "6.0.5",
+      "accelerate": "1.16.0",
+      "datasets": "5.2.0",
+      "einops": "0.8.2",
+      "httpx": "0.29.0",
+      "huggingface-hub": "2.8.0",
+      "ipython": "9.19.1",
+      "ipywidgets": "8.1.9",
+      "jupyterlab": "4.7.0",
+      "matplotlib": "3.11.2",
+      "notebook": "7.7.0",
+      "numpy": "2.5.5",
+      "opencv-python-headless": "5.1.0.95",
+      "pandas": "3.1.2",
+      "peft": "0.22.0",
+      "pillow": "13.0.0",
+      "plotly": "7.2.0",
+      "psutil": "7.2.2",
+      "requests": "2.34.2",
+      "safetensors": "0.8.0",
+      "scikit-learn": "1.10.0",
+      "scipy": "1.18.1",
+      "seaborn": "0.13.2",
+      "sentence-transformers": "6.3.0",
+      "sentencepiece": "0.2.3",
+      "tensorboard": "2.22.0",
+      "tiktoken": "0.14.0",
+      "tokenizers": "0.23.3",
+      "torch": "2.10.0+cu128",
+      "torchaudio": "2.10.0+cu128",
+      "torchvision": "0.25.0+cu128",
+      "tqdm": "4.70.2",
+      "transformers": "5.27.1",
+      "trl": "1.20.0"
+    },
+    "python": "3.12.3",
+    "suite": "pytorch-cuda",
+    "torch": "2.10.0+cu128",
+    "venv_package_install": "cowsay==6.1"
+  }
+}
