@@ -69,10 +69,10 @@
     },
     {
       "id": "gpu_sanitization_status",
-      "title": "Per-UUID GPU sanitization status measured and unsafe reset attempts avoided",
+      "title": "Per-UUID hardware sanitization verified; sanitization-sensitive workloads remain prohibited",
       "satisfied": false,
-      "status": "BLOCKED_OWNER_ACTION_REQUIRED",
-      "evidence": "All 20 GPUs remain qualified_unsanitized after controlled single-GPU canaries; no unsafe reset was attempted. A full-rig-idle Rig 1 plan with exact UUIDs, topology, synthetic tests, sequential reset order, downturn, risks, recovery and rollback is prepared and awaits explicit owner approval. docs/RIG1_FULL_IDLE_SANITIZATION_PLAN.md; docs/GPU_SANITIZATION_EVIDENCE.md"
+      "status": "UNSUPPORTED_DOCUMENTED_LIMITATION",
+      "evidence": "Owner-approved Rig 1 full-idle maintenance executed 2026-12-21. The exact-UUID nvidia-smi reset for GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae was refused by NVIDIA driver 580.178.04 with \"In use by another client\" despite all four Rig 1 miners, monitor, host agent, persistenced, compute processes and /dev/nvidia* holders being absent and a 30.34-second continuous holder-free interval. No hardware reset occurred; the approved sequence stopped, Rig 1 was restored and unfenced, Rig 2-4 container IDs were unchanged, and the final fleet check found 20/20 healthy mining GPUs with 320 W limits and zero Xid. All 20 GPUs remain qualified_unsanitized. Next step is NVIDIA/hardware-driver investigation for this exact driver/kernel/BDF or dedicated isolated canary hardware with a measured supported sanitization path. docs/evidence/phase5_3/rig1-full-idle-summary.json; docs/evidence/phase5_3/rig1-full-idle-post-fleet.json; docs/GPU_SANITIZATION_MATRIX.md; docs/GPU_SANITIZATION_EVIDENCE.md"
     },
     {
       "id": "customer_image_security",

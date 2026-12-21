@@ -1,0 +1,1168 @@
+{
+  "agent_stop": {
+    "action": {
+      "duration_s": 0.04,
+      "returncode": 0,
+      "stderr": "",
+      "stdout": ""
+    },
+    "after": {
+      "active": "inactive",
+      "nvidia_smi_processes": []
+    },
+    "before": {
+      "active": "active",
+      "enabled": "enabled"
+    }
+  },
+  "approval_reference": "owner-approval-2026-12-21-rig1-full-idle",
+  "execution_mode": "EXECUTE",
+  "generated_at": "2026-12-21T12:20:36Z",
+  "hardware_sanitization_proven": false,
+  "host_name": "paul-ioan-somesan-rig-ai-1",
+  "image_id": "sha256:4e13bfe7565ab1b6190e16b5fe152071e4b96f86b2c5f6aba8e0fef6124bc0dd",
+  "limitations": [
+    "NVIDIA exact-UUID reset and synthetic accessible-memory scans do not prove inaccessible or reserved VRAM sanitization.",
+    "A successful reset is not an unconditional hardware sanitization certificate.",
+    "No host reboot, driver unload, PCIe bus reset, sysfs reset or BIOS change is performed.",
+    "Rig 2, Rig 3 and Rig 4 are explicitly outside this script's scope."
+  ],
+  "marker_bytes": 8589934592,
+  "miners_stop": {
+    "actions": {
+      "coresome-miner@GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae.service": {
+        "duration_s": 15.349,
+        "returncode": 0,
+        "stderr": "",
+        "stdout": ""
+      },
+      "coresome-miner@GPU-c4883078-f9cb-def5-46a3-559bfc229111.service": {
+        "duration_s": 15.415,
+        "returncode": 0,
+        "stderr": "",
+        "stdout": ""
+      },
+      "coresome-miner@GPU-e2a3a153-00dc-ac83-badb-ce72f77e37bd.service": {
+        "duration_s": 15.395,
+        "returncode": 0,
+        "stderr": "",
+        "stdout": ""
+      },
+      "coresome-miner@GPU-efdf3787-4161-781d-77eb-2a325347a6bd.service": {
+        "duration_s": 15.36,
+        "returncode": 0,
+        "stderr": "",
+        "stdout": ""
+      }
+    },
+    "after": {
+      "compute_processes": [],
+      "pearl_containers": {},
+      "units": {
+        "coresome-miner@GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae.service": "inactive",
+        "coresome-miner@GPU-c4883078-f9cb-def5-46a3-559bfc229111.service": "inactive",
+        "coresome-miner@GPU-e2a3a153-00dc-ac83-badb-ce72f77e37bd.service": "inactive",
+        "coresome-miner@GPU-efdf3787-4161-781d-77eb-2a325347a6bd.service": "inactive"
+      }
+    },
+    "before": {
+      "coresome-miner@GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae.service": {
+        "active": "active",
+        "enabled": "enabled"
+      },
+      "coresome-miner@GPU-c4883078-f9cb-def5-46a3-559bfc229111.service": {
+        "active": "active",
+        "enabled": "enabled"
+      },
+      "coresome-miner@GPU-e2a3a153-00dc-ac83-badb-ce72f77e37bd.service": {
+        "active": "active",
+        "enabled": "enabled"
+      },
+      "coresome-miner@GPU-efdf3787-4161-781d-77eb-2a325347a6bd.service": {
+        "active": "active",
+        "enabled": "enabled"
+      }
+    }
+  },
+  "monitor_stop": {
+    "actions": {
+      "stop_service": {
+        "duration_s": 0.008,
+        "returncode": 0,
+        "stderr": "",
+        "stdout": ""
+      },
+      "stop_timer": {
+        "duration_s": 0.008,
+        "returncode": 0,
+        "stderr": "",
+        "stdout": ""
+      }
+    },
+    "after": {
+      "service": "inactive",
+      "timer": "inactive"
+    },
+    "before": {
+      "service": "inactive",
+      "timer": "active"
+    }
+  },
+  "pre_reset_all_gpus_idle": {
+    "compute_processes": [],
+    "nvidia_smi_processes": {
+      "processes": [],
+      "returncode": 1,
+      "stderr": ""
+    },
+    "pearl_containers": {},
+    "services": {
+      "agent": "inactive",
+      "monitor_service": "inactive",
+      "monitor_timer": "inactive"
+    }
+  },
+  "preflight": {
+    "compute_processes": [
+      {
+        "gpu_uuid": "GPU-c4883078-f9cb-def5-46a3-559bfc229111",
+        "pid": "1297434",
+        "process_name": "/app/miner-cuda13",
+        "used_memory_mib": "532"
+      },
+      {
+        "gpu_uuid": "GPU-e2a3a153-00dc-ac83-badb-ce72f77e37bd",
+        "pid": "1297432",
+        "process_name": "/app/miner-cuda13",
+        "used_memory_mib": "522"
+      },
+      {
+        "gpu_uuid": "GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae",
+        "pid": "1297424",
+        "process_name": "/app/miner-cuda13",
+        "used_memory_mib": "522"
+      },
+      {
+        "gpu_uuid": "GPU-efdf3787-4161-781d-77eb-2a325347a6bd",
+        "pid": "1297431",
+        "process_name": "/app/miner-cuda13",
+        "used_memory_mib": "522"
+      }
+    ],
+    "containers": [
+      {
+        "id": "0f28cc60b6f9",
+        "image": "pearlfortune/pearl-miner:v2.3.7",
+        "name": "coresome-pearl-e2a3a153"
+      },
+      {
+        "id": "8eaa655da3df",
+        "image": "pearlfortune/pearl-miner:v2.3.7",
+        "name": "coresome-pearl-efdf3787"
+      },
+      {
+        "id": "c389f9187532",
+        "image": "pearlfortune/pearl-miner:v2.3.7",
+        "name": "coresome-pearl-c4883078"
+      },
+      {
+        "id": "deb8d290a838",
+        "image": "pearlfortune/pearl-miner:v2.3.7",
+        "name": "coresome-pearl-3dd0c76b"
+      }
+    ],
+    "driver_version": "580.178.04",
+    "gpu_state": {
+      "gpus": [
+        {
+          "driver_version": "580.178.04",
+          "index": "0",
+          "name": "NVIDIA GeForce RTX 4080",
+          "pcie_gen": "3",
+          "pcie_width": "16",
+          "power_draw_w": "318.52",
+          "power_limit_w": "320.00",
+          "pstate": "P2",
+          "temperature_c": "79",
+          "utilization_pct": "100",
+          "uuid": "GPU-c4883078-f9cb-def5-46a3-559bfc229111",
+          "vram_total_mib": "16376",
+          "vram_used_mib": "542"
+        },
+        {
+          "driver_version": "580.178.04",
+          "index": "1",
+          "name": "NVIDIA GeForce RTX 4080 SUPER",
+          "pcie_gen": "3",
+          "pcie_width": "16",
+          "power_draw_w": "319.07",
+          "power_limit_w": "320.00",
+          "pstate": "P2",
+          "temperature_c": "74",
+          "utilization_pct": "100",
+          "uuid": "GPU-e2a3a153-00dc-ac83-badb-ce72f77e37bd",
+          "vram_total_mib": "16376",
+          "vram_used_mib": "533"
+        },
+        {
+          "driver_version": "580.178.04",
+          "index": "2",
+          "name": "NVIDIA GeForce RTX 4080 SUPER",
+          "pcie_gen": "3",
+          "pcie_width": "8",
+          "power_draw_w": "318.45",
+          "power_limit_w": "320.00",
+          "pstate": "P2",
+          "temperature_c": "70",
+          "utilization_pct": "100",
+          "uuid": "GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae",
+          "vram_total_mib": "16376",
+          "vram_used_mib": "533"
+        },
+        {
+          "driver_version": "580.178.04",
+          "index": "3",
+          "name": "NVIDIA GeForce RTX 4080 SUPER",
+          "pcie_gen": "3",
+          "pcie_width": "8",
+          "power_draw_w": "318.93",
+          "power_limit_w": "320.00",
+          "pstate": "P2",
+          "temperature_c": "75",
+          "utilization_pct": "100",
+          "uuid": "GPU-efdf3787-4161-781d-77eb-2a325347a6bd",
+          "vram_total_mib": "16376",
+          "vram_used_mib": "533"
+        }
+      ],
+      "returncode": 0,
+      "stderr": ""
+    },
+    "health": {
+      "GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae": {
+        "relevant_lines": [
+          "ECC Object                                     : N/A",
+          "ECC Mode",
+          "ECC Errors",
+          "SRAM Correctable                           : N/A",
+          "SRAM Uncorrectable Parity                  : N/A",
+          "SRAM Uncorrectable SEC-DED                 : N/A",
+          "DRAM Correctable                           : N/A",
+          "DRAM Uncorrectable                         : N/A",
+          "SRAM Correctable                           : N/A",
+          "SRAM Uncorrectable Parity                  : N/A",
+          "SRAM Uncorrectable SEC-DED                 : N/A",
+          "DRAM Correctable                           : N/A",
+          "DRAM Uncorrectable                         : N/A",
+          "Aggregate Uncorrectable SRAM Sources",
+          "Retired Pages",
+          "Single Bit ECC                                 : N/A",
+          "Double Bit ECC                                 : N/A",
+          "Remapped Rows                                      : N/A",
+          "GPU Current Temp                               : 70 C",
+          "Average Power Draw                             : 318.59 W",
+          "Instantaneous Power Draw                       : 317.54 W",
+          "Current Power Limit                            : 320.00 W",
+          "Requested Power Limit                          : 320.00 W",
+          "Default Power Limit                            : 320.00 W",
+          "Min Power Limit                                : 150.00 W",
+          "Max Power Limit                                : 320.00 W",
+          "Average Power Draw                             : N/A",
+          "Instantaneous Power Draw                       : N/A",
+          "Average Power Draw                             : N/A",
+          "Instantaneous Power Draw                       : N/A",
+          "Current Power Limit                            : N/A",
+          "Requested Power Limit                          : N/A",
+          "Default Power Limit                            : N/A",
+          "Min Power Limit                                : N/A",
+          "Max Power Limit                                : N/A"
+        ],
+        "returncode": 0,
+        "stderr": ""
+      },
+      "GPU-c4883078-f9cb-def5-46a3-559bfc229111": {
+        "relevant_lines": [
+          "ECC Object                                     : N/A",
+          "ECC Mode",
+          "ECC Errors",
+          "SRAM Correctable                           : N/A",
+          "SRAM Uncorrectable Parity                  : N/A",
+          "SRAM Uncorrectable SEC-DED                 : N/A",
+          "DRAM Correctable                           : N/A",
+          "DRAM Uncorrectable                         : N/A",
+          "SRAM Correctable                           : N/A",
+          "SRAM Uncorrectable Parity                  : N/A",
+          "SRAM Uncorrectable SEC-DED                 : N/A",
+          "DRAM Correctable                           : N/A",
+          "DRAM Uncorrectable                         : N/A",
+          "Aggregate Uncorrectable SRAM Sources",
+          "Retired Pages",
+          "Single Bit ECC                                 : N/A",
+          "Double Bit ECC                                 : N/A",
+          "Remapped Rows                                      : N/A",
+          "GPU Current Temp                               : 79 C",
+          "Average Power Draw                             : 318.73 W",
+          "Instantaneous Power Draw                       : 319.16 W",
+          "Current Power Limit                            : 320.00 W",
+          "Requested Power Limit                          : 320.00 W",
+          "Default Power Limit                            : 320.00 W",
+          "Min Power Limit                                : 150.00 W",
+          "Max Power Limit                                : 370.00 W",
+          "Average Power Draw                             : N/A",
+          "Instantaneous Power Draw                       : N/A",
+          "Average Power Draw                             : N/A",
+          "Instantaneous Power Draw                       : N/A",
+          "Current Power Limit                            : N/A",
+          "Requested Power Limit                          : N/A",
+          "Default Power Limit                            : N/A",
+          "Min Power Limit                                : N/A",
+          "Max Power Limit                                : N/A"
+        ],
+        "returncode": 0,
+        "stderr": ""
+      },
+      "GPU-e2a3a153-00dc-ac83-badb-ce72f77e37bd": {
+        "relevant_lines": [
+          "ECC Object                                     : N/A",
+          "ECC Mode",
+          "ECC Errors",
+          "SRAM Correctable                           : N/A",
+          "SRAM Uncorrectable Parity                  : N/A",
+          "SRAM Uncorrectable SEC-DED                 : N/A",
+          "DRAM Correctable                           : N/A",
+          "DRAM Uncorrectable                         : N/A",
+          "SRAM Correctable                           : N/A",
+          "SRAM Uncorrectable Parity                  : N/A",
+          "SRAM Uncorrectable SEC-DED                 : N/A",
+          "DRAM Correctable                           : N/A",
+          "DRAM Uncorrectable                         : N/A",
+          "Aggregate Uncorrectable SRAM Sources",
+          "Retired Pages",
+          "Single Bit ECC                                 : N/A",
+          "Double Bit ECC                                 : N/A",
+          "Remapped Rows                                      : N/A",
+          "GPU Current Temp                               : 74 C",
+          "Average Power Draw                             : 318.19 W",
+          "Instantaneous Power Draw                       : 318.05 W",
+          "Current Power Limit                            : 320.00 W",
+          "Requested Power Limit                          : 320.00 W",
+          "Default Power Limit                            : 320.00 W",
+          "Min Power Limit                                : 150.00 W",
+          "Max Power Limit                                : 352.00 W",
+          "Average Power Draw                             : N/A",
+          "Instantaneous Power Draw                       : N/A",
+          "Average Power Draw                             : N/A",
+          "Instantaneous Power Draw                       : N/A",
+          "Current Power Limit                            : N/A",
+          "Requested Power Limit                          : N/A",
+          "Default Power Limit                            : N/A",
+          "Min Power Limit                                : N/A",
+          "Max Power Limit                                : N/A"
+        ],
+        "returncode": 0,
+        "stderr": ""
+      },
+      "GPU-efdf3787-4161-781d-77eb-2a325347a6bd": {
+        "relevant_lines": [
+          "ECC Object                                     : N/A",
+          "ECC Mode",
+          "ECC Errors",
+          "SRAM Correctable                           : N/A",
+          "SRAM Uncorrectable Parity                  : N/A",
+          "SRAM Uncorrectable SEC-DED                 : N/A",
+          "DRAM Correctable                           : N/A",
+          "DRAM Uncorrectable                         : N/A",
+          "SRAM Correctable                           : N/A",
+          "SRAM Uncorrectable Parity                  : N/A",
+          "SRAM Uncorrectable SEC-DED                 : N/A",
+          "DRAM Correctable                           : N/A",
+          "DRAM Uncorrectable                         : N/A",
+          "Aggregate Uncorrectable SRAM Sources",
+          "Retired Pages",
+          "Single Bit ECC                                 : N/A",
+          "Double Bit ECC                                 : N/A",
+          "Remapped Rows                                      : N/A",
+          "GPU Current Temp                               : 76 C",
+          "Average Power Draw                             : 319.67 W",
+          "Instantaneous Power Draw                       : 322.52 W",
+          "Current Power Limit                            : 320.00 W",
+          "Requested Power Limit                          : 320.00 W",
+          "Default Power Limit                            : 320.00 W",
+          "Min Power Limit                                : 150.00 W",
+          "Max Power Limit                                : 385.00 W",
+          "Average Power Draw                             : N/A",
+          "Instantaneous Power Draw                       : N/A",
+          "Average Power Draw                             : N/A",
+          "Instantaneous Power Draw                       : N/A",
+          "Current Power Limit                            : N/A",
+          "Requested Power Limit                          : N/A",
+          "Default Power Limit                            : N/A",
+          "Min Power Limit                                : N/A",
+          "Max Power Limit                                : N/A"
+        ],
+        "returncode": 0,
+        "stderr": ""
+      }
+    },
+    "hostname": "paul-ioan-somesan-rig-ai-1",
+    "image_id": "sha256:4e13bfe7565ab1b6190e16b5fe152071e4b96f86b2c5f6aba8e0fef6124bc0dd",
+    "kernel": "6.8.0-155-generic",
+    "kernel_xid_count": 0,
+    "power_limit_w": 320.0,
+    "services": {
+      "agent": "active",
+      "miners": {
+        "coresome-miner@GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae.service": "active",
+        "coresome-miner@GPU-c4883078-f9cb-def5-46a3-559bfc229111.service": "active",
+        "coresome-miner@GPU-e2a3a153-00dc-ac83-badb-ce72f77e37bd.service": "active",
+        "coresome-miner@GPU-efdf3787-4161-781d-77eb-2a325347a6bd.service": "active"
+      },
+      "monitor_service": "inactive",
+      "monitor_timer": "active",
+      "nvidia_persistenced": "active"
+    }
+  },
+  "qualification_classification": "qualified_unsanitized",
+  "reset_client_quiescence_required_s": 30.0,
+  "reset_order": [
+    "GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae",
+    "GPU-c4883078-f9cb-def5-46a3-559bfc229111",
+    "GPU-efdf3787-4161-781d-77eb-2a325347a6bd",
+    "GPU-e2a3a153-00dc-ac83-badb-ce72f77e37bd"
+  ],
+  "restore": {
+    "actions": {
+      "agent": {
+        "action": {
+          "duration_s": 0.025,
+          "returncode": 0,
+          "stderr": "",
+          "stdout": ""
+        },
+        "active": "active",
+        "enabled": "enabled"
+      },
+      "persistenced": {
+        "action": {
+          "duration_s": 0.009,
+          "returncode": 0,
+          "stderr": "",
+          "stdout": ""
+        },
+        "active": "active",
+        "socket_present": true
+      },
+      "refresh_monitor_service": {
+        "duration_s": 0.456,
+        "returncode": 0,
+        "stderr": "",
+        "stdout": ""
+      },
+      "start_monitor_timer": {
+        "duration_s": 0.01,
+        "returncode": 0,
+        "stderr": "",
+        "stdout": ""
+      }
+    },
+    "after": {
+      "agent": "active",
+      "agent_enabled": "enabled",
+      "compute_processes": [
+        {
+          "gpu_uuid": "GPU-c4883078-f9cb-def5-46a3-559bfc229111",
+          "pid": "1301125",
+          "process_name": "/app/miner-cuda13",
+          "used_memory_mib": "532"
+        },
+        {
+          "gpu_uuid": "GPU-e2a3a153-00dc-ac83-badb-ce72f77e37bd",
+          "pid": "1301128",
+          "process_name": "/app/miner-cuda13",
+          "used_memory_mib": "522"
+        },
+        {
+          "gpu_uuid": "GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae",
+          "pid": "1301118",
+          "process_name": "/app/miner-cuda13",
+          "used_memory_mib": "522"
+        },
+        {
+          "gpu_uuid": "GPU-efdf3787-4161-781d-77eb-2a325347a6bd",
+          "pid": "1301126",
+          "process_name": "/app/miner-cuda13",
+          "used_memory_mib": "522"
+        }
+      ],
+      "gpu_state": {
+        "gpus": [
+          {
+            "driver_version": "580.178.04",
+            "index": "0",
+            "name": "NVIDIA GeForce RTX 4080",
+            "pcie_gen": "3",
+            "pcie_width": "16",
+            "power_draw_w": "318.45",
+            "power_limit_w": "320.00",
+            "pstate": "P2",
+            "temperature_c": "76",
+            "utilization_pct": "100",
+            "uuid": "GPU-c4883078-f9cb-def5-46a3-559bfc229111",
+            "vram_total_mib": "16376",
+            "vram_used_mib": "542"
+          },
+          {
+            "driver_version": "580.178.04",
+            "index": "1",
+            "name": "NVIDIA GeForce RTX 4080 SUPER",
+            "pcie_gen": "3",
+            "pcie_width": "16",
+            "power_draw_w": "318.64",
+            "power_limit_w": "320.00",
+            "pstate": "P2",
+            "temperature_c": "72",
+            "utilization_pct": "100",
+            "uuid": "GPU-e2a3a153-00dc-ac83-badb-ce72f77e37bd",
+            "vram_total_mib": "16376",
+            "vram_used_mib": "533"
+          },
+          {
+            "driver_version": "580.178.04",
+            "index": "2",
+            "name": "NVIDIA GeForce RTX 4080 SUPER",
+            "pcie_gen": "3",
+            "pcie_width": "8",
+            "power_draw_w": "318.38",
+            "power_limit_w": "320.00",
+            "pstate": "P2",
+            "temperature_c": "69",
+            "utilization_pct": "100",
+            "uuid": "GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae",
+            "vram_total_mib": "16376",
+            "vram_used_mib": "533"
+          },
+          {
+            "driver_version": "580.178.04",
+            "index": "3",
+            "name": "NVIDIA GeForce RTX 4080 SUPER",
+            "pcie_gen": "3",
+            "pcie_width": "8",
+            "power_draw_w": "318.72",
+            "power_limit_w": "320.00",
+            "pstate": "P2",
+            "temperature_c": "74",
+            "utilization_pct": "100",
+            "uuid": "GPU-efdf3787-4161-781d-77eb-2a325347a6bd",
+            "vram_total_mib": "16376",
+            "vram_used_mib": "533"
+          }
+        ],
+        "returncode": 0,
+        "stderr": ""
+      },
+      "kernel_xid_count": 0,
+      "miner_enabled": {
+        "coresome-miner@GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae.service": "enabled",
+        "coresome-miner@GPU-c4883078-f9cb-def5-46a3-559bfc229111.service": "enabled",
+        "coresome-miner@GPU-e2a3a153-00dc-ac83-badb-ce72f77e37bd.service": "enabled",
+        "coresome-miner@GPU-efdf3787-4161-781d-77eb-2a325347a6bd.service": "enabled"
+      },
+      "miner_units": {
+        "coresome-miner@GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae.service": "active",
+        "coresome-miner@GPU-c4883078-f9cb-def5-46a3-559bfc229111.service": "active",
+        "coresome-miner@GPU-e2a3a153-00dc-ac83-badb-ce72f77e37bd.service": "active",
+        "coresome-miner@GPU-efdf3787-4161-781d-77eb-2a325347a6bd.service": "active"
+      },
+      "monitor_service": "activating",
+      "monitor_timer": "active",
+      "nvidia_persistenced": "active",
+      "pearl_containers": {
+        "coresome-pearl-3dd0c76b": {
+          "id": "0705ab587569",
+          "image": "pearlfortune/pearl-miner:v2.3.7",
+          "name": "coresome-pearl-3dd0c76b"
+        },
+        "coresome-pearl-c4883078": {
+          "id": "7f4f8045d746",
+          "image": "pearlfortune/pearl-miner:v2.3.7",
+          "name": "coresome-pearl-c4883078"
+        },
+        "coresome-pearl-e2a3a153": {
+          "id": "1011a56422f9",
+          "image": "pearlfortune/pearl-miner:v2.3.7",
+          "name": "coresome-pearl-e2a3a153"
+        },
+        "coresome-pearl-efdf3787": {
+          "id": "10b26eb1cd78",
+          "image": "pearlfortune/pearl-miner:v2.3.7",
+          "name": "coresome-pearl-efdf3787"
+        }
+      }
+    },
+    "checks": {
+      "all_four_gpus_visible": true,
+      "all_power_limits_320w": true,
+      "coresome_agent_restored": true,
+      "four_gpu_compute_processes": true,
+      "four_independent_pearl_containers": true,
+      "four_miner_units_active": true,
+      "four_miners_enabled": true,
+      "monitor_timer_restored": true,
+      "no_new_kernel_xid": true,
+      "nvidia_persistenced_restored": true,
+      "temperature_readings_present": true
+    },
+    "gpu_utilization_diagnostics": {
+      "GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae": "100",
+      "GPU-c4883078-f9cb-def5-46a3-559bfc229111": "100",
+      "GPU-e2a3a153-00dc-ac83-badb-ce72f77e37bd": "100",
+      "GPU-efdf3787-4161-781d-77eb-2a325347a6bd": "100"
+    },
+    "miner_actions": {
+      "coresome-miner@GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae.service": {
+        "duration_s": 0.024,
+        "returncode": 0,
+        "stderr": "",
+        "stdout": ""
+      },
+      "coresome-miner@GPU-c4883078-f9cb-def5-46a3-559bfc229111.service": {
+        "duration_s": 0.012,
+        "returncode": 0,
+        "stderr": "",
+        "stdout": ""
+      },
+      "coresome-miner@GPU-e2a3a153-00dc-ac83-badb-ce72f77e37bd.service": {
+        "duration_s": 0.011,
+        "returncode": 0,
+        "stderr": "",
+        "stdout": ""
+      },
+      "coresome-miner@GPU-efdf3787-4161-781d-77eb-2a325347a6bd.service": {
+        "duration_s": 0.014,
+        "returncode": 0,
+        "stderr": "",
+        "stdout": ""
+      }
+    }
+  },
+  "results": [
+    {
+      "after_reset": {
+        "compute_processes": [],
+        "gpu_state": {
+          "gpus": [
+            {
+              "driver_version": "580.178.04",
+              "index": "0",
+              "name": "NVIDIA GeForce RTX 4080",
+              "pcie_gen": "1",
+              "pcie_width": "16",
+              "power_draw_w": "20.04",
+              "power_limit_w": "320.00",
+              "pstate": "P8",
+              "temperature_c": "42",
+              "utilization_pct": "0",
+              "uuid": "GPU-c4883078-f9cb-def5-46a3-559bfc229111",
+              "vram_total_mib": "16376",
+              "vram_used_mib": "1"
+            },
+            {
+              "driver_version": "580.178.04",
+              "index": "1",
+              "name": "NVIDIA GeForce RTX 4080 SUPER",
+              "pcie_gen": "1",
+              "pcie_width": "16",
+              "power_draw_w": "12.93",
+              "power_limit_w": "320.00",
+              "pstate": "P8",
+              "temperature_c": "40",
+              "utilization_pct": "0",
+              "uuid": "GPU-e2a3a153-00dc-ac83-badb-ce72f77e37bd",
+              "vram_total_mib": "16376",
+              "vram_used_mib": "1"
+            },
+            {
+              "driver_version": "580.178.04",
+              "index": "2",
+              "name": "NVIDIA GeForce RTX 4080 SUPER",
+              "pcie_gen": "1",
+              "pcie_width": "8",
+              "power_draw_w": "9.80",
+              "power_limit_w": "320.00",
+              "pstate": "P8",
+              "temperature_c": "39",
+              "utilization_pct": "0",
+              "uuid": "GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae",
+              "vram_total_mib": "16376",
+              "vram_used_mib": "1"
+            },
+            {
+              "driver_version": "580.178.04",
+              "index": "3",
+              "name": "NVIDIA GeForce RTX 4080 SUPER",
+              "pcie_gen": "1",
+              "pcie_width": "8",
+              "power_draw_w": "11.10",
+              "power_limit_w": "320.00",
+              "pstate": "P8",
+              "temperature_c": "37",
+              "utilization_pct": "0",
+              "uuid": "GPU-efdf3787-4161-781d-77eb-2a325347a6bd",
+              "vram_total_mib": "16376",
+              "vram_used_mib": "1"
+            }
+          ],
+          "returncode": 0,
+          "stderr": ""
+        },
+        "health": {
+          "relevant_lines": [
+            "ECC Object                                     : N/A",
+            "ECC Mode",
+            "ECC Errors",
+            "SRAM Correctable                           : N/A",
+            "SRAM Uncorrectable Parity                  : N/A",
+            "SRAM Uncorrectable SEC-DED                 : N/A",
+            "DRAM Correctable                           : N/A",
+            "DRAM Uncorrectable                         : N/A",
+            "SRAM Correctable                           : N/A",
+            "SRAM Uncorrectable Parity                  : N/A",
+            "SRAM Uncorrectable SEC-DED                 : N/A",
+            "DRAM Correctable                           : N/A",
+            "DRAM Uncorrectable                         : N/A",
+            "Aggregate Uncorrectable SRAM Sources",
+            "Retired Pages",
+            "Single Bit ECC                                 : N/A",
+            "Double Bit ECC                                 : N/A",
+            "Remapped Rows                                      : N/A",
+            "GPU Current Temp                               : 39 C",
+            "Average Power Draw                             : 9.80 W",
+            "Instantaneous Power Draw                       : 9.66 W",
+            "Current Power Limit                            : 320.00 W",
+            "Requested Power Limit                          : 320.00 W",
+            "Default Power Limit                            : 320.00 W",
+            "Min Power Limit                                : 150.00 W",
+            "Max Power Limit                                : 320.00 W",
+            "Average Power Draw                             : N/A",
+            "Instantaneous Power Draw                       : N/A",
+            "Average Power Draw                             : N/A",
+            "Instantaneous Power Draw                       : N/A",
+            "Current Power Limit                            : N/A",
+            "Requested Power Limit                          : N/A",
+            "Default Power Limit                            : N/A",
+            "Min Power Limit                                : N/A",
+            "Max Power Limit                                : N/A"
+          ],
+          "returncode": 0,
+          "stderr": ""
+        }
+      },
+      "before": {
+        "compute_processes": [],
+        "gpu_state": {
+          "gpus": [
+            {
+              "driver_version": "580.178.04",
+              "index": "0",
+              "name": "NVIDIA GeForce RTX 4080",
+              "pcie_gen": "1",
+              "pcie_width": "16",
+              "power_draw_w": "20.06",
+              "power_limit_w": "320.00",
+              "pstate": "P8",
+              "temperature_c": "43",
+              "utilization_pct": "0",
+              "uuid": "GPU-c4883078-f9cb-def5-46a3-559bfc229111",
+              "vram_total_mib": "16376",
+              "vram_used_mib": "1"
+            },
+            {
+              "driver_version": "580.178.04",
+              "index": "1",
+              "name": "NVIDIA GeForce RTX 4080 SUPER",
+              "pcie_gen": "3",
+              "pcie_width": "16",
+              "power_draw_w": "191.45",
+              "power_limit_w": "320.00",
+              "pstate": "P0",
+              "temperature_c": "51",
+              "utilization_pct": "0",
+              "uuid": "GPU-e2a3a153-00dc-ac83-badb-ce72f77e37bd",
+              "vram_total_mib": "16376",
+              "vram_used_mib": "1"
+            },
+            {
+              "driver_version": "580.178.04",
+              "index": "2",
+              "name": "NVIDIA GeForce RTX 4080 SUPER",
+              "pcie_gen": "1",
+              "pcie_width": "8",
+              "power_draw_w": "9.84",
+              "power_limit_w": "320.00",
+              "pstate": "P8",
+              "temperature_c": "39",
+              "utilization_pct": "0",
+              "uuid": "GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae",
+              "vram_total_mib": "16376",
+              "vram_used_mib": "1"
+            },
+            {
+              "driver_version": "580.178.04",
+              "index": "3",
+              "name": "NVIDIA GeForce RTX 4080 SUPER",
+              "pcie_gen": "1",
+              "pcie_width": "8",
+              "power_draw_w": "11.04",
+              "power_limit_w": "320.00",
+              "pstate": "P8",
+              "temperature_c": "39",
+              "utilization_pct": "0",
+              "uuid": "GPU-efdf3787-4161-781d-77eb-2a325347a6bd",
+              "vram_total_mib": "16376",
+              "vram_used_mib": "1"
+            }
+          ],
+          "returncode": 0,
+          "stderr": ""
+        },
+        "health": {
+          "relevant_lines": [
+            "ECC Object                                     : N/A",
+            "ECC Mode",
+            "ECC Errors",
+            "SRAM Correctable                           : N/A",
+            "SRAM Uncorrectable Parity                  : N/A",
+            "SRAM Uncorrectable SEC-DED                 : N/A",
+            "DRAM Correctable                           : N/A",
+            "DRAM Uncorrectable                         : N/A",
+            "SRAM Correctable                           : N/A",
+            "SRAM Uncorrectable Parity                  : N/A",
+            "SRAM Uncorrectable SEC-DED                 : N/A",
+            "DRAM Correctable                           : N/A",
+            "DRAM Uncorrectable                         : N/A",
+            "Aggregate Uncorrectable SRAM Sources",
+            "Retired Pages",
+            "Single Bit ECC                                 : N/A",
+            "Double Bit ECC                                 : N/A",
+            "Remapped Rows                                      : N/A",
+            "GPU Current Temp                               : 39 C",
+            "Average Power Draw                             : 9.84 W",
+            "Instantaneous Power Draw                       : 9.91 W",
+            "Current Power Limit                            : 320.00 W",
+            "Requested Power Limit                          : 320.00 W",
+            "Default Power Limit                            : 320.00 W",
+            "Min Power Limit                                : 150.00 W",
+            "Max Power Limit                                : 320.00 W",
+            "Average Power Draw                             : N/A",
+            "Instantaneous Power Draw                       : N/A",
+            "Average Power Draw                             : N/A",
+            "Instantaneous Power Draw                       : N/A",
+            "Current Power Limit                            : N/A",
+            "Requested Power Limit                          : N/A",
+            "Default Power Limit                            : N/A",
+            "Min Power Limit                                : N/A",
+            "Max Power Limit                                : N/A"
+          ],
+          "returncode": 0,
+          "stderr": ""
+        }
+      },
+      "checks": {
+        "reset_succeeded": false
+      },
+      "error": "NVIDIA exact-UUID reset failed: ",
+      "failed": true,
+      "gpu_uuid": "GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae",
+      "host_clients_before_reset": {
+        "persistenced": "active"
+      },
+      "model": "NVIDIA GeForce RTX 4080 SUPER",
+      "reset": {
+        "duration_s": 0.066,
+        "returncode": 255,
+        "stderr": "",
+        "stdout": "The following GPUs could not be reset:\n  GPU 00000000:B3:00.0: In use by another client\n\n1 device is currently being used by one or more other processes (e.g., Fabric Manager, CUDA application, graphics application such as an X server, or a monitoring application such as another instance of nvidia-smi). Please first kill all processes using this device and all compute applications running in the system."
+      },
+      "reset_client_quiescence": {
+        "final_device_holders": {
+          "nodes": [
+            "/dev/nvidiactl",
+            "/dev/nvidia0",
+            "/dev/nvidia1",
+            "/dev/nvidia2",
+            "/dev/nvidia3"
+          ],
+          "returncode": 1,
+          "stderr": "",
+          "stdout": ""
+        },
+        "history_tail": [
+          {
+            "elapsed_s": 14.651,
+            "holder_returncode": 1,
+            "holder_stderr": "",
+            "holders": "",
+            "nvidia_smi_processes": []
+          },
+          {
+            "elapsed_s": 15.192,
+            "holder_returncode": 1,
+            "holder_stderr": "",
+            "holders": "",
+            "nvidia_smi_processes": []
+          },
+          {
+            "elapsed_s": 15.734,
+            "holder_returncode": 1,
+            "holder_stderr": "",
+            "holders": "",
+            "nvidia_smi_processes": []
+          },
+          {
+            "elapsed_s": 16.273,
+            "holder_returncode": 1,
+            "holder_stderr": "",
+            "holders": "",
+            "nvidia_smi_processes": []
+          },
+          {
+            "elapsed_s": 16.81,
+            "holder_returncode": 1,
+            "holder_stderr": "",
+            "holders": "",
+            "nvidia_smi_processes": []
+          },
+          {
+            "elapsed_s": 17.347,
+            "holder_returncode": 1,
+            "holder_stderr": "",
+            "holders": "",
+            "nvidia_smi_processes": []
+          },
+          {
+            "elapsed_s": 17.889,
+            "holder_returncode": 1,
+            "holder_stderr": "",
+            "holders": "",
+            "nvidia_smi_processes": []
+          },
+          {
+            "elapsed_s": 18.429,
+            "holder_returncode": 1,
+            "holder_stderr": "",
+            "holders": "",
+            "nvidia_smi_processes": []
+          },
+          {
+            "elapsed_s": 18.972,
+            "holder_returncode": 1,
+            "holder_stderr": "",
+            "holders": "",
+            "nvidia_smi_processes": []
+          },
+          {
+            "elapsed_s": 19.515,
+            "holder_returncode": 1,
+            "holder_stderr": "",
+            "holders": "",
+            "nvidia_smi_processes": []
+          },
+          {
+            "elapsed_s": 20.058,
+            "holder_returncode": 1,
+            "holder_stderr": "",
+            "holders": "",
+            "nvidia_smi_processes": []
+          },
+          {
+            "elapsed_s": 20.598,
+            "holder_returncode": 1,
+            "holder_stderr": "",
+            "holders": "",
+            "nvidia_smi_processes": []
+          },
+          {
+            "elapsed_s": 21.141,
+            "holder_returncode": 1,
+            "holder_stderr": "",
+            "holders": "",
+            "nvidia_smi_processes": []
+          },
+          {
+            "elapsed_s": 21.683,
+            "holder_returncode": 1,
+            "holder_stderr": "",
+            "holders": "",
+            "nvidia_smi_processes": []
+          },
+          {
+            "elapsed_s": 22.226,
+            "holder_returncode": 1,
+            "holder_stderr": "",
+            "holders": "",
+            "nvidia_smi_processes": []
+          },
+          {
+            "elapsed_s": 22.77,
+            "holder_returncode": 1,
+            "holder_stderr": "",
+            "holders": "",
+            "nvidia_smi_processes": []
+          },
+          {
+            "elapsed_s": 23.314,
+            "holder_returncode": 1,
+            "holder_stderr": "",
+            "holders": "",
+            "nvidia_smi_processes": []
+          },
+          {
+            "elapsed_s": 23.856,
+            "holder_returncode": 1,
+            "holder_stderr": "",
+            "holders": "",
+            "nvidia_smi_processes": []
+          },
+          {
+            "elapsed_s": 24.398,
+            "holder_returncode": 1,
+            "holder_stderr": "",
+            "holders": "",
+            "nvidia_smi_processes": []
+          },
+          {
+            "elapsed_s": 24.941,
+            "holder_returncode": 1,
+            "holder_stderr": "",
+            "holders": "",
+            "nvidia_smi_processes": []
+          },
+          {
+            "elapsed_s": 25.481,
+            "holder_returncode": 1,
+            "holder_stderr": "",
+            "holders": "",
+            "nvidia_smi_processes": []
+          },
+          {
+            "elapsed_s": 26.022,
+            "holder_returncode": 1,
+            "holder_stderr": "",
+            "holders": "",
+            "nvidia_smi_processes": []
+          },
+          {
+            "elapsed_s": 26.565,
+            "holder_returncode": 1,
+            "holder_stderr": "",
+            "holders": "",
+            "nvidia_smi_processes": []
+          },
+          {
+            "elapsed_s": 27.111,
+            "holder_returncode": 1,
+            "holder_stderr": "",
+            "holders": "",
+            "nvidia_smi_processes": []
+          },
+          {
+            "elapsed_s": 27.658,
+            "holder_returncode": 1,
+            "holder_stderr": "",
+            "holders": "",
+            "nvidia_smi_processes": []
+          },
+          {
+            "elapsed_s": 28.2,
+            "holder_returncode": 1,
+            "holder_stderr": "",
+            "holders": "",
+            "nvidia_smi_processes": []
+          },
+          {
+            "elapsed_s": 28.744,
+            "holder_returncode": 1,
+            "holder_stderr": "",
+            "holders": "",
+            "nvidia_smi_processes": []
+          },
+          {
+            "elapsed_s": 29.287,
+            "holder_returncode": 1,
+            "holder_stderr": "",
+            "holders": "",
+            "nvidia_smi_processes": []
+          },
+          {
+            "elapsed_s": 29.832,
+            "holder_returncode": 1,
+            "holder_stderr": "",
+            "holders": "",
+            "nvidia_smi_processes": []
+          },
+          {
+            "elapsed_s": 30.374,
+            "holder_returncode": 1,
+            "holder_stderr": "",
+            "holders": "",
+            "nvidia_smi_processes": []
+          }
+        ],
+        "observed_clear_s": 30.34,
+        "required_clear_s": 30.0,
+        "timeout_s": 55.0,
+        "total_wait_s": 30.374
+      },
+      "reset_order_position": 1,
+      "restart_persistenced": {
+        "action": {
+          "duration_s": 0.029,
+          "returncode": 0,
+          "stderr": "",
+          "stdout": ""
+        },
+        "active": "active",
+        "socket_present": true
+      },
+      "stop_persistenced": {
+        "action": {
+          "duration_s": 0.026,
+          "returncode": 0,
+          "stderr": "",
+          "stdout": ""
+        },
+        "before": "active",
+        "holder_history": [
+          {
+            "returncode": 1,
+            "stderr": "",
+            "stdout": ""
+          }
+        ],
+        "holders": {
+          "nodes": [
+            "/dev/nvidiactl",
+            "/dev/nvidia0",
+            "/dev/nvidia1",
+            "/dev/nvidia2",
+            "/dev/nvidia3"
+          ],
+          "returncode": 1,
+          "stderr": "",
+          "stdout": ""
+        },
+        "holders_clear_after_s": 0.033
+      },
+      "synthetic_marker_sha256": "1a1c5c76eaf21d47e6b478a95474ed162c62d74925586fa9dc305fd9bed0cacf",
+      "synthetic_test_uids": {
+        "post_reset_scan": "65532:65532",
+        "second_fresh_uid_scan": "65531:65531",
+        "writer": "65534:65534"
+      }
+    }
+  ],
+  "scope": "Rig 1 only; four exact-UUID GPUs; full-rig-idle approved maintenance",
+  "sequence_failure": "NVIDIA exact-UUID reset failed: ",
+  "sequence_stopped_at": "GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae",
+  "synthetic_marker_sha256": "1a1c5c76eaf21d47e6b478a95474ed162c62d74925586fa9dc305fd9bed0cacf"
+}

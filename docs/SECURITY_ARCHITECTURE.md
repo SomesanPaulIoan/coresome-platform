@@ -156,8 +156,13 @@ immutable. Customer data and credentials cannot enter it.
 - Controlled Rig 1 canary attempts proved exact UUID exposure and 8 GiB
   synthetic allocation scanning, but NVIDIA default FLR was blocked by the
   primary-GPU rule, a persistenced client, or active sibling GPU clients on the
-  same host driver. The supported next step is isolated canary hardware or a
-  separately approved full-rig-idle maintenance window.
+  same host driver. The later owner-approved full-rig-idle Rig 1 attempt stopped
+  all four miners, the host agent, monitor and persistenced and verified a
+  continuous holder-free state for 30.34 seconds; NVIDIA driver `580.178.04`
+  still refused the exact-UUID reset as `In use by another client`. No reset
+  occurred and Rig 1 was restored and unfenced. The remaining route is
+  NVIDIA/hardware-driver investigation for the exact driver/kernel/BDF or
+  dedicated isolated canary hardware with a measured supported path.
 - PCIe FLR/bus capability, IOMMU group and NUMA are recorded as topology, not
   as reset or sanitization guarantees. Rig 3 group 32 is a shared reset domain;
   Rig 2 has a GPU with historical uncorrectable remapped rows.
@@ -192,7 +197,7 @@ no HA or automatic failover is claimed.
 - Financial: `commercial/{billing,revolut,invoicing,financial_ledger,bnr}.py`, `docs/FINANCIAL_LEDGER.md`, `docs/PAYMENT_ARCHITECTURE.md`.
 - Monitoring: `coresome/alerting.py`, `coresome/alerting_store.py`, `scripts/phase2a2/external-monitor.py`, `docs/INCIDENT_RESPONSE_RUNBOOK.md`.
 - PostgreSQL/backup: `docs/POSTGRESQL_MIGRATION.md`, `docs/BACKUP_AND_DISASTER_RECOVERY.md`, `docs/evidence/phase5_3/production-database-preflight.json`.
-- GPU evidence: `docs/GPU_SANITIZATION_MATRIX.md`, `docs/GPU_SANITIZATION_EVIDENCE.md`, `docs/evidence/phase5_3/gpu-*.json`.
+- GPU evidence: `docs/GPU_SANITIZATION_MATRIX.md`, `docs/GPU_SANITIZATION_EVIDENCE.md`, `docs/evidence/phase5_3/gpu-*.json`, `docs/evidence/phase5_3/rig1-full-idle-summary.json`.
 - Browser/security evidence: `docs/evidence/phase5_2/billing-browser.json`, `screenshots/phase5_2/`, Phase 4/5.1 evidence.
 
 ## Unresolved gates
@@ -204,8 +209,8 @@ no HA or automatic failover is claimed.
   the content-verified unfixed header-only `linux-libc-dev` assessment; the
   catalog is on signed `phase5s` digests. Independent review still covers the
   supply-chain and image-update process.
-- Stronger per-GPU sanitization evidence on an isolated canary or approved
-  maintenance window; all current devices remain `qualified_unsanitized`.
+- Stronger per-GPU sanitization evidence after the Rig 1 full-idle driver
+  refusal; all current devices remain `qualified_unsanitized`.
 - Owner MFA enrollment and recovery-code custody.
 - Dedicated Revolut production credentials and webhook are installed and
   live-verified for non-financial transport. Controlled real payment, approved

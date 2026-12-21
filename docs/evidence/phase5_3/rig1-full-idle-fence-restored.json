@@ -1,0 +1,19 @@
+{
+  "active_instance_count": 0,
+  "captured_at": "2026-12-21T12:25:25Z",
+  "gpu_claimed_count": 0,
+  "gpu_count": 4,
+  "gpu_states": [
+    "MINING",
+    "MINING",
+    "MINING",
+    "MINING"
+  ],
+  "host_id": "rig1",
+  "operator_state": "NORMAL",
+  "operator_state_changed_at": "2026-12-21T12:23:26Z",
+  "operator_state_changed_by": "admin:operations",
+  "operator_state_reason": "Rig 1 full-idle reset qualification attempt restored all miners and services; GPUs remain qualified_unsanitized",
+  "scheduling_enabled": true,
+  "status": "ONLINE"
+}

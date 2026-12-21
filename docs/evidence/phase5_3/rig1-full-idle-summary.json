@@ -1,0 +1,323 @@
+{
+  "approval_reference": "owner-approval-2026-12-21-rig1-full-idle",
+  "attempts": [
+    {
+      "attempt": 1,
+      "evidence": "docs/evidence/phase5_3/rig1-full-idle-attempt1-failed.json",
+      "generated_at": "2026-12-21T12:10:26Z",
+      "reason": "Transient process 1285413 from the coresome-agent nvidia-smi heartbeat held all four NVIDIA device nodes.",
+      "reset_command_invoked": false,
+      "result": "SAFE_ABORT_BEFORE_RESET"
+    },
+    {
+      "attempt": 2,
+      "device_holders_before_reset": {
+        "action": {
+          "duration_s": 0.021,
+          "returncode": 0,
+          "stderr": "",
+          "stdout": ""
+        },
+        "before": "active",
+        "holder_history": [
+          {
+            "returncode": 1,
+            "stderr": "",
+            "stdout": ""
+          }
+        ],
+        "holders": {
+          "nodes": [
+            "/dev/nvidiactl",
+            "/dev/nvidia0",
+            "/dev/nvidia1",
+            "/dev/nvidia2",
+            "/dev/nvidia3"
+          ],
+          "returncode": 1,
+          "stderr": "",
+          "stdout": ""
+        },
+        "holders_clear_after_s": 0.034
+      },
+      "evidence": "docs/evidence/phase5_3/rig1-full-idle-attempt2-reset-refused.json",
+      "generated_at": "2026-12-21T12:15:04Z",
+      "reason": "Driver reported GPU 00000000:B3:00.0 in use by another client after full idle and pre-scan workload exit.",
+      "reset_command_invoked": true,
+      "reset_duration_s": 0.057,
+      "reset_returncode": 255,
+      "result": "RESET_REFUSED"
+    },
+    {
+      "attempt": 3,
+      "device_holder_quiescence_s": 15.187,
+      "evidence": "docs/evidence/phase5_3/rig1-full-idle-attempt3-reset-refused-after-quiescence.json",
+      "generated_at": "2026-12-21T12:17:46Z",
+      "reason": "Driver again reported in use by another client after more than 15 s of continuous holder-free state.",
+      "reset_command_invoked": true,
+      "reset_duration_s": 0.064,
+      "reset_returncode": 255,
+      "result": "RESET_REFUSED"
+    },
+    {
+      "attempt": 4,
+      "cuda_workload_started_before_reset": false,
+      "device_holder_quiescence_s": 30.34,
+      "evidence": "docs/evidence/phase5_3/rig1-full-idle-attempt4-reset-refused-no-prior-cuda.json",
+      "generated_at": "2026-12-21T12:20:36Z",
+      "reason": "Driver reported in use by another client with no prior CUDA workload and 30.34 s of continuous holder-free state.",
+      "reset_command_invoked": true,
+      "reset_duration_s": 0.066,
+      "reset_returncode": 255,
+      "result": "RESET_REFUSED"
+    }
+  ],
+  "device_revision_using_tested_command": {
+    "command": "nvidia-smi --gpu-reset -i GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae",
+    "driver_version": "580.178.04",
+    "kernel": "6.8.0-155-generic",
+    "returncode": 255,
+    "stdout": "The following GPUs could not be reset:\n  GPU 00000000:B3:00.0: In use by another client\n\n1 device is currently being used by one or more other processes (e.g., Fabric Manager, CUDA application, graphics application such as an X server, or a monitoring application such as another instance of nvidia-smi). Please first kill all processes using this device and all compute applications running in the system."
+  },
+  "fence": {
+    "evidence": "docs/evidence/phase5_3/rig1-full-idle-fence-restored.json",
+    "released_at": "2026-12-21T12:23:26Z",
+    "scheduling_enabled_after": true,
+    "started_at": "2026-12-21T12:07:17Z",
+    "state_after": "NORMAL"
+  },
+  "final_fleet": {
+    "all_20_gpus_320w": true,
+    "all_20_gpus_have_temperature": true,
+    "all_host_agents_active": true,
+    "all_monitor_timers_active": true,
+    "all_persistenced_active": true,
+    "compute_process_count": 20,
+    "gpu_count": 20,
+    "host_count": 4,
+    "pearl_container_count": 20,
+    "rig2_rig3_rig4_container_ids_unchanged": true
+  },
+  "generated_at": "2026-12-21T12:23:26Z",
+  "gpu_results": [
+    {
+      "gpu_uuid": "GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae",
+      "host_id": "rig1",
+      "model": "RTX 4080 SUPER",
+      "qualification_classification": "qualified_unsanitized",
+      "reason": "NVIDIA nvidia-smi exact-UUID reset refused with \"In use by another client\" despite full-rig-idle and 30 s device-holder quiescence; no hardware reset occurred.",
+      "reset_command_attempted": true,
+      "reset_command_count": 3,
+      "successful_hardware_resets": 0
+    },
+    {
+      "gpu_uuid": "GPU-c4883078-f9cb-def5-46a3-559bfc229111",
+      "host_id": "rig1",
+      "model": "RTX 4080",
+      "qualification_classification": "qualified_unsanitized",
+      "reason": "Not attempted because the approved sequence stopped after the first exact UUID failed; no unsafe broadening was performed.",
+      "reset_command_attempted": false,
+      "reset_command_count": 0,
+      "successful_hardware_resets": 0
+    },
+    {
+      "gpu_uuid": "GPU-efdf3787-4161-781d-77eb-2a325347a6bd",
+      "host_id": "rig1",
+      "model": "RTX 4080 SUPER",
+      "qualification_classification": "qualified_unsanitized",
+      "reason": "Not attempted because the approved sequence stopped after the first exact UUID failed; no unsafe broadening was performed.",
+      "reset_command_attempted": false,
+      "reset_command_count": 0,
+      "successful_hardware_resets": 0
+    },
+    {
+      "gpu_uuid": "GPU-e2a3a153-00dc-ac83-badb-ce72f77e37bd",
+      "host_id": "rig1",
+      "model": "RTX 4080 SUPER",
+      "qualification_classification": "qualified_unsanitized",
+      "reason": "Not attempted because the approved sequence stopped after the first exact UUID failed; no unsafe broadening was performed.",
+      "reset_command_attempted": false,
+      "reset_command_count": 0,
+      "successful_hardware_resets": 0
+    },
+    {
+      "gpu_uuid": "GPU-1ec8e934-9f53-ad06-d20c-20b151963b46",
+      "host_id": "rig2",
+      "model": "NVIDIA GeForce RTX 4090",
+      "qualification_classification": "qualified_unsanitized",
+      "reason": "Outside approved Rig 1 scope; host and mining container identity left untouched.",
+      "reset_command_attempted": false,
+      "reset_command_count": 0,
+      "successful_hardware_resets": 0
+    },
+    {
+      "gpu_uuid": "GPU-4d894d9b-859c-f833-0513-6f42e8c491be",
+      "host_id": "rig2",
+      "model": "NVIDIA GeForce RTX 4090",
+      "qualification_classification": "qualified_unsanitized",
+      "reason": "Outside approved Rig 1 scope; host and mining container identity left untouched.",
+      "reset_command_attempted": false,
+      "reset_command_count": 0,
+      "successful_hardware_resets": 0
+    },
+    {
+      "gpu_uuid": "GPU-26bda789-6e57-3c63-21b5-e09b564a35ca",
+      "host_id": "rig2",
+      "model": "NVIDIA GeForce RTX 4090",
+      "qualification_classification": "qualified_unsanitized",
+      "reason": "Outside approved Rig 1 scope; host and mining container identity left untouched.",
+      "reset_command_attempted": false,
+      "reset_command_count": 0,
+      "successful_hardware_resets": 0
+    },
+    {
+      "gpu_uuid": "GPU-06177836-e3bb-94f3-4a27-93c4de292fe6",
+      "host_id": "rig2",
+      "model": "NVIDIA GeForce RTX 4090",
+      "qualification_classification": "qualified_unsanitized",
+      "reason": "Outside approved Rig 1 scope; host and mining container identity left untouched.",
+      "reset_command_attempted": false,
+      "reset_command_count": 0,
+      "successful_hardware_resets": 0
+    },
+    {
+      "gpu_uuid": "GPU-95d7455c-26bc-cbc8-90e6-0c6f79355311",
+      "host_id": "rig2",
+      "model": "NVIDIA GeForce RTX 4090",
+      "qualification_classification": "qualified_unsanitized",
+      "reason": "Outside approved Rig 1 scope; host and mining container identity left untouched.",
+      "reset_command_attempted": false,
+      "reset_command_count": 0,
+      "successful_hardware_resets": 0
+    },
+    {
+      "gpu_uuid": "GPU-15f5fa6c-2058-17c3-89f8-dc2075380927",
+      "host_id": "rig3",
+      "model": "NVIDIA GeForce RTX 5080",
+      "qualification_classification": "qualified_unsanitized",
+      "reason": "Outside approved Rig 1 scope; host and mining container identity left untouched.",
+      "reset_command_attempted": false,
+      "reset_command_count": 0,
+      "successful_hardware_resets": 0
+    },
+    {
+      "gpu_uuid": "GPU-5c86d729-b623-7d02-7b9f-dd6e25035c7d",
+      "host_id": "rig3",
+      "model": "NVIDIA GeForce RTX 5080",
+      "qualification_classification": "qualified_unsanitized",
+      "reason": "Outside approved Rig 1 scope; host and mining container identity left untouched.",
+      "reset_command_attempted": false,
+      "reset_command_count": 0,
+      "successful_hardware_resets": 0
+    },
+    {
+      "gpu_uuid": "GPU-281bcb28-66ac-20fa-7a28-ac0a064b755f",
+      "host_id": "rig3",
+      "model": "NVIDIA GeForce RTX 5080",
+      "qualification_classification": "qualified_unsanitized",
+      "reason": "Outside approved Rig 1 scope; host and mining container identity left untouched.",
+      "reset_command_attempted": false,
+      "reset_command_count": 0,
+      "successful_hardware_resets": 0
+    },
+    {
+      "gpu_uuid": "GPU-8473b220-75da-33f4-79f5-a1c442d95226",
+      "host_id": "rig3",
+      "model": "NVIDIA GeForce RTX 5080",
+      "qualification_classification": "qualified_unsanitized",
+      "reason": "Outside approved Rig 1 scope; host and mining container identity left untouched.",
+      "reset_command_attempted": false,
+      "reset_command_count": 0,
+      "successful_hardware_resets": 0
+    },
+    {
+      "gpu_uuid": "GPU-2804e3f2-bcc7-950c-3c56-103474b7ae03",
+      "host_id": "rig3",
+      "model": "NVIDIA GeForce RTX 5080",
+      "qualification_classification": "qualified_unsanitized",
+      "reason": "Outside approved Rig 1 scope; host and mining container identity left untouched.",
+      "reset_command_attempted": false,
+      "reset_command_count": 0,
+      "successful_hardware_resets": 0
+    },
+    {
+      "gpu_uuid": "GPU-8939991c-0fdf-e964-83bb-0350e4382890",
+      "host_id": "rig3",
+      "model": "NVIDIA GeForce RTX 5080",
+      "qualification_classification": "qualified_unsanitized",
+      "reason": "Outside approved Rig 1 scope; host and mining container identity left untouched.",
+      "reset_command_attempted": false,
+      "reset_command_count": 0,
+      "successful_hardware_resets": 0
+    },
+    {
+      "gpu_uuid": "GPU-771d085f-6921-12e9-2f44-df31e78fdec8",
+      "host_id": "rig4",
+      "model": "NVIDIA GeForce RTX 5080",
+      "qualification_classification": "qualified_unsanitized",
+      "reason": "Outside approved Rig 1 scope; host and mining container identity left untouched.",
+      "reset_command_attempted": false,
+      "reset_command_count": 0,
+      "successful_hardware_resets": 0
+    },
+    {
+      "gpu_uuid": "GPU-56ecb253-e236-149b-015c-315783c66531",
+      "host_id": "rig4",
+      "model": "NVIDIA GeForce RTX 5080",
+      "qualification_classification": "qualified_unsanitized",
+      "reason": "Outside approved Rig 1 scope; host and mining container identity left untouched.",
+      "reset_command_attempted": false,
+      "reset_command_count": 0,
+      "successful_hardware_resets": 0
+    },
+    {
+      "gpu_uuid": "GPU-14adb696-1c6e-c7a8-e4f1-306bfb82118a",
+      "host_id": "rig4",
+      "model": "NVIDIA GeForce RTX 5080",
+      "qualification_classification": "qualified_unsanitized",
+      "reason": "Outside approved Rig 1 scope; host and mining container identity left untouched.",
+      "reset_command_attempted": false,
+      "reset_command_count": 0,
+      "successful_hardware_resets": 0
+    },
+    {
+      "gpu_uuid": "GPU-bb8fe53c-aa4c-5a3d-ffa6-0377b25d678c",
+      "host_id": "rig4",
+      "model": "NVIDIA GeForce RTX 5080",
+      "qualification_classification": "qualified_unsanitized",
+      "reason": "Outside approved Rig 1 scope; host and mining container identity left untouched.",
+      "reset_command_attempted": false,
+      "reset_command_count": 0,
+      "successful_hardware_resets": 0
+    },
+    {
+      "gpu_uuid": "GPU-665ab39b-4d12-ebd5-ebe4-08920b21dbc7",
+      "host_id": "rig4",
+      "model": "NVIDIA GeForce RTX 5080",
+      "qualification_classification": "qualified_unsanitized",
+      "reason": "Outside approved Rig 1 scope; host and mining container identity left untouched.",
+      "reset_command_attempted": false,
+      "reset_command_count": 0,
+      "successful_hardware_resets": 0
+    }
+  ],
+  "hardware_reset_performed": false,
+  "hardware_sanitization_proven": false,
+  "limitations": [
+    "A successful reset would not by itself prove inaccessible or reserved VRAM clearing.",
+    "The driver refused the supported exact-UUID reset despite no compute processes, no open device holders, no agent or monitor clients, and a 30-second quiescent interval.",
+    "The other three Rig 1 GPUs were not reset because the approved stop condition halted the sequence after the first target failed.",
+    "No reboot, driver unload, PCIe/sysfs/bus reset or BIOS change was performed.",
+    "Rig 2, Rig 3 and Rig 4 were untouched and retained their original mining container IDs."
+  ],
+  "next_supported_qualification": "Engage NVIDIA/hardware support for this exact driver/kernel/BDF reset refusal or evaluate dedicated isolated canary hardware with the same GPU family and measured reset path; do not repeat the identical production command without new driver/vendor evidence.",
+  "outcome": "RESET_REFUSED_FULL_RIG_IDLE",
+  "restoration_evidence": "docs/evidence/phase5_3/rig1-full-idle-post-fleet.json",
+  "scope": "Owner-approved Rig 1 full-rig-idle GPU sanitization qualification attempt followed by read-only twenty-GPU fleet verification.",
+  "synthetic_evidence": {
+    "post_reset_scan_executed": false,
+    "reason_post_reset_scan_not_executed": "The reset was refused, so a post-reset context would not be evidence of a reset.",
+    "target_uuid": "GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae",
+    "writer_and_pre_reset_scan_succeeded_before_attempts_2_and_3": true
+  }
+}

@@ -20,9 +20,12 @@ None of these items was approved or enrolled by the implementation agent.
    exact approved test-account user ID. Then complete Hosted Checkout manually.
 4. Enroll the owner administrator in TOTP MFA and store the ten recovery codes
    offline in Security & Alerts.
-5. If controlled GPU sanitization should proceed, explicitly approve the Rig 1
-   full-rig-idle window in [`RIG1_FULL_IDLE_SANITIZATION_PLAN.md`](RIG1_FULL_IDLE_SANITIZATION_PLAN.md)
-   (proposed `2026-12-22 02:00–04:00 UTC`); this excludes host reboot/bus reset.
+5. GPU sanitization remains open after the executed Rig 1 full-idle attempt.
+   The driver refused the exact-UUID reset despite a verified holder-free
+   host. For sanitization-sensitive workloads, provide dedicated isolated
+   canary hardware or obtain an NVIDIA-supported reset/sanitization method for
+   this exact driver/kernel/GPU topology. Do not authorize a broader production
+   reset, bus reset, driver unload or reboot as a substitute.
 6. Appoint a qualified independent security reviewer, provide
    [`SECURITY_AUDIT_PACKAGE.md`](SECURITY_AUDIT_PACKAGE.md), and record findings
    and owner acceptance/rejection of residual Docker/NVIDIA risk.
@@ -131,35 +134,39 @@ After the owner completes payment, verify one provider order, one webhook
 reconciliation, one USD ledger credit, the confirmation email, no change to
 simulated balance and (only if approved) one invoice.
 
-## 5. GPU sanitization window or isolated canary
+## 5. GPU sanitization — Rig 1 full-idle execution completed
 
-The controlled canary work established a hardware/driver constraint without
-changing any GPU: the target miner, CUDA processes, monitor and
-`nvidia-persistenced` can all be stopped for one GPU, but NVIDIA's per-GPU
-default FLR still returns `In use by another client` while any sibling GPU
-mining client remains active on the same host driver. Current host-wide reset,
-PCIe bus reset and driver unload are prohibited. Choose one:
+This action is no longer awaiting the Rig 1 window approval. The owner
+explicitly approved the Rig 1-only full-idle plan, and it was executed on
+2026-12-21. Before maintenance, Rig 1 was fenced, had zero active customer
+instances and zero GPU claims, and had all four miners active. The execution
+stopped the four miners, monitor, host agent, `nvidia-persistenced` and all
+GPU clients, but NVIDIA driver `580.178.04` refused the exact-UUID reset for
+`GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae` with `In use by another client`.
+The final attempt started no CUDA workload before reset and verified 30.34
+seconds of continuous holder-free state. No hardware reset occurred. The
+approved sequence stopped at the first target; all services and miners were
+restored. Rig 2–4 were untouched and retained their original miner container
+IDs. The final fleet check confirmed 20/20 healthy mining GPUs, 320 W limits
+and zero Xid; the Rig 1 fence was then released.
 
-- provide dedicated isolated canary hardware with no mining or customer data;
-  or
-- approve a specific maintenance window in which **every GPU on one rig is
-  idle**, listing exact host/GPU UUIDs, stop/start procedure, expected mining
-  downtime, adjacent IOMMU/PCIe impact, rollback and recovery steps; or
+Evidence:
 
-Start with dedicated isolated hardware. Rig 3's shared IOMMU group 32 and Rig 2's
-historical remapped rows must be respected. The approval must say explicitly
-that reset/sanitization testing is authorized and identify the exact target;
-generic maintenance approval is insufficient. No GPU is promoted from
-`qualified_unsanitized` from a command exit code or memory-marker scan alone.
+- `docs/evidence/phase5_3/rig1-full-idle-summary.json`
+- `docs/evidence/phase5_3/rig1-full-idle-post-fleet.json`
+- [`RIG1_FULL_IDLE_SANITIZATION_PLAN.md`](RIG1_FULL_IDLE_SANITIZATION_PLAN.md)
+- [`GPU_SANITIZATION_MATRIX.md`](GPU_SANITIZATION_MATRIX.md)
+- [`GPU_SANITIZATION_EVIDENCE.md`](GPU_SANITIZATION_EVIDENCE.md)
 
-The full-rig-idle Rig 1 plan is now prepared in
-[`RIG1_FULL_IDLE_SANITIZATION_PLAN.md`](RIG1_FULL_IDLE_SANITIZATION_PLAN.md).
-It covers the four exact Rig 1 UUIDs, topology, synthetic tests, sequential
-exact-UUID reset order, 45–90 minute expected downtime, recovery and rollback.
-Approval is requested for **Rig 1 only**, in the proposed window
-**2026-12-22 02:00–04:00 UTC**, for all-rig idle maintenance and sequential
-`nvidia-smi --gpu-reset -i <UUID>` tests. It explicitly excludes a host reboot,
-PCIe bus reset, sysfs reset, driver unload and any Rig 2/3/4 change.
+All 20 GPUs remain `qualified_unsanitized`. To unlock sanitization-sensitive
+workloads, the owner must either provide dedicated isolated canary hardware
+without mining or customer data, or obtain an NVIDIA/hardware-supported
+sanitization path for the exact driver/kernel/BDF combination. Rig 3's shared
+IOMMU group 32 and Rig 2's historical remapped rows remain constraints. A
+standalone reset exit code or accessible-memory scan is not proof of full
+hardware sanitization. Do not repeat the identical production reset command
+without new driver/vendor evidence, and do not authorize a host-wide reset,
+PCIe bus reset, driver unload or reboot as a workaround.
 
 ## 6. Independent security review and risk acceptance
 

@@ -1,0 +1,488 @@
+{
+  "container_id_comparison": {
+    "rig1": {
+      "after_container_ids": [
+        "0705ab587569",
+        "1011a56422f9",
+        "10b26eb1cd78",
+        "7f4f8045d746"
+      ],
+      "before_container_ids": [
+        "12449c3f8ad0",
+        "2b154d504360",
+        "76b35cea600a",
+        "7b0bd0703a3f"
+      ],
+      "same_container_id_set": false
+    },
+    "rig2": {
+      "after_container_ids": [
+        "1f6780ce5730",
+        "983634803d15",
+        "9df92a835980",
+        "a436ce2e350c",
+        "b447837d008b"
+      ],
+      "before_container_ids": [
+        "1f6780ce5730",
+        "983634803d15",
+        "9df92a835980",
+        "a436ce2e350c",
+        "b447837d008b"
+      ],
+      "same_container_id_set": true
+    },
+    "rig3": {
+      "after_container_ids": [
+        "4a1828f70f2e",
+        "8d511c314143",
+        "a4941b87e8a5",
+        "ae7aaecefd6e",
+        "d4b932b9eb30",
+        "ec673ca36ff5"
+      ],
+      "before_container_ids": [
+        "4a1828f70f2e",
+        "8d511c314143",
+        "a4941b87e8a5",
+        "ae7aaecefd6e",
+        "d4b932b9eb30",
+        "ec673ca36ff5"
+      ],
+      "same_container_id_set": true
+    },
+    "rig4": {
+      "after_container_ids": [
+        "48a2e0dc439b",
+        "59cc581dc5f1",
+        "7076d1a557d6",
+        "95c06cdf000a",
+        "9ac3f9c2526e"
+      ],
+      "before_container_ids": [
+        "48a2e0dc439b",
+        "59cc581dc5f1",
+        "7076d1a557d6",
+        "95c06cdf000a",
+        "9ac3f9c2526e"
+      ],
+      "same_container_id_set": true
+    }
+  },
+  "generated_at": "2026-12-21T12:23:17Z",
+  "rigs": {
+    "rig1": {
+      "active_miner_unit_count": 4,
+      "compute_apps": {
+        "returncode": 0,
+        "stderr": "",
+        "stdout": "1301125, /app/miner-cuda13, GPU-c4883078-f9cb-def5-46a3-559bfc229111, 532\n1301128, /app/miner-cuda13, GPU-e2a3a153-00dc-ac83-badb-ce72f77e37bd, 522\n1301118, /app/miner-cuda13, GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae, 522\n1301126, /app/miner-cuda13, GPU-efdf3787-4161-781d-77eb-2a325347a6bd, 522"
+      },
+      "containers": [
+        "0705ab587569|coresome-pearl-3dd0c76b|pearlfortune/pearl-miner:v2.3.7",
+        "1011a56422f9|coresome-pearl-e2a3a153|pearlfortune/pearl-miner:v2.3.7",
+        "10b26eb1cd78|coresome-pearl-efdf3787|pearlfortune/pearl-miner:v2.3.7",
+        "7f4f8045d746|coresome-pearl-c4883078|pearlfortune/pearl-miner:v2.3.7"
+      ],
+      "gpu_query": {
+        "returncode": 0,
+        "stderr": "",
+        "stdout": "GPU-c4883078-f9cb-def5-46a3-559bfc229111, NVIDIA GeForce RTX 4080, 580.178.04, 78, 318.72, 320.00, 16376, 542, P2, 3, 16, 100\nGPU-e2a3a153-00dc-ac83-badb-ce72f77e37bd, NVIDIA GeForce RTX 4080 SUPER, 580.178.04, 74, 319.01, 320.00, 16376, 533, P2, 3, 16, 100\nGPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae, NVIDIA GeForce RTX 4080 SUPER, 580.178.04, 71, 319.26, 320.00, 16376, 533, P2, 3, 8, 100\nGPU-efdf3787-4161-781d-77eb-2a325347a6bd, NVIDIA GeForce RTX 4080 SUPER, 580.178.04, 76, 319.57, 320.00, 16376, 533, P2, 3, 8, 100"
+      },
+      "gpus": [
+        {
+          "driver_version": "580.178.04",
+          "name": "NVIDIA GeForce RTX 4080",
+          "pcie_gen": "3",
+          "pcie_width": "16",
+          "power_draw_w": "318.72",
+          "power_limit_w": "320.00",
+          "pstate": "P2",
+          "temperature_c": "78",
+          "utilization_pct": "100",
+          "uuid": "GPU-c4883078-f9cb-def5-46a3-559bfc229111",
+          "vram_total_mib": "16376",
+          "vram_used_mib": "542"
+        },
+        {
+          "driver_version": "580.178.04",
+          "name": "NVIDIA GeForce RTX 4080 SUPER",
+          "pcie_gen": "3",
+          "pcie_width": "16",
+          "power_draw_w": "319.01",
+          "power_limit_w": "320.00",
+          "pstate": "P2",
+          "temperature_c": "74",
+          "utilization_pct": "100",
+          "uuid": "GPU-e2a3a153-00dc-ac83-badb-ce72f77e37bd",
+          "vram_total_mib": "16376",
+          "vram_used_mib": "533"
+        },
+        {
+          "driver_version": "580.178.04",
+          "name": "NVIDIA GeForce RTX 4080 SUPER",
+          "pcie_gen": "3",
+          "pcie_width": "8",
+          "power_draw_w": "319.26",
+          "power_limit_w": "320.00",
+          "pstate": "P2",
+          "temperature_c": "71",
+          "utilization_pct": "100",
+          "uuid": "GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae",
+          "vram_total_mib": "16376",
+          "vram_used_mib": "533"
+        },
+        {
+          "driver_version": "580.178.04",
+          "name": "NVIDIA GeForce RTX 4080 SUPER",
+          "pcie_gen": "3",
+          "pcie_width": "8",
+          "power_draw_w": "319.57",
+          "power_limit_w": "320.00",
+          "pstate": "P2",
+          "temperature_c": "76",
+          "utilization_pct": "100",
+          "uuid": "GPU-efdf3787-4161-781d-77eb-2a325347a6bd",
+          "vram_total_mib": "16376",
+          "vram_used_mib": "533"
+        }
+      ],
+      "hostname": "paul-ioan-somesan-rig-ai-1",
+      "kernel": "6.8.0-155-generic",
+      "kernel_xid_count": 0,
+      "services": {
+        "coresome-agent.service": "active",
+        "coresome-gpu-monitor.timer": "active",
+        "nvidia-persistenced.service": "active"
+      }
+    },
+    "rig2": {
+      "active_miner_unit_count": 5,
+      "compute_apps": {
+        "returncode": 0,
+        "stderr": "",
+        "stdout": "1321226, /app/miner-cuda13, GPU-1ec8e934-9f53-ad06-d20c-20b151963b46, 762\n1310710, /app/miner-cuda13, GPU-4d894d9b-859c-f833-0513-6f42e8c491be, 762\n1310716, /app/miner-cuda13, GPU-26bda789-6e57-3c63-21b5-e09b564a35ca, 762\n1321229, /app/miner-cuda13, GPU-06177836-e3bb-94f3-4a27-93c4de292fe6, 762\n98744, /app/miner-cuda13, GPU-95d7455c-26bc-cbc8-90e6-0c6f79355311, 762"
+      },
+      "containers": [
+        "1f6780ce5730|coresome-pearl-95d7455c|pearlfortune/pearl-miner:v2.3.7",
+        "983634803d15|coresome-pearl-4d894d9b|pearlfortune/pearl-miner:v2.3.7",
+        "9df92a835980|coresome-pearl-1ec8e934|pearlfortune/pearl-miner:v2.3.7",
+        "a436ce2e350c|coresome-pearl-06177836|pearlfortune/pearl-miner:v2.3.7",
+        "b447837d008b|coresome-pearl-26bda789|pearlfortune/pearl-miner:v2.3.7"
+      ],
+      "gpu_query": {
+        "returncode": 0,
+        "stderr": "",
+        "stdout": "GPU-1ec8e934-9f53-ad06-d20c-20b151963b46, NVIDIA GeForce RTX 4090, 580.178.04, 70, 299.43, 320.00, 24564, 772, P2, 4, 8, 100\nGPU-4d894d9b-859c-f833-0513-6f42e8c491be, NVIDIA GeForce RTX 4090, 580.178.04, 76, 320.02, 320.00, 24564, 772, P2, 4, 16, 100\nGPU-26bda789-6e57-3c63-21b5-e09b564a35ca, NVIDIA GeForce RTX 4090, 580.178.04, 65, 270.65, 320.00, 24564, 772, P2, 3, 16, 100\nGPU-06177836-e3bb-94f3-4a27-93c4de292fe6, NVIDIA GeForce RTX 4090, 580.178.04, 64, 319.22, 320.00, 24564, 772, P2, 4, 16, 100\nGPU-95d7455c-26bc-cbc8-90e6-0c6f79355311, NVIDIA GeForce RTX 4090, 580.178.04, 63, 319.85, 320.00, 24564, 772, P2, 4, 16, 100"
+      },
+      "gpus": [
+        {
+          "driver_version": "580.178.04",
+          "name": "NVIDIA GeForce RTX 4090",
+          "pcie_gen": "4",
+          "pcie_width": "8",
+          "power_draw_w": "299.43",
+          "power_limit_w": "320.00",
+          "pstate": "P2",
+          "temperature_c": "70",
+          "utilization_pct": "100",
+          "uuid": "GPU-1ec8e934-9f53-ad06-d20c-20b151963b46",
+          "vram_total_mib": "24564",
+          "vram_used_mib": "772"
+        },
+        {
+          "driver_version": "580.178.04",
+          "name": "NVIDIA GeForce RTX 4090",
+          "pcie_gen": "4",
+          "pcie_width": "16",
+          "power_draw_w": "320.02",
+          "power_limit_w": "320.00",
+          "pstate": "P2",
+          "temperature_c": "76",
+          "utilization_pct": "100",
+          "uuid": "GPU-4d894d9b-859c-f833-0513-6f42e8c491be",
+          "vram_total_mib": "24564",
+          "vram_used_mib": "772"
+        },
+        {
+          "driver_version": "580.178.04",
+          "name": "NVIDIA GeForce RTX 4090",
+          "pcie_gen": "3",
+          "pcie_width": "16",
+          "power_draw_w": "270.65",
+          "power_limit_w": "320.00",
+          "pstate": "P2",
+          "temperature_c": "65",
+          "utilization_pct": "100",
+          "uuid": "GPU-26bda789-6e57-3c63-21b5-e09b564a35ca",
+          "vram_total_mib": "24564",
+          "vram_used_mib": "772"
+        },
+        {
+          "driver_version": "580.178.04",
+          "name": "NVIDIA GeForce RTX 4090",
+          "pcie_gen": "4",
+          "pcie_width": "16",
+          "power_draw_w": "319.22",
+          "power_limit_w": "320.00",
+          "pstate": "P2",
+          "temperature_c": "64",
+          "utilization_pct": "100",
+          "uuid": "GPU-06177836-e3bb-94f3-4a27-93c4de292fe6",
+          "vram_total_mib": "24564",
+          "vram_used_mib": "772"
+        },
+        {
+          "driver_version": "580.178.04",
+          "name": "NVIDIA GeForce RTX 4090",
+          "pcie_gen": "4",
+          "pcie_width": "16",
+          "power_draw_w": "319.85",
+          "power_limit_w": "320.00",
+          "pstate": "P2",
+          "temperature_c": "63",
+          "utilization_pct": "100",
+          "uuid": "GPU-95d7455c-26bc-cbc8-90e6-0c6f79355311",
+          "vram_total_mib": "24564",
+          "vram_used_mib": "772"
+        }
+      ],
+      "hostname": "paul-ioan-somesan-rig-ai-2",
+      "kernel": "6.8.0-147-generic",
+      "kernel_xid_count": 0,
+      "services": {
+        "coresome-agent.service": "active",
+        "coresome-gpu-monitor.timer": "active",
+        "nvidia-persistenced.service": "active"
+      }
+    },
+    "rig3": {
+      "active_miner_unit_count": 6,
+      "compute_apps": {
+        "returncode": 0,
+        "stderr": "",
+        "stdout": "1262851, /app/miner-cuda13, GPU-15f5fa6c-2058-17c3-89f8-dc2075380927, 554\n1246561, /app/miner-cuda13, GPU-5c86d729-b623-7d02-7b9f-dd6e25035c7d, 554\n1246568, /app/miner-cuda13, GPU-281bcb28-66ac-20fa-7a28-ac0a064b755f, 554\n1190999, /app/miner-cuda13, GPU-8473b220-75da-33f4-79f5-a1c442d95226, 554\n400546, /app/miner-cuda13, GPU-2804e3f2-bcc7-950c-3c56-103474b7ae03, 554\n401078, /app/miner-cuda13, GPU-8939991c-0fdf-e964-83bb-0350e4382890, 554"
+      },
+      "containers": [
+        "4a1828f70f2e|coresome-pearl-15f5fa6c|pearlfortune/pearl-miner:v2.3.7",
+        "8d511c314143|coresome-pearl-2804e3f2|pearlfortune/pearl-miner:v2.3.7",
+        "a4941b87e8a5|coresome-pearl-8939991c|pearlfortune/pearl-miner:v2.3.7",
+        "ae7aaecefd6e|coresome-pearl-5c86d729|pearlfortune/pearl-miner:v2.3.7",
+        "d4b932b9eb30|coresome-pearl-8473b220|pearlfortune/pearl-miner:v2.3.7",
+        "ec673ca36ff5|coresome-pearl-281bcb28|pearlfortune/pearl-miner:v2.3.7"
+      ],
+      "gpu_query": {
+        "returncode": 0,
+        "stderr": "",
+        "stdout": "GPU-15f5fa6c-2058-17c3-89f8-dc2075380927, NVIDIA GeForce RTX 5080, 580.178.04, 75, 299.15, 320.00, 16303, 565, P1, 3, 16, 100\nGPU-5c86d729-b623-7d02-7b9f-dd6e25035c7d, NVIDIA GeForce RTX 5080, 580.178.04, 79, 297.11, 320.00, 16303, 565, P1, 3, 16, 100\nGPU-281bcb28-66ac-20fa-7a28-ac0a064b755f, NVIDIA GeForce RTX 5080, 580.178.04, 69, 302.64, 320.00, 16303, 565, P1, 3, 8, 100\nGPU-8473b220-75da-33f4-79f5-a1c442d95226, NVIDIA GeForce RTX 5080, 580.178.04, 75, 320.01, 320.00, 16303, 565, P1, 3, 8, 100\nGPU-2804e3f2-bcc7-950c-3c56-103474b7ae03, NVIDIA GeForce RTX 5080, 580.178.04, 80, 294.15, 320.00, 16303, 565, P1, 3, 8, 100\nGPU-8939991c-0fdf-e964-83bb-0350e4382890, NVIDIA GeForce RTX 5080, 580.178.04, 76, 292.91, 320.00, 16303, 565, P1, 3, 8, 100"
+      },
+      "gpus": [
+        {
+          "driver_version": "580.178.04",
+          "name": "NVIDIA GeForce RTX 5080",
+          "pcie_gen": "3",
+          "pcie_width": "16",
+          "power_draw_w": "299.15",
+          "power_limit_w": "320.00",
+          "pstate": "P1",
+          "temperature_c": "75",
+          "utilization_pct": "100",
+          "uuid": "GPU-15f5fa6c-2058-17c3-89f8-dc2075380927",
+          "vram_total_mib": "16303",
+          "vram_used_mib": "565"
+        },
+        {
+          "driver_version": "580.178.04",
+          "name": "NVIDIA GeForce RTX 5080",
+          "pcie_gen": "3",
+          "pcie_width": "16",
+          "power_draw_w": "297.11",
+          "power_limit_w": "320.00",
+          "pstate": "P1",
+          "temperature_c": "79",
+          "utilization_pct": "100",
+          "uuid": "GPU-5c86d729-b623-7d02-7b9f-dd6e25035c7d",
+          "vram_total_mib": "16303",
+          "vram_used_mib": "565"
+        },
+        {
+          "driver_version": "580.178.04",
+          "name": "NVIDIA GeForce RTX 5080",
+          "pcie_gen": "3",
+          "pcie_width": "8",
+          "power_draw_w": "302.64",
+          "power_limit_w": "320.00",
+          "pstate": "P1",
+          "temperature_c": "69",
+          "utilization_pct": "100",
+          "uuid": "GPU-281bcb28-66ac-20fa-7a28-ac0a064b755f",
+          "vram_total_mib": "16303",
+          "vram_used_mib": "565"
+        },
+        {
+          "driver_version": "580.178.04",
+          "name": "NVIDIA GeForce RTX 5080",
+          "pcie_gen": "3",
+          "pcie_width": "8",
+          "power_draw_w": "320.01",
+          "power_limit_w": "320.00",
+          "pstate": "P1",
+          "temperature_c": "75",
+          "utilization_pct": "100",
+          "uuid": "GPU-8473b220-75da-33f4-79f5-a1c442d95226",
+          "vram_total_mib": "16303",
+          "vram_used_mib": "565"
+        },
+        {
+          "driver_version": "580.178.04",
+          "name": "NVIDIA GeForce RTX 5080",
+          "pcie_gen": "3",
+          "pcie_width": "8",
+          "power_draw_w": "294.15",
+          "power_limit_w": "320.00",
+          "pstate": "P1",
+          "temperature_c": "80",
+          "utilization_pct": "100",
+          "uuid": "GPU-2804e3f2-bcc7-950c-3c56-103474b7ae03",
+          "vram_total_mib": "16303",
+          "vram_used_mib": "565"
+        },
+        {
+          "driver_version": "580.178.04",
+          "name": "NVIDIA GeForce RTX 5080",
+          "pcie_gen": "3",
+          "pcie_width": "8",
+          "power_draw_w": "292.91",
+          "power_limit_w": "320.00",
+          "pstate": "P1",
+          "temperature_c": "76",
+          "utilization_pct": "100",
+          "uuid": "GPU-8939991c-0fdf-e964-83bb-0350e4382890",
+          "vram_total_mib": "16303",
+          "vram_used_mib": "565"
+        }
+      ],
+      "hostname": "paul-ioan-somesan-rig-ai-3",
+      "kernel": "6.8.0-155-generic",
+      "kernel_xid_count": 0,
+      "services": {
+        "coresome-agent.service": "active",
+        "coresome-gpu-monitor.timer": "active",
+        "nvidia-persistenced.service": "active"
+      }
+    },
+    "rig4": {
+      "active_miner_unit_count": 5,
+      "compute_apps": {
+        "returncode": 0,
+        "stderr": "",
+        "stdout": "357980, /app/miner-cuda13, GPU-771d085f-6921-12e9-2f44-df31e78fdec8, 554\n1192890, /app/miner-cuda13, GPU-56ecb253-e236-149b-015c-315783c66531, 554\n1217665, /app/miner-cuda13, GPU-14adb696-1c6e-c7a8-e4f1-306bfb82118a, 554\n358127, /app/miner-cuda13, GPU-bb8fe53c-aa4c-5a3d-ffa6-0377b25d678c, 554\n358021, /app/miner-cuda13, GPU-665ab39b-4d12-ebd5-ebe4-08920b21dbc7, 554"
+      },
+      "containers": [
+        "48a2e0dc439b|coresome-pearl-771d085f|pearlfortune/pearl-miner:v2.3.7",
+        "59cc581dc5f1|coresome-pearl-665ab39b|pearlfortune/pearl-miner:v2.3.7",
+        "7076d1a557d6|coresome-pearl-56ecb253|pearlfortune/pearl-miner:v2.3.7",
+        "95c06cdf000a|coresome-pearl-14adb696|pearlfortune/pearl-miner:v2.3.7",
+        "9ac3f9c2526e|coresome-pearl-bb8fe53c|pearlfortune/pearl-miner:v2.3.7"
+      ],
+      "gpu_query": {
+        "returncode": 0,
+        "stderr": "",
+        "stdout": "GPU-771d085f-6921-12e9-2f44-df31e78fdec8, NVIDIA GeForce RTX 5080, 580.196.07, 76, 319.98, 320.00, 16303, 565, P1, 3, 16, 100\nGPU-56ecb253-e236-149b-015c-315783c66531, NVIDIA GeForce RTX 5080, 580.196.07, 77, 319.98, 320.00, 16303, 565, P1, 3, 16, 100\nGPU-14adb696-1c6e-c7a8-e4f1-306bfb82118a, NVIDIA GeForce RTX 5080, 580.196.07, 72, 320.09, 320.00, 16303, 565, P1, 2, 16, 100\nGPU-bb8fe53c-aa4c-5a3d-ffa6-0377b25d678c, NVIDIA GeForce RTX 5080, 580.196.07, 75, 320.03, 320.00, 16303, 565, P1, 3, 8, 100\nGPU-665ab39b-4d12-ebd5-ebe4-08920b21dbc7, NVIDIA GeForce RTX 5080, 580.196.07, 76, 319.99, 320.00, 16303, 565, P1, 3, 16, 100"
+      },
+      "gpus": [
+        {
+          "driver_version": "580.196.07",
+          "name": "NVIDIA GeForce RTX 5080",
+          "pcie_gen": "3",
+          "pcie_width": "16",
+          "power_draw_w": "319.98",
+          "power_limit_w": "320.00",
+          "pstate": "P1",
+          "temperature_c": "76",
+          "utilization_pct": "100",
+          "uuid": "GPU-771d085f-6921-12e9-2f44-df31e78fdec8",
+          "vram_total_mib": "16303",
+          "vram_used_mib": "565"
+        },
+        {
+          "driver_version": "580.196.07",
+          "name": "NVIDIA GeForce RTX 5080",
+          "pcie_gen": "3",
+          "pcie_width": "16",
+          "power_draw_w": "319.98",
+          "power_limit_w": "320.00",
+          "pstate": "P1",
+          "temperature_c": "77",
+          "utilization_pct": "100",
+          "uuid": "GPU-56ecb253-e236-149b-015c-315783c66531",
+          "vram_total_mib": "16303",
+          "vram_used_mib": "565"
+        },
+        {
+          "driver_version": "580.196.07",
+          "name": "NVIDIA GeForce RTX 5080",
+          "pcie_gen": "2",
+          "pcie_width": "16",
+          "power_draw_w": "320.09",
+          "power_limit_w": "320.00",
+          "pstate": "P1",
+          "temperature_c": "72",
+          "utilization_pct": "100",
+          "uuid": "GPU-14adb696-1c6e-c7a8-e4f1-306bfb82118a",
+          "vram_total_mib": "16303",
+          "vram_used_mib": "565"
+        },
+        {
+          "driver_version": "580.196.07",
+          "name": "NVIDIA GeForce RTX 5080",
+          "pcie_gen": "3",
+          "pcie_width": "8",
+          "power_draw_w": "320.03",
+          "power_limit_w": "320.00",
+          "pstate": "P1",
+          "temperature_c": "75",
+          "utilization_pct": "100",
+          "uuid": "GPU-bb8fe53c-aa4c-5a3d-ffa6-0377b25d678c",
+          "vram_total_mib": "16303",
+          "vram_used_mib": "565"
+        },
+        {
+          "driver_version": "580.196.07",
+          "name": "NVIDIA GeForce RTX 5080",
+          "pcie_gen": "3",
+          "pcie_width": "16",
+          "power_draw_w": "319.99",
+          "power_limit_w": "320.00",
+          "pstate": "P1",
+          "temperature_c": "76",
+          "utilization_pct": "100",
+          "uuid": "GPU-665ab39b-4d12-ebd5-ebe4-08920b21dbc7",
+          "vram_total_mib": "16303",
+          "vram_used_mib": "565"
+        }
+      ],
+      "hostname": "paul-ioan-somesan-rig-ai-4",
+      "kernel": "6.8.0-155-generic",
+      "kernel_xid_count": 0,
+      "services": {
+        "coresome-agent.service": "active",
+        "coresome-gpu-monitor.timer": "active",
+        "nvidia-persistenced.service": "active"
+      }
+    }
+  },
+  "scope": "Read-only post-maintenance fleet verification; Rig 2-4 were not modified.",
+  "summary": {
+    "all_20_gpus_320w": true,
+    "all_20_gpus_have_temperature": true,
+    "all_host_agents_active": true,
+    "all_monitor_timers_active": true,
+    "all_persistenced_active": true,
+    "compute_process_count": 20,
+    "gpu_count": 20,
+    "host_count": 4,
+    "pearl_container_count": 20,
+    "rig2_rig3_rig4_container_ids_unchanged": true
+  }
+}

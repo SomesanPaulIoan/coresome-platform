@@ -1,6 +1,6 @@
 # Rig 1 Full-Idle GPU Sanitization Maintenance Plan
 
-Status: **PREPARED — EXPLICIT OWNER APPROVAL REQUIRED BEFORE EXECUTION**
+Status: **EXECUTED 2026-12-21 — NVIDIA RESET REFUSED; RESTORED AND FENCED RELEASED**
 
 Prepared: 2026-12-21 UTC
 
@@ -231,7 +231,8 @@ For each target, starting with non-primary `GPU-3dd0c76b-d954-4dc9-7b87-1b2384b3
 
 ## Downtime and ownership
 
-Proposed maintenance window: **2026-12-22 02:00–04:00 UTC**, Rig 1 only.
+Original proposed maintenance window (superseded by the owner's immediate
+execution approval on 2026-12-21): **2026-12-22 02:00–04:00 UTC**, Rig 1 only.
 
 Expected active work: **45–90 minutes** (all four Rig 1 GPUs unavailable to
 customer workloads and mining). A 120-minute window is reserved for one failed
@@ -266,8 +267,9 @@ separate approval for recovery and verify the out-of-band console first.
 
 ## Approval request
 
-Approval is requested for **Rig 1 only**, in the proposed window
-**2026-12-22 02:00–04:00 UTC**, for the following exact actions:
+Approval was requested for **Rig 1 only**, in the proposed window
+**2026-12-22 02:00–04:00 UTC**; that request was superseded by the owner's
+2026-12-21 approval to execute immediately. The exact approved actions were:
 
 - set Rig 1 scheduling to `MAINTENANCE`;
 - stop all four Rig 1 miner units and the Rig 1 GPU monitor for the window;
@@ -284,3 +286,116 @@ This approval does **not** include a host reboot, PCIe bus reset, sysfs reset,
 driver unload, reset of any Rig 2/3/4 GPU, or changes to educational services.
 If the owner approves, execution will begin only after the go/no-go checklist,
 fresh backup, and zero-allocation verification pass.
+
+## Execution record — 2026-12-21
+
+The owner explicitly approved immediate execution of this Rig 1-only plan on
+2026-12-21. The approval reference used by the maintenance script was
+`owner-approval-2026-12-21-rig1-full-idle`. The original proposed December 22
+window was therefore superseded. The approved scope remained limited to Rig 1;
+no host reboot, NVIDIA driver unload, PCIe/sysfs/bus reset, BIOS change or
+change to Rig 2/3/4 was performed.
+
+Before maintenance, the scheduler was fenced at
+`2026-12-21T12:07:17Z` with `operator_state=MAINTENANCE`,
+`scheduling_enabled=false`, zero active customer instances on Rig 1 and zero
+GPU claims. The pre-maintenance fleet baseline is
+`docs/evidence/phase5_3/rig1-full-idle-before.json`.
+
+### Attempt 1 — safe abort before reset
+
+The first execution stopped the monitor, all four Rig 1 miners and the
+persistence daemon, then verified that no compute processes or containers
+remained. A synthetic writer completed, but the reset safety gate found PID
+`1285413` holding `/dev/nvidiactl` and `/dev/nvidia0` through
+`/dev/nvidia3`. Investigation identified the source as the
+`coresome-agent.service` heartbeat, which invokes `nvidia-smi` every five
+seconds. The agent had not been included in the initial plan's host-client
+list even though suspension of relevant monitoring services was within the
+approved maintenance scope. The reset command was **not invoked**.
+
+The maintenance automation was hardened to:
+
+- stop `coresome-gpu-monitor.timer` and
+  `coresome-gpu-monitor.service` unconditionally;
+- stop and verify `coresome-agent.service` and its spawned `nvidia-smi`
+  processes;
+- verify that `pgrep` sees no `nvidia-smi` process;
+- require `fuser` to report no open `/dev/nvidia*` holders; and
+- require a continuous holder-free interval before invoking the exact-UUID
+  reset.
+
+Evidence: `docs/evidence/phase5_3/rig1-full-idle-attempt1-failed.json`.
+
+### Attempts 2–4 — exact-UUID reset refused
+
+After the safety gate fix, the sequential procedure targeted only
+`GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae` (PCI BDF `0000:b3:00.0`, RTX
+4080 SUPER). Every reset invocation used the approved exact command:
+
+```text
+nvidia-smi --gpu-reset -i GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae
+```
+
+| Attempt | Quiescence and workload state | Command result |
+|---|---|---|
+| 2 | Synthetics completed and exited; no compute processes or holders before the command | Return code 255; driver reported `GPU 00000000:B3:00.0: In use by another client` |
+| 3 | More than 15 seconds of continuous holder-free state after the synthetic clean-up | Return code 255; the same driver refusal |
+| 4 | No CUDA workload started before reset; 30.34 seconds of continuous holder-free state with no GPU agent, monitor, persistenced or `nvidia-smi` client | Return code 255; the same driver refusal |
+
+The driver refusal therefore persisted with the full Rig 1 GPU workload set
+stopped, all four miners stopped, the host agent and monitor
+stopped, `nvidia-persistenced` stopped, no compute processes and no open
+`/dev/nvidia*` descriptors. A successful reset was not observed. No broader
+reset, host-wide reset, bus reset, sysfs reset, driver unload or reboot was
+attempted.
+
+The approved stop condition halted the sequence after the first target failed.
+The remaining three Rig 1 UUIDs were not reset, and no Rig 2/3/4 GPU was touched.
+
+Evidence:
+
+- `docs/evidence/phase5_3/rig1-full-idle-attempt2-reset-refused.json`
+- `docs/evidence/phase5_3/rig1-full-idle-attempt3-reset-refused-after-quiescence.json`
+- `docs/evidence/phase5_3/rig1-full-idle-attempt4-reset-refused-no-prior-cuda.json`
+- `docs/evidence/phase5_3/rig1-full-idle-summary.json`
+- `docs/evidence/phase5_3/rig1-full-idle-fence-restored.json`
+
+### Restoration and fence release
+
+After the final refusal, the automation restored `nvidia-persistenced.service`,
+the GPU monitor timer, `coresome-agent.service` and all four independent Pearl
+miner units. It confirmed:
+
+- 4/4 Rig 1 GPU miner containers active and independent;
+- 4/4 Rig 1 compute processes and four visible GPUs;
+- 320 W configured limit on all four Rig 1 GPUs;
+- restored temperatures, utilization and no new kernel Xid; and
+- monitoring, persistence and the host agent active.
+
+The post-maintenance fleet check at `2026-12-21T12:23:17Z` confirmed 20/20
+physical GPUs present, 20/20 independent Pearl containers and compute
+processes, 320 W limits on every device, all four host agents, persistence and
+monitor timers active, zero Xid counts on all hosts, and the exact original
+container-ID sets unchanged on Rigs 2–4. The Rig 1 maintenance fence was
+released at `2026-12-21T12:23:26Z` after those checks passed; Rig 1 returned to
+`operator_state=NORMAL` and `scheduling_enabled=true`.
+
+Evidence:
+
+- `docs/evidence/phase5_3/rig1-full-idle-post-fleet.json`
+
+### Qualification outcome and limitation
+
+**0/4 Rig 1 resets succeeded.** All 20 GPUs remain `qualified_unsanitized`.
+The test did not establish that the hardware cannot be reset; it established
+that NVIDIA driver `580.178.04` on kernel `6.8.0-155-generic` refused the
+supported exact-UUID reset path even when the approved full-idle conditions
+were met. The next step is vendor/driver investigation for this exact
+driver/kernel/GPU-BDF combination or dedicated isolated canary hardware with a
+measured supported sanitization path. Repeating the same production command
+without new driver evidence would add no qualification value.
+
+Sanitization-sensitive workloads remain prohibited by the existing scheduler
+gate. No command result or accessible-memory scan is treated as proof that
+inaccessible, reserved or hardware-internal VRAM state was cleared.

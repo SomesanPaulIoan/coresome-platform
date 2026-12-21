@@ -100,8 +100,11 @@ Current production flags remain disabled.
   Docker, rootful daemon and NVIDIA driver TCB risks.
 - [ ] Vendor-supported GPU reset/sanitization procedure measured on isolated
   canary hardware and then per physical GPU; failure paths quarantine exact UUID.
-- [ ] Rig 1 full-rig-idle maintenance window approved and executed; exact plan
-  is prepared in `docs/RIG1_FULL_IDLE_SANITIZATION_PLAN.md`.
+- [x] Rig 1 full-rig-idle maintenance approved and executed on 2026-12-21;
+  exact-UUID reset was refused by NVIDIA driver `580.178.04` despite verified
+  full-idle/holder-free conditions, the sequence stopped safely, all services
+  and miners were restored, Rig 2–4 remained untouched and 20/20 GPUs were
+  verified healthy. Evidence: `docs/evidence/phase5_3/rig1-full-idle-summary.json`.
 - [ ] No sanitization-sensitive workload scheduled while GPUs remain
   `qualified_unsanitized`; `require_gpu_sanitization` stays enforced for that tier.
 - [x] Bounded dedicated PostgreSQL 17 container deployed on the existing VPS
@@ -157,8 +160,10 @@ real payment. The Coresome.eu brand migration, DNS cutover, trusted HTTPS,
 isolated Jupyter origin and `coresome.eu:2222` public SSH are live and
 validated. All nine customer images are rebuilt, signed, SBOM-attested,
 distributed and requalified, with the residual header-only findings documented.
-All 20 GPUs remain `qualified_unsanitized`; Rig 1's full-rig-idle plan awaits
-explicit approval. The legal/fiscal review, controlled real payment, owner TOTP
+All 20 GPUs remain `qualified_unsanitized`; the approved Rig 1 full-rig-idle
+execution completed and safely restored after NVIDIA driver `580.178.04`
+refused the exact-UUID reset despite verified holder-free conditions. The
+legal/fiscal review, controlled real payment, owner TOTP
 enrollment, independent security review and owner residual-risk acceptance are
 still required. The single-VPS PostgreSQL cutover, encrypted backup, Phase 5.1
 migration and `CORE` configuration are complete; high availability is not

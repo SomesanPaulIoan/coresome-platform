@@ -15,6 +15,18 @@ deployment preserved 20/20 mining GPUs and zero active claims. No row in this
 matrix has been promoted to `sanitization_verified`; the honest production
 classification remains `qualified_unsanitized` for all 20 devices.
 
+Rig 1 full-rig-idle execution update (2026-12-21): the owner explicitly
+approved and the platform executed the Rig 1-only full-idle qualification
+procedure. The exact-UUID command `nvidia-smi --gpu-reset -i
+GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae` was refused by NVIDIA driver
+`580.178.04` with `In use by another client` even after all four Rig 1 miners,
+the monitor, host agent and `nvidia-persistenced` were stopped, no compute
+processes or `/dev/nvidia*` holders remained, and a 30.34-second continuous
+holder-free interval was verified. No hardware reset occurred. The sequence
+stopped at the first target, all miners and services were restored, the fence
+was released after 20/20 fleet health checks, and all 20 GPUs remain
+`qualified_unsanitized`.
+
 ## Phase 5 implementation update (2026-12-20)
 
 The Phase 5 release adds an executable, fail-closed sanitization evidence path
@@ -61,12 +73,11 @@ reset, marker-write test or driver reload has been executed in Phase 5.
 
 ### Remaining hardware gate
 
-All 20 production devices remain `qualified_unsanitized`. A real reset or
-memory-sanitization test on a production rig would interrupt mining, may affect
-adjacent PCIe/IOMMU devices, and requires a specific owner-approved maintenance
-window or dedicated isolated canary hardware. None was approved or available
-in this phase. Until a vendor-supported procedure is measured on isolated
-hardware and then per physical GPU with the evidence contract above,
+All 20 production devices remain `qualified_unsanitized`. The later Rig 1
+full-rig-idle execution removed the mining-client constraint, but NVIDIA driver
+`580.178.04` still refused the exact-UUID reset as `In use by another client`.
+Until NVIDIA/hardware support provides a supported method for this
+driver/kernel/BDF combination or a dedicated isolated canary measures one,
 sanitization-sensitive workloads remain prohibited and the scheduler gate must
 not be waived.
 
@@ -102,11 +113,13 @@ mining clients remained active even after monitor/persistenced pause. The
 other candidate was the boot/primary GPU. No reset, bus reset, driver unload
 or host reboot occurred.
 
-The conclusion is operational, not a claim that the hardware is incapable:
-single-GPU FLR requires either dedicated isolated canary hardware or a
-separately approved maintenance window in which all GPUs on that rig are idle.
-All 20 GPUs remain `qualified_unsanitized`; sanitization-sensitive workloads
-remain prohibited.
+The single-GPU canary conclusion was operational, not a claim that the hardware
+is incapable. The later full-rig-idle attempt removed the sibling-client
+constraint and still received the driver's `In use by another client` refusal.
+The remaining route is vendor/driver investigation for this exact
+driver/kernel/BDF combination or dedicated isolated canary hardware with a
+measured supported sanitization path. All 20 GPUs remain
+`qualified_unsanitized`; sanitization-sensitive workloads remain prohibited.
 
 The companion read-only `tools/phase4_hardware_inventory.py` run recorded:
 
@@ -128,10 +141,10 @@ inventory is in `docs/evidence/phase4-hardware-inventory-rig*.json`.
 
 | Host | GPU UUID | Model | IOMMU group | Shared GPU group | FLR | Reset method | Handoff status | Reset safety |
 |---|---|---|---:|---|---|---|---|---|
-| Rig 1 | `GPU-c4883078-f9cb-def5-46a3-559bfc229111` | RTX 4080 | 7 | No | Yes | `flr bus` | `qualified_unsanitized` | requires isolated canary |
-| Rig 1 | `GPU-e2a3a153-00dc-ac83-badb-ce72f77e37bd` | RTX 4080 SUPER | 5 | No | Yes | `flr bus` | `qualified_unsanitized` | requires isolated canary |
-| Rig 1 | `GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae` | RTX 4080 SUPER | 2 | No | Yes | `flr bus` | `qualified_unsanitized` | requires isolated canary |
-| Rig 1 | `GPU-efdf3787-4161-781d-77eb-2a325347a6bd` | RTX 4080 SUPER | 3 | No | Yes | `flr bus` | `qualified_unsanitized` | requires isolated canary |
+| Rig 1 | `GPU-c4883078-f9cb-def5-46a3-559bfc229111` | RTX 4080 | 7 | No | Yes | `flr bus` | `qualified_unsanitized` | full-idle sequence stopped at first UUID; no reset attempted |
+| Rig 1 | `GPU-e2a3a153-00dc-ac83-badb-ce72f77e37bd` | RTX 4080 SUPER | 5 | No | Yes | `flr bus` | `qualified_unsanitized` | full-idle sequence stopped at first UUID; no reset attempted |
+| Rig 1 | `GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae` | RTX 4080 SUPER | 2 | No | Yes | `flr bus` | `qualified_unsanitized` | driver refused exact-UUID reset after full-idle quiescence; no reset occurred |
+| Rig 1 | `GPU-efdf3787-4161-781d-77eb-2a325347a6bd` | RTX 4080 SUPER | 3 | No | Yes | `flr bus` | `qualified_unsanitized` | full-idle sequence stopped at first UUID; no reset attempted |
 | Rig 2 | `GPU-1ec8e934-9f53-ad06-d20c-20b151963b46` | RTX 4090 | 49 | No | Yes | `flr` | `qualified_unsanitized` | requires isolated canary |
 | Rig 2 | `GPU-4d894d9b-859c-f833-0513-6f42e8c491be` | RTX 4090 | 13 | No | Yes | `flr` | `qualified_unsanitized` | historical Remapped Rows count 2; no production reset |
 | Rig 2 | `GPU-26bda789-6e57-3c63-21b5-e09b564a35ca` | RTX 4090 | 15 | No | Yes | `flr` | `qualified_unsanitized` | requires isolated canary |
@@ -162,7 +175,8 @@ must not be reset while the rig is producing.
    compute process remains for that allocation. Do not use `nvidia-smi`
    health alone as sanitization proof.
 3. Do not reset a GPU while any GPU in a shared IOMMU/PCIe reset dependency is
-   active. Never run production resets.
+   active. Run resets only inside an explicitly approved, fenced maintenance
+   procedure that names the exact UUID and stop conditions.
 4. Release only the exact GPU UUIDs and restart the corresponding independent
    miner unit. Preserve all unrelated mining container IDs.
 5. Record the GPU as `qualified_unsanitized`; it remains usable only for the
@@ -188,7 +202,7 @@ Only dedicated canary hardware with no mining or customer workload may run:
 Until that exists, the honest status is **not sanitized**. The platform must
 disclose the limitation and prohibit sanitization-sensitive workloads.
 
-## Phase 4.1 canary plan awaiting explicit owner approval
+## Dedicated isolated-canary qualification requirement
 
 No approval was requested automatically because any reset on a production rig
 is disruptive. When isolated canary hardware or an approved maintenance
@@ -214,15 +228,19 @@ Until step 6 succeeds and is independently reviewed, no GPU is released to a
 new untrusted customer on the basis of a standalone process kill, `nvidia-smi`
 result, FLR capability or memory-marker scan alone.
 
-## Rig 1 full-rig-idle maintenance plan
+## Rig 1 full-rig-idle execution
 
 The exact Rig 1 host, UUID, PCIe, IOMMU and NUMA topology, preparation,
 sequential synthetic-test and exact-UUID FLR procedure, downtime estimate,
 risk controls, recovery and rollback are in
 [`RIG1_FULL_IDLE_SANITIZATION_PLAN.md`](RIG1_FULL_IDLE_SANITIZATION_PLAN.md).
 
-Approval is requested for **Rig 1 only**, in the proposed window
-**2026-12-22 02:00–04:00 UTC**. The plan explicitly excludes a host reboot,
-PCIe bus reset, sysfs reset, driver unload and any change to Rig 2/3/4. Until
-that window is approved and executed, all 20 GPUs remain
-`qualified_unsanitized`.
+The owner approved and the maintenance was executed on 2026-12-21 for Rig 1
+only. The exact-UUID reset for the first ordered target was refused by the
+driver despite a verified full-idle, holder-free state; no reset occurred. The
+sequence stopped, services and all four miners were restored, Rig 2–4 were
+untouched, the fence was released, and all 20 GPUs remain
+`qualified_unsanitized`. The exact attempts, timestamps, device-holder history,
+final fleet checks and limitations are in
+`docs/evidence/phase5_3/rig1-full-idle-summary.json` and
+[`GPU_SANITIZATION_EVIDENCE.md`](GPU_SANITIZATION_EVIDENCE.md).

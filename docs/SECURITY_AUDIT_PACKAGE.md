@@ -174,6 +174,16 @@ resource lookup, not only at the UI.
   `docs/evidence/phase5_final/`. The pinned Pearl miner image was not modified
   and still has 6 HIGH package records and 0 secrets.
 
+The owner-approved Rig 1 full-rig-idle GPU qualification was executed on
+2026-12-21. Even with all four miners, the monitor, host agent, persistenced,
+compute processes and `/dev/nvidia*` holders absent for 30.34 seconds, NVIDIA
+driver `580.178.04` refused the exact-UUID reset as `In use by another client`.
+No hardware reset occurred, the sequence stopped, Rig 1 was restored and
+unfenced, Rigs 2–4 retained their original container IDs, and all 20 GPUs
+remain `qualified_unsanitized`. Evidence:
+`docs/evidence/phase5_3/rig1-full-idle-summary.json` and
+`docs/evidence/phase5_3/rig1-full-idle-post-fleet.json`.
+
 These are internal evidence. They do not constitute independent approval,
 hardware sanitization, or a complete public security certification.
 
