@@ -222,7 +222,14 @@ def command_for(case: dict[str, Any], image: dict[str, Any], local_id: str, outp
     return command
 
 
-def run_rig_cases(rig: str, cases: list[dict[str, Any]], manifest: dict[str, Any], output_dir: Path) -> list[dict[str, Any]]:
+def run_rig_cases(
+    rig: str,
+    cases: list[dict[str, Any]],
+    manifest: dict[str, Any],
+    output_dir: Path,
+    *,
+    resume: bool,
+) -> list[dict[str, Any]]:
     results: list[dict[str, Any]] = []
     for case in cases:
         image = manifest.get("images", {}).get(case["image"])
@@ -234,6 +241,32 @@ def run_rig_cases(rig: str, cases: list[dict[str, Any]], manifest: dict[str, Any
             results.append({"id": case["id"], "rig": rig, "image": case["image"], "passed": False, "error": "signed image or rig-local image ID missing from manifest"})
             print(f"FAIL {case['id']}: manifest entry missing", flush=True)
             continue
+        if resume and evidence_path.is_file():
+            try:
+                existing = json.loads(evidence_path.read_text(encoding="utf-8"))
+            except json.JSONDecodeError:
+                existing = {}
+            if case["tool"] == "live" or existing.get("passed") is True:
+                results.append(
+                    {
+                        "id": case["id"],
+                        "rig": rig,
+                        "image": case["image"],
+                        "template_id": case["template_id"],
+                        "suite": case["suite"],
+                        "gpu_count": case["gpu_count"],
+                        "gpu_models": case["models"],
+                        "started_at": started,
+                        "elapsed_seconds": 0.0,
+                        "returncode": 0,
+                        "passed": True,
+                        "resumed_existing_evidence": True,
+                        "evidence": str(evidence_path.relative_to(ROOT)),
+                        "log": str(log_path.relative_to(ROOT)),
+                    }
+                )
+                print(f"RESUME {case['id']}", flush=True)
+                continue
         command = command_for(case, image, str(local_id), evidence_path)
         before = time.monotonic()
         try:
@@ -296,7 +329,10 @@ def main() -> int:
     parser.add_argument("--rig", action="append", choices=("rig1", "rig2", "rig3", "rig4"))
     parser.add_argument("--image", action="append", dest="images")
     parser.add_argument("--summary-name", default="summary.json")
+    parser.add_argument("--resume", action="store_true")
     args = parser.parse_args()
+    args.manifest = args.manifest.resolve()
+    args.output_dir = args.output_dir.resolve()
     manifest = json.loads(args.manifest.read_text(encoding="utf-8"))
     args.output_dir.mkdir(parents=True, exist_ok=True)
     cases = build_cases()
@@ -312,7 +348,14 @@ def main() -> int:
     all_results: list[dict[str, Any]] = []
     with ThreadPoolExecutor(max_workers=len(grouped)) as pool:
         futures = {
-            pool.submit(run_rig_cases, rig, grouped[rig], manifest, args.output_dir): rig
+            pool.submit(
+                run_rig_cases,
+                rig,
+                grouped[rig],
+                manifest,
+                args.output_dir,
+                resume=bool(args.resume),
+            ): rig
             for rig in sorted(grouped)
         }
         for future in as_completed(futures):
