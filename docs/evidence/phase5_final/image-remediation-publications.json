@@ -1,0 +1,205 @@
+{
+  "all_pipeline_passed": true,
+  "generated_at": "2026-12-21T10:17:24Z",
+  "images": [
+    {
+      "blocked_count": 0,
+      "policy_disposition": "assessed-not-affected",
+      "policy_passed": true,
+      "published_at": "2026-12-21T09:51:50Z",
+      "raw_critical": 43,
+      "raw_high": 595,
+      "raw_high_critical_total": 638,
+      "registry_reference": "100.106.202.56:9500/phase5s/audio@sha256:a36bab6341eed47f2c31bfe69c139721941f28c35b468ce6558cffb35b4e43e3",
+      "remaining_packages": {
+        "linux-libc-dev": 638
+      },
+      "repository": "audio",
+      "sbom_attestation": "signed-spdx-json",
+      "sbom_sha256": "8904f7ff8feddd9a5b7a9d2f75d732b36b87100c0e21657e1c376d381e439ba5",
+      "signature": "cosign-local-key",
+      "source_image": "coresome/audio:phase5s",
+      "source_image_id": "sha256:a36bab6341eed47f2c31bfe69c139721941f28c35b468ce6558cffb35b4e43e3",
+      "template_id": "audio",
+      "vulnerability_policy": "block-with-content-verified-header-assessment",
+      "waived_content_verified_not_affected": 638
+    },
+    {
+      "blocked_count": 0,
+      "policy_disposition": "assessed-not-affected",
+      "policy_passed": true,
+      "published_at": "2026-12-21T09:27:44Z",
+      "raw_critical": 43,
+      "raw_high": 595,
+      "raw_high_critical_total": 638,
+      "registry_reference": "100.106.202.56:9500/phase5s/comfyui@sha256:04254f31e0b112fee70657a7d6c61667b112685893370ec7a1bda71454c2dfde",
+      "remaining_packages": {
+        "linux-libc-dev": 638
+      },
+      "repository": "comfyui",
+      "sbom_attestation": "signed-spdx-json",
+      "sbom_sha256": "a0c7f76e7a60f92dfa7381393742557497d89c5a4c1e7884ce86e15314d4c51f",
+      "signature": "cosign-local-key",
+      "source_image": "coresome/comfyui:phase5s",
+      "source_image_id": "sha256:04254f31e0b112fee70657a7d6c61667b112685893370ec7a1bda71454c2dfde",
+      "template_id": "comfyui",
+      "vulnerability_policy": "block-with-content-verified-header-assessment",
+      "waived_content_verified_not_affected": 638
+    },
+    {
+      "blocked_count": 0,
+      "policy_disposition": "assessed-not-affected",
+      "policy_passed": true,
+      "published_at": "2026-12-21T10:16:27Z",
+      "raw_critical": 43,
+      "raw_high": 595,
+      "raw_high_critical_total": 638,
+      "registry_reference": "100.106.202.56:9500/phase5s/jupyterlab-finetune@sha256:6501a755c30c85f00f85129ac9eb3e9fb73cda4329a0ca9e14825aa2e178be7f",
+      "remaining_packages": {
+        "linux-libc-dev": 638
+      },
+      "repository": "jupyterlab-finetune",
+      "sbom_attestation": "signed-spdx-json",
+      "sbom_sha256": "e83b9a2a9b0a75f24fe9b36ba63ad84e468903cf4f0edd7e46d47b1d7020e506",
+      "signature": "cosign-local-key",
+      "source_image": "coresome/jupyterlab:phase5s-finetune",
+      "source_image_id": "sha256:6501a755c30c85f00f85129ac9eb3e9fb73cda4329a0ca9e14825aa2e178be7f",
+      "template_id": "jupyter-finetune",
+      "vulnerability_policy": "block-with-content-verified-header-assessment",
+      "waived_content_verified_not_affected": 638
+    },
+    {
+      "blocked_count": 0,
+      "policy_disposition": "assessed-not-affected",
+      "policy_passed": true,
+      "published_at": "2026-12-21T08:58:45Z",
+      "raw_critical": 43,
+      "raw_high": 595,
+      "raw_high_critical_total": 638,
+      "registry_reference": "100.106.202.56:9500/phase5s/jupyterlab@sha256:641da03cbe1460880e85bc963139743cfa94b2b84515a7cc3fb83a0f58bf4802",
+      "remaining_packages": {
+        "linux-libc-dev": 638
+      },
+      "repository": "jupyterlab",
+      "sbom_attestation": "signed-spdx-json",
+      "sbom_sha256": "e52f82682dde2cebe495b7f1f1e0811ea552d6c1aaf308fc7f7353ee0b01f007",
+      "signature": "cosign-local-key",
+      "source_image": "coresome/jupyterlab:phase5s",
+      "source_image_id": "sha256:641da03cbe1460880e85bc963139743cfa94b2b84515a7cc3fb83a0f58bf4802",
+      "template_id": "jupyterlab",
+      "vulnerability_policy": "block-with-content-verified-header-assessment",
+      "waived_content_verified_not_affected": 638
+    },
+    {
+      "blocked_count": 0,
+      "policy_disposition": "assessed-not-affected",
+      "policy_passed": true,
+      "published_at": "2026-12-21T09:38:57Z",
+      "raw_critical": 43,
+      "raw_high": 595,
+      "raw_high_critical_total": 638,
+      "registry_reference": "100.106.202.56:9500/phase5s/ollama@sha256:d1c83847cc5a1a53ae616cb6cc1d106d590bdc9a30376780eab2132afcaf17bf",
+      "remaining_packages": {
+        "linux-libc-dev": 638
+      },
+      "repository": "ollama",
+      "sbom_attestation": "signed-spdx-json",
+      "sbom_sha256": "bec38ff8d37b34ca1ca6b789b1a5da9722fd03f69b80a4ab414a8d76603649eb",
+      "signature": "cosign-local-key",
+      "source_image": "coresome/ollama:phase5s",
+      "source_image_id": "sha256:d1c83847cc5a1a53ae616cb6cc1d106d590bdc9a30376780eab2132afcaf17bf",
+      "template_id": "ollama",
+      "vulnerability_policy": "block-with-content-verified-header-assessment",
+      "waived_content_verified_not_affected": 638
+    },
+    {
+      "blocked_count": 0,
+      "policy_disposition": "assessed-not-affected",
+      "policy_passed": true,
+      "published_at": "2026-12-21T08:47:15Z",
+      "raw_critical": 43,
+      "raw_high": 595,
+      "raw_high_critical_total": 638,
+      "registry_reference": "100.106.202.56:9500/phase5s/pytorch-cuda@sha256:4e13bfe7565ab1b6190e16b5fe152071e4b96f86b2c5f6aba8e0fef6124bc0dd",
+      "remaining_packages": {
+        "linux-libc-dev": 638
+      },
+      "repository": "pytorch-cuda",
+      "sbom_attestation": "signed-spdx-json",
+      "sbom_sha256": "aa403f5f27b99e67e4b8f6bed9d96dc392d4427df14c5265603fcbe4102f1686",
+      "signature": "cosign-local-key",
+      "source_image": "coresome/pytorch-cuda:phase5s",
+      "source_image_id": "sha256:4e13bfe7565ab1b6190e16b5fe152071e4b96f86b2c5f6aba8e0fef6124bc0dd",
+      "template_id": "pytorch-cuda",
+      "vulnerability_policy": "block-with-content-verified-header-assessment",
+      "waived_content_verified_not_affected": 638
+    },
+    {
+      "blocked_count": 0,
+      "policy_disposition": "assessed-not-affected",
+      "policy_passed": true,
+      "published_at": "2026-12-21T10:04:24Z",
+      "raw_critical": 43,
+      "raw_high": 595,
+      "raw_high_critical_total": 638,
+      "registry_reference": "100.106.202.56:9500/phase5s/pytorch-cuda-finetune@sha256:a355091411dacb45f1ada84689be0fdd9efb97f852199c1e194d5b696ac70040",
+      "remaining_packages": {
+        "linux-libc-dev": 638
+      },
+      "repository": "pytorch-cuda-finetune",
+      "sbom_attestation": "signed-spdx-json",
+      "sbom_sha256": "8a0e8d7d79eb92699d7fe22d320e1acfc32b0a08699f5081c8cda91ce36792fd",
+      "signature": "cosign-local-key",
+      "source_image": "coresome/pytorch-cuda:phase5s-finetune",
+      "source_image_id": "sha256:a355091411dacb45f1ada84689be0fdd9efb97f852199c1e194d5b696ac70040",
+      "template_id": "pytorch-finetune",
+      "vulnerability_policy": "block-with-content-verified-header-assessment",
+      "waived_content_verified_not_affected": 638
+    },
+    {
+      "blocked_count": 0,
+      "policy_disposition": "assessed-not-affected",
+      "policy_passed": true,
+      "published_at": "2026-12-21T08:33:11Z",
+      "raw_critical": 43,
+      "raw_high": 595,
+      "raw_high_critical_total": 638,
+      "registry_reference": "100.106.202.56:9500/phase5s/cuda-ubuntu@sha256:221446466acb3e403bc0b08b102a93840cb2880b57d91f81035141e340927c17",
+      "remaining_packages": {
+        "linux-libc-dev": 638
+      },
+      "repository": "cuda-ubuntu",
+      "sbom_attestation": "signed-spdx-json",
+      "sbom_sha256": "d0c978a033f91d73387b7152a4a73891a581d66481b51ac171d2ac0ab6c88646",
+      "signature": "cosign-local-key",
+      "source_image": "coresome/cuda-ubuntu:phase5s",
+      "source_image_id": "sha256:221446466acb3e403bc0b08b102a93840cb2880b57d91f81035141e340927c17",
+      "template_id": "ubuntu-cuda",
+      "vulnerability_policy": "block-with-content-verified-header-assessment",
+      "waived_content_verified_not_affected": 638
+    },
+    {
+      "blocked_count": 0,
+      "policy_disposition": "assessed-not-affected",
+      "policy_passed": true,
+      "published_at": "2026-12-21T09:13:44Z",
+      "raw_critical": 43,
+      "raw_high": 595,
+      "raw_high_critical_total": 638,
+      "registry_reference": "100.106.202.56:9500/phase5s/vllm-cuda@sha256:07895a895ce19d1124ac276b1ca2c0a3067da4fb4827b022811767feac0b8cdc",
+      "remaining_packages": {
+        "linux-libc-dev": 638
+      },
+      "repository": "vllm-cuda",
+      "sbom_attestation": "signed-spdx-json",
+      "sbom_sha256": "455c8313c8f3832288e6f925598fb4b9273177d6e4d375f9d3a5a6069dd046b5",
+      "signature": "cosign-local-key",
+      "source_image": "coresome/vllm-cuda:phase5s",
+      "source_image_id": "sha256:07895a895ce19d1124ac276b1ca2c0a3067da4fb4827b022811767feac0b8cdc",
+      "template_id": "vllm-cuda",
+      "vulnerability_policy": "block-with-content-verified-header-assessment",
+      "waived_content_verified_not_affected": 638
+    }
+  ],
+  "version": "phase5s"
+}
