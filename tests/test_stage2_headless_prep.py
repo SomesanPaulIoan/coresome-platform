@@ -169,6 +169,17 @@ class HeadlessStage2PreparationTests(unittest.TestCase):
             "paul-ioan-somesan-rig-ai-4": 5,
         })
 
+    def test_rig4_headless_profile_preserves_aspeed_and_cuda_core(self) -> None:
+        module = load_module("stage2_rig4_boot_test", "scripts/phase5/stage2/rig4_headless_one_shot.py")
+        self.assertEqual(module.EXPECTED_HOST, "paul-ioan-somesan-rig-ai-4")
+        self.assertEqual(module.MODULE_BLACKLIST, "nvidia_modeset,nvidia_drm")
+        self.assertEqual(len(module.EXPECTED_GPU_UUIDS), 5)
+        self.assertEqual(len(set(module.EXPECTED_GPU_UUIDS)), 5)
+        blocked = set(module.MODULE_BLACKLIST.split(","))
+        for required in ("nvidia", "nvidia_uvm", "ecc", "ast", "simpledrm"):
+            self.assertNotIn(required, blocked)
+        self.assertIn("rig4", module.ENTRY_ID)
+
 
 if __name__ == "__main__":
     unittest.main()
