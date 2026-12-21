@@ -901,6 +901,7 @@ class Phase51EmailIntegrationTests(unittest.TestCase):
                 "027_billing_notification_cancelled_status",
                 "028_phase5_2_payment_hardening",
                 "029_phase5_2_financial_monitoring",
+                "030_phase5_customer_image_security",
             ],
         )
         connection = upgraded.connect()

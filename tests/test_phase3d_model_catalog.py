@@ -114,6 +114,85 @@ class Phase3DModelCatalogTests(unittest.TestCase):
         finally:
             connection.close()
 
+    def test_phase5s_security_images_replace_active_catalog_identities(self) -> None:
+        expected = {
+            "ubuntu-cuda": (
+                "221446466acb3e403bc0b08b102a93840cb2880b57d91f81035141e340927c17",
+                "d89109e1afa996291e4279b46cef9ce549c271ce8a1e24bb7b734b1b064e10ac",
+            ),
+            "pytorch-cuda": (
+                "4e13bfe7565ab1b6190e16b5fe152071e4b96f86b2c5f6aba8e0fef6124bc0dd",
+                "5b5225f8f40838b253edf3bb50c0b7d04f8343da3e890ac135459a5846d04d8d",
+            ),
+            "jupyterlab": (
+                "641da03cbe1460880e85bc963139743cfa94b2b84515a7cc3fb83a0f58bf4802",
+                "5bb547285841250d36ac58bc7f9b2ed8560f45e484750b8df00ee6b7fa34380a",
+            ),
+            "vllm-cuda": (
+                "07895a895ce19d1124ac276b1ca2c0a3067da4fb4827b022811767feac0b8cdc",
+                "8d71379a40d637e9d71ef7f0d1552784196d934ee3e3e2590885151aba4ce89e",
+            ),
+            "vllm-dp-cuda": (
+                "07895a895ce19d1124ac276b1ca2c0a3067da4fb4827b022811767feac0b8cdc",
+                "8d71379a40d637e9d71ef7f0d1552784196d934ee3e3e2590885151aba4ce89e",
+            ),
+            "vllm-multigpu-cuda": (
+                "07895a895ce19d1124ac276b1ca2c0a3067da4fb4827b022811767feac0b8cdc",
+                "8d71379a40d637e9d71ef7f0d1552784196d934ee3e3e2590885151aba4ce89e",
+            ),
+            "comfyui-image": (
+                "04254f31e0b112fee70657a7d6c61667b112685893370ec7a1bda71454c2dfde",
+                "672efa9395fb011f075ab4e92087bd9e69563eabf0ea8752360119b7b0c3b951",
+            ),
+            "comfyui-video": (
+                "04254f31e0b112fee70657a7d6c61667b112685893370ec7a1bda71454c2dfde",
+                "672efa9395fb011f075ab4e92087bd9e69563eabf0ea8752360119b7b0c3b951",
+            ),
+            "ollama": (
+                "d1c83847cc5a1a53ae616cb6cc1d106d590bdc9a30376780eab2132afcaf17bf",
+                "c18ea72a5b751081eb7d99a936e652f88ed00413ffc530a767866e2f3f2b5e45",
+            ),
+            "audio-transcribe": (
+                "a36bab6341eed47f2c31bfe69c139721941f28c35b468ce6558cffb35b4e43e3",
+                "bb19a0459d0576a501459a1913e8bdbdb9b49b21d61c525c96724eaf6684bd69",
+            ),
+            "pytorch-finetune": (
+                "a355091411dacb45f1ada84689be0fdd9efb97f852199c1e194d5b696ac70040",
+                "0c81c93f654fab9d4928edc9879624d3b5be7efa6173095ad3a76e41a70fe776",
+            ),
+            "jupyter-finetune": (
+                "6501a755c30c85f00f85129ac9eb3e9fb73cda4329a0ca9e14825aa2e178be7f",
+                "c27244e37869d2505fea8cef477b8e72869d99511367b7e4b926db90f8429a0a",
+            ),
+        }
+        connection = self.fixture.service._connection()
+        try:
+            for template_id, (manifest, overlay) in expected.items():
+                template = connection.execute(
+                    "SELECT image, registry_digest, template_version FROM templates WHERE id = ?",
+                    (template_id,),
+                ).fetchone()
+                self.assertIsNotNone(template, template_id)
+                assert template is not None
+                self.assertEqual(template["template_version"], "phase5s")
+                self.assertEqual(template["registry_digest"], "sha256:" + manifest)
+                self.assertTrue(str(template["image"]).endswith("@sha256:" + manifest))
+                rules = connection.execute(
+                    "SELECT host_id, image_digest, registry_digest, template_version, signature_required, sbom_required "
+                    "FROM template_qualifications WHERE template_id = ? AND active = 1",
+                    (template_id,),
+                ).fetchall()
+                self.assertTrue(rules, template_id)
+                for rule in rules:
+                    expected_local = overlay if rule["host_id"] in {"rig3", "rig4"} else manifest
+                    self.assertEqual(rule["image_digest"], "sha256:" + expected_local)
+                    self.assertEqual(rule["registry_digest"], "sha256:" + manifest)
+                    self.assertEqual(rule["template_version"], "phase5s")
+                    self.assertEqual(rule["signature_required"], 1)
+                    self.assertEqual(rule["sbom_required"], 1)
+        finally:
+            connection.close()
+
     def test_model_metadata_marks_all_configurations_as_shared_cache(self) -> None:
         connection = self.fixture.service._connection()
         try:

@@ -107,6 +107,7 @@ class Phase5PostgresRuntimeTests(unittest.TestCase):
                 expected.append("postgres:004_billing_notification_cancelled_status")
                 expected.append("postgres:005_phase5_2_payment_hardening")
                 expected.append("postgres:006_phase5_2_financial_monitoring")
+                expected.append("postgres:007_phase5_customer_image_security")
             self.assertEqual(applied, expected)
             self.assertEqual(database.migrate(), [])
 

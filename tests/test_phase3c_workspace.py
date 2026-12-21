@@ -1103,10 +1103,10 @@ class CommercialModelAndThemeTests(unittest.TestCase):
             self.assertEqual((deepseek["min_gpu_count"], deepseek["max_gpu_count"]), (1, 1))
 
             image_digest = (
-                "sha256:396d1cb7b9704a86fde1bd1f256fd528d59806be5c156f8c5f79713ef4b1c9dc"
+                "sha256:04254f31e0b112fee70657a7d6c61667b112685893370ec7a1bda71454c2dfde"
             )
             overlay_digest = (
-                "sha256:aa6380398b3d52b67e7f1ae2c4e15bef4679c2e1235236f37edcb7e34a856750"
+                "sha256:672efa9395fb011f075ab4e92087bd9e69563eabf0ea8752360119b7b0c3b951"
             )
             templates = {
                 row["id"]: dict(row)
@@ -1115,7 +1115,7 @@ class CommercialModelAndThemeTests(unittest.TestCase):
                 ).fetchall()
             }
             for template in templates.values():
-                self.assertEqual(template["template_version"], "phase3c")
+                self.assertEqual(template["template_version"], "phase5s")
                 self.assertEqual(template["registry_digest"], image_digest)
             rows = {
                 (row["template_id"], row["host_id"]): row["image_digest"]
