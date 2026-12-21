@@ -615,7 +615,11 @@ for _ in range(rounds):
         a = chunk[:, 0] == m1; b = chunk[:, 1] == m2
         sequence_hits += int((a & b).sum().item())
         m1_hits += int(a.sum().item()); m2_hits += int(b.sum().item())
-    del pairs; torch.cuda.empty_cache()
+    # The views retain the base storage until they are dropped. Release them
+    # before the next round allocates the same 8 GiB test region.
+    del a, b, chunk
+    del pairs
+    torch.cuda.empty_cache()
 ones = torch.ones(1_048_576, dtype=torch.float32, device="cuda")
 torch.cuda.synchronize()
 cuda_ok = float(ones.sum().item()) == 1048576.0

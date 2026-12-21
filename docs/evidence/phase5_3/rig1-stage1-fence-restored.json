@@ -1,0 +1,25 @@
+{
+  "after": {
+    "operator_state": "NORMAL",
+    "operator_state_changed_at": "2026-12-21T13:21:45Z",
+    "scheduling_enabled": true,
+    "status": "ONLINE"
+  },
+  "captured_at": "2026-12-21T13:21:47Z",
+  "claimed_gpus": 0,
+  "fence_response": {
+    "changed_at": "2026-12-21T13:21:45Z",
+    "changed_by": "admin:operations",
+    "host_id": "rig1",
+    "operator_state": "NORMAL",
+    "reason": "Owner-approved Rig 1 Stage 1 runtime-unload canary completed; B3 reset succeeded; modules, CDI, services and miners restored; GPUs remain qualified_unsanitized",
+    "scheduling_enabled": true
+  },
+  "gpu_states": [
+    "MINING",
+    "MINING",
+    "MINING",
+    "MINING"
+  ],
+  "open_instances": 0
+}
