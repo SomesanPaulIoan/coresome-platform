@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "evaluated_at": "2026-12-20",
+  "evaluated_at": "2026-12-21",
   "status_vocabulary": [
     "IMPLEMENTED",
     "AUTOMATED_TESTS_PASSED",
@@ -14,16 +14,16 @@
     {
       "id": "revolut_legal_entity_verified",
       "title": "Revolut merchant account belongs to ZECE LA GRILE S.R.L., CIF 53193948",
-      "satisfied": false,
-      "status": "BLOCKED_OWNER_ACTION_REQUIRED",
-      "evidence": "Owner must verify the production merchant account in Revolut and record the account/legal-entity match. Credentials for ZECE LA INFORMATICA S.R.L. are prohibited."
+      "satisfied": true,
+      "status": "LIVE_VERIFIED",
+      "evidence": "ZECE LA GRILE S.R.L., CIF 53193948, verified against the official Romanian ANAF record; owner attested that the dedicated production Revolut key belongs to this merchant. Revolut Merchant API does not expose a legal-entity/CIF lookup. docs/evidence/phase5_final/revolut-production-activation.json"
     },
     {
       "id": "dedicated_payment_credentials",
       "title": "Dedicated Coresome Revolut API and webhook-signing credentials installed",
-      "satisfied": false,
-      "status": "BLOCKED_OWNER_ACTION_REQUIRED",
-      "evidence": "Read-only discovery is in docs/evidence/phase5_3/revolut-upstream-discovery.json. No dedicated Coresome API key exists; Merchant API cannot create keys. Owner must create one in the production API Console or explicitly approve reuse of the main ZECE LA GRILE key, then run install_revolut_credentials.py."
+      "satisfied": true,
+      "status": "DEPLOYED",
+      "evidence": "Dedicated production key installed by the protected no-echo installer at /etc/coresome-commercial/secrets/revolut-secret.key, mode 0600 owned by coresome-commercial; authentication and RON/USD pending-order probes passed. A separate webhook signing secret is installed at /etc/coresome-commercial/secrets/revolut-webhook.key. No secret value is in Git or reports. docs/evidence/phase5_final/revolut-production-activation.json"
     },
     {
       "id": "webhook_signature_verification",
@@ -35,16 +35,16 @@
     {
       "id": "production_webhook_registered",
       "title": "Dedicated Coresome production webhook registered and signing secret qualified",
-      "satisfied": false,
-      "status": "BLOCKED_OWNER_ACTION_REQUIRED",
-      "evidence": "Coresome webhook URL is not registered. configure_revolut_webhook.py is ready and preserves the two existing educational/legacy webhooks. Registration requires the owner-created dedicated key or approved reuse."
+      "satisfied": true,
+      "status": "LIVE_VERIFIED",
+      "evidence": "Dedicated webhook 4ceb353d-6698-476a-bcb6-e9f97f8f000c registered at https://coresome.eu/api/v1/payments/revolut/webhook with all 13 supported order/payment/dispute events; configure check returned events_match=true; existing zecelainfo.ro and cloudgaming.ro webhooks were not modified. docs/evidence/phase5_final/revolut-production-activation.json"
     },
     {
       "id": "controlled_real_payment_completed",
       "title": "Owner-approved controlled real checkout reconciled end to end",
       "satisfied": false,
       "status": "BLOCKED_OWNER_ACTION_REQUIRED",
-      "evidence": "No real charge, real credit or real invoice has been initiated. Current BNR publication 2026-12-18 at 4.9910 gives 24.96 RON for five USD; the quote-time rate remains authoritative. Owner must approve and manually complete Hosted Checkout after credentials and fiscal gates close."
+      "evidence": "No real charge or credit was initiated. Proposed controlled test: 5.00 USD credits; current official BNR publication 4.9910 RON/USD dated 2026-12-18 gives 24.96 RON subtotal; taxes and invoice behavior remain blocked by the fiscal gate. Owner must approve the exact test and manually complete Hosted Checkout after fiscal approval. docs/evidence/phase5_final/controlled-purchase-proposal.json"
     },
     {
       "id": "fiscal_policy_approved",
@@ -58,7 +58,7 @@
       "title": "SmartBill CORE integration approved and verified for the approved fiscal policy",
       "satisfied": false,
       "status": "BLOCKED_OWNER_ACTION_REQUIRED",
-      "evidence": "docs/evidence/phase5_3/smartbill-credential-preflight.json confirms HTTP 200 for CIF 53193948 with series CORE, GAM, ZLB and ZLG and a successful authentication probe. No live invoice was issued because the fiscal gate remains closed."
+      "evidence": "Read-only verification confirms ZECE LA GRILE S.R.L., CIF 53193948, with series CORE present and valid stored credentials; no invoice was issued. Live invoicing requires accountant/owner fiscal approval and final CORE wording. docs/evidence/phase5_final/smartbill-production-verification.json"
     },
     {
       "id": "owner_mfa_enrolled",
@@ -71,8 +71,8 @@
       "id": "gpu_sanitization_status",
       "title": "Per-UUID GPU sanitization status measured and unsafe reset attempts avoided",
       "satisfied": false,
-      "status": "UNSUPPORTED_DOCUMENTED_LIMITATION",
-      "evidence": "All 20 GPUs remain qualified_unsanitized. Three controlled Rig 1 canary attempts completed 8 GiB synthetic writer/uninitialized scans and restored all miners, but NVIDIA refused default FLR because of the primary-GPU restriction and active sibling driver clients. No reset or sanitization proof was fabricated. docs/evidence/phase5_3/gpu-canary-*.json"
+      "status": "BLOCKED_OWNER_ACTION_REQUIRED",
+      "evidence": "All 20 GPUs remain qualified_unsanitized after controlled single-GPU canaries; no unsafe reset was attempted. A full-rig-idle Rig 1 plan with exact UUIDs, topology, synthetic tests, sequential reset order, downturn, risks, recovery and rollback is prepared and awaits explicit owner approval. docs/RIG1_FULL_IDLE_SANITIZATION_PLAN.md; docs/GPU_SANITIZATION_EVIDENCE.md"
     },
     {
       "id": "customer_image_security",
