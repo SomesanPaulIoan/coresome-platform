@@ -79,6 +79,7 @@ def model_case(
     model_id: str,
     cache_id: str,
     *,
+    served_model_name: str | None = None,
     parallelism: str = "single",
     parallel_size: int = 1,
     precision: str = "float16",
@@ -99,6 +100,7 @@ def model_case(
         "hourly_usd": hourly_usd,
         "model_id": model_id,
         "cache_id": cache_id,
+        "served_model_name": served_model_name,
         "parallelism": parallelism,
         "parallel_size": parallel_size,
         "precision": precision,
@@ -124,7 +126,25 @@ def build_cases() -> list[dict[str, Any]]:
         cases.append(live_case(f"jupyter-{suffix}", "jupyterlab", "jupyterlab", rig, "jupyterlab", [model], 1, "12.8"))
         cases.append(live_case(f"comfyui-sdxl-{suffix}", "comfyui", "comfyui-image", rig, "comfyui-sdxl", [model], 1, "12.8", model_id="sdxl-base-1.0", model_cache_ids=["sdxl-base-1.0"]))
         cases.append(model_case(f"audio-{suffix}", "audio", "audio-transcribe", rig, "audio", [model], 1, "12.8", {"rig1": 0.0}.get(rig, 0.0), "faster-whisper-large-v3", "faster-whisper-large-v3", precision="bfloat16", max_model_len=2048))
-        cases.append(model_case(f"ollama-{suffix}", "ollama", "ollama", rig, "ollama", [model], 1, "12.8.1", 0.0, "ollama-qwen2.5-0.5b", "ollama-qwen2.5-0.5b", precision="Q4_K_M", max_model_len=4096, cpu_threads=8))
+        cases.append(
+            model_case(
+                f"ollama-{suffix}",
+                "ollama",
+                "ollama",
+                rig,
+                "ollama",
+                [model],
+                1,
+                "12.8.1",
+                0.0,
+                "ollama-qwen2.5-0.5b",
+                "ollama-qwen2.5-0.5b",
+                served_model_name="qwen2.5:0.5b",
+                precision="Q4_K_M",
+                max_model_len=4096,
+                cpu_threads=8,
+            )
+        )
         cases.append(model_case(f"vllm-single-{suffix}", "vllm-cuda", "vllm-cuda", rig, "vllm", [model], 1, "13.0", 0.0, "vllm-qwen3-14b-awq", "qwen3-14b-awq", precision="float16", max_model_len=4096))
 
     # Fill per-GPU hourly rates for the single-GPU model cases after
@@ -237,6 +257,8 @@ def command_for(case: dict[str, Any], image: dict[str, Any], local_id: str, outp
         "--hourly-usd", str(case["hourly_usd"]),
         "--output", str(output),
     ]
+    if case.get("served_model_name"):
+        command.extend(["--served-model-name", case["served_model_name"]])
     for model in case["models"]:
         command.extend(["--gpu-model", model])
     if case.get("require_same_numa"):
