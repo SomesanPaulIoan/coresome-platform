@@ -580,7 +580,10 @@ print("CORESOME_QUALIFICATION_JSON=" + json.dumps({
     "pip_check": "passed",
 }))
 """
-        body = body.replace("EXPECTED_GPU_COUNT", str(gpu_count))
+        body = body.replace("EXPECTED_GPU_COUNT", str(gpu_count)).replace(
+            "EXPECTED_CACHE_IDS_JSON",
+            json.dumps(list(model_cache_ids or []), sort_keys=True),
+        )
     elif suite == "comfyui-sdxl":
         body = r"""
 import errno

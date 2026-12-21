@@ -106,6 +106,7 @@ class LiveQualificationToolTests(unittest.TestCase):
     def test_jupyter_qualification_checks_libraries_and_nccl(self) -> None:
         script = workload_script("jupyterlab", 3)
         compile(script, "live-jupyter-qualification", "exec")
+        self.assertNotIn("EXPECTED_CACHE_IDS_JSON", script)
         for required in (
             '["python", "-m", "pip", "check"]',
             '["jupyter", "--version"]',
@@ -116,6 +117,16 @@ class LiveQualificationToolTests(unittest.TestCase):
             '"pip_check": "passed"',
         ):
             self.assertIn(required, script)
+
+    def test_jupyter_qualification_handles_optional_finetune_cache(self) -> None:
+        script = workload_script(
+            "jupyterlab",
+            1,
+            model_cache_ids=["qwen3-0.6b"],
+        )
+        compile(script, "live-jupyter-finetune-qualification", "exec")
+        self.assertIn('if "qwen3-0.6b" in ["qwen3-0.6b"]:', script)
+        self.assertIn("finetune-lora-executed.ipynb", script)
 
     def test_fleet_qualification_sizes_and_selects_mixed_same_host_gpus(self) -> None:
         mixed = [
