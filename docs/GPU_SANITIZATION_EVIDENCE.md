@@ -294,3 +294,10 @@ Evidence:
 - `docs/evidence/phase5_3/rig1-stage1-control-plane-fence.json`
 - `docs/evidence/phase5_3/rig1-stage1-fence-restored.json`
 - `docs/evidence/phase5_3/rig1-stage1-websites.json`
+
+Stage 2 preparation subsequently audited all four rigs read-only and produced
+a reversible Rig 1 one-shot headless bundle, mode-aware CDI refresh helper,
+independent lifecycle harness and positive/negative memory-isolation probes:
+[`STAGE2_PERSISTENT_HEADLESS_PLAN.md`](STAGE2_PERSISTENT_HEADLESS_PLAN.md).
+No persistent boot, module, CDI or systemd change was applied and no reboot was
+performed; all 20 GPUs remain `qualified_unsanitized`.

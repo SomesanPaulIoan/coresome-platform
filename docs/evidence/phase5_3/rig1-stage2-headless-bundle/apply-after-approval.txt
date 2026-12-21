@@ -1,0 +1,9 @@
+sudo install -d -m 0700 /var/backups/coresome/stage2-rig1-20261221T133727Z
+sudo cp -a /etc/default/grub /etc/grub.d /boot/grub/grub.cfg /boot/grub/grubenv /var/run/cdi/nvidia.yaml /var/backups/coresome/stage2-rig1-20261221T133727Z/
+sudo install -D -m 0755 /tmp/coresome-stage2-rig1/files/coresome-headless-cdi-refresh.py /usr/local/sbin/coresome-headless-cdi-refresh
+sudo install -D -m 0644 /tmp/coresome-stage2-rig1/files/systemd/nvidia-cdi-refresh.service.d-20-coresome-headless-cdi.conf /etc/systemd/system/nvidia-cdi-refresh.service.d/20-coresome-headless-cdi.conf
+sudo install -D -m 0644 /tmp/coresome-stage2-rig1/files/systemd/docker.service.d-20-coresome-headless-cdi.conf /etc/systemd/system/docker.service.d/20-coresome-headless-cdi.conf
+sudo install -D -m 0755 /tmp/coresome-stage2-rig1/grub.d/41_coresome_headless_canary /etc/grub.d/41_coresome_headless_canary
+sudo systemctl daemon-reload
+sudo update-grub
+sudo grub-reboot coresome-headless-canary

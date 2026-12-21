@@ -117,6 +117,18 @@ Current production flags remain disabled.
   four miners were restored, and 20/20 GPUs remained at 320 W with zero Xid.
   This is mechanical evidence only; primary-GPU reset, persistent headless
   operation and full sanitization remain open.
+- [ ] Stage 2 persistent-headless one-shot boot for Rig 1 installed and tested;
+  the reversible bundle and plan are prepared in
+  `docs/STAGE2_PERSISTENT_HEADLESS_PLAN.md`, but no GRUB, module-policy, CDI or
+  systemd production change was applied and no reboot was performed. Physical
+  serial/KVM recovery and explicit reboot approval are required first.
+- [ ] Independent exact-UUID lifecycle reset with real sibling Pearl miners
+  active qualified per safe target; harness prepared in
+  `scripts/phase5/stage2/gpu_lifecycle_canary.py`, not executed.
+- [ ] Commercial cross-account memory-isolation test completed with positive and
+  negative controls and two distinct authenticated Coresome test accounts;
+  probe and fixed multi-round scanner prepared, not GPU-validated during this
+  preparation task.
 - [ ] No sanitization-sensitive workload scheduled while GPUs remain
   `qualified_unsanitized`; `require_gpu_sanitization` stays enforced for that tier.
 - [x] Bounded dedicated PostgreSQL 17 container deployed on the existing VPS

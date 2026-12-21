@@ -1,0 +1,85 @@
+{
+  "apply_commands_after_explicit_approval": [
+    "sudo install -d -m 0700 /var/backups/coresome/stage2-rig1-20261221T133727Z",
+    "sudo cp -a /etc/default/grub /etc/grub.d /boot/grub/grub.cfg /boot/grub/grubenv /var/run/cdi/nvidia.yaml /var/backups/coresome/stage2-rig1-20261221T133727Z/",
+    "sudo install -D -m 0755 /tmp/coresome-stage2-rig1/files/coresome-headless-cdi-refresh.py /usr/local/sbin/coresome-headless-cdi-refresh",
+    "sudo install -D -m 0644 /tmp/coresome-stage2-rig1/files/systemd/nvidia-cdi-refresh.service.d-20-coresome-headless-cdi.conf /etc/systemd/system/nvidia-cdi-refresh.service.d/20-coresome-headless-cdi.conf",
+    "sudo install -D -m 0644 /tmp/coresome-stage2-rig1/files/systemd/docker.service.d-20-coresome-headless-cdi.conf /etc/systemd/system/docker.service.d/20-coresome-headless-cdi.conf",
+    "sudo install -D -m 0755 /tmp/coresome-stage2-rig1/grub.d/41_coresome_headless_canary /etc/grub.d/41_coresome_headless_canary",
+    "sudo systemctl daemon-reload",
+    "sudo update-grub",
+    "sudo grub-reboot coresome-headless-canary"
+  ],
+  "backup_dir": "/var/backups/coresome/stage2-rig1-20261221T133727Z",
+  "boot_partition_uuid": "e5ad0283-1931-40a2-9b01-fbb9dd32f83e",
+  "cdi_script_path": "/usr/local/sbin/coresome-headless-cdi-refresh",
+  "cdi_service_dropin_path": "/etc/systemd/system/nvidia-cdi-refresh.service.d/20-coresome-headless-cdi.conf",
+  "current_cmdline": [
+    "BOOT_IMAGE=/vmlinuz-6.8.0-155-generic",
+    "root=/dev/mapper/ubuntu--vg-ubuntu--lv",
+    "ro"
+  ],
+  "do_not_reboot_automatically": true,
+  "docker_dropin_path": "/etc/systemd/system/docker.service.d/20-coresome-headless-cdi.conf",
+  "grub_cfg_path": "/boot/grub/grub.cfg",
+  "grub_custom_path": "/etc/grub.d/41_coresome_headless_canary",
+  "grub_entry_id": "coresome-headless-canary",
+  "grub_script": "#!/bin/sh\n# Generated for Coresome Rig 1 Stage 2; not applied by the renderer.\nexec tail -n +3 \"$0\"\nmenuentry 'Coresome Rig 1 headless canary' --id 'coresome-headless-canary' --class ubuntu --class gnu-linux --class gnu --class os {\n    insmod gzio\n    if [ x$grub_platform = xxen ]; then insmod xzio; insmod lzopio; fi\n    insmod part_gpt\n    insmod ext2\n    search --no-floppy --fs-uuid --set=root e5ad0283-1931-40a2-9b01-fbb9dd32f83e\n    linux /vmlinuz-6.8.0-155-generic root=/dev/mapper/ubuntu--vg-ubuntu--lv ro module_blacklist=nvidia_modeset,nvidia_drm initcall_blacklist=simpledrm_platform_driver_init console=ttyS0,115200n8\n    initrd /initrd.img-6.8.0-155-generic\n}\n",
+  "grubenv_path": "/boot/grub/grubenv",
+  "headless_boot_args": [
+    "root=/dev/mapper/ubuntu--vg-ubuntu--lv",
+    "ro",
+    "module_blacklist=nvidia_modeset,nvidia_drm",
+    "initcall_blacklist=simpledrm_platform_driver_init",
+    "console=ttyS0,115200n8"
+  ],
+  "headless_module_policy": {
+    "console": "ttyS0,115200n8",
+    "kernel_module_blacklist": [
+      "nvidia_modeset",
+      "nvidia_drm"
+    ],
+    "preserved_modules": [
+      "nvidia",
+      "nvidia_uvm"
+    ],
+    "simpledrm_initcall_blacklist": "simpledrm_platform_driver_init"
+  },
+  "host": "paul-ioan-somesan-rig-ai-1",
+  "kernel": "6.8.0-155-generic",
+  "modprobe_dropin_path": "/etc/modprobe.d/99-coresome-headless.conf",
+  "one_shot_selection_command": "sudo grub-reboot coresome-headless-canary",
+  "persistent_module_policy_status": "prepared but not installed; one-shot kernel module_blacklist is the initial test mechanism",
+  "post_boot_verification_required": [
+    "lsmod shows nvidia and nvidia_uvm, and no nvidia_drm or nvidia_modeset",
+    "nvidia-smi -L lists exactly the four expected Rig 1 UUIDs",
+    "/proc/fb is empty and no /dev/dri/card* or /dev/dri/renderD* nodes exist for NVIDIA",
+    "nvidia-cdi-refresh.service succeeds and CDI contains exact UUID to /dev/nvidiaN mappings with no /dev/dri or /dev/nvidia-modeset",
+    "Docker exact-CDI synthetic CUDA container succeeds",
+    "SSH and Tailscale return, and the serial console or physical access path is usable",
+    "four independent Pearl miners are active at 320 W with zero Xid"
+  ],
+  "production_changes_performed": false,
+  "rendered_at": "2026-12-21T13:37:27Z",
+  "rollback_commands": [
+    "sudo grub-editenv /boot/grub/grubenv unset next_entry",
+    "sudo test ! -e /etc/grub.d/41_coresome_headless_canary || sudo unlink /etc/grub.d/41_coresome_headless_canary",
+    "sudo update-grub",
+    "# If the persistent module-policy drop-in was installed after acceptance:",
+    "sudo test ! -e /etc/modprobe.d/99-coresome-headless.conf || sudo unlink /etc/modprobe.d/99-coresome-headless.conf",
+    "# Optional full rollback of the mode-aware CDI refresh wrapper and drop-ins:",
+    "sudo test ! -e /etc/systemd/system/docker.service.d/20-coresome-headless-cdi.conf || sudo unlink /etc/systemd/system/docker.service.d/20-coresome-headless-cdi.conf",
+    "sudo test ! -e /etc/systemd/system/nvidia-cdi-refresh.service.d/20-coresome-headless-cdi.conf || sudo unlink /etc/systemd/system/nvidia-cdi-refresh.service.d/20-coresome-headless-cdi.conf",
+    "sudo test ! -e /usr/local/sbin/coresome-headless-cdi-refresh || sudo unlink /usr/local/sbin/coresome-headless-cdi-refresh",
+    "sudo systemctl daemon-reload",
+    "# Emergency fallback: restore the saved boot files from /var/backups/coresome/stage2-rig1-20261221T133727Z only after review"
+  ],
+  "root_source": "/dev/mapper/ubuntu--vg-ubuntu--lv",
+  "serial_recovery": {
+    "active_serial_getty": "inactive",
+    "execution_gate": "Operator must verify a physical COM1/serial console or physical KVM/monitor before installing or rebooting the one-shot entry; Rig 1 has no BMC/IPMI.",
+    "software_physical_confirmation": false,
+    "ttyS0_present": true,
+    "ttyS1_present": true
+  }
+}

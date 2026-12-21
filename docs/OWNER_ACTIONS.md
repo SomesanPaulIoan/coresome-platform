@@ -166,8 +166,11 @@ Evidence:
 - `docs/evidence/phase5_3/rig1-stage1-execution-attempt2.json`
 - `docs/evidence/phase5_3/rig1-stage1-after-fleet.json`
 - `docs/evidence/phase5_3/rig1-stage1-fence-restored.json`
+- `docs/evidence/phase5_3/stage2-headless-fleet-audit.json`
+- `docs/evidence/phase5_3/rig1-stage2-headless-render.json`
 - [`RIG1_FULL_IDLE_SANITIZATION_PLAN.md`](RIG1_FULL_IDLE_SANITIZATION_PLAN.md)
 - [`RIG1_RESET_CAUSE_DIAGNOSTICS.md`](RIG1_RESET_CAUSE_DIAGNOSTICS.md)
+- [`STAGE2_PERSISTENT_HEADLESS_PLAN.md`](STAGE2_PERSISTENT_HEADLESS_PLAN.md)
 - [`GPU_SANITIZATION_MATRIX.md`](GPU_SANITIZATION_MATRIX.md)
 - [`GPU_SANITIZATION_EVIDENCE.md`](GPU_SANITIZATION_EVIDENCE.md)
 
@@ -177,11 +180,15 @@ The successful runtime unload identifies the display-module dependency but
 does not persist across reboot. If sanitization-sensitive workloads are
 required, the next decisions are:
 
-1. Approve a separate one-shot Stage 2 persistent-headless boot canary that
-   prevents `nvidia-modeset`/`nvidia-drm` autoload, evaluates built-in
-   `simpledrm`/`fbcon` handling and proves a serial or physical recovery path
-   before rollout.
-2. For the primary boot-VGA GPU `0000:65:00.0`, approve a hardware/BIOS plan
+1. The Stage 2 one-shot headless bundle is prepared but not installed. Before
+   execution, verify the physical COM1/serial recovery path or physical
+   keyboard/monitor/KVM access, then explicitly approve the Rig 1 one-shot boot
+   window, installation of the mode-aware CDI wrapper and `grub-reboot`.
+2. Designate two approved Coresome test accounts for the later commercial
+   cross-account memory-isolation test after the GPU-level positive/negative
+   controls. Different Unix container UIDs are not a substitute for distinct
+   authenticated Coresome accounts.
+3. For the primary boot-VGA GPU `0000:65:00.0`, approve a hardware/BIOS plan
    for a non-NVIDIA auxiliary display GPU selected as UEFI primary; an OS-only
    headless change is not expected to remove `boot_vga=1` from that GPU.
 

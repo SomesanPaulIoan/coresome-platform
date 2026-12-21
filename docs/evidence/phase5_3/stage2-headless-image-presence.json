@@ -1,0 +1,22 @@
+{
+  "rig1": {
+    "image_id": "sha256:4e13bfe7565ab1b6190e16b5fe152071e4b96f86b2c5f6aba8e0fef6124bc0dd",
+    "returncode": 0,
+    "stderr": ""
+  },
+  "rig2": {
+    "image_id": "sha256:4e13bfe7565ab1b6190e16b5fe152071e4b96f86b2c5f6aba8e0fef6124bc0dd",
+    "returncode": 0,
+    "stderr": ""
+  },
+  "rig3": {
+    "image_id": "",
+    "returncode": 1,
+    "stderr": "Error response from daemon: No such image: sha256:4e13bfe7565ab1b6190e16b5fe152071e4b96f86b2c5f6aba8e0fef6124bc0dd"
+  },
+  "rig4": {
+    "image_id": "",
+    "returncode": 1,
+    "stderr": "Error response from daemon: No such image: sha256:4e13bfe7565ab1b6190e16b5fe152071e4b96f86b2c5f6aba8e0fef6124bc0dd"
+  }
+}

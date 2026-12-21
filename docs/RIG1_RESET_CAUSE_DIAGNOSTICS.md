@@ -305,15 +305,18 @@ The steps below remain the reproducible procedure for the completed canary.
 Stop conditions: any nonzero DRM holder before unload, any unexpected GPU
 removal or Xid, any reset result other than success, or any CUDA/CDI failure.
 
-### Stage 2 — persistent headless one-shot boot
+### Stage 2 — persistent headless one-shot boot (PREPARED, NOT EXECUTED)
 
-Stage 1 succeeded. Use a dedicated canary host or one approved Rig 1
-maintenance window with a tested serial/physical recovery path.
+Stage 1 succeeded. The concrete all-rig audit, one-shot GRUB bundle, CDI
+refresh, lifecycle harness, memory-isolation probes, expected downtime,
+recovery requirements and rollback are prepared in
+[`STAGE2_PERSISTENT_HEADLESS_PLAN.md`](STAGE2_PERSISTENT_HEADLESS_PLAN.md).
+Nothing in Stage 2 has been installed on a rig and no reboot has occurred.
 
 - Keep `nvidia` and `nvidia_uvm` enabled.
-- Prevent udev-triggered loads of `nvidia-modeset` and `nvidia-drm` using a
-  local, versioned modprobe policy; do not modify the package-owned udev rule in
-  place without recording package ownership and a rollback copy.
+- The one-shot test uses `module_blacklist=nvidia_modeset,nvidia_drm` so the
+  default boot entry stays unchanged. A local modprobe drop-in is prepared for
+  a later persistent policy; the package-owned udev rule is not edited.
 - NVIDIA supports disabling KMS explicitly with `nvidia_drm.modeset=0` (and
   `fbdev=0`); that is a less invasive alternative to preventing the module
   load, but it leaves the modules present. Because the reset workaround is

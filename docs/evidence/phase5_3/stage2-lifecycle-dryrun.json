@@ -1,0 +1,289 @@
+{
+  "approval_reference": "",
+  "generated_at": "2026-12-21T13:37:33Z",
+  "limitations": [
+    "Only the named target UUID may be reset; no broad reset, reboot, module unload or power-limit change is performed.",
+    "Sibling Pearl miners are real host workloads; no customer container or customer data may be present.",
+    "A reset success is not proof of complete VRAM sanitization."
+  ],
+  "mode": "DRY_RUN",
+  "preflight": {
+    "cdi": {
+      "device_paths": [
+        "/dev/dri/card0",
+        "/dev/dri/card1",
+        "/dev/dri/card2",
+        "/dev/dri/card3",
+        "/dev/dri/renderD128",
+        "/dev/dri/renderD129",
+        "/dev/dri/renderD130",
+        "/dev/dri/renderD131",
+        "/dev/nvidia-modeset",
+        "/dev/nvidia-uvm",
+        "/dev/nvidia-uvm-tools",
+        "/dev/nvidia0",
+        "/dev/nvidia1",
+        "/dev/nvidia2",
+        "/dev/nvidia3",
+        "/dev/nvidiactl"
+      ],
+      "errors": [
+        "CDI block GPU-c4883078-f9cb-def5-46a3-559bfc229111 must contain only /dev/nvidia0; got ['/dev/nvidia0', '/dev/dri/card0', '/dev/dri/renderD128']",
+        "CDI block GPU-efdf3787-4161-781d-77eb-2a325347a6bd must contain only /dev/nvidia3; got ['/dev/nvidia3', '/dev/dri/card2', '/dev/dri/renderD130']",
+        "CDI block GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae must contain only /dev/nvidia2; got ['/dev/nvidia2', '/dev/dri/card3', '/dev/dri/renderD131']",
+        "CDI block GPU-e2a3a153-00dc-ac83-badb-ce72f77e37bd must contain only /dev/nvidia1; got ['/dev/nvidia1', '/dev/dri/card1', '/dev/dri/renderD129']",
+        "headless CDI contains display/KMS nodes: ['/dev/dri/card0', '/dev/dri/card1', '/dev/dri/card2', '/dev/dri/card3', '/dev/dri/renderD128', '/dev/dri/renderD129', '/dev/dri/renderD130', '/dev/dri/renderD131', '/dev/nvidia-modeset']"
+      ],
+      "sha256": "2fd5a65f2f0a58a4c6f7b7897c95e71bec4bcaee853867852608d9c9b3ce7cef",
+      "uuid_device_nodes": {
+        "GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae": [
+          "/dev/nvidia2",
+          "/dev/dri/card3",
+          "/dev/dri/renderD131"
+        ],
+        "GPU-c4883078-f9cb-def5-46a3-559bfc229111": [
+          "/dev/nvidia0",
+          "/dev/dri/card0",
+          "/dev/dri/renderD128"
+        ],
+        "GPU-e2a3a153-00dc-ac83-badb-ce72f77e37bd": [
+          "/dev/nvidia1",
+          "/dev/dri/card1",
+          "/dev/dri/renderD129"
+        ],
+        "GPU-efdf3787-4161-781d-77eb-2a325347a6bd": [
+          "/dev/nvidia3",
+          "/dev/dri/card2",
+          "/dev/dri/renderD130"
+        ]
+      },
+      "valid": false
+    },
+    "compute_processes": [
+      {
+        "gpu_uuid": "GPU-c4883078-f9cb-def5-46a3-559bfc229111",
+        "pid": "1356572",
+        "process_name": "/app/miner-cuda13",
+        "used_memory_mib": "532"
+      },
+      {
+        "gpu_uuid": "GPU-e2a3a153-00dc-ac83-badb-ce72f77e37bd",
+        "pid": "1356580",
+        "process_name": "/app/miner-cuda13",
+        "used_memory_mib": "522"
+      },
+      {
+        "gpu_uuid": "GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae",
+        "pid": "1356582",
+        "process_name": "/app/miner-cuda13",
+        "used_memory_mib": "522"
+      },
+      {
+        "gpu_uuid": "GPU-efdf3787-4161-781d-77eb-2a325347a6bd",
+        "pid": "1356578",
+        "process_name": "/app/miner-cuda13",
+        "used_memory_mib": "522"
+      }
+    ],
+    "containers": [
+      {
+        "id": "5ca759f8e0dd",
+        "image": "pearlfortune/pearl-miner:v2.3.7",
+        "name": "coresome-pearl-efdf3787"
+      },
+      {
+        "id": "93f96c9d42fe",
+        "image": "pearlfortune/pearl-miner:v2.3.7",
+        "name": "coresome-pearl-3dd0c76b"
+      },
+      {
+        "id": "e41ca87187ab",
+        "image": "pearlfortune/pearl-miner:v2.3.7",
+        "name": "coresome-pearl-e2a3a153"
+      },
+      {
+        "id": "04239a30fb91",
+        "image": "pearlfortune/pearl-miner:v2.3.7",
+        "name": "coresome-pearl-c4883078"
+      }
+    ],
+    "eligibility_errors": [
+      "persistent headless prerequisite not met: nvidia_drm/nvidia_modeset loaded",
+      "/dev/nvidia-modeset is present",
+      "CDI block GPU-c4883078-f9cb-def5-46a3-559bfc229111 must contain only /dev/nvidia0; got ['/dev/nvidia0', '/dev/dri/card0', '/dev/dri/renderD128']",
+      "CDI block GPU-efdf3787-4161-781d-77eb-2a325347a6bd must contain only /dev/nvidia3; got ['/dev/nvidia3', '/dev/dri/card2', '/dev/dri/renderD130']",
+      "CDI block GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae must contain only /dev/nvidia2; got ['/dev/nvidia2', '/dev/dri/card3', '/dev/dri/renderD131']",
+      "CDI block GPU-e2a3a153-00dc-ac83-badb-ce72f77e37bd must contain only /dev/nvidia1; got ['/dev/nvidia1', '/dev/dri/card1', '/dev/dri/renderD129']",
+      "headless CDI contains display/KMS nodes: ['/dev/dri/card0', '/dev/dri/card1', '/dev/dri/card2', '/dev/dri/card3', '/dev/dri/renderD128', '/dev/dri/renderD129', '/dev/dri/renderD130', '/dev/dri/renderD131', '/dev/nvidia-modeset']"
+    ],
+    "eligible_for_stage2_lifecycle_canary": false,
+    "external_fence_required": true,
+    "gpu_state": {
+      "gpus": [
+        {
+          "index": 0,
+          "name": "NVIDIA GeForce RTX 4080",
+          "pci_bus_id": "00000000:17:00.0",
+          "persistence_mode": "Disabled",
+          "power_draw_w": "318.73",
+          "power_limit_w": "320.00",
+          "temperature_c": "77",
+          "utilization_pct": "100",
+          "uuid": "GPU-c4883078-f9cb-def5-46a3-559bfc229111"
+        },
+        {
+          "index": 1,
+          "name": "NVIDIA GeForce RTX 4080 SUPER",
+          "pci_bus_id": "00000000:65:00.0",
+          "persistence_mode": "Enabled",
+          "power_draw_w": "313.96",
+          "power_limit_w": "320.00",
+          "temperature_c": "74",
+          "utilization_pct": "100",
+          "uuid": "GPU-e2a3a153-00dc-ac83-badb-ce72f77e37bd"
+        },
+        {
+          "index": 2,
+          "name": "NVIDIA GeForce RTX 4080 SUPER",
+          "pci_bus_id": "00000000:B3:00.0",
+          "persistence_mode": "Disabled",
+          "power_draw_w": "318.66",
+          "power_limit_w": "320.00",
+          "temperature_c": "70",
+          "utilization_pct": "100",
+          "uuid": "GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae"
+        },
+        {
+          "index": 3,
+          "name": "NVIDIA GeForce RTX 4080 SUPER",
+          "pci_bus_id": "00000000:B4:00.0",
+          "persistence_mode": "Enabled",
+          "power_draw_w": "318.29",
+          "power_limit_w": "320.00",
+          "temperature_c": "76",
+          "utilization_pct": "100",
+          "uuid": "GPU-efdf3787-4161-781d-77eb-2a325347a6bd"
+        }
+      ],
+      "returncode": 0,
+      "stderr": ""
+    },
+    "hostname": "paul-ioan-somesan-rig-ai-1",
+    "image_id": "sha256:4e13bfe7565ab1b6190e16b5fe152071e4b96f86b2c5f6aba8e0fef6124bc0dd",
+    "kernel_xid_count": 0,
+    "modules": [
+      "acpi_tad",
+      "aesni_intel",
+      "ahci",
+      "async_memcpy",
+      "async_pq",
+      "async_raid6_recov",
+      "async_tx",
+      "async_xor",
+      "autofs4",
+      "binfmt_misc",
+      "blake2b_generic",
+      "br_netfilter",
+      "bridge",
+      "btrfs",
+      "crc32_pclmul",
+      "crct10dif_pclmul",
+      "cryptd",
+      "crypto_simd",
+      "dca",
+      "dm_crypt",
+      "dm_multipath",
+      "dmi_sysfs",
+      "efi_pstore",
+      "ghash_clmulni_intel",
+      "hid",
+      "hid_generic",
+      "i2c_algo_bit",
+      "ib_core",
+      "igb",
+      "ip_set",
+      "ip_tables",
+      "ipt_REJECT",
+      "irqbypass",
+      "kvm",
+      "kvm_intel",
+      "libahci",
+      "libcrc32c",
+      "llc",
+      "msr",
+      "nf_conntrack",
+      "nf_conntrack_netlink",
+      "nf_defrag_ipv4",
+      "nf_defrag_ipv6",
+      "nf_nat",
+      "nf_reject_ipv4",
+      "nf_tables",
+      "nfnetlink",
+      "nft_chain_nat",
+      "nft_compat",
+      "nft_limit",
+      "nls_iso8859_1",
+      "nvidia",
+      "nvidia_drm",
+      "nvidia_modeset",
+      "nvidia_uvm",
+      "nvme",
+      "nvme_auth",
+      "nvme_core",
+      "nvme_fabrics",
+      "nvme_keyring",
+      "overlay",
+      "polyval_clmulni",
+      "polyval_generic",
+      "raid0",
+      "raid1",
+      "raid10",
+      "raid456",
+      "raid6_pq",
+      "sch_fq_codel",
+      "sha1_ssse3",
+      "sha256_ssse3",
+      "stp",
+      "tls",
+      "usbhid",
+      "veth",
+      "video",
+      "wmi",
+      "x_tables",
+      "xfrm_algo",
+      "xfrm_user",
+      "xfs",
+      "xhci_pci",
+      "xhci_pci_renesas",
+      "xor",
+      "xt_MASQUERADE",
+      "xt_addrtype",
+      "xt_connmark",
+      "xt_conntrack",
+      "xt_mark",
+      "xt_multiport",
+      "xt_nat",
+      "xt_set",
+      "xt_tcpudp"
+    ],
+    "proc_fb": "",
+    "resend_limitation": "This canary never claims full VRAM sanitization or cross-account isolation.",
+    "rig_id": "rig1",
+    "selected_sibling_uuids": [
+      "GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae",
+      "GPU-e2a3a153-00dc-ac83-badb-ce72f77e37bd",
+      "GPU-efdf3787-4161-781d-77eb-2a325347a6bd"
+    ],
+    "target": {
+      "bdf": "0000:17:00.0",
+      "blocked": null,
+      "label": "c4883078",
+      "model": "RTX 4080",
+      "shared_iommu": [],
+      "shared_root": []
+    },
+    "target_uuid": "GPU-c4883078-f9cb-def5-46a3-559bfc229111"
+  },
+  "production_changes_performed": false,
+  "rig_fenced_confirmed_by_operator": false
+}

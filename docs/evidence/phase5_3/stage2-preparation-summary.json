@@ -1,0 +1,295 @@
+{
+  "audit_evidence": "docs/evidence/phase5_3/stage2-headless-fleet-audit.json",
+  "expected_downtime": {
+    "full_headless_workload_requalification": "separate extended window; no mining-duration commitment before measurement",
+    "lifecycle_target_canary": "20-60 seconds target-miner outage if reset succeeds; 15-30 minute per-target fenced window",
+    "memory_isolation_canary": "separate 30-60 minute window; may require full-rig idle if sibling-preserving reset is unsupported",
+    "rig1_one_shot_install_without_reboot": "no mining downtime",
+    "rig1_one_shot_reboot_core_verification": "5-10 minutes estimated all-four-GPU mining outage; 60-minute reserved window"
+  },
+  "gates_unchanged": {
+    "all_gpus_classification": "qualified_unsanitized",
+    "gpu_sanitization_gate_satisfied": false,
+    "public_registration_disabled": true,
+    "unrestricted_onboarding_disabled": true
+  },
+  "generated_at": "2026-12-21T13:36:22Z",
+  "headless_capability": {
+    "all_gpus_display_active_disabled": true,
+    "all_rigs_nvidia_uvm_depends_only_on_nvidia": true,
+    "commercial_gpu_count": 20,
+    "per_fleet_runtime_qualification_required": true,
+    "stage1_exact_cdi_cuda_without_display_modules_verified_on": "Rig 1 GPU-3dd0c76b"
+  },
+  "image_presence_evidence": "docs/evidence/phase5_3/stage2-headless-image-presence.json",
+  "lifecycle_qualification": {
+    "blocked_targets": {
+      "GPU-281bcb28-66ac-20fa-7a28-ac0a064b755f": "Rig 3 shared IOMMU reset group 32",
+      "GPU-4d894d9b-859c-f833-0513-6f42e8c491be": "Rig 2 historical uncorrectable remapped rows",
+      "GPU-8473b220-75da-33f4-79f5-a1c442d95226": "Rig 3 shared IOMMU reset group 32",
+      "GPU-e2a3a153-00dc-ac83-badb-ce72f77e37bd": "Rig 1 primary boot-VGA NVIDIA GPU"
+    },
+    "current_rig1_blockers": [
+      "persistent headless prerequisite not met: nvidia_drm/nvidia_modeset loaded",
+      "/dev/nvidia-modeset is present",
+      "CDI block GPU-c4883078-f9cb-def5-46a3-559bfc229111 must contain only /dev/nvidia0; got ['/dev/nvidia0', '/dev/dri/card0', '/dev/dri/renderD128']",
+      "CDI block GPU-efdf3787-4161-781d-77eb-2a325347a6bd must contain only /dev/nvidia3; got ['/dev/nvidia3', '/dev/dri/card2', '/dev/dri/renderD130']",
+      "CDI block GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae must contain only /dev/nvidia2; got ['/dev/nvidia2', '/dev/dri/card3', '/dev/dri/renderD131']",
+      "CDI block GPU-e2a3a153-00dc-ac83-badb-ce72f77e37bd must contain only /dev/nvidia1; got ['/dev/nvidia1', '/dev/dri/card1', '/dev/dri/renderD129']",
+      "headless CDI contains display/KMS nodes: ['/dev/dri/card0', '/dev/dri/card1', '/dev/dri/card2', '/dev/dri/card3', '/dev/dri/renderD128', '/dev/dri/renderD129', '/dev/dri/renderD130', '/dev/dri/renderD131', '/dev/nvidia-modeset']"
+    ],
+    "current_rig1_eligible": false,
+    "dry_run_evidence": "docs/evidence/phase5_3/stage2-lifecycle-dryrun.json",
+    "executed": false,
+    "first_targets": {
+      "rig1": "GPU-c4883078-f9cb-def5-46a3-559bfc229111",
+      "rig2": "GPU-1ec8e934-9f53-ad06-d20c-20b151963b46",
+      "rig3": "GPU-15f5fa6c-2058-17c3-89f8-dc2075380927",
+      "rig4": "GPU-771d085f-6921-12e9-2f44-df31e78fdec8"
+    },
+    "script": "scripts/phase5/stage2/gpu_lifecycle_canary.py"
+  },
+  "memory_isolation_qualification": {
+    "cross_account_commercial_test_executed": false,
+    "different_uid_is_not_account_isolation_proof": true,
+    "hardware_sanitization_proven": false,
+    "modes": [
+      "writer",
+      "scanner",
+      "positive",
+      "negative"
+    ],
+    "multi_round_scanner_view_release_fixed": true,
+    "probe": "scripts/phase5/stage2/memory_isolation_probe.py",
+    "real_gpu_validation_executed": false,
+    "unit_test": "tests/test_stage2_headless_prep.py",
+    "unit_tests_passed": 4
+  },
+  "post_readonly_fleet_evidence": "docs/evidence/phase5_3/stage2-post-readonly-fleet.json",
+  "prepared_scripts": {
+    "gpu_lifecycle_canary": {
+      "path": "scripts/phase5/stage2/gpu_lifecycle_canary.py",
+      "sha256": "a3838f6f86bd491f6efcc31167c133444abb6c120fdc0e4efb9fc465b7dc42dc"
+    },
+    "headless_cdi_refresh": {
+      "path": "scripts/phase5/stage2/headless_cdi_refresh.py",
+      "sha256": "9eb4f82dc0767bce3c69af60d2b96ad6c394b20d5513a2d7194dcd066a966dbe"
+    },
+    "memory_isolation_probe": {
+      "path": "scripts/phase5/stage2/memory_isolation_probe.py",
+      "sha256": "b48b0abc13cce57df3647a17a3524ca057846d555a5e016a65ca78adcc1da393"
+    },
+    "rig1_headless_one_shot": {
+      "path": "scripts/phase5/stage2/rig1_headless_one_shot.py",
+      "sha256": "165fd4bc0ab41c87db5d5c3490d38c520cc3e2ec5c2dc98314be88696990d80e"
+    }
+  },
+  "production_changes_performed": false,
+  "rig1_one_shot_configuration": {
+    "boot_args": [
+      "root=/dev/mapper/ubuntu--vg-ubuntu--lv",
+      "ro",
+      "module_blacklist=nvidia_modeset,nvidia_drm",
+      "initcall_blacklist=simpledrm_platform_driver_init",
+      "console=ttyS0,115200n8"
+    ],
+    "default_boot_entry_changed": false,
+    "entry_id": "coresome-headless-canary",
+    "persistent_module_policy_installed": false,
+    "plan": "docs/STAGE2_PERSISTENT_HEADLESS_PLAN.md",
+    "rendered_manifest": "docs/evidence/phase5_3/rig1-stage2-headless-bundle/manifest.json",
+    "rendered_manifest_sha256": "699f61ffbd3267a479469276e2cbc503aadf66044e7fdea182ba812d71ae5985",
+    "selection_command": "sudo grub-reboot coresome-headless-canary",
+    "systemd_or_grub_files_installed": false
+  },
+  "rigs": {
+    "rig1": {
+      "active_compute_processes": 4,
+      "active_containers": 4,
+      "active_miners": 4,
+      "all_gpus_display_disabled": true,
+      "boot_vga_devices": [
+        {
+          "bdf": "0000:65:00.0",
+          "boot_vga": "1",
+          "class": "0x030000",
+          "device": "0x2702",
+          "driver": "nvidia",
+          "numa_node": "0",
+          "reset_attr_exists": true,
+          "reset_method": "flr bus",
+          "vendor": "0x10de"
+        }
+      ],
+      "cdi_contains_dri": true,
+      "cdi_contains_nvidia_modeset": true,
+      "cuda_can_keep_nvidia_and_nvidia_uvm_without_display_modules": true,
+      "current_boot_fully_headless": false,
+      "gpu_count": 4,
+      "hostname": "paul-ioan-somesan-rig-ai-1",
+      "ipmi_device_nodes": [],
+      "ipmitool": null,
+      "kernel": "6.8.0-155-generic",
+      "non_nvidia_display_devices": [],
+      "nvidia_drm_fbdev": "Y",
+      "nvidia_drm_loaded": true,
+      "nvidia_drm_modeset": "Y",
+      "nvidia_modeset_loaded": true,
+      "serial_ttyS0": true
+    },
+    "rig2": {
+      "active_compute_processes": 5,
+      "active_containers": 5,
+      "active_miners": 5,
+      "all_gpus_display_disabled": true,
+      "boot_vga_devices": [
+        {
+          "bdf": "0000:43:00.0",
+          "boot_vga": "1",
+          "class": "0x030000",
+          "device": "0x2000",
+          "driver": "ast",
+          "numa_node": "-1",
+          "reset_attr_exists": true,
+          "reset_method": "pm bus",
+          "vendor": "0x1a03"
+        }
+      ],
+      "cdi_contains_dri": true,
+      "cdi_contains_nvidia_modeset": true,
+      "cuda_can_keep_nvidia_and_nvidia_uvm_without_display_modules": true,
+      "current_boot_fully_headless": false,
+      "gpu_count": 5,
+      "hostname": "paul-ioan-somesan-rig-ai-2",
+      "ipmi_device_nodes": [
+        "/dev/ipmi0"
+      ],
+      "ipmitool": null,
+      "kernel": "6.8.0-147-generic",
+      "non_nvidia_display_devices": [
+        {
+          "bdf": "0000:43:00.0",
+          "boot_vga": "1",
+          "class": "0x030000",
+          "device": "0x2000",
+          "driver": "ast",
+          "numa_node": "-1",
+          "reset_attr_exists": true,
+          "reset_method": "pm bus",
+          "vendor": "0x1a03"
+        }
+      ],
+      "nvidia_drm_fbdev": "Y",
+      "nvidia_drm_loaded": true,
+      "nvidia_drm_modeset": "Y",
+      "nvidia_modeset_loaded": true,
+      "serial_ttyS0": true
+    },
+    "rig3": {
+      "active_compute_processes": 6,
+      "active_containers": 6,
+      "active_miners": 6,
+      "all_gpus_display_disabled": true,
+      "boot_vga_devices": [
+        {
+          "bdf": "0000:03:00.0",
+          "boot_vga": "1",
+          "class": "0x030000",
+          "device": "0x2000",
+          "driver": "ast",
+          "numa_node": "3",
+          "reset_attr_exists": true,
+          "reset_method": "pm bus",
+          "vendor": "0x1a03"
+        }
+      ],
+      "cdi_contains_dri": false,
+      "cdi_contains_nvidia_modeset": false,
+      "cuda_can_keep_nvidia_and_nvidia_uvm_without_display_modules": true,
+      "current_boot_fully_headless": false,
+      "gpu_count": 6,
+      "hostname": "paul-ioan-somesan-rig-ai-3",
+      "ipmi_device_nodes": [
+        "/dev/ipmi0"
+      ],
+      "ipmitool": "/usr/bin/ipmitool",
+      "kernel": "6.8.0-155-generic",
+      "non_nvidia_display_devices": [
+        {
+          "bdf": "0000:03:00.0",
+          "boot_vga": "1",
+          "class": "0x030000",
+          "device": "0x2000",
+          "driver": "ast",
+          "numa_node": "3",
+          "reset_attr_exists": true,
+          "reset_method": "pm bus",
+          "vendor": "0x1a03"
+        }
+      ],
+      "nvidia_drm_fbdev": "Y",
+      "nvidia_drm_loaded": true,
+      "nvidia_drm_modeset": "Y",
+      "nvidia_modeset_loaded": true,
+      "serial_ttyS0": true
+    },
+    "rig4": {
+      "active_compute_processes": 5,
+      "active_containers": 5,
+      "active_miners": 5,
+      "all_gpus_display_disabled": true,
+      "boot_vga_devices": [
+        {
+          "bdf": "0000:03:00.0",
+          "boot_vga": "1",
+          "class": "0x030000",
+          "device": "0x2000",
+          "driver": "ast",
+          "numa_node": "3",
+          "reset_attr_exists": true,
+          "reset_method": "pm bus",
+          "vendor": "0x1a03"
+        }
+      ],
+      "cdi_contains_dri": true,
+      "cdi_contains_nvidia_modeset": true,
+      "cuda_can_keep_nvidia_and_nvidia_uvm_without_display_modules": true,
+      "current_boot_fully_headless": false,
+      "gpu_count": 5,
+      "hostname": "paul-ioan-somesan-rig-ai-4",
+      "ipmi_device_nodes": [
+        "/dev/ipmi0"
+      ],
+      "ipmitool": "/usr/bin/ipmitool",
+      "kernel": "6.8.0-155-generic",
+      "non_nvidia_display_devices": [
+        {
+          "bdf": "0000:03:00.0",
+          "boot_vga": "1",
+          "class": "0x030000",
+          "device": "0x2000",
+          "driver": "ast",
+          "numa_node": "3",
+          "reset_attr_exists": true,
+          "reset_method": "pm bus",
+          "vendor": "0x1a03"
+        }
+      ],
+      "nvidia_drm_fbdev": "Y",
+      "nvidia_drm_loaded": true,
+      "nvidia_drm_modeset": "N",
+      "nvidia_modeset_loaded": true,
+      "serial_ttyS0": true
+    }
+  },
+  "scope": "Stage 2 persistent-headless infrastructure preparation across all four rigs; no reboot, GRUB, BIOS, module-policy, CDI or systemd production change applied.",
+  "serial_recovery": {
+    "execution_gate": "Verify physical COM1 serial console with UEFI redirection or physical keyboard/monitor/KVM before installing or selecting the one-shot entry.",
+    "physical_serial_or_kvm_verified": false,
+    "rig1_active_serial_getty": false,
+    "rig1_bmc_ipmi_present": false,
+    "rig1_ttyS0_present": true,
+    "rig1_ttyS1_present": true
+  },
+  "status": "PREPARED_NOT_EXECUTED"
+}
