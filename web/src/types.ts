@@ -839,6 +839,7 @@ export type InvoiceRecord = {
 };
 
 export type RealBillingSummary = {
+  checkout_allowed: boolean;
   balance_usd: number;
   balance_exact_usd: string;
   pending_usage_usd: number;
@@ -904,6 +905,7 @@ export type BillingQuote = {
 export type PaymentOptions = {
   payments_enabled: boolean;
   checkout_enabled: boolean;
+  checkout_restricted: boolean;
   provider: string;
   api_version: string;
   return_url?: string;

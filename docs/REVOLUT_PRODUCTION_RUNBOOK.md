@@ -145,6 +145,24 @@ window and only after the machine checklist passes.
 
 ## Controlled real payment
 
+Production checkout has an independent per-account allowlist gate. Before any
+controlled purchase, configure the commercial service with:
+
+```json
+"payments": {
+  "checkout_restrict_to_allowlist": true,
+  "checkout_allowed_user_ids": ["usr-<approved-owner-test-account>"]
+}
+```
+
+With the restriction enabled, the quote and payment-order endpoints fail
+closed with `403 CHECKOUT_NOT_ALLOWED` for every account outside that list.
+The billing summary reports `checkout_allowed=false` for those accounts, and an
+empty allowlist is rejected by configuration validation. This allows one
+controlled owner test without enabling normal checkout for other approved
+customers. Remove the restriction only after the owner separately approves
+normal production checkout and every launch gate is satisfied.
+
 No real charge may start until the owner explicitly approves the amount,
 currency, expected USD credits, BNR rate when applicable, taxes, invoice
 behavior and refund method. A proposed test is 5.00 USD of credits at the

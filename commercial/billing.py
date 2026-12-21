@@ -163,6 +163,23 @@ class BillingPlatform:
     def funding_mode(self) -> str:
         return str(self.config.get("funding_mode") or "simulated").upper()
 
+    def checkout_allowed(self, user_id: str) -> bool:
+        if not (
+            self.payments_config.get("enabled")
+            and self.payments_config.get("checkout_enabled")
+        ):
+            return False
+        if not bool(
+            self.payments_config.get("checkout_restrict_to_allowlist")
+        ):
+            return True
+        allowlist = {
+            str(item)
+            for item in self.payments_config.get("checkout_allowed_user_ids")
+            or []
+        }
+        return str(user_id) in allowlist
+
     def payment_options(self) -> dict[str, Any]:
         billing = self.billing_config
         minimum = Decimal(str(self.payments_config["minimum_credit_usd"]))
@@ -170,6 +187,9 @@ class BillingPlatform:
         return {
             "payments_enabled": bool(self.payments_config.get("enabled")),
             "checkout_enabled": bool(self.payments_config.get("checkout_enabled")),
+            "checkout_restricted": bool(
+                self.payments_config.get("checkout_restrict_to_allowlist")
+            ),
             "provider": "revolut",
             "environment": str(self.payments_config.get("environment") or "production"),
             "api_version": self.payments_config["api_version"],
@@ -627,6 +647,15 @@ class BillingPlatform:
     def quote(self, payload: dict[str, Any], *, user_id: str = "") -> dict[str, Any]:
         if not self.payments_config.get("enabled"):
             raise BillingError(503, "PAYMENTS_DISABLED", "Real credit purchases are not enabled")
+        if (
+            self.payments_config.get("checkout_enabled")
+            and not self.checkout_allowed(user_id)
+        ):
+            raise BillingError(
+                403,
+                "CHECKOUT_NOT_ALLOWED",
+                "Production checkout is currently restricted to approved test accounts.",
+            )
         profile = self._validate_profile_payload(payload.get("billing_profile") or {})
         quote = self._calculate_quote(profile, payload.get("credit_amount_usd"), self._now())
         public = self._quote_public(quote, profile)
@@ -667,6 +696,12 @@ class BillingPlatform:
     ) -> dict[str, Any]:
         if not (self.payments_config.get("enabled") and self.payments_config.get("checkout_enabled")):
             raise BillingError(503, "CHECKOUT_DISABLED", "Real checkout is not enabled")
+        if not self.checkout_allowed(user_id):
+            raise BillingError(
+                403,
+                "CHECKOUT_NOT_ALLOWED",
+                "Production checkout is currently restricted to approved test accounts.",
+            )
         key = str(idempotency_key or "").strip()
         if not key or len(key) > 160:
             raise BillingError(400, "IDEMPOTENCY_KEY_REQUIRED", "An Idempotency-Key header is required")
@@ -1730,6 +1765,7 @@ class BillingPlatform:
                     ),
                 )
             return {
+                "checkout_allowed": self.checkout_allowed(user_id),
                 "balance_usd": float(units_to_usd(balance_units)),
                 "balance_exact_usd": units_to_display(balance_units),
                 "pending_usage_usd": float(units_to_usd(pending_units)),
@@ -2552,6 +2588,12 @@ class BillingPlatform:
             "integration_health": {
                 "payments_enabled": bool(self.payments_config.get("enabled")),
                 "checkout_enabled": bool(self.payments_config.get("checkout_enabled")),
+                "checkout_restricted": bool(
+                    self.payments_config.get("checkout_restrict_to_allowlist")
+                ),
+                "checkout_allowlist_count": len(
+                    self.payments_config.get("checkout_allowed_user_ids") or []
+                ),
                 "revolut_api_version": self.payments_config.get("api_version"),
                 "revolut_secret_configured": payment_secret_ok,
                 "revolut_webhook_secret_configured": webhook_secret_ok,

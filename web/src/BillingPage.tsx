@@ -496,7 +496,7 @@ export function BillingPanel({ user }: { user: User }) {
   }
 
   const fundingMode = data?.funding_mode ?? options.data?.funding_mode ?? "SIMULATED";
-  const checkoutEnabled = Boolean(options.data?.checkout_enabled);
+  const checkoutEnabled = Boolean(options.data?.checkout_enabled && real?.checkout_allowed);
   const displayBalance = fundingMode === "REAL" && real ? real.balance_usd : data?.balance_usd ?? 0;
   const displayPending = fundingMode === "REAL" && real ? real.pending_usage_usd : data?.open_usage_usd ?? 0;
   const displayAvailable = fundingMode === "REAL" && real ? real.available_after_open_usage_usd : data?.available_after_open_usage_usd ?? 0;

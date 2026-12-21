@@ -1064,6 +1064,94 @@ class Phase5BillingTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, "legal document versions are drafts"):
                 load_config(config_path)
 
+    def test_restricted_checkout_requires_a_nonempty_allowlist(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            config_path = root / "config.json"
+            config_path.write_text(
+                json.dumps(
+                    {
+                        "database": str(root / "commercial.db"),
+                        "migrations_dir": str(MIGRATIONS),
+                        "static_dir": str(root / "static"),
+                        "public_origin": "https://coresome.eu",
+                        "billing": {
+                            "terms_version": "approved-terms-1",
+                            "privacy_version": "approved-privacy-1",
+                        },
+                        "infra": {
+                            "base_url": "https://x",
+                            "ca_cert": "x",
+                            "token_file": "x",
+                        },
+                        "payments": {
+                            "checkout_restrict_to_allowlist": True,
+                            "checkout_allowed_user_ids": [],
+                        },
+                    }
+                ),
+                encoding="utf-8",
+            )
+            with self.assertRaisesRegex(
+                RuntimeError, "restricted checkout requires at least one allowed user id"
+            ):
+                load_config(config_path)
+
+    def test_restricted_checkout_blocks_unlisted_accounts(self) -> None:
+        connection = self.database.connect()
+        try:
+            with self.database.transaction(connection):
+                connection.execute(
+                    """
+                    INSERT INTO users(
+                        id, email, display_name, password_hash, role, status,
+                        email_verified, created_at, updated_at
+                    ) VALUES ('usr-2', 'other@example.test', 'Other', 'unused',
+                              'customer', 'APPROVED', 1, ?, ?)
+                    """,
+                    (self.now, self.now),
+                )
+                connection.execute(
+                    "INSERT INTO credit_accounts(user_id, balance_usd, updated_at) "
+                    "VALUES ('usr-2', 0, ?)",
+                    (self.now,),
+                )
+        finally:
+            connection.close()
+        self.billing.payments_config.update(
+            {
+                "checkout_restrict_to_allowlist": True,
+                "checkout_allowed_user_ids": ["usr-1"],
+            }
+        )
+        self.assertTrue(self.billing.wallet_summary("usr-1")["checkout_allowed"])
+        self.assertFalse(self.billing.wallet_summary("usr-2")["checkout_allowed"])
+        with self.assertRaises(BillingError) as quote_error:
+            self.billing.quote(
+                {
+                    "credit_amount_usd": "50.00",
+                    "billing_profile": self._profile("RO"),
+                },
+                user_id="usr-2",
+            )
+        self.assertEqual(quote_error.exception.code, "CHECKOUT_NOT_ALLOWED")
+        with self.assertRaises(BillingError) as order_error:
+            self.billing.create_payment_order(
+                "usr-2",
+                self._payment_payload("RO"),
+                idempotency_key="blocked-order",
+            )
+        self.assertEqual(order_error.exception.code, "CHECKOUT_NOT_ALLOWED")
+        quote = self.billing.quote(
+            {
+                "credit_amount_usd": "50.00",
+                "billing_profile": self._profile("RO"),
+            },
+            user_id="usr-1",
+        )
+        self.assertEqual(quote["checkout_currency"], "RON")
+        self.assertTrue(self.billing.payment_options()["checkout_restricted"])
+
     def test_payment_environment_must_match_revolut_origin(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)

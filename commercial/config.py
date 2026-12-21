@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import re
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import Any
@@ -59,6 +60,8 @@ DEFAULTS: dict[str, Any] = {
     "payments": {
         "enabled": False,
         "checkout_enabled": False,
+        "checkout_restrict_to_allowlist": False,
+        "checkout_allowed_user_ids": [],
         "provider": "revolut",
         "environment": "production",
         "api_base_url": "https://merchant.revolut.com",
@@ -218,6 +221,31 @@ def _validate_financial_settings(merged: dict[str, Any]) -> None:
         raise RuntimeError(
             "payments.api_base_url host does not match payments.environment"
         )
+    checkout_restricted = payments.get("checkout_restrict_to_allowlist", False)
+    if not isinstance(checkout_restricted, bool):
+        raise RuntimeError(
+            "payments.checkout_restrict_to_allowlist must be a boolean"
+        )
+    allowlist_raw = payments.get("checkout_allowed_user_ids", [])
+    if not isinstance(allowlist_raw, list) or len(allowlist_raw) > 100:
+        raise RuntimeError(
+            "payments.checkout_allowed_user_ids must be a bounded list"
+        )
+    checkout_allowlist: list[str] = []
+    for item in allowlist_raw:
+        user_id = str(item or "").strip()
+        if not re.fullmatch(r"usr-[A-Za-z0-9_-]{1,120}", user_id):
+            raise RuntimeError(
+                "payments.checkout_allowed_user_ids contains an invalid user id"
+            )
+        if user_id not in checkout_allowlist:
+            checkout_allowlist.append(user_id)
+    if checkout_restricted and not checkout_allowlist:
+        raise RuntimeError(
+            "restricted checkout requires at least one allowed user id"
+        )
+    payments["checkout_restrict_to_allowlist"] = checkout_restricted
+    payments["checkout_allowed_user_ids"] = checkout_allowlist
     for key in ("return_url", "cancel_url", "webhook_url"):
         payments[key] = _https_url(
             payments.get(key) or DEFAULTS["payments"][key],
