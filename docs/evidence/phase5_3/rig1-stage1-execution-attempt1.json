@@ -1,0 +1,1015 @@
+{
+  "approval_reference": "owner-approval-2026-12-21-rig1-stage1",
+  "completed_at": "2026-12-21T13:17:18Z",
+  "execution_mode": "EXECUTE",
+  "experiment_outcome": "ERROR_BEFORE_RESET",
+  "fatal_error": "RuntimeError: CDI regeneration/validation failed after display-module unload",
+  "generated_at": "2026-12-21T13:15:03Z",
+  "hardware_sanitization_proven": false,
+  "host_name": "paul-ioan-somesan-rig-ai-1",
+  "limitations": [
+    "A successful reset and accessible-memory scans do not prove inaccessible or reserved VRAM sanitization.",
+    "No reset is attempted on the primary boot-VGA GPU or either other non-target Rig 1 GPU.",
+    "Only nvidia_drm and nvidia_modeset may be unloaded; nvidia and nvidia_uvm are never unloaded.",
+    "No host reboot, GRUB edit, BIOS edit, driver-version change, PCIe bus reset or forced module removal is permitted."
+  ],
+  "maintenance_started_at": "2026-12-21T13:15:04Z",
+  "original_cdi_backup": {
+    "mode": "0o600",
+    "path": "/tmp/rig1-stage1-original-cdi-1349975.yaml",
+    "sha256": "db09130fd559a57098d52fc9a2993cdbd9fa329f007b699dfd39b2671c51d1bb"
+  },
+  "post_restore_cdi_backup_retained": true,
+  "preflight": {
+    "cdi": {
+      "all_device_paths": [
+        "/dev/dri/card0",
+        "/dev/dri/card1",
+        "/dev/dri/card2",
+        "/dev/dri/card3",
+        "/dev/dri/renderD128",
+        "/dev/dri/renderD129",
+        "/dev/dri/renderD130",
+        "/dev/dri/renderD131",
+        "/dev/nvidia-modeset",
+        "/dev/nvidia-uvm",
+        "/dev/nvidia-uvm-tools",
+        "/dev/nvidia0",
+        "/dev/nvidia1",
+        "/dev/nvidia2",
+        "/dev/nvidia3",
+        "/dev/nvidiactl"
+      ],
+      "contains_dri": true,
+      "contains_nvidia_modeset": true,
+      "device_block_names": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae",
+        "GPU-c4883078-f9cb-def5-46a3-559bfc229111",
+        "GPU-e2a3a153-00dc-ac83-badb-ce72f77e37bd",
+        "GPU-efdf3787-4161-781d-77eb-2a325347a6bd",
+        "all"
+      ],
+      "errors": [],
+      "exists": true,
+      "gpu_mappings": {
+        "GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae": [
+          "/dev/nvidia2",
+          "/dev/dri/card0",
+          "/dev/dri/renderD130"
+        ],
+        "GPU-c4883078-f9cb-def5-46a3-559bfc229111": [
+          "/dev/nvidia0",
+          "/dev/dri/card1",
+          "/dev/dri/renderD128"
+        ],
+        "GPU-e2a3a153-00dc-ac83-badb-ce72f77e37bd": [
+          "/dev/nvidia1",
+          "/dev/dri/card2",
+          "/dev/dri/renderD129"
+        ],
+        "GPU-efdf3787-4161-781d-77eb-2a325347a6bd": [
+          "/dev/nvidia3",
+          "/dev/dri/card3",
+          "/dev/dri/renderD131"
+        ]
+      },
+      "missing_device_paths": [],
+      "settings": {
+        "duration_s": 0.002,
+        "returncode": 0,
+        "stderr": "",
+        "stdout": "644 root root 30817"
+      },
+      "sha256": "c8c02e03422f0b96388e2704cd791e8365ad174e90f75c4eb853e6994b363174",
+      "valid": true
+    },
+    "compute_processes": [
+      {
+        "gpu_uuid": "GPU-c4883078-f9cb-def5-46a3-559bfc229111",
+        "pid": "1301125",
+        "process_name": "/app/miner-cuda13",
+        "used_memory_mib": "532"
+      },
+      {
+        "gpu_uuid": "GPU-e2a3a153-00dc-ac83-badb-ce72f77e37bd",
+        "pid": "1301128",
+        "process_name": "/app/miner-cuda13",
+        "used_memory_mib": "522"
+      },
+      {
+        "gpu_uuid": "GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae",
+        "pid": "1301118",
+        "process_name": "/app/miner-cuda13",
+        "used_memory_mib": "522"
+      },
+      {
+        "gpu_uuid": "GPU-efdf3787-4161-781d-77eb-2a325347a6bd",
+        "pid": "1301126",
+        "process_name": "/app/miner-cuda13",
+        "used_memory_mib": "522"
+      }
+    ],
+    "containers": [
+      {
+        "id": "1011a56422f9",
+        "image": "pearlfortune/pearl-miner:v2.3.7",
+        "name": "coresome-pearl-e2a3a153"
+      },
+      {
+        "id": "10b26eb1cd78",
+        "image": "pearlfortune/pearl-miner:v2.3.7",
+        "name": "coresome-pearl-efdf3787"
+      },
+      {
+        "id": "7f4f8045d746",
+        "image": "pearlfortune/pearl-miner:v2.3.7",
+        "name": "coresome-pearl-c4883078"
+      },
+      {
+        "id": "0705ab587569",
+        "image": "pearlfortune/pearl-miner:v2.3.7",
+        "name": "coresome-pearl-3dd0c76b"
+      }
+    ],
+    "gpu_state": {
+      "gpus": [
+        {
+          "driver_version": "580.178.04",
+          "index": "0",
+          "name": "NVIDIA GeForce RTX 4080",
+          "pci_bus_id": "00000000:17:00.0",
+          "pcie_gen": "3",
+          "pcie_width": "16",
+          "persistence_mode": "Disabled",
+          "power_draw_w": "319.60",
+          "power_limit_w": "320.00",
+          "pstate": "P2",
+          "temperature_c": "78",
+          "utilization_pct": "100",
+          "uuid": "GPU-c4883078-f9cb-def5-46a3-559bfc229111",
+          "vram_total_mib": "16376",
+          "vram_used_mib": "542"
+        },
+        {
+          "driver_version": "580.178.04",
+          "index": "1",
+          "name": "NVIDIA GeForce RTX 4080 SUPER",
+          "pci_bus_id": "00000000:65:00.0",
+          "pcie_gen": "3",
+          "pcie_width": "16",
+          "persistence_mode": "Enabled",
+          "power_draw_w": "318.64",
+          "power_limit_w": "320.00",
+          "pstate": "P2",
+          "temperature_c": "74",
+          "utilization_pct": "100",
+          "uuid": "GPU-e2a3a153-00dc-ac83-badb-ce72f77e37bd",
+          "vram_total_mib": "16376",
+          "vram_used_mib": "533"
+        },
+        {
+          "driver_version": "580.178.04",
+          "index": "2",
+          "name": "NVIDIA GeForce RTX 4080 SUPER",
+          "pci_bus_id": "00000000:B3:00.0",
+          "pcie_gen": "3",
+          "pcie_width": "8",
+          "persistence_mode": "Disabled",
+          "power_draw_w": "318.46",
+          "power_limit_w": "320.00",
+          "pstate": "P2",
+          "temperature_c": "70",
+          "utilization_pct": "100",
+          "uuid": "GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae",
+          "vram_total_mib": "16376",
+          "vram_used_mib": "533"
+        },
+        {
+          "driver_version": "580.178.04",
+          "index": "3",
+          "name": "NVIDIA GeForce RTX 4080 SUPER",
+          "pci_bus_id": "00000000:B4:00.0",
+          "pcie_gen": "3",
+          "pcie_width": "8",
+          "persistence_mode": "Enabled",
+          "power_draw_w": "318.43",
+          "power_limit_w": "320.00",
+          "pstate": "P2",
+          "temperature_c": "75",
+          "utilization_pct": "100",
+          "uuid": "GPU-efdf3787-4161-781d-77eb-2a325347a6bd",
+          "vram_total_mib": "16376",
+          "vram_used_mib": "533"
+        }
+      ],
+      "returncode": 0,
+      "stderr": ""
+    },
+    "hostname": "paul-ioan-somesan-rig-ai-1",
+    "kernel": "6.8.0-155-generic",
+    "kernel_xid_count": 0,
+    "module_parameters": {
+      "nvidia.NVreg_PreserveVideoMemoryAllocations": null,
+      "nvidia.NVreg_TemporaryFilePath": null,
+      "nvidia_drm.fbdev": "Y",
+      "nvidia_drm.modeset": "Y"
+    },
+    "modules": {
+      "nvidia": {
+        "refcount": 230,
+        "size": "104222720",
+        "used_by": [
+          "nvidia_uvm",
+          "nvidia_modeset",
+          ""
+        ]
+      },
+      "nvidia_drm": {
+        "refcount": 0,
+        "size": "139264",
+        "used_by": []
+      },
+      "nvidia_modeset": {
+        "refcount": 1,
+        "size": "1642496",
+        "used_by": [
+          "nvidia_drm",
+          ""
+        ]
+      },
+      "nvidia_uvm": {
+        "refcount": 16,
+        "size": "2093056",
+        "used_by": []
+      }
+    },
+    "services": {
+      "agent": "active",
+      "miners": {
+        "coresome-miner@GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae.service": "active",
+        "coresome-miner@GPU-c4883078-f9cb-def5-46a3-559bfc229111.service": "active",
+        "coresome-miner@GPU-e2a3a153-00dc-ac83-badb-ce72f77e37bd.service": "active",
+        "coresome-miner@GPU-efdf3787-4161-781d-77eb-2a325347a6bd.service": "active"
+      },
+      "monitor_service": "inactive",
+      "monitor_timer": "active",
+      "persistenced": "active"
+    },
+    "vtconsole": {
+      "active_console": "tty0",
+      "proc_consoles": [
+        "tty0                 -WU (EC p  )    4:1"
+      ],
+      "proc_fb": "",
+      "vtconsoles": [
+        {
+          "bind": "1",
+          "name": "(S) dummy device",
+          "path": "/sys/class/vtconsole/vtcon0"
+        }
+      ]
+    }
+  },
+  "primary_uuid_forbidden": "GPU-e2a3a153-00dc-ac83-badb-ce72f77e37bd",
+  "qualification_classification": "qualified_unsanitized",
+  "reset_attempted": false,
+  "reset_command": "nvidia-smi --gpu-reset -i GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae",
+  "restoration_ok": true,
+  "restore": {
+    "actions": {
+      "agent": {
+        "action": {
+          "duration_s": 0.024,
+          "returncode": 0,
+          "stderr": "",
+          "stdout": ""
+        },
+        "active": "active",
+        "enabled": "enabled"
+      },
+      "modprobe_nvidia_drm": {
+        "duration_s": 2.852,
+        "returncode": 0,
+        "stderr": "",
+        "stdout": ""
+      },
+      "modprobe_nvidia_modeset": {
+        "duration_s": 0.02,
+        "returncode": 0,
+        "stderr": "",
+        "stdout": ""
+      },
+      "persistenced": {
+        "action": {
+          "duration_s": 0.035,
+          "returncode": 0,
+          "stderr": "",
+          "stdout": ""
+        },
+        "active": "active",
+        "socket_present": true
+      },
+      "refresh_monitor_service": {
+        "duration_s": 0.463,
+        "returncode": 0,
+        "stderr": "",
+        "stdout": ""
+      },
+      "regenerate_cdi": {
+        "duration_s": 0.241,
+        "returncode": 0,
+        "stderr": "time=\"2026-12-21T13:16:59Z\" level=warning msg=\"Ignoring error in locating libnvidia-sandboxutils.so.1: libnvidia-sandboxutils.so.1: not found\\nlibnvidia-sandboxutils.so.1: not found\"\ntime=\"2026-12-21T13:16:59Z\" level=warning msg=\"Failed to init nvsandboxutils: ERROR_LIBRARY_LOAD; ignoring\"\ntime=\"2026-12-21T13:16:59Z\" level=info msg=\"Using /usr/lib/x86_64-linux-gnu/libnvidia-ml.so.580.178.04\"\ntime=\"2026-12-21T13:16:59Z\" level=info msg=\"Auto-detected mode as 'nvml'\"\ntime=\"2026-12-21T13:16:59Z\" level=info msg=\"Selecting /dev/nvidia0 as /dev/nvidia0\"\ntime=\"2026-12-21T13:16:59Z\" level=info msg=\"Selecting /dev/dri/card0 as /dev/dri/card0\"\ntime=\"2026-12-21T13:16:59Z\" level=warning msg=\"Could not locate /dev/dri/controlD64: /dev/dri/controlD64: not found\"\ntime=\"2026-12-21T13:16:59Z\" level=info msg=\"Selecting /dev/dri/renderD128 as /dev/dri/renderD128\"\ntime=\"2026-12-21T13:16:59Z\" level=info msg=\"Selecting /dev/nvidia0 as /dev/nvidia0\"\ntime=\"2026-12-21T13:16:59Z\" level=info msg=\"Selecting /dev/dri/card0 as /dev/dri/card0\"\ntime=\"2026-12-21T13:16:59Z\" level=warning msg=\"Could not locate /dev/dri/controlD64: /dev/dri/controlD64: not found\"\ntime=\"2026-12-21T13:16:59Z\" level=info msg=\"Selecting /dev/dri/renderD128 as /dev/dri/renderD128\"\ntime=\"2026-12-21T13:16:59Z\" level=info msg=\"Selecting /dev/nvidia1 as /dev/nvidia1\"\ntime=\"2026-12-21T13:16:59Z\" level=info msg=\"Selecting /dev/dri/card1 as /dev/dri/card1\"\ntime=\"2026-12-21T13:16:59Z\" level=warning msg=\"Could not locate /dev/dri/controlD65: /dev/dri/controlD65: not found\"\ntime=\"2026-12-21T13:16:59Z\" level=info msg=\"Selecting /dev/dri/renderD129 as /dev/dri/renderD129\"\ntime=\"2026-12-21T13:16:59Z\" level=info msg=\"Selecting /dev/nvidia1 as /dev/nvidia1\"\ntime=\"2026-12-21T13:16:59Z\" level=info msg=\"Selecting /dev/dri/card1 as /dev/dri/card1\"\ntime=\"2026-12-21T13:16:59Z\" level=warning msg=\"Could not locate /dev/dri/controlD65: /dev/dri/controlD65: not found\"\ntime=\"2026-12-21T13:16:59Z\" level=info msg=\"Selecting /dev/dri/renderD129 as /dev/dri/renderD129\"\ntime=\"2026-12-21T13:16:59Z\" level=info msg=\"Selecting /dev/nvidia2 as /dev/nvidia2\"\ntime=\"2026-12-21T13:16:59Z\" level=info msg=\"Selecting /dev/dri/card2 as /dev/dri/card2\"\ntime=\"2026-12-21T13:16:59Z\" level=warning msg=\"Could not locate /dev/dri/controlD66: /dev/dri/controlD66: not found\"\ntime=\"2026-12-21T13:16:59Z\" level=info msg=\"Selecting /dev/dri/renderD130 as /dev/dri/renderD130\"\ntime=\"2026-12-21T13:16:59Z\" level=info msg=\"Selecting /dev/nvidia2 as /dev/nvidia2\"\ntime=\"2026-12-21T13:16:59Z\" level=info msg=\"Selecting /dev/dri/card2 as /dev/dri/card2\"\ntime=\"2026-12-21T13:16:59Z\" level=warning msg=\"Could not locate /dev/dri/controlD66: /dev/dri/controlD66: not found\"\ntime=\"2026-12-21T13:16:59Z\" level=info msg=\"Selecting /dev/dri/renderD130 as /dev/dri/renderD130\"\ntime=\"2026-12-21T13:16:59Z\" level=info msg=\"Selecting /dev/nvidia3 as /dev/nvidia3\"\ntime=\"2026-12-21T13:16:59Z\" level=info msg=\"Selecting /dev/dri/card3 as /dev/dri/card3\"\ntime=\"2026-12-21T13:16:59Z\" level=warning msg=\"Could not locate /dev/dri/controlD67: /dev/dri/controlD67: not found\"\ntime=\"2026-12-21T13:16:59Z\" level=info msg=\"Selecting /dev/dri/renderD131 as /dev/dri/renderD131\"\ntime=\"2026-12-21T13:16:59Z\" level=info msg=\"Selecting /dev/nvidia3 as /dev/nvidia3\"\ntime=\"2026-12-21T13:16:59Z\" level=info msg=\"Selecting /dev/dri/card3 as /dev/dri/card3\"\ntime=\"2026-12-21T13:16:59Z\" level=warning msg=\"Could not locate /dev/dri/controlD67: /dev/dri/controlD67: not found\"\ntime=\"2026-12-21T13:16:59Z\" level=info msg=\"Selecting /dev/dri/renderD131 as /dev/dri/renderD131\"\ntime=\"2026-12-21T13:16:59Z\" level=info msg=\"Using driver version 580.178.04\"\ntime=\"2026-12-21T13:16:59Z\" level=info msg=\"Selecting /dev/nvidia-modeset as /dev/nvidia-modeset\"\ntime=\"2026-12-21T13:16:59Z\" level=info msg=\"Selecting /dev/nvidia-uvm-tools as /dev/nvidia-uvm-tools\"\ntime=\"2026-12-21T13:16:59Z\" level=info msg=\"Selecting /dev/nvidia-uvm as /dev/nvidia-uvm\"\ntime=\"2026-12-21T13:16:59Z\" level=info msg=\"Selecting /dev/nvidiactl as /dev/nvidiactl\"\ntime=\"2026-12-21T13:16:59Z\" level=info msg=\"Selecting /usr/lib/x86_64-linux-gnu/libnvidia-egl-gbm.so.1.1.3 as /usr/lib/x86_64-linux-gnu/libnvidia-egl-gbm.so.1.1.3\"\ntime=\"2026-12-21T13:16:59Z\" level=info msg=\"Selecting /usr/lib/x86_64-linux-gnu/libnvidia-egl-wayland.so.1.1.13 as /usr/lib/x86_64-linux-gnu/libnvidia-egl-wayland.so.1.1.13\"\ntime=\"2026-12-21T13:16:59Z\" level=warning msg=\"Could not locate libnvidia-egl-wayland2.so.*.*: libnvidia-egl-wayland2.so.*.*: not found\\nlibnvidia-egl-wayland2.so.*.*: not found\"\ntime=\"2026-12-21T13:16:59Z\" level=info msg=\"Selecting /usr/lib/x86_64-linux-gnu/libnvidia-allocator.so.580.178.04 as /usr/lib/x86_64-linux-gnu/libnvidia-allocator.so.580.178.04\"\ntime=\"2026-12-21T13:16:59Z\" level=warning msg=\"Could not locate libnvidia-vulkan-producer.so.580.178.04: libnvidia-vulkan-producer.so.580.178.04: not found\\nlibnvidia-vulkan-producer.so.580.178.04: not found\"\ntime=\"2026-12-21T13:16:59Z\" level=info msg=\"Selecting /usr/lib/x86_64-linux-gnu/nvidia/xorg/nvidia_drv.so as /usr/lib/x86_64-linux-gnu/nvidia/xorg/nvidia_drv.so\"\ntime=\"2026-12-21T13:16:59Z\" level=info msg=\"Selecting /usr/lib/x86_64-linux-gnu/nvidia/xorg/libglxserver_nvidia.so.580.178.04 as /usr/lib/x86_64-linux-gnu/nvidia/xorg/libglxserver_nvidia.so.580.178.04\"\ntime=\"2026-12-21T13:16:59Z\" level=info msg=\"Selecting /usr/share/glvnd/egl_vendor.d/10_nvidia.json as /usr/share/glvnd/egl_vendor.d/10_nvidia.json\"\ntime=\"2026-12-21T13:16:59Z\" level=info msg=\"Selecting /usr/share/egl/egl_external_platform.d/15_nvidia_gbm.json as /usr/share/egl/egl_external_platform.d/15_nvidia_gbm.json\"\ntime=\"2026-12-21T13:16:59Z\" level=info msg=\"Selecting /usr/share/egl/egl_external_platform.d/10_nvidia_wayland.json as /usr/share/egl/egl_external_platform.d/10_nvidia_wayland.json\"\ntime=\"2026-12-21T13:16:59Z\" level=warning msg=\"Could not locate egl/egl_external_platform.d/09_nvidia_wayland2.json: egl/egl_external_platform.d/09_nvidia_wayland2.json: not found\"\ntime=\"2026-12-21T13:16:59Z\" level=info msg=\"Selecting /usr/share/nvidia/nvoptix.bin as /usr/share/nvidia/nvoptix.bin\"\ntime=\"2026-12-21T13:16:59Z\" level=info msg=\"Selecting /usr/share/X11/xorg.conf.d/10-nvidia.conf as /usr/share/X11/xorg.conf.d/10-nvidia.conf\"\ntime=\"2026-12-21T13:16:59Z\" level=warning msg=\"Could not locate X11/xorg.conf.d/nvidia-drm-outputclass.conf: X11/xorg.conf.d/nvidia-drm-outputclass.conf: not found\"\ntime=\"2026-12-21T13:16:59Z\" level=info msg=\"Selecting /usr/share/vulkan/icd.d/nvidia_icd.json as /etc/vulkan/icd.d/nvidia_icd.json\"\ntime=\"2026-12-21T13:16:59Z\" level=warning msg=\"Could not locate vulkan/icd.d/nvidia_layers.json: vulkan/icd.d/nvidia_layers.json: not found\\nvulkan/icd.d/nvidia_layers.json: not found\"\ntime=\"2026-12-21T13:16:59Z\" level=info msg=\"Selecting /usr/share/vulkan/implicit_layer.d/nvidia_layers.json as /etc/vulkan/implicit_layer.d/nvidia_layers.json\"\ntime=\"2026-12-21T13:16:59Z\" level=warning msg=\"Could not locate vulkan/icd.d/nvidia_icd.x86_64.json: vulkan/icd.d/nvidia_icd.x86_64.json: not found\\nvulkan/icd.d/nvidia_icd.x86_64.json: not found\"\ntime=\"2026-12-21T13:16:59Z\" level=info msg=\"Selecting /usr/lib/x86_64-linux-gnu/libEGL_nvidia.so.580.178.04 as /usr/lib/x86_64-linux-gnu/libEGL_nvidia.so.580.178.04\"\ntime=\"2026-12-21T13:16:59Z\" level=info msg=\"Selecting /usr/lib/x86_64-linux-gnu/libGLESv1_CM_nvidia.so.580.178.04 as /usr/lib/x86_64-linux-gnu/libGLESv1_CM_nvidia.so.580.178.04\"\ntime=\"2026-12-21T13:16:59Z\" level=info msg=\"Selecting /usr/lib/x86_64-linux-gnu/libGLESv2_nvidia.so.580.178.04 as /usr/lib/x86_64-linux-gnu/libGLESv2_nvidia.so.580.178.04\"\ntime=\"2026-12-21T13:16:59Z\" level=info msg=\"Selecting /usr/lib/x86_64-linux-gnu/libGLX_nvidia.so.580.178.04 as /usr/lib/x86_64-linux-gnu/libGLX_nvidia.so.580.178.04\"\ntime=\"2026-12-21T13:16:59Z\" level=info msg=\"Selecting /usr/lib/x86_64-linux-gnu/libcuda.so.580.178.04 as /usr/lib/x86_64-linux-gnu/libcuda.so.580.178.04\"\ntime=\"2026-12-21T13:16:59Z\" level=info msg=\"Selecting /usr/lib/x86_64-linux-gnu/libcudadebugger.so.580.178.04 as /usr/lib/x86_64-linux-gnu/libcudadebugger.so.580.178.04\"\ntime=\"2026-12-21T13:16:59Z\" level=info msg=\"Selecting /usr/lib/x86_64-linux-gnu/libnvcuvid.so.580.178.04 as /usr/lib/x86_64-linux-gnu/libnvcuvid.so.580.178.04\"\ntime=\"2026-12-21T13:16:59Z\" level=info msg=\"Selecting /usr/lib/x86_64-linux-gnu/libnvidia-allocator.so.580.178.04 as /usr/lib/x86_64-linux-gnu/libnvidia-allocator.so.580.178.04\"\ntime=\"2026-12-21T13:16:59Z\" level=info msg=\"Selecting /usr/lib/x86_64-linux-gnu/libnvidia-cfg.so.580.178.04 as /usr/lib/x86_64-linux-gnu/libnvidia-cfg.so.580.178.04\"\ntime=\"2026-12-21T13:16:59Z\" level=info msg=\"Selecting /usr/lib/x86_64-linux-gnu/libnvidia-eglcore.so.580.178.04 as /usr/lib/x86_64-linux-gnu/libnvidia-eglcore.so.580.178.04\"\ntime=\"2026-12-21T13:16:59Z\" level=info msg=\"Selecting /usr/lib/x86_64-linux-gnu/libnvidia-encode.so.580.178.04 as /usr/lib/x86_64-linux-gnu/libnvidia-encode.so.580.178.04\"\ntime=\"2026-12-21T13:16:59Z\" level=info msg=\"Selecting /usr/lib/x86_64-linux-gnu/libnvidia-fbc.so.580.178.04 as /usr/lib/x86_64-linux-gnu/libnvidia-fbc.so.580.178.04\"\ntime=\"2026-12-21T13:16:59Z\" level=info msg=\"Selecting /usr/lib/x86_64-linux-gnu/libnvidia-glcore.so.580.178.04 as /usr/lib/x86_64-linux-gnu/libnvidia-glcore.so.580.178.04\"\ntime=\"2026-12-21T13:16:59Z\" level=info msg=\"Selecting /usr/lib/x86_64-linux-gnu/libnvidia-glsi.so.580.178.04 as /usr/lib/x86_64-linux-gnu/libnvidia-glsi.so.580.178.04\"\ntime=\"2026-12-21T13:16:59Z\" level=info msg=\"Selecting /usr/lib/x86_64-linux-gnu/libnvidia-glvkspirv.so.580.178.04 as /usr/lib/x86_64-linux-gnu/libnvidia-glvkspirv.so.580.178.04\"\ntime=\"2026-12-21T13:16:59Z\" level=info msg=\"Selecting /usr/lib/x86_64-linux-gnu/libnvidia-gpucomp.so.580.178.04 as /usr/lib/x86_64-linux-gnu/libnvidia-gpucomp.so.580.178.04\"\ntime=\"2026-12-21T13:16:59Z\" level=info msg=\"Selecting /usr/lib/x86_64-linux-gnu/libnvidia-ml.so.580.178.04 as /usr/lib/x86_64-linux-gnu/libnvidia-ml.so.580.178.04\"\ntime=\"2026-12-21T13:16:59Z\" level=info msg=\"Selecting /usr/lib/x86_64-linux-gnu/libnvidia-ngx.so.580.178.04 as /usr/lib/x86_64-linux-gnu/libnvidia-ngx.so.580.178.04\"\ntime=\"2026-12-21T13:16:59Z\" level=info msg=\"Selecting /usr/lib/x86_64-linux-gnu/libnvidia-nvvm.so.580.178.04 as /usr/lib/x86_64-linux-gnu/libnvidia-nvvm.so.580.178.04\"\ntime=\"2026-12-21T13:16:59Z\" level=info msg=\"Selecting /usr/lib/x86_64-linux-gnu/libnvidia-opencl.so.580.178.04 as /usr/lib/x86_64-linux-gnu/libnvidia-opencl.so.580.178.04\"\ntime=\"2026-12-21T13:16:59Z\" level=info msg=\"Selecting /usr/lib/x86_64-linux-gnu/libnvidia-opticalflow.so.580.178.04 as /usr/lib/x86_64-linux-gnu/libnvidia-opticalflow.so.580.178.04\"\ntime=\"2026-12-21T13:16:59Z\" level=info msg=\"Selecting /usr/lib/x86_64-linux-gnu/libnvidia-pkcs11-openssl3.so.580.178.04 as /usr/lib/x86_64-linux-gnu/libnvidia-pkcs11-openssl3.so.580.178.04\"\ntime=\"2026-12-21T13:16:59Z\" level=info msg=\"Selecting /usr/lib/x86_64-linux-gnu/libnvidia-pkcs11.so.580.178.04 as /usr/lib/x86_64-linux-gnu/libnvidia-pkcs11.so.580.178.04\"\ntime=\"2026-12-21T13:16:59Z\" level=info msg=\"Selecting /usr/lib/x86_64-linux-gnu/libnvidia-present.so.580.178.04 as /usr/lib/x86_64-linux-gnu/libnvidia-present.so.580.178.04\"\ntime=\"2026-12-21T13:16:59Z\" level=info msg=\"Selecting /usr/lib/x86_64-linux-gnu/libnvidia-ptxjitcompiler.so.580.178.04 as /usr/lib/x86_64-linux-gnu/libnvidia-ptxjitcompiler.so.580.178.04\"\ntime=\"2026-12-21T13:16:59Z\" level=info msg=\"Selecting /usr/lib/x86_64-linux-gnu/libnvidia-rtcore.so.580.178.04 as /usr/lib/x86_64-linux-gnu/libnvidia-rtcore.so.580.178.04\"\ntime=\"2026-12-21T13:16:59Z\" level=info msg=\"Selecting /usr/lib/x86_64-linux-gnu/libnvidia-tls.so.580.178.04 as /usr/lib/x86_64-linux-gnu/libnvidia-tls.so.580.178.04\"\ntime=\"2026-12-21T13:16:59Z\" level=info msg=\"Selecting /usr/lib/x86_64-linux-gnu/libnvidia-vksc-core.so.580.178.04 as /usr/lib/x86_64-linux-gnu/libnvidia-vksc-core.so.580.178.04\"\ntime=\"2026-12-21T13:16:59Z\" level=info msg=\"Selecting /usr/lib/x86_64-linux-gnu/libnvoptix.so.580.178.04 as /usr/lib/x86_64-linux-gnu/libnvoptix.so.580.178.04\"\ntime=\"2026-12-21T13:16:59Z\" level=info msg=\"Selecting /usr/lib/x86_64-linux-gnu/vdpau/libvdpau_nvidia.so.580.178.04 as /usr/lib/x86_64-linux-gnu/vdpau/libvdpau_nvidia.so.580.178.04\"\ntime=\"2026-12-21T13:16:59Z\" level=warning msg=\"Could not locate /nvidia-persistenced/socket: /nvidia-persistenced/socket: not found\"\ntime=\"2026-12-21T13:16:59Z\" level=warning msg=\"Could not locate /nvidia-fabricmanager/socket: /nvidia-fabricmanager/socket: not found\"\ntime=\"2026-12-21T13:16:59Z\" level=warning msg=\"Could not locate /tmp/nvidia-mps: /tmp/nvidia-mps: not found\"\ntime=\"2026-12-21T13:16:59Z\" level=info msg=\"Selecting /lib/firmware/nvidia/580.178.04/gsp_ga10x.bin as /lib/firmware/nvidia/580.178.04/gsp_ga10x.bin\"\ntime=\"2026-12-21T13:16:59Z\" level=info msg=\"Selecting /lib/firmware/nvidia/580.178.04/gsp_tu10x.bin as /lib/firmware/nvidia/580.178.04/gsp_tu10x.bin\"\ntime=\"2026-12-21T13:16:59Z\" level=info msg=\"Selecting /usr/bin/nvidia-smi as /usr/bin/nvidia-smi\"\ntime=\"2026-12-21T13:16:59Z\" level=info msg=\"Selecting /usr/bin/nvidia-debugdump as /usr/bin/nvidia-debugdump\"\ntime=\"2026-12-21T13:16:59Z\" level=info msg=\"Selecting /usr/bin/nvidia-persistenced as /usr/bin/nvidia-persistenced\"\ntime=\"2026-12-21T13:16:59Z\" level=info msg=\"Selecting /usr/bin/nvidia-cuda-mps-control as /usr/bin/nvidia-cuda-mps-control\"\ntime=\"2026-12-21T13:16:59Z\" level=info msg=\"Selecting /usr/bin/nvidia-cuda-mps-server as /usr/bin/nvidia-cuda-mps-server\"\ntime=\"2026-12-21T13:16:59Z\" level=warning msg=\"Could not locate nvidia-imex: nvidia-imex: not found\"\ntime=\"2026-12-21T13:16:59Z\" level=warning msg=\"Could not locate nvidia-imex-ctl: nvidia-imex-ctl: not found\"\ntime=\"2026-12-21T13:16:59Z\" level=info msg=\"Generated CDI spec with version 0.7.0\"",
+        "stdout": ""
+      },
+      "start_monitor_timer": {
+        "duration_s": 0.006,
+        "returncode": 0,
+        "stderr": "",
+        "stdout": ""
+      }
+    },
+    "after": {
+      "agent": "active",
+      "cdi": {
+        "all_device_paths": [
+          "/dev/dri/card0",
+          "/dev/dri/card1",
+          "/dev/dri/card2",
+          "/dev/dri/card3",
+          "/dev/dri/renderD128",
+          "/dev/dri/renderD129",
+          "/dev/dri/renderD130",
+          "/dev/dri/renderD131",
+          "/dev/nvidia-modeset",
+          "/dev/nvidia-uvm",
+          "/dev/nvidia-uvm-tools",
+          "/dev/nvidia0",
+          "/dev/nvidia1",
+          "/dev/nvidia2",
+          "/dev/nvidia3",
+          "/dev/nvidiactl"
+        ],
+        "contains_dri": true,
+        "contains_nvidia_modeset": true,
+        "device_block_names": [
+          "0",
+          "1",
+          "2",
+          "3",
+          "GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae",
+          "GPU-c4883078-f9cb-def5-46a3-559bfc229111",
+          "GPU-e2a3a153-00dc-ac83-badb-ce72f77e37bd",
+          "GPU-efdf3787-4161-781d-77eb-2a325347a6bd",
+          "all"
+        ],
+        "errors": [],
+        "exists": true,
+        "gpu_mappings": {
+          "GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae": [
+            "/dev/nvidia2",
+            "/dev/dri/card2",
+            "/dev/dri/renderD130"
+          ],
+          "GPU-c4883078-f9cb-def5-46a3-559bfc229111": [
+            "/dev/nvidia0",
+            "/dev/dri/card0",
+            "/dev/dri/renderD128"
+          ],
+          "GPU-e2a3a153-00dc-ac83-badb-ce72f77e37bd": [
+            "/dev/nvidia1",
+            "/dev/dri/card1",
+            "/dev/dri/renderD129"
+          ],
+          "GPU-efdf3787-4161-781d-77eb-2a325347a6bd": [
+            "/dev/nvidia3",
+            "/dev/dri/card3",
+            "/dev/dri/renderD131"
+          ]
+        },
+        "missing_device_paths": [],
+        "settings": {
+          "duration_s": 0.004,
+          "returncode": 0,
+          "stderr": "",
+          "stdout": "644 root root 30584"
+        },
+        "sha256": "2b2168bef844435b3bdad2f61e8e3ee4d60dd0c3b581b5bdb5e53da1c1565905",
+        "valid": true
+      },
+      "compute_processes": [
+        {
+          "gpu_uuid": "GPU-c4883078-f9cb-def5-46a3-559bfc229111",
+          "pid": "1352115",
+          "process_name": "/app/miner-cuda13",
+          "used_memory_mib": "532"
+        },
+        {
+          "gpu_uuid": "GPU-e2a3a153-00dc-ac83-badb-ce72f77e37bd",
+          "pid": "1352106",
+          "process_name": "/app/miner-cuda13",
+          "used_memory_mib": "522"
+        },
+        {
+          "gpu_uuid": "GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae",
+          "pid": "1352112",
+          "process_name": "/app/miner-cuda13",
+          "used_memory_mib": "522"
+        },
+        {
+          "gpu_uuid": "GPU-efdf3787-4161-781d-77eb-2a325347a6bd",
+          "pid": "1352116",
+          "process_name": "/app/miner-cuda13",
+          "used_memory_mib": "522"
+        }
+      ],
+      "gpu_state": {
+        "gpus": [
+          {
+            "driver_version": "580.178.04",
+            "index": "0",
+            "name": "NVIDIA GeForce RTX 4080",
+            "pci_bus_id": "00000000:17:00.0",
+            "pcie_gen": "3",
+            "pcie_width": "16",
+            "persistence_mode": "Disabled",
+            "power_draw_w": "318.08",
+            "power_limit_w": "320.00",
+            "pstate": "P2",
+            "temperature_c": "75",
+            "utilization_pct": "100",
+            "uuid": "GPU-c4883078-f9cb-def5-46a3-559bfc229111",
+            "vram_total_mib": "16376",
+            "vram_used_mib": "542"
+          },
+          {
+            "driver_version": "580.178.04",
+            "index": "1",
+            "name": "NVIDIA GeForce RTX 4080 SUPER",
+            "pci_bus_id": "00000000:65:00.0",
+            "pcie_gen": "3",
+            "pcie_width": "16",
+            "persistence_mode": "Enabled",
+            "power_draw_w": "318.76",
+            "power_limit_w": "320.00",
+            "pstate": "P2",
+            "temperature_c": "73",
+            "utilization_pct": "100",
+            "uuid": "GPU-e2a3a153-00dc-ac83-badb-ce72f77e37bd",
+            "vram_total_mib": "16376",
+            "vram_used_mib": "533"
+          },
+          {
+            "driver_version": "580.178.04",
+            "index": "2",
+            "name": "NVIDIA GeForce RTX 4080 SUPER",
+            "pci_bus_id": "00000000:B3:00.0",
+            "pcie_gen": "3",
+            "pcie_width": "8",
+            "persistence_mode": "Disabled",
+            "power_draw_w": "318.28",
+            "power_limit_w": "320.00",
+            "pstate": "P2",
+            "temperature_c": "66",
+            "utilization_pct": "100",
+            "uuid": "GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae",
+            "vram_total_mib": "16376",
+            "vram_used_mib": "533"
+          },
+          {
+            "driver_version": "580.178.04",
+            "index": "3",
+            "name": "NVIDIA GeForce RTX 4080 SUPER",
+            "pci_bus_id": "00000000:B4:00.0",
+            "pcie_gen": "3",
+            "pcie_width": "8",
+            "persistence_mode": "Enabled",
+            "power_draw_w": "319.10",
+            "power_limit_w": "320.00",
+            "pstate": "P2",
+            "temperature_c": "74",
+            "utilization_pct": "100",
+            "uuid": "GPU-efdf3787-4161-781d-77eb-2a325347a6bd",
+            "vram_total_mib": "16376",
+            "vram_used_mib": "533"
+          }
+        ],
+        "returncode": 0,
+        "stderr": ""
+      },
+      "kernel_xid_count": 0,
+      "miner_enabled": {
+        "coresome-miner@GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae.service": "enabled",
+        "coresome-miner@GPU-c4883078-f9cb-def5-46a3-559bfc229111.service": "enabled",
+        "coresome-miner@GPU-e2a3a153-00dc-ac83-badb-ce72f77e37bd.service": "enabled",
+        "coresome-miner@GPU-efdf3787-4161-781d-77eb-2a325347a6bd.service": "enabled"
+      },
+      "miner_units": {
+        "coresome-miner@GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae.service": "active",
+        "coresome-miner@GPU-c4883078-f9cb-def5-46a3-559bfc229111.service": "active",
+        "coresome-miner@GPU-e2a3a153-00dc-ac83-badb-ce72f77e37bd.service": "active",
+        "coresome-miner@GPU-efdf3787-4161-781d-77eb-2a325347a6bd.service": "active"
+      },
+      "module_parameters": {
+        "nvidia.NVreg_PreserveVideoMemoryAllocations": null,
+        "nvidia.NVreg_TemporaryFilePath": null,
+        "nvidia_drm.fbdev": "Y",
+        "nvidia_drm.modeset": "Y"
+      },
+      "modules": {
+        "nvidia": {
+          "refcount": 230,
+          "size": "104222720",
+          "used_by": [
+            "nvidia_modeset",
+            "nvidia_uvm",
+            ""
+          ]
+        },
+        "nvidia_drm": {
+          "refcount": 0,
+          "size": "139264",
+          "used_by": []
+        },
+        "nvidia_modeset": {
+          "refcount": 1,
+          "size": "1642496",
+          "used_by": [
+            "nvidia_drm",
+            ""
+          ]
+        },
+        "nvidia_uvm": {
+          "refcount": 16,
+          "size": "2093056",
+          "used_by": []
+        }
+      },
+      "monitor_timer": "active",
+      "pearl_containers": {
+        "coresome-pearl-3dd0c76b": {
+          "id": "edeef75dbbac",
+          "image": "pearlfortune/pearl-miner:v2.3.7",
+          "name": "coresome-pearl-3dd0c76b"
+        },
+        "coresome-pearl-c4883078": {
+          "id": "bd0db29b7534",
+          "image": "pearlfortune/pearl-miner:v2.3.7",
+          "name": "coresome-pearl-c4883078"
+        },
+        "coresome-pearl-e2a3a153": {
+          "id": "eb4e7514b1e0",
+          "image": "pearlfortune/pearl-miner:v2.3.7",
+          "name": "coresome-pearl-e2a3a153"
+        },
+        "coresome-pearl-efdf3787": {
+          "id": "02fd0f363aa8",
+          "image": "pearlfortune/pearl-miner:v2.3.7",
+          "name": "coresome-pearl-efdf3787"
+        }
+      },
+      "persistenced": "active"
+    },
+    "checks": {
+      "agent_active": true,
+      "all_four_gpus_visible": true,
+      "all_power_limits_320w": true,
+      "cdi_restored": true,
+      "drm_params_restored": true,
+      "four_gpu_compute_processes": true,
+      "four_independent_pearl_containers": true,
+      "four_miner_units_active": true,
+      "four_miners_enabled": true,
+      "modules_restored": true,
+      "monitor_timer_active": true,
+      "no_new_kernel_xid": true,
+      "persistenced_active": true,
+      "temperatures_present": true
+    },
+    "miner_actions": {
+      "coresome-miner@GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae.service": {
+        "duration_s": 0.007,
+        "returncode": 0,
+        "stderr": "",
+        "stdout": ""
+      },
+      "coresome-miner@GPU-c4883078-f9cb-def5-46a3-559bfc229111.service": {
+        "duration_s": 0.023,
+        "returncode": 0,
+        "stderr": "",
+        "stdout": ""
+      },
+      "coresome-miner@GPU-e2a3a153-00dc-ac83-badb-ce72f77e37bd.service": {
+        "duration_s": 0.011,
+        "returncode": 0,
+        "stderr": "",
+        "stdout": ""
+      },
+      "coresome-miner@GPU-efdf3787-4161-781d-77eb-2a325347a6bd.service": {
+        "duration_s": 0.006,
+        "returncode": 0,
+        "stderr": "",
+        "stdout": ""
+      }
+    },
+    "ok": true
+  },
+  "scope": "Rig 1 only; exact B3 UUID; unload only nvidia_drm and nvidia_modeset; no reboot/BIOS/GRUB/core-driver change",
+  "stages": {
+    "cdi_after_unload": {
+      "all_device_paths": [
+        "/dev/nvidia-modeset",
+        "/dev/nvidia-uvm",
+        "/dev/nvidia-uvm-tools",
+        "/dev/nvidia0",
+        "/dev/nvidia1",
+        "/dev/nvidia2",
+        "/dev/nvidia3",
+        "/dev/nvidiactl"
+      ],
+      "contains_dri": false,
+      "contains_nvidia_modeset": true,
+      "device_block_names": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae",
+        "GPU-c4883078-f9cb-def5-46a3-559bfc229111",
+        "GPU-e2a3a153-00dc-ac83-badb-ce72f77e37bd",
+        "GPU-efdf3787-4161-781d-77eb-2a325347a6bd",
+        "all"
+      ],
+      "errors": [
+        "unloaded CDI still contains /dev/nvidia-modeset"
+      ],
+      "exists": true,
+      "gpu_mappings": {
+        "GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae": [
+          "/dev/nvidia2"
+        ],
+        "GPU-c4883078-f9cb-def5-46a3-559bfc229111": [
+          "/dev/nvidia0"
+        ],
+        "GPU-e2a3a153-00dc-ac83-badb-ce72f77e37bd": [
+          "/dev/nvidia1"
+        ],
+        "GPU-efdf3787-4161-781d-77eb-2a325347a6bd": [
+          "/dev/nvidia3"
+        ]
+      },
+      "missing_device_paths": [],
+      "settings": {
+        "duration_s": 0.003,
+        "returncode": 0,
+        "stderr": "",
+        "stdout": "644 root root 20867"
+      },
+      "sha256": "87b6a24c62c72c78edd02c64dae2adbb814b3a5ede3fe2a432f03f28a055e61b",
+      "valid": false
+    },
+    "cdi_generate_unloaded": {
+      "duration_s": 8.728,
+      "returncode": 0,
+      "stderr": "time=\"2026-12-21T13:16:48Z\" level=warning msg=\"Ignoring error in locating libnvidia-sandboxutils.so.1: libnvidia-sandboxutils.so.1: not found\\nlibnvidia-sandboxutils.so.1: not found\"\ntime=\"2026-12-21T13:16:48Z\" level=warning msg=\"Failed to init nvsandboxutils: ERROR_LIBRARY_LOAD; ignoring\"\ntime=\"2026-12-21T13:16:48Z\" level=info msg=\"Using /usr/lib/x86_64-linux-gnu/libnvidia-ml.so.580.178.04\"\ntime=\"2026-12-21T13:16:50Z\" level=info msg=\"Auto-detected mode as 'nvml'\"\ntime=\"2026-12-21T13:16:56Z\" level=info msg=\"Selecting /dev/nvidia0 as /dev/nvidia0\"\ntime=\"2026-12-21T13:16:56Z\" level=info msg=\"Selecting /dev/nvidia0 as /dev/nvidia0\"\ntime=\"2026-12-21T13:16:56Z\" level=warning msg=\"Failed to evaluate symlink /dev/dri/by-path/pci-0000:17:00.0-card; ignoring\"\ntime=\"2026-12-21T13:16:56Z\" level=warning msg=\"Failed to evaluate symlink /dev/dri/by-path/pci-0000:17:00.0-render; ignoring\"\ntime=\"2026-12-21T13:16:56Z\" level=info msg=\"Selecting /dev/nvidia1 as /dev/nvidia1\"\ntime=\"2026-12-21T13:16:56Z\" level=info msg=\"Selecting /dev/nvidia1 as /dev/nvidia1\"\ntime=\"2026-12-21T13:16:56Z\" level=warning msg=\"Failed to evaluate symlink /dev/dri/by-path/pci-0000:65:00.0-card; ignoring\"\ntime=\"2026-12-21T13:16:56Z\" level=warning msg=\"Failed to evaluate symlink /dev/dri/by-path/pci-0000:65:00.0-render; ignoring\"\ntime=\"2026-12-21T13:16:56Z\" level=info msg=\"Selecting /dev/nvidia2 as /dev/nvidia2\"\ntime=\"2026-12-21T13:16:56Z\" level=info msg=\"Selecting /dev/nvidia2 as /dev/nvidia2\"\ntime=\"2026-12-21T13:16:56Z\" level=warning msg=\"Failed to evaluate symlink /dev/dri/by-path/pci-0000:b3:00.0-card; ignoring\"\ntime=\"2026-12-21T13:16:56Z\" level=warning msg=\"Failed to evaluate symlink /dev/dri/by-path/pci-0000:b3:00.0-render; ignoring\"\ntime=\"2026-12-21T13:16:56Z\" level=info msg=\"Selecting /dev/nvidia3 as /dev/nvidia3\"\ntime=\"2026-12-21T13:16:56Z\" level=info msg=\"Selecting /dev/nvidia3 as /dev/nvidia3\"\ntime=\"2026-12-21T13:16:56Z\" level=warning msg=\"Failed to evaluate symlink /dev/dri/by-path/pci-0000:b4:00.0-card; ignoring\"\ntime=\"2026-12-21T13:16:56Z\" level=warning msg=\"Failed to evaluate symlink /dev/dri/by-path/pci-0000:b4:00.0-render; ignoring\"\ntime=\"2026-12-21T13:16:56Z\" level=info msg=\"Using driver version 580.178.04\"\ntime=\"2026-12-21T13:16:56Z\" level=info msg=\"Selecting /dev/nvidia-modeset as /dev/nvidia-modeset\"\ntime=\"2026-12-21T13:16:56Z\" level=info msg=\"Selecting /dev/nvidia-uvm-tools as /dev/nvidia-uvm-tools\"\ntime=\"2026-12-21T13:16:56Z\" level=info msg=\"Selecting /dev/nvidia-uvm as /dev/nvidia-uvm\"\ntime=\"2026-12-21T13:16:56Z\" level=info msg=\"Selecting /dev/nvidiactl as /dev/nvidiactl\"\ntime=\"2026-12-21T13:16:56Z\" level=info msg=\"Selecting /usr/lib/x86_64-linux-gnu/libnvidia-egl-gbm.so.1.1.3 as /usr/lib/x86_64-linux-gnu/libnvidia-egl-gbm.so.1.1.3\"\ntime=\"2026-12-21T13:16:56Z\" level=info msg=\"Selecting /usr/lib/x86_64-linux-gnu/libnvidia-egl-wayland.so.1.1.13 as /usr/lib/x86_64-linux-gnu/libnvidia-egl-wayland.so.1.1.13\"\ntime=\"2026-12-21T13:16:56Z\" level=warning msg=\"Could not locate libnvidia-egl-wayland2.so.*.*: libnvidia-egl-wayland2.so.*.*: not found\\nlibnvidia-egl-wayland2.so.*.*: not found\"\ntime=\"2026-12-21T13:16:56Z\" level=info msg=\"Selecting /usr/lib/x86_64-linux-gnu/libnvidia-allocator.so.580.178.04 as /usr/lib/x86_64-linux-gnu/libnvidia-allocator.so.580.178.04\"\ntime=\"2026-12-21T13:16:56Z\" level=warning msg=\"Could not locate libnvidia-vulkan-producer.so.580.178.04: libnvidia-vulkan-producer.so.580.178.04: not found\\nlibnvidia-vulkan-producer.so.580.178.04: not found\"\ntime=\"2026-12-21T13:16:56Z\" level=info msg=\"Selecting /usr/lib/x86_64-linux-gnu/nvidia/xorg/nvidia_drv.so as /usr/lib/x86_64-linux-gnu/nvidia/xorg/nvidia_drv.so\"\ntime=\"2026-12-21T13:16:56Z\" level=info msg=\"Selecting /usr/lib/x86_64-linux-gnu/nvidia/xorg/libglxserver_nvidia.so.580.178.04 as /usr/lib/x86_64-linux-gnu/nvidia/xorg/libglxserver_nvidia.so.580.178.04\"\ntime=\"2026-12-21T13:16:56Z\" level=info msg=\"Selecting /usr/share/glvnd/egl_vendor.d/10_nvidia.json as /usr/share/glvnd/egl_vendor.d/10_nvidia.json\"\ntime=\"2026-12-21T13:16:56Z\" level=info msg=\"Selecting /usr/share/egl/egl_external_platform.d/15_nvidia_gbm.json as /usr/share/egl/egl_external_platform.d/15_nvidia_gbm.json\"\ntime=\"2026-12-21T13:16:56Z\" level=info msg=\"Selecting /usr/share/egl/egl_external_platform.d/10_nvidia_wayland.json as /usr/share/egl/egl_external_platform.d/10_nvidia_wayland.json\"\ntime=\"2026-12-21T13:16:56Z\" level=warning msg=\"Could not locate egl/egl_external_platform.d/09_nvidia_wayland2.json: egl/egl_external_platform.d/09_nvidia_wayland2.json: not found\"\ntime=\"2026-12-21T13:16:56Z\" level=info msg=\"Selecting /usr/share/nvidia/nvoptix.bin as /usr/share/nvidia/nvoptix.bin\"\ntime=\"2026-12-21T13:16:56Z\" level=info msg=\"Selecting /usr/share/X11/xorg.conf.d/10-nvidia.conf as /usr/share/X11/xorg.conf.d/10-nvidia.conf\"\ntime=\"2026-12-21T13:16:56Z\" level=warning msg=\"Could not locate X11/xorg.conf.d/nvidia-drm-outputclass.conf: X11/xorg.conf.d/nvidia-drm-outputclass.conf: not found\"\ntime=\"2026-12-21T13:16:56Z\" level=info msg=\"Selecting /usr/share/vulkan/icd.d/nvidia_icd.json as /etc/vulkan/icd.d/nvidia_icd.json\"\ntime=\"2026-12-21T13:16:56Z\" level=warning msg=\"Could not locate vulkan/icd.d/nvidia_layers.json: vulkan/icd.d/nvidia_layers.json: not found\\nvulkan/icd.d/nvidia_layers.json: not found\"\ntime=\"2026-12-21T13:16:56Z\" level=info msg=\"Selecting /usr/share/vulkan/implicit_layer.d/nvidia_layers.json as /etc/vulkan/implicit_layer.d/nvidia_layers.json\"\ntime=\"2026-12-21T13:16:56Z\" level=warning msg=\"Could not locate vulkan/icd.d/nvidia_icd.x86_64.json: vulkan/icd.d/nvidia_icd.x86_64.json: not found\\nvulkan/icd.d/nvidia_icd.x86_64.json: not found\"\ntime=\"2026-12-21T13:16:56Z\" level=info msg=\"Selecting /usr/lib/x86_64-linux-gnu/libEGL_nvidia.so.580.178.04 as /usr/lib/x86_64-linux-gnu/libEGL_nvidia.so.580.178.04\"\ntime=\"2026-12-21T13:16:56Z\" level=info msg=\"Selecting /usr/lib/x86_64-linux-gnu/libGLESv1_CM_nvidia.so.580.178.04 as /usr/lib/x86_64-linux-gnu/libGLESv1_CM_nvidia.so.580.178.04\"\ntime=\"2026-12-21T13:16:56Z\" level=info msg=\"Selecting /usr/lib/x86_64-linux-gnu/libGLESv2_nvidia.so.580.178.04 as /usr/lib/x86_64-linux-gnu/libGLESv2_nvidia.so.580.178.04\"\ntime=\"2026-12-21T13:16:56Z\" level=info msg=\"Selecting /usr/lib/x86_64-linux-gnu/libGLX_nvidia.so.580.178.04 as /usr/lib/x86_64-linux-gnu/libGLX_nvidia.so.580.178.04\"\ntime=\"2026-12-21T13:16:56Z\" level=info msg=\"Selecting /usr/lib/x86_64-linux-gnu/libcuda.so.580.178.04 as /usr/lib/x86_64-linux-gnu/libcuda.so.580.178.04\"\ntime=\"2026-12-21T13:16:56Z\" level=info msg=\"Selecting /usr/lib/x86_64-linux-gnu/libcudadebugger.so.580.178.04 as /usr/lib/x86_64-linux-gnu/libcudadebugger.so.580.178.04\"\ntime=\"2026-12-21T13:16:56Z\" level=info msg=\"Selecting /usr/lib/x86_64-linux-gnu/libnvcuvid.so.580.178.04 as /usr/lib/x86_64-linux-gnu/libnvcuvid.so.580.178.04\"\ntime=\"2026-12-21T13:16:56Z\" level=info msg=\"Selecting /usr/lib/x86_64-linux-gnu/libnvidia-allocator.so.580.178.04 as /usr/lib/x86_64-linux-gnu/libnvidia-allocator.so.580.178.04\"\ntime=\"2026-12-21T13:16:56Z\" level=info msg=\"Selecting /usr/lib/x86_64-linux-gnu/libnvidia-cfg.so.580.178.04 as /usr/lib/x86_64-linux-gnu/libnvidia-cfg.so.580.178.04\"\ntime=\"2026-12-21T13:16:56Z\" level=info msg=\"Selecting /usr/lib/x86_64-linux-gnu/libnvidia-eglcore.so.580.178.04 as /usr/lib/x86_64-linux-gnu/libnvidia-eglcore.so.580.178.04\"\ntime=\"2026-12-21T13:16:56Z\" level=info msg=\"Selecting /usr/lib/x86_64-linux-gnu/libnvidia-encode.so.580.178.04 as /usr/lib/x86_64-linux-gnu/libnvidia-encode.so.580.178.04\"\ntime=\"2026-12-21T13:16:56Z\" level=info msg=\"Selecting /usr/lib/x86_64-linux-gnu/libnvidia-fbc.so.580.178.04 as /usr/lib/x86_64-linux-gnu/libnvidia-fbc.so.580.178.04\"\ntime=\"2026-12-21T13:16:56Z\" level=info msg=\"Selecting /usr/lib/x86_64-linux-gnu/libnvidia-glcore.so.580.178.04 as /usr/lib/x86_64-linux-gnu/libnvidia-glcore.so.580.178.04\"\ntime=\"2026-12-21T13:16:56Z\" level=info msg=\"Selecting /usr/lib/x86_64-linux-gnu/libnvidia-glsi.so.580.178.04 as /usr/lib/x86_64-linux-gnu/libnvidia-glsi.so.580.178.04\"\ntime=\"2026-12-21T13:16:56Z\" level=info msg=\"Selecting /usr/lib/x86_64-linux-gnu/libnvidia-glvkspirv.so.580.178.04 as /usr/lib/x86_64-linux-gnu/libnvidia-glvkspirv.so.580.178.04\"\ntime=\"2026-12-21T13:16:56Z\" level=info msg=\"Selecting /usr/lib/x86_64-linux-gnu/libnvidia-gpucomp.so.580.178.04 as /usr/lib/x86_64-linux-gnu/libnvidia-gpucomp.so.580.178.04\"\ntime=\"2026-12-21T13:16:56Z\" level=info msg=\"Selecting /usr/lib/x86_64-linux-gnu/libnvidia-ml.so.580.178.04 as /usr/lib/x86_64-linux-gnu/libnvidia-ml.so.580.178.04\"\ntime=\"2026-12-21T13:16:56Z\" level=info msg=\"Selecting /usr/lib/x86_64-linux-gnu/libnvidia-ngx.so.580.178.04 as /usr/lib/x86_64-linux-gnu/libnvidia-ngx.so.580.178.04\"\ntime=\"2026-12-21T13:16:56Z\" level=info msg=\"Selecting /usr/lib/x86_64-linux-gnu/libnvidia-nvvm.so.580.178.04 as /usr/lib/x86_64-linux-gnu/libnvidia-nvvm.so.580.178.04\"\ntime=\"2026-12-21T13:16:56Z\" level=info msg=\"Selecting /usr/lib/x86_64-linux-gnu/libnvidia-opencl.so.580.178.04 as /usr/lib/x86_64-linux-gnu/libnvidia-opencl.so.580.178.04\"\ntime=\"2026-12-21T13:16:56Z\" level=info msg=\"Selecting /usr/lib/x86_64-linux-gnu/libnvidia-opticalflow.so.580.178.04 as /usr/lib/x86_64-linux-gnu/libnvidia-opticalflow.so.580.178.04\"\ntime=\"2026-12-21T13:16:56Z\" level=info msg=\"Selecting /usr/lib/x86_64-linux-gnu/libnvidia-pkcs11-openssl3.so.580.178.04 as /usr/lib/x86_64-linux-gnu/libnvidia-pkcs11-openssl3.so.580.178.04\"\ntime=\"2026-12-21T13:16:56Z\" level=info msg=\"Selecting /usr/lib/x86_64-linux-gnu/libnvidia-pkcs11.so.580.178.04 as /usr/lib/x86_64-linux-gnu/libnvidia-pkcs11.so.580.178.04\"\ntime=\"2026-12-21T13:16:56Z\" level=info msg=\"Selecting /usr/lib/x86_64-linux-gnu/libnvidia-present.so.580.178.04 as /usr/lib/x86_64-linux-gnu/libnvidia-present.so.580.178.04\"\ntime=\"2026-12-21T13:16:56Z\" level=info msg=\"Selecting /usr/lib/x86_64-linux-gnu/libnvidia-ptxjitcompiler.so.580.178.04 as /usr/lib/x86_64-linux-gnu/libnvidia-ptxjitcompiler.so.580.178.04\"\ntime=\"2026-12-21T13:16:56Z\" level=info msg=\"Selecting /usr/lib/x86_64-linux-gnu/libnvidia-rtcore.so.580.178.04 as /usr/lib/x86_64-linux-gnu/libnvidia-rtcore.so.580.178.04\"\ntime=\"2026-12-21T13:16:56Z\" level=info msg=\"Selecting /usr/lib/x86_64-linux-gnu/libnvidia-tls.so.580.178.04 as /usr/lib/x86_64-linux-gnu/libnvidia-tls.so.580.178.04\"\ntime=\"2026-12-21T13:16:56Z\" level=info msg=\"Selecting /usr/lib/x86_64-linux-gnu/libnvidia-vksc-core.so.580.178.04 as /usr/lib/x86_64-linux-gnu/libnvidia-vksc-core.so.580.178.04\"\ntime=\"2026-12-21T13:16:56Z\" level=info msg=\"Selecting /usr/lib/x86_64-linux-gnu/libnvoptix.so.580.178.04 as /usr/lib/x86_64-linux-gnu/libnvoptix.so.580.178.04\"\ntime=\"2026-12-21T13:16:56Z\" level=info msg=\"Selecting /usr/lib/x86_64-linux-gnu/vdpau/libvdpau_nvidia.so.580.178.04 as /usr/lib/x86_64-linux-gnu/vdpau/libvdpau_nvidia.so.580.178.04\"\ntime=\"2026-12-21T13:16:56Z\" level=warning msg=\"Could not locate /nvidia-persistenced/socket: /nvidia-persistenced/socket: not found\"\ntime=\"2026-12-21T13:16:56Z\" level=warning msg=\"Could not locate /nvidia-fabricmanager/socket: /nvidia-fabricmanager/socket: not found\"\ntime=\"2026-12-21T13:16:56Z\" level=warning msg=\"Could not locate /tmp/nvidia-mps: /tmp/nvidia-mps: not found\"\ntime=\"2026-12-21T13:16:56Z\" level=info msg=\"Selecting /lib/firmware/nvidia/580.178.04/gsp_ga10x.bin as /lib/firmware/nvidia/580.178.04/gsp_ga10x.bin\"\ntime=\"2026-12-21T13:16:56Z\" level=info msg=\"Selecting /lib/firmware/nvidia/580.178.04/gsp_tu10x.bin as /lib/firmware/nvidia/580.178.04/gsp_tu10x.bin\"\ntime=\"2026-12-21T13:16:56Z\" level=info msg=\"Selecting /usr/bin/nvidia-smi as /usr/bin/nvidia-smi\"\ntime=\"2026-12-21T13:16:56Z\" level=info msg=\"Selecting /usr/bin/nvidia-debugdump as /usr/bin/nvidia-debugdump\"\ntime=\"2026-12-21T13:16:56Z\" level=info msg=\"Selecting /usr/bin/nvidia-persistenced as /usr/bin/nvidia-persistenced\"\ntime=\"2026-12-21T13:16:56Z\" level=info msg=\"Selecting /usr/bin/nvidia-cuda-mps-control as /usr/bin/nvidia-cuda-mps-control\"\ntime=\"2026-12-21T13:16:56Z\" level=info msg=\"Selecting /usr/bin/nvidia-cuda-mps-server as /usr/bin/nvidia-cuda-mps-server\"\ntime=\"2026-12-21T13:16:56Z\" level=warning msg=\"Could not locate nvidia-imex: nvidia-imex: not found\"\ntime=\"2026-12-21T13:16:56Z\" level=warning msg=\"Could not locate nvidia-imex-ctl: nvidia-imex-ctl: not found\"\ntime=\"2026-12-21T13:16:56Z\" level=info msg=\"Generated CDI spec with version 0.5.0\"",
+      "stdout": ""
+    },
+    "device_nodes_after_unload": {
+      "dri_card_render": [],
+      "dri_dir_entries": [],
+      "nvidia_modeset": true,
+      "nvidia_nodes": [
+        "/dev/nvidia-caps",
+        "/dev/nvidia-modeset",
+        "/dev/nvidia-uvm",
+        "/dev/nvidia-uvm-tools",
+        "/dev/nvidia0",
+        "/dev/nvidia1",
+        "/dev/nvidia2",
+        "/dev/nvidia3",
+        "/dev/nvidiactl"
+      ]
+    },
+    "gpu_list_after_unload": {
+      "duration_s": 2.208,
+      "returncode": 0,
+      "stderr": "",
+      "stdout": "GPU 0: NVIDIA GeForce RTX 4080 (UUID: GPU-c4883078-f9cb-def5-46a3-559bfc229111)\nGPU 1: NVIDIA GeForce RTX 4080 SUPER (UUID: GPU-e2a3a153-00dc-ac83-badb-ce72f77e37bd)\nGPU 2: NVIDIA GeForce RTX 4080 SUPER (UUID: GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae)\nGPU 3: NVIDIA GeForce RTX 4080 SUPER (UUID: GPU-efdf3787-4161-781d-77eb-2a325347a6bd)"
+    },
+    "modules_after_unload": {
+      "nvidia": {
+        "refcount": 1,
+        "size": "104222720",
+        "used_by": [
+          "nvidia_uvm",
+          ""
+        ]
+      },
+      "nvidia_uvm": {
+        "refcount": 0,
+        "size": "2093056",
+        "used_by": []
+      }
+    },
+    "modules_before_unload": {
+      "nvidia": {
+        "refcount": 2,
+        "size": "104222720",
+        "used_by": [
+          "nvidia_uvm",
+          "nvidia_modeset",
+          ""
+        ]
+      },
+      "nvidia_drm": {
+        "refcount": 0,
+        "size": "139264",
+        "used_by": []
+      },
+      "nvidia_modeset": {
+        "refcount": 1,
+        "size": "1642496",
+        "used_by": [
+          "nvidia_drm",
+          ""
+        ]
+      },
+      "nvidia_uvm": {
+        "refcount": 0,
+        "size": "2093056",
+        "used_by": []
+      }
+    },
+    "pre_unload_drm_clients": {
+      "/sys/kernel/debug/dri/0/clients": [],
+      "/sys/kernel/debug/dri/0000:17:00.0/clients": [],
+      "/sys/kernel/debug/dri/0000:65:00.0/clients": [],
+      "/sys/kernel/debug/dri/0000:b3:00.0/clients": [],
+      "/sys/kernel/debug/dri/0000:b4:00.0/clients": [],
+      "/sys/kernel/debug/dri/1/clients": [],
+      "/sys/kernel/debug/dri/128/clients": [],
+      "/sys/kernel/debug/dri/129/clients": [],
+      "/sys/kernel/debug/dri/130/clients": [],
+      "/sys/kernel/debug/dri/131/clients": [],
+      "/sys/kernel/debug/dri/2/clients": [],
+      "/sys/kernel/debug/dri/3/clients": []
+    },
+    "pre_unload_quiescence": {
+      "history_tail": [
+        {
+          "elapsed_s": 0.09,
+          "fuser_returncode": 1,
+          "fuser_stdout": [],
+          "nvidia_smi_processes": [],
+          "process_device_fd_count": 0
+        },
+        {
+          "elapsed_s": 0.709,
+          "fuser_returncode": 1,
+          "fuser_stdout": [],
+          "nvidia_smi_processes": [],
+          "process_device_fd_count": 0
+        },
+        {
+          "elapsed_s": 1.325,
+          "fuser_returncode": 1,
+          "fuser_stdout": [],
+          "nvidia_smi_processes": [],
+          "process_device_fd_count": 0
+        },
+        {
+          "elapsed_s": 1.934,
+          "fuser_returncode": 1,
+          "fuser_stdout": [],
+          "nvidia_smi_processes": [],
+          "process_device_fd_count": 0
+        },
+        {
+          "elapsed_s": 2.534,
+          "fuser_returncode": 1,
+          "fuser_stdout": [],
+          "nvidia_smi_processes": [],
+          "process_device_fd_count": 0
+        },
+        {
+          "elapsed_s": 3.144,
+          "fuser_returncode": 1,
+          "fuser_stdout": [],
+          "nvidia_smi_processes": [],
+          "process_device_fd_count": 0
+        },
+        {
+          "elapsed_s": 3.733,
+          "fuser_returncode": 1,
+          "fuser_stdout": [],
+          "nvidia_smi_processes": [],
+          "process_device_fd_count": 0
+        },
+        {
+          "elapsed_s": 4.343,
+          "fuser_returncode": 1,
+          "fuser_stdout": [],
+          "nvidia_smi_processes": [],
+          "process_device_fd_count": 0
+        },
+        {
+          "elapsed_s": 4.946,
+          "fuser_returncode": 1,
+          "fuser_stdout": [],
+          "nvidia_smi_processes": [],
+          "process_device_fd_count": 0
+        },
+        {
+          "elapsed_s": 5.558,
+          "fuser_returncode": 1,
+          "fuser_stdout": [],
+          "nvidia_smi_processes": [],
+          "process_device_fd_count": 0
+        },
+        {
+          "elapsed_s": 6.157,
+          "fuser_returncode": 1,
+          "fuser_stdout": [],
+          "nvidia_smi_processes": [],
+          "process_device_fd_count": 0
+        },
+        {
+          "elapsed_s": 6.765,
+          "fuser_returncode": 1,
+          "fuser_stdout": [],
+          "nvidia_smi_processes": [],
+          "process_device_fd_count": 0
+        },
+        {
+          "elapsed_s": 7.375,
+          "fuser_returncode": 1,
+          "fuser_stdout": [],
+          "nvidia_smi_processes": [],
+          "process_device_fd_count": 0
+        },
+        {
+          "elapsed_s": 7.986,
+          "fuser_returncode": 1,
+          "fuser_stdout": [],
+          "nvidia_smi_processes": [],
+          "process_device_fd_count": 0
+        },
+        {
+          "elapsed_s": 8.588,
+          "fuser_returncode": 1,
+          "fuser_stdout": [],
+          "nvidia_smi_processes": [],
+          "process_device_fd_count": 0
+        },
+        {
+          "elapsed_s": 9.188,
+          "fuser_returncode": 1,
+          "fuser_stdout": [],
+          "nvidia_smi_processes": [],
+          "process_device_fd_count": 0
+        },
+        {
+          "elapsed_s": 9.8,
+          "fuser_returncode": 1,
+          "fuser_stdout": [],
+          "nvidia_smi_processes": [],
+          "process_device_fd_count": 0
+        },
+        {
+          "elapsed_s": 10.409,
+          "fuser_returncode": 1,
+          "fuser_stdout": [],
+          "nvidia_smi_processes": [],
+          "process_device_fd_count": 0
+        }
+      ],
+      "observed_clear_s": 10.32,
+      "required_clear_s": 10.0,
+      "total_wait_s": 10.409
+    },
+    "stop_agent": {
+      "action": {
+        "duration_s": 8.504,
+        "returncode": 0,
+        "stderr": "",
+        "stdout": ""
+      },
+      "after": {
+        "active": "inactive",
+        "nvidia_smi_processes": []
+      },
+      "before": {
+        "active": "active",
+        "enabled": "enabled"
+      }
+    },
+    "stop_miners": {
+      "actions": {
+        "coresome-miner@GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae.service": {
+          "duration_s": 15.409,
+          "returncode": 0,
+          "stderr": "",
+          "stdout": ""
+        },
+        "coresome-miner@GPU-c4883078-f9cb-def5-46a3-559bfc229111.service": {
+          "duration_s": 15.391,
+          "returncode": 0,
+          "stderr": "",
+          "stdout": ""
+        },
+        "coresome-miner@GPU-e2a3a153-00dc-ac83-badb-ce72f77e37bd.service": {
+          "duration_s": 15.395,
+          "returncode": 0,
+          "stderr": "",
+          "stdout": ""
+        },
+        "coresome-miner@GPU-efdf3787-4161-781d-77eb-2a325347a6bd.service": {
+          "duration_s": 15.41,
+          "returncode": 0,
+          "stderr": "",
+          "stdout": ""
+        }
+      },
+      "after": {
+        "all_containers": [],
+        "compute_processes": [],
+        "miner_units": {
+          "coresome-miner@GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae.service": "inactive",
+          "coresome-miner@GPU-c4883078-f9cb-def5-46a3-559bfc229111.service": "inactive",
+          "coresome-miner@GPU-e2a3a153-00dc-ac83-badb-ce72f77e37bd.service": "inactive",
+          "coresome-miner@GPU-efdf3787-4161-781d-77eb-2a325347a6bd.service": "inactive"
+        },
+        "pearl_containers": {}
+      },
+      "before": {
+        "coresome-miner@GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae.service": {
+          "active": "active",
+          "enabled": "enabled"
+        },
+        "coresome-miner@GPU-c4883078-f9cb-def5-46a3-559bfc229111.service": {
+          "active": "active",
+          "enabled": "enabled"
+        },
+        "coresome-miner@GPU-e2a3a153-00dc-ac83-badb-ce72f77e37bd.service": {
+          "active": "active",
+          "enabled": "enabled"
+        },
+        "coresome-miner@GPU-efdf3787-4161-781d-77eb-2a325347a6bd.service": {
+          "active": "active",
+          "enabled": "enabled"
+        }
+      }
+    },
+    "stop_monitor": {
+      "actions": {
+        "stop_service": {
+          "duration_s": 0.008,
+          "returncode": 0,
+          "stderr": "",
+          "stdout": ""
+        },
+        "stop_timer": {
+          "duration_s": 0.008,
+          "returncode": 0,
+          "stderr": "",
+          "stdout": ""
+        }
+      },
+      "after": {
+        "service": "inactive",
+        "timer": "inactive"
+      },
+      "before": {
+        "service": "inactive",
+        "timer": "active"
+      }
+    },
+    "stop_persistenced": {
+      "action": {
+        "duration_s": 0.026,
+        "returncode": 0,
+        "stderr": "",
+        "stdout": ""
+      },
+      "before": "active"
+    },
+    "unload_nvidia_drm": {
+      "duration_s": 0.828,
+      "returncode": 0,
+      "stderr": "",
+      "stdout": ""
+    },
+    "unload_nvidia_modeset": {
+      "duration_s": 0.02,
+      "returncode": 0,
+      "stderr": "",
+      "stdout": ""
+    }
+  },
+  "synthetic_marker_sha256": "ab7149bf2389aa44b8406ce48707452fa61e7dbaa5880cfca702b4208907dfff",
+  "target_bdf": "0000:b3:00.0",
+  "target_uuid": "GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae"
+}

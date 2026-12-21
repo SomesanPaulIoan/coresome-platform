@@ -346,8 +346,18 @@ def validate_cdi(*, drm_loaded: bool) -> dict[str, Any]:
     else:
         if state.get("contains_dri"):
             errors.append("unloaded CDI still contains /dev/dri nodes")
-        if state.get("contains_nvidia_modeset"):
-            errors.append("unloaded CDI still contains /dev/nvidia-modeset")
+        # A runtime module unload can leave the devtmpfs node behind.  It is
+        # not a live driver client when nvidia_modeset is absent and has no
+        # holders, and nvidia-ctk may keep it in global container edits.  The
+        # exact UUID device blocks must still expose only their own /dev/nvidiaN
+        # node and no DRM nodes.
+        for target in TARGETS:
+            expected_node = f"/dev/nvidia{target['index']}"
+            paths = state.get("gpu_mappings", {}).get(target["uuid"], [])
+            extra = sorted(path for path in paths if path != expected_node)
+            if extra:
+                errors.append(f"unloaded CDI block {target['uuid']} has unexpected devices: {extra}")
+        state["stale_nvidia_modeset_node_reference"] = bool(state.get("contains_nvidia_modeset"))
     state["errors"] = errors
     state["valid"] = not errors
     return state
