@@ -19,6 +19,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from commercial.revolut import RevolutClient, RevolutConfig  # noqa: E402
+from commercial.config import load_config  # noqa: E402
 
 
 LEGAL_ENTITY = "ZECE LA GRILE S.R.L."
@@ -66,7 +67,7 @@ def main() -> int:
         raise SystemExit("run as root on the Coresome commercial VPS")
 
     config_path = Path(args.config)
-    config = json.loads(config_path.read_text(encoding="utf-8"))
+    config = load_config(config_path)
     payments = config.get("payments") or {}
     company = config.get("legal_company") or {}
     if (
