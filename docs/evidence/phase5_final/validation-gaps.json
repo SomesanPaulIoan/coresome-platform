@@ -43,6 +43,12 @@
     "tests": "passed",
     "vet": "passed"
   },
+  "image_secret_scans": {
+    "evidence": "docs/evidence/phase5_final/image-secret-scans.json",
+    "images_scanned": 9,
+    "total_secrets": 0,
+    "trivy_version": "0.77.0"
+  },
   "postgresql_runtime": {
     "command": "PYTHONPATH=/opt/coresome-backup/current/vendor:$PWD CORESOME_TEST_POSTGRES_ADMIN_URL=postgresql://postgres@127.0.0.1:55432/postgres python3 -m unittest -v tests.test_phase5_postgres_runtime",
     "container_removed_after_test": true,

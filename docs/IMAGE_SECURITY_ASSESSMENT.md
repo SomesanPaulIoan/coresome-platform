@@ -14,7 +14,7 @@ content policy, given SPDX SBOMs, pushed to the private registry by immutable
 manifest digest, signed with Cosign, and attested with their SBOMs. Every image
 then passed real workload requalification across the four physical rigs.
 
-The publication gate passed with **zero blocked findings** and **zero secrets**.
+All nine final images passed the vulnerability publication gate with **zero blocked findings**; explicit Trivy secret scans of all nine final images also found **zero secrets**.
 All remaining raw HIGH/CRITICAL records are the same unfixed kernel UAPI
 development-package assessment described below. No blanket severity
 suppression, path exclusion, or `--ignore-unfixed` option was used.
@@ -82,8 +82,9 @@ container-image-store manifest ID; Rig 3/4 use the recorded overlay2 config ID.
 The exact per-rig IDs are in
 `docs/evidence/phase5_final/customer-image-manifest.json`.
 
-Publication evidence, raw finding counts, SBOM hashes and policy dispositions:
-`docs/evidence/phase5_final/image-remediation-publications.json`.
+Publication evidence, raw finding counts, SBOM hashes and policy dispositions are in
+`docs/evidence/phase5_final/image-remediation-publications.json`; explicit final-image
+secret scan results are in `docs/evidence/phase5_final/image-secret-scans.json`.
 
 ## Real workload requalification
 

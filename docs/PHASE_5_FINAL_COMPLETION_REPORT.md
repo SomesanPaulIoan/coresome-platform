@@ -164,8 +164,9 @@ cleanly rebuilt from the pinned official bases and current Ubuntu repositories:
 | Jupyter fine-tuning | `100.106.202.56:9500/phase5s/jupyterlab-finetune@sha256:6501a755c30c85f00f85129ac9eb3e9fb73cda4329a0ca9e14825aa2e178be7f` |
 
 Each image has a verified Cosign signature over its manifest digest and a
-verified SPDX JSON SBOM attestation. The private registry publication gate found
-0 secrets and 0 blocked findings. Every rebuilt image has zero OS and Python
+verified SPDX JSON SBOM attestation. The private registry vulnerability gate
+found 0 blocked findings; explicit Trivy secret scans of all nine final images
+found 0 secrets. Every rebuilt image has zero OS and Python
 package-version differences from its prior qualified image; the 638 raw
 HIGH/CRITICAL records per image are the unfixed `linux-libc-dev` package, and
 the checked-in content policy proves it consists only of 1,043 header and
