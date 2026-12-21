@@ -1,0 +1,123 @@
+{
+  "generated_at": "2026-12-21T08:48:37Z",
+  "images": [
+    {
+      "os_package_count_previous": 328,
+      "os_package_count_rebuilt": 328,
+      "os_package_diff_added": [],
+      "os_package_diff_removed": [],
+      "previous_image": "coresome/cuda-ubuntu:phase2b2",
+      "python_package_count_previous": 7,
+      "python_package_count_rebuilt": 7,
+      "python_package_diff_added": [],
+      "python_package_diff_removed": [],
+      "rebuilt_image": "coresome/cuda-ubuntu:phase5s",
+      "template_id": "ubuntu-cuda"
+    },
+    {
+      "os_package_count_previous": 328,
+      "os_package_count_rebuilt": 328,
+      "os_package_diff_added": [],
+      "os_package_diff_removed": [],
+      "previous_image": "coresome/pytorch-cuda:phase2b2",
+      "python_package_count_previous": 184,
+      "python_package_count_rebuilt": 184,
+      "python_package_diff_added": [],
+      "python_package_diff_removed": [],
+      "rebuilt_image": "coresome/pytorch-cuda:phase5s",
+      "template_id": "pytorch-cuda"
+    },
+    {
+      "os_package_count_previous": 328,
+      "os_package_count_rebuilt": 328,
+      "os_package_diff_added": [],
+      "os_package_diff_removed": [],
+      "previous_image": "coresome/jupyterlab:phase2b2",
+      "python_package_count_previous": 184,
+      "python_package_count_rebuilt": 184,
+      "python_package_diff_added": [],
+      "python_package_diff_removed": [],
+      "rebuilt_image": "coresome/jupyterlab:phase5s",
+      "template_id": "jupyterlab"
+    },
+    {
+      "os_package_count_previous": 504,
+      "os_package_count_rebuilt": 504,
+      "os_package_diff_added": [],
+      "os_package_diff_removed": [],
+      "previous_image": "coresome/vllm-cuda:phase2b2",
+      "python_package_count_previous": 278,
+      "python_package_count_rebuilt": 278,
+      "python_package_diff_added": [],
+      "python_package_diff_removed": [],
+      "rebuilt_image": "coresome/vllm-cuda:phase5s",
+      "template_id": "vllm-cuda"
+    },
+    {
+      "os_package_count_previous": 328,
+      "os_package_count_rebuilt": 328,
+      "os_package_diff_added": [],
+      "os_package_diff_removed": [],
+      "previous_image": "coresome/comfyui:phase3b",
+      "python_package_count_previous": 213,
+      "python_package_count_rebuilt": 213,
+      "python_package_diff_added": [],
+      "python_package_diff_removed": [],
+      "rebuilt_image": "coresome/comfyui:phase5s",
+      "template_id": "comfyui"
+    },
+    {
+      "os_package_count_previous": 329,
+      "os_package_count_rebuilt": 329,
+      "os_package_diff_added": [],
+      "os_package_diff_removed": [],
+      "previous_image": "coresome/ollama:phase3b",
+      "python_package_count_previous": 7,
+      "python_package_count_rebuilt": 7,
+      "python_package_diff_added": [],
+      "python_package_diff_removed": [],
+      "rebuilt_image": "coresome/ollama:phase5s",
+      "template_id": "ollama"
+    },
+    {
+      "os_package_count_previous": 328,
+      "os_package_count_rebuilt": 328,
+      "os_package_diff_added": [],
+      "os_package_diff_removed": [],
+      "previous_image": "coresome/audio:phase3d",
+      "python_package_count_previous": 189,
+      "python_package_count_rebuilt": 189,
+      "python_package_diff_added": [],
+      "python_package_diff_removed": [],
+      "rebuilt_image": "coresome/audio:phase5s",
+      "template_id": "audio"
+    },
+    {
+      "os_package_count_previous": 328,
+      "os_package_count_rebuilt": 328,
+      "os_package_diff_added": [],
+      "os_package_diff_removed": [],
+      "previous_image": "coresome/pytorch-cuda:phase3d",
+      "python_package_count_previous": 185,
+      "python_package_count_rebuilt": 185,
+      "python_package_diff_added": [],
+      "python_package_diff_removed": [],
+      "rebuilt_image": "coresome/pytorch-cuda:phase5s-finetune",
+      "template_id": "pytorch-finetune"
+    },
+    {
+      "os_package_count_previous": 328,
+      "os_package_count_rebuilt": 328,
+      "os_package_diff_added": [],
+      "os_package_diff_removed": [],
+      "previous_image": "coresome/jupyterlab:phase3d",
+      "python_package_count_previous": 185,
+      "python_package_count_rebuilt": 185,
+      "python_package_diff_added": [],
+      "python_package_diff_removed": [],
+      "rebuilt_image": "coresome/jupyterlab:phase5s-finetune",
+      "template_id": "jupyter-finetune"
+    }
+  ],
+  "note": "Package-version comparison of each rebuilt image against the active qualified image. No file timestamps or image metadata are compared."
+}
