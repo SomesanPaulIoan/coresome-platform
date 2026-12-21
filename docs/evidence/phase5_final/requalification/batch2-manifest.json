@@ -1,0 +1,66 @@
+{
+  "images": {
+    "comfyui": {
+      "local_ids": {
+        "rig1": "sha256:04254f31e0b112fee70657a7d6c61667b112685893370ec7a1bda71454c2dfde",
+        "rig2": "sha256:04254f31e0b112fee70657a7d6c61667b112685893370ec7a1bda71454c2dfde",
+        "rig3": "sha256:672efa9395fb011f075ab4e92087bd9e69563eabf0ea8752360119b7b0c3b951",
+        "rig4": "sha256:672efa9395fb011f075ab4e92087bd9e69563eabf0ea8752360119b7b0c3b951"
+      },
+      "ref": "100.106.202.56:9500/phase5s/comfyui@sha256:04254f31e0b112fee70657a7d6c61667b112685893370ec7a1bda71454c2dfde",
+      "registry_digest": "sha256:04254f31e0b112fee70657a7d6c61667b112685893370ec7a1bda71454c2dfde"
+    },
+    "jupyterlab": {
+      "local_ids": {
+        "rig1": "sha256:641da03cbe1460880e85bc963139743cfa94b2b84515a7cc3fb83a0f58bf4802",
+        "rig2": "sha256:641da03cbe1460880e85bc963139743cfa94b2b84515a7cc3fb83a0f58bf4802",
+        "rig3": "sha256:5bb547285841250d36ac58bc7f9b2ed8560f45e484750b8df00ee6b7fa34380a",
+        "rig4": "sha256:5bb547285841250d36ac58bc7f9b2ed8560f45e484750b8df00ee6b7fa34380a"
+      },
+      "ref": "100.106.202.56:9500/phase5s/jupyterlab@sha256:641da03cbe1460880e85bc963139743cfa94b2b84515a7cc3fb83a0f58bf4802",
+      "registry_digest": "sha256:641da03cbe1460880e85bc963139743cfa94b2b84515a7cc3fb83a0f58bf4802"
+    },
+    "ollama": {
+      "local_ids": {
+        "rig1": "sha256:d1c83847cc5a1a53ae616cb6cc1d106d590bdc9a30376780eab2132afcaf17bf",
+        "rig2": "sha256:d1c83847cc5a1a53ae616cb6cc1d106d590bdc9a30376780eab2132afcaf17bf",
+        "rig3": "sha256:c18ea72a5b751081eb7d99a936e652f88ed00413ffc530a767866e2f3f2b5e45",
+        "rig4": "sha256:c18ea72a5b751081eb7d99a936e652f88ed00413ffc530a767866e2f3f2b5e45"
+      },
+      "ref": "100.106.202.56:9500/phase5s/ollama@sha256:d1c83847cc5a1a53ae616cb6cc1d106d590bdc9a30376780eab2132afcaf17bf",
+      "registry_digest": "sha256:d1c83847cc5a1a53ae616cb6cc1d106d590bdc9a30376780eab2132afcaf17bf"
+    },
+    "pytorch-cuda": {
+      "local_ids": {
+        "rig1": "sha256:4e13bfe7565ab1b6190e16b5fe152071e4b96f86b2c5f6aba8e0fef6124bc0dd",
+        "rig2": "sha256:4e13bfe7565ab1b6190e16b5fe152071e4b96f86b2c5f6aba8e0fef6124bc0dd",
+        "rig3": "sha256:5b5225f8f40838b253edf3bb50c0b7d04f8343da3e890ac135459a5846d04d8d",
+        "rig4": "sha256:5b5225f8f40838b253edf3bb50c0b7d04f8343da3e890ac135459a5846d04d8d"
+      },
+      "ref": "100.106.202.56:9500/phase5s/pytorch-cuda@sha256:4e13bfe7565ab1b6190e16b5fe152071e4b96f86b2c5f6aba8e0fef6124bc0dd",
+      "registry_digest": "sha256:4e13bfe7565ab1b6190e16b5fe152071e4b96f86b2c5f6aba8e0fef6124bc0dd"
+    },
+    "ubuntu-cuda": {
+      "local_ids": {
+        "rig1": "sha256:221446466acb3e403bc0b08b102a93840cb2880b57d91f81035141e340927c17",
+        "rig2": "sha256:221446466acb3e403bc0b08b102a93840cb2880b57d91f81035141e340927c17",
+        "rig3": "sha256:d89109e1afa996291e4279b46cef9ce549c271ce8a1e24bb7b734b1b064e10ac",
+        "rig4": "sha256:d89109e1afa996291e4279b46cef9ce549c271ce8a1e24bb7b734b1b064e10ac"
+      },
+      "ref": "100.106.202.56:9500/phase5s/cuda-ubuntu@sha256:221446466acb3e403bc0b08b102a93840cb2880b57d91f81035141e340927c17",
+      "registry_digest": "sha256:221446466acb3e403bc0b08b102a93840cb2880b57d91f81035141e340927c17"
+    },
+    "vllm-cuda": {
+      "local_ids": {
+        "rig1": "sha256:07895a895ce19d1124ac276b1ca2c0a3067da4fb4827b022811767feac0b8cdc",
+        "rig2": "sha256:07895a895ce19d1124ac276b1ca2c0a3067da4fb4827b022811767feac0b8cdc",
+        "rig3": "sha256:8d71379a40d637e9d71ef7f0d1552784196d934ee3e3e2590885151aba4ce89e",
+        "rig4": "sha256:8d71379a40d637e9d71ef7f0d1552784196d934ee3e3e2590885151aba4ce89e"
+      },
+      "ref": "100.106.202.56:9500/phase5s/vllm-cuda@sha256:07895a895ce19d1124ac276b1ca2c0a3067da4fb4827b022811767feac0b8cdc",
+      "registry_digest": "sha256:07895a895ce19d1124ac276b1ca2c0a3067da4fb4827b022811767feac0b8cdc"
+    }
+  },
+  "scope": "Requalification batch 2: first six published images",
+  "version": "phase5s"
+}
