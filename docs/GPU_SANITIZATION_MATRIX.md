@@ -244,3 +244,26 @@ untouched, the fence was released, and all 20 GPUs remain
 final fleet checks and limitations are in
 `docs/evidence/phase5_3/rig1-full-idle-summary.json` and
 [`GPU_SANITIZATION_EVIDENCE.md`](GPU_SANITIZATION_EVIDENCE.md).
+
+## Rig 1 reset-failure root-cause diagnostics (2026-12-21, read-only)
+
+Two failure classes were confirmed:
+
+- `GPU-e2a3a153` at `0000:65:00.0` is the only `boot_vga=1` device and has the
+  separate reset error `GPU 00000000:65:00.0 is the primary GPU`;
+- the failed full-idle target `GPU-3dd0c76b` at `0000:b3:00.0` has
+  `boot_vga=0`; there is no active fbcon, framebuffer device, display manager,
+  Xorg/Wayland or DRM client. Its `In use by another client` error is instead
+  strongly consistent with continuously loaded `nvidia_drm` and
+  `nvidia_modeset` (modeset/fbdev enabled and autoloaded by udev), which NVIDIA
+  documents as GPU client holders before reset. Exact cause confirmation needs
+  an approved runtime-unload canary that keeps `nvidia` and `nvidia_uvm`
+  loaded.
+
+The board is an ASUS WS X299 PRO with BIOS 4803, no onboard display device and
+no non-NVIDIA VGA/BMC controller. A non-NVIDIA auxiliary display GPU could move
+the firmware boot-VGA role off the NVIDIA fleet, but it would not by itself fix
+the `nvidia_drm`/`nvidia_modeset` client issue. No production change was made
+and all 20 GPUs remain `qualified_unsanitized`. Full evidence, headless
+feasibility and rollback plan are in
+[`RIG1_RESET_CAUSE_DIAGNOSTICS.md`](RIG1_RESET_CAUSE_DIAGNOSTICS.md).

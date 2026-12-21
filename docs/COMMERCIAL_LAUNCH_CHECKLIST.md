@@ -105,6 +105,11 @@ Current production flags remain disabled.
   full-idle/holder-free conditions, the sequence stopped safely, all services
   and miners were restored, Rig 2–4 remained untouched and 20/20 GPUs were
   verified healthy. Evidence: `docs/evidence/phase5_3/rig1-full-idle-summary.json`.
+- [x] Read-only Rig 1 causality diagnostics separated the sole `boot_vga=1`
+  primary-GPU refusal (`0000:65:00.0`) from the non-primary B3 refusal, found
+  no active fbcon/display client, and identified loaded `nvidia_drm`/
+  `nvidia_modeset` as the strongest cause candidate pending an approved
+  runtime-unload canary. Evidence: `docs/RIG1_RESET_CAUSE_DIAGNOSTICS.md`.
 - [ ] No sanitization-sensitive workload scheduled while GPUs remain
   `qualified_unsanitized`; `require_gpu_sanitization` stays enforced for that tier.
 - [x] Bounded dedicated PostgreSQL 17 container deployed on the existing VPS

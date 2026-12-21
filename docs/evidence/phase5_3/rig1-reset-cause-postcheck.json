@@ -1,0 +1,192 @@
+{
+  "container_comparison": {
+    "rig1": {
+      "after": [
+        "0705ab587569",
+        "1011a56422f9",
+        "10b26eb1cd78",
+        "7f4f8045d746"
+      ],
+      "before": [
+        "0705ab587569",
+        "1011a56422f9",
+        "10b26eb1cd78",
+        "7f4f8045d746"
+      ],
+      "same_container_ids": true
+    },
+    "rig2": {
+      "after": [
+        "1f6780ce5730",
+        "983634803d15",
+        "9df92a835980",
+        "a436ce2e350c",
+        "b447837d008b"
+      ],
+      "before": [
+        "1f6780ce5730",
+        "983634803d15",
+        "9df92a835980",
+        "a436ce2e350c",
+        "b447837d008b"
+      ],
+      "same_container_ids": true
+    },
+    "rig3": {
+      "after": [
+        "4a1828f70f2e",
+        "8d511c314143",
+        "a4941b87e8a5",
+        "ae7aaecefd6e",
+        "d4b932b9eb30",
+        "ec673ca36ff5"
+      ],
+      "before": [
+        "4a1828f70f2e",
+        "8d511c314143",
+        "a4941b87e8a5",
+        "ae7aaecefd6e",
+        "d4b932b9eb30",
+        "ec673ca36ff5"
+      ],
+      "same_container_ids": true
+    },
+    "rig4": {
+      "after": [
+        "48a2e0dc439b",
+        "59cc581dc5f1",
+        "7076d1a557d6",
+        "95c06cdf000a",
+        "9ac3f9c2526e"
+      ],
+      "before": [
+        "48a2e0dc439b",
+        "59cc581dc5f1",
+        "7076d1a557d6",
+        "95c06cdf000a",
+        "9ac3f9c2526e"
+      ],
+      "same_container_ids": true
+    }
+  },
+  "generated_at": "2026-12-21T13:08:56Z",
+  "rigs": {
+    "rig1": {
+      "compute_process_count": 4,
+      "containers": [
+        "0705ab587569|coresome-pearl-3dd0c76b",
+        "1011a56422f9|coresome-pearl-e2a3a153",
+        "10b26eb1cd78|coresome-pearl-efdf3787",
+        "7f4f8045d746|coresome-pearl-c4883078"
+      ],
+      "gpu_count": 4,
+      "gpu_lines": [
+        "GPU-c4883078-f9cb-def5-46a3-559bfc229111, 77, 320.00, 100",
+        "GPU-e2a3a153-00dc-ac83-badb-ce72f77e37bd, 74, 320.00, 100",
+        "GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae, 70, 320.00, 100",
+        "GPU-efdf3787-4161-781d-77eb-2a325347a6bd, 76, 320.00, 100"
+      ],
+      "hostname": "paul-ioan-somesan-rig-ai-1",
+      "kernel_xid_count": 0,
+      "services": {
+        "coresome-agent.service": "active",
+        "coresome-gpu-monitor.timer": "active",
+        "nvidia-persistenced.service": "active"
+      }
+    },
+    "rig2": {
+      "compute_process_count": 5,
+      "containers": [
+        "1f6780ce5730|coresome-pearl-95d7455c",
+        "983634803d15|coresome-pearl-4d894d9b",
+        "9df92a835980|coresome-pearl-1ec8e934",
+        "a436ce2e350c|coresome-pearl-06177836",
+        "b447837d008b|coresome-pearl-26bda789"
+      ],
+      "gpu_count": 5,
+      "gpu_lines": [
+        "GPU-1ec8e934-9f53-ad06-d20c-20b151963b46, 70, 320.00, 100",
+        "GPU-4d894d9b-859c-f833-0513-6f42e8c491be, 76, 320.00, 100",
+        "GPU-26bda789-6e57-3c63-21b5-e09b564a35ca, 65, 320.00, 100",
+        "GPU-06177836-e3bb-94f3-4a27-93c4de292fe6, 64, 320.00, 100",
+        "GPU-95d7455c-26bc-cbc8-90e6-0c6f79355311, 63, 320.00, 100"
+      ],
+      "hostname": "paul-ioan-somesan-rig-ai-2",
+      "kernel_xid_count": 0,
+      "services": {
+        "coresome-agent.service": "active",
+        "coresome-gpu-monitor.timer": "active",
+        "nvidia-persistenced.service": "active"
+      }
+    },
+    "rig3": {
+      "compute_process_count": 6,
+      "containers": [
+        "4a1828f70f2e|coresome-pearl-15f5fa6c",
+        "8d511c314143|coresome-pearl-2804e3f2",
+        "a4941b87e8a5|coresome-pearl-8939991c",
+        "ae7aaecefd6e|coresome-pearl-5c86d729",
+        "d4b932b9eb30|coresome-pearl-8473b220",
+        "ec673ca36ff5|coresome-pearl-281bcb28"
+      ],
+      "gpu_count": 6,
+      "gpu_lines": [
+        "GPU-15f5fa6c-2058-17c3-89f8-dc2075380927, 75, 320.00, 100",
+        "GPU-5c86d729-b623-7d02-7b9f-dd6e25035c7d, 78, 320.00, 100",
+        "GPU-281bcb28-66ac-20fa-7a28-ac0a064b755f, 70, 320.00, 100",
+        "GPU-8473b220-75da-33f4-79f5-a1c442d95226, 75, 320.00, 100",
+        "GPU-2804e3f2-bcc7-950c-3c56-103474b7ae03, 80, 320.00, 100",
+        "GPU-8939991c-0fdf-e964-83bb-0350e4382890, 76, 320.00, 100"
+      ],
+      "hostname": "paul-ioan-somesan-rig-ai-3",
+      "kernel_xid_count": 0,
+      "services": {
+        "coresome-agent.service": "active",
+        "coresome-gpu-monitor.timer": "active",
+        "nvidia-persistenced.service": "active"
+      }
+    },
+    "rig4": {
+      "compute_process_count": 5,
+      "containers": [
+        "48a2e0dc439b|coresome-pearl-771d085f",
+        "59cc581dc5f1|coresome-pearl-665ab39b",
+        "7076d1a557d6|coresome-pearl-56ecb253",
+        "95c06cdf000a|coresome-pearl-14adb696",
+        "9ac3f9c2526e|coresome-pearl-bb8fe53c"
+      ],
+      "gpu_count": 5,
+      "gpu_lines": [
+        "GPU-771d085f-6921-12e9-2f44-df31e78fdec8, 76, 320.00, 100",
+        "GPU-56ecb253-e236-149b-015c-315783c66531, 77, 320.00, 100",
+        "GPU-14adb696-1c6e-c7a8-e4f1-306bfb82118a, 72, 320.00, 100",
+        "GPU-bb8fe53c-aa4c-5a3d-ffa6-0377b25d678c, 74, 320.00, 100",
+        "GPU-665ab39b-4d12-ebd5-ebe4-08920b21dbc7, 76, 320.00, 100"
+      ],
+      "hostname": "paul-ioan-somesan-rig-ai-4",
+      "kernel_xid_count": 0,
+      "services": {
+        "coresome-agent.service": "active",
+        "coresome-gpu-monitor.timer": "active",
+        "nvidia-persistenced.service": "active"
+      }
+    }
+  },
+  "scope": "Post-read-only-diagnostics fleet check; no production mutation was performed.",
+  "summary": {
+    "all_agents_active": true,
+    "all_container_ids_unchanged_from_post_maintenance": true,
+    "all_gpu_limits_320w": true,
+    "all_monitor_timers_active": true,
+    "all_persistenced_active": true,
+    "compute_process_count": 20,
+    "gpu_count": 20,
+    "kernel_xid_counts": {
+      "rig1": 0,
+      "rig2": 0,
+      "rig3": 0,
+      "rig4": 0
+    },
+    "pearl_container_count": 20
+  }
+}

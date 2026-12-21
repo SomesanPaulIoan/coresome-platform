@@ -154,19 +154,30 @@ Evidence:
 
 - `docs/evidence/phase5_3/rig1-full-idle-summary.json`
 - `docs/evidence/phase5_3/rig1-full-idle-post-fleet.json`
+- `docs/evidence/phase5_3/rig1-reset-cause-readonly.json`
 - [`RIG1_FULL_IDLE_SANITIZATION_PLAN.md`](RIG1_FULL_IDLE_SANITIZATION_PLAN.md)
+- [`RIG1_RESET_CAUSE_DIAGNOSTICS.md`](RIG1_RESET_CAUSE_DIAGNOSTICS.md)
 - [`GPU_SANITIZATION_MATRIX.md`](GPU_SANITIZATION_MATRIX.md)
 - [`GPU_SANITIZATION_EVIDENCE.md`](GPU_SANITIZATION_EVIDENCE.md)
 
-All 20 GPUs remain `qualified_unsanitized`. To unlock sanitization-sensitive
-workloads, the owner must either provide dedicated isolated canary hardware
-without mining or customer data, or obtain an NVIDIA/hardware-supported
-sanitization path for the exact driver/kernel/BDF combination. Rig 3's shared
-IOMMU group 32 and Rig 2's historical remapped rows remain constraints. A
-standalone reset exit code or accessible-memory scan is not proof of full
-hardware sanitization. Do not repeat the identical production reset command
-without new driver/vendor evidence, and do not authorize a host-wide reset,
-PCIe bus reset, driver unload or reboot as a workaround.
+Read-only follow-up diagnostics separated the failure classes. `0000:65:00.0`
+is the sole `boot_vga=1` device and reports the explicit primary-GPU reset
+refusal. The failed full-idle B3 target has `boot_vga=0` and no active fbcon,
+framebuffer or userspace display client. `nvidia_drm` and `nvidia_modeset` are
+auto-loaded on every NVIDIA device with modeset/fbdev enabled and are
+NVIDIA-documented GPU client holders; they are the strongest supported cause
+of the B3 refusal. No production change was made.
+
+All 20 GPUs remain `qualified_unsanitized`. If sanitization-sensitive
+workloads are required, the next concrete decision is to approve a Rig 1-only
+runtime-unload canary that unloads only `nvidia_drm` and `nvidia_modeset`,
+preserves `nvidia` and `nvidia_uvm`, regenerates volatile CDI state and retries
+only the exact B3 UUID. A persistent headless boot requires a separate canary
+and verified serial/physical recovery; resetting the boot GPU additionally
+requires a non-NVIDIA auxiliary display GPU or equivalent firmware change. Do
+not repeat the identical production command without this controlled canary,
+and do not authorize a host-wide reset, PCIe bus reset, core driver unload or
+reboot as a workaround.
 
 ## 6. Independent security review and risk acceptance
 

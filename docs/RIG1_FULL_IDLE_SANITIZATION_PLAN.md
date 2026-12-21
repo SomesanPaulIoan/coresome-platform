@@ -399,3 +399,18 @@ without new driver evidence would add no qualification value.
 Sanitization-sensitive workloads remain prohibited by the existing scheduler
 gate. No command result or accessible-memory scan is treated as proof that
 inaccessible, reserved or hardware-internal VRAM state was cleared.
+
+## Post-execution read-only reset-failure diagnostics
+
+After the full-idle execution, a read-only investigation identified two
+distinct failure classes. `GPU-e2a3a153` at `0000:65:00.0` is the sole
+`boot_vga=1` device and is refused explicitly as the primary GPU.
+`GPU-3dd0c76b` at `0000:b3:00.0` has `boot_vga=0`; no fbcon, framebuffer
+device, display manager or DRM client was active when the full-idle reset was
+refused. The current `nvidia_drm` and `nvidia_modeset` modules are loaded by
+udev on every NVIDIA driver bind with modeset/fbdev enabled and are documented
+by NVIDIA as GPU client holders before reset. The exact B3 reflection is
+therefore attributed most strongly to those optional display modules, subject
+to an approved runtime-unload canary; it is not attributed to the primary
+boot-VGA device or an active Linux framebuffer console. See
+[`RIG1_RESET_CAUSE_DIAGNOSTICS.md`](RIG1_RESET_CAUSE_DIAGNOSTICS.md).

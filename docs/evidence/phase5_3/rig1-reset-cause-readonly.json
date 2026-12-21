@@ -1,0 +1,423 @@
+{
+  "boot_vga_and_vgaarb": {
+    "boot_vga_devices": [
+      "0000:65:00.0"
+    ],
+    "boot_vga_uuid": "GPU-e2a3a153-00dc-ac83-badb-ce72f77e37bd",
+    "non_nvidia_vga_or_bmc_devices": [],
+    "vgaarb_boot_sequence": [
+      "0000:17:00.0 initially marked as boot VGA device",
+      "0000:65:00.0 overrode it as boot VGA device",
+      "0000:65:00.0 owns io+mem after the NVIDIA driver binds; other NVIDIA GPUs own none"
+    ]
+  },
+  "cdi_state": {
+    "contains_dev_dri_entries": true,
+    "contains_nvidia_modeset_entry": true,
+    "implication": "Unloading nvidia_drm/nvidia_modeset requires an explicit CDI regeneration before using the exact-UUID container path.",
+    "path": "/var/run/cdi/nvidia.yaml",
+    "refresh_path_trigger": [
+      "/dev/nvidiactl",
+      "/usr/bin/nvidia-ctk"
+    ]
+  },
+  "findings": [
+    {
+      "confidence": "confirmed",
+      "finding": "GPU 0000:65:00.0 (GPU-e2a3a153) is the only boot_vga=1 device and is also the vgaarb owner. Its separate reset attempt was refused explicitly because it is the primary GPU.",
+      "id": "F-01"
+    },
+    {
+      "confidence": "confirmed",
+      "finding": "The failed non-primary reset target GPU-3dd0c76b at 0000:b3:00.0 has boot_vga=0. The primary boot VGA device cannot be the direct explanation for its \"In use by another client\" error.",
+      "id": "F-02"
+    },
+    {
+      "confidence": "confirmed-at-capture",
+      "finding": "There is no active Linux framebuffer device (/proc/fb is empty, no /dev/fb*), no display manager, no Xorg/Wayland process, no open /dev/dri holder and no DRM debugfs client. The active vtconsole is a dummy device. An active fbcon or userspace display-manager client is therefore not the immediate B3 reset blocker.",
+      "id": "F-03"
+    },
+    {
+      "confidence": "strongly-supported-requires-canary-confirmation",
+      "finding": "nvidia_drm and nvidia_modeset were loaded continuously from boot with modeset=Y and fbdev=Y and register DRM devices on all four GPUs. They are loaded by /lib/udev/rules.d/71-nvidia.rules whenever nvidia binds the PCI functions. NVIDIA documents this exact class of error and instructs unloading nvidia_drm and nvidia_modeset to release GPU client references before reset. This is the strongest evidence-backed cause of the B3 in-use failure, but exact causality still requires an approved runtime-unload canary.",
+      "id": "F-04"
+    },
+    {
+      "confidence": "confirmed",
+      "finding": "The Rig 1 workload stack itself is headless-capable: no display manager or GUI is required, all four GPUs report Display Active=Disabled, CUDA/mining uses nvidia.ko and nvidia_uvm.ko, and nvidia_uvm.ko depends only on nvidia.ko. SSH, Tailscale and Docker do not depend on nvidia_drm or nvidia_modeset.",
+      "id": "F-05"
+    },
+    {
+      "confidence": "confirmed",
+      "finding": "The current boot is not fully headless at the kernel/console layer: UEFI starts simpledrm with CONFIG_DRM_SIMPLEDRM=y, fbcon takes over early, nvidia_drm then takes over the DRM/VT path and loads modeset/fbdev modules. A persistent headless change requires a controlled boot canary; it cannot be proven by read-only inspection.",
+      "id": "F-06"
+    },
+    {
+      "confidence": "expected-not-yet-measured",
+      "finding": "A dedicated non-NVIDIA auxiliary display GPU selected as the firmware primary display would move boot_vga, UEFI/simpledrm and console ownership off the NVIDIA GPUs. Combined with preventing nvidia_drm/nvidia_modeset autoload, it is the cleanest route to make all four NVIDIA GPUs non-primary. It would not by itself fix the B3 in-use client while nvidia_drm/nvidia_modeset remain loaded, and it cannot be assumed to remove the primary-GPU reset restriction without a hardware canary.",
+      "id": "F-07"
+    }
+  ],
+  "firmware": {
+    "bios_smbios_date": "2026-03-17",
+    "bios_vendor": "American Megatrends Inc.",
+    "bios_version": "4803",
+    "boot_mode": "UEFI",
+    "cmdline": "BOOT_IMAGE=/vmlinuz-6.8.0-155-generic root=/dev/mapper/ubuntu--vg-ubuntu--lv ro",
+    "efi_boot_current": "Boot0000 Ubuntu",
+    "motherboard_manufacturer": "ASUSTeK COMPUTER INC.",
+    "motherboard_model": "WS X299 PRO",
+    "motherboard_revision": "Rev 1.xx",
+    "uefi_sysfs_present": true
+  },
+  "framebuffer_console_state": {
+    "active_console": "tty0",
+    "boot_history": {
+      "current_framebuffer_device_registered": false,
+      "fbcon_took_over_early_console": true,
+      "nvidia_deactivated_vga_console_on_65_00_0": true,
+      "nvidia_drm_initialized_on_all_four_gpus": true,
+      "simpledrm_fb0_created_at_boot": true,
+      "simpledrm_initialized_at_boot": true
+    },
+    "dev_fb_devices": [],
+    "getty_active": [
+      "getty@tty1.service"
+    ],
+    "proc_consoles": [
+      "tty0"
+    ],
+    "proc_fb": "",
+    "serial_getty_active": [],
+    "vtconsoles": [
+      {
+        "bind": true,
+        "name": "(S) dummy device",
+        "path": "/sys/class/vtconsole/vtcon0"
+      }
+    ]
+  },
+  "generated_at": "2026-12-21T13:07:09Z",
+  "gpu_mapping": [
+    {
+      "boot_vga": false,
+      "display_active": "Disabled",
+      "display_attached": false,
+      "drm_card": "card1",
+      "drm_render_node": "renderD128",
+      "model": "RTX 4080",
+      "pci_bdf": "0000:17:00.0",
+      "uuid": "GPU-c4883078-f9cb-def5-46a3-559bfc229111"
+    },
+    {
+      "boot_vga": true,
+      "display_active": "Disabled",
+      "display_attached": false,
+      "drm_card": "card2",
+      "drm_render_node": "renderD129",
+      "model": "RTX 4080 SUPER",
+      "pci_bdf": "0000:65:00.0",
+      "uuid": "GPU-e2a3a153-00dc-ac83-badb-ce72f77e37bd",
+      "vgaarb_owner": true
+    },
+    {
+      "boot_vga": false,
+      "display_active": "Disabled",
+      "display_attached": false,
+      "drm_card": "card0",
+      "drm_render_node": "renderD130",
+      "failed_reset_target": true,
+      "model": "RTX 4080 SUPER",
+      "pci_bdf": "0000:b3:00.0",
+      "uuid": "GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae"
+    },
+    {
+      "boot_vga": false,
+      "display_active": "Disabled",
+      "display_attached": false,
+      "drm_card": "card3",
+      "drm_render_node": "renderD131",
+      "model": "RTX 4080 SUPER",
+      "pci_bdf": "0000:b4:00.0",
+      "uuid": "GPU-efdf3787-4161-781d-77eb-2a325347a6bd"
+    }
+  ],
+  "host": {
+    "cuda_version_reported_by_nvidia_smi": "13.0",
+    "hostname": "paul-ioan-somesan-rig-ai-1",
+    "kernel": "6.8.0-155-generic",
+    "nvidia_driver": "580.178.04"
+  },
+  "kernel_graphics_stack": {
+    "compute_only_or_core_modules": [
+      "nvidia",
+      "nvidia_uvm"
+    ],
+    "current_kernel_graphics_consumers": [
+      "nvidia_drm (display/KMS/DRM registration on all four GPUs)",
+      "nvidia_modeset (display engine helper used by nvidia_drm)",
+      "vgaarb (built-in arbiter state; 0000:65:00.0 owns io+mem)"
+    ],
+    "kernel_build_options": {
+      "CONFIG_DRM": "y",
+      "CONFIG_DRM_FBDEV_EMULATION": "y",
+      "CONFIG_DRM_KMS_HELPER": "y",
+      "CONFIG_DRM_SIMPLEDRM": "y",
+      "CONFIG_FB": "y",
+      "CONFIG_FRAMEBUFFER_CONSOLE": "y",
+      "CONFIG_VGA_ARB": "y",
+      "CONFIG_VT_CONSOLE": "y"
+    },
+    "kernel_dependencies": {
+      "nvidia": [],
+      "nvidia_drm": [
+        "nvidia-modeset"
+      ],
+      "nvidia_modeset": [
+        "video",
+        "nvidia"
+      ],
+      "nvidia_uvm": [
+        "nvidia"
+      ]
+    },
+    "loaded": {
+      "nvidia": {
+        "refcount": 230,
+        "used_by": [
+          "nvidia_uvm",
+          "nvidia_modeset"
+        ]
+      },
+      "nvidia_drm": {
+        "refcount": 0
+      },
+      "nvidia_modeset": {
+        "refcount": 1,
+        "used_by": [
+          "nvidia_drm"
+        ]
+      },
+      "nvidia_uvm": {
+        "refcount": 16
+      }
+    },
+    "modprobe_config": {
+      "/etc/modprobe.d/nvidia-graphics-drivers-kms.conf": "options nvidia_drm modeset=1"
+    },
+    "module_parameters": {
+      "nvidia.NVreg_PreserveVideoMemoryAllocations": "1",
+      "nvidia_drm.fbdev": "Y",
+      "nvidia_drm.modeset": "Y"
+    },
+    "nvidia_drm_registered_for": [
+      "0000:17:00.0 (minor 1)",
+      "0000:65:00.0 (minor 2)",
+      "0000:b3:00.0 (minor 0)",
+      "0000:b4:00.0 (minor 3)"
+    ],
+    "other_graphics_modules_not_loaded": [
+      "simpledrm (built in and displaced after nvidia_drm load)",
+      "efifb",
+      "vesafb",
+      "nouveau",
+      "i915",
+      "amdgpu",
+      "radeon",
+      "nvidiafb"
+    ],
+    "simpledrm_init_symbol": "simpledrm_platform_driver_init",
+    "udev_autoload_rule": {
+      "explicit_modprobes": [
+        "nvidia-modeset",
+        "nvidia-drm",
+        "nvidia-uvm"
+      ],
+      "path": "/lib/udev/rules.d/71-nvidia.rules",
+      "triggers_on": "ACTION==\"add\", DEVPATH==\"/bus/pci/drivers/nvidia\""
+    }
+  },
+  "non_production_changes": {
+    "bios_changes_performed": false,
+    "driver_changes_performed": false,
+    "hardware_changes_performed": false,
+    "kernel_command_line_changes_performed": false,
+    "kernel_module_unload_performed": false,
+    "miner_services_stopped": false,
+    "reboot_performed": false
+  },
+  "official_sources": [
+    {
+      "relevance": "Documents unloading nvidia_drm and nvidia_modeset to release GPU client references; notes headless systems can still fail if another holder remains.",
+      "title": "NVIDIA DGX OS 8 Known Issues \u2014 GPUs cannot be reset: In use by another client",
+      "url": "https://docs.nvidia.com/dgx/dgx-os-8-user-guide/latest/known-issues.html"
+    },
+    {
+      "relevance": "Documents that nvidia_drm.modeset=1 and nvidia_drm.fbdev=1 drive the NVIDIA framebuffer console.",
+      "title": "NVIDIA Accelerated Linux Graphics Driver README \u2014 Installing the NVIDIA Driver",
+      "url": "https://download.nvidia.com/XFree86/Linux-x86_64/580.142/README/installdriver.html"
+    },
+    {
+      "relevance": "Documents initcall_blacklist for built-in initcalls and explains that nomodeset leaves the system framebuffer available.",
+      "title": "Linux kernel command-line parameters \u2014 initcall_blacklist and nomodeset",
+      "url": "https://docs.kernel.org/6.8/admin-guide/kernel-parameters.html"
+    },
+    {
+      "relevance": "Official board specification: no onboard video output; COM header present; PCIe/CPU configuration.",
+      "title": "ASUS WS X299 PRO specifications",
+      "url": "https://www.asus.com/motherboards-components/motherboards/workstation/ws-x299-pro/techspec/"
+    },
+    {
+      "relevance": "Official BIOS 4803 listing.",
+      "title": "ASUS WS X299 PRO BIOS support page",
+      "url": "https://www.asus.com/me-en/motherboards-components/motherboards/workstation/ws-x299-pro/helpdesk_bios?model2Name=WS-X299-PRO"
+    }
+  ],
+  "pci_slots": {
+    "in_use": [
+      "PCIEX16_1",
+      "PCIEX16_2",
+      "PCIEX16_3",
+      "PCIEX16_4"
+    ],
+    "physical_clearance_power_and_bifurcation_inspected": false,
+    "reported_available": [
+      {
+        "designation": "PCIEX4_1",
+        "length": "Short",
+        "type": "x4 PCI Express"
+      }
+    ]
+  },
+  "post_diagnostics_fleet_check": {
+    "all_20_gpu_limits_320w": true,
+    "all_container_ids_unchanged_from_post_maintenance": true,
+    "all_host_agents_persistenced_monitor_active": true,
+    "compute_process_count": 20,
+    "evidence": "docs/evidence/phase5_3/rig1-reset-cause-postcheck.json",
+    "gpu_count": 20,
+    "kernel_xid_counts": {
+      "rig1": 0,
+      "rig2": 0,
+      "rig3": 0,
+      "rig4": 0
+    },
+    "pearl_container_count": 20
+  },
+  "remediation_plan": {
+    "stage_0": {
+      "no_production_changes": true,
+      "status": "COMPLETED_READ_ONLY",
+      "title": "Read-only evidence and owner approval"
+    },
+    "stage_1": {
+      "expected_evidence": [
+        "NVIDIA return code and exact stdout for the B3 reset",
+        "lsmod before/after unload and reload",
+        "CDI spec diff (volatile file only) and exact CDI device list",
+        "CUDA synthetic result without nvidia_drm/nvidia_modeset",
+        "all four Rig 1 miner container IDs and 320 W limits after restoration"
+      ],
+      "requires_separate_owner_approval": true,
+      "scope": "Rig 1 only; one exact UUID first; keep nvidia.ko and nvidia_uvm.ko loaded; no reboot, no BIOS change, no driver unload of the CUDA core.",
+      "steps": [
+        "Fence Rig 1, verify zero customer instances/claims, stop only Rig 1 miners/agent/monitor/persistenced, wait for holder quiescence and back up /var/run/cdi/nvidia.yaml plus module/device state.",
+        "Verify nvidia_drm and nvidia_modeset have zero open DRM users, then unload only nvidia_drm and nvidia_modeset; keep nvidia and nvidia_uvm loaded.",
+        "Regenerate the volatile CDI spec and verify it contains only existing /dev/nvidia* paths; do not run containers against stale /dev/dri entries.",
+        "Run the exact-UUID reset only for GPU-3dd0c76b (0000:b3:00.0). If it succeeds, run exact-UUID synthetic CUDA writer/scanner and verify post-reset health, all four GPUs visible, 320 W limits, zero new Xid and mined sibling preservation.",
+        "Reload nvidia_modeset then nvidia_drm, regenerate CDI, restore persistenced/monitor/agent/all four miners, verify CUDA/Docker/CDI and unfence only after the full fleet check."
+      ],
+      "stop_conditions": [
+        "Any module unload refusal or nonzero DRM holder count before unload",
+        "Any unexpected GPU disappearance, Xid, temperature/power regression or container failure",
+        "Any exact-UUID reset result other than success; do not broaden the reset"
+      ],
+      "title": "Runtime unload canary for the non-primary B3 GPU"
+    },
+    "stage_2": {
+      "limitations": [
+        "nomodeset alone is not sufficient for a no-framebuffer claim: Linux kernel documentation states that nomodeset leaves the system framebuffer available.",
+        "CONFIG_DRM_SIMPLEDRM is built in on this kernel; it cannot be removed by a module blacklist.",
+        "This does not remove the boot_vga designation from 0000:65:00.0 unless firmware is changed or an auxiliary display GPU is made primary."
+      ],
+      "proposed_changes_for_approval_only": [
+        "Prevent nvidia-modeset and nvidia-drm autoload while preserving nvidia and nvidia-uvm, using a local modprobe policy that blocks explicit udev modprobes for the two display-only modules.",
+        "Because CONFIG_DRM_SIMPLEDRM is built in, evaluate initcall_blacklist=simpledrm_platform_driver_init on a one-shot canary boot if complete absence of a Linux GPU framebuffer is required; verify the exact symbol for each kernel before use.",
+        "Configure a verified serial console/getty on the board COM header, or retain a tested physical console/KVM recovery path, before removing the graphical console.",
+        "Boot the canary entry, verify no nvidia_drm/nvidia_modeset, CUDA/Docker/CDI/SSH/Tailscale, exact UUID isolation, and run the reset tests sequentially; only then consider a production rollout."
+      ],
+      "requires_separate_owner_approval": true,
+      "scope": "One approved canary host/window with serial or physical recovery; not production default until verified.",
+      "title": "Persistent headless canary after stage 1 succeeds"
+    },
+    "stage_3": {
+      "board_capability": "ASUS WS X299 PRO (non-/SE) has no onboard VGA/BMC graphics device in the official specification; lspci enumerates only the four NVIDIA VGA controllers and no non-NVIDIA display controller. ",
+      "expected_effect_if_selected_as_primary": "UEFI/simpledrm and the VT console would attach to the auxiliary device; all NVIDIA GPUs should become boot_vga=0 and the NVIDIA driver would no longer see an NVIDIA primary display GPU. This is expected, not measured.",
+      "required_combination": "An auxiliary display GPU alone is insufficient while udev continues to load nvidia_drm/nvidia_modeset on NVIDIA devices. Combine it with the display-module policy and run a hardware canary before changing the fleet.",
+      "requires_owner_hardware_and_bios_approval": true,
+      "rollback_if_installed": "Power down, remove the auxiliary card or restore the previous UEFI primary display selection, verify boot_vga returns to 0000:65:00.0, and restore the previously qualified boot entry and NVIDIA module policy.",
+      "slot_observation": "DMI reports PCIEX4_1 (x4, short) Available; physical clearance, power, airflow and slot availability must be inspected before purchase or installation.",
+      "title": "Auxiliary display GPU decision for the boot GPU"
+    }
+  },
+  "reset_evidence": {
+    "non_primary_gpu_b3_prior_full_idle_attempt": {
+      "cuda_workload_started_before_final_attempt": false,
+      "full_idle_holder_clear_seconds_observed": 30.34,
+      "pci_bdf": "0000:b3:00.0",
+      "returncode": 255,
+      "source": "docs/evidence/phase5_3/rig1-full-idle-attempt4-reset-refused-no-prior-cuda.json",
+      "stdout": "The following GPUs could not be reset: GPU 00000000:B3:00.0: In use by another client",
+      "uuid": "GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae"
+    },
+    "primary_gpu_65_prior_attempt": {
+      "pci_bdf": "0000:65:00.0",
+      "returncode": 3,
+      "source": "docs/evidence/phase5_3/gpu-canary-rig1-e2a3a153-flr.json",
+      "stdout": "GPU Reset couldn't run because GPU 00000000:65:00.0 is the primary GPU.",
+      "uuid": "GPU-e2a3a153-00dc-ac83-badb-ce72f77e37bd"
+    }
+  },
+  "rollback_summary": {
+    "persistent_headless": [
+      "Boot the known-good previously recorded GRUB entry; remove any local modprobe/initcall test override after the canary, or remove the one-shot entry before reboot.",
+      "Verify nvidia_drm/nvidia_modeset reload, framebuffer/console returns as previously qualified, all four CUDA devices visible and all miner IDs restored."
+    ],
+    "runtime_canary": [
+      "Remove any synthetic container; do not broaden the reset.",
+      "Reload nvidia-drm (which pulls nvidia-modeset as its dependency), verify /dev/dri/card0-3 and render nodes return, and restart nvidia-cdi-refresh.service to regenerate CDI.",
+      "Restore nvidia-persistenced, monitor, host agent and all four exact miner units; verify four compute processes, four visible GPUs, 320 W limits and zero Xid.",
+      "If reload fails, keep Rig 1 fenced and preserve logs; do not unload nvidia.ko/nvidia_uvm.ko or reboot without new approval."
+    ]
+  },
+  "scope": "Read-only Rig 1 GPU reset-failure cause investigation. No production configuration, driver, BIOS, kernel module, boot argument, container, or service was changed.",
+  "serial_console": {
+    "active_kernel_console": "tty0",
+    "materials_note": "ASUS WS X299 PRO official specifications include a COM header but no onboard graphics device; a physical serial cable and firmware console-redirection check are required before using serial as recovery.",
+    "serial_getty_active": false,
+    "ttyS0_present": true,
+    "ttyS0_type": "16550A at I/O 0x3f8 IRQ 4",
+    "ttyS1_present": true
+  },
+  "userspace_display_state": {
+    "device_holder_results": {
+      "/dev/dri/card0": "no holders",
+      "/dev/dri/renderD128": "no holders",
+      "/dev/nvidia0": "no holders",
+      "/dev/nvidia1": "no holders",
+      "/dev/nvidia2": "no holders",
+      "/dev/nvidia3": "no holders",
+      "/dev/nvidiactl": "no holders"
+    },
+    "display_manager_unit": "not-found",
+    "drm_debugfs_clients": "empty on every DRM minor",
+    "gdm": "inactive",
+    "gdm3": "inactive",
+    "graphics_processes": [],
+    "lightdm": "inactive",
+    "processes_with_dri_fb_fds": [],
+    "sddm": "inactive",
+    "xdm": "inactive",
+    "xorg_or_wayland_processes": []
+  }
+}

@@ -61,6 +61,8 @@ Machine-readable evidence:
 - `docs/evidence/phase5_3/rig1-full-idle-summary.json`
 - `docs/evidence/phase5_3/rig1-full-idle-post-fleet.json`
 - `docs/evidence/phase5_3/rig1-full-idle-fence-restored.json`
+- `docs/evidence/phase5_3/rig1-reset-cause-readonly.json`
+- `docs/evidence/phase5_3/rig1-reset-cause-postcheck.json`
 
 ## Per-GPU qualification table
 
@@ -201,3 +203,33 @@ refused the exact-UUID reset despite full-idle conditions; no reset occurred,
 the sequence stopped, all four miners and services were restored, Rig 2–4 were
 untouched, and Rig 1 returned to `NORMAL` after the final 20-GPU health check.
 The current classification remains `qualified_unsanitized` for all 20 GPUs.
+
+## Rig 1 reset-failure read-only causality diagnostics (2026-12-21)
+
+A read-only investigation separated the two reset failure messages without
+changing production state:
+
+- `0000:65:00.0` / `GPU-e2a3a153` is the sole `boot_vga=1` and vgaarb owner;
+  its reset is explicitly refused as the primary GPU.
+- `0000:b3:00.0` / `GPU-3dd0c76b` has `boot_vga=0`, no active `/proc/fb` or
+  `/dev/fb*`, only a bound dummy `vtconsole`, no display manager/X/Wayland,
+  no open `/dev/dri` holder and no DRM debugfs client. Its `In use by another
+  client` refusal is not explained by the primary boot VGA or an active
+  framebuffer console.
+- `nvidia_drm` and `nvidia_modeset` are loaded on all four GPUs with
+  `modeset=Y` and `fbdev=Y`; `/lib/udev/rules.d/71-nvidia.rules` loads them on
+  every NVIDIA PCI driver bind. NVIDIA's official DGX known-issues guidance
+  identifies these modules as GPU client holders and unloads them before
+  reset. This is the strongest evidence-backed cause of the B3 refusal; exact
+  confirmation requires an approved runtime-unload canary while retaining
+  `nvidia` and `nvidia_uvm`.
+
+The host has no display manager and can run CUDA/Docker/SSH/Tailscale without
+`nvidia_drm`/`nvidia_modeset`, but the current boot is not yet qualified as
+fully headless: `CONFIG_DRM_SIMPLEDRM=y` and `CONFIG_FRAMEBUFFER_CONSOLE=y`
+start a boot framebuffer before udev loads the NVIDIA KMS modules. A dedicated
+non-NVIDIA auxiliary display GPU could remove the NVIDIA boot-VGA dependency,
+but remains expected architecture rather than measured evidence. Full
+evidence and proposed staged remediation/rollback are in
+[`RIG1_RESET_CAUSE_DIAGNOSTICS.md`](RIG1_RESET_CAUSE_DIAGNOSTICS.md) and
+`docs/evidence/phase5_3/rig1-reset-cause-readonly.json`.

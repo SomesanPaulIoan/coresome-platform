@@ -236,6 +236,20 @@ for this exact driver/kernel/BDF combination or dedicated isolated canary
 hardware with a measured sanitization path. Sanitization-sensitive workloads
 remain prohibited by the scheduler gate and launch policy.
 
+Read-only causality diagnostics on 2026-12-21 separated the two reset failure
+classes. `0000:65:00.0` is the sole `boot_vga=1` device and reports the
+explicit primary-GPU refusal. The failed full-idle B3 target has `boot_vga=0`
+and no active fbcon, `/proc/fb` device, display manager, Xorg/Wayland process or
+DRM client. `nvidia_drm` and `nvidia_modeset` remain loaded on all four GPUs
+with modeset/fbdev enabled and are auto-loaded by the NVIDIA udev rule; they
+are the strongest NVIDIA-documented cause of the B3 `In use by another client`
+refusal, subject to an approved runtime-unload canary that preserves
+`nvidia`/`nvidia_uvm`. The ASUS WS X299 PRO has no onboard display device; a
+non-NVIDIA auxiliary display GPU could move the boot-VGA role away from the
+NVIDIA fleet but would not alone fix the KMS-module client. No production
+change was made. See `docs/RIG1_RESET_CAUSE_DIAGNOSTICS.md` and
+`docs/evidence/phase5_3/rig1-reset-cause-readonly.json`.
+
 ## Validation and dependency checks
 
 | Check | Result |
