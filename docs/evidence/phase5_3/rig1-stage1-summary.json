@@ -1,0 +1,291 @@
+{
+  "approval_reference": "owner-approval-2026-12-21-rig1-stage1",
+  "attempts": [
+    {
+      "attempt": 1,
+      "evidence": "docs/evidence/phase5_3/rig1-stage1-execution-attempt1.json",
+      "module_unload_succeeded": true,
+      "note": "nvidia_drm and nvidia_modeset unloaded successfully; the strict CDI validator rejected the devtmpfs-stale /dev/nvidia-modeset reference before reset. Exact UUID CDI mappings were correct.",
+      "reason": "RuntimeError: CDI regeneration/validation failed after display-module unload",
+      "reset_attempted": false,
+      "restoration_ok": true,
+      "result": "SAFE_ABORT_BEFORE_RESET"
+    },
+    {
+      "attempt": 2,
+      "evidence": "docs/evidence/phase5_3/rig1-stage1-execution-attempt2.json",
+      "note": "The reset succeeded after the CDI validator was corrected; the multi-round scanner OOM was a Python view-retention harness defect and was fixed without repeating the reset.",
+      "reset_attempted": true,
+      "restoration_ok": true,
+      "result": "RESET_SUCCEEDED_SYNTHETIC_FAILED"
+    }
+  ],
+  "causal_conclusion": {
+    "b3_non_primary_reset_failure_cause_confirmed": "Removing nvidia_drm and nvidia_modeset, while preserving nvidia and nvidia_uvm, was sufficient for the exact B3 reset to succeed. The loaded display/KMS modules were causal for the observed In use by another client refusal.",
+    "hardware_sanitization_classification": "All 20 GPUs remain qualified_unsanitized. Reset success and accessible-memory scans do not prove inaccessible/reserved VRAM sanitization.",
+    "linux_framebuffer_console_cause": "Not supported: no active fbcon, /dev/fb device or userspace display client was present during the reset.",
+    "primary_boot_vga_cause": "Separate: GPU-e2a3a153 at 0000:65:00.0 remains boot_vga=1 and was not reset. Its primary-GPU limitation is distinct from B3."
+  },
+  "cdi": {
+    "after_unload": {
+      "all_device_paths": [
+        "/dev/nvidia-modeset",
+        "/dev/nvidia-uvm",
+        "/dev/nvidia-uvm-tools",
+        "/dev/nvidia0",
+        "/dev/nvidia1",
+        "/dev/nvidia2",
+        "/dev/nvidia3",
+        "/dev/nvidiactl"
+      ],
+      "contains_dri": false,
+      "contains_nvidia_modeset": true,
+      "device_block_names": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae",
+        "GPU-c4883078-f9cb-def5-46a3-559bfc229111",
+        "GPU-e2a3a153-00dc-ac83-badb-ce72f77e37bd",
+        "GPU-efdf3787-4161-781d-77eb-2a325347a6bd",
+        "all"
+      ],
+      "errors": [],
+      "exists": true,
+      "gpu_mappings": {
+        "GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae": [
+          "/dev/nvidia2"
+        ],
+        "GPU-c4883078-f9cb-def5-46a3-559bfc229111": [
+          "/dev/nvidia0"
+        ],
+        "GPU-e2a3a153-00dc-ac83-badb-ce72f77e37bd": [
+          "/dev/nvidia1"
+        ],
+        "GPU-efdf3787-4161-781d-77eb-2a325347a6bd": [
+          "/dev/nvidia3"
+        ]
+      },
+      "missing_device_paths": [],
+      "settings": {
+        "duration_s": 0.003,
+        "returncode": 0,
+        "stderr": "",
+        "stdout": "644 root root 20867"
+      },
+      "sha256": "87b6a24c62c72c78edd02c64dae2adbb814b3a5ede3fe2a432f03f28a055e61b",
+      "stale_nvidia_modeset_node_reference": true,
+      "valid": true
+    },
+    "exact_uuid_mappings_only_nvidia_nodes": true,
+    "regenerate_duration_s": 5.298,
+    "regenerate_returncode": 0,
+    "restored_valid": true
+  },
+  "evidence_files": {
+    "after_fleet": "docs/evidence/phase5_3/rig1-stage1-after-fleet.json",
+    "attempt1": "docs/evidence/phase5_3/rig1-stage1-execution-attempt1.json",
+    "attempt2": "docs/evidence/phase5_3/rig1-stage1-execution-attempt2.json",
+    "before_fleet": "docs/evidence/phase5_3/rig1-stage1-before-fleet.json",
+    "fence_release": "docs/evidence/phase5_3/rig1-stage1-fence-restored.json",
+    "fence_start": "docs/evidence/phase5_3/rig1-stage1-control-plane-fence.json",
+    "websites": "docs/evidence/phase5_3/rig1-stage1-websites.json"
+  },
+  "fence": {
+    "active_customer_instances_before": 0,
+    "claimed_gpus_before": 0,
+    "duration_s": 421,
+    "released_at": "2026-12-21T13:21:45Z",
+    "scheduling_enabled_after": true,
+    "started_at": "2026-12-21T13:14:44Z",
+    "state_after": "NORMAL",
+    "within_approved_60_minute_window": true
+  },
+  "fleet_after": {
+    "all_agents_active": true,
+    "all_gpu_limits_320w": true,
+    "all_monitor_timers_active": true,
+    "all_persistenced_active": true,
+    "compute_process_count": 20,
+    "gpu_count": 20,
+    "kernel_xid_counts": {
+      "rig1": 0,
+      "rig2": 0,
+      "rig3": 0,
+      "rig4": 0
+    },
+    "pearl_container_count": 20,
+    "rig1_container_ids_changed_by_approved_maintenance": true,
+    "rig2_rig3_rig4_container_ids_unchanged": true
+  },
+  "generated_at": "2026-12-21T13:21:47Z",
+  "host": {
+    "hostname": "paul-ioan-somesan-rig-ai-1",
+    "kernel": "6.8.0-155-generic",
+    "nvidia_driver": "580.178.04"
+  },
+  "module_unload": {
+    "device_nodes_after_unload": {
+      "dri_card_render": [],
+      "dri_dir_entries": [],
+      "nvidia_modeset": true,
+      "nvidia_nodes": [
+        "/dev/nvidia-caps",
+        "/dev/nvidia-modeset",
+        "/dev/nvidia-uvm",
+        "/dev/nvidia-uvm-tools",
+        "/dev/nvidia0",
+        "/dev/nvidia1",
+        "/dev/nvidia2",
+        "/dev/nvidia3",
+        "/dev/nvidiactl"
+      ]
+    },
+    "display_modules_absent": true,
+    "module_after_unload": {
+      "nvidia": {
+        "refcount": 1,
+        "size": "104222720",
+        "used_by": [
+          "nvidia_uvm",
+          ""
+        ]
+      },
+      "nvidia_uvm": {
+        "refcount": 0,
+        "size": "2093056",
+        "used_by": []
+      }
+    },
+    "module_before_unload": {
+      "nvidia": {
+        "refcount": 2,
+        "size": "104222720",
+        "used_by": [
+          "nvidia_modeset",
+          "nvidia_uvm",
+          ""
+        ]
+      },
+      "nvidia_drm": {
+        "refcount": 0,
+        "size": "139264",
+        "used_by": []
+      },
+      "nvidia_modeset": {
+        "refcount": 1,
+        "size": "1642496",
+        "used_by": [
+          "nvidia_drm",
+          ""
+        ]
+      },
+      "nvidia_uvm": {
+        "refcount": 0,
+        "size": "2093056",
+        "used_by": []
+      }
+    },
+    "nvidia_and_nvidia_uvm_preserved": true,
+    "stale_nvidia_modeset_node_observation": "The devtmpfs /dev/nvidia-modeset node remained after runtime module unload; nvidia_modeset was absent, the node had no holders, and the exact UUID CDI blocks contained only /dev/nvidiaN mappings.",
+    "unload_nvidia_drm": {
+      "duration_s": 0.786,
+      "returncode": 0,
+      "stderr": "",
+      "stdout": ""
+    },
+    "unload_nvidia_modeset": {
+      "duration_s": 0.03,
+      "returncode": 0,
+      "stderr": "",
+      "stdout": ""
+    }
+  },
+  "next_recommended_steps": [
+    "Do not repeat the identical B3 runtime reset; the Stage 1 causal objective is complete.",
+    "For persistent headless operation from boot, approve a separate one-shot Stage 2 canary that prevents nvidia-modeset/nvidia-drm autoload, validates simpledrm/fbcon handling and serial/physical recovery, and reruns the workload qualification matrix.",
+    "For resetting the primary 0000:65:00.0 GPU, evaluate a non-NVIDIA auxiliary display GPU selected as UEFI primary; it is expected to remove the boot_vga dependency but requires a measured hardware/BIOS canary.",
+    "Keep sanitization-sensitive workloads prohibited until independent review and owner risk acceptance define the threat model and acceptable sanitization evidence."
+  ],
+  "reset": {
+    "after_reset_gpu_count": 4,
+    "after_reset_kernel_xid_count": 0,
+    "command": "nvidia-smi --gpu-reset -i GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae",
+    "duration_s": 4.577,
+    "hardware_reset_occurred": true,
+    "other_rig1_gpus_reset_attempted": false,
+    "pre_reset_compute_processes_empty": true,
+    "pre_reset_holder_clear_seconds": 5.311,
+    "pre_reset_nvidia_smi_processes_empty": true,
+    "pre_reset_services": {
+      "agent": "inactive",
+      "monitor_service": "inactive",
+      "monitor_timer": "inactive",
+      "persistenced": "inactive"
+    },
+    "primary_boot_vga_gpu": "GPU-e2a3a153-00dc-ac83-badb-ce72f77e37bd / 0000:65:00.0",
+    "primary_gpu_reset_attempted": false,
+    "returncode": 0,
+    "stderr": "",
+    "stdout": "GPU 00000000:B3:00.0 was successfully reset.\nAll done.",
+    "target_pci_bdf": "0000:b3:00.0"
+  },
+  "restoration": {
+    "cdi_restored": true,
+    "checks": {
+      "agent_active": true,
+      "all_four_gpus_visible": true,
+      "all_power_limits_320w": true,
+      "cdi_restored": true,
+      "drm_params_restored": true,
+      "four_gpu_compute_processes": true,
+      "four_independent_pearl_containers": true,
+      "four_miner_units_active": true,
+      "four_miners_enabled": true,
+      "modules_restored": true,
+      "monitor_timer_active": true,
+      "no_new_kernel_xid": true,
+      "persistenced_active": true,
+      "temperatures_present": true
+    },
+    "modules_restored": true,
+    "ok": true
+  },
+  "scope": "Owner-approved Rig 1 Stage 1 runtime-unload canary for PCI 0000:b3:00.0 / GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae.",
+  "synthetic_validation": {
+    "docker_and_exact_cdi_functionality_verified": true,
+    "fresh_uid_scan": {
+      "marker1_hits": 0,
+      "marker2_hits": 0,
+      "post_cleanup_cuda_ok": true,
+      "returncode": 0,
+      "sequence_hits": 0,
+      "visible_gpus": [
+        "GPU 0: NVIDIA GeForce RTX 4080 SUPER (UUID: GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae)"
+      ]
+    },
+    "memory_sanitization_proven": false,
+    "synthetic_marker_sha256": "16630e9de7c047bfcb240e78800bd6c35db6ec00c1ce50c794a3169d0130a931",
+    "three_round_scan": {
+      "code_fix_commit": "d7a2e54",
+      "failure": "PyTorch CUDA OOM in the test harness: loop views retained the first 8 GiB allocation into the next round.",
+      "gpu_failure_indicated": false,
+      "returncode": 1
+    },
+    "writer": {
+      "allocated_bytes": 8589934592,
+      "ok": true,
+      "returncode": 0,
+      "visible_gpus": [
+        "GPU 0: NVIDIA GeForce RTX 4080 SUPER (UUID: GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae)"
+      ]
+    }
+  },
+  "websites": {
+    "coresome.eu": 200,
+    "evidence": "docs/evidence/phase5_3/rig1-stage1-websites.json",
+    "zecelaexamene.ro": 200,
+    "zecelainfo.ro": 200
+  }
+}

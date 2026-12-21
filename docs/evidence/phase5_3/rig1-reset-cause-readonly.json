@@ -289,6 +289,12 @@
       }
     ]
   },
+  "post_capture_stage1_confirmation": {
+    "all_gpus_classification": "qualified_unsanitized",
+    "evidence": "docs/evidence/phase5_3/rig1-stage1-summary.json",
+    "hardware_sanitization_proven": false,
+    "result": "Stage 1 confirmed that unloading nvidia_drm and nvidia_modeset, while preserving nvidia and nvidia_uvm, allowed the exact B3 reset to succeed."
+  },
   "post_diagnostics_fleet_check": {
     "all_20_gpu_limits_320w": true,
     "all_container_ids_unchanged_from_post_maintenance": true,

@@ -108,8 +108,15 @@ Current production flags remain disabled.
 - [x] Read-only Rig 1 causality diagnostics separated the sole `boot_vga=1`
   primary-GPU refusal (`0000:65:00.0`) from the non-primary B3 refusal, found
   no active fbcon/display client, and identified loaded `nvidia_drm`/
-  `nvidia_modeset` as the strongest cause candidate pending an approved
-  runtime-unload canary. Evidence: `docs/RIG1_RESET_CAUSE_DIAGNOSTICS.md`.
+  `nvidia_modeset` as the strongest cause candidate; Stage 1 then confirmed it.
+  Evidence: `docs/RIG1_RESET_CAUSE_DIAGNOSTICS.md`.
+- [x] Rig 1 Stage 1 runtime-unload canary executed: unloading only
+  `nvidia_drm`/`nvidia_modeset` while retaining `nvidia`/`nvidia_uvm` made the
+  exact B3 reset succeed (`GPU 00000000:B3:00.0 was successfully reset.`). The
+  exact-CDI writer and fresh-UID 8 GiB scan passed, all modules/CDI/services and
+  four miners were restored, and 20/20 GPUs remained at 320 W with zero Xid.
+  This is mechanical evidence only; primary-GPU reset, persistent headless
+  operation and full sanitization remain open.
 - [ ] No sanitization-sensitive workload scheduled while GPUs remain
   `qualified_unsanitized`; `require_gpu_sanitization` stays enforced for that tier.
 - [x] Bounded dedicated PostgreSQL 17 container deployed on the existing VPS
@@ -165,10 +172,12 @@ real payment. The Coresome.eu brand migration, DNS cutover, trusted HTTPS,
 isolated Jupyter origin and `coresome.eu:2222` public SSH are live and
 validated. All nine customer images are rebuilt, signed, SBOM-attested,
 distributed and requalified, with the residual header-only findings documented.
-All 20 GPUs remain `qualified_unsanitized`; the approved Rig 1 full-rig-idle
-execution completed and safely restored after NVIDIA driver `580.178.04`
-refused the exact-UUID reset despite verified holder-free conditions. The
-legal/fiscal review, controlled real payment, owner TOTP
+All 20 GPUs remain `qualified_unsanitized`; the approved Rig 1 Stage 1
+runtime-unload canary confirmed that loaded `nvidia_drm`/`nvidia_modeset`
+caused the B3 refusal and made the exact B3 reset succeed, then restored all
+modules, CDI, services and four miners with 20/20 fleet verification. Primary
+boot-GPU reset, persistent headless boot and complete hardware sanitization
+remain open. The legal/fiscal review, controlled real payment, owner TOTP
 enrollment, independent security review and owner residual-risk acceptance are
 still required. The single-VPS PostgreSQL cutover, encrypted backup, Phase 5.1
 migration and `CORE` configuration are complete; high availability is not

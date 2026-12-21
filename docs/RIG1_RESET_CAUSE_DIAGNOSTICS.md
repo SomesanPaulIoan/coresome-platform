@@ -2,15 +2,17 @@
 
 Date: 2026-12-21 UTC
 
-Status: **READ-ONLY DIAGNOSTICS COMPLETE — REMEDIATION REQUIRES SEPARATE APPROVAL**
+Status: **READ-ONLY DIAGNOSTICS COMPLETE — STAGE 1 CAUSAL CANARY COMPLETE**
 
 Machine-readable evidence:
 `docs/evidence/phase5_3/rig1-reset-cause-readonly.json`.
 
-No hardware, BIOS, kernel command line, kernel module, driver, Docker
-configuration, miner service, controller fence or production service was
-changed during this investigation. All 20 GPUs remained on their mining
-workloads and Rigs 2–4 were not touched.
+The read-only phase changed no hardware, BIOS, kernel command line, kernel
+module, driver, Docker configuration, miner service, controller fence or
+production service. The separately approved Stage 1 runtime-unload canary was
+subsequently executed on Rig 1 and fully restored; no reboot, BIOS, GRUB,
+driver-version or persistent module-policy change was made. Rigs 2–4 were not
+touched, and the final fleet check confirmed all 20 GPUs mining.
 
 ## Result
 
@@ -35,10 +37,12 @@ register DRM devices on all four GPUs, and are loaded automatically by the
 NVIDIA udev rule on every NVIDIA PCI driver bind. NVIDIA's own DGX OS known
 issues documentation identifies `nvidia_drm` and `nvidia_modeset` as GPU client
 holders that must be unloaded before reset and documents the same `In use by
-another client` message. On Rig 1 this is currently a **strongly supported
-cause**, not yet an experimentally isolated proof; the minimal proof is an
-approved runtime-unload canary that unloads only those two optional display
-modules and retries the exact B3 UUID.
+another client` message. **Stage 1 experimentally confirmed this cause for
+B3.** After non-forced `rmmod nvidia_drm nvidia_modeset` with `nvidia` and
+`nvidia_uvm` still loaded, `nvidia-smi --gpu-reset -i
+GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae` returned code `0`,
+`GPU 00000000:B3:00.0 was successfully reset.` and `All done.` The modules,
+CDI specification, services and all four miners were then restored.
 
 ## Hardware and firmware
 
@@ -240,10 +244,40 @@ feasibility have not been changed or tested.
 Every mutating stage below requires a new explicit owner approval. The read-only
 investigation itself performed none of these actions.
 
-### Stage 1 — runtime-unload canary for the non-primary B3 GPU
+### Stage 1 — runtime-unload canary for the non-primary B3 GPU (COMPLETED)
 
-This is the smallest test that directly isolates the evidence-backed
-`nvidia_drm`/`nvidia_modeset` hypothesis without rebooting or changing BIOS.
+This completed test directly isolated the `nvidia_drm`/`nvidia_modeset`
+hypothesis without rebooting or changing BIOS.
+
+Observed result on 2026-12-21:
+
+- `rmmod nvidia_drm` and `rmmod nvidia_modeset` both returned code `0` without
+  forced removal.
+- `nvidia` and `nvidia_uvm` remained loaded; all four GPUs remained visible.
+- The regenerated CDI spec mapped each exact GPU UUID only to its own
+  `/dev/nvidiaN` node and contained no `/dev/dri` nodes. The devtmpfs
+  `/dev/nvidia-modeset` node remained after the runtime unload and was retained
+  as a global CDI reference by `nvidia-ctk`; `nvidia_modeset` was absent and the
+  node had no holders.
+- The exact B3 reset returned code `0` with
+  `GPU 00000000:B3:00.0 was successfully reset.` and `All done.`
+- A post-reset 8 GiB exact-CDI writer and a separate fresh-UID 8 GiB scanner
+  both succeeded, each exposing exactly the target UUID. The fresh-UID scan
+  reported zero synthetic sequence hits and `post_cleanup_cuda_ok=true`, and
+  verified Docker/CDI functionality without the NVIDIA display modules.
+- The additional three-round scanner failed with a PyTorch OOM because the test
+  harness retained tensor views from round one while allocating round two. The
+  OOM identified the scanner process itself and was not a GPU failure; the
+  harness was corrected in commit `d7a2e54` without repeating the reset.
+- The first Stage 1 attempt aborted before reset on the overly strict CDI
+  validator for the stale `/dev/nvidia-modeset` node; it also restored cleanly.
+  Attempt 2 performed the only reset.
+- Restoration checks all passed: `nvidia_drm`/`nvidia_modeset` reloaded,
+  `/dev/dri` and CDI returned, four independent miners and CUDA processes
+  resumed at 320 W, host agent/persistenced/monitor timers were active, and
+  kernel Xid remained zero. Rig 1 was unfenced after the 20/20 fleet check.
+
+The steps below remain the reproducible procedure for the completed canary.
 
 1. Fence Rig 1, confirm zero active instances/claims, back up the volatile CDI
    spec, record module/device/GPU state, and stop only the four Rig 1 miners,
@@ -273,7 +307,7 @@ removal or Xid, any reset result other than success, or any CUDA/CDI failure.
 
 ### Stage 2 — persistent headless one-shot boot
 
-Only after Stage 1 succeeds. Use a dedicated canary host or one approved Rig 1
+Stage 1 succeeded. Use a dedicated canary host or one approved Rig 1
 maintenance window with a tested serial/physical recovery path.
 
 - Keep `nvidia` and `nvidia_uvm` enabled.
@@ -312,6 +346,10 @@ device does not appear in `nvidia-smi`, and the complete headless + reset canary
 passes before any fleet change.
 
 ## Rollback procedure
+
+The runtime rollback below was exercised successfully after both Stage 1
+attempts, including module reload, CDI regeneration, service/miner restoration
+and the final 20-GPU fleet verification.
 
 ### Runtime canary rollback
 
@@ -356,6 +394,15 @@ infrastructure without separate approval.
 
 - Read-only machine evidence:
   `docs/evidence/phase5_3/rig1-reset-cause-readonly.json`
+- Stage 1 execution summary:
+  `docs/evidence/phase5_3/rig1-stage1-summary.json`
+- Stage 1 reset-success evidence:
+  `docs/evidence/phase5_3/rig1-stage1-execution-attempt2.json`
+- Stage 1 preflight-abort evidence:
+  `docs/evidence/phase5_3/rig1-stage1-execution-attempt1.json`
+- Stage 1 post-maintenance fleet/fence evidence:
+  `docs/evidence/phase5_3/rig1-stage1-after-fleet.json`,
+  `docs/evidence/phase5_3/rig1-stage1-fence-restored.json`
 - Post-diagnostic fleet check (20/20 GPUs, 20/20 miners, unchanged container
   IDs, zero Xid): `docs/evidence/phase5_3/rig1-reset-cause-postcheck.json`
 - Full-idle execution evidence:
@@ -366,6 +413,6 @@ infrastructure without separate approval.
 - ASUS WS X299 PRO specifications: [ASUS product page](https://www.asus.com/motherboards-components/motherboards/workstation/ws-x299-pro/techspec/)
 - ASUS WS X299 PRO BIOS listing: [ASUS BIOS support page](https://www.asus.com/me-en/motherboards-components/motherboards/workstation/ws-x299-pro/helpdesk_bios?model2Name=WS-X299-PRO)
 
-All 20 GPUs remain `qualified_unsanitized`. No sanitization classification was
-changed by this investigation, and no reset success or hardware sanitization
-claim is made.
+All 20 GPUs remain `qualified_unsanitized`. The Stage 1 reset success is
+mechanical evidence for the B3 causal test; it is not a complete hardware
+sanitization classification and did not promote any GPU.

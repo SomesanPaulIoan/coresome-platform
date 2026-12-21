@@ -1,17 +1,22 @@
 # GPU Sanitization Evidence — All Twenty Physical GPUs
 
 Evidence captures: 2026-12-20 read-only fleet qualification, 2026-12-21 Rig 1
-full-idle execution attempts, and 2026-12-21 post-maintenance fleet verification
-(`2026-12-21T12:23:17Z`).
+full-idle execution attempts, the 2026-12-21 Stage 1 runtime-unload canary, and
+post-maintenance fleet verification (`2026-12-21T13:21:35Z`).
 
 ## Qualification result
 
-All 20 production GPUs remain **`qualified_unsanitized`**. No hardware GPU
-reset completed, and no PCIe/sysfs/bus reset, driver unload or reboot was
-performed. The owner-approved Rig 1 full-idle maintenance was executed on
-2026-12-21: the driver refused the exact-UUID `nvidia-smi --gpu-reset` command
-even with no GPU clients and a 30.34-second continuous holder-free interval.
-This is an honest limitation, not a sanitization success.
+All 20 production GPUs remain **`qualified_unsanitized`**. The owner-approved
+Rig 1 full-idle maintenance on 2026-12-21 initially received `In use by another
+client` even with a 30.34-second holder-free interval. The approved Stage 1
+runtime-unload canary then unloaded only `nvidia_drm` and `nvidia_modeset`,
+kept `nvidia` and `nvidia_uvm` loaded, and the exact B3
+`nvidia-smi --gpu-reset -i GPU-3dd0c76b-...` command returned code `0`:
+`GPU 00000000:B3:00.0 was successfully reset.` All modules, CDI, services and
+four miners were restored. No PCIe/sysfs/bus reset, NVIDIA core-driver unload
+or reboot was performed. A reset success and accessible-memory scans do not
+prove complete hardware VRAM sanitization; the classification remains
+`qualified_unsanitized`.
 
 The live read-only checks established:
 
@@ -63,6 +68,12 @@ Machine-readable evidence:
 - `docs/evidence/phase5_3/rig1-full-idle-fence-restored.json`
 - `docs/evidence/phase5_3/rig1-reset-cause-readonly.json`
 - `docs/evidence/phase5_3/rig1-reset-cause-postcheck.json`
+- `docs/evidence/phase5_3/rig1-stage1-summary.json`
+- `docs/evidence/phase5_3/rig1-stage1-execution-attempt1.json`
+- `docs/evidence/phase5_3/rig1-stage1-execution-attempt2.json`
+- `docs/evidence/phase5_3/rig1-stage1-before-fleet.json`
+- `docs/evidence/phase5_3/rig1-stage1-after-fleet.json`
+- `docs/evidence/phase5_3/rig1-stage1-fence-restored.json`
 
 ## Per-GPU qualification table
 
@@ -162,21 +173,21 @@ Evidence files:
 - `docs/evidence/phase5_3/gpu-canary-rig1-3dd0c76b-flr.json`
 - `docs/evidence/phase5_3/gpu-canary-rig1-3dd0c76b-flr-final.json`
 
-## Final post-maintenance twenty-GPU matrix
+## Final post-Stage-1 twenty-GPU matrix
 
-Captured `2026-12-21T12:23:17Z` in
-`docs/evidence/phase5_3/rig1-full-idle-post-fleet.json`. All 20 miner containers
+Captured `2026-12-21T13:21:35Z` in
+`docs/evidence/phase5_3/rig1-stage1-after-fleet.json`. All 20 miner containers
 are active, each exposes exactly one matching UUID, every device retains its
 320 W limit and all four hosts report zero kernel Xid entries. Rig 2–4 retained
-the exact original container IDs; Rig 1 was restored after the approved
-maintenance sequence stopped at the first target.
+the exact original container IDs; Rig 1 was restored after the approved Stage 1
+runtime-unload canary.
 
 | Rig | GPU UUID | Model | IOMMU / NUMA | Final miner ID | Exact UUID | 320 W | Procedure / result | Classification |
 |---|---|---|---:|---|---|---|---|---|
-| 1 | `GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae` | RTX 4080 SUPER | 2 / 0 | `0705ab587569` | yes | yes | Full-idle exact-UUID reset refused by driver after 30.34 s quiescence; no reset; restored | `qualified_unsanitized` |
-| 1 | `GPU-c4883078-f9cb-def5-46a3-559bfc229111` | RTX 4080 | 7 / 0 | `7f4f8045d746` | yes | yes | Sequence stopped after first target refusal; no reset; restored | `qualified_unsanitized` |
-| 1 | `GPU-e2a3a153-00dc-ac83-badb-ce72f77e37bd` | RTX 4080 SUPER | 5 / 0 | `1011a56422f9` | yes | yes | Sequence stopped after first target refusal; no reset; restored | `qualified_unsanitized` |
-| 1 | `GPU-efdf3787-4161-781d-77eb-2a325347a6bd` | RTX 4080 SUPER | 3 / 0 | `10b26eb1cd78` | yes | yes | Sequence stopped after first target refusal; no reset; restored | `qualified_unsanitized` |
+| 1 | `GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae` | RTX 4080 SUPER | 2 / 0 | `93f96c9d42fe` | yes | yes | Stage 1 runtime unload: exact reset succeeded; writer + fresh-UID scan passed; 3-round harness OOM fixed; restored | `qualified_unsanitized` |
+| 1 | `GPU-c4883078-f9cb-def5-46a3-559bfc229111` | RTX 4080 | 7 / 0 | `04239a30fb91` | yes | yes | Outside Stage 1 target; untouched by reset; restored mining | `qualified_unsanitized` |
+| 1 | `GPU-e2a3a153-00dc-ac83-badb-ce72f77e37bd` | RTX 4080 SUPER | 5 / 0 | `e41ca87187ab` | yes | yes | Primary boot-VGA GPU; explicitly not reset; restored mining | `qualified_unsanitized` |
+| 1 | `GPU-efdf3787-4161-781d-77eb-2a325347a6bd` | RTX 4080 SUPER | 3 / 0 | `5ca759f8e0dd` | yes | yes | Outside Stage 1 target; untouched by reset; restored mining | `qualified_unsanitized` |
 | 2 | `GPU-06177836-e3bb-94f3-4a27-93c4de292fe6` | RTX 4090 | 0 / -1 | `a436ce2e350c` | yes | yes | Outside scope; untouched; read-only fleet check | `qualified_unsanitized` |
 | 2 | `GPU-1ec8e934-9f53-ad06-d20c-20b151963b46` | RTX 4090 | 49 / -1 | `9df92a835980` | yes | yes | Outside scope; untouched; read-only fleet check | `qualified_unsanitized` |
 | 2 | `GPU-26bda789-6e57-3c63-21b5-e09b564a35ca` | RTX 4090 | 15 / -1 | `b447837d008b` | yes | yes | Outside scope; untouched; read-only fleet check | `qualified_unsanitized` |
@@ -220,9 +231,8 @@ changing production state:
   `modeset=Y` and `fbdev=Y`; `/lib/udev/rules.d/71-nvidia.rules` loads them on
   every NVIDIA PCI driver bind. NVIDIA's official DGX known-issues guidance
   identifies these modules as GPU client holders and unloads them before
-  reset. This is the strongest evidence-backed cause of the B3 refusal; exact
-  confirmation requires an approved runtime-unload canary while retaining
-  `nvidia` and `nvidia_uvm`.
+  reset. Stage 1 confirmed this cause: unloading only those modules while
+  retaining `nvidia` and `nvidia_uvm` allowed the exact B3 reset to succeed.
 
 The host has no display manager and can run CUDA/Docker/SSH/Tailscale without
 `nvidia_drm`/`nvidia_modeset`, but the current boot is not yet qualified as
@@ -233,3 +243,54 @@ but remains expected architecture rather than measured evidence. Full
 evidence and proposed staged remediation/rollback are in
 [`RIG1_RESET_CAUSE_DIAGNOSTICS.md`](RIG1_RESET_CAUSE_DIAGNOSTICS.md) and
 `docs/evidence/phase5_3/rig1-reset-cause-readonly.json`.
+
+## Rig 1 Stage 1 runtime-unload canary (2026-12-21)
+
+The owner approved the Stage 1 runtime-unload canary for
+`GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae` at PCI `0000:b3:00.0`. Rig 1 had
+zero active customer instances and zero GPU claims, was fenced in
+`MAINTENANCE`, and all four Rig 1 miners, the monitor, host agent and
+`nvidia-persistenced` were stopped.
+
+Results:
+
+- Non-forced `rmmod nvidia_drm` and `rmmod nvidia_modeset` both returned `0`.
+- `nvidia` and `nvidia_uvm` remained loaded; `nvidia-smi -L` listed all four
+  GPUs.
+- The regenerated CDI mapped each exact UUID only to `/dev/nvidiaN`; no
+  `/dev/dri` nodes were present. The devtmpfs `/dev/nvidia-modeset` node
+  remained with the module absent and no holders; `nvidia-ctk` retained it as
+  a global container edit.
+- The exact reset command returned `0` in 4.577 seconds:
+  `GPU 00000000:B3:00.0 was successfully reset.` followed by `All done.`
+- After reset: all four GPUs were visible, the target had 0 MiB VRAM used,
+  320 W limit preserved, temperature 35 C and no kernel Xid.
+- The exact-CDI 8 GiB synthetic writer succeeded and exposed only the target
+  UUID. A separate fresh-UID 8 GiB scan succeeded with `sequence_hits=0`,
+  `marker1_hits=0`, `marker2_hits=0`, `post_cleanup_cuda_ok=true`, and only the
+  target UUID visible.
+- The additional three-round scanner failed with a PyTorch OOM because the test
+  harness retained tensor views from the first round while allocating the
+  second. This was a harness defect, not a GPU failure; the scanner was fixed
+  in commit `d7a2e54` and the reset was not repeated.
+- Restoration reloaded `nvidia_modeset`/`nvidia_drm`, regenerated CDI, restored
+  all four independent Pearl miners and services, and verified 320 W limits,
+  temperatures and zero new Xid. Rig 1 returned to `NORMAL` at
+  `2026-12-21T13:21:45Z` after the 20/20 fleet and website checks passed.
+
+The experiment confirms that the loaded display/KMS modules were the cause of
+the B3 `In use by another client` refusal. It does not reset the primary boot
+VGA GPU (`0000:65:00.0`), does not establish a persistent headless boot, and
+does not prove complete hardware VRAM sanitization. All 20 GPUs remain
+`qualified_unsanitized`.
+
+Evidence:
+
+- `docs/evidence/phase5_3/rig1-stage1-summary.json`
+- `docs/evidence/phase5_3/rig1-stage1-execution-attempt1.json`
+- `docs/evidence/phase5_3/rig1-stage1-execution-attempt2.json`
+- `docs/evidence/phase5_3/rig1-stage1-before-fleet.json`
+- `docs/evidence/phase5_3/rig1-stage1-after-fleet.json`
+- `docs/evidence/phase5_3/rig1-stage1-control-plane-fence.json`
+- `docs/evidence/phase5_3/rig1-stage1-fence-restored.json`
+- `docs/evidence/phase5_3/rig1-stage1-websites.json`

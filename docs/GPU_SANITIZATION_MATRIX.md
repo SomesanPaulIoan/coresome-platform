@@ -27,6 +27,15 @@ stopped at the first target, all miners and services were restored, the fence
 was released after 20/20 fleet health checks, and all 20 GPUs remain
 `qualified_unsanitized`.
 
+Stage 1 update (2026-12-21): the owner approved and the platform executed the
+runtime-unload canary. With only `nvidia_drm` and `nvidia_modeset` unloaded and
+`nvidia`/`nvidia_uvm` retained, the exact B3 reset returned code `0` and
+`GPU 00000000:B3:00.0 was successfully reset.` All modules, CDI, services and
+four miners were restored, the fleet returned to 20/20 mining at 320 W with
+zero Xid, and Rig 1 was unfenced. The reset succeeded mechanically, but all 20
+GPUs remain `qualified_unsanitized`; an accessible-memory scan and reset
+success do not prove complete hardware VRAM sanitization.
+
 ## Phase 5 implementation update (2026-12-20)
 
 The Phase 5 release adds an executable, fail-closed sanitization evidence path
@@ -143,7 +152,7 @@ inventory is in `docs/evidence/phase4-hardware-inventory-rig*.json`.
 |---|---|---|---:|---|---|---|---|---|
 | Rig 1 | `GPU-c4883078-f9cb-def5-46a3-559bfc229111` | RTX 4080 | 7 | No | Yes | `flr bus` | `qualified_unsanitized` | full-idle sequence stopped at first UUID; no reset attempted |
 | Rig 1 | `GPU-e2a3a153-00dc-ac83-badb-ce72f77e37bd` | RTX 4080 SUPER | 5 | No | Yes | `flr bus` | `qualified_unsanitized` | full-idle sequence stopped at first UUID; no reset attempted |
-| Rig 1 | `GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae` | RTX 4080 SUPER | 2 | No | Yes | `flr bus` | `qualified_unsanitized` | driver refused exact-UUID reset after full-idle quiescence; no reset occurred |
+| Rig 1 | `GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae` | RTX 4080 SUPER | 2 | No | Yes | `flr bus` | `qualified_unsanitized` | exact-UUID reset succeeded after runtime unload of `nvidia_drm`/`nvidia_modeset`; mechanical evidence only, not full sanitization |
 | Rig 1 | `GPU-efdf3787-4161-781d-77eb-2a325347a6bd` | RTX 4080 SUPER | 3 | No | Yes | `flr bus` | `qualified_unsanitized` | full-idle sequence stopped at first UUID; no reset attempted |
 | Rig 2 | `GPU-1ec8e934-9f53-ad06-d20c-20b151963b46` | RTX 4090 | 49 | No | Yes | `flr` | `qualified_unsanitized` | requires isolated canary |
 | Rig 2 | `GPU-4d894d9b-859c-f833-0513-6f42e8c491be` | RTX 4090 | 13 | No | Yes | `flr` | `qualified_unsanitized` | historical Remapped Rows count 2; no production reset |
@@ -245,7 +254,7 @@ final fleet checks and limitations are in
 `docs/evidence/phase5_3/rig1-full-idle-summary.json` and
 [`GPU_SANITIZATION_EVIDENCE.md`](GPU_SANITIZATION_EVIDENCE.md).
 
-## Rig 1 reset-failure root-cause diagnostics (2026-12-21, read-only)
+## Rig 1 reset-failure root-cause diagnostics (2026-12-21; Stage 1 completed)
 
 Two failure classes were confirmed:
 
@@ -254,16 +263,18 @@ Two failure classes were confirmed:
 - the failed full-idle target `GPU-3dd0c76b` at `0000:b3:00.0` has
   `boot_vga=0`; there is no active fbcon, framebuffer device, display manager,
   Xorg/Wayland or DRM client. Its `In use by another client` error is instead
-  strongly consistent with continuously loaded `nvidia_drm` and
-  `nvidia_modeset` (modeset/fbdev enabled and autoloaded by udev), which NVIDIA
-  documents as GPU client holders before reset. Exact cause confirmation needs
-  an approved runtime-unload canary that keeps `nvidia` and `nvidia_uvm`
-  loaded.
+  caused by continuously loaded `nvidia_drm` and `nvidia_modeset` (modeset/fbdev
+  enabled and autoloaded by udev), which NVIDIA documents as GPU client holders
+  before reset. Stage 1 confirmed this: unloading only those two modules while
+  keeping `nvidia` and `nvidia_uvm` loaded made the exact B3 reset succeed.
 
 The board is an ASUS WS X299 PRO with BIOS 4803, no onboard display device and
 no non-NVIDIA VGA/BMC controller. A non-NVIDIA auxiliary display GPU could move
 the firmware boot-VGA role off the NVIDIA fleet, but it would not by itself fix
-the `nvidia_drm`/`nvidia_modeset` client issue. No production change was made
-and all 20 GPUs remain `qualified_unsanitized`. Full evidence, headless
-feasibility and rollback plan are in
-[`RIG1_RESET_CAUSE_DIAGNOSTICS.md`](RIG1_RESET_CAUSE_DIAGNOSTICS.md).
+the `nvidia_drm`/`nvidia_modeset` client issue. The read-only diagnostic phase
+made no production change; the separately approved Stage 1 canary temporarily
+unloaded and fully restored those two modules. All 20 GPUs remain
+`qualified_unsanitized`. Full evidence, headless
+feasibility, Stage 1 result and rollback plan are in
+[`RIG1_RESET_CAUSE_DIAGNOSTICS.md`](RIG1_RESET_CAUSE_DIAGNOSTICS.md) and
+`docs/evidence/phase5_3/rig1-stage1-summary.json`.

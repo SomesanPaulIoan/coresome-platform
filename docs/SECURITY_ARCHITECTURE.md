@@ -159,10 +159,14 @@ immutable. Customer data and credentials cannot enter it.
   same host driver. The later owner-approved full-rig-idle Rig 1 attempt stopped
   all four miners, the host agent, monitor and persistenced and verified a
   continuous holder-free state for 30.34 seconds; NVIDIA driver `580.178.04`
-  still refused the exact-UUID reset as `In use by another client`. No reset
-  occurred and Rig 1 was restored and unfenced. The remaining route is
-  NVIDIA/hardware-driver investigation for the exact driver/kernel/BDF or
-  dedicated isolated canary hardware with a measured supported path.
+  still refused the exact-UUID reset as `In use by another client`. Read-only
+  diagnostics attributed the non-primary B3 refusal to loaded `nvidia_drm` and
+  `nvidia_modeset`; the owner-approved Stage 1 canary unloaded only those
+  modules, preserved `nvidia`/`nvidia_uvm`, and the exact B3 reset succeeded.
+  Modules, CDI, services and four miners were restored, the fleet returned to
+  20/20 mining, and Rigs 2–4 were untouched. The primary `0000:65:00.0` GPU
+  remains a separate boot-VGA reset dependency; persistent headless boot is
+  untested and all 20 GPUs remain `qualified_unsanitized`.
 - PCIe FLR/bus capability, IOMMU group and NUMA are recorded as topology, not
   as reset or sanitization guarantees. Rig 3 group 32 is a shared reset domain;
   Rig 2 has a GPU with historical uncorrectable remapped rows.

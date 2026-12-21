@@ -20,12 +20,12 @@ None of these items was approved or enrolled by the implementation agent.
    exact approved test-account user ID. Then complete Hosted Checkout manually.
 4. Enroll the owner administrator in TOTP MFA and store the ten recovery codes
    offline in Security & Alerts.
-5. GPU sanitization remains open after the executed Rig 1 full-idle attempt.
-   The driver refused the exact-UUID reset despite a verified holder-free
-   host. For sanitization-sensitive workloads, provide dedicated isolated
-   canary hardware or obtain an NVIDIA-supported reset/sanitization method for
-   this exact driver/kernel/GPU topology. Do not authorize a broader production
-   reset, bus reset, driver unload or reboot as a substitute.
+5. GPU sanitization remains open after the completed Rig 1 Stage 1 canary.
+   Unloading only `nvidia_drm`/`nvidia_modeset` made the non-primary B3 reset
+   succeed; all state was restored. If sanitization-sensitive workloads are
+   required, separately approve a Stage 2 persistent-headless boot canary or a
+   non-NVIDIA auxiliary display GPU for the primary boot GPU. Do not repeat the
+   identical B3 runtime reset or use a broad reset/reboot workaround.
 6. Appoint a qualified independent security reviewer, provide
    [`SECURITY_AUDIT_PACKAGE.md`](SECURITY_AUDIT_PACKAGE.md), and record findings
    and owner acceptance/rejection of residual Docker/NVIDIA risk.
@@ -134,49 +134,59 @@ After the owner completes payment, verify one provider order, one webhook
 reconciliation, one USD ledger credit, the confirmation email, no change to
 simulated balance and (only if approved) one invoice.
 
-## 5. GPU sanitization — Rig 1 full-idle execution completed
+## 5. GPU sanitization — Rig 1 Stage 1 completed
 
-This action is no longer awaiting the Rig 1 window approval. The owner
-explicitly approved the Rig 1-only full-idle plan, and it was executed on
-2026-12-21. Before maintenance, Rig 1 was fenced, had zero active customer
-instances and zero GPU claims, and had all four miners active. The execution
-stopped the four miners, monitor, host agent, `nvidia-persistenced` and all
-GPU clients, but NVIDIA driver `580.178.04` refused the exact-UUID reset for
-`GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae` with `In use by another client`.
-The final attempt started no CUDA workload before reset and verified 30.34
-seconds of continuous holder-free state. No hardware reset occurred. The
-approved sequence stopped at the first target; all services and miners were
-restored. Rig 2–4 were untouched and retained their original miner container
-IDs. The final fleet check confirmed 20/20 healthy mining GPUs, 320 W limits
-and zero Xid; the Rig 1 fence was then released.
+The owner approved the Rig 1-only full-idle plan and then the Stage 1
+runtime-unload canary. The full-idle attempt initially returned `In use by
+another client` even with all GPU clients stopped and a 30.34-second
+holder-free interval. Read-only diagnostics separated the primary boot-VGA GPU
+(`0000:65:00.0`) from the failed B3 target and identified loaded `nvidia_drm`
+and `nvidia_modeset` as the strongest cause.
+
+Stage 1 was executed on 2026-12-21. Rig 1 was fenced with zero active instances
+and zero GPU claims. After stopping all four miners, monitor, host agent and
+`nvidia-persistenced`, the canary unloaded only `nvidia_drm` and
+`nvidia_modeset` with non-forced `rmmod`, while keeping `nvidia` and
+`nvidia_uvm` loaded. The exact reset of
+`GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae` returned code `0`:
+`GPU 00000000:B3:00.0 was successfully reset.` The exact CDI 8 GiB writer and
+fresh-UID scan passed with only the target UUID exposed and zero marker hits.
+The additional three-round scanner hit a PyTorch OOM caused by retained tensor
+views in the test harness; the harness was corrected without repeating the
+reset. Modules, CDI, services and all four miners were restored, 320 W limits
+were preserved, zero Xid remained, Rigs 2–4 kept their original container IDs,
+and Rig 1 returned to `NORMAL` at `2026-12-21T13:21:45Z`.
 
 Evidence:
 
 - `docs/evidence/phase5_3/rig1-full-idle-summary.json`
 - `docs/evidence/phase5_3/rig1-full-idle-post-fleet.json`
 - `docs/evidence/phase5_3/rig1-reset-cause-readonly.json`
+- `docs/evidence/phase5_3/rig1-stage1-summary.json`
+- `docs/evidence/phase5_3/rig1-stage1-execution-attempt2.json`
+- `docs/evidence/phase5_3/rig1-stage1-after-fleet.json`
+- `docs/evidence/phase5_3/rig1-stage1-fence-restored.json`
 - [`RIG1_FULL_IDLE_SANITIZATION_PLAN.md`](RIG1_FULL_IDLE_SANITIZATION_PLAN.md)
 - [`RIG1_RESET_CAUSE_DIAGNOSTICS.md`](RIG1_RESET_CAUSE_DIAGNOSTICS.md)
 - [`GPU_SANITIZATION_MATRIX.md`](GPU_SANITIZATION_MATRIX.md)
 - [`GPU_SANITIZATION_EVIDENCE.md`](GPU_SANITIZATION_EVIDENCE.md)
 
-Read-only follow-up diagnostics separated the failure classes. `0000:65:00.0`
-is the sole `boot_vga=1` device and reports the explicit primary-GPU reset
-refusal. The failed full-idle B3 target has `boot_vga=0` and no active fbcon,
-framebuffer or userspace display client. `nvidia_drm` and `nvidia_modeset` are
-auto-loaded on every NVIDIA device with modeset/fbdev enabled and are
-NVIDIA-documented GPU client holders; they are the strongest supported cause
-of the B3 refusal. No production change was made.
+All 20 GPUs remain `qualified_unsanitized`. The successful B3 reset is
+mechanical evidence, not proof that inaccessible or reserved VRAM was cleared.
+The successful runtime unload identifies the display-module dependency but
+does not persist across reboot. If sanitization-sensitive workloads are
+required, the next decisions are:
 
-All 20 GPUs remain `qualified_unsanitized`. If sanitization-sensitive
-workloads are required, the next concrete decision is to approve a Rig 1-only
-runtime-unload canary that unloads only `nvidia_drm` and `nvidia_modeset`,
-preserves `nvidia` and `nvidia_uvm`, regenerates volatile CDI state and retries
-only the exact B3 UUID. A persistent headless boot requires a separate canary
-and verified serial/physical recovery; resetting the boot GPU additionally
-requires a non-NVIDIA auxiliary display GPU or equivalent firmware change. Do
-not repeat the identical production command without this controlled canary,
-and do not authorize a host-wide reset, PCIe bus reset, core driver unload or
+1. Approve a separate one-shot Stage 2 persistent-headless boot canary that
+   prevents `nvidia-modeset`/`nvidia-drm` autoload, evaluates built-in
+   `simpledrm`/`fbcon` handling and proves a serial or physical recovery path
+   before rollout.
+2. For the primary boot-VGA GPU `0000:65:00.0`, approve a hardware/BIOS plan
+   for a non-NVIDIA auxiliary display GPU selected as UEFI primary; an OS-only
+   headless change is not expected to remove `boot_vga=1` from that GPU.
+
+Do not repeat the completed B3 reset without a new objective, and do not
+authorize a host-wide reset, PCIe bus reset, `nvidia`/`nvidia_uvm` unload or
 reboot as a workaround.
 
 ## 6. Independent security review and risk acceptance

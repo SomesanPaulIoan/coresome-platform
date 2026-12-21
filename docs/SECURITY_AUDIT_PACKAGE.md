@@ -40,7 +40,7 @@ gated.
 | Phase 5 domain/email | `DOMAIN_AND_EMAIL_SETUP.md`, `scripts/phase5/configure-coresome-domain.sh`, `commercial/transactional_email.py` |
 | Phase 5.2 commercial hardening | `PHASE_5_2_REPORT.md`, `FISCAL_POLICY_REVIEW.md`, `REVOLUT_PRODUCTION_RUNBOOK.md`, `SMARTBILL_PRODUCTION_RUNBOOK.md`, `OWNER_ACTIONS.md`, `COMMERCIAL_LAUNCH_GATES.json` |
 | Phase 5.3 security qualification | `PHASE_5_3_REPORT.md`, `SECURITY_ARCHITECTURE.md`, `GPU_SANITIZATION_EVIDENCE.md`, `INCIDENT_RESPONSE_RUNBOOK.md`, `docs/evidence/phase5_3/`, `screenshots/phase5_2/` |
-| Phase 5 final activation and image remediation | `PHASE_5_FINAL_COMPLETION_REPORT.md`, `IMAGE_SECURITY_ASSESSMENT.md`, `RIG1_FULL_IDLE_SANITIZATION_PLAN.md`, `docs/evidence/phase5_final/` |
+| Phase 5 final activation and image remediation | `PHASE_5_FINAL_COMPLETION_REPORT.md`, `IMAGE_SECURITY_ASSESSMENT.md`, `RIG1_FULL_IDLE_SANITIZATION_PLAN.md`, `RIG1_RESET_CAUSE_DIAGNOSTICS.md`, `RIG1_STAGE1_RUNTIME_UNLOAD_REPORT.md`, `docs/evidence/phase5_final/` |
 
 ## Privilege boundaries to inspect
 
@@ -174,15 +174,21 @@ resource lookup, not only at the UI.
   `docs/evidence/phase5_final/`. The pinned Pearl miner image was not modified
   and still has 6 HIGH package records and 0 secrets.
 
-The owner-approved Rig 1 full-rig-idle GPU qualification was executed on
-2026-12-21. Even with all four miners, the monitor, host agent, persistenced,
-compute processes and `/dev/nvidia*` holders absent for 30.34 seconds, NVIDIA
-driver `580.178.04` refused the exact-UUID reset as `In use by another client`.
-No hardware reset occurred, the sequence stopped, Rig 1 was restored and
-unfenced, Rigs 2–4 retained their original container IDs, and all 20 GPUs
+The owner-approved Rig 1 full-rig-idle qualification initially returned
+`In use by another client` despite 30.34 seconds without GPU holders. Read-only
+diagnostics identified the loaded `nvidia_drm`/`nvidia_modeset` modules as the
+B3 cause, distinct from the primary boot-VGA GPU at `0000:65:00.0`. The
+owner-approved Stage 1 runtime-unload canary then unloaded only those two
+display modules while retaining `nvidia` and `nvidia_uvm`; the exact B3 reset
+returned code `0` and `GPU 00000000:B3:00.0 was successfully reset.` The exact
+CDI 8 GiB writer and fresh-UID scan passed; a three-round test-harness OOM from
+retained tensor views was fixed without repeating the reset. Modules, CDI,
+services and four miners were restored; the fleet returned to 20/20 mining at
+320 W with zero Xid, and Rigs 2–4 container IDs remained unchanged. The primary
+GPU was not reset, persistent headless boot is not yet tested, and all 20 GPUs
 remain `qualified_unsanitized`. Evidence:
-`docs/evidence/phase5_3/rig1-full-idle-summary.json` and
-`docs/evidence/phase5_3/rig1-full-idle-post-fleet.json`.
+`docs/evidence/phase5_3/rig1-stage1-summary.json` and
+`docs/evidence/phase5_3/rig1-stage1-after-fleet.json`.
 
 These are internal evidence. They do not constitute independent approval,
 hardware sanitization, or a complete public security certification.

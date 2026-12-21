@@ -28,6 +28,7 @@ review is claimed where one did not occur.
 | Nine customer images rebuilt, scanned, SBOM-attested, signed, distributed and requalified | **IMPLEMENTED / AUTOMATED TESTS PASSED / LIVE VERIFIED / DEPLOYED** |
 | Real workload requalification | **57/57 PASSED** across all four rigs and all nine images |
 | Rig 1 full-rig-idle GPU sanitization maintenance execution | **LIVE VERIFIED — RESET REFUSED; RESTORED** |
+| Rig 1 Stage 1 runtime-unload canary for B3 | **LIVE VERIFIED — RESET SUCCEEDED; RESTORED** |
 | Physical VRAM sanitization status for 20 GPUs | **UNSUPPORTED — DOCUMENTED LIMITATION** (`qualified_unsanitized`) |
 | Python, PostgreSQL 17, Go, frontend and dependency validation | **AUTOMATED TESTS PASSED** |
 | Internal security assessment and browser/negative tests | **IMPLEMENTED / AUTOMATED TESTS PASSED** |
@@ -230,12 +231,6 @@ at `2026-12-21T12:23:26Z`. Evidence:
 `docs/evidence/phase5_3/rig1-full-idle-summary.json` and
 `docs/evidence/phase5_3/rig1-full-idle-post-fleet.json`.
 
-This is an operational driver limitation, not proof that the hardware cannot
-be sanitized. The next supported route is NVIDIA/hardware-driver investigation
-for this exact driver/kernel/BDF combination or dedicated isolated canary
-hardware with a measured sanitization path. Sanitization-sensitive workloads
-remain prohibited by the scheduler gate and launch policy.
-
 Read-only causality diagnostics on 2026-12-21 separated the two reset failure
 classes. `0000:65:00.0` is the sole `boot_vga=1` device and reports the
 explicit primary-GPU refusal. The failed full-idle B3 target has `boot_vga=0`
@@ -243,12 +238,31 @@ and no active fbcon, `/proc/fb` device, display manager, Xorg/Wayland process or
 DRM client. `nvidia_drm` and `nvidia_modeset` remain loaded on all four GPUs
 with modeset/fbdev enabled and are auto-loaded by the NVIDIA udev rule; they
 are the strongest NVIDIA-documented cause of the B3 `In use by another client`
-refusal, subject to an approved runtime-unload canary that preserves
-`nvidia`/`nvidia_uvm`. The ASUS WS X299 PRO has no onboard display device; a
-non-NVIDIA auxiliary display GPU could move the boot-VGA role away from the
-NVIDIA fleet but would not alone fix the KMS-module client. No production
-change was made. See `docs/RIG1_RESET_CAUSE_DIAGNOSTICS.md` and
-`docs/evidence/phase5_3/rig1-reset-cause-readonly.json`.
+refusal. The ASUS WS X299 PRO has no onboard display device; a non-NVIDIA
+auxiliary display GPU could move the boot-VGA role away from the NVIDIA fleet.
+
+The owner then approved and the platform executed the Stage 1 runtime-unload
+canary. Rig 1 was fenced with zero instances and claims, all four miners,
+monitor, agent and persistenced were stopped, and only `nvidia_drm` and
+`nvidia_modeset` were unloaded with non-forced `rmmod`; `nvidia` and
+`nvidia_uvm` remained loaded. The exact reset command returned code `0`:
+`GPU 00000000:B3:00.0 was successfully reset.` The exact-CDI 8 GiB writer and a
+fresh-UID 8 GiB scan passed with only the target UUID visible, zero marker hits
+and CUDA still functional. The additional three-round scanner failed on a
+PyTorch OOM caused by retained tensor views in the harness; the harness bug was
+fixed in commit `d7a2e54` without repeating the reset. Modules, CDI, services
+and four miners were restored. Final verification found 20/20 GPUs/miners,
+320 W limits and zero Xid, with Rigs 2–4 container IDs unchanged. Rig 1
+returned to `NORMAL` at `2026-12-21T13:21:45Z`. Evidence:
+`docs/evidence/phase5_3/rig1-stage1-summary.json` and
+`docs/evidence/phase5_3/rig1-stage1-execution-attempt2.json`.
+
+The experiment confirms the B3 failure was caused by the loaded NVIDIA
+display/KMS modules, not by the primary boot-VGA device or an active Linux
+framebuffer console. It does not reset the primary `0000:65:00.0` GPU, does not
+establish a persistent headless boot, and does not prove complete hardware VRAM
+sanitization. All 20 GPUs remain `qualified_unsanitized`; sanitization-sensitive
+workloads remain prohibited by the scheduler gate and launch policy.
 
 ## Validation and dependency checks
 

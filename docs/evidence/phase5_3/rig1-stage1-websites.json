@@ -1,0 +1,23 @@
+{
+  "captured_at": "2026-12-21T13:24:52Z",
+  "checks": [
+    {
+      "final_url": "https://coresome.eu/",
+      "https": true,
+      "status": 200,
+      "url": "https://coresome.eu/"
+    },
+    {
+      "final_url": "https://zecelaexamene.ro/",
+      "https": true,
+      "status": 200,
+      "url": "https://zecelaexamene.ro/"
+    },
+    {
+      "final_url": "https://zecelainfo.ro/",
+      "https": true,
+      "status": 200,
+      "url": "https://zecelainfo.ro/"
+    }
+  ]
+}

@@ -410,7 +410,31 @@ device, display manager or DRM client was active when the full-idle reset was
 refused. The current `nvidia_drm` and `nvidia_modeset` modules are loaded by
 udev on every NVIDIA driver bind with modeset/fbdev enabled and are documented
 by NVIDIA as GPU client holders before reset. The exact B3 reflection is
-therefore attributed most strongly to those optional display modules, subject
-to an approved runtime-unload canary; it is not attributed to the primary
+therefore attributed most strongly to those optional display modules; it is not attributed to the primary
 boot-VGA device or an active Linux framebuffer console. See
 [`RIG1_RESET_CAUSE_DIAGNOSTICS.md`](RIG1_RESET_CAUSE_DIAGNOSTICS.md).
+
+## Stage 1 runtime-unload follow-up
+
+The owner approved the Stage 1 runtime-unload canary and it was executed on
+2026-12-21. Rig 1 was fenced with zero instances and claims; all four miners,
+monitor, host agent and `nvidia-persistenced` were stopped. Non-forced
+`rmmod nvidia_drm` and `rmmod nvidia_modeset` returned code `0`, while
+`nvidia` and `nvidia_uvm` remained loaded. The exact command
+`nvidia-smi --gpu-reset -i GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae` returned
+code `0` with `GPU 00000000:B3:00.0 was successfully reset.` and `All done.`
+
+The exact-CDI 8 GiB writer and a separate fresh-UID 8 GiB scan passed with only
+the target UUID exposed, zero marker hits and CUDA functional. The additional
+three-round scanner failed because the harness retained PyTorch tensor views
+from round one while allocating round two; the harness bug was fixed in commit
+`d7a2e54` without repeating the reset. Modules, CDI, services and all four
+miners were restored. Rig 1 returned to `NORMAL` at `2026-12-21T13:21:45Z`
+after the 20/20 fleet check confirmed 320 W limits, zero Xid and unchanged
+Rigs 2–4 container IDs.
+
+This confirms the B3 failure was caused by the loaded display/KMS modules. It
+does not establish persistent headless boot, does not reset the primary
+`0000:65:00.0` GPU, and does not prove complete hardware VRAM sanitization.
+All 20 GPUs remain `qualified_unsanitized`. Evidence:
+`docs/evidence/phase5_3/rig1-stage1-summary.json`.
