@@ -1,0 +1,17 @@
+{
+  "auth_probe_expected_invoice_not_found": true,
+  "auth_probe_http": 400,
+  "company_tax_id": "53193948",
+  "core_present": true,
+  "error_text_present": false,
+  "generated_at": "2026-12-21T07:41:49Z",
+  "invoice_created": false,
+  "secret_recorded": false,
+  "series_query_http": 200,
+  "series_returned": [
+    "CORE",
+    "GAM",
+    "ZLB",
+    "ZLG"
+  ]
+}

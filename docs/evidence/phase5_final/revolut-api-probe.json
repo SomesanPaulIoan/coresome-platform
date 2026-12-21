@@ -1,0 +1,94 @@
+{
+  "api_version": "2025-12-04",
+  "currency_probes": {
+    "RON": {
+      "amount_minor": 1000,
+      "cancel_ok": true,
+      "cancel_state": "cancelled",
+      "currency": "RON",
+      "ok": true,
+      "state": "pending"
+    },
+    "USD": {
+      "amount_minor": 1000,
+      "cancel_ok": true,
+      "cancel_state": "cancelled",
+      "currency": "USD",
+      "ok": true,
+      "state": "pending"
+    }
+  },
+  "disputes_read": {
+    "http_status": 200,
+    "ok": true,
+    "raw_type": "list",
+    "sampled": 0,
+    "client_parser_defect_found": true,
+    "client_parser_fix": "list_disputes now accepts the documented JSON array response"
+  },
+  "environment": "production",
+  "generated_at": "2026-12-21T07:40:40Z",
+  "orders_read": {
+    "ok": true,
+    "sampled": 1
+  },
+  "secret_recorded": false,
+  "merchant_ownership": {
+    "owner_attestation": "Key generated for ZECE LA GRILE S.R.L., CIF 53193948, and authorized for Coresome.eu.",
+    "credential_environment": "production",
+    "existing_account_webhooks": [
+      "https://zecelainfo.ro/api/payments/revolut/webhook/main",
+      "https://cloudgaming.ro/api/webhooks/revolut"
+    ],
+    "merchant_api_legal_name_cif_endpoint_available": false
+  },
+  "dedicated_webhook_registration": {
+    "url": "https://coresome.eu/api/v1/payments/revolut/webhook",
+    "webhook_id": "4ceb353d-6698-476a-bcb6-e9f97f8f000c",
+    "event_count": 13,
+    "events": [
+      "DISPUTE_ACTION_REQUIRED",
+      "DISPUTE_LOST",
+      "DISPUTE_UNDER_REVIEW",
+      "DISPUTE_WON",
+      "ORDER_AUTHORISED",
+      "ORDER_CANCELLED",
+      "ORDER_COMPLETED",
+      "ORDER_FAILED",
+      "ORDER_PAYMENT_AUTHENTICATED",
+      "ORDER_PAYMENT_AUTHENTICATION_CHALLENGED",
+      "ORDER_PAYMENT_AUTHORISATION_STARTED",
+      "ORDER_PAYMENT_DECLINED",
+      "ORDER_PAYMENT_FAILED"
+    ],
+    "existing_webhooks_modified": false,
+    "signing_secret_file": "/etc/coresome-commercial/secrets/revolut-webhook.key",
+    "signing_secret_mode": "0600",
+    "signing_secret_owner": "coresome-commercial:coresome-commercial",
+    "signing_secret_recorded": false,
+    "payments_enabled_by_registration": false
+  },
+  "webhooks": {
+    "count_before_registration": 2,
+    "items": [
+      {
+        "events": [
+          "ORDER_COMPLETED"
+        ],
+        "host": "zecelainfo.ro",
+        "path": "/api/payments/revolut/webhook/main",
+        "signing_secret_present": false
+      },
+      {
+        "events": [
+          "ORDER_CANCELLED",
+          "ORDER_COMPLETED",
+          "ORDER_AUTHORISED"
+        ],
+        "host": "cloudgaming.ro",
+        "path": "/api/webhooks/revolut",
+        "signing_secret_present": false
+      }
+    ]
+  }
+}

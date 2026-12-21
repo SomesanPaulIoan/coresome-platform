@@ -1,0 +1,27 @@
+{
+  "generated_at": "2026-12-21T07:41:41Z",
+  "invalid_signature": {
+    "http_status": 401,
+    "rows_after": 1,
+    "rows_before": 0
+  },
+  "note": "This proves transport, HMAC, timestamp, replay/dedup and PostgreSQL persistence without creating money or credits. The required real payment webhook remains pending the controlled owner purchase.",
+  "persistence": {
+    "probe_duplicates": 1,
+    "probe_outcome": "IGNORED",
+    "total": 1
+  },
+  "provider_order_was_cancelled_currency_probe": true,
+  "real_payment_webhook_verified": false,
+  "replay": {
+    "http_status": 204
+  },
+  "secret_recorded": false,
+  "stale_signature": {
+    "http_status": 401
+  },
+  "synthetic_non_financial_transport_probe": true,
+  "valid_signature": {
+    "http_status": 204
+  }
+}
