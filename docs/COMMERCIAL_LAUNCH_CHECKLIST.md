@@ -44,13 +44,13 @@ gates.
 | Read-only sanitization preflight on 4 rigs / 20 GPUs | **LIVE READ-ONLY VERIFIED** | All 20 mining; 0 eligible for reset while active |
 | Exact per-GPU live evidence including UUID, topology, 320 W limits, miner IDs and one-UUID container visibility | **LIVE READ-ONLY VERIFIED** | `docs/GPU_SANITIZATION_EVIDENCE.md`, `docs/evidence/phase5_3/gpu-health-qualification.json` |
 | Financial/email/security observations to outside-VPS alerting | **IMPLEMENTED / AUTOMATED TESTS PASSED** | 45 alert categories; narrow commercial token; Phase 5.2 monitoring tests |
-| Final commercial release | **DEPLOYED / LIVE VERIFIED** | `phase5-final-ebae460-20261220`; payment/invoicing flags remain disabled; protected container IDs unchanged |
+| Final commercial release | **DEPLOYED / LIVE VERIFIED** | `phase5-final-catalog-476ad0b-20261221`; phase5s catalog active; payment/invoicing flags remain disabled; protected container IDs unchanged |
 | Revolut refund-order webhook reconciliation and admin lifecycle visibility | **IMPLEMENTED / AUTOMATED TESTS PASSED / DEPLOYED** | Signed `ORDER_COMPLETED`/`ORDER_FAILED` refund orders reconciled through `related_order_id`; webhook and lifecycle audit visible to MFA administrators |
 | Deployed financial/email monitoring flow | **DEPLOYED / LIVE VERIFIED** | Sanitized report reached control DB; Rig 2 monitor exit 0 with zero pending events |
-| Production webhook endpoint fail-closed negative check | **LIVE VERIFIED** | Unsigned empty POST returned 503 `WEBHOOK_NOT_CONFIGURED`; zero durable webhook rows |
+| Production webhook endpoint and signature check | **DEPLOYED / LIVE VERIFIED** | Dedicated webhook registered with 13 events; invalid signature and stale timestamp return `401`, valid non-financial signed probe returns `204`, replay is deduplicated in PostgreSQL; no real credit created |
 | SmartBill CIF `53193948` / `CORE` read-only preflight | **LIVE READ-ONLY VERIFIED** | `/series?cif=53193948&type=f` returned HTTP 200 with `CORE`, `GAM`, `ZLB`, `ZLG`; auth probe succeeded; no invoice issued |
-| Customer-container image security | **BLOCKED — OWNER ACTION REQUIRED** | Pinned `phase3d` PyTorch scan found 595 HIGH + 43 CRITICAL Ubuntu package findings and 0 secrets; patched build, scan, signature, SBOM and requalification required |
-| Full PostgreSQL and Go test closure | **AUTOMATED TESTS PASSED** | 356 Python tests, 0 skipped, including 8 disposable PostgreSQL 17 tests; 7 Go tests, `go mod verify` and `go vet` passed |
+| Customer-container image security | **IMPLEMENTED / AUTOMATED TESTS PASSED / LIVE VERIFIED** | All 9 customer images rebuilt, scanned, content-assessed (638 unfixed header-only `linux-libc-dev` records, 0 blocked, 0 secrets), SBOM-attested, signed, distributed and requalified in 57/57 real cases; `docs/IMAGE_SECURITY_ASSESSMENT.md` |
+| Full PostgreSQL and Go test closure | **AUTOMATED TESTS PASSED** | 361 Python tests passed across the combined run (353 default + 8 isolated PostgreSQL 17); Go tests, `go mod verify` and `go vet` passed |
 | 70-GPU and concurrent financial PostgreSQL benchmark | **AUTOMATED TESTS PASSED** | 70 unique claims, 0 duplicates, 0 unexpected errors; 100 concurrent ledger events, 0 chain mismatches |
 | Coresome.eu brand kit, favicons, social metadata and application branding | **IMPLEMENTED / AUTOMATED TESTS PASSED / DEPLOYED** | 34/34 supplied assets match; 8 domain browser screenshots with zero errors |
 | Domain defaults, payment/email URLs, Caddy route and rollback | **IMPLEMENTED / TESTED / DEPLOYED / LIVE VERIFIED** | `coresome.eu`, `www` redirect and isolated `jupyter.coresome.eu` active |
@@ -70,13 +70,17 @@ gates.
   for Coresome; read-only provider check returned HTTP 200 for CIF `53193948`.
 - [ ] SmartBill company bank details, tax name and final accounting settings
   reviewed and approved.
-- [ ] Revolut Business owner confirms legal entity and dedicated Coresome
-  merchant key/webhook.
-- [ ] Owner verifies the merchant/settlement account is ZECE LA GRILE S.R.L.,
-  installs dedicated credentials and runs `configure_revolut_webhook.py`.
-- [ ] Root/service-owned Revolut secret and webhook files installed outside Git.
-- [ ] BNR fresh official rate retrieved and monitored; failure behavior tested on
-  production deployment with checkout still disabled.
+- [x] Owner-attested merchant account is ZECE LA GRILE S.R.L., CIF `53193948`,
+  and the dedicated Coresome production key was securely installed.
+- [x] Dedicated Coresome production webhook registered; separate signing secret
+  installed as `0600` without modifying educational webhooks.
+- [x] Root/service-owned Revolut secret and webhook files installed outside Git;
+  authentication, RON/USD pending-order probes, signature, timestamp, replay and
+  PostgreSQL persistence checks passed.
+- [x] BNR fresh official rate (`4.9910`, publication `2026-12-18`) retrieved
+  with exact Decimal arithmetic; stale/unavailable-rate behavior fails closed.
+- [x] Restricted per-account checkout allowlist implemented and deployed;
+  unlisted accounts receive `403 CHECKOUT_NOT_ALLOWED`.
 - [ ] Real invoice sample reviewed for RO individual, RO business, EU B2B and
   non-EU USD.
 - [ ] RO e-Factura obligation reviewed and whatever workflow applies is implemented
@@ -96,6 +100,8 @@ Current production flags remain disabled.
   Docker, rootful daemon and NVIDIA driver TCB risks.
 - [ ] Vendor-supported GPU reset/sanitization procedure measured on isolated
   canary hardware and then per physical GPU; failure paths quarantine exact UUID.
+- [ ] Rig 1 full-rig-idle maintenance window approved and executed; exact plan
+  is prepared in `docs/RIG1_FULL_IDLE_SANITIZATION_PLAN.md`.
 - [ ] No sanitization-sensitive workload scheduled while GPUs remain
   `qualified_unsanitized`; `require_gpu_sanitization` stays enforced for that tier.
 - [x] Bounded dedicated PostgreSQL 17 container deployed on the existing VPS
@@ -143,16 +149,17 @@ Current production flags remain disabled.
 ## Current launch decision
 
 Unrestricted real payments, public onboarding and hostile multi-tenancy remain
-**disabled**. The Coresome.eu brand migration, DNS cutover, trusted HTTPS,
+**disabled**. The dedicated Revolut production credentials and webhook are
+installed and live-verified for non-financial transport and signature checks,
+but `payments.enabled`, `payments.checkout_enabled`, `invoicing.enabled` and
+`funding_mode=real` remain closed pending fiscal approval and the controlled
+real payment. The Coresome.eu brand migration, DNS cutover, trusted HTTPS,
 isolated Jupyter origin and `coresome.eu:2222` public SSH are live and
-validated; the legacy IP origin remains for rollback and continuity. Phase 5.1
-email code, PostgreSQL schema, protected credentials, IMAP support/contact
-integration and administration UI are deployed and live-verified, including
-outbound delivery, received authentication and support/contact threading.
-The owner-approved legal/fiscal review, production Revolut webhook/credential
-action, controlled real payment, MFA enrollment, independent security review,
-customer-image patch/requalification and full-rig-idle GPU sanitization
-qualification are still required. All 20 GPUs remain
-`qualified_unsanitized`. The single-VPS PostgreSQL cutover, encrypted backup,
-Phase 5.1 migration and `CORE` configuration are complete; high availability
-is not claimed and no separate VPS is required for the current stage.
+validated. All nine customer images are rebuilt, signed, SBOM-attested,
+distributed and requalified, with the residual header-only findings documented.
+All 20 GPUs remain `qualified_unsanitized`; Rig 1's full-rig-idle plan awaits
+explicit approval. The legal/fiscal review, controlled real payment, owner TOTP
+enrollment, independent security review and owner residual-risk acceptance are
+still required. The single-VPS PostgreSQL cutover, encrypted backup, Phase 5.1
+migration and `CORE` configuration are complete; high availability is not
+claimed and no separate VPS is required for the current stage.

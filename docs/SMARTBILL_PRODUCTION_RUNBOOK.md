@@ -26,6 +26,10 @@ against SmartBill V1:
 
 Evidence: `docs/evidence/phase5_3/smartbill-credential-preflight.json`. No live
 invoice or provider mutation occurred; both activation flags remain false.
+Revalidated on 2026-12-21 after the production credential install: the active
+Coresome configuration still uses CIF `53193948` and series `CORE`, both secret
+files are regular `0600` files owned by `coresome-commercial`, and no invoice
+was created. See `docs/evidence/phase5_final/smartbill-production-verification.json`.
 
 ## Hard fiscal gate
 

@@ -1,0 +1,30 @@
+{
+  "active_work_before": {
+    "active_instances": 0,
+    "gpu_claims": 0
+  },
+  "backup_file": "/tmp/control-plane-20261221T111130Z.tar.gz.gpg",
+  "backup_sha256": "39cb68d7214a30613bf3dcbecb1dc81e85e10fffa01d5ea3ccfd31f3b301dca0",
+  "completed_at": "2026-12-21T11:12:21Z",
+  "docker_after": [
+    "27f3c9f251b1",
+    "331dcc667b24",
+    "66e392389e1f",
+    "d9ae6154d8f2"
+  ],
+  "docker_before": [
+    "27f3c9f251b1",
+    "331dcc667b24",
+    "66e392389e1f",
+    "d9ae6154d8f2"
+  ],
+  "docker_container_ids_unchanged": true,
+  "payments_config": {
+    "updated": false
+  },
+  "release": {
+    "previous": "/opt/coresome-commercial/releases/phase5-checkout-allowlist-f342091-20261221",
+    "release": "/opt/coresome-commercial/releases/phase5-final-catalog-476ad0b-20261221"
+  },
+  "release_id": "phase5-final-catalog-476ad0b-20261221"
+}

@@ -1,0 +1,74 @@
+{
+  "by_image": {
+    "audio": {
+      "passed": 5,
+      "total": 5
+    },
+    "comfyui": {
+      "passed": 6,
+      "total": 6
+    },
+    "jupyter-finetune": {
+      "passed": 1,
+      "total": 1
+    },
+    "jupyterlab": {
+      "passed": 9,
+      "total": 9
+    },
+    "ollama": {
+      "passed": 5,
+      "total": 5
+    },
+    "pytorch-cuda": {
+      "passed": 9,
+      "total": 9
+    },
+    "pytorch-finetune": {
+      "passed": 2,
+      "total": 2
+    },
+    "ubuntu-cuda": {
+      "passed": 9,
+      "total": 9
+    },
+    "vllm-cuda": {
+      "passed": 11,
+      "total": 11
+    }
+  },
+  "cases_failed": 0,
+  "cases_passed": 57,
+  "cases_total": 57,
+  "full_summary": "docs/evidence/phase5_final/requalification/full-summary.json",
+  "generated_at": "2026-12-21T11:14:38Z",
+  "gpu_configurations_covered": [
+    "Rig 1 NVIDIA GeForce RTX 4080",
+    "Rig 1 NVIDIA GeForce RTX 4080 SUPER",
+    "Rig 1 mixed RTX 4080 / RTX 4080 SUPER four-GPU allocation",
+    "Rig 2 NVIDIA GeForce RTX 4090",
+    "Rig 2 four-GPU allocation with fifth miner preserved",
+    "Rig 3 NVIDIA GeForce RTX 5080 same-NUMA multi-GPU",
+    "Rig 4 NVIDIA GeForce RTX 5080 same-NUMA multi-GPU"
+  ],
+  "manifest": "docs/evidence/phase5_final/customer-image-manifest.json",
+  "post_run_fleet_state": {
+    "active_instances": 0,
+    "gpu_claims": 0,
+    "mining_gpus": 20,
+    "orphaned_local_claims": 0,
+    "physical_gpus": 20
+  },
+  "unrelated_miners_and_320w_limits_verified": true,
+  "workload_families": [
+    "ubuntu-cuda",
+    "pytorch-cuda",
+    "jupyterlab",
+    "vllm single/TP/PP/DP",
+    "comfyui SDXL/Wan",
+    "ollama",
+    "faster-whisper audio",
+    "LoRA/QLoRA fine-tuning",
+    "Jupyter fine-tuning notebook"
+  ]
+}

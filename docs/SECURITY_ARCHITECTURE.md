@@ -199,13 +199,17 @@ no HA or automatic failover is claimed.
 
 - Independent external security review and owner acceptance of native Docker/
   NVIDIA shared-kernel risk.
-- Patched, signed, SBOM-attested and workload-requalified customer images. The
-  current `phase3d` PyTorch scan found 595 HIGH and 43 CRITICAL Ubuntu package
-  records; images were not silently upgraded.
+- Customer images are rebuilt, signed, SBOM-attested and requalified (9 images,
+  57/57 real workload cases). The 638 raw HIGH/CRITICAL records per image are
+  the content-verified unfixed header-only `linux-libc-dev` assessment; the
+  catalog is on signed `phase5s` digests. Independent review still covers the
+  supply-chain and image-update process.
 - Stronger per-GPU sanitization evidence on an isolated canary or approved
   maintenance window; all current devices remain `qualified_unsanitized`.
 - Owner MFA enrollment and recovery-code custody.
-- Revolut legal-entity verification, dedicated credentials, controlled real
-  payment, approved fiscal policy and SmartBill activation.
+- Dedicated Revolut production credentials and webhook are installed and
+  live-verified for non-financial transport. Controlled real payment, approved
+  fiscal policy and SmartBill live invoicing remain closed until owner/accountant
+  approval.
 - Sanitization-sensitive workloads, public registration and unrestricted
   hostile public multi-tenancy remain disabled.

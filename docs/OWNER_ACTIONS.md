@@ -5,6 +5,32 @@ Date: 2026-12-21
 The software continues to fail closed until the actions below are recorded.
 None of these items was approved or enrolled by the implementation agent.
 
+## Immediate consolidated checklist
+
+1. In Revolut Business, record the final confirmation that the production
+   merchant account is **ZECE LA GRILE S.R.L., CIF 53193948**, and that the
+   installed dedicated key has only the intended order/dispute/webhook scopes.
+   Do not provide or regenerate the key again.
+2. Obtain the accountant/owner written decision in [`FISCAL_POLICY_REVIEW.md`](FISCAL_POLICY_REVIEW.md),
+   approve final Terms/Privacy versions, CORE invoice wording, refunds and
+   RO e-Factura applicability, and record the approved tax-policy rows.
+3. Confirm the controlled purchase: `$5.00` credits, Romanian RON billing
+   profile at the checkout-time BNR rate (currently `4.9910` → `24.96 RON`
+   subtotal), applicable tax, whether an invoice/refund is included, and the
+   exact approved test-account user ID. Then complete Hosted Checkout manually.
+4. Enroll the owner administrator in TOTP MFA and store the ten recovery codes
+   offline in Security & Alerts.
+5. If controlled GPU sanitization should proceed, explicitly approve the Rig 1
+   full-rig-idle window in [`RIG1_FULL_IDLE_SANITIZATION_PLAN.md`](RIG1_FULL_IDLE_SANITIZATION_PLAN.md)
+   (proposed `2026-12-22 02:00–04:00 UTC`); this excludes host reboot/bus reset.
+6. Appoint a qualified independent security reviewer, provide
+   [`SECURITY_AUDIT_PACKAGE.md`](SECURITY_AUDIT_PACKAGE.md), and record findings
+   and owner acceptance/rejection of residual Docker/NVIDIA risk.
+7. Rotate the five Purelymail app passwords with the protected installer and
+   verified replacement flow before revoking the old passwords.
+8. Approve the restricted-beta cohort and invitation list while keeping public
+   registration and unrestricted customer onboarding disabled.
+
 ## 1. Revolut production activation — COMPLETED
 
 The owner supplied a dedicated production Coresome API key. It was installed
@@ -158,10 +184,14 @@ above:
 1. Approve the restricted-beta cohort and invitation process.
 2. Keep public registration disabled. An invitation creates only a pending
    account; approval and verified identity remain required.
-3. Approve a reviewed customer-image maintenance plan for the current phase3d
-   base images. The PyTorch canary scan found 638 HIGH/CRITICAL Ubuntu package
-   records; build, scan, sign, attest an SBOM and requalify patched images before
-   onboarding customers. Do not silently upgrade production images.
+3. Customer-image security remediation is complete: all nine customer runtime
+   images were rebuilt, scanned, SBOM-attested, signed, distributed and
+   requalified in 57 real workload cases across all four rigs. The remaining
+   638 raw HIGH/CRITICAL records per image are the content-verified, unfixed
+   `linux-libc-dev` header-only assessment, not runnable kernel code. The exact
+   evidence is in [`IMAGE_SECURITY_ASSESSMENT.md`](IMAGE_SECURITY_ASSESSMENT.md)
+   and `docs/evidence/phase5_final/`. No further owner action is required for
+   image repair; initial account/cohort approval remains a separate decision.
 4. Keep sanitization-sensitive workloads prohibited while GPUs remain
    `qualified_unsanitized`.
 5. Approve each commercial flag change: `funding_mode`, `payments.enabled`,

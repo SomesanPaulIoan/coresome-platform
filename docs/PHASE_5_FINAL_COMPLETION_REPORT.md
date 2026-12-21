@@ -1,266 +1,286 @@
 # Coresome Phase 5 Final Completion Report
 
-Date: 2026-12-20
+Date: 2026-12-21 UTC
 
 ## Outcome
 
-Phase 5 implementation, validation, production preparation and evidence are
-complete to the furthest independently executable point. The final commercial
-release is deployed, the mandatory webhook path and refund-order semantics are
-implemented and tested, SmartBill CORE access is revalidated, all PostgreSQL
-and Go test gaps are closed, and the twenty-GPU hardware procedure has been
-executed as far as the production host driver safely permits.
+Phase 5 is complete to the furthest independently executable point. The
+production Revolut merchant key and mandatory webhook are installed and
+verified for authentication, currency probes, raw-body signatures, replay
+protection and PostgreSQL persistence. The customer catalog now uses nine
+freshly rebuilt signed/SBOM-attested images that passed the image policy and
+57/57 real workload requalification cases across all four physical rigs. The
+commercial release is deployed while payment, checkout, invoicing and open
+registration remain fail-closed pending the remaining owner/accountant gates.
 
-Real Revolut payment processing is **not activated**. The owner-created or
-owner-approved dedicated production API credential has not been installed,
-and the dedicated Coresome webhook cannot be registered without it. The
-accountant/owner fiscal gate is also closed, so no customer checkout, real
-charge, real credit or real invoice was initiated. No result below represents
-those actions as complete.
+No real payment, real credit, real invoice, GPU reset or independent security
+review is claimed where one did not occur.
 
-| Deliverable | Final classification |
+| Major item | Final classification |
 |---|---|
-| Production release and protected infrastructure preservation | **DEPLOYED / LIVE VERIFIED** |
-| Revolut order, signed quote, webhook, refund, dispute and admin visibility | **IMPLEMENTED / AUTOMATED TESTS PASSED / DEPLOYED** |
-| Production Revolut entity/key/webhook activation | **BLOCKED — OWNER ACTION REQUIRED** |
-| Controlled real `$5` purchase | **BLOCKED — OWNER ACTION REQUIRED** |
-| SmartBill CIF/CORE credential and series readiness | **LIVE READ-ONLY VERIFIED** |
-| Fiscal policy approval and live SmartBill invoicing | **BLOCKED — OWNER ACTION REQUIRED** |
-| Customer Add Credits and billing UI | **DEPLOYED / LIVE BROWSER VERIFIED** |
-| PostgreSQL, Python and Go validation | **AUTOMATED TESTS PASSED** |
-| Controlled GPU canary assessment | **LIVE VERIFIED WITH DOCUMENTED DRIVER LIMITATION** |
-| Physical VRAM sanitization qualification for 20 GPUs | **UNSUPPORTED — DOCUMENTED LIMITATION** |
-| Internal ASVS-oriented security review | **IMPLEMENTED** |
-| Independent external security review | **BLOCKED — EXTERNAL REVIEW REQUIRED** |
-| Owner MFA enrollment and risk acceptance | **BLOCKED — OWNER ACTION REQUIRED** |
-| Customer image patch/requalification | **BLOCKED — OWNER ACTION REQUIRED** |
+| Production Revolut key installed, API authenticated, RON/USD probed | **DEPLOYED / LIVE VERIFIED** |
+| Dedicated mandatory production webhook, separate signing secret and 13-event subscription | **DEPLOYED / LIVE VERIFIED** |
+| Public HTTPS signature, timestamp, replay and PostgreSQL persistence checks | **LIVE VERIFIED (NON-FINANCIAL)** |
+| Restricted per-account production checkout allowlist | **IMPLEMENTED / DEPLOYED / LIVE VERIFIED** |
+| Controlled real `$5.00` purchase | **BLOCKED — OWNER ACTION REQUIRED** (fiscal approval and purchase confirmation) |
+| SmartBill ZECE LA GRILE / CORE read-only readiness | **LIVE VERIFIED READ-ONLY** |
+| Automatic real SmartBill invoicing | **BLOCKED — OWNER ACTION REQUIRED** (fiscal gate, final legal versions, tax policy) |
+| Nine customer images rebuilt, scanned, SBOM-attested, signed, distributed and requalified | **IMPLEMENTED / AUTOMATED TESTS PASSED / LIVE VERIFIED / DEPLOYED** |
+| Real workload requalification | **57/57 PASSED** across all four rigs and all nine images |
+| Rig 1 full-rig-idle GPU sanitization maintenance plan | **PREPARED — OWNER APPROVAL REQUIRED** |
+| Physical VRAM sanitization status for 20 GPUs | **UNSUPPORTED — DOCUMENTED LIMITATION** (`qualified_unsanitized`) |
+| Python, PostgreSQL 17, Go, frontend and dependency validation | **AUTOMATED TESTS PASSED** |
+| Internal security assessment and browser/negative tests | **IMPLEMENTED / AUTOMATED TESTS PASSED** |
+| Independent security review and residual Docker/NVIDIA risk acceptance | **BLOCKED — EXTERNAL REVIEW / OWNER ACTION REQUIRED** |
+| Owner administrator TOTP enrollment and recovery-code custody | **BLOCKED — OWNER ACTION REQUIRED** |
+| Controlled rotation of five Purelymail app passwords | **BLOCKED — OWNER ACTION REQUIRED** |
 
 ## Production state
 
 | Component | State |
 |---|---|
-| Commercial API/UI | `phase5-final-ebae460-20261220`; active; health 200 |
-| Control plane | `phase52-0058c91-20261220`; active; health 200; no control restart in the final commercial rollout |
-| Gateway | active; unchanged |
-| Public SSH | active on 2222; IPv4/IPv6 fingerprint `SHA256:Vbg88RcVOIZkrmitYPiandl5J81QOfz4J90aIQZdtUs` |
-| PostgreSQL 17 | healthy; 0 GPU claims, 0 active instances, 0 payment orders, 0 real ledger entries, 0 invoices, 0 webhook rows |
-| Host agents | 4/4 active, release `0.4.13` |
-| GPUs | 20/20 accounted for, 20/20 independent mining containers active, 20/20 exact one-UUID visibility, 20/20 320 W limits |
-| Public sites | `coresome.eu`, `zecelaexamene.ro`, `zecelainfo.ro` HTTP 200 with valid TLS |
+| Commercial API/UI | `phase5-final-catalog-476ad0b-20261221`; active; health 200 |
+| Control plane | `phase52-0058c91-20261220`; active; unchanged |
+| Gateway | `phase5-83c3024-20261220`; active; unchanged |
+| Public SSH | `phase4-fdaad2e-public-ssh`; active on port 2222; Ed25519 `SHA256:Vbg88RcVOIZkrmitYPiandl5J81QOfz4J90aIQZdtUs` |
+| PostgreSQL 17 | Production commercial service migrated to `postgres:007_phase5_customer_image_security`; 0 active instances, 0 GPU claims, 0 orphan claims, 0 real payment orders, 0 real ledger entries, 0 invoices |
+| Host agents | 4/4 ONLINE, release `0.4.13` |
+| GPUs | 20/20 accounted for; 20/20 independent miners active; 320 W configured limit; 20/20 exact one-UUID visibility |
+| Catalog | 12 active phase5s templates; 55 matching qualification rules |
+| Public sites | `coresome.eu`, `zecelaexamene.ro`, `zecelainfo.ro` HTTP 200 with valid HTTPS |
 | Protected containers | `zle-prod-app-1=27f3c9f251b1`, `zle-prod-caddy-1=66e392389e1f`, `zle-prod-postgres-1=d9ae6154d8f2`, `coresome-postgres=331dcc667b24` unchanged |
 
-Final post-deployment backup:
+Final encrypted backup and restore drill:
 
-- file: `control-plane-20261220T203323Z.tar.gz.gpg`;
-- SHA-256: `2aa3cf8c0e9232c8cf570da6082417f11c5c8d7df8074e3d4f91e326230c2a28`;
-- integrity and isolated restore/live-start: `ok`;
-- encrypted off-site replicas: 2;
-- second replica checksum verified.
+- file: `control-plane-20261221T111304Z.tar.gz.gpg`;
+- SHA-256: `ef6051f49feabd4fe7c6d1486e18df55fe49613a5c5857055dc4a7f1797664f6`;
+- integrity, isolated PostgreSQL restore/live-start and cloned-service reconciliation: `ok`;
+- encrypted off-site replicas: 2; second replica checksum verified;
+- restored fleet: 4 hosts, 20 GPUs, 0 active claims; simulated balances reconcile.
 
-Evidence: `docs/evidence/phase5_3/final-production-state.json`,
-`docs/evidence/phase5_3/final-backup.json` and
-`docs/evidence/phase5_3/final-gpu-state.json`.
+Evidence: `docs/evidence/phase5_final/final-production-state.json`.
 
-## Revolut production readiness
+## Revolut production integration
 
-The read-only inspection of the authorized `zecelainfo-vps` established:
+Merchant identity is **ZECE LA GRILE S.R.L., CIF 53193948**. The owner supplied
+a dedicated production key and attested that it belongs to this merchant. The
+Merchant API does not expose a legal-entity/CIF lookup endpoint, so that
+mapping is recorded as owner-attested alongside the official Romanian ANAF
+company verification.
 
-- the main business environment uses production `merchant.revolut.com`, API
-  `2025-12-04`, SmartBill CIF `53193948`, and existing educational/legacy
-  webhooks for `zecelainfo.ro` and `cloudgaming.ro`;
-- the meditations environment uses CIF `53408044`, separate credentials and
-  the separate `ZLI` configuration and is excluded from Coresome;
-- no Coresome API key or Coresome webhook exists;
-- the Merchant API cannot create API keys and does not expose a legal-entity,
-  CIF or complete supported-currency read endpoint.
+The dedicated key was installed through the protected no-echo installer at
+`/etc/coresome-commercial/secrets/revolut-secret.key` (mode `0600`, owner
+`coresome-commercial`). A separate webhook signing secret is installed at
+`/etc/coresome-commercial/secrets/revolut-webhook.key` with the same protections.
+No key or signing-secret value is present in Git, workspace files, VPS config,
+browser bundles or the commercial journal.
 
-No existing credential, webhook or educational configuration was modified,
-copied or revoked. Evidence:
-`docs/evidence/phase5_3/revolut-upstream-discovery.json`.
+Verified against production `https://merchant.revolut.com` (pinned API version
+`2025-12-04`): authentication, order read, pending-order create/cancel for both
+**RON and USD**, dispute read (including documented JSON-array parsing), and
+webhook list/registration. The dedicated webhook is:
 
-The Coresome implementation now provides:
+- ID: `4ceb353d-6698-476a-bcb6-e9f97f8f000c`;
+- URL: `https://coresome.eu/api/v1/payments/revolut/webhook`;
+- events: 13 — the eight order/payment lifecycle events plus all five
+  `ORDER_PAYMENT_*` events and the four dispute events.
 
-- server-side orders, hosted checkout and pinned `2025-12-04` version;
-- environment/origin validation (`production` must use
-  `https://merchant.revolut.com`);
-- signed immutable quotes with exact user/profile/credit/tax/FX/expiry binding;
-- one order per quote token, pending-order expiration and parallel-creation
-  claim;
-- raw-body HMAC signature verification, five-minute timestamp tolerance,
-  constant-time comparison, unique event fingerprints and duplicate telemetry;
-- exact provider retrieval and type/order/reference/amount/currency checks
-  before any purchase credit;
-- signed refund-order processing through `related_order_id`: completed refunds
-  debit exactly once, failed refunds do not debit, and original-order aggregate
-  lag is handled from a verified completed refund record;
-- dispute reconciliation and idempotent chargeback/won-dispute reversal;
-- private MFA-admin webhook delivery, retry, duplicate and payment lifecycle
-  inspection;
-- a production webhook endpoint that fails closed with HTTP 503 when secrets
-  are not installed and stores no event for an unsigned callback;
-- an interactive protected credential installer and dedicated webhook
-  registration/rotation script that preserve all existing webhooks.
+The existing `zecelainfo.ro` and `cloudgaming.ro` webhooks were read and left
+unchanged. Invalid signatures and stale timestamps return `401`; a valid signed
+non-financial probe on a cancelled probe order returns `204`; replay returns
+`204`; PostgreSQL stores one durable `IGNORED` event with `duplicate_count=1`.
+This is transport/signature/database evidence only, not a real payment webhook.
 
-Dedicated production activation remains blocked by owner action:
+Evidence: `docs/evidence/phase5_final/revolut-production-activation.json`,
+`docs/evidence/phase5_final/revolut-webhook-transport-probe.json` and
+`docs/evidence/phase5_final/secret-exposure-audit.json`.
 
-1. Confirm in Revolut Business that the merchant/settlement account is ZECE LA
-   GRILE S.R.L., CIF `53193948`, and confirm whether RON and USD are enabled.
-2. Create a dedicated production Secret key with only the minimum scopes:
-   `merchant-orders:read`, `merchant-orders:write`, `merchant-disputes:read`,
-   `merchant-webhooks:read`, `merchant-webhooks:write`; or explicitly approve
-   reuse of the existing ZECE LA GRILE main key after confirming no educational
-   interference. Do not use the meditation key.
-3. Run the installed interactive installer and then the dedicated webhook
-   registration script:
+### Restricted checkout control
 
-   ```bash
-   sudo /opt/coresome-commercial/current/scripts/phase5/install_revolut_credentials.py
-   sudo /opt/coresome-commercial/current/scripts/phase5/configure_revolut_webhook.py --check-only
-   sudo /opt/coresome-commercial/current/scripts/phase5/configure_revolut_webhook.py
-   ```
+The commercial service now enforces a per-account allowlist:
+`payments.checkout_restrict_to_allowlist` plus
+`payments.checkout_allowed_user_ids`. When enabled, unlisted accounts receive
+`403 CHECKOUT_NOT_ALLOWED`; an empty allowlist is rejected at configuration
+validation. The current production configuration keeps the feature disabled,
+with an empty list, while `payments.enabled` and `payments.checkout_enabled`
+remain false.
 
-No owner card data, CVV or banking credentials are required or should be sent
-through Coresome.
+## Controlled real purchase proposal
 
-## Controlled real payment proposal
-
-No real charge was initiated. Once credentials, webhook registration, legal
-documents and the applicable fiscal policy are approved, the proposed
-controlled test is:
+No real purchase was initiated, because the fiscal policy and final legal
+document versions are not approved and the owner has not yet confirmed the
+controlled test. The proposal is:
 
 | Field | Proposed value |
 |---|---|
 | Service credits | `5.00 USD` |
-| Romanian RON payment | At BNR publication `2026-12-18`, rate `4.9910 RON/USD`; quote result `24.96 RON` using exact half-up minor-unit rounding |
-| Non-Romanian USD payment | `5.00 USD`, only after Revolut confirms USD support for the merchant |
-| Taxes/invoice | Subject to accountant/owner approval; currently no approved tax policy and no real invoice is permitted |
-| Payment completion | Owner manually completes Revolut Hosted Checkout |
-| Refund | Only with separate owner approval, using MFA-admin idempotent provider refund |
+| Proposed billing profile | Romanian billing customer |
+| Payment currency | `RON` |
+| Official BNR rate checked 2026-12-21 | `4.9910 RON/USD`, publication `2026-12-18` |
+| Checkout subtotal | `24.96 RON` |
+| Taxes | **Blocked** — production tax-policy row is `DRAFT/PENDING_ACCOUNTANT_REVIEW`; no rate or final total is asserted |
+| Credits received | Exactly `5.00 USD` after provider-verified completion |
+| Fiscal document | **Blocked** — no real invoice until the fiscal gate and CORE wording are approved; if activated, exactly one SmartBill invoice |
+| Refund | Only after separate owner approval: MFA-authenticated administrator submits an idempotent full/partial provider refund; USD debit follows confirmed completion |
+| Owner action | Manually complete Revolut Hosted Checkout; Coresome never receives card/CVV/banking credentials |
 
-The checkout-time quote is authoritative until expiry. A browser return remains
-reconciliation only; credit requires authoritative provider state or a signed
-webhook followed by provider lookup. After the real payment, the required
-chain is: provider order → actual signed production webhook → PostgreSQL event
-→ provider lookup → exactly one `CREDIT_PURCHASE` → confirmation email →
-financial-admin visibility, with invoice only if the fiscal gate is approved.
+The checkout link is intentionally not generated. Once the owner/accountant
+approve the tax policy, final Terms/Privacy versions and exact test account,
+the operator can enable restricted checkout with the allowlist, run
+`scripts/phase5/check_launch_gates.py`, and provide the checkout link. Evidence:
+`docs/evidence/phase5_final/controlled-purchase-proposal.json`.
 
 ## SmartBill CORE
 
-The protected Coresome SmartBill credential was verified read-only against
-V1:
+The production service is configured for ZECE LA GRILE S.R.L., CIF `53193948`,
+provider `smartbill`, series `CORE`. Protected credentials are regular files at
+`/etc/coresome-commercial/secrets/smartbill-username` and
+`/etc/coresome-commercial/secrets/smartbill-token`, mode `0600`, owner
+`coresome-commercial:coresome-commercial`.
 
-- `GET /series?cif=53193948&type=f` returned HTTP 200 and
-  `CORE`, `GAM`, `ZLB`, `ZLG`;
-- authentication and company access succeeded on the payment-status preflight;
-- no invoice was created and no SmartBill mutation occurred.
+Read-only live preflight returned HTTP 200 for
+`/series?cif=53193948&type=f` with `CORE`, `GAM`, `ZLB`, `ZLG`, and the
+authenticated payment-status probe returned the expected invoice-not-found
+result. No invoice was created and no SmartBill mutation occurred.
+`invoicing.enabled` and `invoicing.fiscal_gate_approved` remain false. Evidence:
+`docs/evidence/phase5_final/smartbill-production-verification.json` and
+`docs/evidence/phase5_final/smartbill-preflight.json`.
 
-Evidence: `docs/evidence/phase5_3/smartbill-credential-preflight.json`.
+## Customer image security remediation
 
-The code remains gated by `invoicing.enabled=false` and
-`invoicing.fiscal_gate_approved=false`. Invoice creation uses unique payment
-association, exact decimal JSON, idempotent retry rules, ambiguity stop,
-verified existing-invoice reconciliation and billing-email PDF attachment.
-Fiscal approval, tax treatment, RO e-Factura applicability, refund correction
-and final invoice wording remain accountant/owner decisions.
+Every active customer image (nine images, not the pinned Pearl miner image) was
+cleanly rebuilt from the pinned official bases and current Ubuntu repositories:
 
-## Test and dependency results
+| Image role | Signed immutable registry digest |
+|---|---|
+| Ubuntu + CUDA | `100.106.202.56:9500/phase5s/cuda-ubuntu@sha256:221446466acb3e403bc0b08b102a93840cb2880b57d91f81035141e340927c17` |
+| PyTorch + CUDA | `100.106.202.56:9500/phase5s/pytorch-cuda@sha256:4e13bfe7565ab1b6190e16b5fe152071e4b96f86b2c5f6aba8e0fef6124bc0dd` |
+| JupyterLab | `100.106.202.56:9500/phase5s/jupyterlab@sha256:641da03cbe1460880e85bc963139743cfa94b2b84515a7cc3fb83a0f58bf4802` |
+| vLLM | `100.106.202.56:9500/phase5s/vllm-cuda@sha256:07895a895ce19d1124ac276b1ca2c0a3067da4fb4827b022811767feac0b8cdc` |
+| ComfyUI | `100.106.202.56:9500/phase5s/comfyui@sha256:04254f31e0b112fee70657a7d6c61667b112685893370ec7a1bda71454c2dfde` |
+| Ollama | `100.106.202.56:9500/phase5s/ollama@sha256:d1c83847cc5a1a53ae616cb6cc1d106d590bdc9a30376780eab2132afcaf17bf` |
+| Audio transcription | `100.106.202.56:9500/phase5s/audio@sha256:a36bab6341eed47f2c31bfe69c139721941f28c35b468ce6558cffb35b4e43e3` |
+| PyTorch fine-tuning | `100.106.202.56:9500/phase5s/pytorch-cuda-finetune@sha256:a355091411dacb45f1ada84689be0fdd9efb97f852199c1e194d5b696ac70040` |
+| Jupyter fine-tuning | `100.106.202.56:9500/phase5s/jupyterlab-finetune@sha256:6501a755c30c85f00f85129ac9eb3e9fb73cda4329a0ca9e14825aa2e178be7f` |
+
+Each image has a verified Cosign signature over its manifest digest and a
+verified SPDX JSON SBOM attestation. The private registry publication gate found
+0 secrets and 0 blocked findings. Every rebuilt image has zero OS and Python
+package-version differences from its prior qualified image; the 638 raw
+HIGH/CRITICAL records per image are the unfixed `linux-libc-dev` package, and
+the checked-in content policy proves it consists only of 1,043 header and
+documentation files with no ELF, executable, kernel image, module, symlink or
+path outside include/documentation. No blanket suppression was used. See
+`docs/IMAGE_SECURITY_ASSESSMENT.md`.
+
+### Real workload requalification
+
+The nine freshly signed images were distributed to all four rigs and tested in
+57 real cases through the scheduler and exact CDI UUIDs. All 57 passed:
+
+- Ubuntu/CUDA, PyTorch and JupyterLab single-GPU on every GPU family, plus
+  same-NUMA multi-GPU and the Rig 1 four-GPU mixed and Rig 2 four-GPU cases;
+- vLLM single-GPU, TP2 on Rigs 1/3/4, TP2 and PP4 on Rig 2, and DP2 on Rig 2;
+- ComfyUI SDXL on every GPU family and Wan video generation on Rig 2;
+- Ollama Qwen 2.5 0.5B on every GPU family;
+- Whisper Large v3 audio transcription on every GPU family;
+- PyTorch LoRA and QLoRA training and the Jupyter fine-tuning notebook.
+
+Every case verified provider-independent output or inference, exact CUDA/GPU
+visibility, clean termination, preservation of unrelated miner container IDs
+and 320 W limits. After the run: 0 active instances, 0 GPU claims, 0 orphan
+claims and 20/20 independent miners. Evidence:
+`docs/evidence/phase5_final/requalification/full-summary.json` and all per-case
+JSON records.
+
+The production catalog migration `030_phase5_customer_image_security.sql`
+(PostgreSQL `007`) promotes all 12 active templates to these image refs and all
+55 active qualification rules to `phase5s`, preserving the recorded per-host
+local image IDs. Production verification confirmed the migration is live.
+
+## GPU sanitization status
+
+All 20 GPUs remain `qualified_unsanitized`. The controlled single-GPU Rig 1
+canaries established that miners/processes can be stopped cleanly and synthetic
+memory tests can run, but default exact-UUID FLR is refused while persistenced
+or sibling GPU clients remain active. No hardware reset was performed.
+
+The Rig 1 full-rig-idle maintenance plan is complete in
+`docs/RIG1_FULL_IDLE_SANITIZATION_PLAN.md`: exact host/UUID/PCIe/IOMMU/NUMA
+topology, quiesce sequence, synthetic test, sequential exact-UUID reset order,
+45–90 minute downtime estimate, risk, recovery and rollback. Explicit approval
+is requested for Rig 1 only in **2026-12-22 02:00–04:00 UTC**. That plan
+explicitly excludes host reboot, bus reset, driver unload and any Rig 2/3/4
+change; no approval has been assumed. Sanitization-sensitive workloads remain
+prohibited.
+
+## Validation and dependency checks
 
 | Check | Result |
 |---|---|
-| Full Python suite | **356/356 passed, 0 failed, 0 skipped** |
-| Isolated PostgreSQL 17 runtime | **8/8 passed**, disposable tmpfs container, no production database |
-| Go broker | **7/7 passed**, `go mod verify` passed, `go vet ./...` passed |
-| Frontend commercial build | passed |
-| Frontend workspace build | passed |
-| `npm audit --omit=dev --audit-level=high` | 0 vulnerabilities |
-| Repository Trivy vuln/secret | 0 HIGH/CRITICAL, 0 secrets |
-| Synthetic billing browser | 20 checks passed, 0 browser errors, 12 screenshots |
-| Production browser smoke | 17 checks passed, one expected MFA-gated 403, 0 unexpected browser errors |
-| 70-GPU PostgreSQL load | 70 unique claims, 30 expected no-capacity, 0 duplicates, 0 unexpected errors |
-| Concurrent financial load | 100/100 events, 0 errors, 0 balance-chain mismatches |
+| Full Python suite | **361 tests passed across the combined run** (353 default run + 8 isolated PostgreSQL 17), 0 failed, 0 unrun |
+| PostgreSQL runtime | **8/8 passed** in a disposable PostgreSQL 17 container with `max_connections=180`, including 70-GPU scheduler concurrency and concurrent financial flow |
+| Go public SSH broker | `go mod verify`, `go test ./...`, `go vet ./...` passed |
+| Frontend commercial + workspace builds | passed |
+| npm audit (production and full) | 0 vulnerabilities |
+| Synthetic billing browser | 20/20 checks passed, zero browser errors, desktop/mobile/light/dark screenshots regenerated |
+| Production browser smoke | 17/17 checks passed, zero unexpected browser errors, financial admin correctly denied without MFA |
+| Repository Trivy | 0 HIGH/CRITICAL vulnerabilities, 0 secrets |
+| Customer image scans | 9 images: 0 secrets, 0 blocked findings; 638 documented header-only records per image |
+| Real workload requalification | **57/57 passed** |
+| 70-GPU PostgreSQL concurrency | passed in isolated PostgreSQL runtime |
 
-Evidence: `docs/evidence/phase5_3/final-test-results.json`,
-`docs/evidence/phase5_3/postgres-70gpu-financial-benchmark.json`,
-`docs/evidence/phase5_3/final-production-browser.json` and
+Evidence: `docs/evidence/phase5_final/validation-gaps.json`,
+`docs/evidence/phase5_final/image-remediation-publications.json`,
+`docs/evidence/phase5_final/requalification/full-summary.json`,
+`docs/evidence/phase5_final/production-browser.json` and
 `docs/evidence/phase5_2/billing-browser.json`.
-
-## Image security findings
-
-- `pearlfortune/pearl-miner:v2.3.7`: 6 HIGH package records, 3 unique IDs, 0
-  secrets.
-- `coresome/pytorch-cuda:phase3d`: 595 HIGH and 43 CRITICAL Ubuntu package
-  findings, 0 secrets, from an extended Trivy scan.
-- No image was silently rebuilt, retagged, replaced or ignored. The current
-  customer image does not pass the commercial image security gate and requires
-  a reviewed patched build, scan assessment, signature, SBOM attestation and
-  CUDA/PyTorch/NCCL/vLLM/Jupyter requalification before customer onboarding.
-
-This image-maintenance gate is separate from financial checkout activation.
-Evidence: `docs/evidence/phase5_3/image-security-postflight.json`.
-
-## GPU qualification
-
-All 20 production GPUs remain `qualified_unsanitized`; no stronger hardware
-sanitization claim is made. The final matrix records exact UUID, rig, IOMMU/NUMA,
-reset capability, final miner container ID, exact one-UUID visibility, 320 W
-limit and current state.
-
-Controlled canary activity on Rig 1:
-
-- stopped only one target miner at a time;
-- used an unprivileged exact-CDI container with no network, no mounts and no
-  capabilities;
-- wrote a synthetic 8 GiB marker and scanned uninitialized allocations from a
-  different UID;
-- preserved all sibling miner container IDs and restored every miner;
-- confirmed all four GPUs and 320 W limits after each attempt;
-- observed no Xid increment;
-- performed no host reboot, driver unload or PCIe bus reset.
-
-NVIDIA default FLR was refused for the primary GPU, for the persistenced-held
-device, and for a non-primary device while sibling GPU mining clients remained
-active—even after pausing the monitor and `nvidia-persistenced` for the target.
-This is a host-driver operational constraint, not proof that hardware cannot
-reset. The next supported method is dedicated isolated canary hardware or a
-separately approved full-rig-idle maintenance window. Sanitization-sensitive
-workloads remain prohibited.
-
-Evidence: `docs/GPU_SANITIZATION_EVIDENCE.md`,
-`docs/evidence/phase5_3/final-gpu-state.json` and the five
-`docs/evidence/phase5_3/gpu-canary-*.json` records.
 
 ## Security, MFA and secrets
 
-- Internal ASVS-oriented review and regression tests are complete; independent
-  review is not claimed.
-- Financial and security administration remain fail-closed until owner TOTP
-  enrollment. Production admin records currently show MFA not enrolled; no
-  automatic enrollment was performed.
-- Exact secret values were checked against 40 production config/bundle files,
-  1,223 repository files and service logs with 0 hits. Repository and Trivy
-  scans found 0 secrets. Purelymail replacement credentials remain an owner
-  rotation action.
-- Owner acceptance of the shared-kernel Docker/runc and NVIDIA driver trust
-  boundary remains required before hostile public multi-tenancy.
+- The owner TOTP MFA enrollment and recovery-code custody remain the owner's
+action; financial administration fails closed until enrolled.
+- The exact Revolut production key pattern was checked with zero hits in the
+workspace, Git history, VPS config, commercial web bundle and commercial
+journal. Dedicated secret files are `0600` and outside Git.
+- Five Purelymail app-password rotation remains an owner action using the
+protected installer; existing live mail must be verified before revoking old
+passwords. Educational-platform credentials are untouched.
+- Internal ASVS-oriented review and negative tests are complete. Independent
+external security review and owner acceptance of the shared-kernel Docker,
+rootful daemon and NVIDIA driver TCB remain required. This report is not an
+independent security certification.
+- All 20 GPUs, 4 host agents and unrelated educational services remain
+unchanged and monitored.
 
-## Remaining owner actions
+## Remaining owner actions and blockers
 
-The complete ordered checklist is in [`OWNER_ACTIONS.md`](OWNER_ACTIONS.md).
-The immediate blockers are:
+1. **Fiscal/legal approval:** obtain accountant/owner approval for the tax
+   policy matrix, final Terms and Privacy versions, CORE invoice wording,
+   refunds/corrections and RO e-Factura applicability. Then record approved
+   `tax_policies` and enable SmartBill only through the gated flags.
+2. **Controlled real payment:** confirm the `5.00 USD` credit test, billing
+   profile/currency, applicable tax and invoice behavior, and the approved
+   test account user ID. After fiscal approval, enable the restricted
+   allowlist checkout, run the machine launch check, and complete Hosted
+   Checkout manually. A real refund requires separate explicit approval.
+3. **Owner MFA:** enroll TOTP in the private administration interface and store
+   the ten recovery codes offline; do not send them through support or Git.
+4. **Rig 1 maintenance:** explicitly approve the full-rig-idle maintenance
+   window in `docs/RIG1_FULL_IDLE_SANITIZATION_PLAN.md` if controlled
+   per-UUID FLR qualification should proceed. Do not treat mining activity as
+   proof that hardware sanitization is impossible.
+5. **Independent security review:** appoint a qualified reviewer, provide
+   `docs/SECURITY_AUDIT_PACKAGE.md`, and record findings and residual-risk
+   acceptance before hostile public multi-tenancy.
+6. **Purelymail rotation:** prepare five replacement app passwords, install
+   them using the protected scripts on the VPS/Rig 2, verify live delivery and
+   IMAP, then revoke the old passwords one at a time.
+7. **Restricted beta approval:** keep invitation-only registration and account
+   approval until the remaining gates are recorded; financial activation and
+   public onboarding remain separate decisions.
 
-1. Confirm Revolut legal entity/settlement/currency support and create or
-   explicitly approve the dedicated Credential and webhook.
-2. Obtain accountant/owner approval for fiscal policies, final legal document
-   versions, tax treatment, refunds and RO e-Factura.
-3. Run the interactive credential installer and webhook registration script.
-4. Approve and manually complete the controlled `$5` payment only after the
-   prerequisites are recorded.
-5. Enroll owner TOTP and securely store recovery codes.
-6. Approve patched customer-image maintenance/requalification.
-7. Approve an isolated canary or full-rig-idle GPU maintenance window.
-8. Appoint the independent security reviewer and record owner risk acceptance.
-9. Execute controlled Purelymail credential rotation.
-
-Unrestricted public registration, real checkout and hostile public Docker
-multi-tenancy remain disabled. No unverified gate was enabled to claim
-completion.
+Unrestricted real payments, automatic real invoicing, public onboarding and
+hostile multi-tenancy are **not enabled**. All launch gates are recorded in
+`docs/COMMERCIAL_LAUNCH_GATES.json` and are enforced by
+`scripts/phase5/check_launch_gates.py`.

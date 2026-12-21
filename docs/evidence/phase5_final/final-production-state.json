@@ -1,0 +1,112 @@
+{
+  "backup": {
+    "active_claims": 0,
+    "file": "control-plane-20261221T111304Z.tar.gz.gpg",
+    "integrity": "ok",
+    "offsite_replicas": 2,
+    "restore_drill": "ok",
+    "second_replica_verified": true,
+    "sha256": "ef6051f49feabd4fe7c6d1486e18df55fe49613a5c5857055dc4a7f1797664f6",
+    "simulated_balance_usd": "1682.41655777",
+    "simulated_billing_sum_usd": "1682.41655777"
+  },
+  "catalog": {
+    "active_phase5s_templates": 12,
+    "phase5s_qualification_rules": 55,
+    "requalification_cases_passed": 57,
+    "requalification_cases_total": 57,
+    "signed_images": 9
+  },
+  "financial": {
+    "checkout_allowed_user_ids_count": 0,
+    "checkout_enabled": false,
+    "checkout_restrict_to_allowlist": false,
+    "fiscal_gate_approved": false,
+    "funding_mode": "simulated",
+    "invoice_records": 0,
+    "invoicing_enabled": false,
+    "payment_orders": 0,
+    "payments_enabled": false,
+    "real_credit_ledger_entries": 0,
+    "real_payment_webhook_verified": false,
+    "tax_policy_status": "DRAFT",
+    "webhook_row_duplicate_count": 1,
+    "webhook_row_outcome": "IGNORED",
+    "webhook_rows": 1
+  },
+  "fleet": {
+    "active_instances": 0,
+    "agent_version": "0.4.13",
+    "gpu_claims": 0,
+    "gpu_sanitization_status": "qualified_unsanitized (20/20)",
+    "hosts_online": 4,
+    "mining_gpus": 20,
+    "orphaned_local_claims": 0,
+    "physical_gpus": 20,
+    "power_limit_w": 320.0
+  },
+  "generated_at": "2026-12-21T11:13:41Z",
+  "production_browser_smoke": {
+    "expected_denials": [
+      {
+        "path": "/api/v1/admin/financial/overview",
+        "status": 403
+      }
+    ],
+    "passed": true,
+    "unexpected_browser_errors": 0
+  },
+  "protected_containers": {
+    "coresome-postgres": "331dcc667b24",
+    "zle-prod-app-1": "27f3c9f251b1",
+    "zle-prod-caddy-1": "66e392389e1f",
+    "zle-prod-postgres-1": "d9ae6154d8f2"
+  },
+  "public_ingress": {
+    "invalid_webhook_signature_http_status": 401,
+    "public_ssh_ed25519_fingerprint": "SHA256:Vbg88RcVOIZkrmitYPiandl5J81QOfz4J90aIQZdtUs",
+    "public_ssh_port": 2222,
+    "webhook_https": "https://coresome.eu/api/v1/payments/revolut/webhook"
+  },
+  "public_sites": {
+    "http://zecelaexamene.ro/": {
+      "final": "https://zecelaexamene.ro/",
+      "http_status": 200,
+      "tls_verify_result": 0
+    },
+    "http://zecelainfo.ro/": {
+      "final": "https://zecelainfo.ro/",
+      "http_status": 200,
+      "tls_verify_result": 0
+    },
+    "https://coresome.eu/": {
+      "http_status": 200,
+      "tls_verify_result": 0
+    }
+  },
+  "releases": {
+    "commercial": "phase5-final-catalog-476ad0b-20261221",
+    "control_plane": "phase52-0058c91-20261220",
+    "gateway": "phase5-83c3024-20261220",
+    "public_ssh": "phase4-fdaad2e-public-ssh"
+  },
+  "services": {
+    "commercial_health": {
+      "ok": true
+    },
+    "coresome-commercial.service": "active",
+    "coresome-control-plane.service": "active",
+    "coresome-gateway.service": "active",
+    "coresome-public-ssh.service": "active"
+  },
+  "status": "DEPLOYED_LIVE_VERIFIED_EXCEPT_BLOCKED_OWNER_GATES",
+  "unresolved_launch_gates": [
+    "controlled_real_payment_completed",
+    "fiscal_policy_approved",
+    "smartbill_core_invoicing_verified",
+    "owner_mfa_enrolled",
+    "gpu_sanitization_status",
+    "independent_security_review",
+    "owner_residual_docker_nvidia_risk_acceptance"
+  ]
+}

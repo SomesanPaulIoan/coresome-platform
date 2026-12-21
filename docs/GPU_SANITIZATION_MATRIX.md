@@ -213,3 +213,16 @@ window with all adjacent GPUs idle is available, the procedure must:
 Until step 6 succeeds and is independently reviewed, no GPU is released to a
 new untrusted customer on the basis of a standalone process kill, `nvidia-smi`
 result, FLR capability or memory-marker scan alone.
+
+## Rig 1 full-rig-idle maintenance plan
+
+The exact Rig 1 host, UUID, PCIe, IOMMU and NUMA topology, preparation,
+sequential synthetic-test and exact-UUID FLR procedure, downtime estimate,
+risk controls, recovery and rollback are in
+[`RIG1_FULL_IDLE_SANITIZATION_PLAN.md`](RIG1_FULL_IDLE_SANITIZATION_PLAN.md).
+
+Approval is requested for **Rig 1 only**, in the proposed window
+**2026-12-22 02:00–04:00 UTC**. The plan explicitly excludes a host reboot,
+PCIe bus reset, sysfs reset, driver unload and any change to Rig 2/3/4. Until
+that window is approved and executed, all 20 GPUs remain
+`qualified_unsanitized`.

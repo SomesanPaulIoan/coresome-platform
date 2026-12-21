@@ -40,6 +40,7 @@ gated.
 | Phase 5 domain/email | `DOMAIN_AND_EMAIL_SETUP.md`, `scripts/phase5/configure-coresome-domain.sh`, `commercial/transactional_email.py` |
 | Phase 5.2 commercial hardening | `PHASE_5_2_REPORT.md`, `FISCAL_POLICY_REVIEW.md`, `REVOLUT_PRODUCTION_RUNBOOK.md`, `SMARTBILL_PRODUCTION_RUNBOOK.md`, `OWNER_ACTIONS.md`, `COMMERCIAL_LAUNCH_GATES.json` |
 | Phase 5.3 security qualification | `PHASE_5_3_REPORT.md`, `SECURITY_ARCHITECTURE.md`, `GPU_SANITIZATION_EVIDENCE.md`, `INCIDENT_RESPONSE_RUNBOOK.md`, `docs/evidence/phase5_3/`, `screenshots/phase5_2/` |
+| Phase 5 final activation and image remediation | `PHASE_5_FINAL_COMPLETION_REPORT.md`, `IMAGE_SECURITY_ASSESSMENT.md`, `RIG1_FULL_IDLE_SANITIZATION_PLAN.md`, `docs/evidence/phase5_final/` |
 
 ## Privilege boundaries to inspect
 
@@ -163,12 +164,15 @@ resource lookup, not only at the UI.
 - Final Postgres benchmark: 70 unique GPU claims, 30 expected no-capacity
   responses, zero duplicate/over-claimed GPUs, plus 100 concurrent ledger
   events with zero balance-chain mismatches and zero unexpected errors.
-- Image security: repository Trivy found 0 HIGH/CRITICAL and 0 secrets; the
-  pinned `phase3d` PyTorch image scan found 595 HIGH and 43 CRITICAL Ubuntu
-  package records with 0 secrets. No image was silently upgraded. Customer
-  onboarding remains blocked until a patched image is scanned, signed,
-  SBOM-attested and workload-requalified. The pinned Pearl miner image has 6
-  HIGH package records and 0 secrets.
+- Image security: repository Trivy found 0 HIGH/CRITICAL and 0 secrets. All nine
+  customer images were rebuilt, scanned, content-assessed, SBOM-attested,
+  signed, distributed and requalified in 57/57 real cases. Each scan has 638
+  unfixed `linux-libc-dev` header-only records with 0 blocked findings and 0
+  secrets; the package contains only 1,043 header/documentation files and no
+  executable, ELF, kernel image, kernel module or symlink. The residual
+  assessment is documented in `IMAGE_SECURITY_ASSESSMENT.md` and
+  `docs/evidence/phase5_final/`. The pinned Pearl miner image was not modified
+  and still has 6 HIGH package records and 0 secrets.
 
 These are internal evidence. They do not constitute independent approval,
 hardware sanitization, or a complete public security certification.

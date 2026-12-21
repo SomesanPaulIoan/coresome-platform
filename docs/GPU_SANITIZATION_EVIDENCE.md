@@ -155,3 +155,13 @@ active, each exposes exactly one matching UUID, and every device retains its
 | 4 | `GPU-665ab39b-4d12-ebd5-ebe4-08920b21dbc7` | RTX 5080 | 0 / 0 | `59cc581dc5f1` | yes | yes | Read-only; no reset attempted | `qualified_unsanitized` |
 | 4 | `GPU-771d085f-6921-12e9-2f44-df31e78fdec8` | RTX 5080 | 47 / 3 | `48a2e0dc439b` | yes | yes | Read-only; no reset attempted | `qualified_unsanitized` |
 | 4 | `GPU-bb8fe53c-aa4c-5a3d-ffa6-0377b25d678c` | RTX 5080 | 15 / 1 | `9ac3f9c2526e` | yes | yes | Read-only; no reset attempted | `qualified_unsanitized` |
+
+## Rig 1 full-rig-idle plan
+
+The concrete procedure for making Rig 1 fully idle, testing and resetting
+each exact UUID sequentially, restoring mining and handling failure is in
+[`RIG1_FULL_IDLE_SANITIZATION_PLAN.md`](RIG1_FULL_IDLE_SANITIZATION_PLAN.md).
+It requests explicit approval for the proposed Rig 1-only window
+**2026-12-22 02:00–04:00 UTC** and does not authorize a host reboot, bus reset,
+driver unload or any change to Rig 2/3/4. The current classification remains
+`qualified_unsanitized` for all 20 GPUs.

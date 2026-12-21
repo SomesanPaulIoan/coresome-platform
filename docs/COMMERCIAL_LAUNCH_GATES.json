@@ -29,8 +29,8 @@
       "id": "webhook_signature_verification",
       "title": "Raw-body webhook signatures, timestamp window, replay protection and order association are verified",
       "satisfied": true,
-      "status": "AUTOMATED_TESTS_PASSED",
-      "evidence": "tests/test_phase5_billing.py; tests/test_phase5_financial_core.py; commercial/revolut.py; commercial/billing.py"
+      "status": "LIVE_VERIFIED",
+      "evidence": "Automated signature/timestamp/replay/order-association tests passed; production public endpoint rejected invalid and stale signatures with 401, accepted a valid signed non-financial probe with 204, and PostgreSQL stored one durable IGNORED event with duplicate_count=1. docs/evidence/phase5_final/revolut-production-activation.json"
     },
     {
       "id": "production_webhook_registered",
@@ -44,7 +44,7 @@
       "title": "Owner-approved controlled real checkout reconciled end to end",
       "satisfied": false,
       "status": "BLOCKED_OWNER_ACTION_REQUIRED",
-      "evidence": "No real charge or credit was initiated. Proposed controlled test: 5.00 USD credits; current official BNR publication 4.9910 RON/USD dated 2026-12-18 gives 24.96 RON subtotal; taxes and invoice behavior remain blocked by the fiscal gate. Owner must approve the exact test and manually complete Hosted Checkout after fiscal approval. docs/evidence/phase5_final/controlled-purchase-proposal.json"
+      "evidence": "No real charge or credit has been initiated. The proposed controlled purchase is 5.00 USD credits / 24.96 RON subtotal at the checkout-time BNR publication, with taxes and invoice behavior blocked until accountant/owner fiscal approval. Owner must approve and complete Hosted Checkout manually. docs/evidence/phase5_final/controlled-purchase-proposal.json"
     },
     {
       "id": "fiscal_policy_approved",
@@ -77,9 +77,9 @@
     {
       "id": "customer_image_security",
       "title": "Customer catalog image passes HIGH/CRITICAL security policy after base-image maintenance",
-      "satisfied": false,
-      "status": "BLOCKED_OWNER_ACTION_REQUIRED",
-      "evidence": "docs/evidence/phase5_3/image-security-postflight.json: the pinned phase3d PyTorch image scan found 638 HIGH/CRITICAL Ubuntu package records and zero secrets. Per patch policy, images were not silently rebuilt or upgraded. A reviewed patched build, vulnerability assessment, signature, SBOM and workload requalification are required before customer onboarding; payment checkout is a separate gate."
+      "satisfied": true,
+      "status": "DEPLOYED",
+      "evidence": "All nine customer images rebuilt, HIGH/CRITICAL scanned with zero blocked findings, content-assessed for the 638 unfixed header-only linux-libc-dev records, given signed SPDX SBOMs, signed by Cosign, distributed and requalified in 57/57 real cases. 12 active templates and 55 qualification rules are on phase5s in production. docs/IMAGE_SECURITY_ASSESSMENT.md; docs/evidence/phase5_final/requalification/full-summary.json; docs/evidence/phase5_final/final-production-state.json"
     },
     {
       "id": "internal_security_assessment",

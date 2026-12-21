@@ -15,6 +15,42 @@ Hosted Checkout, and credits the USD service-credit ledger only after verified
 server-to-server order state. A browser return URL is never financial proof.
 Coresome never receives or stores full card numbers or security codes.
 
+## Production activation record — 2026-12-21
+
+The owner supplied a dedicated Coresome production Merchant API key, attested
+that it belongs to **ZECE LA GRILE S.R.L., CIF 53193948**, and authorized its
+use for Coresome.eu. The key was installed through the protected no-echo
+installer at `/etc/coresome-commercial/secrets/revolut-secret.key`, mode
+`0600`, owner `coresome-commercial:coresome-commercial`. The key value is not
+present in Git, reports, browser bundles, configuration or logs.
+
+Read-only production verification established:
+
+- authentication against `https://merchant.revolut.com` with API version
+  `2025-12-04`;
+- order read access and pending-order creation/cancellation for both **RON and
+  USD** (non-financial probe orders cancelled immediately);
+- dispute read access and the documented JSON-array response parsing;
+- dedicated webhook registration at
+  `https://coresome.eu/api/v1/payments/revolut/webhook` with 13 supported
+  order/payment/dispute events;
+- separate webhook signing secret installed at
+  `/etc/coresome-commercial/secrets/revolut-webhook.key`, mode `0600`, owner
+  `coresome-commercial:coresome-commercial`;
+- existing `zecelainfo.ro` and `cloudgaming.ro` webhooks were listed and left
+  untouched;
+- public HTTPS invalid-signature and stale-timestamp requests return `401`; a
+  valid signed synthetic event on a cancelled probe order returns `204`; replay
+  returns `204` without a second row; PostgreSQL retains one `IGNORED` event
+  with duplicate telemetry.
+
+No real charge, credit or invoice was created. `payments.enabled`,
+`payments.checkout_enabled`, `funding_mode=real` and invoicing remain closed.
+The commercial service supports a per-account checkout allowlist for the
+future controlled purchase. Evidence:
+`docs/evidence/phase5_final/revolut-production-activation.json` and
+`docs/evidence/phase5_final/revolut-webhook-transport-probe.json`.
+
 ## Mandatory entity and credential gate
 
 Before reading, installing or activating credentials, the owner must confirm
