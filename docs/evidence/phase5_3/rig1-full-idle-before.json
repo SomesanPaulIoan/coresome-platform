@@ -1,0 +1,166 @@
+{
+  "generated_at": "2026-12-21T12:07:00Z",
+  "rig1_detail": {
+    "all_containers": [
+      "12449c3f8ad0|coresome-pearl-3dd0c76b|pearlfortune/pearl-miner:v2.3.7",
+      "2b154d504360|coresome-pearl-e2a3a153|pearlfortune/pearl-miner:v2.3.7",
+      "76b35cea600a|coresome-pearl-efdf3787|pearlfortune/pearl-miner:v2.3.7",
+      "7b0bd0703a3f|coresome-pearl-c4883078|pearlfortune/pearl-miner:v2.3.7"
+    ],
+    "compute_apps": {
+      "returncode": 0,
+      "stderr": "",
+      "stdout": "1188564, /app/miner-cuda13, GPU-c4883078-f9cb-def5-46a3-559bfc229111, 532 MiB\n1167065, /app/miner-cuda13, GPU-e2a3a153-00dc-ac83-badb-ce72f77e37bd, 522 MiB\n1196076, /app/miner-cuda13, GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae, 522 MiB\n1114426, /app/miner-cuda13, GPU-efdf3787-4161-781d-77eb-2a325347a6bd, 522 MiB"
+    },
+    "errors": [],
+    "gpu_query": {
+      "returncode": 0,
+      "stderr": "",
+      "stdout": "GPU-c4883078-f9cb-def5-46a3-559bfc229111, 0, NVIDIA GeForce RTX 4080, 580.178.04, 78, 319.21 W, 320.00 W, 16376 MiB, 542 MiB, P2, 3, 16\nGPU-e2a3a153-00dc-ac83-badb-ce72f77e37bd, 1, NVIDIA GeForce RTX 4080 SUPER, 580.178.04, 75, 320.07 W, 320.00 W, 16376 MiB, 533 MiB, P2, 3, 16\nGPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae, 2, NVIDIA GeForce RTX 4080 SUPER, 580.178.04, 70, 318.21 W, 320.00 W, 16376 MiB, 533 MiB, P2, 3, 8\nGPU-efdf3787-4161-781d-77eb-2a325347a6bd, 3, NVIDIA GeForce RTX 4080 SUPER, 580.178.04, 76, 319.92 W, 320.00 W, 16376 MiB, 533 MiB, P2, 3, 8"
+    },
+    "gpu_state": [
+      "GPU-c4883078-f9cb-def5-46a3-559bfc229111, NVIDIA GeForce RTX 4080, 320.00 W, 78, 319.00 W",
+      "GPU-e2a3a153-00dc-ac83-badb-ce72f77e37bd, NVIDIA GeForce RTX 4080 SUPER, 320.00 W, 75, 319.77 W",
+      "GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae, NVIDIA GeForce RTX 4080 SUPER, 320.00 W, 70, 318.03 W",
+      "GPU-efdf3787-4161-781d-77eb-2a325347a6bd, NVIDIA GeForce RTX 4080 SUPER, 320.00 W, 75, 318.53 W"
+    ],
+    "kernel": {
+      "returncode": 0,
+      "stderr": "",
+      "stdout": "6.8.0-155-generic"
+    },
+    "kernel_xid_count": {
+      "returncode": 0,
+      "stderr": "",
+      "stdout": "0"
+    },
+    "local_qualification_image": {
+      "returncode": 0,
+      "stderr": "",
+      "stdout": "sha256:4e13bfe7565ab1b6190e16b5fe152071e4b96f86b2c5f6aba8e0fef6124bc0dd"
+    },
+    "pearl_containers": [
+      "12449c3f8ad0|coresome-pearl-3dd0c76b|pearlfortune/pearl-miner:v2.3.7",
+      "2b154d504360|coresome-pearl-e2a3a153|pearlfortune/pearl-miner:v2.3.7",
+      "76b35cea600a|coresome-pearl-efdf3787|pearlfortune/pearl-miner:v2.3.7",
+      "7b0bd0703a3f|coresome-pearl-c4883078|pearlfortune/pearl-miner:v2.3.7"
+    ],
+    "services": {
+      "returncode": 0,
+      "stderr": "",
+      "stdout": "active\nactive\nactive\nactive\nactive\ninactive\nactive"
+    },
+    "topology": {
+      "returncode": 0,
+      "stderr": "",
+      "stdout": "0000:17:00.0 boot_vga=0\n iommu=7\n numa=0\n0000:65:00.0 boot_vga=1\n iommu=5\n numa=0\n0000:b3:00.0 boot_vga=0\n iommu=2\n numa=0\n0000:b4:00.0 boot_vga=0\n iommu=3\n numa=0"
+    }
+  },
+  "rigs": {
+    "rig1": {
+      "compute_apps": {
+        "returncode": 0,
+        "stderr": "",
+        "stdout": "1188564, /app/miner-cuda13, GPU-c4883078-f9cb-def5-46a3-559bfc229111, 532 MiB\n1167065, /app/miner-cuda13, GPU-e2a3a153-00dc-ac83-badb-ce72f77e37bd, 522 MiB\n1196076, /app/miner-cuda13, GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae, 522 MiB\n1114426, /app/miner-cuda13, GPU-efdf3787-4161-781d-77eb-2a325347a6bd, 522 MiB"
+      },
+      "errors": [],
+      "gpu_query": {
+        "returncode": 0,
+        "stderr": "",
+        "stdout": "GPU-c4883078-f9cb-def5-46a3-559bfc229111, 0, NVIDIA GeForce RTX 4080, 580.178.04, 78, 319.21 W, 320.00 W, 16376 MiB, 542 MiB, P2, 3, 16\nGPU-e2a3a153-00dc-ac83-badb-ce72f77e37bd, 1, NVIDIA GeForce RTX 4080 SUPER, 580.178.04, 75, 320.07 W, 320.00 W, 16376 MiB, 533 MiB, P2, 3, 16\nGPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae, 2, NVIDIA GeForce RTX 4080 SUPER, 580.178.04, 70, 318.21 W, 320.00 W, 16376 MiB, 533 MiB, P2, 3, 8\nGPU-efdf3787-4161-781d-77eb-2a325347a6bd, 3, NVIDIA GeForce RTX 4080 SUPER, 580.178.04, 76, 319.92 W, 320.00 W, 16376 MiB, 533 MiB, P2, 3, 8"
+      },
+      "gpu_state": [
+        "GPU-c4883078-f9cb-def5-46a3-559bfc229111, NVIDIA GeForce RTX 4080, 320.00 W, 78, 319.00 W",
+        "GPU-e2a3a153-00dc-ac83-badb-ce72f77e37bd, NVIDIA GeForce RTX 4080 SUPER, 320.00 W, 75, 319.77 W",
+        "GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae, NVIDIA GeForce RTX 4080 SUPER, 320.00 W, 70, 318.03 W",
+        "GPU-efdf3787-4161-781d-77eb-2a325347a6bd, NVIDIA GeForce RTX 4080 SUPER, 320.00 W, 75, 318.53 W"
+      ],
+      "kernel": {
+        "returncode": 0,
+        "stderr": "",
+        "stdout": "6.8.0-155-generic"
+      },
+      "kernel_xid_count": {
+        "returncode": 0,
+        "stderr": "",
+        "stdout": "0"
+      },
+      "local_qualification_image": [
+        1,
+        "",
+        "Error response from daemon: No such image: 100.106.202.56:9500/phase5s/pytorch-cuda@sha256:4e13bfe7565ab1b6190e16b5fe152071e4b96f86b2c5f6aba8e0fef6124bc4dd"
+      ],
+      "pearl_containers": [
+        "12449c3f8ad0|coresome-pearl-3dd0c76b|pearlfortune/pearl-miner:v2.3.7",
+        "2b154d504360|coresome-pearl-e2a3a153|pearlfortune/pearl-miner:v2.3.7",
+        "76b35cea600a|coresome-pearl-efdf3787|pearlfortune/pearl-miner:v2.3.7",
+        "7b0bd0703a3f|coresome-pearl-c4883078|pearlfortune/pearl-miner:v2.3.7"
+      ],
+      "services": {
+        "returncode": 0,
+        "stderr": "",
+        "stdout": "active\nactive\nactive\nactive\nactive\ninactive\nactive"
+      },
+      "topology": {
+        "returncode": 0,
+        "stderr": "",
+        "stdout": "0000:17:00.0 boot_vga=0\n iommu=7\n numa=0\n0000:65:00.0 boot_vga=1\n iommu=5\n numa=0\n0000:b3:00.0 boot_vga=0\n iommu=2\n numa=0\n0000:b4:00.0 boot_vga=0\n iommu=3\n numa=0"
+      }
+    },
+    "rig2": {
+      "capture_note": "Captured locally on Rig 2 because self-SSH strict host-key entry was unavailable.",
+      "errors": [],
+      "gpu_state": [
+        "GPU-1ec8e934-9f53-ad06-d20c-20b151963b46, NVIDIA GeForce RTX 4090, 320.00 W, 71, 299.12 W",
+        "GPU-4d894d9b-859c-f833-0513-6f42e8c491be, NVIDIA GeForce RTX 4090, 320.00 W, 76, 319.87 W",
+        "GPU-26bda789-6e57-3c63-21b5-e09b564a35ca, NVIDIA GeForce RTX 4090, 320.00 W, 65, 270.80 W",
+        "GPU-06177836-e3bb-94f3-4a27-93c4de292fe6, NVIDIA GeForce RTX 4090, 320.00 W, 64, 319.19 W",
+        "GPU-95d7455c-26bc-cbc8-90e6-0c6f79355311, NVIDIA GeForce RTX 4090, 320.00 W, 63, 319.83 W"
+      ],
+      "pearl_containers": [
+        "1f6780ce5730|coresome-pearl-95d7455c|pearlfortune/pearl-miner:v2.3.7",
+        "983634803d15|coresome-pearl-4d894d9b|pearlfortune/pearl-miner:v2.3.7",
+        "9df92a835980|coresome-pearl-1ec8e934|pearlfortune/pearl-miner:v2.3.7",
+        "a436ce2e350c|coresome-pearl-06177836|pearlfortune/pearl-miner:v2.3.7",
+        "b447837d008b|coresome-pearl-26bda789|pearlfortune/pearl-miner:v2.3.7"
+      ]
+    },
+    "rig3": {
+      "errors": [],
+      "gpu_state": [
+        "GPU-15f5fa6c-2058-17c3-89f8-dc2075380927, NVIDIA GeForce RTX 5080, 320.00 W, 75, 298.86 W",
+        "GPU-5c86d729-b623-7d02-7b9f-dd6e25035c7d, NVIDIA GeForce RTX 5080, 320.00 W, 78, 297.09 W",
+        "GPU-281bcb28-66ac-20fa-7a28-ac0a064b755f, NVIDIA GeForce RTX 5080, 320.00 W, 69, 308.12 W",
+        "GPU-8473b220-75da-33f4-79f5-a1c442d95226, NVIDIA GeForce RTX 5080, 320.00 W, 75, 320.95 W",
+        "GPU-2804e3f2-bcc7-950c-3c56-103474b7ae03, NVIDIA GeForce RTX 5080, 320.00 W, 80, 294.61 W",
+        "GPU-8939991c-0fdf-e964-83bb-0350e4382890, NVIDIA GeForce RTX 5080, 320.00 W, 76, 292.80 W"
+      ],
+      "pearl_containers": [
+        "4a1828f70f2e|coresome-pearl-15f5fa6c|pearlfortune/pearl-miner:v2.3.7",
+        "8d511c314143|coresome-pearl-2804e3f2|pearlfortune/pearl-miner:v2.3.7",
+        "a4941b87e8a5|coresome-pearl-8939991c|pearlfortune/pearl-miner:v2.3.7",
+        "ae7aaecefd6e|coresome-pearl-5c86d729|pearlfortune/pearl-miner:v2.3.7",
+        "d4b932b9eb30|coresome-pearl-8473b220|pearlfortune/pearl-miner:v2.3.7",
+        "ec673ca36ff5|coresome-pearl-281bcb28|pearlfortune/pearl-miner:v2.3.7"
+      ]
+    },
+    "rig4": {
+      "errors": [],
+      "gpu_state": [
+        "GPU-771d085f-6921-12e9-2f44-df31e78fdec8, NVIDIA GeForce RTX 5080, 320.00 W, 76, 319.89 W",
+        "GPU-56ecb253-e236-149b-015c-315783c66531, NVIDIA GeForce RTX 5080, 320.00 W, 77, 319.96 W",
+        "GPU-14adb696-1c6e-c7a8-e4f1-306bfb82118a, NVIDIA GeForce RTX 5080, 320.00 W, 71, 319.98 W",
+        "GPU-bb8fe53c-aa4c-5a3d-ffa6-0377b25d678c, NVIDIA GeForce RTX 5080, 320.00 W, 75, 319.96 W",
+        "GPU-665ab39b-4d12-ebd5-ebe4-08920b21dbc7, NVIDIA GeForce RTX 5080, 320.00 W, 76, 320.02 W"
+      ],
+      "pearl_containers": [
+        "48a2e0dc439b|coresome-pearl-771d085f|pearlfortune/pearl-miner:v2.3.7",
+        "59cc581dc5f1|coresome-pearl-665ab39b|pearlfortune/pearl-miner:v2.3.7",
+        "7076d1a557d6|coresome-pearl-56ecb253|pearlfortune/pearl-miner:v2.3.7",
+        "95c06cdf000a|coresome-pearl-14adb696|pearlfortune/pearl-miner:v2.3.7",
+        "9ac3f9c2526e|coresome-pearl-bb8fe53c|pearlfortune/pearl-miner:v2.3.7"
+      ]
+    }
+  },
+  "scope": "Rig 1 full-rig-idle approved maintenance preflight; Rig 2/3/4 read-only preservation baseline"
+}
