@@ -1,0 +1,52 @@
+{
+  "generated_at": "2026-12-21T08:05:00Z",
+  "status": "PREPARED_NOT_EXECUTED",
+  "reason_not_executed": [
+    "Production checkout remains disabled while the accountant/owner fiscal policy is unapproved.",
+    "Final legal document versions remain phase5-draft-* and are not approved for live checkout.",
+    "Owner must explicitly confirm the controlled purchase and manually complete Hosted Checkout."
+  ],
+  "merchant": {
+    "legal_name": "ZECE LA GRILE S.R.L.",
+    "tax_id": "53193948",
+    "ownership_evidence": "Owner attestation for the dedicated production Revolut Merchant key",
+    "api_environment": "production",
+    "api_version": "2025-12-04",
+    "supported_currencies_probed": ["RON", "USD"]
+  },
+  "proposed_purchase": {
+    "service_credits_usd": "5.00",
+    "proposed_profile": "Romanian billing customer",
+    "payment_currency": "RON",
+    "checkout_subtotal": "24.96 RON",
+    "bnr_rate": "4.9910 RON/USD",
+    "bnr_publication_date": "2026-12-18",
+    "bnr_source": "https://curs.bnr.ro/nbrfxrates.xml",
+    "bnr_quote_note": "The checkout-time quote is authoritative. A later BNR publication cannot alter a valid unexpired quote.",
+    "taxes": {
+      "status": "BLOCKED_ACCOUNTANT_APPROVAL",
+      "amount": null,
+      "note": "The only production tax policy row is DRAFT/PENDING_ACCOUNTANT_REVIEW with no approved rate. No tax amount or final payment total is asserted."
+    },
+    "expected_service_credits_after_verified_payment": "5.00 USD",
+    "fiscal_document": {
+      "status": "BLOCKED_FISCAL_GATE",
+      "expected_if_approved": "One SmartBill invoice in series CORE associated with the single payment order",
+      "invoice_generated": false
+    },
+    "refund_procedure": "Only after separate owner approval, an MFA-authenticated financial administrator submits an idempotent full or partial provider refund with a reason. The USD credit debit is booked only after Revolut confirms refund completion.",
+    "payment_completion": "Owner manually completes Revolut Hosted Checkout using their own payment method; Coresome never receives card numbers or security codes.",
+    "checkout_link": null,
+    "checkout_link_note": "No link is generated while checkout and the fiscal gate are closed."
+  },
+  "required_owner_confirmation_before_enabling_restricted_checkout": [
+    "Approved tax policy rows for the chosen customer category.",
+    "Final approved Terms and Privacy versions, replacing phase5-draft-*.",
+    "Exact confirmation of the 5.00 USD credit purchase, currency, subtotal, applicable tax, invoice behavior and whether a refund is included.",
+    "Confirmation of the owner's approved test account for the checkout allowlist."
+  ],
+  "real_payment_performed": false,
+  "real_credit_issued": false,
+  "real_invoice_issued": false,
+  "secret_recorded": false
+}

@@ -1,0 +1,349 @@
+{
+  "generated_at": "2026-12-21T08:25:25Z",
+  "images": [
+    {
+      "created_at": "2026-12-21T08:02:18.915509511Z",
+      "inspection_container_had_gpu": false,
+      "inspection_container_network": "none",
+      "inspection_container_read_only": true,
+      "labels": {
+        "maintainer": "NVIDIA CORPORATION <cudatools@nvidia.com>",
+        "org.coresome.cuda.version": "12.8.1",
+        "org.coresome.template": "ubuntu-cuda",
+        "org.coresome.template.version": "phase5s",
+        "org.opencontainers.image.ref.name": "ubuntu",
+        "org.opencontainers.image.title": "Coresome Developer Base",
+        "org.opencontainers.image.version": "phase5s"
+      },
+      "local_image_id": "sha256:221446466acb3e403bc0b08b102a93840cb2880b57d91f81035141e340927c17",
+      "local_tag": "coresome/cuda-ubuntu:phase5s",
+      "ollama_version": null,
+      "os_packages": {
+        "libc6": "2.39-0ubuntu8.13",
+        "linux-libc-dev": "6.8.0-155.155",
+        "openssh-server": "1:9.6p1-3ubuntu13.20",
+        "openssl": "3.0.13-0ubuntu3.18",
+        "python3": "3.12.3-0ubuntu2.1"
+      },
+      "python_packages": {
+        "cuda-ubuntu": null,
+        "python": "3.12.3"
+      },
+      "size_bytes": 5469294943,
+      "template_id": "ubuntu-cuda"
+    },
+    {
+      "created_at": "2026-12-21T08:06:47.822053595Z",
+      "inspection_container_had_gpu": false,
+      "inspection_container_network": "none",
+      "inspection_container_read_only": true,
+      "labels": {
+        "maintainer": "NVIDIA CORPORATION <cudatools@nvidia.com>",
+        "org.coresome.cuda.version": "12.8",
+        "org.coresome.pytorch.version": "2.10.0",
+        "org.coresome.template": "pytorch-cuda",
+        "org.coresome.template.version": "phase5s",
+        "org.opencontainers.image.ref.name": "ubuntu",
+        "org.opencontainers.image.title": "Coresome PyTorch + CUDA",
+        "org.opencontainers.image.version": "phase5s"
+      },
+      "local_image_id": "sha256:4e13bfe7565ab1b6190e16b5fe152071e4b96f86b2c5f6aba8e0fef6124bc0dd",
+      "local_tag": "coresome/pytorch-cuda:phase5s",
+      "ollama_version": null,
+      "os_packages": {
+        "libc6": "2.39-0ubuntu8.13",
+        "linux-libc-dev": "6.8.0-155.155",
+        "openssh-server": "1:9.6p1-3ubuntu13.20",
+        "openssl": "3.0.13-0ubuntu3.18",
+        "python3": "3.12.3-0ubuntu2.1"
+      },
+      "python_packages": {
+        "accelerate": "1.16.0",
+        "huggingface-hub": "2.8.0",
+        "numpy": "2.5.5",
+        "peft": "0.22.0",
+        "python": "3.12.3",
+        "scipy": "1.18.1",
+        "torch": "2.10.0+cu128",
+        "torchaudio": "2.10.0+cu128",
+        "torchvision": "0.25.0+cu128",
+        "transformers": "5.27.1",
+        "trl": "1.20.0"
+      },
+      "size_bytes": 10098743172,
+      "template_id": "pytorch-cuda"
+    },
+    {
+      "created_at": "2026-12-21T08:16:44.694285465Z",
+      "inspection_container_had_gpu": false,
+      "inspection_container_network": "none",
+      "inspection_container_read_only": true,
+      "labels": {
+        "maintainer": "NVIDIA CORPORATION <cudatools@nvidia.com>",
+        "org.coresome.cuda.version": "12.8",
+        "org.coresome.pytorch.version": "2.10.0",
+        "org.coresome.template": "jupyterlab",
+        "org.coresome.template.version": "phase5s",
+        "org.opencontainers.image.ref.name": "ubuntu",
+        "org.opencontainers.image.title": "Coresome JupyterLab",
+        "org.opencontainers.image.version": "phase5s"
+      },
+      "local_image_id": "sha256:641da03cbe1460880e85bc963139743cfa94b2b84515a7cc3fb83a0f58bf4802",
+      "local_tag": "coresome/jupyterlab:phase5s",
+      "ollama_version": null,
+      "os_packages": {
+        "libc6": "2.39-0ubuntu8.13",
+        "linux-libc-dev": "6.8.0-155.155",
+        "openssh-server": "1:9.6p1-3ubuntu13.20",
+        "openssl": "3.0.13-0ubuntu3.18",
+        "python3": "3.12.3-0ubuntu2.1"
+      },
+      "python_packages": {
+        "accelerate": "1.16.0",
+        "ipykernel": "7.4.0",
+        "jupyterlab": "4.7.0",
+        "notebook": "7.7.0",
+        "numpy": "2.5.5",
+        "python": "3.12.3",
+        "torch": "2.10.0+cu128",
+        "transformers": "5.27.1"
+      },
+      "size_bytes": 10098748517,
+      "template_id": "jupyterlab"
+    },
+    {
+      "created_at": "2026-12-21T08:23:51.620271933Z",
+      "inspection_container_had_gpu": false,
+      "inspection_container_network": "none",
+      "inspection_container_read_only": true,
+      "labels": {
+        "ai.vllm.build.commit": "4ba787ec9959e566d3b587a796dff07673324da5",
+        "ai.vllm.build.pipeline": "019d130e-464e-4ff7-b84b-492992c0c06b",
+        "ai.vllm.build.url": "https://buildkite.com/vllm/release-v2/builds/9673",
+        "ai.vllm.image.tag": "vllm/vllm-openai:v0.33.0",
+        "maintainer": "NVIDIA CORPORATION <cudatools@nvidia.com>",
+        "org.coresome.cuda.version": "13.0",
+        "org.coresome.template": "vllm-cuda",
+        "org.coresome.template.version": "phase5s",
+        "org.coresome.vllm.version": "0.33.0",
+        "org.opencontainers.image.ref.name": "ubuntu",
+        "org.opencontainers.image.revision": "4ba787ec9959e566d3b587a796dff07673324da5",
+        "org.opencontainers.image.source": "https://github.com/vllm-project/vllm",
+        "org.opencontainers.image.title": "Coresome vLLM Inference",
+        "org.opencontainers.image.url": "https://buildkite.com/vllm/release-v2/builds/9673",
+        "org.opencontainers.image.version": "phase5s"
+      },
+      "local_image_id": "sha256:07895a895ce19d1124ac276b1ca2c0a3067da4fb4827b022811767feac0b8cdc",
+      "local_tag": "coresome/vllm-cuda:phase5s",
+      "ollama_version": null,
+      "os_packages": {
+        "libc6": "2.39-0ubuntu8.13",
+        "linux-libc-dev": "6.8.0-155.155",
+        "openssh-server": "1:9.6p1-3ubuntu13.20",
+        "openssl": "3.0.13-0ubuntu3.18",
+        "python3": "3.12.3-0ubuntu2.1"
+      },
+      "python_packages": {
+        "dnspython": "2.9.2",
+        "msgpack": "1.2.4",
+        "nvidia-nccl-cu13": "2.30.7",
+        "python": "3.12.3",
+        "setuptools": "80.10.2",
+        "torch": "2.14.0+cu130",
+        "urllib3": "2.8.0",
+        "vllm": "0.33.0"
+      },
+      "size_bytes": 10263414014,
+      "template_id": "vllm-cuda"
+    },
+    {
+      "created_at": "2026-12-21T08:17:22.825603297Z",
+      "inspection_container_had_gpu": false,
+      "inspection_container_network": "none",
+      "inspection_container_read_only": true,
+      "labels": {
+        "maintainer": "NVIDIA CORPORATION <cudatools@nvidia.com>",
+        "org.coresome.comfyui.commit": "3345662d7ab15b79fad722a618152b8d3d4dc7a7",
+        "org.coresome.cuda.version": "12.8",
+        "org.coresome.pytorch.version": "2.10.0",
+        "org.coresome.template": "comfyui",
+        "org.coresome.template.version": "phase5s",
+        "org.opencontainers.image.ref.name": "ubuntu",
+        "org.opencontainers.image.title": "Coresome ComfyUI",
+        "org.opencontainers.image.version": "phase5s"
+      },
+      "local_image_id": "sha256:04254f31e0b112fee70657a7d6c61667b112685893370ec7a1bda71454c2dfde",
+      "local_tag": "coresome/comfyui:phase5s",
+      "ollama_version": null,
+      "os_packages": {
+        "libc6": "2.39-0ubuntu8.13",
+        "linux-libc-dev": "6.8.0-155.155",
+        "openssh-server": "1:9.6p1-3ubuntu13.20",
+        "openssl": "3.0.13-0ubuntu3.18",
+        "python3": "3.12.3-0ubuntu2.1"
+      },
+      "python_packages": {
+        "aiohttp": "3.14.5",
+        "alembic": "1.20.1",
+        "av": "19.1.0",
+        "comfyui-frontend-package": "1.62.3",
+        "einops": "0.8.2",
+        "python": "3.12.3",
+        "torch": "2.10.0+cu128",
+        "torchaudio": "2.10.0+cu128",
+        "torchsde": "0.2.6",
+        "torchvision": "0.25.0+cu128"
+      },
+      "size_bytes": 10973990718,
+      "template_id": "comfyui"
+    },
+    {
+      "created_at": "2026-12-21T08:20:03.577748843Z",
+      "inspection_container_had_gpu": false,
+      "inspection_container_network": "none",
+      "inspection_container_read_only": true,
+      "labels": {
+        "maintainer": "NVIDIA CORPORATION <cudatools@nvidia.com>",
+        "org.coresome.cuda.version": "12.8.1",
+        "org.coresome.ollama.version": "v0.40.24",
+        "org.coresome.template": "ollama",
+        "org.coresome.template.version": "phase5s",
+        "org.opencontainers.image.ref.name": "ubuntu",
+        "org.opencontainers.image.title": "Coresome Ollama",
+        "org.opencontainers.image.version": "phase5s"
+      },
+      "local_image_id": "sha256:d1c83847cc5a1a53ae616cb6cc1d106d590bdc9a30376780eab2132afcaf17bf",
+      "local_tag": "coresome/ollama:phase5s",
+      "ollama_version": "Warning: could not connect to a running Ollama instance\nWarning: client version is 0.40.24",
+      "os_packages": {
+        "libc6": "2.39-0ubuntu8.13",
+        "linux-libc-dev": "6.8.0-155.155",
+        "openssh-server": "1:9.6p1-3ubuntu13.20",
+        "openssl": "3.0.13-0ubuntu3.18",
+        "python3": "3.12.3-0ubuntu2.1"
+      },
+      "python_packages": {
+        "python": "3.12.3",
+        "torch": null
+      },
+      "size_bytes": 7507637200,
+      "template_id": "ollama"
+    },
+    {
+      "created_at": "2026-12-21T08:18:52.37195411Z",
+      "inspection_container_had_gpu": false,
+      "inspection_container_network": "none",
+      "inspection_container_read_only": true,
+      "labels": {
+        "maintainer": "NVIDIA CORPORATION <cudatools@nvidia.com>",
+        "org.coresome.cuda.version": "12.8",
+        "org.coresome.faster-whisper.version": "1.2.1",
+        "org.coresome.pytorch.version": "2.10.0",
+        "org.coresome.template": "audio-transcribe",
+        "org.coresome.template.version": "phase5s",
+        "org.opencontainers.image.ref.name": "ubuntu",
+        "org.opencontainers.image.title": "Coresome Audio Transcription",
+        "org.opencontainers.image.version": "phase5s"
+      },
+      "local_image_id": "sha256:a36bab6341eed47f2c31bfe69c139721941f28c35b468ce6558cffb35b4e43e3",
+      "local_tag": "coresome/audio:phase5s",
+      "ollama_version": null,
+      "os_packages": {
+        "libc6": "2.39-0ubuntu8.13",
+        "linux-libc-dev": "6.8.0-155.155",
+        "openssh-server": "1:9.6p1-3ubuntu13.20",
+        "openssl": "3.0.13-0ubuntu3.18",
+        "python3": "3.12.3-0ubuntu2.1"
+      },
+      "python_packages": {
+        "av": "18.1.1",
+        "ctranslate2": "4.9.4",
+        "faster-whisper": "1.2.1",
+        "onnxruntime": "1.32.0",
+        "python": "3.12.3",
+        "torch": "2.10.0+cu128"
+      },
+      "size_bytes": 10196986367,
+      "template_id": "audio"
+    },
+    {
+      "created_at": "2026-12-21T08:19:20.226835323Z",
+      "inspection_container_had_gpu": false,
+      "inspection_container_network": "none",
+      "inspection_container_read_only": true,
+      "labels": {
+        "maintainer": "NVIDIA CORPORATION <cudatools@nvidia.com>",
+        "org.coresome.bitsandbytes.version": "0.51.0",
+        "org.coresome.cuda.version": "12.8",
+        "org.coresome.pytorch.version": "2.10.0",
+        "org.coresome.template": "pytorch-cuda",
+        "org.coresome.template.version": "phase5s",
+        "org.opencontainers.image.ref.name": "ubuntu",
+        "org.opencontainers.image.title": "Coresome PyTorch + CUDA + QLoRA",
+        "org.opencontainers.image.version": "phase5s"
+      },
+      "local_image_id": "sha256:a355091411dacb45f1ada84689be0fdd9efb97f852199c1e194d5b696ac70040",
+      "local_tag": "coresome/pytorch-cuda:phase5s-finetune",
+      "ollama_version": null,
+      "os_packages": {
+        "libc6": "2.39-0ubuntu8.13",
+        "linux-libc-dev": "6.8.0-155.155",
+        "openssh-server": "1:9.6p1-3ubuntu13.20",
+        "openssl": "3.0.13-0ubuntu3.18",
+        "python3": "3.12.3-0ubuntu2.1"
+      },
+      "python_packages": {
+        "accelerate": "1.16.0",
+        "bitsandbytes": "0.51.0",
+        "datasets": "5.2.0",
+        "peft": "0.22.0",
+        "python": "3.12.3",
+        "torch": "2.10.0+cu128",
+        "transformers": "5.27.1",
+        "trl": "1.20.0"
+      },
+      "size_bytes": 10149105437,
+      "template_id": "pytorch-finetune"
+    },
+    {
+      "created_at": "2026-12-21T08:19:29.0032466Z",
+      "inspection_container_had_gpu": false,
+      "inspection_container_network": "none",
+      "inspection_container_read_only": true,
+      "labels": {
+        "maintainer": "NVIDIA CORPORATION <cudatools@nvidia.com>",
+        "org.coresome.bitsandbytes.version": "0.51.0",
+        "org.coresome.cuda.version": "12.8",
+        "org.coresome.pytorch.version": "2.10.0",
+        "org.coresome.template": "jupyterlab",
+        "org.coresome.template.version": "phase5s",
+        "org.opencontainers.image.ref.name": "ubuntu",
+        "org.opencontainers.image.title": "Coresome JupyterLab",
+        "org.opencontainers.image.version": "phase5s"
+      },
+      "local_image_id": "sha256:6501a755c30c85f00f85129ac9eb3e9fb73cda4329a0ca9e14825aa2e178be7f",
+      "local_tag": "coresome/jupyterlab:phase5s-finetune",
+      "ollama_version": null,
+      "os_packages": {
+        "libc6": "2.39-0ubuntu8.13",
+        "linux-libc-dev": "6.8.0-155.155",
+        "openssh-server": "1:9.6p1-3ubuntu13.20",
+        "openssl": "3.0.13-0ubuntu3.18",
+        "python3": "3.12.3-0ubuntu2.1"
+      },
+      "python_packages": {
+        "bitsandbytes": "0.51.0",
+        "jupyterlab": "4.7.0",
+        "notebook": "7.7.0",
+        "peft": "0.22.0",
+        "python": "3.12.3",
+        "torch": "2.10.0+cu128",
+        "transformers": "5.27.1",
+        "trl": "1.20.0"
+      },
+      "size_bytes": 10149110769,
+      "template_id": "jupyter-finetune"
+    }
+  ],
+  "version": "phase5s"
+}

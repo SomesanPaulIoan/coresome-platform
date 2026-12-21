@@ -1,0 +1,41 @@
+{
+  "generated_at": "2026-12-21T08:36:12Z",
+  "backend_suite": {
+    "command": "python3 -m unittest discover -s tests -p 'test_*.py' -q",
+    "total": 359,
+    "passed": 351,
+    "skipped": 8,
+    "failed": 0,
+    "note": "The eight skipped tests are the dedicated PostgreSQL runtime tests and were run separately below."
+  },
+  "postgresql_runtime": {
+    "command": "PYTHONPATH=/opt/coresome-backup/current/vendor:$PWD CORESOME_TEST_POSTGRES_ADMIN_URL=postgresql://postgres@127.0.0.1:55432/postgres python3 -m unittest -v tests.test_phase5_postgres_runtime",
+    "postgres_image": "postgres@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325",
+    "isolation": "Disposable local container with tmpfs data, read-only root, cap-drop ALL, no-new-privileges, 512 MiB memory limit, loopback-only port, max_connections=180.",
+    "tests_run": 8,
+    "tests_passed": 8,
+    "tests_failed": 0,
+    "tests_skipped": 0,
+    "includes_70_gpu_concurrency": true,
+    "container_removed_after_test": true,
+    "production_database_used": false
+  },
+  "go_public_ssh": {
+    "go_version": "go1.27.5 linux/amd64",
+    "commands": [
+      "go mod verify",
+      "go test ./...",
+      "go vet ./..."
+    ],
+    "module_verification": "passed",
+    "tests": "passed",
+    "vet": "passed"
+  },
+  "frontend": {
+    "command": "npm --prefix web run build",
+    "commercial_build": "passed",
+    "workspace_build": "passed",
+    "npm_audit_production": "0 vulnerabilities",
+    "npm_audit_all": "0 vulnerabilities"
+  }
+}

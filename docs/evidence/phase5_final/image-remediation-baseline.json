@@ -1,0 +1,192 @@
+{
+  "filters": {
+    "global_ignores": false,
+    "severity": [
+      "HIGH",
+      "CRITICAL"
+    ],
+    "unfixed_suppression": false
+  },
+  "finding_summary": {
+    "all_findings_fixable": false,
+    "all_findings_package": "linux-libc-dev",
+    "note": "The assessment is package-level and content-backed; no blanket severity suppression was applied.",
+    "policy_exception": "Content-verified header-only kernel UAPI package; no ELF, executable, kernel image, module, symlink or path outside include/documentation. Not runtime kernel code."
+  },
+  "generated_at": "2026-12-21T08:24:34Z",
+  "images": [
+    {
+      "fixable_high_critical": 0,
+      "packages": {
+        "linux-libc-dev": 638
+      },
+      "policy_blocked": 0,
+      "policy_disposition": "assessed-not-affected",
+      "policy_waived_not_affected": 638,
+      "published_at": "2026-12-19T21:24:45Z",
+      "published_source_image": "coresome/audio:phase3d",
+      "raw_critical": 43,
+      "raw_high": 595,
+      "raw_total": 638,
+      "registry_reference": "100.106.202.56:9500/phase3d/audio@sha256:9bc5682b35b165d8e5dd534e18d839c24ce620619946cf13f273e7b181158816",
+      "template_ids": [
+        "audio"
+      ],
+      "unique_vulnerability_ids": 638
+    },
+    {
+      "fixable_high_critical": 0,
+      "packages": {
+        "linux-libc-dev": 638
+      },
+      "policy_blocked": 0,
+      "policy_disposition": "assessed-not-affected",
+      "policy_waived_not_affected": 638,
+      "published_at": "2026-12-19T16:50:12Z",
+      "published_source_image": "coresome/comfyui:phase3b",
+      "raw_critical": 43,
+      "raw_high": 595,
+      "raw_total": 638,
+      "registry_reference": "100.106.202.56:9500/phase3b/comfyui@sha256:396d1cb7b9704a86fde1bd1f256fd528d59806be5c156f8c5f79713ef4b1c9dc",
+      "template_ids": [
+        "comfyui"
+      ],
+      "unique_vulnerability_ids": 638
+    },
+    {
+      "fixable_high_critical": 0,
+      "packages": {
+        "linux-libc-dev": 638
+      },
+      "policy_blocked": 0,
+      "policy_disposition": "assessed-not-affected",
+      "policy_waived_not_affected": 638,
+      "published_at": "2026-12-19T21:37:12Z",
+      "published_source_image": "coresome/jupyterlab:phase3d",
+      "raw_critical": 43,
+      "raw_high": 595,
+      "raw_total": 638,
+      "registry_reference": "100.106.202.56:9500/phase3d/jupyterlab@sha256:676ebd83f0a9f2effa2c58d2e7446dd39b1620de3ccee5733122180277b3a0fa",
+      "template_ids": [
+        "jupyter-finetune"
+      ],
+      "unique_vulnerability_ids": 638
+    },
+    {
+      "fixable_high_critical": 0,
+      "packages": {
+        "linux-libc-dev": 586
+      },
+      "policy_blocked": 0,
+      "policy_disposition": "assessed-not-affected",
+      "policy_waived_not_affected": 586,
+      "published_at": "2026-12-18T13:19:04Z",
+      "published_source_image": "coresome/jupyterlab:phase2b2",
+      "raw_critical": 42,
+      "raw_high": 544,
+      "raw_total": 586,
+      "registry_reference": "100.106.202.56:9500/phase2b2/jupyterlab@sha256:5c672f53c5b5a4acdd575f0d4ec640cd7c9203e53f1df4fafc19d65a61b1488d",
+      "template_ids": [
+        "jupyterlab"
+      ],
+      "unique_vulnerability_ids": 586
+    },
+    {
+      "fixable_high_critical": 0,
+      "packages": {
+        "linux-libc-dev": 638
+      },
+      "policy_blocked": 0,
+      "policy_disposition": "assessed-not-affected",
+      "policy_waived_not_affected": 638,
+      "published_at": "2026-12-19T11:40:14Z",
+      "published_source_image": "coresome/ollama:phase3b",
+      "raw_critical": 43,
+      "raw_high": 595,
+      "raw_total": 638,
+      "registry_reference": "100.106.202.56:9500/phase3b/ollama@sha256:2146e395126c088b8be21a8522828ec3c21a31cd737b7bc4e5d38e27ef55b8fc",
+      "template_ids": [
+        "ollama"
+      ],
+      "unique_vulnerability_ids": 638
+    },
+    {
+      "fixable_high_critical": 0,
+      "packages": {
+        "linux-libc-dev": 586
+      },
+      "policy_blocked": 0,
+      "policy_disposition": "assessed-not-affected",
+      "policy_waived_not_affected": 586,
+      "published_at": "2026-12-18T13:07:34Z",
+      "published_source_image": "coresome/pytorch-cuda:phase2b2",
+      "raw_critical": 42,
+      "raw_high": 544,
+      "raw_total": 586,
+      "registry_reference": "100.106.202.56:9500/phase2b2/pytorch-cuda@sha256:7da3a5426adccea0607f0b8f360e066cab44aa18cfc7b25047b64cd3ba46fd70",
+      "template_ids": [
+        "pytorch-cuda"
+      ],
+      "unique_vulnerability_ids": 586
+    },
+    {
+      "fixable_high_critical": 0,
+      "packages": {
+        "linux-libc-dev": 638
+      },
+      "policy_blocked": 0,
+      "policy_disposition": "assessed-not-affected",
+      "policy_waived_not_affected": 638,
+      "published_at": "2026-12-19T21:00:58Z",
+      "published_source_image": "coresome/pytorch-cuda:phase3d",
+      "raw_critical": 43,
+      "raw_high": 595,
+      "raw_total": 638,
+      "registry_reference": "100.106.202.56:9500/phase3d/pytorch-cuda@sha256:644e03ca22761a95bfa6ec818e11fbd59c14a60b433c54775629605c11cffed3",
+      "template_ids": [
+        "pytorch-finetune"
+      ],
+      "unique_vulnerability_ids": 638
+    },
+    {
+      "fixable_high_critical": 0,
+      "packages": {
+        "linux-libc-dev": 586
+      },
+      "policy_blocked": 0,
+      "policy_disposition": "assessed-not-affected",
+      "policy_waived_not_affected": 586,
+      "published_at": "2026-12-18T11:32:54Z",
+      "published_source_image": "coresome/cuda-ubuntu:phase2b2",
+      "raw_critical": 42,
+      "raw_high": 544,
+      "raw_total": 586,
+      "registry_reference": "100.106.202.56:9500/phase2b2/cuda-ubuntu@sha256:460aa13f0c7a0d0f45b5dcfc16f60cea8f2a41e626ec94d743a3f01c522a1e66",
+      "template_ids": [
+        "ubuntu-cuda"
+      ],
+      "unique_vulnerability_ids": 586
+    },
+    {
+      "fixable_high_critical": 0,
+      "packages": {
+        "linux-libc-dev": 586
+      },
+      "policy_blocked": 0,
+      "policy_disposition": "assessed-not-affected",
+      "policy_waived_not_affected": 586,
+      "published_at": "2026-12-18T12:24:24Z",
+      "published_source_image": "coresome/vllm-cuda:phase2b2",
+      "raw_critical": 42,
+      "raw_high": 544,
+      "raw_total": 586,
+      "registry_reference": "100.106.202.56:9500/phase2b2/vllm-cuda@sha256:344e2e2e7f68c13c34ca6639b94a60eb5c17053afa2365ef0e202916ee9d1929",
+      "template_ids": [
+        "vllm-cuda"
+      ],
+      "unique_vulnerability_ids": 586
+    }
+  ],
+  "scan_tool": "Trivy 0.77.0",
+  "scope": "Active customer-deployable Coresome runtime images before Phase 5 security rebuild"
+}
