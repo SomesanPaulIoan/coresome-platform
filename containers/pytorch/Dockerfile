@@ -1,4 +1,5 @@
-FROM coresome/developer-base-cuda128:phase2b2
+ARG BASE_IMAGE=coresome/developer-base-cuda128:phase2b2
+FROM ${BASE_IMAGE}
 
 ARG TEMPLATE_VERSION=phase2b2
 

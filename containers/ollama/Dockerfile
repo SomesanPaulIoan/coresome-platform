@@ -1,4 +1,5 @@
-FROM coresome/cuda-ubuntu:phase2b2
+ARG BASE_IMAGE=coresome/cuda-ubuntu:phase2b2
+FROM ${BASE_IMAGE}
 
 ARG TEMPLATE_VERSION=phase3b
 ARG OLLAMA_VERSION=v0.40.24

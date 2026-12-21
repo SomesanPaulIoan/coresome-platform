@@ -1,7 +1,8 @@
 # Phase 3D overlay on the immutable Phase 2B.2 PyTorch/CUDA image. Keeping the
 # qualified base as its own layer avoids reinstalling the CUDA stack and makes
 # the only runtime delta explicit: pinned bitsandbytes plus reviewed examples.
-FROM coresome/pytorch-cuda:phase2b2
+ARG BASE_IMAGE=coresome/pytorch-cuda:phase2b2
+FROM ${BASE_IMAGE}
 
 ARG TEMPLATE_VERSION=phase3d
 

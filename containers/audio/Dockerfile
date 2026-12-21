@@ -1,4 +1,5 @@
-FROM coresome/pytorch-cuda:phase2b2
+ARG BASE_IMAGE=coresome/pytorch-cuda:phase2b2
+FROM ${BASE_IMAGE}
 
 ARG TEMPLATE_VERSION=phase3d
 

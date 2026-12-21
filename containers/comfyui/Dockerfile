@@ -1,4 +1,5 @@
-FROM coresome/pytorch-cuda:phase2b2
+ARG BASE_IMAGE=coresome/pytorch-cuda:phase2b2
+FROM ${BASE_IMAGE}
 
 ARG TEMPLATE_VERSION=phase3b
 ARG COMFYUI_COMMIT=3345662d7ab15b79fad722a618152b8d3d4dc7a7

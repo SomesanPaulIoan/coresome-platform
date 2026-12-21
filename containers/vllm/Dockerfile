@@ -1,4 +1,5 @@
-FROM vllm/vllm-openai@sha256:d825baf9ce4b1b6bfc5ecc7b79880c7e6748c65a72d697ce3d47607aafa84c6e
+ARG UPSTREAM_IMAGE=vllm/vllm-openai@sha256:d825baf9ce4b1b6bfc5ecc7b79880c7e6748c65a72d697ce3d47607aafa84c6e
+FROM ${UPSTREAM_IMAGE}
 
 USER root
 ARG TEMPLATE_VERSION=phase2b2
