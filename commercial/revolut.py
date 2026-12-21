@@ -130,7 +130,15 @@ class RevolutClient:
         self.config = config
         self.opener = opener or urllib.request.urlopen
 
-    def _request(self, method: str, path: str, payload: dict[str, Any] | None = None, *, idempotency_key: str = "") -> dict[str, Any]:
+    def _request(
+        self,
+        method: str,
+        path: str,
+        payload: dict[str, Any] | None = None,
+        *,
+        idempotency_key: str = "",
+        expect_list: bool = False,
+    ) -> Any:
         self.config.validate()
         url = self.config.base_url.rstrip("/") + path
         headers = {
@@ -163,6 +171,10 @@ class RevolutClient:
             result = json.loads(raw.decode("utf-8") or "{}")
         except (UnicodeDecodeError, json.JSONDecodeError) as error:
             raise RevolutError("Revolut returned invalid JSON") from error
+        if expect_list:
+            if not isinstance(result, list):
+                raise RevolutError("Revolut returned an unexpected response")
+            return result
         if not isinstance(result, dict):
             raise RevolutError("Revolut returned an unexpected response")
         return result
@@ -292,8 +304,9 @@ class RevolutClient:
         return self._request("GET", f"/api/disputes/{urllib.parse.quote(dispute_id, safe='')}")
 
     def list_disputes(self, *, limit: int = 100) -> list[dict[str, Any]]:
-        result = self._request(
-            "GET", f"/api/disputes?{urllib.parse.urlencode({'limit': max(1, min(int(limit), 500))})}"
+        disputes = self._request(
+            "GET",
+            f"/api/disputes?{urllib.parse.urlencode({'limit': max(1, min(int(limit), 500))})}",
+            expect_list=True,
         )
-        disputes = result.get("disputes")
-        return [item for item in disputes if isinstance(item, dict)] if isinstance(disputes, list) else []
+        return [item for item in disputes if isinstance(item, dict)]

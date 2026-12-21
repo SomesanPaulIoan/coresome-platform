@@ -24,7 +24,7 @@ from commercial.invoicing import (
     SmartBillConfig,
     _exact_json,
 )
-from commercial.revolut import RevolutConfig, verify_webhook_signature
+from commercial.revolut import RevolutClient, RevolutConfig, verify_webhook_signature
 from commercial.server import CommercialHTTPServer, Handler
 from commercial.service import ServiceError
 from coresome.database import Database
@@ -1090,6 +1090,29 @@ class Phase5BillingTests(unittest.TestCase):
             )
             with self.assertRaisesRegex(RuntimeError, "does not match payments.environment"):
                 load_config(config_path)
+
+    def test_revolut_dispute_list_accepts_documented_json_array(self) -> None:
+        class Response:
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *_args):
+                return False
+
+            def read(self, _limit):
+                return b'[{"id":"dispute-1","state":"under_review"}]'
+
+        client = RevolutClient(
+            RevolutConfig(
+                base_url="https://merchant.revolut.com",
+                secret_key="sk_test_only",
+                api_version="2025-12-04",
+                environment="production",
+            ),
+            opener=lambda _request, timeout: Response(),
+        )
+        disputes = client.list_disputes(limit=1)
+        self.assertEqual(disputes, [{"id": "dispute-1", "state": "under_review"}])
 
 
 if __name__ == "__main__":

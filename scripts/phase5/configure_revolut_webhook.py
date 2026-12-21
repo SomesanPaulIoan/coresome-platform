@@ -137,7 +137,10 @@ def main() -> int:
     if matches:
         webhook = matches[0]
         webhook_id = str(webhook.get("id") or "")
-        events_match = list(webhook.get("events") or []) == list(WEBHOOK_EVENTS)
+        events_match = (
+            len(webhook.get("events") or []) == len(WEBHOOK_EVENTS)
+            and set(webhook.get("events") or []) == set(WEBHOOK_EVENTS)
+        )
         action = "existing"
         if args.check_only:
             print(
