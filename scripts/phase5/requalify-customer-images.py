@@ -294,10 +294,15 @@ def main() -> int:
     parser.add_argument("--manifest", type=Path, required=True)
     parser.add_argument("--output-dir", type=Path, default=ROOT / "docs" / "evidence" / "phase5_final" / "requalification")
     parser.add_argument("--rig", action="append", choices=("rig1", "rig2", "rig3", "rig4"))
+    parser.add_argument("--image", action="append", dest="images")
+    parser.add_argument("--summary-name", default="summary.json")
     args = parser.parse_args()
     manifest = json.loads(args.manifest.read_text(encoding="utf-8"))
     args.output_dir.mkdir(parents=True, exist_ok=True)
     cases = build_cases()
+    if args.images:
+        wanted_images = set(args.images)
+        cases = [case for case in cases if case["image"] in wanted_images]
     selected_rigs = set(args.rig or ("rig1", "rig2", "rig3", "rig4"))
     grouped: dict[str, list[dict[str, Any]]] = defaultdict(list)
     for case in cases:
@@ -327,7 +332,7 @@ def main() -> int:
         "cases_failed": sum(1 for row in all_results if not row.get("passed")),
         "results": all_results,
     }
-    summary_path = args.output_dir / "summary.json"
+    summary_path = args.output_dir / args.summary_name
     summary_path.write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(json.dumps({"cases_total": summary["cases_total"], "cases_passed": summary["cases_passed"], "cases_failed": summary["cases_failed"], "summary": str(summary_path)}), flush=True)
     return 0 if summary["cases_failed"] == 0 else 1
