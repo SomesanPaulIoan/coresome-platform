@@ -182,6 +182,31 @@ const options = {
     { code: "FR", name: "France" },
   ],
   romanian_counties: ["Bistrița-Năsăud", "București", "Cluj", "Timiș"],
+  country_rules: {
+    default: {
+      postal_required: true,
+      region_required: false,
+      region_label: "County / State / Province / Region",
+      region_options: [],
+    },
+    by_country: {
+      RO: {
+        postal_required: true,
+        region_required: true,
+        region_label: "County / Bucharest",
+        region_options: ["Bistrița-Năsăud", "București", "Cluj", "Timiș"],
+      },
+      US: {
+        postal_required: true,
+        region_required: true,
+        region_label: "State / Province",
+        region_options: ["California", "New York"],
+      },
+    },
+    eu_countries: ["DE", "FR", "RO"],
+    region_required_countries: ["RO", "US"],
+    postal_optional_countries: [],
+  },
   legal_company: { legal_name: "ZECE LA GRILE S.R.L.", tax_id: "53193948", trade_registry_number: "J2025100876005", registered_address: "Str. Împăratul Traian nr. 27, Bistrița", country_code: "RO" },
 };
 
@@ -270,6 +295,16 @@ async function setupPage(viewport) {
       };
     } else if (url.pathname === "/api/v1/admin/overview") payload = minimalAdminOverview;
     else if (url.pathname === "/api/v1/admin/financial/overview") payload = financialOverview;
+    else if (url.pathname === "/api/v1/admin/financial/balance-notifications") payload = {
+      settings: {
+        low_balance_threshold_usd: "5.00",
+        early_warning_hours: 3,
+        critical_warning_hours: 1,
+      },
+      active_usage_accounts: 0,
+      states_by_level: {},
+      sender: "Coresome Billing <billing@coresome.eu>",
+    };
     else payload = {};
     await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(payload) });
   });
@@ -294,7 +329,7 @@ try {
   const { context, page } = await setupPage({ width: 1440, height: 1000 });
   await page.goto(`${base}/dashboard/billing`, { waitUntil: "domcontentloaded" });
   await page.getByRole("heading", { name: "Usage & billing", exact: true }).waitFor({ timeout: 20_000 });
-  await page.getByText("CORE-0001").waitFor();
+  await page.getByText("CORE-0001").first().waitFor();
   const themeToggle = page.locator("button.theme-toggle").first();
   assert.equal((await themeToggle.innerText()).trim(), "");
   assert.equal(await themeToggle.locator("svg").count(), 1);
@@ -328,7 +363,7 @@ try {
   evidence.checks.refund_history_visible = (await page.locator("body").innerText()).includes("Synthetic partial refund confirmation");
   evidence.checks.active_charge_visible = (await page.locator("body").innerText()).includes("Active charges and retained storage");
   await page.locator("#billing-history-search").fill("CORE-0001");
-  evidence.checks.billing_history_filter_works = (await page.locator("body").innerText()).includes("No matching wallet transactions");
+  evidence.checks.billing_history_filter_works = (await page.locator("body").innerText()).includes("No matching activity");
   await page.getByRole("button", { name: "Clear filters", exact: true }).click();
 
   await setTheme(page, "light");
@@ -344,9 +379,10 @@ try {
   await page.getByRole("button", { name: "Add credits", exact: true }).click();
   await page.getByRole("heading", { name: "Add USD service credits", exact: true }).waitFor();
   await capture(page, "payment-add-credits-light-1440.png");
+  await page.getByRole("button", { name: "$50 USD service credit", exact: true }).click();
   await page.getByRole("button", { name: /Continue/ }).click();
   await page.getByRole("heading", { name: "Billing details", exact: true }).waitFor();
-  evidence.checks.romanian_county_searchable = await page.locator("#billing-region").evaluate((el) => el.tagName === "INPUT" && el.getAttribute("list") === "billing-romanian-counties");
+  evidence.checks.romanian_county_searchable = await page.locator("#checkout-region").evaluate((el) => el.tagName === "INPUT" && el.getAttribute("list") === "checkout-region-options");
   await capture(page, "checkout-billing-profile-light-1440.png");
   await page.getByRole("button", { name: /Review final amount/ }).click();
   await page.getByRole("heading", { name: "Review and pay", exact: true }).waitFor();

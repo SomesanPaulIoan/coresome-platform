@@ -360,6 +360,9 @@ export function BillingPanel({ user }: { user: User }) {
     historyMatches(usage.started_at, `${usage.deployment_name} ${usage.charge_kind} ${usage.deployment_id}`, usage.charge_kind),
   );
   const openUsage = (data?.usage ?? []).filter((usage) => usage.open);
+  const promotionalTransactions = real?.promotional_transactions ?? [];
+  const refunds = real?.refunds ?? [];
+  const disputes = real?.disputes ?? [];
 
   function preferredCheckoutForm(): BillingFormData {
     const preferred = savedProfiles.find((item) => item.is_default) ?? savedProfiles[0];
@@ -653,14 +656,14 @@ export function BillingPanel({ user }: { user: User }) {
             {real && (
               <Card className="table-card billing5-history-card">
                 <div className="card-heading"><div><h2>Promotional credit</h2><p>Promotional grants, expiry dates and usage are shown separately from paid credit. Promotional credit is used first and cannot be converted to cash.</p></div></div>
-                {real.promotional_transactions.length === 0 ? (
+                {promotionalTransactions.length === 0 ? (
                   <EmptyState icon={<CreditCard size={28} />} title="No promotional activity" description="Promotional grants and expirations appear here separately from paid USD credits." />
                 ) : (
                   <div className="responsive-table">
                     <table>
                       <thead><tr><th>Date</th><th>Type</th><th>Description</th><th>Amount</th><th>Balance after</th></tr></thead>
                       <tbody>
-                        {real.promotional_transactions.map((entry) => (
+                        {promotionalTransactions.map((entry) => (
                           <tr key={entry.id}>
                             <td>{formatBillingDate(entry.created_at)}</td>
                             <td><Badge tone={entry.entry_type === "GRANT" || entry.amount_usd > 0 ? "green" : "blue"}>{entryLabel(entry.entry_type)}</Badge></td>
@@ -850,19 +853,19 @@ export function BillingPanel({ user }: { user: User }) {
 
             <InvoiceTable invoices={filteredInvoices} onDownload={downloadInvoice} onResend={resendInvoice} resendBusy={resendBusy} />
 
-            <Card className={`table-card billing5-history-card ${!real || (real.refunds.length === 0 && real.disputes.length === 0) ? "billing5-compact-empty" : ""}`}>
+            <Card className={`table-card billing5-history-card ${!real || (refunds.length === 0 && disputes.length === 0) ? "billing5-compact-empty" : ""}`}>
               <div className="card-heading"><div><h2>Refunds and disputes</h2><p>Confirmed refunds and payment disputes appear here.</p></div></div>
-              {!real || (real.refunds.length === 0 && real.disputes.length === 0) ? (
+              {!real || (refunds.length === 0 && disputes.length === 0) ? (
                 <EmptyState icon={<RefreshCw size={24} />} title="No refunds or disputes" description="There are no refunds or disputes on your account." />
               ) : (
                 <div className="responsive-table">
                   <table>
                     <thead><tr><th>Recorded</th><th>Type</th><th>Payment order</th><th>Amount</th><th>Status</th><th>Reason</th></tr></thead>
                     <tbody>
-                      {real.refunds.map((refund) => (
+                      {refunds.map((refund) => (
                         <tr key={refund.id}><td>{formatBillingDate(refund.created_at)}</td><td><Badge tone="amber">Refund</Badge></td><td><code>{refund.payment_order_id}</code></td><td>{moneyText(refund.amount, refund.currency)}</td><td><Badge tone={statusTone(refund.status)}>{refund.status.replaceAll("_", " ")}</Badge></td><td>{refund.reason}</td></tr>
                       ))}
-                      {real.disputes.map((dispute) => (
+                      {disputes.map((dispute) => (
                         <tr key={dispute.id}><td>{formatBillingDate(dispute.created_at)}</td><td><Badge tone="red">Dispute</Badge></td><td><code>{dispute.payment_order_id}</code></td><td>{moneyText(dispute.amount, dispute.currency)}</td><td><Badge tone={statusTone(dispute.status)}>{dispute.status.replaceAll("_", " ")}</Badge></td><td>{dispute.reason || "Payment dispute"}</td></tr>
                       ))}
                     </tbody>
