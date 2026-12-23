@@ -108,6 +108,7 @@ class Phase5PostgresRuntimeTests(unittest.TestCase):
                 expected.append("postgres:005_phase5_2_payment_hardening")
                 expected.append("postgres:006_phase5_2_financial_monitoring")
                 expected.append("postgres:007_phase5_customer_image_security")
+                expected.append("postgres:008_phase6_invitations_promotions")
             self.assertEqual(applied, expected)
             self.assertEqual(database.migrate(), [])
 
@@ -231,6 +232,10 @@ class Phase5PostgresRuntimeTests(unittest.TestCase):
                     "email_attachments",
                     "contact_enquiries",
                     "contact_messages",
+                    "promotion_campaigns",
+                    "invitation_batches",
+                    "promotional_credit_grants",
+                    "promotional_credit_ledger",
                 }.issubset(tables)
             )
             with database.transaction(connection):

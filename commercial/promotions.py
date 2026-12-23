@@ -253,7 +253,12 @@ class PromotionPlatform:
             if len({email for email in emails if email}) != len([email for email in emails if email]):
                 raise PromotionError(400, "INVALID_PROMOTION_INPUT", "Each email may appear only once in a batch")
             count = len(emails)
-            if payload.get("count") is not None and int(payload.get("count")) != count:
+            supplied_count = (
+                _integer(payload.get("count"), "Invitation count", minimum=1, maximum=200)
+                if payload.get("count") is not None
+                else count
+            )
+            if supplied_count != count:
                 raise PromotionError(400, "INVALID_PROMOTION_INPUT", "count must match the supplied email list")
         else:
             count = _integer(payload.get("count", 1), "Invitation count", minimum=1, maximum=200)
