@@ -11126,6 +11126,30 @@ class CommercialService:
             self._raise_billing(error)
         raise AssertionError("unreachable")
 
+    def set_default_billing_profile(
+        self, auth: dict[str, Any], profile_id: str
+    ) -> dict[str, Any]:
+        user = self._require_user(auth)
+        try:
+            return self.billing.set_default_billing_profile(
+                user["id"], profile_id
+            )
+        except BillingError as error:
+            self._raise_billing(error)
+        raise AssertionError("unreachable")
+
+    def archive_billing_profile(
+        self, auth: dict[str, Any], profile_id: str
+    ) -> dict[str, Any]:
+        user = self._require_user(auth)
+        try:
+            return self.billing.archive_billing_profile(
+                user["id"], profile_id
+            )
+        except BillingError as error:
+            self._raise_billing(error)
+        raise AssertionError("unreachable")
+
     def quote_credit_purchase(
         self, auth: dict[str, Any], payload: dict[str, Any]
     ) -> dict[str, Any]:

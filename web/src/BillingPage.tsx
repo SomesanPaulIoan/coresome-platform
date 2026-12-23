@@ -9,12 +9,15 @@ import {
   Download,
   FileText,
   Landmark,
+  Pencil,
   Plus,
   ReceiptText,
   RefreshCw,
   Save,
   Search,
   ShieldCheck,
+  Star,
+  Trash2,
   Wallet,
 } from "lucide-react";
 import {
@@ -39,6 +42,13 @@ import {
   Stat,
 } from "./components";
 import { useApi } from "./hooks";
+import {
+  BillingProfileFields,
+  billingProfilePayload,
+  emptyBillingForm,
+  formFromProfile,
+  type BillingFormData,
+} from "./BillingProfileFields";
 import { Link, useRouter } from "./router";
 import type {
   BillingProfile,
@@ -51,64 +61,6 @@ import type {
   User,
 } from "./types";
 
-
-type BillingForm = {
-  id: string;
-  account_type: "INDIVIDUAL" | "BUSINESS";
-  full_name: string;
-  legal_company_name: string;
-  billing_email: string;
-  country_code: string;
-  region: string;
-  city: string;
-  postal_code: string;
-  address_line1: string;
-  address_line2: string;
-  tax_id: string;
-  vat_id: string;
-  trade_registry_number: string;
-  is_default: boolean;
-};
-
-function emptyBillingForm(user: User): BillingForm {
-  return {
-    id: "",
-    account_type: "INDIVIDUAL",
-    full_name: user.display_name,
-    legal_company_name: "",
-    billing_email: user.email,
-    country_code: "",
-    region: "",
-    city: "",
-    postal_code: "",
-    address_line1: "",
-    address_line2: "",
-    tax_id: "",
-    vat_id: "",
-    trade_registry_number: "",
-    is_default: true,
-  };
-}
-
-function formFromProfile(profile: BillingProfile): BillingForm {
-  return {
-    id: profile.id,
-    account_type: profile.account_type,
-    full_name: profile.full_name,
-    legal_company_name: profile.legal_company_name,
-    billing_email: profile.billing_email,
-    country_code: profile.country_code,
-    region: profile.region,
-    city: profile.city,
-    postal_code: profile.postal_code,
-    address_line1: profile.address_line1,
-    address_line2: profile.address_line2,
-    tax_id: profile.tax_id,
-    vat_id: profile.vat_id,
-    trade_registry_number: profile.trade_registry_number,
-    is_default: profile.is_default,
-  };
-}
 
 function moneyText(value: string, currency: string): string {
   const amount = Number(value);
@@ -313,11 +265,11 @@ export function BillingPanel({ user }: { user: User }) {
   const billing = useApi<BillingSummary>("/api/v1/billing/summary");
   const options = useApi<PaymentOptions>("/api/v1/billing/options");
   const profiles = useApi<{ profiles: BillingProfile[] }>("/api/v1/billing/profiles");
-  const [modalOpen, setModalOpen] = useState(false);
-  const [step, setStep] = useState<1 | 2 | 3>(1);
-  const [selectedAmount, setSelectedAmount] = useState("50.00");
+  const [checkoutOpen, setCheckoutOpen] = useState(false);
+  const [checkoutStep, setCheckoutStep] = useState<1 | 2 | 3>(1);
+  const [selectedAmount, setSelectedAmount] = useState("");
   const [customAmount, setCustomAmount] = useState("");
-  const [form, setForm] = useState<BillingForm>(() => emptyBillingForm(user));
+  const [checkoutForm, setCheckoutForm] = useState<BillingFormData>(() => emptyBillingForm(user));
   const [quote, setQuote] = useState<BillingQuote | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -333,6 +285,12 @@ export function BillingPanel({ user }: { user: User }) {
   const [historyType, setHistoryType] = useState("all");
   const [historyFrom, setHistoryFrom] = useState("");
   const [historyTo, setHistoryTo] = useState("");
+  const [profileModalOpen, setProfileModalOpen] = useState(false);
+  const [profileForm, setProfileForm] = useState<BillingFormData>(() => emptyBillingForm(user));
+  const [profileModalBusy, setProfileModalBusy] = useState(false);
+  const [profileModalError, setProfileModalError] = useState("");
+  const [profileDeleteTarget, setProfileDeleteTarget] = useState<BillingProfile | null>(null);
+  const [profileActionBusy, setProfileActionBusy] = useState("");
   const data = billing.data;
 
   useEffect(() => {
@@ -403,56 +361,116 @@ export function BillingPanel({ user }: { user: User }) {
   );
   const openUsage = (data?.usage ?? []).filter((usage) => usage.open);
 
-  function openCredits(nextStep: 1 | 2 = 1, profile?: BillingProfile) {
+  function preferredCheckoutForm(): BillingFormData {
+    const preferred = savedProfiles.find((item) => item.is_default) ?? savedProfiles[0];
+    return preferred ? formFromProfile(preferred) : emptyBillingForm(user);
+  }
+
+  function openCredits() {
     setError("");
     setNotice("");
     setQuote(null);
     setAcceptTerms(false);
     setAckPrivacy(false);
-    setStep(nextStep);
-    if (profile) setForm(formFromProfile(profile));
-    else if (savedProfiles.length && !form.id && !form.country_code) {
-      const preferred = savedProfiles.find((item) => item.is_default) ?? savedProfiles[0];
-      setForm(formFromProfile(preferred));
-    }
-    setModalOpen(true);
+    setSelectedAmount("");
+    setCustomAmount("");
+    setSaveProfile(true);
+    setCheckoutForm(preferredCheckoutForm());
+    setCheckoutStep(1);
+    setCheckoutOpen(true);
   }
 
-  function openNewProfile() {
-    setForm(emptyBillingForm(user));
-    setQuote(null);
-    setError("");
-    setStep(2);
-    setModalOpen(true);
+  function openProfileModal(profile?: BillingProfile) {
+    setProfileModalError("");
+    setProfileForm(profile ? formFromProfile(profile) : emptyBillingForm(user));
+    setProfileModalOpen(true);
   }
 
-  function updateForm<K extends keyof BillingForm>(key: K, value: BillingForm[K]) {
-    setForm((current) => ({ ...current, [key]: value }));
+  function updateCheckoutForm(next: BillingFormData) {
+    setCheckoutForm(next);
     setQuote(null);
     setError("");
   }
 
   const effectiveAmount = customAmount.trim() || selectedAmount;
 
-  async function saveCurrentProfile(): Promise<BillingProfile> {
-    return api<BillingProfile>("/api/v1/billing/profiles", {
-      method: "PUT",
-      body: { ...form, is_default: saveProfile || form.is_default },
-    });
+  async function saveManagedProfile() {
+    setProfileModalBusy(true);
+    setProfileModalError("");
+    try {
+      await api<BillingProfile>("/api/v1/billing/profiles", {
+        method: "PUT",
+        body: billingProfilePayload(profileForm),
+      });
+      setProfileModalOpen(false);
+      setNotice("Billing profile saved. It is ready for future credit purchases.");
+      profiles.reload();
+      billing.reload();
+    } catch (caught) {
+      setProfileModalError(caught instanceof ApiError ? caught.message : "The billing profile could not be saved.");
+    } finally {
+      setProfileModalBusy(false);
+    }
   }
 
-  async function saveProfileOnly() {
+  async function saveCheckoutProfileOnly() {
+    if (!saveProfile) {
+      setError("Select “Save this billing profile” before saving it.");
+      return;
+    }
     setBusy(true);
     setError("");
     try {
-      const saved = await saveCurrentProfile();
-      setForm(formFromProfile(saved));
+      const saved = await api<BillingProfile>("/api/v1/billing/profiles", {
+        method: "PUT",
+        body: billingProfilePayload(checkoutForm),
+      });
+      setCheckoutForm(formFromProfile(saved));
       profiles.reload();
-      setNotice("Billing profile saved. You can reuse it for future credit purchases.");
+      setNotice("Billing profile saved. Your selected credit amount is unchanged.");
     } catch (caught) {
       setError(caught instanceof ApiError ? caught.message : "The billing profile could not be saved.");
     } finally {
       setBusy(false);
+    }
+  }
+
+  async function setProfileDefault(profile: BillingProfile) {
+    setProfileActionBusy(profile.id);
+    setError("");
+    try {
+      await api("/api/v1/billing/profiles/" + encodeURIComponent(profile.id) + "/default", {
+        method: "POST",
+        body: {},
+      });
+      profiles.reload();
+      billing.reload();
+      setNotice(
+        (profile.profile_label || profile.full_name || profile.legal_company_name) +
+        " is now the default billing profile.",
+      );
+    } catch (caught) {
+      setError(caught instanceof ApiError ? caught.message : "The default billing profile could not be changed.");
+    } finally {
+      setProfileActionBusy("");
+    }
+  }
+
+  async function archiveProfile(profile: BillingProfile) {
+    setProfileActionBusy(profile.id);
+    setError("");
+    try {
+      await api("/api/v1/billing/profiles/" + encodeURIComponent(profile.id), {
+        method: "DELETE",
+      });
+      setProfileDeleteTarget(null);
+      profiles.reload();
+      billing.reload();
+      setNotice("Billing profile removed. Existing orders and invoices were not changed.");
+    } catch (caught) {
+      setError(caught instanceof ApiError ? caught.message : "The billing profile could not be removed.");
+    } finally {
+      setProfileActionBusy("");
     }
   }
 
@@ -466,10 +484,13 @@ export function BillingPanel({ user }: { user: User }) {
     try {
       const result = await api<BillingQuote>("/api/v1/billing/quote", {
         method: "POST",
-        body: { credit_amount_usd: effectiveAmount, billing_profile: form },
+        body: {
+          credit_amount_usd: effectiveAmount,
+          billing_profile: billingProfilePayload(checkoutForm),
+        },
       });
       setQuote(result);
-      setStep(3);
+      setCheckoutStep(3);
     } catch (caught) {
       setError(caught instanceof ApiError ? caught.message : "The final payment quote could not be calculated.");
     } finally {
@@ -498,8 +519,9 @@ export function BillingPanel({ user }: { user: User }) {
         idempotencyKey: newIdempotencyKey(),
         body: {
           credit_amount_usd: effectiveAmount,
-          billing_profile: form,
-          billing_profile_id: form.id || undefined,
+          billing_profile: billingProfilePayload(checkoutForm),
+          billing_profile_id: checkoutForm.id || undefined,
+          save_profile: saveProfile,
           quote_token: quote.quote_token,
           accept_terms: acceptTerms,
           acknowledge_privacy: ackPrivacy,
@@ -512,7 +534,7 @@ export function BillingPanel({ user }: { user: User }) {
     } catch (caught) {
       if (caught instanceof ApiError && caught.code.startsWith("QUOTE_")) {
         setQuote(null);
-        setStep(2);
+        setCheckoutStep(2);
       }
       setError(caught instanceof ApiError ? caught.message : "Checkout could not be started.");
     } finally {
@@ -580,7 +602,7 @@ export function BillingPanel({ user }: { user: User }) {
                 Paid &amp; promotional credit
               </Badge>
               {checkoutEnabled ? (
-                <Button onClick={() => openCredits(1)}>
+                <Button onClick={openCredits}>
                   <Plus size={16} /> Add credits
                 </Button>
               ) : (
@@ -731,21 +753,49 @@ export function BillingPanel({ user }: { user: User }) {
               <Card className="billing5-breakdown-card">
                 <div className="billing5-section-head">
                   <div><p className="eyebrow">Billing profile</p><h2>Saved billing details</h2><p>Reuse legal and address information for faster checkout.</p></div>
-                  <Button variant="secondary" size="sm" onClick={openNewProfile}><Plus size={14} /> New profile</Button>
+                  <Button variant="secondary" size="sm" onClick={() => openProfileModal()}><Plus size={14} /> Add billing profile</Button>
                 </div>
                 {savedProfiles.length === 0 ? (
-                  <EmptyState icon={<FileText size={26} />} title="No billing profile saved" description="Add one before purchasing credits. Coresome never infers billing country or tax residency from your IP address." action={<Button variant="secondary" size="sm" onClick={openNewProfile}>Add billing profile</Button>} />
+                  <EmptyState icon={<FileText size={26} />} title="No billing profile saved" description="Save personal or company billing details now. Saving a profile never starts a payment." action={<Button variant="secondary" size="sm" onClick={() => openProfileModal()}>Add billing profile</Button>} />
                 ) : (
                   <div className="billing5-profile-list">
                     {savedProfiles.map((profile) => (
                       <div className="billing5-profile-row" key={profile.id}>
                         <div>
-                          <strong>{profile.account_type === "BUSINESS" ? profile.legal_company_name : profile.full_name}</strong>
-                          <small>{profile.address_line1}, {profile.city}, {profile.region} {profile.postal_code}, {profile.country_name ?? profile.country_code}</small>
+                          <strong>{profile.profile_label || (profile.account_type === "BUSINESS" ? profile.legal_company_name : profile.full_name)}</strong>
+                          <small>
+                            {profile.profile_label
+                              ? (profile.account_type === "BUSINESS" ? profile.legal_company_name : profile.full_name) + " · "
+                              : ""}
+                            {profile.address_line1}, {profile.city}
+                            {profile.region ? ", " + profile.region : ""}
+                            {profile.postal_code ? " " + profile.postal_code : ""}
+                            {", " + (profile.country_name ?? profile.country_code)}
+                          </small>
                         </div>
                         <div className="billing5-profile-actions">
                           {profile.is_default && <Badge tone="green">Default</Badge>}
-                          <Button variant="ghost" size="sm" onClick={() => openCredits(2, profile)}>Edit</Button>
+                          {!profile.is_default && (
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              disabled={profileActionBusy === profile.id}
+                              onClick={() => void setProfileDefault(profile)}
+                            >
+                              <Star size={14} /> Set default
+                            </Button>
+                          )}
+                          <Button variant="ghost" size="sm" onClick={() => openProfileModal(profile)}>
+                            <Pencil size={14} /> Edit
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            disabled={profileActionBusy === profile.id}
+                            onClick={() => setProfileDeleteTarget(profile)}
+                          >
+                            <Trash2 size={14} /> Remove
+                          </Button>
                         </div>
                       </div>
                     ))}
@@ -876,112 +926,116 @@ export function BillingPanel({ user }: { user: User }) {
       </div>
 
       <Modal
-        open={modalOpen}
+        open={checkoutOpen}
         size="wide"
-        title={step === 1 ? "Add USD service credits" : step === 2 ? "Billing details" : "Review and pay"}
-        description={step === 1 ? "Choose a prepaid Coresome amount. You will see the final currency and tax treatment before Revolut checkout." : step === 2 ? "Enter the details for the invoice and receipt. Country and tax residency are never inferred from your IP address." : "Check the final amount, currency and tax treatment before leaving Coresome."}
-        onClose={() => { if (!busy) setModalOpen(false); }}
+        title={checkoutStep === 1 ? "Add USD service credits" : checkoutStep === 2 ? "Billing details" : "Review and pay"}
+        description={
+          checkoutStep === 1
+            ? "Choose the amount of prepaid Coresome service credits."
+            : checkoutStep === 2
+              ? "Select a saved billing profile or enter new details. Country and tax residency are never inferred from your IP address."
+              : "Check the final amount, currency and billing details before continuing to Revolut."
+        }
+        onClose={() => { if (!busy) setCheckoutOpen(false); }}
       >
         <div className="billing5-steps" aria-label="Checkout progress">
-          <span className={step >= 1 ? "active" : ""}>1 Amount</span>
-          <span className={step >= 2 ? "active" : ""}>2 Billing details</span>
-          <span className={step >= 3 ? "active" : ""}>3 Review</span>
+          <span className={checkoutStep >= 1 ? "active" : ""}>1 Amount</span>
+          <span className={checkoutStep >= 2 ? "active" : ""}>2 Billing details</span>
+          <span className={checkoutStep >= 3 ? "active" : ""}>3 Review</span>
         </div>
 
         {!options.data && <LoadingBlock label="Loading checkout options" />}
         {options.error && <ErrorState title="Checkout unavailable" message={options.error.message} retry={options.reload} />}
         {options.data && !options.data.payments_enabled && (
           <Notice tone="warning" title="Online checkout is unavailable">
-            You can save billing details now. Credit purchases will be available when online checkout is enabled.
+            You can manage billing profiles independently. Credit purchases will be available when online checkout is enabled.
           </Notice>
         )}
         {error && <Notice tone="danger" title="Checkout needs attention">{error}</Notice>}
 
-        {step === 1 && options.data && (
+        {checkoutStep === 1 && options.data && (
           <div className="billing5-step-content">
             <div className="billing5-amount-grid">
               {options.data.suggested_credit_usd.map((amount) => (
                 <button
                   type="button"
                   key={amount}
-                  className={`billing5-amount ${selectedAmount === amount && !customAmount ? "selected" : ""}`}
+                  className={"billing5-amount " + (selectedAmount === amount && !customAmount ? "selected" : "")}
                   onClick={() => { setSelectedAmount(amount); setCustomAmount(""); }}
                 >
-                  <strong>${Number(amount).toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 2 })}</strong>
+                  <strong>{"$" + Number(amount).toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 2 })}</strong>
                   <span>USD service credit</span>
                 </button>
               ))}
             </div>
-            <Field label="Custom USD amount" hint={`Minimum $${options.data.minimum_credit_usd} · maximum $${options.data.maximum_credit_usd} · up to two decimal places`} htmlFor="billing-custom-amount">
+            <Field label="Custom USD amount" hint={"Minimum $" + options.data.minimum_credit_usd + " · maximum $" + options.data.maximum_credit_usd + " · up to two decimal places"} htmlFor="billing-custom-amount">
               <div className="billing5-custom-amount"><span>$</span><input id="billing-custom-amount" inputMode="decimal" value={customAmount} onChange={(event) => setCustomAmount(event.target.value.replace(/[^0-9.]/g, ""))} placeholder="Enter another amount" /></div>
             </Field>
             <Notice tone="info" title="Service credit only">
               Credits are non-transferable Coresome USD service credits for GPU compute, AI applications, additional SSD and retained encrypted storage. They are not a general-purpose payment account.
             </Notice>
             <div className="billing5-modal-actions">
-              <Button variant="ghost" onClick={() => setModalOpen(false)}>Cancel</Button>
-              <Button onClick={() => { setError(""); setStep(2); }} disabled={!effectiveAmount || Number(effectiveAmount) <= 0}>Continue <ChevronRight size={16} /></Button>
+              <Button variant="ghost" onClick={() => setCheckoutOpen(false)}>Cancel</Button>
+              <Button onClick={() => { setError(""); setCheckoutStep(2); }} disabled={!effectiveAmount || Number(effectiveAmount) <= 0}>Continue <ChevronRight size={16} /></Button>
             </div>
           </div>
         )}
 
-        {step === 2 && options.data && (
+        {checkoutStep === 2 && options.data && (
           <div className="billing5-step-content">
             {savedProfiles.length > 0 && (
               <div className="billing5-profile-picker">
-                <label htmlFor="billing-saved-profile">Reuse a saved profile</label>
-                <select id="billing-saved-profile" value={form.id} onChange={(event) => { const selected = savedProfiles.find((item) => item.id === event.target.value); if (selected) setForm(formFromProfile(selected)); }}>
+                <label htmlFor="billing-saved-profile">Use a saved billing profile</label>
+                <select
+                  id="billing-saved-profile"
+                  value={checkoutForm.id}
+                  onChange={(event) => {
+                    const selected = savedProfiles.find((item) => item.id === event.target.value);
+                    setQuote(null);
+                    setError("");
+                    setCheckoutForm(selected ? formFromProfile(selected) : emptyBillingForm(user));
+                  }}
+                >
                   <option value="">Enter new billing details</option>
-                  {savedProfiles.map((profile) => <option key={profile.id} value={profile.id}>{profile.account_type === "BUSINESS" ? profile.legal_company_name : profile.full_name} · {profile.country_name ?? profile.country_code}</option>)}
+                  {savedProfiles.map((profile) => (
+                    <option key={profile.id} value={profile.id}>
+                      {(profile.profile_label || (profile.account_type === "BUSINESS" ? profile.legal_company_name : profile.full_name)) + " · " + (profile.country_name ?? profile.country_code)}
+                    </option>
+                  ))}
                 </select>
               </div>
             )}
-            <div className="billing5-account-type" role="radiogroup" aria-label="Account type">
-              <label><input type="radio" name="account-type" checked={form.account_type === "INDIVIDUAL"} onChange={() => updateForm("account_type", "INDIVIDUAL")} /><span><strong>Individual</strong><small>Personal billing details</small></span></label>
-              <label><input type="radio" name="account-type" checked={form.account_type === "BUSINESS"} onChange={() => updateForm("account_type", "BUSINESS")} /><span><strong>Business</strong><small>Company invoice details</small></span></label>
-            </div>
-            <div className="billing5-form-grid">
-              <Field label="Full name" htmlFor="billing-full-name"><input id="billing-full-name" value={form.full_name} onChange={(event) => updateForm("full_name", event.target.value)} autoComplete="name" required /></Field>
-              {form.account_type === "BUSINESS" && <Field label="Legal company name" htmlFor="billing-company-name"><input id="billing-company-name" value={form.legal_company_name} onChange={(event) => updateForm("legal_company_name", event.target.value)} autoComplete="organization" required /></Field>}
-              <Field label="Billing email" htmlFor="billing-email"><input id="billing-email" type="email" value={form.billing_email} onChange={(event) => updateForm("billing_email", event.target.value)} autoComplete="email" required /></Field>
-              <Field label="Country" hint="Select the billing country explicitly." htmlFor="billing-country"><select id="billing-country" value={form.country_code} onChange={(event) => { updateForm("country_code", event.target.value); updateForm("region", ""); }} required><option value="">Select country</option>{options.data.countries.map((country) => <option key={country.code} value={country.code}>{country.name} ({country.code})</option>)}</select></Field>
-              <Field label={form.country_code === "RO" ? "County / Bucharest" : "County / State / Province / Region"} hint={form.country_code === "RO" ? "Start typing to search the Romanian county list." : undefined} htmlFor="billing-region">
-                {form.country_code === "RO" ? (
-                  <>
-                    <input id="billing-region" list="billing-romanian-counties" value={form.region} onChange={(event) => updateForm("region", event.target.value)} placeholder="Search Romanian county" autoComplete="address-level1" required />
-                    <datalist id="billing-romanian-counties">{options.data.romanian_counties.map((county) => <option key={county} value={county} />)}</datalist>
-                  </>
-                ) : (
-                  <input id="billing-region" value={form.region} onChange={(event) => updateForm("region", event.target.value)} autoComplete="address-level1" />
-                )}
-              </Field>
-              <Field label="City" htmlFor="billing-city"><input id="billing-city" value={form.city} onChange={(event) => updateForm("city", event.target.value)} autoComplete="address-level2" required /></Field>
-              <Field label="Postal code" htmlFor="billing-postal"><input id="billing-postal" value={form.postal_code} onChange={(event) => updateForm("postal_code", event.target.value)} autoComplete="postal-code" required /></Field>
-              <Field label="Address line 1" htmlFor="billing-address1"><input id="billing-address1" value={form.address_line1} onChange={(event) => updateForm("address_line1", event.target.value)} autoComplete="address-line1" required /></Field>
-              <Field label="Address line 2 (optional)" htmlFor="billing-address2"><input id="billing-address2" value={form.address_line2} onChange={(event) => updateForm("address_line2", event.target.value)} autoComplete="address-line2" /></Field>
-              {form.account_type === "BUSINESS" && (
-                <>
-                  <Field label="Tax identification number" htmlFor="billing-tax-id"><input id="billing-tax-id" value={form.tax_id} onChange={(event) => updateForm("tax_id", event.target.value)} required /></Field>
-                  <Field label="VAT identification number (if applicable)" htmlFor="billing-vat-id"><input id="billing-vat-id" value={form.vat_id} onChange={(event) => updateForm("vat_id", event.target.value)} /></Field>
-                  <Field label="Trade Registry number (where applicable)" htmlFor="billing-reg-com"><input id="billing-reg-com" value={form.trade_registry_number} onChange={(event) => updateForm("trade_registry_number", event.target.value)} /></Field>
-                </>
-              )}
-            </div>
-            <label className="billing5-save-check"><input type="checkbox" checked={saveProfile} onChange={(event) => setSaveProfile(event.target.checked)} /><span>Save or update this billing profile for future credit purchases</span></label>
+            <BillingProfileFields
+              value={checkoutForm}
+              onChange={updateCheckoutForm}
+              countries={options.data.countries}
+              rules={options.data.country_rules}
+              idPrefix="checkout"
+              showProfileOptions={!checkoutForm.id}
+              disabled={busy}
+            />
+            {!checkoutForm.id && (
+              <label className="billing5-save-check">
+                <input type="checkbox" checked={saveProfile} onChange={(event) => setSaveProfile(event.target.checked)} />
+                <span>Save this billing profile for future purchases</span>
+              </label>
+            )}
             <div className="billing5-modal-actions billing5-modal-actions-split">
-              <Button variant="ghost" onClick={() => setStep(1)} disabled={busy}><ChevronLeft size={16} /> Back</Button>
+              <Button variant="ghost" onClick={() => setCheckoutStep(1)} disabled={busy}><ChevronLeft size={16} /> Back</Button>
               <div>
-                <Button variant="secondary" onClick={() => void saveProfileOnly()} disabled={busy}><Save size={15} /> Save profile</Button>
+                {!checkoutForm.id && (
+                  <Button variant="secondary" onClick={() => void saveCheckoutProfileOnly()} disabled={busy || !saveProfile}><Save size={15} /> Save profile</Button>
+                )}
                 <Button onClick={() => void requestQuote()} disabled={busy || !options.data.checkout_enabled}>{busy ? "Calculating..." : "Review final amount"} <ChevronRight size={16} /></Button>
               </div>
             </div>
           </div>
         )}
 
-        {step === 3 && options.data && quote && (
+        {checkoutStep === 3 && options.data && quote && (
           <div className="billing5-step-content">
             <div className="billing5-review-box">
-              <div><span>Service credits</span><strong>${quote.requested_credit_usd} USD</strong></div>
+              <div><span>Service credits</span><strong>{"$" + quote.requested_credit_usd + " USD"}</strong></div>
               <div><span>Checkout subtotal</span><strong>{moneyText(quote.checkout_subtotal, quote.checkout_currency)}</strong></div>
               {quote.exchange_rate && <div><span>Official BNR USD/RON rate</span><strong>{quote.exchange_rate} <small>{quote.exchange_rate_publication_date}</small></strong></div>}
               <div><span>Tax treatment</span><strong>{quote.tax_treatment} · {moneyText(quote.tax_amount, quote.checkout_currency)}</strong></div>
@@ -994,8 +1048,63 @@ export function BillingPanel({ user }: { user: User }) {
               Coresome does not collect or store card details. You will be redirected to Revolut hosted checkout. Returning to Coresome does not credit your balance until the server independently verifies the completed payment.
             </Notice>
             <div className="billing5-modal-actions billing5-modal-actions-split">
-              <Button variant="ghost" onClick={() => { setStep(2); setQuote(null); }} disabled={busy}><ChevronLeft size={16} /> Edit billing details</Button>
-              <Button onClick={() => void startCheckout()} disabled={busy || !acceptTerms || !ackPrivacy || !options.data.checkout_enabled}><CreditCard size={16} /> {busy ? "Opening Revolut..." : `Pay ${moneyText(quote.checkout_total, quote.checkout_currency)}`}</Button>
+              <Button variant="ghost" onClick={() => { setCheckoutStep(2); setQuote(null); }} disabled={busy}><ChevronLeft size={16} /> Edit billing details</Button>
+              <Button onClick={() => void startCheckout()} disabled={busy || !acceptTerms || !ackPrivacy || !options.data.checkout_enabled}>
+                <CreditCard size={16} /> {busy ? "Opening Revolut..." : "Pay " + moneyText(quote.checkout_total, quote.checkout_currency)}
+              </Button>
+            </div>
+          </div>
+        )}
+      </Modal>
+
+      <Modal
+        open={profileModalOpen}
+        size="wide"
+        title={profileForm.id ? "Edit billing profile" : "Add billing profile"}
+        description="Save billing details independently. This action never purchases credits or starts checkout."
+        onClose={() => { if (!profileModalBusy) setProfileModalOpen(false); }}
+      >
+        {profileModalError && <Notice tone="danger" title="Billing profile could not be saved">{profileModalError}</Notice>}
+        {!options.data && <LoadingBlock label="Loading billing fields" />}
+        {options.error && <ErrorState title="Billing fields unavailable" message={options.error.message} retry={options.reload} />}
+        {options.data && (
+          <>
+            <BillingProfileFields
+              value={profileForm}
+              onChange={setProfileForm}
+              countries={options.data.countries}
+              rules={options.data.country_rules}
+              idPrefix="profile-manager"
+              showProfileOptions
+              disabled={profileModalBusy}
+            />
+            <div className="billing5-modal-actions">
+              <Button variant="ghost" onClick={() => setProfileModalOpen(false)} disabled={profileModalBusy}>Cancel</Button>
+              <Button onClick={() => void saveManagedProfile()} disabled={profileModalBusy}>
+                <Save size={15} /> {profileModalBusy ? "Saving..." : "Save billing profile"}
+              </Button>
+            </div>
+          </>
+        )}
+      </Modal>
+
+      <Modal
+        open={Boolean(profileDeleteTarget)}
+        title="Remove billing profile"
+        description="The profile will be archived and removed from future checkout choices."
+        onClose={() => { if (!profileActionBusy) setProfileDeleteTarget(null); }}
+      >
+        {profileDeleteTarget && (
+          <div className="billing-profile-delete">
+            <p><strong>{profileDeleteTarget.profile_label || profileDeleteTarget.full_name}</strong></p>
+            <Notice tone="info" title="Historical records stay unchanged">
+              Existing payment orders, invoices and billing snapshots are permanent. Removing this profile does not modify or delete them.
+            </Notice>
+            <div className="billing5-modal-actions">
+              <Button variant="ghost" onClick={() => setProfileDeleteTarget(null)} disabled={Boolean(profileActionBusy)}>Cancel</Button>
+              <Button variant="danger" onClick={() => void archiveProfile(profileDeleteTarget)} disabled={Boolean(profileActionBusy)}>
+                <Trash2 size={15} /> {profileActionBusy ? "Removing..." : "Remove profile"}
+              </Button>
             </div>
           </div>
         )}

@@ -1,0 +1,144 @@
+{
+  "version": "phase7_2-2026-12-23",
+  "document_type": "restricted_checkout_tax_matrix",
+  "company": {
+    "legal_name": "ZECE LA GRILE S.R.L.",
+    "cif": "53193948",
+    "country": "RO",
+    "vat_status": "NOT_REGISTERED_FOR_STANDARD_ROMANIAN_VAT",
+    "invoice_series": "CORE"
+  },
+  "activation_policy": {
+    "database_approved_tax_policy_required": true,
+    "currency_does_not_determine_tax": true,
+    "profile_saving_independent_of_checkout": true,
+    "unsupported_checkout_fails_closed": true,
+    "zero_rate_requires_explicit_approval": true,
+    "changes_require_accountant_evidence": true
+  },
+  "currency_policy": {
+    "credit_unit": "USD",
+    "romania_payment_currency": "RON",
+    "romania_fx_source": "official BNR USD/RON",
+    "international_payment_currency": "USD",
+    "invoice_currency": "Must be explicitly approved per tax policy; current runtime keeps invoice currency equal to checkout currency."
+  },
+  "categories": [
+    {
+      "id": "ro_individual",
+      "label": "Romania Individual",
+      "countries": ["RO"],
+      "customer_type": "INDIVIDUAL",
+      "payment_currency": "RON",
+      "required_profile_fields": ["name", "billing_email", "country", "county", "city", "6-digit postal_code", "address_line1"],
+      "production_policy": {
+        "status": "APPROVED_ONLY_FOR_RESTRICTED_OWNER_TEST",
+        "policy_id": "ro-individual-owner-test-2026-12-23",
+        "scope": "paul.somesan02@gmail.com only"
+      },
+      "commercial_launch_requirement": "Record the accountant-approved general RO individual treatment and invoice wording before removing the owner allowlist."
+    },
+    {
+      "id": "ro_business",
+      "label": "Romania Business",
+      "countries": ["RO"],
+      "customer_type": "BUSINESS",
+      "payment_currency": "RON",
+      "required_profile_fields": ["contact_name", "legal_company_name", "billing_email", "country", "county", "city", "6-digit postal_code", "address_line1", "tax_id", "optional vat_id", "optional registration_number"],
+      "production_policy": {"status": "ACCOUNTANT_APPROVAL_REQUIRED", "policy_id": null},
+      "accountant_decisions": [
+        "Approve separate RO business policies for VAT-registered and non-VAT-registered customers.",
+        "Confirm non-VAT supplier invoicing, tax wording, registration identifiers and retention requirements."
+      ]
+    },
+    {
+      "id": "eu_individual",
+      "label": "EU Individual Outside Romania",
+      "countries": ["EU member states except RO"],
+      "customer_type": "INDIVIDUAL",
+      "payment_currency": "USD",
+      "required_profile_fields": ["name", "billing_email", "country", "region where required", "city", "postal_code where required", "address_line1"],
+      "production_policy": {"status": "ACCOUNTANT_APPROVAL_REQUIRED", "policy_id": null},
+      "legal_analysis": "Digital services supplied B2C are generally sourced to the customer's Member State under VAT Directive Article 58, subject to the EUR 10,000 TBE threshold and Union OSS rules.",
+      "accountant_decisions": [
+        "Confirm whether sales require Romanian VAT registration or Union OSS registration.",
+        "Confirm current-year and prior-year TBE turnover treatment and customer-location evidence.",
+        "Approve destination rates, invoice currency, VAT reporting and credit-note process rather than assuming zero VAT."
+      ],
+      "official_references": [
+        "https://eur-lex.europa.eu/legal-content/EN/TXT/PDF/?uri=CELEX:02006L0112-20250101",
+        "https://taxation-customs.ec.europa.eu/system/files/2020-12/vatecommerceexplanatory_28102020_en.pdf"
+      ]
+    },
+    {
+      "id": "eu_business",
+      "label": "EU Business Outside Romania",
+      "countries": ["EU member states except RO"],
+      "customer_type": "BUSINESS",
+      "payment_currency": "USD",
+      "required_profile_fields": ["contact_name", "legal_company_name", "billing_email", "country", "region where required", "city", "postal_code where required", "address_line1", "tax_id", "country-prefixed VAT ID", "optional registration_number"],
+      "production_policy": {"status": "ACCOUNTANT_APPROVAL_REQUIRED", "policy_id": null},
+      "legal_analysis": "B2B services are generally sourced to the business customer's establishment under Article 44; reverse charge and cross-border reporting may apply.",
+      "accountant_decisions": [
+        "Confirm VIES validation and evidence retention for the customer VAT ID.",
+        "Confirm reverse-charge invoice wording and whether a non-VAT-registered Romanian supplier may issue the required cross-border invoices and periodic reports.",
+        "Approve invoice currency, USD totals and correction workflow."
+      ],
+      "official_references": [
+        "https://eur-lex.europa.eu/legal-content/EN/TXT/PDF/?uri=CELEX:02006L0112-20250101"
+      ]
+    },
+    {
+      "id": "non_eu_individual",
+      "label": "Non-EU Individual",
+      "countries": ["Countries outside the EU, assessed per destination"],
+      "customer_type": "INDIVIDUAL",
+      "payment_currency": "USD",
+      "required_profile_fields": ["country-specific address", "city", "region where required", "postal code where applicable"],
+      "production_policy": {"status": "ACCOUNTANT_APPROVAL_REQUIRED", "policy_id": null},
+      "legal_analysis": "Article 59 generally places B2C electronic services outside the EU where the customer is established, but destination-country digital-service VAT/GST rules must still be assessed. UAE FTA guidance treats electronic services using UAE use-and-enjoyment rules and has separate foreign-business registration rules.",
+      "uae_specifics": {
+        "country": "AE",
+        "region": "Emirate required",
+        "postal_code": "Optional; UAE has no general postal-code system",
+        "current_runtime": "CHECKOUT_REGION_UNAVAILABLE",
+        "reason": "No approved AE individual tax policy exists."
+      },
+      "accountant_decisions": [
+        "Confirm UAE registration liability for the Coresome service and whether the AED 375,000 local threshold excludes foreign businesses as FTA guidance indicates.",
+        "Confirm UAE VAT rate and invoicing if registration is required.",
+        "Repeat destination-country analysis before enabling each non-EU country."
+      ],
+      "official_references": [
+        "https://eur-lex.europa.eu/legal-content/EN/TXT/PDF/?uri=CELEX:02006L0112-20250101",
+        "https://tax.gov.ae/en/taxes/Vat/vat.topics/registration.for.vat.aspx",
+        "https://tax.gov.ae//Datafolder/Files/Pdf/2026/Guide/VAT%20Education%20Guide%20-%2029%2006%202026-rep.pdf"
+      ]
+    },
+    {
+      "id": "non_eu_business",
+      "label": "Non-EU Business",
+      "countries": ["Countries outside the EU, assessed per destination"],
+      "customer_type": "BUSINESS",
+      "payment_currency": "USD",
+      "required_profile_fields": ["contact_name", "legal_company_name", "country-specific address", "city", "region where required", "postal_code where applicable", "tax_id", "country VAT/TRN where applicable"],
+      "production_policy": {"status": "ACCOUNTANT_APPROVAL_REQUIRED", "policy_id": null},
+      "legal_analysis": "B2B services are generally sourced to the business customer. Customer-country reverse charge, withholding, local registration and invoice identifier requirements must be approved before activation.",
+      "uae_specifics": {
+        "country": "AE",
+        "tax_identifier": "15-digit Tax Registration Number",
+        "reverse_charge_analysis": "Required before activation",
+        "current_runtime": "CHECKOUT_REGION_UNAVAILABLE"
+      },
+      "accountant_decisions": [
+        "Approve customer-country reverse-charge or local VAT treatment and invoice wording.",
+        "Confirm valid 15-digit UAE TRN evidence and whether the customer must self-account for VAT.",
+        "Approve local reporting, currency and record retention."
+      ],
+      "official_references": [
+        "https://eur-lex.europa.eu/legal-content/EN/TXT/PDF/?uri=CELEX:02006L0112-20250101",
+        "https://tax.gov.ae//Datafolder/Files/Pdf/2026/Guide/VAT%20Education%20Guide%20-%2029%2006%202026-rep.pdf"
+      ]
+    }
+  ]
+}

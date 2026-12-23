@@ -781,6 +781,7 @@ export type BillingProfile = {
   tax_id: string;
   vat_id: string;
   trade_registry_number: string;
+  profile_label: string;
   is_default: boolean;
   created_at: string;
   updated_at: string;
@@ -983,6 +984,13 @@ export type PaymentOptions = {
   invoicing_enabled: boolean;
   countries: Array<{ code: string; name: string }>;
   romanian_counties: string[];
+  country_rules: {
+    default: CountryAddressRule;
+    by_country: Record<string, CountryAddressRule>;
+    eu_countries: string[];
+    region_required_countries: string[];
+    postal_optional_countries: string[];
+  };
   legal_company: {
     legal_name: string;
     tax_id: string;
@@ -990,6 +998,13 @@ export type PaymentOptions = {
     registered_address: string;
     country_code: string;
   };
+};
+
+export type CountryAddressRule = {
+  postal_required: boolean;
+  region_required: boolean;
+  region_label: string;
+  region_options: string[];
 };
 
 export type AuditEvent = {

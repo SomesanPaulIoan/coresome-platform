@@ -107,6 +107,70 @@ ROMANIAN_COUNTIES: tuple[str, ...] = (
     "Teleorman", "Timiș", "Tulcea", "Vâlcea", "Vrancea",
 )
 
+UAE_EMIRATES: tuple[str, ...] = (
+    "Abu Dhabi",
+    "Ajman",
+    "Dubai",
+    "Fujairah",
+    "Ras Al Khaimah",
+    "Sharjah",
+    "Umm Al Quwain",
+)
+
+EU_COUNTRIES: frozenset[str] = frozenset(
+    {
+        "AT", "BE", "BG", "CY", "CZ", "DE", "DK", "EE", "ES", "FI",
+        "FR", "GR", "HR", "HU", "IE", "IT", "LT", "LU", "LV", "MT",
+        "NL", "PL", "PT", "RO", "SE", "SI", "SK",
+    }
+)
+
+# These jurisdictions do not operate a general postal-code system. Address
+# line, city and country remain mandatory; a postal/P.O. box value is optional.
+POSTAL_CODE_OPTIONAL_COUNTRIES: frozenset[str] = frozenset({"AE", "HK", "MO"})
+
+REGION_REQUIRED_COUNTRIES: frozenset[str] = frozenset(
+    {"AE", "AU", "BR", "CA", "CN", "IN", "MX", "RO", "US"}
+)
+
 
 def public_country_options() -> list[dict[str, str]]:
     return [{"code": code, "name": name} for code, name in COUNTRIES]
+
+
+def public_country_rules() -> dict[str, object]:
+    """Customer-facing address requirements; no fiscal-policy decision."""
+    by_country: dict[str, dict[str, object]] = {}
+    for code in sorted(POSTAL_CODE_OPTIONAL_COUNTRIES | REGION_REQUIRED_COUNTRIES | {"RO", "AE", "GR"}):
+        by_country[code] = {
+            "postal_required": code not in POSTAL_CODE_OPTIONAL_COUNTRIES,
+            "region_required": code in REGION_REQUIRED_COUNTRIES,
+            "region_label": (
+                "County / Bucharest"
+                if code == "RO"
+                else "Emirate"
+                if code == "AE"
+                else "State / Province"
+                if code in {"US", "CA", "AU", "BR", "MX", "IN", "CN"}
+                else "County / State / Province / Region"
+            ),
+            "region_options": (
+                list(ROMANIAN_COUNTIES)
+                if code == "RO"
+                else list(UAE_EMIRATES)
+                if code == "AE"
+                else []
+            ),
+        }
+    return {
+        "default": {
+            "postal_required": True,
+            "region_required": False,
+            "region_label": "County / State / Province / Region",
+            "region_options": [],
+        },
+        "by_country": by_country,
+        "eu_countries": sorted(EU_COUNTRIES),
+        "region_required_countries": sorted(REGION_REQUIRED_COUNTRIES),
+        "postal_optional_countries": sorted(POSTAL_CODE_OPTIONAL_COUNTRIES),
+    }

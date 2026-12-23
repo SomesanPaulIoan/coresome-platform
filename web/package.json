@@ -31,6 +31,7 @@
     "test:phase6-promotions": "node e2e/phase6-promotions-ui.mjs",
     "test:phase7-clean-funded-ui": "node e2e/phase7-clean-funded-ui.mjs",
     "test:phase7_1-billing-notifications": "node e2e/phase7_1-billing-notifications.mjs",
+    "test:phase7_2-billing-profiles": "node e2e/phase7_2-billing-profiles.mjs",
     "test:phase4-jupyter-vllm": "node e2e/phase4-jupyter-vllm.mjs",
     "test:phase3a-ui": "node e2e/phase3a-product.mjs",
     "test:phase3a-live": "node e2e/phase3a-live.mjs",

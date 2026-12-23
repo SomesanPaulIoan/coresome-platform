@@ -339,7 +339,7 @@ class Phase5BillingTests(unittest.TestCase):
         self.assertEqual(quote["checkout_total"], "50.00")
         with self.assertRaises(BillingError) as caught:
             self.billing.quote({"credit_amount_usd": "50.00", "billing_profile": {**self._profile("US"), "country_code": "GB", "region": "Greater London", "postal_code": "SW1A 1AA"}})
-        self.assertEqual(caught.exception.code, "TAX_POLICY_PENDING")
+        self.assertEqual(caught.exception.code, "CHECKOUT_REGION_UNAVAILABLE")
 
     def test_romanian_region_and_postal_validation(self) -> None:
         with self.assertRaises(BillingError) as caught:

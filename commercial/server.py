@@ -1037,6 +1037,29 @@ class Handler(BaseHTTPRequestHandler):
                     ),
                 )
                 return
+            if path.startswith("/api/v1/billing/profiles/"):
+                parts = path.split("/")
+                if (
+                    len(parts) == 7
+                    and parts[5]
+                    and parts[6] == "default"
+                    and method == "POST"
+                ):
+                    self.send_json(
+                        HTTPStatus.OK,
+                        self.service.set_default_billing_profile(
+                            self._auth(True), parts[5]
+                        ),
+                    )
+                    return
+                if len(parts) == 6 and parts[5] and method == "DELETE":
+                    self.send_json(
+                        HTTPStatus.OK,
+                        self.service.archive_billing_profile(
+                            self._auth(True), parts[5]
+                        ),
+                    )
+                    return
             if path == "/api/v1/billing/payments" and method == "POST":
                 self.send_json(
                     HTTPStatus.CREATED,

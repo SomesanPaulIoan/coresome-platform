@@ -114,6 +114,7 @@ class Phase5PostgresRuntimeTests(unittest.TestCase):
                 expected.append("postgres:011_phase7_remove_recreated_legacy_usage")
                 expected.append("postgres:012_owner_test_ro_individual_non_vat")
                 expected.append("postgres:013_phase7_1_billing_notifications")
+                expected.append("postgres:014_phase7_2_billing_profiles")
             self.assertEqual(applied, expected)
             self.assertEqual(database.migrate(), [])
 

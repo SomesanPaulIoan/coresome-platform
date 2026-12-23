@@ -22,7 +22,16 @@ from .balance_notifications import (
     BalanceNotificationError,
     BalanceNotificationManager,
 )
-from .countries import COUNTRY_NAMES, ROMANIAN_COUNTIES, public_country_options
+from .countries import (
+    COUNTRY_NAMES,
+    EU_COUNTRIES,
+    POSTAL_CODE_OPTIONAL_COUNTRIES,
+    REGION_REQUIRED_COUNTRIES,
+    ROMANIAN_COUNTIES,
+    UAE_EMIRATES,
+    public_country_options,
+    public_country_rules,
+)
 from .financial_ledger import FinancialLedger, LedgerError
 from .invoicing import InvoiceProcessor, SmartBillError
 from .money import (
@@ -65,7 +74,6 @@ REVOLUT_DISPUTE_EVENTS = {
     "DISPUTE_WON",
     "DISPUTE_LOST",
 }
-REGION_REQUIRED_COUNTRIES = {"AU", "BR", "CA", "CN", "IN", "MX", "US"}
 QUOTE_TOKEN_PREFIX = "coresome-quote-v1."
 
 
@@ -223,6 +231,7 @@ class BillingPlatform:
             ),
             "countries": public_country_options(),
             "romanian_counties": list(ROMANIAN_COUNTIES),
+            "country_rules": public_country_rules(),
             "legal_company": {
                 "legal_name": self.company["legal_name"],
                 "tax_id": self.company["tax_id"],
@@ -258,22 +267,36 @@ class BillingPlatform:
         if country_code == "RO":
             if not region or region not in ROMANIAN_COUNTIES:
                 raise BillingError(400, "INVALID_REGION", "Select a Romanian county or București")
+        elif country_code == "AE":
+            if not region or region not in UAE_EMIRATES:
+                raise BillingError(400, "INVALID_REGION", "Select a United Arab Emirates emirate")
         elif country_code in REGION_REQUIRED_COUNTRIES and not region:
             raise BillingError(400, "INVALID_REGION", "County, state or province is required for this country")
         city = text("city", maximum=120)
-        postal = text("postal_code", maximum=24)
+        postal = text(
+            "postal_code",
+            required=country_code not in POSTAL_CODE_OPTIONAL_COUNTRIES,
+            maximum=24,
+        )
         if country_code == "RO" and not re.fullmatch(r"[0-9]{6}", postal):
             raise BillingError(400, "INVALID_POSTAL_CODE", "Romanian postal codes must contain 6 digits")
         if country_code == "US" and not re.fullmatch(r"[0-9]{5}(?:-[0-9]{4})?", postal):
             raise BillingError(400, "INVALID_POSTAL_CODE", "US ZIP codes must be 5 digits or ZIP+4")
         if country_code == "CA" and not re.fullmatch(r"[A-Za-z][0-9][A-Za-z] ?[0-9][A-Za-z][0-9]", postal):
             raise BillingError(400, "INVALID_POSTAL_CODE", "Canadian postal code is invalid")
+        if country_code == "AE" and postal and not re.fullmatch(r"[A-Za-z0-9 .-]{3,24}", postal):
+            raise BillingError(
+                400,
+                "INVALID_POSTAL_CODE",
+                "Enter a valid UAE postal address or P.O. Box, or leave it blank",
+            )
         address1 = text("address_line1", maximum=200)
         address2 = text("address_line2", required=False, maximum=200)
         legal_company_name = text("legal_company_name", required=False, maximum=240)
         tax_id = text("tax_id", required=False, maximum=64)
         vat_id = text("vat_id", required=False, maximum=64)
         trade_registry_number = text("trade_registry_number", required=False, maximum=80)
+        profile_label = text("profile_label", required=False, maximum=120)
         if account_type == "BUSINESS":
             if len(legal_company_name) < 2 or len(tax_id) < 2:
                 raise BillingError(
@@ -281,6 +304,34 @@ class BillingPlatform:
                     "INVALID_BILLING_PROFILE",
                     "Legal company name and tax identification number are required for business billing",
                 )
+            if country_code in EU_COUNTRIES and country_code != "RO":
+                normalized_vat = re.sub(r"[\s.-]+", "", vat_id).upper()
+                prefix = normalized_vat[:2]
+                expected_prefix = {"GR": {"EL", "GR"}}.get(
+                    country_code, {country_code}
+                )
+                if (
+                    not normalized_vat
+                    or prefix not in expected_prefix
+                    or not re.fullmatch(r"[A-Z]{2}[A-Z0-9]{2,13}", normalized_vat)
+                ):
+                    raise BillingError(
+                        400,
+                        "INVALID_VAT_ID",
+                        "Enter a valid VAT identification number beginning with the customer's country code",
+                    )
+                vat_id = normalized_vat
+            elif country_code == "AE" and not re.fullmatch(r"[0-9]{15}", tax_id):
+                raise BillingError(
+                    400,
+                    "INVALID_TAX_ID",
+                    "Enter the 15-digit United Arab Emirates Tax Registration Number",
+                )
+        else:
+            legal_company_name = ""
+            tax_id = ""
+            vat_id = ""
+            trade_registry_number = ""
         return {
             "id": str(payload.get("id") or "").strip() or None,
             "account_type": account_type,
@@ -296,6 +347,7 @@ class BillingPlatform:
             "tax_id": tax_id or None,
             "vat_id": vat_id or None,
             "trade_registry_number": trade_registry_number or None,
+            "profile_label": profile_label,
             "is_default": bool(payload.get("is_default", False)),
         }
 
@@ -308,15 +360,20 @@ class BillingPlatform:
                 existing = None
                 if profile["id"]:
                     existing = connection.execute(
-                        "SELECT * FROM billing_profiles WHERE id = ? AND user_id = ?",
+                        "SELECT * FROM billing_profiles WHERE id = ? AND user_id = ? AND archived_at IS NULL",
                         (profile["id"], user_id),
                     ).fetchone()
                     if existing is None:
                         raise BillingError(404, "BILLING_PROFILE_NOT_FOUND", "Billing profile not found")
                 count = connection.execute(
-                    "SELECT count(*) FROM billing_profiles WHERE user_id = ?", (user_id,)
+                    "SELECT count(*) FROM billing_profiles WHERE user_id = ? AND archived_at IS NULL",
+                    (user_id,),
                 ).fetchone()[0]
-                make_default = bool(profile["is_default"] or int(count) == 0)
+                make_default = bool(
+                    profile["is_default"]
+                    or int(count) == 0
+                    or (existing is not None and bool(existing["is_default"]))
+                )
                 if make_default:
                     connection.execute(
                         "UPDATE billing_profiles SET is_default = 0, updated_at = ? WHERE user_id = ? AND is_default = 1",
@@ -328,7 +385,8 @@ class BillingPlatform:
                     profile["billing_email"], profile["country_code"], profile["region"],
                     profile["city"], profile["postal_code"], profile["address_line1"],
                     profile["address_line2"], profile["tax_id"], profile["vat_id"],
-                    profile["trade_registry_number"], int(make_default), now,
+                    profile["trade_registry_number"], profile["profile_label"],
+                    int(make_default), now,
                 )
                 if existing is None:
                     connection.execute(
@@ -337,8 +395,8 @@ class BillingPlatform:
                             account_type, full_name, legal_company_name, billing_email,
                             country_code, region, city, postal_code, address_line1,
                             address_line2, tax_id, vat_id, trade_registry_number,
-                            is_default, updated_at, id, user_id, created_at
-                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                            profile_label, is_default, updated_at, id, user_id, created_at
+                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                         """,
                         values + (profile_id, user_id, now),
                     )
@@ -350,7 +408,7 @@ class BillingPlatform:
                             billing_email = ?, country_code = ?, region = ?, city = ?,
                             postal_code = ?, address_line1 = ?, address_line2 = ?,
                             tax_id = ?, vat_id = ?, trade_registry_number = ?,
-                            is_default = ?, updated_at = ?
+                            profile_label = ?, is_default = ?, updated_at = ?
                         WHERE id = ? AND user_id = ?
                         """,
                         values + (profile_id, user_id),
@@ -362,7 +420,11 @@ class BillingPlatform:
                     actor_role="customer",
                     target_type="billing_profile",
                     target_id=profile_id,
-                    detail={"country_code": profile["country_code"], "account_type": profile["account_type"]},
+                    detail={
+                        "country_code": profile["country_code"],
+                        "account_type": profile["account_type"],
+                        "is_default": make_default,
+                    },
                     now=now,
                 )
                 row = connection.execute("SELECT * FROM billing_profiles WHERE id = ?", (profile_id,)).fetchone()
@@ -388,6 +450,11 @@ class BillingPlatform:
             "tax_id": row["tax_id"] or "",
             "vat_id": row["vat_id"] or "",
             "trade_registry_number": row["trade_registry_number"] or "",
+            "profile_label": (
+                row["profile_label"]
+                if "profile_label" in row.keys() and row["profile_label"]
+                else ""
+            ),
             "is_default": bool(row["is_default"]),
             "created_at": utc_iso(float(row["created_at"])),
             "updated_at": utc_iso(float(row["updated_at"])),
@@ -397,10 +464,118 @@ class BillingPlatform:
         connection = self.database.connect()
         try:
             rows = connection.execute(
-                "SELECT * FROM billing_profiles WHERE user_id = ? ORDER BY is_default DESC, updated_at DESC",
+                "SELECT * FROM billing_profiles WHERE user_id = ? AND archived_at IS NULL "
+                "ORDER BY is_default DESC, updated_at DESC",
                 (user_id,),
             ).fetchall()
             return [self._profile_public(row) for row in rows]
+        finally:
+            connection.close()
+
+    def set_default_billing_profile(
+        self, user_id: str, profile_id: str
+    ) -> dict[str, Any]:
+        now = self._now()
+        connection = self.database.connect()
+        try:
+            with self.database.transaction(connection):
+                row = connection.execute(
+                    "SELECT * FROM billing_profiles "
+                    "WHERE id = ? AND user_id = ? AND archived_at IS NULL",
+                    (profile_id, user_id),
+                ).fetchone()
+                if row is None:
+                    raise BillingError(
+                        404,
+                        "BILLING_PROFILE_NOT_FOUND",
+                        "Billing profile not found",
+                    )
+                connection.execute(
+                    "UPDATE billing_profiles SET is_default = 0, updated_at = ? "
+                    "WHERE user_id = ? AND archived_at IS NULL AND is_default = 1",
+                    (now, user_id),
+                )
+                connection.execute(
+                    "UPDATE billing_profiles SET is_default = 1, updated_at = ? "
+                    "WHERE id = ? AND user_id = ? AND archived_at IS NULL",
+                    (now, profile_id, user_id),
+                )
+                self._audit(
+                    connection,
+                    "billing.profile_set_default",
+                    actor_user_id=user_id,
+                    actor_role="customer",
+                    target_type="billing_profile",
+                    target_id=profile_id,
+                    now=now,
+                )
+                updated = connection.execute(
+                    "SELECT * FROM billing_profiles WHERE id = ?",
+                    (profile_id,),
+                ).fetchone()
+                return self._profile_public(updated)
+        finally:
+            connection.close()
+
+    def archive_billing_profile(
+        self, user_id: str, profile_id: str
+    ) -> dict[str, Any]:
+        """Soft-archive a profile; historical orders and invoices stay intact."""
+        now = self._now()
+        connection = self.database.connect()
+        try:
+            with self.database.transaction(connection):
+                row = connection.execute(
+                    "SELECT * FROM billing_profiles "
+                    "WHERE id = ? AND user_id = ? AND archived_at IS NULL",
+                    (profile_id, user_id),
+                ).fetchone()
+                if row is None:
+                    raise BillingError(
+                        404,
+                        "BILLING_PROFILE_NOT_FOUND",
+                        "Billing profile not found",
+                    )
+                was_default = bool(row["is_default"])
+                connection.execute(
+                    "UPDATE billing_profiles "
+                    "SET archived_at = ?, is_default = 0, updated_at = ? "
+                    "WHERE id = ? AND user_id = ? AND archived_at IS NULL",
+                    (now, now, profile_id, user_id),
+                )
+                replacement_id: str | None = None
+                if was_default:
+                    replacement = connection.execute(
+                        "SELECT id FROM billing_profiles "
+                        "WHERE user_id = ? AND archived_at IS NULL "
+                        "ORDER BY updated_at DESC, created_at DESC LIMIT 1",
+                        (user_id,),
+                    ).fetchone()
+                    if replacement is not None:
+                        replacement_id = str(replacement["id"])
+                        connection.execute(
+                            "UPDATE billing_profiles SET is_default = 1, updated_at = ? "
+                            "WHERE id = ? AND user_id = ? AND archived_at IS NULL",
+                            (now, replacement_id, user_id),
+                        )
+                self._audit(
+                    connection,
+                    "billing.profile_archived",
+                    actor_user_id=user_id,
+                    actor_role="customer",
+                    target_type="billing_profile",
+                    target_id=profile_id,
+                    detail={
+                        "was_default": was_default,
+                        "default_profile_id": replacement_id,
+                    },
+                    now=now,
+                )
+                return {
+                    "id": profile_id,
+                    "archived": True,
+                    "default_profile_id": replacement_id,
+                }
         finally:
             connection.close()
 
@@ -454,8 +629,12 @@ class BillingPlatform:
         if policy is None:
             raise BillingError(
                 409,
-                "TAX_POLICY_PENDING",
-                "Checkout is temporarily unavailable until the applicable tax policy is approved",
+                "CHECKOUT_REGION_UNAVAILABLE",
+                "Online checkout is not yet available for this billing profile. You can still save it and use it later; no payment will be taken.",
+                {
+                    "country_code": profile["country_code"],
+                    "account_type": profile["account_type"],
+                },
             )
         currency = "RON" if profile["country_code"] == "RO" else "USD"
         fx_rate_units: int | None = None
@@ -735,7 +914,8 @@ class BillingPlatform:
             connection = self.database.connect()
             try:
                 profile_row = connection.execute(
-                    "SELECT * FROM billing_profiles WHERE id = ? AND user_id = ?",
+                    "SELECT * FROM billing_profiles "
+                    "WHERE id = ? AND user_id = ? AND archived_at IS NULL",
                     (profile_id, user_id),
                 ).fetchone()
             finally:
@@ -747,6 +927,13 @@ class BillingPlatform:
         else:
             profile = self._validate_profile_payload(payload.get("billing_profile") or {})
             saved_profile_id = ""
+        save_profile = payload.get("save_profile", True)
+        if not isinstance(save_profile, bool):
+            raise BillingError(
+                400,
+                "INVALID_SAVE_PROFILE_OPTION",
+                "save_profile must be true or false",
+            )
         now = self._now()
         quote_token = str(payload.get("quote_token") or "").strip()
         quote_token_hash: str | None = None
@@ -762,9 +949,19 @@ class BillingPlatform:
             quote = self._calculate_quote(profile, payload.get("credit_amount_usd"), now)
         if not saved_profile_id:
             profile = self.save_billing_profile(
-                user_id, payload.get("billing_profile") or {}
+                user_id,
+                {
+                    **(payload.get("billing_profile") or {}),
+                    "profile_label": (
+                        (profile.get("profile_label") or "")
+                        if save_profile
+                        else ""
+                    ),
+                },
             )
             saved_profile_id = str(profile["id"])
+            if not save_profile:
+                self.archive_billing_profile(user_id, saved_profile_id)
         order_id = f"pay-{uuid.uuid4()}"
         merchant_reference = str(self.payments_config["order_reference_prefix"]) + str(uuid.uuid4())
         connection = self.database.connect()
@@ -1882,7 +2079,8 @@ class BillingPlatform:
                 since=self._now() - 30 * 86400,
             )
             profile_rows = connection.execute(
-                "SELECT * FROM billing_profiles WHERE user_id = ? ORDER BY is_default DESC, updated_at DESC",
+                "SELECT * FROM billing_profiles WHERE user_id = ? AND archived_at IS NULL "
+                "ORDER BY is_default DESC, updated_at DESC",
                 (user_id,),
             ).fetchall()
             threshold = Decimal(str(self.billing_config["low_balance_threshold_usd"]))

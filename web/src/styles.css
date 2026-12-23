@@ -6963,7 +6963,18 @@ td {
   display: flex;
   flex: 0 0 auto;
   align-items: center;
+  flex-wrap: wrap;
   gap: 5px;
+}
+
+.billing-profile-delete {
+  display: grid;
+  gap: 14px;
+}
+
+.billing-profile-delete > p {
+  margin: 0;
+  color: var(--text-soft);
 }
 
 .billing5-history-card .card-heading {
@@ -7314,6 +7325,10 @@ td {
   .billing5-profile-row {
     align-items: flex-start;
     flex-direction: column;
+  }
+
+  .billing5-profile-actions {
+    width: 100%;
   }
 
   .billing5-review-box > div {
