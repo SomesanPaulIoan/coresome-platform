@@ -22,6 +22,22 @@ accountant, tax-counsel or ANAF approval. International customer categories,
 reverse charge, e-Factura transmission and commercial public onboarding are
 not approved by this record.
 
+The owner subsequently completed the required administrator MFA enrollment
+and confirmed on the same date:
+
+- MFA enrollment is complete;
+- `paul.somesan02@gmail.com` is the sole allowlisted account for the initial
+  two real purchases;
+- the customer for the Romanian purchase is an individual, separate from the
+  seller ZECE LA GRILE S.R.L.;
+- the two manual purchases are `$5.00` and `$10.00` of service credits;
+- the final restricted-test legal documents and Romanian individual non-VAT
+  policy may be presented for confirmation and activated for this controlled
+  test;
+- e-Factura obligations must be checked after invoice issuance and submitted
+  manually when required because automatic ANAF SPV/e-Factura submission is not implemented;
+- public registration remains restricted.
+
 ## Read-only production preflight
 
 Verified without mutation:
@@ -60,29 +76,22 @@ The payment flags must not be enabled until the exact restricted-test
 account, billing profile and legal versions are confirmed and the owner has
 completed MFA enrollment.
 
-## Exact remaining owner action and confirmation
+## Completed confirmation and activation scope
 
-First, the owner must personally enroll TOTP MFA in the private administration
-interface using the intended account. Provisioning the authenticator and
-storing its ten recovery codes must be done by the owner; the operator must
-not generate, copy, log or retain them.
+The owner completed TOTP MFA enrollment in production. Verification reads the
+owner account as `mfa_enrolled=true` with recovery codes retained, without
+copying any code or authenticator secret into Git or reports.
 
-Then the owner must answer once:
+The final restricted-test legal version is `owner-test-2026-12-23`, documented
+in [`OWNER_RESTRICTED_PAYMENT_LEGAL_PACKAGE_2026-12-23.md`](OWNER_RESTRICTED_PAYMENT_LEGAL_PACKAGE_2026-12-23.md).
+The exact fiscal row is `ro-individual-owner-test-2026-12-23` for Romanian
+individuals, zero VAT basis points, no reverse charge. Business and
+international profiles remain blocked.
 
-> Please confirm that `paul.somesan02@gmail.com` is the sole allowlisted
-> test account; that both payments will use a Romanian billing profile—state
-> whether it is a personal/individual profile or a business profile for
-> ZECE LA GRILE S.R.L. with no VAT ID—and that the current Terms and
-> Conditions, Privacy Policy, Payment and Credit Policy, Refund Policy,
-> Storage Retention Policy, Acceptable Use Policy and shared-security page are
-> approved as the final restricted-test legal versions, with public
-> registration, international tax categories, reverse charge, e-Factura
-> transmission and commercial onboarding remaining disabled.
-
-After that confirmation and MFA enrollment, the operator can record only the
-matching Romanian restricted-test policy row, enable the one-account checkout
-allowlist and create the first two Hosted Checkout links. Each checkout amount
-is selected by the owner in the billing interface before payment.
+The two checkout amounts will be selected separately by the owner in
+`https://coresome.eu/dashboard/billing`: first `$5.00`, then `$10.00`. Each
+requires a fresh BNR rate, immutable quote, legal acceptance and manual
+Revolut Hosted Checkout completion.
 
 ## Customer locations
 

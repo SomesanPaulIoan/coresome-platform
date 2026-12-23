@@ -3,14 +3,14 @@ import { Badge, Notice, PageHeader } from "./components";
 import { Link } from "./router";
 
 
-const LEGAL_VERSION = "phase5-draft-2026-12-20";
+const LEGAL_VERSION = "owner-test-2026-12-23";
 
 const COMPANY = {
   name: "ZECE LA GRILE S.R.L.",
   taxId: "53193948",
   registry: "J2025100876005",
   address: "Str. Împăratul Traian nr. 27, Mun. Bistrița, Județul Bistrița-Năsăud, România",
-  vat: "Not registered for VAT according to the ANAF public register checked on 20 December 2026; revalidation is required before live invoicing.",
+  vat: "Not registered for standard Romanian VAT; confirmed by the owner on 23 December 2026 for the controlled owner payment test and consistent with the public ANAF record checked on 20 December 2026.",
 };
 
 const LEGAL_LINKS = [
@@ -56,14 +56,15 @@ function LegalShell({
             eyebrow={eyebrow}
             title={title}
             description={description}
-            actions={<Badge tone="amber">Prepared for review</Badge>}
+            actions={<Badge tone="green">Owner-authorized restricted test</Badge>}
           />
-          <Notice tone="warning" title="Professional review and activation gate">
-            This structured document replaces the earlier placeholder, but it is
-            not yet approved as final legal advice or activated for unrestricted
-            real payments. Version <code>{LEGAL_VERSION}</code> requires review
-            by Romanian counsel and the company&apos;s accountant before public
-            self-service launch or live billing.
+          <Notice tone="info" title="Restricted owner payment release">
+            Version <code>{LEGAL_VERSION}</code> applies to the controlled
+            owner-authorized payment test. Public registration, international
+            customer categories, reverse charge and commercial onboarding remain
+            disabled. This document records the operating terms for that
+            restricted release and is not represented as an independent legal
+            or tax audit.
           </Notice>
           <div className="prose legal-prose">{children}</div>
           <div className="legal-document-foot">
@@ -78,7 +79,7 @@ function LegalShell({
 
 export function TermsPage() {
   return (
-    <LegalShell eyebrow="Commercial terms" title="Terms and Conditions" description="Proposed contractual terms for approved Coresome customers using GPU infrastructure and related services.">
+    <LegalShell eyebrow="Commercial terms" title="Terms and Conditions" description="Contractual terms for the owner-authorized restricted Coresome payment release and its allowlisted test account.">
       <h2>1. Contracting party and scope</h2>
       <p>Coresome services are operated by {COMPANY.name}. These terms describe GPU compute, applications, encrypted local storage, browser workspace access and prepaid USD service credits made available to approved accounts. Registration and infrastructure access remain invitation-only until launch approval.</p>
       <h2>2. Accounts and authorization</h2>
@@ -86,7 +87,7 @@ export function TermsPage() {
       <h2>3. Prepaid service credits</h2>
       <p>Paid balances are prepaid USD service credits. Only paid credits funded through verified payments and active promotional credits granted through an approved invitation can fund workloads. They are non-transferable, are not a bank deposit or general-purpose payment account, and may be used only for eligible Coresome services. Published GPU rates remain fixed for each deployment&apos;s accepted pricing snapshot; additional SSD and stopped-storage charges follow the accepted policy.</p>
       <h2>4. Payments, taxes and invoices</h2>
-      <p>Payments are processed by Revolut hosted checkout. Romanian checkouts are converted using the official BNR USD/RON reference rate and paid in RON; checkouts outside Romania are paid in USD. The final payment currency, amount and tax treatment are displayed before redirecting to Revolut. Invoices must be issued by {COMPANY.name} with the approved tax treatment and series. Live payments remain disabled until those controls are approved.</p>
+      <p>Payments are processed by Revolut hosted checkout. The controlled owner test is limited to an allowlisted Romanian individual billing profile, converted using the official BNR USD/RON reference rate and paid in RON. The final payment currency, amount and tax treatment are displayed before redirecting to Revolut. The seller is {COMPANY.name}, CIF {COMPANY.taxId}, using the dedicated SmartBill <code>CORE</code> series. For this restricted non-VAT-registered seller test, no VAT is added and the invoice uses the approved zero-rate treatment recorded in the immutable quote. Other countries, business profiles, reverse-charge categories and public commercial payments remain disabled.</p>
       <h2>5. Customer workloads and acceptable use</h2>
       <p>The <Link to="/acceptable-use">Acceptable Use Policy</Link> forms part of these terms. Customers retain responsibility for their code, datasets, models, third-party licences and outputs. Customers must not attempt to escape a container, access host or tenant resources, misuse credentials, or interfere with mining, scheduling or measurement systems.</p>
       <h2>6. Storage, Stop and termination</h2>
@@ -95,8 +96,8 @@ export function TermsPage() {
       <p>No service-level, availability, hardware-sanitization or independent-certification guarantee is offered unless separately agreed in writing. The platform uses Docker containers sharing the host kernel and NVIDIA driver trust boundary. Security controls and residual risks are described in the <Link to="/security-shared-responsibility">Security and Shared Responsibility</Link> document.</p>
       <h2>8. Suspension, refunds and disputes</h2>
       <p>Unpaid, reversed or disputed balances may restrict new deployments and cause running compute to stop. Refunds and corrections are governed by the <Link to="/refund-policy">Refund Policy</Link> and applicable mandatory law. Customer files are not automatically deleted merely because a GPU balance reaches zero.</p>
-      <h2>9. Changes, governing law and review</h2>
-      <p>Material changes require a new document version and renewed acceptance where legally required. Final governing-law, liability, consumer, withdrawal and dispute-resolution clauses require professional review before activation. Nothing in this draft limits rights that cannot be limited by law.</p>
+      <h2>9. Changes, governing law and restricted scope</h2>
+      <p>Material changes require a new document version and renewed acceptance where legally required. This restricted owner-test release does not enable unrestricted public registration or commercial multi-tenant onboarding, and does not remove mandatory rights available under applicable Romanian law. Broader commercial terms remain subject to the outstanding legal and security launch gates.</p>
     </LegalShell>
   );
 }
@@ -105,19 +106,19 @@ export function PrivacyPage() {
   return (
     <LegalShell eyebrow="Data protection" title="Privacy Policy" description="How Coresome processes account, billing, security and infrastructure metadata for approved customers.">
       <h2>1. Controller</h2>
-      <p>{COMPANY.name}, registered at {COMPANY.address}, is the proposed controller for Coresome account and billing data. Contact and data-protection roles must be confirmed during professional review.</p>
+      <p>{COMPANY.name}, registered at {COMPANY.address}, controls Coresome account and billing data for the restricted payment release. Privacy, billing and account requests may be sent to <code>support@coresome.eu</code> or <code>billing@coresome.eu</code>.</p>
       <h2>2. Data we process</h2>
       <ul><li>Account identity, authentication state, SSH public keys, preferences, approvals and support communications.</li><li>Billing profile, company identifiers, tax identifiers, payment-order status, invoices and financial ledger entries.</li><li>Infrastructure usage, GPU/CPU/RAM/storage reservations, billing intervals, deployment status and service audit events.</li><li>Security metadata such as hashed network addresses, session hashes, timestamps, user-agent strings and administrative audit records.</li></ul>
       <h2>3. Data we do not collect</h2>
       <p>Coresome does not collect or store card numbers, card security codes or Revolut login credentials. Card payment data is entered on Revolut hosted checkout. Browser terminal input/output, pasted content and customer file contents are not recorded by the browser gateway. Customer workload data remains in encrypted local storage on the selected rig.</p>
       <h2>4. Purposes and legal bases</h2>
-      <p>Data is used to provide the contracted service, authenticate users, prevent fraud and abuse, maintain security, reconcile payments and usage, issue invoices, meet accounting obligations and communicate about incidents. The precise legal basis and retention schedule for each category require Romanian counsel review before live billing.</p>
+      <p>Data is used to provide the contracted service, authenticate users, prevent fraud and abuse, maintain security, reconcile payments and usage, issue invoices, meet accounting obligations and communicate about incidents. Processing is based on the customer contract, steps requested before contracting, legal obligations, legitimate security interests and any consent separately requested for optional communications. Records are retained only as required for service, accounting, security and dispute handling.</p>
       <h2>5. Processors and recipients</h2>
-      <p>The proposed processing map includes Revolut for hosted payments, SmartBill for invoicing where activated, the official BNR XML service for Romanian exchange-rate data, and infrastructure providers hosting Coresome services. Provider agreements, international-transfer mechanisms and subprocessors must be verified before launch.</p>
+      <p>The processing map for the restricted release includes Revolut for hosted payments, SmartBill for <code>CORE</code> invoicing, the official BNR XML service for the published USD/RON reference rate, Purelymail for transactional email and infrastructure providers hosting Coresome services. Customer payment-card data is entered only on Revolut.</p>
       <h2>6. Retention and security</h2>
       <p>Financial and audit records are retained as required for accounting and dispute handling. Customer workspace files are retained while the instance exists, including during Stop, and are destroyed on permanent termination unless a separate legal hold applies. Access is restricted by systemd sandboxing, loopback listeners, private tailnet access, authentication, MFA for administrators and audit logging.</p>
       <h2>7. Customer choices and rights</h2>
-      <p>Customers may request access, correction, export or deletion of eligible personal data through the authenticated support channel. Some records must be retained by law. These rights and response timings require final legal review before unrestricted public registration.</p>
+      <p>Customers may request access, correction, export or deletion of eligible personal data through the authenticated support channel. Some financial and security records must be retained for statutory periods or legal claims. Unrestricted public registration remains disabled.</p>
     </LegalShell>
   );
 }
@@ -134,24 +135,24 @@ export function AcceptableUsePolicyPage() {
       <h2>Resource and network abuse</h2>
       <p>Customers must not interfere with telemetry, accounting, CDI UUID assignment, nftables rate enforcement, power limits or mining fallback. Internet access is limited to approved DNS, HTTP and HTTPS egress. Abuse controls create audited warnings and may restrict service, but do not silently release paid resource ownership.</p>
       <h2>Enforcement</h2>
-      <p>Coresome may quarantine a resource, revoke access grants, suspend an account or preserve evidence when necessary to stop harm. Emergency action may be immediate. Customers receive a support path to request review, subject to the final terms approved for launch.</p>
+      <p>Coresome may quarantine a resource, revoke access grants, suspend an account or preserve evidence when necessary to stop harm. Emergency action may be immediate. Customers receive a support path to request review under these terms and applicable mandatory law.</p>
     </LegalShell>
   );
 }
 
 export function PaymentCreditPolicyPage() {
   return (
-    <LegalShell eyebrow="Wallet policy" title="Payment and Credit Policy" description="How real USD service credits, checkout currencies, usage charges and low-balance protection are intended to operate.">
+    <LegalShell eyebrow="Wallet policy" title="Payment and Credit Policy" description="How real USD service credits, checkout currencies, usage charges and low-balance protection operate in the restricted owner payment release.">
       <h2>Credit purpose</h2>
       <p>Customers purchase prepaid USD-denominated Coresome service credits. Credits are non-transferable, have no standalone cash value, and may be applied only to eligible GPU compute, AI application execution, additional local SSD and retained encrypted storage.</p>
       <h2>Checkout currency</h2>
-      <p>The customer selects a USD credit amount. Romanian billing profiles are quoted and paid in RON using the official BNR USD/RON reference rate published at curs.bnr.ro. The platform credits the original purchased USD amount. Customers outside Romania are quoted and paid directly in USD. EUR is not a Phase 5 checkout currency.</p>
+      <p>The allowlisted owner selects a USD credit amount. The approved test billing profile is an individual customer in Romania, quoted and paid in RON using the official BNR USD/RON reference rate published at curs.bnr.ro. The platform credits the original purchased USD amount. International profiles, business profiles and reverse-charge categories remain disabled for this restricted test.</p>
       <h2>Immutable quotes</h2>
       <p>A payment order fixes the requested credit amount, checkout currency, subtotal, tax treatment, final amount, BNR publication date and rate. Later exchange-rate or tax-policy changes do not modify an existing order. If no valid official BNR publication or verified cache is available, new Romanian quotes are disabled.</p>
       <h2>Usage and storage</h2>
       <p>Running charges follow the accepted pricing snapshot. Each allocated GPU includes 20 GiB of local SSD while running. Additional SSD is charged at $0.03 per GiB per 720-hour month. After Stop, GPU, CPU and RAM are released; the entire reserved SSD is charged at the same storage rate until Start or termination.</p>
       <h2>Balance protection</h2>
-      <p>Deployment checks require the configured minimum credit reserve before starting compute. Open usage is reconciled against the ledger. When available credit reaches zero, Coresome requests a controlled compute stop while preserving encrypted files. Low-balance notices are queued for the configured email channel; actual email delivery remains disabled until official sender credentials exist.</p>
+      <p>Deployment checks require the configured minimum credit reserve before starting compute. Open usage is reconciled against the ledger. When available credit reaches zero, Coresome requests a controlled compute stop while preserving encrypted files. Low-balance and billing notices are sent through the configured Purelymail identities.</p>
       <h2>Ledger integrity</h2>
       <p>Paid balances and promotional credits are derived from separate append-only ledgers using exact fixed-point units. Purchases, GPU usage, storage usage, promotional grants, adjustments, refunds, chargebacks, corrections and reversals have distinct entry types and idempotency keys.</p>
     </LegalShell>
@@ -160,7 +161,7 @@ export function PaymentCreditPolicyPage() {
 
 export function RefundPolicyPage() {
   return (
-    <LegalShell eyebrow="Credits and reversals" title="Refund Policy" description="Proposed handling for unused credits, duplicate payments, reversals and chargebacks before live activation.">
+    <LegalShell eyebrow="Credits and reversals" title="Refund Policy" description="Handling for unused credits, duplicate payments, reversals and chargebacks in the restricted owner payment release.">
       <h2>Unused purchased credits</h2>
       <p>A cash refund for unused service credits is not automatic. Any discretionary refund must be approved by an authorized administrator, documented in the financial ledger, reconciled with the payment provider and coordinated with an invoice correction or credit note. Mandatory customer rights under applicable law are unaffected.</p>
       <h2>Duplicate or erroneous payments</h2>
@@ -170,7 +171,7 @@ export function RefundPolicyPage() {
       <h2>Provider timing</h2>
       <p>Revolut refunds can take up to two days or longer to reach a final state. Coresome reconciles refund state server-side and records every change. Customers should not open a second payment or repeat checkout while a refund is pending.</p>
       <h2>Activation condition</h2>
-      <p>This policy, refund workflows and customer-facing withdrawal instructions require accountant and legal review before unrestricted real payments are enabled.</p>
+      <p>During the restricted owner test, no refund is initiated without separate owner authorization. Broader refund, withdrawal and commercial correction terms remain subject to the outstanding legal and accounting launch gates.</p>
     </LegalShell>
   );
 }
@@ -183,7 +184,7 @@ export function StorageRetentionPolicyPage() {
       <h2>Permanent termination</h2>
       <p>Termination requires explicit acknowledgement of data loss. Coresome stops the selected container, closes active metering, removes only that instance&apos;s storage and destroys its encrypted-volume key. Unrelated containers, mining units and other customers are preserved.</p>
       <h2>Unpaid storage</h2>
-      <p>The proposed standard policy uses a configurable seven-day grace period and a warning three days before any eventual retention action. A zero GPU balance stops compute but does not itself destroy files. Automatic deletion for non-payment is not currently activated; it requires an approved policy, reliable notices and a reviewed recovery window.</p>
+      <p>The configured storage policy uses a seven-day grace window and a warning three days before any eventual retention action. A zero GPU balance stops compute but does not itself destroy files. Automatic deletion for non-payment is not currently activated; no deletion may rely only on an inaccessible notice or an unreviewed recovery window.</p>
       <h2>Backups and legal holds</h2>
       <p>Encrypted backups protect platform databases and configuration, not arbitrary customer workspace contents. A legal hold, security investigation or accounting obligation may require specified records to be preserved. Backup retention, restore windows and deletion propagation must be verified before launch.</p>
       <h2>Customer action</h2>
@@ -223,9 +224,9 @@ export function LegalCompanyPage() {
       <h2>Separate companies and accounts</h2>
       <p>ZECE LA INFORMATICA S.R.L. and the educational services operated under zecelainfo.ro or zecelaexamene.ro are separate business activities. Their payment credentials, invoicing configuration, customer records and invoice series are outside Coresome&apos;s operating identity. Coresome uses a dedicated invoice series and dedicated credentials wherever the provider supports them.</p>
       <h2>Verification evidence</h2>
-      <p>The legal name, tax identifier, registration number, address and VAT status were cross-checked against the official Romanian ANAF public taxpayer service on 20 December 2026 and against the existing SmartBill account mapping. Formal company documents, bank details and provider ownership confirmations must be retained by the owner outside Git and reviewed before live activation.</p>
+      <p>The legal name, tax identifier, registration number, address and VAT status were cross-checked against the official Romanian ANAF public taxpayer service on 20 December 2026 and against the existing SmartBill account mapping. The owner confirmed on 23 December 2026 that the company is not registered for standard Romanian VAT and authorized the controlled owner payment test. Formal company documents and provider credentials remain outside Git.</p>
       <h2>Public contact</h2>
-      <p>The official public domain is <code>coresome.eu</code>. Official Coresome email addresses and DNS routing are being finalized by the owner. Until then, the authenticated support channel and the owner-approved operational recipient are used for platform communication.</p>
+      <p>The official public domain is <code>coresome.eu</code>. Coresome uses <code>support@coresome.eu</code>, <code>billing@coresome.eu</code>, <code>contact@coresome.eu</code>, <code>noreply@coresome.eu</code> and <code>alerts@coresome.eu</code> for the corresponding support, billing, contact, transactional and operational communications.</p>
     </LegalShell>
   );
 }

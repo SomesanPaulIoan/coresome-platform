@@ -38,6 +38,10 @@ this record exists.
 
 ### 2. Final legal documents
 
+The restricted owner-test legal set `owner-test-2026-12-23` is approved for
+the two controlled payments only. Final review for unrestricted public
+registration and commercial customer categories remains outstanding.
+
 Approve final, production-version terms for:
 
 - Terms and Conditions;
@@ -57,6 +61,9 @@ non-withdrawable, cash-non-refundable, not convertible into paid credit, and
 expires; the final customer wording still requires approval.
 
 ### 3. Owner MFA and recovery custody
+
+**COMPLETED — 2026-12-23:** `paul.somesan02@gmail.com` is TOTP-enrolled with 10
+unused recovery codes. No secret code is recorded in Git or reports.
 
 In the private production administration interface:
 

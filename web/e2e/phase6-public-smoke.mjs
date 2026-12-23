@@ -193,6 +193,30 @@ try {
   await pricingContext.close();
   evidence.checks.pricing_page_is_commercial_only = true;
 
+  const legalRoutes = [
+    ["/terms", "Terms and Conditions"],
+    ["/privacy", "Privacy Policy"],
+    ["/acceptable-use", "Acceptable Use Policy"],
+    ["/payment-credit-policy", "Payment and Credit Policy"],
+    ["/refund-policy", "Refund Policy"],
+    ["/storage-retention-policy", "Storage Retention and Deletion Policy"],
+    ["/security-shared-responsibility", "Security and Shared Responsibility"],
+    ["/legal", "Legal company information"],
+  ];
+  const legalContext = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const legalPage = await legalContext.newPage();
+  attach(legalPage);
+  for (const [route, heading] of legalRoutes) {
+    await legalPage.goto(`${base}${route}`, { waitUntil: "domcontentloaded", timeout: 30_000 });
+    await legalPage.getByRole("heading", { name: heading, exact: true }).waitFor();
+    const text = await legalPage.locator("body").innerText();
+    assert.match(text, /owner-test-2026-12-23/);
+    assert.doesNotMatch(text, /Prepared for review|Draft placeholder|pending legal review/i);
+    assert.match(text, /ZECE LA GRILE S\.R\.L\./);
+  }
+  await legalContext.close();
+  evidence.checks.final_restricted_legal_pages_live = true;
+
   evidence.checks.zero_unexpected_browser_events = evidence.browser_events.length === 0;
   evidence.passed = Object.values(evidence.checks).every(Boolean);
 } finally {

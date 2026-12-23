@@ -37,6 +37,10 @@ MIGRATIONS = (
         "postgres:011_phase7_remove_recreated_legacy_usage",
         Path("commercial/migrations/postgres/011_phase7_remove_recreated_legacy_usage.sql"),
     ),
+    (
+        "postgres:012_owner_test_ro_individual_non_vat",
+        Path("commercial/migrations/postgres/012_owner_test_ro_individual_non_vat.sql"),
+    ),
 )
 
 

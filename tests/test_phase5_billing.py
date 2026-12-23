@@ -837,7 +837,12 @@ class Phase5BillingTests(unittest.TestCase):
         client = SmartBillClient(config, opener=opener)
         issued = client.create_invoice(
             client={"name": "Synthetic SRL", "country": "RO"},
-            lines=[{"name": "Credits", "total_minor": 1025, "tax_rate_basis_points": 1900}],
+            lines=[{
+                "name": "Credits",
+                "total_minor": 1025,
+                "tax_rate_basis_points": 1900,
+                "tax_note": "Approved invoice tax note",
+            }],
             currency="RON",
             order_reference="pay-synthetic",
         )
@@ -845,6 +850,7 @@ class Phase5BillingTests(unittest.TestCase):
         self.assertEqual(issued.number, "CORE-0042")
         self.assertIn(b'"price":10.25', captured[0])
         self.assertIn(b'"taxPercentage":19.0000', captured[0])
+        self.assertIn(b"Approved invoice tax note", captured[0])
 
         order = self.billing.create_payment_order(
             "usr-1", self._payment_payload("US"), idempotency_key="invoice-ambiguity-order"

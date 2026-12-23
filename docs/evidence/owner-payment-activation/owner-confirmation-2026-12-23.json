@@ -1,0 +1,38 @@
+{
+  "generated_at": "2026-12-23T12:00:00Z",
+  "mfa_verified": {
+    "email": "paul.somesan02@gmail.com",
+    "user_id": "usr-befcc779-7fdf-44fd-9986-cb3129e0328a",
+    "mfa_enrolled": true,
+    "recovery_codes_remaining": 10,
+    "codes_or_secret_recorded": false
+  },
+  "allowlist": {
+    "checkout_restricted": true,
+    "user_ids": ["usr-befcc779-7fdf-44fd-9986-cb3129e0328a"],
+    "email": "paul.somesan02@gmail.com"
+  },
+  "buyer": {
+    "country_code": "RO",
+    "account_type": "INDIVIDUAL",
+    "buyer_is_seller_company": false,
+    "vat_id_required": false
+  },
+  "issuer": {
+    "legal_name": "ZECE LA GRILE S.R.L.",
+    "cif": "53193948",
+    "smartbill_series": "CORE",
+    "vat_status": "not registered for standard Romanian VAT",
+    "vat_confirmed_by_owner": true
+  },
+  "legal_version": "owner-test-2026-12-23",
+  "tax_policy_id": "ro-individual-owner-test-2026-12-23",
+  "manual_purchases": ["5.00 USD", "10.00 USD"],
+  "refund_authorized": false,
+  "e_factura": {
+    "automatic_submission": false,
+    "post_invoice_check_and_manual_submission_required": true
+  },
+  "public_registration": "invite",
+  "remaining_security_gates_unchanged": true
+}

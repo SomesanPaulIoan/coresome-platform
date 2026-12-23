@@ -1454,57 +1454,6 @@ function StatusItem({
   );
 }
 
-function LegalPage({ type }: { type: "privacy" | "terms" }) {
-  const isPrivacy = type === "privacy";
-  return (
-    <main className="page">
-      <div className="container narrow">
-        <Notice tone="warning" title="Draft placeholder — pending legal review">
-          This page is not a final legal policy. It must be reviewed and
-          approved before public launch or real commercial billing.
-        </Notice>
-        <PageHeader
-          eyebrow="Legal placeholder"
-          title={isPrivacy ? "Privacy policy" : "Terms of service"}
-        />
-        <div className="prose">
-          <h2>Status</h2>
-          <p>
-            The final {isPrivacy ? "privacy policy" : "terms"} for Coresome
-            is pending legal review. This placeholder records the intended scope
-            and does not create binding public-service terms.
-          </p>
-          <h2>Current service boundary</h2>
-          <p>
-            The Coresome website and approved-customer browser workspace are
-            publicly reachable over trusted HTTPS. Registration and compute
-            access remain invitation-only and subject to administrator approval.
-            No real payments are accepted, and no security certification or
-            hardware-sanitization claim is made beyond documented measured
-            controls.
-          </p>
-          <h2>Data handling</h2>
-          <p>
-            Customer workload storage is local, encrypted, and ephemeral during
-            this phase. Permanent termination destroys the encrypted volume key
-            and backing file. Account, audit, usage, and service-credit billing
-            records remain in the isolated commercial database for operational
-            review.
-          </p>
-        </div>
-      </div>
-    </main>
-  );
-}
-
-export function PrivacyPage() {
-  return <LegalPage type="privacy" />;
-}
-
-export function TermsPage() {
-  return <LegalPage type="terms" />;
-}
-
 export function NotFoundPage() {
   return (
     <main className="page">

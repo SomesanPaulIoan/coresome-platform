@@ -162,7 +162,11 @@ class SmartBillClient:
     def create_invoice(self, *, client: dict[str, Any], lines: list[dict[str, Any]], currency: str, order_reference: str) -> IssuedInvoice:
         today = datetime.now(timezone.utc).date().isoformat()
         products = []
+        tax_notes: list[str] = []
         for line in lines:
+            note = str(line.get("tax_note") or "").strip()
+            if note and note not in tax_notes:
+                tax_notes.append(note)
             tax_percentage = (
                 Decimal(int(line.get("tax_rate_basis_points") or 0)) / Decimal(100)
             ).quantize(Decimal("0.0001"), rounding=ROUND_HALF_UP)
@@ -190,7 +194,10 @@ class SmartBillClient:
             "deliveryDate": today,
             "seriesName": self.config.series,
             "isDraft": False,
-            "observations": f"Coresome.eu European GPU Cloud credit order {order_reference}"[:500],
+            "observations": (
+                f"Coresome.eu European GPU Cloud credit order {order_reference}"
+                + (" | " + " | ".join(tax_notes) if tax_notes else "")
+            )[:500],
             "products": products,
         }
         result = self._json_request("POST", "/invoice/v2", payload)
@@ -393,6 +400,7 @@ class InvoiceProcessor:
                 "name": f"{base_name} — ${int(order['requested_credit_minor']) / 100:.2f}",
                 "total_minor": int(order["checkout_subtotal_minor"]),
                 "tax_rate_basis_points": int(order["tax_rate_basis_points"]),
+                "tax_note": str(tax_policy["invoice_note"] or "")[:300],
             }
         ]
         connection.execute(
