@@ -56,6 +56,10 @@ class OwnerPaymentActivationTests(unittest.TestCase):
             root = Path(directory)
             candidate = activation.prepared_config(self._config(root))
             self.assertNotIn("funding_mode", candidate)
+            self.assertEqual(candidate["public_origin"], "https://coresome.eu")
+            self.assertEqual(
+                candidate["admin_origin"], "http://100.119.169.43:8443"
+            )
             self.assertEqual(candidate["billing"]["terms_version"], "owner-test-2026-12-23")
             self.assertEqual(candidate["billing"]["privacy_version"], "owner-test-2026-12-23")
             self.assertTrue(candidate["payments"]["enabled"])

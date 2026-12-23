@@ -204,6 +204,8 @@ def prepared_config(config: dict[str, Any]) -> dict[str, Any]:
     tax_id = str(company.get("tax_id") or "53193948")
     if legal_name != "ZECE LA GRILE S.R.L." or tax_id != "53193948":
         raise RuntimeError("operating company verification changed")
+    config["public_origin"] = "https://coresome.eu"
+    config["admin_origin"] = "http://100.119.169.43:8443"
     config.pop("funding_mode", None)
     billing = config.setdefault("billing", {})
     billing["terms_version"] = LEGAL_VERSION
