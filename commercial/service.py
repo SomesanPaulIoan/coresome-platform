@@ -7368,6 +7368,12 @@ class CommercialService:
         gpu_seconds: float,
         now: float,
     ) -> None:
+        if (
+            str(deployment["funding_mode"])
+            if "funding_mode" in deployment.keys()
+            else ""
+        ) != "REAL":
+            return
         if cost_usd > 0:
             self.billing.record_real_usage(
                 connection,

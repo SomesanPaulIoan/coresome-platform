@@ -1625,6 +1625,16 @@ class BillingPlatform:
         cost_usd: Any,
         now: float,
     ) -> None:
+        # Old deployments retain their historical funding_mode value for audit
+        # separation. They are not eligible for real-ledger accrual, even if a
+        # stale scheduler interval appears after the cleanup migration.
+        legacy_mode = (
+            str(deployment["funding_mode"])
+            if "funding_mode" in deployment.keys()
+            else ""
+        )
+        if legacy_mode != "REAL":
+            return
         try:
             target_units = int(
                 (as_decimal(cost_usd, label="usage cost") * Decimal(UNITS_PER_USD))

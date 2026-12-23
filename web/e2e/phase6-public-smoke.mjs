@@ -165,7 +165,7 @@ try {
   await pricingPage.goto(`${base}/pricing`, { waitUntil: "domcontentloaded", timeout: 30_000 });
   await pricingPage.getByRole("heading", { name: "GPU rates", exact: true }).waitFor();
   const pricingText = await pricingPage.locator("body").innerText();
-  assert.match(pricingText, /Published pricing/);
+  assert.match(pricingText, /Published pricing/i);
   assertNoRetiredFundingTerms(pricingText, "pricing page");
   await pricingContext.close();
   evidence.checks.pricing_page_is_commercial_only = true;

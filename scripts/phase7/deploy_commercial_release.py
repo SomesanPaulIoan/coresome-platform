@@ -24,9 +24,15 @@ OWNER_ROLE = "coresome_commercial_owner"
 APP_ROLE = "coresome_commercial_app"
 SERVICE = "coresome-commercial.service"
 SERVICE_USER = "coresome-commercial"
-MIGRATION_VERSION = "postgres:009_phase7_remove_simulated_funding"
-MIGRATION_RELATIVE = Path(
-    "commercial/migrations/postgres/009_phase7_remove_simulated_funding.sql"
+MIGRATIONS = (
+    (
+        "postgres:009_phase7_remove_simulated_funding",
+        Path("commercial/migrations/postgres/009_phase7_remove_simulated_funding.sql"),
+    ),
+    (
+        "postgres:010_phase7_remediate_legacy_rebill",
+        Path("commercial/migrations/postgres/010_phase7_remediate_legacy_rebill.sql"),
+    ),
 )
 
 
@@ -151,27 +157,31 @@ def prepare_config(path: Path) -> dict[str, Any]:
     }
 
 
-def apply_migration(source: Path) -> dict[str, Any]:
-    migration = source / MIGRATION_RELATIVE
-    if not migration.is_file():
-        raise RuntimeError("Phase 7 migration is missing")
-    count = psql(
-        "SELECT count(*) FROM schema_migrations "
-        f"WHERE version = '{MIGRATION_VERSION}';"
-    )
-    if count == "1":
-        return {"version": MIGRATION_VERSION, "result": "already-applied"}
-    sql = migration.read_text(encoding="utf-8")
-    wrapped = (
-        "BEGIN;\n"
-        f"SET LOCAL ROLE {OWNER_ROLE};\n"
-        + sql
-        + "\nINSERT INTO schema_migrations(version, applied_at) "
-        + f"VALUES ('{MIGRATION_VERSION}', EXTRACT(EPOCH FROM NOW()));\n"
-        + "COMMIT;\n"
-    )
-    psql(wrapped, timeout=180)
-    return {"version": MIGRATION_VERSION, "result": "applied"}
+def apply_migrations(source: Path) -> list[dict[str, Any]]:
+    results: list[dict[str, Any]] = []
+    for version, relative in MIGRATIONS:
+        migration = source / relative
+        if not migration.is_file():
+            raise RuntimeError(f"Phase 7 migration is missing: {relative}")
+        count = psql(
+            "SELECT count(*) FROM schema_migrations "
+            f"WHERE version = '{version}';"
+        )
+        if count == "1":
+            results.append({"version": version, "result": "already-applied"})
+            continue
+        sql = migration.read_text(encoding="utf-8")
+        wrapped = (
+            "BEGIN;\n"
+            f"SET LOCAL ROLE {OWNER_ROLE};\n"
+            + sql
+            + "\nINSERT INTO schema_migrations(version, applied_at) "
+            + f"VALUES ('{version}', EXTRACT(EPOCH FROM NOW()));\n"
+            + "COMMIT;\n"
+        )
+        psql(wrapped, timeout=180)
+        results.append({"version": version, "result": "applied"})
+    return results
 
 
 def verify_archive() -> dict[str, Any]:
@@ -198,10 +208,37 @@ def verify_archive() -> dict[str, Any]:
     )
     if app_access != "f":
         raise RuntimeError("commercial application role can access the audit archive")
+    remediation = json.loads(
+        psql(
+            "SELECT row_to_json(m) FROM coresome_audit_archive."
+            "phase7_cleanup_remediation_manifest m WHERE id = 1;"
+        )
+    )
+    remaining_legacy_usage = int(
+        psql(
+            "SELECT count(*) FROM public.usage_snapshots u "
+            "JOIN public.deployments d ON d.id = u.deployment_id "
+            "WHERE d.funding_mode <> 'REAL';"
+        )
+        or 0
+    )
+    if remaining_legacy_usage != 0:
+        raise RuntimeError("legacy usage remains in the operational table")
+    reversible_count = int(
+        psql(
+            "SELECT count(*) FROM public.real_credit_ledger "
+            "WHERE idempotency_key LIKE 'phase7-cleanup-reversal:%';"
+        )
+        or 0
+    )
+    if reversible_count != int(remediation["reversal_rows"]):
+        raise RuntimeError("legacy rebill reversal count does not match the manifest")
     return {
         "retired_operational_tables": retired,
         "manifest": manifest,
         "commercial_app_archive_usage": False,
+        "remediation": remediation,
+        "remaining_legacy_usage": remaining_legacy_usage,
     }
 
 
@@ -319,7 +356,7 @@ def main() -> int:
     try:
         run(["systemctl", "stop", SERVICE], timeout=60)
         stopped = True
-        migration = apply_migration(args.source)
+        migrations = apply_migrations(args.source)
         migration_applied = True
         archive = verify_archive()
         config_result = prepare_config(CONFIG_PATH)
@@ -333,7 +370,7 @@ def main() -> int:
             "release_id": args.release_id,
             "completed_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
             "release": release_state,
-            "migration": migration,
+            "migrations": migrations,
             "archive": archive,
             "config": config_result,
             "protected_docker_ids_before": before,
@@ -350,16 +387,11 @@ def main() -> int:
         print(json.dumps(result, sort_keys=True))
         return 0
     except BaseException:
-        if migration_applied:
-            # Once the legacy tables are removed, restoring the previous
-            # runtime would recreate the eliminated funding surface. Keep the
-            # clean release/config and attempt one bounded recovery start.
-            subprocess.run(["systemctl", "restart", SERVICE], check=False)
-            raise
-        set_release(release_state["previous"])
-        shutil.copy2(config_backup, CONFIG_PATH)
-        if stopped:
-            subprocess.run(["systemctl", "start", SERVICE], check=False)
+        # The previous release rebills retired deployments and cannot safely
+        # run against the post-cleanup schema. Keep the fixed release in place
+        # and attempt one bounded start even when migration or verification
+        # fails; the fixed process itself refuses legacy deployment accrual.
+        subprocess.run(["systemctl", "start", SERVICE], check=False)
         raise
 
 

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import copy
 import shutil
 import sqlite3
 import tempfile
@@ -8,6 +9,8 @@ import unittest
 from pathlib import Path
 
 from commercial.config import load_config
+from commercial.config import DEFAULTS
+from commercial.billing import BillingPlatform
 from coresome.database import Database
 from scripts.phase7 import deploy_commercial_release as cleanup_release
 from tests.test_commercial_platform import CommercialFixture
@@ -174,6 +177,59 @@ class SimulatedFundingRemovalTests(unittest.TestCase):
             database.migrate()
             connection = database.connect()
             try:
+                with database.transaction(connection):
+                    connection.execute(
+                        """
+                        INSERT INTO usage_snapshots(usage_interval_id, deployment_id,
+                            user_id, started_at, stopped_at, billable_seconds,
+                            gpu_seconds, gpu_count, gpu_models_json, vcpus,
+                            memory_mb, disk_gb, cost_usd, billed, updated_at)
+                        VALUES ('usage-rebill', 'dep-archive', 'usr-archive', ?, ?, 30,
+                            30, 1, '[]', 2, 8192, 20, 1.25, 0, ?)
+                        """,
+                        (now + 120, now + 150, now + 150),
+                    )
+                    connection.execute(
+                        """
+                        INSERT INTO real_usage_meter(usage_interval_id, deployment_id,
+                            user_id, charged_units, last_cost_units, updated_at)
+                        VALUES ('usage-rebill', 'dep-archive', 'usr-archive',
+                            125000000, 125000000, ?)
+                        """,
+                        (now + 150,),
+                    )
+                    for suffix, units, balance_after in (
+                        ("gpu", -75000000, -75000000),
+                        ("storage", -50000000, -125000000),
+                    ):
+                        connection.execute(
+                            """
+                            INSERT INTO real_credit_ledger(id, user_id, entry_type,
+                                amount_units, balance_after_units, idempotency_key,
+                                reference_type, reference_id, description,
+                                metadata_json, created_by, created_at)
+                            VALUES (?, 'usr-archive', ?, ?, ?,
+                                'rebill-' || ?, 'usage_snapshot', 'usage-rebill',
+                                'Erroneous legacy rebill', '{}', 'old-process', ?)
+                            """,
+                            (
+                                f"rebill-{suffix}",
+                                "GPU_USAGE" if suffix == "gpu" else "STORAGE_USAGE",
+                                units,
+                                balance_after,
+                                suffix,
+                                now + 151,
+                            ),
+                        )
+            finally:
+                connection.close()
+            shutil.copy2(
+                MIGRATIONS / "033_phase7_remediate_legacy_rebill.sql",
+                migration_dir / "033_phase7_remediate_legacy_rebill.sql",
+            )
+            database.migrate()
+            connection = database.connect()
+            try:
                 retired = connection.execute(
                     "SELECT count(*) FROM sqlite_master WHERE type = 'table' "
                     "AND name IN ('credit_accounts', 'billing_entries')"
@@ -194,7 +250,7 @@ class SimulatedFundingRemovalTests(unittest.TestCase):
                     connection.execute(
                         "SELECT count(*) FROM archive_simulated_usage_snapshots"
                     ).fetchone()[0],
-                    1,
+                    2,
                 )
                 self.assertEqual(
                     connection.execute(
@@ -219,6 +275,32 @@ class SimulatedFundingRemovalTests(unittest.TestCase):
                 self.assertEqual(manifest["credit_account_rows"], 1)
                 self.assertEqual(manifest["billing_entry_rows"], 2)
                 self.assertEqual(manifest["usage_snapshot_rows"], 1)
+                remediation = connection.execute(
+                    "SELECT * FROM phase7_cleanup_remediation_manifest WHERE id = 1"
+                ).fetchone()
+                self.assertEqual(remediation["legacy_snapshot_rows"], 1)
+                self.assertEqual(remediation["legacy_meter_rows"], 1)
+                self.assertEqual(remediation["erroneous_ledger_rows"], 2)
+                self.assertEqual(remediation["erroneous_net_units"], -125_000_000)
+                self.assertEqual(remediation["reversal_rows"], 2)
+                self.assertEqual(
+                    connection.execute(
+                        "SELECT count(*) FROM archive_simulated_usage_meters"
+                    ).fetchone()[0],
+                    1,
+                )
+                self.assertEqual(
+                    connection.execute(
+                        "SELECT COALESCE(SUM(amount_units), 0) FROM real_credit_ledger"
+                    ).fetchone()[0],
+                    0,
+                )
+                self.assertEqual(
+                    connection.execute(
+                        "SELECT count(*) FROM real_credit_ledger WHERE entry_type = 'REVERSAL'"
+                    ).fetchone()[0],
+                    2,
+                )
                 with self.assertRaises(sqlite3.IntegrityError):
                     connection.execute(
                         "UPDATE archive_simulated_credit_accounts SET balance_usd = 0"
@@ -240,6 +322,48 @@ class SimulatedFundingRemovalTests(unittest.TestCase):
                         """,
                         (now + 100, now + 100),
                     )
+                connection.execute(
+                    """
+                    INSERT INTO usage_snapshots(usage_interval_id, deployment_id,
+                        user_id, started_at, billable_seconds, gpu_seconds,
+                        gpu_count, gpu_models_json, vcpus, memory_mb, disk_gb,
+                        cost_usd, updated_at)
+                    VALUES ('usage-guard', 'dep-archive', 'usr-archive', ?, 30,
+                        30, 1, '[]', 2, 8192, 20, 1.0, ?)
+                    """,
+                    (now + 200, now + 200),
+                )
+                ledger_count = connection.execute(
+                    "SELECT count(*) FROM real_credit_ledger"
+                ).fetchone()[0]
+                config = copy.deepcopy(DEFAULTS)
+                config.update(
+                    {
+                        "database": database.path,
+                        "migrations_dir": migration_dir,
+                        "public_origin": "https://coresome.eu",
+                    }
+                )
+                billing = BillingPlatform(
+                    database, config, clock=lambda: now + 210
+                )
+                legacy_deployment = connection.execute(
+                    "SELECT * FROM deployments WHERE id = 'dep-archive'"
+                ).fetchone()
+                billing.record_real_usage(
+                    connection,
+                    legacy_deployment,
+                    snapshot_id="usage-guard",
+                    charge_kind="COMPUTE_RUNNING",
+                    cost_usd="1.00",
+                    now=now + 210,
+                )
+                self.assertEqual(
+                    connection.execute(
+                        "SELECT count(*) FROM real_credit_ledger"
+                    ).fetchone()[0],
+                    ledger_count,
+                )
             finally:
                 connection.close()
             database.close()
@@ -265,6 +389,30 @@ class SimulatedFundingRemovalTests(unittest.TestCase):
             self.assertEqual(customer["paid_balance_usd"], 50.0)
             self.assertEqual(customer["promotional_balance_usd"], 0.0)
             self.assertNotIn("balance_usd", customer)
+            new_customer = fixture.service.create_user_direct(
+                email="clean-new@example.test",
+                display_name="Clean New Customer",
+                password="Clean-New-Customer-42!",
+                role="customer",
+                status="APPROVED",
+                email_verified=True,
+            )
+            connection = fixture.service._connection()
+            try:
+                self.assertEqual(
+                    fixture.service.billing.real_balance_units(
+                        connection, new_customer["id"]
+                    ),
+                    0,
+                )
+                self.assertEqual(
+                    fixture.service.billing.promotional_balance_units(
+                        connection, new_customer["id"]
+                    ),
+                    0,
+                )
+            finally:
+                connection.close()
             payloads = [
                 summary,
                 fixture.service.billing_options(),
