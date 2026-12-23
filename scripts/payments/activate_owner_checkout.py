@@ -138,14 +138,7 @@ def verify_owner_and_policy() -> dict[str, Any]:
             "WHERE p.id='ro-individual-owner-test-2026-12-23';"
         )
     )
-    if (
-        policy.get("status") != "APPROVED"
-        or policy.get("country_code") != "RO"
-        or policy.get("customer_type") != "INDIVIDUAL"
-        or policy.get("vat_registered") != "NO"
-        or int(policy.get("rate_basis_points") or -1) != 0
-        or bool(policy.get("reverse_charge"))
-    ):
+    if not restricted_policy_valid(policy):
         raise RuntimeError("restricted Romanian individual policy is not approved")
     order_count = int(
         psql_input("SELECT count(*) FROM payment_orders;") or 0
@@ -155,6 +148,21 @@ def verify_owner_and_policy() -> dict[str, Any]:
             "controlled activation requires zero pre-existing payment orders"
         )
     return {"owner": owner, "tax_policy": policy, "payment_orders": order_count}
+
+
+def restricted_policy_valid(policy: dict[str, Any]) -> bool:
+    try:
+        rate = int(policy.get("rate_basis_points", -1))
+    except (TypeError, ValueError):
+        return False
+    return (
+        policy.get("status") == "APPROVED"
+        and policy.get("country_code") == "RO"
+        and policy.get("customer_type") == "INDIVIDUAL"
+        and policy.get("vat_registered") == "NO"
+        and rate == 0
+        and not bool(policy.get("reverse_charge"))
+    )
 
 
 def verify_webhook() -> dict[str, Any]:

@@ -112,6 +112,20 @@ class OwnerPaymentActivationTests(unittest.TestCase):
                 connection.close()
             database.close()
 
+    def test_activation_accepts_exact_zero_rate_policy(self) -> None:
+        policy = {
+            "status": "APPROVED",
+            "country_code": "RO",
+            "customer_type": "INDIVIDUAL",
+            "vat_registered": "NO",
+            "rate_basis_points": 0,
+            "reverse_charge": 0,
+        }
+        self.assertTrue(activation.restricted_policy_valid(policy))
+        self.assertFalse(
+            activation.restricted_policy_valid({**policy, "reverse_charge": 1})
+        )
+
     def test_customer_legal_version_is_final_restricted_version(self) -> None:
         source = (ROOT / "web/src/LegalPages.tsx").read_text(encoding="utf-8")
         self.assertIn('const LEGAL_VERSION = "owner-test-2026-12-23"', source)
