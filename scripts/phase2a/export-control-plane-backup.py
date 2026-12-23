@@ -77,10 +77,12 @@ METRIC_QUERIES = {
         SELECT jsonb_build_object(
             'users', (SELECT count(*) FROM users),
             'deployments', (SELECT count(*) FROM deployments),
-            'simulated_balance_usd', (SELECT COALESCE(SUM(balance_usd),0)::text FROM credit_accounts),
-            'simulated_billing_sum_usd', (SELECT COALESCE(SUM(amount_usd),0)::text FROM billing_entries),
+            'archived_funding_account_rows', (SELECT credit_account_rows FROM coresome_audit_archive.simulated_funding_removal_manifest WHERE id = 1),
+            'archived_funding_account_total_usd', (SELECT credit_account_total_usd::text FROM coresome_audit_archive.simulated_funding_removal_manifest WHERE id = 1),
+            'archived_funding_usage_rows', (SELECT usage_snapshot_rows FROM coresome_audit_archive.simulated_funding_removal_manifest WHERE id = 1),
             'real_ledger_entries', (SELECT count(*) FROM real_credit_ledger),
             'real_ledger_units', (SELECT COALESCE(SUM(amount_units),0) FROM real_credit_ledger),
+            'promotional_ledger_entries', (SELECT count(*) FROM promotional_credit_ledger),
             'payment_orders', (SELECT count(*) FROM payment_orders),
             'invoices', (SELECT count(*) FROM invoice_records)
         )::text

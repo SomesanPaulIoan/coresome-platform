@@ -202,8 +202,10 @@ def main() -> int:
                     "pricing",
                     "templates",
                     "deployments",
-                    "credit_accounts",
-                    "billing_entries",
+                    "archive_simulated_credit_accounts",
+                    "archive_simulated_billing_entries",
+                    "real_credit_ledger",
+                    "promotional_credit_ledger",
                 },
             )
             gateway_counts, _ = verify_sqlite_database(
@@ -353,9 +355,11 @@ def main() -> int:
             "restored_commercial_users": int(commercial_counts["users"]),
             "restored_gateway_grants": gateway_counts["access_grants"],
             "financial_reconciliation": {
-                "simulated_balance_usd": commercial_counts["simulated_balance_usd"],
-                "simulated_billing_sum_usd": commercial_counts["simulated_billing_sum_usd"],
+                "archived_funding_account_rows": int(commercial_counts["archived_funding_account_rows"]),
+                "archived_funding_account_total_usd": commercial_counts["archived_funding_account_total_usd"],
+                "archived_funding_usage_rows": int(commercial_counts["archived_funding_usage_rows"]),
                 "real_ledger_units": commercial_counts["real_ledger_units"],
+                "promotional_ledger_entries": int(commercial_counts["promotional_ledger_entries"]),
             },
             "postgresql_services": postgres_results,
             "admin_api": "healthy",

@@ -31,7 +31,7 @@ REQUIRED_TABLES = {
         "hosts", "gpus", "gpu_claims", "allocations", "storage_allocations",
         "alert_commercial_observations", "schema_migrations",
     },
-    "commercial": {"users", "deployments", "credit_accounts", "billing_entries", "real_credit_ledger", "payment_orders", "invoice_records", "schema_migrations"},
+    "commercial": {"users", "deployments", "real_credit_ledger", "promotional_credit_ledger", "payment_orders", "invoice_records", "schema_migrations"},
     "gateway": {"access_grants", "browser_sessions", "public_ssh_grants", "public_ssh_leases", "gateway_audit"},
 }
 
@@ -242,6 +242,18 @@ COMMIT;
                 raise RuntimeError(f"restored {label} has no foreign-key constraints")
             ledger_triggers = 0
             if label == "commercial":
+                archive_tables = int(
+                    self.psql(
+                        target,
+                        "SELECT count(*) FROM information_schema.tables "
+                        "WHERE table_schema = 'coresome_audit_archive' AND table_name IN "
+                        "('simulated_credit_accounts','simulated_billing_entries',"
+                        "'simulated_usage_snapshots','simulated_audit_events',"
+                        "'simulated_deployment_events','simulated_funding_removal_manifest');",
+                    )
+                )
+                if archive_tables != 6:
+                    raise RuntimeError("restored commercial funding archive is incomplete")
                 ledger_triggers = int(
                     self.psql(
                         target,
@@ -257,18 +269,21 @@ COMMIT;
                     """SELECT jsonb_build_object(
                         'users',(SELECT count(*) FROM users),
                         'deployments',(SELECT count(*) FROM deployments),
-                        'simulated_balance_usd',(SELECT COALESCE(SUM(balance_usd),0)::text FROM credit_accounts),
-                        'simulated_billing_sum_usd',(SELECT COALESCE(SUM(amount_usd),0)::text FROM billing_entries),
+                        'archived_funding_account_rows',(SELECT credit_account_rows FROM coresome_audit_archive.simulated_funding_removal_manifest WHERE id=1),
+                        'archived_funding_account_total_usd',(SELECT credit_account_total_usd::text FROM coresome_audit_archive.simulated_funding_removal_manifest WHERE id=1),
+                        'archived_funding_billing_total_usd',(SELECT billing_entry_total_usd::text FROM coresome_audit_archive.simulated_funding_removal_manifest WHERE id=1),
+                        'archived_funding_usage_rows',(SELECT usage_snapshot_rows FROM coresome_audit_archive.simulated_funding_removal_manifest WHERE id=1),
                         'real_ledger_entries',(SELECT count(*) FROM real_credit_ledger),
                         'real_ledger_units',(SELECT COALESCE(SUM(amount_units),0) FROM real_credit_ledger),
+                        'promotional_ledger_entries',(SELECT count(*) FROM promotional_credit_ledger),
                         'payment_orders',(SELECT count(*) FROM payment_orders),
                         'invoice_records',(SELECT count(*) FROM invoice_records)
                     )::text""",
                 )
-                if Decimal(metrics["simulated_balance_usd"]) != Decimal(
-                    metrics["simulated_billing_sum_usd"]
+                if Decimal(metrics["archived_funding_account_total_usd"]) != Decimal(
+                    metrics["archived_funding_billing_total_usd"]
                 ):
-                    raise RuntimeError("restored simulated balance and billing history do not reconcile")
+                    raise RuntimeError("restored immutable funding archive does not reconcile")
             elif label == "control":
                 metrics = self.metric(
                     target,
