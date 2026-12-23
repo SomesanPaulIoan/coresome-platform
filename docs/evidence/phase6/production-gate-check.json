@@ -1,5 +1,5 @@
 {
-  "evaluated_at": "2026-12-23T11:05:00Z",
+  "evaluated_at": "2026-12-23T11:05:19Z",
   "evaluated_from": "production-after-wallet-cutover.json configuration snapshot",
   "flags": {
     "checkout_enabled": false,
@@ -14,6 +14,7 @@
     "controlled_real_payment_completed",
     "email_credential_rotation",
     "fiscal_policy_approved",
+    "fleet_hardware_warning_disposition",
     "gpu_sanitization_status",
     "independent_security_review",
     "legal_documents_approved",

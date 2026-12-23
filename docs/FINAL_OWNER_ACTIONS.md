@@ -161,6 +161,19 @@ unique administrator credential, remote console and remote power-state check
 are independently verified. No Rig 4 reboot or production hardware reset has
 been performed for the canary.
 
+### 11. Rig 2 historical Remapped Rows disposition
+
+Rig 2 `GPU-4d894d9b-859c-f833-0513-6f42e8c491be` remains commercially qualified
+and mining at 320 W, but reports the same historical `Remapped Rows
+uncorrectable counter=2` documented since Phase 0. Its prior 10-minute canary
+showed no counter increase.
+
+Before public commercial launch, confirm the existing acceptance remains current
+or choose hardware remediation/replacement. If replaced, preserve the old UUID
+in evidence and requalify the replacement instead of editing history. Continue
+monitoring the counter, Xid and temperature; do not reset it on a production
+rig without a separately approved isolated-canary procedure.
+
 ## Activation order after approvals
 
 Use this order to avoid exposing a financial feature before its controls are
@@ -175,9 +188,11 @@ ready:
    payment/invoice/usage acceptance.
 7. Complete the approved live 20-instance stability run and restore 20/20
    mining with zero claims.
-8. Obtain independent review and owner risk acceptance.
-9. Approve the first invitation campaign cohort.
-10. Separately approve broader checkout and public onboarding only after the
+8. Confirm the Rig 2 historical Remapped Rows disposition remains accepted or
+   complete the qualified replacement.
+9. Obtain independent review and owner risk acceptance.
+10. Approve the first invitation campaign cohort.
+11. Separately approve broader checkout and public onboarding only after the
     launch gate matrix is fully satisfied.
 
 ## Effective credential-rotation checklist

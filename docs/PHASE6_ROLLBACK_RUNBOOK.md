@@ -31,7 +31,7 @@ accepted deployment:
    root-only copy at:
 
    ```text
-   /var/backups/coresome-commercial/config-before-phase6-wallet-4f35d6f-20261223.json
+   /var/backups/coresome-commercial/config-before-phase6-final-9dba882-20261223.json
    ```
 
 3. Point `current` to the previous immutable commercial release using an atomic

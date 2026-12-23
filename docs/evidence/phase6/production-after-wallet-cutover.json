@@ -10,8 +10,8 @@
       "gateway"
     ],
     "commercial_integrity": "ok",
-    "completed_at": "2026-12-23T10:56:31Z",
-    "file": "control-plane-20261223T105608Z.tar.gz.gpg",
+    "completed_at": "2026-12-23T11:04:46Z",
+    "file": "control-plane-20261223T110426Z.tar.gz.gpg",
     "financial_reconciliation": {
       "real_ledger_units": 0,
       "simulated_balance_usd": "1682.41655777",
@@ -25,8 +25,8 @@
       "commercial": {
         "audit_triggers": 3,
         "database": "coresome_commercial",
-        "dump_bytes": 743924,
-        "dump_sha256": "5796959c1b1e84ee67fd1fdcf146c7a03a59108085fe9e38dfaa293247e38d02",
+        "dump_bytes": 757291,
+        "dump_sha256": "169040863e95c4471267a16a9410492a8ea3d9e28ddd7d5911c1550c12609db7",
         "foreign_keys": 54,
         "metrics": {
           "deployments": 291,
@@ -40,13 +40,13 @@
         },
         "pg_restore": "ok",
         "restore_database": "coresome_commercial_restore",
-        "tables": 52
+        "tables": 56
       },
       "control": {
         "audit_triggers": 0,
         "database": "coresome_control",
-        "dump_bytes": 1942070,
-        "dump_sha256": "6a8aa6230ebf67771bfdb1e4ba78c1d8dbf2fb018ccee6b58ecc9f81314e5e47",
+        "dump_bytes": 1942102,
+        "dump_sha256": "8609a13a17336f0e086d84e35cf9fb6697bae547b4b5c24f2e7fa99d1cb7db67",
         "foreign_keys": 24,
         "metrics": {
           "active_instances": 0,
@@ -64,7 +64,7 @@
         "audit_triggers": 0,
         "database": "coresome_gateway",
         "dump_bytes": 284840,
-        "dump_sha256": "02f82ff28405b66d8af09d1362297496255d7ea0049a554bbae185626b95f9c3",
+        "dump_sha256": "e20a344384e4c6c2a3be4aca60e68ec9d184ab0416f6f0bba043fe9a8d6d4df5",
         "foreign_keys": 2,
         "metrics": {
           "access_grants": 357,
@@ -84,7 +84,7 @@
     "restored_gpus": 20,
     "restored_hosts": 4,
     "second_replica_verified": true,
-    "sha256": "4879f60548b40cdf270f61f9f1838fa7ecd194a18adb9cd2ff7d611b0acc59c4"
+    "sha256": "d843fc760367f9f441c4c5ff92382cd8d6159218562a3e55abaa6fce964fac93"
   },
   "commercial": {
     "approved_customers": 9,
@@ -142,7 +142,7 @@
     "power_limits_320": 20,
     "qualified_unsanitized": 20
   },
-  "generated_at": "2026-12-23T10:58:32Z",
+  "generated_at": "2026-12-23T11:05:19Z",
   "protected_containers": {
     "coresome-postgres": "331dcc667b24",
     "zle-prod-app-1": "27f3c9f251b1",
@@ -150,8 +150,8 @@
     "zle-prod-postgres-1": "d9ae6154d8f2"
   },
   "release": {
-    "commercial": "/opt/coresome-commercial/releases/phase6-wallet-4f35d6f-20261223",
-    "id": "phase6-wallet-4f35d6f-20261223"
+    "commercial": "/opt/coresome-commercial/releases/phase6-final-9dba882-20261223",
+    "id": "phase6-final-9dba882-20261223"
   },
   "services": {
     "coresome-commercial": "active",

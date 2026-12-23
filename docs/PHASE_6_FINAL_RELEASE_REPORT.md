@@ -1,8 +1,9 @@
 # Coresome Phase 6 Final Release Report
 
 Date: 2026-12-23 UTC
-Functional release: `phase6-wallet-4f35d6f-20261223`
-Deployed application commit: `4f35d6f`
+Final release: `phase6-final-9dba882-20261223`
+Functional code commit: `4f35d6f`
+Final application/documentation commit: `9dba882`
 Production host: Hostinger `srv1988733` (`100.119.169.43`)
 
 ## Outcome
@@ -32,7 +33,7 @@ claimed where one did not occur.
 | Live SmartBill issuance | **BLOCKED — OWNER ACTION REQUIRED** |
 | Controlled real `$5` payment acceptance | **BLOCKED — OWNER ACTION REQUIRED** |
 | Customer public/mobile/light/dark experience | **AUTOMATED/BROWSER TESTS PASSED / DEPLOYED** |
-| 4 hosts and 20 GPUs accounted for | **LIVE VERIFIED** |
+| 4 hosts and 20 GPUs accounted for; 19 `ok`, 1 documented historical Remapped Rows warning | **LIVE VERIFIED** |
 | 20/20 unallocated GPUs mining independently at 320 W | **LIVE VERIFIED** |
 | Real 20-simultaneous customer lifecycle test | **BLOCKED — OWNER ACTION REQUIRED** |
 | Existing real-hardware workload qualification | **LIVE VERIFIED 57/57 cases** |
@@ -56,7 +57,7 @@ Observed values after deployment:
 
 | Component | State |
 |---|---|
-| Commercial release | `/opt/coresome-commercial/releases/phase6-wallet-4f35d6f-20261223` |
+| Commercial release | `/opt/coresome-commercial/releases/phase6-final-9dba882-20261223` |
 | Commercial service | active, local health 200 |
 | Control plane | active; unchanged |
 | Gateway | active; unchanged |
@@ -73,7 +74,7 @@ Observed values after deployment:
 | Real ledger entries / payment orders / invoices | 0 / 0 / 0 |
 | Campaigns / batches / grants / promotion entries | 0 / 0 / 0 / 0 |
 | Hosts | 4/4 online |
-| GPUs | 20/20 healthy; 20/20 `qualified_unsanitized` |
+| GPUs | 20/20 accounted and commercially qualified; 19 `ok`, 1 documented historical Remapped Rows warning (`counter=2`, unchanged), 20/20 `qualified_unsanitized` |
 | Independent miners | 20/20 active; 20/20 desired mining |
 | Power limits | 20/20 at 320 W |
 | GPU claims / active instances / orphan claims | 0 / 0 / 0 |
@@ -91,6 +92,7 @@ coresome-postgres=331dcc667b24
 Evidence:
 
 - `docs/evidence/phase6/deployment-phase6-wallet-4f35d6f-20261223.json`
+- `docs/evidence/phase6/deployment-phase6-final-9dba882-20261223.json`
 - `docs/evidence/phase6/production-after-wallet-cutover.json`
 - `docs/evidence/phase6/production-gate-check.json`
 
@@ -185,16 +187,24 @@ Evidence:
 
 ## Production backup
 
-The pre-deployment backup was:
+The first wallet-cutover backup was:
 
 ```text
 control-plane-20261223T105608Z.tar.gz.gpg
 SHA-256 4879f60548b40cdf270f61f9f1838fa7ecd194a18adb9cd2ff7d611b0acc59c4
 ```
 
-It passed encryption, integrity, isolated restore/live controller start and
-secondary off-site replica checksum verification. Ciphertext was staged
-root-only on the VPS and verified again before migration.
+The final release took another fresh verified backup immediately before the
+documentation/gate-script release:
+
+```text
+control-plane-20261223T110426Z.tar.gz.gpg
+SHA-256 d843fc760367f9f441c4c5ff92382cd8d6159218562a3e55abaa6fce964fac93
+```
+
+Each backup passed encryption, integrity, isolated restore/live controller
+start and secondary off-site replica checksum verification. Ciphertext was
+staged root-only on the VPS and verified again before its release.
 
 The daily backup service had a transient 2026-12-23 SSH timeout to the VPS;
 the manual installed-release backup immediately before deployment succeeded.
@@ -203,8 +213,12 @@ successful scheduled backup.
 
 ## Fleet stability
 
-The live pre- and post-deployment fleet was 4/4 online, 20/20 healthy, zero
-claims/instances and 20/20 independent miners at 320 W. The 57/57 Phase 5
+The live pre- and post-deployment fleet was 4/4 online, 20/20 accounted and
+commercially qualified, zero claims/instances and 20/20 independent miners at
+320 W. Nineteen GPUs report clean `health_status=ok`; Rig 2
+`GPU-4d894d9b-859c-f833-0513-6f42e8c491be` retains the documented historical
+`Remapped Rows uncorrectable counter=2`, unchanged from its prior canary and
+monitoring evidence. It is not described as warning-free. The 57/57 Phase 5
 requalification remains valid and is cited accurately. It is not represented as
 a twenty-simultaneous customer test. The latter stays blocked until the owner
 funds a dedicated internal test account through an audited path and approves

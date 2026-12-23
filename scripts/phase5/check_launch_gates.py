@@ -41,6 +41,7 @@ REQUIRED_GATES = {
     "legal_documents_approved",
     "public_registration_approved",
     "email_credential_rotation",
+    "fleet_hardware_warning_disposition",
 }
 
 
@@ -156,6 +157,7 @@ def evaluate(
             "controlled_20_gpu_concurrency",
             "legal_documents_approved",
             "email_credential_rotation",
+            "fleet_hardware_warning_disposition",
         ):
             require(gate_id, True, "public or open onboarding requires completed launch gates")
 

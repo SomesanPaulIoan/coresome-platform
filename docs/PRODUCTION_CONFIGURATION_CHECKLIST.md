@@ -1,10 +1,10 @@
 # Production Configuration Checklist — Phase 6
 
 Date: 2026-12-23 UTC
-Functional release: `phase6-wallet-4f35d6f-20261223`
-Git commit: `4f35d6f`
+Final release: `phase6-final-9dba882-20261223`
+Git commit: `9dba882`
 Evidence: `docs/evidence/phase6/production-after-wallet-cutover.json` and
-`docs/evidence/phase6/deployment-phase6-wallet-4f35d6f-20261223.json`.
+`docs/evidence/phase6/deployment-phase6-final-9dba882-20261223.json`.
 
 ## Current production state
 
@@ -30,7 +30,7 @@ Evidence: `docs/evidence/phase6/production-after-wallet-cutover.json` and
 | Webhook ID | `4ceb353d-6698-476a-bcb6-e9f97f8f000c` | LIVE VERIFIED |
 | Webhook events | 13/13 expected order, payment and dispute events | LIVE VERIFIED |
 | Hosts | 4/4 online | LIVE VERIFIED |
-| GPUs | 20/20 healthy, qualified and accounted for | LIVE VERIFIED |
+| GPUs | 20/20 accounted and commercially qualified; 19 `ok`, 1 historical Remapped Rows warning (`counter=2`) | LIVE VERIFIED WITH DOCUMENTED LIMITATION |
 | Unallocated GPU miners | 20/20 independent miners active | LIVE VERIFIED |
 | Power limits | 20/20 at 320 W | LIVE VERIFIED |
 | GPU allocations / claims / orphans | 0 / 0 / 0 | LIVE VERIFIED |
@@ -148,7 +148,9 @@ container IDs and rolls back the release/config on failure.
 - [ ] Simulated balance total and row count are unchanged.
 - [ ] Real ledger, payment-order, invoice, campaign and promotion counts match
   the pre-change state.
-- [ ] 4/4 hosts and 20/20 GPUs are healthy; 20/20 miners are active.
+- [ ] 4/4 hosts are online; 20/20 GPUs are accounted and commercially
+  qualified; any historical Remapped Rows warning has an unchanged counter and
+  explicit owner disposition; 20/20 miners are active.
 - [ ] GPU power limits remain 320 W and no claims/orphans exist.
 - [ ] Webhook check still reports 13/13 events and performs no mutation.
 - [ ] `check_launch_gates.py` has no violations.

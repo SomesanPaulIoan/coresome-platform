@@ -12,7 +12,8 @@ Measured immediately after the Phase 6 wallet deployment:
 | Invariant | Live result |
 |---|---|
 | Hosts online | 4/4 |
-| GPUs installed and healthy | 20/20 |
+| GPUs installed and accounted for | 20/20 |
+| Health diagnostics | 19 `ok`; 1 documented historical `Remapped Rows uncorrectable counter=2` warning on Rig 2, unchanged |
 | Hardware-qualified GPUs | 20/20 |
 | Sanitization classification | 20/20 `qualified_unsanitized` |
 | Active instance allocations | 0 |
@@ -156,7 +157,8 @@ Pass criteria:
 - exact resource guarantees and no overcommit;
 - zero duplicate financial entries and exact final balance;
 - zero residual instances or claims after cleanup;
-- 20/20 healthy miners at 320 W after cleanup;
+- 20/20 accounted, commercially qualified GPUs and independent miners at 320 W
+  after cleanup, with any documented hardware warning unchanged;
 - no kernel/driver errors or host boot/driver changes.
 
 The result remains **BLOCKED — OWNER ACTION REQUIRED** until this run is

@@ -27,7 +27,9 @@ Verify:
 
 - `coresome-control-plane`, `coresome-commercial`, `coresome-gateway` and
   `coresome-public-ssh` are active;
-- 4/4 hosts are online and 20/20 GPUs are healthy and commercially qualified;
+- 4/4 hosts are online and 20/20 GPUs are accounted and commercially
+  qualified; inspect any health warning rather than assuming warning-free
+  state;
 - zero active instances, GPU claims or orphaned local claims;
 - every unallocated GPU has exactly one independent Pearl miner;
 - each miner/GPU retains its 320 W configured limit;
@@ -200,12 +202,13 @@ CloudGaming.
 For the Phase 6 release, inspect:
 
 ```bash
-cat /var/backups/coresome-commercial/deploy-phase6-wallet-4f35d6f-20261223.json
+cat /var/backups/coresome-commercial/deploy-phase6-final-9dba882-20261223.json
 ```
 
 The record must show:
 
-- `migration.result=applied` for version
+- `migration.result=applied` (first wallet cutover; `already-applied` on the
+  final release) for version
   `postgres:008_phase6_invitations_promotions`;
 - `grants.privileges=16` and `grants.expected=16`;
 - `config.funding_mode_after=real`;
