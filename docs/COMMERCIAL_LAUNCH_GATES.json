@@ -1,6 +1,6 @@
 {
-  "version": 1,
-  "evaluated_at": "2026-12-21",
+  "version": 2,
+  "evaluated_at": "2026-12-23",
   "status_vocabulary": [
     "IMPLEMENTED",
     "AUTOMATED_TESTS_PASSED",
@@ -108,6 +108,69 @@
       "satisfied": true,
       "status": "DEPLOYED",
       "evidence": "docs/evidence/phase5_2/deployment-verification.json; commercial observation reached control DB; Rig 2 external monitor completed with zero pending alerts; encrypted backup/restore/replica verified."
+    },
+    {
+      "id": "real_wallet_cutover",
+      "title": "Customer-facing wallet uses the real ledger while payment and invoice issuance remain gated",
+      "satisfied": true,
+      "status": "DEPLOYED",
+      "evidence": "Production config funding_mode=real; payments.enabled=false, payments.checkout_enabled=false, invoicing.enabled=false and invoicing.fiscal_gate_approved=false. Historical simulated balances remain in their original table and are hidden from the real customer wallet. docs/evidence/phase6/production-after-wallet-cutover.json"
+    },
+    {
+      "id": "invitation_promotions_controls",
+      "title": "Invitation campaigns, one-time links, revocable batches and separate expiring promotional ledger",
+      "satisfied": true,
+      "status": "DEPLOYED",
+      "evidence": "PostgreSQL migration postgres:008_phase6_invitations_promotions is active with 16/16 least-privilege application grants; promotion ledgers are append-only, grants are unique per account, campaigns start disabled, and invitation codes are stored only as hashes. Automated concurrency tests and desktop/mobile mocked browser tests passed. No campaign or invitation was created in production. docs/evidence/phase6/promotions-browser.json"
+    },
+    {
+      "id": "webhook_event_subscriptions_revalidated",
+      "title": "Production Revolut webhook and event subscriptions rechecked against official documentation",
+      "satisfied": true,
+      "status": "LIVE_VERIFIED",
+      "evidence": "Read-only provider check confirmed webhook 4ceb353d-6698-476a-bcb6-e9f97f8f000c, the exact coresome.eu URL and all 13 supported order/payment/dispute events. Official Revolut 2025-12-04 Merchant API and webhook signature documentation were reviewed; the implementation enforces raw-body HMAC, a five-minute timestamp window and durable replay suppression. docs/evidence/phase6/revolut-webhook-live-check.json"
+    },
+    {
+      "id": "payment_lifecycle_automated_tests",
+      "title": "Automated payment, webhook, refund, dispute, reconciliation and ledger concurrency coverage",
+      "satisfied": true,
+      "status": "AUTOMATED_TESTS_PASSED",
+      "evidence": "tests/test_phase5_billing.py and tests/test_phase5_financial_core.py cover exact quotes, success, pending/failure/cancel behavior, signed duplicate and delayed events, provider verification, refunds, disputes, ambiguity handling, owner scoping and SQLite/PostgreSQL ledger concurrency. Live real payment remains a separate blocked gate."
+    },
+    {
+      "id": "production_backup_verified",
+      "title": "Fresh encrypted database backup restored, verified and replicated before release deployment",
+      "satisfied": true,
+      "status": "LIVE_VERIFIED",
+      "evidence": "control-plane-20261223T105608Z.tar.gz.gpg, SHA-256 4879f60548b40cdf270f61f9f1838fa7ecd194a18adb9cd2ff7d611b0acc59c4; isolation restore, live controller start, second off-site replica and checksum all passed before production migration. docs/evidence/phase6/production-after-wallet-cutover.json"
+    },
+    {
+      "id": "controlled_20_gpu_concurrency",
+      "title": "Twenty simultaneous real customer-lifecycle workloads tested on the live fleet",
+      "satisfied": false,
+      "status": "BLOCKED_OWNER_ACTION_REQUIRED",
+      "evidence": "57/57 real image and workload requalification cases and a 70-GPU isolated PostgreSQL scheduler/financial benchmark passed in Phase 5, but they are not a 20-simultaneous live lifecycle test. The real wallet is now fail-closed, payment checkout is disabled, and owner MFA is not enrolled, so creating approved internal customers with auditable production credit requires owner action. No unverified 20-instance claim is made."
+    },
+    {
+      "id": "legal_documents_approved",
+      "title": "Terms, Privacy Policy, Acceptable Use, refund and promotional-credit terms approved for launch",
+      "satisfied": false,
+      "status": "BLOCKED_OWNER_ACTION_REQUIRED",
+      "evidence": "The documents remain drafts and production billing uses draft legal versions until owner/legal/accountant approval is recorded. Promotional credits are non-transferable, non-withdrawable, non-convertible and non-refundable in software, but final customer terms require approval."
+    },
+    {
+      "id": "public_registration_approved",
+      "title": "Owner explicitly approves unrestricted public registration and commercial onboarding",
+      "satisfied": false,
+      "status": "BLOCKED_OWNER_ACTION_REQUIRED",
+      "evidence": "registration_mode remains invite; no invitation campaign was activated or distributed. Public registration requires the outstanding legal, fiscal, MFA and security gates."
+    },
+    {
+      "id": "email_credential_rotation",
+      "title": "Previously shared Purelymail application passwords rotated without breaking delivery",
+      "satisfied": false,
+      "status": "BLOCKED_OWNER_ACTION_REQUIRED",
+      "evidence": "Replacement credentials must be coordinated with the owner, installed through the protected flow and verified before old credentials are revoked. No working credential was revoked."
     }
   ]
 }

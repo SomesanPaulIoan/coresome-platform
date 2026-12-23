@@ -32,6 +32,15 @@ REQUIRED_GATES = {
     "customer_image_security",
     "independent_security_review",
     "owner_residual_docker_nvidia_risk_acceptance",
+    "real_wallet_cutover",
+    "invitation_promotions_controls",
+    "webhook_event_subscriptions_revalidated",
+    "payment_lifecycle_automated_tests",
+    "production_backup_verified",
+    "controlled_20_gpu_concurrency",
+    "legal_documents_approved",
+    "public_registration_approved",
+    "email_credential_rotation",
 }
 
 
@@ -83,9 +92,34 @@ def evaluate(
         "payment funding requires dedicated installed Revolut credentials",
     )
     require(
+        "real_wallet_cutover",
+        real_funding,
+        "real wallet funding requires the audited production cutover evidence",
+    )
+    require(
+        "invitation_promotions_controls",
+        real_funding,
+        "real funding requires the deployed non-convertible promotional controls",
+    )
+    require(
+        "production_backup_verified",
+        real_funding or payments_enabled or checkout_enabled or invoicing_enabled,
+        "financial activation requires a fresh verified encrypted backup",
+    )
+    require(
         "webhook_signature_verification",
         payments_enabled or checkout_enabled,
         "hosted checkout requires qualified webhook verification",
+    )
+    require(
+        "webhook_event_subscriptions_revalidated",
+        payments_enabled or checkout_enabled,
+        "hosted checkout requires live event-subscription revalidation",
+    )
+    require(
+        "payment_lifecycle_automated_tests",
+        payments_enabled or checkout_enabled,
+        "hosted checkout requires passing payment lifecycle tests",
     )
     require(
         "production_webhook_registered",
@@ -103,6 +137,11 @@ def evaluate(
         "checkout and invoicing require approved customer/category fiscal policy",
     )
     require(
+        "legal_documents_approved",
+        checkout_enabled or invoicing_enabled,
+        "checkout and invoicing require approved customer-facing legal documents",
+    )
+    require(
         "smartbill_core_invoicing_verified",
         invoicing_enabled,
         "live invoicing requires approved SmartBill CORE qualification",
@@ -113,6 +152,10 @@ def evaluate(
             "independent_security_review",
             "owner_residual_docker_nvidia_risk_acceptance",
             "customer_image_security",
+            "public_registration_approved",
+            "controlled_20_gpu_concurrency",
+            "legal_documents_approved",
+            "email_credential_rotation",
         ):
             require(gate_id, True, "public or open onboarding requires completed launch gates")
 

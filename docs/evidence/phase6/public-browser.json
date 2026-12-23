@@ -1,0 +1,20 @@
+{
+  "phase": "6-public-browser",
+  "origin": "https://coresome.eu",
+  "credentials_recorded": false,
+  "passed": true,
+  "checks": {
+    "public_status_live": true,
+    "homepage_desktop_mobile_light_dark": true,
+    "public_simulated_pricing_removed": true,
+    "invitation_fragment_prefill_and_removal": true,
+    "zero_unexpected_browser_events": true
+  },
+  "browser_events": [],
+  "fleet": {
+    "hosts_online": 4,
+    "hosts_total": 4,
+    "gpus_installed": 20,
+    "currently_available_gpus": 20
+  }
+}

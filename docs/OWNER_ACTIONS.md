@@ -1,5 +1,9 @@
 # Owner Actions Required
 
+> Phase 6 update: the current consolidated decisions, credential
+> replacements and activation order are in
+> [`FINAL_OWNER_ACTIONS.md`](FINAL_OWNER_ACTIONS.md).
+
 Date: 2026-12-21
 
 The software continues to fail closed until the actions below are recorded.

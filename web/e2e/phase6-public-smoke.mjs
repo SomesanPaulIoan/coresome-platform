@@ -1,0 +1,130 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { chromium } from "@playwright/test";
+
+const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+const base = (process.env.CORESOME_PHASE6_URL ?? "https://coresome.eu").replace(/\/$/, "");
+const outputPath = process.env.CORESOME_PHASE6_OUTPUT
+  ?? path.join(repoRoot, "docs", "evidence", "phase6", "public-browser.json");
+
+const evidence = {
+  phase: "6-public-browser",
+  origin: base,
+  credentials_recorded: false,
+  passed: false,
+  checks: {},
+  browser_events: [],
+};
+
+const browser = await chromium.launch({
+  executablePath: process.env.CORESOME_CHROME ?? "/usr/bin/google-chrome",
+  headless: true,
+  args: ["--no-sandbox", "--no-proxy-server"],
+});
+
+function attach(page) {
+  page.on("console", (message) => {
+    if (message.type() === "error") {
+      evidence.browser_events.push({ kind: "console", text: message.text().slice(0, 300) });
+    }
+  });
+  page.on("pageerror", (error) => {
+    evidence.browser_events.push({ kind: "pageerror", text: String(error).slice(0, 300) });
+  });
+  page.on("response", (response) => {
+    if (response.status() >= 400) {
+      evidence.browser_events.push({
+        kind: "http",
+        status: response.status(),
+        path: new URL(response.url()).pathname,
+      });
+    }
+  });
+}
+
+async function setTheme(page, wanted) {
+  for (let attempt = 0; attempt < 5; attempt += 1) {
+    if ((await page.locator("html").getAttribute("data-theme")) === wanted) return;
+    await page.locator("button.theme-toggle").first().click();
+    await page.waitForTimeout(80);
+  }
+  assert.equal(await page.locator("html").getAttribute("data-theme"), wanted);
+}
+
+try {
+  const statusResponse = await fetch(`${base}/api/v1/public/status`);
+  assert.equal(statusResponse.status, 200);
+  const status = await statusResponse.json();
+  assert.equal(status.fleet.hosts_online, 4);
+  assert.equal(status.fleet.gpus_installed, 20);
+  assert.equal(status.fleet.currently_available_gpus, 20);
+  assert.equal(status.public_launch_blocked, true);
+  evidence.checks.public_status_live = true;
+  evidence.fleet = {
+    hosts_online: status.fleet.hosts_online,
+    hosts_total: status.fleet.hosts_total,
+    gpus_installed: status.fleet.gpus_installed,
+    currently_available_gpus: status.fleet.currently_available_gpus,
+  };
+
+  for (const viewport of [
+    { name: "desktop", width: 1440, height: 1000 },
+    { name: "mobile", width: 390, height: 844 },
+  ]) {
+    const context = await browser.newContext({ viewport });
+    const page = await context.newPage();
+    attach(page);
+    await page.goto(`${base}/`, { waitUntil: "domcontentloaded", timeout: 30_000 });
+    await page.getByRole("link", { name: "Coresome — European GPU Cloud" }).first().waitFor();
+    await page.waitForFunction(() => {
+      const text = document.body.innerText;
+      return !/Loading data|Reading qualified apps|Reading infrastructure status/.test(text);
+    }, null, { timeout: 30_000 });
+    await setTheme(page, "light");
+    await setTheme(page, "dark");
+    const state = await page.evaluate(() => ({
+      overflow: document.documentElement.scrollWidth > innerWidth + 1,
+      canonical: document.querySelector('link[rel="canonical"]')?.getAttribute("href"),
+      body: document.body.innerText,
+    }));
+    assert.equal(state.overflow, false, `${viewport.name} overflowed`);
+    assert.equal(state.canonical, "https://coresome.eu/");
+    assert.match(state.body, /Published pricing/);
+    assert.doesNotMatch(state.body, /Simulated pricing/);
+    await context.close();
+  }
+  evidence.checks.homepage_desktop_mobile_light_dark = true;
+  evidence.checks.public_simulated_pricing_removed = true;
+
+  const registrationContext = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+  });
+  const registrationPage = await registrationContext.newPage();
+  attach(registrationPage);
+  const smokeCode = "cor_phase6-fragment-smoke-only";
+  await registrationPage.goto(
+    `${base}/register#invite=${encodeURIComponent(smokeCode)}`,
+    { waitUntil: "domcontentloaded", timeout: 30_000 },
+  );
+  await registrationPage.locator("#auth-invite").waitFor();
+  assert.equal(await registrationPage.locator("#auth-invite").inputValue(), smokeCode);
+  assert.equal(await registrationPage.evaluate(() => window.location.hash), "");
+  assert.equal(
+    await registrationPage.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1),
+    false,
+  );
+  await registrationContext.close();
+  evidence.checks.invitation_fragment_prefill_and_removal = true;
+
+  evidence.checks.zero_unexpected_browser_events = evidence.browser_events.length === 0;
+  evidence.passed = Object.values(evidence.checks).every(Boolean);
+} finally {
+  await browser.close();
+  fs.mkdirSync(path.dirname(outputPath), { recursive: true, mode: 0o700 });
+  fs.writeFileSync(outputPath, JSON.stringify(evidence, null, 2) + "\n", { mode: 0o600 });
+}
+
+assert.equal(evidence.passed, true, JSON.stringify(evidence));
+console.log(JSON.stringify({ passed: true, checks: evidence.checks, fleet: evidence.fleet }));

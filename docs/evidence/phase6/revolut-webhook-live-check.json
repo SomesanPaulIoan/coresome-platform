@@ -1,0 +1,18 @@
+{
+  "event_count": 13,
+  "events_match": true,
+  "mutations_performed": false,
+  "official_documentation_reviewed": [
+    {
+      "finding": "Webhook objects expose URL, event list and signing secret; the configured event set contains the supported order/payment and dispute lifecycle events.",
+      "url": "https://developer.revolut.com/docs/api/merchant/2025-12-04"
+    },
+    {
+      "finding": "Signature validation uses the raw payload and Revolut-Request-Timestamp; the implementation enforces a five-minute timestamp window and replay persistence.",
+      "url": "https://developer.revolut.com/docs/guides/merchant/monitor-and-observe/webhooks/verify-the-payload-signature"
+    }
+  ],
+  "secret_file_present": true,
+  "url": "https://coresome.eu/api/v1/payments/revolut/webhook",
+  "webhook_id": "4ceb353d-6698-476a-bcb6-e9f97f8f000c"
+}

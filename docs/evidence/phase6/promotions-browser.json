@@ -1,0 +1,14 @@
+{
+  "phase": "6-promotions-browser",
+  "mode": "local-mocked-api",
+  "credentials_recorded": false,
+  "passed": true,
+  "checks": {
+    "campaign_list_rendered": true,
+    "explicit_activation_confirmation": true,
+    "shareable_fragment_link_rendered": true,
+    "mobile_no_overflow": true,
+    "zero_page_errors": true
+  },
+  "browser_events": []
+}

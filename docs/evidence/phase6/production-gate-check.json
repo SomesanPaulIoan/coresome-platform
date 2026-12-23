@@ -1,0 +1,26 @@
+{
+  "evaluated_at": "2026-12-23T11:05:00Z",
+  "evaluated_from": "production-after-wallet-cutover.json configuration snapshot",
+  "flags": {
+    "checkout_enabled": false,
+    "funding_mode": "real",
+    "invoicing_enabled": false,
+    "payments_enabled": false,
+    "registration_mode": "invite"
+  },
+  "ok": true,
+  "unsatisfied_gates": [
+    "controlled_20_gpu_concurrency",
+    "controlled_real_payment_completed",
+    "email_credential_rotation",
+    "fiscal_policy_approved",
+    "gpu_sanitization_status",
+    "independent_security_review",
+    "legal_documents_approved",
+    "owner_mfa_enrolled",
+    "owner_residual_docker_nvidia_risk_acceptance",
+    "public_registration_approved",
+    "smartbill_core_invoicing_verified"
+  ],
+  "violations": []
+}

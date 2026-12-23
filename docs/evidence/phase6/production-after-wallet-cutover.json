@@ -1,0 +1,162 @@
+{
+  "backup": {
+    "active_claims": 0,
+    "admin_api": "healthy",
+    "backup_format": "postgresql",
+    "backup_integrity": "ok",
+    "backup_services": [
+      "control",
+      "commercial",
+      "gateway"
+    ],
+    "commercial_integrity": "ok",
+    "completed_at": "2026-12-23T10:56:31Z",
+    "file": "control-plane-20261223T105608Z.tar.gz.gpg",
+    "financial_reconciliation": {
+      "real_ledger_units": 0,
+      "simulated_balance_usd": "1682.41655777",
+      "simulated_billing_sum_usd": "1682.41655777"
+    },
+    "gateway_integrity": "ok",
+    "integrity": "ok",
+    "offsite_replicas": 2,
+    "postgresql_integrity": "ok",
+    "postgresql_services": {
+      "commercial": {
+        "audit_triggers": 3,
+        "database": "coresome_commercial",
+        "dump_bytes": 743924,
+        "dump_sha256": "5796959c1b1e84ee67fd1fdcf146c7a03a59108085fe9e38dfaa293247e38d02",
+        "foreign_keys": 54,
+        "metrics": {
+          "deployments": 291,
+          "invoice_records": 0,
+          "payment_orders": 0,
+          "real_ledger_entries": 0,
+          "real_ledger_units": 0,
+          "simulated_balance_usd": "1682.41655777",
+          "simulated_billing_sum_usd": "1682.41655777",
+          "users": 38
+        },
+        "pg_restore": "ok",
+        "restore_database": "coresome_commercial_restore",
+        "tables": 52
+      },
+      "control": {
+        "audit_triggers": 0,
+        "database": "coresome_control",
+        "dump_bytes": 1942070,
+        "dump_sha256": "6a8aa6230ebf67771bfdb1e4ba78c1d8dbf2fb018ccee6b58ecc9f81314e5e47",
+        "foreign_keys": 24,
+        "metrics": {
+          "active_instances": 0,
+          "allocations": 660,
+          "gpu_claims": 0,
+          "gpus": 20,
+          "hosts": 4,
+          "storage_allocations": 660
+        },
+        "pg_restore": "ok",
+        "restore_database": "coresome_control_restore",
+        "tables": 26
+      },
+      "gateway": {
+        "audit_triggers": 0,
+        "database": "coresome_gateway",
+        "dump_bytes": 284840,
+        "dump_sha256": "02f82ff28405b66d8af09d1362297496255d7ea0049a554bbae185626b95f9c3",
+        "foreign_keys": 2,
+        "metrics": {
+          "access_grants": 357,
+          "audit_records": 3176,
+          "browser_sessions": 352,
+          "public_ssh_grants": 190,
+          "public_ssh_leases": 182
+        },
+        "pg_restore": "ok",
+        "restore_database": "coresome_gateway_restore",
+        "tables": 7
+      }
+    },
+    "restore_drill": "ok",
+    "restored_commercial_users": 38,
+    "restored_gateway_grants": 357,
+    "restored_gpus": 20,
+    "restored_hosts": 4,
+    "second_replica_verified": true,
+    "sha256": "4879f60548b40cdf270f61f9f1838fa7ecd194a18adb9cd2ff7d611b0acc59c4"
+  },
+  "commercial": {
+    "approved_customers": 9,
+    "invitation_batches": 0,
+    "invoice_records": 0,
+    "migration_008": 1,
+    "payment_orders": 0,
+    "promotion_campaigns": 0,
+    "promotional_grants": 0,
+    "promotional_ledger": 0,
+    "real_ledger_entries": 0,
+    "simulated_balance_usd": "1682.41655777",
+    "users": 38
+  },
+  "config": {
+    "balance_enforcement": true,
+    "email": {
+      "enabled": true,
+      "imap_sync_enabled": true,
+      "provider": "purelymail",
+      "public_base_url": "https://coresome.eu"
+    },
+    "funding_mode": "real",
+    "invoicing": {
+      "base_url": "https://ws.smartbill.ro/SBORO/api",
+      "company_tax_id": "53193948",
+      "enabled": false,
+      "fiscal_gate_approved": false,
+      "provider": "smartbill",
+      "series": "CORE"
+    },
+    "payments": {
+      "api_version": "2025-12-04",
+      "checkout_allowed_user_ids_count": 0,
+      "checkout_enabled": false,
+      "checkout_restrict_to_allowlist": false,
+      "enabled": false,
+      "environment": "production",
+      "provider": "revolut",
+      "webhook_path": "/api/v1/payments/revolut/webhook",
+      "webhook_url": "https://coresome.eu/api/v1/payments/revolut/webhook"
+    },
+    "registration_mode": "invite"
+  },
+  "fleet": {
+    "active_instances": 0,
+    "desired_mining": 20,
+    "gpu_claims": 0,
+    "gpus_total": 20,
+    "healthy_gpus": 19,
+    "hosts_online": 4,
+    "hosts_total": 4,
+    "mining_active": 20,
+    "orphaned_local_claims": 0,
+    "power_limits_320": 20,
+    "qualified_unsanitized": 20
+  },
+  "generated_at": "2026-12-23T10:58:32Z",
+  "protected_containers": {
+    "coresome-postgres": "331dcc667b24",
+    "zle-prod-app-1": "27f3c9f251b1",
+    "zle-prod-caddy-1": "66e392389e1f",
+    "zle-prod-postgres-1": "d9ae6154d8f2"
+  },
+  "release": {
+    "commercial": "/opt/coresome-commercial/releases/phase6-wallet-4f35d6f-20261223",
+    "id": "phase6-wallet-4f35d6f-20261223"
+  },
+  "services": {
+    "coresome-commercial": "active",
+    "coresome-control-plane": "active",
+    "coresome-gateway": "active",
+    "coresome-public-ssh": "active"
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "generated_at": "2026-12-23T11:04:00Z",
+  "python": {
+    "command": "python3 -m unittest discover -s tests",
+    "tests_run": 374,
+    "default_run_passed": 366,
+    "postgresql_only_skipped_in_default": 8,
+    "postgresql_only_passed_separately": 8,
+    "tests_failed": 0,
+    "tests_unrun": 0,
+    "evidence": "docs/evidence/phase6/postgresql-integration.json"
+  },
+  "frontend": {
+    "typecheck": "passed",
+    "commercial_build": "passed",
+    "workspace_build": "passed",
+    "npm_audit_all": "0 vulnerabilities",
+    "npm_audit_production": "0 vulnerabilities"
+  },
+  "browser": {
+    "production_public": "passed",
+    "production_public_evidence": "docs/evidence/phase6/public-browser.json",
+    "promotions_admin_mocked": "passed",
+    "promotions_admin_evidence": "docs/evidence/phase6/promotions-browser.json"
+  },
+  "go": {
+    "result": "passed",
+    "evidence": "docs/evidence/phase6/go-validation.json"
+  },
+  "dependency_security": {
+    "result": "passed",
+    "evidence": "docs/evidence/phase6/dependency-security.json"
+  },
+  "live_financial_payment": "not executed; owner and fiscal approval required",
+  "live_20_simultaneous_customer_lifecycle": "not executed; owner-gated funding and MFA required"
+}

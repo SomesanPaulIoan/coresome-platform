@@ -11,6 +11,24 @@ orchestration implementation, the Phase 2A production-control migration, and
 the Phase 2B/2B.1 private commercial platform for four self-operated Linux
 rigs with 20 NVIDIA GPUs.
 
+## Phase 6 restricted production release
+
+- production customer funding now uses the real USD service-credit ledger and
+  a separate expiring promotional-credit ledger while historical simulated
+  balances remain preserved and customer-hidden;
+- invitation campaigns support one-time fragment links, optional email
+  binding, revocation, batches and conversion statistics, with campaigns
+  created disabled and activation requiring MFA plus explicit confirmation;
+- paid credit and promotional credit are never mixed; promotional credit is
+  consumed first, expires, and cannot be withdrawn, transferred, converted or
+  refunded as cash;
+- PostgreSQL migration `008_phase6_invitations_promotions` and the Phase 6
+  commercial UI are deployed while checkout, SmartBill issuance, owner MFA,
+  public registration and independent security approval remain fail-closed;
+- release state, live payment prerequisites, fleet evidence, owner actions,
+  operations and rollback are documented in
+  [`docs/PHASE_6_FINAL_RELEASE_REPORT.md`](docs/PHASE_6_FINAL_RELEASE_REPORT.md).
+
 ## Phase 0 baseline
 
 - CloudGaming.ro runtime, 18 QEMU guests, legacy images, caches, and services

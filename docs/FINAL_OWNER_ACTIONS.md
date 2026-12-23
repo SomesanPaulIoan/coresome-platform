@@ -1,0 +1,193 @@
+# Final Owner Actions — Phase 6
+
+Date: 2026-12-23 UTC
+
+The software and production configuration are deployed in a safe,
+invitation-only state. The actions below are the genuinely outstanding owner,
+accounting, legal, credential and external-review decisions. None was treated
+as approved automatically.
+
+## Consolidated decisions
+
+### 1. Fiscal, VAT, e-Factura and invoice policy
+
+Obtain the owner/accountant written decision in `FISCAL_POLICY_REVIEW.md` and
+record the exact approved production `tax_policies` rows. The decision must
+cover:
+
+- individual and business customers in Romania and outside Romania;
+- place of supply and country-specific fiscal treatment;
+- VAT status, rate, tax-inclusive/exclusive treatment and tax name;
+- USD credit purchases paid in RON through the official BNR rate;
+- the approved fiscal event for invoice issuance;
+- the approved currency of the invoice and exchange-rate wording;
+- full/partial refund, unused-credit refund, consumption-adjusted refund and
+  chargeback corrections;
+- RO e-Factura applicability, recipient details and operational procedure;
+- final SmartBill `CORE` wording, legal company/bank details and delivery
+  address.
+
+Do not enable `invoicing.fiscal_gate_approved` or `invoicing.enabled` until
+this record exists.
+
+### 2. Final legal documents
+
+Approve final, production-version terms for:
+
+- Terms and Conditions;
+- Privacy Policy;
+- Acceptable Use Policy;
+- Payment and Credit Policy;
+- Refund Policy;
+- Storage Retention Policy;
+- Promotional Credit Terms;
+- Shared Security Responsibility.
+
+Replace the draft production versions through reviewed configuration. Do not
+let the browser or an implementation default approve legal text.
+
+The software enforces that promotional credit is non-transferable,
+non-withdrawable, cash-non-refundable, not convertible into paid credit, and
+expires; the final customer wording still requires approval.
+
+### 3. Owner MFA and recovery custody
+
+In the private production administration interface:
+
+1. Enroll the owner administrator in TOTP MFA.
+2. Confirm one valid TOTP login.
+3. Store all ten recovery codes offline in a protected password manager or
+   sealed physical record.
+4. Confirm no recovery code was copied into Git, email, chat, screenshots or
+   this repository.
+
+Financial administration and the new Invitations & Promotions panel remain
+inaccessible until this is complete.
+
+### 4. Credential replacement and rotation
+
+Coordinate credential replacement with the owner. Never revoke a working
+credential before its replacement is installed and verified.
+
+1. Confirm the installed Revolut API key and webhook signing secret are the
+   dedicated production replacements for ZECE LA GRILE S.R.L. If either value
+   was previously shared in a conversation and is still active, rotate it
+   through the protected installer/webhook workflow, verify a signed webhook,
+   then revoke the old value.
+2. Prepare and install replacement Purelymail application passwords for the
+   five Coresome identities through `scripts/phase5/install_purelymail_credentials.py`
+   with its protected replacement flow.
+3. Verify SMTP delivery, invoice attachment delivery, support/reply routing and
+   IMAP synchronization for `alerts`, `billing`, `contact`, `noreply` and
+   `support`.
+4. Revoke each old Purelymail password only after its replacement succeeds.
+
+Do not alter credentials belonging to `zecelainfo.ro`, `cloudgaming.ro` or
+unrelated VPS services.
+
+### 5. Controlled real payment approval
+
+After decisions 1–4 are complete, provide:
+
+- the exact approved owner test user ID;
+- explicit authorization for one service-credit purchase of approximately
+  `$5.00`;
+- approval to enable checkout only for the one-account allowlist;
+- confirmation whether the test includes an invoice and/or a separately
+  approved refund test.
+
+The operator will prepare the quote and checkout URL; the owner manually enters
+all payment details on Revolut Hosted Checkout. Never provide a card number,
+CVV, banking credential or authentication code to Coresome or support.
+
+Follow `LIVE_PAYMENT_ACCEPTANCE_REPORT.md`. A synthetic webhook or cancelled
+order does not satisfy this approval.
+
+### 6. Real 20-instance stability test funding
+
+Approve the exact internal test-account funding method required for the
+twenty-simultaneous live lifecycle run. Because production now uses the real
+wallet and simulated top-ups are disabled, this must be an audited operator
+decision, normally an MFA-authenticated administrative adjustment on a
+dedicated internal account.
+
+Also approve the internal account(s) and time window. Confirm affected hosts
+have no external customer workloads. The complete acceptance matrix is in
+`CONCURRENT_GPU_STABILITY_REPORT.md`.
+
+### 7. Invitation campaign approval
+
+The initial campaign remains disabled. Before any promotion link is issued,
+approve:
+
+- the exact cohort and recipient list;
+- the credit amount, invitation expiry and credit expiry;
+- final promotional-credit terms;
+- the approved private outreach channel.
+
+After MFA enrollment, create the campaign disabled, verify its immutable
+settings, activate it with the explicit confirmation step, generate the batch,
+and share links privately. No code or link has been distributed automatically.
+
+### 8. Public onboarding decision
+
+Keep `registration_mode=invite`. Do not approve unrestricted public registration
+or hostile public multi-tenancy until all of the following close together:
+
+- final legal/fiscal approval;
+- owner MFA and credential rotation;
+- controlled real payment and invoice acceptance;
+- successful approved 20-instance live stability test;
+- independent security review;
+- informed owner acceptance of the shared-kernel, rootful Docker and NVIDIA
+  trust boundary;
+- documented unsanitized-GPU product limitations remain enforced.
+
+### 9. Independent security review and risk acceptance
+
+Appoint a qualified independent reviewer and provide
+`docs/SECURITY_AUDIT_PACKAGE.md` with the deployed release evidence. Record the
+reviewer's actual findings and closure actions. Internal tests, browser tests,
+Penetration attempts and this report are not an independent audit.
+
+Record the owner's informed acceptance or rejection of residual risks after
+review. Do not describe this as complete before an external review actually
+occurs.
+
+### 10. Stage 2 headless canary recovery gate
+
+Rig 4 Stage 2 remains blocked until a reachable out-of-band BMC management LAN,
+unique administrator credential, remote console and remote power-state check
+are independently verified. No Rig 4 reboot or production hardware reset has
+been performed for the canary.
+
+## Activation order after approvals
+
+Use this order to avoid exposing a financial feature before its controls are
+ready:
+
+1. Record fiscal and legal approvals.
+2. Enroll owner MFA and verify recovery custody.
+3. Rotate and verify credentials.
+4. Create a fresh verified encrypted backup and rollback proof.
+5. Run `scripts/phase5/check_launch_gates.py`; require zero violations.
+6. Enable restricted checkout for the approved test account and run the real
+   payment/invoice/usage acceptance.
+7. Complete the approved live 20-instance stability run and restore 20/20
+   mining with zero claims.
+8. Obtain independent review and owner risk acceptance.
+9. Approve the first invitation campaign cohort.
+10. Separately approve broader checkout and public onboarding only after the
+    launch gate matrix is fully satisfied.
+
+## Effective credential-rotation checklist
+
+| Credential | Replacement first | Verify | Revoke old only after verification |
+|---|---|---|---|
+| Revolut API secret if previously shared | Yes | Authenticated read-only provider probe | Yes |
+| Revolut webhook signing secret if previously shared | Yes | Signed non-financial delivery | Yes |
+| Purelymail `alerts` | Yes | SMTP test to approved recipient | Yes |
+| Purelymail `billing` | Yes | Invoice mail and PDF attachment | Yes |
+| Purelymail `contact` | Yes | Contact reply routing | Yes |
+| Purelymail `noreply` | Yes | Transactional outbox delivery | Yes |
+| Purelymail `support` | Yes | Support reply and IMAP sync | Yes |

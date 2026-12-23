@@ -12,7 +12,7 @@ throughput.
 
 ## Existing SQLite baseline
 
-Tool: `tools/phase4_load_test.py`  
+Tool: `tools/phase4_load_test.py`
 Evidence: `docs/evidence/phase4-load-test.json`
 
 Run conditions: 4 synthetic hosts, 70 GPUs, 32 concurrent clients, 10

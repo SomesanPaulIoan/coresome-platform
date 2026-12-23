@@ -9,7 +9,7 @@ synthetic host/GPU UUIDs, exact resources, real scheduler transactions, and a
 local commercial HTTP server on loopback. It never allocates a physical GPU
 or sends requests to a shared production account.
 
-Tool: `tools/phase4_load_test.py`  
+Tool: `tools/phase4_load_test.py`
 Evidence: `docs/evidence/phase4-load-test.json`
 
 ## Measured 70-GPU result

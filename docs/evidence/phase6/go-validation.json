@@ -1,0 +1,15 @@
+{
+  "generated_at": "2026-12-23T10:59:30Z",
+  "module": "coresome.eu/public-ssh",
+  "toolchain": {
+    "version": "go1.25.0 linux/amd64",
+    "source": "https://go.dev/dl/go1.25.0.linux-amd64.tar.gz",
+    "sha256": "2852af0cb20a13139b3448992e69b868e50ed0f8a1e5940ee1de9e19a123b613",
+    "installed_globally": false
+  },
+  "commands": {
+    "go_mod_verify": "passed",
+    "go_test": "passed",
+    "go_vet": "passed"
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "active_work_before": {
+    "active_instances": 0,
+    "gpu_claims": 0
+  },
+  "backup_file": "/tmp/control-plane-20261223T105608Z.tar.gz.gpg",
+  "backup_sha256": "4879f60548b40cdf270f61f9f1838fa7ecd194a18adb9cd2ff7d611b0acc59c4",
+  "completed_at": "2026-12-23T10:57:11Z",
+  "config": {
+    "checkout_enabled": false,
+    "fiscal_gate_approved": false,
+    "funding_mode_after": "real",
+    "funding_mode_before": "simulated",
+    "invoicing_enabled": false,
+    "payments_enabled": false
+  },
+  "grants": {
+    "expected": 16,
+    "grantee": "coresome_commercial_app",
+    "privileges": 16
+  },
+  "migration": {
+    "result": "applied",
+    "version": "postgres:008_phase6_invitations_promotions"
+  },
+  "protected_docker_ids_after": [
+    "27f3c9f251b1",
+    "331dcc667b24",
+    "66e392389e1f",
+    "d9ae6154d8f2"
+  ],
+  "protected_docker_ids_before": [
+    "27f3c9f251b1",
+    "331dcc667b24",
+    "66e392389e1f",
+    "d9ae6154d8f2"
+  ],
+  "protected_docker_ids_unchanged": true,
+  "public_sites": {
+    "https://coresome.eu/": {
+      "http_status": 200
+    },
+    "https://coresome.eu/api/v1/public/status": {
+      "http_status": 200
+    },
+    "https://zecelaexamene.ro/": {
+      "http_status": 200
+    },
+    "https://zecelainfo.ro/": {
+      "http_status": 200
+    }
+  },
+  "release": {
+    "previous": "/opt/coresome-commercial/releases/phase5-final-catalog-476ad0b-20261221",
+    "release": "/opt/coresome-commercial/releases/phase6-wallet-4f35d6f-20261223"
+  },
+  "release_id": "phase6-wallet-4f35d6f-20261223"
+}

@@ -1,0 +1,32 @@
+{
+  "generated_at": "2026-12-23T10:59:00Z",
+  "backend": "postgresql",
+  "container": {
+    "image": "postgres@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325",
+    "loopback_port": 55433,
+    "max_connections": 180,
+    "storage": "tmpfs with --rm",
+    "production_database_used": false
+  },
+  "command": "PYTHONPATH=/opt/coresome-backup/current/vendor:$PWD CORESOME_TEST_POSTGRES=1 CORESOME_TEST_POSTGRES_ADMIN_URL=postgresql://postgres@127.0.0.1:55433/postgres python3 -m unittest tests.test_phase5_postgres_runtime",
+  "migrations": [
+    "postgres:001_baseline",
+    "postgres:002_theme_preference_two_state",
+    "postgres:003_phase5_1_email_integration",
+    "postgres:004_billing_notification_cancelled_status",
+    "postgres:005_phase5_2_payment_hardening",
+    "postgres:006_phase5_2_financial_monitoring",
+    "postgres:007_phase5_customer_image_security",
+    "postgres:008_phase6_invitations_promotions"
+  ],
+  "tests_run": 8,
+  "tests_passed": 8,
+  "tests_failed": 0,
+  "tests_skipped": 0,
+  "includes": [
+    "fresh baseline and append-only financial ledger",
+    "Phase 6 promotion schema",
+    "70-GPU scheduler concurrency",
+    "concurrent financial flow"
+  ]
+}
