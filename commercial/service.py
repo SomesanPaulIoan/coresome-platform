@@ -7412,6 +7412,7 @@ class CommercialService:
                     """
                     SELECT * FROM deployments
                     WHERE infra_instance_id IS NOT NULL
+                      AND funding_mode = 'REAL'
                     """
                 ).fetchall()
                 for deployment in deployments:

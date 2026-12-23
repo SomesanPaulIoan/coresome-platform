@@ -11,6 +11,7 @@ from pathlib import Path
 from commercial.config import load_config
 from commercial.config import DEFAULTS
 from commercial.billing import BillingPlatform
+from commercial.service import CommercialService
 from coresome.database import Database
 from scripts.phase7 import deploy_commercial_release as cleanup_release
 from tests.test_commercial_platform import CommercialFixture
@@ -366,6 +367,76 @@ class SimulatedFundingRemovalTests(unittest.TestCase):
                 )
             finally:
                 connection.close()
+            shutil.copy2(
+                MIGRATIONS / "034_phase7_remove_recreated_legacy_usage.sql",
+                migration_dir / "034_phase7_remove_recreated_legacy_usage.sql",
+            )
+            database.migrate()
+            connection = database.connect()
+            try:
+                self.assertEqual(
+                    connection.execute(
+                        "SELECT count(*) FROM usage_snapshots"
+                    ).fetchone()[0],
+                    0,
+                )
+                final_cleanup = connection.execute(
+                    "SELECT * FROM phase7_legacy_usage_final_cleanup_manifest "
+                    "WHERE id = 1"
+                ).fetchone()
+                self.assertEqual(
+                    final_cleanup["remaining_legacy_snapshot_rows"], 1
+                )
+                self.assertEqual(final_cleanup["ledger_entries_added"], 0)
+                connection.execute(
+                    "UPDATE deployments SET infra_instance_id = 'inst-guard' "
+                    "WHERE id = 'dep-archive'"
+                )
+            finally:
+                connection.close()
+            service = CommercialService(config, infra=object())
+            service._sync_usage_and_ledger(
+                usage_payload={
+                    "intervals": [
+                        {
+                            "id": "interval-guard",
+                            "instance_id": "inst-guard",
+                            "started_at": now + 220,
+                            "stopped_at": None,
+                            "billable_seconds": 30,
+                            "billable_gpu_seconds": 30,
+                            "gpu_count": 1,
+                            "vcpus": 2,
+                            "memory_mb": 8192,
+                            "disk_gb": 20,
+                        }
+                    ]
+                },
+                overview={
+                    "instances": [
+                        {"id": "inst-guard", "status": "RUNNING"}
+                    ]
+                },
+            )
+            connection = service.database.connect()
+            try:
+                self.assertEqual(
+                    connection.execute(
+                        "SELECT count(*) FROM usage_snapshots "
+                        "WHERE deployment_id = 'dep-archive'"
+                    ).fetchone()[0],
+                    0,
+                )
+                self.assertEqual(
+                    connection.execute(
+                        "SELECT COALESCE(SUM(amount_units), 0) "
+                        "FROM real_credit_ledger"
+                    ).fetchone()[0],
+                    0,
+                )
+            finally:
+                connection.close()
+            service.database.close()
             database.close()
 
     def test_customer_and_admin_contracts_have_no_retired_funding_surface(self) -> None:

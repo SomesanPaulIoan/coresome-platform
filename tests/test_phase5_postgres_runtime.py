@@ -111,6 +111,7 @@ class Phase5PostgresRuntimeTests(unittest.TestCase):
                 expected.append("postgres:008_phase6_invitations_promotions")
                 expected.append("postgres:009_phase7_remove_simulated_funding")
                 expected.append("postgres:010_phase7_remediate_legacy_rebill")
+                expected.append("postgres:011_phase7_remove_recreated_legacy_usage")
             self.assertEqual(applied, expected)
             self.assertEqual(database.migrate(), [])
 
@@ -259,6 +260,7 @@ class Phase5PostgresRuntimeTests(unittest.TestCase):
                     "simulated_funding_removal_manifest",
                     "simulated_usage_meters",
                     "phase7_cleanup_remediation_manifest",
+                    "phase7_legacy_usage_final_cleanup_manifest",
                 }.issubset(archive_tables)
             )
             with database.transaction(connection):

@@ -33,6 +33,10 @@ MIGRATIONS = (
         "postgres:010_phase7_remediate_legacy_rebill",
         Path("commercial/migrations/postgres/010_phase7_remediate_legacy_rebill.sql"),
     ),
+    (
+        "postgres:011_phase7_remove_recreated_legacy_usage",
+        Path("commercial/migrations/postgres/011_phase7_remove_recreated_legacy_usage.sql"),
+    ),
 )
 
 
