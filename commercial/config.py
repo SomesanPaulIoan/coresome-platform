@@ -92,6 +92,9 @@ DEFAULTS: dict[str, Any] = {
         "tax_name": "",
         "retry_base_seconds": 300,
         "retry_max_seconds": 21600,
+        "pdf_retry_base_seconds": 30,
+        "record_collection": False,
+        "collection_retry_seconds": 300,
     },
     "email_delivery": {
         "provider": "purelymail",

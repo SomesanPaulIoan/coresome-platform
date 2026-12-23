@@ -665,6 +665,22 @@ pre {
   color: var(--accent-bright);
 }
 
+.notice-dismiss {
+  margin-left: auto;
+  align-self: flex-start;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  padding: 2px;
+  opacity: 0.72;
+}
+
+.notice-dismiss:hover,
+.notice-dismiss:focus-visible {
+  opacity: 1;
+}
+
 .state-block {
   display: flex;
   flex-direction: column;
@@ -7584,6 +7600,33 @@ td {
   font: 0.68rem var(--mono);
 }
 
+.admin-financial-settings {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+  gap: 14px;
+  align-items: end;
+}
+
+.admin-financial-settings > p {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.billing5-invoice-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.billing5-compact-empty .card-heading {
+  margin-bottom: 4px;
+}
+
+.billing5-compact-empty .state-block {
+  min-height: 0;
+  padding: 18px 16px;
+}
+
 .admin-financial-modal {
   display: grid;
   gap: 13px;
@@ -7615,10 +7658,18 @@ td {
   .admin-health-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+
+  .admin-financial-settings {
+    grid-template-columns: 1fr 1fr;
+  }
 }
 
 @media (max-width: 600px) {
   .admin-health-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-financial-settings {
     grid-template-columns: 1fr;
   }
 

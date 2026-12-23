@@ -21,7 +21,6 @@ import {
   api,
   apiErrorTitle,
   ApiError,
-  formatDate,
   formatDuration,
   formatUsd,
   newIdempotencyKey,
@@ -149,6 +148,28 @@ function statusTone(status: string): "green" | "amber" | "red" | "blue" | "neutr
   return "neutral";
 }
 
+function formatBillingDate(value: string | null | undefined): string {
+  if (!value) return "—";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "—";
+  return new Intl.DateTimeFormat(undefined, {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZoneName: "short",
+  }).format(date);
+}
+
+function localDateKey(value: string | null | undefined): string {
+  if (!value) return "";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  const offset = date.getTimezoneOffset();
+  return new Date(date.getTime() - offset * 60_000).toISOString().slice(0, 10);
+}
+
 function RealLedgerSection({ real }: { real: RealBillingSummary }) {
   const chart = real.usage_chart;
   const maxValue = Math.max(
@@ -162,7 +183,7 @@ function RealLedgerSection({ real }: { real: RealBillingSummary }) {
           <div>
             <p className="eyebrow">Real metered activity</p>
             <h2>Purchases and service consumption</h2>
-            <p>Last 30 days, in USD. Usage bars combine the paid and separate promotional append-only ledgers.</p>
+            <p>Last 30 days in USD. Usage bars show confirmed paid and promotional credit consumption.</p>
           </div>
           <div className="billing5-chart-legend" aria-label="Chart legend">
             <span><i className="legend-dot legend-purchase" /> Credits purchased</span>
@@ -208,10 +229,10 @@ function RealLedgerSection({ real }: { real: RealBillingSummary }) {
         <Card className="billing5-breakdown-card">
           <div className="billing5-card-title">
             <span className="billing5-icon-box"><Landmark size={18} /></span>
-            <div><h2>How credits are protected</h2><p>Balances are derived from an append-only ledger.</p></div>
+            <div><h2>How credits are protected</h2><p>Your balance is based on confirmed purchases and metered usage.</p></div>
           </div>
           <ul className="billing5-check-list">
-            <li><CheckCircle2 size={15} /> Paid and promotional credits stay in separate ledgers.</li>
+            <li><CheckCircle2 size={15} /> Paid and promotional credits are accounted for separately.</li>
             <li><CheckCircle2 size={15} /> Verified Revolut payments are credited exactly once.</li>
             <li><CheckCircle2 size={15} /> At zero, compute stops automatically while encrypted files remain retained.</li>
           </ul>
@@ -221,35 +242,61 @@ function RealLedgerSection({ real }: { real: RealBillingSummary }) {
   );
 }
 
-function InvoiceTable({ invoices, onDownload }: { invoices: InvoiceRecord[]; onDownload: (invoice: InvoiceRecord) => void }) {
+function InvoiceTable({
+  invoices,
+  onDownload,
+  onResend,
+  resendBusy,
+}: {
+  invoices: InvoiceRecord[];
+  onDownload: (invoice: InvoiceRecord) => void;
+  onResend: (invoice: InvoiceRecord) => void;
+  resendBusy: string;
+}) {
   return (
     <Card className="table-card billing5-history-card">
       <div className="card-heading">
-        <div><h2>Invoices</h2><p>Invoices are issued by ZECE LA GRILE S.R.L. after the payment and fiscal gate are verified.</p></div>
+        <div><h2>Invoices</h2><p>Invoices are issued by ZECE LA GRILE S.R.L. after Coresome confirms your payment.</p></div>
       </div>
       {invoices.length === 0 ? (
         <EmptyState
           icon={<ReceiptText size={28} />}
           title="No invoices yet"
-          description="An invoice record appears after a verified credit purchase. Fiscal issuance remains gated until accountant approval."
+          description="Your invoice will appear here after a verified credit purchase."
         />
       ) : (
         <div className="responsive-table">
           <table>
-            <thead><tr><th>Invoice</th><th>Status</th><th>Issued</th><th>Total</th><th>Download</th></tr></thead>
+            <thead><tr><th>Invoice</th><th>Status</th><th>Issued</th><th>Total</th><th>PDF</th></tr></thead>
             <tbody>
               {invoices.map((invoice) => (
                 <tr key={invoice.id}>
-                  <td><strong>{invoice.number ?? `${invoice.series} — pending`}</strong><small>Tax: {invoice.tax_treatment.replaceAll("_", " ")}</small></td>
+                  <td><strong>{invoice.number ?? `${invoice.series} — pending`}</strong><small>{invoice.tax_treatment}</small></td>
                   <td><Badge tone={statusTone(invoice.status)}>{invoice.status.replaceAll("_", " ")}</Badge></td>
-                  <td>{formatDate(invoice.issued_at)}</td>
+                  <td>{formatBillingDate(invoice.issued_at)}</td>
                   <td>{moneyText(invoice.total, invoice.currency)}</td>
                   <td>
-                    {invoice.download_available ? (
-                      <Button variant="secondary" size="sm" onClick={() => onDownload(invoice)}>
-                        <Download size={14} /> PDF
-                      </Button>
-                    ) : <span className="billing5-muted">Not issued</span>}
+                    <div className="billing5-invoice-actions">
+                      {invoice.download_available ? (
+                        <>
+                          <Button variant="secondary" size="sm" onClick={() => onDownload(invoice)}>
+                            <Download size={14} /> Download PDF
+                          </Button>
+                          <Button
+                            variant="secondary"
+                            size="sm"
+                            disabled={resendBusy === invoice.id}
+                            onClick={() => onResend(invoice)}
+                          >
+                            <ReceiptText size={14} /> {resendBusy === invoice.id ? "Sending…" : "Resend invoice"}
+                          </Button>
+                        </>
+                      ) : invoice.pdf_preparing ? (
+                        <span className="billing5-muted">Your invoice is being prepared.</span>
+                      ) : (
+                        <span className="billing5-muted">Not issued</span>
+                      )}
+                    </div>
                   </td>
                 </tr>
               ))}
@@ -280,6 +327,8 @@ export function BillingPanel({ user }: { user: User }) {
   const [saveProfile, setSaveProfile] = useState(true);
   const [returnState, setReturnState] = useState<"idle" | "checking" | "done" | "cancelled" | "error">("idle");
   const [returnMessage, setReturnMessage] = useState("");
+  const [returnDismissed, setReturnDismissed] = useState(false);
+  const [resendBusy, setResendBusy] = useState("");
   const [historySearch, setHistorySearch] = useState("");
   const [historyType, setHistoryType] = useState("all");
   const [historyFrom, setHistoryFrom] = useState("");
@@ -297,6 +346,7 @@ export function BillingPanel({ user }: { user: User }) {
     if ((paymentState === "cancel" || paymentState === "cancelled") && returnState === "idle") {
       setReturnState("cancelled");
       setReturnMessage("Checkout was cancelled. No USD service credit was added.");
+      router.navigate("/dashboard/billing", { replace: true });
       return;
     }
     if (paymentState !== "return" || !orderId || returnState !== "idle") return;
@@ -310,9 +360,10 @@ export function BillingPanel({ user }: { user: User }) {
         setReturnState("done");
         setReturnMessage(
           order.status === "COMPLETED"
-            ? "Payment verified. Your USD service credit is available."
+            ? `Payment successful! ${formatUsd(Number(order.requested_credit_usd), 2)} has been added to your balance.`
             : `Payment is ${order.status.toLowerCase()}. No credit is added until Revolut confirms completion.`,
         );
+        router.navigate("/dashboard/billing", { replace: true });
         billing.reload();
         profiles.reload();
       })
@@ -320,7 +371,7 @@ export function BillingPanel({ user }: { user: User }) {
         setReturnState("error");
         setReturnMessage(caught instanceof ApiError ? caught.message : "Payment verification is temporarily unavailable.");
       });
-  }, [billing.reload, profiles.reload, returnState, router.query]);
+  }, [billing.reload, profiles.reload, returnState, router]);
 
   const real = useMemo<RealBillingSummary | null>(() => {
     const value = billing.data?.real;
@@ -329,7 +380,7 @@ export function BillingPanel({ user }: { user: User }) {
   const savedProfiles = profiles.data?.profiles ?? real?.billing_profiles ?? [];
   const historyFilterActive = Boolean(historySearch.trim() || historyType !== "all" || historyFrom || historyTo);
   const historyMatches = (timestamp: string | null | undefined, text: string, type = "") => {
-    const day = timestamp ? timestamp.slice(0, 10) : "";
+    const day = localDateKey(timestamp);
     if (historyFrom && day && day < historyFrom) return false;
     if (historyTo && day && day > historyTo) return false;
     if (historyFrom && !day) return false;
@@ -473,7 +524,12 @@ export function BillingPanel({ user }: { user: User }) {
     setError("");
     try {
       const response = await fetch(`/api/v1/billing/invoices/${encodeURIComponent(invoice.id)}/pdf`, { credentials: "same-origin" });
-      if (!response.ok) throw new Error("Invoice PDF is not available.");
+      if (!response.ok) {
+        const payload = await response.json().catch(() => ({}));
+        throw new Error(
+          payload?.message || (response.status === 409 ? "Your invoice is being prepared." : "Invoice PDF could not be downloaded."),
+        );
+      }
       const blob = await response.blob();
       const url = URL.createObjectURL(blob);
       const anchor = document.createElement("a");
@@ -485,6 +541,24 @@ export function BillingPanel({ user }: { user: User }) {
       URL.revokeObjectURL(url);
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Invoice PDF could not be downloaded.");
+    }
+  }
+
+  async function resendInvoice(invoice: InvoiceRecord) {
+    setResendBusy(invoice.id);
+    setError("");
+    setNotice("");
+    try {
+      await api(`/api/v1/billing/invoices/${encodeURIComponent(invoice.id)}/resend`, {
+        method: "POST",
+        body: {},
+      });
+      setNotice(`Invoice ${invoice.number ?? ""} will be emailed to your account address.`);
+      billing.reload();
+    } catch (caught) {
+      setError(caught instanceof ApiError ? caught.message : "The invoice could not be resent.");
+    } finally {
+      setResendBusy("");
     }
   }
 
@@ -520,11 +594,11 @@ export function BillingPanel({ user }: { user: User }) {
 
         {(billing.loading && !data) && <LoadingBlock label="Loading billing and wallet" />}
         {billing.error && <ErrorState title={apiErrorTitle(billing.error, "Billing unavailable")} message={billing.error.message} retry={billing.reload} />}
-        {returnState === "checking" && <Notice tone="info" title="Verifying payment">{returnMessage}</Notice>}
-        {returnState === "done" && <Notice tone="info" title="Payment return verified">{returnMessage}</Notice>}
-        {returnState === "cancelled" && <Notice tone="warning" title="Checkout cancelled">{returnMessage}</Notice>}
+        {returnState === "checking" && <Notice tone="info" title="Confirming your payment">{returnMessage}</Notice>}
+        {returnState === "done" && !returnDismissed && <Notice tone="success" title="Payment confirmed" onDismiss={() => setReturnDismissed(true)}>{returnMessage}</Notice>}
+        {returnState === "cancelled" && !returnDismissed && <Notice tone="warning" title="Checkout cancelled" onDismiss={() => setReturnDismissed(true)}>{returnMessage}</Notice>}
         {returnState === "error" && <Notice tone="danger" title="Verification pending">{returnMessage}</Notice>}
-        {notice && <Notice tone="info" title="Billing profile saved">{notice}</Notice>}
+        {notice && <Notice tone="success" title="Billing updated" onDismiss={() => setNotice("")}>{notice}</Notice>}
         {error && <Notice tone="danger" title="Billing action could not be completed">{error}</Notice>}
 
         {data && (
@@ -533,7 +607,7 @@ export function BillingPanel({ user }: { user: User }) {
               <Notice tone={real.available_after_open_usage_usd <= 0 ? "danger" : "warning"} title={real.available_after_open_usage_usd <= 0 ? "USD service credit exhausted" : "Low USD service-credit balance"}>
                 {real.available_after_open_usage_usd <= 0
                   ? "Running compute is stopped automatically. Encrypted files remain retained and storage charges continue until you add credits or terminate."
-                  : `Available credit is at or below ${formatUsd(real.low_balance_threshold_usd, 2)}. Add credits before the configured minimum runtime reserve is exhausted.`}
+                  : `Your current workloads are consuming ${formatUsd(data?.current_spending_rate_usd ?? 0, 2)}/hour. You have ${formatUsd(real.available_after_open_usage_usd, 2)} available${data?.estimated_remaining_seconds != null ? `, enough for about ${formatDuration(data.estimated_remaining_seconds)}` : ""}. Add credits before the balance runs out.`}
               </Notice>
             )}
             <div className="stat-grid four billing5-stats">
@@ -543,20 +617,20 @@ export function BillingPanel({ user }: { user: User }) {
                 detail={real ? `${formatUsd(real.balance_usd, 2)} paid · ${formatUsd(real.promotional_balance_usd, 2)} promotional` : "Paid and promotional credit"}
                 icon={<Wallet size={17} />}
               />
-              <Stat label="Pending usage" value={formatUsd(displayPending, 4)} detail="Open metered intervals, finalized by reconciliation" icon={<CreditCard size={17} />} />
-              <Stat label="Current hourly spending" value={`${formatUsd(data.current_spending_rate_usd, 4)}/h`} detail={`${data.billable_reservation_count} billable reservation${data.billable_reservation_count === 1 ? "" : "s"}`} icon={<BarChart3 size={17} />} />
-              <Stat label="Available after pending" value={formatUsd(displayAvailable, 4)} detail="New deployments check the configured reserve" icon={<ShieldCheck size={17} />} />
+              <Stat label="Pending usage" value={formatUsd(displayPending, 2)} detail={displayPending > 0 ? `${formatUsd(displayPending, 4)} estimated for open usage` : "No estimated charges awaiting confirmation"} icon={<CreditCard size={17} />} />
+              <Stat label="Current hourly spending" value={`${formatUsd(data.current_spending_rate_usd, 2)}/h`} detail={`${data.billable_reservation_count} billable resource${data.billable_reservation_count === 1 ? "" : "s"}`} icon={<BarChart3 size={17} />} />
+              <Stat label="Available after pending" value={formatUsd(displayAvailable, 2)} detail={data.estimated_remaining_seconds != null ? `About ${formatDuration(data.estimated_remaining_seconds)} at the current rate` : "No active spending rate"} icon={<ShieldCheck size={17} />} />
             </div>
 
             {real ? <RealLedgerSection real={real} /> : (
-              <Notice tone="warning" title="Service-credit ledger unavailable">
-                Customer credit cannot be displayed while the financial ledger is unavailable. Checkout and new deployments remain disabled.
+              <Notice tone="warning" title="Balance temporarily unavailable">
+                Your confirmed balance and current charges cannot be displayed right now. Checkout and new deployments remain disabled until billing is available.
               </Notice>
             )}
 
             {real && (
               <Card className="table-card billing5-history-card">
-                <div className="card-heading"><div><h2>Promotional credit ledger</h2><p>Separate append-only grants, expirations and usage. Promotional credit is used before paid credit and is never cash-convertible.</p></div></div>
+                <div className="card-heading"><div><h2>Promotional credit</h2><p>Promotional grants, expiry dates and usage are shown separately from paid credit. Promotional credit is used first and cannot be converted to cash.</p></div></div>
                 {real.promotional_transactions.length === 0 ? (
                   <EmptyState icon={<CreditCard size={28} />} title="No promotional activity" description="Promotional grants and expirations appear here separately from paid USD credits." />
                 ) : (
@@ -566,7 +640,7 @@ export function BillingPanel({ user }: { user: User }) {
                       <tbody>
                         {real.promotional_transactions.map((entry) => (
                           <tr key={entry.id}>
-                            <td>{formatDate(entry.created_at)}</td>
+                            <td>{formatBillingDate(entry.created_at)}</td>
                             <td><Badge tone={entry.entry_type === "GRANT" || entry.amount_usd > 0 ? "green" : "blue"}>{entryLabel(entry.entry_type)}</Badge></td>
                             <td>{entry.description}</td>
                             <td className={entry.amount_usd >= 0 ? "amount-plus" : "amount-minus"}>{entry.amount_usd >= 0 ? "+" : ""}{formatUsd(entry.amount_usd, 8)}</td>
@@ -582,7 +656,7 @@ export function BillingPanel({ user }: { user: User }) {
 
             {openUsage.length > 0 && (
             <Card className="table-card billing5-history-card">
-                <div className="card-heading"><div><h2>Active charges and retained storage</h2><p>Open metered intervals appear as estimates until reconciliation finalizes them. Stopped workspaces continue billing the entire reserved SSD.</p></div></div>
+                <div className="card-heading"><div><h2>Active charges and retained storage</h2><p>Open usage appears as an estimate for a short time until it is finalized. Stopped workspaces continue billing the entire reserved SSD.</p></div></div>
                 <div className="responsive-table">
                   <table>
                     <thead><tr><th>Instance</th><th>Charge</th><th>Started</th><th>Current estimate</th></tr></thead>
@@ -591,7 +665,7 @@ export function BillingPanel({ user }: { user: User }) {
                         <tr key={usage.id}>
                           <td><Link to={`/dashboard/instances/${usage.deployment_id}`}><strong>{usage.deployment_name}</strong></Link></td>
                           <td><Badge tone={usage.charge_kind.includes("STORAGE") ? "cyan" : "blue"}>{usage.charge_kind.replaceAll("_", " ")}</Badge></td>
-                          <td>{formatDate(usage.started_at)}</td>
+                          <td>{formatBillingDate(usage.started_at)}</td>
                           <td>{formatUsd(usage.cost_usd, 6)}</td>
                         </tr>
                       ))}
@@ -626,7 +700,7 @@ export function BillingPanel({ user }: { user: User }) {
 
             <Card className="billing5-history-card billing5-filter-card">
               <div className="card-heading">
-                <div><h2>Filter billing history</h2><p>Search and limit payment, invoice, ledger and metered usage records by UTC date.</p></div>
+                <div><h2>Filter billing history</h2><p>Search payment, invoice and usage records. Date filters use your local calendar date; timestamps include your timezone.</p></div>
                 {historyFilterActive && <Button variant="ghost" size="sm" onClick={() => { setHistorySearch(""); setHistoryType("all"); setHistoryFrom(""); setHistoryTo(""); }}>Clear filters</Button>}
               </div>
               <div className="billing5-filter-grid">
@@ -648,8 +722,8 @@ export function BillingPanel({ user }: { user: User }) {
                     <option value="AMBIGUOUS">Ambiguous invoice</option>
                   </select>
                 </Field>
-                <Field label="From date (UTC)" htmlFor="billing-history-from"><input id="billing-history-from" type="date" value={historyFrom} max={historyTo || undefined} onChange={(event) => setHistoryFrom(event.target.value)} /></Field>
-                <Field label="To date (UTC)" htmlFor="billing-history-to"><input id="billing-history-to" type="date" value={historyTo} min={historyFrom || undefined} onChange={(event) => setHistoryTo(event.target.value)} /></Field>
+                <Field label="From date" htmlFor="billing-history-from"><input id="billing-history-from" type="date" value={historyFrom} max={historyTo || undefined} onChange={(event) => setHistoryFrom(event.target.value)} /></Field>
+                <Field label="To date" htmlFor="billing-history-to"><input id="billing-history-to" type="date" value={historyTo} min={historyFrom || undefined} onChange={(event) => setHistoryTo(event.target.value)} /></Field>
               </div>
             </Card>
 
@@ -690,55 +764,56 @@ export function BillingPanel({ user }: { user: User }) {
                   <li><CheckCircle2 size={15} /> Every quote fixes the amount, tax treatment and exchange-rate snapshot.</li>
                   <li><CheckCircle2 size={15} /> Card details are entered only on Revolut&apos;s hosted checkout.</li>
                 </ul>
-                {options.data?.fiscal_review_pending && (
-                  <Notice tone="warning" title="Fiscal review gate">
-                    Automatic invoice issuance remains disabled until the operating company&apos;s tax treatment and legal documents are approved. Verified payments can still be reconciled without duplicating credits or invoices.
+                {!options.data?.invoicing_enabled && (
+                  <Notice tone="info" title="Automatic invoicing is temporarily unavailable">
+                    You can still save billing details. An invoice will be issued after online invoicing is enabled.
                   </Notice>
                 )}
               </Card>
             </div>
 
             <Card className="table-card billing5-history-card">
-              <div className="card-heading"><div><h2>Payment orders</h2><p>Server-created Revolut orders tied to immutable Coresome quotes · UTC</p></div></div>
+              <div className="card-heading"><div><h2>Payment history</h2><p>Confirmed purchases, the actual amount paid, and the matching invoice.</p></div></div>
               {filteredOrders.length === 0 ? (
-                <EmptyState icon={<CreditCard size={28} />} title={historyFilterActive ? "No matching payment orders" : "No real payment orders"} description={historyFilterActive ? "Change or clear the billing history filters." : checkoutEnabled ? "Add credits to create a server-side payment order and continue to Revolut hosted checkout." : "Real checkout is currently disabled by a launch feature flag."} />
+                <EmptyState icon={<CreditCard size={28} />} title={historyFilterActive ? "No matching payments" : "No payments yet"} description={historyFilterActive ? "Change or clear the billing history filters." : checkoutEnabled ? "Add credits to continue to Revolut hosted checkout." : "Online checkout is currently unavailable."} />
               ) : (
                 <div className="responsive-table">
                   <table>
-                    <thead><tr><th>Created</th><th>Credits</th><th>Payment</th><th>Status</th><th>Reference</th><th></th></tr></thead>
+                    <thead><tr><th>Date</th><th>Credits</th><th>Paid</th><th>Status</th><th>Invoice</th><th></th></tr></thead>
                     <tbody>
-                      {filteredOrders.map((order) => (
-                        <tr key={order.id}>
-                          <td>{formatDate(order.created_at)}</td>
+                      {filteredOrders.map((order) => {
+                        const invoice = filteredInvoices.find((item) => item.payment_order_id === order.id);
+                        return <tr key={order.id}>
+                          <td>{formatBillingDate(order.created_at)}</td>
                           <td><strong>${order.requested_credit_usd} USD</strong><small>{order.exchange_rate ? `BNR ${order.exchange_rate} · ${order.exchange_rate_publication_date}` : "Direct USD checkout"}</small></td>
                           <td>{moneyText(order.checkout_total, order.checkout_currency)}<small>Tax {moneyText(order.tax_amount, order.checkout_currency)}</small></td>
                           <td><Badge tone={statusTone(order.status)}>{order.status.replaceAll("_", " ")}</Badge></td>
-                          <td><code>{order.merchant_reference}</code></td>
+                          <td>{invoice?.number ? <Button variant="ghost" size="sm" disabled={!invoice.download_available} onClick={() => downloadInvoice(invoice)}>{invoice.download_available ? <Download size={14} /> : <FileText size={14} />}{invoice.number}</Button> : <span className="billing5-muted">Pending</span>}</td>
                           <td>{order.status === "PENDING" && order.checkout_url && <Button variant="secondary" size="sm" onClick={() => window.location.assign(order.checkout_url!)}>Continue <ArrowRight size={14} /></Button>}</td>
-                        </tr>
-                      ))}
+                        </tr>;
+                      })}
                     </tbody>
                   </table>
                 </div>
               )}
             </Card>
 
-            <InvoiceTable invoices={filteredInvoices} onDownload={downloadInvoice} />
+            <InvoiceTable invoices={filteredInvoices} onDownload={downloadInvoice} onResend={resendInvoice} resendBusy={resendBusy} />
 
-            <Card className="table-card billing5-history-card">
-              <div className="card-heading"><div><h2>Refunds and disputes</h2><p>Provider-verified refund progress and payment disputes. USD credits are debited only after authoritative confirmation.</p></div></div>
+            <Card className={`table-card billing5-history-card ${!real || (real.refunds.length === 0 && real.disputes.length === 0) ? "billing5-compact-empty" : ""}`}>
+              <div className="card-heading"><div><h2>Refunds and disputes</h2><p>Confirmed refunds and payment disputes appear here.</p></div></div>
               {!real || (real.refunds.length === 0 && real.disputes.length === 0) ? (
-                <EmptyState icon={<RefreshCw size={28} />} title="No refunds or disputes" description="Refunds and chargebacks appear here after an administrator or Revolut records one for your account." />
+                <EmptyState icon={<RefreshCw size={24} />} title="No refunds or disputes" description="There are no refunds or disputes on your account." />
               ) : (
                 <div className="responsive-table">
                   <table>
                     <thead><tr><th>Recorded</th><th>Type</th><th>Payment order</th><th>Amount</th><th>Status</th><th>Reason</th></tr></thead>
                     <tbody>
                       {real.refunds.map((refund) => (
-                        <tr key={refund.id}><td>{formatDate(refund.created_at)}</td><td><Badge tone="amber">Refund</Badge></td><td><code>{refund.payment_order_id}</code></td><td>{moneyText(refund.amount, refund.currency)}</td><td><Badge tone={statusTone(refund.status)}>{refund.status.replaceAll("_", " ")}</Badge></td><td>{refund.reason}</td></tr>
+                        <tr key={refund.id}><td>{formatBillingDate(refund.created_at)}</td><td><Badge tone="amber">Refund</Badge></td><td><code>{refund.payment_order_id}</code></td><td>{moneyText(refund.amount, refund.currency)}</td><td><Badge tone={statusTone(refund.status)}>{refund.status.replaceAll("_", " ")}</Badge></td><td>{refund.reason}</td></tr>
                       ))}
                       {real.disputes.map((dispute) => (
-                        <tr key={dispute.id}><td>{formatDate(dispute.created_at)}</td><td><Badge tone="red">Dispute</Badge></td><td><code>{dispute.payment_order_id}</code></td><td>{moneyText(dispute.amount, dispute.currency)}</td><td><Badge tone={statusTone(dispute.status)}>{dispute.status.replaceAll("_", " ")}</Badge></td><td>{dispute.reason || "Provider dispute"}</td></tr>
+                        <tr key={dispute.id}><td>{formatBillingDate(dispute.created_at)}</td><td><Badge tone="red">Dispute</Badge></td><td><code>{dispute.payment_order_id}</code></td><td>{moneyText(dispute.amount, dispute.currency)}</td><td><Badge tone={statusTone(dispute.status)}>{dispute.status.replaceAll("_", " ")}</Badge></td><td>{dispute.reason || "Payment dispute"}</td></tr>
                       ))}
                     </tbody>
                   </table>
@@ -747,9 +822,9 @@ export function BillingPanel({ user }: { user: User }) {
             </Card>
 
             <Card className="table-card billing5-history-card">
-              <div className="card-heading"><div><h2>Financial ledger</h2><p>Append-only USD credit purchases, usage charges, refunds, credits and adjustments · UTC</p></div></div>
+              <div className="card-heading"><div><h2>Account activity</h2><p>Credit purchases, usage charges, refunds, credits and corrections in USD.</p></div></div>
               {filteredTransactions.length === 0 ? (
-                <EmptyState icon={<Wallet size={28} />} title={historyFilterActive ? "No matching wallet transactions" : "No real wallet transactions"} description={historyFilterActive ? "Change or clear the billing history filters." : "Verified credit purchases and metered charges appear here."} />
+                <EmptyState icon={<Wallet size={28} />} title={historyFilterActive ? "No matching activity" : "No account activity yet"} description={historyFilterActive ? "Change or clear the billing history filters." : "Confirmed credit purchases and metered charges appear here."} />
               ) : (
                 <div className="responsive-table">
                   <table>
@@ -757,7 +832,7 @@ export function BillingPanel({ user }: { user: User }) {
                     <tbody>
                       {filteredTransactions.map((entry) => (
                         <tr key={entry.id}>
-                          <td>{formatDate(entry.created_at)}</td>
+                          <td>{formatBillingDate(entry.created_at)}</td>
                           <td><Badge tone={entry.amount_usd >= 0 ? "green" : "blue"}>{entryLabel(entry.entry_type)}</Badge></td>
                           <td>{entry.description}</td>
                           <td className={entry.amount_usd >= 0 ? "amount-plus" : "amount-minus"}>{entry.amount_usd >= 0 ? "+" : ""}{formatUsd(entry.amount_usd, 8)}</td>
@@ -771,7 +846,7 @@ export function BillingPanel({ user }: { user: User }) {
             </Card>
 
             <Card className="table-card billing5-history-card">
-              <div className="card-heading"><div><h2>Metered usage</h2><p>GPU rental, additional SSD and retained full-SSD intervals · UTC</p></div></div>
+              <div className="card-heading"><div><h2>Metered usage</h2><p>GPU rental, additional SSD and retained storage intervals.</p></div></div>
               {filteredUsage.length === 0 ? (
                 <EmptyState title={historyFilterActive ? "No matching metered usage" : "No metered usage yet"} description={historyFilterActive ? "Change or clear the billing history filters." : "Usage begins only after an instance reaches READY."} />
               ) : (
@@ -783,7 +858,7 @@ export function BillingPanel({ user }: { user: User }) {
                         <tr key={usage.id}>
                           <td><Link to={`/dashboard/instances/${usage.deployment_id}`}><strong>{usage.deployment_name}</strong></Link><small>{usage.gpu_count} × {usage.gpu_models.map((model) => model.replace("NVIDIA GeForce ", "")).join(", ")}</small></td>
                           <td><Badge tone={usage.charge_kind.includes("STORAGE") ? "cyan" : "blue"}>{usage.charge_kind.replaceAll("_", " ")}</Badge></td>
-                          <td>{formatDate(usage.started_at)}</td>
+                          <td>{formatBillingDate(usage.started_at)}</td>
                           <td>{formatDuration(usage.billable_seconds)}</td>
                           <td>{usage.gpu_seconds.toFixed(2)}</td>
                           <td>{formatUsd(usage.cost_usd, 6)}<small>Service credit</small></td>
@@ -816,8 +891,8 @@ export function BillingPanel({ user }: { user: User }) {
         {!options.data && <LoadingBlock label="Loading checkout options" />}
         {options.error && <ErrorState title="Checkout unavailable" message={options.error.message} retry={options.reload} />}
         {options.data && !options.data.payments_enabled && (
-          <Notice tone="warning" title="Real payments are not active">
-            The checkout, ledger and reconciliation code is deployed behind feature flags. You can still save a billing profile, but a live payment cannot be started until activation conditions are approved.
+          <Notice tone="warning" title="Online checkout is unavailable">
+            You can save billing details now. Credit purchases will be available when online checkout is enabled.
           </Notice>
         )}
         {error && <Notice tone="danger" title="Checkout needs attention">{error}</Notice>}
@@ -909,12 +984,12 @@ export function BillingPanel({ user }: { user: User }) {
               <div><span>Service credits</span><strong>${quote.requested_credit_usd} USD</strong></div>
               <div><span>Checkout subtotal</span><strong>{moneyText(quote.checkout_subtotal, quote.checkout_currency)}</strong></div>
               {quote.exchange_rate && <div><span>Official BNR USD/RON rate</span><strong>{quote.exchange_rate} <small>{quote.exchange_rate_publication_date}</small></strong></div>}
-              <div><span>Tax treatment</span><strong>{quote.tax_treatment.replaceAll("_", " ")} · {moneyText(quote.tax_amount, quote.checkout_currency)}</strong></div>
+              <div><span>Tax treatment</span><strong>{quote.tax_treatment} · {moneyText(quote.tax_amount, quote.checkout_currency)}</strong></div>
               <div className="billing5-review-total"><span>Final payment amount</span><strong>{moneyText(quote.checkout_total, quote.checkout_currency)}</strong></div>
             </div>
-            <p className="billing5-quote-note">This quote is fixed until {formatDate(quote.quote_expires_at)}. A later BNR update cannot change this payment order. {quote.country_code === "RO" ? "You will pay in RON through Revolut and receive the requested USD service-credit amount." : "You will pay directly in USD through Revolut."}</p>
-            <label className="billing5-legal-check"><input type="checkbox" checked={acceptTerms} onChange={(event) => setAcceptTerms(event.target.checked)} /><span>I accept the <a href="/terms" target="_blank" rel="noreferrer">Terms and Conditions</a> version <code>{options.data.terms_version}</code>.</span></label>
-            <label className="billing5-legal-check"><input type="checkbox" checked={ackPrivacy} onChange={(event) => setAckPrivacy(event.target.checked)} /><span>I acknowledge the <a href="/privacy" target="_blank" rel="noreferrer">Privacy Policy</a> version <code>{options.data.privacy_version}</code>.</span></label>
+            <p className="billing5-quote-note">This quote is fixed until {formatBillingDate(quote.quote_expires_at)}. A later BNR update cannot change this payment order. {quote.country_code === "RO" ? "You will pay in RON through Revolut and receive the requested USD service-credit amount." : "You will pay directly in USD through Revolut."}</p>
+            <label className="billing5-legal-check"><input type="checkbox" checked={acceptTerms} onChange={(event) => setAcceptTerms(event.target.checked)} /><span>I accept the <a href="/terms" target="_blank" rel="noreferrer">Terms and Conditions</a>.</span></label>
+            <label className="billing5-legal-check"><input type="checkbox" checked={ackPrivacy} onChange={(event) => setAckPrivacy(event.target.checked)} /><span>I acknowledge the <a href="/privacy" target="_blank" rel="noreferrer">Privacy Policy</a>.</span></label>
             <Notice tone="info" title="Hosted checkout">
               Coresome does not collect or store card details. You will be redirected to Revolut hosted checkout. Returning to Coresome does not credit your balance until the server independently verifies the completed payment.
             </Notice>

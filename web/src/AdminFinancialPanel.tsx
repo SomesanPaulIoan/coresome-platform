@@ -61,8 +61,37 @@ type FinancialInvoice = {
   tax: string;
   attempt_count: number;
   last_error: string | null;
+  pdf_status: string;
+  pdf_attempt_count?: number;
+  pdf_last_error?: string | null;
+  email_delivery?: {
+    status: string;
+    attempt_count: number;
+    sent_at: string | null;
+    accepted_by_smtp: boolean;
+    delivery_confirmed: boolean;
+  };
+  email_delivery_count?: number;
+  collection?: {
+    status: string;
+    provider_reference: string | null;
+    attempt_count: number;
+    recorded_at: string | null;
+    last_error: string | null;
+  };
   created_at: string;
   issued_at: string | null;
+};
+
+type BalanceNotificationSettings = {
+  settings: {
+    low_balance_threshold_usd: string;
+    early_warning_hours: number;
+    critical_warning_hours: number;
+  };
+  active_usage_accounts: number;
+  states_by_level: Record<string, number>;
+  sender: string;
 };
 
 type CustomerBalance = {
@@ -148,6 +177,7 @@ function tone(status: string): "green" | "amber" | "red" | "blue" | "neutral" {
 
 export function AdminFinancialPanel() {
   const overview = useApi<FinancialOverview>("/api/v1/admin/financial/overview");
+  const balanceSettings = useApi<BalanceNotificationSettings>("/api/v1/admin/financial/balance-notifications");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState("");
   const [refundOrder, setRefundOrder] = useState<FinancialOrder | null>(null);
@@ -162,6 +192,19 @@ export function AdminFinancialPanel() {
   const [resolveInvoice, setResolveInvoice] = useState<FinancialInvoice | null>(null);
   const [resolveNumber, setResolveNumber] = useState("");
   const [resolveEvidence, setResolveEvidence] = useState("");
+  const [resendInvoice, setResendInvoice] = useState<FinancialInvoice | null>(null);
+  const [resendReason, setResendReason] = useState("");
+  const [resendConfirm, setResendConfirm] = useState(false);
+  const [lowThreshold, setLowThreshold] = useState("");
+  const [earlyHours, setEarlyHours] = useState("");
+  const [criticalHours, setCriticalHours] = useState("");
+
+  React.useEffect(() => {
+    if (!balanceSettings.data) return;
+    setLowThreshold(balanceSettings.data.settings.low_balance_threshold_usd);
+    setEarlyHours(String(balanceSettings.data.settings.early_warning_hours));
+    setCriticalHours(String(balanceSettings.data.settings.critical_warning_hours));
+  }, [balanceSettings.data]);
 
   const data = overview.data;
   const currencyCollected = data?.revenue.funds_collected_by_currency ?? {};
@@ -266,6 +309,68 @@ export function AdminFinancialPanel() {
     }
   }
 
+  async function downloadInvoicePdf(invoice: FinancialInvoice) {
+    setError("");
+    try {
+      const response = await fetch(`/api/v1/admin/financial/invoices/${encodeURIComponent(invoice.id)}/pdf`, { credentials: "same-origin" });
+      if (!response.ok) {
+        const payload = await response.json().catch(() => ({}));
+        throw new Error(payload?.message || "Invoice PDF is unavailable.");
+      }
+      const blob = await response.blob();
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      anchor.href = url;
+      anchor.download = `${invoice.number ?? invoice.id}.pdf`;
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      URL.revokeObjectURL(url);
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Invoice PDF could not be downloaded.");
+    }
+  }
+
+  async function submitInvoiceResend() {
+    if (!resendInvoice || !resendConfirm || resendReason.trim().length < 8) return;
+    setBusy(`resend:${resendInvoice.id}`);
+    setError("");
+    try {
+      await api(`/api/v1/admin/financial/invoices/${encodeURIComponent(resendInvoice.id)}/resend`, {
+        method: "POST",
+        body: { confirmed: true, reason: resendReason.trim() },
+      });
+      setResendInvoice(null);
+      setResendReason("");
+      setResendConfirm(false);
+      overview.reload();
+    } catch (caught) {
+      setError(caught instanceof ApiError ? caught.message : "Invoice resend could not be queued.");
+    } finally {
+      setBusy("");
+    }
+  }
+
+  async function saveBalanceSettings() {
+    setBusy("balance-settings");
+    setError("");
+    try {
+      await api("/api/v1/admin/financial/balance-notifications", {
+        method: "PUT",
+        body: {
+          low_balance_threshold_usd: lowThreshold,
+          early_warning_hours: Number(earlyHours),
+          critical_warning_hours: Number(criticalHours),
+        },
+      });
+      balanceSettings.reload();
+    } catch (caught) {
+      setError(caught instanceof ApiError ? caught.message : "Balance notification settings could not be saved.");
+    } finally {
+      setBusy("");
+    }
+  }
+
   if (overview.loading && !data) return <LoadingBlock label="Loading financial reconciliation" />;
   if (overview.error || !data) {
     return <ErrorState title={apiErrorTitle(overview.error, "Financial administration unavailable")} message={overview.error?.message ?? "Administrator MFA enrollment is required."} retry={overview.reload} />;
@@ -295,6 +400,33 @@ export function AdminFinancialPanel() {
       <Notice tone="warning" title="Payment processing fees unavailable">
         {data.revenue.payment_processing_fees.reason}. Fees are not deduced or estimated until a reconciled Revolut statement is imported.
       </Notice>
+
+      <Card className="admin-financial-card">
+        <div className="card-heading">
+          <div>
+            <h2>Usage-aware balance notifications</h2>
+            <p>Warnings are sent only during billable usage. Sender: {balanceSettings.data?.sender ?? "Coresome Billing <billing@coresome.eu>"}.</p>
+          </div>
+        </div>
+        {!balanceSettings.data && <LoadingBlock label="Loading balance notification settings" />}
+        {balanceSettings.data && (
+          <div className="admin-financial-settings">
+            <Field label="Low-balance threshold (USD)" htmlFor="admin-low-threshold">
+              <input id="admin-low-threshold" inputMode="decimal" value={lowThreshold} onChange={(event) => setLowThreshold(event.target.value)} />
+            </Field>
+            <Field label="Early warning (hours remaining)" htmlFor="admin-early-hours">
+              <input id="admin-early-hours" inputMode="decimal" value={earlyHours} onChange={(event) => setEarlyHours(event.target.value)} />
+            </Field>
+            <Field label="Critical warning (hours remaining)" htmlFor="admin-critical-hours">
+              <input id="admin-critical-hours" inputMode="decimal" value={criticalHours} onChange={(event) => setCriticalHours(event.target.value)} />
+            </Field>
+            <Button disabled={busy === "balance-settings"} onClick={() => void saveBalanceSettings()}>
+              {busy === "balance-settings" ? "Saving…" : "Save thresholds"}
+            </Button>
+            <p className="billing5-muted">Active usage accounts: {balanceSettings.data.active_usage_accounts}. Idle balances never receive low-credit alerts.</p>
+          </div>
+        )}
+      </Card>
 
       <Card className="table-card admin-financial-card">
         <div className="card-heading">
@@ -392,7 +524,7 @@ export function AdminFinancialPanel() {
           {data.invoices.length === 0 ? <EmptyState icon={<FileText size={26} />} title="No invoices" description="Invoice records appear after verified payments." /> : (
             <div className="responsive-table">
               <table>
-                <thead><tr><th>Invoice</th><th>Customer</th><th>Total</th><th>Status</th><th>Attempts</th><th></th></tr></thead>
+                <thead><tr><th>Invoice</th><th>Customer</th><th>Total</th><th>Status</th><th>PDF / email</th><th></th></tr></thead>
                 <tbody>
                   {data.invoices.slice(0, 100).map((invoice) => (
                     <tr key={invoice.id}>
@@ -400,10 +532,18 @@ export function AdminFinancialPanel() {
                       <td>{invoice.customer_email ?? invoice.payment_order_id}</td>
                       <td>{invoice.total} {invoice.currency}<small>Tax {invoice.tax}</small></td>
                       <td><Badge tone={tone(invoice.status)}>{invoice.status.replaceAll("_", " ")}</Badge>{invoice.last_error && <small>{invoice.last_error}</small>}</td>
-                      <td>{invoice.attempt_count}</td>
+                      <td>
+                        <Badge tone={invoice.pdf_status === "AVAILABLE" ? "green" : invoice.pdf_status === "FAILED" ? "red" : "blue"}>PDF {invoice.pdf_status}</Badge>
+                        {invoice.pdf_last_error && <small>{invoice.pdf_last_error}</small>}
+                        <small>Email {invoice.email_delivery?.status ?? "NOT_QUEUED"} · {invoice.email_delivery_count ?? 0} queued</small>
+                        <small>Collection {invoice.collection?.status ?? "NOT_CONFIGURED"}{invoice.collection?.provider_reference ? ` · ${invoice.collection.provider_reference}` : ""}</small>
+                        {invoice.collection?.last_error && <small>{invoice.collection.last_error}</small>}
+                      </td>
                       <td>
                         {invoice.status === "FAILED" && <Button variant="secondary" size="sm" disabled={busy === `invoice:${invoice.id}`} onClick={() => void retryInvoice(invoice)}>Retry</Button>}
                         {invoice.status === "AMBIGUOUS" && <Button variant="secondary" size="sm" onClick={() => { setResolveInvoice(invoice); setResolveNumber(""); setResolveEvidence(""); }}>Reconcile</Button>}
+                        {invoice.pdf_status === "AVAILABLE" && <Button variant="secondary" size="sm" onClick={() => void downloadInvoicePdf(invoice)}><Download size={14} /> PDF</Button>}
+                        {invoice.status === "ISSUED" && <Button variant="secondary" size="sm" onClick={() => { setResendInvoice(invoice); setResendReason(""); setResendConfirm(false); }}>Resend</Button>}
                       </td>
                     </tr>
                   ))}
@@ -506,6 +646,25 @@ export function AdminFinancialPanel() {
           <div><span>Invoice series</span><code>{String(data.integration_health.invoice_series ?? "—")}</code></div>
         </div>
       </Card>
+
+      <Modal
+        open={Boolean(resendInvoice)}
+        title="Resend original invoice"
+        description="Queue the original cached SmartBill PDF to the customer through the billing identity. Duplicate requests are rate limited and audited."
+        onClose={() => { if (!busy) setResendInvoice(null); }}
+      >
+        {resendInvoice && (
+          <div className="admin-financial-modal">
+            <p><strong>{resendInvoice.number}</strong> · {resendInvoice.customer_email}</p>
+            <p>The email is queued only when the original PDF is available. Existing delivery attempts remain visible in the audit trail.</p>
+            <Field label="Reason for this resend" htmlFor="admin-invoice-resend-reason">
+              <textarea id="admin-invoice-resend-reason" rows={3} value={resendReason} onChange={(event) => setResendReason(event.target.value)} placeholder="Customer did not receive the original invoice email." />
+            </Field>
+            <label className="billing5-save-check"><input type="checkbox" checked={resendConfirm} onChange={(event) => setResendConfirm(event.target.checked)} /><span>I authorize one additional copy of this invoice to the listed customer.</span></label>
+            <div className="billing5-modal-actions"><Button variant="ghost" onClick={() => setResendInvoice(null)}>Cancel</Button><Button disabled={busy === `resend:${resendInvoice.id}` || !resendConfirm || resendReason.trim().length < 8} onClick={() => void submitInvoiceResend()}>{busy === `resend:${resendInvoice.id}` ? "Queueing…" : "Resend original invoice"}</Button></div>
+          </div>
+        )}
+      </Modal>
 
       <Modal
         open={Boolean(resolveInvoice)}

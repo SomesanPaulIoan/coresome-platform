@@ -1,0 +1,24 @@
+{
+  "phase": "7.1-billing-invoice-notifications-browser",
+  "mode": "generated-production-bundle-with-mocked-api",
+  "synthetic_ui_states_only": true,
+  "credentials_recorded": false,
+  "passed": true,
+  "checks": {
+    "generated_bundle_clean": true,
+    "idle_five_dollars_has_no_warning": true,
+    "original_invoice_available": true,
+    "mobile_regression": true,
+    "invoice_preparing_state": true,
+    "payment_success_authoritative_and_dismissed": true,
+    "admin_delivery_visibility": true
+  },
+  "screenshots": [
+    "after-invoice-available-idle-light-desktop.png",
+    "after-invoice-available-idle-dark-mobile.png",
+    "before-invoice-preparing-dark-desktop.png",
+    "admin-invoice-delivery-light-desktop.png"
+  ],
+  "browser_events": [],
+  "bundle_files_scanned": 6
+}

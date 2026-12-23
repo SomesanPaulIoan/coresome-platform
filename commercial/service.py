@@ -28,6 +28,7 @@ from coresome.database import Database
 from .gateway_client import GatewayClient, GatewayError
 from .infra import InfraClient, InfraError
 from .billing import BillingError, BillingPlatform
+from .balance_notifications import BalanceNotificationError
 from .config import DEFAULTS
 from .email_delivery import TEST_RECIPIENT, TRANSACTIONAL_IDENTITY_NAMES
 from .email_identities import IMAP_IDENTITIES
@@ -243,6 +244,14 @@ class CommercialService:
         self, connection: sqlite3.Connection, user_id: str
     ) -> Decimal:
         return self.billing.spendable_balance_usd(connection, user_id)
+
+    def _refresh_balance_notifications(self, user_id: str) -> None:
+        try:
+            self.billing.balance_notifications.evaluate_user(user_id)
+        except Exception:
+            # Customer lifecycle operations are already committed. Warning
+            # reconciliation is durable and retried by the background worker.
+            pass
 
     def _audit(
         self,
@@ -6215,6 +6224,10 @@ class CommercialService:
 
     def support_notifications(self, auth: dict[str, Any]) -> dict[str, Any]:
         user = self._support_user(auth)
+        try:
+            self.billing.balance_notifications.evaluate_due(interval_seconds=10)
+        except Exception:
+            pass
         connection = self._connection()
         try:
             unread_count = connection.execute(
@@ -6233,20 +6246,62 @@ class CommercialService:
                 """,
                 (user["id"],),
             ).fetchall()
+            balance_state = connection.execute(
+                """
+                SELECT current_level, last_notified_level, last_available_units,
+                       hourly_rate_units, estimated_remaining_seconds, updated_at
+                FROM balance_notification_states
+                WHERE user_id = ? AND active_usage = 1
+                  AND current_level IN ('LOW', 'EARLY', 'CRITICAL', 'EXHAUSTED')
+                """,
+                (user["id"],),
+            ).fetchone()
         finally:
             connection.close()
-        return {
-            "unread_count": int(unread_count),
-            "items": [
+        items = [
+            {
+                "id": row["id"],
+                "kind": "support",
+                "subject": row["subject"],
+                "status": row["status"],
+                "detail": f"Support replied · {row['status'].replace('_', ' ').lower()}",
+                "updated_at": self._iso(row["updated_at"]),
+                "href": f"/dashboard/support/{row['id']}",
+            }
+            for row in rows
+        ]
+        if balance_state is not None:
+            level = str(balance_state["current_level"])
+            remaining = balance_state["estimated_remaining_seconds"]
+            hourly = float(balance_state["hourly_rate_units"] or 0) / 100_000_000
+            available = float(balance_state["last_available_units"] or 0) / 100_000_000
+            if level == "EXHAUSTED":
+                subject = "Service credit exhausted"
+                detail = "Add credits to continue; retained encrypted storage continues to bill."
+            elif level == "CRITICAL":
+                subject = "Service credit supports about one hour or less"
+                detail = f"${available:.2f} available at ${hourly:.2f}/hour. Add credits to avoid interruption."
+            elif level == "EARLY":
+                subject = "Service credit supports about three hours or less"
+                detail = f"${available:.2f} available at ${hourly:.2f}/hour. Add credits before the balance runs out."
+            else:
+                subject = "Service credit is running low"
+                detail = f"${available:.2f} available while your workloads are using ${hourly:.2f}/hour."
+            items.insert(
+                0,
                 {
-                    "id": row["id"],
-                    "subject": row["subject"],
-                    "status": row["status"],
-                    "updated_at": self._iso(row["updated_at"]),
-                    "href": f"/dashboard/support/{row['id']}",
-                }
-                for row in rows
-            ],
+                    "id": f"balance-{level.lower()}",
+                    "kind": "balance",
+                    "subject": subject,
+                    "status": "ACTIVE",
+                    "detail": detail,
+                    "updated_at": self._iso(balance_state["updated_at"]),
+                    "href": "/dashboard/billing",
+                },
+            )
+        return {
+            "unread_count": int(unread_count) + (1 if balance_state is not None else 0),
+            "items": items,
         }
 
     @staticmethod
@@ -10723,6 +10778,7 @@ class CommercialService:
             deployment_id=deployment_id,
             reason=f"instance_{action}_requested",
         )
+        self._refresh_balance_notifications(str(user["id"]))
         return result
 
     def stop_instance(
@@ -10947,11 +11003,28 @@ class CommercialService:
             for key, value in current_spending_totals.items()
         }
         current_spending_rate = current_spending_totals["per_hour_usd"]
+        balance_notification_state: dict[str, Any] | None = None
+        if current_spending_rate > 0:
+            try:
+                balance_notification_state = (
+                    self.billing.balance_notifications.evaluate_user(user["id"])
+                )
+            except Exception:
+                balance_notification_state = None
+        estimated_remaining_seconds = (
+            balance_notification_state.get("estimated_remaining_seconds")
+            if balance_notification_state is not None
+            else None
+        )
         try:
             real_billing = self.billing.wallet_summary(
                 user["id"],
                 current_spending_rate_usd=current_spending_rate,
-                estimated_remaining_seconds=None,
+                estimated_remaining_seconds=(
+                    float(estimated_remaining_seconds)
+                    if estimated_remaining_seconds is not None
+                    else None
+                ),
             )
         except Exception:
             real_billing = {"available": False}
@@ -10965,14 +11038,12 @@ class CommercialService:
         else:
             display_balance = 0.0
             display_available = 0.0
-        estimated_remaining_seconds: float | None = None
-        if billable_rows and current_spending_rate > 0:
+        if estimated_remaining_seconds is not None:
             estimated_remaining_seconds = round(
-                max(0.0, display_available)
-                / current_spending_rate
-                * 3600,
-                3,
+                max(0.0, float(estimated_remaining_seconds)), 3
             )
+        elif current_spending_rate > 0:
+            estimated_remaining_seconds = None
         if isinstance(real_billing, dict):
             real_billing["estimated_remaining_seconds"] = (
                 estimated_remaining_seconds
@@ -11119,6 +11190,116 @@ class CommercialService:
         except BillingError as error:
             self._raise_billing(error)
         raise AssertionError("unreachable")
+
+    def resend_invoice(
+        self, auth: dict[str, Any], invoice_id: str
+    ) -> dict[str, Any]:
+        user = self._require_user(auth)
+        try:
+            return self.billing.resend_invoice(user["id"], invoice_id)
+        except BillingError as error:
+            self._raise_billing(error)
+            raise AssertionError("unreachable")
+
+    def admin_invoice_pdf(
+        self,
+        auth: dict[str, Any],
+        invoice_id: str,
+        *,
+        ip_hash: str = "",
+        user_agent: str = "",
+    ) -> tuple[bytes, str, str]:
+        actor = self._require_financial_admin(auth)
+        try:
+            data, filename, digest = self.billing.admin_download_invoice_pdf(
+                invoice_id, actor=actor["id"]
+            )
+        except BillingError as error:
+            self._raise_billing(error)
+            raise AssertionError("unreachable")
+        return data, filename, digest
+
+    def admin_resend_invoice(
+        self,
+        auth: dict[str, Any],
+        invoice_id: str,
+        payload: dict[str, Any],
+        *,
+        ip_hash: str = "",
+        user_agent: str = "",
+    ) -> dict[str, Any]:
+        actor = self._require_financial_admin(auth)
+        try:
+            return self.billing.admin_resend_invoice(
+                invoice_id,
+                actor=actor["id"],
+                reason=str(payload.get("reason") or ""),
+                confirmed=payload.get("confirmed") is True,
+            )
+        except BillingError as error:
+            self._raise_billing(error)
+            raise AssertionError("unreachable")
+
+    def admin_balance_notification_settings(
+        self, auth: dict[str, Any]
+    ) -> dict[str, Any]:
+        self._require_financial_admin(auth)
+        connection = self._connection()
+        try:
+            settings = self.billing.balance_notifications.public_settings(connection)
+            active = connection.execute(
+                "SELECT count(*) FROM balance_notification_states WHERE active_usage = 1"
+            ).fetchone()[0]
+            by_level_rows = connection.execute(
+                "SELECT current_level, count(*) AS count FROM balance_notification_states "
+                "WHERE active_usage = 1 GROUP BY current_level"
+            ).fetchall()
+        finally:
+            connection.close()
+        return {
+            "settings": settings,
+            "active_usage_accounts": int(active or 0),
+            "states_by_level": {
+                str(row["current_level"]): int(row["count"])
+                for row in by_level_rows
+            },
+            "sender": "Coresome Billing <billing@coresome.eu>",
+        }
+
+    def admin_update_balance_notification_settings(
+        self,
+        auth: dict[str, Any],
+        payload: dict[str, Any],
+        *,
+        ip_hash: str = "",
+        user_agent: str = "",
+    ) -> dict[str, Any]:
+        actor = self._require_financial_admin(auth)
+        try:
+            settings = self.billing.balance_notifications.update_settings(
+                payload, actor=actor["id"], now=self._now()
+            )
+        except BalanceNotificationError as error:
+            raise ServiceError(error.status, error.code, str(error)) from error
+        now = self._now()
+        connection = self._connection()
+        try:
+            with self.database.transaction(connection):
+                self._audit(
+                    connection,
+                    "admin.balance_notification_settings_updated",
+                    actor_user_id=actor["id"],
+                    actor_role=actor["role"],
+                    target_type="balance_notification_settings",
+                    target_id="production",
+                    ip_hash=ip_hash,
+                    user_agent=user_agent,
+                    detail=settings,
+                    now=now,
+                )
+        finally:
+            connection.close()
+        return self.admin_balance_notification_settings(auth)
 
     def handle_revolut_webhook(self, raw_body: bytes, headers: Any) -> None:
         try:
@@ -13143,6 +13324,12 @@ class CommercialService:
             if self.config.get("balance_enforcement", True):
                 self._enforce_balances()
             try:
+                self.billing.balance_notifications.evaluate_due()
+            except Exception:
+                # Persistent warning state is rebuilt on the next tick. A
+                # notification failure must not interrupt usage reconciliation.
+                pass
+            try:
                 self.billing.reconcile_due()
             except Exception:
                 # Payment and invoice retries are durable; a transient provider
@@ -13320,6 +13507,7 @@ class CommercialService:
             rows = connection.execute(
                 """
                 SELECT d.id, d.user_id, d.infra_instance_id, d.status, d.name,
+                       d.storage_gb,
                        COALESCE((
                            SELECT SUM(l.amount_units) FROM real_credit_ledger l
                            WHERE l.user_id = d.user_id
@@ -13347,12 +13535,6 @@ class CommercialService:
             ).fetchall()
         finally:
             connection.close()
-        threshold_units = int(
-            Decimal(
-                str(self.config["billing"]["low_balance_threshold_usd"])
-            )
-            * Decimal(100_000_000)
-        )
         for row in rows:
             open_units = int(
                 (
@@ -13365,37 +13547,6 @@ class CommercialService:
                 + int(row["promotional_balance_units"] or 0)
                 - open_units
             )
-            if 0 < available_units <= threshold_units:
-                now = self._now()
-                connection = self._connection()
-                try:
-                    with self.database.transaction(connection):
-                        connection.execute(
-                            """
-                            INSERT OR IGNORE INTO billing_notification_events(
-                                id, user_id, identity, kind, deduplication_key,
-                                payload_json, status, created_at
-                            ) VALUES (?, ?, 'noreply', 'LOW_BALANCE', ?, ?, 'PENDING_EMAIL_CREDENTIALS', ?)
-                            """,
-                            (
-                                f"notif-{uuid.uuid4()}",
-                                row["user_id"],
-                                "low:"
-                                + str(row["user_id"])
-                                + ":"
-                                + time.strftime("%Y%m%d%H", time.gmtime(now)),
-                                json.dumps(
-                                    {
-                                        "available_units": available_units,
-                                        "deployment_id": row["id"],
-                                    },
-                                    sort_keys=True,
-                                ),
-                                now,
-                            ),
-                        )
-                finally:
-                    connection.close()
             if available_units > 0:
                 continue
             if row["status"] != "READY":
@@ -13481,6 +13632,16 @@ class CommercialService:
                     )
             finally:
                 connection.close()
+            try:
+                self.billing.balance_notifications.record_exhaustion(
+                    str(row["user_id"]),
+                    stopped_resource=str(row["name"] or row["id"]),
+                    retained_storage_gb=int(row["storage_gb"] or 0),
+                )
+            except Exception:
+                # The stop decision and audit trail are authoritative; the
+                # durable notification state is retried on later ticks.
+                pass
 
     def create_user_direct(
         self,

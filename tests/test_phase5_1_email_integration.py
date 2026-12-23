@@ -332,8 +332,8 @@ class Phase51EmailIntegrationTests(unittest.TestCase):
         self.assertEqual(support["In-Reply-To"], "<inbound@example.test>")
         self.assertEqual(support["References"], "<inbound@example.test>")
         self.assertNotIn("<script>", support.get_body(preferencelist=("html",)).get_content())
-        self.assertEqual(by_subject["Payment confirmed — Coresome credits added"]["From"], "billing@coresome.eu")
-        self.assertEqual(by_subject["Coresome USD credit is running low"]["From"], "noreply@coresome.eu")
+        self.assertEqual(by_subject["Payment confirmed — Coresome credits added"]["From"], "Coresome Billing <billing@coresome.eu>")
+        self.assertEqual(by_subject["Coresome service credit is running low"]["From"], "Coresome Billing <billing@coresome.eu>")
         status = self.email.public_status()
         self.assertTrue(status["configured"])
         self.assertFalse(status["credentials_pending"])
@@ -907,6 +907,7 @@ class Phase51EmailIntegrationTests(unittest.TestCase):
                 "033_phase7_remediate_legacy_rebill",
                 "034_phase7_remove_recreated_legacy_usage",
                 "035_owner_test_ro_individual_non_vat",
+                "036_phase7_1_billing_notifications",
             ],
         )
         connection = upgraded.connect()

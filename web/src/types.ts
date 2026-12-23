@@ -821,6 +821,8 @@ export type InvoiceRecord = {
   total: string;
   tax_treatment: string;
   issued_at: string | null;
+  pdf_status: string;
+  pdf_preparing: boolean;
   download_available: boolean;
   created_at: string;
 };
@@ -979,7 +981,6 @@ export type PaymentOptions = {
   terms_version: string;
   privacy_version: string;
   invoicing_enabled: boolean;
-  fiscal_review_pending: boolean;
   countries: Array<{ code: string; name: string }>;
   romanian_counties: string[];
   legal_company: {
@@ -1169,8 +1170,10 @@ export type SupportNotifications = {
   unread_count: number;
   items: Array<{
     id: string;
+    kind?: "support" | "balance";
     subject: string;
-    status: SupportStatus;
+    status: string;
+    detail?: string;
     updated_at: string | number | null;
     href: string;
   }>;

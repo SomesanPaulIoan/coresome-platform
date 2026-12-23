@@ -369,10 +369,12 @@ export function Tabs({
 export function Notice({
   tone = "info",
   title,
+  onDismiss,
   children
 }: {
   tone?: "info" | "warning" | "danger" | "success";
   title?: string;
+  onDismiss?: () => void;
   children: React.ReactNode;
 }) {
   return (
@@ -388,6 +390,16 @@ export function Notice({
         {title && <strong>{title}</strong>}
         <div>{children}</div>
       </div>
+      {onDismiss && (
+        <button
+          type="button"
+          className="notice-dismiss"
+          aria-label="Dismiss notification"
+          onClick={onDismiss}
+        >
+          <X size={16} />
+        </button>
+      )}
     </div>
   );
 }

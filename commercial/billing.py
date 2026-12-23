@@ -18,6 +18,10 @@ from typing import Any, Callable
 from coresome.common import utc_iso
 
 from .bnr import BNRService, BNRUnavailable
+from .balance_notifications import (
+    BalanceNotificationError,
+    BalanceNotificationManager,
+)
 from .countries import COUNTRY_NAMES, ROMANIAN_COUNTIES, public_country_options
 from .financial_ledger import FinancialLedger, LedgerError
 from .invoicing import InvoiceProcessor, SmartBillError
@@ -102,6 +106,9 @@ class BillingPlatform:
         self.bnr = bnr or BNRService(database, source_url="https://curs.bnr.ro/nbrfxrates.xml")
         self._revolut = revolut
         self.invoices = invoices or InvoiceProcessor(database, config, clock=self.clock)
+        self.balance_notifications = BalanceNotificationManager(
+            database, self.billing_config, clock=self.clock
+        )
         self._last_due_reconcile = 0.0
 
     def _now(self) -> float:
@@ -214,7 +221,6 @@ class BillingPlatform:
                 self.invoicing_config.get("enabled")
                 and self.invoicing_config.get("fiscal_gate_approved")
             ),
-            "fiscal_review_pending": not bool(self.invoicing_config.get("fiscal_gate_approved")),
             "countries": public_country_options(),
             "romanian_counties": list(ROMANIAN_COUNTIES),
             "legal_company": {
@@ -666,13 +672,18 @@ class BillingPlatform:
 
     @staticmethod
     def _quote_public(quote: dict[str, Any], profile: dict[str, Any]) -> dict[str, Any]:
+        friendly_tax = InvoiceProcessor.customer_tax_treatment_label(
+            str(quote.get("tax_treatment") or ""),
+            currency=str(quote["checkout_currency"]),
+            tax_minor=int(quote["checkout_tax_minor"]),
+        )
         return {
             "requested_credit_usd": f"{Decimal(int(quote['requested_credit_minor'])) / Decimal(100):.2f}",
             "checkout_currency": quote["checkout_currency"],
             "checkout_subtotal": f"{Decimal(int(quote['checkout_subtotal_minor'])) / Decimal(100):.2f}",
             "tax_amount": f"{Decimal(int(quote['checkout_tax_minor'])) / Decimal(100):.2f}",
             "checkout_total": f"{Decimal(int(quote['checkout_total_minor'])) / Decimal(100):.2f}",
-            "tax_treatment": quote["tax_treatment"],
+            "tax_treatment": friendly_tax,
             "tax_rate_basis_points": quote["tax_rate_basis_points"],
             "tax_inclusive": bool(quote["tax_inclusive"]),
             "reverse_charge": bool(quote["reverse_charge"]),
@@ -1067,7 +1078,11 @@ class BillingPlatform:
             "checkout_subtotal": f"{Decimal(int(row['checkout_subtotal_minor'])) / Decimal(100):.2f}",
             "tax_amount": f"{Decimal(int(row['checkout_tax_minor'])) / Decimal(100):.2f}",
             "checkout_total": f"{Decimal(int(row['checkout_total_minor'])) / Decimal(100):.2f}",
-            "tax_treatment": row["tax_treatment"],
+            "tax_treatment": InvoiceProcessor.customer_tax_treatment_label(
+                str(row["tax_treatment"] or ""),
+                currency=str(row["checkout_currency"]),
+                tax_minor=int(row["checkout_tax_minor"]),
+            ),
             "exchange_rate": row["fx_rate_decimal"],
             "exchange_rate_publication_date": row["fx_publication_date"],
             "quote_expires_at": utc_iso(float(row["quote_expires_at"])),
@@ -1214,6 +1229,7 @@ class BillingPlatform:
         provider_id = str(provider_order.get("id") or observed_order["provider_order_id"])
         state = str(provider_order.get("state") or "completed").upper()
         connection = self.database.connect()
+        completed_user_id: str | None = None
         try:
             with self.database.transaction(connection):
                 order = connection.execute("SELECT * FROM payment_orders WHERE id = ?", (observed_order["id"],)).fetchone()
@@ -1237,7 +1253,7 @@ class BillingPlatform:
                     provider_order_id=provider_id, detail={"verified_by": "server_to_server"}, now=now,
                 )
                 try:
-                    self.ledger.append(
+                    _entry, credited = self.ledger.append(
                         connection,
                         user_id=str(order["user_id"]),
                         entry_type="CREDIT_PURCHASE",
@@ -1289,8 +1305,17 @@ class BillingPlatform:
                     actor_role="customer", target_type="payment_order", target_id=str(order["id"]),
                     detail={"credit_units": int(order["credit_amount_units"]), "verified_by": "server_to_server"}, now=now,
                 )
+                if credited:
+                    completed_user_id = str(order["user_id"])
         finally:
             connection.close()
+        if completed_user_id is not None:
+            try:
+                self.balance_notifications.rearm_after_topup(completed_user_id)
+            except Exception:
+                # The purchase confirmation remains authoritative; warning
+                # state can be rebuilt by the next reconciliation tick.
+                pass
 
     def _reconcile_provider_refunds(self, order: Any, *, actor: str) -> dict[str, Any]:
         client = self._revolut_client()
@@ -1790,6 +1815,12 @@ class BillingPlatform:
         return max(configured, Decimal(str(hourly_usd)) * Decimal(reserve_hours))
 
     def wallet_summary(self, user_id: str, *, current_spending_rate_usd: float = 0.0, estimated_remaining_seconds: float | None = None) -> dict[str, Any]:
+        balance_state: dict[str, Any] | None = None
+        try:
+            balance_state = self.balance_notifications.evaluate_user(user_id)
+        except Exception:
+            # Notification state must never make real balances unavailable.
+            balance_state = None
         connection = self.database.connect()
         try:
             paid_balance_units = self.ledger.balance_units(connection, user_id)
@@ -1856,7 +1887,7 @@ class BillingPlatform:
             ).fetchall()
             threshold = Decimal(str(self.billing_config["low_balance_threshold_usd"]))
             available_usd = units_to_decimal(available_units)
-            low = available_usd <= threshold
+            low = bool(current_spending_rate_usd > 0 and available_usd <= threshold)
             usage_chart = self.ledger.daily_series(connection, user_id, days=30)
             chart_by_day = {str(item["date"]): item for item in usage_chart}
             for day, amounts in promotional_spending["daily"].items():
@@ -1881,21 +1912,9 @@ class BillingPlatform:
                     8,
                 )
             usage_chart = [chart_by_day[key] for key in sorted(chart_by_day)]
-            if available_usd <= threshold:
-                period = datetime.now(timezone.utc).strftime("%Y%m%d%H")
-                connection.execute(
-                    """
-                    INSERT OR IGNORE INTO billing_notification_events(
-                        id, user_id, identity, kind, deduplication_key, payload_json, status, created_at
-                    ) VALUES (?, ?, 'noreply', ?, ?, ?, 'PENDING_EMAIL_CREDENTIALS', ?)
-                    """,
-                    (
-                        f"notif-{uuid.uuid4()}", user_id,
-                        "BALANCE_EXHAUSTED" if available_usd <= 0 else "LOW_BALANCE",
-                        f"balance:{user_id}:{period}:{'zero' if available_usd <= 0 else 'low'}",
-                        json.dumps({"available_usd": str(available_usd.quantize(Decimal('0.01'), rounding=ROUND_HALF_UP))}),
-                        self._now(),
-                    ),
+            if estimated_remaining_seconds is None and balance_state:
+                estimated_remaining_seconds = balance_state.get(
+                    "estimated_remaining_seconds"
                 )
             return {
                 "checkout_allowed": self.checkout_allowed(user_id),
@@ -1955,6 +1974,18 @@ class BillingPlatform:
 
     @staticmethod
     def _invoice_public(row: Any) -> dict[str, Any]:
+        pdf_status = (
+            str(row["pdf_status"])
+            if "pdf_status" in row.keys()
+            else "PENDING"
+        )
+        pdf_available = bool(
+            pdf_status == "AVAILABLE"
+            and "pdf_bytes" in row.keys()
+            and row["pdf_bytes"] is not None
+            and row["external_number"]
+            and row["status"] in {"ISSUED", "CREDITED"}
+        )
         return {
             "id": row["id"],
             "payment_order_id": row["payment_order_id"],
@@ -1965,9 +1996,18 @@ class BillingPlatform:
             "subtotal": f"{Decimal(int(row['subtotal_minor'])) / Decimal(100):.2f}",
             "tax_amount": f"{Decimal(int(row['tax_minor'])) / Decimal(100):.2f}",
             "total": f"{Decimal(int(row['total_minor'])) / Decimal(100):.2f}",
-            "tax_treatment": row["tax_treatment"],
+            "tax_treatment": InvoiceProcessor.customer_tax_treatment_label(
+                str(row["tax_treatment"] or ""),
+                currency=str(row["currency"]),
+                tax_minor=int(row["tax_minor"]),
+            ),
             "issued_at": utc_iso(float(row["issued_at"])) if row["issued_at"] is not None else None,
-            "download_available": bool(row["external_number"] and row["status"] in {"ISSUED", "CREDITED"}),
+            "pdf_status": pdf_status,
+            "pdf_preparing": bool(
+                row["status"] in {"ISSUED", "CREDITED"}
+                and pdf_status in {"PENDING", "FETCHING", "FAILED"}
+            ),
+            "download_available": pdf_available,
             "created_at": utc_iso(float(row["created_at"])),
         }
 
@@ -1993,12 +2033,294 @@ class BillingPlatform:
             connection.close()
         if row is None:
             raise BillingError(404, "INVOICE_NOT_FOUND", "Invoice not found")
+        pdf_status = str(row["pdf_status"] or "PENDING")
+        if pdf_status != "AVAILABLE":
+            raise BillingError(
+                409,
+                "INVOICE_PDF_PREPARING",
+                "Your invoice is being prepared.",
+                details={"pdf_status": pdf_status},
+            )
         try:
             data, digest = self.invoices.download_pdf(invoice_id)
         except SmartBillError as error:
-            raise BillingError(503, error.code, str(error)) from error
-        filename = re.sub(r"[^A-Za-z0-9._-]+", "_", str(row["external_number"] or invoice_id)) + ".pdf"
+            status = 409 if error.code == "PDF_PENDING" else 503
+            raise BillingError(status, error.code, str(error)) from error
+        number = re.sub(r"[^A-Za-z0-9._-]+", "_", str(row["external_number"] or invoice_id))
+        filename = number + ".pdf"
         return data, filename, digest
+
+    def _resend_invoice(
+        self,
+        invoice_id: str,
+        *,
+        actor: str,
+        actor_user_id: str,
+        actor_role: str,
+        requester: str,
+        cooldown_seconds: int,
+        user_id: str | None = None,
+        detail: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        now = self._now()
+        connection = self.database.connect()
+        try:
+            with self.database.transaction(connection):
+                query = "SELECT * FROM invoice_records WHERE id = ?"
+                params: tuple[Any, ...] = (invoice_id,)
+                if user_id is not None:
+                    query += " AND user_id = ?"
+                    params += (user_id,)
+                row = connection.execute(query, params).fetchone()
+                if row is None:
+                    raise BillingError(404, "INVOICE_NOT_FOUND", "Invoice not found")
+                if row["status"] not in {"ISSUED", "CREDITED"} or not row["external_number"]:
+                    raise BillingError(
+                        409,
+                        "INVOICE_NOT_ISSUED",
+                        "The invoice has not been issued yet",
+                    )
+                connection.execute(
+                    """
+                    INSERT OR IGNORE INTO invoice_delivery_controls(
+                        invoice_id, customer_last_requested_at,
+                        customer_request_count, admin_last_requested_at,
+                        admin_request_count, updated_at
+                    ) VALUES (?, NULL, 0, NULL, 0, ?)
+                    """,
+                    (invoice_id, now),
+                )
+                if requester == "customer":
+                    updated = connection.execute(
+                        """
+                        UPDATE invoice_delivery_controls
+                        SET customer_last_requested_at = ?,
+                            customer_request_count = customer_request_count + 1,
+                            updated_at = ?
+                        WHERE invoice_id = ?
+                          AND (customer_last_requested_at IS NULL OR customer_last_requested_at <= ?)
+                        """,
+                        (now, now, invoice_id, now - cooldown_seconds),
+                    )
+                else:
+                    updated = connection.execute(
+                        """
+                        UPDATE invoice_delivery_controls
+                        SET admin_last_requested_at = ?,
+                            admin_request_count = admin_request_count + 1,
+                            updated_at = ?
+                        WHERE invoice_id = ?
+                          AND (admin_last_requested_at IS NULL OR admin_last_requested_at <= ?)
+                        """,
+                        (now, now, invoice_id, now - cooldown_seconds),
+                    )
+                if updated.rowcount != 1:
+                    raise BillingError(
+                        429,
+                        "INVOICE_RESEND_RATE_LIMITED",
+                        "This invoice was resent recently. Please wait before requesting another copy.",
+                    )
+                queued = self.invoices.queue_resend(
+                    connection,
+                    invoice_id,
+                    actor=actor,
+                    now=now,
+                )
+                if not queued:
+                    raise BillingError(
+                        409,
+                        "INVOICE_RESEND_NOT_QUEUED",
+                        "The invoice email could not be queued",
+                    )
+                self._audit(
+                    connection,
+                    "invoice.email_resend_queued",
+                    actor_user_id=actor_user_id,
+                    actor_role=actor_role,
+                    target_type="invoice",
+                    target_id=invoice_id,
+                    detail={
+                        "requester": requester,
+                        "number": str(row["external_number"]),
+                        **(detail or {}),
+                    },
+                    now=now,
+                )
+                delivery = connection.execute(
+                    """
+                    SELECT status, attempt_count, sent_at, created_at
+                    FROM transactional_email_outbox
+                    WHERE user_id = ? AND template = 'invoice_delivery'
+                      AND attachments_json LIKE ?
+                    ORDER BY created_at DESC LIMIT 1
+                    """,
+                    (row["user_id"], f'%"invoice_id": "{invoice_id}"%'),
+                ).fetchone()
+                return {
+                    "invoice_id": invoice_id,
+                    "number": str(row["external_number"]),
+                    "queued": True,
+                    "delivery": (
+                        self._invoice_delivery_public(delivery)
+                        if delivery is not None
+                        else {"status": "QUEUED"}
+                    ),
+                }
+        finally:
+            connection.close()
+
+    def resend_invoice(self, user_id: str, invoice_id: str) -> dict[str, Any]:
+        return self._resend_invoice(
+            invoice_id,
+            actor=user_id,
+            actor_user_id=user_id,
+            actor_role="customer",
+            requester="customer",
+            cooldown_seconds=900,
+            user_id=user_id,
+        )
+
+    def admin_resend_invoice(
+        self,
+        invoice_id: str,
+        *,
+        actor: str,
+        reason: str,
+        confirmed: bool,
+    ) -> dict[str, Any]:
+        if confirmed is not True:
+            raise BillingError(
+                400,
+                "RESEND_CONFIRMATION_REQUIRED",
+                "Confirm that the original invoice should be emailed again",
+            )
+        reason = str(reason or "").strip()
+        if len(reason) < 8:
+            raise BillingError(
+                400,
+                "RESEND_REASON_REQUIRED",
+                "Record why the invoice is being resent",
+            )
+        return self._resend_invoice(
+            invoice_id,
+            actor=actor,
+            actor_user_id=actor,
+            actor_role="admin",
+            requester="admin",
+            cooldown_seconds=60,
+            detail={"reason": reason[:300]},
+        )
+
+    @staticmethod
+    def _invoice_delivery_public(row: Any | None) -> dict[str, Any]:
+        if row is None:
+            return {
+                "status": "NOT_QUEUED",
+                "attempt_count": 0,
+                "created_at": None,
+                "sent_at": None,
+                "accepted_by_smtp": False,
+                "delivery_confirmed": False,
+            }
+        status = str(row["status"] or "PENDING_CREDENTIALS")
+        return {
+            "status": status,
+            "attempt_count": int(row["attempt_count"] or 0),
+            "created_at": utc_iso(float(row["created_at"])) if row["created_at"] is not None else None,
+            "sent_at": utc_iso(float(row["sent_at"])) if row["sent_at"] is not None else None,
+            "accepted_by_smtp": status == "SENT",
+            "delivery_confirmed": False,
+            "last_error": row["last_error"] if "last_error" in row.keys() else None,
+        }
+
+    @staticmethod
+    def _invoice_collection_public(row: Any | None) -> dict[str, Any]:
+        if row is None:
+            return {
+                "status": "NOT_CONFIGURED",
+                "provider_reference": None,
+                "attempt_count": 0,
+                "recorded_at": None,
+                "last_error": None,
+            }
+        return {
+            "status": str(row["status"] or "PENDING"),
+            "provider_reference": row["provider_reference"],
+            "attempt_count": int(row["attempt_count"] or 0),
+            "amount": f"{Decimal(int(row['amount_minor'])) / Decimal(100):.2f}",
+            "currency": str(row["currency"] or ""),
+            "recorded_at": (
+                utc_iso(float(row["recorded_at"]))
+                if row["recorded_at"] is not None
+                else None
+            ),
+            "last_error": row["last_error"],
+        }
+
+    def invoice_delivery_status(self, invoice_id: str) -> dict[str, Any]:
+        connection = self.database.connect()
+        try:
+            rows = connection.execute(
+                """
+                SELECT * FROM transactional_email_outbox
+                WHERE template = 'invoice_delivery'
+                  AND attachments_json LIKE ?
+                ORDER BY created_at DESC
+                """,
+                (f'%"invoice_id": "{invoice_id}"%',),
+            ).fetchall()
+        finally:
+            connection.close()
+        latest = self._invoice_delivery_public(rows[0] if rows else None)
+        latest["deliveries"] = [self._invoice_delivery_public(row) for row in rows]
+        return latest
+
+    def admin_download_invoice_pdf(
+        self, invoice_id: str, *, actor: str
+    ) -> tuple[bytes, str, str]:
+        connection = self.database.connect()
+        try:
+            row = connection.execute(
+                "SELECT * FROM invoice_records WHERE id = ?", (invoice_id,)
+            ).fetchone()
+        finally:
+            connection.close()
+        if row is None:
+            raise BillingError(404, "INVOICE_NOT_FOUND", "Invoice not found")
+        if row["pdf_status"] != "AVAILABLE":
+            raise BillingError(
+                409,
+                "INVOICE_PDF_PREPARING",
+                "The invoice PDF is being prepared.",
+                details={"pdf_status": str(row["pdf_status"] or "PENDING")},
+            )
+        try:
+            data, digest = self.invoices.download_pdf(invoice_id)
+        except SmartBillError as error:
+            status = 409 if error.code == "PDF_PENDING" else 503
+            raise BillingError(status, error.code, str(error)) from error
+        number = re.sub(
+            r"[^A-Za-z0-9._-]+",
+            "_",
+            str(row["external_number"] or invoice_id),
+        )
+        now = self._now()
+        connection = self.database.connect()
+        try:
+            with self.database.transaction(connection):
+                self._audit(
+                    connection,
+                    "admin.invoice_pdf_downloaded",
+                    actor_user_id=actor,
+                    actor_role="admin",
+                    target_type="invoice",
+                    target_id=invoice_id,
+                    detail={"number": str(row["external_number"] or "")},
+                    now=now,
+                )
+        finally:
+            connection.close()
+        return data, number + ".pdf", digest
 
     def reconcile_due(self) -> dict[str, int]:
         now = self._now()
@@ -2493,7 +2815,21 @@ class BillingPlatform:
             "subtotal": f"{Decimal(int(row['subtotal_minor'])) / Decimal(100):.2f}",
             "tax": f"{Decimal(int(row['tax_minor'])) / Decimal(100):.2f}",
             "total": f"{Decimal(int(row['total_minor'])) / Decimal(100):.2f}",
-            "tax_treatment": row["tax_treatment"],
+            "tax_treatment": InvoiceProcessor.customer_tax_treatment_label(
+                str(row["tax_treatment"] or ""),
+                currency=str(row["currency"]),
+                tax_minor=int(row["tax_minor"]),
+            ),
+            "tax_treatment_code": row["tax_treatment"],
+            "pdf_status": row["pdf_status"] if "pdf_status" in row.keys() else "PENDING",
+            "pdf_attempt_count": int(row["pdf_attempt_count"] or 0) if "pdf_attempt_count" in row.keys() else 0,
+            "pdf_last_error": row["pdf_last_error"] if "pdf_last_error" in row.keys() else None,
+            "pdf_fetched_at": (
+                utc_iso(float(row["pdf_fetched_at"]))
+                if "pdf_fetched_at" in row.keys() and row["pdf_fetched_at"] is not None
+                else None
+            ),
+            "pdf_sha256": row["pdf_sha256"] if "pdf_sha256" in row.keys() else None,
             "attempt_count": int(row["attempt_count"]),
             "last_error": row["last_error"],
             "resolution_evidence": row["resolution_evidence"] if "resolution_evidence" in row.keys() else None,
@@ -2554,6 +2890,29 @@ class BillingPlatform:
                 "SELECT i.*, u.email AS customer_email FROM invoice_records i "
                 "JOIN users u ON u.id = i.user_id ORDER BY i.created_at DESC LIMIT 300"
             ).fetchall()
+            invoice_delivery_rows = connection.execute(
+                "SELECT * FROM transactional_email_outbox "
+                "WHERE template = 'invoice_delivery' ORDER BY created_at DESC LIMIT 1000"
+            ).fetchall()
+            invoice_deliveries: dict[str, list[Any]] = {}
+            for delivery_row in invoice_delivery_rows:
+                try:
+                    attachment_items = json.loads(
+                        delivery_row["attachments_json"] or "[]"
+                    )
+                except (TypeError, json.JSONDecodeError):
+                    attachment_items = []
+                for attachment_item in attachment_items:
+                    if isinstance(attachment_item, dict) and attachment_item.get("kind") == "invoice_pdf":
+                        invoice_deliveries.setdefault(
+                            str(attachment_item.get("invoice_id") or ""), []
+                        ).append(delivery_row)
+            collection_rows = connection.execute(
+                "SELECT * FROM invoice_collections ORDER BY created_at DESC"
+            ).fetchall()
+            collections_by_invoice = {
+                str(row["invoice_id"]): row for row in collection_rows
+            }
             adjustments = connection.execute(
                 "SELECT l.*, u.email AS customer_email FROM real_credit_ledger l JOIN users u ON u.id = l.user_id "
                 "WHERE l.entry_type IN ('PROMOTIONAL_CREDIT', 'ADMIN_ADJUSTMENT', 'CORRECTION', 'REVERSAL') "
@@ -2733,7 +3092,24 @@ class BillingPlatform:
             "failed_payments": [self._admin_order_public(row) for row in orders if row["status"] in {"FAILED", "CANCELLED", "EXPIRED"}],
             "refunds": [self._refund_public(row) | {"merchant_reference": row["merchant_reference"]} for row in refunds],
             "disputes": [self._dispute_public(row) for row in disputes],
-            "invoices": [self._invoice_admin_public(row) | {"customer_email": row["customer_email"]} for row in invoices],
+            "invoices": [
+                self._invoice_admin_public(row)
+                | {
+                    "customer_email": row["customer_email"],
+                    "email_delivery": self._invoice_delivery_public(
+                        invoice_deliveries.get(str(row["id"]), [None])[0]
+                    ),
+                    "email_delivery_count": len(
+                        invoice_deliveries.get(str(row["id"]), [])
+                    ),
+                    "collection": (
+                        self._invoice_collection_public(
+                            collections_by_invoice.get(str(row["id"]))
+                        )
+                    ),
+                }
+                for row in invoices
+            ],
             "customer_balances": customer_balances,
             "adjustments": [self.ledger.public_entry(self.ledger._row(row), iso=utc_iso) | {"customer_email": row["customer_email"]} for row in adjustments],
             "webhooks": [self._webhook_admin_public(row) for row in recent_webhooks],
@@ -2959,6 +3335,7 @@ class BillingPlatform:
             "customer_email": row["customer_email"] if "customer_email" in row.keys() else None,
             "customer_name": row["customer_name"] if "customer_name" in row.keys() else None,
             "tax_policy_id": row["tax_policy_id"],
+            "tax_treatment_code": row["tax_treatment"],
             "reverse_charge": bool(row["reverse_charge"]),
         }
 

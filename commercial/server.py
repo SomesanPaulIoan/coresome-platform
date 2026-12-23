@@ -579,6 +579,29 @@ class Handler(BaseHTTPRequestHandler):
                     self.service.admin_financial_overview(self._auth(True)),
                 )
                 return
+            if path == "/api/v1/admin/financial/balance-notifications":
+                self.send_json(
+                    HTTPStatus.OK,
+                    self.service.admin_balance_notification_settings(
+                        self._auth(True)
+                    ),
+                )
+                return
+            if path.startswith("/api/v1/admin/financial/invoices/"):
+                parts = path.split("/")
+                if (
+                    len(parts) == 8
+                    and parts[6]
+                    and parts[7] == "pdf"
+                ):
+                    data, filename, _digest = self.service.admin_invoice_pdf(
+                        self._auth(True),
+                        parts[6],
+                        ip_hash=self._client_ip_hash(),
+                        user_agent=self._user_agent(),
+                    )
+                    self.send_pdf(data, filename)
+                    return
             if path == "/api/v1/admin/financial/export":
                 filename, payload = self.service.admin_financial_export(
                     self._auth(True),
@@ -1041,6 +1064,21 @@ class Handler(BaseHTTPRequestHandler):
                         ),
                     )
                     return
+            if path.startswith("/api/v1/billing/invoices/"):
+                parts = path.split("/")
+                if (
+                    len(parts) == 7
+                    and parts[5]
+                    and parts[6] == "resend"
+                    and method == "POST"
+                ):
+                    self.send_json(
+                        HTTPStatus.ACCEPTED,
+                        self.service.resend_invoice(
+                            self._auth(True), parts[5]
+                        ),
+                    )
+                    return
             if path.startswith("/api/v1/admin/support/tickets/"):
                 parts = path.split("/")
                 if (
@@ -1301,6 +1339,39 @@ class Handler(BaseHTTPRequestHandler):
                 self.service.admin_retry_invoice(
                     auth,
                     parts[6],
+                    body,
+                    ip_hash=self._client_ip_hash(),
+                    user_agent=self._user_agent(),
+                ),
+            )
+            return
+        if (
+            len(parts) == 8
+            and parts[4] == "financial"
+            and parts[5] == "invoices"
+            and parts[6]
+            and parts[7] == "resend"
+            and method == "POST"
+        ):
+            self.send_json(
+                HTTPStatus.ACCEPTED,
+                self.service.admin_resend_invoice(
+                    auth,
+                    parts[6],
+                    body,
+                    ip_hash=self._client_ip_hash(),
+                    user_agent=self._user_agent(),
+                ),
+            )
+            return
+        if (
+            path == "/api/v1/admin/financial/balance-notifications"
+            and method == "PUT"
+        ):
+            self.send_json(
+                HTTPStatus.OK,
+                self.service.admin_update_balance_notification_settings(
+                    auth,
                     body,
                     ip_hash=self._client_ip_hash(),
                     user_agent=self._user_agent(),

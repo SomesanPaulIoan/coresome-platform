@@ -390,7 +390,7 @@ export function AppShell({
             return (
               <Link
                 to="/dashboard/billing"
-                className={`app-balance-pill ${amount <= 0 ? "is-low" : ""}`}
+                className={`app-balance-pill ${real?.low_balance ? "is-low" : ""}`}
                 aria-label={`Available USD service credit: ${formatUsd(amount, 2)}`}
               >
                 <Wallet size={15} />
@@ -431,14 +431,14 @@ export function AppShell({
                           <span className="unread-dot" aria-hidden="true" />
                           <span>
                             <strong>{item.subject}</strong>
-                            <small>Support replied · {item.status.replaceAll("_", " ").toLowerCase()}</small>
+                            <small>{item.detail ?? `Support replied · ${item.status.replaceAll("_", " ").toLowerCase()}`}</small>
                           </span>
                         </Link>
                       ))}
                     </div>
                   ) : (
                     <p className="app-popover-empty">
-                      No unread notifications. Support replies appear here.
+                      No unread notifications. Billing notices and support replies appear here.
                     </p>
                   )}
                 </div>

@@ -504,6 +504,7 @@ class TransactionalEmailService:
         recipient: str,
         rendered: Any,
         *,
+        from_name: str | None = None,
         reply_to: str | None = None,
         in_reply_to: str | None = None,
         references_header: str | None = None,
@@ -514,7 +515,11 @@ class TransactionalEmailService:
         binary_attachments: list[tuple[bytes, str, str]] | None = None,
     ) -> EmailMessage:
         message = EmailMessage()
-        message["From"] = smtp.from_address
+        message["From"] = (
+            f"{_safe_header(from_name, 120)} <{smtp.from_address}>"
+            if from_name
+            else smtp.from_address
+        )
         message["To"] = _safe_header(recipient, 254)
         message["Subject"] = _safe_header(rendered.subject, 200)
         message["Date"] = formatdate(localtime=False)
@@ -723,13 +728,17 @@ class TransactionalEmailService:
                     SELECT * FROM {table}
                     WHERE status IN ({status_placeholders})
                       AND identity IN ({identity_placeholders})
-                      AND (next_attempt_at IS NULL OR next_attempt_at <= ?)
+                      AND (
+                          (status <> 'FAILED' AND (next_attempt_at IS NULL OR next_attempt_at <= ?))
+                          OR (status = 'FAILED' AND next_attempt_at IS NOT NULL AND next_attempt_at <= ?)
+                      )
                       AND (locked_until IS NULL OR locked_until <= ?)
                     ORDER BY created_at ASC LIMIT ?
                     """,
                     (
                         *pending_statuses,
                         *identities,
+                        now,
                         now,
                         now,
                         max(1, min(int(limit), 50)),
@@ -807,6 +816,11 @@ class TransactionalEmailService:
             transport = self._transport_override or SMTPTransport(smtp)
             try:
                 variables = json.loads(row["variables_json"] or "{}")
+                if str(row["template"]) == "invoice_delivery":
+                    variables.setdefault(
+                        "display_name",
+                        str(variables.get("customer_name") or "Coresome customer"),
+                    )
                 rendered = _render_template(
                     str(row["template"]),
                     variables,
@@ -820,24 +834,56 @@ class TransactionalEmailService:
                     else "auto-generated"
                 )
                 attachments = json.loads(row["attachments_json"] or "[]")
+                binary_attachments: list[tuple[bytes, str, str]] = []
+                file_attachments: list[dict[str, Any]] = []
+                for attachment in attachments:
+                    if not isinstance(attachment, dict):
+                        continue
+                    if attachment.get("kind") == "invoice_pdf":
+                        invoice_id = str(attachment.get("invoice_id") or "")
+                        if not invoice_id:
+                            raise ValueError("invoice attachment lacks an invoice id")
+                        from .invoicing import InvoiceProcessor
+
+                        processor = self._invoice_processor or InvoiceProcessor(
+                            self.database, self.commercial_config, clock=self.clock
+                        )
+                        pdf, _digest = processor.download_pdf(invoice_id)
+                        filename = str(
+                            attachment.get("filename")
+                            or f"{variables.get('invoice_number') or invoice_id}.pdf"
+                        )
+                        binary_attachments.append(
+                            (pdf, "application/pdf", filename)
+                        )
+                    else:
+                        file_attachments.append(attachment)
                 headers = json.loads(row["headers_json"] or "{}")
                 message = self._message(
                     smtp,
                     str(row["recipient_email"]),
                     rendered,
+                    from_name=(
+                        "Coresome Billing"
+                        if str(row["template"]) == "invoice_delivery"
+                        else None
+                    ),
                     reply_to=str(row["reply_to"] or "") or None,
                     in_reply_to=str(row["in_reply_to"] or "") or None,
                     references_header=str(row["references_header"] or "") or None,
                     message_id=str(row["message_id"] or "") or None,
                     auto_submitted=auto_submitted,
                     headers=headers,
-                    attachments=attachments,
+                    attachments=file_attachments,
+                    binary_attachments=binary_attachments,
                 )
                 transport.send(message)
             except Exception as error:
-                self._fail_account(
-                    row, _safe_error_text(error, smtp.password), now
-                )
+                label = _safe_error_text(error, smtp.password)
+                if isinstance(error, (smtplib.SMTPServerDisconnected, TimeoutError, OSError)):
+                    self._uncertain_account(row, label, now)
+                else:
+                    self._fail_account(row, label, now)
                 continue
             message_id = str(message.get("Message-ID") or "")
             self._sent_account(row, message_id, now)
@@ -863,7 +909,7 @@ class TransactionalEmailService:
         result["billing_processed"] = len(billing_rows)
         for row in billing_rows:
             identity = (
-                "noreply"
+                "billing"
                 if str(row["kind"]) in {"LOW_BALANCE", "BALANCE_EXHAUSTED"}
                 else str(row["identity"] or "billing")
             )
@@ -875,9 +921,11 @@ class TransactionalEmailService:
                 recipient = self._billing_recipient(row["user_id"])
                 display_name = self._billing_display_name(row["user_id"])
             except Exception as error:
-                self._fail_billing(
-                    row, _safe_error_text(error, smtp.password), now
-                )
+                label = _safe_error_text(error, smtp.password)
+                if isinstance(error, (smtplib.SMTPServerDisconnected, TimeoutError, OSError)):
+                    self._uncertain_billing(row, label, now)
+                else:
+                    self._fail_billing(row, label, now)
                 continue
             if self._suppress_test_recipient(recipient):
                 self._defer_billing_test_recipient(row, now)
@@ -911,6 +959,9 @@ class TransactionalEmailService:
                     smtp,
                     recipient,
                     rendered,
+                    from_name=(
+                        "Coresome Billing" if identity == "billing" else None
+                    ),
                     reply_to=_default_reply_to(identity),
                     binary_attachments=binary_attachments,
                 )
@@ -1053,6 +1104,39 @@ class TransactionalEmailService:
             now=now,
         )
 
+    def _uncertain_account(self, row: Any, error: str, now: float) -> None:
+        """Stop automatic retries when SMTP may already have accepted the message."""
+        message = "DELIVERY_UNCERTAIN: " + _safe_text(error, 330)
+        connection = self.database.connect()
+        try:
+            with self.database.transaction(connection):
+                connection.execute(
+                    """
+                    UPDATE transactional_email_outbox
+                    SET status='DELIVERY_UNCERTAIN', attempt_count=attempt_count+1,
+                        locked_until=NULL, next_attempt_at=NULL,
+                        last_error=?, updated_at=?
+                    WHERE id=? AND status='SENDING'
+                    """,
+                    (_safe_text(message, 400), now, row["id"]),
+                )
+        finally:
+            connection.close()
+        self._record_event(
+            identity=str(row["identity"] or "billing"),
+            direction="OUTBOUND",
+            event_type="TRANSACTIONAL_DELIVERY",
+            status="UNCERTAIN",
+            correlation_id=str(row["id"]),
+            message_id=str(row["message_id"] or "") or None,
+            detail={
+                "template": str(row["template"]),
+                "error": _safe_text(error, 180),
+                "automatic_retry_suppressed": True,
+            },
+            now=now,
+        )
+
     def _sent_billing(self, row: Any, message_id: str, now: float) -> None:
         connection = self.database.connect()
         try:
@@ -1125,6 +1209,38 @@ class TransactionalEmailService:
             correlation_id=str(row["id"]),
             message_id=str(row["message_id"] or "") or None,
             detail={"kind": str(row["kind"]), "error": _safe_text(error, 180)},
+            now=now,
+        )
+
+    def _uncertain_billing(self, row: Any, error: str, now: float) -> None:
+        message = "DELIVERY_UNCERTAIN: " + _safe_text(error, 330)
+        connection = self.database.connect()
+        try:
+            with self.database.transaction(connection):
+                connection.execute(
+                    """
+                    UPDATE billing_notification_events
+                    SET status='FAILED', attempt_count=attempt_count+1,
+                        locked_until=NULL, next_attempt_at=NULL,
+                        last_error=?, updated_at=?
+                    WHERE id=? AND status='QUEUED'
+                    """,
+                    (_safe_text(message, 400), now, row["id"]),
+                )
+        finally:
+            connection.close()
+        self._record_event(
+            identity=str(row["identity"] or "billing"),
+            direction="OUTBOUND",
+            event_type="BILLING_DELIVERY",
+            status="UNCERTAIN",
+            correlation_id=str(row["id"]),
+            message_id=str(row["message_id"] or "") or None,
+            detail={
+                "kind": str(row["kind"]),
+                "error": _safe_text(error, 180),
+                "automatic_retry_suppressed": True,
+            },
             now=now,
         )
 

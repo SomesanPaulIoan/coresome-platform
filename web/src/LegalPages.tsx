@@ -108,7 +108,7 @@ export function PrivacyPage() {
       <h2>1. Controller</h2>
       <p>{COMPANY.name}, registered at {COMPANY.address}, controls Coresome account and billing data for the restricted payment release. Privacy, billing and account requests may be sent to <code>support@coresome.eu</code> or <code>billing@coresome.eu</code>.</p>
       <h2>2. Data we process</h2>
-      <ul><li>Account identity, authentication state, SSH public keys, preferences, approvals and support communications.</li><li>Billing profile, company identifiers, tax identifiers, payment-order status, invoices and financial ledger entries.</li><li>Infrastructure usage, GPU/CPU/RAM/storage reservations, billing intervals, deployment status and service audit events.</li><li>Security metadata such as hashed network addresses, session hashes, timestamps, user-agent strings and administrative audit records.</li></ul>
+      <ul><li>Account identity, authentication state, SSH public keys, preferences, approvals and support communications.</li><li>Billing profile, company identifiers, tax identifiers, payment status, invoices and billing records.</li><li>Infrastructure usage, GPU/CPU/RAM/storage reservations, billing intervals, deployment status and service audit events.</li><li>Security metadata such as hashed network addresses, session hashes, timestamps, user-agent strings and administrative audit records.</li></ul>
       <h2>3. Data we do not collect</h2>
       <p>Coresome does not collect or store card numbers, card security codes or Revolut login credentials. Card payment data is entered on Revolut hosted checkout. Browser terminal input/output, pasted content and customer file contents are not recorded by the browser gateway. Customer workload data remains in encrypted local storage on the selected rig.</p>
       <h2>4. Purposes and legal bases</h2>
@@ -154,7 +154,7 @@ export function PaymentCreditPolicyPage() {
       <h2>Balance protection</h2>
       <p>Deployment checks require the configured minimum credit reserve before starting compute. Open usage is reconciled against the ledger. When available credit reaches zero, Coresome requests a controlled compute stop while preserving encrypted files. Low-balance and billing notices are sent through the configured Purelymail identities.</p>
       <h2>Ledger integrity</h2>
-      <p>Paid balances and promotional credits are derived from separate append-only ledgers using exact fixed-point units. Purchases, GPU usage, storage usage, promotional grants, adjustments, refunds, chargebacks, corrections and reversals have distinct entry types and idempotency keys.</p>
+      <p>Paid balances and promotional credits are accounted for separately with exact monetary precision. Purchases, GPU usage, storage usage, promotional grants, adjustments, refunds, chargebacks, corrections and reversals are recorded as distinct transactions so duplicate processing can be prevented.</p>
     </LegalShell>
   );
 }
@@ -163,7 +163,7 @@ export function RefundPolicyPage() {
   return (
     <LegalShell eyebrow="Credits and reversals" title="Refund Policy" description="Handling for unused credits, duplicate payments, reversals and chargebacks in the restricted owner payment release.">
       <h2>Unused purchased credits</h2>
-      <p>A cash refund for unused service credits is not automatic. Any discretionary refund must be approved by an authorized administrator, documented in the financial ledger, reconciled with the payment provider and coordinated with an invoice correction or credit note. Mandatory customer rights under applicable law are unaffected.</p>
+      <p>A cash refund for unused service credits is not automatic. Any discretionary refund must be approved by an authorized administrator, recorded in our billing records, reconciled with the payment provider and coordinated with an invoice correction or credit note. Mandatory customer rights under applicable law are unaffected.</p>
       <h2>Duplicate or erroneous payments</h2>
       <p>A verified duplicate or technical overpayment is reconciled against the original immutable payment orders. Coresome never double-credits a wallet and does not repeat a provider refund when an earlier request has an uncertain outcome.</p>
       <h2>Chargebacks and disputes</h2>

@@ -83,6 +83,95 @@ def _html_paragraphs(value: object, limit: int = 10_000) -> str:
 
 def render_template(template: str, variables: dict[str, Any], *, base_url: str) -> RenderedEmail:
     name = str(variables.get("display_name") or "Coresome customer").strip()[:120]
+    if template == "invoice_delivery":
+        customer_name = str(
+            variables.get("customer_name") or name or "Coresome customer"
+        ).strip()[:200]
+        invoice_number = str(
+            variables.get("invoice_number") or "invoice"
+        ).strip()[:100]
+        invoice_date = str(variables.get("invoice_date") or "").strip()[:40]
+        credit_usd = str(variables.get("credit_usd") or "0.00").strip()[:32]
+        payment_amount = str(variables.get("payment_amount") or "0.00").strip()[:32]
+        payment_currency = str(variables.get("payment_currency") or "USD").strip()[:8]
+        exchange_rate = str(variables.get("exchange_rate") or "").strip()[:32]
+        exchange_date = str(
+            variables.get("exchange_rate_publication_date") or ""
+        ).strip()[:40]
+        tax_amount = str(variables.get("tax_amount") or "0.00").strip()[:32]
+        tax_treatment = str(variables.get("tax_treatment") or "").strip()[:240]
+        total = str(variables.get("total") or payment_amount).strip()[:32]
+        total_currency = str(
+            variables.get("total_currency") or payment_currency
+        ).strip()[:8]
+        billing_url = str(
+            variables.get("billing_url")
+            or f"{base_url.rstrip('/')}/dashboard/billing"
+        ).strip()[:500]
+        exchange_line = ""
+        if exchange_rate and payment_currency != "USD":
+            exchange_line = (
+                f"\nOfficial BNR USD/{payment_currency} rate: {exchange_rate}"
+                + (f" (published {exchange_date})" if exchange_date else "")
+            )
+        plain = (
+            f"Hello {customer_name},\n\n"
+            f"Your payment succeeded and your Coresome invoice is attached.\n\n"
+            f"Invoice: {invoice_number}\n"
+            f"Invoice date: {invoice_date}\n"
+            f"Credits purchased: ${credit_usd} USD\n"
+            f"Payment received: {payment_amount} {payment_currency}"
+            f"{exchange_line}\n"
+            f"Tax: {tax_amount} {payment_currency} — {tax_treatment}\n"
+            f"Final total: {total} {total_currency}\n\n"
+            f"The original SmartBill invoice PDF is attached as {invoice_number}.pdf.\n"
+            f"Sign in to view your invoice, payment history and service credit balance:\n"
+            f"{billing_url}\n\n"
+            "Coresome Billing"
+        )
+        rows = [
+            ("Invoice", invoice_number),
+            ("Invoice date", invoice_date),
+            ("Credits purchased", f"${credit_usd} USD"),
+            ("Payment received", f"{payment_amount} {payment_currency}"),
+        ]
+        if exchange_rate and payment_currency != "USD":
+            rows.append(
+                (
+                    f"BNR USD/{payment_currency} rate",
+                    exchange_rate + (f" · {exchange_date}" if exchange_date else ""),
+                )
+            )
+        rows.extend(
+            [
+                ("Tax", f"{tax_amount} {payment_currency}"),
+                ("Final total", f"{total} {total_currency}"),
+            ]
+        )
+        table_rows = "".join(
+            '<tr>'
+            f'<td style="padding:7px 0;color:#66758c">{html.escape(label)}</td>'
+            f'<td style="padding:7px 0;text-align:right;font-weight:700">{html.escape(value)}</td>'
+            "</tr>"
+            for label, value in rows
+        )
+        html_body = (
+            '<p style="line-height:1.65">Your verified payment succeeded. '
+            "Your original SmartBill invoice is attached for your records.</p>"
+            f'<table role="presentation" style="width:100%;border-collapse:collapse;margin:18px 0">{table_rows}</table>'
+            f'<p style="color:#66758c;font-size:12px">{html.escape(tax_treatment)}</p>'
+            + _button(billing_url, "Open billing dashboard")
+            + f'<p style="color:#66758c;font-size:12px">Attachment: {html.escape(invoice_number)}.pdf</p>'
+        )
+        return RenderedEmail(
+            f"Your Coresome invoice {invoice_number}",
+            plain,
+            _brand_shell(
+                f"Your Coresome invoice {invoice_number}",
+                f"Hello {customer_name}, your payment succeeded and your original invoice is attached.",
+                html_body,
+            ),
+        )
     if template == "email_verification":
         token = str(variables.get("token") or "")
         link = f"{base_url.rstrip('/')}/verify-email?token={token}"
@@ -279,13 +368,62 @@ def render_billing_notification(kind: str, payload: dict[str, Any], *, display_n
     if kind in {"LOW_BALANCE", "BALANCE_EXHAUSTED"}:
         exhausted = kind == "BALANCE_EXHAUSTED"
         available = str(payload.get("available_usd") or "0.00")
-        title = "Coresome USD credit exhausted" if exhausted else "Coresome USD credit is running low"
-        text = (
-            f"Hello {display_name},\n\nYour available USD service credit is ${available}. Running compute is stopped automatically at zero while encrypted storage is retained and storage charges continue until you add credits or terminate."
-            if exhausted
-            else f"Hello {display_name},\n\nYour available USD service credit is ${available}. Add credits before the configured reserve is exhausted."
+        warning_level = str(payload.get("warning_level") or "LOW").upper()
+        hourly = str(payload.get("current_hourly_spending_usd") or "0.00")
+        runtime = str(payload.get("estimated_runtime") or "")
+        resources = payload.get("billable_resources") or []
+        if exhausted:
+            title = "Coresome service credit exhausted"
+        elif warning_level == "CRITICAL":
+            title = "Coresome balance supports about one hour or less"
+        elif warning_level == "EARLY":
+            title = "Coresome balance supports about three hours or less"
+        else:
+            title = "Coresome service credit is running low"
+        resource_lines = [
+            str(item).strip()[:200]
+            for item in resources
+            if str(item).strip()
+        ][:12]
+        usage_sentence = (
+            f"Your current workloads are consuming ${hourly}/hour. "
+            f"You have ${available} in available credits"
+            + (f", enough for approximately {runtime}." if runtime else ".")
         )
-        return RenderedEmail(title, text, _brand_shell(title, f"Hello {display_name}, your available USD service credit is ${available}.", f'<p style="line-height:1.65">{"Running compute is stopped automatically at zero. Encrypted files remain retained; storage charges continue until you add credits or terminate." if exhausted else "Add credits before the configured minimum runtime reserve is exhausted. Running compute stops at zero without deleting encrypted files."}</p>' + _button(f"{base_url.rstrip('/')}/dashboard/billing", "Manage billing")))
+        if exhausted:
+            body_text = (
+                usage_sentence
+                + "\n\nCoresome exhausted the available credit and stopped the running workload resources listed below. "
+                "Encrypted storage remains retained and storage billing continues until you add credits or terminate the instance."
+            )
+        else:
+            body_text = (
+                usage_sentence
+                + "\n\nAdd service credits before the available balance runs out. If the balance reaches zero, running compute stops automatically while encrypted storage remains retained."
+            )
+        if resource_lines:
+            body_text += "\n\nBillable resources:\n" + "\n".join(
+                f"- {line}" for line in resource_lines
+            )
+        resource_html = ""
+        if resource_lines:
+            resource_html = (
+                '<p style="line-height:1.65;margin-bottom:4px"><strong>Billable resources</strong></p>'
+                "<ul style=\"line-height:1.65;padding-left:20px\">"
+                + "".join(f"<li>{html.escape(item)}</li>" for item in resource_lines)
+                + "</ul>"
+            )
+        return RenderedEmail(
+            title,
+            f"Hello {display_name},\n\n{body_text}",
+            _brand_shell(
+                title,
+                f"Hello {display_name},",
+                _html_paragraphs(body_text.split("\n\nBillable resources:", 1)[0])
+                + resource_html
+                + _button(f"{base_url.rstrip('/')}/dashboard/billing", "Add credits"),
+            ),
+        )
     if kind == "STORAGE_RETENTION_WARNING":
         return RenderedEmail(
             "Coresome retained-storage notice",
