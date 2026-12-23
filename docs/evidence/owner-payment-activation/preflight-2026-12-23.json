@@ -1,0 +1,72 @@
+{
+  "generated_at": "2026-12-23T11:50:00Z",
+  "owner_authorization": {
+    "received": true,
+    "legal_entity": "ZECE LA GRILE S.R.L.",
+    "cif": "53193948",
+    "smartbill_series": "CORE",
+    "vat_status": "owner-confirmed not registered for standard Romanian VAT",
+    "scope": "controlled real payments, real credits and automatic CORE invoicing for the owner-approved test account",
+    "owner_performs_payments": true,
+    "payments_authorized_for_this_run": 2,
+    "refunds_authorized": false,
+    "accountant_approval_claimed": false,
+    "international_tax_rules_claimed": false
+  },
+  "provider_checks": {
+    "revolut": {
+      "authenticated": true,
+      "environment": "production",
+      "api_version": "2025-12-04",
+      "webhook_id": "4ceb353d-6698-476a-bcb6-e9f97f8f000c",
+      "webhook_url": "https://coresome.eu/api/v1/payments/revolut/webhook",
+      "event_count": 13,
+      "events_match": true,
+      "mutations_performed": false
+    },
+    "smartbill": {
+      "authenticated": true,
+      "company_tax_id": "53193948",
+      "configured_series": "CORE",
+      "series_contains_core": true,
+      "mutations_performed": false
+    },
+    "bnr": {
+      "source": "https://curs.bnr.ro/nbrfxrates.xml",
+      "publication_date": "2026-12-23",
+      "rate_ron_per_usd": "5.0073",
+      "response_sha256": "9a4e56d5f2ab720dde10b34269b20b3a24bc9bbd9990a678473df2dfd56fa458",
+      "five_usd_subtotal_ron": "25.04"
+    }
+  },
+  "production_flags": {
+    "payments_enabled": false,
+    "checkout_enabled": false,
+    "invoicing_enabled": false,
+    "fiscal_gate_approved": false,
+    "registration_mode": "invite",
+    "funding_mode_present": false
+  },
+  "blocking_prerequisites": [
+    {
+      "id": "owner_mfa_enrolled",
+      "status": "not satisfied",
+      "candidate_account": "paul.somesan02@gmail.com"
+    },
+    {
+      "id": "legal_documents_approved",
+      "status": "current customer versions remain draft"
+    },
+    {
+      "id": "restricted_test_fiscal_policy",
+      "status": "only DRAFT tax-policy row exists; exact Romanian billing category is required"
+    },
+    {
+      "id": "test_account_and_billing_profile_confirmation",
+      "status": "waiting for owner's single confirmation response"
+    }
+  ],
+  "payments_created": 0,
+  "invoices_created": 0,
+  "ledger_entries_created": 0
+}

@@ -11,6 +11,12 @@ as approved automatically.
 
 ### 1. Fiscal, VAT, e-Factura and invoice policy
 
+Owner confirmation of the company identity and non-VAT registration status was
+received on 2026-12-23. The remaining exact restricted-test confirmation is in
+[`PAYMENT_ACTIVATION_OWNER_RECORD_2026-12-23.md`](PAYMENT_ACTIVATION_OWNER_RECORD_2026-12-23.md).
+International/commercial categories, e-Factura transmission and final legal
+versions are not approved by that confirmation.
+
 Obtain the owner/accountant written decision in `FISCAL_POLICY_REVIEW.md` and
 record the exact approved production `tax_policies` rows. The decision must
 cover:

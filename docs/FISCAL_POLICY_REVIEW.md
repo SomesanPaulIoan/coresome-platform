@@ -1,5 +1,14 @@
 # Coresome Fiscal Policy Review Package
 
+> **Owner update — 2026-12-23:** The owner confirmed ZECE LA GRILE S.R.L.,
+> CIF `53193948`, SmartBill series `CORE`, and that the company is not
+> registered for standard Romanian VAT. This is recorded as an owner
+> attestation for the restricted owner-test activation only. It does not
+> constitute accountant/tax-counsel sign-off, RO e-Factura approval, approval
+> of international or reverse-charge categories, or authorization for public
+> commercial onboarding. See
+> [`PAYMENT_ACTIVATION_OWNER_RECORD_2026-12-23.md`](PAYMENT_ACTIVATION_OWNER_RECORD_2026-12-23.md).
+
 Date: 2026-12-20
 
 ## Purpose and status
