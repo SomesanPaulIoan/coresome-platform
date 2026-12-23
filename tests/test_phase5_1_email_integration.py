@@ -904,6 +904,8 @@ class Phase51EmailIntegrationTests(unittest.TestCase):
                 "030_phase5_customer_image_security",
                 "031_phase6_invitations_promotions",
                 "032_phase7_remove_simulated_funding",
+                "033_phase7_remediate_legacy_rebill",
+                "034_phase7_remove_recreated_legacy_usage",
             ],
         )
         connection = upgraded.connect()

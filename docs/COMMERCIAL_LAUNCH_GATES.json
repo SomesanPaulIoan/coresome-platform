@@ -111,10 +111,10 @@
     },
     {
       "id": "real_wallet_cutover",
-      "title": "Customer-facing wallet uses the real ledger while payment and invoice issuance remain gated",
+      "title": "Customer wallet uses paid and promotional service-credit ledgers only",
       "satisfied": true,
       "status": "DEPLOYED",
-      "evidence": "Production config funding_mode=real; payments.enabled=false, payments.checkout_enabled=false, invoicing.enabled=false and invoicing.fiscal_gate_approved=false. Historical simulated balances remain in their original table and are hidden from the real customer wallet. docs/evidence/phase6/production-after-wallet-cutover.json"
+      "evidence": "Production has no funding-mode configuration key and no simulated branch. payments.enabled=false, payments.checkout_enabled=false, invoicing.enabled=false and invoicing.fiscal_gate_approved=false. docs/evidence/phase7/production-final.json"
     },
     {
       "id": "invitation_promotions_controls",
@@ -142,7 +142,7 @@
       "title": "Fresh encrypted database backup restored, verified and replicated before release deployment",
       "satisfied": true,
       "status": "LIVE_VERIFIED",
-      "evidence": "control-plane-20261223T110426Z.tar.gz.gpg, SHA-256 d843fc760367f9f441c4c5ff92382cd8d6159218562a3e55abaa6fce964fac93; isolation restore, live controller start, second off-site replica and checksum all passed before the final Phase 6 release. The first wallet cutover also used verified backup control-plane-20261223T105608Z.tar.gz.gpg. docs/evidence/phase6/production-after-wallet-cutover.json"
+      "evidence": "Latest verified pre-release backup control-plane-20261223T113925Z.tar.gz.gpg, SHA-256 d5d9cf8e34ad04d1639d89aa19094e84d7b12c57e98c1acb5bff78f93d8f1c16, passed isolation restore, live controller start, second off-site replica and checksum verification. docs/evidence/phase7/production-final.json"
     },
     {
       "id": "controlled_20_gpu_concurrency",
@@ -177,7 +177,14 @@
       "title": "Owner confirms acceptance or remediation of the known Rig 2 Remapped Rows warning before public launch",
       "satisfied": false,
       "status": "BLOCKED_OWNER_ACTION_REQUIRED",
-      "evidence": "20/20 GPUs are accounted and commercially qualified. Nineteen report health_status=ok. Rig 2 GPU-4d894d9b-859c-f833-0513-6f42e8c491be reports the same historical Remapped Rows uncorrectable counter=2 documented since Phase 0; its prior 10-minute canary passed with no counter increase and it remains mining at 320 W. Public launch requires owner confirmation that this documented disposition remains accepted or a separately qualified replacement. docs/GPU_SANITIZATION_EVIDENCE.md; docs/evidence/phase6/production-after-wallet-cutover.json"
+      "evidence": "20/20 GPUs are accounted and commercially qualified. Nineteen report health_status=ok. Rig 2 GPU-4d894d9b-859c-f833-0513-6f42e8c491be reports the same historical Remapped Rows uncorrectable counter=2 documented since Phase 0; its prior 10-minute canary passed with no counter increase and it remains mining at 320 W. Public launch requires owner confirmation that this documented disposition remains accepted or a separately qualified replacement. docs/GPU_SANITIZATION_EVIDENCE.md; docs/evidence/phase7/production-final.json"
+    },
+    {
+      "id": "simulated_funding_removed",
+      "title": "All simulated funding UI, APIs, configuration switches and operational tables removed",
+      "satisfied": true,
+      "status": "DEPLOYED",
+      "evidence": "Production migration postgres:011_phase7_remove_recreated_legacy_usage is active. credit_accounts and billing_entries are absent; top-up and simulated account-credit endpoints/service methods are removed; frontend source, generated production bundle, public HTML/JS and customer/admin browser surfaces contain no retired terms or controls. The 38 historical balances totaling 1682.41655777 USD are immutable in coresome_audit_archive, which is inaccessible to the commercial application role, and cannot fund workloads. The cleanup incident affecting 421 legacy rebill rows was fully reversed with 421 append-only reversals to a zero net ledger. docs/evidence/phase7/production-final.json; docs/evidence/phase7/remediation-incident.json"
     }
   ]
 }

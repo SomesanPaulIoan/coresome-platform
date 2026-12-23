@@ -42,6 +42,7 @@ REQUIRED_GATES = {
     "public_registration_approved",
     "email_credential_rotation",
     "fleet_hardware_warning_disposition",
+    "simulated_funding_removed",
 }
 
 
@@ -103,6 +104,11 @@ def evaluate(
         "invitation_promotions_controls",
         real_funding,
         "real funding requires the deployed non-convertible promotional controls",
+    )
+    require(
+        "simulated_funding_removed",
+        real_funding,
+        "production funding requires permanent simulated-funding removal",
     )
     require(
         "production_backup_verified",

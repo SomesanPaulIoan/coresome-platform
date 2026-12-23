@@ -22,6 +22,7 @@ class LaunchGateTests(unittest.TestCase):
             "real_wallet_cutover",
             "invitation_promotions_controls",
             "production_backup_verified",
+            "simulated_funding_removed",
         }
         checklist = {
             "gates": [

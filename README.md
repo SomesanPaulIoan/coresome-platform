@@ -11,6 +11,19 @@ orchestration implementation, the Phase 2A production-control migration, and
 the Phase 2B/2B.1 private commercial platform for four self-operated Linux
 rigs with 20 NVIDIA GPUs.
 
+## Phase 7 simulated-funding removal
+
+- production supports only verified paid credits and authorized promotional
+  credits; the funding-mode option and simulated funding endpoints are removed;
+- historical legacy funding rows are immutable in an isolated, non-spendable
+  audit schema inaccessible to the commercial application role;
+- customer, administrator, public pricing, notifications and production
+  bundles contain no retired simulated-funding terminology or controls;
+- migrations `009`–`011` record the archive, reverse an observed legacy
+  rebilling regression exactly and keep operational legacy usage at zero;
+- final release, reconciliation, browser screenshots and validation are in
+  [`docs/PHASE_7_SIMULATED_FUNDING_REMOVAL_REPORT.md`](docs/PHASE_7_SIMULATED_FUNDING_REMOVAL_REPORT.md).
+
 ## Phase 6 restricted production release
 
 - production customer funding now uses the real USD service-credit ledger and

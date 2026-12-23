@@ -8,6 +8,8 @@ const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../
 const base = (process.env.CORESOME_PHASE6_URL ?? "https://coresome.eu").replace(/\/$/, "");
 const outputPath = process.env.CORESOME_PHASE6_OUTPUT
   ?? path.join(repoRoot, "docs", "evidence", "phase6", "public-browser.json");
+const screenshotDir = path.join(repoRoot, "docs", "evidence", "phase7", "screenshots");
+fs.mkdirSync(screenshotDir, { recursive: true, mode: 0o700 });
 
 const evidence = {
   phase: "6-public-browser",
@@ -15,6 +17,7 @@ const evidence = {
   credentials_recorded: false,
   passed: false,
   checks: {},
+  screenshots: [],
   browser_events: [],
 };
 
@@ -123,7 +126,17 @@ try {
       return !/Loading data|Reading qualified apps|Reading infrastructure status/.test(text);
     }, null, { timeout: 30_000 });
     await setTheme(page, "light");
+    await page.screenshot({
+      path: path.join(screenshotDir, `production-home-${viewport.name}-light.png`),
+      fullPage: true,
+    });
+    evidence.screenshots.push(`production-home-${viewport.name}-light.png`);
     await setTheme(page, "dark");
+    await page.screenshot({
+      path: path.join(screenshotDir, `production-home-${viewport.name}-dark.png`),
+      fullPage: true,
+    });
+    evidence.screenshots.push(`production-home-${viewport.name}-dark.png`);
     const state = await page.evaluate(() => ({
       overflow: document.documentElement.scrollWidth > innerWidth + 1,
       canonical: document.querySelector('link[rel="canonical"]')?.getAttribute("href"),
@@ -156,6 +169,11 @@ try {
     await registrationPage.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1),
     false,
   );
+  await registrationPage.screenshot({
+    path: path.join(screenshotDir, "production-register-mobile.png"),
+    fullPage: true,
+  });
+  evidence.screenshots.push("production-register-mobile.png");
   await registrationContext.close();
   evidence.checks.invitation_fragment_prefill_and_removal = true;
 
@@ -167,6 +185,11 @@ try {
   const pricingText = await pricingPage.locator("body").innerText();
   assert.match(pricingText, /Published pricing/i);
   assertNoRetiredFundingTerms(pricingText, "pricing page");
+  await pricingPage.screenshot({
+    path: path.join(screenshotDir, "production-pricing-mobile.png"),
+    fullPage: true,
+  });
+  evidence.screenshots.push("production-pricing-mobile.png");
   await pricingContext.close();
   evidence.checks.pricing_page_is_commercial_only = true;
 
@@ -174,6 +197,7 @@ try {
   evidence.passed = Object.values(evidence.checks).every(Boolean);
 } finally {
   await browser.close();
+  fs.mkdirSync(screenshotDir, { recursive: true, mode: 0o700 });
   fs.mkdirSync(path.dirname(outputPath), { recursive: true, mode: 0o700 });
   fs.writeFileSync(outputPath, JSON.stringify(evidence, null, 2) + "\n", { mode: 0o600 });
 }

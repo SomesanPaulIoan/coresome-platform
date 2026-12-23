@@ -1,0 +1,181 @@
+{
+  "backup": {
+    "active_claims": 0,
+    "admin_api": "healthy",
+    "backup_format": "postgresql",
+    "backup_integrity": "ok",
+    "backup_services": [
+      "control",
+      "commercial",
+      "gateway"
+    ],
+    "commercial_integrity": "ok",
+    "completed_at": "2026-12-23T11:39:47Z",
+    "file": "control-plane-20261223T113925Z.tar.gz.gpg",
+    "financial_reconciliation": {
+      "archived_funding_account_rows": 38,
+      "archived_funding_account_total_usd": "1682.41655777",
+      "archived_funding_usage_rows": 508,
+      "promotional_ledger_entries": 0,
+      "real_ledger_units": 0
+    },
+    "gateway_integrity": "ok",
+    "integrity": "ok",
+    "offsite_replicas": 2,
+    "postgresql_integrity": "ok",
+    "postgresql_services": {
+      "commercial": {
+        "audit_triggers": 3,
+        "database": "coresome_commercial",
+        "dump_bytes": 904589,
+        "dump_sha256": "e2b03f2ddca3f78d338955cd3429058419a114cfb62e514b8bf73af924a90d12",
+        "foreign_keys": 52,
+        "metrics": {
+          "archived_funding_account_rows": 38,
+          "archived_funding_account_total_usd": "1682.41655777",
+          "archived_funding_billing_total_usd": "1682.41655777",
+          "archived_funding_usage_rows": 508,
+          "deployments": 291,
+          "invoice_records": 0,
+          "payment_orders": 0,
+          "promotional_ledger_entries": 0,
+          "real_ledger_entries": 842,
+          "real_ledger_units": 0,
+          "users": 38
+        },
+        "pg_restore": "ok",
+        "restore_database": "coresome_commercial_restore",
+        "tables": 54
+      },
+      "control": {
+        "audit_triggers": 0,
+        "database": "coresome_control",
+        "dump_bytes": 1942943,
+        "dump_sha256": "995fab433989c250f3e6b7341d86c27383c906d62a1fd913e1ca4b556b06f336",
+        "foreign_keys": 24,
+        "metrics": {
+          "active_instances": 0,
+          "allocations": 660,
+          "gpu_claims": 0,
+          "gpus": 20,
+          "hosts": 4,
+          "storage_allocations": 660
+        },
+        "pg_restore": "ok",
+        "restore_database": "coresome_control_restore",
+        "tables": 26
+      },
+      "gateway": {
+        "audit_triggers": 0,
+        "database": "coresome_gateway",
+        "dump_bytes": 284840,
+        "dump_sha256": "4978cea0cd3df005082b77506ebcee47e56aac111317d8d159d0a38fe9510d54",
+        "foreign_keys": 2,
+        "metrics": {
+          "access_grants": 357,
+          "audit_records": 3176,
+          "browser_sessions": 352,
+          "public_ssh_grants": 190,
+          "public_ssh_leases": 182
+        },
+        "pg_restore": "ok",
+        "restore_database": "coresome_gateway_restore",
+        "tables": 7
+      }
+    },
+    "restore_drill": "ok",
+    "restored_commercial_users": 38,
+    "restored_gateway_grants": 357,
+    "restored_gpus": 20,
+    "restored_hosts": 4,
+    "second_replica_verified": true,
+    "sha256": "d5d9cf8e34ad04d1639d89aa19094e84d7b12c57e98c1acb5bff78f93d8f1c16"
+  },
+  "commercial": {
+    "app_role_archive_usage": false,
+    "archive_manifest": {
+      "archived_at": 1798025622.40759,
+      "audit_event_rows": 56,
+      "billing_entry_rows": 562,
+      "billing_entry_total_usd": 1682.41655777,
+      "credit_account_rows": 38,
+      "credit_account_total_usd": 1682.41655777,
+      "deployment_event_rows": 1,
+      "id": 1,
+      "note": "Historical simulated funding archive only. Non-spendable; never part of the paid or promotional ledgers.",
+      "usage_snapshot_rows": 508,
+      "usage_snapshot_total_usd": 2.66714278
+    },
+    "final_cleanup_manifest": {
+      "cleaned_at": 1798026002.913507,
+      "id": 1,
+      "ledger_entries_added": 0,
+      "note": "Removed recreated empty legacy usage snapshots without changing ledger history.",
+      "remaining_legacy_snapshot_rows": 421
+    },
+    "invoice_records": 0,
+    "legacy_usage_snapshots": 0,
+    "migrations_009_011": [
+      "postgres:009_phase7_remove_simulated_funding",
+      "postgres:010_phase7_remediate_legacy_rebill",
+      "postgres:011_phase7_remove_recreated_legacy_usage"
+    ],
+    "negative_users": 0,
+    "payment_orders": 0,
+    "promotional_ledger_rows": 0,
+    "real_ledger_rows": 842,
+    "real_ledger_units": 0,
+    "remediation_manifest": {
+      "erroneous_ledger_rows": 421,
+      "erroneous_net_units": -226076193,
+      "id": 1,
+      "legacy_meter_rows": 421,
+      "legacy_snapshot_rows": 421,
+      "note": "Append-only reversal of usage rebilled from retired historical deployments.",
+      "remediated_at": 1798025897.1126,
+      "reversal_rows": 421
+    },
+    "retired_public_tables": 0,
+    "reversal_rows": 421,
+    "usage_meters": 0,
+    "usage_snapshots": 0
+  },
+  "config": {
+    "checkout_enabled": false,
+    "fiscal_gate_approved": false,
+    "funding_mode_present": false,
+    "invoicing_enabled": false,
+    "payments_enabled": false,
+    "registration_mode": "invite"
+  },
+  "fleet": {
+    "active_instances": 0,
+    "desired_mining": 20,
+    "gpu_claims": 0,
+    "gpus_total": 20,
+    "health_ok": 19,
+    "health_warning": 1,
+    "hosts_online": 4,
+    "hosts_total": 4,
+    "mining_active": 20,
+    "orphaned_local_claims": 0,
+    "power_limits_320": 20
+  },
+  "generated_at": "2026-12-23T11:41:08Z",
+  "protected_containers": {
+    "coresome-postgres": "331dcc667b24",
+    "zle-prod-app-1": "27f3c9f251b1",
+    "zle-prod-caddy-1": "66e392389e1f",
+    "zle-prod-postgres-1": "d9ae6154d8f2"
+  },
+  "release": {
+    "id": "phase7-final-f000486-20261223",
+    "path": "/opt/coresome-commercial/releases/phase7-final-f000486-20261223"
+  },
+  "services": {
+    "coresome-commercial": "active",
+    "coresome-control-plane": "active",
+    "coresome-gateway": "active",
+    "coresome-public-ssh": "active"
+  }
+}

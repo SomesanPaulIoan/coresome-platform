@@ -1,0 +1,24 @@
+{
+  "generated_at": "2026-12-23T11:40:45Z",
+  "release": "phase7-final-f000486-20261223",
+  "duration_seconds": 25,
+  "before": {
+    "ledger_rows": 842,
+    "ledger_units": 0,
+    "reversals": 421,
+    "negative_users": 0,
+    "usage_snapshots": 0,
+    "usage_meters": 0,
+    "legacy_usage": 0
+  },
+  "after": {
+    "ledger_rows": 842,
+    "ledger_units": 0,
+    "reversals": 421,
+    "negative_users": 0,
+    "usage_snapshots": 0,
+    "usage_meters": 0,
+    "legacy_usage": 0
+  },
+  "stable": true
+}

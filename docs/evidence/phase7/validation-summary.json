@@ -1,0 +1,45 @@
+{
+  "generated_at": "2026-12-23T11:45:00Z",
+  "python": {
+    "tests_run": 379,
+    "default_run_passed": 371,
+    "postgresql_only_skipped_in_default": 8,
+    "postgresql_only_passed_separately": 8,
+    "tests_failed": 0,
+    "tests_unrun": 0
+  },
+  "postgresql": {
+    "version": 17,
+    "tests_passed": 8,
+    "tests_failed": 0,
+    "migrations_through": "postgres:011_phase7_remove_recreated_legacy_usage"
+  },
+  "frontend": {
+    "typescript": "passed",
+    "commercial_build": "passed",
+    "workspace_build": "passed",
+    "npm_audit_production": "0 vulnerabilities",
+    "npm_audit_all": "0 vulnerabilities",
+    "generated_bundle_terminology_matches": 0,
+    "phase7_browser_regression": "passed",
+    "phase7_browser_regression_evidence": "docs/evidence/phase7/browser-regression.json"
+  },
+  "production_browser": {
+    "result": "passed",
+    "checks": 7,
+    "screenshots": 10,
+    "evidence": "docs/evidence/phase7/public-browser.json"
+  },
+  "go": {
+    "version": "go1.25.0",
+    "module_verify": "passed",
+    "tests": "passed",
+    "vet": "passed"
+  },
+  "repository_security": {
+    "trivy_version": "0.77.0",
+    "high_critical_vulnerabilities": 0,
+    "secrets": 0
+  },
+  "production_stability_soak": "docs/evidence/phase7/stability-soak.json"
+}

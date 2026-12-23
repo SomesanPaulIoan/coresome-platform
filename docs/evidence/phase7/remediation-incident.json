@@ -1,0 +1,30 @@
+{
+  "incident": "legacy funding rebill after simulated-table removal",
+  "detected_at": "2026-12-23T11:34:00Z",
+  "containment": "coresome-commercial.service stopped before remediation",
+  "impact": {
+    "affected_users": 26,
+    "erroneous_real_ledger_rows": 421,
+    "erroneous_gpu_usage_rows": 360,
+    "erroneous_storage_usage_rows": 61,
+    "erroneous_net_units": -226076193,
+    "erroneous_net_usd": "-2.26076193",
+    "recreated_legacy_usage_snapshots": 421,
+    "recreated_legacy_usage_meters": 421
+  },
+  "remediation": {
+    "append_only_reversal_rows": 421,
+    "reversed_net_units": 226076193,
+    "final_real_ledger_net_units": 0,
+    "negative_user_balances": 0,
+    "archived_recreated_usage_snapshots": 421,
+    "remaining_operational_legacy_usage": 0,
+    "code_guard": "usage synchronization selects only deployments whose internal historical audit marker is REAL; usage billing independently rejects every non-REAL legacy deployment",
+    "migrations": [
+      "postgres:010_phase7_remediate_legacy_rebill",
+      "postgres:011_phase7_remove_recreated_legacy_usage"
+    ]
+  },
+  "historical_entries_deleted": false,
+  "evidence": "docs/evidence/phase7/production-final.json"
+}

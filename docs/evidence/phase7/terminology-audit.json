@@ -1,0 +1,46 @@
+{
+  "generated_at": "2026-12-23T11:44:30Z",
+  "retired_terms": [
+    "simulated balance",
+    "simulated credit",
+    "simulated funding",
+    "simulated payment",
+    "simulated pricing",
+    "simulated test",
+    "test balance",
+    "test credit",
+    "demo wallet",
+    "mock payment",
+    "test funding mode"
+  ],
+  "source_and_bundle_scans": {
+    "backend_runtime_matches": 0,
+    "frontend_source_matches": 0,
+    "commercial_production_bundle_matches": 0,
+    "workspace_production_bundle_matches": 0
+  },
+  "production_endpoint_checks": {
+    "POST /api/v1/billing/topup": {
+      "status": 404,
+      "error": "NOT_FOUND"
+    },
+    "POST /api/v1/admin/accounts/usr-test/credit": {
+      "status": 404
+    },
+    "GET /api/v1/billing/options": {
+      "status": 200,
+      "payments_enabled": false,
+      "checkout_enabled": false,
+      "funding_mode_present": false
+    }
+  },
+  "browser_and_api_checks": {
+    "production_public_browser_no_retired_terms": true,
+    "generated_bundle_customer_and_admin_no_retired_terms": true,
+    "automated_customer_and_admin_api_serialization_no_retired_terms": true
+  },
+  "evidence": [
+    "docs/evidence/phase7/public-browser.json",
+    "docs/evidence/phase7/browser-regression.json"
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "phase": "6-public-browser",
+  "origin": "https://coresome.eu",
+  "credentials_recorded": false,
+  "passed": true,
+  "checks": {
+    "public_status_live": true,
+    "production_bundle_has_no_retired_terms": true,
+    "homepage_desktop_mobile_light_dark": true,
+    "public_simulated_pricing_removed": true,
+    "invitation_fragment_prefill_and_removal": true,
+    "pricing_page_is_commercial_only": true,
+    "zero_unexpected_browser_events": true
+  },
+  "screenshots": [
+    "production-home-desktop-light.png",
+    "production-home-desktop-dark.png",
+    "production-home-mobile-light.png",
+    "production-home-mobile-dark.png",
+    "production-register-mobile.png",
+    "production-pricing-mobile.png"
+  ],
+  "browser_events": [],
+  "fleet": {
+    "hosts_online": 4,
+    "hosts_total": 4,
+    "gpus_installed": 20,
+    "currently_available_gpus": 20
+  }
+}

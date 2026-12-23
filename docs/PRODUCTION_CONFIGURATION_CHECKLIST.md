@@ -1,17 +1,17 @@
-# Production Configuration Checklist — Phase 6
+# Production Configuration Checklist — Phase 7
 
 Date: 2026-12-23 UTC
-Final release: `phase6-final-9dba882-20261223`
-Git commit: `9dba882`
-Evidence: `docs/evidence/phase6/production-after-wallet-cutover.json` and
-`docs/evidence/phase6/deployment-phase6-final-9dba882-20261223.json`.
+Final cleanup release: `phase7-final-f000486-20261223`
+Git commit: `f000486`
+Evidence: `docs/evidence/phase7/production-final.json` and
+`docs/evidence/phase7/deployment-phase7-final-f000486-20261223.json`.
 
 ## Current production state
 
 | Setting or invariant | Observed value | Classification |
 |---|---|---|
 | Service | `coresome-commercial.service` active | DEPLOYED / LIVE VERIFIED |
-| Customer funding source | `funding_mode=real` | DEPLOYED / LIVE VERIFIED |
+| Customer funding source | paid ledger + active promotional grants only; no funding-mode key | DEPLOYED / LIVE VERIFIED |
 | Balance enforcement | enabled | DEPLOYED |
 | Registration | `registration_mode=invite` | DEPLOYED / FAIL CLOSED |
 | Revolut payment API | `payments.enabled=false` | BLOCKED — OWNER ACTION REQUIRED |
@@ -22,9 +22,9 @@ Evidence: `docs/evidence/phase6/production-after-wallet-cutover.json` and
 | SmartBill series | `CORE` | LIVE VERIFIED READ-ONLY |
 | Registration and checkout data | 9 approved customers; no campaign or real payment | MEASURED |
 | Retired legacy funding archive | `1682.41655777 USD` in isolated immutable archive; operational tables removed | PRESERVED / NON-SPENDABLE / APP-INACCESSIBLE |
-| Real payment orders / ledger / invoices | 0 / 0 / 0 | MEASURED |
+| Real payment orders / 842 reconciled correction ledger rows (net 0 units) / invoices | 0 / 842 / 0 | RECONCILED |
 | Promotional campaigns / grants / ledger | 0 / 0 / 0 | MEASURED |
-| Promotion migration | `postgres:008_phase6_invitations_promotions` applied | DEPLOYED |
+| Funding-removal migration chain | `postgres:009`, `010`, `011` applied | DEPLOYED / LIVE VERIFIED |
 | Promotion application grants | 16/16 expected DML grants | LIVE VERIFIED |
 | Webhook URL | `https://coresome.eu/api/v1/payments/revolut/webhook` | LIVE VERIFIED |
 | Webhook ID | `4ceb353d-6698-476a-bcb6-e9f97f8f000c` | LIVE VERIFIED |
@@ -42,10 +42,10 @@ into documentation, logs or reports. Dedicated Revolut and SmartBill files
 remain service-owned with restricted permissions; Purelymail SMTP/IMAP
 configuration remains outside Git.
 
-## What the real-wallet cutover does
+## What the final funding removal does
 
-`funding_mode=real` changes the customer wallet and deployment checks to the
-real USD service-credit ledger plus active promotional credits. It does not:
+The production application supports only the paid USD service-credit ledger
+plus active promotional credits. It does not:
 
 - enable Revolut checkout or charge a card;
 - issue a SmartBill invoice;
@@ -55,10 +55,13 @@ real USD service-credit ledger plus active promotional credits. It does not:
 - expose a test top-up endpoint;
 - enable public registration or a public invitation campaign.
 
-The service exposes no funding-mode switch or credit-generation endpoint.
-Configuration containing a non-real legacy mode fails to load, and production
-deployment refuses to proceed if payment, checkout or invoicing flags are
-already enabled.
+The service and configuration expose no funding-mode switch or
+credit-generation endpoint. The operational balance and billing tables are
+removed, and the immutable legacy archive has no privilege for the commercial
+application role. Production migration `010` also reversed an observed
+421-row legacy rebilling regression with 421 append-only reversals; migration
+`011` removed the recreated empty usage snapshots. Final ledger units are zero
+and every user balance is non-negative.
 
 ## Activation prerequisites
 
@@ -128,29 +131,33 @@ On the VPS, after staging an exact repository snapshot and verified encrypted
 backup:
 
 ```bash
-python3 /path/to/source/scripts/phase6/deploy_commercial_release.py \
+python3 /path/to/source/scripts/phase7/deploy_commercial_release.py \
   --source /path/to/source \
-  --release-id phase6-wallet-<short-sha>-<UTC> \
-  --backup-file /tmp/control-plane-<UTC>.tar.gz.gpg \
-  --enable-real-wallet
+  --release-id phase7-cleanup-<short-sha>-<UTC> \
+  --backup-file /tmp/control-plane-<UTC>.tar.gz.gpg
 ```
 
-The tool restarts only `coresome-commercial.service`, applies only migration
-`postgres:008_phase6_invitations_promotions`, verifies least-privilege grants,
-keeps the payment and invoicing flags false, requires unchanged protected
-container IDs and rolls back the release/config on failure.
+The tool stops and restarts only `coresome-commercial.service`, applies the
+reviewed migrations in one transaction each, verifies archived legacy data,
+removes the configuration key, verifies application-role archive denial, keeps
+payment and invoicing flags false and requires unchanged protected container
+IDs. Because the retired tables are removed, it never rolls back to code that
+can recreate simulated funding.
 
 ## Post-deployment checklist
 
 - [ ] `coresome-commercial.service` active and local health is 200.
-- [ ] `funding_mode` is `real`.
+- [ ] No `funding_mode` configuration key exists and a legacy mode is rejected.
 - [ ] Payment, checkout and invoice flags remain false.
-- [ ] Migration row and 16/16 grants exist.
+- [ ] Migrations `009`, `010`, `011` exist; the 421 reversals match the
+  remediation manifest and net ledger units are zero.
 - [ ] Archived legacy balance manifest matches the pre-migration count and
   exact total; retired operational tables are absent and inaccessible to the
   application role.
 - [ ] Real ledger, payment-order, invoice, campaign and promotion counts match
   the pre-change state.
+- [ ] `credit_accounts` and `billing_entries` are absent; no legacy deployment
+  usage snapshots or meters remain and no negative user balances exist.
 - [ ] 4/4 hosts are online; 20/20 GPUs are accounted and commercially
   qualified; any historical Remapped Rows warning has an unchanged counter and
   explicit owner disposition; 20/20 miners are active.

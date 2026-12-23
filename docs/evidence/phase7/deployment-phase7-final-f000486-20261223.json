@@ -1,0 +1,91 @@
+{
+  "active_work_before": {
+    "active_instances": 0,
+    "gpu_claims": 0
+  },
+  "archive": {
+    "commercial_app_archive_usage": false,
+    "manifest": {
+      "archived_at": 1798025622.40759,
+      "audit_event_rows": 56,
+      "billing_entry_rows": 562,
+      "billing_entry_total_usd": 1682.41655777,
+      "credit_account_rows": 38,
+      "credit_account_total_usd": 1682.41655777,
+      "deployment_event_rows": 1,
+      "id": 1,
+      "note": "Historical simulated funding archive only. Non-spendable; never part of the paid or promotional ledgers.",
+      "usage_snapshot_rows": 508,
+      "usage_snapshot_total_usd": 2.66714278
+    },
+    "remaining_legacy_usage": 0,
+    "remediation": {
+      "erroneous_ledger_rows": 421,
+      "erroneous_net_units": -226076193,
+      "id": 1,
+      "legacy_meter_rows": 421,
+      "legacy_snapshot_rows": 421,
+      "note": "Append-only reversal of usage rebilled from retired historical deployments.",
+      "remediated_at": 1798025897.1126,
+      "reversal_rows": 421
+    },
+    "retired_operational_tables": 0
+  },
+  "backup_file": "/tmp/control-plane-20261223T113925Z.tar.gz.gpg",
+  "backup_sha256": "d5d9cf8e34ad04d1639d89aa19094e84d7b12c57e98c1acb5bff78f93d8f1c16",
+  "completed_at": "2026-12-23T11:40:13Z",
+  "config": {
+    "checkout_enabled": false,
+    "fiscal_gate_approved": false,
+    "funding_mode_configured": false,
+    "invoicing_enabled": false,
+    "legacy_funding_mode_removed": false,
+    "payments_enabled": false
+  },
+  "migrations": [
+    {
+      "result": "already-applied",
+      "version": "postgres:009_phase7_remove_simulated_funding"
+    },
+    {
+      "result": "already-applied",
+      "version": "postgres:010_phase7_remediate_legacy_rebill"
+    },
+    {
+      "result": "applied",
+      "version": "postgres:011_phase7_remove_recreated_legacy_usage"
+    }
+  ],
+  "protected_docker_ids_after": [
+    "27f3c9f251b1",
+    "331dcc667b24",
+    "66e392389e1f",
+    "d9ae6154d8f2"
+  ],
+  "protected_docker_ids_before": [
+    "27f3c9f251b1",
+    "331dcc667b24",
+    "66e392389e1f",
+    "d9ae6154d8f2"
+  ],
+  "protected_docker_ids_unchanged": true,
+  "public_sites": {
+    "https://coresome.eu/": {
+      "http_status": 200
+    },
+    "https://coresome.eu/api/v1/public/status": {
+      "http_status": 200
+    },
+    "https://zecelaexamene.ro/": {
+      "http_status": 200
+    },
+    "https://zecelainfo.ro/": {
+      "http_status": 200
+    }
+  },
+  "release": {
+    "previous": "/opt/coresome-commercial/releases/phase7-remediation-2d35318-20261223",
+    "release": "/opt/coresome-commercial/releases/phase7-final-f000486-20261223"
+  },
+  "release_id": "phase7-final-f000486-20261223"
+}
