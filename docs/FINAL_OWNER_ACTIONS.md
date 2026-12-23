@@ -208,6 +208,31 @@ ready:
 11. Separately approve broader checkout and public onboarding only after the
     launch gate matrix is fully satisfied.
 
+## Phase 7.1 production billing recovery - 2026-12-23
+
+The restricted owner account completed one real $5.00 purchase. The original
+CORE-0001 PDF is now cached and downloadable as CORE-0001.pdf, the invoice was
+emailed once through billing@coresome.eu, and the false idle low-balance
+notification is removed. No new payment, credit, invoice, refund or dispute
+was created during recovery.
+
+Two accounting confirmations remain, and they do not require interrupting the
+restricted second owner purchase:
+
+1. **SmartBill collection decision.** The provider currently reports CORE-0001
+   as unpaid: invoice 25.04 RON, paid 0.00 RON, unpaid 25.04 RON. The official
+   Card collection workflow is implemented behind
+   invoicing.record_collection=false. Confirm whether the accountant authorizes
+   enabling it to record the completed Revolut payment once against CORE-0001,
+   or whether the accountant will record the collection manually in SmartBill.
+2. **RO e-Factura decision.** The official SmartBill OpenAPI specification
+   retrieved on 2026-12-23 exposes no e-Factura submission endpoint. Confirm
+   whether CORE-0001 requires submission and, if so, complete and record the
+   manual SmartBill/SPV step. PDF email delivery is not e-Factura evidence.
+
+The owner may separately confirm Gmail receipt. SMTP acceptance is already
+recorded with one accepted delivery attempt and one Message-ID.
+
 ## Effective credential-rotation checklist
 
 | Credential | Replacement first | Verify | Revoke old only after verification |

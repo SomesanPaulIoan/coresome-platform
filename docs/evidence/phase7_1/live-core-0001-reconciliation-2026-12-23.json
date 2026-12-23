@@ -1,0 +1,157 @@
+{
+  "phase": "7.1",
+  "generated_at": "2026-12-23T19:45:00Z",
+  "release": {
+    "commit": "8f3151c081c4840e3d5cbd4591cde92c74c6d00a",
+    "release_id": "phase7_1-8f3151c-20261223",
+    "previous_release": "/opt/coresome-commercial/releases/owner-payment-prep-4ce6085-20261223",
+    "deployed_at": "2026-12-23T19:41:30Z",
+    "migration": "postgres:013_phase7_1_billing_notifications",
+    "migration_result": "applied"
+  },
+  "backup": {
+    "file": "control-plane-20261223T194036Z.tar.gz.gpg",
+    "sha256": "36a831a3f74d2e7874093b9634ca8c094020cf691d95d345bba407c58ee73537",
+    "encrypted": true,
+    "restore_verification": "passed",
+    "offsite_replicas": 2,
+    "second_replica_checksum_match": true
+  },
+  "financial_invariants": {
+    "payment_order_id": "pay-62593a95-7205-4386-b67e-50492502d714",
+    "payment_status": "COMPLETED",
+    "checkout_currency": "RON",
+    "checkout_total_minor": 2504,
+    "bnr_rate": "5.0073",
+    "bnr_publication_date": "2026-12-23",
+    "credit_units": 500000000,
+    "credit_purchase_rows": 1,
+    "invoice_rows": 1,
+    "invoice_delivery_rows": 1,
+    "provider_events": [
+      {
+        "event": "ORDER_AUTHORISED",
+        "outcome": "PROCESSED",
+        "duplicate_count": 0
+      },
+      {
+        "event": "ORDER_COMPLETED",
+        "outcome": "PROCESSED",
+        "duplicate_count": 0
+      }
+    ]
+  },
+  "invoice": {
+    "id": "inv-55cced5d-308a-433c-a8ba-6067121a9de9",
+    "number": "CORE-0001",
+    "status": "ISSUED",
+    "currency": "RON",
+    "total_minor": 2504,
+    "tax_minor": 0,
+    "pdf_status": "AVAILABLE",
+    "pdf_attempt_count": 1,
+    "pdf_bytes": 39971,
+    "pdf_sha256": "88d3bc552a0ffbbcabdee4785dfcdf078827bfe450264d248e1b903025519006",
+    "provider_render_creation_date": "2026-12-23T21:41:47+02:00",
+    "content_verification": {
+      "pages": 1,
+      "series_and_number": "Seria CORE nr. 0001",
+      "issuer": "ZECE LA GRILE",
+      "issuer_cif": "53193948",
+      "buyer_email_matches": true,
+      "credits_item": "Coresome.eu European GPU Cloud USD service credits - $5.00",
+      "total": "25.04 Lei"
+    },
+    "hash_note": "SmartBill renders the original invoice with its current creation timestamp. The earlier read-only probe and deployed recovery therefore produced different byte hashes while both represented the same CORE-0001 provider record."
+  },
+  "download_authorization": {
+    "authenticated_http": {
+      "status": 200,
+      "content_type": "application/pdf",
+      "content_disposition": "attachment; filename=\"CORE-0001.pdf\"",
+      "cache_control": "no-store",
+      "bytes": 39971,
+      "starts_with_pdf_signature": true
+    },
+    "unauthenticated_http": {
+      "status": 401,
+      "error": "AUTH_REQUIRED"
+    },
+    "cross_account_service_check": {
+      "status": 404,
+      "error": "INVOICE_NOT_FOUND"
+    }
+  },
+  "email_delivery": {
+    "outbox_id": "mail-480e23bf-906e-4c4b-80fb-e956b21abc52",
+    "status": "SENT",
+    "attempt_count": 1,
+    "identity": "billing",
+    "recipient": "paul.somesan02@gmail.com",
+    "subject": "Your Coresome invoice CORE-0001",
+    "message_id": "<invoice-8fd25081288245a4b01582410c8f59ed@coresome.eu>",
+    "accepted_event": "ACCEPTED",
+    "smtp_accepted_at": "2026-12-23T19:41:47.262035Z",
+    "delivery_confirmed": false,
+    "confirmation_note": "SMTP acceptance is measured. Mailbox delivery confirmation is not available through the sending API."
+  },
+  "balance_notification": {
+    "paid_balance_usd": 5.0,
+    "available_after_open_usage_usd": 5.0,
+    "current_spending_rate_usd": 0.0,
+    "estimated_remaining_seconds": null,
+    "low_balance": false,
+    "state": {
+      "episode_active": false,
+      "current_level": "NONE",
+      "last_notified_level": "NONE",
+      "active_usage": false
+    },
+    "new_low_or_exhausted_notifications_after_deploy": 0,
+    "historical_erroneous_notification_preserved": "notif-f145b5cf-86d6-4f01-8a7f-60c52c825528"
+  },
+  "smartbill_collection": {
+    "invoice_total_minor": 2504,
+    "paid_minor": 0,
+    "unpaid_minor": 2504,
+    "paid": false,
+    "workflow_implemented": true,
+    "production_recording_enabled": false,
+    "reason": "Recording the Revolut collection as a SmartBill Card payment changes accounting records and requires explicit owner/accountant approval."
+  },
+  "fleet_and_site_preservation": {
+    "hosts_online": 4,
+    "hosts_total": 4,
+    "gpus_installed": 20,
+    "gpus_available": 20,
+    "gpu_claims": 0,
+    "active_instances": 0,
+    "protected_container_ids_before": [
+      "27f3c9f251b1",
+      "331dcc667b24",
+      "66e392389e1f",
+      "d9ae6154d8f2"
+    ],
+    "protected_container_ids_after": [
+      "27f3c9f251b1",
+      "331dcc667b24",
+      "66e392389e1f",
+      "d9ae6154d8f2"
+    ],
+    "public_sites": {
+      "https://coresome.eu/": 200,
+      "https://zecelaexamene.ro/": 200,
+      "https://zecelainfo.ro/": 200
+    }
+  },
+  "browser_screenshots": {
+    "mode": "generated production bundle with mocked API and synthetic UI states",
+    "evidence": "docs/evidence/phase7_1/browser-acceptance.json",
+    "files": [
+      "docs/evidence/phase7_1/screenshots/before-invoice-preparing-dark-desktop.png",
+      "docs/evidence/phase7_1/screenshots/after-invoice-available-idle-light-desktop.png",
+      "docs/evidence/phase7_1/screenshots/after-invoice-available-idle-dark-mobile.png",
+      "docs/evidence/phase7_1/screenshots/admin-invoice-delivery-light-desktop.png"
+    ]
+  }
+}

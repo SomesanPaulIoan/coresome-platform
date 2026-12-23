@@ -200,3 +200,27 @@ exports cover invoices and payment orders and are audited.
    records for any `SUBMITTING` or `AMBIGUOUS` row.
 4. Resolve each ambiguous row manually before any later retry.
 5. Disable checkout separately if the incident also affects payment safety.
+
+## Phase 7.1 live findings - 2026-12-23
+
+The SmartBill PDF adapter now uses Accept: application/octet-stream. SmartBill
+documentation and live behavior confirm that Accept: application/pdf is
+rejected with HTTP 406. The exact series/number query, including leading zeros
+such as 0001, and company CIF 53193948 are correct.
+
+The original CORE-0001 invoice was recovered without creating a new one. Its
+provider PDF is cached in PostgreSQL with independent PDF availability state
+and is served as CORE-0001.pdf through an authenticated, account-scoped route.
+The email worker uses the transactional outbox and attaches the cached original
+PDF.
+
+The official POST /payment Card workflow has been implemented with a
+read-first /invoice/paymentstatus check, exact invoice linkage and ambiguous
+outcome suppression. It is disabled by default because it changes accounting
+records. Production currently reports CORE-0001 total 25.04 RON, paid 0.00,
+unpaid 25.04 and paid=false. Do not enable collection recording until the
+owner/accountant records an explicit decision.
+
+The official spec downloaded from https://api.smartbill.ro/ contains no
+e-Factura submission operation. Verify e-Factura in SmartBill/SPV manually if
+required. Never use the invoice email or PDF as proof of e-Factura submission.

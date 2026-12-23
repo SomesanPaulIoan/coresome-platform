@@ -38,8 +38,8 @@ and cannot be converted into paid credit.
 ## Fund the wallet
 
 During the current restricted release, the wallet uses real service-credit
-accounting, while card purchasing and SmartBill issuance remain behind launch
-flags. A customer can deploy only when an administrator-approved audited credit
+accounting. Production checkout remains limited to the owner-approved account
+allowlist. A customer can deploy only when an administrator-approved credit
 balance exists.
 
 When checkout is activated with owner approval:
@@ -61,6 +61,18 @@ When checkout is activated with owner approval:
 Successful, pending, failed, cancelled, expired, refunded and disputed payment
 records remain visible in billing history. An invoice appears only after the
 approved fiscal event and SmartBill workflow create it.
+
+After payment verification:
+
+- the success message appears only after server verification and can be
+  dismissed;
+- the invoice initially shows "Your invoice is being prepared." until a valid
+  original PDF is available;
+- Download PDF uses a CORE-xxxx.pdf filename;
+- Resend invoice is rate-limited and sends another copy to the account email;
+- the balance header, billing page and notification bell show a warning only
+  when billable usage is actually consuming credit;
+- an idle balance at or below $5.00 does not generate a warning.
 
 ## Deploy compute
 

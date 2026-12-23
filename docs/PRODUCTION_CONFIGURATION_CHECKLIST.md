@@ -180,6 +180,32 @@ can recreate simulated funding.
 - [ ] `coresome.eu`, `zecelaexamene.ro` and `zecelainfo.ro` remain HTTP 200.
 - [ ] Protected container IDs are unchanged.
 
+## Phase 7.1 production status - 2026-12-23
+
+| Item | Verified production state | Classification |
+|---|---|---|
+| Commercial release | phase7_1-8f3151c-20261223 | DEPLOYED |
+| Database migration | postgres:013_phase7_1_billing_notifications | DEPLOYED |
+| Invoice PDF cache | CORE-0001 AVAILABLE, 39971 bytes, provider content verified | LIVE VERIFIED |
+| Authenticated PDF route | 200 application/pdf, CORE-0001.pdf, no-store | LIVE VERIFIED |
+| Invoice email | one outbox row, SENT on attempt 1, SMTP ACCEPTED | LIVE VERIFIED |
+| Owner balance | $5.00 paid and available, $0/hour, no estimate | LIVE VERIFIED |
+| Idle low warning | low_balance=false; zero new warnings after deployment | LIVE VERIFIED |
+| Financial duplicates | payment 1, purchase credit 1, invoice 1, delivery 1 | LIVE VERIFIED |
+| SmartBill collection | effective unpaid; optional recording workflow disabled | OWNER/ACCOUNTANT DECISION |
+| e-Factura | no provider REST operation; manual status not asserted | OWNER/ACCOUNTANT DECISION |
+
+Private config expectations for this release:
+
+- payments and checkout remain enabled only for the approved allowlist;
+- invoice series remains CORE and CIF remains 53193948;
+- invoicing.record_collection remains false until the accounting decision is
+  recorded;
+- invoice PDF bytes, email attempts and balance notification state remain in
+  PostgreSQL and must be included in encrypted backups;
+- administrator balance thresholds are stored in
+  balance_notification_settings with defaults $5 / 3 hours / 1 hour.
+
 ## Rollback trigger
 
 Roll back the application release if health fails, the wallet cannot read the
