@@ -863,7 +863,7 @@ export function DeployPage({ user }: { user: User }) {
                 <a className="mobile-total" href="#quote-summary">
                   {activeQuote
                     ? formatUsd(activeQuote.totals.per_hour_usd, 4) +
-                      "/h · simulated"
+                      "/h · quoted"
                     : "View summary"}
                 </a>
                 <Button
@@ -1054,7 +1054,7 @@ function PriceCalculator({
   if (!quote) {
     return (
       <div className="pricing-calculator pricing-calculator-loading">
-        <p>Select an environment for a simulated quote.</p>
+        <p>Select an environment for a signed hourly quote.</p>
       </div>
     );
   }
@@ -1065,7 +1065,7 @@ function PriceCalculator({
           <span>Live price calculator</span>
           <small>Pricing version {quote.pricing_version}</small>
         </div>
-        <Badge tone="amber">Simulated test</Badge>
+        <Badge tone="blue">Signed quote</Badge>
       </div>
       <div className="pricing-totals">
         <div>

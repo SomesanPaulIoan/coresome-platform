@@ -72,6 +72,9 @@ type CustomerBalance = {
   status: string;
   balance_usd: number;
   balance_exact: string;
+  promotional_balance_usd: number;
+  promotional_balance_exact: string;
+  spendable_balance_usd: number;
 };
 
 type FinancialOverview = {
@@ -411,16 +414,18 @@ export function AdminFinancialPanel() {
         </Card>
 
         <Card className="table-card admin-financial-card">
-          <div className="card-heading"><div><h2>Customer real balances</h2><p>Actual USD service credits from the append-only ledger. Simulated balances are excluded.</p></div></div>
+          <div className="card-heading"><div><h2>Customer credit balances</h2><p>Paid credits and expiring promotional credits come from separate append-only ledgers. Simulated balances are excluded.</p></div></div>
           {data.customer_balances.length === 0 ? <EmptyState title="No customer wallets" description="No customer real-credit balances exist yet." /> : (
             <div className="responsive-table">
               <table>
-                <thead><tr><th>Customer</th><th>Balance</th><th>Account</th><th></th></tr></thead>
+                <thead><tr><th>Customer</th><th>Paid</th><th>Promotional</th><th>Spendable</th><th>Account</th><th></th></tr></thead>
                 <tbody>
                   {data.customer_balances.map((customer) => (
                     <tr key={customer.user_id}>
                       <td><strong>{customer.display_name}</strong><small>{customer.email}</small></td>
                       <td className={customer.balance_usd < 0 ? "amount-minus" : "amount-plus"}>{customer.balance_exact} USD</td>
+                      <td>{customer.promotional_balance_exact} USD</td>
+                      <td><strong>{formatUsd(customer.spendable_balance_usd, 2)}</strong></td>
                       <td><Badge tone={customer.status === "APPROVED" ? "green" : "amber"}>{customer.status}</Badge></td>
                       <td><Button variant="secondary" size="sm" onClick={() => { setAdjustAccount(customer); setAdjustAmount(""); }}>Adjust</Button></td>
                     </tr>
@@ -546,7 +551,7 @@ export function AdminFinancialPanel() {
           <div className="admin-financial-modal">
             <p><strong>{adjustAccount.display_name}</strong> · {adjustAccount.email} · current {adjustAccount.balance_exact} USD</p>
             <Field label="Amount in USD (negative debits, positive credits)" htmlFor="admin-adjust-amount"><input id="admin-adjust-amount" inputMode="decimal" value={adjustAmount} onChange={(event) => setAdjustAmount(event.target.value.replace(/[^0-9.-]/g, ""))} /></Field>
-            <Field label="Entry type" htmlFor="admin-adjust-type"><select id="admin-adjust-type" value={adjustType} onChange={(event) => setAdjustType(event.target.value)}><option value="ADMIN_ADJUSTMENT">Administrative adjustment</option><option value="PROMOTIONAL_CREDIT">Promotional credit</option><option value="CORRECTION">Correction</option></select></Field>
+            <Field label="Entry type" htmlFor="admin-adjust-type"><select id="admin-adjust-type" value={adjustType} onChange={(event) => setAdjustType(event.target.value)}><option value="ADMIN_ADJUSTMENT">Administrative adjustment</option><option value="CORRECTION">Correction</option></select></Field>
             <Field label="Audit reason" htmlFor="admin-adjust-reason"><textarea id="admin-adjust-reason" rows={3} value={adjustReason} onChange={(event) => setAdjustReason(event.target.value)} /></Field>
             <label className="billing5-save-check"><input type="checkbox" checked={adjustConfirm} onChange={(event) => setAdjustConfirm(event.target.checked)} /><span>I reviewed the balance impact and authorize this append-only ledger adjustment.</span></label>
             <div className="billing5-modal-actions"><Button variant="ghost" onClick={() => setAdjustAccount(null)}>Cancel</Button><Button disabled={busy === "adjust" || !adjustConfirm || adjustReason.trim().length < 8} onClick={() => void submitAdjustment()}>{busy === "adjust" ? "Applying..." : "Apply adjustment"}</Button></div>

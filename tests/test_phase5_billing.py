@@ -649,7 +649,7 @@ class Phase5BillingTests(unittest.TestCase):
         first = self.billing.manual_adjust_real_credit(
             "usr-1",
             amount_usd="12.34567890",
-            entry_type="PROMOTIONAL_CREDIT",
+            entry_type="ADMIN_ADJUSTMENT",
             reason="Synthetic goodwill credit for test",
             actor="admin-test",
             idempotency_key="promo-adjustment-1",
@@ -657,7 +657,7 @@ class Phase5BillingTests(unittest.TestCase):
         replay = self.billing.manual_adjust_real_credit(
             "usr-1",
             amount_usd="12.34567890",
-            entry_type="PROMOTIONAL_CREDIT",
+            entry_type="ADMIN_ADJUSTMENT",
             reason="Synthetic goodwill credit for test",
             actor="admin-test",
             idempotency_key="promo-adjustment-1",
@@ -673,8 +673,18 @@ class Phase5BillingTests(unittest.TestCase):
         self.assertNotIn("whsec", text)
         overview = self.billing.admin_financial_overview(gpu_inventory=[])
         self.assertEqual(len(overview["adjustments"]), 1)
-        self.assertEqual(overview["adjustments"][0]["entry_type"], "PROMOTIONAL_CREDIT")
+        self.assertEqual(overview["adjustments"][0]["entry_type"], "ADMIN_ADJUSTMENT")
         self.assertTrue(overview["reconciliation"]["ok"])
+        with self.assertRaises(BillingError) as raised:
+            self.billing.manual_adjust_real_credit(
+                "usr-1",
+                amount_usd="10.00",
+                entry_type="PROMOTIONAL_CREDIT",
+                reason="Must use the isolated promotional ledger",
+                actor="admin-test",
+                idempotency_key="promo-adjustment-rejected",
+            )
+        self.assertEqual(raised.exception.code, "INVALID_ADJUSTMENT_TYPE")
 
     def test_financial_administration_requires_mfa_and_exports_are_audited(self) -> None:
         fixture = CommercialFixture()

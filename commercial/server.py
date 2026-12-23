@@ -588,6 +588,29 @@ class Handler(BaseHTTPRequestHandler):
                 )
                 self.send_csv(payload, filename)
                 return
+            if path == "/api/v1/admin/promotions":
+                self.send_json(
+                    HTTPStatus.OK,
+                    self.service.admin_promotions_overview(self._auth(True)),
+                )
+                return
+            if path == "/api/v1/admin/promotions/invitations":
+                self.send_json(
+                    HTTPStatus.OK,
+                    self.service.admin_promotion_invitations(
+                        self._auth(True), query.get("campaign_id", "")
+                    ),
+                )
+                return
+            if path == "/api/v1/admin/promotions/export":
+                filename, payload = self.service.admin_export_promotion_campaign(
+                    self._auth(True),
+                    query.get("campaign_id", ""),
+                    ip_hash=self._client_ip_hash(),
+                    user_agent=self._user_agent(),
+                )
+                self.send_csv(payload, filename)
+                return
             if path == "/api/v1/admin/notifications":
                 self.send_json(
                     HTTPStatus.OK,
@@ -1362,6 +1385,64 @@ class Handler(BaseHTTPRequestHandler):
                 self.service.admin_create_invite(
                     auth,
                     body,
+                    ip_hash=self._client_ip_hash(),
+                    user_agent=self._user_agent(),
+                ),
+            )
+            return
+        if path == "/api/v1/admin/promotions/campaigns" and method == "POST":
+            self.send_json(
+                HTTPStatus.CREATED,
+                self.service.admin_create_promotion_campaign(
+                    auth,
+                    body,
+                    ip_hash=self._client_ip_hash(),
+                    user_agent=self._user_agent(),
+                ),
+            )
+            return
+        if (
+            len(parts) == 7
+            and parts[4] == "promotions"
+            and parts[5] == "campaigns"
+            and parts[6]
+            and method == "PUT"
+        ):
+            self.send_json(
+                HTTPStatus.OK,
+                self.service.admin_update_promotion_campaign(
+                    auth,
+                    parts[6],
+                    body,
+                    ip_hash=self._client_ip_hash(),
+                    user_agent=self._user_agent(),
+                ),
+            )
+            return
+        if path == "/api/v1/admin/promotions/batches" and method == "POST":
+            self.send_json(
+                HTTPStatus.CREATED,
+                self.service.admin_issue_promotion_batch(
+                    auth,
+                    body,
+                    ip_hash=self._client_ip_hash(),
+                    user_agent=self._user_agent(),
+                ),
+            )
+            return
+        if (
+            len(parts) == 8
+            and parts[4] == "promotions"
+            and parts[5] == "invitations"
+            and parts[6]
+            and parts[7] == "revoke"
+            and method == "POST"
+        ):
+            self.send_json(
+                HTTPStatus.OK,
+                self.service.admin_revoke_promotion_invitation(
+                    auth,
+                    parts[6],
                     ip_hash=self._client_ip_hash(),
                     user_agent=self._user_agent(),
                 ),

@@ -34,6 +34,7 @@ from .money import (
     units_to_usd,
     usd_to_units,
 )
+from .promotions import PromotionError, PromotionPlatform
 from .revolut import (
     RevolutClient,
     RevolutConfig,
@@ -93,6 +94,11 @@ class BillingPlatform:
         self.company = config["legal_company"]
         self.ledger = FinancialLedger(database)
         self.clock = clock or time.time
+        self.promotions = PromotionPlatform(
+            database,
+            str(config.get("public_origin") or "https://coresome.eu"),
+            clock=self.clock,
+        )
         self.bnr = bnr or BNRService(database, source_url="https://curs.bnr.ro/nbrfxrates.xml")
         self._revolut = revolut
         self.invoices = invoices or InvoiceProcessor(database, config, clock=self.clock)
@@ -1645,29 +1651,98 @@ class BillingPlatform:
         is_storage = "STORAGE" in charge_kind
         entry_type = "STORAGE_USAGE" if is_storage else "GPU_USAGE"
         if delta > 0:
-            key = f"real-usage:{snapshot_id}:{target_units}"
-            amount = -delta
+            # Expiring promotional credit is consumed first. The remaining
+            # amount is charged to the paid USD service-credit ledger. Both
+            # entries are idempotent and committed in the caller's transaction.
+            try:
+                promotional_units = self.promotions.consume_usage(
+                    connection,
+                    user_id=str(deployment["user_id"]),
+                    amount_units=delta,
+                    snapshot_id=snapshot_id,
+                    operation_key=(
+                        f"promo:usage:{snapshot_id}:{charged}:{target_units}"
+                    ),
+                    now=now,
+                    charge_kind=charge_kind,
+                )
+            except PromotionError as error:
+                raise LedgerError(str(error)) from error
+            paid_delta = delta - promotional_units
+            key = f"real-usage:{snapshot_id}:{charged}:{target_units}"
+            amount = -paid_delta
             description = f"{charge_kind.replace('_', ' ').title()} usage for {deployment['name']}"
             kind = entry_type
         else:
-            key = f"real-usage-adjust:{snapshot_id}:{charged}:{target_units}"
-            amount = -delta
-            description = f"Usage correction for {deployment['name']}"
-            kind = "CORRECTION"
-        self.ledger.append(
-            connection,
-            user_id=str(deployment["user_id"]),
-            entry_type=kind,
-            amount_units=amount,
-            idempotency_key=key,
-            description=description,
-            reference_type="usage_snapshot",
-            reference_id=snapshot_id,
-            metadata={"deployment_id": deployment["id"], "charge_kind": charge_kind, "target_units": target_units},
-            created_by="usage_reconciler",
-            allow_negative=True,
-            now=now,
-        )
+            shortfall = -delta
+            paid_row = connection.execute(
+                """
+                SELECT COALESCE(-SUM(amount_units), 0)
+                FROM real_credit_ledger
+                WHERE user_id = ? AND reference_type = 'usage_snapshot'
+                  AND reference_id = ?
+                  AND entry_type IN ('GPU_USAGE', 'STORAGE_USAGE', 'CORRECTION')
+                """,
+                (str(deployment["user_id"]), snapshot_id),
+            ).fetchone()
+            paid_consumed = max(0, int(paid_row[0] or 0))
+            paid_restore = min(shortfall, paid_consumed)
+            if paid_restore > 0:
+                self.ledger.append(
+                    connection,
+                    user_id=str(deployment["user_id"]),
+                    entry_type="CORRECTION",
+                    amount_units=paid_restore,
+                    idempotency_key=(
+                        f"real-usage-adjust:{snapshot_id}:{charged}:{target_units}"
+                    ),
+                    description=f"Usage correction for {deployment['name']}",
+                    reference_type="usage_snapshot",
+                    reference_id=snapshot_id,
+                    metadata={
+                        "deployment_id": deployment["id"],
+                        "charge_kind": charge_kind,
+                        "target_units": target_units,
+                    },
+                    created_by="usage_reconciler",
+                    allow_negative=True,
+                    now=now,
+                )
+            promotional_restore = shortfall - paid_restore
+            if promotional_restore > 0:
+                try:
+                    self.promotions.restore_usage(
+                        connection,
+                        user_id=str(deployment["user_id"]),
+                        amount_units=promotional_restore,
+                        snapshot_id=snapshot_id,
+                        operation_key=(
+                            f"promo:usage-reversal:{snapshot_id}:{charged}:{target_units}"
+                        ),
+                        now=now,
+                        charge_kind=charge_kind,
+                    )
+                except PromotionError as error:
+                    raise LedgerError(str(error)) from error
+        if delta > 0 and amount != 0:
+            self.ledger.append(
+                connection,
+                user_id=str(deployment["user_id"]),
+                entry_type=kind,
+                amount_units=amount,
+                idempotency_key=key,
+                description=description,
+                reference_type="usage_snapshot",
+                reference_id=snapshot_id,
+                metadata={
+                    "deployment_id": deployment["id"],
+                    "charge_kind": charge_kind,
+                    "target_units": target_units,
+                },
+                created_by="usage_reconciler",
+                allow_negative=True,
+                now=now,
+            )
         connection.execute(
             """
             INSERT INTO real_usage_meter(
@@ -1688,6 +1763,24 @@ class BillingPlatform:
     def real_balance_usd(self, connection: Any, user_id: str) -> Decimal:
         return units_to_decimal(self.ledger.balance_units(connection, user_id))
 
+    def promotional_balance_units(self, connection: Any, user_id: str) -> int:
+        return self.promotions.active_balance_units(
+            connection, user_id, now=self._now()
+        )
+
+    def promotional_balance_usd(self, connection: Any, user_id: str) -> Decimal:
+        return units_to_decimal(
+            self.promotional_balance_units(connection, user_id)
+        )
+
+    def spendable_balance_units(self, connection: Any, user_id: str) -> int:
+        return self.ledger.balance_units(
+            connection, user_id
+        ) + self.promotional_balance_units(connection, user_id)
+
+    def spendable_balance_usd(self, connection: Any, user_id: str) -> Decimal:
+        return units_to_decimal(self.spendable_balance_units(connection, user_id))
+
     def minimum_deployment_balance(self, hourly_usd: Any) -> Decimal:
         configured = Decimal(str(self.billing_config["minimum_deployment_balance_usd"]))
         reserve_hours = max(1, int(self.billing_config.get("minimum_runtime_reserve_hours", 1)))
@@ -1696,7 +1789,11 @@ class BillingPlatform:
     def wallet_summary(self, user_id: str, *, current_spending_rate_usd: float = 0.0, estimated_remaining_seconds: float | None = None) -> dict[str, Any]:
         connection = self.database.connect()
         try:
-            balance_units = self.ledger.balance_units(connection, user_id)
+            paid_balance_units = self.ledger.balance_units(connection, user_id)
+            promotional_balance_units = self.promotions.active_balance_units(
+                connection, user_id, now=self._now()
+            )
+            balance_units = paid_balance_units + promotional_balance_units
             open_row = connection.execute(
                 """
                 SELECT COALESCE(SUM(u.cost_usd), 0) FROM usage_snapshots u
@@ -1710,7 +1807,11 @@ class BillingPlatform:
                 .quantize(Decimal("1"), rounding=ROUND_HALF_UP)
             )
             available_units = balance_units - pending_units
+            paid_available_units = paid_balance_units - pending_units
             ledger_rows = self.ledger.entries_for_user(connection, user_id, limit=200)
+            promotional_rows = self.promotions.ledger_for_user(
+                connection, user_id, limit=200
+            )
             invoice_rows = connection.execute(
                 "SELECT * FROM invoice_records WHERE user_id = ? ORDER BY created_at DESC LIMIT 100",
                 (user_id,),
@@ -1741,6 +1842,11 @@ class BillingPlatform:
                 """,
                 (user_id, self._now() - 30 * 86400),
             ).fetchone()
+            promotional_spending = self.promotions.usage_summary(
+                connection,
+                user_id,
+                since=self._now() - 30 * 86400,
+            )
             profile_rows = connection.execute(
                 "SELECT * FROM billing_profiles WHERE user_id = ? ORDER BY is_default DESC, updated_at DESC",
                 (user_id,),
@@ -1748,6 +1854,30 @@ class BillingPlatform:
             threshold = Decimal(str(self.billing_config["low_balance_threshold_usd"]))
             available_usd = units_to_decimal(available_units)
             low = available_usd <= threshold
+            usage_chart = self.ledger.daily_series(connection, user_id, days=30)
+            chart_by_day = {str(item["date"]): item for item in usage_chart}
+            for day, amounts in promotional_spending["daily"].items():
+                item = chart_by_day.setdefault(
+                    day,
+                    {
+                        "date": day,
+                        "purchases_usd": 0.0,
+                        "gpu_usage_usd": 0.0,
+                        "storage_usage_usd": 0.0,
+                        "other_usd": 0.0,
+                    },
+                )
+                item["gpu_usage_usd"] = round(
+                    item["gpu_usage_usd"]
+                    + float(units_to_usd(int(amounts["gpu_units"]))),
+                    8,
+                )
+                item["storage_usage_usd"] = round(
+                    item["storage_usage_usd"]
+                    + float(units_to_usd(int(amounts["storage_units"]))),
+                    8,
+                )
+            usage_chart = [chart_by_day[key] for key in sorted(chart_by_day)]
             if available_usd <= threshold:
                 period = datetime.now(timezone.utc).strftime("%Y%m%d%H")
                 connection.execute(
@@ -1766,22 +1896,44 @@ class BillingPlatform:
                 )
             return {
                 "checkout_allowed": self.checkout_allowed(user_id),
-                "balance_usd": float(units_to_usd(balance_units)),
-                "balance_exact_usd": units_to_display(balance_units),
+                "balance_usd": float(units_to_usd(paid_balance_units)),
+                "balance_exact_usd": units_to_display(paid_balance_units),
+                "promotional_balance_usd": float(
+                    units_to_usd(promotional_balance_units)
+                ),
+                "promotional_balance_exact_usd": units_to_display(
+                    promotional_balance_units
+                ),
+                "spendable_balance_usd": float(units_to_usd(balance_units)),
+                "spendable_balance_exact_usd": units_to_display(balance_units),
                 "pending_usage_usd": float(units_to_usd(pending_units)),
                 "available_after_open_usage_usd": float(units_to_usd(available_units)),
                 "available_exact_usd": units_to_display(available_units),
+                "paid_available_after_open_usage_usd": float(
+                    units_to_usd(paid_available_units)
+                ),
                 "current_spending_rate_usd": round(float(current_spending_rate_usd), 8),
                 "estimated_remaining_seconds": estimated_remaining_seconds,
                 "low_balance": low,
                 "low_balance_threshold_usd": float(threshold),
-                "gpu_spending_30d_usd": float(units_to_usd(int(spending["gpu_units"]))),
-                "storage_spending_30d_usd": float(units_to_usd(int(spending["storage_units"]))),
-                "usage_chart": self.ledger.daily_series(connection, user_id, days=30),
+                "gpu_spending_30d_usd": float(
+                    units_to_usd(
+                        int(spending["gpu_units"])
+                        + int(promotional_spending["gpu_units"])
+                    )
+                ),
+                "storage_spending_30d_usd": float(
+                    units_to_usd(
+                        int(spending["storage_units"])
+                        + int(promotional_spending["storage_units"])
+                    )
+                ),
+                "usage_chart": usage_chart,
                 "transactions": [
                     self.ledger.public_entry(self.ledger._row(row), iso=utc_iso)
                     for row in ledger_rows
                 ],
+                "promotional_transactions": promotional_rows,
                 "payment_orders": self.list_orders_for_connection(connection, user_id),
                 "invoices": [self._invoice_public(row) for row in invoice_rows],
                 "refunds": [self._refund_public(row) for row in refund_rows],
@@ -1851,6 +2003,10 @@ class BillingPlatform:
         if now - self._last_due_reconcile < interval:
             return {"orders_checked": 0, "orders_completed": 0, "invoices_issued": 0}
         self._last_due_reconcile = now
+        try:
+            self.promotions.expire_due(now=now)
+        except Exception:
+            pass
         connection = self.database.connect()
         try:
             rows = connection.execute(
@@ -2283,15 +2439,13 @@ class BillingPlatform:
         actor: str,
         idempotency_key: str,
     ) -> dict[str, Any]:
-        if entry_type not in {"ADMIN_ADJUSTMENT", "PROMOTIONAL_CREDIT", "CORRECTION"}:
+        if entry_type not in {"ADMIN_ADJUSTMENT", "CORRECTION"}:
             raise BillingError(400, "INVALID_ADJUSTMENT_TYPE", "Unsupported financial adjustment type")
         try:
             parsed_amount = as_decimal(amount_usd, label="adjustment")
             units = usd_to_units(parsed_amount, label="adjustment")
         except MoneyError as error:
             raise BillingError(400, "INVALID_ADJUSTMENT_AMOUNT", str(error)) from error
-        if entry_type == "PROMOTIONAL_CREDIT" and parsed_amount <= 0:
-            raise BillingError(400, "INVALID_ADJUSTMENT_AMOUNT", "Promotional credits must be positive")
         if len(str(reason or "").strip()) < 8:
             raise BillingError(400, "ADJUSTMENT_REASON_REQUIRED", "Enter a detailed adjustment reason")
         now = self._now()
@@ -2515,6 +2669,39 @@ class BillingPlatform:
         webhook_secret_ok = self._secret_file_available(self.payments_config.get("webhook_secret_file"))
         invoice_secret_ok = self._secret_file_available(self.invoicing_config.get("username_file")) and self._secret_file_available(self.invoicing_config.get("token_file"))
 
+        customer_balances: list[dict[str, Any]] = []
+        balance_connection = self.database.connect()
+        try:
+            balance_now = self._now()
+            for row in outstanding_row:
+                paid_units = int(row["balance_units"])
+                promotional_units = self.promotions.active_balance_units(
+                    balance_connection,
+                    str(row["id"]),
+                    now=balance_now,
+                )
+                customer_balances.append(
+                    {
+                        "user_id": row["id"],
+                        "email": row["email"],
+                        "display_name": row["display_name"],
+                        "status": row["status"],
+                        "balance_usd": float(units_to_decimal(paid_units)),
+                        "balance_exact": units_to_display(paid_units),
+                        "promotional_balance_usd": float(
+                            units_to_decimal(promotional_units)
+                        ),
+                        "promotional_balance_exact": units_to_display(
+                            promotional_units
+                        ),
+                        "spendable_balance_usd": float(
+                            units_to_decimal(paid_units + promotional_units)
+                        ),
+                    }
+                )
+        finally:
+            balance_connection.close()
+
         return {
             "generated_at": utc_iso(self._now()),
             "revenue": {
@@ -2544,17 +2731,7 @@ class BillingPlatform:
             "refunds": [self._refund_public(row) | {"merchant_reference": row["merchant_reference"]} for row in refunds],
             "disputes": [self._dispute_public(row) for row in disputes],
             "invoices": [self._invoice_admin_public(row) | {"customer_email": row["customer_email"]} for row in invoices],
-            "customer_balances": [
-                {
-                    "user_id": row["id"],
-                    "email": row["email"],
-                    "display_name": row["display_name"],
-                    "status": row["status"],
-                    "balance_usd": float(units_to_decimal(int(row["balance_units"]))),
-                    "balance_exact": units_to_display(int(row["balance_units"])),
-                }
-                for row in outstanding_row
-            ],
+            "customer_balances": customer_balances,
             "adjustments": [self.ledger.public_entry(self.ledger._row(row), iso=utc_iso) | {"customer_email": row["customer_email"]} for row in adjustments],
             "webhooks": [self._webhook_admin_public(row) for row in recent_webhooks],
             "payment_events": [self._payment_event_public(row) for row in payment_event_rows],

@@ -46,6 +46,7 @@ import { useRouter } from "./router";
 import { AdminSupportPanel } from "./SupportPages";
 import { AdminSecurityPanel } from "./AdminSecurityPanel";
 import { AdminFinancialPanel } from "./AdminFinancialPanel";
+import { AdminPromotionsPanel } from "./AdminPromotionsPanel";
 import type { AdminOverview, User } from "./types";
 
 type AdminTab =
@@ -56,6 +57,7 @@ type AdminTab =
   | "pricing"
   | "templates"
   | "financial"
+  | "promotions"
   | "events"
   | "notifications"
   | "support";
@@ -68,6 +70,7 @@ const ADMIN_TAB_IDS: AdminTab[] = [
   "pricing",
   "templates",
   "financial",
+  "promotions",
   "events",
   "notifications",
   "support",
@@ -103,7 +106,8 @@ export function AdminPage({ user }: { user: User }) {
   const supportView = tab === "support";
   const notificationsView = tab === "notifications";
   const financialView = tab === "financial";
-  const overviewView = !supportView && !notificationsView && !financialView;
+  const promotionsView = tab === "promotions";
+  const overviewView = !supportView && !notificationsView && !financialView && !promotionsView;
   const [error, setError] = useState("");
   const [inviteOpen, setInviteOpen] = useState(false);
   const [inviteEmail, setInviteEmail] = useState("");
@@ -377,6 +381,8 @@ export function AdminPage({ user }: { user: User }) {
                 ? "Security & alerts"
                 : financialView
                   ? "Financial administration"
+                : promotionsView
+                  ? "Invitations & promotions"
                 : "Operations"
           }
           description={
@@ -386,6 +392,8 @@ export function AdminPage({ user }: { user: User }) {
                 ? "Manage administrator MFA, operational email policy and independent monitoring status."
                 : financialView
                   ? "Reconcile revenue, credits, Revolut payments, invoices, exchange rates and accounting exports."
+                : promotionsView
+                  ? "Create controlled invitation campaigns, issue one-time links, revoke unused invitations and export conversion statistics."
                 : "Infrastructure actions require confirmation and are audited."
           }
           actions={
@@ -395,7 +403,7 @@ export function AdminPage({ user }: { user: User }) {
                   <Plus size={16} /> Invite customer
                 </Button>
               )}
-              {!financialView && (
+              {!financialView && !promotionsView && (
                 <Button variant="quiet" onClick={overview.reload}>
                   <RefreshCw size={16} /> Refresh
                 </Button>
@@ -446,6 +454,7 @@ export function AdminPage({ user }: { user: User }) {
             { id: "pricing", label: "Pricing" },
             { id: "templates", label: "Templates" },
             { id: "financial", label: "Financial" },
+            { id: "promotions", label: "Invitations & promotions" },
             { id: "events", label: "Events" },
             { id: "notifications", label: "Security & alerts" },
             { id: "support", label: "Support", count: data.support.unread_tickets }
@@ -460,6 +469,7 @@ export function AdminPage({ user }: { user: User }) {
         />
 
         {financialView && <AdminFinancialPanel />}
+        {promotionsView && <AdminPromotionsPanel />}
 
         {(tab === "accounts" || tab === "instances") && <input className="admin-search" type="search" aria-label="Filter records" placeholder="Filter by name or ID" value={search} onChange={e=>setSearch(e.target.value)}/>}
         {tab === "fleet" && (

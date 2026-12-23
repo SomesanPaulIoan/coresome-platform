@@ -634,6 +634,7 @@ export type Deployment = {
   };
   pricing: PricingQuote;
   pricing_test_data: boolean;
+  funding_mode?: "SIMULATED" | "REAL";
   ssh: SshConnection | null;
   public_ssh?: SshConnection;
   workspace: WorkspaceAccess;
@@ -709,7 +710,7 @@ export type MetricsResponse = {
 };
 
 export type BillingSummary = {
-  simulated: true;
+  simulated: boolean;
   funding_mode: "SIMULATED" | "REAL";
   notice: string;
   balance_usd: number;
@@ -761,7 +762,7 @@ export type BillingSummary = {
     cost_usd: number;
     charge_kind: "COMPUTE_RUNNING" | "STOPPED_RESERVATION" | "STOPPED_STORAGE" | "STORAGE";
     open: boolean;
-    simulated: true;
+    simulated: boolean;
   }>;
 };
 
@@ -842,9 +843,14 @@ export type RealBillingSummary = {
   checkout_allowed: boolean;
   balance_usd: number;
   balance_exact_usd: string;
+  promotional_balance_usd: number;
+  promotional_balance_exact_usd: string;
+  spendable_balance_usd: number;
+  spendable_balance_exact_usd: string;
   pending_usage_usd: number;
   available_after_open_usage_usd: number;
   available_exact_usd: string;
+  paid_available_after_open_usage_usd: number;
   current_spending_rate_usd: number;
   estimated_remaining_seconds: number | null;
   low_balance: boolean;
@@ -859,6 +865,19 @@ export type RealBillingSummary = {
     other_usd: number;
   }>;
   transactions: RealLedgerEntry[];
+  promotional_transactions: Array<{
+    id: string;
+    grant_id: string;
+    entry_type: "GRANT" | "PROMO_USAGE" | "PROMO_USAGE_REVERSAL" | "PROMO_EXPIRY" | "ADMIN_REVERSAL";
+    amount_usd: number;
+    amount_exact_usd: string;
+    balance_after_usd: number;
+    balance_after_exact_usd: string;
+    reference_type: string | null;
+    reference_id: string | null;
+    description: string;
+    created_at: string;
+  }>;
   payment_orders: PaymentOrder[];
   invoices: InvoiceRecord[];
   refunds: Array<{
@@ -881,6 +900,61 @@ export type RealBillingSummary = {
     created_at: string;
   }>;
   billing_profiles: BillingProfile[];
+};
+
+export type PromotionCampaign = {
+  id: string;
+  name: string;
+  notes: string;
+  enabled: boolean;
+  status: "ACTIVE" | "DISABLED" | "ARCHIVED";
+  credit_amount_usd: number;
+  credit_amount_exact_usd: string;
+  invitation_expires_days: number;
+  credit_expires_days: number;
+  created_at: string;
+  updated_at: string;
+  enabled_at: string | null;
+  archived_at: string | null;
+  invitations_total: number;
+  invitations_unused: number;
+  invitations_expired: number;
+  invitations_revoked: number;
+  invitations_redeemed: number;
+  approved_redemptions: number;
+  conversion_rate: number;
+  grants: number;
+  initial_credit_usd: number;
+  remaining_credit_usd: number;
+  consumed_credit_usd: number;
+  expired_credit_usd: number;
+};
+
+export type PromotionOverview = {
+  generated_at: string;
+  campaigns: PromotionCampaign[];
+  totals: {
+    campaigns: number;
+    enabled_campaigns: number;
+    invitations: number;
+    redeemed: number;
+    approved_redemptions: number;
+    grants: number;
+    initial_credit_usd: number;
+    remaining_credit_usd: number;
+    consumed_credit_usd: number;
+    expired_credit_usd: number;
+  };
+  policy: {
+    initial_campaign_default: string;
+    suggested_credit_usd: number;
+    one_initial_grant_per_account: boolean;
+    withdrawable: boolean;
+    transferable: boolean;
+    cash_refundable: boolean;
+    paid_credit_conversion: boolean;
+    use_expiring_credit_first: boolean;
+  };
 };
 
 export type BillingQuote = {

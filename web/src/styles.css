@@ -9177,3 +9177,144 @@ td {
     display: none;
   }
 }
+
+.promotion-admin {
+  display: grid;
+  gap: 1rem;
+}
+
+.promotion-toolbar,
+.promotion-actions,
+.promotion-title-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+.promotion-campaign-grid {
+  display: grid;
+  gap: 1rem;
+}
+
+.promotion-campaign-card {
+  padding: 1.15rem;
+}
+
+.promotion-campaign-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.promotion-campaign-head h2 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.promotion-campaign-head p {
+  margin: 0.35rem 0 0;
+  color: var(--muted);
+}
+
+.promotion-grant {
+  display: grid;
+  min-width: 9rem;
+  text-align: right;
+}
+
+.promotion-grant strong {
+  font-size: 1.25rem;
+}
+
+.promotion-grant small,
+.promotion-metrics small,
+.promotion-link-item small {
+  color: var(--muted);
+}
+
+.promotion-metrics,
+.promotion-ledger-line {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.65rem;
+  margin-top: 1rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--border);
+}
+
+.promotion-metrics span {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.promotion-metrics strong {
+  font-size: 1.05rem;
+}
+
+.promotion-ledger-line {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  color: var(--muted);
+}
+
+.promotion-ledger-line span {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.4rem;
+}
+
+.promotion-actions {
+  margin-top: 1rem;
+}
+
+.promotion-form-row {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr 1fr;
+  gap: 0.75rem;
+}
+
+.promotion-confirm {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  line-height: 1.45;
+}
+
+.promotion-links {
+  display: grid;
+  gap: 0.75rem;
+  max-height: min(60vh, 32rem);
+  overflow: auto;
+}
+
+.promotion-link-item {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: 0.7rem;
+}
+
+.promotion-link-item code {
+  overflow-wrap: anywhere;
+  padding: 0.55rem;
+  border-radius: 0.45rem;
+  background: var(--surface-2);
+}
+
+@media (max-width: 720px) {
+  .promotion-campaign-head {
+    display: grid;
+  }
+
+  .promotion-grant {
+    text-align: left;
+  }
+
+  .promotion-metrics,
+  .promotion-ledger-line,
+  .promotion-form-row {
+    grid-template-columns: 1fr 1fr;
+  }
+}

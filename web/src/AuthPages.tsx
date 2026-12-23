@@ -63,6 +63,21 @@ export function AuthPage({
   }, [query]);
 
   useEffect(() => {
+    if (mode !== "register" || !window.location.hash) return;
+    const fragment = new URLSearchParams(window.location.hash.slice(1));
+    const invite = fragment.get("invite")?.trim();
+    if (!invite) return;
+    setForm((current) => ({ ...current, invite_code: invite }));
+    // Remove the one-time secret from browser history after moving it into
+    // component state. URL fragments are never sent to the server.
+    window.history.replaceState(
+      null,
+      "",
+      window.location.pathname + window.location.search,
+    );
+  }, [mode]);
+
+  useEffect(() => {
     setError("");
     setMessage("");
     setComplete(false);

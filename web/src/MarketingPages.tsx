@@ -137,7 +137,7 @@ export function LandingPage() {
                 ·{" "}
               </>
             )}
-            Simulated pricing · Invitation only
+            Published pricing · Invitation only
           </p>
         </div>
         <ComputeDie />
@@ -376,7 +376,7 @@ export function LandingPage() {
                 <span><CheckCircle2 size={15} /> One independent miner per unallocated GPU</span>
                 <span><CheckCircle2 size={15} /> Atomic GPU, CPU, RAM, storage, and port reservations</span>
               </div>
-              <p className="infra-checked">Checked {platform.data.checked_at} · Invitation-only compute · Simulated pricing</p>
+              <p className="infra-checked">Checked {platform.data.checked_at} · Invitation-only compute · Published pricing</p>
             </>
           )}
         </div>
@@ -568,7 +568,7 @@ export function GpuCloudPage() {
         <PageHeader
           eyebrow="Compute"
           title="GPU Cloud"
-          description="Owned Coresome GPU capacity, with live same-host packages, compatible environments, and simulated GPU-hour rates."
+          description="Owned Coresome GPU capacity, with live same-host packages, compatible environments, and published GPU-hour rates."
           actions={
             <Button
               variant="secondary"
@@ -786,9 +786,9 @@ export function PricingPage() {
     <main className="page">
       <div className="container">
         <PageHeader
-          eyebrow="Simulated pricing"
+          eyebrow="Published pricing"
           title="GPU rates"
-          description="One hourly running rate includes GPU compute, CPU, RAM and 20 GiB encrypted SSD per GPU. Stopping releases compute and bills only the reserved SSD. No real payments are accepted."
+          description="One hourly running rate includes GPU compute, CPU, RAM and 20 GiB encrypted SSD per GPU. Stopping releases compute and bills only the reserved SSD. Purchasing credits requires an approved account and the launch checkout controls."
           actions={
             <LinkButton to="/gpus">
               Check availability <ArrowRight size={16} />
@@ -864,7 +864,7 @@ export function PricingPage() {
           </>
         )}
         <Notice tone="info" title="When charges apply">
-          Simulated charges start when your instance is ready. Stop confirms
+          Published usage charges start when your instance is ready. Stop confirms
           workload shutdown, releases compute, restores eligible GPUs to
           mining, and bills only the entire reserved SSD. Start revalidates
           compatible GPUs on the storage host. Permanent Terminate destroys the
@@ -1078,8 +1078,8 @@ const FAQS = [
     "On local encrypted NVMe/SSD attached to the same physical host as your GPUs. There is no centralized NAS in this phase.",
   ],
   [
-    "Why does the UI say test pricing?",
-    "Coresome is validating usage metering and pricing behavior. Balances and top-ups are simulated; no real payment is accepted.",
+    "Can I purchase credits now?",
+    "Published rates are shown publicly, while checkout and invoicing stay behind separate approval and fiscal controls. Approved accounts can purchase only when the production checkout is active.",
   ],
   [
     "Can I use my own image?",
@@ -1488,7 +1488,7 @@ function LegalPage({ type }: { type: "privacy" | "terms" }) {
           <p>
             Customer workload storage is local, encrypted, and ephemeral during
             this phase. Permanent termination destroys the encrypted volume key
-            and backing file. Account, audit, usage, and simulated billing
+            and backing file. Account, audit, usage, and service-credit billing
             records remain in the isolated commercial database for operational
             review.
           </p>

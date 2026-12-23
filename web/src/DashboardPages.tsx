@@ -205,13 +205,14 @@ function OverviewPanel({ user }: { user: User }) {
   }, [overview.reload]);
 
   const summary = overview.data?.summary;
+  const realFunding = summary?.funding_mode === "REAL";
   return (
     <main className="app-page overview-page">
       <div className="app-page-container">
         <PageHeader
           eyebrow="Compute"
           title={`Welcome back, ${user.display_name}`}
-          description="Review active capacity, simulated spend, and the next action for your account."
+          description="Review active capacity, service-credit spend, and the next action for your account."
           actions={
             <LinkButton to="/deploy">
               <Plus size={16} /> Deploy GPU
@@ -249,9 +250,9 @@ function OverviewPanel({ user }: { user: User }) {
                 icon={<Gauge size={17} />}
               />
               <Stat
-                label="Simulated balance"
+                label={realFunding ? "Spendable credit" : "Simulated balance"}
                 value={formatUsd(summary.balance_usd)}
-                detail={`${formatUsd(summary.open_usage_usd, 4)} recorded open usage`}
+                detail={realFunding ? `${formatUsd(summary.real_balance_usd ?? 0)} paid · ${formatUsd(Math.max(0, summary.balance_usd - (summary.real_balance_usd ?? 0)))} promotional · ${formatUsd(summary.open_usage_usd, 4)} pending` : `${formatUsd(summary.open_usage_usd, 4)} recorded open usage`}
                 icon={<CircleDollarSign size={17} />}
               />
               <Stat
@@ -263,7 +264,7 @@ function OverviewPanel({ user }: { user: User }) {
             </div>
             <Card className="overview-runway">
               <div>
-                <p className="eyebrow">Simulated credit runway</p>
+                <p className="eyebrow">{realFunding ? "Service-credit runway" : "Simulated credit runway"}</p>
                 <h2>{formatRemaining(summary.estimated_remaining_seconds)}</h2>
                 <p>
                   At the current reserved spending rate, after outstanding open
@@ -297,7 +298,7 @@ function OverviewPanel({ user }: { user: User }) {
                   </p>
                   <ol>
                     <li>Compare available GPUs and same-host quantities.</li>
-                    <li>Review the standard package and simulated hourly quote.</li>
+                    <li>Review the standard package and signed hourly quote.</li>
                     <li>Open Terminal, File Manager, or JupyterLab after READY.</li>
                   </ol>
                   <div className="overview-onboarding-actions">
@@ -320,7 +321,7 @@ function OverviewPanel({ user }: { user: User }) {
               <div className="overview-grid">
                 <Card className="table-card overview-instances-card">
                   <div className="card-heading">
-                    <div><h2>Recent instances</h2><p>Latest deployments and their accumulated simulated cost.</p></div>
+                    <div><h2>Recent instances</h2><p>Latest deployments and their accumulated service cost.</p></div>
                     <Link to="/dashboard/instances" className="inline-link">All instances <ArrowRight size={14} /></Link>
                   </div>
                   <div className="responsive-table">

@@ -129,6 +129,11 @@ function entryLabel(value: string): string {
       GPU_USAGE: "GPU usage",
       STORAGE_USAGE: "Storage usage",
       PROMOTIONAL_CREDIT: "Promotional credit",
+      GRANT: "Promotional grant",
+      PROMO_USAGE: "Promotional usage",
+      PROMO_USAGE_REVERSAL: "Usage correction",
+      PROMO_EXPIRY: "Promotional expiry",
+      ADMIN_REVERSAL: "Promotional reversal",
       ADMIN_ADJUSTMENT: "Administrative adjustment",
       REFUND: "Refund",
       CHARGEBACK: "Chargeback",
@@ -159,7 +164,7 @@ function RealLedgerSection({ real }: { real: RealBillingSummary }) {
           <div>
             <p className="eyebrow">Real metered activity</p>
             <h2>Purchases and service consumption</h2>
-            <p>Last 30 days, in USD. Usage bars come from the append-only financial ledger.</p>
+            <p>Last 30 days, in USD. Usage bars combine the paid and separate promotional append-only ledgers.</p>
           </div>
           <div className="billing5-chart-legend" aria-label="Chart legend">
             <span><i className="legend-dot legend-purchase" /> Credits purchased</span>
@@ -195,7 +200,7 @@ function RealLedgerSection({ real }: { real: RealBillingSummary }) {
         <Card className="billing5-breakdown-card">
           <div className="billing5-card-title">
             <span className="billing5-icon-box"><BarChart3 size={18} /></span>
-            <div><h2>30-day service spending</h2><p>Finalized consumption from your paid USD balance.</p></div>
+            <div><h2>30-day service spending</h2><p>Finalized consumption from paid and promotional credit.</p></div>
           </div>
           <div className="billing5-breakdown-rows">
             <div><span><i className="legend-dot legend-usage" /> GPU compute</span><strong>{formatUsd(real.gpu_spending_30d_usd, 4)}</strong></div>
@@ -208,7 +213,7 @@ function RealLedgerSection({ real }: { real: RealBillingSummary }) {
             <div><h2>How credits are protected</h2><p>Balances are derived from an append-only ledger.</p></div>
           </div>
           <ul className="billing5-check-list">
-            <li><CheckCircle2 size={15} /> Real USD credits never mix with simulated test balances.</li>
+            <li><CheckCircle2 size={15} /> Paid and promotional credits stay in separate ledgers and never mix with simulated test balances.</li>
             <li><CheckCircle2 size={15} /> Verified Revolut payments are credited exactly once.</li>
             <li><CheckCircle2 size={15} /> At zero, compute stops automatically while encrypted files remain retained.</li>
           </ul>
@@ -497,7 +502,7 @@ export function BillingPanel({ user }: { user: User }) {
 
   const fundingMode = data?.funding_mode ?? options.data?.funding_mode ?? "SIMULATED";
   const checkoutEnabled = Boolean(options.data?.checkout_enabled && real?.checkout_allowed);
-  const displayBalance = fundingMode === "REAL" && real ? real.balance_usd : data?.balance_usd ?? 0;
+  const displayBalance = fundingMode === "REAL" && real ? real.spendable_balance_usd : data?.balance_usd ?? 0;
   const displayPending = fundingMode === "REAL" && real ? real.pending_usage_usd : data?.open_usage_usd ?? 0;
   const displayAvailable = fundingMode === "REAL" && real ? real.available_after_open_usage_usd : data?.available_after_open_usage_usd ?? 0;
 
@@ -511,11 +516,17 @@ export function BillingPanel({ user }: { user: User }) {
           actions={
             <div className="billing5-header-actions">
               <Badge tone={fundingMode === "REAL" ? "green" : "amber"}>
-                {fundingMode === "REAL" ? "USD service credits" : "Simulated funding mode"}
+                {fundingMode === "REAL" ? "Paid & promotional credit" : "Simulated funding mode"}
               </Badge>
-              <Button onClick={() => openCredits(1)}>
-                <Plus size={16} /> Add credits
-              </Button>
+              {checkoutEnabled ? (
+                <Button onClick={() => openCredits(1)}>
+                  <Plus size={16} /> Add credits
+                </Button>
+              ) : (
+                <Button variant="secondary" disabled>
+                  Credit purchases paused
+                </Button>
+              )}
             </div>
           }
         />
@@ -539,7 +550,12 @@ export function BillingPanel({ user }: { user: User }) {
               </Notice>
             )}
             <div className="stat-grid four billing5-stats">
-              <Stat label="Available USD balance" value={formatUsd(displayBalance, 2)} detail={fundingMode === "REAL" ? "Prepaid service credit for Coresome" : "Simulated internal balance"} icon={<Wallet size={17} />} />
+              <Stat
+                label={fundingMode === "REAL" ? "Spendable USD credit" : "Simulated USD balance"}
+                value={formatUsd(displayBalance, 2)}
+                detail={fundingMode === "REAL" && real ? `${formatUsd(real.balance_usd, 2)} paid · ${formatUsd(real.promotional_balance_usd, 2)} promotional` : "Internal simulated balance"}
+                icon={<Wallet size={17} />}
+              />
               <Stat label="Pending usage" value={formatUsd(displayPending, 4)} detail="Open metered intervals, finalized by reconciliation" icon={<CreditCard size={17} />} />
               <Stat label="Current hourly spending" value={`${formatUsd(data.current_spending_rate_usd, 4)}/h`} detail={`${data.billable_reservation_count} billable reservation${data.billable_reservation_count === 1 ? "" : "s"}`} icon={<BarChart3 size={17} />} />
               <Stat label="Available after pending" value={formatUsd(displayAvailable, 4)} detail="New deployments check the configured reserve" icon={<ShieldCheck size={17} />} />
@@ -551,8 +567,34 @@ export function BillingPanel({ user }: { user: User }) {
               </Notice>
             )}
 
-            {openUsage.length > 0 && (
+            {real && (
               <Card className="table-card billing5-history-card">
+                <div className="card-heading"><div><h2>Promotional credit ledger</h2><p>Separate append-only grants, expirations and usage. Promotional credit is used before paid credit and is never cash-convertible.</p></div></div>
+                {real.promotional_transactions.length === 0 ? (
+                  <EmptyState icon={<CreditCard size={28} />} title="No promotional activity" description="Promotional grants and expirations appear here separately from paid USD credits." />
+                ) : (
+                  <div className="responsive-table">
+                    <table>
+                      <thead><tr><th>Date</th><th>Type</th><th>Description</th><th>Amount</th><th>Balance after</th></tr></thead>
+                      <tbody>
+                        {real.promotional_transactions.map((entry) => (
+                          <tr key={entry.id}>
+                            <td>{formatDate(entry.created_at)}</td>
+                            <td><Badge tone={entry.entry_type === "GRANT" || entry.amount_usd > 0 ? "green" : "blue"}>{entryLabel(entry.entry_type)}</Badge></td>
+                            <td>{entry.description}</td>
+                            <td className={entry.amount_usd >= 0 ? "amount-plus" : "amount-minus"}>{entry.amount_usd >= 0 ? "+" : ""}{formatUsd(entry.amount_usd, 8)}</td>
+                            <td>{formatUsd(entry.balance_after_usd, 8)}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </Card>
+            )}
+
+            {openUsage.length > 0 && (
+            <Card className="table-card billing5-history-card">
                 <div className="card-heading"><div><h2>Active charges and retained storage</h2><p>Open metered intervals appear as estimates until reconciliation finalizes them. Stopped workspaces continue billing the entire reserved SSD.</p></div></div>
                 <div className="responsive-table">
                   <table>
@@ -767,7 +809,7 @@ export function BillingPanel({ user }: { user: User }) {
               )}
             </Card>
 
-            {(fundingMode === "SIMULATED" || data.balance_usd > 0) && (
+            {fundingMode === "SIMULATED" && (
               <details className="billing5-simulated-details">
                 <summary>Internal simulated test credit (separate, non-monetary)</summary>
                 <div className="billing5-simulated-content">

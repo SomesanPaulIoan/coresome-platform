@@ -112,7 +112,7 @@ export function AppsCatalogPage() {
             </section>
           );
         })}
-        <Notice tone="info" title="Owned infrastructure and simulated pricing">
+        <Notice tone="info" title="Owned infrastructure and published pricing">
           Every application runs on Coresome-owned physical GPUs in Bistrița or Năsăud, Romania. Compute remains invitation-only and approval-based. Approved shared base models are read-only and never consume the customer SSD quota.
         </Notice>
       </div>
@@ -141,7 +141,7 @@ function ApplicationCard({ app }: { app: ApplicationCatalogEntry }) {
       <div className="app-card-foot">
         <div>
           {app.deployable && app.starting_hourly_usd !== null ? (
-            <><strong>{formatUsd(app.starting_hourly_usd, 4)}/h</strong><small>simulated · included standard package</small></>
+              <><strong>{formatUsd(app.starting_hourly_usd, 4)}/h</strong><small>published quote · included standard package</small></>
           ) : (
             <small className="app-unavailable-reason">{app.disabled_reason || "Qualification is pending."}</small>
           )}
@@ -526,7 +526,7 @@ export function AppDeployPage({ user }: { user: User }) {
               </dl>
               {activeQuote ? (
                 <div className="pricing-calculator">
-                  <div className="pricing-calculator-head"><div><span>Exact price</span><small>Pricing version {activeQuote.pricing_version}</small></div><Badge tone="amber">Simulated</Badge></div>
+                  <div className="pricing-calculator-head"><div><span>Exact price</span><small>Pricing version {activeQuote.pricing_version}</small></div><Badge tone="blue">Signed quote</Badge></div>
                   <div className="pricing-totals">
                     <div><span>Per minute</span><strong>{formatUsd(activeQuote.totals.per_minute_usd, 5)}</strong></div>
                     <div><span>Per hour</span><strong>{formatUsd(activeQuote.totals.per_hour_usd, 4)}</strong></div>

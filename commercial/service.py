@@ -45,6 +45,7 @@ from .pricing import (
     standard_resources,
     storage_rate_breakdown,
 )
+from .promotions import PromotionError
 from .qualification import (
     TemplateQualificationDecision,
     evaluate_template_qualification,
@@ -178,6 +179,7 @@ class CommercialService:
         self._workspace_live_lock = threading.Lock()
         self._workspace_live_cache: dict[str, tuple[float, bool]] = {}
         self.billing = BillingPlatform(self.database, self.config)
+        self.promotions = self.billing.promotions
         self.transactional_email = TransactionalEmailService(
             self.database, self.config
         )
@@ -194,6 +196,15 @@ class CommercialService:
 
     @staticmethod
     def _raise_billing(error: BillingError) -> None:
+        raise ServiceError(
+            error.status,
+            error.code,
+            str(error),
+            details=error.details,
+        ) from error
+
+    @staticmethod
+    def _raise_promotion(error: PromotionError) -> None:
         raise ServiceError(
             error.status,
             error.code,
@@ -240,7 +251,7 @@ class CommercialService:
         self, connection: sqlite3.Connection, user_id: str
     ) -> Decimal:
         if self._funding_mode() == "REAL":
-            return self.billing.real_balance_usd(connection, user_id)
+            return self.billing.spendable_balance_usd(connection, user_id)
         return Decimal(str(self._balance(connection, user_id)))
 
     def _audit(
@@ -384,9 +395,17 @@ class CommercialService:
         now = self._now()
         user_id = f"usr-{uuid.uuid4()}"
         password_hash = hash_password(password)
+        registration_rate_key = "register:" + (
+            ip_hash
+            if re.fullmatch(r"[0-9a-f]{64}", ip_hash or "")
+            else token_hash(email)
+        )
         connection = self._connection()
         try:
             with self.database.transaction(connection):
+                self._rate_limit_check(
+                    connection, registration_rate_key, now
+                )
                 invite = connection.execute(
                     "SELECT * FROM invitations WHERE code_hash = ?",
                     (token_hash(invite_code),),
@@ -396,10 +415,17 @@ class CommercialService:
                     or invite["used_at"] is not None
                     or invite["expires_at"] <= now
                     or (
+                        "revoked_at" in invite.keys()
+                        and invite["revoked_at"] is not None
+                    )
+                    or (
                         invite["email"] is not None
                         and str(invite["email"]).lower() != email
                     )
                 ):
+                    self._login_failed(
+                        connection, registration_rate_key, now
+                    )
                     self._audit(
                         connection,
                         "account.register",
@@ -439,6 +465,15 @@ class CommercialService:
                         "INSERT INTO credit_accounts(user_id, balance_usd, updated_at) VALUES (?, 0, ?)",
                         (user_id, now),
                     )
+                    try:
+                        promotion = self.promotions.redeem_invitation(
+                            connection,
+                            invite,
+                            user_id=user_id,
+                            now=now,
+                        )
+                    except PromotionError as error:
+                        self._raise_promotion(error)
                     verification = new_token()
                     verification_ttl = max(
                         300,
@@ -481,6 +516,27 @@ class CommercialService:
                         user_agent=user_agent,
                         detail={"status": "PENDING"},
                         now=now,
+                    )
+                    if promotion and promotion.get("granted"):
+                        self._audit(
+                            connection,
+                            "promotion.granted",
+                            actor_user_id=user_id,
+                            actor_role="customer",
+                            target_type="promotional_grant",
+                            target_id=str(promotion["grant_id"]),
+                            ip_hash=ip_hash,
+                            user_agent=user_agent,
+                            detail={
+                                "campaign_id": promotion["campaign_id"],
+                                "credit_exact_usd": promotion["credit_exact_usd"],
+                                "expires_at": promotion["expires_at"],
+                            },
+                            now=now,
+                        )
+                    connection.execute(
+                        "DELETE FROM auth_rate_limits WHERE key = ?",
+                        (registration_rate_key,),
                     )
         finally:
             connection.close()
@@ -8959,6 +9015,7 @@ class CommercialService:
                 ),
             },
             "pricing": pricing_quote,
+            "funding_mode": str(row["funding_mode"] or "SIMULATED"),
             "pricing_test_data": True,
             "ssh": ssh_public,
             "public_ssh": public_connection,
@@ -10724,7 +10781,7 @@ class CommercialService:
                     else "SIMULATED"
                 )
                 balance = (
-                    self.billing.real_balance_usd(connection, user["id"])
+                    self.billing.spendable_balance_usd(connection, user["id"])
                     if mode == "REAL"
                     else Decimal(str(self._balance(connection, user["id"])))
                 )
@@ -11018,6 +11075,7 @@ class CommercialService:
 
     def billing_summary(self, auth: dict[str, Any]) -> dict[str, Any]:
         user = self._require_user(auth)
+        funding_mode = self._funding_mode()
         try:
             self._sync_usage_and_ledger()
         except InfraError:
@@ -11065,6 +11123,28 @@ class CommercialService:
             ).fetchall()
         finally:
             connection.close()
+        if funding_mode == "REAL":
+            entries = []
+            usage = [
+                row for row in usage if str(row["funding_mode"] or "") == "REAL"
+            ]
+            open_cost = sum(
+                float(row["cost_usd"] or 0)
+                for row in usage
+                if row["stopped_at"] is None
+            )
+            billable_rows = [
+                row
+                for row in billable_rows
+                if str(row["funding_mode"] or "") == "REAL"
+            ]
+            real_connection = self._connection()
+            try:
+                balance = self.billing.spendable_balance_usd(
+                    real_connection, user["id"]
+                )
+            finally:
+                real_connection.close()
         current_spending_totals = {
             "per_minute_usd": 0.0,
             "per_hour_usd": 0.0,
@@ -11102,21 +11182,32 @@ class CommercialService:
             )
         except Exception:
             real_billing = {"available": False}
+        if funding_mode == "REAL" and isinstance(real_billing, dict):
+            display_balance = float(real_billing.get("spendable_balance_usd") or 0)
+            display_available = float(
+                real_billing.get("available_after_open_usage_usd") or 0
+            )
+        else:
+            display_balance = round(balance, 6)
+            display_available = round(available_after_open, 6)
         return {
-            "simulated": True,
-            "funding_mode": self._funding_mode(),
+            "simulated": funding_mode != "REAL",
+            "funding_mode": funding_mode,
             "notice": (
-                "Simulated test balances remain separate from paid USD service credits."
-                if self.config.get("payments", {}).get("enabled")
+                (
+                    "Paid USD service credits and expiring promotional credits are "
+                    "separate from archived simulated test data."
+                    if funding_mode == "REAL"
+                    else "Simulated test balances remain separate from paid USD service credits."
+                )
+                if self.config.get("payments", {}).get("enabled") or funding_mode == "REAL"
                 else (
                     "All balances, top-ups, usage charges, and transactions are "
                     "simulated internal test data. No payment is accepted."
                 )
             ),
-            "balance_usd": round(balance, 6),
-            "available_after_open_usage_usd": round(
-                available_after_open, 6
-            ),
+            "balance_usd": display_balance,
+            "available_after_open_usage_usd": display_available,
             "open_usage_usd": round(float(open_cost or 0), 6),
             "current_spending_rate_usd": current_spending_rate,
             "current_spending_totals": current_spending_totals,
@@ -11178,6 +11269,14 @@ class CommercialService:
         user_agent: str = "",
     ) -> dict[str, Any]:
         user = self._require_user(auth, deploy=True)
+        if self._funding_mode() == "REAL" or bool(
+            self.config.get("payments", {}).get("enabled")
+        ):
+            raise ServiceError(
+                403,
+                "SIMULATED_FUNDING_DISABLED",
+                "Simulated test funding is disabled for the production customer wallet",
+            )
         try:
             amount = round(float(payload.get("amount_usd")), 2)
         except (TypeError, ValueError):
@@ -12256,6 +12355,241 @@ class CommercialService:
             "notice": "Share this one-time internal invitation through a secure channel.",
         }
 
+    def admin_promotions_overview(self, auth: dict[str, Any]) -> dict[str, Any]:
+        self._require_financial_admin(auth)
+        connection = self._connection()
+        try:
+            return self.promotions.campaign_overview(
+                connection, now=self._now()
+            )
+        except PromotionError as error:
+            self._raise_promotion(error)
+        finally:
+            connection.close()
+        raise AssertionError("unreachable")
+
+    def admin_create_promotion_campaign(
+        self,
+        auth: dict[str, Any],
+        payload: dict[str, Any],
+        *,
+        ip_hash: str = "",
+        user_agent: str = "",
+    ) -> dict[str, Any]:
+        actor = self._require_financial_admin(auth)
+        now = self._now()
+        connection = self._connection()
+        try:
+            with self.database.transaction(connection):
+                # Every new campaign starts disabled. Activation is a separate,
+                # explicit, MFA-gated and auditable action.
+                campaign = self.promotions.create_campaign(
+                    connection,
+                    actor["id"],
+                    {**payload, "enabled": False},
+                    now=now,
+                )
+                self._audit(
+                    connection,
+                    "admin.promotion_campaign_created",
+                    actor_user_id=actor["id"],
+                    actor_role="admin",
+                    target_type="promotion_campaign",
+                    target_id=campaign["id"],
+                    ip_hash=ip_hash,
+                    user_agent=user_agent,
+                    detail={
+                        "name": campaign["name"],
+                        "credit_exact_usd": campaign["credit_amount_exact_usd"],
+                        "enabled": False,
+                    },
+                    now=now,
+                )
+                campaign["notice"] = (
+                    "Campaign created disabled. Review the terms and activate it "
+                    "with a separate confirmed administrator action."
+                )
+                return campaign
+        except PromotionError as error:
+            self._raise_promotion(error)
+        finally:
+            connection.close()
+        raise AssertionError("unreachable")
+
+    def admin_update_promotion_campaign(
+        self,
+        auth: dict[str, Any],
+        campaign_id: str,
+        payload: dict[str, Any],
+        *,
+        ip_hash: str = "",
+        user_agent: str = "",
+    ) -> dict[str, Any]:
+        actor = self._require_financial_admin(auth)
+        if payload.get("enabled") is True and payload.get("confirm_activation") is not True:
+            raise ServiceError(
+                400,
+                "CAMPAIGN_ACTIVATION_CONFIRMATION_REQUIRED",
+                "Confirm activation explicitly before enabling a campaign",
+            )
+        now = self._now()
+        connection = self._connection()
+        try:
+            with self.database.transaction(connection):
+                campaign = self.promotions.update_campaign(
+                    connection, campaign_id, payload, now=now
+                )
+                self._audit(
+                    connection,
+                    "admin.promotion_campaign_updated",
+                    actor_user_id=actor["id"],
+                    actor_role="admin",
+                    target_type="promotion_campaign",
+                    target_id=campaign_id,
+                    ip_hash=ip_hash,
+                    user_agent=user_agent,
+                    detail={
+                        "name": campaign["name"],
+                        "status": campaign["status"],
+                    },
+                    now=now,
+                )
+                return campaign
+        except PromotionError as error:
+            self._raise_promotion(error)
+        finally:
+            connection.close()
+        raise AssertionError("unreachable")
+
+    def admin_issue_promotion_batch(
+        self,
+        auth: dict[str, Any],
+        payload: dict[str, Any],
+        *,
+        ip_hash: str = "",
+        user_agent: str = "",
+    ) -> dict[str, Any]:
+        actor = self._require_financial_admin(auth)
+        now = self._now()
+        connection = self._connection()
+        try:
+            with self.database.transaction(connection):
+                result = self.promotions.issue_batch(
+                    connection, actor["id"], payload, now=now
+                )
+                self._audit(
+                    connection,
+                    "admin.promotion_batch_created",
+                    actor_user_id=actor["id"],
+                    actor_role="admin",
+                    target_type="invitation_batch",
+                    target_id=result["batch_id"],
+                    ip_hash=ip_hash,
+                    user_agent=user_agent,
+                    detail={
+                        "campaign_id": result["campaign_id"],
+                        "count": result["count"],
+                    },
+                    now=now,
+                )
+                return result
+        except PromotionError as error:
+            self._raise_promotion(error)
+        finally:
+            connection.close()
+        raise AssertionError("unreachable")
+
+    def admin_revoke_promotion_invitation(
+        self,
+        auth: dict[str, Any],
+        invitation_id: str,
+        *,
+        ip_hash: str = "",
+        user_agent: str = "",
+    ) -> dict[str, Any]:
+        actor = self._require_financial_admin(auth)
+        now = self._now()
+        connection = self._connection()
+        try:
+            with self.database.transaction(connection):
+                result = self.promotions.revoke_invitation(
+                    connection, actor["id"], invitation_id, now=now
+                )
+                self._audit(
+                    connection,
+                    "admin.promotion_invitation_revoked",
+                    actor_user_id=actor["id"],
+                    actor_role="admin",
+                    target_type="invitation",
+                    target_id=invitation_id[:16],
+                    ip_hash=ip_hash,
+                    user_agent=user_agent,
+                    detail={"status": result["status"]},
+                    now=now,
+                )
+                return result
+        except PromotionError as error:
+            self._raise_promotion(error)
+        finally:
+            connection.close()
+        raise AssertionError("unreachable")
+
+    def admin_promotion_invitations(
+        self, auth: dict[str, Any], campaign_id: str
+    ) -> dict[str, Any]:
+        self._require_financial_admin(auth)
+        connection = self._connection()
+        try:
+            exists = connection.execute(
+                "SELECT 1 FROM promotion_campaigns WHERE id = ?", (campaign_id,)
+            ).fetchone()
+            if exists is None:
+                raise ServiceError(404, "CAMPAIGN_NOT_FOUND", "Promotion campaign not found")
+            return {
+                "campaign_id": campaign_id,
+                "invitations": self.promotions.invitations_for_campaign(
+                    connection, campaign_id, limit=500, now=self._now()
+                ),
+            }
+        finally:
+            connection.close()
+
+    def admin_export_promotion_campaign(
+        self,
+        auth: dict[str, Any],
+        campaign_id: str,
+        *,
+        ip_hash: str = "",
+        user_agent: str = "",
+    ) -> tuple[str, bytes]:
+        actor = self._require_financial_admin(auth)
+        now = self._now()
+        connection = self._connection()
+        try:
+            try:
+                filename, payload = self.promotions.export_campaign_csv(
+                    connection, campaign_id, now=now
+                )
+            except PromotionError as error:
+                self._raise_promotion(error)
+            with self.database.transaction(connection):
+                self._audit(
+                    connection,
+                    "admin.promotion_campaign_exported",
+                    actor_user_id=actor["id"],
+                    actor_role="admin",
+                    target_type="promotion_campaign",
+                    target_id=campaign_id,
+                    ip_hash=ip_hash,
+                    user_agent=user_agent,
+                    detail={"bytes": len(payload)},
+                    now=now,
+                )
+            return filename, payload
+        finally:
+            connection.close()
+        raise AssertionError("unreachable")
+
     def admin_update_pricing(
         self,
         auth: dict[str, Any],
@@ -12625,6 +12959,14 @@ class CommercialService:
         user_agent: str = "",
     ) -> dict[str, Any]:
         actor = self._require_user(auth, admin=True)
+        if self._funding_mode() == "REAL" or bool(
+            self.config.get("payments", {}).get("enabled")
+        ):
+            raise ServiceError(
+                409,
+                "SIMULATED_FUNDING_DISABLED",
+                "Simulated credit adjustments are disabled in the production wallet; use the audited real-credit adjustment flow",
+            )
         try:
             amount = round(float(payload.get("amount_usd")), 2)
         except (TypeError, ValueError) as error:
@@ -13365,6 +13707,7 @@ class CommercialService:
         )
 
     def _enforce_balances(self) -> None:
+        now_for_balance = self._now()
         connection = self._connection()
         try:
             rows = connection.execute(
@@ -13377,6 +13720,16 @@ class CommercialService:
                            WHERE l.user_id = d.user_id
                        ), 0) AS real_balance_units,
                        COALESCE((
+                           SELECT SUM(
+                               COALESCE((SELECT SUM(pl.amount_units)
+                                         FROM promotional_credit_ledger pl
+                                         WHERE pl.grant_id = g.id), 0)
+                           )
+                           FROM promotional_credit_grants g
+                           WHERE g.user_id = d.user_id AND g.revoked_at IS NULL
+                             AND g.expires_at > ?
+                       ), 0) AS promotional_balance_units,
+                       COALESCE((
                            SELECT SUM(s.cost_usd) FROM usage_snapshots s
                            WHERE s.deployment_id = d.id AND s.stopped_at IS NULL
                        ), 0) AS open_cost
@@ -13384,7 +13737,8 @@ class CommercialService:
                 LEFT JOIN credit_accounts c ON c.user_id = d.user_id
                 WHERE d.status IN ('READY', 'STOPPING', 'STOPPED', 'STARTING')
                   AND d.infra_instance_id IS NOT NULL
-                """
+                """,
+                (now_for_balance,),
             ).fetchall()
         finally:
             connection.close()
@@ -13397,7 +13751,11 @@ class CommercialService:
                         * Decimal(100_000_000)
                     ).quantize(Decimal("1"))
                 )
-                available_units = int(row["real_balance_units"] or 0) - open_units
+                available_units = (
+                    int(row["real_balance_units"] or 0)
+                    + int(row["promotional_balance_units"] or 0)
+                    - open_units
+                )
                 threshold_units = int(
                     Decimal(
                         str(
