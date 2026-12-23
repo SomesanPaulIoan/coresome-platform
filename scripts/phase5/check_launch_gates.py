@@ -43,6 +43,7 @@ REQUIRED_GATES = {
     "email_credential_rotation",
     "fleet_hardware_warning_disposition",
     "simulated_funding_removed",
+    "owner_restricted_payment_activation",
 }
 
 
@@ -139,6 +140,11 @@ def evaluate(
         "controlled_real_payment_completed",
         checkout_enabled,
         "checkout activation requires the controlled reconciled real payment",
+    )
+    require(
+        "owner_restricted_payment_activation",
+        checkout_enabled,
+        "controlled checkout requires the verified owner-only activation record",
     )
     require(
         "fiscal_policy_approved",

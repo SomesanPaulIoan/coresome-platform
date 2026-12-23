@@ -1,10 +1,11 @@
-# Production Configuration Checklist — Phase 7
+# Production Configuration Checklist — Owner Payment Activation
 
 Date: 2026-12-23 UTC
-Final cleanup release: `phase7-final-f000486-20261223`
-Git commit: `f000486`
-Evidence: `docs/evidence/phase7/production-final.json` and
-`docs/evidence/phase7/deployment-phase7-final-f000486-20261223.json`.
+Current release: `owner-payment-prep-4ce6085-20261223`
+Git commit: `4ce6085`
+Evidence: `docs/evidence/owner-payment-activation/activation-2026-12-23.json`,
+`docs/evidence/phase7/production-final.json` and
+`docs/evidence/owner-payment-activation/preflight-2026-12-23.json`.
 
 ## Current production state
 
@@ -14,17 +15,18 @@ Evidence: `docs/evidence/phase7/production-final.json` and
 | Customer funding source | paid ledger + active promotional grants only; no funding-mode key | DEPLOYED / LIVE VERIFIED |
 | Balance enforcement | enabled | DEPLOYED |
 | Registration | `registration_mode=invite` | DEPLOYED / FAIL CLOSED |
-| Revolut payment API | `payments.enabled=false` | BLOCKED — OWNER ACTION REQUIRED |
-| Hosted Checkout | `payments.checkout_enabled=false` | BLOCKED — OWNER ACTION REQUIRED |
-| SmartBill issuance | `invoicing.enabled=false` | BLOCKED — OWNER ACTION REQUIRED |
-| Fiscal gate | `invoicing.fiscal_gate_approved=false` | BLOCKED — OWNER ACTION REQUIRED |
+| Revolut payment API | enabled for controlled owner test | DEPLOYED / RESTRICTED |
+| Hosted Checkout | enabled; only `paul.somesan02@gmail.com` allowlisted | LIVE VERIFIED / RESTRICTED |
+| SmartBill issuance | enabled; no invoice issued yet | DEPLOYED / AWAITING FIRST PAYMENT |
+| Fiscal gate | approved only for `RO / INDIVIDUAL / NO`, zero-rate owner test | LIVE VERIFIED / LIMITED |
 | SmartBill company | `53193948`, `ZECE LA GRILE S.R.L.` | LIVE VERIFIED READ-ONLY |
 | SmartBill series | `CORE` | LIVE VERIFIED READ-ONLY |
-| Registration and checkout data | 9 approved customers; no campaign or real payment | MEASURED |
+| Registration | `invite`; public onboarding disabled | LIVE VERIFIED |
+| Checkout data | 0 payment orders, 0 invoices before owner test | MEASURED |
 | Retired legacy funding archive | `1682.41655777 USD` in isolated immutable archive; operational tables removed | PRESERVED / NON-SPENDABLE / APP-INACCESSIBLE |
 | Real payment orders / 842 reconciled correction ledger rows (net 0 units) / invoices | 0 / 842 / 0 | RECONCILED |
 | Promotional campaigns / grants / ledger | 0 / 0 / 0 | MEASURED |
-| Funding-removal migration chain | `postgres:009`, `010`, `011` applied | DEPLOYED / LIVE VERIFIED |
+| Migration chain | `postgres:009`–`012` applied | DEPLOYED / LIVE VERIFIED |
 | Promotion application grants | 16/16 expected DML grants | LIVE VERIFIED |
 | Webhook URL | `https://coresome.eu/api/v1/payments/revolut/webhook` | LIVE VERIFIED |
 | Webhook ID | `4ceb353d-6698-476a-bcb6-e9f97f8f000c` | LIVE VERIFIED |
@@ -47,9 +49,9 @@ configuration remains outside Git.
 The production application supports only the paid USD service-credit ledger
 plus active promotional credits. It does not:
 
-- enable Revolut checkout or charge a card;
-- issue a SmartBill invoice;
-- approve tax or VAT treatment;
+- restore any simulated funding path;
+- enable business, international or reverse-charge checkout;
+- approve public commercial tax categories;
 - change GPU or storage prices;
 - convert archived legacy funding rows into credit or make them spendable;
 - expose a test top-up endpoint;
@@ -63,7 +65,17 @@ application role. Production migration `010` also reversed an observed
 `011` removed the recreated empty usage snapshots. Final ledger units are zero
 and every user balance is non-negative.
 
-## Activation prerequisites
+The owner-controlled payment activation is a separate, narrowly scoped
+configuration on top of these guarantees. It enables real Hosted Checkout and
+`CORE` invoicing only for the single allowlisted Romanian individual account.
+The final legal version is `owner-test-2026-12-23`; the approved tax policy is
+`ro-individual-owner-test-2026-12-23`.
+
+## Broader commercial activation prerequisites
+
+The requirements below are satisfied for the restricted owner test. They
+remain required before wider customer categories, international checkout or
+public onboarding are enabled.
 
 ### Revolut checkout
 
@@ -148,14 +160,14 @@ can recreate simulated funding.
 
 - [ ] `coresome-commercial.service` active and local health is 200.
 - [ ] No `funding_mode` configuration key exists and a legacy mode is rejected.
-- [ ] Payment, checkout and invoice flags remain false.
-- [ ] Migrations `009`, `010`, `011` exist; the 421 reversals match the
+- [ ] Checkout and invoicing are enabled only for the exact owner allowlist.
+- [ ] Migrations `009`–`012` exist; the 421 reversals match the
   remediation manifest and net ledger units are zero.
 - [ ] Archived legacy balance manifest matches the pre-migration count and
   exact total; retired operational tables are absent and inaccessible to the
   application role.
-- [ ] Real ledger, payment-order, invoice, campaign and promotion counts match
-  the pre-change state.
+- [ ] Before the first payment: real payment orders=0, live invoices=0 and the
+  reconciled correction-ledger net remains zero.
 - [ ] `credit_accounts` and `billing_entries` are absent; no legacy deployment
   usage snapshots or meters remain and no negative user balances exist.
 - [ ] 4/4 hosts are online; 20/20 GPUs are accounted and commercially
@@ -163,7 +175,8 @@ can recreate simulated funding.
   explicit owner disposition; 20/20 miners are active.
 - [ ] GPU power limits remain 320 W and no claims/orphans exist.
 - [ ] Webhook check still reports 13/13 events and performs no mutation.
-- [ ] `check_launch_gates.py` has no violations.
+- [ ] The controlled owner activation record exists; broader launch gates are
+  still reported as unsatisfied until their requirements close.
 - [ ] `coresome.eu`, `zecelaexamene.ro` and `zecelainfo.ro` remain HTTP 200.
 - [ ] Protected container IDs are unchanged.
 

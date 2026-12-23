@@ -1,0 +1,98 @@
+{
+  "activation": {
+    "activated_at": "2026-12-23T12:17:50Z",
+    "allowlisted_user_ids": [
+      "usr-befcc779-7fdf-44fd-9986-cb3129e0328a"
+    ],
+    "backup_file": "/tmp/control-plane-20261223T121611Z.tar.gz.gpg",
+    "backup_sha256": "c32574dee2c08ef1b01220d4861adfd6eb0f8bfcdffac432352fb6f0596800cc",
+    "checkout_enabled": true,
+    "fiscal_gate_approved": true,
+    "invoicing_enabled": true,
+    "legal_bundle": {
+      "legal_version": "owner-test-2026-12-23",
+      "matching_bundle_assets": [
+        "index-ZYxiDTau.js"
+      ]
+    },
+    "owner": {
+      "email": "paul.somesan02@gmail.com",
+      "email_verified": 1,
+      "id": "usr-befcc779-7fdf-44fd-9986-cb3129e0328a",
+      "mfa_enrolled": true,
+      "recovery_codes_remaining": 10,
+      "role": "admin",
+      "status": "APPROVED"
+    },
+    "payments_enabled": true,
+    "protected_docker_ids": [
+      "27f3c9f251b1",
+      "331dcc667b24",
+      "66e392389e1f",
+      "d9ae6154d8f2"
+    ],
+    "protected_docker_ids_unchanged": true,
+    "registration_mode": "invite",
+    "tax_policy": {
+      "approved_at": 1798028118.686992,
+      "approved_by": "owner:paul.somesan02@gmail.com",
+      "country_code": "RO",
+      "created_at": 1798028118.686992,
+      "customer_type": "INDIVIDUAL",
+      "evidence_ref": "docs/PAYMENT_ACTIVATION_OWNER_RECORD_2026-12-23.md",
+      "id": "ro-individual-owner-test-2026-12-23",
+      "invoice_note": "Controlled owner test. Supplier is not registered for standard Romanian VAT, as confirmed by the owner on 2026-12-23.",
+      "rate_basis_points": 0,
+      "reverse_charge": 0,
+      "status": "APPROVED",
+      "tax_inclusive": 0,
+      "treatment": "RO_INDIVIDUAL_NON_VAT_OWNER_TEST",
+      "updated_at": 1798028118.686992,
+      "vat_registered": "NO",
+      "version": 1
+    },
+    "webhook": {
+      "event_count": 13,
+      "events_match": true,
+      "mutations_performed": false,
+      "secret_file_present": true,
+      "url": "https://coresome.eu/api/v1/payments/revolut/webhook",
+      "webhook_id": "4ceb353d-6698-476a-bcb6-e9f97f8f000c"
+    }
+  },
+  "invoices_created": 0,
+  "orders_created_by_activation": 0,
+  "payments_completed": 0,
+  "public_options": {
+    "checkout_enabled": true,
+    "checkout_restricted": true,
+    "fiscal_review_pending": false,
+    "funding_mode_present": false,
+    "invoicing_enabled": true,
+    "payments_enabled": true,
+    "privacy_version": "owner-test-2026-12-23",
+    "terms_version": "owner-test-2026-12-23"
+  },
+  "quote_previews": [
+    {
+      "checkout_currency": "RON",
+      "checkout_subtotal": "25.04",
+      "checkout_total": "25.04",
+      "exchange_rate": "5.0073",
+      "exchange_rate_publication_date": "2026-12-23",
+      "requested_credit_usd": "5.00",
+      "tax_amount": "0.00",
+      "tax_treatment": "RO_INDIVIDUAL_NON_VAT_OWNER_TEST"
+    },
+    {
+      "checkout_currency": "RON",
+      "checkout_subtotal": "50.07",
+      "checkout_total": "50.07",
+      "exchange_rate": "5.0073",
+      "exchange_rate_publication_date": "2026-12-23",
+      "requested_credit_usd": "10.00",
+      "tax_amount": "0.00",
+      "tax_treatment": "RO_INDIVIDUAL_NON_VAT_OWNER_TEST"
+    }
+  ]
+}

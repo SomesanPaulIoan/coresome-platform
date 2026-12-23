@@ -59,22 +59,26 @@ Verified without mutation:
 No Revolut order, payment, refund, SmartBill invoice or production ledger
 entry was created.
 
-## State that intentionally remains closed
+## Activation completed
 
-Production still has:
+The restricted production payment configuration was activated at
+`2026-12-23T12:17:50Z` after all prerequisites passed:
 
-- `payments.enabled=false`;
-- `payments.checkout_enabled=false`;
-- `invoicing.enabled=false`;
-- `invoicing.fiscal_gate_approved=false`;
-- `registration_mode=invite`;
-- no owner administrator with MFA enrolled;
-- only one tax-policy row, `ro-draft-accountant-review`, with status `DRAFT`;
-- draft legal document versions in the customer interface.
+- `payments.enabled=true`;
+- `payments.checkout_enabled=true`;
+- `payments.checkout_restrict_to_allowlist=true`;
+- allowlist: only `usr-befcc779-7fdf-44fd-9986-cb3129e0328a`
+  (`paul.somesan02@gmail.com`);
+- `invoicing.enabled=true` and `invoicing.fiscal_gate_approved=true`;
+- legal version `owner-test-2026-12-23` in the installed production bundle;
+- approved policy `ro-individual-owner-test-2026-12-23`;
+- registration remains `invite`;
+- public origin `https://coresome.eu`, private admin origin retained at
+  `http://100.119.169.43:8443`;
+- protected Docker IDs unchanged.
 
-The payment flags must not be enabled until the exact restricted-test
-account, billing profile and legal versions are confirmed and the owner has
-completed MFA enrollment.
+No payment order, invoice or credit was created by activation. The first
+authorized purchase remains the owner's manual `$5.00` checkout transaction.
 
 ## Completed confirmation and activation scope
 
@@ -92,6 +96,17 @@ The two checkout amounts will be selected separately by the owner in
 `https://coresome.eu/dashboard/billing`: first `$5.00`, then `$10.00`. Each
 requires a fresh BNR rate, immutable quote, legal acceptance and manual
 Revolut Hosted Checkout completion.
+
+At the verified `5.0073` BNR publication for 2026-12-23 and the approved
+zero-rate individual policy, non-persistent production quote previews are:
+
+| USD service credits | RON payable | Tax | Treatment |
+|---:|---:|---:|---|
+| `$5.00` | `25.04 RON` | `0.00 RON` | `RO_INDIVIDUAL_NON_VAT_OWNER_TEST` |
+| `$10.00` | `50.07 RON` | `0.00 RON` | `RO_INDIVIDUAL_NON_VAT_OWNER_TEST` |
+
+The final checkout quote remains authoritative if the official BNR
+publication changes before purchase.
 
 ## Customer locations
 

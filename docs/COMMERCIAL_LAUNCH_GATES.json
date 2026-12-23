@@ -51,7 +51,7 @@
       "title": "Accountant and owner approve customer/category VAT, place-of-supply and invoicing policies",
       "satisfied": false,
       "status": "BLOCKED_OWNER_ACTION_REQUIRED",
-      "evidence": "docs/FISCAL_POLICY_REVIEW.md; the production tax policy remains DRAFT and invoicing.fiscal_gate_approved=false."
+      "evidence": "docs/FISCAL_POLICY_REVIEW.md. The owner approved only the restricted RO/INDIVIDUAL/NO policy ro-individual-owner-test-2026-12-23 on 2026-12-23. International, business, reverse-charge, e-Factura and general commercial fiscal categories remain unapproved."
     },
     {
       "id": "smartbill_core_invoicing_verified",
@@ -185,6 +185,13 @@
       "satisfied": true,
       "status": "DEPLOYED",
       "evidence": "Production migration postgres:011_phase7_remove_recreated_legacy_usage is active. credit_accounts and billing_entries are absent; top-up and simulated account-credit endpoints/service methods are removed; frontend source, generated production bundle, public HTML/JS and customer/admin browser surfaces contain no retired terms or controls. The 38 historical balances totaling 1682.41655777 USD are immutable in coresome_audit_archive, which is inaccessible to the commercial application role, and cannot fund workloads. The cleanup incident affecting 421 legacy rebill rows was fully reversed with 421 append-only reversals to a zero net ledger. docs/evidence/phase7/production-final.json; docs/evidence/phase7/remediation-incident.json"
+    },
+    {
+      "id": "owner_restricted_payment_activation",
+      "title": "Controlled owner-only Revolut checkout and SmartBill issuance activated after MFA, policy and legal checks",
+      "satisfied": true,
+      "status": "LIVE_VERIFIED",
+      "evidence": "Activation at 2026-12-23T12:17:50Z enabled production checkout and invoicing only for paul.somesan02@gmail.com (usr-befcc779-7fdf-44fd-9986-cb3129e0328a) after MFA, approved RO individual non-VAT policy, final owner-test-2026-12-23 legal bundle, 13-event webhook and fresh backup checks. Business/international categories and public registration remain disabled. docs/evidence/owner-payment-activation/activation-2026-12-23.json"
     }
   ]
 }
