@@ -206,6 +206,25 @@ Private config expectations for this release:
 - administrator balance thresholds are stored in
   balance_notification_settings with defaults $5 / 3 hours / 1 hour.
 
+### Phase 7.2 production status - 2026-12-23
+
+| Item | Verified state | Classification |
+|---|---|---|
+| Commercial release | phase7_2-73f59eb-20261223 | DEPLOYED |
+| Migration | postgres:014_phase7_2_billing_profiles | DEPLOYED |
+| Profile management | independent modal; edit/default/archive | LIVE VERIFIED |
+| Add credits state | starts at step one; no default $50 selection | AUTOMATED + BROWSER VERIFIED |
+| UAE profile | saveable; emirate required; postal optional | LIVE VERIFIED |
+| UAE checkout | 409 CHECKOUT_REGION_UNAVAILABLE, no order | LIVE VERIFIED |
+| Romanian checkout | $5 USD credits -> 25.04 RON at 5.0073 | LIVE VERIFIED |
+| Existing records | CORE-0001, $5 credit and one accepted email unchanged | LIVE VERIFIED |
+| International tax categories | matrix prepared; accountant approval absent | BLOCKED - OWNER/ACCOUNTANT |
+
+Production migration 014 adds profile_label and archived_at to billing_profiles.
+Archived profiles remain for foreign-key, order-snapshot and invoice-snapshot
+integrity. Never hard-delete a billing_profiles row referenced by payment
+orders.
+
 ## Rollback trigger
 
 Roll back the application release if health fails, the wallet cannot read the

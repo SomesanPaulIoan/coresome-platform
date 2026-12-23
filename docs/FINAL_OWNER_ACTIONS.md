@@ -233,6 +233,32 @@ restricted second owner purchase:
 The owner may separately confirm Gmail receipt. SMTP acceptance is already
 recorded with one accepted delivery attempt and one Message-ID.
 
+### Phase 7.2 international checkout approvals - 2026-12-23
+
+The UAE individual quote is blocked because no approved AE/INDIVIDUAL/NO
+tax_policies row exists. The profile now saves independently and checkout
+shows a customer-friendly regional unavailability message. No order or payment
+is created.
+
+Record these accountant decisions before enabling international categories:
+
+1. General Romanian individual wording and separate Romanian business
+   VAT/non-VAT customer policies.
+2. EU individual: EUR 10,000 threshold, Romanian VAT/Union OSS registration,
+   destination VAT, invoice currency and customer-location evidence.
+3. EU business: VIES validation, Article 44 reverse charge, invoice wording,
+   currency and cross-border reporting for a supplier not registered for VAT.
+4. UAE individual: whether Coresome's service falls under UAE electronic-service
+   rules, whether foreign-business registration is required, VAT rate,
+   invoicing and Romanian reporting.
+5. UAE business: reverse charge/self-accounting, 15-digit TRN evidence and
+   invoice wording.
+6. Every other non-EU destination individually, without a blanket zero rate.
+
+The full matrix and official references are in
+docs/PHASE_7_2_INTERNATIONAL_TAX_MATRIX.md and
+config/tax-policy-matrix.phase7_2.json.
+
 ## Effective credential-rotation checklist
 
 | Credential | Replacement first | Verify | Revoke old only after verification |

@@ -62,6 +62,21 @@ Successful, pending, failed, cancelled, expired, refunded and disputed payment
 records remain visible in billing history. An invoice appears only after the
 approved fiscal event and SmartBill workflow create it.
 
+## Manage billing profiles independently
+
+Open **Dashboard -> Usage & billing -> Add billing profile**. This modal saves
+profile details only; it does not select a credit amount, create an order,
+start a quote or open Revolut.
+
+Customers can save multiple Individual and Business profiles, choose an
+optional label, set a default, edit a profile or remove/archive it. Removing a
+profile never changes historical orders, invoices or billing snapshots.
+
+International profiles can be saved even when checkout is not yet available
+for that country. The Add credits flow always starts at step one with no
+preselected amount. A selected amount remains unchanged when moving backward
+and forward or when saving a new profile during checkout.
+
 After payment verification:
 
 - the success message appears only after server verification and can be

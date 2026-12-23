@@ -1,0 +1,133 @@
+{
+  "phase": "7.2",
+  "generated_at": "2026-12-23T21:30:00Z",
+  "release": {
+    "functional_commit": "11bef26",
+    "deployment_script_commit": "e58c5ae",
+    "compatibility_commit": "73f59eb",
+    "release_id": "phase7_2-73f59eb-20261223",
+    "deployed_at": "2026-12-23T21:29:08Z",
+    "migration": "postgres:014_phase7_2_billing_profiles",
+    "migration_result": "applied"
+  },
+  "backup": {
+    "file": "control-plane-20261223T212331Z.tar.gz.gpg",
+    "sha256": "49b37144c578d035271fe519ff270e51a0172871251b36ee62dc7201690f3092",
+    "encrypted": true,
+    "restore_verification": "passed",
+    "offsite_replicas": 2
+  },
+  "financial_invariants": {
+    "payment_orders": 1,
+    "credit_purchase_rows": 1,
+    "credit_units": 500000000,
+    "paid_balance_usd": 5.0,
+    "invoice_rows": 1,
+    "invoice": "CORE-0001",
+    "invoice_status": "ISSUED",
+    "pdf_status": "AVAILABLE",
+    "pdf_bytes": 39971,
+    "invoice_deliveries": 1,
+    "invoice_delivery_status": "SENT",
+    "invoice_delivery_attempts": 1,
+    "profile_counts_during_live_check": {
+      "active": 1,
+      "archived": 0
+    },
+    "profile_or_quote_check_created_financial_rows": 0
+  },
+  "live_authenticated_api": {
+    "billing_options_http": 200,
+    "billing_profiles_http": 200,
+    "profile_label_field_present": true,
+    "country_rules": {
+      "AE": {
+        "postal_required": false,
+        "region_required": true,
+        "region_label": "Emirate",
+        "region_options": [
+          "Abu Dhabi",
+          "Ajman",
+          "Dubai",
+          "Fujairah",
+          "Ras Al Khaimah",
+          "Sharjah",
+          "Umm Al Quwain"
+        ]
+      }
+    },
+    "uae_individual_quote": {
+      "http": 409,
+      "code": "CHECKOUT_REGION_UNAVAILABLE",
+      "message": "Online checkout is not yet available for this billing profile. You can still save it and use it later; no payment will be taken."
+    },
+    "romanian_owner_quote": {
+      "http": 200,
+      "credit_usd": "5.00",
+      "currency": "RON",
+      "total_ron": "25.04",
+      "bnr_rate": "5.0073"
+    },
+    "financial_counts_before_after": {
+      "before": {
+        "orders": 1,
+        "credits": 1,
+        "invoices": 1
+      },
+      "after": {
+        "orders": 1,
+        "credits": 1,
+        "invoices": 1
+      },
+      "equal": true
+    }
+  },
+  "uae_root_cause": {
+    "decision": "_approved_tax_policy(country_code=AE, customer_type=INDIVIDUAL, vat_registered=NO)",
+    "database_result": "no APPROVED tax_policies row",
+    "old_customer_message": "Checkout is temporarily unavailable until the applicable tax policy is approved.",
+    "new_customer_code": "CHECKOUT_REGION_UNAVAILABLE",
+    "new_customer_message": "Online checkout is not yet available for this billing profile. You can still save it and use it later; no payment will be taken.",
+    "saving_profile_allowed": true,
+    "payment_or_revolut_started": false
+  },
+  "browser_regression": {
+    "mode": "generated production bundle with mocked API and synthetic UI states",
+    "evidence": "docs/evidence/phase7_2/browser-acceptance.json",
+    "checks": {
+      "profile_modal_independent_of_checkout": true,
+      "uae_profile_saved_without_payment": true,
+      "profile_edit": true,
+      "set_default_profile": true,
+      "add_credits_always_starts_at_step_one": true,
+      "no_default_50_credit_selection": true,
+      "checkout_profile_save_preserves_amount": true,
+      "uae_checkout_fails_safely_with_friendly_message": true,
+      "approved_usd_quote_review": true,
+      "close_and_reopen_resets_checkout_state": true,
+      "archive_profile_preserves_invoice_view": true,
+      "zero_payment_orders_from_profile_actions": true,
+      "mobile_regression": true
+    },
+    "payment_orders_created": 0,
+    "screenshots": [
+      "docs/evidence/phase7_2/screenshots/dedicated-billing-profile-modal-light-desktop.png",
+      "docs/evidence/phase7_2/screenshots/add-credits-step-one-dark-desktop.png",
+      "docs/evidence/phase7_2/screenshots/billing-profiles-light-mobile.png"
+    ]
+  },
+  "preservation": {
+    "protected_container_ids_unchanged": true,
+    "protected_container_ids": [
+      "27f3c9f251b1",
+      "331dcc667b24",
+      "66e392389e1f",
+      "d9ae6154d8f2"
+    ],
+    "public_sites": {
+      "https://coresome.eu/": 200,
+      "https://zecelaexamene.ro/": 200,
+      "https://zecelainfo.ro/": 200
+    }
+  }
+}
