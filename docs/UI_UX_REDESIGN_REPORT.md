@@ -36,7 +36,7 @@ The public website, approved customer console, private administrator console and
 - **Configure a rental.** Four steps cover GPU quantity, environment, included resources and access. A persistent summary uses the server quote, including stopped costs and continuous use over 720 hours. Invalid SSD entries block progression. A configuration change invalidates the displayed quote. A changed price requires confirmation.
 - **Operate an instance.** A compact summary replaces repeated dashboard cards. The instance view puts status, cost, lifecycle actions and authorized workspace links first. Monitoring separates per-device values from instance totals, shows sample times and leaves gaps in unavailable readings. Destructive confirmation keeps the typed name through polling.
 - **Work in the browser.** Terminal tabs and connection controls surround the existing xterm session. The file browser keeps navigation, quota, selected items and transfer status together. JupyterLab opens on its separate authenticated origin. Browser access still follows each tool's authorization.
-- **Manage an account.** The invitation path, simulated credits, running and stopped reservations and usage history are explicit. The private operations view keeps health, mining, account, instance, pricing, template and event controls together. Launch restrictions remain visible.
+- **Manage an account.** The invitation path, paid and promotional credit, running and stopped reservations and usage history are explicit. The private operations view keeps health, mining, account, instance, pricing, template and event controls together. Launch restrictions remain visible.
 
 ## Browser evidence
 

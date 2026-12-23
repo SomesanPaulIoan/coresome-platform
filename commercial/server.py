@@ -997,17 +997,6 @@ class Handler(BaseHTTPRequestHandler):
                         )
                     self.send_json(HTTPStatus.ACCEPTED, result)
                     return
-            if path == "/api/v1/billing/topup" and method == "POST":
-                self.send_json(
-                    HTTPStatus.CREATED,
-                    self.service.topup_test_credit(
-                        self._auth(True),
-                        body,
-                        ip_hash=self._client_ip_hash(),
-                        user_agent=self._user_agent(),
-                    ),
-                )
-                return
             if path == "/api/v1/billing/quote" and method == "POST":
                 self.send_json(
                     HTTPStatus.OK,
@@ -1457,23 +1446,6 @@ class Handler(BaseHTTPRequestHandler):
             self.send_json(
                 HTTPStatus.OK,
                 self.service.admin_update_account(
-                    auth,
-                    parts[5],
-                    body,
-                    ip_hash=self._client_ip_hash(),
-                    user_agent=self._user_agent(),
-                ),
-            )
-            return
-        if (
-            len(parts) == 7
-            and parts[4] == "accounts"
-            and parts[6] == "credit"
-            and method == "POST"
-        ):
-            self.send_json(
-                HTTPStatus.OK,
-                self.service.admin_adjust_credit(
                     auth,
                     parts[5],
                     body,

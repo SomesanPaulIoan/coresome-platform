@@ -201,8 +201,9 @@ Consumes a one-time email-verification token.
 
 ### `GET /api/v1/auth/session`
 
-Returns `authenticated`, safe user profile, role, approval/verification state,
-and simulated balance. It does not return session or CSRF token values.
+Returns `authenticated`, safe user profile, role and approval/verification
+state. Wallet balances are read from the owner-scoped billing endpoint. It does
+not return session or CSRF token values.
 
 ## Account endpoints
 
@@ -288,7 +289,7 @@ Legacy engine-v3 snapshots retain their original stopped terms.
 
 ### `POST /api/v1/instances/<deployment-id>/start`
 
-Checks simulated balance, revalidates qualified GPU availability on the
+Checks available paid and promotional service credit, revalidates qualified GPU availability on the
 original storage host, and requests scheduler start. If no compatible GPU set
 is available, the instance remains stopped, files remain accessible and no
 GPU rental begins.
@@ -355,13 +356,6 @@ All billing responses include `simulated: true`.
 Returns balance, open estimated usage, available-after-open balance, finalized
 usage snapshots, and transaction history.
 
-### `POST /api/v1/billing/topup`
-
-Body: `{"amount_usd": 10|25|50}`.
-
-Adds simulated test credit, bounded to $500 per account per rolling day. No
-payment provider or real charge is involved.
-
 ## Administration endpoints
 
 All require an administrator role and CSRF-bound session.
@@ -372,7 +366,6 @@ origin. Public Caddy intentionally returns 404 for `/api/v1/admin*`.
 - `GET /api/v1/admin/overview`;
 - `POST /api/v1/admin/invites`;
 - `POST /api/v1/admin/accounts/<id>/status`;
-- `POST /api/v1/admin/accounts/<id>/credit`;
 - `PUT /api/v1/admin/pricing/<model>` for the GPU-hour rate;
 - `PUT /api/v1/admin/standard-package-policy` for vCPU per GPU, RAM ratio,
   included SSD per GPU, and additional-SSD monthly rate;

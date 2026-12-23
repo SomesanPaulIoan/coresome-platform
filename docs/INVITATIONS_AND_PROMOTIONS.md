@@ -22,9 +22,10 @@ public registration path.
 | `promotional_credit_grants` | One grant per account (`UNIQUE(user_id)`), referenced to one redeemed invitation and campaign, with an explicit expiry |
 | `promotional_credit_ledger` | Separate append-only grant, usage, usage-reversal and expiry ledger in exact 1e-8 USD units |
 
-The paid USD ledger (`real_credit_ledger`) and archived simulated balance
-(`credit_accounts`) are not reused for promotional grants. New manual
-`PROMOTIONAL_CREDIT` entries in the paid ledger are rejected.
+The paid USD ledger (`real_credit_ledger`) and the isolated immutable legacy
+funding archive are not reused for promotional grants. New manual
+`PROMOTIONAL_CREDIT` entries in the paid ledger are rejected, and the retired
+operational balance tables are absent.
 
 ## Commercial rules
 

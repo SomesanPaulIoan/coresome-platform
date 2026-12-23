@@ -67,15 +67,15 @@ account activity. The Overview page shows:
 - running instances and active compute allocations;
 - separate stopped workspaces retaining storage only;
 - GPUs reserved only by active or transitioning compute;
-- simulated balance and recorded open usage;
+- paid balance, active promotional balance and recorded open usage;
 - current reserved hourly spending rate;
 - estimated remaining runtime after recorded open usage;
 - account notifications and support unread state;
 - recent instances and recent account activity.
 
 For a first-time customer, the page presents one concise getting-started path
-instead of empty charts. The estimate is explicitly described as simulated and
-is not represented as a payment or billing guarantee.
+instead of empty charts. The estimate is not represented as a payment or
+billing guarantee.
 
 ## Instances
 
@@ -155,7 +155,7 @@ available in the existing File Manager.
 
 ## Billing and SSH keys
 
-Billing clearly distinguishes simulated credit and displays balance, recorded
+Billing clearly distinguishes paid and promotional credit and displays each balance, recorded
 open usage, current compute plus storage-only rate, estimated runtime,
 per-minute/hour/24-hour/720-hour totals, per-instance usage, compute,
 running-storage and stopped-full-SSD charge kinds, and transaction history. It

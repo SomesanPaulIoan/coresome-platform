@@ -79,7 +79,7 @@ GPU offers, choose a GPU quantity and total local SSD capacity within the
 scheduler limit, select an internally qualified template, manage SSH public
 keys, review an itemized backend quote, deploy a real instance, connect over
 the private path, monitor scoped telemetry, stop/start/restart or terminate it,
-and review usage with clearly labeled simulated test billing.
+and review usage with paid and promotional service-credit billing.
 
 CPU and RAM are not separate customer choices. The standard package is derived
 from versioned configuration and shown as included in the GPU price. Host

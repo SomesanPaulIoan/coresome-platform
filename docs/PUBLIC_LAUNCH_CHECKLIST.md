@@ -48,7 +48,7 @@ required for a general hostile-multi-tenant or real-payment launch.
 
 - [x] Public website and approved-customer dashboard are reachable at
   `https://coresome.eu`.
-- [x] Homepage, GPU marketplace, simulated pricing, documentation,
+- [x] Homepage, GPU marketplace, published commercial pricing, documentation,
   registration and login are publicly reachable.
 - [x] No Tailscale, VPN, client software, IP allowlist or extra access gate is
   required for the public website or approved browser workspace.

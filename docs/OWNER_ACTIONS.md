@@ -136,7 +136,7 @@ the charge or enable unrestricted checkout.
 
 After the owner completes payment, verify one provider order, one webhook
 reconciliation, one USD ledger credit, the confirmation email, no change to
-simulated balance and (only if approved) one invoice.
+retired funding archive and (only if approved) one invoice.
 
 ## 5. GPU sanitization — Rig 1 Stage 1 completed
 

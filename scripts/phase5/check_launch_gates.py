@@ -80,7 +80,9 @@ def evaluate(
     payments_enabled = bool(payments.get("enabled"))
     checkout_enabled = bool(payments.get("checkout_enabled"))
     invoicing_enabled = bool(invoicing.get("enabled"))
-    real_funding = str(config.get("funding_mode") or "simulated").lower() == "real"
+    if "funding_mode" in config and str(config.get("funding_mode")).lower() != "real":
+        violations.append("funding_mode: simulated funding has been removed")
+    real_funding = True
 
     require(
         "revolut_legal_entity_verified",
@@ -168,7 +170,7 @@ def evaluate(
             "payments_enabled": payments_enabled,
             "checkout_enabled": checkout_enabled,
             "invoicing_enabled": invoicing_enabled,
-            "funding_mode": "real" if real_funding else "simulated",
+            "funding_mode": "real",
             "registration_mode": str(config.get("registration_mode") or "invite"),
         },
         "unsatisfied_gates": [

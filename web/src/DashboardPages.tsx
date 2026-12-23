@@ -9,7 +9,6 @@ import {
   CircleDollarSign,
   Clock3,
   Copy,
-  CreditCard,
   FileTerminal,
   FolderOpen,
   Gauge,
@@ -53,7 +52,6 @@ import { BillingPanel as CommercialBillingPanel } from "./BillingPage";
 import { openWorkspaceWindow, type WorkspaceTool } from "./workspace";
 import type {
   AuditEvent,
-  BillingSummary,
   DashboardOverview,
   Deployment,
   SecurityEventsResponse,
@@ -102,8 +100,7 @@ const EVENT_LABELS: Record<string, string> = {
   "instance.start_requested": "Instance start requested",
   "instance.restart_requested": "Instance restart requested",
   "instance.terminate_requested": "Instance termination requested",
-  "billing.test_topup": "Simulated credit added",
-  "billing.balance_exhausted_stop": "Instance stopped after simulated balance exhaustion",
+  "billing.balance_exhausted_stop": "Instance stopped after service-credit exhaustion",
   "workspace.grant_requested": "Browser workspace session authorized",
   "support.ticket_created": "Support ticket created",
   "support.customer_reply": "Reply sent to support",
@@ -124,7 +121,6 @@ function targetLabel(type: string | null): string {
     {
       account: "Account",
       deployment: "Instance",
-      credit_account: "Simulated billing",
       support_ticket: "Support ticket",
       ssh_key: "SSH key",
     }[type ?? ""] ?? (type ? type.replaceAll("_", " ") : "Account")
@@ -138,13 +134,13 @@ function eventDetailSummary(event: AuditEvent): string {
   if (detail.category) values.push(String(detail.category).replaceAll("_", " "));
   if (detail.status) values.push(String(detail.status).replaceAll("_", " "));
   if (detail.tool) values.push(`${String(detail.tool)} workspace`);
-  if (detail.amount_usd) values.push(`${formatUsd(Number(detail.amount_usd), 2)} simulated`);
+  if (detail.amount_usd) values.push(`${formatUsd(Number(detail.amount_usd), 2)} service credit`);
   return values.join(" · ");
 }
 
 function formatRemaining(seconds: number | null): string {
   if (seconds === null) return "No active reserved rate";
-  if (seconds <= 0) return "Simulated balance exhausted";
+  if (seconds <= 0) return "Service credit exhausted";
   if (seconds < 60) return `${Math.max(1, Math.floor(seconds))}s`;
   if (seconds < 86_400) return formatDuration(seconds);
   const days = Math.floor(seconds / 86_400);
@@ -205,7 +201,6 @@ function OverviewPanel({ user }: { user: User }) {
   }, [overview.reload]);
 
   const summary = overview.data?.summary;
-  const realFunding = summary?.funding_mode === "REAL";
   return (
     <main className="app-page overview-page">
       <div className="app-page-container">
@@ -250,9 +245,9 @@ function OverviewPanel({ user }: { user: User }) {
                 icon={<Gauge size={17} />}
               />
               <Stat
-                label={realFunding ? "Spendable credit" : "Simulated balance"}
+                label="Spendable credit"
                 value={formatUsd(summary.balance_usd)}
-                detail={realFunding ? `${formatUsd(summary.real_balance_usd ?? 0)} paid · ${formatUsd(Math.max(0, summary.balance_usd - (summary.real_balance_usd ?? 0)))} promotional · ${formatUsd(summary.open_usage_usd, 4)} pending` : `${formatUsd(summary.open_usage_usd, 4)} recorded open usage`}
+                detail={`${formatUsd(summary.paid_balance_usd ?? 0)} paid · ${formatUsd(summary.promotional_balance_usd ?? 0)} promotional · ${formatUsd(summary.open_usage_usd, 4)} pending`}
                 icon={<CircleDollarSign size={17} />}
               />
               <Stat
@@ -264,7 +259,7 @@ function OverviewPanel({ user }: { user: User }) {
             </div>
             <Card className="overview-runway">
               <div>
-                <p className="eyebrow">{realFunding ? "Service-credit runway" : "Simulated credit runway"}</p>
+                <p className="eyebrow">Service-credit runway</p>
                 <h2>{formatRemaining(summary.estimated_remaining_seconds)}</h2>
                 <p>
                   At the current reserved spending rate, after outstanding open
@@ -523,152 +518,6 @@ function InstancesPanel({ user }: { user: User }) {
   );
 }
 
-function BillingPanel() {
-  const billing = useApi<BillingSummary>("/api/v1/billing/summary");
-  const [pending, setPending] = useState<number | null>(null);
-  const [error, setError] = useState("");
-  useEffect(() => {
-    const timer = window.setInterval(billing.reload, 20_000);
-    return () => window.clearInterval(timer);
-  }, [billing.reload]);
-
-  async function topup(amount: number) {
-    setPending(amount);
-    setError("");
-    try {
-      await api("/api/v1/billing/topup", { method: "POST", body: { amount_usd: amount } });
-      billing.reload();
-    } catch (caught) {
-      setError(caught instanceof ApiError ? caught.message : "Simulated credit could not be added.");
-    } finally {
-      setPending(null);
-    }
-  }
-
-  const data = billing.data;
-  return (
-    <main className="app-page billing-page">
-      <div className="app-page-container">
-        <PageHeader
-          eyebrow="Simulated credit"
-          title="Usage & billing"
-          description="Understand reserved spending, storage charges, and simulated usage. No real payments are accepted."
-          actions={<Badge tone="amber">Simulated test data</Badge>}
-        />
-        {billing.loading && !data && <LoadingBlock label="Loading simulated billing" />}
-        {billing.error && <ErrorState title={apiErrorTitle(billing.error, "Billing unavailable")} message={billing.error.message} retry={billing.reload} />}
-        {data && (
-          <>
-            <Notice tone={data.available_after_open_usage_usd <= 0 ? "danger" : "info"} title="Simulated balance">
-              {data.notice}
-            </Notice>
-            <div className="stat-grid four">
-              <Stat label="Available balance" value={formatUsd(data.balance_usd)} detail="Simulated credit, not real money" icon={<CircleDollarSign size={17} />} />
-              <Stat label="Recorded open usage" value={formatUsd(data.open_usage_usd, 4)} detail="Estimated until the interval closes" icon={<Activity size={17} />} />
-              <Stat label="Current reserved rate" value={`${formatUsd(data.current_spending_rate_usd, 4)}/h`} detail={`${data.billable_reservation_count} billable reservation${data.billable_reservation_count === 1 ? "" : "s"}`} icon={<BadgeDollarSign size={17} />} />
-              <Stat label="After open usage" value={formatUsd(data.available_after_open_usage_usd)} detail="New deployments check this value" icon={<CreditCard size={17} />} />
-            </div>
-            <div className="billing-insights">
-              <Card className="billing-runway-card">
-                <p className="eyebrow">Estimated remaining runtime</p>
-                <h2>{formatRemaining(data.estimated_remaining_seconds)}</h2>
-                <p>Calculated from simulated credit remaining after recorded open usage and the current compute plus storage-only hourly rate.</p>
-                <div className="billing-rate-grid">
-                  <div><span>Per minute</span><strong>{formatUsd(data.current_spending_totals.per_minute_usd, 5)}</strong></div>
-                  <div><span>Per hour</span><strong>{formatUsd(data.current_spending_totals.per_hour_usd, 4)}</strong></div>
-                  <div><span>Per 24 hours</span><strong>{formatUsd(data.current_spending_totals.per_24h_usd, 2)}</strong></div>
-                  <div><span>Per 30 days (720h)</span><strong>{formatUsd(data.current_spending_totals.per_30d_usd, 2)}</strong></div>
-                </div>
-              </Card>
-              <Card className="billing-storage-card">
-                <p className="eyebrow">Additional storage</p>
-                <h2>{formatUsd(data.additional_storage_rates.per_gib_month_usd, 4)} <small>/ GiB-month</small></h2>
-                <p>Each running GPU includes 20 GiB. While stopped, the entire reserved SSD is billed at this rate.</p>
-                <dl>
-                  <div><dt>Per GiB per hour</dt><dd>{formatUsd(data.additional_storage_rates.per_gib_hour_usd, 8)}</dd></div>
-                  <div><dt>Per GiB per 24 hours</dt><dd>{formatUsd(data.additional_storage_rates.per_gib_24h_usd, 6)}</dd></div>
-                  <div><dt>Per GiB per 30 days</dt><dd>{formatUsd(data.additional_storage_rates.per_gib_720h_usd, 4)}</dd></div>
-                </dl>
-              </Card>
-            </div>
-            <Notice tone="info" title="Stopping keeps files and stops GPU charges">
-              Stop confirms workload shutdown, releases the GPU, CPU, RAM and compute port, and keeps the encrypted workspace on its original host. Only the entire reserved SSD is billed at the storage-only rate. Files can still be browsed and downloaded. If simulated credit reaches zero, running compute stops automatically and releases its GPUs while storage-only billing and recovery access remain.
-            </Notice>
-            {data.available_after_open_usage_usd <= 0 && (
-              <Notice tone="danger" title="Simulated balance exhausted">
-                Add simulated test credit to restart or deploy, or terminate reserved instances to release resources and stop further charges. No customer data is deleted automatically.
-              </Notice>
-            )}
-            <Card className="topup-card">
-              <div>
-                <h2>Add simulated test credit</h2>
-                <p>This records a clearly marked test transaction and never contacts a payment processor.</p>
-              </div>
-              <div className="topup-actions">
-                {[10, 25, 50].map((amount) => (
-                  <Button key={amount} variant="secondary" disabled={pending !== null} onClick={() => topup(amount)}>
-                    {pending === amount ? "Adding…" : `+${formatUsd(amount)}`}
-                  </Button>
-                ))}
-              </div>
-              {error && <p className="form-error" role="alert">{error}</p>}
-            </Card>
-            <Card className="table-card">
-              <div className="card-heading">
-                <div><h2>Usage history</h2><p>Running GPU rental, running additional SSD, and full stopped-storage charges · UTC</p></div>
-              </div>
-              {data.usage.length === 0 ? (
-                <EmptyState title="No metered usage yet" description="Usage begins only after an instance reaches READY." />
-              ) : (
-                <div className="responsive-table">
-                  <table>
-                    <thead><tr><th>Instance</th><th>Charge</th><th>Started</th><th>Duration</th><th>GPU seconds</th><th>Cost</th><th>State</th></tr></thead>
-                    <tbody>
-                      {data.usage.map((usage) => (
-                        <tr key={usage.id}>
-                          <td><Link to={`/dashboard/instances/${usage.deployment_id}`}><strong>{usage.deployment_name}</strong></Link><small>{usage.gpu_count} × {usage.gpu_models.map((model) => model.replace("NVIDIA GeForce ", "")).join(", ")}</small></td>
-                          <td><Badge tone={usage.charge_kind === "STORAGE" ? "cyan" : usage.charge_kind === "STOPPED_STORAGE" || usage.charge_kind === "STOPPED_RESERVATION" ? "amber" : "blue"}>{usage.charge_kind === "COMPUTE_RUNNING" ? "GPU rental + package" : usage.charge_kind === "STOPPED_STORAGE" ? "Stopped full SSD" : usage.charge_kind === "STOPPED_RESERVATION" ? "Grandfathered GPU reservation" : "Running additional SSD"}</Badge></td>
-                          <td>{formatDate(usage.started_at)}</td>
-                          <td>{formatDuration(usage.billable_seconds)}</td>
-                          <td>{usage.gpu_seconds.toFixed(2)}</td>
-                          <td>{formatUsd(usage.cost_usd, 4)}</td>
-                          <td><Badge tone={usage.open ? "blue" : "neutral"}>{usage.open ? "Open estimate" : "Closed"}</Badge></td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-            </Card>
-            <Card className="table-card">
-              <div className="card-heading"><div><h2>Simulated transactions</h2><p>Test top-ups, adjustments, and finalized usage charges · UTC</p></div></div>
-              {data.transactions.length === 0 ? (
-                <EmptyState title="No transactions yet" description="Simulated top-ups and finalized charges appear here." />
-              ) : (
-                <div className="responsive-table">
-                  <table>
-                    <thead><tr><th>Date</th><th>Type</th><th>Description</th><th>Amount</th></tr></thead>
-                    <tbody>
-                      {data.transactions.map((entry) => (
-                        <tr key={entry.id}>
-                          <td>{formatDate(entry.created_at)}</td>
-                          <td><Badge>{entry.kind === "TEST_TOPUP" ? "Simulated top-up" : entry.kind.replaceAll("_", " ")}</Badge></td>
-                          <td>{entry.description}</td>
-                          <td className={entry.amount_usd >= 0 ? "amount-plus" : "amount-minus"}>{entry.amount_usd >= 0 ? "+" : ""}{formatUsd(entry.amount_usd, 4)}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-            </Card>
-          </>
-        )}
-      </div>
-    </main>
-  );
-}
-
 function SshKeysPanel() {
   const keys = useApi<{ ssh_keys: SshKey[] }>("/api/v1/account/ssh-keys");
   const [name, setName] = useState("");
@@ -803,7 +652,7 @@ function SecurityPanel() {
               <option value="auth">Sign-in and passwords</option>
               <option value="account">Account and SSH keys</option>
               <option value="instance">Compute lifecycle</option>
-              <option value="billing">Simulated billing</option>
+              <option value="billing">Billing</option>
               <option value="workspace">Browser workspace</option>
               <option value="support">Support tickets</option>
             </select>

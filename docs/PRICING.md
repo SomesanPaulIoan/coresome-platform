@@ -1,10 +1,11 @@
-# Pricing and Simulated Billing
+# Pricing and Service-Credit Billing
 
 ## Status
 
-Phase 2B.1 pricing is illustrative internal test data. It is not a commercial
-offer, invoice, or financial ledger. No real payment method or payment
-provider is integrated.
+The GPU and storage rates below are the published commercial price list. A
+deployment keeps an immutable pricing snapshot. Real Revolut checkout and
+SmartBill issuance remain controlled by launch gates; paying customers see an
+explicit unavailable state when checkout is closed.
 
 Prices, standard-package policy, and quote calculations are owned by the
 isolated commercial database and backend. `commercial/pricing.py`, engine
@@ -33,7 +34,7 @@ Customers may buy additional local SSD within the scheduler-defined limit.
 
 GPU rate per GPU-hour:
 
-| GPU | Simulated test rate |
+| GPU | Published commercial rate |
 |---|---:|
 | NVIDIA GeForce RTX 4080 | $0.18 |
 | NVIDIA GeForce RTX 4080 SUPER | $0.20 |
@@ -142,10 +143,11 @@ encrypted storage.
 
 ## Balance and charges
 
-- simulated credits are shown in USD and clearly labeled as test data;
-- top-ups are limited to $10, $25, or $50 per action and $500 per account per
-  rolling day;
-- deploy requires enough simulated balance for at least one estimated hour;
+- paid credits and active promotional credits are shown separately in USD;
+- checkout is discoverable only when the real payment gates are active; when
+  closed, the UI reports that credit purchases are paused;
+- deploy requires enough spendable service credit for the configured minimum
+  runtime reserve;
 - start applies the same minimum check;
 - open usage is shown separately from finalized ledger entries;
 - usage snapshots and transactions are inserted idempotently by snapshot ID;
@@ -154,7 +156,7 @@ encrypted storage.
 
 ## Balance exhaustion
 
-The commercial reconciler compares simulated balance with open usage:
+The commercial reconciler compares paid plus active promotional balance with open usage:
 
 1. if balance minus open usage is above zero, nothing happens;
 2. if exhausted, it requests scheduler Stop for the active deployment;

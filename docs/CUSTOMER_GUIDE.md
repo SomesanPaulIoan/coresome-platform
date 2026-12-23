@@ -21,7 +21,9 @@ New registrations require an invitation and remain `PENDING` until approved.
 After approval:
 
 1. sign in;
-2. open **Usage & billing** and add simulated test credit if needed;
+2. open **Usage & billing** to review paid service credits and any active
+   promotional grant; if checkout is unavailable, the page states that credit
+   purchases are paused;
 3. optionally open **SSH Keys** and add an OpenSSH public key for public SSH,
    SCP, SFTP and VS Code Remote SSH; a browser-only deployment needs no
    personal key;
@@ -232,17 +234,20 @@ The Monitoring tab shows actual available telemetry:
 The page refreshes at a low fixed interval. It does not expose host-wide GPU or
 mining telemetry.
 
-## Test billing
+## Service credits and billing
 
-Balances, top-ups, costs, usage history, and transactions are simulated.
-No real payment occurs.
+Only verified paid credits and active promotional grants can fund compute.
+Paid and promotional credit use separate append-only ledgers. A new account
+starts with zero paid and zero promotional credit unless it redeems an approved
+promotional invitation. Checkout and new deployments remain disabled while
+their launch gates are closed.
 
 Usage begins only after `READY`. The GPU package and additional SSD are
 itemized in the quote; included CPU, RAM, and SSD have no separate charge.
-If simulated balance is exhausted, Coresome requests Stop. Storage-only
+If spendable credit is exhausted, Coresome requests Stop. Storage-only
 instances release compute and GPUs after confirmed shutdown, keep files
 accessible, and continue only full-reserved-SSD billing. No automatic
-deletion occurs; add simulated credit, start again, download files or
+deletion occurs; add approved credit, start again, download files or
 permanently terminate.
 
 ## Current limitations

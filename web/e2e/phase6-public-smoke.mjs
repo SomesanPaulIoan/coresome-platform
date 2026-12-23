@@ -18,6 +18,31 @@ const evidence = {
   browser_events: [],
 };
 
+const forbiddenFundingTerms = [
+  "simulated balance",
+  "simulated credit",
+  "simulated funding",
+  "simulated payment",
+  "simulated pricing",
+  "simulated test",
+  "test balance",
+  "test credit",
+  "demo wallet",
+  "mock payment",
+  "test funding mode",
+];
+
+function assertNoRetiredFundingTerms(value, label) {
+  const lowered = String(value).toLowerCase();
+  for (const term of forbiddenFundingTerms) {
+    assert.equal(
+      lowered.includes(term),
+      false,
+      `${label} contains retired funding term: ${term}`,
+    );
+  }
+}
+
 const browser = await chromium.launch({
   executablePath: process.env.CORESOME_CHROME ?? "/usr/bin/google-chrome",
   headless: true,
@@ -68,6 +93,21 @@ try {
     gpus_installed: status.fleet.gpus_installed,
     currently_available_gpus: status.fleet.currently_available_gpus,
   };
+  assertNoRetiredFundingTerms(JSON.stringify(status), "public status API");
+
+  const homeResponse = await fetch(`${base}/`);
+  const homeHtml = await homeResponse.text();
+  assertNoRetiredFundingTerms(homeHtml, "public HTML");
+  const assetPaths = [...homeHtml.matchAll(/<script[^>]+src="([^"]+\.js)"/g)].map(
+    (match) => match[1],
+  );
+  assert.ok(assetPaths.length > 0, "production bundle script was not found");
+  for (const assetPath of assetPaths) {
+    const assetResponse = await fetch(new URL(assetPath, `${base}/`));
+    assert.equal(assetResponse.status, 200);
+    assertNoRetiredFundingTerms(await assetResponse.text(), `production bundle ${assetPath}`);
+  }
+  evidence.checks.production_bundle_has_no_retired_terms = true;
 
   for (const viewport of [
     { name: "desktop", width: 1440, height: 1000 },
@@ -93,6 +133,7 @@ try {
     assert.equal(state.canonical, "https://coresome.eu/");
     assert.match(state.body, /Published pricing/);
     assert.doesNotMatch(state.body, /Simulated pricing/);
+    assertNoRetiredFundingTerms(state.body, `${viewport.name} public page`);
     await context.close();
   }
   evidence.checks.homepage_desktop_mobile_light_dark = true;
@@ -117,6 +158,17 @@ try {
   );
   await registrationContext.close();
   evidence.checks.invitation_fragment_prefill_and_removal = true;
+
+  const pricingContext = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const pricingPage = await pricingContext.newPage();
+  attach(pricingPage);
+  await pricingPage.goto(`${base}/pricing`, { waitUntil: "domcontentloaded", timeout: 30_000 });
+  await pricingPage.getByRole("heading", { name: "GPU rates", exact: true }).waitFor();
+  const pricingText = await pricingPage.locator("body").innerText();
+  assert.match(pricingText, /Published pricing/);
+  assertNoRetiredFundingTerms(pricingText, "pricing page");
+  await pricingContext.close();
+  evidence.checks.pricing_page_is_commercial_only = true;
 
   evidence.checks.zero_unexpected_browser_events = evidence.browser_events.length === 0;
   evidence.passed = Object.values(evidence.checks).every(Boolean);

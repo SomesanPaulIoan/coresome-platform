@@ -384,17 +384,18 @@ export function AppShell({
           </Link>
           {!adminVariant && billingSummary && (() => {
             const real = billingSummary.real && "balance_usd" in billingSummary.real ? billingSummary.real : null;
-            const realMode = billingSummary.funding_mode === "REAL";
-            const amount = realMode && real ? real.available_after_open_usage_usd : billingSummary.available_after_open_usage_usd;
+            const amount = real
+              ? real.available_after_open_usage_usd
+              : billingSummary.available_after_open_usage_usd;
             return (
               <Link
                 to="/dashboard/billing"
-                className={`app-balance-pill ${realMode && amount <= 0 ? "is-low" : ""}`}
-                aria-label={`${realMode ? "Available USD service credit" : "Simulated available balance"}: ${formatUsd(amount, 2)}`}
+                className={`app-balance-pill ${amount <= 0 ? "is-low" : ""}`}
+                aria-label={`Available USD service credit: ${formatUsd(amount, 2)}`}
               >
                 <Wallet size={15} />
                 <span>{formatUsd(amount, 2)}</span>
-                {realMode && real?.low_balance && <i aria-hidden="true" />}
+                {real?.low_balance && <i aria-hidden="true" />}
               </Link>
             );
           })()}

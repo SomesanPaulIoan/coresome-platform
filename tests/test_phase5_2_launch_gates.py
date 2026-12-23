@@ -15,13 +15,20 @@ SPEC.loader.exec_module(MODULE)
 
 
 class LaunchGateTests(unittest.TestCase):
-    def test_restricted_simulated_configuration_passes_with_pending_gates(self) -> None:
+    def test_restricted_real_configuration_passes_with_pending_gates(self) -> None:
+        satisfied = {
+            "revolut_legal_entity_verified",
+            "dedicated_payment_credentials",
+            "real_wallet_cutover",
+            "invitation_promotions_controls",
+            "production_backup_verified",
+        }
         checklist = {
             "gates": [
                 {
                     "id": gate_id,
-                    "status": "BLOCKED_OWNER_ACTION_REQUIRED",
-                    "satisfied": False,
+                    "status": "LIVE_VERIFIED" if gate_id in satisfied else "BLOCKED_OWNER_ACTION_REQUIRED",
+                    "satisfied": gate_id in satisfied,
                 }
                 for gate_id in MODULE.REQUIRED_GATES
             ]
@@ -29,7 +36,6 @@ class LaunchGateTests(unittest.TestCase):
         result = MODULE.evaluate(
             checklist,
             {
-                "funding_mode": "simulated",
                 "registration_mode": "invite",
                 "payments": {"enabled": False, "checkout_enabled": False},
                 "invoicing": {"enabled": False},

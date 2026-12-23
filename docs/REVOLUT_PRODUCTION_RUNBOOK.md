@@ -215,7 +215,7 @@ The owner completes Hosted Checkout manually. Afterward verify:
    currency;
 2. one exactly matching Coresome payment order exists;
 3. one `CREDIT_PURCHASE` ledger entry exists with the exact requested credit;
-4. no simulated balance changed;
+4. the retired funding archive and promotional balance did not change;
 5. the provider webhook is verified and duplicate delivery is suppressed;
 6. customer confirmation email was accepted;
 7. if fiscally approved, exactly one permitted CORE invoice/PDF is associated;

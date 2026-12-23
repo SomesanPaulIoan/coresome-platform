@@ -33,7 +33,6 @@ DEFAULTS: dict[str, Any] = {
     "registration_mode": "invite",
     "billing_sync_interval_s": 15,
     "balance_enforcement": True,
-    "funding_mode": "simulated",
     "legal_company": {
         "legal_name": "ZECE LA GRILE S.R.L.",
         "tax_id": "53193948",
@@ -170,10 +169,11 @@ def _decimal_setting(value: object, label: str) -> Decimal:
 
 
 def _validate_financial_settings(merged: dict[str, Any]) -> None:
-    funding_mode = str(merged.get("funding_mode") or "simulated").lower()
-    if funding_mode not in {"simulated", "real"}:
-        raise RuntimeError("funding_mode must be simulated or real")
-    merged["funding_mode"] = funding_mode
+    legacy_funding_mode = str(merged.pop("funding_mode", "real")).strip().lower()
+    if legacy_funding_mode != "real":
+        raise RuntimeError(
+            "legacy funding mode is unsupported; only real and promotional credit are supported"
+        )
 
     billing = merged.get("billing")
     payments = merged.get("payments")

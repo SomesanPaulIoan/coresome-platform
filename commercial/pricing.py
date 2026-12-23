@@ -53,7 +53,6 @@ def snapshot_from_pricing_row(
         "model": str(row["model"]),
         "currency": "USD",
         "snapshot_at": now,
-        "test_pricing": True,
         "units": {
             "gpu": "GPU-hour",
             "vcpu": "vCPU",
@@ -120,7 +119,10 @@ def snapshot_from_pricing_row(
 def normalize_snapshot(raw: dict[str, Any]) -> dict[str, Any]:
     """Interpret v3 snapshots and preserve grandfathered v1 rental terms."""
     if int(raw.get("engine_version") or 1) >= 3:
-        return raw
+        cleaned = dict(raw)
+        cleaned.pop("test_pricing", None)
+        cleaned.pop("pricing_test_data", None)
+        return cleaned
     gpu_hour = _decimal(raw.get("gpu_hour_usd", 0))
     vcpu_hour = _decimal(raw.get("vcpu_hour_usd", 0))
     memory_hour = _decimal(
@@ -134,7 +136,6 @@ def normalize_snapshot(raw: dict[str, Any]) -> dict[str, Any]:
         "model": str(raw.get("model") or ""),
         "currency": "USD",
         "snapshot_at": raw.get("snapshot_at"),
-        "test_pricing": True,
         "legacy_snapshot": True,
         "units": {
             "gpu": "GPU-hour",
@@ -202,7 +203,6 @@ def public_rate_card(row: Any, policy_row: Any) -> dict[str, Any]:
             "max_gpus_per_allocation", 64
         ),
         "currency": "USD",
-        "test_pricing": True,
         "units": snapshot["units"],
         "policy": snapshot["policy"],
     }
@@ -372,7 +372,6 @@ def legacy_quote_snapshot(
         "policy_version": 0,
         "model": snapshot["model"],
         "currency": "USD",
-        "test_pricing": True,
         "legacy_snapshot": True,
         "configuration": {
             "gpu_count": gpu_count,
@@ -549,7 +548,6 @@ def quote_snapshot(
         "policy_version": snapshot["policy_version"],
         "model": snapshot["model"],
         "currency": "USD",
-        "test_pricing": True,
         "legacy_snapshot": False,
         "configuration": {
             "gpu_count": gpu_count,

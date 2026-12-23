@@ -97,7 +97,7 @@ The Phase 6 real wallet is now fail-closed:
 - creating an auditable real-credit adjustment or activating a production
   invitation campaign through the normal administration path requires MFA.
 
-Creating a test balance by bypassing MFA or directly editing a ledger would
+Creating an internal funding adjustment by bypassing MFA or directly editing a ledger would
 weaken the financial controls this release is intended to preserve. It was not
 done. The owner must therefore approve the exact internal test account funding
 mechanism before the live test.

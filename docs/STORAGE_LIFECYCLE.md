@@ -101,12 +101,12 @@ instance. It never touches a GPU currently owned by another customer.
 
 ## Retention and credit exhaustion
 
-Stopped storage is not deleted automatically. If simulated credit is
+Stopped storage is not deleted automatically. If spendable service credit is
 exhausted, warnings and a visible storage-only estimate are shown, but this
 phase does not enable an undisclosed destructive grace-period policy. A
 proposed owner approval item is a configurable grace period with an explicit
-download-only recovery window before any future deletion. Real payments are
-not enabled.
+download-only recovery window before any future deletion. Real payments remain
+controlled by their launch gates.
 
 ## Phase 3C live lifecycle evidence
 

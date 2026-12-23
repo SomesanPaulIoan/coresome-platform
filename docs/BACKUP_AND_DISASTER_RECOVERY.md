@@ -9,7 +9,7 @@ encrypted archive contains:
 - `postgres/control.dump` (hosts, GPUs, claims, allocations, ports, storage,
   usage, credentials and workspace leases);
 - `postgres/commercial.dump` (accounts, invitations, pricing versions, catalog,
-  qualification, deployments, simulated balances, real-credit ledger,
+  qualification, deployments, immutable legacy archive metadata, real-credit ledger,
   payment/invoice state, support, audit events and MFA metadata);
 - `postgres/gateway.dump` (browser grants/sessions, public SSH grants/leases
   and gateway audit);
@@ -60,7 +60,7 @@ ephemeral `127.0.0.2` ports using the restored database. It never starts two
 production controllers.
 
 The final PostgreSQL live drill on 2026-12-20 restored 4 hosts, 20 GPUs,
-38 commercial users, exact simulated balance/billing reconciliation and all
+38 commercial users, exact archived-legacy reconciliation and all
 gateway grants, then live-started the restored control plane:
 
 ```json

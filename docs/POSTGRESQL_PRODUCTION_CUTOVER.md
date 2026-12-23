@@ -1,5 +1,9 @@
 # PostgreSQL Production Cutover — Phase 5
 
+> Historical cutover evidence. Phase 7 subsequently archived the retired
+> legacy funding rows and removed their operational tables; the current
+> application accepts only paid and promotional service credit.
+
 ## Status
 
 - **IMPLEMENTED**

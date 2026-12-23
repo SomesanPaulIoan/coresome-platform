@@ -55,10 +55,6 @@ class FinancialCoreTests(unittest.TestCase):
                               'unused', 'customer', 'APPROVED', 1, 1, 1)
                     """
                 )
-                connection.execute(
-                    "INSERT INTO credit_accounts(user_id, balance_usd, updated_at) "
-                    "VALUES ('usr-1', 123.45, 1)"
-                )
         finally:
             connection.close()
         self.ledger = FinancialLedger(self.database)
@@ -90,7 +86,7 @@ class FinancialCoreTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             parse_credit_usd("50.001")
 
-    def test_real_ledger_is_append_only_and_separate_from_simulated_balance(self) -> None:
+    def test_real_ledger_is_append_only_and_legacy_simulated_tables_are_retired(self) -> None:
         entry, created = self._append("purchase-1", 5_000_000_000)
         self.assertTrue(created)
         self.assertEqual(entry.balance_after_units, 5_000_000_000)
@@ -100,11 +96,18 @@ class FinancialCoreTests(unittest.TestCase):
         connection = self.database.connect()
         try:
             balance = self.ledger.balance_usd(connection, "usr-1")
-            simulated = connection.execute(
-                "SELECT balance_usd FROM credit_accounts WHERE user_id = 'usr-1'"
-            ).fetchone()[0]
             self.assertEqual(balance, "50.00000000")
-            self.assertEqual(simulated, 123.45)
+            retired = connection.execute(
+                "SELECT count(*) FROM sqlite_master WHERE type = 'table' "
+                "AND name IN ('credit_accounts', 'billing_entries')"
+            ).fetchone()[0]
+            self.assertEqual(retired, 0)
+            self.assertEqual(
+                connection.execute(
+                    "SELECT count(*) FROM archive_simulated_credit_accounts"
+                ).fetchone()[0],
+                0,
+            )
             with self.assertRaises(sqlite3.IntegrityError):
                 connection.execute(
                     "UPDATE real_credit_ledger SET amount_units = 1 WHERE id = ?",

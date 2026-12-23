@@ -14,7 +14,7 @@ gates.
 
 | Item | Status | Evidence |
 |---|---|---|
-| Prepaid USD real wallet separate from simulated credit | **IMPLEMENTED / AUTOMATED TESTS PASSED** | `commercial/financial_ledger.py`, Phase 5 billing core tests |
+| Paid USD wallet and promotional ledger separated; retired funding archived | **IMPLEMENTED / AUTOMATED TESTS PASSED** | `commercial/financial_ledger.py`, `commercial/promotions.py`, Phase 7 migration tests |
 | Exact fixed-point ledger with append-only triggers | **IMPLEMENTED / AUTOMATED TESTS PASSED** | SQLite + PostgreSQL triggers, concurrency tests |
 | Customer billing profile and country-aware validation | **IMPLEMENTED / AUTOMATED TESTS PASSED** | API + browser synthetic checkout |
 | Romanian RON / international USD checkout | **IMPLEMENTED / AUTOMATED TESTS PASSED** | Mock Revolut/BNR end-to-end tests |

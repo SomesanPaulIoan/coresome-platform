@@ -109,6 +109,7 @@ class Phase5PostgresRuntimeTests(unittest.TestCase):
                 expected.append("postgres:006_phase5_2_financial_monitoring")
                 expected.append("postgres:007_phase5_customer_image_security")
                 expected.append("postgres:008_phase6_invitations_promotions")
+                expected.append("postgres:009_phase7_remove_simulated_funding")
             self.assertEqual(applied, expected)
             self.assertEqual(database.migrate(), [])
 
@@ -237,6 +238,25 @@ class Phase5PostgresRuntimeTests(unittest.TestCase):
                     "promotional_credit_grants",
                     "promotional_credit_ledger",
                 }.issubset(tables)
+            )
+            self.assertNotIn("credit_accounts", tables)
+            self.assertNotIn("billing_entries", tables)
+            archive_tables = {
+                row["table_name"]
+                for row in connection.execute(
+                    "SELECT table_name FROM information_schema.tables "
+                    "WHERE table_schema = 'coresome_audit_archive'"
+                ).fetchall()
+            }
+            self.assertTrue(
+                {
+                    "simulated_credit_accounts",
+                    "simulated_billing_entries",
+                    "simulated_usage_snapshots",
+                    "simulated_audit_events",
+                    "simulated_deployment_events",
+                    "simulated_funding_removal_manifest",
+                }.issubset(archive_tables)
             )
             with database.transaction(connection):
                 connection.execute(
@@ -675,7 +695,14 @@ class Phase5PostgresRuntimeTests(unittest.TestCase):
             )
             auth = service.authenticate(login["session_token"])
             self.assertIsNotNone(auth)
-            service.topup_test_credit(auth, {"amount_usd": 50})
+            service.billing.manual_adjust_real_credit(
+                auth["user"]["id"],
+                amount_usd="50.00",
+                entry_type="ADMIN_ADJUSTMENT",
+                reason="Fund isolated PostgreSQL integration test account",
+                actor="isolated-postgres-test",
+                idempotency_key="pg-runtime-fixture-credit",
+            )
             self.assertEqual(service.billing_summary(auth)["balance_usd"], 50.0)
             key = service.add_ssh_key(
                 auth,
@@ -718,7 +745,6 @@ class Phase5PostgresRuntimeTests(unittest.TestCase):
         fake_revolut = FakeRevolut()
         fake_invoice = FakeInvoiceClient()
         billing_config = {
-            "funding_mode": "real",
             "public_origin": "https://coresome.eu",
             "legal_company": copy.deepcopy(DEFAULTS["legal_company"]),
             "billing": {
@@ -790,7 +816,7 @@ class Phase5PostgresRuntimeTests(unittest.TestCase):
         self.assertEqual(completed["status"], "COMPLETED")
         self.assertEqual(billing.invoices.process_due()["issued"], 1)
         summary = billing.wallet_summary(str(user_id))
-        self.assertEqual(summary["balance_usd"], 50.0)
+        self.assertEqual(summary["balance_usd"], 100.0)
         self.assertEqual(len(summary["invoices"]), 1)
 
     def test_gateway_postgresql_one_time_grant(self) -> None:

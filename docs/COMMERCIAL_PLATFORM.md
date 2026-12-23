@@ -16,8 +16,8 @@ browser
   | public HTTPS :8443 via zle-prod Caddy + fixed relay
   v
 coresome-commercial (127.0.0.3:29480)
-  |-- customer SQLite database
-  |-- sessions, approvals, SSH keys, pricing, simulated credit
+  |-- commercial PostgreSQL database
+  |-- sessions, approvals, SSH keys, pricing, paid and promotional credit
   |-- same-host offer catalog and scoped telemetry
   |
   | scoped loopback HTTPS bearer
@@ -88,7 +88,8 @@ The commercial database owns:
 - public offer identifiers mapped to private physical host/model pairs;
 - GPU pricing, standard-package policy, versioned pricing audit events;
 - deployment ownership and customer-facing lifecycle metadata;
-- simulated credit accounts, usage snapshots, and transaction entries;
+- paid and promotional append-only credit ledgers and real usage snapshots;
+- immutable archive metadata for retired historical funding records;
 - commercial security and administrative audit events.
 
 Every instance, metric, log, lifecycle action, and billing view is authorized
@@ -154,7 +155,7 @@ At deploy time the backend:
    differ;
 5. reads a fresh scheduler snapshot and computes the total-SSD fair-share
    upper bound;
-6. checks the simulated test balance;
+6. checks available paid plus active promotional service credit;
 7. sends exact eligible GPU UUIDs for the selected same-host offer;
 8. uses a server-derived idempotency key;
 9. lets the scheduler atomically revalidate the standard package and claim
@@ -262,8 +263,10 @@ Tailscale mapping remains for infrastructure administration/rollback.
 - PyTorch, JupyterLab and tensor/pipeline vLLM on Rigs 3 and 4 require
   measured same-NUMA GPU sets. Independent vLLM replicas are offered only for
   the exact cross-NUMA counts that passed qualification;
-- simulated credit is not a payment or financial ledger;
-- SQLite remains the single-authority phase database;
+- paid and promotional credits are separate append-only ledgers, and retired
+  historical funding rows are archived outside the commercial application's
+  accessible schema;
+- PostgreSQL remains the single-authority production database;
 - public SSH is enabled at `coresome.eu:2222` only for approved accounts and
   owned READY instances, with public-key-only authentication, server-side
   routing, session revocation and forwarding disabled; see

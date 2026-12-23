@@ -72,8 +72,9 @@ and monitors use separate users, sandboxing and minimal writable state.
 
 ## Financial security controls
 
-- Simulated test balances and paid USD service credits are separate tables and
-  ledgers. Simulated balances are never converted to paid credits.
+- Paid USD service credits and promotional grants use separate append-only
+  ledgers. Retired historical funding rows are immutable and outside the
+  commercial application role's accessible schema; they cannot fund workloads.
 - The real ledger is append-only with unique idempotency keys and exact 1e-8
   USD integer units. SQLite and PostgreSQL triggers reject update/delete.
 - PostgreSQL serializes financial writer transactions with a database-scoped

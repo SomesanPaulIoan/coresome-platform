@@ -1,5 +1,10 @@
 # PostgreSQL Migration
 
+> Historical Phase 5 record. Phase 7 migration
+> `postgres:009_phase7_remove_simulated_funding` archives all legacy funding
+> rows outside the application schema and removes the retired operational
+> tables. Current customer funding is paid and promotional credit only.
+
 ## Current decision and status
 
 Production was cut over to a dedicated PostgreSQL 17 container on 2026-12-20

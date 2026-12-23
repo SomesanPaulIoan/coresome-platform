@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
 import {
-  AlertTriangle,
   ArrowRight,
   BarChart3,
   CheckCircle2,
@@ -128,7 +127,6 @@ function entryLabel(value: string): string {
       CREDIT_PURCHASE: "Credit purchase",
       GPU_USAGE: "GPU usage",
       STORAGE_USAGE: "Storage usage",
-      PROMOTIONAL_CREDIT: "Promotional credit",
       GRANT: "Promotional grant",
       PROMO_USAGE: "Promotional usage",
       PROMO_USAGE_REVERSAL: "Usage correction",
@@ -213,7 +211,7 @@ function RealLedgerSection({ real }: { real: RealBillingSummary }) {
             <div><h2>How credits are protected</h2><p>Balances are derived from an append-only ledger.</p></div>
           </div>
           <ul className="billing5-check-list">
-            <li><CheckCircle2 size={15} /> Paid and promotional credits stay in separate ledgers and never mix with simulated test balances.</li>
+            <li><CheckCircle2 size={15} /> Paid and promotional credits stay in separate ledgers.</li>
             <li><CheckCircle2 size={15} /> Verified Revolut payments are credited exactly once.</li>
             <li><CheckCircle2 size={15} /> At zero, compute stops automatically while encrypted files remain retained.</li>
           </ul>
@@ -490,21 +488,10 @@ export function BillingPanel({ user }: { user: User }) {
     }
   }
 
-  async function simulatedTopup(amount: number) {
-    setError("");
-    try {
-      await api("/api/v1/billing/topup", { method: "POST", body: { amount_usd: amount } });
-      billing.reload();
-    } catch (caught) {
-      setError(caught instanceof ApiError ? caught.message : "Simulated credit could not be added.");
-    }
-  }
-
-  const fundingMode = data?.funding_mode ?? options.data?.funding_mode ?? "SIMULATED";
   const checkoutEnabled = Boolean(options.data?.checkout_enabled && real?.checkout_allowed);
-  const displayBalance = fundingMode === "REAL" && real ? real.spendable_balance_usd : data?.balance_usd ?? 0;
-  const displayPending = fundingMode === "REAL" && real ? real.pending_usage_usd : data?.open_usage_usd ?? 0;
-  const displayAvailable = fundingMode === "REAL" && real ? real.available_after_open_usage_usd : data?.available_after_open_usage_usd ?? 0;
+  const displayBalance = real ? real.spendable_balance_usd : data?.balance_usd ?? 0;
+  const displayPending = real ? real.pending_usage_usd : data?.open_usage_usd ?? 0;
+  const displayAvailable = real ? real.available_after_open_usage_usd : data?.available_after_open_usage_usd ?? 0;
 
   return (
     <main className="app-page billing-page billing5-page">
@@ -515,8 +502,8 @@ export function BillingPanel({ user }: { user: User }) {
           description="Buy prepaid USD service credits, review real metered consumption, download invoices, and manage billing profiles."
           actions={
             <div className="billing5-header-actions">
-              <Badge tone={fundingMode === "REAL" ? "green" : "amber"}>
-                {fundingMode === "REAL" ? "Paid & promotional credit" : "Simulated funding mode"}
+              <Badge tone="green">
+                Paid &amp; promotional credit
               </Badge>
               {checkoutEnabled ? (
                 <Button onClick={() => openCredits(1)}>
@@ -542,7 +529,7 @@ export function BillingPanel({ user }: { user: User }) {
 
         {data && (
           <>
-            {fundingMode === "REAL" && real?.low_balance && (
+            {real?.low_balance && (
               <Notice tone={real.available_after_open_usage_usd <= 0 ? "danger" : "warning"} title={real.available_after_open_usage_usd <= 0 ? "USD service credit exhausted" : "Low USD service-credit balance"}>
                 {real.available_after_open_usage_usd <= 0
                   ? "Running compute is stopped automatically. Encrypted files remain retained and storage charges continue until you add credits or terminate."
@@ -551,9 +538,9 @@ export function BillingPanel({ user }: { user: User }) {
             )}
             <div className="stat-grid four billing5-stats">
               <Stat
-                label={fundingMode === "REAL" ? "Spendable USD credit" : "Simulated USD balance"}
+                label="Spendable USD credit"
                 value={formatUsd(displayBalance, 2)}
-                detail={fundingMode === "REAL" && real ? `${formatUsd(real.balance_usd, 2)} paid · ${formatUsd(real.promotional_balance_usd, 2)} promotional` : "Internal simulated balance"}
+                detail={real ? `${formatUsd(real.balance_usd, 2)} paid · ${formatUsd(real.promotional_balance_usd, 2)} promotional` : "Paid and promotional credit"}
                 icon={<Wallet size={17} />}
               />
               <Stat label="Pending usage" value={formatUsd(displayPending, 4)} detail="Open metered intervals, finalized by reconciliation" icon={<CreditCard size={17} />} />
@@ -561,9 +548,9 @@ export function BillingPanel({ user }: { user: User }) {
               <Stat label="Available after pending" value={formatUsd(displayAvailable, 4)} detail="New deployments check the configured reserve" icon={<ShieldCheck size={17} />} />
             </div>
 
-            {fundingMode === "REAL" && real ? <RealLedgerSection real={real} /> : (
-              <Notice tone="warning" title="Simulated funding mode">
-                This deployment is still configured for simulated test credit. Real payment integration is implemented behind separate flags and is not active in production.
+            {real ? <RealLedgerSection real={real} /> : (
+              <Notice tone="warning" title="Service-credit ledger unavailable">
+                Customer credit cannot be displayed while the financial ledger is unavailable. Checkout and new deployments remain disabled.
               </Notice>
             )}
 
@@ -799,8 +786,8 @@ export function BillingPanel({ user }: { user: User }) {
                           <td>{formatDate(usage.started_at)}</td>
                           <td>{formatDuration(usage.billable_seconds)}</td>
                           <td>{usage.gpu_seconds.toFixed(2)}</td>
-                          <td>{formatUsd(usage.cost_usd, 6)}{!usage.simulated && <small>Paid USD credit</small>}</td>
-                          <td><Badge tone={usage.open ? "blue" : "neutral"}>{usage.open ? "Open estimate" : usage.simulated ? "Closed simulated" : "Closed"}</Badge></td>
+                          <td>{formatUsd(usage.cost_usd, 6)}<small>Service credit</small></td>
+                          <td><Badge tone={usage.open ? "blue" : "neutral"}>{usage.open ? "Open estimate" : "Closed"}</Badge></td>
                         </tr>
                       ))}
                     </tbody>
@@ -809,15 +796,6 @@ export function BillingPanel({ user }: { user: User }) {
               )}
             </Card>
 
-            {fundingMode === "SIMULATED" && (
-              <details className="billing5-simulated-details">
-                <summary>Internal simulated test credit (separate, non-monetary)</summary>
-                <div className="billing5-simulated-content">
-                  <p>Simulated balance: <strong>{formatUsd(data.balance_usd, 2)}</strong>. These internal test units are never converted into real paid credits.</p>
-                  <div className="topup-actions">{[10, 25, 50].map((amount) => <Button key={amount} variant="secondary" size="sm" onClick={() => simulatedTopup(amount)}>+{formatUsd(amount, 0)} test</Button>)}</div>
-                </div>
-              </details>
-            )}
           </>
         )}
       </div>

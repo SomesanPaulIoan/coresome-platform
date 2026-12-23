@@ -165,10 +165,6 @@ class BillingPlatform:
             )
         return self._revolut
 
-    @property
-    def funding_mode(self) -> str:
-        return str(self.config.get("funding_mode") or "simulated").upper()
-
     def checkout_allowed(self, user_id: str) -> bool:
         if not (
             self.payments_config.get("enabled")
@@ -202,7 +198,6 @@ class BillingPlatform:
             "return_url": self.payments_config.get("return_url"),
             "cancel_url": self.payments_config.get("cancel_url"),
             "webhook_url": self.payments_config.get("webhook_url"),
-            "funding_mode": self.funding_mode,
             "currency": "USD",
             "minimum_credit_usd": format(minimum, ".2f"),
             "maximum_credit_usd": format(maximum, ".2f"),
@@ -1630,8 +1625,6 @@ class BillingPlatform:
         cost_usd: Any,
         now: float,
     ) -> None:
-        if str(deployment["funding_mode"] if "funding_mode" in deployment.keys() else "SIMULATED") != "REAL":
-            return
         try:
             target_units = int(
                 (as_decimal(cost_usd, label="usage cost") * Decimal(UNITS_PER_USD))
@@ -1798,7 +1791,7 @@ class BillingPlatform:
                 """
                 SELECT COALESCE(SUM(u.cost_usd), 0) FROM usage_snapshots u
                 JOIN deployments d ON d.id = u.deployment_id
-                WHERE u.user_id = ? AND d.funding_mode = 'REAL' AND u.stopped_at IS NULL
+                WHERE u.user_id = ? AND u.stopped_at IS NULL
                 """,
                 (user_id,),
             ).fetchone()
@@ -3066,6 +3059,3 @@ class BillingPlatform:
             connection.close()
         filename = f"coresome-{dataset.replace('_', '-')}-{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')}.csv"
         return filename, output.getvalue().encode("utf-8")
-
-    def account_real_balance_enabled(self) -> bool:
-        return self.funding_mode == "REAL"

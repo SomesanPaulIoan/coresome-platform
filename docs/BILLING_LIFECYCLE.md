@@ -89,13 +89,14 @@ re-priced or converted silently. New deployments receive engine version 5 and
 store the exact adaptive resource configuration in their immutable snapshot.
 Historical usage rows and transactions are immutable.
 
-## Simulated-balance exhaustion
+## Service-credit exhaustion
 
-The reconciler checks simulated balance against open compute and storage
+The reconciler checks paid plus active promotional balance against open compute and storage
 usage. When exhausted it requests the existing scheduler Stop. For v4 and later, Stop
 releases GPUs and compute resources after confirmed shutdown; the workspace
 continues storage-only billing and remains downloadable. No automatic
-termination or data deletion occurs. Real payment processing remains disabled.
+termination or data deletion occurs. Real payment processing remains subject to
+its independent approval gates.
 
 ## Phase 3C billing evidence
 

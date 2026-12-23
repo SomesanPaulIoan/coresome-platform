@@ -1341,35 +1341,6 @@ td small {
   font-size: 0.72rem;
 }
 
-.topup-card {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 24px;
-  margin-bottom: 18px;
-  padding: 22px;
-}
-
-.topup-card h2 {
-  margin-bottom: 5px;
-  font-size: 1.15rem;
-}
-
-.topup-card p {
-  margin: 0;
-  font-size: 0.8rem;
-}
-
-.topup-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.topup-card .form-error {
-  width: 100%;
-}
-
 .amount-plus {
   color: var(--green);
   font-weight: 650;
@@ -7022,37 +6993,6 @@ td {
   font-size: 0.72rem;
 }
 
-.billing5-simulated-details {
-  margin: 18px 0;
-  padding: 14px 17px;
-  border: 1px dashed var(--border-strong);
-  border-radius: 11px;
-  background: var(--surface);
-}
-
-.billing5-simulated-details summary {
-  cursor: pointer;
-  color: var(--text-soft);
-  font-size: 0.78rem;
-  font-weight: 620;
-}
-
-.billing5-simulated-content {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-top: 13px;
-}
-
-.billing5-simulated-content p {
-  max-width: 620px;
-  margin: 0;
-  color: var(--muted);
-  font-size: 0.76rem;
-}
-
 .billing5-steps {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -7337,8 +7277,7 @@ td {
   }
 
   .billing5-section-head,
-  .billing5-modal-actions-split,
-  .billing5-simulated-content {
+  .billing5-modal-actions-split {
     align-items: stretch;
     flex-direction: column;
   }

@@ -126,11 +126,11 @@ No public product is enabled and the launch blocker remains. See
   CSRF, login rate limiting, approval states, security history, and SSH
   public-key management;
 - scheduler-backed same-host GPU offers, dynamic fair-share resource limits,
-  a versioned standard GPU package, configurable test pricing, and a
+  a versioned standard GPU package, published commercial pricing, and a
   qualified-template catalog;
 - real deploy, authenticated-PTY-validated SSH/SCP/SFTP, live scoped
   monitoring, stop, start, restart, and acknowledged permanent termination;
-- usage intervals, simulated test credit and transaction history, and
+- usage intervals, paid and promotional service-credit history, and
   balance-exhaustion stop without releasing resources;
 - separate protected administration for fleet, accounts, pricing, templates,
   events, backup/monitor status, and launch blockers;
@@ -345,8 +345,8 @@ The same-tab administration and Support Queue routing fix is documented in
   customer/admin HTTP contracts.
 - [`docs/AUTHENTICATION.md`](docs/AUTHENTICATION.md): account lifecycle,
   password/session/CSRF controls, and audit.
-- [`docs/PRICING.md`](docs/PRICING.md): test pricing, authoritative metering,
-  simulated balances, and Phase 2C boundary.
+- [`docs/PRICING.md`](docs/PRICING.md): published commercial pricing,
+  authoritative metering, paid and promotional credits, and policy boundaries.
 - [`docs/CUSTOMER_GUIDE.md`](docs/CUSTOMER_GUIDE.md): approved internal test
   customer workflow.
 - [`docs/ADMIN_GUIDE.md`](docs/ADMIN_GUIDE.md): operator surfaces, accounts,

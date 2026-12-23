@@ -91,7 +91,7 @@ Concurrent tests prove:
 - simultaneous payment reconciliation produces one purchase row;
 - duplicate webhook delivery produces no second credit;
 - duplicate refund/dispute reconciliation produces no second debit;
-- the real ledger does not change the simulated balance.
+- paid and promotional ledger entries remain isolated from one another.
 
 ## Balance derivation
 
@@ -120,6 +120,7 @@ export requires an MFA-enrolled administrator and writes an audit event.
 - Ledger schema, exact arithmetic, idempotency, concurrency behavior,
   append-only triggers and SQLite/PostgreSQL tests: **IMPLEMENTED and
   AUTOMATED TESTS PASSED**.
-- Live production real-credit activity: **none**. The deployed funding mode is
-  still simulated and live checkout is disabled, so no simulated balance was
-  promoted or reclassified.
+- Live production real-credit activity: **none**. Customer funding uses the
+  real and promotional ledgers only; checkout and invoicing remain disabled by
+  launch gates. Historical retired funding rows are archived outside the
+  application schema and are never promoted or reclassified.

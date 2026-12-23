@@ -6,7 +6,6 @@ The financial implementation is deployed behind separate server-side flags:
 
 | Control | Default | Purpose |
 |---|---|---|
-| `funding_mode` | `simulated` | Keeps trusted-internal deployments on simulated credit |
 | `payments.enabled` | `false` | Allows quote and payment APIs to operate |
 | `payments.checkout_enabled` | `false` | Allows a Revolut hosted checkout |
 | `payments.checkout_restrict_to_allowlist` | `false` | Restricts checkout to explicitly listed test accounts when enabled |
@@ -15,10 +14,11 @@ The financial implementation is deployed behind separate server-side flags:
 | `invoicing.fiscal_gate_approved` | `false` | Requires accountant/owner approval before issuance |
 | `email_delivery.enabled` | deployed `true` in Phase 5.1 | Sends Purelymail transactional mail; live delivery and received authentication are verified independently from payment gates |
 
-The Phase 5 production rollout keeps live commercial controls disabled. No
-real payment, real customer credit or real invoice is produced by deployment.
-Phase 5.1 activates the email transport separately, but does not enable any
-payment or invoicing flag.
+Production funds workloads only from verified paid USD service credits and
+active promotional grants granted through approved invitations. There is no
+alternate funding mode. Phase 6 keeps checkout and invoicing disabled until
+their owner, fiscal and security prerequisites are complete; email transport
+is configured independently.
 
 ## Trust boundaries
 
@@ -47,10 +47,12 @@ Migration `023_phase5_financial_platform.sql` adds:
 - `payment_refunds` and `payment_disputes`: provider refund and dispute state;
 - `billing_notification_events`: durable payment/billing notifications.
 
-Existing `credit_accounts` and `billing_entries` remain the simulated test
-ledger. No migration converts simulated values into real balances. A deployment
-created in simulated mode stays on that accounting path; a real deployment
-bills only the real ledger.
+Phase 7 archives the retired legacy balance and billing rows in an isolated,
+immutable audit schema with no commercial application access, removes the
+operational tables and deletes them from all customer and normal administration
+views. No archived value can fund a workload. New customers start with zero
+paid and zero promotional balance unless they redeem a valid promotional
+invitation.
 
 ## Customer flow
 

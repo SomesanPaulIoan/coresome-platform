@@ -492,7 +492,6 @@ class PricingLifecycleV4Tests(unittest.TestCase):
             "model": "NVIDIA GeForce RTX 4090",
             "currency": "USD",
             "snapshot_at": 1.0,
-            "test_pricing": True,
             "units": {
                 "gpu": "GPU-hour",
                 "vcpu": "vCPU",
@@ -558,7 +557,6 @@ class PricingLifecycleV4Tests(unittest.TestCase):
             "model": MODEL,
             "currency": "USD",
             "snapshot_at": 1.0,
-            "test_pricing": True,
             "units": {
                 "gpu": "GPU-hour",
                 "vcpu": "vCPU",

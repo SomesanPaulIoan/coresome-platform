@@ -50,8 +50,8 @@ approved-account release:
   allocations, and scheduler-bounded additional SSD configuration;
 - real deploy, SSH, monitoring, stop, start, restart, and permanent
   termination through the existing orchestrator;
-- scoped telemetry, lifecycle events, and one authoritative simulated pricing,
-  quote, credit, and usage engine;
+- scoped telemetry, lifecycle events, and one authoritative published pricing,
+  quote, paid/promotional credit, and usage engine;
 - separate protected administration area for fleet, accounts, pricing,
   templates, events, backup/monitor state, and launch blockers;
 - repeatable browser end-to-end validation and current live evidence.

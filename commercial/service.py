@@ -239,20 +239,10 @@ class CommercialService:
             # authorized account, billing, deployment or security operation.
             return False
 
-    def _funding_mode(self) -> str:
-        return (
-            "REAL"
-            if str(self.config.get("funding_mode") or "simulated").lower()
-            == "real"
-            else "SIMULATED"
-        )
-
     def _available_funding_balance(
         self, connection: sqlite3.Connection, user_id: str
     ) -> Decimal:
-        if self._funding_mode() == "REAL":
-            return self.billing.spendable_balance_usd(connection, user_id)
-        return Decimal(str(self._balance(connection, user_id)))
+        return self.billing.spendable_balance_usd(connection, user_id)
 
     def _audit(
         self,
@@ -290,7 +280,7 @@ class CommercialService:
             ),
         )
 
-    def _user_public(self, row: sqlite3.Row, credit: float = 0.0) -> dict[str, Any]:
+    def _user_public(self, row: sqlite3.Row) -> dict[str, Any]:
         status = row["status"]
         user = {
             "id": row["id"],
@@ -303,7 +293,6 @@ class CommercialService:
                 row["role"] == "admin"
                 or (status == "APPROVED" and bool(row["email_verified"]))
             ),
-            "credit_balance_usd": round(float(credit), 6),
             "theme_preference": (
                 str(row["theme_preference"])
                 if "theme_preference" in row.keys()
@@ -356,16 +345,10 @@ class CommercialService:
     def _auth_context(
         self, connection: sqlite3.Connection, row: sqlite3.Row
     ) -> dict[str, Any]:
-        credit = connection.execute(
-            "SELECT balance_usd FROM credit_accounts WHERE user_id = ?",
-            (row["id"],),
-        ).fetchone()
         return {
             "session_hash": row["token_hash"],
             "csrf_hash": row["csrf_hash"],
-            "user": self._user_public(
-                row, float(credit["balance_usd"]) if credit else 0.0
-            ),
+            "user": self._user_public(row),
         }
 
     def register(
@@ -460,10 +443,6 @@ class CommercialService:
                             now,
                             now,
                         ),
-                    )
-                    connection.execute(
-                        "INSERT INTO credit_accounts(user_id, balance_usd, updated_at) VALUES (?, 0, ?)",
-                        (user_id, now),
                     )
                     try:
                         promotion = self.promotions.redeem_invitation(
@@ -811,20 +790,11 @@ class CommercialService:
                             ),
                             now=now,
                         )
-                        credit = connection.execute(
-                            "SELECT balance_usd FROM credit_accounts WHERE user_id = ?",
-                            (user["id"],),
-                        ).fetchone()
                         result = {
                             "session_token": session_token,
                             "csrf_token": csrf_token,
                             "expires_at": now + ttl,
-                            "user": self._user_public(
-                                user,
-                                float(credit["balance_usd"])
-                                if credit
-                                else 0.0,
-                            ),
+                            "user": self._user_public(user),
                         }
         finally:
             connection.close()
@@ -2951,10 +2921,9 @@ class CommercialService:
         finally:
             connection.close()
         return {
-            "test_pricing": True,
             "notice": (
-                "Illustrative internal test pricing. These are not final "
-                "commercial rates and no real payment is accepted."
+                "Published commercial rates. Service-credit checkout may be "
+                "unavailable while launch gates remain in review."
             ),
             "models": [
                 {
@@ -7143,65 +7112,28 @@ class CommercialService:
                 }
             )
         real_billing = billing.get("real") or {}
-        real_funding = billing.get("funding_mode") == "REAL"
         real_available = float(
             real_billing.get("available_after_open_usage_usd") or 0
         )
-        if (
-            (real_funding and real_available <= 0 and active)
-            or (
-                not real_funding
-                and billing["available_after_open_usage_usd"] <= 0
-                and active
-            )
-        ):
+        if real_available <= 0 and active:
             notifications.append(
                 {
                     "tone": "danger",
-                    "title": (
-                        "USD service credit exhausted"
-                        if real_funding
-                        else "Simulated balance exhausted"
-                    ),
+                    "title": "Service credit exhausted",
                     "message": (
                         "Running workloads stop automatically, while their "
                         "encrypted files remain retained. Add credits or "
                         "terminate to release storage billing."
-                        if real_funding
-                        else (
-                            "Running workloads stop automatically, while their "
-                            "files remain retained. Running instances release GPU "
-                            "compute on stop; storage-only billing and access "
-                            "continue until you add test credit, start, or terminate."
-                        )
                     ),
                     "href": "/dashboard/billing",
                 }
             )
         remaining = billing["estimated_remaining_seconds"]
-        if (
-            remaining is not None
-            and remaining <= 24 * 3600
-            and billing["current_spending_rate_usd"] > 0
-            and not real_funding
-        ):
+        if real_billing.get("low_balance") and active:
             notifications.append(
                 {
                     "tone": "warning",
-                    "title": "Simulated balance is running low",
-                    "message": (
-                        "At the current reserved spending rate, test credit "
-                        "covers less than 24 hours. The estimate excludes "
-                        "usage that has not yet been recorded."
-                    ),
-                    "href": "/dashboard/billing",
-                }
-            )
-        if real_funding and real_billing.get("low_balance") and active:
-            notifications.append(
-                {
-                    "tone": "warning",
-                    "title": "USD service credit is running low",
+                    "title": "Service credit is running low",
                     "message": (
                         "Add credits before the configured reserve is exhausted. "
                         "Running compute is stopped automatically at zero; "
@@ -7253,8 +7185,10 @@ class CommercialService:
                     "current_spending_rate_usd"
                 ],
                 "estimated_remaining_seconds": remaining,
-                "funding_mode": billing["funding_mode"],
-                "real_balance_usd": real_billing.get("balance_usd", 0.0),
+                "paid_balance_usd": real_billing.get("balance_usd", 0.0),
+                "promotional_balance_usd": real_billing.get(
+                    "promotional_balance_usd", 0.0
+                ),
                 "available_real_credit_usd": real_billing.get(
                     "available_after_open_usage_usd", 0.0
                 ),
@@ -7351,16 +7285,6 @@ class CommercialService:
         )
 
     @staticmethod
-    def _balance(
-        connection: sqlite3.Connection, user_id: str
-    ) -> float:
-        row = connection.execute(
-            "SELECT balance_usd FROM credit_accounts WHERE user_id = ?",
-            (user_id,),
-        ).fetchone()
-        return float(row["balance_usd"]) if row else 0.0
-
-    @staticmethod
     def _upsert_usage_snapshot(
         connection: sqlite3.Connection,
         deployment: sqlite3.Row,
@@ -7444,77 +7368,20 @@ class CommercialService:
         gpu_seconds: float,
         now: float,
     ) -> None:
-        mode = str(
-            deployment["funding_mode"]
-            if "funding_mode" in deployment.keys()
-            else "SIMULATED"
-        )
-        if mode == "REAL":
-            if cost_usd > 0:
-                self.billing.record_real_usage(
-                    connection,
-                    deployment,
-                    snapshot_id=snapshot_id,
-                    charge_kind=charge_kind,
-                    cost_usd=cost_usd,
-                    now=now,
-                )
-            if stopped_at is not None:
-                connection.execute(
-                    "UPDATE usage_snapshots SET billed = 1 WHERE usage_interval_id = ?",
-                    (snapshot_id,),
-                )
-            return
-        if stopped_at is None or cost_usd <= 0:
-            return
-        existing = connection.execute(
-            "SELECT billed FROM usage_snapshots WHERE usage_interval_id = ?",
-            (snapshot_id,),
-        ).fetchone()
-        if existing is None or int(existing["billed"]):
-            return
-        reference_id = f"{deployment['id']}:{snapshot_id}"
-        inserted = connection.execute(
-            """
-            INSERT OR IGNORE INTO billing_entries(
-                id, user_id, kind, amount_usd, reference_id,
-                description, metadata_json, simulated, created_at
-            ) VALUES (?, ?, 'USAGE', ?, ?, ?, ?, 1, ?)
-            """,
-            (
-                f"bill-{uuid.uuid4()}",
-                deployment["user_id"],
-                -cost_usd,
-                reference_id,
-                (
-                    f"Simulated {charge_kind.lower().replace('_', ' ')} "
-                    f"charge for {deployment['name']}"
-                ),
-                json.dumps(
-                    {
-                        "deployment_id": deployment["id"],
-                        "snapshot_id": snapshot_id,
-                        "charge_kind": charge_kind,
-                        "gpu_seconds": gpu_seconds,
-                    },
-                    sort_keys=True,
-                ),
-                now,
-            ),
-        )
-        if inserted.rowcount:
-            connection.execute(
-                """
-                UPDATE credit_accounts
-                SET balance_usd = balance_usd - ?, updated_at = ?
-                WHERE user_id = ?
-                """,
-                (cost_usd, now, deployment["user_id"]),
+        if cost_usd > 0:
+            self.billing.record_real_usage(
+                connection,
+                deployment,
+                snapshot_id=snapshot_id,
+                charge_kind=charge_kind,
+                cost_usd=cost_usd,
+                now=now,
             )
-        connection.execute(
-            "UPDATE usage_snapshots SET billed = 1 WHERE usage_interval_id = ?",
-            (snapshot_id,),
-        )
+        if stopped_at is not None:
+            connection.execute(
+                "UPDATE usage_snapshots SET billed = 1 WHERE usage_interval_id = ?",
+                (snapshot_id,),
+            )
 
     def _sync_usage_and_ledger(
         self,
@@ -9015,8 +8882,6 @@ class CommercialService:
                 ),
             },
             "pricing": pricing_quote,
-            "funding_mode": str(row["funding_mode"] or "SIMULATED"),
-            "pricing_test_data": True,
             "ssh": ssh_public,
             "public_ssh": public_connection,
             "workspace": workspace,
@@ -9448,7 +9313,6 @@ class CommercialService:
                     "mixed_rate_total_gpu_hour_usd"
                 ),
             )
-            balance = self._balance(connection, user["id"])
             model_row = None
             if model_id:
                 model_row = connection.execute(
@@ -9678,34 +9542,17 @@ class CommercialService:
             )
         connection = self._connection()
         try:
-            mode = self._funding_mode()
             balance = self._available_funding_balance(connection, user["id"])
         finally:
             connection.close()
-        required = (
-            self.billing.minimum_deployment_balance(
-                quote["totals"]["per_hour_usd"]
-            )
-            if mode == "REAL"
-            else Decimal(str(quote["totals"]["per_hour_usd"]))
+        required = self.billing.minimum_deployment_balance(
+            quote["totals"]["per_hour_usd"]
         )
         if balance < required:
             raise ServiceError(
                 402,
-                (
-                    "INSUFFICIENT_REAL_CREDIT"
-                    if mode == "REAL"
-                    else "INSUFFICIENT_TEST_BALANCE"
-                ),
-                (
-                    "The paid USD service-credit balance must meet the minimum "
-                    "runtime reserve. Add credits before deploying."
-                    if mode == "REAL"
-                    else (
-                        "The simulated test balance must cover at least one "
-                        "estimated hour. Add test credit before deploying."
-                    )
-                ),
+                "INSUFFICIENT_SERVICE_CREDIT",
+                "The available paid and promotional service credit must meet the minimum runtime reserve. Add credits or redeem an approved invitation before deploying.",
             )
         now = self._now()
         deployment_id = f"dep-{uuid.uuid4()}"
@@ -9981,36 +9828,17 @@ class CommercialService:
                             "expected_hourly_usd": expected_hourly_usd,
                         },
                     )
-                mode = self._funding_mode()
                 current_balance = self._available_funding_balance(
                     connection, user["id"]
                 )
-                required_balance = (
-                    self.billing.minimum_deployment_balance(
-                        accepted_quote["totals"]["per_hour_usd"]
-                    )
-                    if mode == "REAL"
-                    else Decimal(
-                        str(accepted_quote["totals"]["per_hour_usd"])
-                    )
+                required_balance = self.billing.minimum_deployment_balance(
+                    accepted_quote["totals"]["per_hour_usd"]
                 )
                 if current_balance < required_balance:
                     raise ServiceError(
                         402,
-                        (
-                            "INSUFFICIENT_REAL_CREDIT"
-                            if mode == "REAL"
-                            else "INSUFFICIENT_TEST_BALANCE"
-                        ),
-                        (
-                            "The current paid USD service-credit balance must "
-                            "meet the minimum runtime reserve."
-                            if mode == "REAL"
-                            else (
-                                "The current simulated balance must cover at least "
-                                "one hour of the accepted quote."
-                            )
-                        ),
+                        "INSUFFICIENT_SERVICE_CREDIT",
+                        "The current paid and promotional service-credit balance must meet the minimum runtime reserve.",
                     )
                 vcpus = int(accepted_resources["vcpus"])
                 memory_mb = int(accepted_resources["memory_mb"])
@@ -10112,7 +9940,7 @@ class CommercialService:
                         str(model_snapshot.get("cache_id") or "") or None,
                         json.dumps(model_cache_ids),
                         public_ssh_route,
-                        self._funding_mode(),
+                        "REAL",
                         now,
                         now,
                     ),
@@ -10775,39 +10603,20 @@ class CommercialService:
             )["hourly_usd"]
             connection = self._connection()
             try:
-                mode = str(
-                    row["funding_mode"]
-                    if "funding_mode" in row.keys()
-                    else "SIMULATED"
-                )
-                balance = (
-                    self.billing.spendable_balance_usd(connection, user["id"])
-                    if mode == "REAL"
-                    else Decimal(str(self._balance(connection, user["id"])))
+                balance = self.billing.spendable_balance_usd(
+                    connection, user["id"]
                 )
             finally:
                 connection.close()
-            required = (
-                self.billing.minimum_deployment_balance(hourly)
-                if mode == "REAL"
-                else Decimal(str(hourly))
-            )
+            required = self.billing.minimum_deployment_balance(hourly)
             if (
                 self.config.get("balance_enforcement", True)
                 and balance < required
             ):
                 raise ServiceError(
                     402,
-                    (
-                        "INSUFFICIENT_REAL_CREDIT"
-                        if mode == "REAL"
-                        else "INSUFFICIENT_TEST_BALANCE"
-                    ),
-                    (
-                        "Add paid USD service credits before starting this instance"
-                        if mode == "REAL"
-                        else "Add simulated test credit before starting this instance"
-                    ),
+                    "INSUFFICIENT_SERVICE_CREDIT",
+                    "Add paid service credits or an active promotional grant before starting this instance",
                 )
         if status == {
             "stop": "STOPPED",
@@ -11075,46 +10884,34 @@ class CommercialService:
 
     def billing_summary(self, auth: dict[str, Any]) -> dict[str, Any]:
         user = self._require_user(auth)
-        funding_mode = self._funding_mode()
         try:
             self._sync_usage_and_ledger()
         except InfraError:
-            # The stored ledger remains visible if the controller is briefly
-            # unavailable. No inferred usage is charged.
+            # The stored real and promotional ledgers remain visible if the
+            # controller is briefly unavailable. No inferred usage is charged.
             pass
         connection = self._connection()
         try:
-            balance = self._balance(connection, user["id"])
             policy_row = self._standard_policy(connection)
-            entries = connection.execute(
-                """
-                SELECT * FROM billing_entries
-                WHERE user_id = ? ORDER BY created_at DESC LIMIT 200
-                """,
-                (user["id"],),
-            ).fetchall()
             usage = connection.execute(
                 """
-                SELECT u.*, d.name AS deployment_name,
-                       d.funding_mode AS funding_mode
+                SELECT u.*, d.name AS deployment_name
                 FROM usage_snapshots u
                 JOIN deployments d ON d.id = u.deployment_id
-                WHERE u.user_id = ? ORDER BY u.started_at DESC LIMIT 200
+                WHERE u.user_id = ? AND d.funding_mode = 'REAL'
+                ORDER BY u.started_at DESC LIMIT 200
                 """,
                 (user["id"],),
             ).fetchall()
-            open_cost = connection.execute(
-                """
-                SELECT COALESCE(SUM(cost_usd), 0)
-                FROM usage_snapshots
-                WHERE user_id = ? AND stopped_at IS NULL
-                """,
-                (user["id"],),
-            ).fetchone()[0]
+            open_cost = sum(
+                float(row["cost_usd"] or 0)
+                for row in usage
+                if row["stopped_at"] is None
+            )
             billable_rows = connection.execute(
                 """
                 SELECT * FROM deployments
-                WHERE user_id = ?
+                WHERE user_id = ? AND funding_mode = 'REAL'
                   AND status IN (
                       'READY', 'STOPPING', 'STOPPED', 'STARTING', 'INTERRUPTED'
                   )
@@ -11123,28 +10920,6 @@ class CommercialService:
             ).fetchall()
         finally:
             connection.close()
-        if funding_mode == "REAL":
-            entries = []
-            usage = [
-                row for row in usage if str(row["funding_mode"] or "") == "REAL"
-            ]
-            open_cost = sum(
-                float(row["cost_usd"] or 0)
-                for row in usage
-                if row["stopped_at"] is None
-            )
-            billable_rows = [
-                row
-                for row in billable_rows
-                if str(row["funding_mode"] or "") == "REAL"
-            ]
-            real_connection = self._connection()
-            try:
-                balance = self.billing.spendable_balance_usd(
-                    real_connection, user["id"]
-                )
-            finally:
-                real_connection.close()
         current_spending_totals = {
             "per_minute_usd": 0.0,
             "per_hour_usd": 0.0,
@@ -11165,46 +10940,51 @@ class CommercialService:
             for key, value in current_spending_totals.items()
         }
         current_spending_rate = current_spending_totals["per_hour_usd"]
-        available_after_open = float(balance) - float(open_cost or 0)
-        estimated_remaining_seconds: float | None = None
-        if billable_rows and current_spending_rate > 0:
-            estimated_remaining_seconds = round(
-                max(0.0, available_after_open)
-                / current_spending_rate
-                * 3600,
-                3,
-            )
         try:
             real_billing = self.billing.wallet_summary(
                 user["id"],
                 current_spending_rate_usd=current_spending_rate,
-                estimated_remaining_seconds=estimated_remaining_seconds,
+                estimated_remaining_seconds=None,
             )
         except Exception:
             real_billing = {"available": False}
-        if funding_mode == "REAL" and isinstance(real_billing, dict):
-            display_balance = float(real_billing.get("spendable_balance_usd") or 0)
+        if isinstance(real_billing, dict) and real_billing.get("available") is not False:
+            display_balance = float(
+                real_billing.get("spendable_balance_usd") or 0
+            )
             display_available = float(
                 real_billing.get("available_after_open_usage_usd") or 0
             )
         else:
-            display_balance = round(balance, 6)
-            display_available = round(available_after_open, 6)
+            display_balance = 0.0
+            display_available = 0.0
+        estimated_remaining_seconds: float | None = None
+        if billable_rows and current_spending_rate > 0:
+            estimated_remaining_seconds = round(
+                max(0.0, display_available)
+                / current_spending_rate
+                * 3600,
+                3,
+            )
+        if isinstance(real_billing, dict):
+            real_billing["estimated_remaining_seconds"] = (
+                estimated_remaining_seconds
+            )
         return {
-            "simulated": funding_mode != "REAL",
-            "funding_mode": funding_mode,
+            "currency": "USD",
             "notice": (
-                (
-                    "Paid USD service credits and expiring promotional credits are "
-                    "separate from archived simulated test data."
-                    if funding_mode == "REAL"
-                    else "Simulated test balances remain separate from paid USD service credits."
-                )
-                if self.config.get("payments", {}).get("enabled") or funding_mode == "REAL"
-                else (
-                    "All balances, top-ups, usage charges, and transactions are "
-                    "simulated internal test data. No payment is accepted."
-                )
+                "Paid service credits and active promotional grants are the "
+                "only customer funding sources."
+            ),
+            "paid_balance_usd": float(
+                real_billing.get("balance_usd") or 0
+                if isinstance(real_billing, dict)
+                else 0
+            ),
+            "promotional_balance_usd": float(
+                real_billing.get("promotional_balance_usd") or 0
+                if isinstance(real_billing, dict)
+                else 0
             ),
             "balance_usd": display_balance,
             "available_after_open_usage_usd": display_available,
@@ -11222,18 +11002,6 @@ class CommercialService:
                 policy_row["additional_storage_gib_month_usd"]
             ),
             "real": real_billing,
-            "transactions": [
-                {
-                    "id": row["id"],
-                    "kind": row["kind"],
-                    "amount_usd": round(float(row["amount_usd"]), 6),
-                    "description": row["description"],
-                    "reference_id": row["reference_id"],
-                    "simulated": bool(row["simulated"]),
-                    "created_at": self._iso(row["created_at"]),
-                }
-                for row in entries
-            ],
             "usage": [
                 {
                     "id": row["usage_interval_id"],
@@ -11253,105 +11021,9 @@ class CommercialService:
                     "cost_usd": round(float(row["cost_usd"]), 6),
                     "charge_kind": row["charge_kind"],
                     "open": row["stopped_at"] is None,
-                    "simulated": str(row["funding_mode"] or "SIMULATED")
-                    != "REAL",
                 }
                 for row in usage
             ],
-        }
-
-    def topup_test_credit(
-        self,
-        auth: dict[str, Any],
-        payload: dict[str, Any],
-        *,
-        ip_hash: str = "",
-        user_agent: str = "",
-    ) -> dict[str, Any]:
-        user = self._require_user(auth, deploy=True)
-        if self._funding_mode() == "REAL" or bool(
-            self.config.get("payments", {}).get("enabled")
-        ):
-            raise ServiceError(
-                403,
-                "SIMULATED_FUNDING_DISABLED",
-                "Simulated test funding is disabled for the production customer wallet",
-            )
-        try:
-            amount = round(float(payload.get("amount_usd")), 2)
-        except (TypeError, ValueError):
-            amount = 0.0
-        if amount not in {10.0, 25.0, 50.0}:
-            raise ServiceError(
-                400,
-                "INVALID_TOPUP",
-                "Simulated test top-ups must be $10, $25, or $50",
-            )
-        now = self._now()
-        entry_id = f"topup-{uuid.uuid4()}"
-        connection = self._connection()
-        try:
-            with self.database.transaction(connection):
-                recent = connection.execute(
-                    """
-                    SELECT COALESCE(SUM(amount_usd), 0)
-                    FROM billing_entries
-                    WHERE user_id = ? AND kind = 'TEST_TOPUP'
-                      AND created_at >= ?
-                    """,
-                    (user["id"], now - 86_400),
-                ).fetchone()[0]
-                if float(recent or 0) + amount > 500:
-                    raise ServiceError(
-                        429,
-                        "TOPUP_LIMIT",
-                        "The simulated daily test top-up limit is $500",
-                    )
-                connection.execute(
-                    """
-                    INSERT INTO billing_entries(
-                        id, user_id, kind, amount_usd, description,
-                        metadata_json, simulated, created_at
-                    ) VALUES (?, ?, 'TEST_TOPUP', ?, ?, '{}', 1, ?)
-                    """,
-                    (
-                        entry_id,
-                        user["id"],
-                        amount,
-                        "Simulated internal test credit top-up",
-                        now,
-                    ),
-                )
-                connection.execute(
-                    """
-                    INSERT INTO credit_accounts(user_id, balance_usd, updated_at)
-                    VALUES (?, ?, ?)
-                    ON CONFLICT(user_id) DO UPDATE SET
-                        balance_usd = credit_accounts.balance_usd + excluded.balance_usd,
-                        updated_at = excluded.updated_at
-                    """,
-                    (user["id"], amount, now),
-                )
-                self._audit(
-                    connection,
-                    "billing.test_topup",
-                    actor_user_id=user["id"],
-                    actor_role=user["role"],
-                    target_type="credit_account",
-                    target_id=user["id"],
-                    ip_hash=ip_hash,
-                    user_agent=user_agent,
-                    detail={"amount_usd": amount, "simulated": True},
-                    now=now,
-                )
-                balance = self._balance(connection, user["id"])
-        finally:
-            connection.close()
-        return {
-            "simulated": True,
-            "entry_id": entry_id,
-            "amount_usd": amount,
-            "balance_usd": round(balance, 6),
         }
 
     def billing_options(self) -> dict[str, Any]:
@@ -11715,10 +11387,8 @@ class CommercialService:
                 """
                 SELECT u.id, u.email, u.display_name, u.role, u.status,
                        u.email_verified, u.created_at, u.approved_at,
-                       u.suspension_reason,
-                       COALESCE(c.balance_usd, 0) AS balance_usd
+                       u.suspension_reason
                 FROM users u
-                LEFT JOIN credit_accounts c ON c.user_id = u.id
                 ORDER BY u.created_at DESC LIMIT 500
                 """
             ).fetchall()
@@ -11803,6 +11473,24 @@ class CommercialService:
                 FROM support_tickets
                 """
             ).fetchone()
+            customer_wallets = {
+                str(user["id"]): {
+                    "paid": float(
+                        self.billing.real_balance_usd(connection, user["id"])
+                    ),
+                    "promotional": float(
+                        self.billing.promotional_balance_usd(
+                            connection, user["id"]
+                        )
+                    ),
+                    "spendable": float(
+                        self.billing.spendable_balance_usd(
+                            connection, user["id"]
+                        )
+                    ),
+                }
+                for user in users
+            }
         finally:
             connection.close()
         infra_instances = {
@@ -11820,6 +11508,7 @@ class CommercialService:
         )
         customers = []
         for user in users:
+            wallet = customer_wallets[str(user["id"])]
             customers.append(
                 {
                     "id": user["id"],
@@ -11828,7 +11517,13 @@ class CommercialService:
                     "role": user["role"],
                     "status": user["status"],
                     "email_verified": bool(user["email_verified"]),
-                    "balance_usd": round(float(user["balance_usd"]), 6),
+                    "paid_balance_usd": round(wallet["paid"], 6),
+                    "promotional_balance_usd": round(
+                        wallet["promotional"], 6
+                    ),
+                    "spendable_balance_usd": round(
+                        wallet["spendable"], 6
+                    ),
                     "created_at": self._iso(user["created_at"]),
                     "approved_at": self._iso(user["approved_at"]),
                     "suspension_reason": user["suspension_reason"],
@@ -12284,8 +11979,7 @@ class CommercialService:
                 updated = connection.execute(
                     "SELECT * FROM users WHERE id = ?", (user_id,)
                 ).fetchone()
-                balance = self._balance(connection, user_id)
-                result = self._user_public(updated, balance)
+                result = self._user_public(updated)
         finally:
             connection.close()
         if status in {"SUSPENDED", "REJECTED"}:
@@ -12948,100 +12642,6 @@ class CommercialService:
                 }
         finally:
             connection.close()
-
-    def admin_adjust_credit(
-        self,
-        auth: dict[str, Any],
-        user_id: str,
-        payload: dict[str, Any],
-        *,
-        ip_hash: str = "",
-        user_agent: str = "",
-    ) -> dict[str, Any]:
-        actor = self._require_user(auth, admin=True)
-        if self._funding_mode() == "REAL" or bool(
-            self.config.get("payments", {}).get("enabled")
-        ):
-            raise ServiceError(
-                409,
-                "SIMULATED_FUNDING_DISABLED",
-                "Simulated credit adjustments are disabled in the production wallet; use the audited real-credit adjustment flow",
-            )
-        try:
-            amount = round(float(payload.get("amount_usd")), 2)
-        except (TypeError, ValueError) as error:
-            raise ServiceError(
-                400, "INVALID_AMOUNT", "Credit amount must be numeric"
-            ) from error
-        reason = str(payload.get("reason") or "").strip()
-        if amount == 0 or abs(amount) > 1000:
-            raise ServiceError(
-                400,
-                "INVALID_AMOUNT",
-                "Adjustment must be nonzero and at most $1000",
-            )
-        if len(reason) < 3 or len(reason) > 240:
-            raise ServiceError(
-                400, "REASON_REQUIRED", "Enter a clear credit adjustment reason"
-            )
-        now = self._now()
-        entry_id = f"adj-{uuid.uuid4()}"
-        connection = self._connection()
-        try:
-            with self.database.transaction(connection):
-                target = connection.execute(
-                    "SELECT id FROM users WHERE id = ?", (user_id,)
-                ).fetchone()
-                if target is None:
-                    raise ServiceError(404, "ACCOUNT_NOT_FOUND", "Account not found")
-                connection.execute(
-                    """
-                    INSERT INTO billing_entries(
-                        id, user_id, kind, amount_usd, description,
-                        metadata_json, simulated, created_at
-                    ) VALUES (?, ?, 'ADJUSTMENT', ?, ?, ?, 1, ?)
-                    """,
-                    (
-                        entry_id,
-                        user_id,
-                        amount,
-                        "Administrator simulated credit adjustment",
-                        json.dumps({"reason": reason}, sort_keys=True),
-                        now,
-                    ),
-                )
-                connection.execute(
-                    """
-                    INSERT INTO credit_accounts(user_id, balance_usd, updated_at)
-                    VALUES (?, ?, ?)
-                    ON CONFLICT(user_id) DO UPDATE SET
-                        balance_usd = credit_accounts.balance_usd + excluded.balance_usd,
-                        updated_at = excluded.updated_at
-                    """,
-                    (user_id, amount, now),
-                )
-                self._audit(
-                    connection,
-                    "admin.credit_adjusted",
-                    actor_user_id=actor["id"],
-                    actor_role="admin",
-                    target_type="account",
-                    target_id=user_id,
-                    ip_hash=ip_hash,
-                    user_agent=user_agent,
-                    detail={"amount_usd": amount, "reason": reason},
-                    now=now,
-                )
-                balance = self._balance(connection, user_id)
-        finally:
-            connection.close()
-        return {
-            "user_id": user_id,
-            "entry_id": entry_id,
-            "amount_usd": amount,
-            "balance_usd": round(balance, 6),
-            "simulated": True,
-        }
 
     def admin_transition_instance(
         self,
@@ -13712,9 +13312,7 @@ class CommercialService:
         try:
             rows = connection.execute(
                 """
-                SELECT d.id, d.user_id, d.infra_instance_id, d.status,
-                       d.funding_mode, d.name,
-                       COALESCE(c.balance_usd, 0) AS balance_usd,
+                SELECT d.id, d.user_id, d.infra_instance_id, d.status, d.name,
                        COALESCE((
                            SELECT SUM(l.amount_units) FROM real_credit_ledger l
                            WHERE l.user_id = d.user_id
@@ -13734,72 +13332,64 @@ class CommercialService:
                            WHERE s.deployment_id = d.id AND s.stopped_at IS NULL
                        ), 0) AS open_cost
                 FROM deployments d
-                LEFT JOIN credit_accounts c ON c.user_id = d.user_id
-                WHERE d.status IN ('READY', 'STOPPING', 'STOPPED', 'STARTING')
+                WHERE d.funding_mode = 'REAL'
+                  AND d.status IN ('READY', 'STOPPING', 'STOPPED', 'STARTING')
                   AND d.infra_instance_id IS NOT NULL
                 """,
                 (now_for_balance,),
             ).fetchall()
         finally:
             connection.close()
+        threshold_units = int(
+            Decimal(
+                str(self.config["billing"]["low_balance_threshold_usd"])
+            )
+            * Decimal(100_000_000)
+        )
         for row in rows:
-            is_real = str(row["funding_mode"]) == "REAL"
-            if is_real:
-                open_units = int(
-                    (
-                        Decimal(str(row["open_cost"] or 0))
-                        * Decimal(100_000_000)
-                    ).quantize(Decimal("1"))
-                )
-                available_units = (
-                    int(row["real_balance_units"] or 0)
-                    + int(row["promotional_balance_units"] or 0)
-                    - open_units
-                )
-                threshold_units = int(
-                    Decimal(
-                        str(
-                            self.config["billing"][
-                                "low_balance_threshold_usd"
-                            ]
-                        )
-                    )
+            open_units = int(
+                (
+                    Decimal(str(row["open_cost"] or 0))
                     * Decimal(100_000_000)
-                )
-                if 0 < available_units <= threshold_units:
-                    now = self._now()
-                    connection = self._connection()
-                    try:
-                        with self.database.transaction(connection):
-                            connection.execute(
-                                """
-                                INSERT OR IGNORE INTO billing_notification_events(
-                                    id, user_id, identity, kind, deduplication_key,
-                                    payload_json, status, created_at
-                                ) VALUES (?, ?, 'noreply', 'LOW_BALANCE', ?, ?, 'PENDING_EMAIL_CREDENTIALS', ?)
-                                """,
-                                (
-                                    f"notif-{uuid.uuid4()}",
-                                    row["user_id"],
-                                    "low:"
-                                    + str(row["user_id"])
-                                    + ":"
-                                    + time.strftime("%Y%m%d%H", time.gmtime(now)),
-                                    json.dumps(
-                                        {
-                                            "available_units": available_units,
-                                            "deployment_id": row["id"],
-                                        },
-                                        sort_keys=True,
-                                    ),
-                                    now,
+                ).quantize(Decimal("1"))
+            )
+            available_units = (
+                int(row["real_balance_units"] or 0)
+                + int(row["promotional_balance_units"] or 0)
+                - open_units
+            )
+            if 0 < available_units <= threshold_units:
+                now = self._now()
+                connection = self._connection()
+                try:
+                    with self.database.transaction(connection):
+                        connection.execute(
+                            """
+                            INSERT OR IGNORE INTO billing_notification_events(
+                                id, user_id, identity, kind, deduplication_key,
+                                payload_json, status, created_at
+                            ) VALUES (?, ?, 'noreply', 'LOW_BALANCE', ?, ?, 'PENDING_EMAIL_CREDENTIALS', ?)
+                            """,
+                            (
+                                f"notif-{uuid.uuid4()}",
+                                row["user_id"],
+                                "low:"
+                                + str(row["user_id"])
+                                + ":"
+                                + time.strftime("%Y%m%d%H", time.gmtime(now)),
+                                json.dumps(
+                                    {
+                                        "available_units": available_units,
+                                        "deployment_id": row["id"],
+                                    },
+                                    sort_keys=True,
                                 ),
-                            )
-                    finally:
-                        connection.close()
-                if available_units > 0:
-                    continue
-            elif float(row["balance_usd"]) - float(row["open_cost"]) > 0:
+                                now,
+                            ),
+                        )
+                finally:
+                    connection.close()
+            if available_units > 0:
                 continue
             if row["status"] != "READY":
                 now = self._now()
@@ -13824,14 +13414,10 @@ class CommercialService:
                                 (
                                     row["id"],
                                     (
-                                        (
-                                            "Paid USD service-credit balance no "
-                                            "longer covers open usage. "
-                                            if is_real
-                                            else "Simulated balance no longer covers "
-                                        )
-                                        + "Capacity stays reserved; terminate "
-                                        "the instance to release it or add credit."
+                                        "Paid and promotional service-credit balance "
+                                        "no longer covers open usage. Capacity stays "
+                                        "reserved; terminate the instance to release "
+                                        "it or add approved credit."
                                     ),
                                     now,
                                 ),
@@ -13855,13 +13441,7 @@ class CommercialService:
                             updated_at = ?
                         WHERE id = ?
                         """,
-                        (
-                            "real_balance_exhausted"
-                            if is_real
-                            else "simulated_balance_exhausted",
-                            now,
-                            row["id"],
-                        ),
+                        ("service_credit_exhausted", now, row["id"]),
                     )
                     connection.execute(
                         """
@@ -13872,15 +13452,9 @@ class CommercialService:
                         (
                             row["id"],
                             (
-                                    (
-                                        "The paid USD service-credit balance was "
-                                        "exhausted; the workload was stopped while "
-                                        "encrypted storage and its reservation remain."
-                                        if is_real
-                                        else "Simulated test balance was exhausted; "
-                                        "the workload was stopped while resources "
-                                        "and data remain reserved."
-                                    )
+                                "The paid and promotional service-credit balance was "
+                                "exhausted; the workload was stopped while encrypted "
+                                "storage and its reservation remain."
                             ),
                             now,
                         ),
@@ -13892,7 +13466,10 @@ class CommercialService:
                         actor_role="customer",
                         target_type="deployment",
                         target_id=row["id"],
-                        detail={"simulated": not is_real, "action": "stop"},
+                        detail={
+                            "action": "stop",
+                            "funding_sources": ["paid", "promotional"],
+                        },
                         now=now,
                     )
             finally:
@@ -13941,10 +13518,6 @@ class CommercialService:
                         now if status == "APPROVED" else None,
                     ),
                 )
-                connection.execute(
-                    "INSERT INTO credit_accounts(user_id, balance_usd, updated_at) VALUES (?, 0, ?)",
-                    (user_id, now),
-                )
                 self._audit(
                     connection,
                     "operator.account_created",
@@ -13957,9 +13530,7 @@ class CommercialService:
                 row = connection.execute(
                     "SELECT * FROM users WHERE id = ?", (user_id,)
                 ).fetchone()
-                return self._user_public(
-                    row, 0.0
-                )
+                return self._user_public(row)
         finally:
             connection.close()
 

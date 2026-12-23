@@ -1,0 +1,22 @@
+{
+  "phase": "7-simulated-funding-removal-browser",
+  "mode": "generated-production-bundle-with-mocked-api",
+  "credentials_recorded": false,
+  "passed": true,
+  "checks": {
+    "generated_bundle_clean": true,
+    "customer_dashboard_real_and_promotional": true,
+    "customer_billing_clean_and_mobile": true,
+    "admin_accounts_has_no_credit_generation_control": true,
+    "admin_promotions_clean_and_mobile": true,
+    "zero_page_errors": true
+  },
+  "screenshots": [
+    "customer-dashboard-light-desktop.png",
+    "customer-billing-dark-mobile.png",
+    "admin-accounts-light-desktop.png",
+    "admin-promotions-dark-mobile.png"
+  ],
+  "browser_events": [],
+  "bundle_files_scanned": 6
+}

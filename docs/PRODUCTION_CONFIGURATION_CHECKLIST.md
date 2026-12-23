@@ -21,7 +21,7 @@ Evidence: `docs/evidence/phase6/production-after-wallet-cutover.json` and
 | SmartBill company | `53193948`, `ZECE LA GRILE S.R.L.` | LIVE VERIFIED READ-ONLY |
 | SmartBill series | `CORE` | LIVE VERIFIED READ-ONLY |
 | Registration and checkout data | 9 approved customers; no campaign or real payment | MEASURED |
-| Archived simulated balances | `1682.41655777 USD` retained in original table | PRESERVED / CUSTOMER-HIDDEN |
+| Retired legacy funding archive | `1682.41655777 USD` in isolated immutable archive; operational tables removed | PRESERVED / NON-SPENDABLE / APP-INACCESSIBLE |
 | Real payment orders / ledger / invoices | 0 / 0 / 0 | MEASURED |
 | Promotional campaigns / grants / ledger | 0 / 0 / 0 | MEASURED |
 | Promotion migration | `postgres:008_phase6_invitations_promotions` applied | DEPLOYED |
@@ -51,13 +51,14 @@ real USD service-credit ledger plus active promotional credits. It does not:
 - issue a SmartBill invoice;
 - approve tax or VAT treatment;
 - change GPU or storage prices;
-- convert historical simulated balances into credit;
+- convert archived legacy funding rows into credit or make them spendable;
 - expose a test top-up endpoint;
 - enable public registration or a public invitation campaign.
 
-The service rejects simulated test top-ups and simulated administrative
-credits while real funding is active. Production deployment also refuses to
-proceed if payment, checkout or invoicing flags are already enabled.
+The service exposes no funding-mode switch or credit-generation endpoint.
+Configuration containing a non-real legacy mode fails to load, and production
+deployment refuses to proceed if payment, checkout or invoicing flags are
+already enabled.
 
 ## Activation prerequisites
 
@@ -145,7 +146,9 @@ container IDs and rolls back the release/config on failure.
 - [ ] `funding_mode` is `real`.
 - [ ] Payment, checkout and invoice flags remain false.
 - [ ] Migration row and 16/16 grants exist.
-- [ ] Simulated balance total and row count are unchanged.
+- [ ] Archived legacy balance manifest matches the pre-migration count and
+  exact total; retired operational tables are absent and inaccessible to the
+  application role.
 - [ ] Real ledger, payment-order, invoice, campaign and promotion counts match
   the pre-change state.
 - [ ] 4/4 hosts are online; 20/20 GPUs are accounted and commercially

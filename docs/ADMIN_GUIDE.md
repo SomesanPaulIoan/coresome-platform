@@ -26,7 +26,7 @@ The **Customer Workspace** link returns to `/dashboard` in the same tab.
 
 The browser and commercial service do not possess the full control-plane admin
 token. The `/admin` page controls customer accounts, prices, templates,
-simulated credit, and confirmed compute lifecycle actions through the
+confirmed compute lifecycle actions and private invitations through the
 commercial-scoped application API.
 
 ## VPS layout
@@ -90,7 +90,8 @@ The commercial `/admin` page can:
 
 - approve pending accounts;
 - suspend or reject an account with a required reason;
-- adjust simulated credit with a required reason;
+- review paid and promotional credit in MFA-gated Financial and Invitations &
+  Promotions panels;
 - create a one-time invitation.
 
 Only explicitly approved accounts with verified identity can deploy. Suspension

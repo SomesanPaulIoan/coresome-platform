@@ -330,13 +330,14 @@ Download important models, outputs and customer files before termination.
   acknowledgement and the exact instance name.
 
 Provisioning is not billed before the instance becomes `READY`. Termination
-ends future billing under the existing simulated policy. Local workspace
+ends future billing under the existing storage policy. Local workspace
 storage is not backed up or fault-tolerant.
 
 ## 8. Dashboard, billing and support
 
 After sign-in, the application shell separates Compute, Account, and Help.
-Overview summarizes actual running/reserved resources, simulated balance,
+Overview summarizes actual running/reserved resources, paid and promotional
+service credit,
 current reserved hourly rate, estimated remaining runtime, recent instances,
 recent activity, and real notifications.
 
@@ -344,10 +345,10 @@ GPU Cloud uses city-level locations: Bistrița, Romania for Rigs 1–3 and
 Năsăud, Romania for Rig 4. Availability excludes unhealthy, internal-only, and
 standard-package capacity-shortfall GPUs; the UI explains those exclusions.
 
-Use **Usage & Billing** for simulated credit, current rates, per-minute/hour/
+Use **Usage & Billing** for paid and promotional service credit, current rates, per-minute/hour/
 24-hour/720-hour estimates, additional SSD prices, instance usage, and
 transactions. Stopping releases compute and keeps only storage billing. If
-simulated credit reaches zero, running compute stops, GPUs are released after
+spendable service credit reaches zero, running compute stops, GPUs are released after
 safe shutdown, and files remain downloadable until you add credit, start again
 or terminate. Grandfathered rentals retain their original snapshot terms.
 

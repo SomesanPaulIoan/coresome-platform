@@ -57,17 +57,20 @@ separate append-only ledgers:
 | `real_credit_ledger` | Paid purchases, paid usage, refunds, chargebacks, corrections and audited administrative adjustments |
 | `promotional_credit_ledger` | Campaign grants, promotional usage, usage reversals and expiry |
 
-Do not edit or delete rows in either ledger. Do not convert simulated balances
-or promotional credit into paid credit. Do not use direct SQL to credit, debit
+Do not edit or delete rows in either ledger. Do not convert promotional credit
+or archived legacy funding rows into paid credit. Do not use direct SQL to credit, debit
 or change campaign activation when the application workflow can perform the
 operation with audit and idempotency.
 
 When the real wallet is active:
 
-- `/api/v1/billing/topup` returns `403 SIMULATED_FUNDING_DISABLED`;
-- simulated administrative credit adjustments are rejected;
+- `/api/v1/billing/topup` and the former account credit-adjustment endpoint do
+  not exist and return `404`;
+- configuration with a funding-mode other than the real-only implementation is
+  rejected at service startup;
 - new `PROMOTIONAL_CREDIT` rows in `real_credit_ledger` are rejected;
-- spendable credit is paid balance plus unexpired promotional balance;
+- spendable credit is paid balance plus unexpired promotional balance; the
+  legacy `credit_accounts` and `billing_entries` tables are removed;
 - open usage is subtracted before deployment/start reserve checks;
 - usage consumes promotional credit first and paid credit for the remainder;
 - a usage correction restores paid usage first, then promotional usage.

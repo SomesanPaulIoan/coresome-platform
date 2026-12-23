@@ -891,7 +891,7 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
                   <div><dt>Allocated GPUs</dt><dd>{gpuAllocation}</dd></div>
                   <div>
                     <dt>Running GPU rate</dt>
-                    <dd>{formatUsd(instance.pricing.totals.per_hour_usd, 4)} / hour{instance.funding_mode === "REAL" ? "" : " simulated"}</dd>
+                    <dd>{formatUsd(instance.pricing.totals.per_hour_usd, 4)} / hour</dd>
                   </div>
                   <div><dt>Location</dt><dd>{instance.location}</dd></div>
                   <div><dt>Storage</dt><dd>{instance.resources.storage_type}</dd></div>
@@ -1004,7 +1004,7 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
                       quote {instance.pricing.quote_id.slice(0, 10)}
                     </p>
                   </div>
-                  <Badge tone={instance.funding_mode === "REAL" ? "green" : "amber"}>{instance.funding_mode === "REAL" ? "Prepaid service credit" : "Simulated test"}</Badge>
+                  <Badge tone="green">Commercial rate</Badge>
                 </div>
                 <div className="instance-price-totals">
                   <div><span>Per minute</span><strong>{formatUsd(instance.pricing.totals.per_minute_usd, 5)}</strong></div>

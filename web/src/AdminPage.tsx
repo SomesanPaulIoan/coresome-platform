@@ -4,7 +4,6 @@ import {
   AlertTriangle,
   Ban,
   CheckCircle2,
-  CircleDollarSign,
   Cpu,
   DatabaseBackup,
   KeyRound,
@@ -255,21 +254,6 @@ export function AdminPage({ user }: { user: User }) {
       overview.reload();
     } catch (caught) {
       setError(caught instanceof ApiError ? caught.message : "Account update failed.");
-    }
-  }
-
-  async function adjustCredit(customerId: string) {
-    const amount = Number(window.prompt("Credit adjustment in USD (e.g. 25 or -10):"));
-    const reason = window.prompt("Reason for this simulated adjustment:") ?? "";
-    if (!amount || !reason.trim()) return;
-    try {
-      await api(`/api/v1/admin/accounts/${customerId}/credit`, {
-        method: "POST",
-        body: { amount_usd: amount, reason }
-      });
-      overview.reload();
-    } catch (caught) {
-      setError(caught instanceof ApiError ? caught.message : "Credit update failed.");
     }
   }
 
@@ -883,7 +867,7 @@ export function AdminPage({ user }: { user: User }) {
                     <th>Account</th>
                     <th>Role / status</th>
                     <th>Verified</th>
-                    <th>Simulated credit</th>
+                    <th>Spendable credit</th>
                     <th>Created</th>
                     <th>Actions</th>
                   </tr>
@@ -894,7 +878,7 @@ export function AdminPage({ user }: { user: User }) {
                       <td><strong>{customer.display_name}</strong><small>{customer.email}</small></td>
                       <td><Badge>{customer.role}</Badge> <StatusBadge status={customer.status} /></td>
                       <td>{customer.email_verified ? "Yes" : "Pending"}</td>
-                      <td>{formatUsd(customer.balance_usd)}</td>
+                      <td>{formatUsd(customer.spendable_balance_usd)}</td>
                       <td>{formatDate(customer.created_at)}</td>
                       <td>
                         <div className="row-actions">
@@ -908,9 +892,6 @@ export function AdminPage({ user }: { user: User }) {
                               <Ban size={14} /> Suspend
                             </Button>
                           )}
-                          <Button size="sm" variant="quiet" onClick={() => adjustCredit(customer.id)}>
-                            <CircleDollarSign size={14} /> Credit
-                          </Button>
                         </div>
                       </td>
                     </tr>
@@ -1292,7 +1273,7 @@ function PricingEditor({
     <Card className="pricing-editor">
       <h2>{price.model.replace("NVIDIA GeForce ", "")}</h2>
       <Badge tone="amber">
-        Simulated test · version {price.pricing_version}
+        Published commercial price · version {price.pricing_version}
       </Badge>
       <p className="pricing-version-note">
         Saving increments the pricing version. Existing rentals retain their

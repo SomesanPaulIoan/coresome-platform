@@ -202,13 +202,11 @@ class Phase6PromotionTests(unittest.TestCase):
                 0,
             )
             self.assertEqual(
-                float(
-                    connection.execute(
-                        "SELECT balance_usd FROM credit_accounts WHERE user_id = ?",
-                        (user["id"],),
-                    ).fetchone()[0]
-                ),
-                0.0,
+                connection.execute(
+                    "SELECT count(*) FROM sqlite_master WHERE type = 'table' "
+                    "AND name IN ('credit_accounts', 'billing_entries')"
+                ).fetchone()[0],
+                0,
             )
         finally:
             connection.close()
@@ -216,9 +214,11 @@ class Phase6PromotionTests(unittest.TestCase):
         auth = self.fixture._auth(
             "selected@example.test", "Selected-User-Password-42!"
         )
-        self.fixture.service.config["funding_mode"] = "real"
         summary = self.fixture.service.billing_summary(auth)
-        self.assertFalse(summary["simulated"])
+        self.assertNotIn("simulated", summary)
+        self.assertNotIn("funding_mode", summary)
+        self.assertEqual(summary["paid_balance_usd"], 0.0)
+        self.assertEqual(summary["promotional_balance_usd"], 10.0)
         self.assertEqual(summary["real"]["promotional_balance_usd"], 10.0)
         self.assertEqual(summary["real"]["spendable_balance_usd"], 10.0)
         self.assertEqual(summary["real"]["balance_usd"], 0.0)
@@ -284,7 +284,6 @@ class Phase6PromotionTests(unittest.TestCase):
                     "database": database.path,
                     "migrations_dir": MIGRATIONS,
                     "public_origin": "https://coresome.eu",
-                    "funding_mode": "real",
                 }
             )
             billing = BillingPlatform(database, config, clock=lambda: now)
@@ -449,7 +448,7 @@ class Phase6PromotionTests(unittest.TestCase):
         finally:
             temporary.cleanup()
 
-    def test_expiry_and_simulated_funding_cannot_be_used_in_real_mode(self) -> None:
+    def test_expiry_and_retired_funding_endpoint_are_unavailable(self) -> None:
         campaign = self._create_campaign(credit="10.00")
         code = self.fixture.service.admin_issue_promotion_batch(
             self.fixture.admin_auth,
@@ -463,12 +462,8 @@ class Phase6PromotionTests(unittest.TestCase):
                 "invite_code": code,
             }
         )
-        self.fixture.service.config["funding_mode"] = "real"
-        with self.assertRaises(ServiceError) as disabled:
-            self.fixture.service.topup_test_credit(
-                self.fixture.customer_auth, {"amount_usd": 10}
-            )
-        self.assertEqual(disabled.exception.code, "SIMULATED_FUNDING_DISABLED")
+        self.assertFalse(hasattr(self.fixture.service, "topup_test_credit"))
+        self.assertFalse(hasattr(self.fixture.service, "admin_adjust_credit"))
 
         connection = self.fixture.service._connection()
         try:

@@ -508,8 +508,8 @@ class CommercialFixture:
         self.other_auth = self._auth(
             "customer-b@coresome.test", "Customer-B-Password-42!"
         )
-        self._topup(self.customer_auth, 50)
-        self._topup(self.other_auth, 50)
+        self._fund_test_account(self.customer_auth, 50)
+        self._fund_test_account(self.other_auth, 50)
 
     def _auth(self, email: str, password: str) -> dict:
         login = self.service.login({"email": email, "password": password})
@@ -517,8 +517,16 @@ class CommercialFixture:
         assert auth is not None
         return auth
 
-    def _topup(self, auth: dict, amount: int) -> None:
-        self.service.topup_test_credit(auth, {"amount_usd": amount})
+    def _fund_test_account(self, auth: dict, amount: int) -> None:
+        user_id = str(auth["user"]["id"])
+        self.service.billing.manual_adjust_real_credit(
+            user_id,
+            amount_usd=str(amount),
+            entry_type="ADMIN_ADJUSTMENT",
+            reason="Fund isolated automated test account",
+            actor="isolated-test-fixture",
+            idempotency_key=f"fixture:{user_id}:{uuid.uuid4()}",
+        )
 
     def close(self) -> None:
         self.temp.cleanup()
@@ -1198,7 +1206,7 @@ class CommercialPlatformTests(unittest.TestCase):
             )
         self.assertEqual(raised.exception.code, "INVALID_ORIGIN")
 
-    def test_ready_usage_creates_authoritative_simulated_charge(self) -> None:
+    def test_ready_usage_creates_authoritative_real_ledger_charge(self) -> None:
         key = self._add_key(self.f.customer_auth)
         offer = self._offer()
         deployed = self._deploy(self.f.customer_auth, offer, key)
@@ -1225,8 +1233,11 @@ class CommercialPlatformTests(unittest.TestCase):
             if item["charge_kind"] == "COMPUTE_RUNNING"
         )
         self.assertAlmostEqual(compute["cost_usd"], 0.35, places=6)
-        self.assertEqual(summary["balance_usd"], 50)
-        self.assertLess(summary["available_after_open_usage_usd"], 50)
+        self.assertAlmostEqual(summary["balance_usd"], 49.65, places=6)
+        self.assertAlmostEqual(summary["paid_balance_usd"], 49.65, places=6)
+        self.assertLessEqual(
+            summary["available_after_open_usage_usd"], summary["balance_usd"]
+        )
         self.assertEqual(summary["current_spending_rate_usd"], 0.35)
         self.assertEqual(
             summary["current_spending_totals"]["per_hour_usd"], 0.35
@@ -1248,10 +1259,14 @@ class CommercialPlatformTests(unittest.TestCase):
             overview["summary"]["current_spending_rate_usd"], 0.35
         )
         self.assertEqual(overview["recent_instances"][0]["id"], deployed["id"])
-        # The interval is still open, so it is estimated but not finalized.
-        self.assertNotIn(
-            "USAGE",
-            [item["kind"] for item in summary["transactions"]],
+        # Real usage is metered incrementally with an idempotent ledger key
+        # while the interval remains open for later reconciliation.
+        self.assertIn(
+            "GPU_USAGE",
+            [
+                item["entry_type"]
+                for item in summary["real"]["transactions"]
+            ],
         )
 
     def test_stop_restart_terminate_and_balance_enforcement(self) -> None:
@@ -2096,9 +2111,9 @@ class CommercialPlatformTests(unittest.TestCase):
         self.assertIsNotNone(summary["estimated_remaining_seconds"])
         self.assertTrue(
             any(
-                entry["kind"] == "USAGE"
+                entry["entry_type"] == "GPU_USAGE"
                 and entry["amount_usd"] < 0
-                for entry in summary["transactions"]
+                for entry in summary["real"]["transactions"]
             )
         )
 
@@ -2139,7 +2154,7 @@ class CommercialPlatformTests(unittest.TestCase):
         self.assertTrue(
             any(
                 "stopped storage" in entry["description"].lower()
-                for entry in restarted["transactions"]
+                for entry in restarted["real"]["transactions"]
             )
         )
         final = self.f.service.billing_summary(self.f.customer_auth)

@@ -146,7 +146,6 @@ class Phase5BillingTests(unittest.TestCase):
         self.revolut = FakeRevolut()
         self.invoice_client = FakeInvoiceClient()
         self.config = {
-            "funding_mode": "real",
             "public_origin": "https://coresome.eu",
             "legal_company": copy.deepcopy(DEFAULTS["legal_company"]),
             "billing": {
@@ -203,11 +202,6 @@ class Phase5BillingTests(unittest.TestCase):
                     ) VALUES ('usr-1', 'buyer@example.test', 'Buyer', 'unused',
                               'customer', 'APPROVED', 1, ?, ?)
                     """, (self.now, self.now)
-                )
-                connection.execute(
-                    "INSERT INTO credit_accounts(user_id, balance_usd, updated_at) "
-                    "VALUES ('usr-1', 777.00, ?)",
-                    (self.now,),
                 )
                 connection.execute(
                     """
@@ -374,8 +368,11 @@ class Phase5BillingTests(unittest.TestCase):
             entries = connection.execute("SELECT * FROM real_credit_ledger WHERE user_id = 'usr-1'").fetchall()
             self.assertEqual(len(entries), 1)
             self.assertEqual(int(entries[0]["amount_units"]), 5_000_000_000)
-            simulated = connection.execute("SELECT balance_usd FROM credit_accounts WHERE user_id = 'usr-1'").fetchone()[0]
-            self.assertEqual(simulated, 777.0)
+            retired = connection.execute(
+                "SELECT count(*) FROM sqlite_master "
+                "WHERE type = 'table' AND name = 'credit_accounts'"
+            ).fetchone()[0]
+            self.assertEqual(retired, 0)
         finally:
             connection.close()
         first = self.invoices.process_due()
@@ -1120,11 +1117,6 @@ class Phase5BillingTests(unittest.TestCase):
                               'customer', 'APPROVED', 1, ?, ?)
                     """,
                     (self.now, self.now),
-                )
-                connection.execute(
-                    "INSERT INTO credit_accounts(user_id, balance_usd, updated_at) "
-                    "VALUES ('usr-2', 0, ?)",
-                    (self.now,),
                 )
         finally:
             connection.close()

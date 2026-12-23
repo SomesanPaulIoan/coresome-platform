@@ -84,7 +84,7 @@ export function TermsPage() {
       <h2>2. Accounts and authorization</h2>
       <p>Customers must provide accurate account and billing information, protect authentication credentials, and use only resources assigned to their account. Coresome may suspend access for security, payment, legal or abuse reasons. Suspension or Stop does not by itself delete retained customer storage.</p>
       <h2>3. Prepaid service credits</h2>
-      <p>Paid balances are prepaid USD service credits. They are non-transferable, are not a bank deposit or general-purpose payment account, and may be used only for eligible Coresome services. Simulated internal test balances never become paid credits. Published GPU rates remain fixed for each deployment&apos;s accepted pricing snapshot; additional SSD and stopped-storage charges follow the accepted policy.</p>
+      <p>Paid balances are prepaid USD service credits. Only paid credits funded through verified payments and active promotional credits granted through an approved invitation can fund workloads. They are non-transferable, are not a bank deposit or general-purpose payment account, and may be used only for eligible Coresome services. Published GPU rates remain fixed for each deployment&apos;s accepted pricing snapshot; additional SSD and stopped-storage charges follow the accepted policy.</p>
       <h2>4. Payments, taxes and invoices</h2>
       <p>Payments are processed by Revolut hosted checkout. Romanian checkouts are converted using the official BNR USD/RON reference rate and paid in RON; checkouts outside Romania are paid in USD. The final payment currency, amount and tax treatment are displayed before redirecting to Revolut. Invoices must be issued by {COMPANY.name} with the approved tax treatment and series. Live payments remain disabled until those controls are approved.</p>
       <h2>5. Customer workloads and acceptable use</h2>
@@ -153,7 +153,7 @@ export function PaymentCreditPolicyPage() {
       <h2>Balance protection</h2>
       <p>Deployment checks require the configured minimum credit reserve before starting compute. Open usage is reconciled against the ledger. When available credit reaches zero, Coresome requests a controlled compute stop while preserving encrypted files. Low-balance notices are queued for the configured email channel; actual email delivery remains disabled until official sender credentials exist.</p>
       <h2>Ledger integrity</h2>
-      <p>Real balances are derived from an append-only ledger using exact fixed-point units. Purchases, GPU usage, storage usage, promotional credits, adjustments, refunds, chargebacks, corrections and reversals have distinct entry types and idempotency keys. Simulated test balances are stored separately and are never converted.</p>
+      <p>Paid balances and promotional credits are derived from separate append-only ledgers using exact fixed-point units. Purchases, GPU usage, storage usage, promotional grants, adjustments, refunds, chargebacks, corrections and reversals have distinct entry types and idempotency keys.</p>
     </LegalShell>
   );
 }

@@ -6,7 +6,6 @@ export type User = {
   status: "PENDING" | "APPROVED" | "SUSPENDED" | "REJECTED";
   email_verified: boolean;
   can_deploy: boolean;
-  credit_balance_usd: number;
   theme_preference?: "light" | "dark";
   created_at: string | number | null;
   approved_at: string | number | null;
@@ -42,7 +41,6 @@ export type Price = {
     included_storage_gib_per_gpu: number;
   };
   currency: "USD";
-  test_pricing: boolean;
   units: {
     gpu: "GPU-hour";
     vcpu: "vCPU";
@@ -104,7 +102,6 @@ export type PricingQuote = {
   }>;
   calculated_at?: string;
   currency: "USD";
-  test_pricing: boolean;
   legacy_snapshot: boolean;
   configuration: {
     gpu_count: number;
@@ -633,8 +630,6 @@ export type Deployment = {
     message: string;
   };
   pricing: PricingQuote;
-  pricing_test_data: boolean;
-  funding_mode?: "SIMULATED" | "REAL";
   ssh: SshConnection | null;
   public_ssh?: SshConnection;
   workspace: WorkspaceAccess;
@@ -710,9 +705,10 @@ export type MetricsResponse = {
 };
 
 export type BillingSummary = {
-  simulated: boolean;
-  funding_mode: "SIMULATED" | "REAL";
+  currency: "USD";
   notice: string;
+  paid_balance_usd: number;
+  promotional_balance_usd: number;
   balance_usd: number;
   available_after_open_usage_usd: number;
   open_usage_usd: number;
@@ -737,15 +733,6 @@ export type BillingSummary = {
     days_per_month: number;
   };
   real: RealBillingSummary | { available: false };
-  transactions: Array<{
-    id: string;
-    kind: string;
-    amount_usd: number;
-    description: string;
-    reference_id: string | null;
-    simulated: boolean;
-    created_at: string;
-  }>;
   usage: Array<{
     id: string;
     deployment_id: string;
@@ -762,7 +749,6 @@ export type BillingSummary = {
     cost_usd: number;
     charge_kind: "COMPUTE_RUNNING" | "STOPPED_RESERVATION" | "STOPPED_STORAGE" | "STORAGE";
     open: boolean;
-    simulated: boolean;
   }>;
 };
 
@@ -985,7 +971,6 @@ export type PaymentOptions = {
   return_url?: string;
   cancel_url?: string;
   webhook_url?: string;
-  funding_mode: "SIMULATED" | "REAL";
   currency: "USD";
   minimum_credit_usd: string;
   maximum_credit_usd: string;
@@ -1045,8 +1030,8 @@ export type DashboardOverview = {
     available_after_open_usage_usd: number;
     current_spending_rate_usd: number;
     estimated_remaining_seconds: number | null;
-    funding_mode?: "SIMULATED" | "REAL";
-    real_balance_usd?: number;
+    paid_balance_usd?: number;
+    promotional_balance_usd?: number;
     available_real_credit_usd?: number;
     support_unread_count: number;
   };
@@ -1249,7 +1234,9 @@ export type AdminOverview = {
     role: string;
     status: string;
     email_verified: boolean;
-    balance_usd: number;
+    paid_balance_usd: number;
+    promotional_balance_usd: number;
+    spendable_balance_usd: number;
     created_at: string;
     approved_at: string | null;
     suspension_reason: string | null;

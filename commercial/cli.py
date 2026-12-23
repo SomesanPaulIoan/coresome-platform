@@ -79,14 +79,6 @@ def build_parser() -> argparse.ArgumentParser:
         choices=("verify_email", "reset_password"),
         required=True,
     )
-    credit = sub.add_parser(
-        "adjust-credit", help="apply audited simulated test credit"
-    )
-    credit.add_argument("--actor-email", required=True)
-    credit.add_argument("--email", required=True)
-    credit.add_argument("--amount-usd", required=True, type=float)
-    credit.add_argument("--reason", required=True)
-
     status = sub.add_parser(
         "set-status", help="change an account approval or suspension state"
     )
@@ -170,33 +162,6 @@ def main(argv: list[str] | None = None) -> int:
                 f"expires_at={result['expires_at']}"
             )
             print(result["token"])
-            return 0
-        if args.command == "adjust-credit":
-            actor = _admin_auth(service, args.actor_email)
-            connection = service._connection()
-            try:
-                target = connection.execute(
-                    "SELECT id FROM users WHERE email = ?",
-                    (args.email.lower(),),
-                ).fetchone()
-            finally:
-                connection.close()
-            if target is None:
-                raise ServiceError(
-                    404, "ACCOUNT_NOT_FOUND", "Account not found"
-                )
-            result = service.admin_adjust_credit(
-                actor,
-                target["id"],
-                {
-                    "amount_usd": args.amount_usd,
-                    "reason": args.reason,
-                },
-            )
-            print(
-                f"CREDIT_ADJUSTED user_id={target['id']} "
-                f"balance_usd={result['balance_usd']:.6f} simulated=true"
-            )
             return 0
         if args.command == "set-status":
             actor = _admin_auth(service, args.actor_email)

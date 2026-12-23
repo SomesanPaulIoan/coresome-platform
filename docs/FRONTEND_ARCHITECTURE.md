@@ -114,7 +114,7 @@ The frontend distinguishes:
 - offline/network error;
 - unavailable offer after capacity changes;
 - `PRICE_CHANGED` with an updated quote requiring confirmation;
-- insufficient simulated balance;
+- insufficient paid and promotional service credit;
 - account approval or suspension;
 - stopped versus terminated resources;
 - exact offer/GPU-count template compatibility, with a disabled reason for

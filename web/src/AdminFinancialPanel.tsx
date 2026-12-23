@@ -414,7 +414,7 @@ export function AdminFinancialPanel() {
         </Card>
 
         <Card className="table-card admin-financial-card">
-          <div className="card-heading"><div><h2>Customer credit balances</h2><p>Paid credits and expiring promotional credits come from separate append-only ledgers. Simulated balances are excluded.</p></div></div>
+          <div className="card-heading"><div><h2>Customer credit balances</h2><p>Paid credits and expiring promotional credits come from separate append-only ledgers.</p></div></div>
           {data.customer_balances.length === 0 ? <EmptyState title="No customer wallets" description="No customer real-credit balances exist yet." /> : (
             <div className="responsive-table">
               <table>

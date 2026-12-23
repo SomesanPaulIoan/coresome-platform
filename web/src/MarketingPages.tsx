@@ -757,7 +757,6 @@ export function GpuCloudPage() {
 
 export function PricingPage() {
   const pricing = useApi<{
-    test_pricing: true;
     notice: string;
     models: Array<{
       model: string;
