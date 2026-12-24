@@ -2200,7 +2200,8 @@ class WorkspaceAccessControlTests(unittest.TestCase):
         assert command is not None
         self.assertEqual(command["kind"], "install_access_key")
         self.assertEqual(
-            command["payload"]["source_ips"], ["100.119.169.43"]
+            command["payload"]["source_ips"],
+            ["100.119.169.43", "100.64.0.1"],
         )
         self.fixture.core.command_result(
             "rig-a",

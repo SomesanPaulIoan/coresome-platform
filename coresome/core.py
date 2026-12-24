@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hashlib
+import ipaddress
 import json
 import math
 import re
@@ -3505,9 +3506,10 @@ class Orchestrator:
                 instance = connection.execute(
                     """
                     SELECT i.*, a.id AS allocation_id, a.host_id,
-                           a.fence_token
+                           a.fence_token, h.network_json AS host_network_json
                     FROM instances i
                     JOIN allocations a ON a.id = i.allocation_id
+                    LEFT JOIN hosts h ON h.host_id = a.host_id
                     WHERE i.id = ?
                     """,
                     (instance_id,),
@@ -3547,6 +3549,34 @@ class Orchestrator:
                     raise ConflictError(
                         "workspace access session quota reached for this instance"
                     )
+                network = json.loads(instance["host_network_json"] or "{}")
+                source_ips: list[str] = []
+                for candidate in [
+                    *list(
+                        self.config.get("workspace_access_source_ips")
+                        or []
+                    ),
+                    network.get("tailscale_ip"),
+                ]:
+                    if not candidate:
+                        continue
+                    try:
+                        address = ipaddress.ip_address(str(candidate))
+                    except ValueError as error:
+                        raise CoreError(
+                            "workspace access source address is invalid"
+                        ) from error
+                    if address.is_global:
+                        raise CoreError(
+                            "workspace access source must be a private address"
+                        )
+                    text = str(address)
+                    if text not in source_ips:
+                        source_ips.append(text)
+                if not source_ips:
+                    raise CoreError(
+                        "workspace access source addresses are unavailable"
+                    )
                 command_id = self._enqueue(
                     connection,
                     instance["host_id"],
@@ -3561,12 +3591,7 @@ class Orchestrator:
                         "tool": tool,
                         "public_key": key,
                         "expires_at": expires_at,
-                        "source_ips": list(
-                            self.config.get(
-                                "workspace_access_source_ips"
-                            )
-                            or []
-                        ),
+                        "source_ips": source_ips,
                         "storage_only_access": storage_only_access,
                     },
                     now=now,
