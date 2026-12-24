@@ -661,6 +661,16 @@ class BillingPlatform:
                 if "smartbill_tax_name" in row.keys()
                 else ""
             ),
+            "revolut_currency_ready": bool(
+                row["revolut_currency_ready"]
+                if "revolut_currency_ready" in row.keys()
+                else 0
+            ),
+            "smartbill_currency_ready": bool(
+                row["smartbill_currency_ready"]
+                if "smartbill_currency_ready" in row.keys()
+                else 0
+            ),
             "status": row["status"],
             "approved_by": row["approved_by"],
             "approved_at": (
@@ -786,6 +796,17 @@ class BillingPlatform:
                 "SMARTBILL_TAX_NAME_REQUIRED",
                 "Record the exact SmartBill tax-rate name for a positive tax rate",
             )
+        revolut_currency_ready = payload.get("revolut_currency_ready")
+        smartbill_currency_ready = payload.get("smartbill_currency_ready")
+        if not (
+            revolut_currency_ready is True
+            and smartbill_currency_ready is True
+        ):
+            raise BillingError(
+                400,
+                "PROVIDER_CURRENCY_NOT_VERIFIED",
+                "Verify RON and USD support and configuration with both Revolut and SmartBill before activating this policy",
+            )
         now = self._now()
         connection = self.database.connect()
         try:
@@ -813,6 +834,8 @@ class BillingPlatform:
                         latest["smartbill_tax_name"] or ""
                     ) == smartbill_tax_name
                     and str(latest["evidence_ref"] or "") == evidence_ref
+                    and bool(latest["revolut_currency_ready"])
+                    and bool(latest["smartbill_currency_ready"])
                 ):
                     return self._checkout_tax_policy_public(latest) | {
                         "checkout_contexts": self._checkout_contexts(connection),
@@ -839,9 +862,10 @@ class BillingPlatform:
                         treatment, rate_basis_points, tax_inclusive,
                         reverse_charge, invoice_note, status, approved_by,
                         approved_at, evidence_ref, reporting_note,
-                        smartbill_tax_name, created_at, updated_at
+                        smartbill_tax_name, revolut_currency_ready,
+                        smartbill_currency_ready, created_at, updated_at
                     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'APPROVED',
-                              ?, ?, ?, ?, ?, ?, ?)
+                              ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     """,
                     (
                         policy_id,
@@ -859,6 +883,8 @@ class BillingPlatform:
                         evidence_ref,
                         reporting_note,
                         smartbill_tax_name,
+                        1,
+                        1,
                         now,
                         now,
                     ),
@@ -880,6 +906,8 @@ class BillingPlatform:
                         "evidence_ref": evidence_ref,
                         "reporting_note": reporting_note,
                         "smartbill_tax_name": smartbill_tax_name,
+                        "revolut_currency_ready": True,
+                        "smartbill_currency_ready": True,
                     },
                     now=now,
                 )
@@ -920,6 +948,8 @@ class BillingPlatform:
                 SELECT DISTINCT country_code, customer_type, vat_registered
                 FROM tax_policies
                 WHERE status = 'APPROVED'
+                  AND revolut_currency_ready = 1
+                  AND smartbill_currency_ready = 1
                 ORDER BY country_code, customer_type, vat_registered
                 """
             ).fetchall()
@@ -1030,6 +1060,16 @@ class BillingPlatform:
                 },
             )
         currency = "RON" if profile["country_code"] == "RO" else "USD"
+        if not (
+            bool(policy["revolut_currency_ready"])
+            and bool(policy["smartbill_currency_ready"])
+        ):
+            raise BillingError(
+                409,
+                "CHECKOUT_CURRENCY_UNAVAILABLE",
+                "Online checkout for this payment currency is not yet available. You can still save the profile and try again later.",
+                {"currency": currency},
+            )
         fx_rate_units: int | None = None
         fx_rate_decimal: str | None = None
         fx_publication_date: str | None = None

@@ -23,9 +23,15 @@ DATABASE = "coresome_commercial"
 OWNER_ROLE = "coresome_commercial_owner"
 SERVICE = "coresome-commercial.service"
 SERVICE_USER = "coresome-commercial"
-MIGRATION_VERSION = "postgres:015_phase7_3_checkout_readiness"
-MIGRATION_PATH = Path(
-    "commercial/migrations/postgres/015_phase7_3_checkout_readiness.sql"
+MIGRATIONS = (
+    (
+        "postgres:015_phase7_3_checkout_readiness",
+        Path("commercial/migrations/postgres/015_phase7_3_checkout_readiness.sql"),
+    ),
+    (
+        "postgres:016_phase7_3_provider_currency_readiness",
+        Path("commercial/migrations/postgres/016_phase7_3_provider_currency_readiness.sql"),
+    ),
 )
 
 
@@ -145,10 +151,10 @@ def validate_config(config: dict[str, Any]) -> None:
         raise RuntimeError("production transactional email must remain enabled")
 
 
-def migration_applied() -> bool:
+def migration_applied(version: str) -> bool:
     return psql(
         "SELECT count(*) FROM schema_migrations "
-        f"WHERE version = '{MIGRATION_VERSION}';"
+        f"WHERE version = '{version}';"
     ) == "1"
 
 
@@ -172,27 +178,31 @@ def financial_snapshot() -> dict[str, int]:
     return values
 
 
-def apply_migration(source: Path, snapshot_before: dict[str, int]) -> str:
-    if migration_applied():
-        return "already-applied"
-    migration = source / MIGRATION_PATH
-    if not migration.is_file():
-        raise RuntimeError(f"migration is missing: {MIGRATION_PATH}")
-    sql = migration.read_text(encoding="utf-8")
-    wrapped = (
-        "BEGIN;\n"
-        f"SET LOCAL ROLE {OWNER_ROLE};\n"
-        + sql
-        + "\nINSERT INTO schema_migrations(version, applied_at) "
-        + f"VALUES ('{MIGRATION_VERSION}', EXTRACT(EPOCH FROM NOW()));\n"
-        + "COMMIT;\n"
-    )
-    psql(wrapped, timeout=180)
-    if financial_snapshot() != snapshot_before:
-        raise RuntimeError(
-            "financial table counts or purchased-credit sum changed during migration"
+def apply_migrations(source: Path, snapshot_before: dict[str, int]) -> list[dict[str, str]]:
+    results: list[dict[str, str]] = []
+    for version, relative in MIGRATIONS:
+        if migration_applied(version):
+            results.append({"version": version, "result": "already-applied"})
+            continue
+        migration = source / relative
+        if not migration.is_file():
+            raise RuntimeError(f"migration is missing: {relative}")
+        sql = migration.read_text(encoding="utf-8")
+        wrapped = (
+            "BEGIN;\n"
+            f"SET LOCAL ROLE {OWNER_ROLE};\n"
+            + sql
+            + "\nINSERT INTO schema_migrations(version, applied_at) "
+            + f"VALUES ('{version}', EXTRACT(EPOCH FROM NOW()));\n"
+            + "COMMIT;\n"
         )
-    return "applied"
+        psql(wrapped, timeout=180)
+        if financial_snapshot() != snapshot_before:
+            raise RuntimeError(
+                "financial table counts or purchased-credit sum changed during migration"
+            )
+        results.append({"version": version, "result": "applied"})
+    return results
 
 
 def verify_schema() -> dict[str, Any]:
@@ -237,9 +247,13 @@ def verify_schema() -> dict[str, Any]:
         "SELECT string_agg(column_name, ',' ORDER BY column_name) "
         "FROM information_schema.columns "
         "WHERE table_schema='public' AND table_name='tax_policies' "
-        "AND column_name IN ('reporting_note','smartbill_tax_name');"
+        "AND column_name IN ('reporting_note','smartbill_tax_name',"
+        "'revolut_currency_ready','smartbill_currency_ready');"
     )
-    if tax_policy_columns != "reporting_note,smartbill_tax_name":
+    if tax_policy_columns != (
+        "reporting_note,revolut_currency_ready,"
+        "smartbill_currency_ready,smartbill_tax_name"
+    ):
         raise RuntimeError("checkout tax-policy metadata schema is incomplete")
     return {
         "invoice_pdf_columns": columns,
@@ -362,7 +376,7 @@ def main() -> int:
         run(["systemctl", "stop", SERVICE], timeout=60)
         stopped = True
         before = financial_snapshot()
-        migration = apply_migration(args.source, before)
+        migrations = apply_migrations(args.source, before)
         schema = verify_schema()
         run(["systemctl", "start", SERVICE], timeout=60)
         if not wait_health():
@@ -374,7 +388,7 @@ def main() -> int:
             "release_id": args.release_id,
             "completed_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
             "release": release_state,
-            "migration": migration,
+            "migrations": migrations,
             "schema": schema,
             "financial_snapshot": before,
             "protected_docker_ids_before": before_ids,

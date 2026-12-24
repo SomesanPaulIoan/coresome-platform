@@ -97,6 +97,8 @@ class CheckoutActivationPhase73Tests(BillingPhase71Fixture):
                     else ""
                 ),
                 "evidence_ref": "tests/test_phase7_3_checkout_activation.py",
+                "revolut_currency_ready": True,
+                "smartbill_currency_ready": True,
                 "confirm_activation": True,
             },
             actor="usr-1",
@@ -216,6 +218,23 @@ class CheckoutActivationPhase73Tests(BillingPhase71Fixture):
             )
         self.assertEqual(
             evidence_error.exception.code, "APPROVAL_EVIDENCE_REQUIRED"
+        )
+        with self.assertRaises(BillingError) as currency_error:
+            self.billing.activate_checkout_tax_policy(
+                {
+                    **base,
+                    "reporting_note": "Approved isolated reporting obligation.",
+                    "smartbill_tax_name": "Approved VAT 5%",
+                    "evidence_ref": "signed-approval-document-2026-12-24",
+                    "revolut_currency_ready": False,
+                    "smartbill_currency_ready": True,
+                    "confirm_activation": True,
+                },
+                actor="usr-1",
+            )
+        self.assertEqual(
+            currency_error.exception.code,
+            "PROVIDER_CURRENCY_NOT_VERIFIED",
         )
 
     def test_approved_uae_individual_activates_usd_quote_and_is_idempotent(self) -> None:

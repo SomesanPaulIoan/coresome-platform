@@ -315,12 +315,13 @@ class BillingProfilePhase72Tests(BillingPhase71Fixture):
                     id,version,country_code,customer_type,vat_registered,
                     treatment,rate_basis_points,tax_inclusive,reverse_charge,
                     invoice_note,status,approved_by,approved_at,evidence_ref,
+                    revolut_currency_ready,smartbill_currency_ready,
                     created_at,updated_at
                 ) VALUES (
                     'us-test-phase72',1,'US','INDIVIDUAL','NO',
                     'US_NON_TAXABLE_TEST',0,0,0,'Automated isolated test only.',
                     'APPROVED','test-accountant',?,'tests/test_phase7_2_billing_profiles.py',
-                    ?,?
+                    1,1,?,?
                 )
                 """,
                 (self.now, self.now, self.now),

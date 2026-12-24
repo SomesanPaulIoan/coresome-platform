@@ -107,6 +107,8 @@ type CheckoutTaxPolicy = {
   invoice_note: string;
   reporting_note: string;
   smartbill_tax_name: string;
+  revolut_currency_ready: boolean;
+  smartbill_currency_ready: boolean;
   status: string;
   approved_by: string | null;
   approved_at: string | null;
@@ -239,6 +241,8 @@ export function AdminFinancialPanel() {
   const [policyReporting, setPolicyReporting] = useState("");
   const [policySmartbillTax, setPolicySmartbillTax] = useState("");
   const [policyEvidence, setPolicyEvidence] = useState("");
+  const [policyRevolutReady, setPolicyRevolutReady] = useState(false);
+  const [policySmartbillReady, setPolicySmartbillReady] = useState(false);
   const [policyConfirm, setPolicyConfirm] = useState(false);
   const [policyError, setPolicyError] = useState("");
 
@@ -421,7 +425,9 @@ export function AdminFinancialPanel() {
       !policyTreatment.trim() ||
       policyEvidence.trim().length < 8 ||
       policyNote.trim().length < 8 ||
-      policyReporting.trim().length < 8
+      policyReporting.trim().length < 8 ||
+      !policyRevolutReady ||
+      !policySmartbillReady
     ) {
       return;
     }
@@ -442,6 +448,8 @@ export function AdminFinancialPanel() {
           reporting_note: policyReporting.trim(),
           smartbill_tax_name: policySmartbillTax.trim(),
           evidence_ref: policyEvidence.trim(),
+          revolut_currency_ready: policyRevolutReady,
+          smartbill_currency_ready: policySmartbillReady,
           confirm_activation: true,
         },
       });
@@ -454,6 +462,8 @@ export function AdminFinancialPanel() {
       setPolicyReporting("");
       setPolicySmartbillTax("");
       setPolicyEvidence("");
+      setPolicyRevolutReady(false);
+      setPolicySmartbillReady(false);
       checkoutPolicies.reload();
       overview.reload();
     } catch (caught) {
@@ -551,7 +561,7 @@ export function AdminFinancialPanel() {
                     <td><code>{policy.treatment}</code><small>{policy.reverse_charge ? "Reverse charge" : policy.tax_inclusive ? "Tax inclusive" : "Tax exclusive"}</small></td>
                     <td>{policy.tax_rate_percent}%</td>
                     <td><Badge tone={policy.status === "APPROVED" ? "green" : "amber"}>{policy.status}</Badge></td>
-                    <td>{policy.evidence_ref ?? "—"}</td>
+                    <td>{policy.evidence_ref ?? "—"}<small>{policy.revolut_currency_ready && policy.smartbill_currency_ready ? "Providers ready" : "Provider currency check pending"}</small></td>
                   </tr>
                 ))}
               </tbody>
@@ -829,10 +839,12 @@ export function AdminFinancialPanel() {
           <Field label="Approval evidence reference" htmlFor="admin-policy-evidence">
             <input id="admin-policy-evidence" value={policyEvidence} onChange={(event) => setPolicyEvidence(event.target.value)} placeholder="Signed approval document, decision date and owner/accountant name" />
           </Field>
+          <label className="billing5-save-check"><input type="checkbox" checked={policyRevolutReady} onChange={(event) => setPolicyRevolutReady(event.target.checked)} /><span>I verified production Revolut checkout support for the approved payment currency.</span></label>
+          <label className="billing5-save-check"><input type="checkbox" checked={policySmartbillReady} onChange={(event) => setPolicySmartbillReady(event.target.checked)} /><span>I verified SmartBill can issue the approved invoice currency and tax-rate configuration.</span></label>
           <label className="billing5-save-check"><input type="checkbox" checked={policyConfirm} onChange={(event) => setPolicyConfirm(event.target.checked)} /><span>I confirm the owner/accountant approved this exact fiscal treatment and that it will enable real checkout for this category.</span></label>
           <div className="billing5-modal-actions">
             <Button variant="ghost" onClick={() => setPolicyModalOpen(false)} disabled={busy === "checkout-policy"}>Cancel</Button>
-            <Button onClick={() => void activateCheckoutPolicy()} disabled={busy === "checkout-policy" || !policyConfirm || policyCountry.length !== 2 || !policyTreatment.trim() || policyRate === "" || policyNote.trim().length < 8 || policyReporting.trim().length < 8 || policyEvidence.trim().length < 8 || (Number(policyRate) > 0 && policySmartbillTax.trim().length < 2)}>{busy === "checkout-policy" ? "Activating..." : "Record approval and activate"}</Button>
+            <Button onClick={() => void activateCheckoutPolicy()} disabled={busy === "checkout-policy" || !policyConfirm || !policyRevolutReady || !policySmartbillReady || policyCountry.length !== 2 || !policyTreatment.trim() || policyRate === "" || policyNote.trim().length < 8 || policyReporting.trim().length < 8 || policyEvidence.trim().length < 8 || (Number(policyRate) > 0 && policySmartbillTax.trim().length < 2)}>{busy === "checkout-policy" ? "Activating..." : "Record approval and activate"}</Button>
           </div>
         </div>
       </Modal>

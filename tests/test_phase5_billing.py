@@ -219,11 +219,13 @@ class Phase5BillingTests(unittest.TestCase):
                         id, version, country_code, customer_type, vat_registered,
                         treatment, rate_basis_points, tax_inclusive, reverse_charge,
                         invoice_note, status, approved_by, approved_at, evidence_ref,
+                        revolut_currency_ready, smartbill_currency_ready,
                         created_at, updated_at
                     ) VALUES
                     ('us-test-approved', 1, 'US', 'BUSINESS', 'ANY', 'US_TEST_POLICY',
                      0, 0, 0, 'Synthetic automated test policy only.', 'APPROVED',
-                     'test-accountant', ?, 'tests/test_phase5_billing.py', ?, ?)
+                     'test-accountant', ?, 'tests/test_phase5_billing.py',
+                     1, 1, ?, ?)
                     """,
                     (self.now, self.now, self.now),
                 )
