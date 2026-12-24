@@ -489,6 +489,23 @@ try {
   assert.equal(checkedCheckboxStyle.appearance, "none");
   assert.notEqual(checkedCheckboxStyle.backgroundColor, "rgba(0, 0, 0, 0)");
   assert.notEqual(checkedCheckboxStyle.outlineWidth, "0px");
+  const checkmarkStyle = await defaultCheckbox.evaluate((element) => {
+    const style = getComputedStyle(element, "::after");
+    return {
+      content: style.content,
+      width: style.width,
+      height: style.height,
+      transform: style.transform,
+      borderRightWidth: style.borderRightWidth,
+      borderBottomWidth: style.borderBottomWidth,
+    };
+  });
+  assert.notEqual(checkmarkStyle.content, "none");
+  assert.equal(checkmarkStyle.width, "5px");
+  assert.equal(checkmarkStyle.height, "9px");
+  assert.equal(checkmarkStyle.borderRightWidth, "2px");
+  assert.equal(checkmarkStyle.borderBottomWidth, "2px");
+  assert.notEqual(checkmarkStyle.transform, "none");
   const primaryButtonColor = await page
     .locator(".button-primary")
     .first()

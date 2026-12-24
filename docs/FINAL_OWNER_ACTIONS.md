@@ -259,6 +259,44 @@ The full matrix and official references are in
 docs/PHASE_7_2_INTERNATIONAL_TAX_MATRIX.md and
 config/tax-policy-matrix.phase7_2.json.
 
+### Phase 7.3 international activation confirmation - 2026-12-24
+
+Currency policy is approved and no longer needs confirmation. Tax treatment is
+not approved by that currency decision. No international category was
+activated by Phase 7.3.
+
+The production activation form is ready at Administration -> Financial ->
+International checkout policies. It is MFA-protected and requires the exact
+approved treatment, rate, VAT classification, SmartBill tax name, invoice
+wording, reporting obligation, evidence reference and both Revolut/SmartBill
+currency-readiness confirmations.
+
+One consolidated confirmation is needed from the owner and accountant:
+
+1. **Romania:** confirm whether the existing non-VAT seller/no-VAT treatment
+   becomes the general RO individual policy, and approve RO business VAT and
+   non-VAT customer policies separately.
+2. **EU individuals:** confirm Romanian VAT/Union OSS registration, current
+   EUR 10,000 threshold position, each destination country/rate and reporting.
+3. **EU business:** confirm VIES evidence, reverse-charge wording, Romanian
+   VAT registration/reporting and whether non-VAT businesses must use an
+   approved consumer treatment instead.
+4. **UAE individual:** confirm whether Coresome GPU credits are within UAE
+   electronic-service use-and-enjoyment rules, whether ZECE LA GRILE S.R.L.
+   must register with the UAE FTA, whether the rate is 5%, the exact invoice
+   wording and who files/pays the UAE return.
+5. **UAE business:** approve separate VAT-registered reverse-charge and
+   non-VAT treatments, 15-digit TRN-only-when-applicable evidence and local
+   reporting.
+6. **Other non-EU countries:** approve each destination separately; do not
+   approve a blanket zero rate.
+7. **Provider readiness:** verify and record production Revolut USD checkout
+   capability and SmartBill USD invoice/tax-rate configuration before a USD
+   policy can become eligible.
+
+Until these are recorded, the UAE profile remains saveable and visibly marked
+checkout unavailable. No unsupported order can be created.
+
 ## Effective credential-rotation checklist
 
 | Credential | Replacement first | Verify | Revoke old only after verification |

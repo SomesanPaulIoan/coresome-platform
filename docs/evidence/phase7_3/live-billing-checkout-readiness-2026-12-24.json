@@ -1,0 +1,146 @@
+{
+  "phase": "7.3",
+  "generated_at": "2026-12-24T08:23:00Z",
+  "release": {
+    "functional_commit": "4a1cd8b",
+    "provider_gate_commit": "57c13bd",
+    "release_id": "phase7_3-57c13bd-20261224",
+    "deployed_at": "2026-12-24T08:20:47Z",
+    "migrations": [
+      "postgres:015_phase7_3_checkout_readiness: applied",
+      "postgres:016_phase7_3_provider_currency_readiness: applied"
+    ]
+  },
+  "backup": {
+    "file": "control-plane-20261224T081927Z.tar.gz.gpg",
+    "sha256": "02b056ab11242fa494f9ec2f69d4305e6afcbc6ff37d5530faed3f64682cdbd1",
+    "encrypted": true,
+    "restore_verification": "passed",
+    "offsite_replicas": 2
+  },
+  "owner_currency_policy": {
+    "credits": "USD",
+    "romania_payment": "RON",
+    "romania_invoice": "RON",
+    "romania_fx": "official BNR USD/RON",
+    "outside_romania_payment": "USD",
+    "outside_romania_invoice": "USD",
+    "outside_romania_checkout_conversion": false
+  },
+  "live_checkout_contexts": [
+    {
+      "country_code": "RO",
+      "account_type": "INDIVIDUAL",
+      "vat_registered": "NO"
+    }
+  ],
+  "live_profiles": [
+    {
+      "country_code": "RO",
+      "account_type": "INDIVIDUAL",
+      "vat_status": "NOT_APPLICABLE",
+      "checkout_available": true
+    },
+    {
+      "country_code": "AE",
+      "account_type": "INDIVIDUAL",
+      "vat_status": "NOT_APPLICABLE",
+      "checkout_available": false,
+      "message": "Online checkout is not yet available for this billing profile."
+    }
+  ],
+  "approved_production_policies": [
+    {
+      "id": "ro-individual-owner-test-2026-12-23",
+      "country_code": "RO",
+      "customer_type": "INDIVIDUAL",
+      "vat_registered": "NO",
+      "tax_rate_percent": "0.00",
+      "scope": "restricted owner test",
+      "revolut_currency_ready": true,
+      "smartbill_currency_ready": true
+    }
+  ],
+  "unapproved_international_categories": [
+    "RO BUSINESS",
+    "EU INDIVIDUAL",
+    "EU BUSINESS VAT registered",
+    "EU BUSINESS non-VAT registered",
+    "Non-EU INDIVIDUAL including AE",
+    "Non-EU BUSINESS VAT registered/non-VAT"
+  ],
+  "live_quote_checks": {
+    "romanian_owner_quote": {
+      "http": 200,
+      "credit_usd": "5.00",
+      "payment_currency": "RON",
+      "total_ron": "25.04",
+      "bnr_rate": "5.0073"
+    },
+    "uae_individual_quote": {
+      "http": 409,
+      "code": "CHECKOUT_REGION_UNAVAILABLE",
+      "message": "Online checkout is not yet available for this billing profile. You can still save it and use it later; no payment will be taken."
+    }
+  },
+  "provider_currency_readiness": {
+    "RON": {
+      "revolut": "LIVE VERIFIED by completed payment pay-62593a95-7205-4386-b67e-50492502d714",
+      "smartbill": "LIVE VERIFIED by CORE-0001",
+      "ready": true
+    },
+    "USD": {
+      "revolut_client": "implemented and automated-tested; no unauthorized USD order created",
+      "smartbill_payload": "implemented and tested with top-level USD currency, exact tax mode and immutable BNR RON reporting equivalent",
+      "production_ready": false,
+      "required_before_activation": "Verify production Revolut USD orders and SmartBill USD invoice currency/configuration, then record both readiness confirmations in the private policy activation form."
+    }
+  },
+  "financial_and_delivery_preservation": {
+    "payment_orders": 1,
+    "purchase_credit_rows": 1,
+    "credit_units": 500000000,
+    "paid_balance_usd": 5.0,
+    "invoices": 1,
+    "invoice": "CORE-0001",
+    "invoice_pdf_available": true,
+    "invoice_emails_sent": 1,
+    "new_orders_or_credits_during_phase_7_3": 0
+  },
+  "browser_evidence": {
+    "mode": "generated production bundle with mocked API and synthetic UI states",
+    "file": "docs/evidence/phase7_3/browser-acceptance.json",
+    "checks": {
+      "default_profile_checkbox_18px": true,
+      "checkbox_centered_checkmark": true,
+      "checkbox_keyboard_focus_and_space_toggle": true,
+      "checkbox_light_checked_color_matches_coresome_blue": true,
+      "checkbox_dark_mode_18px": true,
+      "global_checkbox_css_audit": true,
+      "unavailable_profile_marked_in_selector": true,
+      "blocked_review_disabled": true,
+      "switching_profiles_clears_stale_error": true,
+      "zero_unsupported_payment_orders_created": true
+    },
+    "screenshots": [
+      "docs/evidence/phase7_3/billing-profile-checkbox-light-desktop.png",
+      "docs/evidence/phase7_3/billing-profile-checkbox-dark-desktop.png",
+      "docs/evidence/phase7_3/add-credits-step-one-dark-desktop.png",
+      "docs/evidence/phase7_3/billing-profiles-light-mobile.png"
+    ]
+  },
+  "preservation": {
+    "protected_container_ids_unchanged": true,
+    "protected_container_ids": [
+      "27f3c9f251b1",
+      "331dcc667b24",
+      "66e392389e1f",
+      "d9ae6154d8f2"
+    ],
+    "public_sites": {
+      "https://coresome.eu/": 200,
+      "https://zecelaexamene.ro/": 200,
+      "https://zecelainfo.ro/": 200
+    }
+  }
+}

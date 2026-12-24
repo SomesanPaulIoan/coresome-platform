@@ -72,10 +72,21 @@ Customers can save multiple Individual and Business profiles, choose an
 optional label, set a default, edit a profile or remove/archive it. Removing a
 profile never changes historical orders, invoices or billing snapshots.
 
+Business profiles declare their actual VAT status. VAT identification numbers
+are requested only for VAT-registered categories where applicable; UAE TRNs
+are requested only for the VAT-registered UAE business category. A business is
+not assumed to be VAT registered because its country is outside Romania.
+
 International profiles can be saved even when checkout is not yet available
 for that country. The Add credits flow always starts at step one with no
 preselected amount. A selected amount remains unchanged when moving backward
 and forward or when saving a new profile during checkout.
+
+The saved-profile selector marks categories that are not yet approved for
+checkout and disables Review final amount. Selecting another eligible profile
+clears the unavailable notice. Currency and tax are separate: Romania pays
+and invoices in RON using BNR; approved countries outside Romania pay and
+invoice in USD without checkout conversion.
 
 After payment verification:
 

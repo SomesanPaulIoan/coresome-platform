@@ -225,6 +225,26 @@ Archived profiles remain for foreign-key, order-snapshot and invoice-snapshot
 integrity. Never hard-delete a billing_profiles row referenced by payment
 orders.
 
+### Phase 7.3 production status - 2026-12-24
+
+| Item | Verified state | Classification |
+|---|---|---|
+| Commercial release | phase7_3-57c13bd-20261224 | DEPLOYED |
+| Migrations | 015 checkout readiness, 016 provider currency readiness | DEPLOYED |
+| Checkbox UI | 18px accessible global checkbox in light/dark and admin/customer | AUTOMATED + BROWSER VERIFIED |
+| Business VAT model | explicit VAT_REGISTERED / NOT_VAT_REGISTERED; no ID inference | IMPLEMENTED |
+| Selector eligibility | RO available, saved AE unavailable and Review disabled | LIVE VERIFIED |
+| Approved contexts | restricted RO individual only | LIVE VERIFIED |
+| Policy activation | MFA, evidence, SmartBill and Revolut currency checks | IMPLEMENTED + DEPLOYED |
+| International tax policies | none beyond restricted owner RO test | BLOCKED - OWNER/ACCOUNTANT |
+| USD provider readiness | fail-closed until Revolut and SmartBill verified | BLOCKED - PROVIDER CHECK |
+| CORE-0001 and $5 balance | unchanged; PDF and email preserved | LIVE VERIFIED |
+
+Migration 016 sets RON provider readiness from the completed live transaction.
+USD policies cannot appear in checkout contexts until an authorized
+administrator records both Revolut USD and SmartBill USD verification while
+activating an accountant-approved tax policy.
+
 ## Rollback trigger
 
 Roll back the application release if health fails, the wallet cannot read the
