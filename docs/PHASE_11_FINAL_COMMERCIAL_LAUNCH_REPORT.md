@@ -91,8 +91,14 @@ as customer tax descriptions.
 - Invalid webhook signature: HTTP `401`
 - Protected containers: unchanged (`27f3c9f251b1`, `331dcc667b24`,
   `66e392389e1f`, `d9ae6154d8f2`)
-- Fleet: 4/4 hosts online, 20/20 GPUs accounted for, all 20 `MINING`,
-  zero claims and zero active instances
+- Control plane: 4/4 hosts online, 20/20 GPUs accounted for, scheduler state
+  `MINING` on all 20, zero claims and zero active instances
+- Direct measurements: 20 Pearl containers and 20 miner processes exist. Fourteen
+  GPUs are at 100% utilization and 297.65–320.16 W with recent accepted shares.
+  Rig 3's six RTX 5080s are idle at 11.00–19.72 W and have had no accepted
+  share since 06:35 UTC because that host's DNS and direct outbound TCP path
+  are failing. Its gateway and Tailscale/SSH remain reachable; no Rig 3 driver,
+  network, miner or container configuration was changed by this release.
 - `coresome.eu`, documentation, `zecelaexamene.ro` and `zecelainfo.ro`: HTTP
   `200`
 
@@ -151,6 +157,11 @@ simplify rollback.
    approved accounts. Public onboarding remains behind the separate security,
    shared-kernel/NVIDIA risk acceptance and independent-review gates; billing
    eligibility was not used to bypass those controls.
+5. **Rig 3 mining connectivity — operational, not a payment prerequisite:**
+   restore Rig 3's upstream DNS and direct Internet route before treating its
+   six miner processes as actively producing accepted shares. This condition
+   predated and is independent of the commercial release; it does not affect
+   the commercial service, PostgreSQL, Tailscale/SSH or the other 14 miners.
 
 ## Evidence
 

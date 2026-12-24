@@ -71,9 +71,10 @@ unavailable until their digital-service and economic-nexus rules are recorded.
 7. Test the full quote, checkout, signed webhook, ledger, invoice, collection,
    PDF and email path in an isolated environment before a real purchase.
 
-A policy for one country does not activate another. Individual and business
-VAT statuses are separate contexts. Never infer reverse charge solely from a
-company-type label or a VAT-like string.
+An individual destination exception does not activate another country or
+state. Reusable EU and non-EU group policies cover only their explicit
+members, and individual/business VAT statuses remain separate contexts. Never
+infer reverse charge solely from a company-type label or a VAT-like string.
 
 ## VIES behavior
 
@@ -94,11 +95,14 @@ encrypted all-service backup. The script:
 2. verifies the four protected containers and financial snapshot;
 3. installs one immutable release directory;
 4. stops and starts only `coresome-commercial.service`;
-5. applies `018_phase10_global_checkout` and verifies unchanged financial
-   counts and purchased-credit units;
-6. retires the owner-only policy and verifies three active Romanian policies;
-7. removes the legacy allowlist fields atomically while preserving file owner,
-   mode and the current legal document versions;
+5. applies any pending reviewed migration, including
+   `019_eu_us_individual_checkout` for the six fiscal groups, and verifies
+   unchanged financial counts and purchased-credit units;
+6. verifies the three Romanian policies, two EU consumer policies, two
+   eligible-territory non-EU policies, six group records and zero active EU
+   reverse-charge policies;
+7. removes the legacy allowlist and duplicate invoicing gate atomically while
+   preserving file owner, mode and the current legal document versions;
 8. verifies health, protected container identities, fleet state and public
    routes; and
 9. writes root-only deployment evidence.

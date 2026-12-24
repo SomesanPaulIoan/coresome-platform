@@ -128,3 +128,23 @@ The first live USD invoice remains subject to an actual owner-completed
 purchase; this record does not represent a provider schema check as a live
 transaction.
 
+## Production activation
+
+The grouped release was deployed on 2026-12-24 from commit `f6a1373` as
+`phase11-f6a1373-20261224`, with migration
+`postgres:019_eu_us_individual_checkout`. The existing production Revolut
+webhook remains registered once with 13 events and the existing SmartBill
+`CORE` invoice/collection records remain unchanged.
+
+Live PostgreSQL-backed quotes verified RON for Romanian individual and
+business profiles and USD for EU individual, non-VAT EU business, and eligible
+Oregon/New Hampshire profiles. Live tests also verified that VAT-registered EU
+reverse-charge profiles and unassessed destinations fail before order
+creation. Financial counts, purchased-credit units, all four protected
+containers and the 4-host/20-GPU control-plane state were identical before and
+after deployment.
+
+Evidence: [`deployment.json`](evidence/phase11/deployment.json),
+[`backup-verification.json`](evidence/phase11/backup-verification.json) and
+[`production-state.json`](evidence/phase11/production-state.json).
+

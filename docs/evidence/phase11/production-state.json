@@ -99,8 +99,21 @@
     "gpu_states": {
       "MINING": 20
     },
+    "gpu_states_source": "control-plane scheduler state",
     "gpu_claims": 0,
-    "active_instances": 0
+    "active_instances": 0,
+    "observed_containers": 20,
+    "observed_miner_processes": 20,
+    "observed_gpu_activity": {
+      "at_100_percent_utilization": 14,
+      "idle": 6,
+      "active_power_w_range": [297.65, 320.16],
+      "active_last_accepted_window": "within the preceding five minutes",
+      "idle_rig": "Rig 3",
+      "idle_last_accepted_at": "2026-12-24T06:35:11Z",
+      "idle_power_w_range": [11.0, 19.72],
+      "finding": "Rig 3 gateway is reachable, but DNS and direct outbound TCP are failing. Its six Pearl processes have no accepted share since 06:35 UTC. Host networking and miner units were not changed."
+    }
   },
   "public_routes": {
     "https://coresome.eu/": 200,
