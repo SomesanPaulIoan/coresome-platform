@@ -1,0 +1,107 @@
+{
+  "version": 1,
+  "default_article": "introduction",
+  "categories": [
+    {
+      "id": "getting-started",
+      "title": "Getting started",
+      "description": "Understand Coresome, create an approved account and launch a first GPU workload.",
+      "articles": [
+        {"slug": "introduction", "title": "Introduction to Coresome", "description": "What Coresome provides, who it is for and the boundaries of the current service.", "read_minutes": 3, "keywords": ["overview", "gpu cloud", "coresome"]},
+        {"slug": "quickstart", "title": "Quickstart", "description": "Go from an invitation to a tested CUDA workload and safely release the GPU.", "read_minutes": 5, "keywords": ["quickstart", "cuda", "deploy", "beginner"]},
+        {"slug": "account-security", "title": "Account access and security", "description": "Invitation registration, verification, approval, MFA, sessions and SSH keys.", "read_minutes": 3, "keywords": ["registration", "invitation", "password", "ssh key", "mfa"]},
+        {"slug": "credits-and-pricing", "title": "Credits and hourly pricing", "description": "How prepaid USD credits, GPU-hour rates, included resources and usage charges work.", "read_minutes": 4, "keywords": ["wallet", "credit", "pricing", "hourly", "storage"]},
+        {"slug": "first-instance", "title": "Launch your first GPU instance", "description": "Choose compatible capacity, review a quote, deploy and verify readiness.", "read_minutes": 4, "keywords": ["deploy", "gpu", "template", "quote", "instance"]}
+      ]
+    },
+    {
+      "id": "compute",
+      "title": "GPU compute",
+      "description": "Architecture, hardware, allocation rules, lifecycle and storage behavior.",
+      "articles": [
+        {"slug": "platform-architecture", "title": "Platform architecture", "description": "How the public site, commercial control plane, scheduler and GPU hosts interact.", "read_minutes": 4, "keywords": ["architecture", "scheduler", "control plane", "docker", "nvidia"]},
+        {"slug": "gpu-families", "title": "Supported GPU families", "description": "Verified Coresome GPU models, VRAM, workloads, host quantities and topology limits.", "read_minutes": 4, "keywords": ["rtx 4080", "rtx 4090", "rtx 5080", "vram", "numa"]},
+        {"slug": "scheduling-and-allocation", "title": "Scheduling and GPU allocation", "description": "Exact ID allocation, same-host capacity, multi-GPU requests and admission control.", "read_minutes": 4, "keywords": ["scheduler", "allocation", "multi-gpu", "capacity", "mining"]},
+        {"slug": "instance-lifecycle", "title": "Instance lifecycle and billing states", "description": "Provisioning, readiness, Stop, Start, Restart, Terminate, failures and GPU release.", "read_minutes": 4, "keywords": ["stop", "start", "restart", "terminate", "billing", "state"]},
+        {"slug": "storage-and-persistence", "title": "Storage and data persistence", "description": "Encrypted local SSD, quotas, stop/start retention, termination and host failure behavior.", "read_minutes": 4, "keywords": ["workspace", "luks", "ssd", "storage", "retention"]}
+      ]
+    },
+    {
+      "id": "connect",
+      "title": "Connect and work",
+      "description": "Public SSH, browser tools, remote development and file transfer.",
+      "articles": [
+        {"slug": "public-ssh", "title": "Public SSH access", "description": "Connect at coresome.eu:2222, verify host keys and manage SSH keys safely.", "read_minutes": 4, "keywords": ["ssh", "port 2222", "host key", "scp", "sftp"]},
+        {"slug": "desktop-ssh-tools", "title": "SSH tools on Linux, macOS and Windows", "description": "OpenSSH, SCP, SFTP and VS Code Remote SSH configuration examples.", "read_minutes": 4, "keywords": ["linux", "macos", "windows", "vscode", "remote ssh"]},
+        {"slug": "browser-workspace", "title": "Browser workspace", "description": "Use Web Terminal, multiple sessions and approved JupyterLab without a local SSH client.", "read_minutes": 4, "keywords": ["terminal", "jupyter", "browser", "workspace"]},
+        {"slug": "file-manager", "title": "File Manager and transfers", "description": "Browse, upload, download, resume transfers and understand workspace quota behavior.", "read_minutes": 3, "keywords": ["files", "upload", "download", "zip", "quota"]}
+      ]
+    },
+    {
+      "id": "ai-guides",
+      "title": "AI and ML guides",
+      "description": "Task-oriented guides for the qualified Coresome runtime images.",
+      "articles": [
+        {"slug": "pytorch-cuda", "title": "PyTorch and CUDA", "description": "Verify GPUs, select devices, train, manage memory and run qualified multi-GPU patterns.", "read_minutes": 5, "keywords": ["pytorch", "cuda", "training", "bf16", "nccl"]},
+        {"slug": "vllm", "title": "vLLM inference", "description": "Start qualified model servers, use parallelism and test OpenAI-compatible endpoints.", "read_minutes": 5, "keywords": ["vllm", "inference", "awq", "tensor parallel", "openai"]},
+        {"slug": "ollama", "title": "Ollama inference", "description": "Run the qualified Qwen model, manage local models and call the loopback API.", "read_minutes": 4, "keywords": ["ollama", "qwen", "llm", "api"]},
+        {"slug": "comfyui", "title": "ComfyUI and image generation", "description": "Use reviewed SDXL and FLUX workflows, uploads, outputs and storage planning.", "read_minutes": 4, "keywords": ["comfyui", "sdxl", "flux", "image", "workflow"]},
+        {"slug": "video-generation", "title": "Video generation with Wan", "description": "Run the qualified Wan 2.1 text-to-video workflow and understand its limits.", "read_minutes": 5, "keywords": ["wan", "video", "text-to-video", "webm"]},
+        {"slug": "fine-tuning", "title": "Fine-tuning with LoRA and QLoRA", "description": "Prepare data, train adapters, manage checkpoints and run adapter inference.", "read_minutes": 6, "keywords": ["lora", "qlora", "training", "checkpoint", "adapter"]},
+        {"slug": "audio-transcription", "title": "Audio transcription with Whisper", "description": "Prepare audio, transcribe with timestamps and export TXT, SRT or VTT output.", "read_minutes": 4, "keywords": ["whisper", "audio", "transcription", "srt", "vtt"]},
+        {"slug": "jupyterlab", "title": "JupyterLab", "description": "Run notebooks, verify CUDA, install dependencies in the workspace and export results.", "read_minutes": 4, "keywords": ["jupyter", "notebook", "python", "cuda"]}
+      ]
+    },
+    {
+      "id": "models",
+      "title": "Models and benchmarks",
+      "description": "Dynamic qualified model data and transparent performance evidence.",
+      "articles": [
+        {"slug": "model-catalog", "title": "Qualified model catalog", "description": "Search the live catalog of models, configurations, licenses, VRAM and runtime requirements.", "read_minutes": 3, "keywords": ["models", "catalog", "license", "vram", "quantization"]},
+        {"slug": "benchmark-methodology", "title": "Benchmark methodology", "description": "How Coresome reports measured results and why they are not performance guarantees.", "read_minutes": 4, "keywords": ["benchmark", "methodology", "throughput", "latency", "evidence"]}
+      ]
+    },
+    {
+      "id": "billing",
+      "title": "Billing",
+      "description": "Wallet, payments, invoices, promotions and cost planning.",
+      "articles": [
+        {"slug": "billing-payments", "title": "Billing and payments", "description": "Prepaid credits, Hosted Checkout, currency rules, verification and balance notifications.", "read_minutes": 5, "keywords": ["billing", "revolut", "payment", "ron", "usd", "balance"]},
+        {"slug": "invoices", "title": "Invoices and billing profiles", "description": "Manage profiles, download original SmartBill PDFs and understand invoice email delivery.", "read_minutes": 4, "keywords": ["invoice", "smartbill", "billing profile", "pdf", "email"]},
+        {"slug": "promotional-credits", "title": "Invitations and promotional credits", "description": "How promotional grants work, expire and differ from paid USD credit.", "read_minutes": 3, "keywords": ["promotion", "invitation", "credit", "expiration"]},
+        {"slug": "pricing-calculator", "title": "Cost planning and calculator", "description": "Estimate hourly and monthly costs from authoritative Coresome pricing data.", "read_minutes": 3, "keywords": ["calculator", "cost", "price", "estimate", "storage"]}
+      ]
+    },
+    {
+      "id": "developer",
+      "title": "Developer reference",
+      "description": "Supported public read APIs, automation boundaries and terminology.",
+      "articles": [
+        {"slug": "public-api", "title": "Public catalog API", "description": "Read-only status, pricing and model endpoints with runnable examples.", "read_minutes": 5, "keywords": ["api", "curl", "python", "javascript", "openapi"]},
+        {"slug": "api-authentication", "title": "API authentication and limits", "description": "Which APIs are public, how browser sessions differ and what automation is not supported yet.", "read_minutes": 3, "keywords": ["authentication", "api key", "rate limit", "session", "sdk"]},
+        {"slug": "glossary", "title": "Technical glossary", "description": "Consistent definitions for Coresome infrastructure, billing and lifecycle terms.", "read_minutes": 4, "keywords": ["glossary", "terms", "definitions"]}
+      ]
+    },
+    {
+      "id": "security",
+      "title": "Security and trust",
+      "description": "Shared responsibility, isolation boundaries, disclosure and data handling.",
+      "articles": [
+        {"slug": "security-model", "title": "Security model and isolation boundaries", "description": "What Docker, NVIDIA CDI, encrypted storage and network controls do and do not isolate.", "read_minutes": 4, "keywords": ["security", "docker", "nvidia", "isolation", "shared kernel"]},
+        {"slug": "responsible-disclosure", "title": "Responsible vulnerability disclosure", "description": "How to report a potential security issue without exposing customer data.", "read_minutes": 2, "keywords": ["vulnerability", "security report", "disclosure", "support"]},
+        {"slug": "shared-responsibility", "title": "Shared responsibility and data handling", "description": "Customer duties, workspace controls, credential handling and deletion behavior.", "read_minutes": 3, "keywords": ["responsibility", "data", "retention", "credentials"]}
+      ]
+    },
+    {
+      "id": "troubleshooting",
+      "title": "Troubleshooting and support",
+      "description": "Diagnose common GPU, SSH, storage and billing problems safely.",
+      "articles": [
+        {"slug": "ssh-troubleshooting", "title": "SSH troubleshooting", "description": "Diagnose refused connections, permission errors, host-key mismatch and revoked keys.", "read_minutes": 4, "keywords": ["ssh error", "permission denied", "host key", "connection refused"]},
+        {"slug": "cuda-troubleshooting", "title": "CUDA and GPU troubleshooting", "description": "Diagnose invisible GPUs, compatibility errors, OOM, model loading and NCCL problems.", "read_minutes": 4, "keywords": ["cuda", "oom", "pytorch", "nccl", "gpu invisible"]},
+        {"slug": "billing-troubleshooting", "title": "Billing troubleshooting", "description": "Understand pending payments, declined cards, missing invoices and balance behavior.", "read_minutes": 4, "keywords": ["payment pending", "declined", "invoice", "credit", "refund"]},
+        {"slug": "support", "title": "Contacting support", "description": "Prepare useful diagnostics, use the correct mailbox and protect sensitive information.", "read_minutes": 2, "keywords": ["support", "contact", "billing email", "ticket"]}
+      ]
+    }
+  ]
+}

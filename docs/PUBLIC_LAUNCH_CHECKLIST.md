@@ -9,6 +9,18 @@ trusted HTTPS at the owner's direction. It does not complete the independent
 review, hardware-sanitization, production-isolation or operating-company work
 required for a general hostile-multi-tenant or real-payment launch.
 
+## Documentation and public boundary gate
+
+- [ ] Public routes and deep links are tested on desktop and mobile in light and dark themes.
+- [ ] Pricing and model tables come from authoritative public data rather than duplicated static prices.
+- [ ] Search, navigation, anchors, copy controls, code tabs, previous/next links and the custom 404 behave correctly.
+- [ ] Sitemap and robots metadata cover the current public inventory.
+- [ ] Public source, generated content, rendered pages and production bundles are scanned for retired funding terms, internal phase labels, private addresses, secrets and customer information.
+- [ ] Internal architecture, deployment and incident details remain in private repository locations and are not copied into the public portal.
+- [ ] Legal, fiscal, security and performance statements match approved evidence and do not imply certification, sanitization, uptime or accounting approval.
+
+See [DOCUMENTATION_CONTRIBUTING.md](DOCUMENTATION_CONTRIBUTING.md) and [DOCUMENTATION_STYLE_GUIDE.md](DOCUMENTATION_STYLE_GUIDE.md).
+
 ## Phase 2C / 2C.1 controls verified
 
 - [x] Browser-only deployment is available without a personal SSH key.

@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 560" role="img" aria-labelledby="title desc">
+  <title id="title">Coresome platform architecture</title>
+  <desc id="desc">The customer browser uses the Coresome service and scheduler. The scheduler reserves exact GPU devices and resources on one physical host, which runs customer containers, encrypted workspace storage and independent miners for unallocated GPUs.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b1423"/>
+      <stop offset="1" stop-color="#07101b"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0a69ff" stop-opacity="0.3"/>
+      <stop offset="1" stop-color="#0a69ff" stop-opacity="0.08"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0 10 5 0 10z" fill="#5b9cff"/>
+    </marker>
+    <style>
+      .node{fill:#101c2e;stroke:#31435f;stroke-width:1.5}
+      .node-accent{fill:url(#accent);stroke:#337fff;stroke-width:1.7}
+      .inner{fill:#0a1524;stroke:#263a56;stroke-width:1.2}
+      .title{fill:#f5f8ff;font:700 18px Inter,Arial,sans-serif}
+      .copy{fill:#aabdD6;font:13px Inter,Arial,sans-serif}
+      .small{fill:#7f93b2;font:11px Inter,Arial,sans-serif}
+      .kicker{fill:#6da8ff;font:700 11px Inter,Arial,sans-serif;letter-spacing:1.5px}
+      .line{fill:none;stroke:#5b9cff;stroke-width:2}
+    </style>
+  </defs>
+  <rect width="1120" height="560" rx="20" fill="url(#bg)"/>
+  <text x="44" y="48" class="kicker">CORESOME ARCHITECTURE</text>
+  <text x="44" y="82" class="title" style="font-size:25px">One reservation, one exact GPU set</text>
+
+  <g>
+    <rect x="44" y="205" width="180" height="126" rx="16" class="node"/>
+    <text x="134" y="249" text-anchor="middle" class="title">Customer browser</text>
+    <text x="134" y="276" text-anchor="middle" class="copy">Dashboard · checkout</text>
+    <text x="134" y="297" text-anchor="middle" class="copy">terminal · files</text>
+  </g>
+  <path d="M228 268h70" class="line" marker-end="url(#arrow)"/>
+
+  <g>
+    <rect x="302" y="156" width="260" height="224" rx="18" class="node node-accent"/>
+    <text x="432" y="194" text-anchor="middle" class="title">Coresome service</text>
+    <text x="432" y="224" text-anchor="middle" class="copy">Accounts · sessions · CSRF</text>
+    <text x="432" y="248" text-anchor="middle" class="copy">Pricing · payments · invoices</text>
+    <text x="432" y="272" text-anchor="middle" class="copy">Authoritative scheduler</text>
+    <rect x="326" y="296" width="212" height="58" rx="10" class="inner"/>
+    <text x="432" y="319" text-anchor="middle" class="small">ONE DATABASE TRANSACTION</text>
+    <text x="432" y="339" text-anchor="middle" class="copy">GPUs · CPU · RAM · SSD · port</text>
+  </g>
+  <path d="M566 268h72" class="line" marker-end="url(#arrow)"/>
+  <text x="602" y="251" text-anchor="middle" class="small">reservation</text>
+
+  <g>
+    <rect x="642" y="105" width="434" height="326" rx="18" class="node"/>
+    <text x="859" y="144" text-anchor="middle" class="title">One physical GPU host</text>
+    <text x="859" y="168" text-anchor="middle" class="copy">Exact NVIDIA UUIDs exposed through native CDI</text>
+
+    <rect x="670" y="194" width="184" height="104" rx="12" class="inner"/>
+    <text x="762" y="222" text-anchor="middle" class="title">Customer instance</text>
+    <text x="762" y="248" text-anchor="middle" class="copy">native Docker container</text>
+    <text x="762" y="270" text-anchor="middle" class="copy">assigned GPUs · limits</text>
+
+    <rect x="872" y="194" width="176" height="104" rx="12" class="inner"/>
+    <text x="960" y="222" text-anchor="middle" class="title">Encrypted SSD</text>
+    <text x="960" y="248" text-anchor="middle" class="copy">local /workspace</text>
+    <text x="960" y="270" text-anchor="middle" class="copy">hard quota</text>
+
+    <rect x="670" y="326" width="378" height="66" rx="12" class="inner"/>
+    <text x="859" y="353" text-anchor="middle" class="copy">Independent miner container for every unallocated GPU</text>
+    <text x="859" y="375" text-anchor="middle" class="small">unchanged devices keep their container and power limit</text>
+  </g>
+
+  <g>
+    <rect x="316" y="446" width="220" height="72" rx="14" class="node"/>
+    <text x="426" y="475" text-anchor="middle" class="title">Payment provider</text>
+    <text x="426" y="497" text-anchor="middle" class="copy">signed events · reconciliation</text>
+  </g>
+  <g>
+    <rect x="556" y="446" width="220" height="72" rx="14" class="node"/>
+    <text x="666" y="475" text-anchor="middle" class="title">Invoicing</text>
+    <text x="666" y="497" text-anchor="middle" class="copy">original PDF · delivery state</text>
+  </g>
+  <path d="M432 382v60M432 406h234v36" class="line" marker-end="url(#arrow)"/>
+</svg>

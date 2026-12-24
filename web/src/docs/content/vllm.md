@@ -1,0 +1,125 @@
+# vLLM inference
+
+Coresome's vLLM environment provides a pinned inference server for the models and GPU configurations listed in the live model catalog. The server is a terminal tool inside the instance: it binds to loopback with authentication and is reached from the same workload, not from an arbitrary public port.
+
+## Objective
+
+Start a qualified Qwen model on loopback, wait for vLLM health, send an OpenAI-compatible chat request and measure the basic behavior of your allocated configuration.
+
+## Prerequisites
+
+- An approved account and a READY vLLM instance.
+- A model-first configuration selected from the live catalog.
+- Enough encrypted workspace for logs and any custom artifacts; approved shared weights are mounted read-only and do not consume your SSD quota.
+- A browser terminal or SSH session inside the instance.
+
+## Recommended configuration
+
+Choose the configuration recommended by the catalog for your model and GPU count. The catalog records exact model revision, quantization, runtime version, required and recommended VRAM, context length, precision and qualified parallelism. Use it as the deployment authority.
+
+Examples of qualified patterns in the current catalog include Qwen3 14B AWQ on one GPU or measured multi-GPU placements, Qwen3 32B AWQ with tensor parallelism on two RTX 4090 GPUs, and Qwen 2.5 72B AWQ with tensor or pipeline parallelism on four RTX 4090 GPUs. The live [model catalog](/docs/model-catalog) is the source for the exact current list.
+
+## Supported GPU requirements
+
+Only deploy a model on a GPU/count combination shown in the catalog. The RTX 5080 hosts require same-NUMA placement for qualified vLLM tensor and pipeline configurations; independent data-parallel replicas are a separate pattern and must not be described as one model split across all GPUs.
+
+Approved models are mounted from the read-only shared cache. Do not edit those files or copy them into `/workspace` unless your own workflow specifically needs a private copy.
+
+## Step-by-step instructions
+
+### 1. Inspect the runtime and cache
+
+~~~bash
+python3 -c 'import torch, vllm; print(torch.__version__); print(vllm.__version__)'
+ls -lh /opt/coresome/models
+nvidia-smi --query-gpu=name,memory.total --format=csv,noheader
+~~~
+
+The exact path and model directory appear on the deployment page. The example below uses the qualified Qwen3 14B AWQ single-GPU cache.
+
+### 2. Create a local API key
+
+Generate a random key in a mode-600 workspace file:
+
+~~~bash
+umask 077
+python3 -c 'import secrets; print(secrets.token_urlsafe(32))' > /workspace/.vllm-api-key
+~~~
+
+Never place this key in a URL, notebook cell, log or shared prompt. If a remote client needs access, you must provide the authenticated service yourself inside the instance; Coresome does not publish vLLM on the public Internet.
+
+### 3. Start vLLM on loopback
+
+Run the exact model, precision, context and parallelism shown by the accepted configuration. The following is the qualified single-GPU Qwen3 14B AWQ example:
+
+~~~bash
+nohup vllm serve /opt/coresome/models/qwen3-14b-awq \
+  --served-model-name qwen3-14b-awq \
+  --host 127.0.0.1 --port 8000 \
+  --api-key "$(cat /workspace/.vllm-api-key)" \
+  --dtype float16 --max-model-len 2048 --max-num-seqs 8 \
+  > /workspace/vllm.log 2>&1 &
+echo $! > /workspace/vllm.pid
+~~~
+
+Use `--tensor-parallel-size N` or `--pipeline-parallel-size N` only for a configuration that explicitly lists that mode. For an independent data-parallel deployment, start one complete replica per assigned GPU with its own port and API key; do not use one process to imply a unified model across replicas.
+
+### 4. Wait for health and inspect the model list
+
+~~~bash
+for attempt in $(seq 1 120); do
+  if curl -fsS http://127.0.0.1:8000/health >/dev/null; then
+    echo ready
+    break
+  fi
+  sleep 2
+done
+
+curl -fsS -H "Authorization: Bearer $(cat /workspace/.vllm-api-key)" \
+  http://127.0.0.1:8000/v1/models
+~~~
+
+Large models can take several minutes to load even when weights are pre-downloaded. Check `/workspace/vllm.log` if the loop expires. A successful response lists `qwen3-14b-awq`.
+
+### 5. Send an OpenAI-compatible request
+
+~~~bash
+curl -fsS http://127.0.0.1:8000/v1/chat/completions \
+  -H "Authorization: Bearer $(cat /workspace/.vllm-api-key)" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "qwen3-14b-awq",
+    "messages": [{"role":"user","content":"Explain tensor parallelism in one sentence."}],
+    "max_tokens": 64,
+    "temperature": 0.2
+  }'
+~~~
+
+The response follows the OpenAI chat-completions shape and includes generated content, finish reason and usage counts when supplied by vLLM. Use the documented model name from `/v1/models`, not a guessed name.
+
+## Expected output
+
+The health loop prints `ready`, `/v1/models` identifies the qualified model, and the chat request returns a non-empty assistant message. Startup time and tokens per second vary with GPU type, model, context, quantization and concurrency; they are not a service guarantee.
+
+## Troubleshooting
+
+- **Model path not found:** verify that the deployed model configuration is the approved one and inspect `/opt/coresome/models`.
+- **Out of memory:** reduce `--max-model-len` or `--max-num-seqs` within the model's supported limits, or select a catalog configuration with more VRAM.
+- **Health never becomes ready:** read the end of `/workspace/vllm.log` and confirm the model cache is mounted read-only.
+- **Authorization error:** put `Authorization: Bearer ...` in the request header and keep the key file out of logs.
+- **Multi-GPU failure:** verify the exact parallelism option, GPU count and same-NUMA qualification from the deployment page. Do not add an unqualified cross-NUMA mode.
+
+## Cleanup
+
+Stop your client and server processes before releasing the instance:
+
+~~~bash
+kill "$(cat /workspace/vllm.pid)" 2>/dev/null || true
+rm -f /workspace/.vllm-api-key /workspace/vllm.pid
+~~~
+
+Keep `/workspace/vllm.log` only if you need diagnostics. Then Stop to retain files or Terminate to destroy the workspace. GPU billing stops at confirmed Stop; retained SSD billing continues.
+
+## Cost considerations
+
+Time is charged while the instance is billable, including model loading and idle time after the server is ready. Warm the server only for as long as you need it, and stop the instance when the inference session is finished. See [Credits and hourly pricing](/docs/credits-and-pricing) for the authoritative current quote and [Benchmark methodology](/docs/benchmark-methodology) for how performance evidence is reported.

@@ -5,6 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "docs:build": "python3 ../scripts/docs/build_docs.py",
+    "docs:validate": "python3 ../scripts/docs/build_docs.py && python3 ../scripts/docs/validate_docs.py && python3 ../scripts/docs/validate_examples.py",
+    "prebuild": "npm run docs:build",
     "build": "tsc -b && vite build && vite build --config vite.workspace.config.ts",
     "build:commercial": "vite build",
     "build:workspace": "vite build --config vite.workspace.config.ts",
@@ -33,6 +36,7 @@
     "test:phase7_1-billing-notifications": "node e2e/phase7_1-billing-notifications.mjs",
     "test:phase7_2-billing-profiles": "node e2e/phase7_2-billing-profiles.mjs",
     "test:phase7_3-billing-checkout": "node e2e/phase7_2-billing-profiles.mjs",
+    "test:phase8-docs": "node e2e/phase8-docs.mjs",
     "test:phase4-jupyter-vllm": "node e2e/phase4-jupyter-vllm.mjs",
     "test:phase3a-ui": "node e2e/phase3a-product.mjs",
     "test:phase3a-live": "node e2e/phase3a-live.mjs",

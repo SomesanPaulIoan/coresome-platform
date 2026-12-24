@@ -1,0 +1,54 @@
+{
+  "completed_at": "2026-12-24T08:50:00Z",
+  "scope": "Phase 8 documentation and developer experience; runtime code and dependencies were not changed beyond frontend routing/styles and documentation sources.",
+  "backend_unit_suite": {
+    "command": "python3 -m unittest discover -q",
+    "tests": 425,
+    "skipped_without_optional_postgres_driver": 8,
+    "result": "OK"
+  },
+  "postgresql_integration": {
+    "command": "python3 -m unittest tests.test_phase5_postgres_runtime -v",
+    "tests": 8,
+    "result": "OK",
+    "environment": "disposable local Docker postgres:17-alpine, loopback only, removed after test",
+    "driver": "psycopg 3.2.13 in temporary virtual environment"
+  },
+  "documentation_validation": {
+    "command": "npm --prefix web run docs:validate",
+    "articles": 38,
+    "categories": 9,
+    "headed_sections": 280,
+    "search_records": 38,
+    "sitemap_urls": 54,
+    "code_blocks_checked": 57,
+    "result": "OK"
+  },
+  "frontend": {
+    "command": "npm --prefix web run build",
+    "typescript": "passed",
+    "commercial_build": "passed",
+    "workspace_build": "passed",
+    "result": "OK"
+  },
+  "browser_acceptance": {
+    "command": "npm --prefix web run test:phase8-docs",
+    "checks": 15,
+    "routes_rendered": 38,
+    "result": "OK",
+    "evidence": "docs/evidence/phase8/browser-acceptance.json"
+  },
+  "external_links": {
+    "command": "python3 scripts/docs/build_docs.py --check-external",
+    "external_markdown_links": 0,
+    "result": "OK"
+  },
+  "dependency_scan": {
+    "status": "BLOCKED - network DNS unavailable",
+    "details": "npm audit --omit=dev --package-lock-only could not resolve registry.npmjs.org (EAI_AGAIN); npm dependency tree listing succeeded and package-lock.json dependencies were unchanged."
+  },
+  "live_gpu_tutorial_replay": {
+    "status": "not rerun",
+    "reason": "Phase 8 changed documentation only. Tutorials map to existing qualified runtime evidence; no production GPU allocation or mining transition was performed during deployment."
+  }
+}

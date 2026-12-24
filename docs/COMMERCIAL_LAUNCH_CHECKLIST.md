@@ -10,6 +10,18 @@ pre/post-activation checks run `scripts/phase5/check_launch_gates.py`; it fails
 when payment, checkout, invoicing or open-onboarding flags exceed unsatisfied
 gates.
 
+## Documentation and developer experience gate
+
+- [ ] Every changed customer workflow, price source, model configuration, lifecycle boundary, security limit or public API is reflected in `web/src/docs/content/`.
+- [ ] Internal deployment, recovery, provider and security procedures are updated under `docs/internal/` and the linked runbooks; no secret or customer data enters Git or public assets.
+- [ ] `npm --prefix web run docs:validate` passes article, link, sitemap, search-index and code-example checks.
+- [ ] `npm --prefix web run build` and, when the portal changed, `npm --prefix web run test:phase8-docs` pass.
+- [ ] Public production smoke confirms `/docs`, deep links, sitemap, live pricing/model data and the absence of retired funding or internal operational terminology.
+- [ ] Unimplemented customer API, SDK, CLI or webhook capabilities remain labeled as future work rather than documented as available.
+- [ ] The release report states which tutorials were syntax-checked, which were browser-tested with synthetic state, and which were verified on a live qualified GPU environment.
+
+Details: [DOCUMENTATION_CONTRIBUTING.md](DOCUMENTATION_CONTRIBUTING.md), [DOCUMENTATION_STYLE_GUIDE.md](DOCUMENTATION_STYLE_GUIDE.md) and the private [engineering handbook](internal/ENGINEERING_HANDBOOK.md).
+
 ## Software and validation
 
 | Item | Status | Evidence |

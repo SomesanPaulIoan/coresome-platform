@@ -25,7 +25,6 @@ import {
 import {
   AboutPage,
   ContactPage,
-  DocsPage,
   FaqPage,
   GpuCloudPage,
   LandingPage,
@@ -33,6 +32,7 @@ import {
   PricingPage,
   StatusPage,
 } from "./MarketingPages";
+import { DocsPortal } from "./docs/DocsPortal";
 import { RouterProvider, useRouter } from "./router";
 import { SupportTicketPage } from "./SupportPages";
 import { setThemePreference } from "./theme";
@@ -97,10 +97,11 @@ function AppFrame() {
     pathname === "/deploy" ||
     pathname === "/apps/deploy" ||
     pathname === "/admin";
+  const docsRoute = pathname === "/docs" || pathname.startsWith("/docs/");
   const shellRoute =
     protectedRoute ||
     (Boolean(user) &&
-      (pathname === "/gpus" || pathname === "/docs" || pathname === "/apps"));
+      (pathname === "/gpus" || pathname === "/apps"));
 
   useEffect(() => {
     if (!loading && protectedRoute && !user) {
@@ -141,8 +142,8 @@ function AppFrame() {
     page = <AppDeployPage user={user!} />;
   } else if (pathname === "/pricing") {
     page = <PricingPage />;
-  } else if (pathname === "/docs") {
-    page = <DocsPage />;
+  } else if (docsRoute) {
+    page = <DocsPortal pathname={pathname} />;
   } else if (pathname === "/about") {
     page = <AboutPage />;
   } else if (pathname === "/faq") {
@@ -208,7 +209,7 @@ function AppFrame() {
   return (
     <>
       <a className="skip-link" href="#main-content">Skip to main content</a>
-      {!authRoute && !shellRoute && <SiteHeader authenticated={Boolean(user)} />}
+      {!authRoute && !shellRoute && !docsRoute && <SiteHeader authenticated={Boolean(user)} />}
       {useAppShell ? (
         <AppShell
           user={user!}
