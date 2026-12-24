@@ -1,0 +1,132 @@
+{
+  "checked_at": "2026-12-24T11:41:30Z",
+  "root_cause": {
+    "trigger": "systemd-networkd reinitialised eno2 at 2026-12-24T06:36:05Z",
+    "wrong_dhcp_server": "192.168.0.1",
+    "wrong_lease": "192.168.0.154/24",
+    "working_gateway": "192.168.1.1",
+    "working_address": "192.168.1.115/24",
+    "failed_gateway_behavior": "ARP and DHCP respond, DNS returns REFUSED, and IPv4 forwarding does not work",
+    "physical_link": "1Gbps full duplex, zero NIC RX/TX errors and drops",
+    "tailscale": "Remained Running through the outage and recovery"
+  },
+  "resolution": {
+    "host_change": "Static IPv4 configuration on Rig 3 eno2 only",
+    "address": "192.168.1.115/24",
+    "gateway": "192.168.1.1",
+    "dns": [
+      "192.168.1.1",
+      "8.8.8.8"
+    ],
+    "ipv6_router_advertisements": "enabled for routing",
+    "host_reboot": false,
+    "gpu_reset": false,
+    "driver_change": false,
+    "docker_daemon_restart": false,
+    "other_rigs_modified": false,
+    "backups": [
+      "/var/backups/rig3-network/20261224T110800Z/10-eno2.network",
+      "/var/backups/rig3-network/20261224T113000Z/10-eno2.network"
+    ],
+    "miner_restart": "Six exact coresome-miner@<UUID> units restarted one at a time after network recovery"
+  },
+  "final_direct_checks": {
+    "dns_gateway_ms": 3,
+    "public_tcp_8_8_8_8_443_ms": 22,
+    "pearl_tcp_43_174_218_73_443": "connected",
+    "pearl_tls": "TLSv1.3 connection established",
+    "ipv4_https": "ok",
+    "tailscale": "Running",
+    "lan_packet_loss": "0/50 packets to Rig 2"
+  },
+  "stability_window": {
+    "started_at": "2026-12-24T11:31:14Z",
+    "completed_at": "2026-12-24T11:41:22Z",
+    "samples": 11,
+    "minimum_wall_seconds": 608,
+    "containers_every_sample": 6,
+    "active_units_every_sample": 6,
+    "route": "43.174.218.73 via 192.168.1.1 dev eno2 src 192.168.1.115",
+    "tailscale": "Running",
+    "gpus": [
+      {
+        "uuid": "GPU-15f5fa6c-2058-17c3-89f8-dc2075380927",
+        "container": "a3435438e316",
+        "accepted_start": 5372,
+        "accepted_end": 5385,
+        "accepted_increase": 13,
+        "accepted_events_since_recovery": 23,
+        "final_hashrate": "226.55T/s",
+        "final_power_w": 298.5,
+        "final_temperature_c": 74
+      },
+      {
+        "uuid": "GPU-2804e3f2-bcc7-950c-3c56-103474b7ae03",
+        "container": "3be9ed763bb4",
+        "accepted_start": 5361,
+        "accepted_end": 5363,
+        "accepted_increase": 2,
+        "accepted_events_since_recovery": 14,
+        "final_hashrate": "224T/s",
+        "final_power_w": 295.6,
+        "final_temperature_c": 81
+      },
+      {
+        "uuid": "GPU-281bcb28-66ac-20fa-7a28-ac0a064b755f",
+        "container": "b21695d413da",
+        "accepted_start": 5311,
+        "accepted_end": 5315,
+        "accepted_increase": 4,
+        "accepted_events_since_recovery": 15,
+        "final_hashrate": "230.62T/s",
+        "final_power_w": 307.2,
+        "final_temperature_c": 69
+      },
+      {
+        "uuid": "GPU-5c86d729-b623-7d02-7b9f-dd6e25035c7d",
+        "container": "05acaa87b8ed",
+        "accepted_start": 5432,
+        "accepted_end": 5434,
+        "accepted_increase": 2,
+        "accepted_events_since_recovery": 9,
+        "final_hashrate": "225.10T/s",
+        "final_power_w": 299.1,
+        "final_temperature_c": 80
+      },
+      {
+        "uuid": "GPU-8473b220-75da-33f4-79f5-a1c442d95226",
+        "container": "9250400f4763",
+        "accepted_start": 5468,
+        "accepted_end": 5477,
+        "accepted_increase": 9,
+        "accepted_events_since_recovery": 15,
+        "final_hashrate": "228.56T/s",
+        "final_power_w": 320.0,
+        "final_temperature_c": 76
+      },
+      {
+        "uuid": "GPU-8939991c-0fdf-e964-83bb-0350e4382890",
+        "container": "619946dd925c",
+        "accepted_start": 5445,
+        "accepted_end": 5457,
+        "accepted_increase": 12,
+        "accepted_events_since_recovery": 19,
+        "final_hashrate": "222.26T/s",
+        "final_power_w": 294.2,
+        "final_temperature_c": 77
+      }
+    ]
+  },
+  "fleet": {
+    "hosts_online": 4,
+    "gpus": 20,
+    "all_100_percent": true,
+    "aggregate_hashrate_t_s": 4869.29,
+    "rigs": [
+      {"rig": "rig1", "gpus": 4, "containers": 4, "hashrate_t_s": 869.37, "max_temperature_c": 77},
+      {"rig": "rig2", "gpus": 5, "containers": 5, "hashrate_t_s": 1480.58, "max_temperature_c": 75},
+      {"rig": "rig3", "gpus": 6, "containers": 6, "hashrate_t_s": 1357.09, "max_temperature_c": 81},
+      {"rig": "rig4", "gpus": 5, "containers": 5, "hashrate_t_s": 1162.25, "max_temperature_c": 77}
+    ]
+  }
+}

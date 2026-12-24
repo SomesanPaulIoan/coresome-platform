@@ -1,0 +1,16 @@
+# Rig 3 primary management/mining interface.
+# The 192.168.1.0/24 LAN contains the TP-Link router that provides working
+# IPv4 forwarding and DNS. A second DHCP server on 192.168.0.1 must not be
+# selected because it does not route IPv4 or answer DNS.
+[Match]
+Name=eno2
+
+[Network]
+Address=192.168.1.115/24
+Gateway=192.168.1.1
+DNS=192.168.1.1
+DNS=8.8.8.8
+IPv6AcceptRA=yes
+
+[IPv6AcceptRA]
+UseDNS=no
