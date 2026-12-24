@@ -60,9 +60,10 @@ reports success:
    all three databases; for PostgreSQL, verify dump SHA-256 digests and restore
    all three custom dumps into a disposable loopback-only PostgreSQL 17
    container with owner roles and application grants;
-4. require non-empty host/GPU and account/catalog state, consistent simulated
-   balance/billing totals and restored foreign keys/audit triggers; active GPU
-   claims are allowed in a live PostgreSQL backup;
+4. require non-empty host/GPU and account/catalog state, reconciled paid and
+   promotional ledgers, the immutable archived legacy-funding manifest and
+   restored foreign keys/audit triggers; active GPU claims are allowed in a
+   live PostgreSQL backup;
 5. validate the admin token length and copy the restored PKI/config;
 6. start a second controller **only in an isolated temporary directory**, on
    ephemeral ports bound to `127.0.0.2`, using the restored SQLite file or the
@@ -94,6 +95,13 @@ Only after a successful drill does Rig 2 write the non-sensitive completion
 summary and SHA-256 to `/var/lib/coresome/backup-status.json` on the VPS.
 The VPS monitor marks missing/stale (>36 hours) or failed backups as a
 failure.
+
+The backup host installer requires the reviewed PostgreSQL runtime through
+`CORESOME_BACKUP_VENDOR_DIR` (or a checked source-tree `vendor/` directory).
+It refuses to create or activate a release without `vendor/psycopg`; the
+isolated restored controller cannot start its PostgreSQL restore drill
+without that pinned runtime. Update the backup-host release before relying on
+the timer after a control-plane or dependency release.
 
 ## Recovery procedure
 
