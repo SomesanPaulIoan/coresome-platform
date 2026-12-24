@@ -1,0 +1,41 @@
+{
+  "authorized_test_ceiling_usd": "4.00",
+  "billable_reservations": 0,
+  "checked_at": "2026-12-24T16:30:38Z",
+  "cumulative_phase14_paid_credit_consumed_usd": "0.91685482",
+  "defects_found_and_fixed": [
+    {
+      "defect": "zero-length terminated storage gaps could remain open/unbilled",
+      "fix_commit": "c48f80f",
+      "result": "3 snapshots closed; 3 append-only corrections totaling +107 fixed-point units; open/unbilled snapshots=0"
+    },
+    {
+      "defect": "historical PostgreSQL import rows share one timestamp, so random-ID ordering caused 2,243 false ledger mismatch alerts",
+      "fix_commit": "72b011b",
+      "result": "Independent monitor active incidents cleared; real uniquely timed drift remains detected"
+    }
+  ],
+  "invoice_collections": 1,
+  "invoice_records": 1,
+  "latest_full_fleet_attempt": {
+    "full_occupancy_target_cost_usd": "2.75",
+    "run_cost_usd": "0.53883482",
+    "setup_ramp_to_all_ready_usd": "0.42016547"
+  },
+  "next_run_budget": {
+    "estimated_lifecycle_and_cleanup_usd": "0.23",
+    "minimum_additional_authorization_required_usd": "0.32",
+    "minimum_gap_ramp_plus_30m_without_lifecycle_cleanup_usd": "0.08702029",
+    "note": "Do not launch another full-fleet acceptance until the owner raises the cumulative Phase 14 consumption authorization.",
+    "recommended_additional_authorization_usd": "0.40"
+  },
+  "open_usage_usd": 0.0,
+  "paid_balance_units": 408314518,
+  "paid_balance_usd": 4.08314518,
+  "paid_credit_purchased_units": 500000000,
+  "payment_orders": 1,
+  "payment_webhook_events": 7,
+  "promotional_balance_usd": 0.0,
+  "promotional_ledger_entries": 0,
+  "remaining_headroom_above_one_dollar_reserve_usd": "3.08314518"
+}

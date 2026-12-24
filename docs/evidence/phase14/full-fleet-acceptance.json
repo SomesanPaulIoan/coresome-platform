@@ -1,0 +1,265 @@
+{
+  "all_ready_at": "2026-12-24T16:07:09Z",
+  "allocation_path": "authenticated commercial customer UI/API",
+  "assignments": [
+    {
+      "gpu_model": "NVIDIA GeForce RTX 4080",
+      "gpu_uuid": "GPU-c4883078-f9cb-def5-46a3-559bfc229111",
+      "host": "rig1",
+      "hourly_usd": 0.18,
+      "key": "r1-01",
+      "memory_mb": 16384,
+      "template": "jupyterlab",
+      "vcpus": 8
+    },
+    {
+      "gpu_model": "NVIDIA GeForce RTX 4080 SUPER",
+      "gpu_uuid": "GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae",
+      "host": "rig1",
+      "hourly_usd": 0.2,
+      "key": "r1-02",
+      "memory_mb": 16384,
+      "template": "pytorch-cuda",
+      "vcpus": 8
+    },
+    {
+      "gpu_model": "NVIDIA GeForce RTX 4080 SUPER",
+      "gpu_uuid": "GPU-e2a3a153-00dc-ac83-badb-ce72f77e37bd",
+      "host": "rig1",
+      "hourly_usd": 0.2,
+      "key": "r1-03",
+      "memory_mb": 16384,
+      "template": "pytorch-cuda",
+      "vcpus": 8
+    },
+    {
+      "gpu_model": "NVIDIA GeForce RTX 4080 SUPER",
+      "gpu_uuid": "GPU-efdf3787-4161-781d-77eb-2a325347a6bd",
+      "host": "rig1",
+      "hourly_usd": 0.2,
+      "key": "r1-04",
+      "memory_mb": 16384,
+      "template": "ubuntu-cuda",
+      "vcpus": 4
+    },
+    {
+      "gpu_model": "NVIDIA GeForce RTX 4090",
+      "gpu_uuid": "GPU-06177836-e3bb-94f3-4a27-93c4de292fe6",
+      "host": "rig2",
+      "hourly_usd": 0.35,
+      "key": "r2-01",
+      "memory_mb": 24576,
+      "template": "jupyterlab",
+      "vcpus": 8
+    },
+    {
+      "gpu_model": "NVIDIA GeForce RTX 4090",
+      "gpu_uuid": "GPU-1ec8e934-9f53-ad06-d20c-20b151963b46",
+      "host": "rig2",
+      "hourly_usd": 0.35,
+      "key": "r2-02",
+      "memory_mb": 24576,
+      "template": "pytorch-cuda",
+      "vcpus": 8
+    },
+    {
+      "gpu_model": "NVIDIA GeForce RTX 4090",
+      "gpu_uuid": "GPU-26bda789-6e57-3c63-21b5-e09b564a35ca",
+      "host": "rig2",
+      "hourly_usd": 0.35,
+      "key": "r2-03",
+      "memory_mb": 24576,
+      "template": "pytorch-cuda",
+      "vcpus": 8
+    },
+    {
+      "gpu_model": "NVIDIA GeForce RTX 4090",
+      "gpu_uuid": "GPU-4d894d9b-859c-f833-0513-6f42e8c491be",
+      "host": "rig2",
+      "hourly_usd": 0.35,
+      "key": "r2-04",
+      "memory_mb": 24576,
+      "template": "pytorch-cuda",
+      "vcpus": 8
+    },
+    {
+      "gpu_model": "NVIDIA GeForce RTX 4090",
+      "gpu_uuid": "GPU-95d7455c-26bc-cbc8-90e6-0c6f79355311",
+      "host": "rig2",
+      "hourly_usd": 0.35,
+      "key": "r2-05",
+      "memory_mb": 10240,
+      "template": "ubuntu-cuda",
+      "vcpus": 6
+    },
+    {
+      "gpu_model": "NVIDIA GeForce RTX 5080",
+      "gpu_uuid": "GPU-15f5fa6c-2058-17c3-89f8-dc2075380927",
+      "host": "rig3",
+      "hourly_usd": 0.27,
+      "key": "r3-01",
+      "memory_mb": 16384,
+      "template": "jupyterlab",
+      "vcpus": 8
+    },
+    {
+      "gpu_model": "NVIDIA GeForce RTX 5080",
+      "gpu_uuid": "GPU-2804e3f2-bcc7-950c-3c56-103474b7ae03",
+      "host": "rig3",
+      "hourly_usd": 0.27,
+      "key": "r3-02",
+      "memory_mb": 16384,
+      "template": "pytorch-cuda",
+      "vcpus": 8
+    },
+    {
+      "gpu_model": "NVIDIA GeForce RTX 5080",
+      "gpu_uuid": "GPU-281bcb28-66ac-20fa-7a28-ac0a064b755f",
+      "host": "rig3",
+      "hourly_usd": 0.27,
+      "key": "r3-03",
+      "memory_mb": 16384,
+      "template": "pytorch-cuda",
+      "vcpus": 8
+    },
+    {
+      "gpu_model": "NVIDIA GeForce RTX 5080",
+      "gpu_uuid": "GPU-5c86d729-b623-7d02-7b9f-dd6e25035c7d",
+      "host": "rig3",
+      "hourly_usd": 0.27,
+      "key": "r3-04",
+      "memory_mb": 16384,
+      "template": "pytorch-cuda",
+      "vcpus": 8
+    },
+    {
+      "gpu_model": "NVIDIA GeForce RTX 5080",
+      "gpu_uuid": "GPU-8473b220-75da-33f4-79f5-a1c442d95226",
+      "host": "rig3",
+      "hourly_usd": 0.27,
+      "key": "r3-05",
+      "memory_mb": 16384,
+      "template": "pytorch-cuda",
+      "vcpus": 8
+    },
+    {
+      "gpu_model": "NVIDIA GeForce RTX 5080",
+      "gpu_uuid": "GPU-8939991c-0fdf-e964-83bb-0350e4382890",
+      "host": "rig3",
+      "hourly_usd": 0.27,
+      "key": "r3-06",
+      "memory_mb": 16384,
+      "template": "ubuntu-cuda",
+      "vcpus": 2
+    },
+    {
+      "gpu_model": "NVIDIA GeForce RTX 5080",
+      "gpu_uuid": "GPU-14adb696-1c6e-c7a8-e4f1-306bfb82118a",
+      "host": "rig4",
+      "hourly_usd": 0.27,
+      "key": "r4-01",
+      "memory_mb": 16384,
+      "template": "jupyterlab",
+      "vcpus": 8
+    },
+    {
+      "gpu_model": "NVIDIA GeForce RTX 5080",
+      "gpu_uuid": "GPU-56ecb253-e236-149b-015c-315783c66531",
+      "host": "rig4",
+      "hourly_usd": 0.27,
+      "key": "r4-02",
+      "memory_mb": 16384,
+      "template": "pytorch-cuda",
+      "vcpus": 8
+    },
+    {
+      "gpu_model": "NVIDIA GeForce RTX 5080",
+      "gpu_uuid": "GPU-665ab39b-4d12-ebd5-ebe4-08920b21dbc7",
+      "host": "rig4",
+      "hourly_usd": 0.27,
+      "key": "r4-03",
+      "memory_mb": 16384,
+      "template": "pytorch-cuda",
+      "vcpus": 8
+    },
+    {
+      "gpu_model": "NVIDIA GeForce RTX 5080",
+      "gpu_uuid": "GPU-771d085f-6921-12e9-2f44-df31e78fdec8",
+      "host": "rig4",
+      "hourly_usd": 0.27,
+      "key": "r4-04",
+      "memory_mb": 16384,
+      "template": "pytorch-cuda",
+      "vcpus": 8
+    },
+    {
+      "gpu_model": "NVIDIA GeForce RTX 5080",
+      "gpu_uuid": "GPU-bb8fe53c-aa4c-5a3d-ffa6-0377b25d678c",
+      "host": "rig4",
+      "hourly_usd": 0.27,
+      "key": "r4-05",
+      "memory_mb": 16384,
+      "template": "pytorch-cuda",
+      "vcpus": 8
+    }
+  ],
+  "checked_at": "2026-12-24T16:09:25Z",
+  "cleanup": {
+    "active_instances_after": 0,
+    "gpu_claims_after": 0,
+    "instances_terminated": 20,
+    "mining_containers_after": 20,
+    "temporary_ssh_key_revoked": true,
+    "xid_events_after": 0
+  },
+  "duplicate_allocations": 0,
+  "failure": {
+    "classification": "acceptance harness concurrency defect",
+    "detail": "Eight simultaneous public SSH startup probes were attempted; one connection timed out. Single-session public SSH canary passed.",
+    "runner_correction": "Workload startup and SSH verification concurrency reduced to two; not rerun because the cumulative USD 4.00 test authorization is insufficient for another measured ramp plus a 30-minute window and lifecycle checks.",
+    "stage": "synthetic workload startup"
+  },
+  "financial": {
+    "cumulative_phase14_paid_credit_consumed_usd": "0.91685482",
+    "final_paid_balance_usd": "4.08314518",
+    "invoices_changed": false,
+    "measured_setup_ramp_usd": "0.42016547",
+    "open_usage_usd": "0.00",
+    "opening_paid_balance_usd": "4.62198000",
+    "payment_orders_changed": false,
+    "promotional_credit_consumed_usd": "0.00",
+    "run_net_cost_usd": "0.53883482"
+  },
+  "full_occupancy": {
+    "continuous_window_completed": false,
+    "observed_ready_overlap_seconds": 36,
+    "target_seconds": 1800
+  },
+  "instances_created": 20,
+  "instances_ready": 20,
+  "instances_requested": 20,
+  "owner_authentication": {
+    "admin_session_authenticated": true,
+    "mfa_required": true,
+    "mode": "interactive isolated browser",
+    "public_session_authenticated": true,
+    "role": "admin"
+  },
+  "per_host_ready": {
+    "rig1": 4,
+    "rig2": 5,
+    "rig3": 6,
+    "rig4": 5
+  },
+  "quoted_hourly_usd": {
+    "rig1": 0.78,
+    "rig2": 1.75,
+    "rig3": 1.62,
+    "rig4": 1.35,
+    "total": 5.5
+  },
+  "result": "CLOSED BETA BLOCKED BY SPECIFIC PREREQUISITES",
+  "status": "not_completed",
+  "total_storage_gib": 400,
+  "unique_gpu_uuids": 20
+}

@@ -7,76 +7,74 @@
     "search_records": 38
   },
   "frontend": {
-    "commercial_build": true,
+    "commercial_production_build": true,
     "npm_audit_vulnerabilities": 0,
     "typescript": true,
-    "workspace_build": true
+    "workspace_production_build": true
   },
-  "generated_at": "2026-12-24T13:30:00Z",
+  "generated_at": "2026-12-24T16:36:25Z",
   "go": {
     "mod_verify": "passed",
+    "note": "Prior Phase 14 run; no Go files changed afterward and the Go toolchain is not installed in the current host environment.",
     "test": "passed",
     "version": "go1.25.0",
     "vet": "passed"
   },
-  "live_browser": {
-    "browser_errors": 0,
-    "documentation_checks_passed": 10,
-    "public_site_checks_passed": 8,
-    "themes": [
-      "light",
-      "dark"
-    ],
-    "viewports": [
-      "desktop 1440x1000",
-      "mobile 390x844"
-    ]
-  },
-  "live_http_security": {
-    "forgot_password_nonexistent_http": 202,
-    "internal_routes_http": 404,
-    "invalid_invitation_http": 403,
-    "invalid_revolut_signature_http": 401,
-    "public_admin_http": 404,
-    "public_status_http": 200,
-    "unauth_billing_http": 401,
-    "unauth_instances_http": 401
+  "live_validation": {
+    "canary_allocation_cuda_files_ssh_terminal_jupyter": {
+      "evidence": "docs/evidence/phase14/security-validation.json",
+      "passed": true
+    },
+    "full_fleet_20_instances_ready_and_unique_mapping": {
+      "evidence": "docs/evidence/phase14/full-fleet-acceptance.json",
+      "passed": true
+    },
+    "full_fleet_30_minute_occupancy_and_lifecycle": {
+      "passed": false,
+      "reason": "Current authorization is insufficient for another measured provisioning ramp plus 30 minutes and lifecycle overhead."
+    },
+    "independent_security_review": {
+      "passed": false,
+      "status": "external prerequisite"
+    },
+    "partial_single_gpu_each_host": {
+      "evidence": "docs/evidence/phase14/security-validation.json",
+      "passed": true
+    },
+    "rig2_four_gpu_preserves_fifth_miner": {
+      "evidence": "docs/evidence/phase14/security-validation.json",
+      "passed": true
+    }
   },
   "not_executed": [
-    "Live 20-instance concurrent allocation and 30-minute occupancy test",
-    "Live individual allocation, stop/start/restart/terminate and mining-preservation lifecycle",
-    "Live cross-account instance, file, terminal, Jupyter and billing isolation",
-    "Live customer billing worker reconciliation on newly allocated instances",
-    "Production invitation campaign creation, activation and redemption",
-    "Authenticated administrator support reply and customer account workflows",
+    "Remaining portion of the 30-minute full-fleet occupancy window",
+    "Full-fleet stop/start/restart persistence and lifecycle preservation",
+    "Live multi-account cross-account probe on an active full-fleet resource",
     "Independent security review",
     "GPU reset, PCIe reset, driver unload, host reboot, GRUB, BIOS and BMC experiments (prohibited)"
   ],
   "python": {
-    "backup_restore": {
+    "billing_and_promotion": {
       "failed": 0,
-      "passed": 2
+      "passed": 36
     },
     "full_suite": {
-      "command": "python3 -m unittest discover -s tests -p 'test_*.py' -q",
-      "discovered": 451,
+      "command": "python3 -m unittest discover -s tests -q",
+      "discovered": 459,
       "failed": 0,
-      "passed": 442,
-      "skipped_optional_postgresql": 9
+      "passed": 449,
+      "skipped_optional_postgresql": 10
     },
-    "isolated_postgresql_17_12": {
+    "isolated_postgresql_17": {
+      "command": "CORESOME_TEST_POSTGRES=1 ... python3 -m unittest -q tests.test_phase5_postgres_runtime",
       "failed": 0,
-      "passed": 9,
+      "passed": 10,
       "production_database_used": false,
-      "skipped": 0
-    },
-    "targeted_security_invitation_billing_gateway": {
-      "failed": 0,
-      "passed": 71,
       "skipped": 0
     }
   },
   "security_scan": {
+    "note": "Prior Phase 14 scan; dependency manifests were unchanged by the final billing fixes.",
     "repository_high_or_critical": 0,
     "repository_secrets": 0,
     "requirements_postgres_high_or_critical": 0,

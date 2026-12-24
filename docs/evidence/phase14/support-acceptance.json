@@ -1,0 +1,14 @@
+{
+  "admin_reply_http": 201,
+  "automatic_reply_loop": false,
+  "email_queued": true,
+  "message_count_after_12s": 2,
+  "passed": true,
+  "status_after_reply": "WAITING_FOR_CUSTOMER",
+  "status_final": "RESOLVED",
+  "thread_roles": [
+    "customer",
+    "admin"
+  ],
+  "ticket_created": true
+}

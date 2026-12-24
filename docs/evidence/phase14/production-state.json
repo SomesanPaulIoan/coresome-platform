@@ -1,110 +1,42 @@
 {
-  "capacity_and_pricing": {
-    "additional_storage_gib_planned": 0,
-    "authorized_paid_budget_usd": "4.00",
-    "capacity_balanced_rentable_gpus": 20,
-    "currently_available_gpus": 20,
-    "full_fleet_hourly_usd": "5.50",
-    "host_resources": {
-      "rig1": {
-        "usable_disk_gb": 1447.94,
-        "usable_memory_mb": 115631,
-        "usable_vcpus": 31
-      },
-      "rig2": {
-        "usable_disk_gb": 1202.56,
-        "usable_memory_mb": 113697,
-        "usable_vcpus": 42
-      },
-      "rig3": {
-        "usable_disk_gb": 1545.62,
-        "usable_memory_mb": 113492,
-        "usable_vcpus": 43
-      },
-      "rig4": {
-        "usable_disk_gb": 1596.69,
-        "usable_memory_mb": 113311,
-        "usable_vcpus": 43
-      }
-    },
-    "included_storage_gib_per_gpu": 20,
-    "minimum_runtime_reserve_per_instance_usd": "1.00",
-    "owner_paid_balance_usd": "5.00",
-    "owner_promotional_balance_usd": "0.00",
-    "planned_30_minute_cost_usd": "2.75",
-    "planned_single_gpu_resources": {
-      "rig1": {
-        "balanced_package": {
-          "memory_mb": 16384,
-          "vcpus": 7
-        },
-        "capacity_balanced_instances": 1,
-        "gpus": 4,
-        "hourly_gpu_price_usd": "0.78",
-        "standard_instances": 3
-      },
-      "rig2": {
-        "balanced_package": {
-          "memory_mb": 15393,
-          "vcpus": 8
-        },
-        "capacity_balanced_instances": 1,
-        "gpus": 5,
-        "hourly_gpu_price_usd": "1.75",
-        "standard_instances": 4
-      },
-      "rig3": {
-        "balanced_package": {
-          "memory_mb": 16384,
-          "vcpus": 3
-        },
-        "capacity_balanced_instances": 1,
-        "gpus": 6,
-        "hourly_gpu_price_usd": "1.62",
-        "standard_instances": 5
-      },
-      "rig4": {
-        "balanced_package": null,
-        "capacity_balanced_instances": 0,
-        "gpus": 5,
-        "hourly_gpu_price_usd": "1.35",
-        "standard_instances": 5
-      }
-    },
-    "standard_package_capacity_shortfall": 3,
-    "standard_package_rentable_gpus": 17,
-    "total_planned_storage_gib": 400
+  "backup": {
+    "completed_at": "2026-12-24T16:36:08Z",
+    "file": "control-plane-20261224T163547Z.tar.gz.gpg",
+    "restore_drill": "ok",
+    "second_replica_verified": true,
+    "sha256": "e1be2f45508de7c7f8dca0891aa57a8eb5294408bd17433c1a489cecf6652233"
   },
-  "checked_at": "2026-12-24T13:30:28Z",
+  "checked_at": "2026-12-24T16:36:25Z",
   "commercial": {
-    "active_deployments": 0,
-    "active_templates": {
-      "commercial_supply_chain_qualified": 0,
-      "internal_qualified": 12
-    },
+    "campaign_grants": 0,
     "campaign_invitations": 0,
-    "checkout_enabled": true,
+    "campaign_state": "DISABLED",
     "collections": 1,
-    "invitation_batches": 0,
-    "invoice_series": "CORE",
+    "digest_mismatches": 0,
     "invoices": 1,
-    "invoicing_enabled": true,
-    "legacy_used_invitations": 21,
-    "paid_credit_balance_usd": "5.00",
-    "paid_credit_purchase_units": 500000000,
+    "legacy_experimental_templates_retained_unqualified": 1,
+    "paid_balance_units": 408314518,
+    "paid_balance_usd": 4.08314518,
     "payment_orders": 1,
-    "payment_webhook_events": 7,
-    "payments_enabled": true,
-    "promotion_campaigns": 0,
-    "promotional_grants": 0,
+    "production_template_rules": 55,
+    "promotion_campaigns": 1,
+    "promotional_balance_usd": 0.0,
     "promotional_ledger_entries": 0,
-    "usage_snapshots": 0,
-    "users": 38
+    "sbom_rules": 55,
+    "signed_rules": 55,
+    "suspended_controlled_test_principals": 2,
+    "templates_active": 12,
+    "templates_commercial_supply_chain_qualified": 12,
+    "users": 40,
+    "webhook_events": 7
+  },
+  "credentials": {
+    "backup_key_location": "Rig 2 root-only; Rig 4 ciphertext replica only",
+    "previously_shared_purelymail_passwords_rotated": false,
+    "rotation_procedure": "owner-coordinated interactive installer; verify replacement then revoke old"
   },
   "fleet": {
-    "accepted_shares_increased_on_all_20_in_15_minute_window": true,
     "active_instances": 0,
-    "all_20_at_100_percent_utilization": true,
     "gpu_claims": 0,
     "gpu_states": {
       "MINING": 20
@@ -112,29 +44,63 @@
     "gpus_installed": 20,
     "hosts_online": 4,
     "hosts_total": 4,
-    "kernel_xid_events_current_boot": 0,
+    "mining_observation_passed": true,
     "pearl_containers": 20,
-    "running_miner_units": 20
+    "power_limits_w": [
+      320.0
+    ],
+    "xid_events_current_boot": 0
+  },
+  "monitoring": {
+    "active_incidents": 0,
+    "alert_delivery_ready": true,
+    "alert_recipient": "paul.somesan02@gmail.com",
+    "failed_checks": 0,
+    "independent_paging_destination_configured": false,
+    "last_delivery_success": "2026-12-24T16:27:03Z",
+    "named_on_call_owner_assigned": false,
+    "telegram_configured": false
   },
   "outcome": "CLOSED BETA BLOCKED BY SPECIFIC PREREQUISITES",
+  "protected_infrastructure": {
+    "containers": {
+      "coresome-postgres": "331dcc667b24",
+      "zle-prod-app-1": "27f3c9f251b1",
+      "zle-prod-caddy-1": "66e392389e1f",
+      "zle-prod-postgres-1": "d9ae6154d8f2"
+    },
+    "protected_container_identities_unchanged": true,
+    "protected_sites_http_200": true,
+    "public_site_http_200": true
+  },
   "release": {
-    "agent": "0.4.13 on all four hosts",
-    "backup_host_repair_commit": "ec7ebb7",
-    "commercial": "/opt/coresome-commercial/releases/phase13-3ba4106-20261224",
-    "control_plane": "/opt/coresome/releases/phase52-0058c91-20261220",
-    "frontend_asset": "/assets/index-o4CJ_iY8.js",
-    "gateway": "/opt/coresome-gateway/releases/phase5-83c3024-20261220",
-    "platform_git_baseline": "e2ebb0c"
+    "agents": "0.4.14 on all four hosts",
+    "backup_host": "/opt/coresome-backup/current -> /opt/coresome-backup/releases/phase14-backup-20261224",
+    "commercial": "/opt/coresome-commercial/releases/phase14-billing-72b011b-20261224",
+    "control_plane": "/opt/coresome/releases/phase14-control-21f68d5-20261224",
+    "production_code_commits": [
+      "f619079",
+      "21f68d5",
+      "7808769",
+      "74ce94c",
+      "ec7ebb7",
+      "c48f80f",
+      "72b011b"
+    ],
+    "public_ssh": "/opt/coresome-public-ssh/releases/phase4-fdaad2e-public-ssh"
   },
   "runtime_activation": {
-    "launch_blockers": [
-      "Independent security review for Docker-only shared-kernel design and owner risk acceptance",
-      "Verified per-GPU hardware sanitization before untrusted multi-tenant reuse",
-      "Independent review and explicit approval of the browser workspace ingress",
-      "Configured external paging destination and on-call owner"
-    ],
     "platform_state": "private-internal-testing",
     "public_access": false,
     "public_launch_blocked": true
+  },
+  "support": {
+    "admin_reply_queued_email": true,
+    "controlled_ticket_round_trip_passed": true,
+    "no_reply_loop": true,
+    "thread_roles": [
+      "customer",
+      "admin"
+    ]
   }
 }

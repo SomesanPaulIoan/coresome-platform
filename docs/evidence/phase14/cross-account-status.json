@@ -1,0 +1,15 @@
+{
+  "checked_at": "2026-12-24T16:35:43Z",
+  "financial_or_infrastructure_access_granted": false,
+  "live_cross_account_probe_completed": true,
+  "result": {
+    "billing_usage_rows": 0,
+    "files_status": 401,
+    "instance_status": 404,
+    "invoice_status": 404,
+    "passed": true
+  },
+  "scope_note": "Validates cross-account API authorization and not-found behavior. Active-instance terminal/Jupyter/workspace access remains part of the incomplete full-fleet run.",
+  "target": "owner-controlled terminated deployment, owner invoice, workspace route and billing summary",
+  "temporary_principal_status": "SUSPENDED"
+}
