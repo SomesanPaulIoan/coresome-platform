@@ -122,6 +122,46 @@ function localDateKey(value: string | null | undefined): string {
   return new Date(date.getTime() - offset * 60_000).toISOString().slice(0, 10);
 }
 
+function checkoutReadiness(
+  profile: BillingFormData,
+  contexts:
+    | Array<{
+        country_code: string;
+        account_type: "INDIVIDUAL" | "BUSINESS" | "ANY";
+        vat_registered: "YES" | "NO" | "ANY";
+      }>
+    | undefined,
+) {
+  if (!contexts) {
+    return { available: true, message: "" };
+  }
+  if (!profile.country_code) {
+    return {
+      available: false,
+      message: "Select a billing country to check online checkout availability.",
+    };
+  }
+  const vatRegistered =
+    profile.account_type === "BUSINESS" &&
+    profile.vat_status === "VAT_REGISTERED"
+      ? "YES"
+      : "NO";
+  const available = contexts.some(
+    (context) =>
+      context.country_code === profile.country_code &&
+      (context.account_type === profile.account_type ||
+        context.account_type === "ANY") &&
+      (context.vat_registered === vatRegistered ||
+        context.vat_registered === "ANY"),
+  );
+  return {
+    available,
+    message: available
+      ? ""
+      : "Online checkout is not yet available for this billing profile. Select another eligible profile or save these details for a later approved category. No payment will be taken.",
+  };
+}
+
 function RealLedgerSection({ real }: { real: RealBillingSummary }) {
   const chart = real.usage_chart;
   const maxValue = Math.max(
@@ -336,6 +376,11 @@ export function BillingPanel({ user }: { user: User }) {
     return value && "balance_usd" in value ? value : null;
   }, [billing.data]);
   const savedProfiles = profiles.data?.profiles ?? real?.billing_profiles ?? [];
+  const checkoutContexts = options.data?.checkout_contexts;
+  const selectedProfileReadiness = checkoutReadiness(
+    checkoutForm,
+    checkoutContexts,
+  );
   const historyFilterActive = Boolean(historySearch.trim() || historyType !== "all" || historyFrom || historyTo);
   const historyMatches = (timestamp: string | null | undefined, text: string, type = "") => {
     const day = localDateKey(timestamp);
@@ -478,6 +523,10 @@ export function BillingPanel({ user }: { user: User }) {
   }
 
   async function requestQuote() {
+    if (!selectedProfileReadiness.available) {
+      setError(selectedProfileReadiness.message);
+      return;
+    }
     if (!options.data?.payments_enabled) {
       setError("Real credit purchases are not enabled yet.");
       return;
@@ -1001,9 +1050,24 @@ export function BillingPanel({ user }: { user: User }) {
                 >
                   <option value="">Enter new billing details</option>
                   {savedProfiles.map((profile) => (
-                    <option key={profile.id} value={profile.id}>
-                      {(profile.profile_label || (profile.account_type === "BUSINESS" ? profile.legal_company_name : profile.full_name)) + " · " + (profile.country_name ?? profile.country_code)}
-                    </option>
+                    (() => {
+                      const readiness = checkoutReadiness(
+                        formFromProfile(profile),
+                        checkoutContexts,
+                      );
+                      return (
+                        <option
+                          key={profile.id}
+                          value={profile.id}
+                          disabled={!readiness.available}
+                        >
+                          {(profile.profile_label || (profile.account_type === "BUSINESS" ? profile.legal_company_name : profile.full_name)) +
+                            " · " +
+                            (profile.country_name ?? profile.country_code) +
+                            (readiness.available ? "" : " · Checkout unavailable")}
+                        </option>
+                      );
+                    })()
                   ))}
                 </select>
               </div>
@@ -1017,6 +1081,11 @@ export function BillingPanel({ user }: { user: User }) {
               showProfileOptions={!checkoutForm.id}
               disabled={busy}
             />
+            {options.data && checkoutForm.country_code && !selectedProfileReadiness.available && (
+              <Notice tone="info" title="Checkout unavailable for this profile">
+                {selectedProfileReadiness.message}
+              </Notice>
+            )}
             {!checkoutForm.id && (
               <label className="billing5-save-check">
                 <input type="checkbox" checked={saveProfile} onChange={(event) => setSaveProfile(event.target.checked)} />
@@ -1029,7 +1098,7 @@ export function BillingPanel({ user }: { user: User }) {
                 {!checkoutForm.id && (
                   <Button variant="secondary" onClick={() => void saveCheckoutProfileOnly()} disabled={busy || !saveProfile}><Save size={15} /> Save profile</Button>
                 )}
-                <Button onClick={() => void requestQuote()} disabled={busy || !options.data.checkout_enabled}>{busy ? "Calculating..." : "Review final amount"} <ChevronRight size={16} /></Button>
+                <Button onClick={() => void requestQuote()} disabled={busy || !options.data.checkout_enabled || !selectedProfileReadiness.available}>{busy ? "Calculating..." : "Review final amount"} <ChevronRight size={16} /></Button>
               </div>
             </div>
           </div>

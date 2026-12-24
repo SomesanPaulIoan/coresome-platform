@@ -11290,6 +11290,29 @@ class CommercialService:
             "sender": "Coresome Billing <billing@coresome.eu>",
         }
 
+    def admin_checkout_tax_policies(
+        self, auth: dict[str, Any]
+    ) -> dict[str, Any]:
+        self._require_financial_admin(auth)
+        return self.billing.checkout_tax_policy_overview()
+
+    def admin_activate_checkout_tax_policy(
+        self,
+        auth: dict[str, Any],
+        payload: dict[str, Any],
+        *,
+        ip_hash: str = "",
+        user_agent: str = "",
+    ) -> dict[str, Any]:
+        actor = self._require_financial_admin(auth)
+        try:
+            return self.billing.activate_checkout_tax_policy(
+                payload, actor=actor["id"]
+            )
+        except BillingError as error:
+            self._raise_billing(error)
+            raise AssertionError("unreachable")
+
     def admin_update_balance_notification_settings(
         self,
         auth: dict[str, Any],

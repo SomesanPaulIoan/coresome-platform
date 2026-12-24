@@ -57,6 +57,13 @@ def profile_payload(
         payload["region"] = "California"
         payload["city"] = "San Francisco"
         payload["postal_code"] = "94107"
+    payload["vat_status"] = (
+        "VAT_REGISTERED"
+        if business and payload["vat_id"]
+        else "NOT_VAT_REGISTERED"
+        if business
+        else "NOT_APPLICABLE"
+    )
     return payload
 
 
@@ -248,6 +255,7 @@ class BillingProfilePhase72Tests(BillingPhase71Fixture):
             country_code="AE",
             postal_code="",
         )
+        invalid_trn["vat_status"] = "VAT_REGISTERED"
         invalid_trn["tax_id"] = "123"
         with self.assertRaises(BillingError) as tax_error:
             self.billing.save_billing_profile("usr-1", invalid_trn)
@@ -262,6 +270,7 @@ class BillingProfilePhase72Tests(BillingPhase71Fixture):
                 profile_label="UAE company",
             ),
         )
+        self.assertEqual(valid["vat_status"], "NOT_VAT_REGISTERED")
         self.assertEqual(valid["tax_id"], "100000000000003")
         self.assertEqual(valid["region"], "Dubai")
 

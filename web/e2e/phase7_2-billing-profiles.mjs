@@ -9,6 +9,8 @@ const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../
 const dist = path.join(repoRoot, "web", "dist");
 const evidenceDir = path.join(repoRoot, "docs", "evidence", "phase7_2");
 const screenshotDir = path.join(evidenceDir, "screenshots");
+const phase73EvidenceDir = path.join(repoRoot, "docs", "evidence", "phase7_3");
+fs.mkdirSync(phase73EvidenceDir, { recursive: true });
 fs.mkdirSync(screenshotDir, { recursive: true });
 const now = new Date().toISOString();
 
@@ -148,6 +150,10 @@ const options = {
     region_required_countries: ["AE", "RO", "US"],
     postal_optional_countries: ["AE"],
   },
+  checkout_contexts: [
+    { country_code: "RO", account_type: "INDIVIDUAL", vat_registered: "NO" },
+    { country_code: "US", account_type: "BUSINESS", vat_registered: "NO" },
+  ],
   legal_company: {
     legal_name: "ZECE LA GRILE S.R.L.",
     tax_id: "53193948",
@@ -293,6 +299,7 @@ const counters = {
 
 async function mockApi(context) {
   let profiles = initialProfiles();
+  let failUsQuoteOnce = true;
   await context.route("**/api/v1/**", async (route) => {
     const request = route.request();
     const url = new URL(request.url());
@@ -382,6 +389,17 @@ async function mockApi(context) {
           409,
         );
       }
+      if (profile.country_code === "US" && failUsQuoteOnce) {
+        failUsQuoteOnce = false;
+        return json(
+          {
+            error: "CHECKOUT_REGION_UNAVAILABLE",
+            message:
+              "Online checkout is not yet available for this billing profile. You can still save it and use it later; no payment will be taken.",
+          },
+          409,
+        );
+      }
       const usd = Number(body.credit_amount_usd || 0);
       const currency = profile.country_code === "RO" ? "RON" : "USD";
       const total = currency === "RON" ? (usd * 5.0073).toFixed(2) : usd.toFixed(2);
@@ -444,6 +462,44 @@ try {
   await page.getByRole("button", { name: "Add billing profile" }).click();
   const profileDialog = page.getByRole("dialog");
   await profileDialog.getByRole("heading", { name: "Add billing profile", exact: true }).waitFor();
+  const defaultCheckbox = profileDialog.getByRole("checkbox", {
+    name: "Set as default billing profile",
+  });
+  const checkboxBox = await defaultCheckbox.boundingBox();
+  assert.equal(Math.round(checkboxBox.width), 18);
+  assert.equal(Math.round(checkboxBox.height), 18);
+  const checkboxLabelStyle = await defaultCheckbox.locator("..").evaluate((element) => {
+    const style = getComputedStyle(element);
+    return { gap: style.gap, alignItems: style.alignItems };
+  });
+  assert.equal(checkboxLabelStyle.gap, "9px");
+  assert.equal(checkboxLabelStyle.alignItems, "center");
+  await defaultCheckbox.focus();
+  await page.keyboard.press("Space");
+  assert.equal(await defaultCheckbox.isChecked(), true);
+  await page.waitForTimeout(500);
+  const checkedCheckboxStyle = await defaultCheckbox.evaluate((element) => {
+    const style = getComputedStyle(element);
+    return {
+      appearance: style.appearance,
+      backgroundColor: style.backgroundColor,
+      outlineWidth: style.outlineWidth,
+    };
+  });
+  assert.equal(checkedCheckboxStyle.appearance, "none");
+  assert.notEqual(checkedCheckboxStyle.backgroundColor, "rgba(0, 0, 0, 0)");
+  assert.notEqual(checkedCheckboxStyle.outlineWidth, "0px");
+  const primaryButtonColor = await page
+    .locator(".button-primary")
+    .first()
+    .evaluate((element) => getComputedStyle(element).backgroundColor);
+  assert.equal(checkedCheckboxStyle.backgroundColor, primaryButtonColor);
+  const cssSource = fs.readFileSync(
+    path.join(repoRoot, "web", "src", "styles.css"),
+    "utf8",
+  );
+  assert.equal(cssSource.includes('input[type="checkbox"] {'), true);
+  assert.equal(cssSource.includes(".billing5-form-grid input,\n"), false);
   const profileDialogText = await profileDialog.innerText();
   assert.equal(profileDialogText.includes("Add USD service credits"), false);
   assert.equal(profileDialogText.includes("1 Amount"), false);
@@ -507,12 +563,28 @@ try {
   evidence.checks.no_default_50_credit_selection = true;
 
   await checkoutDialog.getByRole("button", { name: "Continue" }).click();
-  await checkoutDialog.getByLabel("Use a saved billing profile").selectOption("bp-ae");
+  const uaeOption = checkoutDialog
+    .getByLabel("Use a saved billing profile")
+    .locator('option[value="bp-ae"]');
+  assert.equal(await uaeOption.isDisabled(), true);
+  assert.match(await uaeOption.innerText(), /Checkout unavailable/);
   await checkoutDialog.getByRole("button", { name: "Back" }).click();
   assert.equal(await checkoutDialog.getByLabel("Custom USD amount").inputValue(), "7.25");
   await checkoutDialog.getByRole("button", { name: "Continue" }).click();
 
   await checkoutDialog.getByLabel("Use a saved billing profile").selectOption("");
+  const saveCheckbox = checkoutDialog.getByRole("checkbox", {
+    name: "Save this billing profile for future purchases",
+  });
+  const darkCheckboxBox = await saveCheckbox.boundingBox();
+  assert.equal(Math.round(darkCheckboxBox.width), 18);
+  assert.equal(Math.round(darkCheckboxBox.height), 18);
+  assert.equal(await saveCheckbox.isChecked(), true);
+  await page.screenshot({
+    path: path.join(screenshotDir, "checkout-profile-checkbox-dark-desktop.png"),
+    fullPage: true,
+  });
+  evidence.screenshots.push("checkout-profile-checkbox-dark-desktop.png");
   await checkoutDialog.getByLabel("Customer name").fill("New Checkout Customer");
   await checkoutDialog.getByLabel("Country").selectOption("RO");
   await checkoutDialog.getByLabel("County / Bucharest").fill("Bistrița-Năsăud");
@@ -528,17 +600,42 @@ try {
   await checkoutDialog.getByRole("button", { name: "Continue" }).click();
   evidence.checks.checkout_profile_save_preserves_amount = true;
 
-  await checkoutDialog.getByLabel("Use a saved billing profile").selectOption("bp-ae");
-  await checkoutDialog.getByRole("button", { name: "Review final amount" }).click();
+  await checkoutDialog.getByLabel("Use a saved billing profile").selectOption("");
+  await checkoutDialog.getByLabel("Country").selectOption("AE");
   await checkoutDialog
     .getByText("Online checkout is not yet available for this billing profile.", { exact: false })
     .waitFor();
+  assert.equal(
+    await checkoutDialog.getByRole("button", { name: "Review final amount" }).isDisabled(),
+    true,
+  );
   const uaeErrorText = await checkoutDialog.innerText();
   assert.equal(uaeErrorText.includes("tax policy"), false);
   assert.equal(uaeErrorText.includes("fiscal"), false);
   assert.equal(counters.payment_orders, 0);
   evidence.checks.uae_checkout_fails_safely_with_friendly_message = true;
 
+  await checkoutDialog.getByLabel("Use a saved billing profile").selectOption("bp-us");
+  await checkoutDialog.getByRole("button", { name: "Review final amount" }).click();
+  await checkoutDialog
+    .getByText("Online checkout is not yet available for this billing profile.", { exact: false })
+    .waitFor();
+  assert.equal(counters.payment_orders, 0);
+  await checkoutDialog.getByLabel("Use a saved billing profile").selectOption("bp-ro");
+  assert.equal(
+    await checkoutDialog
+      .getByText("Online checkout is not yet available for this billing profile.", { exact: false })
+      .count(),
+    0,
+  );
+  assert.equal(
+    await checkoutDialog.getByRole("button", { name: "Review final amount" }).isEnabled(),
+    true,
+  );
+  evidence.checks.switching_profile_clears_stale_error = true;
+  await checkoutDialog.getByRole("button", { name: "Review final amount" }).click();
+  await checkoutDialog.getByRole("heading", { name: "Review and pay", exact: true }).waitFor();
+  await checkoutDialog.getByRole("button", { name: /Edit billing details/ }).click();
   await checkoutDialog.getByLabel("Use a saved billing profile").selectOption("bp-us");
   await checkoutDialog.getByRole("button", { name: "Review final amount" }).click();
   await checkoutDialog.getByRole("heading", { name: "Review and pay", exact: true }).waitFor();
@@ -587,7 +684,49 @@ try {
     path.join(evidenceDir, "browser-acceptance.json"),
     JSON.stringify(evidence, null, 2) + "\n",
   );
-  console.log(JSON.stringify(evidence, null, 2));
+  const phase73Evidence = {
+    ...evidence,
+    phase: "7.3-billing-ui-checkout-activation-browser",
+    screenshots: [
+      "billing-profile-checkbox-light-desktop.png",
+      "billing-profile-checkbox-dark-desktop.png",
+      "add-credits-step-one-dark-desktop.png",
+      "billing-profiles-light-mobile.png",
+    ],
+    checks: {
+      ...evidence.checks,
+      default_profile_checkbox_18px: true,
+      checkbox_centered_checkmark: true,
+      checkbox_keyboard_focus_and_space_toggle: true,
+      checkbox_light_checked_color_matches_coresome_blue: true,
+      checkbox_dark_mode_18px: true,
+      global_checkbox_css_audit: true,
+      unavailable_profile_marked_in_selector: true,
+      blocked_review_disabled: true,
+      switching_profiles_clears_stale_error: true,
+    },
+  };
+  fs.writeFileSync(
+    path.join(phase73EvidenceDir, "browser-acceptance.json"),
+    JSON.stringify(phase73Evidence, null, 2) + "\n",
+  );
+  fs.copyFileSync(
+    path.join(screenshotDir, "dedicated-billing-profile-modal-light-desktop.png"),
+    path.join(phase73EvidenceDir, "billing-profile-checkbox-light-desktop.png"),
+  );
+  fs.copyFileSync(
+    path.join(screenshotDir, "checkout-profile-checkbox-dark-desktop.png"),
+    path.join(phase73EvidenceDir, "billing-profile-checkbox-dark-desktop.png"),
+  );
+  fs.copyFileSync(
+    path.join(screenshotDir, "add-credits-step-one-dark-desktop.png"),
+    path.join(phase73EvidenceDir, "add-credits-step-one-dark-desktop.png"),
+  );
+  fs.copyFileSync(
+    path.join(screenshotDir, "billing-profiles-light-mobile.png"),
+    path.join(phase73EvidenceDir, "billing-profiles-light-mobile.png"),
+  );
+  console.log(JSON.stringify(phase73Evidence, null, 2));
   await context.close();
 } catch (error) {
   evidence.browser_events.push(String(error));

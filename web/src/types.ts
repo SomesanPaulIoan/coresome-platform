@@ -782,6 +782,9 @@ export type BillingProfile = {
   vat_id: string;
   trade_registry_number: string;
   profile_label: string;
+  vat_status: "NOT_APPLICABLE" | "VAT_REGISTERED" | "NOT_VAT_REGISTERED";
+  checkout_available?: boolean;
+  checkout_message?: string | null;
   is_default: boolean;
   created_at: string;
   updated_at: string;
@@ -991,6 +994,11 @@ export type PaymentOptions = {
     region_required_countries: string[];
     postal_optional_countries: string[];
   };
+  checkout_contexts: Array<{
+    country_code: string;
+    account_type: "INDIVIDUAL" | "BUSINESS" | "ANY";
+    vat_registered: "YES" | "NO" | "ANY";
+  }>;
   legal_company: {
     legal_name: string;
     tax_id: string;

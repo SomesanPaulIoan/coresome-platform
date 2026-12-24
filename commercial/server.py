@@ -587,6 +587,14 @@ class Handler(BaseHTTPRequestHandler):
                     ),
                 )
                 return
+            if path == "/api/v1/admin/financial/checkout-policies":
+                self.send_json(
+                    HTTPStatus.OK,
+                    self.service.admin_checkout_tax_policies(
+                        self._auth(True)
+                    ),
+                )
+                return
             if path.startswith("/api/v1/admin/financial/invoices/"):
                 parts = path.split("/")
                 if (
@@ -1394,6 +1402,20 @@ class Handler(BaseHTTPRequestHandler):
             self.send_json(
                 HTTPStatus.OK,
                 self.service.admin_update_balance_notification_settings(
+                    auth,
+                    body,
+                    ip_hash=self._client_ip_hash(),
+                    user_agent=self._user_agent(),
+                ),
+            )
+            return
+        if (
+            path == "/api/v1/admin/financial/checkout-policies"
+            and method == "POST"
+        ):
+            self.send_json(
+                HTTPStatus.OK,
+                self.service.admin_activate_checkout_tax_policy(
                     auth,
                     body,
                     ip_hash=self._client_ip_hash(),

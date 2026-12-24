@@ -11,7 +11,7 @@ import time
 import urllib.parse
 import uuid
 from datetime import datetime, timezone
-from decimal import Decimal, ROUND_HALF_UP
+from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 from pathlib import Path
 from typing import Any, Callable
 
@@ -113,7 +113,9 @@ class BillingPlatform:
         )
         self.bnr = bnr or BNRService(database, source_url="https://curs.bnr.ro/nbrfxrates.xml")
         self._revolut = revolut
-        self.invoices = invoices or InvoiceProcessor(database, config, clock=self.clock)
+        self.invoices = invoices or InvoiceProcessor(
+            database, config, clock=self.clock, bnr=self.bnr
+        )
         self.balance_notifications = BalanceNotificationManager(
             database, self.billing_config, clock=self.clock
         )
@@ -232,6 +234,7 @@ class BillingPlatform:
             "countries": public_country_options(),
             "romanian_counties": list(ROMANIAN_COUNTIES),
             "country_rules": public_country_rules(),
+            "checkout_contexts": self._checkout_contexts(),
             "legal_company": {
                 "legal_name": self.company["legal_name"],
                 "tax_id": self.company["tax_id"],
@@ -297,14 +300,40 @@ class BillingPlatform:
         vat_id = text("vat_id", required=False, maximum=64)
         trade_registry_number = text("trade_registry_number", required=False, maximum=80)
         profile_label = text("profile_label", required=False, maximum=120)
+        requested_vat_status = str(payload.get("vat_status") or "").strip().upper()
+        if account_type == "INDIVIDUAL":
+            vat_status = "NOT_APPLICABLE"
+        else:
+            if not requested_vat_status:
+                requested_vat_status = (
+                    "VAT_REGISTERED"
+                    if vat_id
+                    else "NOT_VAT_REGISTERED"
+                )
+            if requested_vat_status not in {
+                "VAT_REGISTERED",
+                "NOT_VAT_REGISTERED",
+            }:
+                raise BillingError(
+                    400,
+                    "INVALID_VAT_STATUS",
+                    "Select VAT registered or not VAT registered for this business",
+                )
+            vat_status = requested_vat_status
         if account_type == "BUSINESS":
-            if len(legal_company_name) < 2 or len(tax_id) < 2:
+            if len(legal_company_name) < 2:
                 raise BillingError(
                     400,
                     "INVALID_BILLING_PROFILE",
-                    "Legal company name and tax identification number are required for business billing",
+                    "Legal company name is required for business billing",
                 )
-            if country_code in EU_COUNTRIES and country_code != "RO":
+            if country_code == "RO" and len(tax_id) < 2:
+                raise BillingError(
+                    400,
+                    "INVALID_TAX_ID",
+                    "The Romanian company tax identification number is required",
+                )
+            if vat_status == "VAT_REGISTERED" and country_code in EU_COUNTRIES:
                 normalized_vat = re.sub(r"[\s.-]+", "", vat_id).upper()
                 prefix = normalized_vat[:2]
                 expected_prefix = {"GR": {"EL", "GR"}}.get(
@@ -321,12 +350,21 @@ class BillingPlatform:
                         "Enter a valid VAT identification number beginning with the customer's country code",
                     )
                 vat_id = normalized_vat
-            elif country_code == "AE" and not re.fullmatch(r"[0-9]{15}", tax_id):
+            elif vat_status == "VAT_REGISTERED" and country_code == "AE":
+                if not re.fullmatch(r"[0-9]{15}", tax_id):
+                    raise BillingError(
+                        400,
+                        "INVALID_TAX_ID",
+                        "Enter the 15-digit United Arab Emirates Tax Registration Number",
+                    )
+            elif vat_status == "VAT_REGISTERED" and len(vat_id) < 2:
                 raise BillingError(
                     400,
-                    "INVALID_TAX_ID",
-                    "Enter the 15-digit United Arab Emirates Tax Registration Number",
+                    "INVALID_VAT_ID",
+                    "Enter the customer's VAT or tax registration number",
                 )
+            if vat_status == "NOT_VAT_REGISTERED":
+                vat_id = ""
         else:
             legal_company_name = ""
             tax_id = ""
@@ -348,6 +386,7 @@ class BillingPlatform:
             "vat_id": vat_id or None,
             "trade_registry_number": trade_registry_number or None,
             "profile_label": profile_label,
+            "vat_status": vat_status,
             "is_default": bool(payload.get("is_default", False)),
         }
 
@@ -386,7 +425,7 @@ class BillingPlatform:
                     profile["city"], profile["postal_code"], profile["address_line1"],
                     profile["address_line2"], profile["tax_id"], profile["vat_id"],
                     profile["trade_registry_number"], profile["profile_label"],
-                    int(make_default), now,
+                    profile["vat_status"], int(make_default), now,
                 )
                 if existing is None:
                     connection.execute(
@@ -395,8 +434,9 @@ class BillingPlatform:
                             account_type, full_name, legal_company_name, billing_email,
                             country_code, region, city, postal_code, address_line1,
                             address_line2, tax_id, vat_id, trade_registry_number,
-                            profile_label, is_default, updated_at, id, user_id, created_at
-                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                            profile_label, vat_status, is_default, updated_at,
+                            id, user_id, created_at
+                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                         """,
                         values + (profile_id, user_id, now),
                     )
@@ -408,7 +448,8 @@ class BillingPlatform:
                             billing_email = ?, country_code = ?, region = ?, city = ?,
                             postal_code = ?, address_line1 = ?, address_line2 = ?,
                             tax_id = ?, vat_id = ?, trade_registry_number = ?,
-                            profile_label = ?, is_default = ?, updated_at = ?
+                            profile_label = ?, vat_status = ?, is_default = ?,
+                            updated_at = ?
                         WHERE id = ? AND user_id = ?
                         """,
                         values + (profile_id, user_id),
@@ -423,6 +464,7 @@ class BillingPlatform:
                     detail={
                         "country_code": profile["country_code"],
                         "account_type": profile["account_type"],
+                "vat_status": profile["vat_status"],
                         "is_default": make_default,
                     },
                     now=now,
@@ -455,6 +497,15 @@ class BillingPlatform:
                 if "profile_label" in row.keys() and row["profile_label"]
                 else ""
             ),
+            "vat_status": (
+                str(row["vat_status"])
+                if "vat_status" in row.keys() and row["vat_status"]
+                else "NOT_APPLICABLE"
+                if row["account_type"] == "INDIVIDUAL"
+                else "VAT_REGISTERED"
+                if row["vat_id"]
+                else "NOT_VAT_REGISTERED"
+            ),
             "is_default": bool(row["is_default"]),
             "created_at": utc_iso(float(row["created_at"])),
             "updated_at": utc_iso(float(row["updated_at"])),
@@ -468,7 +519,13 @@ class BillingPlatform:
                 "ORDER BY is_default DESC, updated_at DESC",
                 (user_id,),
             ).fetchall()
-            return [self._profile_public(row) for row in rows]
+            contexts = self._checkout_contexts(connection)
+            return [
+                self._profile_with_checkout_status(
+                    self._profile_public(row), contexts
+                )
+                for row in rows
+            ]
         finally:
             connection.close()
 
@@ -579,8 +636,343 @@ class BillingPlatform:
         finally:
             connection.close()
 
-    def _approved_tax_policy(self, connection: Any, country_code: str, account_type: str, vat_id: str) -> Any:
-        vat_registered = "YES" if account_type == "BUSINESS" and vat_id else "NO"
+    @staticmethod
+    def _checkout_tax_policy_public(row: Any) -> dict[str, Any]:
+        return {
+            "id": row["id"],
+            "version": int(row["version"]),
+            "country_code": row["country_code"],
+            "customer_type": row["customer_type"],
+            "vat_registered": row["vat_registered"],
+            "treatment": row["treatment"],
+            "tax_rate_percent": format(
+                Decimal(int(row["rate_basis_points"])) / Decimal(100), ".2f"
+            ),
+            "tax_inclusive": bool(row["tax_inclusive"]),
+            "reverse_charge": bool(row["reverse_charge"]),
+            "invoice_note": row["invoice_note"] or "",
+            "reporting_note": (
+                row["reporting_note"]
+                if "reporting_note" in row.keys()
+                else ""
+            ),
+            "smartbill_tax_name": (
+                row["smartbill_tax_name"]
+                if "smartbill_tax_name" in row.keys()
+                else ""
+            ),
+            "status": row["status"],
+            "approved_by": row["approved_by"],
+            "approved_at": (
+                utc_iso(float(row["approved_at"]))
+                if row["approved_at"] is not None
+                else None
+            ),
+            "evidence_ref": row["evidence_ref"],
+        }
+
+    def checkout_tax_policy_overview(self) -> dict[str, Any]:
+        connection = self.database.connect()
+        try:
+            rows = connection.execute(
+                "SELECT * FROM tax_policies "
+                "ORDER BY country_code, customer_type, vat_registered, version DESC"
+            ).fetchall()
+            return {
+                "policies": [
+                    self._checkout_tax_policy_public(row) for row in rows
+                ],
+                "checkout_contexts": self._checkout_contexts(connection),
+            }
+        finally:
+            connection.close()
+
+    def activate_checkout_tax_policy(
+        self,
+        payload: Any,
+        *,
+        actor: str,
+    ) -> dict[str, Any]:
+        if not isinstance(payload, dict) or payload.get("confirm_activation") is not True:
+            raise BillingError(
+                400,
+                "ACTIVATION_CONFIRMATION_REQUIRED",
+                "Explicit confirmation is required before activating checkout for a tax category",
+            )
+        country_code = str(payload.get("country_code") or "").strip().upper()
+        if country_code not in COUNTRY_NAMES:
+            raise BillingError(400, "INVALID_COUNTRY", "Select a valid ISO country code")
+        account_type = str(payload.get("customer_type") or "").strip().upper()
+        if account_type not in {"INDIVIDUAL", "BUSINESS"}:
+            raise BillingError(
+                400,
+                "INVALID_CUSTOMER_TYPE",
+                "Select Individual or Business",
+            )
+        vat_registered = str(payload.get("vat_registered") or "").strip().upper()
+        if vat_registered not in {"YES", "NO"}:
+            raise BillingError(
+                400,
+                "INVALID_VAT_STATUS",
+                "Select VAT registered or not VAT registered",
+            )
+        if account_type == "INDIVIDUAL" and vat_registered != "NO":
+            raise BillingError(
+                400,
+                "INVALID_VAT_STATUS",
+                "Individual checkout categories must use the non-VAT customer classification",
+            )
+        treatment = str(payload.get("treatment") or "").strip().upper()
+        if not re.fullmatch(r"[A-Z][A-Z0-9_]{2,79}", treatment):
+            raise BillingError(
+                400,
+                "INVALID_TAX_TREATMENT",
+                "Enter a stable tax treatment code",
+            )
+        try:
+            percent = Decimal(str(payload.get("tax_rate_percent", "")))
+            if not percent.is_finite() or percent < 0 or percent > 100:
+                raise InvalidOperation
+            if percent != percent.quantize(Decimal("0.01")):
+                raise InvalidOperation
+            basis_points = int(percent * Decimal(100))
+        except (InvalidOperation, ValueError):
+            raise BillingError(
+                400,
+                "INVALID_TAX_RATE",
+                "Tax rate must be between 0 and 100 percent with at most two decimals",
+            ) from None
+        tax_inclusive = payload.get("tax_inclusive", False)
+        reverse_charge = payload.get("reverse_charge", False)
+        if not isinstance(tax_inclusive, bool) or not isinstance(
+            reverse_charge, bool
+        ):
+            raise BillingError(
+                400,
+                "INVALID_TAX_OPTIONS",
+                "Tax-inclusive and reverse-charge options must be booleans",
+            )
+        if reverse_charge and basis_points != 0:
+            raise BillingError(
+                400,
+                "INVALID_REVERSE_CHARGE",
+                "A reverse-charge policy must have a zero supplier VAT rate",
+            )
+        invoice_note = str(payload.get("invoice_note") or "").strip()
+        reporting_note = str(payload.get("reporting_note") or "").strip()
+        smartbill_tax_name = str(payload.get("smartbill_tax_name") or "").strip()
+        evidence_ref = str(payload.get("evidence_ref") or "").strip()
+        if len(invoice_note) < 8 or len(invoice_note) > 500:
+            raise BillingError(
+                400,
+                "INVOICE_NOTE_REQUIRED",
+                "Record customer-readable invoice wording for this approved policy",
+            )
+        if len(evidence_ref) < 8 or len(evidence_ref) > 500:
+            raise BillingError(
+                400,
+                "APPROVAL_EVIDENCE_REQUIRED",
+                "Record the owner/accountant approval evidence reference",
+            )
+        if len(reporting_note) < 8 or len(reporting_note) > 500:
+            raise BillingError(
+                400,
+                "REPORTING_NOTE_REQUIRED",
+                "Record the applicable VAT/OSS/local reporting obligations",
+            )
+        if basis_points > 0 and len(smartbill_tax_name) < 2:
+            raise BillingError(
+                400,
+                "SMARTBILL_TAX_NAME_REQUIRED",
+                "Record the exact SmartBill tax-rate name for a positive tax rate",
+            )
+        now = self._now()
+        connection = self.database.connect()
+        try:
+            with self.database.transaction(connection):
+                latest = connection.execute(
+                    """
+                    SELECT * FROM tax_policies
+                    WHERE country_code = ? AND customer_type = ?
+                      AND vat_registered = ? AND status = 'APPROVED'
+                    ORDER BY version DESC LIMIT 1
+                    """,
+                    (country_code, account_type, vat_registered),
+                ).fetchone()
+                if (
+                    latest is not None
+                    and str(latest["treatment"]) == treatment
+                    and int(latest["rate_basis_points"]) == basis_points
+                    and bool(latest["tax_inclusive"]) == tax_inclusive
+                    and bool(latest["reverse_charge"]) == reverse_charge
+                    and str(latest["invoice_note"] or "") == invoice_note
+                    and str(
+                        latest["reporting_note"] or ""
+                    ) == reporting_note
+                    and str(
+                        latest["smartbill_tax_name"] or ""
+                    ) == smartbill_tax_name
+                    and str(latest["evidence_ref"] or "") == evidence_ref
+                ):
+                    return self._checkout_tax_policy_public(latest) | {
+                        "checkout_contexts": self._checkout_contexts(connection),
+                        "created": False,
+                    }
+                current = connection.execute(
+                    """
+                    SELECT COALESCE(MAX(version), 0) AS version
+                    FROM tax_policies
+                    WHERE country_code = ? AND customer_type = ?
+                      AND vat_registered = ?
+                    """,
+                    (country_code, account_type, vat_registered),
+                ).fetchone()
+                version = int(current["version"] or 0) + 1
+                policy_id = (
+                    f"approved-{country_code.lower()}-"
+                    f"{account_type.lower()}-{vat_registered.lower()}-v{version}"
+                )
+                connection.execute(
+                    """
+                    INSERT INTO tax_policies(
+                        id, version, country_code, customer_type, vat_registered,
+                        treatment, rate_basis_points, tax_inclusive,
+                        reverse_charge, invoice_note, status, approved_by,
+                        approved_at, evidence_ref, reporting_note,
+                        smartbill_tax_name, created_at, updated_at
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'APPROVED',
+                              ?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    (
+                        policy_id,
+                        version,
+                        country_code,
+                        account_type,
+                        vat_registered,
+                        treatment,
+                        basis_points,
+                        int(tax_inclusive),
+                        int(reverse_charge),
+                        invoice_note,
+                        actor,
+                        now,
+                        evidence_ref,
+                        reporting_note,
+                        smartbill_tax_name,
+                        now,
+                        now,
+                    ),
+                )
+                self._audit(
+                    connection,
+                    "admin.checkout_tax_policy_activated",
+                    actor_user_id=actor,
+                    actor_role="admin",
+                    target_type="tax_policy",
+                    target_id=policy_id,
+                    detail={
+                        "country_code": country_code,
+                        "customer_type": account_type,
+                        "vat_registered": vat_registered,
+                        "treatment": treatment,
+                        "rate_basis_points": basis_points,
+                        "reverse_charge": reverse_charge,
+                        "evidence_ref": evidence_ref,
+                        "reporting_note": reporting_note,
+                        "smartbill_tax_name": smartbill_tax_name,
+                    },
+                    now=now,
+                )
+                row = connection.execute(
+                    "SELECT * FROM tax_policies WHERE id = ?", (policy_id,)
+                ).fetchone()
+                contexts = self._checkout_contexts(connection)
+                return self._checkout_tax_policy_public(row) | {
+                    "checkout_contexts": contexts,
+                    "created": True,
+                }
+        finally:
+            connection.close()
+
+    @staticmethod
+    def _vat_registered_value(
+        account_type: str,
+        vat_status: str | None = None,
+        *,
+        vat_id: str = "",
+    ) -> str:
+        status = str(vat_status or "").strip().upper()
+        if account_type != "BUSINESS":
+            return "NO"
+        if status == "VAT_REGISTERED":
+            return "YES"
+        if status == "NOT_VAT_REGISTERED":
+            return "NO"
+        return "YES" if vat_id else "NO"
+
+    def _checkout_contexts(self, connection: Any | None = None) -> list[dict[str, str]]:
+        owns = connection is None
+        if connection is None:
+            connection = self.database.connect()
+        try:
+            rows = connection.execute(
+                """
+                SELECT DISTINCT country_code, customer_type, vat_registered
+                FROM tax_policies
+                WHERE status = 'APPROVED'
+                ORDER BY country_code, customer_type, vat_registered
+                """
+            ).fetchall()
+            return [
+                {
+                    "country_code": str(row["country_code"]),
+                    "account_type": str(row["customer_type"]),
+                    "vat_registered": str(row["vat_registered"]),
+                }
+                for row in rows
+            ]
+        finally:
+            if owns:
+                connection.close()
+
+    def _profile_with_checkout_status(
+        self,
+        profile: dict[str, Any],
+        contexts: list[dict[str, str]],
+    ) -> dict[str, Any]:
+        vat_registered = self._vat_registered_value(
+            str(profile.get("account_type") or ""),
+            str(profile.get("vat_status") or ""),
+            vat_id=str(profile.get("vat_id") or ""),
+        )
+        available = any(
+            context["country_code"] == profile.get("country_code")
+            and context["account_type"] in {profile.get("account_type"), "ANY"}
+            and context["vat_registered"] in {vat_registered, "ANY"}
+            for context in contexts
+        )
+        return {
+            **profile,
+            "checkout_available": available,
+            "checkout_message": (
+                None
+                if available
+                else "Online checkout is not yet available for this billing profile."
+            ),
+        }
+
+    def _approved_tax_policy(
+        self,
+        connection: Any,
+        country_code: str,
+        account_type: str,
+        vat_status: str | None = None,
+        *,
+        vat_id: str = "",
+    ) -> Any:
+        vat_registered = self._vat_registered_value(
+            account_type, vat_status, vat_id=vat_id
+        )
         rows = connection.execute(
             """
             SELECT * FROM tax_policies
@@ -622,7 +1014,8 @@ class BillingPlatform:
                 connection,
                 profile["country_code"],
                 profile["account_type"],
-                profile.get("vat_id") or "",
+                profile.get("vat_status") or "",
+                vat_id=profile.get("vat_id") or "",
             )
         finally:
             connection.close()
@@ -718,6 +1111,7 @@ class BillingPlatform:
             "tax_id",
             "vat_id",
             "trade_registry_number",
+            "vat_status",
         )
         normalized = {field: profile.get(field) or "" for field in fields}
         return hashlib.sha256(
@@ -855,6 +1249,7 @@ class BillingPlatform:
             str(quote.get("tax_treatment") or ""),
             currency=str(quote["checkout_currency"]),
             tax_minor=int(quote["checkout_tax_minor"]),
+            tax_rate_basis_points=int(quote["tax_rate_basis_points"]),
         )
         return {
             "requested_credit_usd": f"{Decimal(int(quote['requested_credit_minor'])) / Decimal(100):.2f}",
@@ -1279,6 +1674,7 @@ class BillingPlatform:
                 str(row["tax_treatment"] or ""),
                 currency=str(row["checkout_currency"]),
                 tax_minor=int(row["checkout_tax_minor"]),
+                tax_rate_basis_points=int(row["tax_rate_basis_points"]),
             ),
             "exchange_rate": row["fx_rate_decimal"],
             "exchange_rate_publication_date": row["fx_publication_date"],
@@ -1469,7 +1865,10 @@ class BillingPlatform:
                 invoice_client = {
                     "name": billing_snapshot.get("legal_company_name") if billing_snapshot.get("account_type") == "BUSINESS" else billing_snapshot.get("full_name"),
                     "vatCode": billing_snapshot.get("vat_id") or billing_snapshot.get("tax_id") or "",
-                    "isTaxPayer": bool(billing_snapshot.get("vat_id")),
+                    "isTaxPayer": bool(
+                        billing_snapshot.get("vat_status") == "VAT_REGISTERED"
+                        or billing_snapshot.get("vat_id")
+                    ),
                     "regCom": billing_snapshot.get("trade_registry_number") or "",
                     "address": " ".join(x for x in (billing_snapshot.get("address_line1"), billing_snapshot.get("address_line2")) if x),
                     "city": billing_snapshot.get("city"),
@@ -2198,6 +2597,7 @@ class BillingPlatform:
                 str(row["tax_treatment"] or ""),
                 currency=str(row["currency"]),
                 tax_minor=int(row["tax_minor"]),
+                tax_rate_basis_points=int(row["tax_rate_basis_points"]),
             ),
             "issued_at": utc_iso(float(row["issued_at"])) if row["issued_at"] is not None else None,
             "pdf_status": pdf_status,
@@ -3017,6 +3417,7 @@ class BillingPlatform:
                 str(row["tax_treatment"] or ""),
                 currency=str(row["currency"]),
                 tax_minor=int(row["tax_minor"]),
+                tax_rate_basis_points=int(row["tax_rate_basis_points"]),
             ),
             "tax_treatment_code": row["tax_treatment"],
             "pdf_status": row["pdf_status"] if "pdf_status" in row.keys() else "PENDING",

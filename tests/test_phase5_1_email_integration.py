@@ -909,6 +909,7 @@ class Phase51EmailIntegrationTests(unittest.TestCase):
                 "035_owner_test_ro_individual_non_vat",
                 "036_phase7_1_billing_notifications",
                 "037_phase7_2_billing_profiles",
+                "038_phase7_3_checkout_readiness",
             ],
         )
         connection = upgraded.connect()

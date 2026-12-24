@@ -9,6 +9,12 @@ It is not an accountant approval and does not create production tax-policy
 rows. A checkout remains unavailable until an accountant-approved
 tax_policies row exists for the exact country, customer type and VAT status.
 
+Phase 7.3 supersedes the currency-policy uncertainty: the owner approved
+USD payment and USD invoices everywhere outside Romania. The fiscal decisions
+in this document remain subject to accountant approval. See
+PHASE_7_3_INTERNATIONAL_ACTIVATION_MATRIX.md for the current production
+worksheet.
+
 ## Exact UAE root cause
 
 An AE individual profile resolves as:

@@ -19,6 +19,7 @@ export type BillingFormData = {
   vat_id: string;
   trade_registry_number: string;
   profile_label: string;
+  vat_status: "NOT_APPLICABLE" | "VAT_REGISTERED" | "NOT_VAT_REGISTERED";
   is_default: boolean;
 };
 
@@ -39,6 +40,7 @@ export function emptyBillingForm(user: User): BillingFormData {
     vat_id: "",
     trade_registry_number: "",
     profile_label: "",
+    vat_status: "NOT_APPLICABLE",
     is_default: false,
   };
 }
@@ -60,6 +62,7 @@ export function formFromProfile(profile: BillingProfile): BillingFormData {
     vat_id: profile.vat_id,
     trade_registry_number: profile.trade_registry_number,
     profile_label: profile.profile_label ?? "",
+    vat_status: profile.vat_status ?? "NOT_APPLICABLE",
     is_default: profile.is_default,
   };
 }
@@ -83,6 +86,12 @@ export function billingProfilePayload(form: BillingFormData): Record<string, unk
     trade_registry_number:
       form.account_type === "BUSINESS" ? form.trade_registry_number : "",
     profile_label: form.profile_label,
+    vat_status:
+      form.account_type === "BUSINESS"
+        ? form.vat_status === "VAT_REGISTERED"
+          ? "VAT_REGISTERED"
+          : "NOT_VAT_REGISTERED"
+        : "NOT_APPLICABLE",
     is_default: form.is_default,
   };
 }
@@ -110,10 +119,14 @@ export function BillingProfileFields({
 }) {
   const rule = rules.by_country[value.country_code] ?? rules.default;
   const business = value.account_type === "BUSINESS";
-  const vatRequired =
+  const vatRegistered =
+    business && value.vat_status === "VAT_REGISTERED";
+  const vatIdRequired =
+    vatRegistered && value.country_code !== "AE";
+  const taxIdRequired =
     business &&
-    value.country_code !== "RO" &&
-    rules.eu_countries.includes(value.country_code);
+    (value.country_code === "RO" ||
+      (value.country_code === "AE" && vatRegistered));
   const regionListId = idPrefix + "-region-options";
 
   function setField<K extends keyof BillingFormData>(
@@ -133,6 +146,12 @@ export function BillingProfileFields({
       vat_id: accountType === "BUSINESS" ? value.vat_id : "",
       trade_registry_number:
         accountType === "BUSINESS" ? value.trade_registry_number : "",
+      vat_status:
+        accountType === "BUSINESS"
+          ? value.vat_status === "VAT_REGISTERED"
+            ? "VAT_REGISTERED"
+            : "NOT_VAT_REGISTERED"
+          : "NOT_APPLICABLE",
     });
   }
 
@@ -340,6 +359,36 @@ export function BillingProfileFields({
         {business && (
           <>
             <Field
+              label="VAT registration status"
+              hint="Select the customer business's actual VAT status."
+              htmlFor={idPrefix + "-vat-status"}
+            >
+              <select
+                id={idPrefix + "-vat-status"}
+                value={
+                  value.vat_status === "VAT_REGISTERED"
+                    ? "VAT_REGISTERED"
+                    : "NOT_VAT_REGISTERED"
+                }
+                disabled={disabled}
+                onChange={(event) =>
+                  onChange({
+                    ...value,
+                    vat_status: event.target.value as
+                      | "VAT_REGISTERED"
+                      | "NOT_VAT_REGISTERED",
+                    vat_id:
+                      event.target.value === "VAT_REGISTERED"
+                        ? value.vat_id
+                        : "",
+                  })
+                }
+              >
+                <option value="NOT_VAT_REGISTERED">Not VAT registered</option>
+                <option value="VAT_REGISTERED">VAT registered</option>
+              </select>
+            </Field>
+            <Field
               label={
                 value.country_code === "AE"
                   ? "Tax Registration Number (TRN)"
@@ -354,30 +403,24 @@ export function BillingProfileFields({
                 value={value.tax_id}
                 disabled={disabled}
                 onChange={(event) => setField("tax_id", event.target.value)}
-                required
+                required={taxIdRequired}
               />
             </Field>
-            <Field
-              label={
-                vatRequired
-                  ? "VAT identification number"
-                  : "VAT identification number (where applicable)"
-              }
-              hint={
-                vatRequired
-                  ? "Include the country prefix, for example DE123456789."
-                  : undefined
-              }
-              htmlFor={idPrefix + "-vat-id"}
-            >
-              <input
-                id={idPrefix + "-vat-id"}
-                value={value.vat_id}
-                disabled={disabled}
-                onChange={(event) => setField("vat_id", event.target.value)}
-                required={vatRequired}
-              />
-            </Field>
+            {vatRegistered && value.country_code !== "AE" && (
+              <Field
+                label="VAT identification number"
+                hint="Include the country prefix, for example DE123456789."
+                htmlFor={idPrefix + "-vat-id"}
+              >
+                <input
+                  id={idPrefix + "-vat-id"}
+                  value={value.vat_id}
+                  disabled={disabled}
+                  onChange={(event) => setField("vat_id", event.target.value)}
+                  required={vatIdRequired}
+                />
+              </Field>
+            )}
             <Field
               label="Company registration number (where applicable)"
               htmlFor={idPrefix + "-reg-com"}

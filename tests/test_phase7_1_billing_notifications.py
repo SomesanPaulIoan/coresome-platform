@@ -229,6 +229,7 @@ class BillingPhase71Fixture(unittest.TestCase):
             self.config,
             client=self.invoice_client,
             clock=lambda: self.now,
+            bnr=self.bnr,
         )
         self.billing = BillingPlatform(
             self.database,

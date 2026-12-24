@@ -21,7 +21,7 @@
     "romania_payment_currency": "RON",
     "romania_fx_source": "official BNR USD/RON",
     "international_payment_currency": "USD",
-    "invoice_currency": "Must be explicitly approved per tax policy; current runtime keeps invoice currency equal to checkout currency."
+    "invoice_currency": "Owner-approved in Phase 7.3: RON for Romania and USD for every other country. Fiscal treatment remains subject to accountant approval."
   },
   "categories": [
     {

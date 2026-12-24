@@ -113,8 +113,8 @@ class FakeInvoiceClient:
         self.calls: list[dict] = []
         self.counter = 0
 
-    def create_invoice(self, *, client: dict, lines: list[dict], currency: str, order_reference: str) -> IssuedInvoice:
-        self.calls.append({"client": client, "lines": lines, "currency": currency, "reference": order_reference})
+    def create_invoice(self, *, client: dict, lines: list[dict], currency: str, order_reference: str, exchange_rate: str | None = None) -> IssuedInvoice:
+        self.calls.append({"client": client, "lines": lines, "currency": currency, "reference": order_reference, "exchange_rate": exchange_rate})
         self.counter += 1
         return IssuedInvoice(
             external_id=f"sb-{self.counter}",

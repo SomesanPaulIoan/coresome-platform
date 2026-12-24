@@ -13,6 +13,7 @@
     "no_default_50_credit_selection": true,
     "checkout_profile_save_preserves_amount": true,
     "uae_checkout_fails_safely_with_friendly_message": true,
+    "switching_profile_clears_stale_error": true,
     "approved_usd_quote_review": true,
     "close_and_reopen_resets_checkout_state": true,
     "archive_profile_preserves_invoice_view": true,
@@ -22,6 +23,7 @@
   "screenshots": [
     "dedicated-billing-profile-modal-light-desktop.png",
     "add-credits-step-one-dark-desktop.png",
+    "checkout-profile-checkbox-dark-desktop.png",
     "billing-profiles-light-mobile.png"
   ],
   "browser_events": [],
@@ -29,7 +31,7 @@
     "profiles_saved": 3,
     "profiles_defaulted": 1,
     "profiles_archived": 1,
-    "quotes": 2,
+    "quotes": 3,
     "payment_orders": 0
   }
 }

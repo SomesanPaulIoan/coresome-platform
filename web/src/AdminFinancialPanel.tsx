@@ -94,6 +94,34 @@ type BalanceNotificationSettings = {
   sender: string;
 };
 
+type CheckoutTaxPolicy = {
+  id: string;
+  version: number;
+  country_code: string;
+  customer_type: string;
+  vat_registered: string;
+  treatment: string;
+  tax_rate_percent: string;
+  tax_inclusive: boolean;
+  reverse_charge: boolean;
+  invoice_note: string;
+  reporting_note: string;
+  smartbill_tax_name: string;
+  status: string;
+  approved_by: string | null;
+  approved_at: string | null;
+  evidence_ref: string | null;
+};
+
+type CheckoutTaxOverview = {
+  policies: CheckoutTaxPolicy[];
+  checkout_contexts: Array<{
+    country_code: string;
+    account_type: string;
+    vat_registered: string;
+  }>;
+};
+
 type CustomerBalance = {
   user_id: string;
   email: string;
@@ -178,6 +206,7 @@ function tone(status: string): "green" | "amber" | "red" | "blue" | "neutral" {
 export function AdminFinancialPanel() {
   const overview = useApi<FinancialOverview>("/api/v1/admin/financial/overview");
   const balanceSettings = useApi<BalanceNotificationSettings>("/api/v1/admin/financial/balance-notifications");
+  const checkoutPolicies = useApi<CheckoutTaxOverview>("/api/v1/admin/financial/checkout-policies");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState("");
   const [refundOrder, setRefundOrder] = useState<FinancialOrder | null>(null);
@@ -198,6 +227,20 @@ export function AdminFinancialPanel() {
   const [lowThreshold, setLowThreshold] = useState("");
   const [earlyHours, setEarlyHours] = useState("");
   const [criticalHours, setCriticalHours] = useState("");
+  const [policyModalOpen, setPolicyModalOpen] = useState(false);
+  const [policyCountry, setPolicyCountry] = useState("");
+  const [policyType, setPolicyType] = useState("INDIVIDUAL");
+  const [policyVat, setPolicyVat] = useState("NO");
+  const [policyTreatment, setPolicyTreatment] = useState("");
+  const [policyRate, setPolicyRate] = useState("");
+  const [policyInclusive, setPolicyInclusive] = useState(false);
+  const [policyReverse, setPolicyReverse] = useState(false);
+  const [policyNote, setPolicyNote] = useState("");
+  const [policyReporting, setPolicyReporting] = useState("");
+  const [policySmartbillTax, setPolicySmartbillTax] = useState("");
+  const [policyEvidence, setPolicyEvidence] = useState("");
+  const [policyConfirm, setPolicyConfirm] = useState(false);
+  const [policyError, setPolicyError] = useState("");
 
   React.useEffect(() => {
     if (!balanceSettings.data) return;
@@ -371,6 +414,59 @@ export function AdminFinancialPanel() {
     }
   }
 
+  async function activateCheckoutPolicy() {
+    if (
+      !policyConfirm ||
+      !policyCountry.trim() ||
+      !policyTreatment.trim() ||
+      policyEvidence.trim().length < 8 ||
+      policyNote.trim().length < 8 ||
+      policyReporting.trim().length < 8
+    ) {
+      return;
+    }
+    setBusy("checkout-policy");
+    setPolicyError("");
+    try {
+      await api("/api/v1/admin/financial/checkout-policies", {
+        method: "POST",
+        body: {
+          country_code: policyCountry.trim().toUpperCase(),
+          customer_type: policyType,
+          vat_registered: policyType === "INDIVIDUAL" ? "NO" : policyVat,
+          treatment: policyTreatment.trim().toUpperCase(),
+          tax_rate_percent: policyRate,
+          tax_inclusive: policyInclusive,
+          reverse_charge: policyReverse,
+          invoice_note: policyNote.trim(),
+          reporting_note: policyReporting.trim(),
+          smartbill_tax_name: policySmartbillTax.trim(),
+          evidence_ref: policyEvidence.trim(),
+          confirm_activation: true,
+        },
+      });
+      setPolicyModalOpen(false);
+      setPolicyConfirm(false);
+      setPolicyCountry("");
+      setPolicyTreatment("");
+      setPolicyRate("");
+      setPolicyNote("");
+      setPolicyReporting("");
+      setPolicySmartbillTax("");
+      setPolicyEvidence("");
+      checkoutPolicies.reload();
+      overview.reload();
+    } catch (caught) {
+      setPolicyError(
+        caught instanceof ApiError
+          ? caught.message
+          : "The checkout policy could not be activated.",
+      );
+    } finally {
+      setBusy("");
+    }
+  }
+
   if (overview.loading && !data) return <LoadingBlock label="Loading financial reconciliation" />;
   if (overview.error || !data) {
     return <ErrorState title={apiErrorTitle(overview.error, "Financial administration unavailable")} message={overview.error?.message ?? "Administrator MFA enrollment is required."} retry={overview.reload} />;
@@ -424,6 +520,42 @@ export function AdminFinancialPanel() {
               {busy === "balance-settings" ? "Saving…" : "Save thresholds"}
             </Button>
             <p className="billing5-muted">Active usage accounts: {balanceSettings.data.active_usage_accounts}. Idle balances never receive low-credit alerts.</p>
+          </div>
+        )}
+      </Card>
+
+      <Card className="table-card admin-financial-card">
+        <div className="card-heading">
+          <div>
+            <h2>International checkout policies</h2>
+            <p>Only MFA-authenticated administrators may record an owner/accountant-approved country category. Approved categories become available to quote immediately.</p>
+          </div>
+          <Button variant="secondary" size="sm" onClick={() => { setPolicyModalOpen(true); setPolicyError(""); }}>
+            Activate approved policy
+          </Button>
+        </div>
+        {!checkoutPolicies.data ? (
+          <LoadingBlock label="Loading checkout policies" />
+        ) : (checkoutPolicies.data.policies ?? []).length === 0 ? (
+          <EmptyState title="No checkout tax policies" description="No billing category can quote until an approved policy is recorded." />
+        ) : (
+          <div className="responsive-table">
+            <table>
+              <thead><tr><th>Country</th><th>Customer</th><th>VAT</th><th>Treatment</th><th>Rate</th><th>Status</th><th>Evidence</th></tr></thead>
+              <tbody>
+                {(checkoutPolicies.data.policies ?? []).slice(0, 80).map((policy) => (
+                  <tr key={policy.id}>
+                    <td><strong>{policy.country_code}</strong><small>v{policy.version}</small></td>
+                    <td>{policy.customer_type}</td>
+                    <td>{policy.vat_registered}</td>
+                    <td><code>{policy.treatment}</code><small>{policy.reverse_charge ? "Reverse charge" : policy.tax_inclusive ? "Tax inclusive" : "Tax exclusive"}</small></td>
+                    <td>{policy.tax_rate_percent}%</td>
+                    <td><Badge tone={policy.status === "APPROVED" ? "green" : "amber"}>{policy.status}</Badge></td>
+                    <td>{policy.evidence_ref ?? "—"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         )}
       </Card>
@@ -646,6 +778,64 @@ export function AdminFinancialPanel() {
           <div><span>Invoice series</span><code>{String(data.integration_health.invoice_series ?? "—")}</code></div>
         </div>
       </Card>
+
+      <Modal
+        open={policyModalOpen}
+        title="Activate approved checkout tax policy"
+        description="Use only after the owner and accountant have recorded a final category decision. This changes customer checkout availability immediately."
+        onClose={() => { if (!busy) setPolicyModalOpen(false); }}
+      >
+        <div className="admin-financial-modal">
+          {policyError && <Notice tone="danger" title="Policy activation failed">{policyError}</Notice>}
+          <Notice tone="warning" title="Accountant approval required">
+            Do not enter a proposed rate, exemption or reverse-charge rule here until it is approved and the evidence reference is recorded.
+          </Notice>
+          <div className="admin-financial-settings">
+            <Field label="Country code (ISO)" htmlFor="admin-policy-country">
+              <input id="admin-policy-country" value={policyCountry} maxLength={2} onChange={(event) => setPolicyCountry(event.target.value.toUpperCase())} placeholder="AE" />
+            </Field>
+            <Field label="Customer type" htmlFor="admin-policy-type">
+              <select id="admin-policy-type" value={policyType} onChange={(event) => { const next = event.target.value; setPolicyType(next); if (next === "INDIVIDUAL") setPolicyVat("NO"); }}>
+                <option value="INDIVIDUAL">Individual</option>
+                <option value="BUSINESS">Business</option>
+              </select>
+            </Field>
+            <Field label="VAT registered" htmlFor="admin-policy-vat">
+              <select id="admin-policy-vat" value={policyType === "INDIVIDUAL" ? "NO" : policyVat} disabled={policyType === "INDIVIDUAL"} onChange={(event) => setPolicyVat(event.target.value)}>
+                <option value="NO">No</option>
+                <option value="YES">Yes</option>
+              </select>
+            </Field>
+          </div>
+          <Field label="Treatment code" htmlFor="admin-policy-treatment">
+            <input id="admin-policy-treatment" value={policyTreatment} onChange={(event) => setPolicyTreatment(event.target.value.toUpperCase().replace(/[^A-Z0-9_]/g, "_"))} placeholder="AE_VAT_5" />
+          </Field>
+          <div className="admin-financial-settings">
+            <Field label="Tax rate percent" htmlFor="admin-policy-rate">
+              <input id="admin-policy-rate" inputMode="decimal" value={policyRate} onChange={(event) => setPolicyRate(event.target.value.replace(/[^0-9.]/g, ""))} placeholder="5.00" />
+            </Field>
+            <label className="billing5-save-check"><input type="checkbox" checked={policyReverse} onChange={(event) => { setPolicyReverse(event.target.checked); if (event.target.checked) setPolicyRate("0"); }} /><span>Customer accounts for VAT (reverse charge)</span></label>
+            <label className="billing5-save-check"><input type="checkbox" checked={policyInclusive} onChange={(event) => setPolicyInclusive(event.target.checked)} /><span>Tax inclusive</span></label>
+          </div>
+          <Field label="Customer invoice wording" htmlFor="admin-policy-note">
+            <textarea id="admin-policy-note" rows={2} value={policyNote} onChange={(event) => setPolicyNote(event.target.value)} placeholder="Approved wording shown to the customer and used for SmartBill." />
+          </Field>
+          <Field label="Reporting obligations" htmlFor="admin-policy-reporting">
+            <textarea id="admin-policy-reporting" rows={2} value={policyReporting} onChange={(event) => setPolicyReporting(event.target.value)} placeholder="VAT return, OSS, EC Sales List, local reverse-charge reporting or confirmed none." />
+          </Field>
+          <Field label="SmartBill tax name" hint="Required when the approved tax rate is above zero." htmlFor="admin-policy-smartbill-tax">
+            <input id="admin-policy-smartbill-tax" value={policySmartbillTax} onChange={(event) => setPolicySmartbillTax(event.target.value)} placeholder="Exact tax-rate name configured in SmartBill" />
+          </Field>
+          <Field label="Approval evidence reference" htmlFor="admin-policy-evidence">
+            <input id="admin-policy-evidence" value={policyEvidence} onChange={(event) => setPolicyEvidence(event.target.value)} placeholder="Signed approval document, decision date and owner/accountant name" />
+          </Field>
+          <label className="billing5-save-check"><input type="checkbox" checked={policyConfirm} onChange={(event) => setPolicyConfirm(event.target.checked)} /><span>I confirm the owner/accountant approved this exact fiscal treatment and that it will enable real checkout for this category.</span></label>
+          <div className="billing5-modal-actions">
+            <Button variant="ghost" onClick={() => setPolicyModalOpen(false)} disabled={busy === "checkout-policy"}>Cancel</Button>
+            <Button onClick={() => void activateCheckoutPolicy()} disabled={busy === "checkout-policy" || !policyConfirm || policyCountry.length !== 2 || !policyTreatment.trim() || policyRate === "" || policyNote.trim().length < 8 || policyReporting.trim().length < 8 || policyEvidence.trim().length < 8 || (Number(policyRate) > 0 && policySmartbillTax.trim().length < 2)}>{busy === "checkout-policy" ? "Activating..." : "Record approval and activate"}</Button>
+          </div>
+        </div>
+      </Modal>
 
       <Modal
         open={Boolean(resendInvoice)}

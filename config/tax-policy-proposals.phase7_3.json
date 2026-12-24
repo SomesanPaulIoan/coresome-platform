@@ -1,0 +1,104 @@
+{
+  "version": "phase7_3-2026-12-24",
+  "document_type": "accountant_approval_worksheet",
+  "production_activation_allowed": false,
+  "seller": {
+    "legal_name": "ZECE LA GRILE S.R.L.",
+    "cif": "53193948",
+    "country": "RO",
+    "verified_vat_status": "NOT_REGISTERED_FOR_STANDARD_ROMANIAN_VAT",
+    "invoice_series": "CORE"
+  },
+  "owner_approved_currency_policy": {
+    "credits": "USD",
+    "romania_payment": "RON",
+    "romania_invoice": "RON",
+    "romania_fx": "official BNR USD/RON",
+    "outside_romania_payment": "USD",
+    "outside_romania_invoice": "USD",
+    "outside_romania_checkout_fx_conversion": false
+  },
+  "safety_rules": [
+    "Currency approval is separate from fiscal approval.",
+    "No category activates without an explicit APPROVED tax_policies record.",
+    "An administrator records the approved policy with MFA, explicit confirmation and evidence.",
+    "SmartBill foreign-currency invoices retain USD currency and use an immutable official BNR RON reporting equivalent required by the provider.",
+    "A business VAT status is explicit and is never inferred from country or currency."
+  ],
+  "categories": [
+    {
+      "category": "Romania Individual",
+      "status": "APPROVED_ONLY_FOR_RESTRICTED_OWNER_TEST",
+      "proposed_treatment": "Supplier is not VAT registered; no VAT charged.",
+      "proposed_rate_percent": "0.00",
+      "rate_character": "No VAT charge because the supplier is not VAT registered, not a generic exemption claim.",
+      "required_billing_information": ["name", "billing_email", "country", "county", "city", "6-digit postal_code", "address"],
+      "payment_currency": "RON",
+      "invoice_currency": "RON",
+      "smartbill": {"rate": "0", "tax_name": "", "reverse_charge": false},
+      "reporting": "Accountant must confirm current Romanian registration/turnover threshold and reporting during the approval period.",
+      "approval_required": "Record a general RO INDIVIDUAL/NO policy only after accountant confirmation; current production row is owner-test scoped."
+    },
+    {
+      "category": "Romania Business",
+      "status": "ACCOUNTANT_APPROVAL_REQUIRED",
+      "proposed_treatment": "Supplier is not VAT registered; no VAT charged to the domestic business customer.",
+      "proposed_rate_percent": "0.00",
+      "required_billing_information": ["legal_company_name", "billing_email", "Romanian tax identification number", "actual VAT registration status", "optional VAT ID", "county", "city", "6-digit postal_code", "address"],
+      "payment_currency": "RON",
+      "invoice_currency": "RON",
+      "smartbill": {"rate": "0", "tax_name": "", "reverse_charge": false},
+      "reporting": "Confirm Romanian VAT registration threshold, invoice wording and any reporting for a supplier that is not VAT registered.",
+      "approval_required": "Approve RO BUSINESS/NO and, separately, RO BUSINESS/YES if VAT-registered customers are enabled."
+    },
+    {
+      "category": "EU Individual",
+      "status": "ACCOUNTANT_APPROVAL_REQUIRED",
+      "proposed_treatment": "Customer-location VAT applies where cross-border TBE rules/Union OSS apply; otherwise the confirmed Romanian threshold treatment applies. A blanket zero rate is not proposed.",
+      "proposed_rate_percent": null,
+      "required_billing_information": ["name", "billing_email", "country", "region where required", "city", "postal_code where required", "address", "customer-location evidence"],
+      "payment_currency": "USD",
+      "invoice_currency": "USD",
+      "smartbill": {"rate": "destination approved rate", "tax_name": "exact SmartBill destination VAT name", "reverse_charge": false},
+      "reporting": "Union OSS or Romanian VAT reporting as approved; country-specific destination rate and evidence.",
+      "approval_required": "Approve Romanian VAT/Union OSS registration, current EUR 10,000 threshold position, each destination country and rate, invoice wording and reporting."
+    },
+    {
+      "category": "EU Business",
+      "status": "ACCOUNTANT_APPROVAL_REQUIRED_FOR_VAT_REGISTERED_CUSTOMERS",
+      "proposed_treatment": "Customer VAT accounting under the Article 44 place-of-supply rule where the customer is a taxable person with a valid VAT ID.",
+      "proposed_rate_percent": "0.00",
+      "rate_character": "Reverse charge; not zero-rated with unreported supplier VAT.",
+      "required_billing_information": ["legal_company_name", "billing_email", "business VAT registration status", "valid VAT ID", "VIES verification evidence", "country", "city", "postal code", "address"],
+      "payment_currency": "USD",
+      "invoice_currency": "USD",
+      "smartbill": {"rate": "0", "tax_name": "", "reverse_charge": true, "invoice_wording": "Reverse charge; VAT accounted for by the customer"},
+      "reporting": "Confirm VIES evidence retention, Romanian VAT registration requirement for the supplier, EC Sales List/recapitulative statement and invoice currency rules.",
+      "approval_required": "Approve country-specific EU BUSINESS/YES policies and VIES/reporting procedure. Non-VAT EU businesses must not receive reverse-charge treatment by default."
+    },
+    {
+      "category": "Non-EU Individual",
+      "status": "ACCOUNTANT_APPROVAL_REQUIRED_PER_COUNTRY",
+      "proposed_treatment": "EU VAT sourcing is outside the EU under Article 59 where the customer is outside the EU, but destination-country digital-service VAT/GST still applies where required. UAE is proposed at 5% only if confirmed in scope and registered.",
+      "proposed_rate_percent": null,
+      "required_billing_information": ["name", "billing_email", "country", "region where required", "city", "postal_code where required", "address"],
+      "payment_currency": "USD",
+      "invoice_currency": "USD",
+      "smartbill": {"rate": "approved destination rate", "tax_name": "exact SmartBill local tax name", "reverse_charge": false},
+      "reporting": "Destination VAT/GST registration and return. UAE FTA guidance uses use-and-enjoyment rules and states the AED 375,000 threshold does not apply to foreign businesses.",
+      "approval_required": "For AE: confirm service scope, foreign-business registration, 5% rate, invoice wording and return owner. For every other non-EU country: approve a separate country policy."
+    },
+    {
+      "category": "Non-EU Business",
+      "status": "ACCOUNTANT_APPROVAL_REQUIRED_BY_VAT_CLASSIFICATION",
+      "proposed_treatment": "Where the customer is VAT registered and local rules permit reverse charge, the customer accounts for local VAT; otherwise destination consumer rules may apply. UAE non-VAT businesses must not be assumed to self-account.",
+      "proposed_rate_percent": "0.00 for approved reverse charge; otherwise destination rate",
+      "required_billing_information": ["legal_company_name", "billing_email", "explicit business VAT status", "VAT/TRN only when VAT registered", "country", "city", "region where required", "postal code where required", "address"],
+      "payment_currency": "USD",
+      "invoice_currency": "USD",
+      "smartbill": {"rate": "approved rate", "tax_name": "exact SmartBill local tax name", "reverse_charge": "only when approved"},
+      "reporting": "Customer-country reverse charge, withholding or local registration evidence as approved.",
+      "approval_required": "Approve each country and BUSINESS/YES or BUSINESS/NO classification, identifier evidence, invoice wording and reporting."
+    }
+  ]
+}

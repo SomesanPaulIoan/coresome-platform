@@ -14,6 +14,7 @@ from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 from pathlib import Path
 from typing import Any
 
+from .bnr import BNRService, BNRUnavailable
 from .revolut import read_secret_file
 
 
@@ -162,7 +163,15 @@ class SmartBillClient:
             )
         return result
 
-    def create_invoice(self, *, client: dict[str, Any], lines: list[dict[str, Any]], currency: str, order_reference: str) -> IssuedInvoice:
+    def create_invoice(
+        self,
+        *,
+        client: dict[str, Any],
+        lines: list[dict[str, Any]],
+        currency: str,
+        order_reference: str,
+        exchange_rate: str | None = None,
+    ) -> IssuedInvoice:
         today = datetime.now(timezone.utc).date().isoformat()
         products = []
         tax_notes: list[str] = []
@@ -182,13 +191,34 @@ class SmartBillClient:
                 "price": (
                     Decimal(int(line["total_minor"])) / Decimal(100)
                 ).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP),
-                "isTaxIncluded": False,
+                "isTaxIncluded": bool(line.get("tax_inclusive", False)),
                 "taxPercentage": tax_percentage,
                 "saveToDb": False,
             }
-            if self.config.tax_name:
-                product["taxName"] = self.config.tax_name
+            tax_name = str(
+                line.get("smartbill_tax_name") or self.config.tax_name or ""
+            ).strip()
+            if tax_name:
+                product["taxName"] = tax_name
             products.append(product)
+        if currency != "RON":
+            if not exchange_rate:
+                raise SmartBillError(
+                    "A reporting exchange rate is required for a foreign-currency SmartBill invoice",
+                    code="REPORTING_RATE_REQUIRED",
+                )
+            try:
+                decimal_rate = Decimal(str(exchange_rate))
+            except InvalidOperation as error:
+                raise SmartBillError(
+                    "The reporting exchange rate is invalid",
+                    code="REPORTING_RATE_INVALID",
+                ) from error
+            if not decimal_rate.is_finite() or decimal_rate <= 0:
+                raise SmartBillError(
+                    "The reporting exchange rate is invalid",
+                    code="REPORTING_RATE_INVALID",
+                )
         payload = {
             "companyVatCode": self.config.company_tax_id,
             "client": client,
@@ -196,6 +226,7 @@ class SmartBillClient:
             "dueDate": today,
             "deliveryDate": today,
             "seriesName": self.config.series,
+            "currency": currency,
             "isDraft": False,
             "observations": (
                 f"Coresome.eu European GPU Cloud credit order {order_reference}"
@@ -203,6 +234,8 @@ class SmartBillClient:
             )[:500],
             "products": products,
         }
+        if currency != "RON":
+            payload["exchangeRate"] = Decimal(str(exchange_rate))
         result = self._json_request("POST", "/invoice/v2", payload)
         number = str(result.get("number") or "").strip()
         series = str(result.get("seriesName") or result.get("series") or self.config.series).strip()
@@ -448,12 +481,16 @@ class InvoiceProcessor:
         *,
         client: Any | None = None,
         clock: Any | None = None,
+        bnr: BNRService | None = None,
     ) -> None:
         self.database = database
         self.config = config
         self.invoicing = config["invoicing"]
         self.clock = clock or time.time
         self._client = client
+        self.bnr = bnr or BNRService(
+            database, source_url="https://curs.bnr.ro/nbrfxrates.xml"
+        )
 
     def _configured_client(self) -> Any:
         if self._client is not None:
@@ -478,6 +515,7 @@ class InvoiceProcessor:
         *,
         currency: str,
         tax_minor: int,
+        tax_rate_basis_points: int | None = None,
     ) -> str:
         """Return a customer-readable description without internal policy IDs."""
         value = str(treatment or "").upper()
@@ -487,9 +525,16 @@ class InvoiceProcessor:
             return "Reverse charge; VAT is accounted for by the customer"
         if int(tax_minor) == 0:
             return "No VAT charged under the approved billing treatment"
+        rate = (
+            f"{Decimal(int(tax_rate_basis_points)) / Decimal(100):.2f}%"
+            if tax_rate_basis_points is not None
+            else "the approved rate"
+        )
+        if "AE" in value and "VAT" in value:
+            return f"UAE VAT at {rate}"
         if currency == "RON":
-            return "VAT included at the approved Romanian rate"
-        return "Tax applied under the approved treatment for this billing profile"
+            return f"VAT at {rate} under the approved Romanian treatment"
+        return f"Tax at {rate} under the approved treatment for this billing profile"
 
     @staticmethod
     def _money(minor: int) -> str:
@@ -637,6 +682,12 @@ class InvoiceProcessor:
                 "name": f"{base_name} — ${int(order['requested_credit_minor']) / 100:.2f}",
                 "total_minor": int(order["checkout_subtotal_minor"]),
                 "tax_rate_basis_points": int(order["tax_rate_basis_points"]),
+                "tax_inclusive": bool(order["tax_inclusive"]),
+                "smartbill_tax_name": (
+                    str(tax_policy["smartbill_tax_name"] or "").strip()
+                    if "smartbill_tax_name" in tax_policy.keys()
+                    else ""
+                ),
                 "tax_note": str(tax_policy["invoice_note"] or "")[:300],
             }
         ]
@@ -646,8 +697,9 @@ class InvoiceProcessor:
                 id, payment_order_id, user_id, provider, company_key, series,
                 status, currency, subtotal_minor, tax_minor, total_minor,
                 tax_treatment, tax_rate_basis_points, customer_snapshot_json,
-                lines_json, next_attempt_at, created_at, updated_at
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                lines_json, reporting_currency, next_attempt_at, created_at,
+                updated_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
                 invoice_id,
@@ -665,6 +717,7 @@ class InvoiceProcessor:
                 int(order["tax_rate_basis_points"]),
                 json.dumps(customer_snapshot, sort_keys=True),
                 json.dumps(lines, sort_keys=True),
+                order["checkout_currency"],
                 now if status == "QUEUED" else None,
                 now,
                 now,
@@ -743,11 +796,23 @@ class InvoiceProcessor:
             try:
                 customer = json.loads(row["customer_snapshot_json"])
                 lines = json.loads(row["lines_json"])
+                reporting_rate: str | None = None
+                if row["currency"] != "RON":
+                    try:
+                        bnr_rate = self.bnr.current_usd_ron()
+                    except BNRUnavailable as error:
+                        raise SmartBillError(
+                            "The official reporting exchange rate is unavailable",
+                            code="REPORTING_RATE_UNAVAILABLE",
+                            retryable=True,
+                        ) from error
+                    reporting_rate = str(bnr_rate.rate)
                 issued = client.create_invoice(
                     client=customer["invoice_client"],
                     lines=lines,
                     currency=row["currency"],
                     order_reference=str(row["payment_order_id"]),
+                    exchange_rate=reporting_rate,
                 )
             except SmartBillError as error:
                 if error.uncertain:
@@ -770,6 +835,10 @@ class InvoiceProcessor:
                         SET status = 'ISSUED', external_id = ?, external_number = ?,
                             external_pdf_url = ?, issued_at = ?, locked_until = NULL,
                             next_attempt_at = NULL, last_error = NULL,
+                            reporting_currency = ?,
+                            reporting_exchange_rate = ?,
+                            reporting_exchange_rate_date = ?,
+                            reporting_exchange_rate_source = ?,
                             pdf_status = 'PENDING', pdf_next_attempt_at = ?,
                             pdf_locked_until = NULL, pdf_last_error = NULL,
                             attempt_count = attempt_count + 1, updated_at = ?
@@ -780,6 +849,10 @@ class InvoiceProcessor:
                             issued.number,
                             issued.pdf_url,
                             now,
+                            row["currency"],
+                            reporting_rate if row["currency"] != "RON" else None,
+                            bnr_rate.publication_date if reporting_rate else None,
+                            bnr_rate.source_url if reporting_rate else None,
                             now,
                             now,
                             row["id"],
