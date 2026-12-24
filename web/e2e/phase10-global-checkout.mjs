@@ -133,8 +133,8 @@ try {
   assert.match(text, /Romania[\s\S]*RON[\s\S]*Official BNR USD\/RON/);
   assert.match(text, /Outside Romania[\s\S]*USD[\s\S]*No USD\/RON conversion/);
   assert.match(text, /Every other billing profile uses direct USD checkout/);
-  assert.match(text, /no country-by-country allowlist is required/);
-  assert.match(text, /legally required registration exceptions/);
+  assert.match(text, /no country, state or customer-category checkout allowlist or denylist/);
+  assert.match(text, /VAT-registered EU businesses use reverse charge/);
   evidence.checks.public_billing_documentation_is_accurate = true;
 
   const mobile = await browser.newContext({ viewport: { width: 390, height: 844 }, colorScheme: "dark" });

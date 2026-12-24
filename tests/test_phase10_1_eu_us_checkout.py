@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import unittest
+from types import SimpleNamespace
 
 from commercial.billing import BillingError
 from commercial.bnr import BNRUnavailable
@@ -58,6 +59,11 @@ def business(
     }
 
 
+class FakeVies:
+    def verify(self, _country: str, _vat_id: str) -> SimpleNamespace:
+        return SimpleNamespace(valid=True)
+
+
 class EuUsCheckoutPhase101Tests(BillingPhase71Fixture):
     def setUp(self) -> None:
         super().setUp()
@@ -68,6 +74,7 @@ class EuUsCheckoutPhase101Tests(BillingPhase71Fixture):
             clock=lambda: self.now,
         )
         self.billing.set_threshold_monitor(self.monitor)
+        self.billing._vies = FakeVies()
 
     def _order_payload(self, profile: dict, amount: str = "5.00") -> dict:
         return {
@@ -132,10 +139,15 @@ class EuUsCheckoutPhase101Tests(BillingPhase71Fixture):
             self.assertEqual(business["fiscal_group_id"], "EU_BUSINESS")
             reverse = connection.execute(
                 "SELECT * FROM tax_policies "
+                "WHERE id = 'approved-eu-business-yes-v2'"
+            ).fetchone()
+            self.assertEqual(reverse["status"], "APPROVED")
+            self.assertEqual(bool(reverse["vies_required"]), True)
+            draft = connection.execute(
+                "SELECT * FROM tax_policies "
                 "WHERE id = 'draft-eu-business-yes-v1'"
             ).fetchone()
-            self.assertEqual(reverse["status"], "DRAFT")
-            self.assertEqual(bool(reverse["vies_required"]), True)
+            self.assertEqual(draft["status"], "RETIRED")
             ro_threshold = connection.execute(
                 "SELECT * FROM fiscal_threshold_policies "
                 "WHERE id = 'ro-small-business-platform-turnover'"
@@ -145,10 +157,15 @@ class EuUsCheckoutPhase101Tests(BillingPhase71Fixture):
             self.assertTrue(bool(ro_threshold["enabled"]))
             self.assertIsNone(ro_threshold["current_external_turnover_minor"])
             exceptions = connection.execute(
-                "SELECT id FROM checkout_policy_exceptions "
-                "WHERE status = 'ACTIVE' ORDER BY id"
+                "SELECT id, status FROM checkout_policy_exceptions ORDER BY id"
             ).fetchall()
             self.assertEqual(len(exceptions), 7)
+            self.assertTrue(all(row["status"] == "RETIRED" for row in exceptions))
+            active_exceptions = connection.execute(
+                "SELECT COUNT(*) AS count FROM checkout_policy_exceptions "
+                "WHERE status = 'ACTIVE'"
+            ).fetchone()["count"]
+            self.assertEqual(active_exceptions, 0)
         finally:
             connection.close()
         contexts = self.billing.payment_options()["checkout_contexts"]
@@ -175,7 +192,7 @@ class EuUsCheckoutPhase101Tests(BillingPhase71Fixture):
         )
         self.assertTrue(policies["eu-tbe-b2c-10000-eur"]["measurement_complete"])
 
-    def test_eu_reverse_charge_group_can_activate_only_as_a_group_policy(self) -> None:
+    def test_eu_business_reverse_charge_group_is_global_with_live_vies(self) -> None:
         result = self.billing.activate_checkout_tax_policy(
             {
                 "country_code": "EU",
@@ -189,7 +206,7 @@ class EuUsCheckoutPhase101Tests(BillingPhase71Fixture):
                 "invoice_note": "VAT reverse charge applies using the customer VAT identification number.",
                 "reporting_note": "Customer VAT identification is checked through VIES for intra-EU reverse-charge reporting.",
                 "smartbill_tax_name": "",
-                "evidence_ref": "documents/ro-intra-eu-vat-registration.pdf",
+                "evidence_ref": "docs/PHASE_13_UNRESTRICTED_GLOBAL_CHECKOUT.md",
                 "revolut_currency_ready": True,
                 "smartbill_currency_ready": True,
             },
@@ -199,31 +216,6 @@ class EuUsCheckoutPhase101Tests(BillingPhase71Fixture):
         self.assertEqual(result["fiscal_group_id"], "EU_BUSINESS")
         self.assertEqual(result["country_code"], "EU")
         contexts = result["checkout_contexts"]
-        # The explicit seller-registration exception blocks the group until
-        # the factual prerequisite is resolved.
-        self.assertEqual(
-            len(
-                [
-                    item
-                    for item in contexts
-                    if item["country_code"] in EU_COUNTRIES - {"RO"}
-                    and item["account_type"] == "BUSINESS"
-                    and item["vat_registered"] == "YES"
-                ]
-            ),
-            0,
-        )
-        connection = self.database.connect()
-        try:
-            with self.database.transaction(connection):
-                connection.execute(
-                    "UPDATE checkout_policy_exceptions SET status = 'RETIRED', updated_at = ? "
-                    "WHERE id = 'eu-business-seller-vat-registration-missing'",
-                    (self.now,),
-                )
-        finally:
-            connection.close()
-        contexts = self.billing.payment_options()["checkout_contexts"]
         self.assertEqual(
             len(
                 [
@@ -283,9 +275,9 @@ class EuUsCheckoutPhase101Tests(BillingPhase71Fixture):
                 },
                 actor="usr-1",
             )
-        self.assertEqual(caught.exception.code, "USE_TARGETED_EXCEPTION")
+        self.assertEqual(caught.exception.code, "INVALID_POLICY_COUNTRIES")
 
-    def test_eu_business_non_vat_flows_and_vat_reverse_charge_stays_blocked(self) -> None:
+    def test_eu_business_non_vat_and_vat_reverse_charge_both_flow(self) -> None:
         non_vat_business = {
             "account_type": "BUSINESS",
             "full_name": "Billing Contact",
@@ -309,11 +301,13 @@ class EuUsCheckoutPhase101Tests(BillingPhase71Fixture):
             "vat_id": "DE123456789",
             "vat_status": "VAT_REGISTERED",
         }
-        with self.assertRaises(BillingError) as caught:
-            self.billing.quote(
-                {"credit_amount_usd": "10.00", "billing_profile": vat_business}
-            )
-        self.assertEqual(caught.exception.code, "CHECKOUT_REGION_UNAVAILABLE")
+        vat_quote = self.billing.quote(
+            {"credit_amount_usd": "10.00", "billing_profile": vat_business}
+        )
+        self.assertEqual(vat_quote["checkout_currency"], "USD")
+        self.assertEqual(vat_quote["tax_amount"], "0.00")
+        self.assertTrue(vat_quote["reverse_charge"])
+        self.assertIn("Reverse charge", vat_quote["tax_treatment"])
 
     def test_eu_individual_uses_direct_usd_zero_vat_and_clear_customer_wording(self) -> None:
         quote = self.billing.quote(
@@ -458,21 +452,22 @@ class EuUsCheckoutPhase101Tests(BillingPhase71Fixture):
             )
         self.assertEqual(caught.exception.code, "EU_B2C_THRESHOLD_REACHED")
 
-    def test_targeted_exceptions_only_block_verified_mandatory_registrations(self) -> None:
-        blocked = (
+    def test_complete_global_matrix_has_no_static_exceptions(self) -> None:
+        for profile in (
             individual("GB", "Greater London", "SW1A 1AA"),
             business("GB", "Greater London", "SW1A 1AA"),
             individual("AE", "Dubai", ""),
             individual("IN", "Maharashtra", "400001"),
-        )
-        for profile in blocked:
-            with self.assertRaises(BillingError) as caught:
-                self.billing.quote(
-                    {"credit_amount_usd": "10.00", "billing_profile": profile}
-                )
-            self.assertEqual(caught.exception.code, "CHECKOUT_REGION_UNAVAILABLE")
-            self.assertIn("can still save it", caught.exception.args[0])
-            self.assertIn("no payment will be taken", caught.exception.args[0])
+        ):
+            quote = self.billing.quote(
+                {"credit_amount_usd": "10.00", "billing_profile": profile}
+            )
+            self.assertEqual(quote["checkout_currency"], "USD")
+            self.assertEqual(quote["tax_amount"], "0.00")
+            self.assertEqual(
+                quote["tax_treatment"],
+                "No Romanian VAT or destination tax is collected by Coresome for this transaction",
+            )
 
         for profile in (
             business("GB", "Greater London", "SW1A 1AA", vat_id="GB123456789"),
@@ -495,20 +490,22 @@ class EuUsCheckoutPhase101Tests(BillingPhase71Fixture):
                 "Customer accounts for applicable local tax under self-assessment",
             )
 
+        context_rows = self.billing.payment_options()["checkout_contexts"]
+        self.assertEqual(len(context_rows), 747)
         contexts = {
             (
                 item["country_code"],
                 item["account_type"],
                 item["vat_registered"],
             )
-            for item in self.billing.payment_options()["checkout_contexts"]
+            for item in context_rows
         }
         self.assertIn(("CA", "INDIVIDUAL", "NO"), contexts)
         self.assertIn(("US", "INDIVIDUAL", "NO"), contexts)
         self.assertIn(("GB", "BUSINESS", "YES"), contexts)
-        self.assertNotIn(("GB", "INDIVIDUAL", "NO"), contexts)
-        self.assertNotIn(("AE", "INDIVIDUAL", "NO"), contexts)
-        self.assertNotIn(("IN", "INDIVIDUAL", "NO"), contexts)
+        self.assertIn(("GB", "INDIVIDUAL", "NO"), contexts)
+        self.assertIn(("AE", "INDIVIDUAL", "NO"), contexts)
+        self.assertIn(("IN", "INDIVIDUAL", "NO"), contexts)
 
     def test_us_state_profile_validation_normalizes_and_rejects_unknown_states(self) -> None:
         profile = self.billing.save_billing_profile(

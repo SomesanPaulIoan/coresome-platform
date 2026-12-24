@@ -154,6 +154,7 @@ const options = {
   },
   checkout_contexts: [
     { country_code: "RO", account_type: "INDIVIDUAL", vat_registered: "NO" },
+    { country_code: "AE", account_type: "INDIVIDUAL", vat_registered: "NO" },
     { country_code: "US", account_type: "INDIVIDUAL", vat_registered: "NO" },
     { country_code: "US", account_type: "BUSINESS", vat_registered: "NO" },
   ],
@@ -377,20 +378,6 @@ async function mockApi(context) {
       counters.quotes += 1;
       const body = request.postDataJSON();
       const profile = body.billing_profile || {};
-      if (profile.country_code === "AE") {
-        return json(
-          {
-            error: "CHECKOUT_REGION_UNAVAILABLE",
-            message:
-              "Online checkout is not yet available for this billing profile. You can still save it and use it later; no payment will be taken.",
-            details: {
-              country_code: "AE",
-              account_type: profile.account_type,
-            },
-          },
-          409,
-        );
-      }
       const usd = Number(body.credit_amount_usd || 0);
       const currency = profile.country_code === "RO" ? "RON" : "USD";
       const total = currency === "RON" ? (usd * 5.0073).toFixed(2) : usd.toFixed(2);
@@ -574,8 +561,8 @@ try {
   const uaeOption = checkoutDialog
     .getByLabel("Use a saved billing profile")
     .locator('option[value="bp-ae"]');
-  assert.equal(await uaeOption.isDisabled(), true);
-  assert.match(await uaeOption.innerText(), /Checkout unavailable/);
+  assert.equal(await uaeOption.isDisabled(), false);
+  assert.doesNotMatch(await uaeOption.innerText(), /Checkout unavailable/);
   await checkoutDialog.getByRole("button", { name: "Back" }).click();
   assert.equal(await checkoutDialog.getByLabel("Custom USD amount").inputValue(), "7.25");
   await checkoutDialog.getByRole("button", { name: "Continue" }).click();
@@ -610,18 +597,15 @@ try {
 
   await checkoutDialog.getByLabel("Use a saved billing profile").selectOption("");
   await checkoutDialog.getByLabel("Country").selectOption("AE");
-  await checkoutDialog
-    .getByText("Online checkout is not yet available for this billing profile.", { exact: false })
-    .waitFor();
   assert.equal(
-    await checkoutDialog.getByRole("button", { name: "Review final amount" }).isDisabled(),
+    await checkoutDialog.getByRole("button", { name: "Review final amount" }).isEnabled(),
     true,
   );
-  const uaeErrorText = await checkoutDialog.innerText();
-  assert.equal(uaeErrorText.includes("tax policy"), false);
-  assert.equal(uaeErrorText.includes("fiscal"), false);
+  await checkoutDialog.getByRole("button", { name: "Review final amount" }).click();
+  await checkoutDialog.getByRole("heading", { name: "Review and pay", exact: true }).waitFor();
+  await checkoutDialog.getByRole("button", { name: /Edit billing details/ }).click();
   assert.equal(counters.payment_orders, 0);
-  evidence.checks.uae_checkout_fails_safely_with_friendly_message = true;
+  evidence.checks.uae_checkout_supported_without_exception = true;
 
   await checkoutDialog.getByLabel("Use a saved billing profile").selectOption("bp-us");
   assert.equal(
@@ -717,8 +701,7 @@ try {
       checkbox_light_checked_color_matches_coresome_blue: true,
       checkbox_dark_mode_18px: true,
       global_checkbox_css_audit: true,
-      unavailable_profile_marked_in_selector: true,
-      blocked_review_disabled: true,
+      all_global_profiles_supported_without_static_exception: true,
       switching_profiles_clears_stale_error: true,
     },
   };

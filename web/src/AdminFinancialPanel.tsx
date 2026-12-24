@@ -140,18 +140,6 @@ type CheckoutTaxOverview = {
     evidence_ref: string;
     policies: CheckoutTaxPolicy[];
   }>;
-  exceptions?: Array<{
-    id: string;
-    fiscal_group_id: string;
-    country_code: string | null;
-    region_code: string;
-    customer_type: string;
-    vat_registered: string;
-    reason_code: string;
-    customer_message: string;
-    evidence_ref: string;
-    status: string;
-  }>;
   policies: CheckoutTaxPolicy[];
   checkout_contexts: Array<{
     country_code: string;
@@ -747,7 +735,7 @@ export function AdminFinancialPanel() {
         <div className="card-heading">
           <div>
             <h2>Commercial fiscal groups</h2>
-            <p>Shared rules cover every country by default. Listed exceptions are the only geographic blocks; exact-country policies are audited overrides.</p>
+            <p>Shared rules cover every country and customer category by default. Exact-country policies are audited tax overrides and cannot create a geographic allowlist.</p>
           </div>
           <Button variant="secondary" size="sm" onClick={() => { setPolicyModalOpen(true); setPolicyError(""); }}>
             Add policy override
@@ -758,7 +746,6 @@ export function AdminFinancialPanel() {
         ) : (checkoutPolicies.data.groups ?? []).length === 0 ? (
           <EmptyState title="No commercial groups" description="No billing category can quote until an active commercial group is recorded." />
         ) : (
-          <>
           <div className="responsive-table">
             <table>
               <thead><tr><th>Group</th><th>Scope</th><th>Currency</th><th>Availability</th><th>Policy</th><th>Prerequisite or exception</th></tr></thead>
@@ -779,12 +766,6 @@ export function AdminFinancialPanel() {
               </tbody>
             </table>
           </div>
-          {(checkoutPolicies.data.exceptions ?? []).length > 0 && (
-            <Notice tone="info" title="Targeted checkout exceptions">
-              {(checkoutPolicies.data.exceptions ?? []).map((exception) => `${exception.fiscal_group_id} · ${exception.country_code ?? "all countries"} · ${exception.customer_type}/${exception.vat_registered} · ${exception.reason_code}`).join(" | ")}
-            </Notice>
-          )}
-          </>
         )}
       </Card>
 
@@ -1020,7 +1001,7 @@ export function AdminFinancialPanel() {
       <Modal
         open={policyModalOpen}
         title="Add an exact-country policy override"
-        description="Use this only when a country requires a different lawful treatment or when a targeted registration exception is resolved. The change is audited and applies immediately."
+        description="Use this only when a country requires a different lawful tax treatment. The change is audited and applies immediately."
         onClose={() => { if (!busy) setPolicyModalOpen(false); }}
       >
         <div className="admin-financial-modal">

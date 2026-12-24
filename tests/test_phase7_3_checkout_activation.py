@@ -170,11 +170,8 @@ class CheckoutActivationPhase73Tests(BillingPhase71Fixture):
             for item in self.billing.list_billing_profiles("usr-1")
         }
         self.assertTrue(profiles[ro["id"]]["checkout_available"])
-        self.assertFalse(profiles[ae["id"]]["checkout_available"])
-        self.assertIn(
-            "not yet available",
-            profiles[ae["id"]]["checkout_message"],
-        )
+        self.assertTrue(profiles[ae["id"]]["checkout_available"])
+        self.assertIsNone(profiles[ae["id"]]["checkout_message"])
 
     def test_activation_validates_evidence_and_safe_values(self) -> None:
         base = {
@@ -337,19 +334,17 @@ class CheckoutActivationPhase73Tests(BillingPhase71Fixture):
         self.assertTrue(quote["reverse_charge"])
         self.assertIn("Reverse charge", quote["tax_treatment"])
 
-        non_vat_quote_error = None
-        try:
-            self.billing.quote(
-                {
-                    "credit_amount_usd": "10.00",
-                    "billing_profile": non_vat,
-                }
-            )
-        except BillingError as error:
-            non_vat_quote_error = error
-        self.assertIsNotNone(non_vat_quote_error)
+        non_vat_quote = self.billing.quote(
+            {
+                "credit_amount_usd": "10.00",
+                "billing_profile": non_vat,
+            }
+        )
+        self.assertEqual(non_vat_quote["checkout_currency"], "USD")
+        self.assertFalse(non_vat_quote["reverse_charge"])
         self.assertEqual(
-            non_vat_quote_error.code, "CHECKOUT_REGION_UNAVAILABLE"
+            non_vat_quote["tax_treatment"],
+            "No Romanian VAT or destination tax is collected by Coresome for this transaction",
         )
 
     def test_eu_business_vat_status_drives_policy_match(self) -> None:

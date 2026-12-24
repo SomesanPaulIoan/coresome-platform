@@ -41,16 +41,15 @@ Phase 10.1 adds:
 | --- | --- | --- | --- |
 | Romanian groups | Individual and Business | RON / RON | Romanian non-VAT supplier treatment under the company's confirmed status |
 | EU consumer group (26 member states outside Romania) | Individual and non-VAT Business | USD / USD | Romanian small-business treatment below EUR 10,000; no destination VAT option |
-| EU reverse-charge group | VAT-registered Business | USD / USD | Targeted exception until the seller's intra-EU VAT registration is recorded; live VIES is required after activation |
-| Global non-EU group | Individual and Business | USD / USD | Shared USD rule for every non-EU country; VAT-registered businesses self-account; only explicit legal exceptions block checkout |
+| EU reverse-charge group | VAT-registered Business | USD / USD | Shared EU reverse-charge rule with live VIES verification |
+| Global non-EU group | Individual and Business | USD / USD | Shared USD rule for every non-EU country; VAT-registered businesses self-account; no geographic or customer-category denylist |
 
 The EU rule is stored once as an `EU` policy group and expanded only for
 customer matching. The EU threshold guard counts current open/completed orders,
 the prior-year platform total and any other company turnover entered in
 private administration. It fails closed at EUR 10,000. The non-EU rule expands
 to every country outside the EU from one shared policy group; it does not use a
-manual country or U.S.-state allowlist. `checkout_policy_exceptions` records
-only genuine legal or provider blocks, with the exact reason and evidence.
+manual country or U.S.-state allowlist or a static checkout denylist.
 
 ## International activation procedure
 
@@ -100,9 +99,9 @@ encrypted all-service backup. The script:
    `020_global_checkout_exceptions` for global group fallback and targeted
    exceptions, and verifies
    unchanged financial counts and purchased-credit units;
-6. verifies the three Romanian policies, two EU consumer policies, three global
-   non-EU policies, seven targeted exceptions, six group records and zero
-   active EU reverse-charge policies;
+6. verifies the three Romanian policies, two EU consumer policies, one active
+   EU business reverse-charge policy, three global non-EU policies, six group
+   records and zero active static checkout exceptions;
 7. removes the legacy allowlist and duplicate invoicing gate atomically while
    preserving file owner, mode and the current legal document versions;
 8. verifies health, protected container identities, fleet state and public

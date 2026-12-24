@@ -335,13 +335,23 @@ class Phase5BillingTests(unittest.TestCase):
         finally:
             connection.close()
 
-    def test_international_quote_uses_usd_and_unapproved_tax_policy_blocks(self) -> None:
+    def test_international_quote_uses_usd_for_any_country(self) -> None:
         quote = self.billing.quote({"credit_amount_usd": "50.00", "billing_profile": self._profile("US")})
         self.assertEqual(quote["checkout_currency"], "USD")
         self.assertEqual(quote["checkout_total"], "50.00")
-        with self.assertRaises(BillingError) as caught:
-            self.billing.quote({"credit_amount_usd": "50.00", "billing_profile": {**self._profile("US"), "country_code": "GB", "region": "Greater London", "postal_code": "SW1A 1AA"}})
-        self.assertEqual(caught.exception.code, "CHECKOUT_REGION_UNAVAILABLE")
+        gb_quote = self.billing.quote(
+            {
+                "credit_amount_usd": "50.00",
+                "billing_profile": {
+                    **self._profile("US"),
+                    "country_code": "GB",
+                    "region": "Greater London",
+                    "postal_code": "SW1A 1AA",
+                },
+            }
+        )
+        self.assertEqual(gb_quote["checkout_currency"], "USD")
+        self.assertEqual(gb_quote["checkout_total"], "50.00")
 
     def test_romanian_region_and_postal_validation(self) -> None:
         with self.assertRaises(BillingError) as caught:

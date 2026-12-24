@@ -1,5 +1,9 @@
 # Phase 12 Global Checkout Without Geographic Allowlists
 
+> Historical release record. Phase 13 removed the seven static exceptions
+> introduced below and activated shared global rules for all customer
+> categories. See [PHASE_13_UNRESTRICTED_GLOBAL_CHECKOUT.md](PHASE_13_UNRESTRICTED_GLOBAL_CHECKOUT.md).
+
 Date: 2026-12-24
 
 Issuer: ZECE LA GRILE S.R.L., CIF 53193948, SmartBill series `CORE`.

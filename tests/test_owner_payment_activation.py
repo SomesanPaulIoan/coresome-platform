@@ -123,7 +123,11 @@ class OwnerPaymentActivationTests(unittest.TestCase):
                 eu = billing._approved_tax_policy(connection, "DE", "INDIVIDUAL", "")
                 self.assertIsNotNone(eu)
                 self.assertEqual(eu["id"], "approved-eu-individual-no-v1")
-                self.assertIsNone(billing._approved_tax_policy(connection, "AE", "INDIVIDUAL", ""))
+                global_policy = billing._approved_tax_policy(
+                    connection, "AE", "INDIVIDUAL", ""
+                )
+                self.assertIsNotNone(global_policy)
+                self.assertEqual(global_policy["id"], "approved-xx-individual-no-v1")
             finally:
                 connection.close()
             database.close()

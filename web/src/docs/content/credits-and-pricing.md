@@ -45,7 +45,7 @@ Wallet balances and compute prices are always denominated in USD. The billing co
 
 Currency does not determine tax treatment. The checkout review explains whether the selected billing category can be purchased. A profile can be saved for later even if checkout for that category is not currently available, and no order is created in that case.
 
-International checkout uses shared EU and non-EU rules for every country by default. A country does not need a separate approved policy record. VAT-registered EU business reverse charge remains unavailable until the seller's intra-EU VAT registration is recorded, and a small number of destinations with immediate consumer VAT-registration requirements are handled as targeted exceptions rather than by blocking an entire region.
+International checkout uses shared EU and non-EU rules for every country and customer category. A country does not need a separate approved policy record. VAT-registered EU businesses use reverse charge after VAT-number verification; other non-EU profiles use the shared USD treatment and invoice wording that states what Coresome collects.
 
 ## Balance notifications
 

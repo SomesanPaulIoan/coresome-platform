@@ -44,6 +44,10 @@ MIGRATIONS = (
         "postgres:020_global_checkout_exceptions",
         Path("commercial/migrations/postgres/020_global_checkout_exceptions.sql"),
     ),
+    (
+        "postgres:021_unrestricted_global_checkout",
+        Path("commercial/migrations/postgres/021_unrestricted_global_checkout.sql"),
+    ),
 )
 
 
@@ -253,6 +257,8 @@ def verify_policy_state() -> dict[str, Any]:
         "'active_eu_reverse_charge',(SELECT count(*) FROM tax_policies "
         "WHERE country_code='EU' AND vat_registered='YES' "
         "AND status='APPROVED' AND vies_required=1),"
+        "'retired_eu_reverse_draft',(SELECT status FROM tax_policies "
+        "WHERE id='draft-eu-business-yes-v1'),"
         "'fiscal_group_count',(SELECT count(*) FROM fiscal_policy_groups),"
         "'active_fiscal_declarations',(SELECT count(*) FROM seller_fiscal_declarations "
         "WHERE status='ACTIVE' AND id='eu-b2c-below-10k-2026-12-24'),"
@@ -272,12 +278,14 @@ def verify_policy_state() -> dict[str, Any]:
         raise RuntimeError("expected global non-EU individual and business VAT policies")
     if result["global_non_eu_policies"] != 3:
         raise RuntimeError("non-EU group policies still contain a geographic allowlist")
-    if result["active_checkout_exceptions"] != 7:
-        raise RuntimeError("expected seven targeted legal checkout exceptions")
+    if result["active_checkout_exceptions"] != 0:
+        raise RuntimeError("static geographic checkout exceptions are still active")
     if result["retired_non_eu_business_any"] != "RETIRED":
         raise RuntimeError("legacy non-EU business allowlist policy must be retired")
-    if result["active_eu_reverse_charge"] != 0:
-        raise RuntimeError("EU reverse charge activated without the seller VAT registration prerequisite")
+    if result["active_eu_reverse_charge"] != 1:
+        raise RuntimeError("global EU business reverse-charge policy is not active")
+    if result["retired_eu_reverse_draft"] != "RETIRED":
+        raise RuntimeError("legacy EU reverse-charge draft must be retired")
     if result["fiscal_group_count"] != 6:
         raise RuntimeError("expected all six commercial fiscal groups")
     if result["active_fiscal_declarations"] != 1:

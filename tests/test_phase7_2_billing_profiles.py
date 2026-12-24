@@ -14,6 +14,11 @@ from commercial.server import CommercialHTTPServer, Handler
 from tests.test_phase7_1_billing_notifications import BillingPhase71Fixture
 
 
+class StaticVies:
+    def verify(self, _country: str, _vat_id: str) -> SimpleNamespace:
+        return SimpleNamespace(valid=True)
+
+
 def profile_payload(
     *,
     account_type: str = "INDIVIDUAL",
@@ -210,7 +215,7 @@ class BillingProfilePhase72Tests(BillingPhase71Fixture):
         self.assertEqual(invoice_after, invoice_before)
         self.assertIsNotNone(profile_row["archived_at"])
 
-    def test_uae_profile_saves_but_checkout_fails_with_customer_message(self) -> None:
+    def test_uae_profile_saves_and_quotes_without_static_exception(self) -> None:
         before = self._counts()
         saved = self.billing.save_billing_profile(
             "usr-1",
@@ -221,22 +226,19 @@ class BillingProfilePhase72Tests(BillingPhase71Fixture):
             ),
         )
         self.assertEqual(saved["profile_label"], "UAE individual")
-        with self.assertRaises(BillingError) as caught:
-            self.billing.quote(
-                {
-                    "credit_amount_usd": "5.00",
-                    "billing_profile": saved,
-                },
-                user_id="usr-1",
-            )
-        self.assertEqual(caught.exception.status, 409)
-        self.assertEqual(
-            caught.exception.code, "CHECKOUT_REGION_UNAVAILABLE"
+        quote = self.billing.quote(
+            {
+                "credit_amount_usd": "5.00",
+                "billing_profile": saved,
+            },
+            user_id="usr-1",
         )
-        self.assertIn("can still save it", caught.exception.args[0])
-        self.assertIn("no payment will be taken", caught.exception.args[0])
-        self.assertNotIn("tax policy", caught.exception.args[0].lower())
-        self.assertNotIn("fiscal", caught.exception.args[0].lower())
+        self.assertEqual(quote["checkout_currency"], "USD")
+        self.assertEqual(quote["tax_amount"], "0.00")
+        self.assertEqual(
+            quote["tax_treatment"],
+            "No Romanian VAT or destination tax is collected by Coresome for this transaction",
+        )
         self.assertEqual(self._counts(), before)
 
     def test_uae_business_requires_emirate_and_valid_trn(self) -> None:
@@ -297,14 +299,14 @@ class BillingProfilePhase72Tests(BillingPhase71Fixture):
             ),
         )
         self.assertEqual(valid["vat_id"], "DE123456789")
-        with self.assertRaises(BillingError) as checkout:
-            self.billing.quote(
-                {"credit_amount_usd": "10.00", "billing_profile": valid},
-                user_id="usr-1",
-            )
-        self.assertEqual(
-            checkout.exception.code, "CHECKOUT_REGION_UNAVAILABLE"
+        self.billing._vies = StaticVies()
+        quote = self.billing.quote(
+            {"credit_amount_usd": "10.00", "billing_profile": valid},
+            user_id="usr-1",
         )
+        self.assertEqual(quote["checkout_currency"], "USD")
+        self.assertTrue(quote["reverse_charge"])
+        self.assertIn("Reverse charge", quote["tax_treatment"])
 
     def test_approved_international_policy_quotes_in_usd(self) -> None:
         connection = self.database.connect()
