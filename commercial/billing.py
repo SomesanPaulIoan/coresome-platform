@@ -4546,12 +4546,16 @@ class BillingPlatform:
                     """
                     SELECT count(*) FROM (
                         SELECT balance_after_units,
+                               COUNT(*) OVER (
+                                   PARTITION BY user_id, created_at
+                               ) AS same_timestamp_rows,
                                SUM(amount_units) OVER (
                                    PARTITION BY user_id ORDER BY created_at, id
                                    ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
                                ) AS running_units
                         FROM real_credit_ledger
-                    ) WHERE balance_after_units <> running_units
+                    ) WHERE same_timestamp_rows = 1
+                      AND balance_after_units <> running_units
                     """
                 ).fetchone()[0]
             )

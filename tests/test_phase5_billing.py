@@ -914,6 +914,43 @@ class Phase5BillingTests(unittest.TestCase):
         self.assertEqual(ledger[0]["severity"], "critical")
         self.assertNotIn("usr-1", json.dumps(ledger[0]))
 
+    def test_imported_ledger_rows_with_one_timestamp_do_not_false_alert(self) -> None:
+        # PostgreSQL import batches preserved one timestamp for historical
+        # rows. Their intra-batch order is not recoverable from random IDs, so
+        # the monitor must not compare snapshots inside that batch.
+        connection = self.database.connect()
+        try:
+            with self.database.transaction(connection):
+                connection.execute(
+                    """
+                    INSERT INTO users(
+                        id,email,display_name,password_hash,role,status,
+                        email_verified,created_at,updated_at
+                    ) VALUES ('usr-imported','imported@example.test','Imported',
+                              'unused','customer','APPROVED',1,?,?)
+                    """,
+                    (self.now, self.now),
+                )
+                connection.execute(
+                    """
+                    INSERT INTO real_credit_ledger(
+                        id,user_id,entry_type,amount_units,balance_after_units,
+                        idempotency_key,reference_type,reference_id,description,
+                        metadata_json,created_by,created_at
+                    ) VALUES
+                        ('led-z','usr-imported','ADMIN_ADJUSTMENT',100000000,
+                         100000000,'import-1','test','one','Synthetic import',
+                         '{}','test',?),
+                        ('led-a','usr-imported','ADMIN_ADJUSTMENT',150000000,
+                         250000000,'import-2','test','two','Synthetic import',
+                         '{}','test',?)
+                    """,
+                    (self.now + 1, self.now + 1),
+                )
+        finally:
+            connection.close()
+        self.assertEqual(self.billing.operational_observations(), [])
+
     def test_payment_profiles_orders_and_invoices_are_owner_scoped(self) -> None:
         connection = self.database.connect()
         try:
