@@ -55,6 +55,7 @@ from .revolut import (
     read_secret_file,
     verify_webhook_signature,
 )
+from .vies import VIESClient, VIESError
 
 
 REVOLUT_ORDER_EVENTS = {
@@ -96,6 +97,7 @@ class BillingPlatform:
         bnr: BNRService | None = None,
         revolut: RevolutClient | None = None,
         invoices: InvoiceProcessor | None = None,
+        vies: VIESClient | None = None,
         clock: Callable[[], float] | None = None,
     ) -> None:
         self.database = database
@@ -113,6 +115,7 @@ class BillingPlatform:
         )
         self.bnr = bnr or BNRService(database, source_url="https://curs.bnr.ro/nbrfxrates.xml")
         self._revolut = revolut
+        self._vies = vies
         self.invoices = invoices or InvoiceProcessor(
             database, config, clock=self.clock, bnr=self.bnr
         )
@@ -182,22 +185,25 @@ class BillingPlatform:
             )
         return self._revolut
 
+    def _vies_client(self) -> VIESClient:
+        if self._vies is None:
+            self._vies = VIESClient()
+        return self._vies
+
     def checkout_allowed(self, user_id: str) -> bool:
-        if not (
+        """Return whether commercial checkout is enabled for an approved account.
+
+        Customer authentication and account approval are enforced before this
+        method is reached. Eligibility for a particular country, customer type
+        and VAT classification is separately required when a quote is built.
+        ``user_id`` remains in the signature to keep existing wallet and service
+        callers stable; it is deliberately not used as a beta allowlist.
+        """
+        del user_id
+        return bool(
             self.payments_config.get("enabled")
             and self.payments_config.get("checkout_enabled")
-        ):
-            return False
-        if not bool(
-            self.payments_config.get("checkout_restrict_to_allowlist")
-        ):
-            return True
-        allowlist = {
-            str(item)
-            for item in self.payments_config.get("checkout_allowed_user_ids")
-            or []
-        }
-        return str(user_id) in allowlist
+        )
 
     def payment_options(self) -> dict[str, Any]:
         billing = self.billing_config
@@ -206,9 +212,7 @@ class BillingPlatform:
         return {
             "payments_enabled": bool(self.payments_config.get("enabled")),
             "checkout_enabled": bool(self.payments_config.get("checkout_enabled")),
-            "checkout_restricted": bool(
-                self.payments_config.get("checkout_restrict_to_allowlist")
-            ),
+            "checkout_scope": "all_approved_accounts",
             "provider": "revolut",
             "environment": str(self.payments_config.get("environment") or "production"),
             "api_version": self.payments_config["api_version"],
@@ -671,6 +675,11 @@ class BillingPlatform:
                 if "smartbill_currency_ready" in row.keys()
                 else 0
             ),
+            "vies_required": bool(
+                row["vies_required"]
+                if "vies_required" in row.keys()
+                else 0
+            ),
             "status": row["status"],
             "approved_by": row["approved_by"],
             "approved_at": (
@@ -703,11 +712,11 @@ class BillingPlatform:
         *,
         actor: str,
     ) -> dict[str, Any]:
-        if not isinstance(payload, dict) or payload.get("confirm_activation") is not True:
+        if not isinstance(payload, dict):
             raise BillingError(
                 400,
-                "ACTIVATION_CONFIRMATION_REQUIRED",
-                "Explicit confirmation is required before activating checkout for a tax category",
+                "INVALID_TAX_POLICY",
+                "Checkout policy must be an object",
             )
         country_code = str(payload.get("country_code") or "").strip().upper()
         if country_code not in COUNTRY_NAMES:
@@ -754,19 +763,31 @@ class BillingPlatform:
             ) from None
         tax_inclusive = payload.get("tax_inclusive", False)
         reverse_charge = payload.get("reverse_charge", False)
+        vies_required = payload.get("vies_required", False)
         if not isinstance(tax_inclusive, bool) or not isinstance(
             reverse_charge, bool
-        ):
+        ) or not isinstance(vies_required, bool):
             raise BillingError(
                 400,
                 "INVALID_TAX_OPTIONS",
-                "Tax-inclusive and reverse-charge options must be booleans",
+                "Tax-inclusive, reverse-charge and VIES options must be booleans",
             )
         if reverse_charge and basis_points != 0:
             raise BillingError(
                 400,
                 "INVALID_REVERSE_CHARGE",
                 "A reverse-charge policy must have a zero supplier VAT rate",
+            )
+        if vies_required and not (
+            account_type == "BUSINESS"
+            and vat_registered == "YES"
+            and country_code in EU_COUNTRIES
+            and reverse_charge
+        ):
+            raise BillingError(
+                400,
+                "INVALID_VIES_POLICY",
+                "VIES verification is available only for VAT-registered EU business reverse-charge policies",
             )
         invoice_note = str(payload.get("invoice_note") or "").strip()
         reporting_note = str(payload.get("reporting_note") or "").strip()
@@ -782,7 +803,7 @@ class BillingPlatform:
             raise BillingError(
                 400,
                 "APPROVAL_EVIDENCE_REQUIRED",
-                "Record the owner/accountant approval evidence reference",
+                "Record the official rule or company registration evidence reference",
             )
         if len(reporting_note) < 8 or len(reporting_note) > 500:
             raise BillingError(
@@ -826,6 +847,12 @@ class BillingPlatform:
                     and int(latest["rate_basis_points"]) == basis_points
                     and bool(latest["tax_inclusive"]) == tax_inclusive
                     and bool(latest["reverse_charge"]) == reverse_charge
+                    and bool(
+                        latest["vies_required"]
+                        if "vies_required" in latest.keys()
+                        else 0
+                    )
+                    == vies_required
                     and str(latest["invoice_note"] or "") == invoice_note
                     and str(
                         latest["reporting_note"] or ""
@@ -864,8 +891,9 @@ class BillingPlatform:
                         approved_at, evidence_ref, reporting_note,
                         smartbill_tax_name, revolut_currency_ready,
                         smartbill_currency_ready, created_at, updated_at
+                        , vies_required
                     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'APPROVED',
-                              ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                              ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     """,
                     (
                         policy_id,
@@ -887,6 +915,7 @@ class BillingPlatform:
                         1,
                         now,
                         now,
+                        int(vies_required),
                     ),
                 )
                 self._audit(
@@ -908,6 +937,7 @@ class BillingPlatform:
                         "smartbill_tax_name": smartbill_tax_name,
                         "revolut_currency_ready": True,
                         "smartbill_currency_ready": True,
+                        "vies_required": vies_required,
                     },
                     now=now,
                 )
@@ -1023,6 +1053,68 @@ class BillingPlatform:
             ),
         )
 
+    def _validate_customer_for_policy(
+        self, policy: Any, profile: dict[str, Any]
+    ) -> None:
+        """Run customer-specific checks required by an active tax policy."""
+        if not bool(
+            policy["vies_required"]
+            if "vies_required" in policy.keys()
+            else 0
+        ):
+            return
+        try:
+            result = self._vies_client().verify(
+                str(profile.get("country_code") or ""),
+                str(profile.get("vat_id") or ""),
+            )
+        except VIESError as error:
+            if error.code in {"INVALID_VAT_COUNTRY", "INVALID_VAT_ID", "VIES_INVALID_VAT_ID"}:
+                raise BillingError(
+                    409,
+                    "VAT_ID_NOT_VALID",
+                    "The VAT identification number could not be validated for this billing profile.",
+                ) from error
+            raise BillingError(
+                503,
+                "VAT_VALIDATION_UNAVAILABLE",
+                "VAT-number verification is temporarily unavailable. No payment was created; try again later.",
+            ) from error
+        if not result.valid:
+            raise BillingError(
+                409,
+                "VAT_ID_NOT_VALID",
+                "The VAT identification number could not be validated for this billing profile.",
+            )
+
+    def _revalidate_quote_policy(
+        self,
+        connection: Any,
+        quote: dict[str, Any],
+        profile: dict[str, Any],
+    ) -> None:
+        policy = connection.execute(
+            "SELECT * FROM tax_policies WHERE id = ? AND status = 'APPROVED'",
+            (str(quote["tax_policy_id"]),),
+        ).fetchone()
+        if policy is None:
+            raise BillingError(
+                409,
+                "QUOTE_TAX_POLICY_CHANGED",
+                "The billing treatment for this profile changed. Request a fresh quote before paying.",
+            )
+        if not (
+            bool(policy["revolut_currency_ready"])
+            and bool(policy["smartbill_currency_ready"])
+        ):
+            raise BillingError(
+                409,
+                "CHECKOUT_CURRENCY_UNAVAILABLE",
+                "Online checkout for this payment currency is not yet available. You can still save the profile and try again later.",
+                {"currency": quote["checkout_currency"]},
+            )
+        self._validate_customer_for_policy(policy, profile)
+
     def _calculate_quote(self, profile: dict[str, Any], credit_input: Any, now: float) -> dict[str, Any]:
         minimum = Decimal(str(self.payments_config["minimum_credit_usd"]))
         maximum = Decimal(str(self.payments_config["maximum_credit_usd"]))
@@ -1059,6 +1151,7 @@ class BillingPlatform:
                     "account_type": profile["account_type"],
                 },
             )
+        self._validate_customer_for_policy(policy, profile)
         currency = "RON" if profile["country_code"] == "RO" else "USD"
         if not (
             bool(policy["revolut_currency_ready"])
@@ -1267,15 +1360,8 @@ class BillingPlatform:
     def quote(self, payload: dict[str, Any], *, user_id: str = "") -> dict[str, Any]:
         if not self.payments_config.get("enabled"):
             raise BillingError(503, "PAYMENTS_DISABLED", "Real credit purchases are not enabled")
-        if (
-            self.payments_config.get("checkout_enabled")
-            and not self.checkout_allowed(user_id)
-        ):
-            raise BillingError(
-                403,
-                "CHECKOUT_NOT_ALLOWED",
-                "Production checkout is currently restricted to approved test accounts.",
-            )
+        if not self.payments_config.get("checkout_enabled"):
+            raise BillingError(503, "CHECKOUT_DISABLED", "Real checkout is not enabled")
         profile = self._validate_profile_payload(payload.get("billing_profile") or {})
         quote = self._calculate_quote(profile, payload.get("credit_amount_usd"), self._now())
         public = self._quote_public(quote, profile)
@@ -1322,12 +1408,6 @@ class BillingPlatform:
     ) -> dict[str, Any]:
         if not (self.payments_config.get("enabled") and self.payments_config.get("checkout_enabled")):
             raise BillingError(503, "CHECKOUT_DISABLED", "Real checkout is not enabled")
-        if not self.checkout_allowed(user_id):
-            raise BillingError(
-                403,
-                "CHECKOUT_NOT_ALLOWED",
-                "Production checkout is currently restricted to approved test accounts.",
-            )
         key = str(idempotency_key or "").strip()
         if not key or len(key) > 160:
             raise BillingError(400, "IDEMPOTENCY_KEY_REQUIRED", "An Idempotency-Key header is required")
@@ -1382,6 +1462,11 @@ class BillingPlatform:
             quote_token_hash = hashlib.sha256(quote_token.encode("utf-8")).hexdigest()
         else:
             quote = self._calculate_quote(profile, payload.get("credit_amount_usd"), now)
+        policy_connection = self.database.connect()
+        try:
+            self._revalidate_quote_policy(policy_connection, quote, profile)
+        finally:
+            policy_connection.close()
         if not saved_profile_id:
             profile = self.save_billing_profile(
                 user_id,
@@ -3900,12 +3985,7 @@ class BillingPlatform:
             "integration_health": {
                 "payments_enabled": bool(self.payments_config.get("enabled")),
                 "checkout_enabled": bool(self.payments_config.get("checkout_enabled")),
-                "checkout_restricted": bool(
-                    self.payments_config.get("checkout_restrict_to_allowlist")
-                ),
-                "checkout_allowlist_count": len(
-                    self.payments_config.get("checkout_allowed_user_ids") or []
-                ),
+                "checkout_scope": "all_approved_accounts",
                 "revolut_api_version": self.payments_config.get("api_version"),
                 "revolut_secret_configured": payment_secret_ok,
                 "revolut_webhook_secret_configured": webhook_secret_ok,

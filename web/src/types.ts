@@ -971,7 +971,7 @@ export type BillingQuote = {
 export type PaymentOptions = {
   payments_enabled: boolean;
   checkout_enabled: boolean;
-  checkout_restricted: boolean;
+  checkout_scope: "all_approved_accounts";
   provider: string;
   api_version: string;
   return_url?: string;

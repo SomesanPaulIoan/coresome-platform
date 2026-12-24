@@ -210,12 +210,12 @@ try {
     await legalPage.goto(`${base}${route}`, { waitUntil: "domcontentloaded", timeout: 30_000 });
     await legalPage.getByRole("heading", { name: heading, exact: true }).waitFor();
     const text = await legalPage.locator("body").innerText();
-    assert.match(text, /owner-test-2026-12-23/);
+    assert.match(text, /commercial-2026-12-24/);
     assert.doesNotMatch(text, /Prepared for review|Draft placeholder|pending legal review/i);
     assert.match(text, /ZECE LA GRILE S\.R\.L\./);
   }
   await legalContext.close();
-  evidence.checks.final_restricted_legal_pages_live = true;
+  evidence.checks.commercial_legal_pages_live = true;
 
   evidence.checks.zero_unexpected_browser_events = evidence.browser_events.length === 0;
   evidence.passed = Object.values(evidence.checks).every(Boolean);

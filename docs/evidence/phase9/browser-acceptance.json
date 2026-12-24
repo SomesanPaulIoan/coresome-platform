@@ -5,6 +5,7 @@
   "passed": true,
   "checks": {
     "threshold_monitoring_and_romanian_policy_visible": true,
+    "policy_activation_has_no_redundant_confirmation": true,
     "threshold_configuration_ui_saves_audited_fields": true,
     "efactura_manual_evidence_ui": true,
     "desktop_light_and_dark": true,

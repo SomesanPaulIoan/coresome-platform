@@ -43,7 +43,7 @@ The service-credit denomination is always USD.
 Currency does not decide tax treatment. The review step shows the final tax and total for the selected billing category. A billing category that is not currently available cannot proceed to payment; no order is created. You can still save a profile for another purchase later.
 
 :::note Checkout availability follows the billing category
-The currency table describes Coresome's currency policy. It does not mean every country or customer category is approved for checkout today. Romanian individual and business categories are configured for RON payment and invoice; online checkout appears only when your account and selected billing profile are both eligible. An international profile uses USD when its exact billing category is available; otherwise the selector explains that checkout is unavailable and keeps **Review final amount** disabled.
+The currency table describes Coresome's currency policy. It does not mean every country or customer category has an active fiscal treatment today. An approved account can use Romanian individual and business profiles with RON checkout. An international profile uses USD when its exact destination and customer classification are active; otherwise the selector explains that checkout is unavailable and keeps **Review final amount** disabled.
 :::end
 
 ## Payment outcomes

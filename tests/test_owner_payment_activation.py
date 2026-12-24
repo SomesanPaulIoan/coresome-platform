@@ -91,7 +91,7 @@ class OwnerPaymentActivationTests(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 activation.prepared_config(wrong_issuer)
 
-    def test_policy_is_limited_to_romanian_individual_non_vat(self) -> None:
+    def test_general_romanian_policies_replace_the_owner_trial(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             database = Database(Path(directory) / "commercial.db", MIGRATIONS)
             database.migrate()
@@ -108,9 +108,18 @@ class OwnerPaymentActivationTests(unittest.TestCase):
             try:
                 individual = billing._approved_tax_policy(connection, "RO", "INDIVIDUAL", "")
                 self.assertIsNotNone(individual)
-                self.assertEqual(individual["id"], "ro-individual-owner-test-2026-12-23")
+                self.assertEqual(individual["id"], "approved-ro-individual-no-v2")
                 self.assertEqual(int(individual["rate_basis_points"]), 0)
-                self.assertIsNone(billing._approved_tax_policy(connection, "RO", "BUSINESS", ""))
+                business = billing._approved_tax_policy(connection, "RO", "BUSINESS", "")
+                self.assertIsNotNone(business)
+                self.assertEqual(business["id"], "approved-ro-business-no-v1")
+                self.assertEqual(
+                    connection.execute(
+                        "SELECT status FROM tax_policies "
+                        "WHERE id = 'ro-individual-owner-test-2026-12-23'"
+                    ).fetchone()["status"],
+                    "RETIRED",
+                )
                 self.assertIsNone(billing._approved_tax_policy(connection, "DE", "INDIVIDUAL", ""))
             finally:
                 connection.close()
@@ -130,9 +139,9 @@ class OwnerPaymentActivationTests(unittest.TestCase):
             activation.restricted_policy_valid({**policy, "reverse_charge": 1})
         )
 
-    def test_customer_legal_version_is_final_restricted_version(self) -> None:
+    def test_customer_legal_version_is_commercial_version(self) -> None:
         source = (ROOT / "web/src/LegalPages.tsx").read_text(encoding="utf-8")
-        self.assertIn('const LEGAL_VERSION = "owner-test-2026-12-23"', source)
+        self.assertIn('const LEGAL_VERSION = "commercial-2026-12-24"', source)
         self.assertNotIn("phase5-draft-2026-12-20", source)
         self.assertNotIn("Prepared for review", source)
         self.assertNotIn("Draft placeholder", source)

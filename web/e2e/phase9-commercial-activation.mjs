@@ -128,6 +128,7 @@ const checkoutPolicies = {
       tax_rate_percent: "0.00",
       tax_inclusive: false,
       reverse_charge: false,
+      vies_required: false,
       invoice_note: "Supplier is not registered for standard Romanian VAT; no VAT charged.",
       reporting_note: "Monitor Romanian small-business threshold and reporting obligations.",
       smartbill_tax_name: "",
@@ -263,14 +264,24 @@ try {
 
   await page.goto(`${base}/admin?tab=financial`, { waitUntil: "domcontentloaded" });
   await page.getByRole("heading", { name: "Fiscal threshold monitoring", exact: true }).waitFor();
-  await page.getByRole("heading", { name: "International checkout policies", exact: true }).waitFor();
+  await page.getByRole("heading", { name: "Checkout policies", exact: true }).waitFor();
   const pageText = await page.locator("body").innerText();
   assert.match(pageText, /EU cross-border B2C services threshold/);
   assert.match(pageText, /86\.54% of threshold/);
   assert.match(pageText, /85% band crossed/i);
   assert.match(pageText, /e-Factura REVIEW_REQUIRED/);
   assert.match(pageText, /RO_SMALL_BUSINESS_NON_VAT_INDIVIDUAL/);
+  assert.doesNotMatch(pageText, /owner-authorized restricted test/i);
   evidence.checks.threshold_monitoring_and_romanian_policy_visible = true;
+
+  await page.getByRole("button", { name: "Activate policy", exact: true }).click();
+  const policyDialog = page.getByRole("dialog");
+  await policyDialog.getByRole("heading", { name: "Activate checkout tax policy", exact: true }).waitFor();
+  assert.equal(await policyDialog.getByRole("checkbox", { name: /I confirm the owner\/accountant approved/ }).count(), 0);
+  assert.equal(await policyDialog.getByRole("checkbox", { name: /Require live VIES validation/ }).count(), 1);
+  await policyDialog.getByRole("button", { name: "Cancel" }).click();
+  await page.getByRole("dialog").waitFor({ state: "detached" });
+  evidence.checks.policy_activation_has_no_redundant_confirmation = true;
 
   const euRow = page.locator("tr").filter({ hasText: "EU cross-border B2C services threshold" });
   await euRow.getByRole("button", { name: "Configure" }).click();

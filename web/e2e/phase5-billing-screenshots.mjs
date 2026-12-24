@@ -163,7 +163,7 @@ const billingSummary = {
 const options = {
   payments_enabled: true,
   checkout_enabled: true,
-  checkout_restricted: true,
+  checkout_scope: "all_approved_accounts",
   provider: "revolut",
   api_version: "2025-12-04",
   funding_mode: "REAL",

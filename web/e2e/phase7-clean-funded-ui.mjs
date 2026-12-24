@@ -161,7 +161,7 @@ async function mockApi(context, user) {
     if (pathname === "/api/v1/dashboard") return json(overview);
     if (pathname === "/api/v1/billing/summary") return json(billing);
     if (pathname === "/api/v1/billing/options") return json({
-      payments_enabled: false, checkout_enabled: false, checkout_restricted: false,
+      payments_enabled: false, checkout_enabled: false, checkout_scope: "all_approved_accounts",
       provider: "revolut", api_version: "2025-12-04", currency: "USD",
       minimum_credit_usd: "5.00", maximum_credit_usd: "10000.00",
       suggested_credit_usd: ["10.00", "25.00", "50.00"], low_balance_threshold_usd: "5.00",

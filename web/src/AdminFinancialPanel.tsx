@@ -109,6 +109,7 @@ type CheckoutTaxPolicy = {
   tax_rate_percent: string;
   tax_inclusive: boolean;
   reverse_charge: boolean;
+  vies_required: boolean;
   invoice_note: string;
   reporting_note: string;
   smartbill_tax_name: string;
@@ -281,13 +282,13 @@ export function AdminFinancialPanel() {
   const [policyRate, setPolicyRate] = useState("");
   const [policyInclusive, setPolicyInclusive] = useState(false);
   const [policyReverse, setPolicyReverse] = useState(false);
+  const [policyVies, setPolicyVies] = useState(false);
   const [policyNote, setPolicyNote] = useState("");
   const [policyReporting, setPolicyReporting] = useState("");
   const [policySmartbillTax, setPolicySmartbillTax] = useState("");
   const [policyEvidence, setPolicyEvidence] = useState("");
   const [policyRevolutReady, setPolicyRevolutReady] = useState(false);
   const [policySmartbillReady, setPolicySmartbillReady] = useState(false);
-  const [policyConfirm, setPolicyConfirm] = useState(false);
   const [policyError, setPolicyError] = useState("");
   const [thresholdPolicy, setThresholdPolicy] = useState<FiscalThresholdPolicy | null>(null);
   const [thresholdAmount, setThresholdAmount] = useState("");
@@ -481,7 +482,6 @@ export function AdminFinancialPanel() {
 
   async function activateCheckoutPolicy() {
     if (
-      !policyConfirm ||
       !policyCountry.trim() ||
       !policyTreatment.trim() ||
       policyEvidence.trim().length < 8 ||
@@ -505,17 +505,17 @@ export function AdminFinancialPanel() {
           tax_rate_percent: policyRate,
           tax_inclusive: policyInclusive,
           reverse_charge: policyReverse,
+          vies_required: policyVies,
           invoice_note: policyNote.trim(),
           reporting_note: policyReporting.trim(),
           smartbill_tax_name: policySmartbillTax.trim(),
           evidence_ref: policyEvidence.trim(),
           revolut_currency_ready: policyRevolutReady,
           smartbill_currency_ready: policySmartbillReady,
-          confirm_activation: true,
         },
       });
       setPolicyModalOpen(false);
-      setPolicyConfirm(false);
+      setPolicyVies(false);
       setPolicyCountry("");
       setPolicyTreatment("");
       setPolicyRate("");
@@ -704,11 +704,11 @@ export function AdminFinancialPanel() {
       <Card className="table-card admin-financial-card">
         <div className="card-heading">
           <div>
-            <h2>International checkout policies</h2>
-            <p>Only MFA-authenticated administrators may record an owner/accountant-approved country category. Approved categories become available to quote immediately.</p>
+            <h2>Checkout policies</h2>
+            <p>MFA-authenticated administrators record the verified fiscal rule for each country and customer classification. Active categories become available to quotes immediately.</p>
           </div>
           <Button variant="secondary" size="sm" onClick={() => { setPolicyModalOpen(true); setPolicyError(""); }}>
-            Activate approved policy
+            Activate policy
           </Button>
         </div>
         {!checkoutPolicies.data ? (
@@ -725,7 +725,7 @@ export function AdminFinancialPanel() {
                     <td><strong>{policy.country_code}</strong><small>v{policy.version}</small></td>
                     <td>{policy.customer_type}</td>
                     <td>{policy.vat_registered}</td>
-                    <td><code>{policy.treatment}</code><small>{policy.reverse_charge ? "Reverse charge" : policy.tax_inclusive ? "Tax inclusive" : "Tax exclusive"}</small></td>
+                    <td><code>{policy.treatment}</code><small>{policy.reverse_charge ? "Reverse charge" : policy.tax_inclusive ? "Tax inclusive" : "Tax exclusive"}{policy.vies_required ? " · VIES required" : ""}</small></td>
                     <td>{policy.tax_rate_percent}%</td>
                     <td><Badge tone={policy.status === "APPROVED" ? "green" : "amber"}>{policy.status}</Badge></td>
                     <td>{policy.evidence_ref ?? "—"}<small>{policy.revolut_currency_ready && policy.smartbill_currency_ready ? "Providers ready" : "Provider currency check pending"}</small></td>
@@ -969,14 +969,14 @@ export function AdminFinancialPanel() {
 
       <Modal
         open={policyModalOpen}
-        title="Activate approved checkout tax policy"
-        description="Use only after the owner and accountant have recorded a final category decision. This changes customer checkout availability immediately."
+        title="Activate checkout tax policy"
+        description="Record the verified legal-source treatment and provider readiness for this country and customer classification. This changes checkout availability immediately and is audited."
         onClose={() => { if (!busy) setPolicyModalOpen(false); }}
       >
         <div className="admin-financial-modal">
           {policyError && <Notice tone="danger" title="Policy activation failed">{policyError}</Notice>}
-          <Notice tone="warning" title="Accountant approval required">
-            Do not enter a proposed rate, exemption or reverse-charge rule here until it is approved and the evidence reference is recorded.
+          <Notice tone="info" title="Verified treatment required">
+            Record the official source, company registration facts and any customer verification that make this exact category lawful.
           </Notice>
           <div className="admin-financial-settings">
             <Field label="Country code (ISO)" htmlFor="admin-policy-country">
@@ -995,6 +995,7 @@ export function AdminFinancialPanel() {
               </select>
             </Field>
           </div>
+          <label className="billing5-save-check"><input type="checkbox" checked={policyVies} onChange={(event) => { setPolicyVies(event.target.checked); if (event.target.checked) { setPolicyType("BUSINESS"); setPolicyVat("YES"); setPolicyReverse(true); setPolicyRate("0"); } }} /><span>Require live VIES validation of the customer VAT ID before a quote or order (EU business reverse charge only)</span></label>
           <Field label="Treatment code" htmlFor="admin-policy-treatment">
             <input id="admin-policy-treatment" value={policyTreatment} onChange={(event) => setPolicyTreatment(event.target.value.toUpperCase().replace(/[^A-Z0-9_]/g, "_"))} placeholder="AE_VAT_5" />
           </Field>
@@ -1014,15 +1015,14 @@ export function AdminFinancialPanel() {
           <Field label="SmartBill tax name" hint="Required when the approved tax rate is above zero." htmlFor="admin-policy-smartbill-tax">
             <input id="admin-policy-smartbill-tax" value={policySmartbillTax} onChange={(event) => setPolicySmartbillTax(event.target.value)} placeholder="Exact tax-rate name configured in SmartBill" />
           </Field>
-          <Field label="Approval evidence reference" htmlFor="admin-policy-evidence">
-            <input id="admin-policy-evidence" value={policyEvidence} onChange={(event) => setPolicyEvidence(event.target.value)} placeholder="Signed approval document, decision date and owner/accountant name" />
+          <Field label="Legal and registration evidence" htmlFor="admin-policy-evidence">
+            <input id="admin-policy-evidence" value={policyEvidence} onChange={(event) => setPolicyEvidence(event.target.value)} placeholder="Official rule URL, company registration reference or decision record" />
           </Field>
           <label className="billing5-save-check"><input type="checkbox" checked={policyRevolutReady} onChange={(event) => setPolicyRevolutReady(event.target.checked)} /><span>I verified production Revolut checkout support for the approved payment currency.</span></label>
           <label className="billing5-save-check"><input type="checkbox" checked={policySmartbillReady} onChange={(event) => setPolicySmartbillReady(event.target.checked)} /><span>I verified SmartBill can issue the approved invoice currency and tax-rate configuration.</span></label>
-          <label className="billing5-save-check"><input type="checkbox" checked={policyConfirm} onChange={(event) => setPolicyConfirm(event.target.checked)} /><span>I confirm the owner/accountant approved this exact fiscal treatment and that it will enable real checkout for this category.</span></label>
           <div className="billing5-modal-actions">
             <Button variant="ghost" onClick={() => setPolicyModalOpen(false)} disabled={busy === "checkout-policy"}>Cancel</Button>
-            <Button onClick={() => void activateCheckoutPolicy()} disabled={busy === "checkout-policy" || !policyConfirm || !policyRevolutReady || !policySmartbillReady || policyCountry.length !== 2 || !policyTreatment.trim() || policyRate === "" || policyNote.trim().length < 8 || policyReporting.trim().length < 8 || policyEvidence.trim().length < 8 || (Number(policyRate) > 0 && policySmartbillTax.trim().length < 2)}>{busy === "checkout-policy" ? "Activating..." : "Record approval and activate"}</Button>
+            <Button onClick={() => void activateCheckoutPolicy()} disabled={busy === "checkout-policy" || !policyRevolutReady || !policySmartbillReady || policyCountry.length !== 2 || !policyTreatment.trim() || policyRate === "" || policyNote.trim().length < 8 || policyReporting.trim().length < 8 || policyEvidence.trim().length < 8 || (Number(policyRate) > 0 && policySmartbillTax.trim().length < 2)}>{busy === "checkout-policy" ? "Activating..." : "Activate policy"}</Button>
           </div>
         </div>
       </Modal>

@@ -176,7 +176,7 @@ class CheckoutActivationPhase73Tests(BillingPhase71Fixture):
             profiles[ae["id"]]["checkout_message"],
         )
 
-    def test_activation_requires_confirmation_evidence_and_safe_values(self) -> None:
+    def test_activation_validates_evidence_and_safe_values(self) -> None:
         base = {
             "country_code": "AE",
             "customer_type": "INDIVIDUAL",
@@ -193,14 +193,13 @@ class CheckoutActivationPhase73Tests(BillingPhase71Fixture):
                 base, actor="usr-1"
             )
         self.assertEqual(
-            caught.exception.code, "ACTIVATION_CONFIRMATION_REQUIRED"
+            caught.exception.code, "REPORTING_NOTE_REQUIRED"
         )
         with self.assertRaises(BillingError) as reverse_error:
             self.billing.activate_checkout_tax_policy(
                 {
                     **base,
                     "reverse_charge": True,
-                    "confirm_activation": True,
                 },
                 actor="usr-1",
             )
@@ -212,7 +211,6 @@ class CheckoutActivationPhase73Tests(BillingPhase71Fixture):
                 {
                     **base,
                     "evidence_ref": "short",
-                    "confirm_activation": True,
                 },
                 actor="usr-1",
             )
@@ -228,7 +226,6 @@ class CheckoutActivationPhase73Tests(BillingPhase71Fixture):
                     "evidence_ref": "signed-approval-document-2026-12-24",
                     "revolut_currency_ready": False,
                     "smartbill_currency_ready": True,
-                    "confirm_activation": True,
                 },
                 actor="usr-1",
             )

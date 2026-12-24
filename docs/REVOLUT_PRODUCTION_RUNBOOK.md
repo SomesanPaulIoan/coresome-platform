@@ -46,8 +46,9 @@ Read-only production verification established:
 
 No real charge, credit or invoice was created. `payments.enabled`,
 `payments.checkout_enabled`, `funding_mode=real` and invoicing remain closed.
-The commercial service supports a per-account checkout allowlist for the
-future controlled purchase. Evidence:
+The commercial service originally supported a temporary per-account checkout
+allowlist. Phase 10 retired that operational beta gate; active tax-policy
+contexts now govern eligibility for every approved account. Evidence:
 `docs/evidence/phase5_final/revolut-production-activation.json` and
 `docs/evidence/phase5_final/revolut-webhook-transport-probe.json`.
 
@@ -181,23 +182,12 @@ window and only after the machine checklist passes.
 
 ## Controlled real payment
 
-Production checkout has an independent per-account allowlist gate. Before any
-controlled purchase, configure the commercial service with:
-
-```json
-"payments": {
-  "checkout_restrict_to_allowlist": true,
-  "checkout_allowed_user_ids": ["usr-<approved-owner-test-account>"]
-}
-```
-
-With the restriction enabled, the quote and payment-order endpoints fail
-closed with `403 CHECKOUT_NOT_ALLOWED` for every account outside that list.
-The billing summary reports `checkout_allowed=false` for those accounts, and an
-empty allowlist is rejected by configuration validation. This allows one
-controlled owner test without enabling normal checkout for other approved
-customers. Remove the restriction only after the owner separately approves
-normal production checkout and every launch gate is satisfied.
+Production checkout is no longer restricted by an account allowlist. The
+quote and payment-order endpoints require an authenticated approved account,
+then match the selected billing profile against an active policy for the exact
+country, customer type and VAT classification. A profile without an eligible
+policy fails closed before order creation. EU VAT-registered business policies
+can require live VIES corroboration at both quote and order creation.
 
 No real charge may start until the owner explicitly approves the amount,
 currency, expected USD credits, BNR rate when applicable, taxes, invoice
@@ -209,7 +199,7 @@ would pay `5.00 USD` only after Revolut confirms USD support for the merchant.
 Taxes remain subject to the approved fiscal policy; no real invoice is allowed
 while the fiscal gate is closed.
 
-The owner completes Hosted Checkout manually. Afterward verify:
+The customer completes Hosted Checkout manually. Afterward verify:
 
 1. Revolut shows one completed order with the expected reference, amount and
    currency;

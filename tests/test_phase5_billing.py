@@ -1079,7 +1079,7 @@ class Phase5BillingTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, "legal document versions are drafts"):
                 load_config(config_path)
 
-    def test_restricted_checkout_requires_a_nonempty_allowlist(self) -> None:
+    def test_legacy_account_allowlist_fields_are_retired(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             config_path = root / "config.json"
@@ -1107,12 +1107,15 @@ class Phase5BillingTests(unittest.TestCase):
                 ),
                 encoding="utf-8",
             )
-            with self.assertRaisesRegex(
-                RuntimeError, "restricted checkout requires at least one allowed user id"
-            ):
-                load_config(config_path)
+            loaded = load_config(config_path)
+            self.assertNotIn(
+                "checkout_restrict_to_allowlist", loaded["payments"]
+            )
+            self.assertNotIn(
+                "checkout_allowed_user_ids", loaded["payments"]
+            )
 
-    def test_restricted_checkout_blocks_unlisted_accounts(self) -> None:
+    def test_checkout_is_not_limited_by_account_identity(self) -> None:
         connection = self.database.connect()
         try:
             with self.database.transaction(connection):
@@ -1128,39 +1131,20 @@ class Phase5BillingTests(unittest.TestCase):
                 )
         finally:
             connection.close()
-        self.billing.payments_config.update(
-            {
-                "checkout_restrict_to_allowlist": True,
-                "checkout_allowed_user_ids": ["usr-1"],
-            }
-        )
         self.assertTrue(self.billing.wallet_summary("usr-1")["checkout_allowed"])
-        self.assertFalse(self.billing.wallet_summary("usr-2")["checkout_allowed"])
-        with self.assertRaises(BillingError) as quote_error:
-            self.billing.quote(
-                {
-                    "credit_amount_usd": "50.00",
-                    "billing_profile": self._profile("RO"),
-                },
-                user_id="usr-2",
-            )
-        self.assertEqual(quote_error.exception.code, "CHECKOUT_NOT_ALLOWED")
-        with self.assertRaises(BillingError) as order_error:
-            self.billing.create_payment_order(
-                "usr-2",
-                self._payment_payload("RO"),
-                idempotency_key="blocked-order",
-            )
-        self.assertEqual(order_error.exception.code, "CHECKOUT_NOT_ALLOWED")
-        quote = self.billing.quote(
+        self.assertTrue(self.billing.wallet_summary("usr-2")["checkout_allowed"])
+        quote_usr2 = self.billing.quote(
             {
                 "credit_amount_usd": "50.00",
                 "billing_profile": self._profile("RO"),
             },
-            user_id="usr-1",
+            user_id="usr-2",
         )
-        self.assertEqual(quote["checkout_currency"], "RON")
-        self.assertTrue(self.billing.payment_options()["checkout_restricted"])
+        self.assertEqual(quote_usr2["checkout_currency"], "RON")
+        self.assertEqual(
+            self.billing.payment_options()["checkout_scope"],
+            "all_approved_accounts",
+        )
 
     def test_payment_environment_must_match_revolut_origin(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:

@@ -1,5 +1,9 @@
 # Phase 9 Commercial Operations Runbook
 
+> Historical Phase 9 procedure. Phase 10 supersedes its checkout allowlist
+> instructions; use [PHASE_10_OPERATIONS_RUNBOOK.md](PHASE_10_OPERATIONS_RUNBOOK.md)
+> for current operations.
+
 This runbook covers the controls activated for the restricted commercial launch. It must be read with [PHASE_7_1_OPERATIONS_RUNBOOK.md](PHASE_7_1_OPERATIONS_RUNBOOK.md), [REVOLUT_PRODUCTION_RUNBOOK.md](REVOLUT_PRODUCTION_RUNBOOK.md) and [SMARTBILL_PRODUCTION_RUNBOOK.md](SMARTBILL_PRODUCTION_RUNBOOK.md).
 
 ## Current operating boundary

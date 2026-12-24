@@ -912,6 +912,7 @@ class Phase51EmailIntegrationTests(unittest.TestCase):
                 "038_phase7_3_checkout_readiness",
                 "039_phase7_3_provider_currency_readiness",
                 "040_phase9_commercial_activation",
+                "041_phase10_global_checkout",
             ],
         )
         connection = upgraded.connect()

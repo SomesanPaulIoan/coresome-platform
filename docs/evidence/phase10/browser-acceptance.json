@@ -1,0 +1,21 @@
+{
+  "phase": "10-global-checkout-public-browser",
+  "mode": "generated-production-bundle-with-local-static-server",
+  "credentials_recorded": false,
+  "passed": true,
+  "checks": {
+    "generated_bundle_has_no_retired_checkout_terms": true,
+    "commercial_terms_are_current": true,
+    "payment_credit_policy_matches_currency_policy": true,
+    "public_billing_documentation_is_accurate": true,
+    "mobile_dark_layout": true,
+    "no_browser_errors": true
+  },
+  "screenshots": [
+    "terms-commercial-light-desktop.png",
+    "payment-policy-dark-desktop.png",
+    "billing-docs-dark-mobile.png"
+  ],
+  "browser_events": [],
+  "bundle_files_scanned": 6
+}

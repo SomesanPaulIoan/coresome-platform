@@ -8,8 +8,6 @@ The financial implementation is deployed behind separate server-side flags:
 |---|---|---|
 | `payments.enabled` | `false` | Allows quote and payment APIs to operate |
 | `payments.checkout_enabled` | `false` | Allows a Revolut hosted checkout |
-| `payments.checkout_restrict_to_allowlist` | `false` | Restricts checkout to explicitly listed test accounts when enabled |
-| `payments.checkout_allowed_user_ids` | `[]` | Bounded allowlist of internal user IDs; never exposed publicly |
 | `invoicing.enabled` | `false` | Enables the SmartBill submission worker |
 | `invoicing.fiscal_gate_approved` | `false` | Requires accountant/owner approval before issuance |
 | `email_delivery.enabled` | deployed `true` in Phase 5.1 | Sends Purelymail transactional mail; live delivery and received authentication are verified independently from payment gates |
@@ -56,15 +54,17 @@ invitation.
 
 ## Customer flow
 
-1. The customer selects a USD credit amount within configured limits.
-   When `checkout_restrict_to_allowlist` is enabled, the backend rejects
-   quote and payment-order requests from every account outside the configured
-   internal user-ID list with `403 CHECKOUT_NOT_ALLOWED`. An empty allowlist is
-   rejected at configuration validation so the gate fails closed.
+1. The customer selects a USD credit amount within configured limits. Account
+   identity and approval are enforced by authentication. Commercial checkout
+   is available to all approved accounts; eligibility is controlled by the
+   selected country, customer type, VAT classification and active tax policy.
 2. The customer supplies an individual or business billing profile explicitly.
    Country and tax residency are not inferred from IP address.
-3. Coresome validates the profile and selects an approved tax policy. Missing
-   approval returns `TAX_POLICY_PENDING`; no hardcoded VAT rule is used.
+3. Coresome validates the profile and selects an approved policy for the exact
+   country and customer classification. A missing policy returns
+   `CHECKOUT_REGION_UNAVAILABLE`; no hardcoded VAT rule is used. Policies that
+   require VIES fail closed if the official service rejects the VAT ID or is
+   unavailable.
 4. For Romania, the backend loads an official BNR USD/RON publication and
    creates an exact Decimal RON quote. Elsewhere it creates a direct USD quote.
 5. The final amount, currency, tax treatment, BNR publication and expiry are
