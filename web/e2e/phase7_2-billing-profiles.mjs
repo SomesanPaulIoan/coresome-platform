@@ -78,7 +78,7 @@ function initialProfiles() {
       billing_email: "billing@example.test",
       country_code: "US",
       country_name: "United States",
-      region: "OR",
+      region: "CA",
       city: "San Francisco",
       postal_code: "94107",
       address_line1: "1 Market Street",
@@ -154,13 +154,8 @@ const options = {
   },
   checkout_contexts: [
     { country_code: "RO", account_type: "INDIVIDUAL", vat_registered: "NO" },
-    {
-      country_code: "US",
-      account_type: "BUSINESS",
-      vat_registered: "NO",
-      region_codes: ["NH", "OR"],
-      region_names: ["New Hampshire", "Oregon"],
-    },
+    { country_code: "US", account_type: "INDIVIDUAL", vat_registered: "NO" },
+    { country_code: "US", account_type: "BUSINESS", vat_registered: "NO" },
   ],
   legal_company: {
     legal_name: "ZECE LA GRILE S.R.L.",
@@ -307,7 +302,6 @@ const counters = {
 
 async function mockApi(context) {
   let profiles = initialProfiles();
-  let failUsQuoteOnce = true;
   await context.route("**/api/v1/**", async (route) => {
     const request = route.request();
     const url = new URL(request.url());
@@ -393,17 +387,6 @@ async function mockApi(context) {
               country_code: "AE",
               account_type: profile.account_type,
             },
-          },
-          409,
-        );
-      }
-      if (profile.country_code === "US" && failUsQuoteOnce) {
-        failUsQuoteOnce = false;
-        return json(
-          {
-            error: "CHECKOUT_REGION_UNAVAILABLE",
-            message:
-              "Online checkout is not yet available for this U.S. state. You can still save it and use it later; no payment will be taken.",
           },
           409,
         );
@@ -641,12 +624,6 @@ try {
   evidence.checks.uae_checkout_fails_safely_with_friendly_message = true;
 
   await checkoutDialog.getByLabel("Use a saved billing profile").selectOption("bp-us");
-  await checkoutDialog.getByRole("button", { name: "Review final amount" }).click();
-  await checkoutDialog
-    .getByText("Online checkout is not yet available for this U.S. state.", { exact: false })
-    .waitFor();
-  assert.equal(counters.payment_orders, 0);
-  await checkoutDialog.getByLabel("Use a saved billing profile").selectOption("bp-ro");
   assert.equal(
     await checkoutDialog
       .getByText("Online checkout is not yet available for this billing profile.", { exact: false })
@@ -658,6 +635,20 @@ try {
     true,
   );
   evidence.checks.switching_profile_clears_stale_error = true;
+  await checkoutDialog.getByRole("button", { name: "Review final amount" }).click();
+  await checkoutDialog.getByRole("heading", { name: "Review and pay", exact: true }).waitFor();
+  await checkoutDialog.getByRole("button", { name: /Edit billing details/ }).click();
+  await checkoutDialog.getByLabel("Use a saved billing profile").selectOption("bp-ro");
+  assert.equal(
+    await checkoutDialog
+      .getByText("Online checkout is not yet available for this billing profile.", { exact: false })
+      .count(),
+    0,
+  );
+  assert.equal(
+    await checkoutDialog.getByRole("button", { name: "Review final amount" }).isEnabled(),
+    true,
+  );
   await checkoutDialog.getByRole("button", { name: "Review final amount" }).click();
   await checkoutDialog.getByRole("heading", { name: "Review and pay", exact: true }).waitFor();
   await checkoutDialog.getByRole("button", { name: /Edit billing details/ }).click();

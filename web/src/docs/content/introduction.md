@@ -33,7 +33,7 @@ The runtime is native Docker with NVIDIA CDI exposure, per-container limits and 
 
 The public catalog and documentation are available without an account. Compute access remains invitation-based and requires a verified email plus administrator approval. Public registration is not unrestricted.
 
-Credits are real service entitlements denominated in USD. Romanian billing profiles pay in RON using an official BNR USD/RON snapshot and receive RON invoices. Billing profiles outside Romania pay and invoice in USD. Checkout is shown for billing groups whose applicable treatment and provider configuration are ready, including EU individual profiles and eligible U.S. destinations. When a profile is not eligible, the dashboard explains that online payment is unavailable before any order is created.
+Credits are real service entitlements denominated in USD. Romanian billing profiles pay in RON using an official BNR USD/RON snapshot and receive RON invoices. Billing profiles outside Romania pay and invoice in USD through shared international rules, with no country allowlist. When a specific legal registration exception applies, the dashboard explains that online payment is unavailable before any order is created.
 
 ## Start here
 

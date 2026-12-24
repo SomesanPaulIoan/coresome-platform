@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Incremental Phase 10.1 fiscal-group checkout deployment.
+"""Incremental global fiscal-group checkout deployment.
 
 The script changes only the isolated Coresome commercial release and service.
 It requires a verified encrypted all-service backup, removes retired duplicate
@@ -39,6 +39,10 @@ MIGRATIONS = (
     (
         "postgres:019_eu_us_individual_checkout",
         Path("commercial/migrations/postgres/019_eu_us_individual_checkout.sql"),
+    ),
+    (
+        "postgres:020_global_checkout_exceptions",
+        Path("commercial/migrations/postgres/020_global_checkout_exceptions.sql"),
     ),
 )
 
@@ -239,6 +243,13 @@ def verify_policy_state() -> dict[str, Any]:
         "'active_non_eu_policies',(SELECT count(*) FROM tax_policies "
         "WHERE country_code='XX' AND status='APPROVED' "
         "AND fiscal_group_id IN ('NON_EU_INDIVIDUAL','NON_EU_BUSINESS')),"
+        "'global_non_eu_policies',(SELECT count(*) FROM tax_policies "
+        "WHERE country_code='XX' AND status='APPROVED' "
+        "AND country_codes_json='[]' AND region_codes_json='[]'),"
+        "'active_checkout_exceptions',(SELECT count(*) FROM checkout_policy_exceptions "
+        "WHERE status='ACTIVE'),"
+        "'retired_non_eu_business_any',(SELECT status FROM tax_policies "
+        "WHERE id='approved-xx-business-any-v1'),"
         "'active_eu_reverse_charge',(SELECT count(*) FROM tax_policies "
         "WHERE country_code='EU' AND vat_registered='YES' "
         "AND status='APPROVED' AND vies_required=1),"
@@ -257,8 +268,14 @@ def verify_policy_state() -> dict[str, Any]:
         raise RuntimeError("expected three general Romanian checkout policies")
     if result["active_eu_consumer_policies"] != 2:
         raise RuntimeError("expected reusable EU individual and non-VAT business policies")
-    if result["active_non_eu_policies"] != 2:
-        raise RuntimeError("expected reusable non-EU individual and business territory policies")
+    if result["active_non_eu_policies"] != 3:
+        raise RuntimeError("expected global non-EU individual and business VAT policies")
+    if result["global_non_eu_policies"] != 3:
+        raise RuntimeError("non-EU group policies still contain a geographic allowlist")
+    if result["active_checkout_exceptions"] != 7:
+        raise RuntimeError("expected seven targeted legal checkout exceptions")
+    if result["retired_non_eu_business_any"] != "RETIRED":
+        raise RuntimeError("legacy non-EU business allowlist policy must be retired")
     if result["active_eu_reverse_charge"] != 0:
         raise RuntimeError("EU reverse charge activated without the seller VAT registration prerequisite")
     if result["fiscal_group_count"] != 6:

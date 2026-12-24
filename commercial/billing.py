@@ -551,9 +551,10 @@ class BillingPlatform:
                 (user_id,),
             ).fetchall()
             contexts = self._checkout_contexts(connection)
+            exceptions = self._active_checkout_exceptions(connection)
             return [
                 self._profile_with_checkout_status(
-                    self._profile_public(row), contexts
+                    self._profile_public(row), contexts, exceptions
                 )
                 for row in rows
             ]
@@ -755,6 +756,10 @@ class BillingPlatform:
                 "WHERE status <> 'RETIRED' "
                 "ORDER BY country_code, customer_type, vat_registered, version DESC"
             ).fetchall()
+            exception_rows = connection.execute(
+                "SELECT * FROM checkout_policy_exceptions "
+                "WHERE status = 'ACTIVE' ORDER BY fiscal_group_id, country_code, id"
+            ).fetchall()
             policies = [self._checkout_tax_policy_public(row) for row in rows]
             by_group: dict[str, list[dict[str, Any]]] = {}
             for policy in policies:
@@ -777,6 +782,21 @@ class BillingPlatform:
                         "policies": by_group.get(str(row["id"]), []),
                     }
                     for row in groups
+                ],
+                "exceptions": [
+                    {
+                        "id": row["id"],
+                        "fiscal_group_id": row["fiscal_group_id"],
+                        "country_code": row["country_code"],
+                        "region_code": row["region_code"],
+                        "customer_type": row["customer_type"],
+                        "vat_registered": row["vat_registered"],
+                        "reason_code": row["reason_code"],
+                        "customer_message": row["customer_message"],
+                        "evidence_ref": row["evidence_ref"],
+                        "status": row["status"],
+                    }
+                    for row in exception_rows
                 ],
                 "policies": policies,
                 "checkout_contexts": self._checkout_contexts(connection),
@@ -907,33 +927,20 @@ class BillingPlatform:
         country_codes = sorted(
             {str(item).strip().upper() for item in country_codes_raw if str(item).strip()}
         )
-        if country_code == "EU":
-            if any(code not in POLICY_GROUP_COUNTRIES["EU"] for code in country_codes):
-                raise BillingError(
-                    400,
-                    "INVALID_POLICY_COUNTRIES",
-                    "EU group policies may name only EU member states other than Romania",
-                )
-        elif country_code == "XX":
-            if not country_codes or any(
-                code not in POLICY_GROUP_COUNTRIES["XX"] for code in country_codes
-            ):
-                raise BillingError(
-                    400,
-                    "INVALID_POLICY_COUNTRIES",
-                    "Non-EU group policies must name their assessed eligible countries",
-                )
-        elif country_codes:
+        if country_code in {"EU", "XX"} and (country_codes or region_codes):
+            raise BillingError(
+                400,
+                "USE_TARGETED_EXCEPTION",
+                "Shared international groups are global. Record a targeted legal or provider exception instead of adding a geographic allowlist",
+            )
+        if country_code not in {"EU", "XX"} and country_codes:
             raise BillingError(
                 400,
                 "INVALID_POLICY_COUNTRIES",
-                "Country lists are allowed only on reusable fiscal group policies",
+                "Country lists are no longer accepted on tax policies",
             )
         if region_codes and (
-            not (
-                country_code == "US"
-                or (country_code == "XX" and country_codes == ["US"])
-            )
+            country_code != "US"
             or any(code not in US_STATE_NAMES for code in region_codes)
         ):
             raise BillingError(
@@ -1231,6 +1238,109 @@ class BillingPlatform:
             return "NO"
         return "YES" if vat_id else "NO"
 
+    @staticmethod
+    def _profile_vat_registered(profile: dict[str, Any]) -> str:
+        return BillingPlatform._vat_registered_value(
+            str(profile.get("account_type") or ""),
+            str(profile.get("vat_status") or ""),
+            vat_id=str(profile.get("vat_id") or ""),
+        )
+
+    @staticmethod
+    def _fiscal_group_id(
+        country_code: str, account_type: str, vat_registered: str
+    ) -> str:
+        if country_code == "RO":
+            return "RO_INDIVIDUAL" if account_type == "INDIVIDUAL" else "RO_BUSINESS"
+        if country_code in EU_COUNTRIES:
+            return "EU_INDIVIDUAL" if account_type == "INDIVIDUAL" else "EU_BUSINESS"
+        return (
+            "NON_EU_INDIVIDUAL"
+            if account_type == "INDIVIDUAL"
+            else "NON_EU_BUSINESS"
+        )
+
+    def _active_checkout_exceptions(
+        self, connection: Any, *, now: float | None = None
+    ) -> list[dict[str, Any]]:
+        current = self._now() if now is None else float(now)
+        rows = connection.execute(
+            """
+            SELECT * FROM checkout_policy_exceptions
+            WHERE status = 'ACTIVE'
+              AND effective_from <= ?
+              AND (effective_to IS NULL OR effective_to > ?)
+            ORDER BY fiscal_group_id, country_code, id
+            """,
+            (current, current),
+        ).fetchall()
+        return [{key: row[key] for key in row.keys()} for row in rows]
+
+    @classmethod
+    def _matching_checkout_exception_from_rows(
+        cls,
+        exceptions: list[dict[str, Any]],
+        *,
+        fiscal_group_id: str,
+        country_code: str,
+        account_type: str,
+        vat_registered: str,
+        region: str,
+    ) -> dict[str, Any] | None:
+        matches: list[tuple[int, int, int, int, float, dict[str, Any]]] = []
+        normalized_region = normalize_us_region(region) if country_code == "US" else region.upper()
+        for row in exceptions:
+            if str(row.get("fiscal_group_id") or "") != fiscal_group_id:
+                continue
+            exception_country = str(row.get("country_code") or "").upper()
+            if exception_country and exception_country != country_code:
+                continue
+            exception_region = str(row.get("region_code") or "").upper()
+            if exception_region:
+                candidate_region = (
+                    normalize_us_region(region)
+                    if exception_country == "US"
+                    else normalized_region
+                )
+                if candidate_region != exception_region:
+                    continue
+            customer_type = str(row.get("customer_type") or "ANY")
+            if customer_type not in {account_type, "ANY"}:
+                continue
+            exception_vat = str(row.get("vat_registered") or "ANY")
+            if exception_vat not in {vat_registered, "ANY"}:
+                continue
+            matches.append(
+                (
+                    int(bool(exception_country)),
+                    int(bool(exception_region)),
+                    int(customer_type == account_type),
+                    int(exception_vat == vat_registered),
+                    float(row.get("effective_from") or 0),
+                    row,
+                )
+            )
+        return max(matches, key=lambda item: item[:5])[5] if matches else None
+
+    def _exception_for_profile(
+        self,
+        exceptions: list[dict[str, Any]],
+        profile: dict[str, Any],
+    ) -> dict[str, Any] | None:
+        country_code = str(profile.get("country_code") or "").upper()
+        account_type = str(profile.get("account_type") or "").upper()
+        vat_registered = self._profile_vat_registered(profile)
+        return self._matching_checkout_exception_from_rows(
+            exceptions,
+            fiscal_group_id=self._fiscal_group_id(
+                country_code, account_type, vat_registered
+            ),
+            country_code=country_code,
+            account_type=account_type,
+            vat_registered=vat_registered,
+            region=str(profile.get("region") or ""),
+        )
+
     def _checkout_contexts(self, connection: Any | None = None) -> list[dict[str, Any]]:
         owns = connection is None
         if connection is None:
@@ -1239,7 +1349,7 @@ class BillingPlatform:
             rows = connection.execute(
                 """
                 SELECT DISTINCT country_code, customer_type, vat_registered,
-                       country_codes_json, region_codes_json
+                       region_codes_json, fiscal_group_id
                 FROM tax_policies
                 WHERE status = 'APPROVED'
                   AND revolut_currency_ready = 1
@@ -1247,45 +1357,63 @@ class BillingPlatform:
                 ORDER BY country_code, customer_type, vat_registered
                 """
             ).fetchall()
+            exceptions = self._active_checkout_exceptions(connection)
             grouped: dict[tuple[str, str, str], dict[str, Any]] = {}
             for row in rows:
                 policy_country = str(row["country_code"])
-                country_filter = set(
-                    _json_string_list(
-                        row["country_codes_json"]
-                        if "country_codes_json" in row.keys()
-                        else "[]"
-                    )
-                )
                 if policy_country in POLICY_GROUP_COUNTRIES:
                     candidates = set(POLICY_GROUP_COUNTRIES[policy_country])
-                    if country_filter:
-                        candidates &= country_filter
-                    elif policy_country == "XX":
-                        # A non-EU group never widens to unassessed countries.
-                        candidates = set()
+                    policy_is_group = True
                 else:
                     candidates = {policy_country}
-                region_codes = set(
+                    policy_is_group = False
+                region_codes = set() if policy_is_group else set(
                     _json_string_list(
                         row["region_codes_json"]
                         if "region_codes_json" in row.keys()
                         else "[]"
                     )
                 )
+                customer_types = (
+                    ["INDIVIDUAL", "BUSINESS"]
+                    if str(row["customer_type"]) == "ANY"
+                    else [str(row["customer_type"])]
+                )
                 for expanded_country in candidates:
-                    key = (
-                        expanded_country,
-                        str(row["customer_type"]),
-                        str(row["vat_registered"]),
-                    )
-                    state = grouped.setdefault(
-                        key, {"regions": set(), "unrestricted": False}
-                    )
-                    if region_codes:
-                        state["regions"].update(region_codes)
-                    else:
-                        state["unrestricted"] = True
+                    for account_type in customer_types:
+                        vat_values = (
+                            ["NO"]
+                            if account_type == "INDIVIDUAL"
+                            else ["YES", "NO"]
+                            if str(row["vat_registered"]) == "ANY"
+                            else [str(row["vat_registered"])]
+                        )
+                        for vat_registered in vat_values:
+                            if policy_is_group:
+                                group_id = str(row["fiscal_group_id"] or "")
+                                if not group_id:
+                                    group_id = self._fiscal_group_id(
+                                        expanded_country,
+                                        account_type,
+                                        vat_registered,
+                                    )
+                                if self._matching_checkout_exception_from_rows(
+                                    exceptions,
+                                    fiscal_group_id=group_id,
+                                    country_code=expanded_country,
+                                    account_type=account_type,
+                                    vat_registered=vat_registered,
+                                    region="",
+                                ) is not None:
+                                    continue
+                            key = (expanded_country, account_type, vat_registered)
+                            state = grouped.setdefault(
+                                key, {"regions": set(), "unrestricted": False}
+                            )
+                            if region_codes:
+                                state["regions"].update(region_codes)
+                            else:
+                                state["unrestricted"] = True
             contexts: list[dict[str, Any]] = []
             for (country_code, account_type, vat_registered), state in sorted(
                 grouped.items()
@@ -1311,12 +1439,9 @@ class BillingPlatform:
         self,
         profile: dict[str, Any],
         contexts: list[dict[str, Any]],
+        exceptions: list[dict[str, Any]] | None = None,
     ) -> dict[str, Any]:
-        vat_registered = self._vat_registered_value(
-            str(profile.get("account_type") or ""),
-            str(profile.get("vat_status") or ""),
-            vat_id=str(profile.get("vat_id") or ""),
-        )
+        vat_registered = self._profile_vat_registered(profile)
         available = any(
             context["country_code"] == profile.get("country_code")
             and context["account_type"] in {profile.get("account_type"), "ANY"}
@@ -1328,12 +1453,16 @@ class BillingPlatform:
             )
             for context in contexts
         )
-        unavailable_message = "Online checkout is not yet available for this billing profile."
-        if str(profile.get("country_code") or "").upper() == "US":
-            unavailable_message = (
-                "Online checkout is not yet available for this U.S. state. "
-                "You can still save the profile; no payment will be taken."
-            )
+        exception = (
+            self._exception_for_profile(exceptions, profile)
+            if exceptions and not available
+            else None
+        )
+        unavailable_message = (
+            str(exception["customer_message"])
+            if exception is not None
+            else "Online checkout is not available for this billing profile. You can still save it and try again later; no payment will be taken."
+        )
         return {
             **profile,
             "checkout_available": available,
@@ -1360,19 +1489,7 @@ class BillingPlatform:
     ) -> bool:
         policy_country = str(row["country_code"] or "").upper()
         if policy_country in POLICY_GROUP_COUNTRIES:
-            if country_code not in POLICY_GROUP_COUNTRIES[policy_country]:
-                return False
-            country_filter = set(
-                _json_string_list(
-                    row["country_codes_json"]
-                    if "country_codes_json" in row.keys()
-                    else "[]"
-                )
-            )
-            if country_filter and country_code not in country_filter:
-                return False
-            if policy_country == "XX" and not country_filter:
-                return False
+            return country_code in POLICY_GROUP_COUNTRIES[policy_country]
         elif policy_country != country_code:
             return False
         region_codes = _json_string_list(
@@ -1420,7 +1537,7 @@ class BillingPlatform:
         ]
         if not rows:
             return None
-        return max(
+        policy = max(
             rows,
             key=lambda row: (
                 int(row["country_code"] == country_code),
@@ -1429,6 +1546,20 @@ class BillingPlatform:
                 int(row["version"]),
             ),
         )
+        policy_country = str(policy["country_code"] or "").upper()
+        if policy_country in POLICY_GROUP_COUNTRIES:
+            exceptions = self._active_checkout_exceptions(connection)
+            matching = self._matching_checkout_exception_from_rows(
+                exceptions,
+                fiscal_group_id=str(policy["fiscal_group_id"] or ""),
+                country_code=country_code,
+                account_type=account_type,
+                vat_registered=vat_registered,
+                region=region,
+            )
+            if matching is not None:
+                return None
+        return policy
 
     def _validate_customer_for_policy(
         self, policy: Any, profile: dict[str, Any]
@@ -1615,6 +1746,7 @@ class BillingPlatform:
                 {"minimum_credit_usd": format(minimum, ".2f"), "maximum_credit_usd": format(maximum, ".2f")},
             )
         connection = self.database.connect()
+        policy_exception: dict[str, Any] | None = None
         try:
             policy = self._approved_tax_policy(
                 connection,
@@ -1624,14 +1756,17 @@ class BillingPlatform:
                 vat_id=profile.get("vat_id") or "",
                 region=profile.get("region") or "",
             )
+            if policy is None:
+                policy_exception = self._exception_for_profile(
+                    self._active_checkout_exceptions(connection, now=now), profile
+                )
         finally:
             connection.close()
         if policy is None:
             unavailable_message = (
-                "Online checkout is not yet available for this U.S. state. "
-                "You can still save it and use it later; no payment will be taken."
-                if profile["country_code"] == "US"
-                else "Online checkout is not yet available for this billing profile. You can still save it and use it later; no payment will be taken."
+                str(policy_exception["customer_message"])
+                if policy_exception is not None
+                else "Online checkout is not available for this billing profile. You can still save it and use it later; no payment will be taken."
             )
             raise BillingError(
                 409,

@@ -140,6 +140,18 @@ type CheckoutTaxOverview = {
     evidence_ref: string;
     policies: CheckoutTaxPolicy[];
   }>;
+  exceptions?: Array<{
+    id: string;
+    fiscal_group_id: string;
+    country_code: string | null;
+    region_code: string;
+    customer_type: string;
+    vat_registered: string;
+    reason_code: string;
+    customer_message: string;
+    evidence_ref: string;
+    status: string;
+  }>;
   policies: CheckoutTaxPolicy[];
   checkout_contexts: Array<{
     country_code: string;
@@ -735,10 +747,10 @@ export function AdminFinancialPanel() {
         <div className="card-heading">
           <div>
             <h2>Commercial fiscal groups</h2>
-            <p>Shared rules apply once to every eligible destination in the group. Country and state exceptions remain narrow and auditable.</p>
+            <p>Shared rules cover every country by default. Listed exceptions are the only geographic blocks; exact-country policies are audited overrides.</p>
           </div>
           <Button variant="secondary" size="sm" onClick={() => { setPolicyModalOpen(true); setPolicyError(""); }}>
-            Add exception
+            Add policy override
           </Button>
         </div>
         {!checkoutPolicies.data ? (
@@ -746,6 +758,7 @@ export function AdminFinancialPanel() {
         ) : (checkoutPolicies.data.groups ?? []).length === 0 ? (
           <EmptyState title="No commercial groups" description="No billing category can quote until an active commercial group is recorded." />
         ) : (
+          <>
           <div className="responsive-table">
             <table>
               <thead><tr><th>Group</th><th>Scope</th><th>Currency</th><th>Availability</th><th>Policy</th><th>Prerequisite or exception</th></tr></thead>
@@ -766,6 +779,12 @@ export function AdminFinancialPanel() {
               </tbody>
             </table>
           </div>
+          {(checkoutPolicies.data.exceptions ?? []).length > 0 && (
+            <Notice tone="info" title="Targeted checkout exceptions">
+              {(checkoutPolicies.data.exceptions ?? []).map((exception) => `${exception.fiscal_group_id} · ${exception.country_code ?? "all countries"} · ${exception.customer_type}/${exception.vat_registered} · ${exception.reason_code}`).join(" | ")}
+            </Notice>
+          )}
+          </>
         )}
       </Card>
 
@@ -1000,13 +1019,13 @@ export function AdminFinancialPanel() {
 
       <Modal
         open={policyModalOpen}
-        title="Add a destination exception"
-        description="Use this only for a destination-specific rule that cannot share an active commercial group. The change is audited and applies immediately."
+        title="Add an exact-country policy override"
+        description="Use this only when a country requires a different lawful treatment or when a targeted registration exception is resolved. The change is audited and applies immediately."
         onClose={() => { if (!busy) setPolicyModalOpen(false); }}
       >
         <div className="admin-financial-modal">
           {policyError && <Notice tone="danger" title="Policy activation failed">{policyError}</Notice>}
-          <Notice tone="info" title="Scope the exception">
+          <Notice tone="info" title="Scope the override">
             Record the official basis, company facts and any required customer verification for this narrow destination.
           </Notice>
           <div className="admin-financial-settings">
@@ -1053,7 +1072,7 @@ export function AdminFinancialPanel() {
           <label className="billing5-save-check"><input type="checkbox" checked={policySmartbillReady} onChange={(event) => setPolicySmartbillReady(event.target.checked)} /><span>I verified SmartBill can issue the approved invoice currency and tax-rate configuration.</span></label>
           <div className="billing5-modal-actions">
             <Button variant="ghost" onClick={() => setPolicyModalOpen(false)} disabled={busy === "checkout-policy"}>Cancel</Button>
-            <Button onClick={() => void activateCheckoutPolicy()} disabled={busy === "checkout-policy" || !policyRevolutReady || !policySmartbillReady || policyCountry.length !== 2 || !policyTreatment.trim() || policyRate === "" || policyNote.trim().length < 8 || policyReporting.trim().length < 8 || policyEvidence.trim().length < 8 || (Number(policyRate) > 0 && policySmartbillTax.trim().length < 2)}>{busy === "checkout-policy" ? "Saving…" : "Save exception"}</Button>
+            <Button onClick={() => void activateCheckoutPolicy()} disabled={busy === "checkout-policy" || !policyRevolutReady || !policySmartbillReady || policyCountry.length !== 2 || !policyTreatment.trim() || policyRate === "" || policyNote.trim().length < 8 || policyReporting.trim().length < 8 || policyEvidence.trim().length < 8 || (Number(policyRate) > 0 && policySmartbillTax.trim().length < 2)}>{busy === "checkout-policy" ? "Saving…" : "Save override"}</Button>
           </div>
         </div>
       </Modal>

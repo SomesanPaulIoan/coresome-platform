@@ -1,5 +1,9 @@
 # Phase 10.1 EU B2C and Eligible U.S. Checkout Record — 2026-12-24
 
+> Historical release record. Phase 12 removes the U.S. state allowlist and
+> expands non-EU checkout globally through shared policies and targeted legal
+> exceptions. See [PHASE_12_GLOBAL_CHECKOUT.md](PHASE_12_GLOBAL_CHECKOUT.md).
+
 This is the administrator's factual declaration and activation record for the
 six commercial fiscal groups. It extends the Phase 10 policy-gated checkout
 release without replacing the existing billing, Revolut, SmartBill, ledger,

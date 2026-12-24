@@ -132,8 +132,9 @@ try {
   text = await page.locator("body").innerText();
   assert.match(text, /Romania[\s\S]*RON[\s\S]*Official BNR USD\/RON/);
   assert.match(text, /Outside Romania[\s\S]*USD[\s\S]*No USD\/RON conversion/);
-  assert.match(text, /EU individual profiles and non-VAT-registered EU business profiles/);
-  assert.match(text, /U\.S\. state is Oregon or New Hampshire/);
+  assert.match(text, /Every other billing profile uses direct USD checkout/);
+  assert.match(text, /no country-by-country allowlist is required/);
+  assert.match(text, /legally required registration exceptions/);
   evidence.checks.public_billing_documentation_is_accurate = true;
 
   const mobile = await browser.newContext({ viewport: { width: 390, height: 844 }, colorScheme: "dark" });

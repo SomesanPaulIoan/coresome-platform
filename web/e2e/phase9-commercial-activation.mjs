@@ -293,9 +293,9 @@ try {
   assert.doesNotMatch(pageText, /owner-authorized restricted test/i);
   evidence.checks.threshold_monitoring_and_romanian_policy_visible = true;
 
-  await page.getByRole("button", { name: "Add exception", exact: true }).click();
+  await page.getByRole("button", { name: "Add policy override", exact: true }).click();
   const policyDialog = page.getByRole("dialog");
-  await policyDialog.getByRole("heading", { name: "Add a destination exception", exact: true }).waitFor();
+  await policyDialog.getByRole("heading", { name: "Add an exact-country policy override", exact: true }).waitFor();
   assert.equal(await policyDialog.getByRole("checkbox", { name: /I confirm the owner\/accountant approved/ }).count(), 0);
   assert.equal(await policyDialog.getByRole("checkbox", { name: /Require live VIES validation/ }).count(), 1);
   await policyDialog.getByRole("button", { name: "Cancel" }).click();

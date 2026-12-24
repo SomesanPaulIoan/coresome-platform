@@ -1,5 +1,9 @@
 # Phase 11 Final Commercial Launch Report
 
+> Historical release record. Phase 12 supersedes the geographic scope below:
+> international checkout now uses global shared policies with targeted legal
+> exceptions. See [PHASE_12_GLOBAL_CHECKOUT.md](PHASE_12_GLOBAL_CHECKOUT.md).
+
 Date: 2026-12-24 UTC
 
 Production release: `phase11-f6a1373-20261224`

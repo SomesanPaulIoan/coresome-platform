@@ -41,15 +41,16 @@ Phase 10.1 adds:
 | --- | --- | --- | --- |
 | Romanian groups | Individual and Business | RON / RON | Romanian non-VAT supplier treatment under the company's confirmed status |
 | EU consumer group (26 member states outside Romania) | Individual and non-VAT Business | USD / USD | Romanian small-business treatment below EUR 10,000; no destination VAT option |
-| EU reverse-charge group | VAT-registered Business | USD / USD | Dormant until the seller's intra-EU VAT registration is recorded; live VIES is required |
-| Non-EU eligible territory group | Individual and Business | USD / USD | Oregon and New Hampshire only; no U.S. federal VAT or general state sales tax |
+| EU reverse-charge group | VAT-registered Business | USD / USD | Targeted exception until the seller's intra-EU VAT registration is recorded; live VIES is required after activation |
+| Global non-EU group | Individual and Business | USD / USD | Shared USD rule for every non-EU country; VAT-registered businesses self-account; only explicit legal exceptions block checkout |
 
 The EU rule is stored once as an `EU` policy group and expanded only for
 customer matching. The EU threshold guard counts current open/completed orders,
 the prior-year platform total and any other company turnover entered in
-private administration. It fails closed at EUR 10,000. Other non-EU countries
-and U.S. states outside Oregon and New Hampshire remain individually
-unavailable until their digital-service and economic-nexus rules are recorded.
+private administration. It fails closed at EUR 10,000. The non-EU rule expands
+to every country outside the EU from one shared policy group; it does not use a
+manual country or U.S.-state allowlist. `checkout_policy_exceptions` records
+only genuine legal or provider blocks, with the exact reason and evidence.
 
 ## International activation procedure
 
@@ -96,11 +97,12 @@ encrypted all-service backup. The script:
 3. installs one immutable release directory;
 4. stops and starts only `coresome-commercial.service`;
 5. applies any pending reviewed migration, including
-   `019_eu_us_individual_checkout` for the six fiscal groups, and verifies
+   `020_global_checkout_exceptions` for global group fallback and targeted
+   exceptions, and verifies
    unchanged financial counts and purchased-credit units;
-6. verifies the three Romanian policies, two EU consumer policies, two
-   eligible-territory non-EU policies, six group records and zero active EU
-   reverse-charge policies;
+6. verifies the three Romanian policies, two EU consumer policies, three global
+   non-EU policies, seven targeted exceptions, six group records and zero
+   active EU reverse-charge policies;
 7. removes the legacy allowlist and duplicate invoicing gate atomically while
    preserving file owner, mode and the current legal document versions;
 8. verifies health, protected container identities, fleet state and public

@@ -4,6 +4,7 @@ import unittest
 
 from commercial.billing import BillingError
 from commercial.bnr import BNRUnavailable
+from commercial.countries import EU_COUNTRIES
 from commercial.fiscal_thresholds import FiscalThresholdMonitor
 from tests.test_phase7_1_billing_notifications import BillingPhase71Fixture
 
@@ -29,6 +30,31 @@ def individual(country: str, region: str, postal: str) -> dict:
         "address_line1": "1 Test Street",
         "address_line2": "",
         "vat_status": "NOT_APPLICABLE",
+    }
+
+
+def business(
+    country: str,
+    region: str,
+    postal: str,
+    *,
+    vat_id: str = "",
+    tax_id: str = "",
+) -> dict:
+    return {
+        "account_type": "BUSINESS",
+        "full_name": "Billing Contact",
+        "legal_company_name": "Global Compute Ltd",
+        "billing_email": "buyer@example.test",
+        "country_code": country,
+        "region": region,
+        "city": "Test City",
+        "postal_code": postal,
+        "address_line1": "1 Test Street",
+        "address_line2": "",
+        "vat_status": "VAT_REGISTERED" if vat_id else "NOT_VAT_REGISTERED",
+        "vat_id": vat_id,
+        "tax_id": tax_id,
     }
 
 
@@ -118,13 +144,18 @@ class EuUsCheckoutPhase101Tests(BillingPhase71Fixture):
             self.assertEqual(ro_threshold["threshold_currency"], "RON")
             self.assertTrue(bool(ro_threshold["enabled"]))
             self.assertIsNone(ro_threshold["current_external_turnover_minor"])
+            exceptions = connection.execute(
+                "SELECT id FROM checkout_policy_exceptions "
+                "WHERE status = 'ACTIVE' ORDER BY id"
+            ).fetchall()
+            self.assertEqual(len(exceptions), 7)
         finally:
             connection.close()
         contexts = self.billing.payment_options()["checkout_contexts"]
         eu_individual_contexts = [
             item
             for item in contexts
-            if item["country_code"] not in {"RO", "US"}
+            if item["country_code"] in EU_COUNTRIES - {"RO"}
             and item["account_type"] == "INDIVIDUAL"
             and item["vat_registered"] == "NO"
         ]
@@ -168,18 +199,91 @@ class EuUsCheckoutPhase101Tests(BillingPhase71Fixture):
         self.assertEqual(result["fiscal_group_id"], "EU_BUSINESS")
         self.assertEqual(result["country_code"], "EU")
         contexts = result["checkout_contexts"]
+        # The explicit seller-registration exception blocks the group until
+        # the factual prerequisite is resolved.
         self.assertEqual(
             len(
                 [
                     item
                     for item in contexts
-                    if item["country_code"] not in {"RO", "US"}
+                    if item["country_code"] in EU_COUNTRIES - {"RO"}
+                    and item["account_type"] == "BUSINESS"
+                    and item["vat_registered"] == "YES"
+                ]
+            ),
+            0,
+        )
+        connection = self.database.connect()
+        try:
+            with self.database.transaction(connection):
+                connection.execute(
+                    "UPDATE checkout_policy_exceptions SET status = 'RETIRED', updated_at = ? "
+                    "WHERE id = 'eu-business-seller-vat-registration-missing'",
+                    (self.now,),
+                )
+        finally:
+            connection.close()
+        contexts = self.billing.payment_options()["checkout_contexts"]
+        self.assertEqual(
+            len(
+                [
+                    item
+                    for item in contexts
+                    if item["country_code"] in EU_COUNTRIES - {"RO"}
                     and item["account_type"] == "BUSINESS"
                     and item["vat_registered"] == "YES"
                 ]
             ),
             26,
         )
+
+    def test_global_checkout_is_default_and_rejects_geographic_allowlists(self) -> None:
+        cases = (
+            ("CA", "Ontario", "M5V 2T6"),
+            ("AU", "New South Wales", "2000"),
+            ("JP", "Tokyo", "100-0001"),
+            ("US", "California", "94107"),
+        )
+        for country_code, region, postal in cases:
+            quote = self.billing.quote(
+                {
+                    "credit_amount_usd": "10.00",
+                    "billing_profile": individual(country_code, region, postal),
+                }
+            )
+            self.assertEqual(quote["checkout_currency"], "USD")
+            self.assertEqual(quote["tax_amount"], "0.00")
+            self.assertEqual(
+                quote["tax_treatment"],
+                "No Romanian VAT or destination tax is collected by Coresome for this transaction",
+            )
+
+        business_quote = self.billing.quote(
+            {
+                "credit_amount_usd": "10.00",
+                "billing_profile": business("US", "California", "94107"),
+            }
+        )
+        self.assertEqual(business_quote["checkout_currency"], "USD")
+
+        with self.assertRaises(BillingError) as caught:
+            self.billing.activate_checkout_tax_policy(
+                {
+                    "country_code": "XX",
+                    "customer_type": "INDIVIDUAL",
+                    "vat_registered": "NO",
+                    "country_codes": ["US"],
+                    "treatment": "GLOBAL_TEST",
+                    "tax_rate_percent": "0.00",
+                    "invoice_note": "Global international checkout test wording.",
+                    "reporting_note": "Reusable non-EU reporting rule for this test.",
+                    "evidence_ref": "tests/test_phase10_1_eu_us_checkout.py",
+                    "revolut_currency_ready": True,
+                    "smartbill_currency_ready": True,
+                },
+                actor="usr-1",
+            )
+        self.assertEqual(caught.exception.code, "USE_TARGETED_EXCEPTION")
 
     def test_eu_business_non_vat_flows_and_vat_reverse_charge_stays_blocked(self) -> None:
         non_vat_business = {
@@ -354,61 +458,57 @@ class EuUsCheckoutPhase101Tests(BillingPhase71Fixture):
             )
         self.assertEqual(caught.exception.code, "EU_B2C_THRESHOLD_REACHED")
 
-    def test_us_individual_and_business_checkout_is_scoped_to_or_and_nh(self) -> None:
-        for region, expected in (("OR", "OR"), ("Oregon", "OR"), ("NH", "NH"), ("New Hampshire", "NH")):
+    def test_targeted_exceptions_only_block_verified_mandatory_registrations(self) -> None:
+        blocked = (
+            individual("GB", "Greater London", "SW1A 1AA"),
+            business("GB", "Greater London", "SW1A 1AA"),
+            individual("AE", "Dubai", ""),
+            individual("IN", "Maharashtra", "400001"),
+        )
+        for profile in blocked:
+            with self.assertRaises(BillingError) as caught:
+                self.billing.quote(
+                    {"credit_amount_usd": "10.00", "billing_profile": profile}
+                )
+            self.assertEqual(caught.exception.code, "CHECKOUT_REGION_UNAVAILABLE")
+            self.assertIn("can still save it", caught.exception.args[0])
+            self.assertIn("no payment will be taken", caught.exception.args[0])
+
+        for profile in (
+            business("GB", "Greater London", "SW1A 1AA", vat_id="GB123456789"),
+            business(
+                "AE",
+                "Dubai",
+                "",
+                vat_id="AE123456789",
+                tax_id="100000000000003",
+            ),
+            business("CA", "Ontario", "M5V 2T6", vat_id="CA123456789"),
+        ):
             quote = self.billing.quote(
-                {
-                    "credit_amount_usd": "10.00",
-                    "billing_profile": individual("US", region, "97201"),
-                }
+                {"credit_amount_usd": "10.00", "billing_profile": profile}
             )
             self.assertEqual(quote["checkout_currency"], "USD")
-            self.assertEqual(quote["tax_amount"], "0.00")
+            self.assertTrue(quote["reverse_charge"])
             self.assertEqual(
                 quote["tax_treatment"],
-                "No U.S. federal VAT or general state sales tax charged",
+                "Customer accounts for applicable local tax under self-assessment",
             )
 
-        business = {
-            "account_type": "BUSINESS",
-            "full_name": "Billing Contact",
-            "legal_company_name": "Oregon Buyer LLC",
-            "billing_email": "business@example.test",
-            "country_code": "US",
-            "region": "Oregon",
-            "city": "Portland",
-            "postal_code": "97201",
-            "address_line1": "1 Market Street",
-            "vat_status": "NOT_VAT_REGISTERED",
+        contexts = {
+            (
+                item["country_code"],
+                item["account_type"],
+                item["vat_registered"],
+            )
+            for item in self.billing.payment_options()["checkout_contexts"]
         }
-        business_quote = self.billing.quote(
-            {"credit_amount_usd": "10.00", "billing_profile": business}
-        )
-        self.assertEqual(business_quote["checkout_currency"], "USD")
-        self.assertEqual(business_quote["tax_amount"], "0.00")
-
-        california = individual("US", "California", "94107")
-        saved = self.billing.save_billing_profile("usr-1", california)
-        profiles = {
-            item["id"]: item
-            for item in self.billing.list_billing_profiles("usr-1")
-        }
-        self.assertFalse(profiles[saved["id"]]["checkout_available"])
-        self.assertIn("U.S. state", profiles[saved["id"]]["checkout_message"])
-        with self.assertRaises(BillingError) as caught:
-            self.billing.quote(
-                {"credit_amount_usd": "10.00", "billing_profile": california}
-            )
-        self.assertEqual(caught.exception.code, "CHECKOUT_REGION_UNAVAILABLE")
-
-        with self.assertRaises(BillingError) as caught:
-            self.billing.quote(
-                {
-                    "credit_amount_usd": "10.00",
-                    "billing_profile": individual("GB", "Greater London", "SW1A 1AA"),
-                }
-            )
-        self.assertEqual(caught.exception.code, "CHECKOUT_REGION_UNAVAILABLE")
+        self.assertIn(("CA", "INDIVIDUAL", "NO"), contexts)
+        self.assertIn(("US", "INDIVIDUAL", "NO"), contexts)
+        self.assertIn(("GB", "BUSINESS", "YES"), contexts)
+        self.assertNotIn(("GB", "INDIVIDUAL", "NO"), contexts)
+        self.assertNotIn(("AE", "INDIVIDUAL", "NO"), contexts)
+        self.assertNotIn(("IN", "INDIVIDUAL", "NO"), contexts)
 
     def test_us_state_profile_validation_normalizes_and_rejects_unknown_states(self) -> None:
         profile = self.billing.save_billing_profile(

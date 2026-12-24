@@ -519,11 +519,15 @@ class InvoiceProcessor:
     ) -> str:
         """Return a customer-readable description without internal policy IDs."""
         value = str(treatment or "").upper()
-        if (
-            "US_OR_NH_NO_GENERAL_SALES_TAX" in value
-            or "NO_DESTINATION_TAX" in value
-        ):
+        if "US_OR_NH_NO_GENERAL_SALES_TAX" in value:
             return "No U.S. federal VAT or general state sales tax charged"
+        if "NON_EU_BUSINESS_CUSTOMER_SELF_ACCOUNTED" in value:
+            return "Customer accounts for applicable local tax under self-assessment"
+        if (
+            "NON_EU_GLOBAL_NO_LOCAL_TAX_COLLECTED" in value
+            or "NON_EU_ELIGIBLE_TERRITORY_NO_DESTINATION_TAX" in value
+        ):
+            return "No Romanian VAT or destination tax is collected by Coresome for this transaction"
         if "EU_B2C_RO_SMALL_BUSINESS" in value:
             return "No VAT charged under the Romanian small-business exemption"
         if "NON_VAT" in value or "NON-VAT" in value:

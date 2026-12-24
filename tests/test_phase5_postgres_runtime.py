@@ -121,6 +121,7 @@ class Phase5PostgresRuntimeTests(unittest.TestCase):
                 expected.append("postgres:017_phase9_commercial_activation")
                 expected.append("postgres:018_phase10_global_checkout")
                 expected.append("postgres:019_eu_us_individual_checkout")
+                expected.append("postgres:020_global_checkout_exceptions")
             self.assertEqual(applied, expected)
             self.assertEqual(database.migrate(), [])
 
