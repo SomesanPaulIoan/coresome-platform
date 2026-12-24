@@ -1,0 +1,26 @@
+{
+  "phase": "8-documentation-live-production",
+  "origin": "https://coresome.eu",
+  "checked_at": "2026-12-24T08:51:56.880Z",
+  "credentials_recorded": false,
+  "passed": true,
+  "checks": {
+    "sitemap_and_robots_live": true,
+    "all_38_documentation_urls_http_200": true,
+    "quickstart_content_copy_and_metadata_live": true,
+    "live_pricing_table_and_calculator": true,
+    "live_model_catalog": true,
+    "live_architecture_and_fleet_snapshot": true,
+    "live_search_and_navigation": true,
+    "live_custom_404": true,
+    "live_mobile_navigation": true,
+    "no_browser_console_page_or_http_errors": true
+  },
+  "screenshots": [
+    "docs-quickstart-desktop-light.png",
+    "docs-pricing-desktop-dark.png",
+    "docs-navigation-mobile-light.png"
+  ],
+  "browser_events": [],
+  "model_count": 26
+}

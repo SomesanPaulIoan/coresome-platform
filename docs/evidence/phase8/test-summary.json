@@ -50,5 +50,23 @@
   "live_gpu_tutorial_replay": {
     "status": "not rerun",
     "reason": "Phase 8 changed documentation only. Tutorials map to existing qualified runtime evidence; no production GPU allocation or mining transition was performed during deployment."
+  },
+  "live_production_acceptance": {
+    "command": "npm --prefix web run test:phase8-docs-live",
+    "checks": 10,
+    "routes_http_200": 38,
+    "sitemap_urls_http_200": 54,
+    "model_cards_rendered": 26,
+    "screenshots": 3,
+    "result": "OK",
+    "evidence": "docs/evidence/phase8/live-acceptance.json"
+  },
+  "deployment": {
+    "release": "phase8-docs-c8655b6-20261224",
+    "type": "static-frontend-only",
+    "services_restarted": [],
+    "protected_containers_unchanged": true,
+    "financial_snapshot_unchanged": true,
+    "evidence": "docs/evidence/phase8/deployment.json"
   }
 }
