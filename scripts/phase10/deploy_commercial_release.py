@@ -159,9 +159,12 @@ def validate_config(config: dict[str, Any]) -> None:
         and invoicing.get("record_collection") is True
     ):
         raise RuntimeError("approved CORE invoicing configuration is incomplete")
-    if company.get("legal_name") != "ZECE LA GRILE S.R.L.":
+    # Production intentionally inherits the pinned legal company from
+    # commercial/config.py. If a deployment later overrides it, that override
+    # must still identify the verified issuer.
+    if company and company.get("legal_name") != "ZECE LA GRILE S.R.L.":
         raise RuntimeError("unexpected operating company")
-    if str(company.get("tax_id")) != "53193948":
+    if company and str(company.get("tax_id")) != "53193948":
         raise RuntimeError("unexpected operating company tax id")
     if config.get("funding_mode") not in {None, "real"}:
         raise RuntimeError("simulated funding configuration must not exist")

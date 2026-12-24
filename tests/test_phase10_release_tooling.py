@@ -54,10 +54,6 @@ class Phase10ReleaseToolingTests(unittest.TestCase):
 
     def test_deployment_validation_keeps_payment_issuer_and_email_invariants(self) -> None:
         valid = {
-            "legal_company": {
-                "legal_name": "ZECE LA GRILE S.R.L.",
-                "tax_id": "53193948",
-            },
             "payments": {
                 "enabled": True,
                 "checkout_enabled": True,
@@ -77,6 +73,10 @@ class Phase10ReleaseToolingTests(unittest.TestCase):
         release.validate_config(valid)
         with self.assertRaises(RuntimeError):
             release.validate_config({**valid, "funding_mode": "simulated"})
+        with self.assertRaises(RuntimeError):
+            release.validate_config(
+                {**valid, "legal_company": {"legal_name": "Wrong", "tax_id": "53193948"}}
+            )
 
 
 if __name__ == "__main__":
