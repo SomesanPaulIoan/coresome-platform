@@ -1,0 +1,44 @@
+{
+  "checked_at": "2026-12-24T09:26:30Z",
+  "release": "/opt/coresome-commercial/releases/phase9-d773902-20261224",
+  "commercial_service": "active",
+  "protected_docker_ids": [
+    "27f3c9f251b1",
+    "331dcc667b24",
+    "66e392389e1f",
+    "d9ae6154d8f2"
+  ],
+  "config": {
+    "funding_mode": null,
+    "payments_enabled": true,
+    "checkout_enabled": true,
+    "checkout_restricted": true,
+    "checkout_allowlist_count": 1,
+    "invoicing_enabled": true,
+    "record_collection": true,
+    "invoice_series": "CORE",
+    "company_tax_id": "53193948"
+  },
+  "fleet": {
+    "hosts_online": 4,
+    "hosts_total": 4,
+    "hardware_qualified_gpus": 20,
+    "currently_available_gpus": 20,
+    "reserved_or_rented_gpus": 0
+  },
+  "scheduler": {
+    "gpu_states": {
+      "MINING": 20
+    },
+    "gpu_claims": 0,
+    "active_instances": 0
+  },
+  "public_routes": {
+    "https://coresome.eu/": 200,
+    "https://coresome.eu/docs": 200,
+    "https://coresome.eu/sitemap.xml": 200,
+    "https://coresome.eu/api/v1/public/status": 200,
+    "https://zecelaexamene.ro/": 200,
+    "https://zecelainfo.ro/": 200
+  }
+}

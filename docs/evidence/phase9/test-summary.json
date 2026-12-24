@@ -1,0 +1,101 @@
+{
+  "completed_at": "2026-12-24T09:31:50Z",
+  "backend_unit_suite": {
+    "command": "python3 -m unittest discover -q",
+    "tests": 430,
+    "skipped": 9,
+    "result": "OK",
+    "note": "Skipped tests were the optional PostgreSQL runtime class, rerun separately below."
+  },
+  "postgresql_integration": {
+    "command": "python3 -m unittest tests.test_phase5_postgres_runtime -v",
+    "tests": 9,
+    "result": "OK",
+    "environment": "disposable local PostgreSQL 17 container; migration 017 and fiscal threshold Postgres path tested"
+  },
+  "documentation": {
+    "command": "npm --prefix web run docs:validate",
+    "articles": 38,
+    "headed_sections": 282,
+    "search_records": 38,
+    "sitemap_urls": 54,
+    "code_blocks_checked": 57,
+    "result": "OK"
+  },
+  "frontend": {
+    "command": "npm --prefix web run build",
+    "typescript": "passed",
+    "commercial_build": "passed",
+    "workspace_build": "passed",
+    "result": "OK"
+  },
+  "browser_regressions": [
+    {
+      "suite": "phase9-commercial-activation.mjs",
+      "checks": 5,
+      "screenshots": 2,
+      "result": "OK"
+    },
+    {
+      "suite": "phase7_1-billing-notifications.mjs",
+      "checks": 7,
+      "result": "OK"
+    },
+    {
+      "suite": "phase7_2-billing-profiles.mjs (phase7_3 alias)",
+      "checks": 23,
+      "result": "OK"
+    },
+    {
+      "suite": "phase8-docs.mjs",
+      "checks": 15,
+      "result": "OK"
+    },
+    {
+      "suite": "phase7-clean-funded-ui.mjs",
+      "checks": 6,
+      "bundle_files_scanned": 6,
+      "result": "OK"
+    }
+  ],
+  "dependency_scan": {
+    "command": "npm --prefix web audit --omit=dev --package-lock-only --json",
+    "prod_dependencies": 10,
+    "vulnerabilities": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    },
+    "result": "OK",
+    "note": "No runtime dependency versions changed in Phase 9."
+  },
+  "provider_readiness": {
+    "evidence": "docs/evidence/phase9/provider-readiness.json",
+    "revolut_usd_pending_probe": "cancelled without charge",
+    "revolut_webhook_event_count": 13,
+    "smartbill_usd_supported_by_official_schema": true,
+    "smartbill_live_usd_invoice_created": false,
+    "reason": "No international tax category is approved and no USD purchase was authorized."
+  },
+  "backup_restore": {
+    "evidence": "docs/evidence/phase9/backup-verification.json",
+    "result": "encrypted backup, PostgreSQL restore, financial reconciliation and isolated controller live-start passed"
+  },
+  "production_activation": {
+    "evidence": "docs/evidence/phase9/activation.json",
+    "approved_categories": 3,
+    "collection_recorded": "CARD:CORE-0001",
+    "provider_paid": true,
+    "duplicate_credits": 0,
+    "duplicate_invoices": 0,
+    "duplicate_collections": 0
+  },
+  "live_docs": {
+    "evidence": "docs/evidence/phase9/live-docs-check.json",
+    "local_build_matches_production": true,
+    "result": "OK"
+  }
+}

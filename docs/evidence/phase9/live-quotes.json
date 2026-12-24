@@ -1,0 +1,51 @@
+{
+  "checked_at": "2026-12-24T09:25:30Z",
+  "mode": "live read-only quote checks on the allowlisted owner account; no payment order created",
+  "scenarios": {
+    "ro_individual": {
+      "available": true,
+      "credits_usd": "5.00",
+      "payment_currency": "RON",
+      "payment_total": "25.04",
+      "tax": "0.00",
+      "exchange_rate": "5.0073",
+      "reverse_charge": false,
+      "tax_treatment": "Supplier is not registered for VAT; no VAT charged"
+    },
+    "ro_business_non_vat": {
+      "available": true,
+      "credits_usd": "5.00",
+      "payment_currency": "RON",
+      "payment_total": "25.04",
+      "tax": "0.00",
+      "exchange_rate": "5.0073",
+      "reverse_charge": false,
+      "tax_treatment": "Supplier is not registered for VAT; no VAT charged"
+    },
+    "ro_business_vat": {
+      "available": true,
+      "credits_usd": "5.00",
+      "payment_currency": "RON",
+      "payment_total": "25.04",
+      "tax": "0.00",
+      "exchange_rate": "5.0073",
+      "reverse_charge": false,
+      "tax_treatment": "Supplier is not registered for VAT; no VAT charged"
+    },
+    "ae_individual": {
+      "available": false,
+      "status": 409,
+      "code": "CHECKOUT_REGION_UNAVAILABLE"
+    },
+    "de_individual": {
+      "available": false,
+      "status": 409,
+      "code": "CHECKOUT_REGION_UNAVAILABLE"
+    },
+    "us_business": {
+      "available": false,
+      "status": 409,
+      "code": "CHECKOUT_REGION_UNAVAILABLE"
+    }
+  }
+}

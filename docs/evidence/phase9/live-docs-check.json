@@ -1,0 +1,17 @@
+{
+  "checked_at": "2026-12-24T09:28:00Z",
+  "public_asset": "/assets/index-7PVcJ0Kv.js",
+  "sha256": "249ddd9c400f18bcc8bdb7fd34fc7ab0aadbbf9926b2fb4421e234e916e50b57",
+  "local_build_matches_production": true,
+  "phrases_verified": [
+    "Romanian individual and business categories are configured",
+    "Payment when category is available",
+    "Fiscal threshold monitoring"
+  ],
+  "public_routes": {
+    "/docs": 200,
+    "/docs/billing-payments": 200,
+    "/docs/invoices": 200,
+    "/sitemap.xml": 200
+  }
+}

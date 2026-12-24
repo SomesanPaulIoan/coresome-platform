@@ -1,0 +1,79 @@
+{
+  "activated_at": "2026-12-24T09:24:56Z",
+  "actor": "phase9-owner-approved-release",
+  "categories": {
+    "checkout_contexts": [
+      {
+        "account_type": "BUSINESS",
+        "country_code": "RO",
+        "vat_registered": "NO"
+      },
+      {
+        "account_type": "BUSINESS",
+        "country_code": "RO",
+        "vat_registered": "YES"
+      },
+      {
+        "account_type": "INDIVIDUAL",
+        "country_code": "RO",
+        "vat_registered": "NO"
+      }
+    ],
+    "policies": [
+      {
+        "country_code": "RO",
+        "created": true,
+        "customer_type": "INDIVIDUAL",
+        "id": "approved-ro-individual-no-v2",
+        "vat_registered": "NO"
+      },
+      {
+        "country_code": "RO",
+        "created": true,
+        "customer_type": "BUSINESS",
+        "id": "approved-ro-business-no-v1",
+        "vat_registered": "NO"
+      },
+      {
+        "country_code": "RO",
+        "created": true,
+        "customer_type": "BUSINESS",
+        "id": "approved-ro-business-yes-v1",
+        "vat_registered": "YES"
+      }
+    ]
+  },
+  "checkout_allowlist_preserved": true,
+  "collection_configuration": {
+    "backup_file": "/var/backups/coresome-commercial/config-before-phase9-20261224T092450Z.json",
+    "record_collection_enabled": true,
+    "service_restarted": true,
+    "was_enabled": false
+  },
+  "core_0001_collection": {
+    "collection_amount_minor": 2504,
+    "collection_currency": "RON",
+    "collection_status": "RECORDED",
+    "processor": {
+      "ambiguous": 0,
+      "collections_recorded": 1,
+      "delivery_queued": 0,
+      "issued": 0,
+      "pdf_fetched": 0,
+      "pdf_retry": 0,
+      "processed": 0,
+      "retry": 0
+    },
+    "provider_paid": true,
+    "provider_paid_minor": 2504,
+    "provider_reference": "CARD:CORE-0001",
+    "provider_unpaid_minor": 0
+  },
+  "core_0001_efactura": {
+    "evidence_ref": "docs/PHASE_9_COMMERCIAL_ACTIVATION_REPORT.md#700c146cc31bf729",
+    "status": "REVIEW_REQUIRED",
+    "submission_claimed": false
+  },
+  "owner_record_sha256": "700c146cc31bf729664bb7d67b0b62e017562c93d83bdd11bdd5bf0bf8a3bf9d",
+  "unapproved_international_contexts": []
+}

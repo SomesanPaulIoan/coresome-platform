@@ -1,0 +1,66 @@
+{
+  "backup_file": "/var/backups/coresome-commercial/coresome-all-services-20261224T091507Z.tar.gz.gpg",
+  "backup_sha256": "2c96ecf9bc0820979f468875cbab8274de23b6902b5f41b6f012c93248de4ad3",
+  "completed_at": "2026-12-24T09:24:42Z",
+  "financial_snapshot": {
+    "invoice_records": 1,
+    "paid_credit_units": 500000000,
+    "payment_orders": 1,
+    "payment_webhook_events": 7,
+    "promotional_credit_ledger": 0,
+    "real_credit_ledger": 843
+  },
+  "invoice_config_preserved": true,
+  "migrations": [
+    {
+      "result": "applied",
+      "version": "postgres:017_phase9_commercial_activation"
+    }
+  ],
+  "payment_config_preserved": true,
+  "protected_docker_ids_after": [
+    "27f3c9f251b1",
+    "331dcc667b24",
+    "66e392389e1f",
+    "d9ae6154d8f2"
+  ],
+  "protected_docker_ids_before": [
+    "27f3c9f251b1",
+    "331dcc667b24",
+    "66e392389e1f",
+    "d9ae6154d8f2"
+  ],
+  "protected_docker_ids_unchanged": true,
+  "public_sites": {
+    "https://coresome.eu/": {
+      "http_status": 200
+    },
+    "https://coresome.eu/api/v1/public/status": {
+      "http_status": 200
+    },
+    "https://coresome.eu/docs": {
+      "http_status": 200
+    },
+    "https://coresome.eu/sitemap.xml": {
+      "http_status": 200
+    },
+    "https://zecelaexamene.ro/": {
+      "http_status": 200
+    },
+    "https://zecelainfo.ro/": {
+      "http_status": 200
+    }
+  },
+  "release": {
+    "previous": "/opt/coresome-commercial/releases/phase8-docs-c8655b6-20261224",
+    "release": "/opt/coresome-commercial/releases/phase9-d773902-20261224"
+  },
+  "release_id": "phase9-d773902-20261224",
+  "schema": {
+    "billing_profile_columns": "archived_at,profile_label,vat_status",
+    "invoice_pdf_columns": "efactura_evidence_ref,efactura_note,efactura_status,efactura_updated_at,efactura_updated_by,pdf_attempt_count,pdf_bytes,pdf_fetched_at,pdf_last_error,pdf_locked_until,pdf_next_attempt_at,pdf_status",
+    "invoice_reporting_columns": "reporting_currency,reporting_exchange_rate,reporting_exchange_rate_date,reporting_exchange_rate_source",
+    "support_tables": "balance_notification_settings,balance_notification_states,fiscal_threshold_notifications,fiscal_threshold_policies,fiscal_threshold_states,invoice_collections,invoice_delivery_controls",
+    "tax_policy_columns": "reporting_note,revolut_currency_ready,smartbill_currency_ready,smartbill_tax_name"
+  }
+}

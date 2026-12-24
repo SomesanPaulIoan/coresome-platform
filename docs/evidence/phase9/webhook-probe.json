@@ -1,0 +1,11 @@
+{
+  "checked_at": "2026-12-24T09:29:00Z",
+  "probe_reference": "CORESOME-USD-READINESS-1798103384",
+  "provider": "revolut",
+  "event": "ORDER_CANCELLED",
+  "signature_verified": true,
+  "database_outcome": "IGNORED",
+  "failure_reason": null,
+  "credit_created": false,
+  "payment_order_created": false
+}
