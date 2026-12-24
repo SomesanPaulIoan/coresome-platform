@@ -82,6 +82,24 @@ def _credit_units(value: Any) -> int:
     return units
 
 
+def _campaign_face_value_units(value: Any) -> int:
+    try:
+        _minor, units = parse_credit_usd(value)
+    except (MoneyError, ValueError) as error:
+        raise PromotionError(
+            400,
+            "INVALID_PROMOTION_BUDGET",
+            "Campaign face value must be a positive USD amount with at most two decimal places",
+        ) from error
+    if units <= 0:
+        raise PromotionError(
+            400,
+            "INVALID_PROMOTION_BUDGET",
+            "Campaign face value must be greater than zero",
+        )
+    return units
+
+
 class PromotionPlatform:
     """Invitation campaigns and an isolated promotional-credit ledger."""
 
@@ -136,17 +154,66 @@ class PromotionPlatform:
             minimum=1,
             maximum=730,
         )
+        max_invitations = _integer(
+            payload.get("max_invitations", 200),
+            "Maximum invitations",
+            minimum=1,
+            maximum=200,
+        )
+        max_redemptions = _integer(
+            payload.get("max_redemptions", max_invitations),
+            "Maximum redemptions",
+            minimum=1,
+            maximum=200,
+        )
+        if max_redemptions > max_invitations:
+            raise PromotionError(
+                400,
+                "INVALID_PROMOTION_BUDGET",
+                "Maximum redemptions cannot exceed maximum invitations",
+            )
+        face_value_raw = payload.get("max_face_value_usd")
+        max_face_value_units = (
+            units * max_redemptions
+            if face_value_raw in {None, ""}
+            else _campaign_face_value_units(face_value_raw)
+        )
+        if max_face_value_units > units * max_redemptions:
+            raise PromotionError(
+                400,
+                "INVALID_PROMOTION_BUDGET",
+                "Maximum face value cannot exceed credit per redemption multiplied by maximum redemptions",
+            )
+        requested_identifier = str(payload.get("identifier") or "").strip().lower()
+        if requested_identifier:
+            if not re.fullmatch(r"[a-z0-9][a-z0-9-]{2,63}", requested_identifier):
+                raise PromotionError(
+                    400,
+                    "INVALID_CAMPAIGN_IDENTIFIER",
+                    "Campaign identifier must use lowercase letters, numbers and hyphens",
+                )
+            campaign_id = requested_identifier
+        else:
+            campaign_id = f"camp-{uuid.uuid4()}"
         enabled_raw = payload.get("enabled", False)
         if not isinstance(enabled_raw, bool):
             raise PromotionError(400, "INVALID_PROMOTION_INPUT", "Campaign enabled must be a boolean")
-        campaign_id = f"camp-{uuid.uuid4()}"
+        if connection.execute(
+            "SELECT 1 FROM promotion_campaigns WHERE id = ?", (campaign_id,)
+        ).fetchone() is not None:
+            raise PromotionError(
+                409,
+                "CAMPAIGN_IDENTIFIER_EXISTS",
+                "A campaign with that identifier already exists",
+            )
         connection.execute(
             """
             INSERT INTO promotion_campaigns(
                 id, name, notes, enabled, credit_units,
                 invitation_expires_days, credit_expires_days,
+                max_invitations, max_redemptions, max_face_value_units,
                 created_by, created_at, updated_at, enabled_at, archived_at
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL)
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL)
             """,
             (
                 campaign_id,
@@ -156,6 +223,9 @@ class PromotionPlatform:
                 units,
                 invitation_days,
                 credit_days,
+                max_invitations,
+                max_redemptions,
+                max_face_value_units,
                 actor_id,
                 now,
                 now,
@@ -266,6 +336,28 @@ class PromotionPlatform:
         note = str(payload.get("note") or "").strip()
         if len(note) > 500:
             raise PromotionError(400, "INVALID_PROMOTION_INPUT", "Invitation note must be at most 500 characters")
+        issued_count = int(
+            connection.execute(
+                "SELECT count(*) FROM invitations WHERE campaign_id = ?",
+                (campaign_id,),
+            ).fetchone()[0]
+        )
+        remaining = max(0, int(campaign["max_invitations"]) - issued_count)
+        if count > remaining:
+            raise PromotionError(
+                409,
+                "CAMPAIGN_INVITATION_LIMIT",
+                (
+                    "This campaign can issue no more than "
+                    f"{int(campaign['max_invitations'])} unique invitations; "
+                    f"{remaining} remain"
+                ),
+                details={
+                    "maximum_invitations": int(campaign["max_invitations"]),
+                    "issued_invitations": issued_count,
+                    "remaining_invitations": remaining,
+                },
+            )
         batch_id = f"batch-{uuid.uuid4()}"
         expires_at = now + int(campaign["invitation_expires_days"]) * 86_400
         connection.execute(
@@ -395,6 +487,44 @@ class PromotionPlatform:
                 "reason": "initial_promotional_grant_already_used",
                 "balance_usd": 0.0,
             }
+        if units > int(campaign["credit_units"]):
+            raise PromotionError(
+                409,
+                "CAMPAIGN_GRANT_LIMIT",
+                "This invitation exceeds the campaign's per-redemption grant limit",
+            )
+        grant_totals = connection.execute(
+            """
+            SELECT count(*) AS total,
+                   COALESCE(SUM(initial_units), 0) AS units
+            FROM promotional_credit_grants
+            WHERE campaign_id = ?
+            """,
+            (campaign_id,),
+        ).fetchone()
+        if int(grant_totals["total"] or 0) >= int(campaign["max_redemptions"]):
+            raise PromotionError(
+                409,
+                "CAMPAIGN_REDEMPTION_LIMIT",
+                "This campaign has reached its maximum successful redemptions",
+                details={
+                    "maximum_redemptions": int(campaign["max_redemptions"]),
+                    "successful_redemptions": int(grant_totals["total"] or 0),
+                },
+            )
+        if (
+            int(grant_totals["units"] or 0) + units
+            > int(campaign["max_face_value_units"])
+        ):
+            raise PromotionError(
+                409,
+                "CAMPAIGN_FACE_VALUE_LIMIT",
+                "This campaign has reached its maximum promotional face value",
+                details={
+                    "maximum_face_value_units": int(campaign["max_face_value_units"]),
+                    "granted_face_value_units": int(grant_totals["units"] or 0),
+                },
+            )
         invitation_hash = str(invitation["code_hash"])
         grant_id = f"promo-{uuid.uuid4()}"
         expires_at = now + valid_days * 86_400
@@ -742,10 +872,13 @@ class PromotionPlatform:
             "campaigns": len(campaigns),
             "enabled_campaigns": sum(1 for item in campaigns if item["enabled"]),
             "invitations": sum(item["invitations_total"] for item in campaigns),
+            "maximum_invitations": sum(item["max_invitations"] for item in campaigns),
             "redeemed": sum(item["invitations_redeemed"] for item in campaigns),
+            "maximum_redemptions": sum(item["max_redemptions"] for item in campaigns),
             "approved_redemptions": sum(item["approved_redemptions"] for item in campaigns),
             "grants": sum(item["grants"] for item in campaigns),
             "initial_credit_usd": round(sum(item["initial_credit_usd"] for item in campaigns), 8),
+            "maximum_face_value_usd": round(sum(item["max_face_value_usd"] for item in campaigns), 8),
             "remaining_credit_usd": round(sum(item["remaining_credit_usd"] for item in campaigns), 8),
             "consumed_credit_usd": round(sum(item["consumed_credit_usd"] for item in campaigns), 8),
             "expired_credit_usd": round(sum(item["expired_credit_usd"] for item in campaigns), 8),
@@ -787,6 +920,10 @@ class PromotionPlatform:
             "credit_amount_exact_usd": units_to_display(int(row["credit_units"])),
             "invitation_expires_days": int(row["invitation_expires_days"]),
             "credit_expires_days": int(row["credit_expires_days"]),
+            "max_invitations": int(row["max_invitations"]),
+            "max_redemptions": int(row["max_redemptions"]),
+            "max_face_value_usd": float(units_to_usd(int(row["max_face_value_units"]))),
+            "max_face_value_exact_usd": units_to_display(int(row["max_face_value_units"])),
             "created_at": self._iso(float(row["created_at"])),
             "updated_at": self._iso(float(row["updated_at"])),
             "enabled_at": self._iso(row["enabled_at"]),
@@ -839,6 +976,11 @@ class PromotionPlatform:
         base.update(
             {
                 "invitations_total": int(invitation_counts["total"] or 0),
+                "invitations_remaining": max(
+                    0,
+                    int(row["max_invitations"])
+                    - int(invitation_counts["total"] or 0),
+                ),
                 "invitations_unused": int(invitation_counts["unused"] or 0),
                 "invitations_expired": int(invitation_counts["expired"] or 0),
                 "invitations_revoked": int(invitation_counts["revoked"] or 0),
@@ -849,6 +991,20 @@ class PromotionPlatform:
                     6,
                 ),
                 "grants": int(grant_counts["grants"] or 0),
+                "redemptions_remaining": max(
+                    0,
+                    int(row["max_redemptions"])
+                    - int(grant_counts["grants"] or 0),
+                ),
+                "face_value_remaining_usd": float(
+                    units_to_usd(
+                        max(
+                            0,
+                            int(row["max_face_value_units"])
+                            - int(grant_counts["initial_units"] or 0),
+                        )
+                    )
+                ),
                 "initial_credit_usd": float(units_to_usd(int(grant_counts["initial_units"] or 0))),
                 "remaining_credit_usd": float(units_to_usd(int(grant_counts["remaining_units"] or 0))),
                 "consumed_credit_usd": float(units_to_usd(int(grant_counts["consumed_units"] or 0))),

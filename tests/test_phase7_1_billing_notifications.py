@@ -891,6 +891,18 @@ class BalanceNotificationPhase71Tests(unittest.TestCase):
             with self.database.transaction(connection):
                 connection.execute(
                     """
+                    INSERT INTO promotion_campaigns(
+                        id,name,notes,enabled,credit_units,
+                        invitation_expires_days,credit_expires_days,
+                        max_invitations,max_redemptions,max_face_value_units,
+                        created_by,created_at,updated_at,enabled_at
+                    ) VALUES ('campaign','Billing fixture','',1,500000000,
+                              30,30,1,1,500000000,'test',?,?,?)
+                    """,
+                    (self.now, self.now, self.now),
+                )
+                connection.execute(
+                    """
                     INSERT INTO promotional_credit_grants(
                         id,user_id,invitation_hash,campaign_id,initial_units,expires_at,
                         created_at

@@ -208,6 +208,8 @@ def evaluate_template_qualification(
         dict(rule)
         for rule in rules
         if rule.get("active")
+        and str(rule.get("qualification_state") or "")
+        in {"internal-qualified", "production-qualified"}
         and str(rule.get("host_id")) == str(host.get("host_id"))
         and (
             str(rule.get("gpu_model")) == str(gpu_model)

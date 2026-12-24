@@ -916,6 +916,8 @@ class Phase51EmailIntegrationTests(unittest.TestCase):
                 "042_eu_us_individual_checkout",
                 "043_global_checkout_exceptions",
                 "044_unrestricted_global_checkout",
+                "045_phase14_commercial_supply_chain",
+                "046_phase14_promotion_campaign_limits",
             ],
         )
         connection = upgraded.connect()

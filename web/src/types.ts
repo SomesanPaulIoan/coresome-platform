@@ -247,7 +247,8 @@ export type ApplicationCatalogEntry = {
     description?: string;
     note?: string;
   }>;
-  qualification: "internal-qualified" | "pending";
+  qualification: "internal-qualified" | "production-qualified" | "pending";
+  commercial_supply_chain_qualified?: boolean;
   qualification_note: string;
   featured: boolean;
   deployable: boolean;
@@ -393,7 +394,9 @@ export type Template = {
   catalog_tier: "experimental" | "internal" | "production";
   browser_mode?: "terminal" | "jupyter" | "guided" | "none";
   capabilities: string[];
-  qualification: "internal-qualified" | "pending";
+  qualification: "internal-qualified" | "production-qualified" | "pending";
+  commercial_supply_chain_qualified: boolean;
+  commercial_qualification: Record<string, unknown>;
   qualification_note: string;
   min_gpu_count: number;
   max_gpu_count: number;
@@ -417,7 +420,6 @@ export type Template = {
   } | null;
   available_for_internal_testing: boolean;
   deployable_for_current_account: boolean;
-  commercial_supply_chain_qualified: boolean;
   signed_internal_image: boolean;
   internal_supply_chain_note: string;
   compatible_gpu_counts?: number[];
@@ -904,11 +906,16 @@ export type PromotionCampaign = {
   credit_amount_exact_usd: string;
   invitation_expires_days: number;
   credit_expires_days: number;
+  max_invitations: number;
+  max_redemptions: number;
+  max_face_value_usd: number;
+  max_face_value_exact_usd: string;
   created_at: string;
   updated_at: string;
   enabled_at: string | null;
   archived_at: string | null;
   invitations_total: number;
+  invitations_remaining: number;
   invitations_unused: number;
   invitations_expired: number;
   invitations_revoked: number;
@@ -916,6 +923,8 @@ export type PromotionCampaign = {
   approved_redemptions: number;
   conversion_rate: number;
   grants: number;
+  redemptions_remaining: number;
+  face_value_remaining_usd: number;
   initial_credit_usd: number;
   remaining_credit_usd: number;
   consumed_credit_usd: number;
@@ -929,10 +938,13 @@ export type PromotionOverview = {
     campaigns: number;
     enabled_campaigns: number;
     invitations: number;
+    maximum_invitations: number;
     redeemed: number;
+    maximum_redemptions: number;
     approved_redemptions: number;
     grants: number;
     initial_credit_usd: number;
+    maximum_face_value_usd: number;
     remaining_credit_usd: number;
     consumed_credit_usd: number;
     expired_credit_usd: number;
@@ -1307,6 +1319,10 @@ export type AdminOverview = {
     name: string;
     image: string;
     qualification: string;
+    commercial_supply_chain_qualified: boolean;
+    commercial_evidence: Record<string, unknown>;
+    qualified_at: string | null;
+    catalog_tier: string;
     qualified_hosts: string[];
     qualification_scopes: Array<{
       id: string;

@@ -83,6 +83,11 @@ ACTIVE_INSTANCE_STATUSES = {
     "INTERRUPTED",
 }
 
+QUALIFIED_TEMPLATE_STATES = {
+    "internal-qualified",
+    "production-qualified",
+}
+
 SUPPORT_CATEGORIES = {
     "technical_issue": "Technical issue",
     "deployment_issue": "Deployment issue",
@@ -3053,6 +3058,14 @@ class CommercialService:
         for row in rows:
             template = dict(row)
             template_max = self._template_max_gpu_count(row)
+            commercial_supply_chain_qualified = bool(
+                row["commercial_supply_chain_qualified"]
+            )
+            qualification_label = (
+                "production-qualified"
+                if commercial_supply_chain_qualified
+                else str(row["qualification"])
+            )
             template["active"] = bool(template["active"])
             template["template_version"] = template.get("template_version")
             template["cuda_version"] = template.get("cuda_version")
@@ -3136,7 +3149,7 @@ class CommercialService:
                     "catalog_tier": row["catalog_tier"],
                     "browser_mode": row["application_browser_mode"],
                     "capabilities": template["capabilities"],
-                    "qualification": row["qualification"],
+                    "qualification": qualification_label,
                     "qualification_note": row["qualification_note"],
                     "min_gpu_count": row["min_gpu_count"],
                     "max_gpu_count": template_max,
@@ -3181,16 +3194,19 @@ class CommercialService:
                     ),
                     "available_for_internal_testing": bool(
                         row["active"]
-                        and row["qualification"] == "internal-qualified"
+                        and row["qualification"] in QUALIFIED_TEMPLATE_STATES
                         and compatible
                     ),
                     "deployable_for_current_account": bool(
                         approved
                         and row["active"]
-                        and row["qualification"] == "internal-qualified"
+                        and row["qualification"] in QUALIFIED_TEMPLATE_STATES
                         and compatible
                     ),
-                    "commercial_supply_chain_qualified": False,
+                    "commercial_supply_chain_qualified": commercial_supply_chain_qualified,
+                    "commercial_qualification": json.loads(
+                        row["commercial_evidence_json"] or "{}"
+                    ),
                     "signed_internal_image": (
                         row["supply_chain_state"] == "signed-internal"
                     ),
@@ -3198,13 +3214,18 @@ class CommercialService:
                         "Signed internal registry image with enforced SBOM "
                         "attestation; production commercial qualification "
                         "remains a launch blocker."
-                        if row["supply_chain_state"] == "signed-internal"
+                        if (
+                            not commercial_supply_chain_qualified
+                            and row["supply_chain_state"] == "signed-internal"
+                        )
                         else (
                             "Trusted-internal legacy image only. Digest-only "
                             "registry publication, signature enforcement, SBOM, "
                             "and vulnerability gates are not active for this "
                             "image."
                         )
+                        if not commercial_supply_chain_qualified
+                        else ""
                     ),
                     "compatible_gpu_counts": compatible_gpu_counts,
                     "max_compatible_gpu_count": (
@@ -3397,11 +3418,11 @@ class CommercialService:
             )
             deployable = bool(
                 row["active"]
-                and row["qualification"] == "internal-qualified"
+                and row["qualification"] in QUALIFIED_TEMPLATE_STATES
                 and candidates
             )
             disabled_reason = ""
-            if row["qualification"] != "internal-qualified":
+            if row["qualification"] not in QUALIFIED_TEMPLATE_STATES:
                 disabled_reason = row["qualification_note"]
             elif not row["active"]:
                 disabled_reason = (
@@ -3427,7 +3448,14 @@ class CommercialService:
                     "browser_mode": row["application_browser_mode"],
                     "application_kind": row["application_kind"],
                     "models": json.loads(row["model_options_json"] or "[]"),
-                    "qualification": row["qualification"],
+                    "qualification": (
+                        "production-qualified"
+                        if bool(row["commercial_supply_chain_qualified"])
+                        else row["qualification"]
+                    ),
+                    "commercial_supply_chain_qualified": bool(
+                        row["commercial_supply_chain_qualified"]
+                    ),
                     "qualification_note": row["qualification_note"],
                     "featured": bool(row["application_featured"]),
                     "deployable": deployable,
@@ -4788,7 +4816,9 @@ class CommercialService:
                 """
                 SELECT * FROM templates
                 WHERE id = ? AND active = 1
-                  AND qualification = 'internal-qualified'
+                  AND qualification IN (
+                      'internal-qualified', 'production-qualified'
+                  )
                 """,
                 (template_id,),
             ).fetchone()
@@ -5030,7 +5060,9 @@ class CommercialService:
                 """
                 SELECT * FROM templates
                 WHERE id = ? AND active = 1
-                  AND qualification = 'internal-qualified'
+                  AND qualification IN (
+                      'internal-qualified', 'production-qualified'
+                  )
                 """,
                 (template_id,),
             ).fetchone()
@@ -9250,7 +9282,9 @@ class CommercialService:
                 """
                 SELECT * FROM templates
                 WHERE id = ? AND active = 1
-                  AND qualification = 'internal-qualified'
+                  AND qualification IN (
+                      'internal-qualified', 'production-qualified'
+                  )
                 """,
                 (template_id,),
             ).fetchone()
@@ -12137,7 +12171,19 @@ class CommercialService:
                     "id": row["id"],
                     "name": row["name"],
                     "image": row["image"],
-                    "qualification": row["qualification"],
+                    "qualification": (
+                        "production-qualified"
+                        if bool(row["commercial_supply_chain_qualified"])
+                        else row["qualification"]
+                    ),
+                    "commercial_supply_chain_qualified": bool(
+                        row["commercial_supply_chain_qualified"]
+                    ),
+                    "commercial_evidence": json.loads(
+                        row["commercial_evidence_json"] or "{}"
+                    ),
+                    "qualified_at": self._iso(row["qualified_at"]),
+                    "catalog_tier": row["catalog_tier"],
                     "qualified_hosts": json.loads(
                         row["qualified_hosts_json"] or "[]"
                     ),
@@ -12441,6 +12487,11 @@ class CommercialService:
                     detail={
                         "name": campaign["name"],
                         "credit_exact_usd": campaign["credit_amount_exact_usd"],
+                        "max_invitations": campaign["max_invitations"],
+                        "max_redemptions": campaign["max_redemptions"],
+                        "max_face_value_exact_usd": campaign[
+                            "max_face_value_exact_usd"
+                        ],
                         "enabled": False,
                     },
                     now=now,
@@ -12956,7 +13007,7 @@ class CommercialService:
                     raise ServiceError(
                         404, "TEMPLATE_NOT_FOUND", "Template not found"
                     )
-                if active and row["qualification"] != "internal-qualified":
+                if active and row["qualification"] not in QUALIFIED_TEMPLATE_STATES:
                     raise ServiceError(
                         409,
                         "TEMPLATE_NOT_QUALIFIED",

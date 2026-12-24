@@ -58,11 +58,15 @@ export function AdminPromotionsPanel() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [createOpen, setCreateOpen] = useState(false);
+  const [identifier, setIdentifier] = useState("");
   const [name, setName] = useState("Selected early users");
   const [notes, setNotes] = useState("");
   const [credit, setCredit] = useState("10.00");
   const [invitationDays, setInvitationDays] = useState(14);
   const [creditDays, setCreditDays] = useState(60);
+  const [maxInvitations, setMaxInvitations] = useState(20);
+  const [maxRedemptions, setMaxRedemptions] = useState(20);
+  const [maxFaceValue, setMaxFaceValue] = useState("200.00");
   const [busy, setBusy] = useState("");
   const [batchCampaign, setBatchCampaign] = useState<PromotionCampaign | null>(null);
   const [batchLabel, setBatchLabel] = useState("Personal outreach");
@@ -88,11 +92,15 @@ export function AdminPromotionsPanel() {
       await api<PromotionCampaign>("/api/v1/admin/promotions/campaigns", {
         method: "POST",
         body: {
+          identifier,
           name,
           notes,
           credit_amount_usd: credit,
           invitation_expires_days: invitationDays,
           credit_expires_days: creditDays,
+          max_invitations: maxInvitations,
+          max_redemptions: maxRedemptions,
+          max_face_value_usd: maxFaceValue,
           enabled: false,
         },
       });
@@ -146,6 +154,11 @@ export function AdminPromotionsPanel() {
       .split(/[\n,]+/)
       .map((value) => value.trim())
       .filter(Boolean);
+    const remaining = batchCampaign.invitations_remaining;
+    if ((emails.length || batchCount) > remaining) {
+      setError(`This campaign permits ${remaining} more invitation${remaining === 1 ? "" : "s"}.`);
+      return;
+    }
     try {
       const result = await api<IssuedBatch>("/api/v1/admin/promotions/batches", {
         method: "POST",
@@ -255,6 +268,7 @@ export function AdminPromotionsPanel() {
                         <Badge tone={campaignTone(campaign.status)}>{campaign.status}</Badge>
                       </div>
                       <p>{campaign.notes || "No internal campaign notes recorded."}</p>
+                      <small>Identifier: {campaign.id}</small>
                     </div>
                     <div className="promotion-grant">
                       <strong>{formatUsd(campaign.credit_amount_usd, 2)}</strong>
@@ -262,8 +276,8 @@ export function AdminPromotionsPanel() {
                     </div>
                   </div>
                   <div className="promotion-metrics">
-                    <span><strong>{campaign.invitations_total}</strong><small>Issued</small></span>
-                    <span><strong>{campaign.invitations_redeemed}</strong><small>Redeemed</small></span>
+                    <span><strong>{campaign.invitations_total} / {campaign.max_invitations}</strong><small>Issued</small></span>
+                    <span><strong>{campaign.grants} / {campaign.max_redemptions}</strong><small>Redeemed</small></span>
                     <span><strong>{campaign.invitations_unused}</strong><small>Available</small></span>
                     <span><strong>{(campaign.conversion_rate * 100).toFixed(1)}%</strong><small>Approved</small></span>
                   </div>
@@ -271,6 +285,7 @@ export function AdminPromotionsPanel() {
                     <span>Granted <strong>{formatUsd(campaign.initial_credit_usd, 2)}</strong></span>
                     <span>Consumed <strong>{formatUsd(campaign.consumed_credit_usd, 2)}</strong></span>
                     <span>Remaining <strong>{formatUsd(campaign.remaining_credit_usd, 2)}</strong></span>
+                    <span>Budget <strong>{formatUsd(campaign.initial_credit_usd, 2)} / {formatUsd(campaign.max_face_value_usd, 2)}</strong></span>
                   </div>
                   <div className="promotion-actions">
                     {campaign.status === "DISABLED" && (
@@ -301,12 +316,18 @@ export function AdminPromotionsPanel() {
 
       <Modal open={createOpen} title="Create promotional campaign" description="The campaign is created disabled. Activation is a separate confirmed action." onClose={() => setCreateOpen(false)}>
         <form className="stack-form" onSubmit={createCampaign}>
+          <Field label="Campaign identifier" htmlFor="promo-identifier" hint="Lowercase letters, numbers and hyphens. Leave blank to generate an internal identifier."><input id="promo-identifier" maxLength={64} pattern="[a-z0-9][a-z0-9-]{2,63}" value={identifier} onChange={(event) => setIdentifier(event.target.value.toLowerCase())} /></Field>
           <Field label="Campaign name" htmlFor="promo-name"><input id="promo-name" maxLength={120} required value={name} onChange={(event) => setName(event.target.value)} /></Field>
           <Field label="Internal notes" htmlFor="promo-notes" hint="Visible only in the private administration interface."><textarea id="promo-notes" rows={3} maxLength={2000} value={notes} onChange={(event) => setNotes(event.target.value)} /></Field>
           <div className="promotion-form-row">
             <Field label="Promotional credit (USD)" htmlFor="promo-credit"><input id="promo-credit" inputMode="decimal" required value={credit} onChange={(event) => setCredit(event.target.value)} /></Field>
             <Field label="Invitation expiry (days)" htmlFor="promo-invite-days"><input id="promo-invite-days" type="number" min={1} max={365} required value={invitationDays} onChange={(event) => setInvitationDays(Number(event.target.value))} /></Field>
             <Field label="Credit expiry (days)" htmlFor="promo-credit-days"><input id="promo-credit-days" type="number" min={1} max={730} required value={creditDays} onChange={(event) => setCreditDays(Number(event.target.value))} /></Field>
+          </div>
+          <div className="promotion-form-row">
+            <Field label="Maximum invitations" htmlFor="promo-max-invitations"><input id="promo-max-invitations" type="number" min={1} max={200} required value={maxInvitations} onChange={(event) => setMaxInvitations(Number(event.target.value))} /></Field>
+            <Field label="Maximum redemptions" htmlFor="promo-max-redemptions"><input id="promo-max-redemptions" type="number" min={1} max={maxInvitations} required value={maxRedemptions} onChange={(event) => setMaxRedemptions(Number(event.target.value))} /></Field>
+            <Field label="Maximum promotional face value (USD)" htmlFor="promo-max-face"><input id="promo-max-face" inputMode="decimal" required value={maxFaceValue} onChange={(event) => setMaxFaceValue(event.target.value)} /></Field>
           </div>
           <Button type="submit" disabled={busy === "create"}>{busy === "create" ? "Creating…" : "Create disabled campaign"}</Button>
         </form>
@@ -347,10 +368,11 @@ export function AdminPromotionsPanel() {
         ) : (
           <form className="stack-form" onSubmit={issueBatch}>
             <Field label="Batch label" htmlFor="batch-label"><input id="batch-label" maxLength={120} required value={batchLabel} onChange={(event) => setBatchLabel(event.target.value)} /></Field>
+            <Notice tone="info">{batchCampaign?.invitations_remaining ?? 0} invitation{batchCampaign?.invitations_remaining === 1 ? "" : "s"} remain for this campaign.</Notice>
             <Field label="Email restrictions (optional)" htmlFor="batch-emails" hint="One email per line. Leave blank for generic personalized links."><textarea id="batch-emails" rows={5} value={batchEmails} onChange={(event) => setBatchEmails(event.target.value)} /></Field>
-            {!batchEmails.trim() && <Field label="Number of links" htmlFor="batch-count"><input id="batch-count" type="number" min={1} max={200} required value={batchCount} onChange={(event) => setBatchCount(Number(event.target.value))} /></Field>}
+            {!batchEmails.trim() && <Field label="Number of links" htmlFor="batch-count"><input id="batch-count" type="number" min={1} max={Math.max(1, batchCampaign?.invitations_remaining ?? 0)} required value={batchCount} onChange={(event) => setBatchCount(Number(event.target.value))} /></Field>}
             <Field label="Invitation note (optional)" htmlFor="batch-note"><input id="batch-note" maxLength={500} value={batchNote} onChange={(event) => setBatchNote(event.target.value)} /></Field>
-            <Button type="submit" disabled={busy === "batch"}><Link2 size={16} /> {busy === "batch" ? "Generating…" : "Generate one-time links"}</Button>
+            <Button type="submit" disabled={busy === "batch" || (batchCampaign?.invitations_remaining ?? 0) === 0}><Link2 size={16} /> {busy === "batch" ? "Generating…" : "Generate one-time links"}</Button>
           </form>
         )}
       </Modal>

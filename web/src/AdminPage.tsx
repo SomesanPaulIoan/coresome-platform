@@ -992,7 +992,7 @@ export function AdminPage({ user }: { user: User }) {
                     <h2>{template.name}</h2>
                     <code>{template.image || "No image assigned"}</code>
                   </div>
-                  <Badge tone={template.qualification === "internal-qualified" ? "green" : "amber"}>
+                  <Badge tone={["internal-qualified", "production-qualified"].includes(template.qualification) ? "green" : "amber"}>
                     {template.qualification}
                   </Badge>
                 </div>
@@ -1001,6 +1001,10 @@ export function AdminPage({ user }: { user: User }) {
                   <div>
                     <dt>Template version</dt>
                     <dd>{template.template_version}</dd>
+                  </div>
+                  <div>
+                    <dt>Commercial supply chain</dt>
+                    <dd>{template.commercial_supply_chain_qualified ? "Qualified" : "Not qualified"}</dd>
                   </div>
                   <div>
                     <dt>Qualification scopes</dt>
@@ -1018,7 +1022,7 @@ export function AdminPage({ user }: { user: User }) {
                 </dl>
                 <Button
                   variant={template.active ? "danger" : "secondary"}
-                  disabled={template.qualification !== "internal-qualified"}
+                  disabled={!["internal-qualified", "production-qualified"].includes(template.qualification) && !template.commercial_supply_chain_qualified}
                   onClick={() => updateTemplate(template.id, !template.active)}
                 >
                   {template.active ? "Disable deployment" : "Enable deployment"}

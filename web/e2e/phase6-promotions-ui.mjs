@@ -29,11 +29,16 @@ let campaign = {
   credit_amount_exact_usd: "10.00000000",
   invitation_expires_days: 14,
   credit_expires_days: 60,
+  max_invitations: 20,
+  max_redemptions: 20,
+  max_face_value_usd: 200,
+  max_face_value_exact_usd: "200.00000000",
   created_at: now,
   updated_at: now,
   enabled_at: null,
   archived_at: null,
   invitations_total: 0,
+  invitations_remaining: 20,
   invitations_unused: 0,
   invitations_expired: 0,
   invitations_revoked: 0,
@@ -41,6 +46,8 @@ let campaign = {
   approved_redemptions: 0,
   conversion_rate: 0,
   grants: 0,
+  redemptions_remaining: 20,
+  face_value_remaining_usd: 200,
   initial_credit_usd: 0,
   remaining_credit_usd: 0,
   consumed_credit_usd: 0,
@@ -128,10 +135,13 @@ try {
           campaigns: 1,
           enabled_campaigns: campaign.enabled ? 1 : 0,
           invitations: 0,
+          maximum_invitations: 20,
           redeemed: 0,
+          maximum_redemptions: 20,
           approved_redemptions: 0,
           grants: 0,
           initial_credit_usd: 0,
+          maximum_face_value_usd: 200,
           remaining_credit_usd: 0,
           consumed_credit_usd: 0,
           expired_credit_usd: 0,
@@ -159,7 +169,7 @@ try {
       return json(campaign);
     }
     if (pathname === "/api/v1/admin/promotions/batches" && request.method() === "POST") {
-      campaign = { ...campaign, invitations_total: 1, invitations_unused: 1 };
+      campaign = { ...campaign, invitations_total: 1, invitations_unused: 1, invitations_remaining: 19 };
       return json({
         batch_id: "batch-ui-1",
         campaign_id: campaignId,

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import copy
+import sqlite3
 import tempfile
 import threading
 import time
@@ -35,17 +36,30 @@ class Phase6PromotionTests(unittest.TestCase):
     def tearDown(self) -> None:
         self.fixture.close()
 
-    def _create_campaign(self, *, activate: bool = True, credit: str = "10.00") -> dict:
+    def _create_campaign(
+        self,
+        *,
+        activate: bool = True,
+        credit: str = "10.00",
+        max_invitations: int = 200,
+        max_redemptions: int = 200,
+        max_face_value_usd: str | None = None,
+    ) -> dict:
+        payload = {
+            "name": "Selected early users",
+            "notes": "Approved outreach cohort",
+            "credit_amount_usd": credit,
+            "invitation_expires_days": 14,
+            "credit_expires_days": 60,
+            "max_invitations": max_invitations,
+            "max_redemptions": max_redemptions,
+            "enabled": True,
+        }
+        if max_face_value_usd is not None:
+            payload["max_face_value_usd"] = max_face_value_usd
         campaign = self.fixture.service.admin_create_promotion_campaign(
             self.fixture.admin_auth,
-            {
-                "name": "Selected early users",
-                "notes": "Approved outreach cohort",
-                "credit_amount_usd": credit,
-                "invitation_expires_days": 14,
-                "credit_expires_days": 60,
-                "enabled": True,
-            },
+            payload,
         )
         self.assertFalse(campaign["enabled"])
         if activate:
@@ -266,6 +280,231 @@ class Phase6PromotionTests(unittest.TestCase):
             self.assertEqual(
                 connection.execute(
                     "SELECT count(*) FROM users WHERE email LIKE 'concurrent-%@example.test'"
+                ).fetchone()[0],
+                1,
+            )
+        finally:
+            connection.close()
+
+    def test_campaign_identifier_and_database_limits(self) -> None:
+        campaign = self.fixture.service.admin_create_promotion_campaign(
+            self.fixture.admin_auth,
+            {
+                "identifier": "founding-beta-test",
+                "name": "Bounded campaign",
+                "credit_amount_usd": "10.00",
+                "invitation_expires_days": 30,
+                "credit_expires_days": 30,
+                "max_invitations": 3,
+                "max_redemptions": 2,
+                "max_face_value_usd": "20.00",
+            },
+        )
+        self.assertEqual(campaign["id"], "founding-beta-test")
+        self.assertEqual(campaign["max_invitations"], 3)
+        self.assertEqual(campaign["max_redemptions"], 2)
+        self.assertEqual(campaign["max_face_value_usd"], 20.0)
+        campaign = self.fixture.service.admin_update_promotion_campaign(
+            self.fixture.admin_auth,
+            campaign["id"],
+            {"enabled": True, "confirm_activation": True},
+        )
+        batch = self.fixture.service.admin_issue_promotion_batch(
+            self.fixture.admin_auth,
+            {"campaign_id": campaign["id"], "label": "Bounded", "count": 3},
+        )
+        self.assertEqual(len(batch["invitations"]), 3)
+        with self.assertRaises(ServiceError) as exhausted:
+            self.fixture.service.admin_issue_promotion_batch(
+                self.fixture.admin_auth,
+                {"campaign_id": campaign["id"], "label": "Extra", "count": 1},
+            )
+        self.assertEqual(exhausted.exception.code, "CAMPAIGN_INVITATION_LIMIT")
+
+        for index in range(2):
+            self.fixture.service.register(
+                {
+                    "email": f"bounded-{index}@example.test",
+                    "display_name": f"Bounded {index}",
+                    "password": "Bounded-User-Password-42!",
+                    "invite_code": batch["invitations"][index]["invite_code"],
+                }
+            )
+        with self.assertRaises(ServiceError) as redemption_limit:
+            self.fixture.service.register(
+                {
+                    "email": "bounded-third@example.test",
+                    "display_name": "Bounded Third",
+                    "password": "Bounded-User-Password-42!",
+                    "invite_code": batch["invitations"][2]["invite_code"],
+                }
+            )
+        self.assertEqual(
+            redemption_limit.exception.code, "CAMPAIGN_REDEMPTION_LIMIT"
+        )
+
+        connection = self.fixture.service._connection()
+        try:
+            with self.assertRaises(sqlite3.IntegrityError):
+                connection.execute(
+                    """
+                    INSERT INTO invitations(
+                        code_hash, email, created_by, created_at, expires_at,
+                        campaign_id, promo_credit_units, promo_valid_days
+                    ) VALUES ('hash-extra', NULL, 'admin', 1, 9999999999,
+                        ?, 1000000000, 30)
+                    """,
+                    (campaign["id"],),
+                )
+            with self.assertRaises(sqlite3.IntegrityError):
+                connection.execute(
+                    "UPDATE promotion_campaigns SET max_redemptions = 3 WHERE id = ?",
+                    (campaign["id"],),
+                )
+            third_user = self.fixture.service.create_user_direct(
+                email="bounded-direct@example.test",
+                display_name="Bounded Direct",
+                password="Bounded-User-Password-42!",
+                role="customer",
+                status="APPROVED",
+                email_verified=True,
+            )
+            with self.assertRaises(sqlite3.IntegrityError):
+                connection.execute(
+                    """
+                    INSERT INTO promotional_credit_grants(
+                        id, user_id, invitation_hash, campaign_id,
+                        initial_units, expires_at, created_at
+                    ) VALUES ('direct-over-limit', ?, ?, ?, 1000000000,
+                        9999999999, 1)
+                    """,
+                    (
+                        third_user["id"],
+                        batch["invitations"][2]["invitation_id"],
+                        campaign["id"],
+                    ),
+                )
+        finally:
+            connection.close()
+
+        self.fixture.service.admin_update_promotion_campaign(
+            self.fixture.admin_auth,
+            campaign["id"],
+            {"enabled": False},
+        )
+        with self.assertRaises(sqlite3.IntegrityError):
+            connection = self.fixture.service._connection()
+            try:
+                with self.fixture.service.database.transaction(connection):
+                    connection.execute(
+                        """
+                        INSERT INTO promotional_credit_grants(
+                            id, user_id, invitation_hash, campaign_id,
+                            initial_units, expires_at, created_at
+                        ) VALUES ('direct-disabled', ?, ?, ?, 1000000000,
+                            9999999999, 1)
+                        """,
+                        (
+                            self.fixture.other["id"],
+                            "unused-disabled-hash",
+                            campaign["id"],
+                        ),
+                    )
+            finally:
+                connection.close()
+
+    def test_concurrent_invitation_issue_and_redemption_obey_database_ceiling(self) -> None:
+        campaign = self._create_campaign(
+            activate=True,
+            max_invitations=1,
+            max_redemptions=1,
+            max_face_value_usd="10.00",
+        )
+        outcomes: list[str] = []
+        lock = threading.Lock()
+
+        def issue(index: int) -> None:
+            try:
+                self.fixture.service.admin_issue_promotion_batch(
+                    self.fixture.admin_auth,
+                    {"campaign_id": campaign["id"], "label": f"Race {index}", "count": 1},
+                )
+                result = "ok"
+            except ServiceError as error:
+                result = error.code
+            with lock:
+                outcomes.append(result)
+
+        threads = [threading.Thread(target=issue, args=(index,)) for index in range(2)]
+        for thread in threads:
+            thread.start()
+        for thread in threads:
+            thread.join()
+        self.assertEqual(sorted(outcomes), ["CAMPAIGN_INVITATION_LIMIT", "ok"])
+
+        second = self._create_campaign(
+            activate=True,
+            max_invitations=2,
+            max_redemptions=1,
+            max_face_value_usd="10.00",
+        )
+        batch = self.fixture.service.admin_issue_promotion_batch(
+            self.fixture.admin_auth,
+            {"campaign_id": second["id"], "label": "Redemption race", "count": 2},
+        )
+        users = [
+            self.fixture.service.create_user_direct(
+                email=f"redemption-race-{index}@example.test",
+                display_name=f"Redemption Race {index}",
+                password="Redemption-Race-Password-42!",
+                role="customer",
+                status="APPROVED",
+                email_verified=True,
+            )
+            for index in range(2)
+        ]
+        outcomes = []
+
+        def redeem(index: int) -> None:
+            database = Database(self.fixture.config["database"], MIGRATIONS)
+            connection = database.connect()
+            try:
+                with database.transaction(connection):
+                    connection.execute(
+                        """
+                        INSERT INTO promotional_credit_grants(
+                            id, user_id, invitation_hash, campaign_id,
+                            initial_units, expires_at, created_at
+                        ) VALUES (?, ?, ?, ?, 1000000000, 9999999999, 1)
+                        """,
+                        (
+                            f"race-grant-{index}",
+                            users[index]["id"],
+                            batch["invitations"][index]["invitation_id"],
+                            second["id"],
+                        ),
+                    )
+                result = "ok"
+            except sqlite3.IntegrityError:
+                result = "limit"
+            finally:
+                connection.close()
+                database.close()
+            with lock:
+                outcomes.append(result)
+
+        threads = [threading.Thread(target=redeem, args=(index,)) for index in range(2)]
+        for thread in threads:
+            thread.start()
+        for thread in threads:
+            thread.join()
+        self.assertEqual(sorted(outcomes), ["limit", "ok"])
+        connection = self.fixture.service._connection()
+        try:
+            self.assertEqual(
+                connection.execute(
+                    "SELECT count(*) FROM promotional_credit_grants WHERE campaign_id = ?",
+                    (second["id"],),
                 ).fetchone()[0],
                 1,
             )

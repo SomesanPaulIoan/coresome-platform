@@ -12,6 +12,7 @@ import shutil
 import sqlite3
 import statistics
 import tempfile
+import threading
 import time
 import unittest
 from datetime import datetime, timezone
@@ -123,6 +124,8 @@ class Phase5PostgresRuntimeTests(unittest.TestCase):
                 expected.append("postgres:019_eu_us_individual_checkout")
                 expected.append("postgres:020_global_checkout_exceptions")
                 expected.append("postgres:021_unrestricted_global_checkout")
+                expected.append("postgres:022_phase14_commercial_supply_chain")
+                expected.append("postgres:023_phase14_promotion_campaign_limits")
             self.assertEqual(applied, expected)
             self.assertEqual(database.migrate(), [])
 
@@ -920,6 +923,160 @@ class Phase5PostgresRuntimeTests(unittest.TestCase):
         self.assertIsNotNone(store.authenticate_session(session["browser_token"]))
         with self.assertRaisesRegex(LookupError, "replayed"):
             store.consume_grant(code, origin_role="workspace", session_max_s=3600)
+
+    def test_promotional_campaign_database_ceilings_are_concurrency_safe(self) -> None:
+        database = self._db("commercial")
+        database.migrate()
+        dsn = self.databases["commercial"]
+        now = time.time()
+
+        admin = psycopg.connect(dsn)
+        try:
+            for index in range(3):
+                admin.execute(
+                    """
+                    INSERT INTO users(
+                        id, email, display_name, password_hash, role, status,
+                        email_verified, created_at, updated_at
+                    ) VALUES (%s, %s, %s, 'unused', 'customer', 'APPROVED', 1, %s, %s)
+                    """,
+                    (
+                        f"usr-pg-promo-{index}",
+                        f"pg-promo-{index}@example.test",
+                        f"PG Promo {index}",
+                        now,
+                        now,
+                    ),
+                )
+            admin.execute(
+                """
+                INSERT INTO promotion_campaigns(
+                    id, name, notes, enabled, credit_units,
+                    invitation_expires_days, credit_expires_days,
+                    max_invitations, max_redemptions, max_face_value_units,
+                    created_by, created_at, updated_at, enabled_at
+                ) VALUES (
+                    'pg-campaign-invites', 'PG bounded', '', 1, 1000000000,
+                    30, 30, 2, 2, 1000000000,
+                    'usr-pg-promo-0', %s, %s, %s
+                )
+                """,
+                (now, now, now),
+            )
+            admin.execute(
+                """
+                INSERT INTO invitations(
+                    code_hash, email, created_by, created_at, expires_at,
+                    campaign_id, promo_credit_units, promo_valid_days
+                ) VALUES ('pg-invite-0', NULL, 'usr-pg-promo-0', %s, %s,
+                    'pg-campaign-invites', 1000000000, 30)
+                """,
+                (now, now + 30 * 86400),
+            )
+            admin.commit()
+        finally:
+            admin.close()
+
+        barrier = threading.Barrier(2)
+
+        def insert_invitation(index: int) -> str:
+            connection = psycopg.connect(dsn)
+            try:
+                barrier.wait(timeout=10)
+                connection.execute(
+                    """
+                    INSERT INTO invitations(
+                        code_hash, email, created_by, created_at, expires_at,
+                        campaign_id, promo_credit_units, promo_valid_days
+                    ) VALUES (%s, NULL, 'usr-pg-promo-0', %s, %s,
+                        'pg-campaign-invites', 1000000000, 30)
+                    """,
+                    (f"pg-race-invite-{index}", now, now + 30 * 86400),
+                )
+                connection.commit()
+                return "ok"
+            except psycopg.IntegrityError:
+                connection.rollback()
+                return "limit"
+            finally:
+                connection.close()
+
+        with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
+            invitation_outcomes = sorted(pool.map(insert_invitation, range(2)))
+        self.assertEqual(invitation_outcomes, ["limit", "ok"])
+
+        check = psycopg.connect(dsn)
+        try:
+            invitations = [
+                row[0]
+                for row in check.execute(
+                    "SELECT code_hash FROM invitations WHERE campaign_id = 'pg-campaign-invites' ORDER BY code_hash"
+                ).fetchall()
+            ]
+        finally:
+            check.close()
+        self.assertEqual(len(invitations), 2)
+
+        barrier = threading.Barrier(2)
+
+        def insert_grant(index: int) -> str:
+            connection = psycopg.connect(dsn)
+            try:
+                barrier.wait(timeout=10)
+                connection.execute(
+                    """
+                    INSERT INTO promotional_credit_grants(
+                        id, user_id, invitation_hash, campaign_id,
+                        initial_units, expires_at, created_at
+                    ) VALUES (%s, %s, %s, 'pg-campaign-invites',
+                        1000000000, %s, %s)
+                    """,
+                    (
+                        f"pg-race-grant-{index}",
+                        f"usr-pg-promo-{index}",
+                        invitations[index],
+                        now + 30 * 86400,
+                        now,
+                    ),
+                )
+                connection.commit()
+                return "ok"
+            except psycopg.IntegrityError:
+                connection.rollback()
+                return "limit"
+            finally:
+                connection.close()
+
+        with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
+            grant_outcomes = sorted(pool.map(insert_grant, range(2)))
+        self.assertEqual(grant_outcomes, ["limit", "ok"])
+
+        admin = psycopg.connect(dsn)
+        try:
+            totals = admin.execute(
+                """
+                SELECT count(*), COALESCE(SUM(initial_units), 0)
+                FROM promotional_credit_grants
+                WHERE campaign_id = 'pg-campaign-invites'
+                """
+            ).fetchone()
+            self.assertEqual(totals, (1, 1000000000))
+            admin.execute(
+                "UPDATE promotion_campaigns SET enabled = 0 WHERE id = 'pg-campaign-invites'"
+            )
+            with self.assertRaises(psycopg.IntegrityError):
+                admin.execute(
+                    """
+                    INSERT INTO promotional_credit_grants(
+                        id, user_id, invitation_hash, campaign_id,
+                        initial_units, expires_at, created_at
+                    ) VALUES ('pg-disabled-grant', 'usr-pg-promo-2', %s,
+                        'pg-campaign-invites', 1000000000, %s, %s)
+                    """,
+                    (invitations[1], now + 30 * 86400, now),
+                )
+        finally:
+            admin.close()
 
 
 if __name__ == "__main__":

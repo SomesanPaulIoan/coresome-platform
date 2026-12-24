@@ -34,7 +34,10 @@ class Phase3DModelCatalogTests(unittest.TestCase):
                     SELECT id, require_same_numa
                     FROM template_qualifications
                     WHERE template_id = ? AND host_id = ? AND gpu_model = ?
-                      AND active = 1 AND qualification_state = 'internal-qualified'
+                      AND active = 1
+                      AND qualification_state IN (
+                          'internal-qualified', 'production-qualified'
+                      )
                       AND min_gpu_count <= ? AND max_gpu_count >= ?
                     """,
                     (
