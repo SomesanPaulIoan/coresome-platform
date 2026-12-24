@@ -67,3 +67,26 @@ history.
 Existing immutable orders and invoices keep their policy snapshots. The legacy
 `XX` any-VAT business policy is retired instead of edited so historical orders
 remain auditable.
+
+## Production deployment
+
+Release `phase12-fe9c979-20261224` deployed migration
+`postgres:020_global_checkout_exceptions` on 2026-12-24. Production now exposes
+715 computed checkout contexts from the shared groups while retaining only the
+seven explicit legal exceptions. The legacy non-EU any-VAT policy is retired.
+
+Live PostgreSQL-backed quotes passed for Canada, Japan, California, Australia,
+the United Kingdom VAT-registered business, the United Arab Emirates
+VAT-registered business, Romania and the existing EU consumer group. The
+expected targeted exceptions returned customer-facing unavailable messages
+before order creation.
+
+Revolut remains registered once with all 13 production events, SmartBill still
+reports `CORE-0001` paid, and the financial snapshot is unchanged: one payment
+order, $5.00 purchased credit, one invoice, one collection, seven webhook
+events and zero promotional ledger entries. Protected container IDs and the
+4-host/20-GPU control-plane state were unchanged.
+
+Evidence: [`deployment.json`](evidence/phase12/deployment.json),
+[`production-state.json`](evidence/phase12/production-state.json) and
+[`backup-verification.json`](evidence/phase12/backup-verification.json).

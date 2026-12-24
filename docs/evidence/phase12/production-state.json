@@ -1,0 +1,239 @@
+{
+  "backup": {
+    "encrypted": true,
+    "file": "control-plane-20261224T121521Z.tar.gz.gpg",
+    "offsite_replicas": 2,
+    "restore_drill": "ok",
+    "sha256": "82751423280f9d46d14dccb181a455c6bc1048f6fa5268fdb0756b92e4a0eb2a",
+    "size_bytes": 2941829
+  },
+  "checked_at": "2026-12-24T12:18:23Z",
+  "computed_checkout_contexts": 715,
+  "config": {
+    "account_allowlist_present": false,
+    "checkout_enabled": true,
+    "company_tax_id": "53193948",
+    "duplicate_fiscal_gate_present": false,
+    "invoice_series": "CORE",
+    "invoicing_enabled": true,
+    "payments_enabled": true
+  },
+  "financial_integrity": {
+    "collections": 1,
+    "invoices": 1,
+    "payment_orders": 1,
+    "payment_webhook_events": 7,
+    "promotional_credit_ledger": 0,
+    "protected_container_ids_unchanged": true,
+    "purchased_credit_units": 500000000
+  },
+  "fleet": {
+    "active_instances": 0,
+    "currently_available_gpus": 20,
+    "gpu_claims": 0,
+    "gpu_states": {
+      "MINING": 20
+    },
+    "gpus_installed": 20,
+    "hosts_online": 4,
+    "hosts_total": 4
+  },
+  "global_policies": [
+    {
+      "country_allowlist": [],
+      "customer": "INDIVIDUAL",
+      "id": "approved-xx-individual-no-v1",
+      "reverse_charge": false,
+      "vat": "NO"
+    },
+    {
+      "country_allowlist": [],
+      "customer": "BUSINESS",
+      "id": "approved-xx-business-no-v1",
+      "reverse_charge": false,
+      "vat": "NO"
+    },
+    {
+      "country_allowlist": [],
+      "customer": "BUSINESS",
+      "id": "approved-xx-business-yes-v1",
+      "reverse_charge": true,
+      "vat": "YES"
+    }
+  ],
+  "live_quotes": {
+    "AE_BUSINESS_VAT": {
+      "available": true,
+      "currency": "USD",
+      "reverse_charge": true,
+      "tax": "0.00"
+    },
+    "AE_INDIVIDUAL": {
+      "available": false,
+      "reason": "UAE consumer VAT registration missing"
+    },
+    "AU_BUSINESS_VAT": {
+      "available": true,
+      "currency": "USD",
+      "reverse_charge": true,
+      "tax": "0.00"
+    },
+    "CA_INDIVIDUAL": {
+      "available": true,
+      "currency": "USD",
+      "tax": "0.00"
+    },
+    "EU_BUSINESS_NON_VAT_DE": {
+      "available": true,
+      "currency": "USD",
+      "tax": "0.00"
+    },
+    "EU_BUSINESS_VAT_DE": {
+      "available": false,
+      "reason": "seller intra-EU VAT registration missing"
+    },
+    "EU_INDIVIDUAL_DE": {
+      "available": true,
+      "currency": "USD",
+      "tax": "0.00"
+    },
+    "GB_BUSINESS_VAT": {
+      "available": true,
+      "currency": "USD",
+      "reverse_charge": true,
+      "tax": "0.00"
+    },
+    "GB_INDIVIDUAL": {
+      "available": false,
+      "reason": "UK consumer VAT registration missing"
+    },
+    "IN_INDIVIDUAL": {
+      "available": false,
+      "reason": "India OIDAR registration or classification missing"
+    },
+    "JP_BUSINESS_NON_VAT": {
+      "available": true,
+      "currency": "USD",
+      "tax": "0.00"
+    },
+    "RO_BUSINESS": {
+      "available": true,
+      "currency": "RON",
+      "tax": "0.00"
+    },
+    "RO_INDIVIDUAL": {
+      "available": true,
+      "currency": "RON",
+      "tax": "0.00"
+    },
+    "US_CALIFORNIA_INDIVIDUAL": {
+      "available": true,
+      "currency": "USD",
+      "tax": "0.00"
+    }
+  },
+  "providers": {
+    "revolut": {
+      "environment": "production",
+      "webhook_event_count": 13,
+      "webhook_registered_once": true
+    },
+    "smartbill": {
+      "CORE-0001_paid": true,
+      "CORE-0001_paid_minor": 2504,
+      "company_tax_id": "53193948",
+      "series": "CORE"
+    }
+  },
+  "release": {
+    "checkout_scope": "all_approved_accounts",
+    "frontend_asset": "/assets/index-Ba1K-8pP.js",
+    "migration": "postgres:020_global_checkout_exceptions",
+    "path": "/opt/coresome-commercial/releases/phase12-fe9c979-20261224",
+    "service": "coresome-commercial.service",
+    "service_active": true
+  },
+  "retired_legacy_policy": "approved-xx-business-any-v1",
+  "targeted_exceptions": [
+    {
+      "country": null,
+      "customer": "BUSINESS",
+      "group": "EU_BUSINESS",
+      "id": "eu-business-seller-vat-registration-missing",
+      "reason": "SELLER_INTRA_EU_VAT_REGISTRATION_REQUIRED",
+      "vat": "YES"
+    },
+    {
+      "country": "GB",
+      "customer": "INDIVIDUAL",
+      "group": "NON_EU_INDIVIDUAL",
+      "id": "gb-consumer-vat-registration-missing-individual",
+      "reason": "GB_NON_ESTABLISHED_SUPPLIER_VAT_REGISTRATION_REQUIRED",
+      "vat": "NO"
+    },
+    {
+      "country": "GB",
+      "customer": "BUSINESS",
+      "group": "NON_EU_BUSINESS",
+      "id": "gb-consumer-vat-registration-missing-business",
+      "reason": "GB_NON_ESTABLISHED_SUPPLIER_VAT_REGISTRATION_REQUIRED",
+      "vat": "NO"
+    },
+    {
+      "country": "AE",
+      "customer": "INDIVIDUAL",
+      "group": "NON_EU_INDIVIDUAL",
+      "id": "ae-consumer-vat-registration-missing-individual",
+      "reason": "AE_FOREIGN_SUPPLIER_VAT_REGISTRATION_REQUIRED",
+      "vat": "NO"
+    },
+    {
+      "country": "AE",
+      "customer": "BUSINESS",
+      "group": "NON_EU_BUSINESS",
+      "id": "ae-consumer-vat-registration-missing-business",
+      "reason": "AE_FOREIGN_SUPPLIER_VAT_REGISTRATION_REQUIRED",
+      "vat": "NO"
+    },
+    {
+      "country": "IN",
+      "customer": "INDIVIDUAL",
+      "group": "NON_EU_INDIVIDUAL",
+      "id": "in-oidar-registration-missing-individual",
+      "reason": "IN_OIDAR_REGISTRATION_OR_CLASSIFICATION_REQUIRED",
+      "vat": "NO"
+    },
+    {
+      "country": "IN",
+      "customer": "BUSINESS",
+      "group": "NON_EU_BUSINESS",
+      "id": "in-oidar-registration-missing-business",
+      "reason": "IN_OIDAR_REGISTRATION_OR_CLASSIFICATION_REQUIRED",
+      "vat": "NO"
+    }
+  ],
+  "tests": {
+    "browser_live": {
+      "documentation_checks": 10,
+      "passed": true,
+      "public_checks": 8
+    },
+    "browser_mocked": {
+      "administration_checks": 6,
+      "billing_checkout_checks": 23,
+      "public_global_checkout_checks": 6
+    },
+    "documentation_validation": "passed",
+    "npm_audit_vulnerabilities": 0,
+    "postgresql_17": {
+      "failed": 0,
+      "passed": 9
+    },
+    "python": {
+      "failed": 0,
+      "passed": 451,
+      "skipped_optional_postgres_in_base_run": 9
+    },
+    "typescript_and_production_build": "passed"
+  }
+}
