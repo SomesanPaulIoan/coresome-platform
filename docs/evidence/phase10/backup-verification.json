@@ -1,0 +1,31 @@
+{
+  "verified_at": "2026-12-24T10:03:33Z",
+  "backup_file": "control-plane-20261224T100312Z.tar.gz.gpg",
+  "backup_size_bytes": 2938903,
+  "backup_sha256": "8fad1c46437e64ea9bedfb58b68241f45a920dbdf93165d8329953227c19c159",
+  "encrypted": true,
+  "encryption_key_inside_git_or_vps": false,
+  "backup_services": [
+    "control",
+    "commercial",
+    "gateway"
+  ],
+  "offsite_replicas": 2,
+  "second_replica_verified": true,
+  "restore_drill": "ok",
+  "integrity": "ok",
+  "postgresql_integrity": "ok",
+  "commercial_integrity": "ok",
+  "gateway_integrity": "ok",
+  "restored_hosts": 4,
+  "restored_gpus": 20,
+  "restored_commercial_users": 38,
+  "restored_gateway_grants": 357,
+  "financial_reconciliation": {
+    "archived_funding_account_rows": 38,
+    "archived_funding_account_total_usd": "1682.41655777",
+    "archived_funding_usage_rows": 508,
+    "real_ledger_units": 500000000,
+    "promotional_ledger_entries": 0
+  }
+}

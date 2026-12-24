@@ -40,7 +40,13 @@ function assertPublicText(text, label) {
 const browser = await chromium.launch({
   executablePath: process.env.CORESOME_CHROME ?? "/usr/bin/google-chrome",
   headless: true,
-  args: ["--no-sandbox", "--no-proxy-server"],
+  args: [
+    "--no-sandbox",
+    "--no-proxy-server",
+    ...(process.env.CORESOME_CHROME_HOST_RESOLVER
+      ? [`--host-resolver-rules=MAP coresome.eu ${process.env.CORESOME_CHROME_HOST_RESOLVER}`]
+      : []),
+  ],
 });
 
 function attach(page) {

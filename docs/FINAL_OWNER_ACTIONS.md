@@ -1,5 +1,10 @@
 # Final Owner Actions — Phase 6
 
+> Phase 10 supersedes the checkout-allowlist and commercial-category sections
+> of this historical action list. See
+> [PHASE_10_GLOBAL_CHECKOUT_REPORT.md](PHASE_10_GLOBAL_CHECKOUT_REPORT.md) for
+> the current live categories and exact remaining facts.
+
 Date: 2026-12-23 UTC
 
 The software and production configuration are deployed in a safe,

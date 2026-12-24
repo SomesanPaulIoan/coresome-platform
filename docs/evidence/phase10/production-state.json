@@ -1,0 +1,92 @@
+{
+  "checked_at": "2026-12-24T10:08:46Z",
+  "release": "/opt/coresome-commercial/releases/phase10-a963197-20261224",
+  "commercial_service": "active",
+  "protected_docker_ids": [
+    "27f3c9f251b1",
+    "331dcc667b24",
+    "66e392389e1f",
+    "d9ae6154d8f2"
+  ],
+  "config": {
+    "payments_enabled": true,
+    "checkout_enabled": true,
+    "legacy_allowlist_fields_present": false,
+    "frontend_asset": "/assets/index-CSnqgNn8.js",
+    "invoicing_enabled": true,
+    "record_collection": true,
+    "invoice_series": "CORE",
+    "company_tax_id": "53193948",
+    "terms_version": "commercial-2026-12-24",
+    "privacy_version": "commercial-2026-12-24"
+  },
+  "policies": {
+    "active": [
+      {
+        "id": "approved-ro-individual-no-v2",
+        "country_code": "RO",
+        "customer_type": "INDIVIDUAL",
+        "vat_registered": "NO",
+        "vies_required": false
+      },
+      {
+        "id": "approved-ro-business-no-v1",
+        "country_code": "RO",
+        "customer_type": "BUSINESS",
+        "vat_registered": "NO",
+        "vies_required": false
+      },
+      {
+        "id": "approved-ro-business-yes-v1",
+        "country_code": "RO",
+        "customer_type": "BUSINESS",
+        "vat_registered": "YES",
+        "vies_required": false
+      }
+    ],
+    "owner_trial_status": "RETIRED",
+    "active_international_policies": 0
+  },
+  "webhook": {
+    "url": "https://coresome.eu/api/v1/payments/revolut/webhook",
+    "event_count": 13,
+    "events_match": true,
+    "secret_file_present": true,
+    "mutations_performed": false,
+    "invalid_signature_http_status": 401
+  },
+  "financial_snapshot": {
+    "payment_orders": 1,
+    "payment_webhook_events": 7,
+    "paid_credit_units": 500000000,
+    "real_credit_ledger": 843,
+    "promotional_credit_ledger": 0,
+    "invoice_records": 1,
+    "invoice_collections": 1
+  },
+  "fleet": {
+    "hosts_online": 4,
+    "gpus": 20,
+    "gpu_states": {
+      "MINING": 20
+    },
+    "gpu_claims": 0,
+    "active_instances": 0
+  },
+  "public_routes": {
+    "https://coresome.eu/": 200,
+    "https://coresome.eu/docs": 200,
+    "https://coresome.eu/terms": 200,
+    "https://coresome.eu/payment-credit-policy": 200,
+    "https://coresome.eu/sitemap.xml": 200,
+    "https://coresome.eu/api/v1/public/status": 200,
+    "https://zecelaexamene.ro/": 200,
+    "https://zecelainfo.ro/": 200
+  },
+  "live_browser": {
+    "public_smoke_checks_passed": 8,
+    "documentation_live_checks_passed": 10,
+    "documentation_routes_checked": 38,
+    "browser_errors": 0
+  }
+}

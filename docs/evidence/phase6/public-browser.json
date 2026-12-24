@@ -10,7 +10,7 @@
     "public_simulated_pricing_removed": true,
     "invitation_fragment_prefill_and_removal": true,
     "pricing_page_is_commercial_only": true,
-    "final_restricted_legal_pages_live": true,
+    "commercial_legal_pages_live": true,
     "zero_unexpected_browser_events": true
   },
   "screenshots": [
