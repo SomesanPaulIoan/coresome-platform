@@ -1,0 +1,100 @@
+{
+  "backup_file": "/var/backups/coresome-commercial/control-plane-20261224T103451Z.tar.gz.gpg",
+  "backup_sha256": "b77e75d098143a7ca20695c7217e537e71b7f79c39b38ec99e44546966f71aee",
+  "checkout_scope": "all_approved_accounts",
+  "completed_at": "2026-12-24T10:35:58Z",
+  "config_backup": "/var/backups/coresome-commercial/config-before-phase10-phase11-f6a1373-20261224.json",
+  "financial_snapshot": {
+    "invoice_collections": 1,
+    "invoice_records": 1,
+    "paid_credit_units": 500000000,
+    "payment_orders": 1,
+    "payment_webhook_events": 7,
+    "promotional_credit_ledger": 0,
+    "real_credit_ledger": 843
+  },
+  "fleet_after": {
+    "active_instances": 0,
+    "gpu_claims": 0,
+    "gpu_states": {
+      "MINING": 20
+    },
+    "gpus": 20,
+    "hosts_online": 4
+  },
+  "fleet_before": {
+    "active_instances": 0,
+    "gpu_claims": 0,
+    "gpu_states": {
+      "MINING": 20
+    },
+    "gpus": 20,
+    "hosts_online": 4
+  },
+  "migrations": [
+    {
+      "result": "already-applied",
+      "version": "postgres:018_phase10_global_checkout"
+    },
+    {
+      "result": "already-applied",
+      "version": "postgres:019_eu_us_individual_checkout"
+    }
+  ],
+  "policies": {
+    "active_domestic_policies": 3,
+    "active_eu_consumer_policies": 2,
+    "active_eu_reverse_charge": 0,
+    "active_fiscal_declarations": 1,
+    "active_international_policies": 2,
+    "active_non_eu_policies": 2,
+    "fiscal_group_count": 6,
+    "owner_trial_status": "RETIRED"
+  },
+  "privacy_version": "commercial-2026-12-24",
+  "protected_docker_ids_after": [
+    "27f3c9f251b1",
+    "331dcc667b24",
+    "66e392389e1f",
+    "d9ae6154d8f2"
+  ],
+  "protected_docker_ids_before": [
+    "27f3c9f251b1",
+    "331dcc667b24",
+    "66e392389e1f",
+    "d9ae6154d8f2"
+  ],
+  "protected_docker_ids_unchanged": true,
+  "public_sites": {
+    "https://coresome.eu/": {
+      "http_status": 200
+    },
+    "https://coresome.eu/api/v1/public/status": {
+      "http_status": 200
+    },
+    "https://coresome.eu/docs": {
+      "http_status": 200
+    },
+    "https://coresome.eu/payment-credit-policy": {
+      "http_status": 200
+    },
+    "https://coresome.eu/sitemap.xml": {
+      "http_status": 200
+    },
+    "https://coresome.eu/terms": {
+      "http_status": 200
+    },
+    "https://zecelaexamene.ro/": {
+      "http_status": 200
+    },
+    "https://zecelainfo.ro/": {
+      "http_status": 200
+    }
+  },
+  "release": {
+    "previous": "/opt/coresome-commercial/releases/phase10_1-final-20261224",
+    "release": "/opt/coresome-commercial/releases/phase11-f6a1373-20261224"
+  },
+  "release_id": "phase11-f6a1373-20261224",
+  "terms_version": "commercial-2026-12-24"
+}

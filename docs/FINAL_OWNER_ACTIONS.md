@@ -4,6 +4,8 @@
 > of this historical action list. See
 > [PHASE_10_GLOBAL_CHECKOUT_REPORT.md](PHASE_10_GLOBAL_CHECKOUT_REPORT.md) for
 > the current live categories and exact remaining facts.
+> The current state is in
+> [PHASE_11_FINAL_COMMERCIAL_LAUNCH_REPORT.md](PHASE_11_FINAL_COMMERCIAL_LAUNCH_REPORT.md).
 
 Date: 2026-12-23 UTC
 
