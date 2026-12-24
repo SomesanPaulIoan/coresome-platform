@@ -1,0 +1,92 @@
+{
+  "active_claims": 0,
+  "admin_api": "healthy",
+  "backup_format": "postgresql",
+  "backup_integrity": "ok",
+  "backup_services": [
+    "control",
+    "commercial",
+    "gateway"
+  ],
+  "commercial_integrity": "ok",
+  "completed_at": "2026-12-24T13:30:25Z",
+  "file": "control-plane-20261224T133000Z.tar.gz.gpg",
+  "financial_reconciliation": {
+    "archived_funding_account_rows": 38,
+    "archived_funding_account_total_usd": "1682.41655777",
+    "archived_funding_usage_rows": 508,
+    "promotional_ledger_entries": 0,
+    "real_ledger_units": 500000000
+  },
+  "gateway_integrity": "ok",
+  "integrity": "ok",
+  "offsite_replicas": 2,
+  "postgresql_integrity": "ok",
+  "postgresql_services": {
+    "commercial": {
+      "audit_triggers": 3,
+      "database": "coresome_commercial",
+      "dump_bytes": 967451,
+      "dump_sha256": "11b1eb2b52e37a8138cc6f442600c32d7e59e6217ea888db28a647ad429a56da",
+      "foreign_keys": 59,
+      "metrics": {
+        "archived_funding_account_rows": 38,
+        "archived_funding_account_total_usd": "1682.41655777",
+        "archived_funding_billing_total_usd": "1682.41655777",
+        "archived_funding_usage_rows": 508,
+        "deployments": 291,
+        "invoice_records": 1,
+        "payment_orders": 1,
+        "promotional_ledger_entries": 0,
+        "real_ledger_entries": 843,
+        "real_ledger_units": 500000000,
+        "users": 38
+      },
+      "pg_restore": "ok",
+      "restore_database": "coresome_commercial_restore",
+      "tables": 64
+    },
+    "control": {
+      "audit_triggers": 0,
+      "database": "coresome_control",
+      "dump_bytes": 1946960,
+      "dump_sha256": "d6c0f71a1a96b91fec3e6984ffa65440fbd8f59b45f5763f02c3a43223fb18be",
+      "foreign_keys": 24,
+      "metrics": {
+        "active_instances": 0,
+        "allocations": 660,
+        "gpu_claims": 0,
+        "gpus": 20,
+        "hosts": 4,
+        "storage_allocations": 660
+      },
+      "pg_restore": "ok",
+      "restore_database": "coresome_control_restore",
+      "tables": 26
+    },
+    "gateway": {
+      "audit_triggers": 0,
+      "database": "coresome_gateway",
+      "dump_bytes": 284840,
+      "dump_sha256": "db9b8e303df4ca4dd4bc2613896164c16cd76c0e4987d1a8188076dde039faa0",
+      "foreign_keys": 2,
+      "metrics": {
+        "access_grants": 357,
+        "audit_records": 3176,
+        "browser_sessions": 352,
+        "public_ssh_grants": 190,
+        "public_ssh_leases": 182
+      },
+      "pg_restore": "ok",
+      "restore_database": "coresome_gateway_restore",
+      "tables": 7
+    }
+  },
+  "restore_drill": "ok",
+  "restored_commercial_users": 38,
+  "restored_gateway_grants": 357,
+  "restored_gpus": 20,
+  "restored_hosts": 4,
+  "second_replica_verified": true,
+  "sha256": "aa951596fa62fe27f60e59d11a8e2bbf928417471527c234f62c9e5c49416e88"
+}

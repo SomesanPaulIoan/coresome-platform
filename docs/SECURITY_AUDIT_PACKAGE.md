@@ -42,6 +42,40 @@ gated.
 | Phase 5.3 security qualification | `PHASE_5_3_REPORT.md`, `SECURITY_ARCHITECTURE.md`, `GPU_SANITIZATION_EVIDENCE.md`, `INCIDENT_RESPONSE_RUNBOOK.md`, `docs/evidence/phase5_3/`, `screenshots/phase5_2/` |
 | Phase 5 final activation and image remediation | `PHASE_5_FINAL_COMPLETION_REPORT.md`, `IMAGE_SECURITY_ASSESSMENT.md`, `RIG1_FULL_IDLE_SANITIZATION_PLAN.md`, `RIG1_RESET_CAUSE_DIAGNOSTICS.md`, `RIG1_STAGE1_RUNTIME_UNLOAD_REPORT.md`, `docs/evidence/phase5_final/` |
 
+## Current review baseline — 2026-12-24
+
+Use the Phase 14 evidence with the architecture package:
+
+- deployed control plane `phase52-0058c91-20261220`, commercial service
+  `phase13-3ba4106-20261224`, gateway
+  `phase5-83c3024-20261220`, and agent `0.4.13`;
+- PostgreSQL remains the single-authoritative production database;
+- four hosts and 20 GPUs are accounted for, with independent per-UUID miners
+  preserved;
+- the production runtime is still `private-internal-testing` with public
+  customer infrastructure access disabled;
+- two dormant `coresome.test` administrators without MFA were found and
+  suspended during the internal review; one approved administrator with MFA
+  remains;
+- the public site, documentation, webhook and HTTP authorization boundary
+  checks passed, and no private production secret value was found in deployed
+  public bundles or Coresome service journals;
+- the live 20-instance and cross-account customer tests were not executed
+  because no authenticated owner production session was available.
+
+Current reviewer inputs:
+
+- [`PHASE_14_FINAL_PRODUCTION_ACCEPTANCE.md`](PHASE_14_FINAL_PRODUCTION_ACCEPTANCE.md)
+- [`PHASE_15_CLOSED_BETA_READINESS.md`](PHASE_15_CLOSED_BETA_READINESS.md)
+- [`security-validation.json`](evidence/phase14/security-validation.json)
+- [`production-state.json`](evidence/phase14/production-state.json)
+
+The reviewer must still assess the shared-kernel/rootful-Docker/NVIDIA trust
+boundary, exact CDI isolation, browser gateway and data path, public
+SSH/DDoS exposure, unsanitized-GPU limits, single-VPS failure domain, image
+supply chain, monitoring failure domains and the pending live acceptance.
+This internal package is not an independent approval.
+
 ## Privilege boundaries to inspect
 
 1. **Host root/agent/Docker/NVIDIA driver:** privileged trust boundary;

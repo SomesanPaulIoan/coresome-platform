@@ -1,0 +1,75 @@
+{
+  "authentication_authorization": {
+    "admin_mfa_before_remediation": {
+      "approved_admins": 3,
+      "with_mfa": 1,
+      "without_mfa": 2
+    },
+    "admin_mfa_final": {
+      "approved_admins": 1,
+      "with_mfa": 1,
+      "without_mfa": 0
+    },
+    "admin_mfa_remediation": {
+      "audit_events": 2,
+      "sessions_revoked": 0,
+      "suspended_legacy_test_admins": 2
+    },
+    "invalid_invitation_registration": "403 INVITE_REQUIRED",
+    "invalid_revolut_webhook_signature": "401 INVALID_WEBHOOK_SIGNATURE",
+    "nonexistent_password_recovery": "202 generic response without account disclosure",
+    "public_admin_route": "404",
+    "public_internal_service_routes": "404",
+    "unauthenticated_billing_api": "401 AUTH_REQUIRED",
+    "unauthenticated_instance_api": "401 AUTH_REQUIRED"
+  },
+  "checked_at": "2026-12-24T13:30:00Z",
+  "container_gpu_security": {
+    "automated_profile_hardening_tests": "passed within 71-test targeted suite",
+    "gpu_sanitization_status": "all 20 GPUs remain qualified_unsanitized; no reset or sanitization was attempted",
+    "live_customer_container_isolation": "not executed because no supported authenticated allocation path was available"
+  },
+  "host_and_service_controls": {
+    "control_plane": "loopback 127.0.0.2 only; public agent expose through authenticated mTLS path",
+    "docker_tcp_2375_2376": "not listening",
+    "postgresql": "loopback only; accepting connections",
+    "protected_container_ids": {
+      "coresome-postgres": "331dcc667b24",
+      "zle-prod-app-1": "27f3c9f251b1",
+      "zle-prod-caddy-1": "66e392389e1f",
+      "zle-prod-postgres-1": "d9ae6154d8f2"
+    },
+    "protected_sites_http": {
+      "zecelaexamene.ro": 200,
+      "zecelainfo.ro": 200
+    },
+    "public_ssh": "ED25519 banner reachable"
+  },
+  "monitoring_and_support": {
+    "alert_recipient": "paul.somesan02@gmail.com",
+    "contact_form": "accepted once; acknowledgement sent once; inbound message synchronized; no reply loop",
+    "control_test_alert": "delivered to configured recipient",
+    "external_monitor_last_result": "success",
+    "public_monitor_last_result": "success",
+    "telegram_configured": false,
+    "vps_monitor_last_result": "success"
+  },
+  "secret_hygiene": {
+    "coresome_service_journal_bytes_scanned": 10468275,
+    "credential_rotation": {
+      "backup_encryption_key": "outside VPS; Rig 4 holds ciphertext only",
+      "postgresql_and_agent_credentials": "private files present; services healthy",
+      "previously_shared_purelymail_password_rotation": "still open; no working credential revoked",
+      "purelymail_identities": "all five active; contact acknowledgement and alert test delivered",
+      "revolut_dedicated_production_credentials": "active and authenticated",
+      "smartbill_core_credentials": "active and authenticated"
+    },
+    "private_secret_files_world_readable": 0,
+    "private_secret_matches_in_journals": 0,
+    "private_secret_matches_in_public_bundle": 0,
+    "production_secret_values_checked": 26,
+    "public_bundle_files_scanned": 45,
+    "repository_trivy_secrets": 0,
+    "world_writable_secret_files": 0
+  }
+}
