@@ -41,7 +41,7 @@ def _local_name(tag: str) -> str:
     return tag.rsplit("}", 1)[-1]
 
 
-def parse_bnr_xml(raw: bytes) -> tuple[str, Decimal]:
+def parse_bnr_rates_xml(raw: bytes) -> tuple[str, dict[str, Decimal]]:
     if not raw or len(raw) > BNR_MAX_BYTES:
         raise BNRUnavailable("BNR response size is invalid")
     upper = raw[:4096].upper()
@@ -53,7 +53,7 @@ def parse_bnr_xml(raw: bytes) -> tuple[str, Decimal]:
         raise BNRUnavailable("BNR returned invalid XML") from error
     if _local_name(root.tag) != "DataSet":
         raise BNRUnavailable("BNR XML root element is invalid")
-    candidates: list[tuple[date, Decimal]] = []
+    candidates: dict[date, dict[str, Decimal]] = {}
     for cube in root.iter():
         if _local_name(cube.tag) != "Cube" or not cube.attrib.get("date"):
             continue
@@ -62,20 +62,34 @@ def parse_bnr_xml(raw: bytes) -> tuple[str, Decimal]:
         except ValueError:
             continue
         for rate_node in list(cube):
-            if _local_name(rate_node.tag) != "Rate" or rate_node.attrib.get("currency") != "USD":
+            currency = str(rate_node.attrib.get("currency") or "").strip().upper()
+            if _local_name(rate_node.tag) != "Rate" or not re.fullmatch(r"[A-Z]{3}", currency):
                 continue
             multiplier = Decimal(rate_node.attrib.get("multiplier") or "1")
             try:
                 value = Decimal((rate_node.text or "").strip()) * multiplier
             except (InvalidOperation, ValueError):
                 continue
-            if not value.is_finite() or value <= Decimal("0.1") or value >= Decimal("100"):
+            if not value.is_finite() or value <= Decimal("0.000001") or value >= Decimal("1000000"):
                 continue
-            candidates.append((published, value))
+            if currency == "USD" and not (Decimal("0.1") <= value < Decimal("100")):
+                continue
+            candidates.setdefault(published, {})[currency] = value
     if not candidates:
+        raise BNRUnavailable("BNR XML does not contain valid exchange rates")
+    published = max(candidates)
+    rates = candidates[published]
+    if not rates:
+        raise BNRUnavailable("BNR XML does not contain valid exchange rates")
+    return published.isoformat(), rates
+
+
+def parse_bnr_xml(raw: bytes) -> tuple[str, Decimal]:
+    published, rates = parse_bnr_rates_xml(raw)
+    value = rates.get("USD")
+    if value is None:
         raise BNRUnavailable("BNR XML does not contain a valid USD/RON rate")
-    published, value = max(candidates, key=lambda item: item[0])
-    return published.isoformat(), value
+    return published, value
 
 
 def _fetch_bnr(url: str, timeout: float = 15.0) -> bytes:
@@ -105,6 +119,9 @@ def _fetch_bnr(url: str, timeout: float = 15.0) -> bytes:
     if len(data) > BNR_MAX_BYTES:
         raise BNRUnavailable("BNR response exceeds the accepted size")
     return data
+
+
+fetch_bnr_xml = _fetch_bnr
 
 
 class BNRService:

@@ -67,7 +67,7 @@
       "description": "Wallet, payments, invoices, promotions and cost planning.",
       "articles": [
         {"slug": "billing-payments", "title": "Billing and payments", "description": "Prepaid credits, Hosted Checkout, currency rules, verification and balance notifications.", "read_minutes": 5, "keywords": ["billing", "revolut", "payment", "ron", "usd", "balance"]},
-        {"slug": "invoices", "title": "Invoices and billing profiles", "description": "Manage profiles, download original SmartBill PDFs and understand invoice email delivery.", "read_minutes": 4, "keywords": ["invoice", "smartbill", "billing profile", "pdf", "email"]},
+        {"slug": "invoices", "title": "Invoices and billing profiles", "description": "Manage profiles, download original SmartBill PDFs and understand invoice email delivery.", "read_minutes": 5, "keywords": ["invoice", "smartbill", "billing profile", "pdf", "email"]},
         {"slug": "promotional-credits", "title": "Invitations and promotional credits", "description": "How promotional grants work, expire and differ from paid USD credit.", "read_minutes": 3, "keywords": ["promotion", "invitation", "credit", "expiration"]},
         {"slug": "pricing-calculator", "title": "Cost planning and calculator", "description": "Estimate hourly and monthly costs from authoritative Coresome pricing data.", "read_minutes": 3, "keywords": ["calculator", "cost", "price", "estimate", "storage"]}
       ]

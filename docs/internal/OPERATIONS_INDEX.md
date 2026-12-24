@@ -34,6 +34,8 @@ This index routes an on-call engineer or technical operator to the authoritative
 
 ## Financial operations
 
+- **Phase 9 activation/rollback:** [PHASE_9_OPERATIONS_RUNBOOK.md](../PHASE_9_OPERATIONS_RUNBOOK.md). Covers Romanian policy activation, USD readiness, fiscal threshold alerts, e-Factura manual tracking and collection recording.
+
 - **Revolut payment issue:** [REVOLUT_PRODUCTION_RUNBOOK.md](../REVOLUT_PRODUCTION_RUNBOOK.md). Use provider/server reconciliation before any manual action; never credit from a browser return or create a second provider payment.
 - **SmartBill issuance/PDF issue:** [SMARTBILL_PRODUCTION_RUNBOOK.md](../SMARTBILL_PRODUCTION_RUNBOOK.md) and [PHASE_7_1_OPERATIONS_RUNBOOK.md](../PHASE_7_1_OPERATIONS_RUNBOOK.md). Retry the original PDF retrieval and delivery; do not issue a replacement invoice.
 - **Ledger discrepancy:** [FINANCIAL_LEDGER.md](../FINANCIAL_LEDGER.md) and [BILLING_LIFECYCLE.md](../BILLING_LIFECYCLE.md). Compare provider, payment order, invoice, usage and ledger events. Corrections require the audited adjustment path.

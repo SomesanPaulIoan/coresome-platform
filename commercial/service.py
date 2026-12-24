@@ -33,6 +33,7 @@ from .config import DEFAULTS
 from .email_delivery import TEST_RECIPIENT, TRANSACTIONAL_IDENTITY_NAMES
 from .email_identities import IMAP_IDENTITIES
 from .email_inbox import UNSET, EmailInboxError, EmailInboxService
+from .fiscal_thresholds import FiscalThresholdError, FiscalThresholdMonitor
 from .transactional_email import TransactionalEmailService
 from .pricing import (
     PRICING_ENGINE_VERSION,
@@ -176,6 +177,7 @@ class CommercialService:
         )
         self._dummy_password_hash = hash_password(new_token())
         self._background_lock = threading.Lock()
+        self._last_fiscal_threshold_evaluation_at = 0.0
         self._last_commercial_observations_at = 0.0
         self._workspace_live_lock = threading.Lock()
         self._workspace_live_cache: dict[str, tuple[float, bool]] = {}
@@ -186,6 +188,12 @@ class CommercialService:
         )
         self.email_inbox = EmailInboxService(
             self.database, self.transactional_email, self.config
+        )
+        self.fiscal_thresholds = FiscalThresholdMonitor(
+            self.database,
+            self.config,
+            email_service=self.transactional_email,
+            clock=self._now,
         )
 
     @staticmethod
@@ -11313,6 +11321,70 @@ class CommercialService:
             self._raise_billing(error)
             raise AssertionError("unreachable")
 
+    def admin_fiscal_thresholds(
+        self, auth: dict[str, Any]
+    ) -> dict[str, Any]:
+        self._require_financial_admin(auth)
+        return self.fiscal_thresholds.overview()
+
+    def admin_update_fiscal_threshold(
+        self,
+        auth: dict[str, Any],
+        policy_id: str,
+        payload: dict[str, Any],
+        *,
+        ip_hash: str = "",
+        user_agent: str = "",
+    ) -> dict[str, Any]:
+        actor = self._require_financial_admin(auth)
+        try:
+            result = self.fiscal_thresholds.update_policy(
+                policy_id,
+                payload,
+                actor=actor["id"],
+            )
+        except FiscalThresholdError as error:
+            raise ServiceError(
+                error.status,
+                error.code,
+                str(error),
+                details=error.details,
+            ) from error
+        policy = next(
+            (
+                item
+                for item in result.get("policies", [])
+                if item.get("id") == policy_id
+            ),
+            None,
+        )
+        if policy is not None:
+            connection = self._connection()
+            try:
+                with self.database.transaction(connection):
+                    self._audit(
+                        connection,
+                        "admin.fiscal_threshold_settings_updated",
+                        actor_user_id=actor["id"],
+                        actor_role=actor["role"],
+                        target_type="fiscal_threshold_policy",
+                        target_id=policy_id,
+                        ip_hash=ip_hash,
+                        user_agent=user_agent,
+                        detail={
+                            "version": policy.get("version"),
+                            "threshold_amount_minor": policy.get("threshold_amount_minor"),
+                            "threshold_currency": policy.get("threshold_currency"),
+                            "warning_percentages": policy.get("warning_percentages"),
+                            "enabled": policy.get("enabled"),
+                            "evidence_ref": policy.get("evidence_ref"),
+                        },
+                        now=self._now(),
+                    )
+            finally:
+                connection.close()
+        return result
+
     def admin_update_balance_notification_settings(
         self,
         auth: dict[str, Any],
@@ -11588,6 +11660,44 @@ class CommercialService:
                     user_agent=user_agent,
                     detail={"external_number": external_number, "evidence": evidence[:200]},
                     now=now,
+                )
+        finally:
+            connection.close()
+        return result
+
+    def admin_update_invoice_efactura_status(
+        self,
+        auth: dict[str, Any],
+        invoice_id: str,
+        payload: dict[str, Any],
+        *,
+        ip_hash: str = "",
+        user_agent: str = "",
+    ) -> dict[str, Any]:
+        actor = self._require_financial_admin(auth)
+        try:
+            result = self.billing.update_invoice_efactura_status(
+                invoice_id, payload, actor=actor["id"]
+            )
+        except BillingError as error:
+            self._raise_billing(error)
+        connection = self._connection()
+        try:
+            with self.database.transaction(connection):
+                self._audit(
+                    connection,
+                    "admin.invoice_efactura_request",
+                    actor_user_id=actor["id"],
+                    actor_role=actor["role"],
+                    target_type="invoice",
+                    target_id=invoice_id,
+                    ip_hash=ip_hash,
+                    user_agent=user_agent,
+                    detail={
+                        "status": result.get("efactura_status"),
+                        "evidence_ref": result.get("efactura_evidence_ref"),
+                    },
+                    now=self._now(),
                 )
         finally:
             connection.close()
@@ -13382,6 +13492,15 @@ class CommercialService:
                 # Payment and invoice retries are durable; a transient provider
                 # outage must not interrupt usage or scheduler reconciliation.
                 pass
+            fiscal_now = self._now()
+            if fiscal_now - self._last_fiscal_threshold_evaluation_at >= 60:
+                try:
+                    self.fiscal_thresholds.evaluate_due(now=fiscal_now)
+                    self._last_fiscal_threshold_evaluation_at = fiscal_now
+                except Exception:
+                    # Threshold state is recalculated on the next bounded tick.
+                    # Monitoring failure must not stop billing reconciliation.
+                    pass
             try:
                 self.transactional_email.process_due(limit=20)
             except Exception:

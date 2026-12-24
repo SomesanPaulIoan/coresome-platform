@@ -437,6 +437,14 @@ async function mockApi(context, user, invoice) {
     if (pathname === "/api/v1/admin/financial/balance-notifications") {
       return json(balanceSettings);
     }
+    if (pathname === "/api/v1/admin/financial/fiscal-thresholds") {
+      return json({
+        period_key: "2026",
+        owner_alert_recipient_configured: true,
+        sender: "Coresome Billing <billing@coresome.eu>",
+        policies: [],
+      });
+    }
     return json({});
   });
 }

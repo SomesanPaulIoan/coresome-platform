@@ -27,6 +27,10 @@ Paid and promotional credit are never merged into a single opaque balance. Promo
 
 The checkout return page is not proof of payment. Credit is added only after Coresome receives and verifies the authoritative server-side payment state, checks currency and amount, matches the order to the immutable quote, and posts an idempotent ledger entry. Refreshing or repeating the browser return cannot add the same credit twice.
 
+## What happens after verified payment
+
+After server verification completes, Coresome adds the purchased credit once, queues the corresponding SmartBill invoice, records the provider-confirmed invoice collection, retrieves the original SmartBill PDF and sends the billing confirmation email with that original document attached. Invoice issuance, PDF retrieval and email delivery have separate statuses, so a temporary PDF delay does not imply that the payment or invoice is missing. The billing dashboard shows the exact state and enables **Download PDF** only after the verified original file is available.
+
 ## Currency rules
 
 The service-credit denomination is always USD.
@@ -37,6 +41,10 @@ The service-credit denomination is always USD.
 | Outside Romania | USD | USD | No USD/RON conversion |
 
 Currency does not decide tax treatment. The review step shows the final tax and total for the selected billing category. A billing category that is not currently available cannot proceed to payment; no order is created. You can still save a profile for another purchase later.
+
+:::note Checkout availability follows the billing category
+The currency table describes Coresome's currency policy. It does not mean every country or customer category is approved for checkout today. Romanian individual and business categories are configured for RON payment and invoice; online checkout appears only when your account and selected billing profile are both eligible. An international profile uses USD when its exact billing category is available; otherwise the selector explains that checkout is unavailable and keeps **Review final amount** disabled.
+:::end
 
 ## Payment outcomes
 

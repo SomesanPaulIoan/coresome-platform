@@ -9255,6 +9255,10 @@ input[type="checkbox"]:disabled {
   gap: 1rem;
 }
 
+.admin-financial-grid .admin-financial-invoice-card {
+  grid-column: 1 / -1;
+}
+
 .promotion-toolbar,
 .promotion-actions,
 .promotion-title-line {

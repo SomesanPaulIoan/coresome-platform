@@ -38,7 +38,7 @@ For a current estimate, use the [cost planning calculator](/docs/pricing-calcula
 
 Wallet balances and compute prices are always denominated in USD. The billing country determines checkout currency:
 
-| Billing profile | Payment | Invoice | Conversion shown before checkout |
+| Billing profile | Payment when category is available | Invoice | Conversion shown before checkout |
 | --- | --- | --- | --- |
 | Romania | RON | RON | Official BNR USD/RON rate and publication date |
 | Outside Romania | USD | USD | No USD/RON conversion |

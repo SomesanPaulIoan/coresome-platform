@@ -24,7 +24,7 @@ Editing or archiving a profile changes future profile selection only. Historical
 
 ## Checkout and invoice currency
 
-Wallet credits are USD. Romanian billing profiles pay and invoice in RON using the official BNR USD/RON snapshot shown before payment. Profiles outside Romania pay and invoice in USD without a USD/RON conversion.
+Wallet credits are USD. Romanian billing profiles pay and invoice in RON using the official BNR USD/RON snapshot shown before payment. When an international billing category is available, profiles outside Romania pay and invoice in USD without a USD/RON conversion.
 
 The checkout review shows the final credit amount, payable amount, currency, applicable tax information and exchange rate where required. A foreign currency choice does not override tax rules, and an unsupported billing category cannot proceed to payment. The customer-facing message explains the unavailable category without exposing internal approval records.
 
@@ -51,6 +51,12 @@ Use **Resend invoice** in the invoice row when the original message was not rece
 ## Invoice history and corrections
 
 Invoice history lists each invoice number, issue date, total and currency, PDF status and delivery status. Dates are shown in the browser's local display while the stored record remains UTC-based. Download the PDF from this table; it is the original provider document.
+
+## Collection and tax-authority submission
+
+Payment collection and PDF delivery are separate provider records. A verified successful card payment can be recorded as collected against the invoice, while the original PDF and attached email are confirmed independently. Payment collection does not change the invoice total or create another credit.
+
+Where Romanian e-invoicing rules require a separate tax-authority submission, that submission is also tracked separately from the SmartBill invoice, its PDF, the billing email and the payment collection. Receiving the PDF or email does not by itself prove e-invoicing submission. Coresome does not display a submission or acceptance claim without an external provider or tax-authority record.
 
 If a payment is refunded or disputed, a correction follows the requirements that apply to the original invoice. Coresome records the payment and ledger outcome separately from the invoice history. Never treat an invoice email as proof that a separate e-invoice submission or collection event happened; those statuses are recorded and reconciled separately.
 

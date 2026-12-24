@@ -1,0 +1,37 @@
+{
+  "checked_at": "2026-12-24T09:09:44Z",
+  "credentials_recorded": false,
+  "revolut": {
+    "amount_minor_probe": 100,
+    "cancelled": true,
+    "currency": "USD",
+    "environment": "production",
+    "final_state": "cancelled",
+    "initial_state": "pending",
+    "probe_reference": "CORESOME-USD-READINESS-1798103384",
+    "provider": "revolut",
+    "real_charge_created": false,
+    "webhook_event_count": 13,
+    "webhook_registered": true
+  },
+  "smartbill": {
+    "company_tax_id": "53193948",
+    "configured_base_currency": "RON",
+    "core_0001_status": {
+      "invoice_total_minor": 2504,
+      "paid": false,
+      "paid_minor": 0,
+      "raw_paid": false,
+      "unpaid_minor": 2504
+    },
+    "efactura_submission_endpoint_in_official_spec": false,
+    "live_usd_invoice_created": false,
+    "official_spec_sha256": "b5354e3ba54da83184da13c9751fae3de5268483a6225d4f20bfe38b4965d5a4",
+    "official_spec_url": "https://api.smartbill.ro/smartbill-api-spec.yaml",
+    "provider": "smartbill",
+    "reason_no_live_usd_invoice": "No international customer tax category is approved and no USD purchase was authorized or charged.",
+    "series": "CORE",
+    "usd_invoice_payload_implemented": true,
+    "usd_supported_by_official_schema": true
+  }
+}

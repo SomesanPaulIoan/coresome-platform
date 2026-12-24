@@ -23,7 +23,7 @@ If the account is still awaiting approval, the deployment controls stay unavaila
 
 Open **Usage & billing** and choose **Add credits**. Select the credit amount, a saved billing profile or new billing details, and review the final amount before continuing to Revolut Hosted Checkout.
 
-For a Romanian profile, credits are denominated in USD while payment and invoice are in RON using the exchange-rate snapshot shown in the review. For a profile outside Romania, payment and invoice are in USD. A browser return page does not add credit: the balance changes only after Coresome verifies the payment on the server.
+For a Romanian profile, credits are denominated in USD while payment and invoice are in RON using the exchange-rate snapshot shown in the review. For an available profile outside Romania, payment and invoice are in USD. A browser return page does not add credit: the balance changes only after Coresome verifies the payment on the server.
 
 :::warning Verify the checkout review
 Check the billing profile, currency, total and exchange-rate snapshot before continuing to the payment provider. Do not start a second checkout while an earlier payment is still pending.

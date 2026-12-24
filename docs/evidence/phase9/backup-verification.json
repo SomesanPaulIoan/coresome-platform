@@ -1,0 +1,46 @@
+{
+  "checked_at": "2026-12-24T09:18:10Z",
+  "backup_file": "coresome-all-services-20261224T091507Z.tar.gz.gpg",
+  "backup_sha256": "2c96ecf9bc0820979f468875cbab8274de23b6902b5f41b6f012c93248de4ad3",
+  "backup_size_bytes": 2935617,
+  "encrypted": true,
+  "encryption_key_inside_git_or_vps": false,
+  "verification_mode": "repository verify-control-plane-backup.py with isolated PostgreSQL 17 restore and live controller start",
+  "result": {
+    "active_claims": 0,
+    "admin_api": "healthy",
+    "backup_format": "postgresql",
+    "backup_integrity": "ok",
+    "commercial_integrity": "ok",
+    "gateway_integrity": "ok",
+    "postgresql_integrity": "ok",
+    "restored_hosts": 4,
+    "restored_gpus": 20,
+    "restored_commercial_users": 38,
+    "restored_gateway_grants": 357,
+    "financial_reconciliation": {
+      "archived_funding_account_rows": 38,
+      "archived_funding_account_total_usd": "1682.41655777",
+      "archived_funding_usage_rows": 508,
+      "real_ledger_units": 500000000,
+      "promotional_ledger_entries": 0
+    },
+    "postgresql_dumps": {
+      "control": {
+        "bytes": 1947047,
+        "pg_restore": "ok",
+        "sha256": "96544334b261ee9306ae4fcd3878de79468af1c18d3b7d9a4d40fde08a3d392a"
+      },
+      "commercial": {
+        "bytes": 940435,
+        "pg_restore": "ok",
+        "sha256": "dc9f7c4ea2ca5d41d26b7edb65e44dacd951c7a654baed509df3079703df315d"
+      },
+      "gateway": {
+        "bytes": 284840,
+        "pg_restore": "ok",
+        "sha256": "56468c15fed596be3cf934f20d0c547020e8fb33f7452fe396a7122404643"
+      }
+    }
+  }
+}

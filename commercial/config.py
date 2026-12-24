@@ -105,6 +105,7 @@ DEFAULTS: dict[str, Any] = {
         "public_base_url": "https://coresome.eu",
         "allowed_sender_domains": ["coresome.eu"],
         "test_recipient": "paul.somesan02@gmail.com",
+        "fiscal_alert_recipient": "paul.somesan02@gmail.com",
         "suppress_test_recipient_domains": False,
         "imap_sync_enabled": True,
         "imap_sync_interval_s": 60,

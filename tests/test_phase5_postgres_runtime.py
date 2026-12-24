@@ -28,6 +28,7 @@ from commercial.billing import BillingPlatform
 from commercial.bnr import BNRService
 from commercial.config import DEFAULTS
 from commercial.financial_ledger import FinancialLedger, LedgerError
+from commercial.fiscal_thresholds import FiscalThresholdMonitor
 from commercial.invoicing import InvoiceProcessor
 from commercial.service import CommercialService
 from coresome.core import Orchestrator
@@ -117,6 +118,7 @@ class Phase5PostgresRuntimeTests(unittest.TestCase):
                 expected.append("postgres:014_phase7_2_billing_profiles")
                 expected.append("postgres:015_phase7_3_checkout_readiness")
                 expected.append("postgres:016_phase7_3_provider_currency_readiness")
+                expected.append("postgres:017_phase9_commercial_activation")
             self.assertEqual(applied, expected)
             self.assertEqual(database.migrate(), [])
 
@@ -501,6 +503,70 @@ class Phase5PostgresRuntimeTests(unittest.TestCase):
                 connection.execute(
                     "SELECT version FROM schema_migrations WHERE version = 'postgres:001_baseline'"
                 ).fetchone()
+            )
+        finally:
+            connection.close()
+
+    def test_phase9_fiscal_thresholds_and_efactura_schema_on_postgresql(self) -> None:
+        database = self._db("commercial")
+        applied = database.migrate()
+        self.assertIn("postgres:017_phase9_commercial_activation", applied)
+        now = datetime(2026, 12, 24, 10, 0, tzinfo=timezone.utc).timestamp()
+        monitor = FiscalThresholdMonitor(
+            database,
+            {
+                "public_origin": "https://coresome.eu",
+                "email_delivery": {
+                    "enabled": False,
+                    "test_recipient": "owner@example.test",
+                    "fiscal_alert_recipient": "owner@example.test",
+                },
+            },
+            clock=lambda: now,
+        )
+        before = monitor.overview(now=now)
+        self.assertEqual(
+            {item["id"] for item in before["policies"]},
+            {"eu-tbe-b2c-10000-eur", "ro-small-business-platform-turnover"},
+        )
+        updated = monitor.update_policy(
+            "ro-small-business-platform-turnover",
+            {
+                "threshold_amount": "3000.00",
+                "threshold_currency": "RON",
+                "warning_percentages": [70, 85, 95, 100],
+                "enabled": True,
+                "evidence_ref": "tests/test_phase5_postgres_runtime.py",
+                "confirm": True,
+            },
+            actor="usr-pg-test",
+            now=now,
+        )
+        ro = next(
+            item
+            for item in updated["policies"]
+            if item["id"] == "ro-small-business-platform-turnover"
+        )
+        self.assertTrue(ro["enabled"])
+        self.assertEqual(ro["threshold_amount_minor"], 300000)
+        self.assertEqual(ro["threshold_currency"], "RON")
+        connection = database.connect()
+        try:
+            columns = {
+                row["column_name"]
+                for row in connection.execute(
+                    "SELECT column_name FROM information_schema.columns "
+                    "WHERE table_name = 'invoice_records'"
+                ).fetchall()
+            }
+            self.assertTrue(
+                {
+                    "efactura_status",
+                    "efactura_note",
+                    "efactura_evidence_ref",
+                    "efactura_updated_by",
+                    "efactura_updated_at",
+                }.issubset(columns)
             )
         finally:
             connection.close()

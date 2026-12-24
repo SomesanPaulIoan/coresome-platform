@@ -866,6 +866,7 @@ class TransactionalEmailService:
                     from_name=(
                         "Coresome Billing"
                         if str(row["template"]) == "invoice_delivery"
+                        or str(row["identity"]) == "billing"
                         else None
                     ),
                     reply_to=str(row["reply_to"] or "") or None,

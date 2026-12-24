@@ -98,7 +98,10 @@
     "company_tax_id": "53193948",
     "tax_name": "",
     "retry_base_seconds": 300,
-    "retry_max_seconds": 21600
+    "retry_max_seconds": 21600,
+    "pdf_retry_base_seconds": 30,
+    "record_collection": false,
+    "collection_retry_seconds": 300
   },
   "email_delivery": {
     "provider": "purelymail",
@@ -109,6 +112,7 @@
     "public_base_url": "https://coresome.eu",
     "allowed_sender_domains": ["coresome.eu"],
     "test_recipient": "paul.somesan02@gmail.com",
+    "fiscal_alert_recipient": "paul.somesan02@gmail.com",
     "suppress_test_recipient_domains": true,
     "imap_sync_enabled": true,
     "imap_sync_interval_s": 60,

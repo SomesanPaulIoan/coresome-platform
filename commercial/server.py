@@ -595,6 +595,12 @@ class Handler(BaseHTTPRequestHandler):
                     ),
                 )
                 return
+            if path == "/api/v1/admin/financial/fiscal-thresholds":
+                self.send_json(
+                    HTTPStatus.OK,
+                    self.service.admin_fiscal_thresholds(self._auth(True)),
+                )
+                return
             if path.startswith("/api/v1/admin/financial/invoices/"):
                 parts = path.split("/")
                 if (
@@ -1417,6 +1423,43 @@ class Handler(BaseHTTPRequestHandler):
                 HTTPStatus.OK,
                 self.service.admin_activate_checkout_tax_policy(
                     auth,
+                    body,
+                    ip_hash=self._client_ip_hash(),
+                    user_agent=self._user_agent(),
+                ),
+            )
+            return
+        if (
+            len(parts) == 7
+            and parts[4] == "financial"
+            and parts[5] == "fiscal-thresholds"
+            and parts[6]
+            and method == "PUT"
+        ):
+            self.send_json(
+                HTTPStatus.OK,
+                self.service.admin_update_fiscal_threshold(
+                    auth,
+                    urllib.parse.unquote(parts[6]),
+                    body,
+                    ip_hash=self._client_ip_hash(),
+                    user_agent=self._user_agent(),
+                ),
+            )
+            return
+        if (
+            len(parts) == 8
+            and parts[4] == "financial"
+            and parts[5] == "invoices"
+            and parts[6]
+            and parts[7] == "efactura"
+            and method == "PUT"
+        ):
+            self.send_json(
+                HTTPStatus.OK,
+                self.service.admin_update_invoice_efactura_status(
+                    auth,
+                    urllib.parse.unquote(parts[6]),
                     body,
                     ip_hash=self._client_ip_hash(),
                     user_agent=self._user_agent(),

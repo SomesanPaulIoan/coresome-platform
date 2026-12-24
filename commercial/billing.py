@@ -3392,6 +3392,97 @@ class BillingPlatform:
             raise BillingError(status, error.code, str(error)) from error
         return self._invoice_admin_public(result)
 
+    def update_invoice_efactura_status(
+        self,
+        invoice_id: str,
+        payload: Any,
+        *,
+        actor: str,
+    ) -> dict[str, Any]:
+        if not isinstance(payload, dict) or payload.get("confirm") is not True:
+            raise BillingError(
+                400,
+                "EFACTURA_CONFIRMATION_REQUIRED",
+                "Explicit confirmation is required when recording e-Factura status",
+            )
+        status = str(payload.get("status") or "").strip().upper()
+        allowed = {
+            "REVIEW_REQUIRED",
+            "NOT_REQUIRED",
+            "MANUAL_SUBMISSION_REQUIRED",
+            "SUBMITTED",
+            "ACCEPTED",
+            "REJECTED",
+        }
+        if status not in allowed:
+            raise BillingError(
+                400,
+                "INVALID_EFACTURA_STATUS",
+                "Select a valid manually verified e-Factura status",
+            )
+        note = str(payload.get("note") or "").strip()
+        evidence_ref = str(payload.get("evidence_ref") or "").strip()
+        if len(note) < 8 or len(note) > 500:
+            raise BillingError(
+                400,
+                "EFACTURA_NOTE_REQUIRED",
+                "Record the accountant or operator explanation for this status",
+            )
+        minimum_evidence = 12 if status == "ACCEPTED" else 8
+        if len(evidence_ref) < minimum_evidence or len(evidence_ref) > 500:
+            raise BillingError(
+                400,
+                "EFACTURA_EVIDENCE_REQUIRED",
+                "Record the SmartBill/SPV reference or approval evidence; never claim submission without it",
+            )
+        now = self._now()
+        connection = self.database.connect()
+        try:
+            with self.database.transaction(connection):
+                row = connection.execute(
+                    "SELECT * FROM invoice_records WHERE id = ?", (invoice_id,)
+                ).fetchone()
+                if row is None:
+                    raise BillingError(404, "INVOICE_NOT_FOUND", "Invoice not found")
+                connection.execute(
+                    """
+                    UPDATE invoice_records
+                    SET efactura_status = ?, efactura_note = ?,
+                        efactura_evidence_ref = ?, efactura_updated_by = ?,
+                        efactura_updated_at = ?, updated_at = ?
+                    WHERE id = ?
+                    """,
+                    (status, note, evidence_ref, actor, now, now, invoice_id),
+                )
+                self.invoices._event(
+                    connection,
+                    invoice_id,
+                    "invoice.efactura_status_recorded",
+                    actor,
+                    {
+                        "status": status,
+                        "evidence_ref": evidence_ref,
+                        "note": note,
+                    },
+                    now,
+                )
+                self._audit(
+                    connection,
+                    "admin.invoice_efactura_status_updated",
+                    actor_user_id=actor,
+                    actor_role="admin",
+                    target_type="invoice",
+                    target_id=invoice_id,
+                    detail={"status": status, "evidence_ref": evidence_ref},
+                    now=now,
+                )
+                updated = connection.execute(
+                    "SELECT * FROM invoice_records WHERE id = ?", (invoice_id,)
+                ).fetchone()
+                return self._invoice_admin_public(updated)
+        finally:
+            connection.close()
+
     def manual_adjust_real_credit(
         self,
         user_id: str,
@@ -3476,6 +3567,32 @@ class BillingPlatform:
             "resolved_at": (
                 utc_iso(float(row["resolved_at"]))
                 if "resolved_at" in row.keys() and row["resolved_at"] is not None
+                else None
+            ),
+            "efactura_status": (
+                str(row["efactura_status"])
+                if "efactura_status" in row.keys() and row["efactura_status"]
+                else "REVIEW_REQUIRED"
+            ),
+            "efactura_note": (
+                row["efactura_note"]
+                if "efactura_note" in row.keys()
+                else ""
+            ),
+            "efactura_evidence_ref": (
+                row["efactura_evidence_ref"]
+                if "efactura_evidence_ref" in row.keys()
+                else ""
+            ),
+            "efactura_updated_by": (
+                row["efactura_updated_by"]
+                if "efactura_updated_by" in row.keys()
+                else None
+            ),
+            "efactura_updated_at": (
+                utc_iso(float(row["efactura_updated_at"]))
+                if "efactura_updated_at" in row.keys()
+                and row["efactura_updated_at"] is not None
                 else None
             ),
             "issued_at": utc_iso(float(row["issued_at"])) if row["issued_at"] is not None else None,
@@ -4070,9 +4187,35 @@ class BillingPlatform:
                 for row in connection.execute("SELECT o.*, u.email FROM payment_orders o JOIN users u ON u.id = o.user_id ORDER BY o.created_at"):
                     writer.writerow([row["id"], utc_iso(float(row["created_at"])), utc_iso(float(row["completed_at"])) if row["completed_at"] else "", row["user_id"], row["email"], row["merchant_reference"], row["provider_order_id"] or "", row["status"], f"{Decimal(int(row['requested_credit_minor']))/Decimal(100):.2f}", row["checkout_currency"], f"{Decimal(int(row['checkout_subtotal_minor']))/Decimal(100):.2f}", f"{Decimal(int(row['checkout_tax_minor']))/Decimal(100):.2f}", f"{Decimal(int(row['checkout_total_minor']))/Decimal(100):.2f}", row["tax_policy_id"], row["tax_treatment"], row["fx_rate_decimal"] or "", row["fx_publication_date"] or "", row["terms_version"], row["privacy_version"]])
             elif dataset == "invoices":
-                writer.writerow(["id", "payment_order_id", "user_id", "email", "provider", "company_key", "series", "number", "status", "currency", "subtotal", "tax", "total", "tax_treatment", "issued_at", "attempt_count", "last_error"])
-                for row in connection.execute("SELECT i.*, u.email FROM invoice_records i JOIN users u ON u.id = i.user_id ORDER BY i.created_at"):
-                    writer.writerow([row["id"], row["payment_order_id"], row["user_id"], row["email"], row["provider"], row["company_key"], row["series"], row["external_number"] or "", row["status"], row["currency"], f"{Decimal(int(row['subtotal_minor']))/Decimal(100):.2f}", f"{Decimal(int(row['tax_minor']))/Decimal(100):.2f}", f"{Decimal(int(row['total_minor']))/Decimal(100):.2f}", row["tax_treatment"], utc_iso(float(row["issued_at"])) if row["issued_at"] else "", row["attempt_count"], row["last_error"] or ""])
+                writer.writerow(["id", "payment_order_id", "user_id", "email", "provider", "company_key", "series", "number", "status", "currency", "subtotal", "tax", "total", "tax_treatment", "issued_at", "attempt_count", "last_error", "pdf_status", "pdf_fetched_at", "efactura_status", "efactura_evidence_ref", "collection_status", "collection_recorded_at", "collection_reference"])
+                for row in connection.execute(
+                    "SELECT i.*, u.email, c.status AS collection_status, "
+                    "c.recorded_at AS collection_recorded_at, "
+                    "c.provider_reference AS collection_reference "
+                    "FROM invoice_records i JOIN users u ON u.id = i.user_id "
+                    "LEFT JOIN invoice_collections c ON c.invoice_id = i.id "
+                    "ORDER BY i.created_at"
+                ):
+                    writer.writerow([
+                        row["id"], row["payment_order_id"], row["user_id"], row["email"],
+                        row["provider"], row["company_key"], row["series"], row["external_number"] or "",
+                        row["status"], row["currency"],
+                        f"{Decimal(int(row['subtotal_minor']))/Decimal(100):.2f}",
+                        f"{Decimal(int(row['tax_minor']))/Decimal(100):.2f}",
+                        f"{Decimal(int(row['total_minor']))/Decimal(100):.2f}",
+                        row["tax_treatment"],
+                        utc_iso(float(row["issued_at"])) if row["issued_at"] else "",
+                        row["attempt_count"], row["last_error"] or "",
+                        row["pdf_status"] if "pdf_status" in row.keys() else "",
+                        utc_iso(float(row["pdf_fetched_at"]))
+                        if "pdf_fetched_at" in row.keys() and row["pdf_fetched_at"] else "",
+                        row["efactura_status"] if "efactura_status" in row.keys() else "",
+                        row["efactura_evidence_ref"] if "efactura_evidence_ref" in row.keys() else "",
+                        row["collection_status"] or "",
+                        utc_iso(float(row["collection_recorded_at"]))
+                        if row["collection_recorded_at"] else "",
+                        row["collection_reference"] or "",
+                    ])
             elif dataset == "balances":
                 writer.writerow(["user_id", "email", "display_name", "status", "real_credit_balance_usd"])
                 for row in connection.execute("SELECT u.id, u.email, u.display_name, u.status, COALESCE(SUM(l.amount_units),0) AS balance_units FROM users u LEFT JOIN real_credit_ledger l ON l.user_id=u.id WHERE u.role='customer' GROUP BY u.id ORDER BY u.email"):

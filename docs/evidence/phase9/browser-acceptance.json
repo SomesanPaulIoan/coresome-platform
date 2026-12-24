@@ -1,0 +1,28 @@
+{
+  "phase": "9-commercial-activation-admin-browser",
+  "mode": "generated-production-bundle-with-mocked-api",
+  "credentials_recorded": false,
+  "passed": true,
+  "checks": {
+    "threshold_monitoring_and_romanian_policy_visible": true,
+    "threshold_configuration_ui_saves_audited_fields": true,
+    "efactura_manual_evidence_ui": true,
+    "desktop_light_and_dark": true,
+    "no_browser_errors": true
+  },
+  "screenshots": [
+    "admin-commercial-activation-light-desktop.png",
+    "admin-commercial-activation-dark-desktop.png"
+  ],
+  "requests": [
+    {
+      "path": "/api/v1/admin/financial/fiscal-thresholds/eu-tbe-b2c-10000-eur",
+      "method": "PUT"
+    },
+    {
+      "path": "/api/v1/admin/financial/invoices/inv-core-0001/efactura",
+      "method": "PUT"
+    }
+  ],
+  "browser_events": []
+}

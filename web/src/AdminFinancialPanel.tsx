@@ -72,6 +72,11 @@ type FinancialInvoice = {
     delivery_confirmed: boolean;
   };
   email_delivery_count?: number;
+  efactura_status?: string;
+  efactura_note?: string;
+  efactura_evidence_ref?: string;
+  efactura_updated_by?: string | null;
+  efactura_updated_at?: string | null;
   collection?: {
     status: string;
     provider_reference: string | null;
@@ -122,6 +127,44 @@ type CheckoutTaxOverview = {
     account_type: string;
     vat_registered: string;
   }>;
+};
+
+type FiscalThresholdPolicy = {
+  id: string;
+  version: number;
+  name: string;
+  scope_type: string;
+  scope_value: string;
+  threshold_amount_minor: number | null;
+  threshold_amount: string;
+  threshold_currency: "RON" | "EUR" | "USD";
+  warning_percentages: number[];
+  enabled: boolean;
+  legal_basis: string;
+  resolution_requirement: string;
+  evidence_ref: string;
+  state: {
+    measured_by_currency: Record<string, { amount_minor: number; amount: string }>;
+    measured_amount: string;
+    converted_amount: string | null;
+    projected_period_end_amount: string | null;
+    utilization_percent: string | null;
+    highest_crossed_band: number | null;
+    last_notified_band: number | null;
+    conversion: Record<string, unknown>;
+    conversion_rate_date: string | null;
+    conversion_source: string | null;
+    conversion_response_sha256: string | null;
+    last_evaluated_at: number | null;
+    last_error: string | null;
+  };
+};
+
+type FiscalThresholdOverview = {
+  period_key: string;
+  owner_alert_recipient_configured: boolean;
+  sender: string;
+  policies: FiscalThresholdPolicy[];
 };
 
 type CustomerBalance = {
@@ -209,6 +252,7 @@ export function AdminFinancialPanel() {
   const overview = useApi<FinancialOverview>("/api/v1/admin/financial/overview");
   const balanceSettings = useApi<BalanceNotificationSettings>("/api/v1/admin/financial/balance-notifications");
   const checkoutPolicies = useApi<CheckoutTaxOverview>("/api/v1/admin/financial/checkout-policies");
+  const fiscalThresholds = useApi<FiscalThresholdOverview>("/api/v1/admin/financial/fiscal-thresholds");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState("");
   const [refundOrder, setRefundOrder] = useState<FinancialOrder | null>(null);
@@ -245,6 +289,20 @@ export function AdminFinancialPanel() {
   const [policySmartbillReady, setPolicySmartbillReady] = useState(false);
   const [policyConfirm, setPolicyConfirm] = useState(false);
   const [policyError, setPolicyError] = useState("");
+  const [thresholdPolicy, setThresholdPolicy] = useState<FiscalThresholdPolicy | null>(null);
+  const [thresholdAmount, setThresholdAmount] = useState("");
+  const [thresholdCurrency, setThresholdCurrency] = useState<"RON" | "EUR" | "USD">("RON");
+  const [thresholdBands, setThresholdBands] = useState("70,85,95,100");
+  const [thresholdEvidence, setThresholdEvidence] = useState("");
+  const [thresholdEnabled, setThresholdEnabled] = useState(false);
+  const [thresholdConfirm, setThresholdConfirm] = useState(false);
+  const [thresholdError, setThresholdError] = useState("");
+  const [efacturaInvoice, setEfacturaInvoice] = useState<FinancialInvoice | null>(null);
+  const [efacturaStatus, setEfacturaStatus] = useState("REVIEW_REQUIRED");
+  const [efacturaNote, setEfacturaNote] = useState("");
+  const [efacturaEvidence, setEfacturaEvidence] = useState("");
+  const [efacturaConfirm, setEfacturaConfirm] = useState(false);
+  const [efacturaError, setEfacturaError] = useState("");
 
   React.useEffect(() => {
     if (!balanceSettings.data) return;
@@ -254,6 +312,9 @@ export function AdminFinancialPanel() {
   }, [balanceSettings.data]);
 
   const data = overview.data;
+  const thresholdData = fiscalThresholds.data && Array.isArray(fiscalThresholds.data.policies)
+    ? fiscalThresholds.data
+    : null;
   const currencyCollected = data?.revenue.funds_collected_by_currency ?? {};
   const primaryCollected = Object.entries(currencyCollected);
 
@@ -477,6 +538,63 @@ export function AdminFinancialPanel() {
     }
   }
 
+  async function saveFiscalThreshold() {
+    if (!thresholdPolicy || !thresholdConfirm || thresholdEvidence.trim().length < 8) return;
+    const bands = thresholdBands
+      .split(",")
+      .map((value) => Number(value.trim()))
+      .filter((value) => Number.isInteger(value) && value > 0 && value <= 200);
+    if (!bands.length) {
+      setThresholdError("Enter at least one whole warning percentage between 1 and 200.");
+      return;
+    }
+    setBusy("fiscal-threshold");
+    setThresholdError("");
+    try {
+      await api(`/api/v1/admin/financial/fiscal-thresholds/${encodeURIComponent(thresholdPolicy.id)}`, {
+        method: "PUT",
+        body: {
+          threshold_amount: thresholdAmount.trim(),
+          threshold_currency: thresholdCurrency,
+          warning_percentages: bands,
+          enabled: thresholdEnabled,
+          evidence_ref: thresholdEvidence.trim(),
+          confirm: true,
+        },
+      });
+      setThresholdPolicy(null);
+      fiscalThresholds.reload();
+    } catch (caught) {
+      setThresholdError(caught instanceof ApiError ? caught.message : "Fiscal threshold settings could not be saved.");
+    } finally {
+      setBusy("");
+    }
+  }
+
+  async function saveEfacturaStatus() {
+    if (!efacturaInvoice || !efacturaConfirm || efacturaNote.trim().length < 8 || efacturaEvidence.trim().length < 8) return;
+    setBusy("efactura");
+    setEfacturaError("");
+    try {
+      await api(`/api/v1/admin/financial/invoices/${encodeURIComponent(efacturaInvoice.id)}/efactura`, {
+        method: "PUT",
+        body: {
+          status: efacturaStatus,
+          note: efacturaNote.trim(),
+          evidence_ref: efacturaEvidence.trim(),
+          confirm: true,
+        },
+      });
+      setEfacturaInvoice(null);
+      setEfacturaConfirm(false);
+      overview.reload();
+    } catch (caught) {
+      setEfacturaError(caught instanceof ApiError ? caught.message : "e-Factura status could not be recorded.");
+    } finally {
+      setBusy("");
+    }
+  }
+
   if (overview.loading && !data) return <LoadingBlock label="Loading financial reconciliation" />;
   if (overview.error || !data) {
     return <ErrorState title={apiErrorTitle(overview.error, "Financial administration unavailable")} message={overview.error?.message ?? "Administrator MFA enrollment is required."} retry={overview.reload} />;
@@ -531,6 +649,55 @@ export function AdminFinancialPanel() {
             </Button>
             <p className="billing5-muted">Active usage accounts: {balanceSettings.data.active_usage_accounts}. Idle balances never receive low-credit alerts.</p>
           </div>
+        )}
+      </Card>
+
+      <Card className="table-card admin-financial-card">
+        <div className="card-heading">
+          <div>
+            <h2>Fiscal threshold monitoring</h2>
+            <p>Proactive alerts use completed Coresome checkout subtotals and official BNR conversion where needed. Monitoring never enables a tax category or checkout.</p>
+          </div>
+          <Button variant="quiet" onClick={fiscalThresholds.reload} disabled={fiscalThresholds.loading}><RefreshCw size={14} /> Refresh</Button>
+        </div>
+        {!thresholdData ? (
+          fiscalThresholds.error ? <ErrorState title="Fiscal thresholds unavailable" message={fiscalThresholds.error.message} retry={fiscalThresholds.reload} /> : <LoadingBlock label="Loading fiscal thresholds" />
+        ) : (
+          <>
+            <Notice tone={thresholdData.owner_alert_recipient_configured ? "info" : "warning"} title={`${thresholdData.period_key} calendar-period monitoring`}>
+              Alerts are queued through {thresholdData.sender}. {thresholdData.owner_alert_recipient_configured ? "The private owner recipient is configured." : "No private owner alert recipient is configured."}
+            </Notice>
+            <div className="responsive-table">
+              <table>
+                <thead><tr><th>Threshold</th><th>Measured</th><th>Projection</th><th>Alert state</th><th>Legal action</th><th></th></tr></thead>
+                <tbody>
+                  {thresholdData.policies.map((policy) => (
+                    <tr key={policy.id}>
+                      <td><strong>{policy.name}</strong><small>{policy.scope_type.replaceAll("_", " ")} · v{policy.version}</small></td>
+                      <td>
+                        <strong>{policy.enabled ? (policy.state.converted_amount ?? "Not calculated") : "Monitoring disabled"}</strong>
+                        <small>{policy.state.measured_by_currency && Object.keys(policy.state.measured_by_currency).length ? Object.entries(policy.state.measured_by_currency).map(([currency, item]) => `${item.amount} ${currency}`).join(" · ") : "No matching completed sales"}</small>
+                        <small>Threshold {policy.threshold_amount} {policy.enabled ? "" : "· disabled"}</small>
+                      </td>
+                      <td>{policy.state.projected_period_end_amount ?? "—"}<small>{policy.state.utilization_percent ? `${policy.state.utilization_percent}% of threshold` : "—"}</small></td>
+                      <td><Badge tone={policy.state.highest_crossed_band !== null && policy.state.highest_crossed_band >= 100 ? "red" : policy.state.highest_crossed_band ? "amber" : policy.enabled ? "green" : "neutral"}>{policy.state.highest_crossed_band ? `${policy.state.highest_crossed_band}% band crossed` : policy.enabled ? "Within bands" : "Disabled"}</Badge><small>{policy.state.last_notified_band ? `Last alert ${policy.state.last_notified_band}%` : "No alert sent this period"}</small>{policy.state.last_error && <small className="field-error">{policy.state.last_error}</small>}</td>
+                      <td>{policy.resolution_requirement}<small>Basis: {policy.legal_basis}</small></td>
+                      <td><Button variant="secondary" size="sm" onClick={() => {
+                        setThresholdPolicy(policy);
+                        setThresholdAmount(policy.threshold_amount_minor !== null ? (policy.threshold_amount_minor / 100).toFixed(2) : "");
+                        setThresholdCurrency(policy.threshold_currency);
+                        setThresholdBands(policy.warning_percentages.join(","));
+                        setThresholdEvidence(policy.evidence_ref);
+                        setThresholdEnabled(policy.enabled);
+                        setThresholdConfirm(false);
+                        setThresholdError("");
+                      }}>Configure</Button></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
       </Card>
 
@@ -661,7 +828,7 @@ export function AdminFinancialPanel() {
           )}
         </Card>
 
-        <Card className="table-card admin-financial-card">
+        <Card className="table-card admin-financial-card admin-financial-invoice-card">
           <div className="card-heading"><div><h2>Invoice management</h2><p>Durable fiscal queue. Ambiguous provider outcomes cannot be blindly retried.</p></div></div>
           {data.invoices.length === 0 ? <EmptyState icon={<FileText size={26} />} title="No invoices" description="Invoice records appear after verified payments." /> : (
             <div className="responsive-table">
@@ -680,12 +847,23 @@ export function AdminFinancialPanel() {
                         <small>Email {invoice.email_delivery?.status ?? "NOT_QUEUED"} · {invoice.email_delivery_count ?? 0} queued</small>
                         <small>Collection {invoice.collection?.status ?? "NOT_CONFIGURED"}{invoice.collection?.provider_reference ? ` · ${invoice.collection.provider_reference}` : ""}</small>
                         {invoice.collection?.last_error && <small>{invoice.collection.last_error}</small>}
+                        <small>e-Factura {invoice.efactura_status ?? "REVIEW_REQUIRED"}{invoice.efactura_evidence_ref ? ` · ${invoice.efactura_evidence_ref}` : ""}</small>
                       </td>
                       <td>
-                        {invoice.status === "FAILED" && <Button variant="secondary" size="sm" disabled={busy === `invoice:${invoice.id}`} onClick={() => void retryInvoice(invoice)}>Retry</Button>}
-                        {invoice.status === "AMBIGUOUS" && <Button variant="secondary" size="sm" onClick={() => { setResolveInvoice(invoice); setResolveNumber(""); setResolveEvidence(""); }}>Reconcile</Button>}
-                        {invoice.pdf_status === "AVAILABLE" && <Button variant="secondary" size="sm" onClick={() => void downloadInvoicePdf(invoice)}><Download size={14} /> PDF</Button>}
-                        {invoice.status === "ISSUED" && <Button variant="secondary" size="sm" onClick={() => { setResendInvoice(invoice); setResendReason(""); setResendConfirm(false); }}>Resend</Button>}
+                        <div className="row-actions">
+                          {invoice.status === "FAILED" && <Button variant="secondary" size="sm" disabled={busy === `invoice:${invoice.id}`} onClick={() => void retryInvoice(invoice)}>Retry</Button>}
+                          {invoice.status === "AMBIGUOUS" && <Button variant="secondary" size="sm" onClick={() => { setResolveInvoice(invoice); setResolveNumber(""); setResolveEvidence(""); }}>Reconcile</Button>}
+                          {invoice.pdf_status === "AVAILABLE" && <Button variant="secondary" size="sm" onClick={() => void downloadInvoicePdf(invoice)}><Download size={14} /> PDF</Button>}
+                          {invoice.status === "ISSUED" && <Button variant="secondary" size="sm" onClick={() => { setResendInvoice(invoice); setResendReason(""); setResendConfirm(false); }}>Resend</Button>}
+                          {invoice.status === "ISSUED" && <Button variant="quiet" size="sm" onClick={() => {
+                            setEfacturaInvoice(invoice);
+                            setEfacturaStatus(invoice.efactura_status ?? "REVIEW_REQUIRED");
+                            setEfacturaNote(invoice.efactura_note ?? "");
+                            setEfacturaEvidence(invoice.efactura_evidence_ref ?? "");
+                            setEfacturaConfirm(false);
+                            setEfacturaError("");
+                          }}>e-Factura</Button>}
+                        </div>
                       </td>
                     </tr>
                   ))}
@@ -847,6 +1025,82 @@ export function AdminFinancialPanel() {
             <Button onClick={() => void activateCheckoutPolicy()} disabled={busy === "checkout-policy" || !policyConfirm || !policyRevolutReady || !policySmartbillReady || policyCountry.length !== 2 || !policyTreatment.trim() || policyRate === "" || policyNote.trim().length < 8 || policyReporting.trim().length < 8 || policyEvidence.trim().length < 8 || (Number(policyRate) > 0 && policySmartbillTax.trim().length < 2)}>{busy === "checkout-policy" ? "Activating..." : "Record approval and activate"}</Button>
           </div>
         </div>
+      </Modal>
+
+      <Modal
+        open={Boolean(thresholdPolicy)}
+        title="Configure fiscal threshold monitoring"
+        description="This changes alert calculations only. It does not approve a tax treatment or enable checkout for a customer category."
+        onClose={() => { if (!busy) setThresholdPolicy(null); }}
+      >
+        {thresholdPolicy && (
+          <div className="admin-financial-modal">
+            {thresholdError && <Notice tone="danger" title="Threshold update failed">{thresholdError}</Notice>}
+            <p><strong>{thresholdPolicy.name}</strong></p>
+            <Notice tone="warning" title="Exact legal scope must be confirmed">{thresholdPolicy.legal_basis}</Notice>
+            <div className="admin-financial-settings">
+              <Field label={`Threshold amount (${thresholdCurrency})`} htmlFor="admin-fiscal-threshold-amount">
+                <input id="admin-fiscal-threshold-amount" inputMode="decimal" value={thresholdAmount} onChange={(event) => setThresholdAmount(event.target.value.replace(/[^0-9.]/g, ""))} placeholder="Enter accountant-confirmed threshold" />
+              </Field>
+              <Field label="Threshold currency" htmlFor="admin-fiscal-threshold-currency">
+                <select id="admin-fiscal-threshold-currency" value={thresholdCurrency} onChange={(event) => setThresholdCurrency(event.target.value as "RON" | "EUR" | "USD")}>
+                  <option value="RON">RON</option>
+                  <option value="EUR">EUR</option>
+                  <option value="USD">USD</option>
+                </select>
+              </Field>
+            </div>
+            <Field label="Warning bands (whole percentages, comma separated)" htmlFor="admin-fiscal-threshold-bands">
+              <input id="admin-fiscal-threshold-bands" value={thresholdBands} onChange={(event) => setThresholdBands(event.target.value.replace(/[^0-9,]/g, ""))} placeholder="70,85,95,100" />
+            </Field>
+            <Field label="Legal or accountant evidence reference" htmlFor="admin-fiscal-threshold-evidence">
+              <textarea id="admin-fiscal-threshold-evidence" rows={2} value={thresholdEvidence} onChange={(event) => setThresholdEvidence(event.target.value)} placeholder="Accountant approval, exact statutory threshold and scope decision" />
+            </Field>
+            <p className="billing5-muted">{thresholdPolicy.resolution_requirement}</p>
+            <label className="billing5-save-check"><input type="checkbox" checked={thresholdEnabled} onChange={(event) => setThresholdEnabled(event.target.checked)} /><span>Enable proactive alert evaluation for this threshold</span></label>
+            <label className="billing5-save-check"><input type="checkbox" checked={thresholdConfirm} onChange={(event) => setThresholdConfirm(event.target.checked)} /><span>I confirm the amount, currency, scope and warning bands are accurate for the stated legal basis.</span></label>
+            <div className="billing5-modal-actions">
+              <Button variant="ghost" onClick={() => setThresholdPolicy(null)} disabled={busy === "fiscal-threshold"}>Cancel</Button>
+              <Button disabled={busy === "fiscal-threshold" || !thresholdConfirm || thresholdEvidence.trim().length < 8 || (thresholdEnabled && !thresholdAmount.trim())} onClick={() => void saveFiscalThreshold()}>{busy === "fiscal-threshold" ? "Saving..." : "Save threshold monitoring"}</Button>
+            </div>
+          </div>
+        )}
+      </Modal>
+
+      <Modal
+        open={Boolean(efacturaInvoice)}
+        title="Record verified e-Factura status"
+        description="SmartBill’s documented V1 API has no e-Factura submission endpoint. Record only status verified in SmartBill/SPV; do not treat invoice email or PDF delivery as submission proof."
+        onClose={() => { if (!busy) setEfacturaInvoice(null); }}
+      >
+        {efacturaInvoice && (
+          <div className="admin-financial-modal">
+            {efacturaError && <Notice tone="danger" title="e-Factura status update failed">{efacturaError}</Notice>}
+            <p><strong>{efacturaInvoice.number ?? efacturaInvoice.id}</strong> · {efacturaInvoice.customer_email}</p>
+            <Field label="Verified status" htmlFor="admin-efactura-status">
+              <select id="admin-efactura-status" value={efacturaStatus} onChange={(event) => setEfacturaStatus(event.target.value)}>
+                <option value="REVIEW_REQUIRED">Review required — no conclusion recorded</option>
+                <option value="NOT_REQUIRED">Not required — accountant/operator confirmed</option>
+                <option value="MANUAL_SUBMISSION_REQUIRED">Manual submission required</option>
+                <option value="SUBMITTED">Manually submitted to SmartBill/SPV</option>
+                <option value="ACCEPTED">Accepted — verified in SmartBill/SPV</option>
+                <option value="REJECTED">Rejected — correction required</option>
+              </select>
+            </Field>
+            <Field label="Verification note" htmlFor="admin-efactura-note">
+              <textarea id="admin-efactura-note" rows={3} value={efacturaNote} onChange={(event) => setEfacturaNote(event.target.value)} placeholder="State exactly what was checked in SmartBill or SPV and who confirmed it." />
+            </Field>
+            <Field label="Evidence reference" htmlFor="admin-efactura-evidence">
+              <input id="admin-efactura-evidence" value={efacturaEvidence} onChange={(event) => setEfacturaEvidence(event.target.value)} placeholder="SmartBill/SPV reference, upload ID or signed accountant decision" />
+            </Field>
+            <Notice tone="warning" title="Manual evidence only">A PDF, customer email or payment collection does not prove e-Factura acceptance. Record ACCEPTED only with an external SmartBill/SPV reference.</Notice>
+            <label className="billing5-save-check"><input type="checkbox" checked={efacturaConfirm} onChange={(event) => setEfacturaConfirm(event.target.checked)} /><span>I verified this e-Factura state externally and confirm this audit entry is accurate.</span></label>
+            <div className="billing5-modal-actions">
+              <Button variant="ghost" onClick={() => setEfacturaInvoice(null)} disabled={busy === "efactura"}>Cancel</Button>
+              <Button disabled={busy === "efactura" || !efacturaConfirm || efacturaNote.trim().length < 8 || efacturaEvidence.trim().length < (efacturaStatus === "ACCEPTED" ? 12 : 8)} onClick={() => void saveEfacturaStatus()}>{busy === "efactura" ? "Recording..." : "Record verified status"}</Button>
+            </div>
+          </div>
+        )}
       </Modal>
 
       <Modal
