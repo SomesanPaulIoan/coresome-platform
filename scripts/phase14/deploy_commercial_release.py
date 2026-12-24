@@ -5,7 +5,6 @@ from __future__ import annotations
 
 import argparse
 import grp
-import hashlib
 import json
 import os
 import pwd
@@ -23,6 +22,7 @@ DATABASE = "coresome_commercial"
 OWNER_ROLE = "coresome_commercial_owner"
 SERVICE = "coresome-commercial.service"
 SERVICE_USER = "coresome-commercial"
+BACKUP_STATUS = Path("/var/lib/coresome/backup-status.json")
 MIGRATIONS = (
     (
         "postgres:022_phase14_commercial_supply_chain",
@@ -280,21 +280,27 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--source", type=Path, required=True)
     parser.add_argument("--release-id", required=True)
-    parser.add_argument("--backup-file", type=Path, required=True)
+    parser.add_argument("--backup-sha256", required=True)
     args = parser.parse_args()
     if os.geteuid() != 0:
         raise SystemExit("run as root on the Coresome VPS")
     if not args.release_id.replace("-", "").replace("_", "").replace(".", "").isalnum():
         raise SystemExit("invalid release id")
-    if not args.backup_file.is_file() or args.backup_file.stat().st_size < 1024:
-        raise SystemExit("verified encrypted backup is required")
-    sidecar = Path(f"{args.backup_file}.sha256")
-    if not sidecar.is_file():
-        raise SystemExit("backup checksum sidecar is required")
-    expected_digest = sidecar.read_text(encoding="utf-8").split()[0]
-    observed_digest = hashlib.sha256(args.backup_file.read_bytes()).hexdigest()
-    if observed_digest != expected_digest:
-        raise SystemExit("backup checksum mismatch")
+    if not args.backup_sha256 or any(
+        character not in "0123456789abcdef" for character in args.backup_sha256
+    ) or len(args.backup_sha256) != 64:
+        raise SystemExit("invalid verified backup SHA-256")
+    if not BACKUP_STATUS.is_file():
+        raise SystemExit("verified backup status summary is missing")
+    backup_status = json.loads(BACKUP_STATUS.read_text(encoding="utf-8"))
+    if (
+        backup_status.get("sha256") != args.backup_sha256
+        or backup_status.get("integrity") != "ok"
+        or backup_status.get("restore_drill") != "ok"
+        or backup_status.get("second_replica_verified") is not True
+        or int(backup_status.get("active_claims") or 0) != 0
+    ):
+        raise SystemExit("verified backup status does not satisfy deployment gate")
     config = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
     validate_config(config)
     before_fleet = control_snapshot()
@@ -337,8 +343,8 @@ def main() -> int:
             "financial_snapshot": before_financial,
             "fleet": before_fleet,
             "protected_docker_ids": before_ids,
-            "backup_file": str(args.backup_file),
-            "backup_sha256": observed_digest,
+            "backup_file": backup_status.get("file"),
+            "backup_sha256": args.backup_sha256,
         }
         evidence = Path(f"/var/backups/coresome-commercial/deploy-{args.release_id}.json")
         evidence.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8")
