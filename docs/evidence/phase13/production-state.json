@@ -1,0 +1,218 @@
+{
+  "backup": {
+    "encrypted": true,
+    "file": "control-plane-20261224T123147Z.tar.gz.gpg",
+    "offsite_replicas": 2,
+    "restore_drill": "ok",
+    "sha256": "1401a3112d94e7953994782e9ba9565b52520ba3d44cfe1138a164d326f65e03",
+    "size_bytes": 2944480
+  },
+  "checked_at": "2026-12-24T12:35:38Z",
+  "config": {
+    "account_allowlist_present": false,
+    "checkout_enabled": true,
+    "company_tax_id": "53193948",
+    "duplicate_fiscal_gate_present": false,
+    "invoice_series": "CORE",
+    "invoicing_enabled": true,
+    "payments_enabled": true
+  },
+  "exception_architecture": {
+    "active_static_exceptions": 0,
+    "computed_checkout_contexts": 747,
+    "country_allowlists_on_shared_groups": [],
+    "retired_static_exceptions": 7,
+    "runtime_reads_exception_table": false
+  },
+  "financial_integrity": {
+    "collections": 1,
+    "invoices": 1,
+    "payment_orders": 1,
+    "payment_webhook_events": 7,
+    "promotional_credit_ledger": 0,
+    "protected_container_ids_unchanged": true,
+    "purchased_credit_units": 500000000
+  },
+  "fleet": {
+    "active_instances": 0,
+    "currently_available_gpus": 20,
+    "gpu_claims": 0,
+    "gpu_states": {
+      "MINING": 20
+    },
+    "gpus_installed": 20,
+    "hosts_online": 4,
+    "hosts_total": 4
+  },
+  "global_policies": [
+    {
+      "customer": "INDIVIDUAL",
+      "id": "approved-xx-individual-no-v1",
+      "reverse_charge": false,
+      "vat": "NO"
+    },
+    {
+      "customer": "BUSINESS",
+      "id": "approved-xx-business-no-v1",
+      "reverse_charge": false,
+      "vat": "NO"
+    },
+    {
+      "customer": "BUSINESS",
+      "id": "approved-xx-business-yes-v1",
+      "reverse_charge": true,
+      "vat": "YES"
+    },
+    {
+      "customer": "EU BUSINESS",
+      "id": "approved-eu-business-yes-v2",
+      "reverse_charge": true,
+      "vat": "YES",
+      "vies_required": true
+    }
+  ],
+  "live_quotes": {
+    "AE_BUSINESS_NON_VAT": {
+      "available": true,
+      "currency": "USD",
+      "tax": "0.00"
+    },
+    "AE_BUSINESS_VAT": {
+      "available": true,
+      "currency": "USD",
+      "reverse_charge": true,
+      "tax": "0.00"
+    },
+    "AE_INDIVIDUAL": {
+      "available": true,
+      "currency": "USD",
+      "tax": "0.00"
+    },
+    "CA_INDIVIDUAL": {
+      "available": true,
+      "currency": "USD",
+      "tax": "0.00"
+    },
+    "EU_BUSINESS_NON_VAT_DE": {
+      "available": true,
+      "currency": "USD",
+      "tax": "0.00"
+    },
+    "EU_BUSINESS_VAT_DE": {
+      "available": true,
+      "currency": "USD",
+      "reverse_charge": true,
+      "tax": "0.00",
+      "vies_positive_test": "passed"
+    },
+    "EU_INDIVIDUAL_DE": {
+      "available": true,
+      "currency": "USD",
+      "tax": "0.00"
+    },
+    "GB_BUSINESS_NON_VAT": {
+      "available": true,
+      "currency": "USD",
+      "tax": "0.00"
+    },
+    "GB_BUSINESS_VAT": {
+      "available": true,
+      "currency": "USD",
+      "reverse_charge": true,
+      "tax": "0.00"
+    },
+    "GB_INDIVIDUAL": {
+      "available": true,
+      "currency": "USD",
+      "tax": "0.00"
+    },
+    "IN_BUSINESS_NON_VAT": {
+      "available": true,
+      "currency": "USD",
+      "tax": "0.00"
+    },
+    "IN_BUSINESS_VAT": {
+      "available": true,
+      "currency": "USD",
+      "reverse_charge": true,
+      "tax": "0.00"
+    },
+    "IN_INDIVIDUAL": {
+      "available": true,
+      "currency": "USD",
+      "tax": "0.00"
+    },
+    "JP_BUSINESS_NON_VAT": {
+      "available": true,
+      "currency": "USD",
+      "tax": "0.00"
+    },
+    "RO_BUSINESS": {
+      "available": true,
+      "currency": "RON",
+      "tax": "0.00"
+    },
+    "RO_INDIVIDUAL": {
+      "available": true,
+      "currency": "RON",
+      "tax": "0.00"
+    },
+    "US_CALIFORNIA_INDIVIDUAL": {
+      "available": true,
+      "currency": "USD",
+      "tax": "0.00"
+    }
+  },
+  "providers": {
+    "revolut": {
+      "environment": "production",
+      "webhook_event_count": 13,
+      "webhook_registered_once": true
+    },
+    "smartbill": {
+      "CORE-0001_paid": true,
+      "CORE-0001_paid_minor": 2504,
+      "company_tax_id": "53193948",
+      "series": "CORE"
+    }
+  },
+  "release": {
+    "checkout_scope": "all_approved_accounts",
+    "frontend_asset": "/assets/index-o4CJ_iY8.js",
+    "migration": "postgres:021_unrestricted_global_checkout",
+    "path": "/opt/coresome-commercial/releases/phase13-3ba4106-20261224",
+    "service": "coresome-commercial.service",
+    "service_active": true
+  },
+  "tests": {
+    "browser_live": {
+      "documentation_checks": 10,
+      "passed": true,
+      "public_checks": 8
+    },
+    "browser_mocked": {
+      "administration_checks": 6,
+      "billing_checkout_checks": 23,
+      "public_global_checkout_checks": 6
+    },
+    "documentation_validation": "passed",
+    "npm_audit_vulnerabilities": 0,
+    "postgresql_17": {
+      "failed": 0,
+      "passed": 9
+    },
+    "python": {
+      "failed": 0,
+      "passed": 451,
+      "skipped_optional_postgres_in_base_run": 9
+    },
+    "typescript_and_production_build": "passed"
+  },
+  "vies": {
+    "positive_reverse_charge_path": "passed with controlled VIES provider",
+    "real_production_invalid_vat_check": {
+      "blocked": true,
+      "code": "VAT_ID_NOT_VALID"
+    }
+  }
+}

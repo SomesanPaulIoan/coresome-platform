@@ -46,3 +46,28 @@ paid-credit allocation, one SmartBill `CORE` invoice, read-first collection
 registration, original invoice PDF retrieval and cache, billing email
 attachment, authenticated PDF download, transaction history and promotional
 credit separation.
+
+## Production deployment
+
+Release `phase13-3ba4106-20261224` deployed migration
+`postgres:021_unrestricted_global_checkout` on 2026-12-24. Production has zero
+active static exceptions, seven retired historical exception rows, one active
+EU business reverse-charge policy with live VIES, and 747 computed checkout
+contexts from the shared global groups.
+
+Live production quotes accepted Romanian, EU consumer, EU business,
+non-EU individual, non-EU non-VAT business and non-EU VAT-registered business
+profiles, including UAE, UK, India, Canada, Japan, California and Australia.
+The controlled positive VIES path produced the EU reverse-charge quote; the
+real production VIES path rejected an invalid VAT number before order
+creation.
+
+Revolut remains registered once with all 13 production events and SmartBill
+continues to report `CORE-0001` paid. The financial snapshot is unchanged: one
+payment order, $5.00 purchased credit, one invoice, one collection, seven
+webhook events and zero promotional ledger entries. Protected container IDs
+and the 4-host/20-GPU control-plane state were unchanged.
+
+Evidence: [`deployment.json`](evidence/phase13/deployment.json),
+[`production-state.json`](evidence/phase13/production-state.json) and
+[`backup-verification.json`](evidence/phase13/backup-verification.json).
