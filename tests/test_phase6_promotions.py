@@ -681,6 +681,29 @@ class Phase6PromotionTests(unittest.TestCase):
                     ).fetchone()[0],
                     3,
                 )
+                # A provisional usage charge can be reconciled down to zero
+                # when termination removes the account for part of a gap.
+                with database.transaction(connection):
+                    billing.record_real_usage(
+                        connection,
+                        deployment,
+                        snapshot_id="usage-1",
+                        charge_kind="COMPUTE_RUNNING",
+                        cost_usd="0.00",
+                        now=now,
+                    )
+                self.assertEqual(
+                    billing.promotional_balance_units(connection, "usr-usage"),
+                    1_000_000_000,
+                )
+                self.assertEqual(
+                    billing.real_balance_units(connection, "usr-usage"),
+                    500_000_000,
+                )
+                meter = connection.execute(
+                    "SELECT charged_units, last_cost_units FROM real_usage_meter WHERE usage_interval_id = 'usage-1'"
+                ).fetchone()
+                self.assertEqual((int(meter[0]), int(meter[1])), (0, 0))
             finally:
                 connection.close()
             database.close()

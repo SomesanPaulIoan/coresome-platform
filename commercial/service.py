@@ -7470,15 +7470,14 @@ class CommercialService:
             else ""
         ) != "REAL":
             return
-        if cost_usd > 0:
-            self.billing.record_real_usage(
-                connection,
-                deployment,
-                snapshot_id=snapshot_id,
-                charge_kind=charge_kind,
-                cost_usd=cost_usd,
-                now=now,
-            )
+        self.billing.record_real_usage(
+            connection,
+            deployment,
+            snapshot_id=snapshot_id,
+            charge_kind=charge_kind,
+            cost_usd=cost_usd,
+            now=now,
+        )
         if stopped_at is not None:
             connection.execute(
                 "UPDATE usage_snapshots SET billed = 1 WHERE usage_interval_id = ?",
@@ -7686,12 +7685,14 @@ class CommercialService:
                                 gap_end = float(next_interval["started_at"])
                                 gap_stopped_at: float | None = gap_end
                             elif is_terminated:
-                                gap_end = terminated_at or gap_start
+                                gap_end = max(gap_start, terminated_at or gap_start)
                                 gap_stopped_at = gap_end
                             else:
                                 gap_end = now
                                 gap_stopped_at = None
-                            if gap_end <= gap_start:
+                            if gap_end <= gap_start and (
+                                next_interval is not None or not is_terminated
+                            ):
                                 continue
                             gap_seconds = gap_end - gap_start
                             stopped_storage_cost = interval_cost(
@@ -7840,7 +7841,7 @@ class CommercialService:
                             gap_end = float(next_interval["started_at"])
                             gap_stopped_at = gap_end
                         elif is_terminated:
-                            gap_end = terminated_at or gap_start
+                            gap_end = max(gap_start, terminated_at or gap_start)
                             gap_stopped_at = gap_end
                         elif instance_status in {
                             "STOPPING",
@@ -7851,7 +7852,9 @@ class CommercialService:
                             gap_stopped_at = None
                         else:
                             continue
-                        if gap_end <= gap_start:
+                        if gap_end <= gap_start and (
+                            next_interval is not None or not is_terminated
+                        ):
                             continue
                         gap_seconds = gap_end - gap_start
                         gap_cost = interval_cost(

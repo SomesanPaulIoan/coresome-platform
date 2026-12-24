@@ -2876,12 +2876,13 @@ class BillingPlatform:
             )
         except MoneyError:
             target_units = 0
-        if target_units <= 0:
-            return
         meter = connection.execute(
             "SELECT * FROM real_usage_meter WHERE usage_interval_id = ?", (snapshot_id,)
         ).fetchone()
         charged = int(meter["charged_units"]) if meter is not None else 0
+        if target_units <= 0 and charged <= 0:
+            return
+        target_units = max(0, target_units)
         delta = target_units - charged
         if delta == 0:
             return

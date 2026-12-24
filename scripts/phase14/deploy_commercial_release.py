@@ -125,8 +125,38 @@ def financial_snapshot() -> dict[str, int]:
     values["paid_credit_units"] = int(
         psql("SELECT COALESCE(SUM(amount_units),0) FROM real_credit_ledger WHERE entry_type='CREDIT_PURCHASE';")
     )
+    values["real_ledger_net_units"] = int(
+        psql("SELECT COALESCE(SUM(amount_units),0) FROM real_credit_ledger;")
+    )
     values["promotion_campaigns"] = int(psql("SELECT count(*) FROM promotion_campaigns;"))
     return values
+
+
+def usage_closure_state() -> dict[str, int]:
+    raw = psql(
+        """
+        SELECT jsonb_build_object(
+          'open_usage_snapshots',(
+            SELECT count(*) FROM usage_snapshots WHERE stopped_at IS NULL
+          ),
+          'unbilled_usage_snapshots',(
+            SELECT count(*) FROM usage_snapshots WHERE billed = 0
+          )
+        );
+        """
+    )
+    return {key: int(value) for key, value in json.loads(raw).items()}
+
+
+def wait_usage_closed(*, timeout: float = 120) -> dict[str, int]:
+    deadline = time.monotonic() + timeout
+    last: dict[str, int] = {}
+    while time.monotonic() < deadline:
+        last = usage_closure_state()
+        if last == {"open_usage_snapshots": 0, "unbilled_usage_snapshots": 0}:
+            return last
+        time.sleep(2)
+    raise RuntimeError(f"terminated usage snapshots did not reconcile: {last}")
 
 
 def migration_applied(version: str) -> bool:
@@ -192,15 +222,19 @@ def verify_campaign_ceiling_schema() -> dict[str, Any]:
         SELECT jsonb_build_object(
           'columns',(SELECT count(*) FROM information_schema.columns WHERE table_schema='public' AND table_name='promotion_campaigns' AND column_name IN ('max_invitations','max_redemptions','max_face_value_units')),
           'triggers',(SELECT count(*) FROM pg_trigger WHERE NOT tgisinternal AND tgname IN ('promotion_campaign_limits_immutable','promotion_campaign_invitation_limit','promotion_campaign_redemption_limit','promotion_campaign_invitations_immutable','promotion_campaign_invitations_no_delete','promotional_grant_campaign_terms_immutable')),
-          'campaigns',(SELECT count(*) FROM promotion_campaigns)
+          'campaigns',(SELECT count(*) FROM promotion_campaigns),
+          'matching_founding_campaigns',(SELECT count(*) FROM promotion_campaigns WHERE id='founding-beta-001' AND name='Coresome Early Access' AND enabled=0 AND archived_at IS NULL AND credit_units=1000000000 AND invitation_expires_days=30 AND credit_expires_days=30 AND max_invitations=20 AND max_redemptions=20 AND max_face_value_units=20000000000)
         );
         """
     )
     result = json.loads(raw)
     if result["columns"] != 3 or result["triggers"] != 6:
         raise RuntimeError(f"campaign ceiling schema is incomplete: {result}")
-    if result["campaigns"] != 0:
-        raise RuntimeError("deployment must finish before creating the founding campaign")
+    if result["campaigns"] not in {0, 1} or (
+        result["campaigns"] == 1
+        and result["matching_founding_campaigns"] != 1
+    ):
+        raise RuntimeError(f"unexpected campaign state: {result}")
     return result
 
 
@@ -318,6 +352,7 @@ def main() -> int:
     release_state = install_release(args.source, args.release_id)
     stopped = False
     try:
+        deploy_started_at = time.time()
         before_financial = financial_snapshot()
         run(["systemctl", "stop", SERVICE], timeout=60)
         stopped = True
@@ -327,10 +362,47 @@ def main() -> int:
         run(["systemctl", "start", SERVICE], timeout=60)
         if not wait_health():
             raise RuntimeError("commercial health check failed")
+        usage_closed = wait_usage_closed()
+        after_financial = financial_snapshot()
         if protected_docker_ids() != before_ids:
             raise RuntimeError("protected container identities changed")
-        if financial_snapshot() != before_financial:
-            raise RuntimeError("financial state changed during deployment")
+        stable_financial_keys = (
+            "payment_orders",
+            "payment_webhook_events",
+            "promotional_credit_ledger",
+            "promotional_credit_grants",
+            "invoice_records",
+            "invoice_collections",
+            "paid_credit_units",
+            "promotion_campaigns",
+        )
+        if any(
+            after_financial[key] != before_financial[key]
+            for key in stable_financial_keys
+        ):
+            raise RuntimeError("protected financial state changed during deployment")
+        corrections = json.loads(
+            psql(
+                f"""
+                SELECT jsonb_build_object(
+                  'count',count(*),
+                  'units',COALESCE(SUM(amount_units),0)
+                ) FROM real_credit_ledger
+                WHERE entry_type='CORRECTION'
+                  AND reference_type='usage_snapshot'
+                  AND created_at >= {float(deploy_started_at)};
+                """
+            )
+        )
+        if (
+            after_financial["real_credit_ledger"]
+            - before_financial["real_credit_ledger"]
+            != int(corrections["count"])
+            or after_financial["real_ledger_net_units"]
+            - before_financial["real_ledger_net_units"]
+            != int(corrections["units"])
+        ):
+            raise RuntimeError("unexpected paid-ledger change during deployment")
         if control_snapshot() != before_fleet:
             raise RuntimeError("fleet state changed during deployment")
         result = {
@@ -341,6 +413,9 @@ def main() -> int:
             "template_qualification": templates,
             "campaign_ceiling_schema": campaign_schema,
             "financial_snapshot": before_financial,
+            "post_deployment_financial_snapshot": after_financial,
+            "usage_closed": usage_closed,
+            "usage_reconciliations": corrections,
             "fleet": before_fleet,
             "protected_docker_ids": before_ids,
             "backup_file": backup_status.get("file"),
