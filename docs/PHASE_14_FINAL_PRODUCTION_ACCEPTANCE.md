@@ -23,6 +23,7 @@ invoice was created.
 | --- | --- |
 | Repository baseline | `e2ebb0c` |
 | Backup-host repair | `ec7ebb7` |
+| Acceptance evidence and handover | `3236487` |
 | Control plane | `/opt/coresome/releases/phase52-0058c91-20261220` |
 | Commercial service | `/opt/coresome-commercial/releases/phase13-3ba4106-20261224` |
 | Gateway | `/opt/coresome-gateway/releases/phase5-83c3024-20261220` |
