@@ -79,7 +79,6 @@ DEFAULTS: dict[str, Any] = {
     },
     "invoicing": {
         "enabled": False,
-        "fiscal_gate_approved": False,
         "provider": "smartbill",
         "company_key": "zlg-coresome",
         "series": "CORE",
@@ -230,6 +229,9 @@ def _validate_financial_settings(merged: dict[str, Any]) -> None:
     # database-backed checkout policy engine.
     payments.pop("checkout_restrict_to_allowlist", None)
     payments.pop("checkout_allowed_user_ids", None)
+    # This legacy boolean duplicated the audited policy rows and enabled flag.
+    # Ignore it so an old configuration cannot create a second activation gate.
+    invoicing.pop("fiscal_gate_approved", None)
     for key in ("return_url", "cancel_url", "webhook_url"):
         payments[key] = _https_url(
             payments.get(key) or DEFAULTS["payments"][key],
@@ -251,8 +253,6 @@ def _validate_financial_settings(merged: dict[str, Any]) -> None:
 
     if not str(company.get("legal_name") or "").strip() or not str(company.get("tax_id") or "").strip():
         raise RuntimeError("legal company name and tax id are required")
-    if invoicing.get("enabled") and not invoicing.get("fiscal_gate_approved"):
-        raise RuntimeError("invoicing requires an approved accountant/owner fiscal gate")
     if invoicing.get("enabled"):
         if str(invoicing.get("series") or "") != "CORE":
             raise RuntimeError("Coresome invoicing must use the dedicated CORE series")

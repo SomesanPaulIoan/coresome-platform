@@ -195,6 +195,7 @@ class CommercialService:
             email_service=self.transactional_email,
             clock=self._now,
         )
+        self.billing.set_threshold_monitor(self.fiscal_thresholds)
 
     @staticmethod
     def _now() -> float:

@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Incremental Phase 10 global checkout activation deployment.
+"""Incremental Phase 10.1 fiscal-group checkout deployment.
 
 The script changes only the isolated Coresome commercial release and service.
-It requires a verified encrypted all-service backup, removes the retired
-account allowlist from runtime configuration, applies an additive migration,
+It requires a verified encrypted all-service backup, removes retired duplicate
+activation switches from runtime configuration, applies an additive migration,
 and verifies the preserved financial and fleet state.
 """
 
@@ -35,6 +35,10 @@ MIGRATIONS = (
     (
         "postgres:018_phase10_global_checkout",
         Path("commercial/migrations/postgres/018_phase10_global_checkout.sql"),
+    ),
+    (
+        "postgres:019_eu_us_individual_checkout",
+        Path("commercial/migrations/postgres/019_eu_us_individual_checkout.sql"),
     ),
 )
 
@@ -153,7 +157,6 @@ def validate_config(config: dict[str, Any]) -> None:
             raise RuntimeError(f"payments.{field} is not configured")
     if not (
         invoicing.get("enabled")
-        and invoicing.get("fiscal_gate_approved")
         and invoicing.get("series") == "CORE"
         and str(invoicing.get("company_tax_id")) == "53193948"
         and invoicing.get("record_collection") is True
@@ -229,15 +232,39 @@ def verify_policy_state() -> dict[str, Any]:
         "SELECT json_build_object("
         "'active_domestic_policies',(SELECT count(*) FROM tax_policies "
         "WHERE country_code='RO' AND status='APPROVED' AND vies_required=0),"
+        "'active_eu_consumer_policies',(SELECT count(*) FROM tax_policies "
+        "WHERE country_code='EU' AND status='APPROVED' "
+        "AND fiscal_group_id IN ('EU_INDIVIDUAL','EU_BUSINESS') "
+        "AND turnover_policy_id='eu-tbe-b2c-10000-eur'),"
+        "'active_non_eu_policies',(SELECT count(*) FROM tax_policies "
+        "WHERE country_code='XX' AND status='APPROVED' "
+        "AND fiscal_group_id IN ('NON_EU_INDIVIDUAL','NON_EU_BUSINESS')),"
+        "'active_eu_reverse_charge',(SELECT count(*) FROM tax_policies "
+        "WHERE country_code='EU' AND vat_registered='YES' "
+        "AND status='APPROVED' AND vies_required=1),"
+        "'fiscal_group_count',(SELECT count(*) FROM fiscal_policy_groups),"
+        "'active_fiscal_declarations',(SELECT count(*) FROM seller_fiscal_declarations "
+        "WHERE status='ACTIVE' AND id='eu-b2c-below-10k-2026-12-24'),"
         "'owner_trial_status',(SELECT status FROM tax_policies "
         "WHERE id='ro-individual-owner-test-2026-12-23'),"
         "'active_international_policies',(SELECT count(*) FROM tax_policies "
-        "WHERE country_code<>'RO' AND status='APPROVED')"
+        "WHERE country_code NOT IN ('RO','US') AND status='APPROVED' "
+        "AND customer_type<>'INDIVIDUAL')"
         ");"
     )
     result = json.loads(raw)
     if result["active_domestic_policies"] != 3:
         raise RuntimeError("expected three general Romanian checkout policies")
+    if result["active_eu_consumer_policies"] != 2:
+        raise RuntimeError("expected reusable EU individual and non-VAT business policies")
+    if result["active_non_eu_policies"] != 2:
+        raise RuntimeError("expected reusable non-EU individual and business territory policies")
+    if result["active_eu_reverse_charge"] != 0:
+        raise RuntimeError("EU reverse charge activated without the seller VAT registration prerequisite")
+    if result["fiscal_group_count"] != 6:
+        raise RuntimeError("expected all six commercial fiscal groups")
+    if result["active_fiscal_declarations"] != 1:
+        raise RuntimeError("active EU threshold factual declaration is missing")
     if result["owner_trial_status"] != "RETIRED":
         raise RuntimeError("owner-only trial policy must be retired")
     return result
@@ -247,6 +274,7 @@ def remove_retired_allowlist(config_path: Path, config: dict[str, Any]) -> Path:
     payments = config.setdefault("payments", {})
     payments.pop("checkout_restrict_to_allowlist", None)
     payments.pop("checkout_allowed_user_ids", None)
+    config.setdefault("invoicing", {}).pop("fiscal_gate_approved", None)
     billing = config.setdefault("billing", {})
     billing["terms_version"] = TERMS_VERSION
     billing["privacy_version"] = PRIVACY_VERSION

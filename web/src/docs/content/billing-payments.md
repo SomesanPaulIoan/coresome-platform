@@ -43,7 +43,7 @@ The service-credit denomination is always USD.
 Currency does not decide tax treatment. The review step shows the final tax and total for the selected billing category. A billing category that is not currently available cannot proceed to payment; no order is created. You can still save a profile for another purchase later.
 
 :::note Checkout availability follows the billing category
-The currency table describes Coresome's currency policy. It does not mean every country or customer category has an active fiscal treatment today. An approved account can use Romanian individual and business profiles with RON checkout. An international profile uses USD when its exact destination and customer classification are active; otherwise the selector explains that checkout is unavailable and keeps **Review final amount** disabled.
+The currency table describes Coresome's currency policy. An approved account can currently use Romanian individual and business profiles with RON checkout; EU individual profiles and non-VAT-registered EU business profiles with direct USD checkout under the initial cross-border limit; and individual or business profiles whose U.S. state is Oregon or New Hampshire. VAT-registered EU business reverse-charge checkout remains unavailable until the seller's intra-EU VAT registration is recorded. Other destinations remain unavailable until their mandatory local registration or tax rule is established. When a profile is not available, the selector says so and keeps **Review final amount** disabled.
 :::end
 
 ## Payment outcomes

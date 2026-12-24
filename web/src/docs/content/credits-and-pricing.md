@@ -45,6 +45,8 @@ Wallet balances and compute prices are always denominated in USD. The billing co
 
 Currency does not determine tax treatment. The checkout review explains whether the selected billing category can be purchased. A profile can be saved for later even if checkout for that category is not currently available, and no order is created in that case.
 
+The active international launch groups are EU individual and non-VAT-registered business profiles under the initial cross-border limit, plus individual and business profiles in Oregon or New Hampshire. VAT-registered EU business reverse-charge profiles are enabled only after the seller's intra-EU VAT registration is recorded. Other destinations are enabled only when their mandatory local registration or tax rule is established.
+
 ## Balance notifications
 
 Low-balance messages are usage-aware. They are sent only when active billable workloads or retained storage consume credit. A purchase below a fixed threshold is not, by itself, a low-balance event. An idle workspace with a small or zero balance receives no depletion warning.

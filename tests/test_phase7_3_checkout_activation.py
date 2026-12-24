@@ -393,7 +393,9 @@ class CheckoutActivationPhase73Tests(BillingPhase71Fixture):
             for item in self.billing.list_billing_profiles("usr-1")
         }
         self.assertTrue(profiles[registered["id"]]["checkout_available"])
-        self.assertFalse(profiles[non_vat["id"]]["checkout_available"])
+        # A non-VAT business uses the active EU consumer threshold treatment;
+        # VAT-registered reverse charge remains a distinct policy.
+        self.assertTrue(profiles[non_vat["id"]]["checkout_available"])
 
     def test_all_six_category_shapes_require_and_use_explicit_policies(self) -> None:
         self._activate(

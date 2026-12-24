@@ -998,6 +998,8 @@ export type PaymentOptions = {
     country_code: string;
     account_type: "INDIVIDUAL" | "BUSINESS" | "ANY";
     vat_registered: "YES" | "NO" | "ANY";
+    region_codes?: string[];
+    region_names?: string[];
   }>;
   legal_company: {
     legal_name: string;

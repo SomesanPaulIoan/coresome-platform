@@ -142,6 +142,22 @@ const checkoutPolicies = {
   ],
   checkout_contexts: [{ country_code: "RO", account_type: "INDIVIDUAL", vat_registered: "NO" }],
 };
+checkoutPolicies.groups = [
+  {
+    id: "RO_INDIVIDUAL", name: "Romanian Individual", region_scope: "RO",
+    customer_type: "INDIVIDUAL", vat_registered: "NO", checkout_currency: "RON",
+    status: "ACTIVE", prerequisite_code: "", prerequisite_detail: "",
+    evidence_ref: "docs/PHASE_11_EU_US_CHECKOUT_RECORD_2026-12-24.md",
+    policies: checkoutPolicies.policies,
+  },
+  {
+    id: "EU_BUSINESS", name: "EU Business", region_scope: "EU",
+    customer_type: "BUSINESS", vat_registered: "ANY", checkout_currency: "USD",
+    status: "ACTIVE_LIMITED", prerequisite_code: "SELLER_INTRA_EU_VAT_ID_FOR_REVERSE_CHARGE",
+    prerequisite_detail: "Reverse charge activates after the seller intra-EU VAT registration is recorded.",
+    evidence_ref: "docs/PHASE_11_EU_US_CHECKOUT_RECORD_2026-12-24.md", policies: [],
+  },
+];
 
 let fiscalThresholds = {
   period_key: "2026",
@@ -153,6 +169,7 @@ let fiscalThresholds = {
       name: "EU cross-border B2C services threshold",
       scope_type: "EU_B2C_TBE", scope_value: "",
       threshold_amount_minor: 1000000, threshold_amount: "10000.00 EUR", threshold_currency: "EUR",
+      current_external_turnover: "0.00 EUR", measurement_complete: true,
       warning_percentages: [70, 85, 95, 100], enabled: true,
       legal_basis: "VAT Directive Article 59a and ANAF Form 085 guidance.",
       resolution_requirement: "Register for Union OSS or obtain a written accountant decision before exceeding the threshold.",
@@ -172,6 +189,7 @@ let fiscalThresholds = {
       name: "Romanian small-business VAT threshold — Coresome platform turnover",
       scope_type: "RO_PLATFORM_TURNOVER", scope_value: "",
       threshold_amount_minor: null, threshold_amount: "Not configured", threshold_currency: "RON",
+      current_external_turnover: "Not entered", measurement_complete: false,
       warning_percentages: [70, 85, 95, 100], enabled: false,
       legal_basis: "Current statutory threshold and other-company revenue scope require accountant confirmation.",
       resolution_requirement: "Enter the accountant-confirmed current RON threshold and scope before enabling this alert.",
@@ -264,19 +282,20 @@ try {
 
   await page.goto(`${base}/admin?tab=financial`, { waitUntil: "domcontentloaded" });
   await page.getByRole("heading", { name: "Fiscal threshold monitoring", exact: true }).waitFor();
-  await page.getByRole("heading", { name: "Checkout policies", exact: true }).waitFor();
+  await page.getByRole("heading", { name: "Commercial fiscal groups", exact: true }).waitFor();
   const pageText = await page.locator("body").innerText();
   assert.match(pageText, /EU cross-border B2C services threshold/);
   assert.match(pageText, /86\.54% of threshold/);
   assert.match(pageText, /85% band crossed/i);
   assert.match(pageText, /e-Factura REVIEW_REQUIRED/);
   assert.match(pageText, /RO_SMALL_BUSINESS_NON_VAT_INDIVIDUAL/);
+  assert.match(pageText, /Reverse charge activates after the seller intra-EU VAT registration/);
   assert.doesNotMatch(pageText, /owner-authorized restricted test/i);
   evidence.checks.threshold_monitoring_and_romanian_policy_visible = true;
 
-  await page.getByRole("button", { name: "Activate policy", exact: true }).click();
+  await page.getByRole("button", { name: "Add exception", exact: true }).click();
   const policyDialog = page.getByRole("dialog");
-  await policyDialog.getByRole("heading", { name: "Activate checkout tax policy", exact: true }).waitFor();
+  await policyDialog.getByRole("heading", { name: "Add a destination exception", exact: true }).waitFor();
   assert.equal(await policyDialog.getByRole("checkbox", { name: /I confirm the owner\/accountant approved/ }).count(), 0);
   assert.equal(await policyDialog.getByRole("checkbox", { name: /Require live VIES validation/ }).count(), 1);
   await policyDialog.getByRole("button", { name: "Cancel" }).click();

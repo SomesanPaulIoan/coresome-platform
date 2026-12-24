@@ -577,7 +577,7 @@ export function SiteFooter() {
           <Link to="/storage-retention-policy">Storage retention</Link>
           <Link to="/security-shared-responsibility">Security</Link>
           <Link to="/legal">Company information</Link>
-          <span className="footer-note">Prepared for legal review · live billing gated</span>
+          <span className="footer-note">Commercial payments · approved accounts</span>
         </div>
       </div>
       <div className="container footer-bottom">

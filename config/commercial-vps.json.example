@@ -88,7 +88,6 @@
   },
   "invoicing": {
     "enabled": false,
-    "fiscal_gate_approved": false,
     "provider": "smartbill",
     "company_key": "zlg-coresome",
     "series": "CORE",

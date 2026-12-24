@@ -117,6 +117,40 @@ UAE_EMIRATES: tuple[str, ...] = (
     "Umm Al Quwain",
 )
 
+US_STATES: tuple[tuple[str, str], ...] = (
+    ("AL", "Alabama"), ("AK", "Alaska"), ("AZ", "Arizona"),
+    ("AR", "Arkansas"), ("CA", "California"), ("CO", "Colorado"),
+    ("CT", "Connecticut"), ("DE", "Delaware"), ("DC", "District of Columbia"),
+    ("FL", "Florida"), ("GA", "Georgia"), ("HI", "Hawaii"),
+    ("ID", "Idaho"), ("IL", "Illinois"), ("IN", "Indiana"),
+    ("IA", "Iowa"), ("KS", "Kansas"), ("KY", "Kentucky"),
+    ("LA", "Louisiana"), ("ME", "Maine"), ("MD", "Maryland"),
+    ("MA", "Massachusetts"), ("MI", "Michigan"), ("MN", "Minnesota"),
+    ("MS", "Mississippi"), ("MO", "Missouri"), ("MT", "Montana"),
+    ("NE", "Nebraska"), ("NV", "Nevada"), ("NH", "New Hampshire"),
+    ("NJ", "New Jersey"), ("NM", "New Mexico"), ("NY", "New York"),
+    ("NC", "North Carolina"), ("ND", "North Dakota"), ("OH", "Ohio"),
+    ("OK", "Oklahoma"), ("OR", "Oregon"), ("PA", "Pennsylvania"),
+    ("RI", "Rhode Island"), ("SC", "South Carolina"), ("SD", "South Dakota"),
+    ("TN", "Tennessee"), ("TX", "Texas"), ("UT", "Utah"),
+    ("VT", "Vermont"), ("VA", "Virginia"), ("WA", "Washington"),
+    ("WV", "West Virginia"), ("WI", "Wisconsin"), ("WY", "Wyoming"),
+)
+US_STATE_NAMES = dict(US_STATES)
+US_STATE_CODES_BY_NAME = {
+    name.casefold(): code for code, name in US_STATES
+}
+
+
+def normalize_us_region(value: object) -> str:
+    raw = str(value or "").strip()
+    if not raw:
+        return ""
+    code = raw.upper()
+    if code in US_STATE_NAMES:
+        return code
+    return US_STATE_CODES_BY_NAME.get(raw.casefold(), "")
+
 EU_COUNTRIES: frozenset[str] = frozenset(
     {
         "AT", "BE", "BG", "CY", "CZ", "DE", "DK", "EE", "ES", "FI",
@@ -150,8 +184,10 @@ def public_country_rules() -> dict[str, object]:
                 if code == "RO"
                 else "Emirate"
                 if code == "AE"
+                else "State"
+                if code == "US"
                 else "State / Province"
-                if code in {"US", "CA", "AU", "BR", "MX", "IN", "CN"}
+                if code in {"CA", "AU", "BR", "MX", "IN", "CN"}
                 else "County / State / Province / Region"
             ),
             "region_options": (
@@ -159,6 +195,8 @@ def public_country_rules() -> dict[str, object]:
                 if code == "RO"
                 else list(UAE_EMIRATES)
                 if code == "AE"
+                else [code for code, _name in US_STATES]
+                if code == "US"
                 else []
             ),
         }

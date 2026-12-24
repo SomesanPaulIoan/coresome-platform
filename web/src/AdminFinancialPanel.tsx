@@ -110,6 +110,11 @@ type CheckoutTaxPolicy = {
   tax_inclusive: boolean;
   reverse_charge: boolean;
   vies_required: boolean;
+  fiscal_group_id?: string | null;
+  country_codes?: string[];
+  region_codes?: string[];
+  turnover_policy_id?: string | null;
+  seller_declaration_id?: string | null;
   invoice_note: string;
   reporting_note: string;
   smartbill_tax_name: string;
@@ -122,6 +127,19 @@ type CheckoutTaxPolicy = {
 };
 
 type CheckoutTaxOverview = {
+  groups: Array<{
+    id: string;
+    name: string;
+    region_scope: string;
+    customer_type: string;
+    vat_registered: string;
+    checkout_currency: string;
+    status: string;
+    prerequisite_code: string;
+    prerequisite_detail: string;
+    evidence_ref: string;
+    policies: CheckoutTaxPolicy[];
+  }>;
   policies: CheckoutTaxPolicy[];
   checkout_contexts: Array<{
     country_code: string;
@@ -139,6 +157,11 @@ type FiscalThresholdPolicy = {
   threshold_amount_minor: number | null;
   threshold_amount: string;
   threshold_currency: "RON" | "EUR" | "USD";
+  current_external_turnover_minor?: number | null;
+  current_external_turnover?: string;
+  measurement_complete?: boolean;
+  prior_external_turnover_minor?: number | null;
+  prior_external_turnover?: string;
   warning_percentages: number[];
   enabled: boolean;
   legal_basis: string;
@@ -292,6 +315,8 @@ export function AdminFinancialPanel() {
   const [policyError, setPolicyError] = useState("");
   const [thresholdPolicy, setThresholdPolicy] = useState<FiscalThresholdPolicy | null>(null);
   const [thresholdAmount, setThresholdAmount] = useState("");
+  const [thresholdCurrentExternal, setThresholdCurrentExternal] = useState("");
+  const [thresholdPriorExternal, setThresholdPriorExternal] = useState("");
   const [thresholdCurrency, setThresholdCurrency] = useState<"RON" | "EUR" | "USD">("RON");
   const [thresholdBands, setThresholdBands] = useState("70,85,95,100");
   const [thresholdEvidence, setThresholdEvidence] = useState("");
@@ -556,6 +581,8 @@ export function AdminFinancialPanel() {
         body: {
           threshold_amount: thresholdAmount.trim(),
           threshold_currency: thresholdCurrency,
+          current_external_turnover: thresholdCurrentExternal.trim(),
+          prior_external_turnover: thresholdPriorExternal.trim(),
           warning_percentages: bands,
           enabled: thresholdEnabled,
           evidence_ref: thresholdEvidence.trim(),
@@ -656,7 +683,7 @@ export function AdminFinancialPanel() {
         <div className="card-heading">
           <div>
             <h2>Fiscal threshold monitoring</h2>
-            <p>Proactive alerts use completed Coresome checkout subtotals and official BNR conversion where needed. Monitoring never enables a tax category or checkout.</p>
+            <p>Proactive alerts combine completed Coresome sales, optional company-wide turnover from other activities and official BNR conversion where needed. Monitoring never changes checkout eligibility.</p>
           </div>
           <Button variant="quiet" onClick={fiscalThresholds.reload} disabled={fiscalThresholds.loading}><RefreshCw size={14} /> Refresh</Button>
         </div>
@@ -677,6 +704,7 @@ export function AdminFinancialPanel() {
                       <td>
                         <strong>{policy.enabled ? (policy.state.converted_amount ?? "Not calculated") : "Monitoring disabled"}</strong>
                         <small>{policy.state.measured_by_currency && Object.keys(policy.state.measured_by_currency).length ? Object.entries(policy.state.measured_by_currency).map(([currency, item]) => `${item.amount} ${currency}`).join(" · ") : "No matching completed sales"}</small>
+                        <small>Other company turnover: {policy.current_external_turnover ?? "Not entered"}{policy.measurement_complete === false ? " · lower bound" : ""}</small>
                         <small>Threshold {policy.threshold_amount} {policy.enabled ? "" : "· disabled"}</small>
                       </td>
                       <td>{policy.state.projected_period_end_amount ?? "—"}<small>{policy.state.utilization_percent ? `${policy.state.utilization_percent}% of threshold` : "—"}</small></td>
@@ -685,6 +713,8 @@ export function AdminFinancialPanel() {
                       <td><Button variant="secondary" size="sm" onClick={() => {
                         setThresholdPolicy(policy);
                         setThresholdAmount(policy.threshold_amount_minor !== null ? (policy.threshold_amount_minor / 100).toFixed(2) : "");
+                        setThresholdCurrentExternal(policy.current_external_turnover_minor !== null && policy.current_external_turnover_minor !== undefined ? (policy.current_external_turnover_minor / 100).toFixed(2) : "");
+                        setThresholdPriorExternal(policy.prior_external_turnover_minor !== null && policy.prior_external_turnover_minor !== undefined ? (policy.prior_external_turnover_minor / 100).toFixed(2) : "");
                         setThresholdCurrency(policy.threshold_currency);
                         setThresholdBands(policy.warning_percentages.join(","));
                         setThresholdEvidence(policy.evidence_ref);
@@ -704,33 +734,35 @@ export function AdminFinancialPanel() {
       <Card className="table-card admin-financial-card">
         <div className="card-heading">
           <div>
-            <h2>Checkout policies</h2>
-            <p>MFA-authenticated administrators record the verified fiscal rule for each country and customer classification. Active categories become available to quotes immediately.</p>
+            <h2>Commercial fiscal groups</h2>
+            <p>Shared rules apply once to every eligible destination in the group. Country and state exceptions remain narrow and auditable.</p>
           </div>
           <Button variant="secondary" size="sm" onClick={() => { setPolicyModalOpen(true); setPolicyError(""); }}>
-            Activate policy
+            Add exception
           </Button>
         </div>
         {!checkoutPolicies.data ? (
           <LoadingBlock label="Loading checkout policies" />
-        ) : (checkoutPolicies.data.policies ?? []).length === 0 ? (
-          <EmptyState title="No checkout tax policies" description="No billing category can quote until an approved policy is recorded." />
+        ) : (checkoutPolicies.data.groups ?? []).length === 0 ? (
+          <EmptyState title="No commercial groups" description="No billing category can quote until an active commercial group is recorded." />
         ) : (
           <div className="responsive-table">
             <table>
-              <thead><tr><th>Country</th><th>Customer</th><th>VAT</th><th>Treatment</th><th>Rate</th><th>Status</th><th>Evidence</th></tr></thead>
+              <thead><tr><th>Group</th><th>Scope</th><th>Currency</th><th>Availability</th><th>Policy</th><th>Prerequisite or exception</th></tr></thead>
               <tbody>
-                {(checkoutPolicies.data.policies ?? []).slice(0, 80).map((policy) => (
-                  <tr key={policy.id}>
-                    <td><strong>{policy.country_code}</strong><small>v{policy.version}</small></td>
-                    <td>{policy.customer_type}</td>
-                    <td>{policy.vat_registered}</td>
-                    <td><code>{policy.treatment}</code><small>{policy.reverse_charge ? "Reverse charge" : policy.tax_inclusive ? "Tax inclusive" : "Tax exclusive"}{policy.vies_required ? " · VIES required" : ""}</small></td>
-                    <td>{policy.tax_rate_percent}%</td>
-                    <td><Badge tone={policy.status === "APPROVED" ? "green" : "amber"}>{policy.status}</Badge></td>
-                    <td>{policy.evidence_ref ?? "—"}<small>{policy.revolut_currency_ready && policy.smartbill_currency_ready ? "Providers ready" : "Provider currency check pending"}</small></td>
-                  </tr>
-                ))}
+                {(checkoutPolicies.data.groups ?? []).map((group) => {
+                  const active = group.policies.filter((policy) => policy.status === "APPROVED");
+                  return (
+                    <tr key={group.id}>
+                      <td><strong>{group.name}</strong><small>{group.customer_type.replaceAll("_", " ")}</small></td>
+                      <td>{group.region_scope.replaceAll("_", " ")}<small>{group.vat_registered === "ANY" ? "All VAT statuses" : group.vat_registered === "YES" ? "VAT registered" : "VAT classification not required"}</small></td>
+                      <td><Badge tone="blue">{group.checkout_currency}</Badge></td>
+                      <td><Badge tone={group.status === "ACTIVE" ? "green" : group.status === "ACTIVE_LIMITED" ? "amber" : "red"}>{group.status.replaceAll("_", " ")}</Badge></td>
+                      <td>{active.length === 0 ? "No active checkout policy" : active.map((policy) => <small key={policy.id}><code>{policy.treatment}</code> · {policy.tax_rate_percent}%{policy.reverse_charge ? " · reverse charge" : ""}</small>)}</td>
+                      <td>{group.prerequisite_detail || "Ready for eligible profiles."}<small>{group.evidence_ref}</small></td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
@@ -954,7 +986,7 @@ export function AdminFinancialPanel() {
       </div>
 
       <Card className="admin-financial-health">
-        <div className="card-heading"><div><h2>Payment integration health</h2><p>Feature flags, secret availability and current fiscal gate. Secret values are never included.</p></div></div>
+        <div className="card-heading"><div><h2>Payment integration health</h2><p>Feature flags, secret availability and invoice provider readiness. Secret values are never included.</p></div></div>
         <div className="admin-health-grid">
           <div><span>Payments enabled</span><Badge tone={data.integration_health.payments_enabled ? "green" : "amber"}>{String(data.integration_health.payments_enabled)}</Badge></div>
           <div><span>Checkout enabled</span><Badge tone={data.integration_health.checkout_enabled ? "green" : "amber"}>{String(data.integration_health.checkout_enabled)}</Badge></div>
@@ -962,21 +994,20 @@ export function AdminFinancialPanel() {
           <div><span>Revolut secret file</span><Badge tone={data.integration_health.revolut_secret_configured ? "green" : "red"}>{data.integration_health.revolut_secret_configured ? "Configured" : "Missing"}</Badge></div>
           <div><span>Webhook secret file</span><Badge tone={data.integration_health.revolut_webhook_secret_configured ? "green" : "red"}>{data.integration_health.revolut_webhook_secret_configured ? "Configured" : "Missing"}</Badge></div>
           <div><span>Invoicing enabled</span><Badge tone={data.integration_health.invoicing_enabled ? "green" : "amber"}>{String(data.integration_health.invoicing_enabled)}</Badge></div>
-          <div><span>Fiscal gate approved</span><Badge tone={data.integration_health.fiscal_gate_approved ? "green" : "amber"}>{String(data.integration_health.fiscal_gate_approved)}</Badge></div>
           <div><span>Invoice series</span><code>{String(data.integration_health.invoice_series ?? "—")}</code></div>
         </div>
       </Card>
 
       <Modal
         open={policyModalOpen}
-        title="Activate checkout tax policy"
-        description="Record the verified legal-source treatment and provider readiness for this country and customer classification. This changes checkout availability immediately and is audited."
+        title="Add a destination exception"
+        description="Use this only for a destination-specific rule that cannot share an active commercial group. The change is audited and applies immediately."
         onClose={() => { if (!busy) setPolicyModalOpen(false); }}
       >
         <div className="admin-financial-modal">
           {policyError && <Notice tone="danger" title="Policy activation failed">{policyError}</Notice>}
-          <Notice tone="info" title="Verified treatment required">
-            Record the official source, company registration facts and any customer verification that make this exact category lawful.
+          <Notice tone="info" title="Scope the exception">
+            Record the official basis, company facts and any required customer verification for this narrow destination.
           </Notice>
           <div className="admin-financial-settings">
             <Field label="Country code (ISO)" htmlFor="admin-policy-country">
@@ -1022,7 +1053,7 @@ export function AdminFinancialPanel() {
           <label className="billing5-save-check"><input type="checkbox" checked={policySmartbillReady} onChange={(event) => setPolicySmartbillReady(event.target.checked)} /><span>I verified SmartBill can issue the approved invoice currency and tax-rate configuration.</span></label>
           <div className="billing5-modal-actions">
             <Button variant="ghost" onClick={() => setPolicyModalOpen(false)} disabled={busy === "checkout-policy"}>Cancel</Button>
-            <Button onClick={() => void activateCheckoutPolicy()} disabled={busy === "checkout-policy" || !policyRevolutReady || !policySmartbillReady || policyCountry.length !== 2 || !policyTreatment.trim() || policyRate === "" || policyNote.trim().length < 8 || policyReporting.trim().length < 8 || policyEvidence.trim().length < 8 || (Number(policyRate) > 0 && policySmartbillTax.trim().length < 2)}>{busy === "checkout-policy" ? "Activating..." : "Activate policy"}</Button>
+            <Button onClick={() => void activateCheckoutPolicy()} disabled={busy === "checkout-policy" || !policyRevolutReady || !policySmartbillReady || policyCountry.length !== 2 || !policyTreatment.trim() || policyRate === "" || policyNote.trim().length < 8 || policyReporting.trim().length < 8 || policyEvidence.trim().length < 8 || (Number(policyRate) > 0 && policySmartbillTax.trim().length < 2)}>{busy === "checkout-policy" ? "Saving…" : "Save exception"}</Button>
           </div>
         </div>
       </Modal>
@@ -1037,10 +1068,10 @@ export function AdminFinancialPanel() {
           <div className="admin-financial-modal">
             {thresholdError && <Notice tone="danger" title="Threshold update failed">{thresholdError}</Notice>}
             <p><strong>{thresholdPolicy.name}</strong></p>
-            <Notice tone="warning" title="Exact legal scope must be confirmed">{thresholdPolicy.legal_basis}</Notice>
+            <Notice tone="info" title="Threshold scope">{thresholdPolicy.legal_basis}</Notice>
             <div className="admin-financial-settings">
               <Field label={`Threshold amount (${thresholdCurrency})`} htmlFor="admin-fiscal-threshold-amount">
-                <input id="admin-fiscal-threshold-amount" inputMode="decimal" value={thresholdAmount} onChange={(event) => setThresholdAmount(event.target.value.replace(/[^0-9.]/g, ""))} placeholder="Enter accountant-confirmed threshold" />
+                <input id="admin-fiscal-threshold-amount" inputMode="decimal" value={thresholdAmount} onChange={(event) => setThresholdAmount(event.target.value.replace(/[^0-9.]/g, ""))} placeholder="Enter verified statutory threshold" />
               </Field>
               <Field label="Threshold currency" htmlFor="admin-fiscal-threshold-currency">
                 <select id="admin-fiscal-threshold-currency" value={thresholdCurrency} onChange={(event) => setThresholdCurrency(event.target.value as "RON" | "EUR" | "USD")}>
@@ -1050,11 +1081,19 @@ export function AdminFinancialPanel() {
                 </select>
               </Field>
             </div>
+            <div className="admin-financial-settings">
+              <Field label={`Other company turnover this calendar year (${thresholdCurrency})`} htmlFor="admin-current-external-turnover">
+                <input id="admin-current-external-turnover" inputMode="decimal" value={thresholdCurrentExternal} onChange={(event) => setThresholdCurrentExternal(event.target.value.replace(/[^0-9.]/g, ""))} placeholder="Qualifying revenue outside Coresome" />
+              </Field>
+              <Field label={`Other company turnover prior calendar year (${thresholdCurrency})`} htmlFor="admin-prior-external-turnover">
+                <input id="admin-prior-external-turnover" inputMode="decimal" value={thresholdPriorExternal} onChange={(event) => setThresholdPriorExternal(event.target.value.replace(/[^0-9.]/g, ""))} placeholder="Prior-year qualifying revenue" />
+              </Field>
+            </div>
             <Field label="Warning bands (whole percentages, comma separated)" htmlFor="admin-fiscal-threshold-bands">
               <input id="admin-fiscal-threshold-bands" value={thresholdBands} onChange={(event) => setThresholdBands(event.target.value.replace(/[^0-9,]/g, ""))} placeholder="70,85,95,100" />
             </Field>
-            <Field label="Legal or accountant evidence reference" htmlFor="admin-fiscal-threshold-evidence">
-              <textarea id="admin-fiscal-threshold-evidence" rows={2} value={thresholdEvidence} onChange={(event) => setThresholdEvidence(event.target.value)} placeholder="Accountant approval, exact statutory threshold and scope decision" />
+            <Field label="Legal source or administrator evidence" htmlFor="admin-fiscal-threshold-evidence">
+              <textarea id="admin-fiscal-threshold-evidence" rows={2} value={thresholdEvidence} onChange={(event) => setThresholdEvidence(event.target.value)} placeholder="Official rule, administrator decision and turnover import reference" />
             </Field>
             <p className="billing5-muted">{thresholdPolicy.resolution_requirement}</p>
             <label className="billing5-save-check"><input type="checkbox" checked={thresholdEnabled} onChange={(event) => setThresholdEnabled(event.target.checked)} /><span>Enable proactive alert evaluation for this threshold</span></label>

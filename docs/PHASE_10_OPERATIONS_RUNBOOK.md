@@ -30,9 +30,26 @@ activate:
 | Romania Business | Business, not VAT registered | RON / RON | Supplier not VAT registered; no VAT |
 | Romania Business | Business, VAT registered | RON / RON | Supplier not VAT registered; no domestic reverse charge |
 
-No international policy row is active unless it was recorded from verified
-official rules and the actual seller registration facts. USD provider support
-alone does not activate a tax category.
+An international group is active only for a verified rule and the company's
+actual registration facts. USD provider support alone does not activate a tax
+category, and an exception in one destination does not shut down unrelated
+eligible groups.
+
+Phase 10.1 adds:
+
+| Reusable category | Customer classification | Payment / invoice | Treatment |
+| --- | --- | --- | --- |
+| Romanian groups | Individual and Business | RON / RON | Romanian non-VAT supplier treatment under the company's confirmed status |
+| EU consumer group (26 member states outside Romania) | Individual and non-VAT Business | USD / USD | Romanian small-business treatment below EUR 10,000; no destination VAT option |
+| EU reverse-charge group | VAT-registered Business | USD / USD | Dormant until the seller's intra-EU VAT registration is recorded; live VIES is required |
+| Non-EU eligible territory group | Individual and Business | USD / USD | Oregon and New Hampshire only; no U.S. federal VAT or general state sales tax |
+
+The EU rule is stored once as an `EU` policy group and expanded only for
+customer matching. The EU threshold guard counts current open/completed orders,
+the prior-year platform total and any other company turnover entered in
+private administration. It fails closed at EUR 10,000. Other non-EU countries
+and U.S. states outside Oregon and New Hampshire remain individually
+unavailable until their digital-service and economic-nexus rules are recorded.
 
 ## International activation procedure
 

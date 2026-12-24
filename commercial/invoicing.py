@@ -519,6 +519,13 @@ class InvoiceProcessor:
     ) -> str:
         """Return a customer-readable description without internal policy IDs."""
         value = str(treatment or "").upper()
+        if (
+            "US_OR_NH_NO_GENERAL_SALES_TAX" in value
+            or "NO_DESTINATION_TAX" in value
+        ):
+            return "No U.S. federal VAT or general state sales tax charged"
+        if "EU_B2C_RO_SMALL_BUSINESS" in value:
+            return "No VAT charged under the Romanian small-business exemption"
         if "NON_VAT" in value or "NON-VAT" in value:
             return "Supplier is not registered for VAT; no VAT charged"
         if "REVERSE_CHARGE" in value:
@@ -654,7 +661,6 @@ class InvoiceProcessor:
     def issuance_ready(self) -> bool:
         return bool(
             self.invoicing.get("enabled")
-            and self.invoicing.get("fiscal_gate_approved")
             and self.invoicing.get("username_file")
             and self.invoicing.get("token_file")
         )

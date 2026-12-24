@@ -7,6 +7,7 @@ import hmac
 import io
 import json
 import re
+import threading
 import time
 import urllib.parse
 import uuid
@@ -29,9 +30,12 @@ from .countries import (
     REGION_REQUIRED_COUNTRIES,
     ROMANIAN_COUNTIES,
     UAE_EMIRATES,
+    US_STATE_NAMES,
+    normalize_us_region,
     public_country_options,
     public_country_rules,
 )
+from .fiscal_thresholds import FiscalThresholdError
 from .financial_ledger import FinancialLedger, LedgerError
 from .invoicing import InvoiceProcessor, SmartBillError
 from .money import (
@@ -76,6 +80,21 @@ REVOLUT_DISPUTE_EVENTS = {
     "DISPUTE_LOST",
 }
 QUOTE_TOKEN_PREFIX = "coresome-quote-v1."
+POLICY_GROUP_COUNTRIES = {
+    "EU": frozenset(EU_COUNTRIES - {"RO"}),
+    "XX": frozenset(COUNTRY_NAMES) - EU_COUNTRIES,
+}
+
+
+def _json_string_list(raw: object, *, upper: bool = True) -> list[str]:
+    try:
+        value = json.loads(str(raw or "[]"))
+    except (json.JSONDecodeError, TypeError):
+        return []
+    if not isinstance(value, list):
+        return []
+    items = [str(item).strip() for item in value if str(item).strip()]
+    return [item.upper() for item in items] if upper else items
 
 
 class BillingError(RuntimeError):
@@ -98,6 +117,7 @@ class BillingPlatform:
         revolut: RevolutClient | None = None,
         invoices: InvoiceProcessor | None = None,
         vies: VIESClient | None = None,
+        threshold_monitor: Any | None = None,
         clock: Callable[[], float] | None = None,
     ) -> None:
         self.database = database
@@ -116,6 +136,8 @@ class BillingPlatform:
         self.bnr = bnr or BNRService(database, source_url="https://curs.bnr.ro/nbrfxrates.xml")
         self._revolut = revolut
         self._vies = vies
+        self._threshold_monitor = threshold_monitor
+        self._checkout_compliance_lock = threading.Lock()
         self.invoices = invoices or InvoiceProcessor(
             database, config, clock=self.clock, bnr=self.bnr
         )
@@ -190,6 +212,9 @@ class BillingPlatform:
             self._vies = VIESClient()
         return self._vies
 
+    def set_threshold_monitor(self, monitor: Any) -> None:
+        self._threshold_monitor = monitor
+
     def checkout_allowed(self, user_id: str) -> bool:
         """Return whether commercial checkout is enabled for an approved account.
 
@@ -231,10 +256,7 @@ class BillingPlatform:
             ),
             "terms_version": billing["terms_version"],
             "privacy_version": billing["privacy_version"],
-            "invoicing_enabled": bool(
-                self.invoicing_config.get("enabled")
-                and self.invoicing_config.get("fiscal_gate_approved")
-            ),
+            "invoicing_enabled": bool(self.invoicing_config.get("enabled")),
             "countries": public_country_options(),
             "romanian_counties": list(ROMANIAN_COUNTIES),
             "country_rules": public_country_rules(),
@@ -277,6 +299,11 @@ class BillingPlatform:
         elif country_code == "AE":
             if not region or region not in UAE_EMIRATES:
                 raise BillingError(400, "INVALID_REGION", "Select a United Arab Emirates emirate")
+        elif country_code == "US":
+            normalized_us_state = normalize_us_region(region)
+            if not normalized_us_state:
+                raise BillingError(400, "INVALID_REGION", "Select a valid U.S. state")
+            region = normalized_us_state
         elif country_code in REGION_REQUIRED_COUNTRIES and not region:
             raise BillingError(400, "INVALID_REGION", "County, state or province is required for this country")
         city = text("city", maximum=120)
@@ -680,6 +707,31 @@ class BillingPlatform:
                 if "vies_required" in row.keys()
                 else 0
             ),
+            "fiscal_group_id": (
+                row["fiscal_group_id"]
+                if "fiscal_group_id" in row.keys()
+                else None
+            ),
+            "country_codes": _json_string_list(
+                row["country_codes_json"]
+                if "country_codes_json" in row.keys()
+                else "[]"
+            ),
+            "region_codes": _json_string_list(
+                row["region_codes_json"]
+                if "region_codes_json" in row.keys()
+                else "[]"
+            ),
+            "turnover_policy_id": (
+                row["turnover_policy_id"]
+                if "turnover_policy_id" in row.keys()
+                else None
+            ),
+            "seller_declaration_id": (
+                row["seller_declaration_id"]
+                if "seller_declaration_id" in row.keys()
+                else None
+            ),
             "status": row["status"],
             "approved_by": row["approved_by"],
             "approved_at": (
@@ -693,14 +745,40 @@ class BillingPlatform:
     def checkout_tax_policy_overview(self) -> dict[str, Any]:
         connection = self.database.connect()
         try:
+            groups = connection.execute(
+                "SELECT * FROM fiscal_policy_groups ORDER BY "
+                "CASE region_scope WHEN 'RO' THEN 1 WHEN 'EU' THEN 2 ELSE 3 END, "
+                "CASE customer_type WHEN 'INDIVIDUAL' THEN 1 ELSE 2 END"
+            ).fetchall()
             rows = connection.execute(
                 "SELECT * FROM tax_policies "
+                "WHERE status <> 'RETIRED' "
                 "ORDER BY country_code, customer_type, vat_registered, version DESC"
             ).fetchall()
+            policies = [self._checkout_tax_policy_public(row) for row in rows]
+            by_group: dict[str, list[dict[str, Any]]] = {}
+            for policy in policies:
+                grouped = str(policy.get("fiscal_group_id") or "")
+                if grouped:
+                    by_group.setdefault(grouped, []).append(policy)
             return {
-                "policies": [
-                    self._checkout_tax_policy_public(row) for row in rows
+                "groups": [
+                    {
+                        "id": row["id"],
+                        "name": row["name"],
+                        "region_scope": row["region_scope"],
+                        "customer_type": row["customer_type"],
+                        "vat_registered": row["vat_registered"],
+                        "checkout_currency": row["checkout_currency"],
+                        "status": row["status"],
+                        "prerequisite_code": row["prerequisite_code"],
+                        "prerequisite_detail": row["prerequisite_detail"],
+                        "evidence_ref": row["evidence_ref"],
+                        "policies": by_group.get(str(row["id"]), []),
+                    }
+                    for row in groups
                 ],
+                "policies": policies,
                 "checkout_contexts": self._checkout_contexts(connection),
             }
         finally:
@@ -719,8 +797,12 @@ class BillingPlatform:
                 "Checkout policy must be an object",
             )
         country_code = str(payload.get("country_code") or "").strip().upper()
-        if country_code not in COUNTRY_NAMES:
-            raise BillingError(400, "INVALID_COUNTRY", "Select a valid ISO country code")
+        if country_code not in COUNTRY_NAMES and country_code not in {"EU", "XX"}:
+            raise BillingError(
+                400,
+                "INVALID_COUNTRY",
+                "Select a valid country or fiscal group",
+            )
         account_type = str(payload.get("customer_type") or "").strip().upper()
         if account_type not in {"INDIVIDUAL", "BUSINESS"}:
             raise BillingError(
@@ -729,7 +811,7 @@ class BillingPlatform:
                 "Select Individual or Business",
             )
         vat_registered = str(payload.get("vat_registered") or "").strip().upper()
-        if vat_registered not in {"YES", "NO"}:
+        if vat_registered not in {"YES", "NO", "ANY"}:
             raise BillingError(
                 400,
                 "INVALID_VAT_STATUS",
@@ -740,6 +822,14 @@ class BillingPlatform:
                 400,
                 "INVALID_VAT_STATUS",
                 "Individual checkout categories must use the non-VAT customer classification",
+            )
+        if vat_registered == "ANY" and not (
+            account_type == "BUSINESS" and country_code == "XX"
+        ):
+            raise BillingError(
+                400,
+                "INVALID_VAT_STATUS",
+                "An all-VAT business group is supported only for an assessed non-EU territory group",
             )
         treatment = str(payload.get("treatment") or "").strip().upper()
         if not re.fullmatch(r"[A-Z][A-Z0-9_]{2,79}", treatment):
@@ -781,7 +871,7 @@ class BillingPlatform:
         if vies_required and not (
             account_type == "BUSINESS"
             and vat_registered == "YES"
-            and country_code in EU_COUNTRIES
+            and (country_code == "EU" or country_code in EU_COUNTRIES)
             and reverse_charge
         ):
             raise BillingError(
@@ -789,6 +879,98 @@ class BillingPlatform:
                 "INVALID_VIES_POLICY",
                 "VIES verification is available only for VAT-registered EU business reverse-charge policies",
             )
+        region_codes_raw = payload.get("region_codes", [])
+        if isinstance(region_codes_raw, str):
+            region_codes_raw = [
+                item.strip() for item in region_codes_raw.split(",") if item.strip()
+            ]
+        if not isinstance(region_codes_raw, list) or len(region_codes_raw) > 100:
+            raise BillingError(
+                400,
+                "INVALID_POLICY_REGIONS",
+                "Policy region codes must be a bounded list",
+            )
+        region_codes = sorted(
+            {str(item).strip().upper() for item in region_codes_raw if str(item).strip()}
+        )
+        country_codes_raw = payload.get("country_codes", [])
+        if isinstance(country_codes_raw, str):
+            country_codes_raw = [
+                item.strip() for item in country_codes_raw.split(",") if item.strip()
+            ]
+        if not isinstance(country_codes_raw, list) or len(country_codes_raw) > 250:
+            raise BillingError(
+                400,
+                "INVALID_POLICY_COUNTRIES",
+                "Policy country codes must be a bounded list",
+            )
+        country_codes = sorted(
+            {str(item).strip().upper() for item in country_codes_raw if str(item).strip()}
+        )
+        if country_code == "EU":
+            if any(code not in POLICY_GROUP_COUNTRIES["EU"] for code in country_codes):
+                raise BillingError(
+                    400,
+                    "INVALID_POLICY_COUNTRIES",
+                    "EU group policies may name only EU member states other than Romania",
+                )
+        elif country_code == "XX":
+            if not country_codes or any(
+                code not in POLICY_GROUP_COUNTRIES["XX"] for code in country_codes
+            ):
+                raise BillingError(
+                    400,
+                    "INVALID_POLICY_COUNTRIES",
+                    "Non-EU group policies must name their assessed eligible countries",
+                )
+        elif country_codes:
+            raise BillingError(
+                400,
+                "INVALID_POLICY_COUNTRIES",
+                "Country lists are allowed only on reusable fiscal group policies",
+            )
+        if region_codes and (
+            not (
+                country_code == "US"
+                or (country_code == "XX" and country_codes == ["US"])
+            )
+            or any(code not in US_STATE_NAMES for code in region_codes)
+        ):
+            raise BillingError(
+                400,
+                "INVALID_POLICY_REGIONS",
+                "Region-scoped policies are supported only for valid U.S. state codes",
+            )
+        turnover_policy_id = str(payload.get("turnover_policy_id") or "").strip()
+        seller_declaration_id = str(
+            payload.get("seller_declaration_id") or ""
+        ).strip()
+        if bool(turnover_policy_id) != bool(seller_declaration_id):
+            raise BillingError(
+                400,
+                "INVALID_FISCAL_DECLARATION_LINK",
+                "A threshold-controlled policy must link both its threshold policy and active seller declaration",
+            )
+        fiscal_group_id = str(payload.get("fiscal_group_id") or "").strip().upper()
+        if not fiscal_group_id:
+            if country_code == "RO":
+                fiscal_group_id = (
+                    "RO_INDIVIDUAL"
+                    if account_type == "INDIVIDUAL"
+                    else "RO_BUSINESS"
+                )
+            elif country_code in POLICY_GROUP_COUNTRIES["EU"] or country_code == "EU":
+                fiscal_group_id = (
+                    "EU_INDIVIDUAL"
+                    if account_type == "INDIVIDUAL"
+                    else "EU_BUSINESS"
+                )
+            else:
+                fiscal_group_id = (
+                    "NON_EU_INDIVIDUAL"
+                    if account_type == "INDIVIDUAL"
+                    else "NON_EU_BUSINESS"
+                )
         invoice_note = str(payload.get("invoice_note") or "").strip()
         reporting_note = str(payload.get("reporting_note") or "").strip()
         smartbill_tax_name = str(payload.get("smartbill_tax_name") or "").strip()
@@ -832,6 +1014,33 @@ class BillingPlatform:
         connection = self.database.connect()
         try:
             with self.database.transaction(connection):
+                group_row = connection.execute(
+                    "SELECT * FROM fiscal_policy_groups WHERE id = ?",
+                    (fiscal_group_id,),
+                ).fetchone()
+                if group_row is None or str(group_row["customer_type"]) != account_type:
+                    raise BillingError(
+                        400,
+                        "INVALID_FISCAL_GROUP",
+                        "Select a fiscal group that applies to this customer category",
+                    )
+                if turnover_policy_id:
+                    threshold_policy = connection.execute(
+                        "SELECT * FROM fiscal_threshold_policies "
+                        "WHERE id = ? AND enabled = 1",
+                        (turnover_policy_id,),
+                    ).fetchone()
+                    declaration = connection.execute(
+                        "SELECT * FROM seller_fiscal_declarations "
+                        "WHERE id = ? AND status = 'ACTIVE' ORDER BY version DESC LIMIT 1",
+                        (seller_declaration_id,),
+                    ).fetchone()
+                    if threshold_policy is None or declaration is None:
+                        raise BillingError(
+                            409,
+                            "CHECKOUT_FISCAL_DECLARATION_REQUIRED",
+                            "The threshold and active seller factual declaration must be recorded before this policy can activate",
+                        )
                 latest = connection.execute(
                     """
                     SELECT * FROM tax_policies
@@ -853,6 +1062,48 @@ class BillingPlatform:
                         else 0
                     )
                     == vies_required
+                    and json.loads(
+                        str(
+                            latest["region_codes_json"]
+                            if "region_codes_json" in latest.keys()
+                            else "[]"
+                        )
+                        or "[]"
+                    )
+                    == region_codes
+                    and sorted(
+                        _json_string_list(
+                            latest["country_codes_json"]
+                            if "country_codes_json" in latest.keys()
+                            else "[]"
+                        )
+                    )
+                    == country_codes
+                    and str(
+                        (
+                            latest["fiscal_group_id"]
+                            if "fiscal_group_id" in latest.keys()
+                            else ""
+                        )
+                        or ""
+                    )
+                    == fiscal_group_id
+                    and str(
+                        (
+                            latest["turnover_policy_id"]
+                            if "turnover_policy_id" in latest.keys()
+                            else ""
+                        )
+                        or ""
+                    ) == turnover_policy_id
+                    and str(
+                        (
+                            latest["seller_declaration_id"]
+                            if "seller_declaration_id" in latest.keys()
+                            else ""
+                        )
+                        or ""
+                    ) == seller_declaration_id
                     and str(latest["invoice_note"] or "") == invoice_note
                     and str(
                         latest["reporting_note"] or ""
@@ -891,9 +1142,11 @@ class BillingPlatform:
                         approved_at, evidence_ref, reporting_note,
                         smartbill_tax_name, revolut_currency_ready,
                         smartbill_currency_ready, created_at, updated_at
-                        , vies_required
+                        , vies_required, region_codes_json,
+                        turnover_policy_id, seller_declaration_id,
+                        fiscal_group_id, country_codes_json
                     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'APPROVED',
-                              ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                              ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     """,
                     (
                         policy_id,
@@ -916,6 +1169,11 @@ class BillingPlatform:
                         now,
                         now,
                         int(vies_required),
+                        json.dumps(region_codes, separators=(",", ":")),
+                        turnover_policy_id or None,
+                        seller_declaration_id or None,
+                        fiscal_group_id,
+                        json.dumps(country_codes, separators=(",", ":")),
                     ),
                 )
                 self._audit(
@@ -938,6 +1196,11 @@ class BillingPlatform:
                         "revolut_currency_ready": True,
                         "smartbill_currency_ready": True,
                         "vies_required": vies_required,
+                        "region_codes": region_codes,
+                        "country_codes": country_codes,
+                        "fiscal_group_id": fiscal_group_id,
+                        "turnover_policy_id": turnover_policy_id or None,
+                        "seller_declaration_id": seller_declaration_id or None,
                     },
                     now=now,
                 )
@@ -968,14 +1231,15 @@ class BillingPlatform:
             return "NO"
         return "YES" if vat_id else "NO"
 
-    def _checkout_contexts(self, connection: Any | None = None) -> list[dict[str, str]]:
+    def _checkout_contexts(self, connection: Any | None = None) -> list[dict[str, Any]]:
         owns = connection is None
         if connection is None:
             connection = self.database.connect()
         try:
             rows = connection.execute(
                 """
-                SELECT DISTINCT country_code, customer_type, vat_registered
+                SELECT DISTINCT country_code, customer_type, vat_registered,
+                       country_codes_json, region_codes_json
                 FROM tax_policies
                 WHERE status = 'APPROVED'
                   AND revolut_currency_ready = 1
@@ -983,14 +1247,62 @@ class BillingPlatform:
                 ORDER BY country_code, customer_type, vat_registered
                 """
             ).fetchall()
-            return [
-                {
-                    "country_code": str(row["country_code"]),
-                    "account_type": str(row["customer_type"]),
-                    "vat_registered": str(row["vat_registered"]),
+            grouped: dict[tuple[str, str, str], dict[str, Any]] = {}
+            for row in rows:
+                policy_country = str(row["country_code"])
+                country_filter = set(
+                    _json_string_list(
+                        row["country_codes_json"]
+                        if "country_codes_json" in row.keys()
+                        else "[]"
+                    )
+                )
+                if policy_country in POLICY_GROUP_COUNTRIES:
+                    candidates = set(POLICY_GROUP_COUNTRIES[policy_country])
+                    if country_filter:
+                        candidates &= country_filter
+                    elif policy_country == "XX":
+                        # A non-EU group never widens to unassessed countries.
+                        candidates = set()
+                else:
+                    candidates = {policy_country}
+                region_codes = set(
+                    _json_string_list(
+                        row["region_codes_json"]
+                        if "region_codes_json" in row.keys()
+                        else "[]"
+                    )
+                )
+                for expanded_country in candidates:
+                    key = (
+                        expanded_country,
+                        str(row["customer_type"]),
+                        str(row["vat_registered"]),
+                    )
+                    state = grouped.setdefault(
+                        key, {"regions": set(), "unrestricted": False}
+                    )
+                    if region_codes:
+                        state["regions"].update(region_codes)
+                    else:
+                        state["unrestricted"] = True
+            contexts: list[dict[str, Any]] = []
+            for (country_code, account_type, vat_registered), state in sorted(
+                grouped.items()
+            ):
+                context: dict[str, Any] = {
+                    "country_code": country_code,
+                    "account_type": account_type,
+                    "vat_registered": vat_registered,
                 }
-                for row in rows
-            ]
+                if not state["unrestricted"] and state["regions"]:
+                    ordered = sorted(state["regions"])
+                    context["region_codes"] = ordered
+                    context["region_names"] = [
+                        US_STATE_NAMES.get(code, code) for code in ordered
+                    ]
+                contexts.append(context)
+            return contexts
         finally:
             if owns:
                 connection.close()
@@ -998,7 +1310,7 @@ class BillingPlatform:
     def _profile_with_checkout_status(
         self,
         profile: dict[str, Any],
-        contexts: list[dict[str, str]],
+        contexts: list[dict[str, Any]],
     ) -> dict[str, Any]:
         vat_registered = self._vat_registered_value(
             str(profile.get("account_type") or ""),
@@ -1009,17 +1321,66 @@ class BillingPlatform:
             context["country_code"] == profile.get("country_code")
             and context["account_type"] in {profile.get("account_type"), "ANY"}
             and context["vat_registered"] in {vat_registered, "ANY"}
+            and self._profile_region_matches(
+                str(profile.get("country_code") or ""),
+                str(profile.get("region") or ""),
+                context.get("region_codes") or [],
+            )
             for context in contexts
         )
+        unavailable_message = "Online checkout is not yet available for this billing profile."
+        if str(profile.get("country_code") or "").upper() == "US":
+            unavailable_message = (
+                "Online checkout is not yet available for this U.S. state. "
+                "You can still save the profile; no payment will be taken."
+            )
         return {
             **profile,
             "checkout_available": available,
             "checkout_message": (
                 None
                 if available
-                else "Online checkout is not yet available for this billing profile."
+                else unavailable_message
             ),
         }
+
+    @staticmethod
+    def _profile_region_matches(
+        country_code: str, region: str, region_codes: list[str]
+    ) -> bool:
+        if not region_codes:
+            return True
+        if country_code != "US":
+            return False
+        return normalize_us_region(region) in set(region_codes)
+
+    @classmethod
+    def _policy_matches_profile(
+        cls, row: Any, country_code: str, region: str
+    ) -> bool:
+        policy_country = str(row["country_code"] or "").upper()
+        if policy_country in POLICY_GROUP_COUNTRIES:
+            if country_code not in POLICY_GROUP_COUNTRIES[policy_country]:
+                return False
+            country_filter = set(
+                _json_string_list(
+                    row["country_codes_json"]
+                    if "country_codes_json" in row.keys()
+                    else "[]"
+                )
+            )
+            if country_filter and country_code not in country_filter:
+                return False
+            if policy_country == "XX" and not country_filter:
+                return False
+        elif policy_country != country_code:
+            return False
+        region_codes = _json_string_list(
+            row["region_codes_json"]
+            if "region_codes_json" in row.keys()
+            else "[]"
+        )
+        return cls._profile_region_matches(country_code, region, region_codes)
 
     def _approved_tax_policy(
         self,
@@ -1029,24 +1390,40 @@ class BillingPlatform:
         vat_status: str | None = None,
         *,
         vat_id: str = "",
+        region: str = "",
     ) -> Any:
         vat_registered = self._vat_registered_value(
             account_type, vat_status, vat_id=vat_id
         )
+        group_code = (
+            "EU"
+            if country_code in EU_COUNTRIES and country_code != "RO"
+            else "XX"
+            if country_code not in EU_COUNTRIES
+            else ""
+        )
         rows = connection.execute(
             """
             SELECT * FROM tax_policies
-            WHERE country_code = ? AND status = 'APPROVED'
+            WHERE country_code IN (?, ?) AND status = 'APPROVED'
               AND customer_type IN (?, 'ANY')
               AND vat_registered IN (?, 'ANY')
             """,
-            (country_code, account_type, vat_registered),
+            (country_code, group_code, account_type, vat_registered),
         ).fetchall()
+        if not rows:
+            return None
+        rows = [
+            row
+            for row in rows
+            if self._policy_matches_profile(row, country_code, region)
+        ]
         if not rows:
             return None
         return max(
             rows,
             key=lambda row: (
+                int(row["country_code"] == country_code),
                 int(row["customer_type"] == account_type),
                 int(row["vat_registered"] == vat_registered),
                 int(row["version"]),
@@ -1092,6 +1469,8 @@ class BillingPlatform:
         connection: Any,
         quote: dict[str, Any],
         profile: dict[str, Any],
+        *,
+        now: float,
     ) -> None:
         policy = connection.execute(
             "SELECT * FROM tax_policies WHERE id = ? AND status = 'APPROVED'",
@@ -1114,6 +1493,111 @@ class BillingPlatform:
                 {"currency": quote["checkout_currency"]},
             )
         self._validate_customer_for_policy(policy, profile)
+        self._validate_policy_turnover(
+            policy,
+            subtotal_minor=int(quote["checkout_subtotal_minor"]),
+            currency=str(quote["checkout_currency"]),
+            now=now,
+        )
+
+    def _validate_policy_turnover(
+        self,
+        policy: Any,
+        *,
+        subtotal_minor: int,
+        currency: str,
+        now: float,
+    ) -> None:
+        turnover_policy_id = str(
+            (
+                policy["turnover_policy_id"]
+                if "turnover_policy_id" in policy.keys()
+                else ""
+            )
+            or ""
+        ).strip()
+        seller_declaration_id = str(
+            (
+                policy["seller_declaration_id"]
+                if "seller_declaration_id" in policy.keys()
+                else ""
+            )
+            or ""
+        ).strip()
+        if not turnover_policy_id and not seller_declaration_id:
+            return
+        if not turnover_policy_id or not seller_declaration_id:
+            raise BillingError(
+                409,
+                "CHECKOUT_FISCAL_DECLARATION_REQUIRED",
+                "This billing profile cannot be used for online payment right now. No payment was created; choose another billing profile.",
+            )
+        connection = self.database.connect()
+        try:
+            declaration = connection.execute(
+                "SELECT * FROM seller_fiscal_declarations "
+                "WHERE id = ? AND status = 'ACTIVE' ORDER BY version DESC LIMIT 1",
+                (seller_declaration_id,),
+            ).fetchone()
+        finally:
+            connection.close()
+        if declaration is None:
+            raise BillingError(
+                409,
+                "CHECKOUT_FISCAL_DECLARATION_REQUIRED",
+                "This billing profile cannot be used for online payment right now. No payment was created; choose another billing profile.",
+            )
+        try:
+            declaration_data = json.loads(str(declaration["declaration_json"] or "{}"))
+        except json.JSONDecodeError as error:
+            raise BillingError(
+                409,
+                "CHECKOUT_FISCAL_DECLARATION_INVALID",
+                "This billing profile cannot be used for online payment right now. No payment was created; choose another billing profile.",
+            ) from error
+        if not isinstance(declaration_data, dict) or not (
+            declaration_data.get("established_exclusively_in_romania") is True
+            and declaration_data.get("standard_romanian_vat_registered") is False
+            and declaration_data.get("company_wide_cross_border_b2c_below_10000_eur") is True
+            and declaration_data.get("current_year_below_10000_eur") is True
+            and declaration_data.get("prior_year_below_10000_eur") is True
+            and declaration_data.get("destination_vat_option_enabled") is False
+        ):
+            raise BillingError(
+                409,
+                "CHECKOUT_FISCAL_DECLARATION_INVALID",
+                "This billing profile cannot be used for online payment right now. No payment was created; choose another billing profile.",
+            )
+        if self._threshold_monitor is None:
+            raise BillingError(
+                503,
+                "EU_B2C_THRESHOLD_UNAVAILABLE",
+                "Online payment is temporarily unavailable. No payment was created; try again later.",
+            )
+        try:
+            self._threshold_monitor.assert_eu_b2c_capacity(
+                proposed_subtotal_minor=subtotal_minor,
+                currency=currency,
+                now=now,
+            )
+        except FiscalThresholdError as error:
+            customer_message = (
+                "Online payment is temporarily unavailable for this billing profile. No payment was created; choose another profile or try again later."
+                if error.code == "EU_B2C_THRESHOLD_REACHED"
+                else "Online payment is temporarily unavailable. No payment was created; try again later."
+            )
+            raise BillingError(
+                error.status,
+                error.code,
+                customer_message,
+                error.details,
+            ) from error
+        except BNRUnavailable as error:
+            raise BillingError(
+                503,
+                "EU_B2C_THRESHOLD_UNAVAILABLE",
+                "Online payment is temporarily unavailable. No payment was created; try again later.",
+            ) from error
 
     def _calculate_quote(self, profile: dict[str, Any], credit_input: Any, now: float) -> dict[str, Any]:
         minimum = Decimal(str(self.payments_config["minimum_credit_usd"]))
@@ -1138,14 +1622,21 @@ class BillingPlatform:
                 profile["account_type"],
                 profile.get("vat_status") or "",
                 vat_id=profile.get("vat_id") or "",
+                region=profile.get("region") or "",
             )
         finally:
             connection.close()
         if policy is None:
+            unavailable_message = (
+                "Online checkout is not yet available for this U.S. state. "
+                "You can still save it and use it later; no payment will be taken."
+                if profile["country_code"] == "US"
+                else "Online checkout is not yet available for this billing profile. You can still save it and use it later; no payment will be taken."
+            )
             raise BillingError(
                 409,
                 "CHECKOUT_REGION_UNAVAILABLE",
-                "Online checkout is not yet available for this billing profile. You can still save it and use it later; no payment will be taken.",
+                unavailable_message,
                 {
                     "country_code": profile["country_code"],
                     "account_type": profile["account_type"],
@@ -1185,6 +1676,12 @@ class BillingPlatform:
             fx_source_url = rate.source_url
         else:
             subtotal_minor = credit_minor
+        self._validate_policy_turnover(
+            policy,
+            subtotal_minor=subtotal_minor,
+            currency=currency,
+            now=now,
+        )
         basis_points = int(policy["rate_basis_points"])
         inclusive = bool(policy["tax_inclusive"])
         reverse_charge = bool(policy["reverse_charge"])
@@ -1406,6 +1903,23 @@ class BillingPlatform:
         *,
         idempotency_key: str,
     ) -> dict[str, Any]:
+        # The production commercial service has one scheduler/billing authority.
+        # Serializing the compliance recheck and immutable order insertion makes
+        # simultaneous requests unable to overbook the EUR 10,000 EU threshold.
+        with self._checkout_compliance_lock:
+            return self._create_payment_order_locked(
+                user_id,
+                payload,
+                idempotency_key=idempotency_key,
+            )
+
+    def _create_payment_order_locked(
+        self,
+        user_id: str,
+        payload: dict[str, Any],
+        *,
+        idempotency_key: str,
+    ) -> dict[str, Any]:
         if not (self.payments_config.get("enabled") and self.payments_config.get("checkout_enabled")):
             raise BillingError(503, "CHECKOUT_DISABLED", "Real checkout is not enabled")
         key = str(idempotency_key or "").strip()
@@ -1464,7 +1978,9 @@ class BillingPlatform:
             quote = self._calculate_quote(profile, payload.get("credit_amount_usd"), now)
         policy_connection = self.database.connect()
         try:
-            self._revalidate_quote_policy(policy_connection, quote, profile)
+            self._revalidate_quote_policy(
+                policy_connection, quote, profile, now=now
+            )
         finally:
             policy_connection.close()
         if not saved_profile_id:
@@ -3995,7 +4511,6 @@ class BillingPlatform:
                 "payment_cancel_url": self.payments_config.get("cancel_url"),
                 "last_webhook": dict(latest_webhook) if latest_webhook is not None else None,
                 "invoicing_enabled": bool(self.invoicing_config.get("enabled")),
-                "fiscal_gate_approved": bool(self.invoicing_config.get("fiscal_gate_approved")),
                 "smartbill_secret_configured": invoice_secret_ok,
                 "invoice_series": self.invoicing_config.get("series"),
                 "bnr_latest": dict(latest_rate) if latest_rate is not None else None,

@@ -129,6 +129,8 @@ function checkoutReadiness(
         country_code: string;
         account_type: "INDIVIDUAL" | "BUSINESS" | "ANY";
         vat_registered: "YES" | "NO" | "ANY";
+        region_codes?: string[];
+        region_names?: string[];
       }>
     | undefined,
 ) {
@@ -147,18 +149,32 @@ function checkoutReadiness(
       ? "YES"
       : "NO";
   const available = contexts.some(
-    (context) =>
-      context.country_code === profile.country_code &&
-      (context.account_type === profile.account_type ||
-        context.account_type === "ANY") &&
-      (context.vat_registered === vatRegistered ||
-        context.vat_registered === "ANY"),
+    (context) => {
+      const region = profile.region.trim();
+      const regionCode = region.toUpperCase();
+      const regionMatches =
+        !context.region_codes?.length ||
+        context.region_codes.includes(regionCode) ||
+        (context.region_names ?? []).some(
+          (name) => name.toLowerCase() === region.toLowerCase(),
+        );
+      return (
+        context.country_code === profile.country_code &&
+        (context.account_type === profile.account_type ||
+          context.account_type === "ANY") &&
+        (context.vat_registered === vatRegistered ||
+          context.vat_registered === "ANY") &&
+        regionMatches
+      );
+    },
   );
   return {
     available,
     message: available
       ? ""
-      : "Online checkout is not yet available for this billing profile. Select another eligible profile or save these details for a later approved category. No payment will be taken.",
+      : profile.country_code === "US"
+        ? "Online checkout is not yet available for this U.S. state. Select an eligible profile or save these details for a later approved category. No payment will be taken."
+        : "Online checkout is not yet available for this billing profile. Select another eligible profile or save these details for a later approved category. No payment will be taken.",
   };
 }
 
@@ -358,7 +374,7 @@ export function BillingPanel({ user }: { user: User }) {
         setReturnState("done");
         setReturnMessage(
           order.status === "COMPLETED"
-            ? `Payment successful! ${formatUsd(Number(order.requested_credit_usd), 2)} has been added to your balance.`
+            ? "Payment successful! Your credits are now available."
             : `Payment is ${order.status.toLowerCase()}. No credit is added until Revolut confirms completion.`,
         );
         router.navigate("/dashboard/billing", { replace: true });

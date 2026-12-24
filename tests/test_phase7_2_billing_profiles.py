@@ -318,7 +318,7 @@ class BillingProfilePhase72Tests(BillingPhase71Fixture):
                     revolut_currency_ready,smartbill_currency_ready,
                     created_at,updated_at
                 ) VALUES (
-                    'us-test-phase72',1,'US','INDIVIDUAL','NO',
+                    'us-test-phase72',2,'US','INDIVIDUAL','NO',
                     'US_NON_TAXABLE_TEST',0,0,0,'Automated isolated test only.',
                     'APPROVED','test-accountant',?,'tests/test_phase7_2_billing_profiles.py',
                     1,1,?,?

@@ -120,7 +120,10 @@ class OwnerPaymentActivationTests(unittest.TestCase):
                     ).fetchone()["status"],
                     "RETIRED",
                 )
-                self.assertIsNone(billing._approved_tax_policy(connection, "DE", "INDIVIDUAL", ""))
+                eu = billing._approved_tax_policy(connection, "DE", "INDIVIDUAL", "")
+                self.assertIsNotNone(eu)
+                self.assertEqual(eu["id"], "approved-eu-individual-no-v1")
+                self.assertIsNone(billing._approved_tax_policy(connection, "AE", "INDIVIDUAL", ""))
             finally:
                 connection.close()
             database.close()

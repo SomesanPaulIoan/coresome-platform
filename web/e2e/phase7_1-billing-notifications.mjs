@@ -525,14 +525,14 @@ try {
     waitUntil: "domcontentloaded",
   });
   await returnPage
-    .getByText("Payment successful! $5.00 has been added to your balance.", { exact: true })
+    .getByText("Payment successful! Your credits are now available.", { exact: true })
     .waitFor();
   await returnPage.waitForFunction(() => window.location.search === "");
   await returnPage.getByRole("button", { name: "Dismiss notification" }).click();
   await returnPage.reload({ waitUntil: "domcontentloaded" });
   assert.equal(
     await returnPage
-      .getByText("Payment successful! $5.00 has been added to your balance.", { exact: true })
+      .getByText("Payment successful! Your credits are now available.", { exact: true })
       .count(),
     0,
   );

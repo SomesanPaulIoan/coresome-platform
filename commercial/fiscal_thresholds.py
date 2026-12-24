@@ -36,6 +36,11 @@ COMPLETED_ORDER_STATUSES = (
     "DISPUTED",
     "CHARGEBACK",
 )
+CAPACITY_ORDER_STATUSES = (
+    "CREATING",
+    "PENDING",
+    *COMPLETED_ORDER_STATUSES,
+)
 
 
 class FiscalThresholdError(RuntimeError):
@@ -71,6 +76,12 @@ def _calendar_period(now: float) -> tuple[str, float, float]:
     start = datetime(local.year, 1, 1, tzinfo=ZoneInfo("Europe/Bucharest"))
     end = datetime(local.year + 1, 1, 1, tzinfo=ZoneInfo("Europe/Bucharest"))
     return str(local.year), start.timestamp(), end.timestamp()
+
+
+def _calendar_period_for_year(year: int) -> tuple[str, float, float]:
+    start = datetime(year, 1, 1, tzinfo=ZoneInfo("Europe/Bucharest"))
+    end = datetime(year + 1, 1, 1, tzinfo=ZoneInfo("Europe/Bucharest"))
+    return str(year), start.timestamp(), end.timestamp()
 
 
 class FiscalThresholdMonitor:
@@ -117,6 +128,16 @@ class FiscalThresholdMonitor:
             else None
         )
         bands = json.loads(str(row["warning_percentages_json"] or "[]"))
+        external_current = (
+            int(row["current_external_turnover_minor"])
+            if "current_external_turnover_minor" in row.keys()
+            and row["current_external_turnover_minor"] is not None
+            else None
+        )
+        company_wide_scope = str(row["scope_type"]) in {
+            "EU_B2C_TBE",
+            "RO_PLATFORM_TURNOVER",
+        }
         state_public: dict[str, Any] = {
             "measured_by_currency": {},
             "measured_amount": "0.00",
@@ -192,6 +213,35 @@ class FiscalThresholdMonitor:
             "threshold_amount_minor": threshold_minor,
             "threshold_amount": _format_minor(threshold_minor, threshold_currency),
             "threshold_currency": threshold_currency,
+            "current_external_turnover_minor": (
+                int(row["current_external_turnover_minor"])
+                if "current_external_turnover_minor" in row.keys()
+                and row["current_external_turnover_minor"] is not None
+                else None
+            ),
+            "current_external_turnover": (
+                _format_minor(external_current, threshold_currency)
+                if external_current is not None
+                else "Not entered"
+            ),
+            "measurement_complete": (
+                external_current is not None if company_wide_scope else True
+            ),
+            "prior_external_turnover_minor": (
+                int(row["prior_external_turnover_minor"])
+                if "prior_external_turnover_minor" in row.keys()
+                and row["prior_external_turnover_minor"] is not None
+                else None
+            ),
+            "prior_external_turnover": (
+                _format_minor(
+                    int(row["prior_external_turnover_minor"]),
+                    threshold_currency,
+                )
+                if "prior_external_turnover_minor" in row.keys()
+                and row["prior_external_turnover_minor"] is not None
+                else "Not entered"
+            ),
             "warning_percentages": bands,
             "enabled": bool(row["enabled"]),
             "legal_basis": row["legal_basis"],
@@ -230,7 +280,15 @@ class FiscalThresholdMonitor:
         scope_type = str(policy["scope_type"])
         scope_value = str(policy["scope_value"] or "").upper()
         if scope_type == "EU_B2C_TBE":
-            return country in EU_COUNTRIES and country != "RO" and account_type == "INDIVIDUAL"
+            business_vat_registered = account_type == "BUSINESS" and bool(
+                snapshot.get("vat_id")
+                or str(snapshot.get("vat_status") or "").upper() == "VAT_REGISTERED"
+            )
+            return (
+                country in EU_COUNTRIES
+                and country != "RO"
+                and not business_vat_registered
+            )
         if scope_type == "RO_PLATFORM_TURNOVER":
             return country == "RO"
         if scope_type == "COUNTRY_B2C":
@@ -289,6 +347,163 @@ class FiscalThresholdMonitor:
                 row["checkout_subtotal_minor"] or 0
             )
         return totals
+
+    def _capacity_source_totals(
+        self,
+        connection: Any,
+        policy: Any,
+        *,
+        period_start: float,
+        period_end: float,
+        include_open_orders: bool,
+    ) -> dict[str, int]:
+        statuses = (
+            CAPACITY_ORDER_STATUSES
+            if include_open_orders
+            else COMPLETED_ORDER_STATUSES
+        )
+        placeholders = ",".join("?" for _ in statuses)
+        rows = connection.execute(
+            f"""
+            SELECT checkout_subtotal_minor, checkout_currency, billing_snapshot_json
+            FROM payment_orders
+            WHERE status IN ({placeholders})
+              AND COALESCE(completed_at, created_at) >= ?
+              AND COALESCE(completed_at, created_at) < ?
+            """,
+            (*statuses, period_start, period_end),
+        ).fetchall()
+        totals: dict[str, int] = {}
+        for row in rows:
+            try:
+                snapshot = json.loads(str(row["billing_snapshot_json"] or "{}"))
+            except json.JSONDecodeError as error:
+                raise FiscalThresholdError(
+                    409,
+                    "FISCAL_THRESHOLD_SOURCE_INVALID",
+                    "A payment order has an unreadable immutable billing snapshot",
+                ) from error
+            if not isinstance(snapshot, dict) or not self._matches_scope(snapshot, policy):
+                continue
+            currency = str(row["checkout_currency"] or "").upper()
+            if currency not in ALLOWED_CURRENCIES:
+                raise FiscalThresholdError(
+                    409,
+                    "FISCAL_THRESHOLD_CURRENCY_UNSUPPORTED",
+                    "A payment order uses an unsupported checkout currency",
+                )
+            totals[currency] = totals.get(currency, 0) + int(
+                row["checkout_subtotal_minor"] or 0
+            )
+        return totals
+
+    def assert_eu_b2c_capacity(
+        self,
+        *,
+        proposed_subtotal_minor: int,
+        currency: str,
+        now: float | None = None,
+    ) -> dict[str, Any]:
+        """Fail closed before new EU B2C orders exceed the declared threshold.
+
+        Current-year capacity conservatively counts open provider orders as well
+        as completed sales so concurrent checkout creation cannot overbook the
+        threshold. The preceding year is checked from completed sales.
+        """
+        current = self._now() if now is None else float(now)
+        proposed = int(proposed_subtotal_minor)
+        proposed_currency = str(currency or "").upper()
+        if proposed <= 0 or proposed_currency not in ALLOWED_CURRENCIES:
+            raise FiscalThresholdError(
+                409,
+                "INVALID_EU_B2C_CAPACITY_REQUEST",
+                "The EU B2C threshold check received an invalid amount",
+            )
+        current_year = datetime.fromtimestamp(current, timezone.utc).astimezone(
+            ZoneInfo("Europe/Bucharest")
+        ).year
+        connection = self.database.connect()
+        try:
+            policy_row = connection.execute(
+                """
+                SELECT * FROM fiscal_threshold_policies
+                WHERE scope_type = 'EU_B2C_TBE' AND enabled = 1
+                ORDER BY id LIMIT 1
+                """
+            ).fetchone()
+            if (
+                policy_row is None
+                or policy_row["threshold_amount_minor"] is None
+                or int(policy_row["threshold_amount_minor"]) <= 0
+            ):
+                raise FiscalThresholdError(
+                    503,
+                    "EU_B2C_THRESHOLD_UNAVAILABLE",
+                    "The EU B2C threshold control is unavailable",
+                )
+            policy = {key: policy_row[key] for key in policy_row.keys()}
+            threshold_minor = int(policy["threshold_amount_minor"])
+            target_currency = str(policy["threshold_currency"])
+            rate_snapshot: dict[str, Any] | None = None
+            previous_result: dict[str, Any] | None = None
+            for year, include_open in (
+                (current_year, True),
+                (current_year - 1, False),
+            ):
+                period_key, period_start, period_end = _calendar_period_for_year(year)
+                totals = self._capacity_source_totals(
+                    connection,
+                    policy,
+                    period_start=period_start,
+                    period_end=period_end,
+                    include_open_orders=include_open,
+                )
+                if include_open:
+                    totals[proposed_currency] = totals.get(proposed_currency, 0) + proposed
+                needs_conversion = any(
+                    source_currency != target_currency for source_currency in totals
+                )
+                if needs_conversion and rate_snapshot is None:
+                    rate_snapshot = self._rate_snapshot(current)
+                converted_minor, conversion = self._convert_totals(
+                    totals,
+                    target_currency,
+                    rate_snapshot,
+                )
+                external_minor = int(
+                    (
+                        policy.get("current_external_turnover_minor")
+                        if include_open
+                        else policy.get("prior_external_turnover_minor")
+                    )
+                    or 0
+                )
+                if external_minor:
+                    converted_minor += external_minor
+                    conversion["external_company_turnover_minor"] = external_minor
+                result = {
+                    "period_key": period_key,
+                    "converted_minor": converted_minor,
+                    "threshold_minor": threshold_minor,
+                    "currency": target_currency,
+                    "conversion": conversion,
+                }
+                if include_open:
+                    current_result = result
+                else:
+                    previous_result = result
+                if converted_minor > threshold_minor:
+                    raise FiscalThresholdError(
+                        409,
+                        "EU_B2C_THRESHOLD_REACHED",
+                        "Online checkout is temporarily unavailable because this billing category would exceed the EU B2C threshold. No payment was created.",
+                    )
+            return {
+                "current_year": current_result,
+                "previous_year": previous_result,
+            }
+        finally:
+            connection.close()
 
     @staticmethod
     def _convert_totals(
@@ -429,19 +644,23 @@ class FiscalThresholdMonitor:
         body = (
             f"Coresome platform turnover for '{policy['name']}' reached "
             f"{percentage:.2f}% of the configured threshold.\n\n"
-            f"Measured completed checkout subtotal: "
+            f"Measured checkout subtotal plus recorded other company turnover: "
             f"{_format_minor(converted_minor, currency)}\n"
             f"Configured threshold: {_format_minor(threshold_minor, currency)}\n"
             f"Straight-line calendar-period projection: "
             f"{_format_minor(projected_minor, currency)}\n"
             f"Warning band: {band}%\n"
             f"Calendar year: {period_key}\n\n"
-            f"Legal basis: {policy['legal_basis']}\n"
+            + (
+                "Other company turnover has not been entered for this company-wide "
+                "threshold. The measured value above is therefore a lower bound.\n\n"
+                if policy.get("current_external_turnover_minor") is None
+                and str(policy.get("scope_type")) in {"EU_B2C_TBE", "RO_PLATFORM_TURNOVER"}
+                else ""
+            )
+            + f"Legal basis: {policy['legal_basis']}\n"
             f"Required action: {policy['resolution_requirement']}\n\n"
-            "This monitor covers completed Coresome payment subtotals only. "
-            "It does not include other company revenue unless the accountant "
-            "confirms that treatment and does not by itself approve or enable "
-            "a tax category.\n\n"
+            "This monitor does not by itself approve or enable a tax category.\n\n"
             f"Review private administration: "
             f"{str(self.config.get('public_origin') or 'https://coresome.eu').rstrip('/')}"
             "/admin?tab=financial"
@@ -546,6 +765,18 @@ class FiscalThresholdMonitor:
                         target_currency,
                         rate_snapshot,
                     )
+                    external_minor = int(
+                        policy.get("current_external_turnover_minor") or 0
+                    )
+                    if (
+                        policy.get("current_external_turnover_minor") is None
+                        and str(policy.get("scope_type"))
+                        in {"EU_B2C_TBE", "RO_PLATFORM_TURNOVER"}
+                    ):
+                        conversion["external_company_turnover_missing"] = True
+                    if external_minor:
+                        converted_minor += external_minor
+                        conversion["external_company_turnover_minor"] = external_minor
                     elapsed = max(1.0, current - period_start)
                     duration = max(1.0, period_end - period_start)
                     projected_minor = int(
@@ -761,8 +992,42 @@ class FiscalThresholdMonitor:
             raise FiscalThresholdError(
                 400,
                 "APPROVAL_EVIDENCE_REQUIRED",
-                "Record the accountant/owner confirmation or legal-source evidence reference",
+                "Record the official rule, administrator declaration or company turnover report reference",
             )
+
+        def optional_turnover(field: str) -> tuple[bool, int | None]:
+            if field not in payload:
+                return False, None
+            raw_text = str(payload.get(field) or "").strip()
+            if not raw_text:
+                return True, None
+            try:
+                value = Decimal(raw_text)
+                if (
+                    not value.is_finite()
+                    or value < 0
+                    or value > Decimal("1000000000000")
+                    or value != value.quantize(Decimal("0.01"))
+                ):
+                    raise InvalidOperation
+                return True, int(
+                    (value * Decimal(100)).quantize(
+                        Decimal("1"), rounding=ROUND_HALF_UP
+                    )
+                )
+            except (InvalidOperation, ValueError):
+                raise FiscalThresholdError(
+                    400,
+                    "INVALID_EXTERNAL_TURNOVER",
+                    "Other company turnover must be zero or positive with at most two decimal places",
+                ) from None
+
+        current_external_provided, current_external = optional_turnover(
+            "current_external_turnover"
+        )
+        prior_external_provided, prior_external = optional_turnover(
+            "prior_external_turnover"
+        )
         current = self._now() if now is None else float(now)
         connection = self.database.connect()
         try:
@@ -773,9 +1038,23 @@ class FiscalThresholdMonitor:
                 ).fetchone()
                 if existing is None:
                     raise FiscalThresholdError(404, "THRESHOLD_POLICY_NOT_FOUND", "Fiscal threshold policy not found")
+                saved_current_external = (
+                    current_external
+                    if current_external_provided
+                    else existing["current_external_turnover_minor"]
+                )
+                saved_prior_external = (
+                    prior_external
+                    if prior_external_provided
+                    else existing["prior_external_turnover_minor"]
+                )
                 changed_basis = (
                     threshold_minor != existing["threshold_amount_minor"]
                     or currency != existing["threshold_currency"]
+                    or saved_current_external
+                    != existing["current_external_turnover_minor"]
+                    or saved_prior_external
+                    != existing["prior_external_turnover_minor"]
                 )
                 new_version = int(existing["version"]) + 1
                 connection.execute(
@@ -783,7 +1062,8 @@ class FiscalThresholdMonitor:
                     UPDATE fiscal_threshold_policies
                     SET version = ?, threshold_amount_minor = ?, threshold_currency = ?,
                         warning_percentages_json = ?, enabled = ?, evidence_ref = ?,
-                        updated_at = ?
+                        current_external_turnover_minor = ?,
+                        prior_external_turnover_minor = ?, updated_at = ?
                     WHERE id = ?
                     """,
                     (
@@ -793,6 +1073,8 @@ class FiscalThresholdMonitor:
                         json.dumps(bands),
                         int(enabled),
                         evidence_ref,
+                        saved_current_external,
+                        saved_prior_external,
                         current,
                         identifier,
                     ),
@@ -826,6 +1108,8 @@ class FiscalThresholdMonitor:
                                 "warning_percentages": bands,
                                 "enabled": enabled,
                                 "evidence_ref": evidence_ref,
+                                "current_external_turnover_minor": saved_current_external,
+                                "prior_external_turnover_minor": saved_prior_external,
                             },
                             sort_keys=True,
                         ),

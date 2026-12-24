@@ -63,6 +63,7 @@ function initialProfiles() {
       address_line2: "",
       tax_id: "",
       vat_id: "",
+      vat_status: "NOT_APPLICABLE",
       trade_registry_number: "",
       profile_label: "Romania personal",
       is_default: true,
@@ -77,13 +78,14 @@ function initialProfiles() {
       billing_email: "billing@example.test",
       country_code: "US",
       country_name: "United States",
-      region: "California",
+      region: "OR",
       city: "San Francisco",
       postal_code: "94107",
       address_line1: "1 Market Street",
       address_line2: "Suite 10",
       tax_id: "12-3456789",
       vat_id: "",
+      vat_status: "NOT_VAT_REGISTERED",
       trade_registry_number: "",
       profile_label: "US company",
       is_default: false,
@@ -136,8 +138,8 @@ const options = {
       US: {
         postal_required: true,
         region_required: true,
-        region_label: "State / Province",
-        region_options: ["California", "New York"],
+        region_label: "State",
+        region_options: ["OR", "NH", "CA", "NY"],
       },
       DE: {
         postal_required: true,
@@ -152,7 +154,13 @@ const options = {
   },
   checkout_contexts: [
     { country_code: "RO", account_type: "INDIVIDUAL", vat_registered: "NO" },
-    { country_code: "US", account_type: "BUSINESS", vat_registered: "NO" },
+    {
+      country_code: "US",
+      account_type: "BUSINESS",
+      vat_registered: "NO",
+      region_codes: ["NH", "OR"],
+      region_names: ["New Hampshire", "Oregon"],
+    },
   ],
   legal_company: {
     legal_name: "ZECE LA GRILE S.R.L.",
@@ -395,7 +403,7 @@ async function mockApi(context) {
           {
             error: "CHECKOUT_REGION_UNAVAILABLE",
             message:
-              "Online checkout is not yet available for this billing profile. You can still save it and use it later; no payment will be taken.",
+              "Online checkout is not yet available for this U.S. state. You can still save it and use it later; no payment will be taken.",
           },
           409,
         );
@@ -635,7 +643,7 @@ try {
   await checkoutDialog.getByLabel("Use a saved billing profile").selectOption("bp-us");
   await checkoutDialog.getByRole("button", { name: "Review final amount" }).click();
   await checkoutDialog
-    .getByText("Online checkout is not yet available for this billing profile.", { exact: false })
+    .getByText("Online checkout is not yet available for this U.S. state.", { exact: false })
     .waitFor();
   assert.equal(counters.payment_orders, 0);
   await checkoutDialog.getByLabel("Use a saved billing profile").selectOption("bp-ro");
