@@ -2311,6 +2311,12 @@ class WorkspaceRuntimeKeyTests(unittest.TestCase):
                 manager,
                 "_inspect_container",
                 return_value={"State": {"Running": True}},
+            ), mock.patch.object(
+                manager,
+                "_docker",
+                return_value=subprocess.CompletedProcess(
+                    [], 0, '[{"Gateway":"172.18.0.1"}]', ""
+                ),
             ):
                 endpoint = manager.install_access_key(
                     {
@@ -2330,7 +2336,9 @@ class WorkspaceRuntimeKeyTests(unittest.TestCase):
                 for item in authorized.splitlines()
                 if "coresome-access:" in item
             )
-            self.assertIn('from="100.119.169.43"', line)
+            self.assertIn(
+                'from="100.119.169.43,172.18.0.1"', line
+            )
             self.assertIn('expiry-time="', line)
             self.assertIn("no-pty", line)
             self.assertIn(

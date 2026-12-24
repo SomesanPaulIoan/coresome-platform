@@ -2384,6 +2384,37 @@ class InstancesManager:
             text = str(address)
             if text not in normalized:
                 normalized.append(text)
+        inspected = self._docker(
+            "network",
+            "inspect",
+            self.network,
+            "--format",
+            "{{json .IPAM.Config}}",
+            timeout=20,
+            check=False,
+        )
+        if inspected.returncode == 0:
+            try:
+                networks = json.loads(inspected.stdout or "[]")
+            except (TypeError, ValueError):
+                networks = []
+            for network in networks if isinstance(networks, list) else []:
+                gateway = (
+                    str(network.get("Gateway") or "").strip()
+                    if isinstance(network, dict)
+                    else ""
+                )
+                if not gateway:
+                    continue
+                try:
+                    address = ipaddress.ip_address(gateway)
+                except ValueError:
+                    continue
+                if address.is_global:
+                    continue
+                text = str(address)
+                if text not in normalized:
+                    normalized.append(text)
         return normalized
 
     @_serialized_lifecycle
