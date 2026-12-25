@@ -1,0 +1,103 @@
+{
+  "checked_at": "2026-12-25T16:23:54Z",
+  "dhcp_dns_disabled": true,
+  "host": "Rig 2",
+  "independent_paging_configured": false,
+  "interface": "eno1",
+  "monitor": {
+    "active_incidents": 0,
+    "checks_ok": {
+      "backup": true,
+      "commercial_api": true,
+      "controller": true,
+      "production_site": true,
+      "public_ssh": true,
+      "public_website": true
+    },
+    "delivery": {
+      "failed_24h": 0,
+      "last_error": null,
+      "last_success_at": "2026-12-25T14:08:04.424614Z",
+      "pending_queue": 0,
+      "ready": true
+    },
+    "failures": [],
+    "generated_at": "2026-12-25T16:23:36.814303Z"
+  },
+  "ownership": {
+    "coverage_model": "single named primary owner; no rotation",
+    "email_recipient": "paul.somesan02@gmail.com",
+    "independent_pager_configured": false,
+    "notification_channel": "email",
+    "primary_on_call_owner": {
+      "email": "paul.somesan02@gmail.com",
+      "name": "Paul Somesan"
+    },
+    "recorded_at": "2026-12-25T16:22:32Z",
+    "telegram_enabled": false
+  },
+  "persistent_netplan": "/etc/netplan/50-cloud-init.yaml",
+  "resolution_results_5_attempts_each": {
+    "coresome.eu": {
+      "latencies_s": [
+        0.001,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "successes": 5
+    },
+    "github.com": {
+      "latencies_s": [
+        0.025,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "successes": 5
+    },
+    "smtp.purelymail.com": {
+      "latencies_s": [
+        0.024,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "successes": 5
+    },
+    "zecelaexamene.ro": {
+      "latencies_s": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "successes": 5
+    },
+    "zecelainfo.ro": {
+      "latencies_s": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "successes": 5
+    }
+  },
+  "resolvers": [
+    "8.8.8.8",
+    "8.8.4.4",
+    "208.67.222.222"
+  ],
+  "rollback_backup": "/var/backups/coresome-network/50-cloud-init.yaml.pre-dns-20261225T150824Z",
+  "tailscale": {
+    "backend_state": "Running",
+    "online": true,
+    "peer_count": 10
+  }
+}

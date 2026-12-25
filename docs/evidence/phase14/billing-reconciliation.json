@@ -1,41 +1,116 @@
 {
-  "authorized_test_ceiling_usd": "4.00",
-  "billable_reservations": 0,
-  "checked_at": "2026-12-24T16:30:38Z",
-  "cumulative_phase14_paid_credit_consumed_usd": "0.91685482",
-  "defects_found_and_fixed": [
-    {
-      "defect": "zero-length terminated storage gaps could remain open/unbilled",
-      "fix_commit": "c48f80f",
-      "result": "3 snapshots closed; 3 append-only corrections totaling +107 fixed-point units; open/unbilled snapshots=0"
+  "checked_at": "2026-12-25T16:23:54Z",
+  "completed_records": {
+    "counts": {
+      "invoice_collections": 2,
+      "invoice_records": 2,
+      "payment_orders": 2,
+      "payment_webhook_events": 9
     },
-    {
-      "defect": "historical PostgreSQL import rows share one timestamp, so random-ID ordering caused 2,243 false ledger mismatch alerts",
-      "fix_commit": "72b011b",
-      "result": "Independent monitor active incidents cleared; real uniquely timed drift remains detected"
+    "orders": [
+      {
+        "checkout_currency": "RON",
+        "n": 1,
+        "status": "COMPLETED"
+      },
+      {
+        "checkout_currency": "USD",
+        "n": 1,
+        "status": "COMPLETED"
+      }
+    ],
+    "unchanged_during_acceptance": true
+  },
+  "credits": {
+    "ledger_by_type": [
+      {
+        "entry_type": "ADMIN_ADJUSTMENT",
+        "n": 1,
+        "units": 1000000000
+      },
+      {
+        "entry_type": "CORRECTION",
+        "n": 790,
+        "units": 17388727
+      },
+      {
+        "entry_type": "CREDIT_PURCHASE",
+        "n": 2,
+        "units": 1000000000
+      },
+      {
+        "entry_type": "GPU_USAGE",
+        "n": 23767,
+        "units": -1025618740
+      },
+      {
+        "entry_type": "REVERSAL",
+        "n": 3,
+        "units": 1636288
+      },
+      {
+        "entry_type": "STORAGE_USAGE",
+        "n": 3984,
+        "units": -7280231
+      }
+    ],
+    "owner_authorized_admin_adjustment": {
+      "amount_units": 1000000000,
+        "created_at": "2026-12-25T14:21:03Z",
+      "entry_type": "ADMIN_ADJUSTMENT",
+      "id": "led-78f5881b-7f3b-4ad9-8055-5d8e555608b0",
+      "reference_id": "phase14-owner-topup-20261225-10usd"
+    },
+    "owner_authorized_admin_adjustment_units": 1000000000,
+    "purchased_credit_units": 1000000000,
+    "total_credit_units": 2000000000
+  },
+  "final_run_reconciliation": {
+    "full_fleet": {
+      "all_closed_and_billed": true,
+      "cost_units": 350338400,
+      "ledger_entries": 7082,
+      "ledger_net_units": -350338400,
+      "meters": 23,
+      "snapshots": 42,
+      "unique_idempotency_keys": 7082
+    },
+    "lifecycle": {
+      "all_closed_and_billed": true,
+      "cost_units": 24409191,
+      "ledger_entries": 663,
+      "ledger_net_units": -24409191,
+      "meters": 15,
+      "snapshots": 20,
+      "unique_idempotency_keys": 663
     }
-  ],
-  "invoice_collections": 1,
-  "invoice_records": 1,
-  "latest_full_fleet_attempt": {
-    "full_occupancy_target_cost_usd": "2.75",
-    "run_cost_usd": "0.53883482",
-    "setup_ramp_to_all_ready_usd": "0.42016547"
   },
-  "next_run_budget": {
-    "estimated_lifecycle_and_cleanup_usd": "0.23",
-    "minimum_additional_authorization_required_usd": "0.32",
-    "minimum_gap_ramp_plus_30m_without_lifecycle_cleanup_usd": "0.08702029",
-    "note": "Do not launch another full-fleet acceptance until the owner raises the cumulative Phase 14 consumption authorization.",
-    "recommended_additional_authorization_usd": "0.40"
+  "paid_balance": {
+    "promotional_balance_usd": 0.0,
+    "units": 986126044,
+    "usd": "9.86126044"
   },
-  "open_usage_usd": 0.0,
-  "paid_balance_units": 408314518,
-  "paid_balance_usd": 4.08314518,
-  "paid_credit_purchased_units": 500000000,
-  "payment_orders": 1,
-  "payment_webhook_events": 7,
-  "promotional_balance_usd": 0.0,
-  "promotional_ledger_entries": 0,
-  "remaining_headroom_above_one_dollar_reserve_usd": "3.08314518"
+  "phase14_acceptance": {
+    "cost_units": 1003618513,
+    "cost_usd": "10.03618513",
+    "deployments": 256,
+    "full_fleet_run_cost_usd": "3.50338400",
+    "lifecycle_run_cost_usd": 0.24409191,
+    "snapshots": 536
+  },
+  "reconciliation": {
+    "actual_units": 986126044,
+    "billable_reservations": 0,
+    "duplicate_idempotency_keys": 0,
+    "exact": true,
+    "expected_units": 986126044,
+    "formula": "credits - phase14_acceptance - unrelated_usage = final_owner_ledger_net",
+    "negative_balances": 0,
+    "open_usage_usd": 0.0
+  },
+  "unrelated_existing_usage": {
+    "description": "image-generation-2 historical usage",
+    "units": 10255443,
+    "usd": "0.10255443"
+  }
 }

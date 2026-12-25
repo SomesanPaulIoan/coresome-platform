@@ -42,16 +42,17 @@ gated.
 | Phase 5.3 security qualification | `PHASE_5_3_REPORT.md`, `SECURITY_ARCHITECTURE.md`, `GPU_SANITIZATION_EVIDENCE.md`, `INCIDENT_RESPONSE_RUNBOOK.md`, `docs/evidence/phase5_3/`, `screenshots/phase5_2/` |
 | Phase 5 final activation and image remediation | `PHASE_5_FINAL_COMPLETION_REPORT.md`, `IMAGE_SECURITY_ASSESSMENT.md`, `RIG1_FULL_IDLE_SANITIZATION_PLAN.md`, `RIG1_RESET_CAUSE_DIAGNOSTICS.md`, `RIG1_STAGE1_RUNTIME_UNLOAD_REPORT.md`, `docs/evidence/phase5_final/` |
 
-## Current review baseline — 2026-12-24
+## Current review baseline — 2026-12-25
 
 Use the Phase 14 evidence with the architecture package:
 
-- deployed control plane `phase52-0058c91-20261220`, commercial service
-  `phase13-3ba4106-20261224`, gateway
-  `phase5-83c3024-20261220`, and agent `0.4.13`;
+- deployed control plane `phase14-control-21f68d5-20261224`, commercial service
+  `phase14-loadfix-1ab63aa-20261225`, gateway
+  `phase5-83c3024-20261220` with the live `10`-second commercial timeout,
+  public SSH `phase4-fdaad2e-public-ssh`, and agent `0.4.14`;
 - PostgreSQL remains the single-authoritative production database;
 - four hosts and 20 GPUs are accounted for, with independent per-UUID miners
-  preserved;
+  preserved at 320 W, with zero claims and zero Xid;
 - the production runtime is still `private-internal-testing` with public
   customer infrastructure access disabled;
 - two dormant `coresome.test` administrators without MFA were found and
@@ -60,8 +61,15 @@ Use the Phase 14 evidence with the architecture package:
 - the public site, documentation, webhook and HTTP authorization boundary
   checks passed, and no private production secret value was found in deployed
   public bundles or Coresome service journals;
-- the live 20-instance and cross-account customer tests were not executed
-  because no authenticated owner production session was available.
+- the authenticated owner session completed a 1,834.2-second, 20-instance
+  concurrent run with exact CDI isolation, an 8/8 barrier-synchronized public
+  SSH burst, CUDA/PyTorch execution, File Manager, SCP/SFTP, terminal,
+  JupyterLab and an active cross-account negative-authorization probe;
+- a targeted follow-up completed Stop/Start, Restart, file persistence,
+  same-host tenant independence, termination, final billing reconciliation and
+  a 10-minute mining restoration observation;
+- the final encrypted backup passed PostgreSQL restore, controller live-start
+  and Rig 4 ciphertext verification after all acceptance data changes.
 
 Current reviewer inputs:
 
@@ -71,10 +79,11 @@ Current reviewer inputs:
 - [`production-state.json`](evidence/phase14/production-state.json)
 
 The reviewer must still assess the shared-kernel/rootful-Docker/NVIDIA trust
-boundary, exact CDI isolation, browser gateway and data path, public
-SSH/DDoS exposure, unsanitized-GPU limits, single-VPS failure domain, image
-supply chain, monitoring failure domains and the pending live acceptance.
-This internal package is not an independent approval.
+boundary, public SSH/DDoS exposure, browser gateway and data path,
+unsanitized-GPU limits, single-VPS failure domain, image supply chain and
+monitoring failure domains. Completed functional acceptance does not settle
+those architectural risks. This internal package is not an independent
+approval.
 
 ## Privilege boundaries to inspect
 
@@ -156,23 +165,28 @@ resource lookup, not only at the UI.
 
 ## Evidence highlights and limits
 
-- Python regression: the final run executed **356 tests, all passed, zero
-  skipped**, against a disposable loopback PostgreSQL 17.12 container on Rig 2.
-  All eight PostgreSQL runtime cases passed in the full run. This includes
+- Python regression on 2026-12-25 executed **464 tests: 454 passed, 10 optional
+  PostgreSQL skips, 0 failed**. A separate disposable loopback PostgreSQL 17 run
+  passed **10/10** tests and was removed after the run. This includes
   SMTP loopback delivery, admin CSRF/role-isolation, signed quotes, provider
   concurrency, exact SmartBill JSON, invoice ambiguity, email attachment,
   billing owner isolation, launch-gate enforcement and commercial observation
   sanitization.
-- Public SSH: an official SHA-256-verified Go 1.25.0 toolchain ran the broker
-  suite in this session: 7 tests passed, 0 failed, 0 skipped, `go mod verify`
-  passed and `go vet ./...` passed. Live two-account and mining preservation
-  evidence also exists.
-- Browser: 25-page live regression, workspace/GPU-backed Phase 4 evidence,
-  the Security & Alerts light/dark/mobile walkthrough and Operations-control
-  walkthrough passed with zero browser/network errors.
-- Backup: encrypted PostgreSQL backup, disposable PG 17 restore, isolated live
-  control start and Rig 4 ciphertext replica passed; exact hosts/GPUs/balances
-  are recorded in `postgresql-production-final-backup.json`.
+- Public SSH: the previously executed Go 1.25.0 qualification passed 7/7 broker
+  tests, `go mod verify` and `go vet ./...`; the current host has no Go toolchain
+  and no Go source changed. Phase 14 then added the live 8/8 simultaneous
+  session burst, exact UUID checks on all 20 instances and successful SCP/SFTP.
+- Browser: the authenticated owner session revalidated the production customer
+  and administration APIs during Phase 14; retained 25-page workspace/GPU,
+  mobile/light/dark evidence from Phase 4 and 5 remains valid because no UI code
+  changed for the final fixes. The earlier live regression, Security & Alerts
+  light/dark/mobile walkthrough and Operations-control walkthrough passed with
+  zero browser/network errors.
+- Backup: the final 2026-12-25 encrypted archive
+  `control-plane-20261225T162143Z.tar.gz.gpg` passed PostgreSQL restore,
+  isolated controller health, ledger reconciliation and Rig 4 ciphertext
+  verification. SHA-256:
+  `f7dd8f9c315b41156cd12a757d7bd3a45f05f7c96a6e0278deed1e151881b38b`.
 - Load: the production-VPS PostgreSQL 70-GPU run reached 70 unique claims,
   zero duplicate/overcommitted GPU claims and zero unexpected errors. The live
   post-cutover fleet suite then exercised all 20 physical GPUs sequentially.

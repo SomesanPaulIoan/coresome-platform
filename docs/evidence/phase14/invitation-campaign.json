@@ -2,7 +2,6 @@
   "campaign": {
     "credit_amount_usd": "10.00",
     "credit_expires_days": 30,
-    "enabled": false,
     "face_value_remaining_usd": "200.00",
     "grants": 0,
     "id": "founding-beta-001",
@@ -14,7 +13,7 @@
     "name": "Coresome Early Access",
     "state": "DISABLED"
   },
-  "checked_at": "2026-12-24T16:30:38Z",
+  "checked_at": "2026-12-25T16:23:54Z",
   "database_controls": {
     "max_face_value_units": true,
     "max_invitations": true,
@@ -23,5 +22,6 @@
     "row_lock_transaction": true,
     "semantic_immutability_triggers": 6
   },
-  "safety": "Invitation generation is rejected while the campaign is disabled. No invitation token was printed, stored in Git, or distributed."
+  "promotional_ledger_entries": 0,
+  "safety": "Invitation issuance is rejected while disabled. No raw invitation token or link exists in Git, logs, documentation or reports."
 }

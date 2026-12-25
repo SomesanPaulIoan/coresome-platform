@@ -1,0 +1,922 @@
+{
+  "cleanup": {
+    "control_state": "clean",
+    "ssh_key": "revoked"
+  },
+  "credentials_recorded": false,
+  "current_mapping": {
+    "dep-0ee103fb-0fa3-4f75-bdf1-b20a0001ff0a": {
+      "container_name": "coresome-instance-a133cdbb-ed77-41",
+      "gpu_count": 1,
+      "gpu_uuids": [
+        "GPU-1ec8e934-9f53-ad06-d20c-20b151963b46"
+      ],
+      "host_id": "rig2",
+      "id": "dep-0ee103fb-0fa3-4f75-bdf1-b20a0001ff0a",
+      "infra_instance_id": "inst-a133cdbb-ed77-41a5-b62d-6ef3616a71c0",
+      "memory_mb": 24576,
+      "ssh_port": 22001,
+      "status": "READY",
+      "storage_bytes": 21474836480,
+      "vcpus": 8
+    },
+    "dep-6e227e6c-15d7-4e2d-bd0e-8ee29ef8918a": {
+      "container_name": "coresome-instance-e4422dd6-87c8-44",
+      "gpu_count": 1,
+      "gpu_uuids": [
+        "GPU-c4883078-f9cb-def5-46a3-559bfc229111"
+      ],
+      "host_id": "rig1",
+      "id": "dep-6e227e6c-15d7-4e2d-bd0e-8ee29ef8918a",
+      "infra_instance_id": "inst-e4422dd6-87c8-4450-98c6-0cb17360abc6",
+      "memory_mb": 16384,
+      "ssh_port": 22000,
+      "status": "READY",
+      "storage_bytes": 21474836480,
+      "vcpus": 8
+    },
+    "dep-ac89fa9f-a611-4792-9ebf-32cf9c140f5e": {
+      "container_name": "coresome-instance-62ada962-ea63-40",
+      "gpu_count": 1,
+      "gpu_uuids": [
+        "GPU-8939991c-0fdf-e964-83bb-0350e4382890"
+      ],
+      "host_id": "rig3",
+      "id": "dep-ac89fa9f-a611-4792-9ebf-32cf9c140f5e",
+      "infra_instance_id": "inst-62ada962-ea63-4036-a313-fbe13e2afbb9",
+      "memory_mb": 16384,
+      "ssh_port": 22000,
+      "status": "READY",
+      "storage_bytes": 21474836480,
+      "vcpus": 8
+    },
+    "dep-b09ac368-f833-467b-bb82-8aec100fe374": {
+      "container_name": "coresome-instance-165fee7e-78d0-43",
+      "gpu_count": 1,
+      "gpu_uuids": [
+        "GPU-4d894d9b-859c-f833-0513-6f42e8c491be"
+      ],
+      "host_id": "rig2",
+      "id": "dep-b09ac368-f833-467b-bb82-8aec100fe374",
+      "infra_instance_id": "inst-165fee7e-78d0-436b-8667-313aae2b9e51",
+      "memory_mb": 24576,
+      "ssh_port": 22000,
+      "status": "READY",
+      "storage_bytes": 21474836480,
+      "vcpus": 8
+    },
+    "dep-dd40b7d9-7569-47b9-b422-5cef9cc99272": {
+      "container_name": "coresome-instance-cb415b47-8bb6-44",
+      "gpu_count": 1,
+      "gpu_uuids": [
+        "GPU-665ab39b-4d12-ebd5-ebe4-08920b21dbc7"
+      ],
+      "host_id": "rig4",
+      "id": "dep-dd40b7d9-7569-47b9-b422-5cef9cc99272",
+      "infra_instance_id": "inst-cb415b47-8bb6-4453-adeb-874b2095b98a",
+      "memory_mb": 16384,
+      "ssh_port": 22000,
+      "status": "READY",
+      "storage_bytes": 21474836480,
+      "vcpus": 8
+    }
+  },
+  "deployments": [
+    {
+      "deployment_id": "dep-6e227e6c-15d7-4e2d-bd0e-8ee29ef8918a",
+      "expected_hourly_usd": 0.18,
+      "host": "rig1",
+      "key": "r1-01",
+      "location": "Bistri\u021ba, Romania",
+      "memory_mb": 16384,
+      "offer_model": "RTX 4080 Series",
+      "template": "jupyterlab",
+      "vcpus": 8
+    },
+    {
+      "deployment_id": "dep-b09ac368-f833-467b-bb82-8aec100fe374",
+      "expected_hourly_usd": 0.35,
+      "host": "rig2",
+      "key": "r2-01",
+      "location": "Bistri\u021ba, Romania",
+      "memory_mb": 24576,
+      "offer_model": "NVIDIA GeForce RTX 4090",
+      "template": "jupyterlab",
+      "vcpus": 8
+    },
+    {
+      "deployment_id": "dep-0ee103fb-0fa3-4f75-bdf1-b20a0001ff0a",
+      "expected_hourly_usd": 0.35,
+      "host": "rig2",
+      "key": "r2-02",
+      "location": "Bistri\u021ba, Romania",
+      "memory_mb": 24576,
+      "offer_model": "NVIDIA GeForce RTX 4090",
+      "template": "pytorch-cuda",
+      "vcpus": 8
+    },
+    {
+      "deployment_id": "dep-ac89fa9f-a611-4792-9ebf-32cf9c140f5e",
+      "expected_hourly_usd": 0.27,
+      "host": "rig3",
+      "key": "r3-01",
+      "location": "Bistri\u021ba, Romania",
+      "memory_mb": 16384,
+      "offer_model": "NVIDIA GeForce RTX 5080",
+      "template": "jupyterlab",
+      "vcpus": 8
+    },
+    {
+      "deployment_id": "dep-dd40b7d9-7569-47b9-b422-5cef9cc99272",
+      "expected_hourly_usd": 0.27,
+      "host": "rig4",
+      "key": "r4-01",
+      "location": "N\u0103s\u0103ud, Romania",
+      "memory_mb": 16384,
+      "offer_model": "NVIDIA GeForce RTX 5080",
+      "template": "jupyterlab",
+      "vcpus": 8
+    }
+  ],
+  "final_control_state": {
+    "active_instances": 0,
+    "claims": [],
+    "gpus": [
+      {
+        "gpu_uuid": "GPU-06177836-e3bb-94f3-4a27-93c4de292fe6",
+        "host_id": "rig2",
+        "mining_active": 1,
+        "state": "MINING"
+      },
+      {
+        "gpu_uuid": "GPU-14adb696-1c6e-c7a8-e4f1-306bfb82118a",
+        "host_id": "rig4",
+        "mining_active": 1,
+        "state": "MINING"
+      },
+      {
+        "gpu_uuid": "GPU-15f5fa6c-2058-17c3-89f8-dc2075380927",
+        "host_id": "rig3",
+        "mining_active": 1,
+        "state": "MINING"
+      },
+      {
+        "gpu_uuid": "GPU-1ec8e934-9f53-ad06-d20c-20b151963b46",
+        "host_id": "rig2",
+        "mining_active": 1,
+        "state": "MINING"
+      },
+      {
+        "gpu_uuid": "GPU-26bda789-6e57-3c63-21b5-e09b564a35ca",
+        "host_id": "rig2",
+        "mining_active": 1,
+        "state": "MINING"
+      },
+      {
+        "gpu_uuid": "GPU-2804e3f2-bcc7-950c-3c56-103474b7ae03",
+        "host_id": "rig3",
+        "mining_active": 1,
+        "state": "MINING"
+      },
+      {
+        "gpu_uuid": "GPU-281bcb28-66ac-20fa-7a28-ac0a064b755f",
+        "host_id": "rig3",
+        "mining_active": 1,
+        "state": "MINING"
+      },
+      {
+        "gpu_uuid": "GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae",
+        "host_id": "rig1",
+        "mining_active": 1,
+        "state": "MINING"
+      },
+      {
+        "gpu_uuid": "GPU-4d894d9b-859c-f833-0513-6f42e8c491be",
+        "host_id": "rig2",
+        "mining_active": 1,
+        "state": "MINING"
+      },
+      {
+        "gpu_uuid": "GPU-56ecb253-e236-149b-015c-315783c66531",
+        "host_id": "rig4",
+        "mining_active": 1,
+        "state": "MINING"
+      },
+      {
+        "gpu_uuid": "GPU-5c86d729-b623-7d02-7b9f-dd6e25035c7d",
+        "host_id": "rig3",
+        "mining_active": 1,
+        "state": "MINING"
+      },
+      {
+        "gpu_uuid": "GPU-665ab39b-4d12-ebd5-ebe4-08920b21dbc7",
+        "host_id": "rig4",
+        "mining_active": 1,
+        "state": "MINING"
+      },
+      {
+        "gpu_uuid": "GPU-771d085f-6921-12e9-2f44-df31e78fdec8",
+        "host_id": "rig4",
+        "mining_active": 1,
+        "state": "MINING"
+      },
+      {
+        "gpu_uuid": "GPU-8473b220-75da-33f4-79f5-a1c442d95226",
+        "host_id": "rig3",
+        "mining_active": 1,
+        "state": "MINING"
+      },
+      {
+        "gpu_uuid": "GPU-8939991c-0fdf-e964-83bb-0350e4382890",
+        "host_id": "rig3",
+        "mining_active": 1,
+        "state": "MINING"
+      },
+      {
+        "gpu_uuid": "GPU-95d7455c-26bc-cbc8-90e6-0c6f79355311",
+        "host_id": "rig2",
+        "mining_active": 1,
+        "state": "MINING"
+      },
+      {
+        "gpu_uuid": "GPU-bb8fe53c-aa4c-5a3d-ffa6-0377b25d678c",
+        "host_id": "rig4",
+        "mining_active": 1,
+        "state": "MINING"
+      },
+      {
+        "gpu_uuid": "GPU-c4883078-f9cb-def5-46a3-559bfc229111",
+        "host_id": "rig1",
+        "mining_active": 1,
+        "state": "MINING"
+      },
+      {
+        "gpu_uuid": "GPU-e2a3a153-00dc-ac83-badb-ce72f77e37bd",
+        "host_id": "rig1",
+        "mining_active": 1,
+        "state": "MINING"
+      },
+      {
+        "gpu_uuid": "GPU-efdf3787-4161-781d-77eb-2a325347a6bd",
+        "host_id": "rig1",
+        "mining_active": 1,
+        "state": "MINING"
+      }
+    ],
+    "hosts": [
+      {
+        "agent_version": "0.4.14",
+        "cpu_load_1m": 0.58203125,
+        "host_id": "rig1",
+        "last_seen": 1798215392.3624556,
+        "memory_available_mb": 123851,
+        "operator_state": "NORMAL",
+        "scheduling_enabled": 1,
+        "status": "ONLINE",
+        "storage_uncommitted_bytes": 1554504757248,
+        "usable_disk_gb": 1447.7453727722168,
+        "usable_memory_mb": 115659,
+        "usable_vcpus": 31
+      },
+      {
+        "agent_version": "0.4.14",
+        "cpu_load_1m": 1.8876953125,
+        "host_id": "rig2",
+        "last_seen": 1798215384.1510806,
+        "memory_available_mb": 120810,
+        "operator_state": "NORMAL",
+        "scheduling_enabled": 1,
+        "status": "ONLINE",
+        "storage_uncommitted_bytes": 1290591059968,
+        "usable_disk_gb": 1201.9565887451172,
+        "usable_memory_mb": 112618,
+        "usable_vcpus": 42
+      },
+      {
+        "agent_version": "0.4.14",
+        "cpu_load_1m": 0.83544921875,
+        "host_id": "rig3",
+        "last_seen": 1798215388.7672598,
+        "memory_available_mb": 121570,
+        "operator_state": "NORMAL",
+        "scheduling_enabled": 1,
+        "status": "ONLINE",
+        "storage_uncommitted_bytes": 1659388624896,
+        "usable_disk_gb": 1545.4260864257812,
+        "usable_memory_mb": 113378,
+        "usable_vcpus": 43
+      },
+      {
+        "agent_version": "0.4.14",
+        "cpu_load_1m": 0.08203125,
+        "host_id": "rig4",
+        "last_seen": 1798215391.8142169,
+        "memory_available_mb": 121444,
+        "operator_state": "NORMAL",
+        "scheduling_enabled": 1,
+        "status": "ONLINE",
+        "storage_uncommitted_bytes": 1714230476800,
+        "usable_disk_gb": 1596.5015411376953,
+        "usable_memory_mb": 113252,
+        "usable_vcpus": 43
+      }
+    ],
+    "instances": []
+  },
+  "financial": {
+    "final_paid_balance_usd": 9.86126044,
+    "ledger_idempotency_keys_unique": true,
+    "open_usage_usd": 0.0,
+    "opening_paid_balance_usd": 10.10535235,
+    "payment_and_invoice_counts_unchanged": true,
+    "reserve_balance_usd": 1.0,
+    "run_spend_usd": 0.24409191,
+    "usage_snapshot_cost_units": 24409191,
+    "usage_snapshot_cost_usd": 0.24409191,
+    "usage_snapshot_count": 20
+  },
+  "finished_at": 1798215412,
+  "initial_mapping": {
+    "dep-0ee103fb-0fa3-4f75-bdf1-b20a0001ff0a": {
+      "container_name": "coresome-instance-a133cdbb-ed77-41",
+      "gpu_count": 1,
+      "gpu_uuids": [
+        "GPU-1ec8e934-9f53-ad06-d20c-20b151963b46"
+      ],
+      "host_id": "rig2",
+      "id": "dep-0ee103fb-0fa3-4f75-bdf1-b20a0001ff0a",
+      "infra_instance_id": "inst-a133cdbb-ed77-41a5-b62d-6ef3616a71c0",
+      "memory_mb": 24576,
+      "ssh_port": 22001,
+      "status": "READY",
+      "storage_bytes": 21474836480,
+      "vcpus": 8
+    },
+    "dep-6e227e6c-15d7-4e2d-bd0e-8ee29ef8918a": {
+      "container_name": "coresome-instance-e4422dd6-87c8-44",
+      "gpu_count": 1,
+      "gpu_uuids": [
+        "GPU-c4883078-f9cb-def5-46a3-559bfc229111"
+      ],
+      "host_id": "rig1",
+      "id": "dep-6e227e6c-15d7-4e2d-bd0e-8ee29ef8918a",
+      "infra_instance_id": "inst-e4422dd6-87c8-4450-98c6-0cb17360abc6",
+      "memory_mb": 16384,
+      "ssh_port": 22000,
+      "status": "READY",
+      "storage_bytes": 21474836480,
+      "vcpus": 8
+    },
+    "dep-ac89fa9f-a611-4792-9ebf-32cf9c140f5e": {
+      "container_name": "coresome-instance-62ada962-ea63-40",
+      "gpu_count": 1,
+      "gpu_uuids": [
+        "GPU-15f5fa6c-2058-17c3-89f8-dc2075380927"
+      ],
+      "host_id": "rig3",
+      "id": "dep-ac89fa9f-a611-4792-9ebf-32cf9c140f5e",
+      "infra_instance_id": "inst-62ada962-ea63-4036-a313-fbe13e2afbb9",
+      "memory_mb": 16384,
+      "ssh_port": 22000,
+      "status": "READY",
+      "storage_bytes": 21474836480,
+      "vcpus": 8
+    },
+    "dep-b09ac368-f833-467b-bb82-8aec100fe374": {
+      "container_name": "coresome-instance-165fee7e-78d0-43",
+      "gpu_count": 1,
+      "gpu_uuids": [
+        "GPU-06177836-e3bb-94f3-4a27-93c4de292fe6"
+      ],
+      "host_id": "rig2",
+      "id": "dep-b09ac368-f833-467b-bb82-8aec100fe374",
+      "infra_instance_id": "inst-165fee7e-78d0-436b-8667-313aae2b9e51",
+      "memory_mb": 24576,
+      "ssh_port": 22000,
+      "status": "READY",
+      "storage_bytes": 21474836480,
+      "vcpus": 8
+    },
+    "dep-dd40b7d9-7569-47b9-b422-5cef9cc99272": {
+      "container_name": "coresome-instance-cb415b47-8bb6-44",
+      "gpu_count": 1,
+      "gpu_uuids": [
+        "GPU-14adb696-1c6e-c7a8-e4f1-306bfb82118a"
+      ],
+      "host_id": "rig4",
+      "id": "dep-dd40b7d9-7569-47b9-b422-5cef9cc99272",
+      "infra_instance_id": "inst-cb415b47-8bb6-4453-adeb-874b2095b98a",
+      "memory_mb": 16384,
+      "ssh_port": 22000,
+      "status": "READY",
+      "storage_bytes": 21474836480,
+      "vcpus": 8
+    }
+  },
+  "lifecycle": {
+    "restart": {
+      "file_persisted": true,
+      "instance_id": "dep-0ee103fb-0fa3-4f75-bdf1-b20a0001ff0a",
+      "reallocated_gpu_uuid": "GPU-1ec8e934-9f53-ad06-d20c-20b151963b46",
+      "same_gpu_uuid": true,
+      "status": "READY",
+      "unrelated_containers_unchanged": true
+    },
+    "stop_start": [
+      {
+        "file_persisted_sha256": "44cbc1068ca4521c50c4b195122c16e48aa6d26dbca328e451e171d28f048de7",
+        "gpu_uuid": "GPU-06177836-e3bb-94f3-4a27-93c4de292fe6",
+        "host_id": "rig2",
+        "instance_id": "dep-b09ac368-f833-467b-bb82-8aec100fe374",
+        "miner_during_stop": "coresome-pearl-06177836",
+        "reallocated_gpu_uuid": "GPU-4d894d9b-859c-f833-0513-6f42e8c491be",
+        "restarted_status": "READY",
+        "same_gpu_reallocated": false,
+        "stopped_status": "STOPPED",
+        "storage_only_hourly_usd": 0.00083333,
+        "unrelated_containers_unchanged": true
+      },
+      {
+        "file_persisted_sha256": "6d65ca42bdd8eed868b20dfcb81b8bda5d7342efcb5a3bdf79c9e7c3faa08161",
+        "gpu_uuid": "GPU-c4883078-f9cb-def5-46a3-559bfc229111",
+        "host_id": "rig1",
+        "instance_id": "dep-6e227e6c-15d7-4e2d-bd0e-8ee29ef8918a",
+        "miner_during_stop": "coresome-pearl-c4883078",
+        "reallocated_gpu_uuid": "GPU-c4883078-f9cb-def5-46a3-559bfc229111",
+        "restarted_status": "READY",
+        "same_gpu_reallocated": true,
+        "stopped_status": "STOPPED",
+        "storage_only_hourly_usd": 0.00083333,
+        "unrelated_containers_unchanged": true
+      },
+      {
+        "file_persisted_sha256": "b3d8d008c672fbbe4e35217867c26189d06df1825b8d0dd5c930c99ec47251da",
+        "gpu_uuid": "GPU-15f5fa6c-2058-17c3-89f8-dc2075380927",
+        "host_id": "rig3",
+        "instance_id": "dep-ac89fa9f-a611-4792-9ebf-32cf9c140f5e",
+        "miner_during_stop": "coresome-pearl-15f5fa6c",
+        "reallocated_gpu_uuid": "GPU-8939991c-0fdf-e964-83bb-0350e4382890",
+        "restarted_status": "READY",
+        "same_gpu_reallocated": false,
+        "stopped_status": "STOPPED",
+        "storage_only_hourly_usd": 0.00083333,
+        "unrelated_containers_unchanged": true
+      },
+      {
+        "file_persisted_sha256": "f59ac2c074b0799ad3e9db0d6003cb39eaaa8af12cdc7aaf2a9d864b068b1307",
+        "gpu_uuid": "GPU-14adb696-1c6e-c7a8-e4f1-306bfb82118a",
+        "host_id": "rig4",
+        "instance_id": "dep-dd40b7d9-7569-47b9-b422-5cef9cc99272",
+        "miner_during_stop": "coresome-pearl-14adb696",
+        "reallocated_gpu_uuid": "GPU-665ab39b-4d12-ebd5-ebe4-08920b21dbc7",
+        "restarted_status": "READY",
+        "same_gpu_reallocated": false,
+        "stopped_status": "STOPPED",
+        "storage_only_hourly_usd": 0.00083333,
+        "unrelated_containers_unchanged": true
+      }
+    ]
+  },
+  "mining_restoration": {
+    "accepted_share_deltas": {
+      "GPU-06177836-e3bb-94f3-4a27-93c4de292fe6": 3,
+      "GPU-14adb696-1c6e-c7a8-e4f1-306bfb82118a": 5,
+      "GPU-15f5fa6c-2058-17c3-89f8-dc2075380927": 2,
+      "GPU-1ec8e934-9f53-ad06-d20c-20b151963b46": 7,
+      "GPU-26bda789-6e57-3c63-21b5-e09b564a35ca": 7,
+      "GPU-2804e3f2-bcc7-950c-3c56-103474b7ae03": 4,
+      "GPU-281bcb28-66ac-20fa-7a28-ac0a064b755f": 11,
+      "GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae": 6,
+      "GPU-4d894d9b-859c-f833-0513-6f42e8c491be": 6,
+      "GPU-56ecb253-e236-149b-015c-315783c66531": 3,
+      "GPU-5c86d729-b623-7d02-7b9f-dd6e25035c7d": 8,
+      "GPU-665ab39b-4d12-ebd5-ebe4-08920b21dbc7": 7,
+      "GPU-771d085f-6921-12e9-2f44-df31e78fdec8": 8,
+      "GPU-8473b220-75da-33f4-79f5-a1c442d95226": 6,
+      "GPU-8939991c-0fdf-e964-83bb-0350e4382890": 7,
+      "GPU-95d7455c-26bc-cbc8-90e6-0c6f79355311": 8,
+      "GPU-bb8fe53c-aa4c-5a3d-ffa6-0377b25d678c": 1,
+      "GPU-c4883078-f9cb-def5-46a3-559bfc229111": 6,
+      "GPU-e2a3a153-00dc-ac83-badb-ce72f77e37bd": 7,
+      "GPU-efdf3787-4161-781d-77eb-2a325347a6bd": 9
+    },
+    "all_power_limits_w": 320.0,
+    "miner_containers": 20,
+    "minutes": 10,
+    "released_gpu_miners_recreated": 8,
+    "samples": [
+      {
+        "accepted": {
+          "GPU-06177836-e3bb-94f3-4a27-93c4de292fe6": 5968,
+          "GPU-14adb696-1c6e-c7a8-e4f1-306bfb82118a": 6278,
+          "GPU-15f5fa6c-2058-17c3-89f8-dc2075380927": 6200,
+          "GPU-1ec8e934-9f53-ad06-d20c-20b151963b46": 6136,
+          "GPU-26bda789-6e57-3c63-21b5-e09b564a35ca": 6234,
+          "GPU-2804e3f2-bcc7-950c-3c56-103474b7ae03": 6213,
+          "GPU-281bcb28-66ac-20fa-7a28-ac0a064b755f": 6178,
+          "GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae": 6298,
+          "GPU-4d894d9b-859c-f833-0513-6f42e8c491be": 6185,
+          "GPU-56ecb253-e236-149b-015c-315783c66531": 6394,
+          "GPU-5c86d729-b623-7d02-7b9f-dd6e25035c7d": 6337,
+          "GPU-665ab39b-4d12-ebd5-ebe4-08920b21dbc7": 6479,
+          "GPU-771d085f-6921-12e9-2f44-df31e78fdec8": 6512,
+          "GPU-8473b220-75da-33f4-79f5-a1c442d95226": 6364,
+          "GPU-8939991c-0fdf-e964-83bb-0350e4382890": 6331,
+          "GPU-95d7455c-26bc-cbc8-90e6-0c6f79355311": 6309,
+          "GPU-bb8fe53c-aa4c-5a3d-ffa6-0377b25d678c": 6534,
+          "GPU-c4883078-f9cb-def5-46a3-559bfc229111": 6302,
+          "GPU-e2a3a153-00dc-ac83-badb-ce72f77e37bd": 6359,
+          "GPU-efdf3787-4161-781d-77eb-2a325347a6bd": 6443
+        },
+        "elapsed_s": 0.0,
+        "max_temperature_c": 80.0,
+        "miners": 20,
+        "power_limits": [
+          320.0
+        ],
+        "xid_events": 0
+      },
+      {
+        "accepted": {
+          "GPU-06177836-e3bb-94f3-4a27-93c4de292fe6": 5968,
+          "GPU-14adb696-1c6e-c7a8-e4f1-306bfb82118a": 6278,
+          "GPU-15f5fa6c-2058-17c3-89f8-dc2075380927": 6200,
+          "GPU-1ec8e934-9f53-ad06-d20c-20b151963b46": 6136,
+          "GPU-26bda789-6e57-3c63-21b5-e09b564a35ca": 6234,
+          "GPU-2804e3f2-bcc7-950c-3c56-103474b7ae03": 6214,
+          "GPU-281bcb28-66ac-20fa-7a28-ac0a064b755f": 6178,
+          "GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae": 6298,
+          "GPU-4d894d9b-859c-f833-0513-6f42e8c491be": 6186,
+          "GPU-56ecb253-e236-149b-015c-315783c66531": 6394,
+          "GPU-5c86d729-b623-7d02-7b9f-dd6e25035c7d": 6340,
+          "GPU-665ab39b-4d12-ebd5-ebe4-08920b21dbc7": 6479,
+          "GPU-771d085f-6921-12e9-2f44-df31e78fdec8": 6513,
+          "GPU-8473b220-75da-33f4-79f5-a1c442d95226": 6365,
+          "GPU-8939991c-0fdf-e964-83bb-0350e4382890": 6331,
+          "GPU-95d7455c-26bc-cbc8-90e6-0c6f79355311": 6309,
+          "GPU-bb8fe53c-aa4c-5a3d-ffa6-0377b25d678c": 6534,
+          "GPU-c4883078-f9cb-def5-46a3-559bfc229111": 6302,
+          "GPU-e2a3a153-00dc-ac83-badb-ce72f77e37bd": 6360,
+          "GPU-efdf3787-4161-781d-77eb-2a325347a6bd": 6443
+        },
+        "elapsed_s": 63.9,
+        "max_temperature_c": 81.0,
+        "miners": 20,
+        "power_limits": [
+          320.0
+        ],
+        "xid_events": 0
+      },
+      {
+        "accepted": {
+          "GPU-06177836-e3bb-94f3-4a27-93c4de292fe6": 5968,
+          "GPU-14adb696-1c6e-c7a8-e4f1-306bfb82118a": 6279,
+          "GPU-15f5fa6c-2058-17c3-89f8-dc2075380927": 6200,
+          "GPU-1ec8e934-9f53-ad06-d20c-20b151963b46": 6137,
+          "GPU-26bda789-6e57-3c63-21b5-e09b564a35ca": 6235,
+          "GPU-2804e3f2-bcc7-950c-3c56-103474b7ae03": 6214,
+          "GPU-281bcb28-66ac-20fa-7a28-ac0a064b755f": 6180,
+          "GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae": 6300,
+          "GPU-4d894d9b-859c-f833-0513-6f42e8c491be": 6186,
+          "GPU-56ecb253-e236-149b-015c-315783c66531": 6395,
+          "GPU-5c86d729-b623-7d02-7b9f-dd6e25035c7d": 6342,
+          "GPU-665ab39b-4d12-ebd5-ebe4-08920b21dbc7": 6481,
+          "GPU-771d085f-6921-12e9-2f44-df31e78fdec8": 6513,
+          "GPU-8473b220-75da-33f4-79f5-a1c442d95226": 6367,
+          "GPU-8939991c-0fdf-e964-83bb-0350e4382890": 6332,
+          "GPU-95d7455c-26bc-cbc8-90e6-0c6f79355311": 6310,
+          "GPU-bb8fe53c-aa4c-5a3d-ffa6-0377b25d678c": 6534,
+          "GPU-c4883078-f9cb-def5-46a3-559bfc229111": 6302,
+          "GPU-e2a3a153-00dc-ac83-badb-ce72f77e37bd": 6361,
+          "GPU-efdf3787-4161-781d-77eb-2a325347a6bd": 6443
+        },
+        "elapsed_s": 127.3,
+        "max_temperature_c": 81.0,
+        "miners": 20,
+        "power_limits": [
+          320.0
+        ],
+        "xid_events": 0
+      },
+      {
+        "accepted": {
+          "GPU-06177836-e3bb-94f3-4a27-93c4de292fe6": 5968,
+          "GPU-14adb696-1c6e-c7a8-e4f1-306bfb82118a": 6280,
+          "GPU-15f5fa6c-2058-17c3-89f8-dc2075380927": 6200,
+          "GPU-1ec8e934-9f53-ad06-d20c-20b151963b46": 6138,
+          "GPU-26bda789-6e57-3c63-21b5-e09b564a35ca": 6235,
+          "GPU-2804e3f2-bcc7-950c-3c56-103474b7ae03": 6214,
+          "GPU-281bcb28-66ac-20fa-7a28-ac0a064b755f": 6181,
+          "GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae": 6301,
+          "GPU-4d894d9b-859c-f833-0513-6f42e8c491be": 6187,
+          "GPU-56ecb253-e236-149b-015c-315783c66531": 6396,
+          "GPU-5c86d729-b623-7d02-7b9f-dd6e25035c7d": 6342,
+          "GPU-665ab39b-4d12-ebd5-ebe4-08920b21dbc7": 6481,
+          "GPU-771d085f-6921-12e9-2f44-df31e78fdec8": 6513,
+          "GPU-8473b220-75da-33f4-79f5-a1c442d95226": 6368,
+          "GPU-8939991c-0fdf-e964-83bb-0350e4382890": 6332,
+          "GPU-95d7455c-26bc-cbc8-90e6-0c6f79355311": 6311,
+          "GPU-bb8fe53c-aa4c-5a3d-ffa6-0377b25d678c": 6534,
+          "GPU-c4883078-f9cb-def5-46a3-559bfc229111": 6303,
+          "GPU-e2a3a153-00dc-ac83-badb-ce72f77e37bd": 6361,
+          "GPU-efdf3787-4161-781d-77eb-2a325347a6bd": 6446
+        },
+        "elapsed_s": 190.9,
+        "max_temperature_c": 81.0,
+        "miners": 20,
+        "power_limits": [
+          320.0
+        ],
+        "xid_events": 0
+      },
+      {
+        "accepted": {
+          "GPU-06177836-e3bb-94f3-4a27-93c4de292fe6": 5969,
+          "GPU-14adb696-1c6e-c7a8-e4f1-306bfb82118a": 6280,
+          "GPU-15f5fa6c-2058-17c3-89f8-dc2075380927": 6201,
+          "GPU-1ec8e934-9f53-ad06-d20c-20b151963b46": 6138,
+          "GPU-26bda789-6e57-3c63-21b5-e09b564a35ca": 6235,
+          "GPU-2804e3f2-bcc7-950c-3c56-103474b7ae03": 6214,
+          "GPU-281bcb28-66ac-20fa-7a28-ac0a064b755f": 6184,
+          "GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae": 6302,
+          "GPU-4d894d9b-859c-f833-0513-6f42e8c491be": 6187,
+          "GPU-56ecb253-e236-149b-015c-315783c66531": 6396,
+          "GPU-5c86d729-b623-7d02-7b9f-dd6e25035c7d": 6342,
+          "GPU-665ab39b-4d12-ebd5-ebe4-08920b21dbc7": 6481,
+          "GPU-771d085f-6921-12e9-2f44-df31e78fdec8": 6514,
+          "GPU-8473b220-75da-33f4-79f5-a1c442d95226": 6368,
+          "GPU-8939991c-0fdf-e964-83bb-0350e4382890": 6333,
+          "GPU-95d7455c-26bc-cbc8-90e6-0c6f79355311": 6311,
+          "GPU-bb8fe53c-aa4c-5a3d-ffa6-0377b25d678c": 6535,
+          "GPU-c4883078-f9cb-def5-46a3-559bfc229111": 6303,
+          "GPU-e2a3a153-00dc-ac83-badb-ce72f77e37bd": 6363,
+          "GPU-efdf3787-4161-781d-77eb-2a325347a6bd": 6447
+        },
+        "elapsed_s": 255.0,
+        "max_temperature_c": 80.0,
+        "miners": 20,
+        "power_limits": [
+          320.0
+        ],
+        "xid_events": 0
+      },
+      {
+        "accepted": {
+          "GPU-06177836-e3bb-94f3-4a27-93c4de292fe6": 5969,
+          "GPU-14adb696-1c6e-c7a8-e4f1-306bfb82118a": 6280,
+          "GPU-15f5fa6c-2058-17c3-89f8-dc2075380927": 6201,
+          "GPU-1ec8e934-9f53-ad06-d20c-20b151963b46": 6139,
+          "GPU-26bda789-6e57-3c63-21b5-e09b564a35ca": 6236,
+          "GPU-2804e3f2-bcc7-950c-3c56-103474b7ae03": 6214,
+          "GPU-281bcb28-66ac-20fa-7a28-ac0a064b755f": 6186,
+          "GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae": 6303,
+          "GPU-4d894d9b-859c-f833-0513-6f42e8c491be": 6188,
+          "GPU-56ecb253-e236-149b-015c-315783c66531": 6396,
+          "GPU-5c86d729-b623-7d02-7b9f-dd6e25035c7d": 6343,
+          "GPU-665ab39b-4d12-ebd5-ebe4-08920b21dbc7": 6482,
+          "GPU-771d085f-6921-12e9-2f44-df31e78fdec8": 6516,
+          "GPU-8473b220-75da-33f4-79f5-a1c442d95226": 6368,
+          "GPU-8939991c-0fdf-e964-83bb-0350e4382890": 6334,
+          "GPU-95d7455c-26bc-cbc8-90e6-0c6f79355311": 6314,
+          "GPU-bb8fe53c-aa4c-5a3d-ffa6-0377b25d678c": 6535,
+          "GPU-c4883078-f9cb-def5-46a3-559bfc229111": 6303,
+          "GPU-e2a3a153-00dc-ac83-badb-ce72f77e37bd": 6364,
+          "GPU-efdf3787-4161-781d-77eb-2a325347a6bd": 6448
+        },
+        "elapsed_s": 318.6,
+        "max_temperature_c": 80.0,
+        "miners": 20,
+        "power_limits": [
+          320.0
+        ],
+        "xid_events": 0
+      },
+      {
+        "accepted": {
+          "GPU-06177836-e3bb-94f3-4a27-93c4de292fe6": 5970,
+          "GPU-14adb696-1c6e-c7a8-e4f1-306bfb82118a": 6280,
+          "GPU-15f5fa6c-2058-17c3-89f8-dc2075380927": 6202,
+          "GPU-1ec8e934-9f53-ad06-d20c-20b151963b46": 6141,
+          "GPU-26bda789-6e57-3c63-21b5-e09b564a35ca": 6237,
+          "GPU-2804e3f2-bcc7-950c-3c56-103474b7ae03": 6214,
+          "GPU-281bcb28-66ac-20fa-7a28-ac0a064b755f": 6186,
+          "GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae": 6304,
+          "GPU-4d894d9b-859c-f833-0513-6f42e8c491be": 6190,
+          "GPU-56ecb253-e236-149b-015c-315783c66531": 6396,
+          "GPU-5c86d729-b623-7d02-7b9f-dd6e25035c7d": 6343,
+          "GPU-665ab39b-4d12-ebd5-ebe4-08920b21dbc7": 6482,
+          "GPU-771d085f-6921-12e9-2f44-df31e78fdec8": 6517,
+          "GPU-8473b220-75da-33f4-79f5-a1c442d95226": 6368,
+          "GPU-8939991c-0fdf-e964-83bb-0350e4382890": 6334,
+          "GPU-95d7455c-26bc-cbc8-90e6-0c6f79355311": 6314,
+          "GPU-bb8fe53c-aa4c-5a3d-ffa6-0377b25d678c": 6535,
+          "GPU-c4883078-f9cb-def5-46a3-559bfc229111": 6304,
+          "GPU-e2a3a153-00dc-ac83-badb-ce72f77e37bd": 6364,
+          "GPU-efdf3787-4161-781d-77eb-2a325347a6bd": 6450
+        },
+        "elapsed_s": 382.4,
+        "max_temperature_c": 80.0,
+        "miners": 20,
+        "power_limits": [
+          320.0
+        ],
+        "xid_events": 0
+      },
+      {
+        "accepted": {
+          "GPU-06177836-e3bb-94f3-4a27-93c4de292fe6": 5970,
+          "GPU-14adb696-1c6e-c7a8-e4f1-306bfb82118a": 6282,
+          "GPU-15f5fa6c-2058-17c3-89f8-dc2075380927": 6202,
+          "GPU-1ec8e934-9f53-ad06-d20c-20b151963b46": 6141,
+          "GPU-26bda789-6e57-3c63-21b5-e09b564a35ca": 6238,
+          "GPU-2804e3f2-bcc7-950c-3c56-103474b7ae03": 6215,
+          "GPU-281bcb28-66ac-20fa-7a28-ac0a064b755f": 6186,
+          "GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae": 6304,
+          "GPU-4d894d9b-859c-f833-0513-6f42e8c491be": 6191,
+          "GPU-56ecb253-e236-149b-015c-315783c66531": 6397,
+          "GPU-5c86d729-b623-7d02-7b9f-dd6e25035c7d": 6343,
+          "GPU-665ab39b-4d12-ebd5-ebe4-08920b21dbc7": 6485,
+          "GPU-771d085f-6921-12e9-2f44-df31e78fdec8": 6519,
+          "GPU-8473b220-75da-33f4-79f5-a1c442d95226": 6370,
+          "GPU-8939991c-0fdf-e964-83bb-0350e4382890": 6336,
+          "GPU-95d7455c-26bc-cbc8-90e6-0c6f79355311": 6314,
+          "GPU-bb8fe53c-aa4c-5a3d-ffa6-0377b25d678c": 6535,
+          "GPU-c4883078-f9cb-def5-46a3-559bfc229111": 6304,
+          "GPU-e2a3a153-00dc-ac83-badb-ce72f77e37bd": 6365,
+          "GPU-efdf3787-4161-781d-77eb-2a325347a6bd": 6450
+        },
+        "elapsed_s": 445.6,
+        "max_temperature_c": 80.0,
+        "miners": 20,
+        "power_limits": [
+          320.0
+        ],
+        "xid_events": 0
+      },
+      {
+        "accepted": {
+          "GPU-06177836-e3bb-94f3-4a27-93c4de292fe6": 5970,
+          "GPU-14adb696-1c6e-c7a8-e4f1-306bfb82118a": 6283,
+          "GPU-15f5fa6c-2058-17c3-89f8-dc2075380927": 6202,
+          "GPU-1ec8e934-9f53-ad06-d20c-20b151963b46": 6142,
+          "GPU-26bda789-6e57-3c63-21b5-e09b564a35ca": 6239,
+          "GPU-2804e3f2-bcc7-950c-3c56-103474b7ae03": 6215,
+          "GPU-281bcb28-66ac-20fa-7a28-ac0a064b755f": 6186,
+          "GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae": 6304,
+          "GPU-4d894d9b-859c-f833-0513-6f42e8c491be": 6191,
+          "GPU-56ecb253-e236-149b-015c-315783c66531": 6397,
+          "GPU-5c86d729-b623-7d02-7b9f-dd6e25035c7d": 6344,
+          "GPU-665ab39b-4d12-ebd5-ebe4-08920b21dbc7": 6486,
+          "GPU-771d085f-6921-12e9-2f44-df31e78fdec8": 6520,
+          "GPU-8473b220-75da-33f4-79f5-a1c442d95226": 6370,
+          "GPU-8939991c-0fdf-e964-83bb-0350e4382890": 6337,
+          "GPU-95d7455c-26bc-cbc8-90e6-0c6f79355311": 6316,
+          "GPU-bb8fe53c-aa4c-5a3d-ffa6-0377b25d678c": 6535,
+          "GPU-c4883078-f9cb-def5-46a3-559bfc229111": 6306,
+          "GPU-e2a3a153-00dc-ac83-badb-ce72f77e37bd": 6365,
+          "GPU-efdf3787-4161-781d-77eb-2a325347a6bd": 6450
+        },
+        "elapsed_s": 509.1,
+        "max_temperature_c": 80.0,
+        "miners": 20,
+        "power_limits": [
+          320.0
+        ],
+        "xid_events": 0
+      },
+      {
+        "accepted": {
+          "GPU-06177836-e3bb-94f3-4a27-93c4de292fe6": 5970,
+          "GPU-14adb696-1c6e-c7a8-e4f1-306bfb82118a": 6283,
+          "GPU-15f5fa6c-2058-17c3-89f8-dc2075380927": 6202,
+          "GPU-1ec8e934-9f53-ad06-d20c-20b151963b46": 6143,
+          "GPU-26bda789-6e57-3c63-21b5-e09b564a35ca": 6240,
+          "GPU-2804e3f2-bcc7-950c-3c56-103474b7ae03": 6216,
+          "GPU-281bcb28-66ac-20fa-7a28-ac0a064b755f": 6188,
+          "GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae": 6304,
+          "GPU-4d894d9b-859c-f833-0513-6f42e8c491be": 6191,
+          "GPU-56ecb253-e236-149b-015c-315783c66531": 6397,
+          "GPU-5c86d729-b623-7d02-7b9f-dd6e25035c7d": 6345,
+          "GPU-665ab39b-4d12-ebd5-ebe4-08920b21dbc7": 6486,
+          "GPU-771d085f-6921-12e9-2f44-df31e78fdec8": 6520,
+          "GPU-8473b220-75da-33f4-79f5-a1c442d95226": 6370,
+          "GPU-8939991c-0fdf-e964-83bb-0350e4382890": 6338,
+          "GPU-95d7455c-26bc-cbc8-90e6-0c6f79355311": 6317,
+          "GPU-bb8fe53c-aa4c-5a3d-ffa6-0377b25d678c": 6535,
+          "GPU-c4883078-f9cb-def5-46a3-559bfc229111": 6307,
+          "GPU-e2a3a153-00dc-ac83-badb-ce72f77e37bd": 6366,
+          "GPU-efdf3787-4161-781d-77eb-2a325347a6bd": 6451
+        },
+        "elapsed_s": 573.0,
+        "max_temperature_c": 80.0,
+        "miners": 20,
+        "power_limits": [
+          320.0
+        ],
+        "xid_events": 0
+      },
+      {
+        "accepted": {
+          "GPU-06177836-e3bb-94f3-4a27-93c4de292fe6": 5971,
+          "GPU-14adb696-1c6e-c7a8-e4f1-306bfb82118a": 6283,
+          "GPU-15f5fa6c-2058-17c3-89f8-dc2075380927": 6202,
+          "GPU-1ec8e934-9f53-ad06-d20c-20b151963b46": 6143,
+          "GPU-26bda789-6e57-3c63-21b5-e09b564a35ca": 6241,
+          "GPU-2804e3f2-bcc7-950c-3c56-103474b7ae03": 6217,
+          "GPU-281bcb28-66ac-20fa-7a28-ac0a064b755f": 6189,
+          "GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae": 6304,
+          "GPU-4d894d9b-859c-f833-0513-6f42e8c491be": 6191,
+          "GPU-56ecb253-e236-149b-015c-315783c66531": 6397,
+          "GPU-5c86d729-b623-7d02-7b9f-dd6e25035c7d": 6345,
+          "GPU-665ab39b-4d12-ebd5-ebe4-08920b21dbc7": 6486,
+          "GPU-771d085f-6921-12e9-2f44-df31e78fdec8": 6520,
+          "GPU-8473b220-75da-33f4-79f5-a1c442d95226": 6370,
+          "GPU-8939991c-0fdf-e964-83bb-0350e4382890": 6338,
+          "GPU-95d7455c-26bc-cbc8-90e6-0c6f79355311": 6317,
+          "GPU-bb8fe53c-aa4c-5a3d-ffa6-0377b25d678c": 6535,
+          "GPU-c4883078-f9cb-def5-46a3-559bfc229111": 6308,
+          "GPU-e2a3a153-00dc-ac83-badb-ce72f77e37bd": 6366,
+          "GPU-efdf3787-4161-781d-77eb-2a325347a6bd": 6452
+        },
+        "elapsed_s": 605.0,
+        "max_temperature_c": 80.0,
+        "miners": 20,
+        "power_limits": [
+          320.0
+        ],
+        "xid_events": 0
+      }
+    ],
+    "touched_gpu_uuids": [
+      "GPU-06177836-e3bb-94f3-4a27-93c4de292fe6",
+      "GPU-14adb696-1c6e-c7a8-e4f1-306bfb82118a",
+      "GPU-15f5fa6c-2058-17c3-89f8-dc2075380927",
+      "GPU-1ec8e934-9f53-ad06-d20c-20b151963b46",
+      "GPU-4d894d9b-859c-f833-0513-6f42e8c491be",
+      "GPU-665ab39b-4d12-ebd5-ebe4-08920b21dbc7",
+      "GPU-8939991c-0fdf-e964-83bb-0350e4382890",
+      "GPU-c4883078-f9cb-def5-46a3-559bfc229111"
+    ],
+    "untouched_miner_ids_unchanged": 12,
+    "xid_events": 0
+  },
+  "opening": {
+    "baseline_miners": {
+      "rig1": {
+        "coresome-pearl-3dd0c76b": "c589b0f21b0a",
+        "coresome-pearl-c4883078": "fd8ab0d61f45",
+        "coresome-pearl-e2a3a153": "3acd11edf9b4",
+        "coresome-pearl-efdf3787": "587e72d28690"
+      },
+      "rig2": {
+        "coresome-pearl-06177836": "4a7de78ba2a7",
+        "coresome-pearl-1ec8e934": "d454e0377f22",
+        "coresome-pearl-26bda789": "bd2565088198",
+        "coresome-pearl-4d894d9b": "b951b318bdc5",
+        "coresome-pearl-95d7455c": "2be728d9673c"
+      },
+      "rig3": {
+        "coresome-pearl-15f5fa6c": "a8add8079e7d",
+        "coresome-pearl-2804e3f2": "fc8d12396fb0",
+        "coresome-pearl-281bcb28": "35e27b02ebf6",
+        "coresome-pearl-5c86d729": "567de50bf442",
+        "coresome-pearl-8473b220": "b0233c5316b7",
+        "coresome-pearl-8939991c": "bf27ba5c70b8"
+      },
+      "rig4": {
+        "coresome-pearl-14adb696": "48ca9781a32b",
+        "coresome-pearl-56ecb253": "2acf64bef02e",
+        "coresome-pearl-665ab39b": "1d7a4db0788f",
+        "coresome-pearl-771d085f": "b4f398309beb",
+        "coresome-pearl-bb8fe53c": "d50788847c51"
+      }
+    },
+    "paid_balance_units": 1010535235,
+    "paid_balance_usd": 10.10535235
+  },
+  "passed": true,
+  "phase": "14-lifecycle-acceptance",
+  "pricing": {
+    "expected_hourly_usd": 1.42,
+    "observed_hourly_usd": 1.42
+  },
+  "public_ssh_host_key": "SHA256:Vbg88RcVOIZkrmitYPiandl5J81QOfz4J90aIQZdtUs",
+  "started_at": 1798213904,
+  "terminated": 5,
+  "termination_independence": {
+    "old_files_http": 401,
+    "released_gpu_uuid": "GPU-4d894d9b-859c-f833-0513-6f42e8c491be",
+    "sibling_file_and_ssh_verified": true,
+    "sibling_instance": "dep-0ee103fb-0fa3-4f75-bdf1-b20a0001ff0a",
+    "status": "TERMINATED",
+    "terminated": "dep-b09ac368-f833-467b-bb82-8aec100fe374"
+  },
+  "updated_at": 1798215412,
+  "workspace_files_verified": {
+    "dep-0ee103fb-0fa3-4f75-bdf1-b20a0001ff0a": "ad16ff02a0a391fa75cbfd9b526c8308fedc6ecfea4c024a5f00b9544efcca49",
+    "dep-6e227e6c-15d7-4e2d-bd0e-8ee29ef8918a": "6d65ca42bdd8eed868b20dfcb81b8bda5d7342efcb5a3bdf79c9e7c3faa08161",
+    "dep-ac89fa9f-a611-4792-9ebf-32cf9c140f5e": "b3d8d008c672fbbe4e35217867c26189d06df1825b8d0dd5c930c99ec47251da",
+    "dep-b09ac368-f833-467b-bb82-8aec100fe374": "44cbc1068ca4521c50c4b195122c16e48aa6d26dbca328e451e171d28f048de7",
+    "dep-dd40b7d9-7569-47b9-b422-5cef9cc99272": "f59ac2c074b0799ad3e9db0d6003cb39eaaa8af12cdc7aaf2a9d864b068b1307"
+  }
+}

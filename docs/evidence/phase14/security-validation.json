@@ -23,11 +23,11 @@
     "unauthenticated_billing_api": "401 AUTH_REQUIRED",
     "unauthenticated_instance_api": "401 AUTH_REQUIRED"
   },
-  "checked_at": "2026-12-24T16:36:25Z",
+  "checked_at": "2026-12-25T16:23:54Z",
   "container_gpu_security": {
     "automated_profile_hardening_tests": "passed within 71-test targeted suite",
     "gpu_sanitization_status": "all 20 GPUs remain qualified_unsanitized; no reset or sanitization was attempted",
-    "live_customer_container_isolation": "Single-instance canary passed exact CDI/security-profile checks; live ownership denial passed; full 20-instance security scan did not complete."
+    "live_customer_container_isolation": "All 20 concurrent instances passed exact CDI UUID, hard-capability, seccomp/AppArmor, no-new-privileges, read-only root, resource-limit and mount-policy checks."
   },
   "gpu_sanitization": {
     "all_20_status": "qualified_unsanitized",
@@ -57,6 +57,7 @@
     "scope": "rootful Docker daemon, shared kernel, NVIDIA driver/CDI, public SSH, workspace gateway, File Manager, Jupyter origin and tenant network boundaries"
   },
   "live_container_security": {
+    "all_20_instances": true,
     "apparmor": "docker-default",
     "browser_terminal": true,
     "capabilities": [
@@ -72,9 +73,11 @@
     "cgroup_count": "CPU 8, RAM 24 GiB enforced",
     "cuda_pytorch": true,
     "device_mapping": "exact single NVIDIA CDI UUID",
+    "exact_cdi_uuid_mapping": true,
     "file_manager_upload_download_zip": true,
-    "instance": "single-GPU Phase 14 canary",
+    "instance": "20-instance concurrent Phase 14 full-fleet acceptance",
     "instance_terminated": true,
+    "instances_checked": 20,
     "jupyter_cuda_kernel": true,
     "no_new_privileges": true,
     "passed": true,
@@ -91,9 +94,9 @@
     "files_status": 401,
     "instance_status": 404,
     "invoice_status": 404,
-    "limitation": "The target deployment was terminated; live terminal/Jupyter/workspace isolation against the full 20-instance run was not completed.",
+    "limitation": "none for this ownership and not-found authorization probe",
     "owner_billing_usage_rows_visible": 0,
-    "status": "passed for ownership and not-found authorization",
+    "status": "passed against an active READY production deployment",
     "temporary_principal_suspended": true
   },
   "monitoring_and_support": {
@@ -135,5 +138,24 @@
     "public_bundle_files_scanned": 45,
     "repository_trivy_secrets": 0,
     "world_writable_secret_files": 0
+  },
+  "ssh_concurrency": {
+    "attempts_per_session": 1,
+    "barrier_synchronized": true,
+    "external_monitor_idle_wait_s": 43.108,
+    "instance_keys": [
+      "r1-01",
+      "r1-02",
+      "r1-03",
+      "r1-04",
+      "r2-01",
+      "r2-02",
+      "r2-03",
+      "r2-04"
+    ],
+    "passed": true,
+    "requested_simultaneous_sessions": 8,
+    "successful_sessions": 8,
+    "wall_seconds": 5.937
   }
 }

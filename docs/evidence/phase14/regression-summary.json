@@ -1,80 +1,119 @@
 {
   "documentation": {
     "articles": 38,
+    "categories": 9,
     "code_examples": 57,
     "headed_sections": 282,
     "passed": true,
-    "search_records": 38
+    "search_records": 38,
+    "sitemap_urls": 54
   },
   "frontend": {
+    "commercial_asset": "index-B6UENL7Y.js",
     "commercial_production_build": true,
     "npm_audit_vulnerabilities": 0,
     "typescript": true,
     "workspace_production_build": true
   },
-  "generated_at": "2026-12-24T16:36:25Z",
+  "generated_at": "2026-12-25T16:27:10Z",
   "go": {
-    "mod_verify": "passed",
-    "note": "Prior Phase 14 run; no Go files changed afterward and the Go toolchain is not installed in the current host environment.",
-    "test": "passed",
-    "version": "go1.25.0",
-    "vet": "passed"
+    "current_host_status": "not_executed_toolchain_absent",
+    "go_sources_changed": false,
+    "prior_qualification": {
+      "mod_verify": "passed",
+      "test": "passed",
+      "vet": "passed"
+    },
+    "version": "go1.25.0"
   },
   "live_validation": {
-    "canary_allocation_cuda_files_ssh_terminal_jupyter": {
-      "evidence": "docs/evidence/phase14/security-validation.json",
+    "cross_account_active_resource_isolation": {
+      "billing_usage_rows": 0,
+      "files_status": 401,
+      "instance_status": 404,
+      "invoice_status": 404,
       "passed": true
     },
-    "full_fleet_20_instances_ready_and_unique_mapping": {
+    "exact_cdi_cuda_pytorch_all_20": {
+      "instances": 20,
+      "passed": true
+    },
+    "file_manager_scp_sftp_terminal_jupyter": {
+      "passed": true,
+      "representative_hosts": 4
+    },
+    "financial_reconciliation": {
+      "cumulative_phase14_usd": "10.03618513",
+      "full_fleet_cost_usd": "3.50338400",
+      "lifecycle_cost_usd": "0.24409191",
+      "open_usage_usd": 0.0,
+      "passed": true
+    },
+    "full_fleet_20_instances_and_30_minute_occupancy": {
       "evidence": "docs/evidence/phase14/full-fleet-acceptance.json",
-      "passed": true
-    },
-    "full_fleet_30_minute_occupancy_and_lifecycle": {
-      "passed": false,
-      "reason": "Current authorization is insufficient for another measured provisioning ramp plus 30 minutes and lifecycle overhead."
+      "instances": 20,
+      "monitor_samples": 24,
+      "occupancy_seconds": 1834.2,
+      "passed": true,
+      "unique_gpus": 20
     },
     "independent_security_review": {
       "passed": false,
       "status": "external prerequisite"
     },
-    "partial_single_gpu_each_host": {
-      "evidence": "docs/evidence/phase14/security-validation.json",
+    "lifecycle_stop_start_restart_terminate": {
+      "evidence": "docs/evidence/phase14/lifecycle-acceptance.json",
+      "instances": 5,
       "passed": true
     },
-    "rig2_four_gpu_preserves_fifth_miner": {
-      "evidence": "docs/evidence/phase14/security-validation.json",
-      "passed": true
+    "mining_restoration": {
+      "gpus": 20,
+      "minutes": 10,
+      "passed": true,
+      "power_limits_w": [
+        320.0
+      ],
+      "ticks_increasing_all_gpus": true,
+      "total_accepted_share_delta": 121,
+      "xid_events": 0
+    },
+    "ssh_concurrency_burst": {
+      "attempts_per_session": 1,
+      "passed": true,
+      "simultaneous_sessions": 8,
+      "successful": 8
     }
   },
   "not_executed": [
-    "Remaining portion of the 30-minute full-fleet occupancy window",
-    "Full-fleet stop/start/restart persistence and lifecycle preservation",
-    "Live multi-account cross-account probe on an active full-fleet resource",
-    "Independent security review",
-    "GPU reset, PCIe reset, driver unload, host reboot, GRUB, BIOS and BMC experiments (prohibited)"
+    "Independent security review and written finding set",
+    "Current-host Go rerun: toolchain absent and Go sources unchanged from the previously passing qualification",
+    "GPU reset, PCIe bus reset, driver unload, host reboot, GRUB, BIOS or BMC experiments (prohibited)"
   ],
   "python": {
-    "billing_and_promotion": {
-      "failed": 0,
-      "passed": 36
-    },
     "full_suite": {
       "command": "python3 -m unittest discover -s tests -q",
-      "discovered": 459,
+      "discovered": 464,
       "failed": 0,
-      "passed": 449,
+      "passed": 454,
       "skipped_optional_postgresql": 10
     },
     "isolated_postgresql_17": {
-      "command": "CORESOME_TEST_POSTGRES=1 ... python3 -m unittest -q tests.test_phase5_postgres_runtime",
+      "command": "disposable postgres:17-alpine on 127.0.0.1:55432",
       "failed": 0,
       "passed": 10,
       "production_database_used": false,
+      "removed_after_run": true,
       "skipped": 0
+    },
+    "targeted": {
+      "billing": 30,
+      "commercial_platform": 42,
+      "failed": 0,
+      "gateway_workspace": 21,
+      "public_ssh_commercial": 9
     }
   },
   "security_scan": {
-    "note": "Prior Phase 14 scan; dependency manifests were unchanged by the final billing fixes.",
     "repository_high_or_critical": 0,
     "repository_secrets": 0,
     "requirements_postgres_high_or_critical": 0,

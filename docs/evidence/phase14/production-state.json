@@ -1,39 +1,33 @@
 {
   "backup": {
-    "completed_at": "2026-12-24T16:36:08Z",
-    "file": "control-plane-20261224T163547Z.tar.gz.gpg",
+    "completed_at": "2026-12-25T16:22:22Z",
+    "file": "control-plane-20261225T162143Z.tar.gz.gpg",
+    "integrity": "ok",
     "restore_drill": "ok",
     "second_replica_verified": true,
-    "sha256": "e1be2f45508de7c7f8dca0891aa57a8eb5294408bd17433c1a489cecf6652233"
+    "sha256": "f7dd8f9c315b41156cd12a757d7bd3a45f05f7c96a6e0278deed1e151881b38b"
   },
-  "checked_at": "2026-12-24T16:36:25Z",
+  "checked_at": "2026-12-25T16:23:54Z",
   "commercial": {
     "campaign_grants": 0,
     "campaign_invitations": 0,
     "campaign_state": "DISABLED",
-    "collections": 1,
-    "digest_mismatches": 0,
-    "invoices": 1,
-    "legacy_experimental_templates_retained_unqualified": 1,
-    "paid_balance_units": 408314518,
-    "paid_balance_usd": 4.08314518,
-    "payment_orders": 1,
-    "production_template_rules": 55,
+    "collections": 2,
+    "invoices": 2,
+    "open_usage_usd": 0.0,
+    "paid_balance_usd": 9.86126044,
+    "payment_orders": 2,
     "promotion_campaigns": 1,
     "promotional_balance_usd": 0.0,
     "promotional_ledger_entries": 0,
-    "sbom_rules": 55,
-    "signed_rules": 55,
-    "suspended_controlled_test_principals": 2,
     "templates_active": 12,
     "templates_commercial_supply_chain_qualified": 12,
-    "users": 40,
-    "webhook_events": 7
+    "webhook_events": 9
   },
   "credentials": {
-    "backup_key_location": "Rig 2 root-only; Rig 4 ciphertext replica only",
-    "previously_shared_purelymail_passwords_rotated": false,
-    "rotation_procedure": "owner-coordinated interactive installer; verify replacement then revoke old"
+    "procedure": "docs/PHASE_15_CLOSED_BETA_READINESS.md#purelymail-rotation-procedure",
+    "purelymail_replacement_credentials_supplied": false,
+    "purelymail_rotation_completed": false
   },
   "fleet": {
     "active_instances": 0,
@@ -44,21 +38,19 @@
     "gpus_installed": 20,
     "hosts_online": 4,
     "hosts_total": 4,
-    "mining_observation_passed": true,
-    "pearl_containers": 20,
     "power_limits_w": [
       320.0
     ],
-    "xid_events_current_boot": 0
+    "xid_events": 0
   },
   "monitoring": {
     "active_incidents": 0,
     "alert_delivery_ready": true,
     "alert_recipient": "paul.somesan02@gmail.com",
-    "failed_checks": 0,
     "independent_paging_destination_configured": false,
-    "last_delivery_success": "2026-12-24T16:27:03Z",
-    "named_on_call_owner_assigned": false,
+    "last_delivery_success": "2026-12-25T14:08:04.424614Z",
+    "named_on_call_owner_assigned": true,
+    "primary_on_call_owner": "Paul Somesan",
     "telegram_configured": false
   },
   "outcome": "CLOSED BETA BLOCKED BY SPECIFIC PREREQUISITES",
@@ -70,14 +62,21 @@
       "zle-prod-postgres-1": "d9ae6154d8f2"
     },
     "protected_container_identities_unchanged": true,
+    "protected_container_ids": [
+      "27f3c9f251b1",
+      "331dcc667b24",
+      "66e392389e1f",
+      "d9ae6154d8f2"
+    ],
     "protected_sites_http_200": true,
     "public_site_http_200": true
   },
   "release": {
     "agents": "0.4.14 on all four hosts",
-    "backup_host": "/opt/coresome-backup/current -> /opt/coresome-backup/releases/phase14-backup-20261224",
-    "commercial": "/opt/coresome-commercial/releases/phase14-billing-72b011b-20261224",
+    "backup_host": "/opt/coresome-backup/releases/phase14-backup-20261224",
+    "commercial": "/opt/coresome-commercial/releases/phase14-loadfix-1ab63aa-20261225",
     "control_plane": "/opt/coresome/releases/phase14-control-21f68d5-20261224",
+    "gateway": "/opt/coresome-gateway/releases/phase5-83c3024-20261220",
     "production_code_commits": [
       "f619079",
       "21f68d5",
@@ -85,7 +84,13 @@
       "74ce94c",
       "ec7ebb7",
       "c48f80f",
-      "72b011b"
+      "72b011b",
+      "efa5953",
+      "46cd761",
+      "1ab63aa",
+      "ab2ed29",
+      "2998d1a",
+      "2f459cb"
     ],
     "public_ssh": "/opt/coresome-public-ssh/releases/phase4-fdaad2e-public-ssh"
   },
@@ -93,14 +98,5 @@
     "platform_state": "private-internal-testing",
     "public_access": false,
     "public_launch_blocked": true
-  },
-  "support": {
-    "admin_reply_queued_email": true,
-    "controlled_ticket_round_trip_passed": true,
-    "no_reply_loop": true,
-    "thread_roles": [
-      "customer",
-      "admin"
-    ]
   }
 }

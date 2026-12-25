@@ -14,6 +14,21 @@ monitor, and the control-plane report shows `ready=true`, no last error and a
 matched `last_success_at`. Alerts were tested without modifying any fleet or
 mining workload.
 
+### Operational ownership and DNS hardening
+
+On 2026-12-25, Paul Somesan was recorded as the primary on-call owner in
+`config/operations-ownership.json`. Operational notifications remain email-only
+to `paul.somesan02@gmail.com`; Telegram is disabled. The same record states that
+there is no independent pager or secondary rotation.
+
+During Phase 14 final acceptance, the provider-supplied DHCP resolvers on Rig 2
+intermittently degraded and caused monitor `gaierror` failures. The operational
+uplink `eno1` now uses `8.8.8.8`, `8.8.4.4` and `208.67.222.222` with DHCP DNS
+disabled. `scripts/phase14/configure-operational-dns.sh` applies the persistent
+Netplan change and runtime resolver safely without restarting networking,
+Tailscale, Docker or the monitor. The final monitor run passed every endpoint
+check, delivered no pending messages and had zero failed deliveries.
+
 ## Architecture
 
 ```text
@@ -247,6 +262,9 @@ test delivery. Evidence is stored in
   delivery; provider rejections remain visible as `FAILED` with sanitized logs.
 - Provider bounce handling remains an external dependency and should be
   monitored over time even though the controlled delivery path is verified.
+- A named primary on-call owner is recorded, but there is no independent pager
+  destination or secondary rotation. If 24/7 off-email paging is required, that
+  remains an owner decision and configuration task.
 - Rig 2 is the independent watcher for VPS failure. Loss of Rig 2 itself is
   not independently alerted; a second monitor in a separate failure domain is
   recommended with the Phase 5/HA infrastructure.

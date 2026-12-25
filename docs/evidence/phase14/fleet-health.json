@@ -1,148 +1,295 @@
 {
   "active_instances": 0,
-  "checked_at": "2026-12-24T16:30:38Z",
-  "checks": {
-    "accepted_increased_every_gpu": true,
-    "hosts_online": true,
-    "miner_ids_unchanged": true,
-    "no_claims": true,
-    "power_limits_320": true,
-    "twenty_gpus": true,
-    "twenty_miners": true,
-    "zero_xid": true
-  },
-  "explicit_note": "Ten-minute restoration observation after all acceptance allocations were terminated. This verifies baseline mining health, not the unexecuted 30-minute full-fleet customer occupancy.",
+  "checked_at": "2026-12-25T16:23:54Z",
   "gpu_claims": 0,
   "gpus": 20,
   "hosts_online": 4,
-  "miners": 20,
+  "miners": {
+    "rig1": 4,
+    "rig2": 5,
+    "rig3": 6,
+    "rig4": 5
+  },
+  "mining": 20,
+  "mining_restoration": {
+    "accepted_share_deltas": {
+      "GPU-06177836-e3bb-94f3-4a27-93c4de292fe6": 3,
+      "GPU-14adb696-1c6e-c7a8-e4f1-306bfb82118a": 5,
+      "GPU-15f5fa6c-2058-17c3-89f8-dc2075380927": 2,
+      "GPU-1ec8e934-9f53-ad06-d20c-20b151963b46": 7,
+      "GPU-26bda789-6e57-3c63-21b5-e09b564a35ca": 7,
+      "GPU-2804e3f2-bcc7-950c-3c56-103474b7ae03": 4,
+      "GPU-281bcb28-66ac-20fa-7a28-ac0a064b755f": 11,
+      "GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae": 6,
+      "GPU-4d894d9b-859c-f833-0513-6f42e8c491be": 6,
+      "GPU-56ecb253-e236-149b-015c-315783c66531": 3,
+      "GPU-5c86d729-b623-7d02-7b9f-dd6e25035c7d": 8,
+      "GPU-665ab39b-4d12-ebd5-ebe4-08920b21dbc7": 7,
+      "GPU-771d085f-6921-12e9-2f44-df31e78fdec8": 8,
+      "GPU-8473b220-75da-33f4-79f5-a1c442d95226": 6,
+      "GPU-8939991c-0fdf-e964-83bb-0350e4382890": 7,
+      "GPU-95d7455c-26bc-cbc8-90e6-0c6f79355311": 8,
+      "GPU-bb8fe53c-aa4c-5a3d-ffa6-0377b25d678c": 1,
+      "GPU-c4883078-f9cb-def5-46a3-559bfc229111": 6,
+      "GPU-e2a3a153-00dc-ac83-badb-ce72f77e37bd": 7,
+      "GPU-efdf3787-4161-781d-77eb-2a325347a6bd": 9
+    },
+    "all_gpu_deltas_positive": true,
+    "max_temperature_c": 81.0,
+    "min_gpu_delta": 1,
+    "miner_containers": 20,
+    "sample_count": 11,
+    "total_accepted_share_delta": 121,
+    "touched_gpu_miners_recreated": 8,
+    "untouched_miner_ids_unchanged": 12,
+    "window_seconds": 605.0,
+    "xid_events": 0
+  },
   "passed": true,
   "per_gpu": {
     "GPU-06177836-e3bb-94f3-4a27-93c4de292fe6": {
-      "accepted_share_delta": 4,
+      "accepted_share_delta_10m": 3,
       "host": "rig2",
-      "model": "NVIDIA GeForce RTX 4090",
-      "power_limit_w": 320.0
+      "memory_total": 24564.0,
+      "memory_used": 772.0,
+      "name": "NVIDIA GeForce RTX 4090",
+      "power_draw": 319.25,
+      "power_limit": 320.0,
+      "temperature": 63.0,
+      "utilization": 100.0,
+      "uuid": "GPU-06177836-e3bb-94f3-4a27-93c4de292fe6"
     },
     "GPU-14adb696-1c6e-c7a8-e4f1-306bfb82118a": {
-      "accepted_share_delta": 5,
+      "accepted_share_delta_10m": 5,
       "host": "rig4",
-      "model": "NVIDIA GeForce RTX 5080",
-      "power_limit_w": 320.0
+      "memory_total": 16303.0,
+      "memory_used": 565.0,
+      "name": "NVIDIA GeForce RTX 5080",
+      "power_draw": 320.07,
+      "power_limit": 320.0,
+      "temperature": 72.0,
+      "utilization": 100.0,
+      "uuid": "GPU-14adb696-1c6e-c7a8-e4f1-306bfb82118a"
     },
     "GPU-15f5fa6c-2058-17c3-89f8-dc2075380927": {
-      "accepted_share_delta": 12,
+      "accepted_share_delta_10m": 2,
       "host": "rig3",
-      "model": "NVIDIA GeForce RTX 5080",
-      "power_limit_w": 320.0
+      "memory_total": 16303.0,
+      "memory_used": 565.0,
+      "name": "NVIDIA GeForce RTX 5080",
+      "power_draw": 298.53,
+      "power_limit": 320.0,
+      "temperature": 74.0,
+      "utilization": 100.0,
+      "uuid": "GPU-15f5fa6c-2058-17c3-89f8-dc2075380927"
     },
     "GPU-1ec8e934-9f53-ad06-d20c-20b151963b46": {
-      "accepted_share_delta": 8,
+      "accepted_share_delta_10m": 7,
       "host": "rig2",
-      "model": "NVIDIA GeForce RTX 4090",
-      "power_limit_w": 320.0
+      "memory_total": 24564.0,
+      "memory_used": 772.0,
+      "name": "NVIDIA GeForce RTX 4090",
+      "power_draw": 308.07,
+      "power_limit": 320.0,
+      "temperature": 70.0,
+      "utilization": 100.0,
+      "uuid": "GPU-1ec8e934-9f53-ad06-d20c-20b151963b46"
     },
     "GPU-26bda789-6e57-3c63-21b5-e09b564a35ca": {
-      "accepted_share_delta": 5,
+      "accepted_share_delta_10m": 7,
       "host": "rig2",
-      "model": "NVIDIA GeForce RTX 4090",
-      "power_limit_w": 320.0
+      "memory_total": 24564.0,
+      "memory_used": 772.0,
+      "name": "NVIDIA GeForce RTX 4090",
+      "power_draw": 274.56,
+      "power_limit": 320.0,
+      "temperature": 64.0,
+      "utilization": 100.0,
+      "uuid": "GPU-26bda789-6e57-3c63-21b5-e09b564a35ca"
     },
     "GPU-2804e3f2-bcc7-950c-3c56-103474b7ae03": {
-      "accepted_share_delta": 6,
+      "accepted_share_delta_10m": 4,
       "host": "rig3",
-      "model": "NVIDIA GeForce RTX 5080",
-      "power_limit_w": 320.0
+      "memory_total": 16303.0,
+      "memory_used": 565.0,
+      "name": "NVIDIA GeForce RTX 5080",
+      "power_draw": 294.67,
+      "power_limit": 320.0,
+      "temperature": 80.0,
+      "utilization": 100.0,
+      "uuid": "GPU-2804e3f2-bcc7-950c-3c56-103474b7ae03"
     },
     "GPU-281bcb28-66ac-20fa-7a28-ac0a064b755f": {
-      "accepted_share_delta": 4,
+      "accepted_share_delta_10m": 11,
       "host": "rig3",
-      "model": "NVIDIA GeForce RTX 5080",
-      "power_limit_w": 320.0
+      "memory_total": 16303.0,
+      "memory_used": 565.0,
+      "name": "NVIDIA GeForce RTX 5080",
+      "power_draw": 303.39,
+      "power_limit": 320.0,
+      "temperature": 69.0,
+      "utilization": 100.0,
+      "uuid": "GPU-281bcb28-66ac-20fa-7a28-ac0a064b755f"
     },
     "GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae": {
-      "accepted_share_delta": 2,
+      "accepted_share_delta_10m": 6,
       "host": "rig1",
-      "model": "NVIDIA GeForce RTX 4080 SUPER",
-      "power_limit_w": 320.0
+      "memory_total": 16376.0,
+      "memory_used": 533.0,
+      "name": "NVIDIA GeForce RTX 4080 SUPER",
+      "power_draw": 319.24,
+      "power_limit": 320.0,
+      "temperature": 70.0,
+      "utilization": 100.0,
+      "uuid": "GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae"
     },
     "GPU-4d894d9b-859c-f833-0513-6f42e8c491be": {
-      "accepted_share_delta": 9,
+      "accepted_share_delta_10m": 6,
       "host": "rig2",
-      "model": "NVIDIA GeForce RTX 4090",
-      "power_limit_w": 320.0
+      "memory_total": 24564.0,
+      "memory_used": 772.0,
+      "name": "NVIDIA GeForce RTX 4090",
+      "power_draw": 319.93,
+      "power_limit": 320.0,
+      "temperature": 75.0,
+      "utilization": 100.0,
+      "uuid": "GPU-4d894d9b-859c-f833-0513-6f42e8c491be"
     },
     "GPU-56ecb253-e236-149b-015c-315783c66531": {
-      "accepted_share_delta": 6,
+      "accepted_share_delta_10m": 3,
       "host": "rig4",
-      "model": "NVIDIA GeForce RTX 5080",
-      "power_limit_w": 320.0
+      "memory_total": 16303.0,
+      "memory_used": 565.0,
+      "name": "NVIDIA GeForce RTX 5080",
+      "power_draw": 319.97,
+      "power_limit": 320.0,
+      "temperature": 78.0,
+      "utilization": 100.0,
+      "uuid": "GPU-56ecb253-e236-149b-015c-315783c66531"
     },
     "GPU-5c86d729-b623-7d02-7b9f-dd6e25035c7d": {
-      "accepted_share_delta": 1,
+      "accepted_share_delta_10m": 8,
       "host": "rig3",
-      "model": "NVIDIA GeForce RTX 5080",
-      "power_limit_w": 320.0
+      "memory_total": 16303.0,
+      "memory_used": 565.0,
+      "name": "NVIDIA GeForce RTX 5080",
+      "power_draw": 295.85,
+      "power_limit": 320.0,
+      "temperature": 78.0,
+      "utilization": 100.0,
+      "uuid": "GPU-5c86d729-b623-7d02-7b9f-dd6e25035c7d"
     },
     "GPU-665ab39b-4d12-ebd5-ebe4-08920b21dbc7": {
-      "accepted_share_delta": 6,
+      "accepted_share_delta_10m": 7,
       "host": "rig4",
-      "model": "NVIDIA GeForce RTX 5080",
-      "power_limit_w": 320.0
+      "memory_total": 16303.0,
+      "memory_used": 565.0,
+      "name": "NVIDIA GeForce RTX 5080",
+      "power_draw": 320.01,
+      "power_limit": 320.0,
+      "temperature": 77.0,
+      "utilization": 100.0,
+      "uuid": "GPU-665ab39b-4d12-ebd5-ebe4-08920b21dbc7"
     },
     "GPU-771d085f-6921-12e9-2f44-df31e78fdec8": {
-      "accepted_share_delta": 9,
+      "accepted_share_delta_10m": 8,
       "host": "rig4",
-      "model": "NVIDIA GeForce RTX 5080",
-      "power_limit_w": 320.0
+      "memory_total": 16303.0,
+      "memory_used": 565.0,
+      "name": "NVIDIA GeForce RTX 5080",
+      "power_draw": 320.03,
+      "power_limit": 320.0,
+      "temperature": 76.0,
+      "utilization": 100.0,
+      "uuid": "GPU-771d085f-6921-12e9-2f44-df31e78fdec8"
     },
     "GPU-8473b220-75da-33f4-79f5-a1c442d95226": {
-      "accepted_share_delta": 2,
+      "accepted_share_delta_10m": 6,
       "host": "rig3",
-      "model": "NVIDIA GeForce RTX 5080",
-      "power_limit_w": 320.0
+      "memory_total": 16303.0,
+      "memory_used": 565.0,
+      "name": "NVIDIA GeForce RTX 5080",
+      "power_draw": 320.08,
+      "power_limit": 320.0,
+      "temperature": 74.0,
+      "utilization": 100.0,
+      "uuid": "GPU-8473b220-75da-33f4-79f5-a1c442d95226"
     },
     "GPU-8939991c-0fdf-e964-83bb-0350e4382890": {
-      "accepted_share_delta": 4,
+      "accepted_share_delta_10m": 7,
       "host": "rig3",
-      "model": "NVIDIA GeForce RTX 5080",
-      "power_limit_w": 320.0
+      "memory_total": 16303.0,
+      "memory_used": 565.0,
+      "name": "NVIDIA GeForce RTX 5080",
+      "power_draw": 293.9,
+      "power_limit": 320.0,
+      "temperature": 76.0,
+      "utilization": 100.0,
+      "uuid": "GPU-8939991c-0fdf-e964-83bb-0350e4382890"
     },
     "GPU-95d7455c-26bc-cbc8-90e6-0c6f79355311": {
-      "accepted_share_delta": 7,
+      "accepted_share_delta_10m": 8,
       "host": "rig2",
-      "model": "NVIDIA GeForce RTX 4090",
-      "power_limit_w": 320.0
+      "memory_total": 24564.0,
+      "memory_used": 772.0,
+      "name": "NVIDIA GeForce RTX 4090",
+      "power_draw": 319.85,
+      "power_limit": 320.0,
+      "temperature": 62.0,
+      "utilization": 100.0,
+      "uuid": "GPU-95d7455c-26bc-cbc8-90e6-0c6f79355311"
     },
     "GPU-bb8fe53c-aa4c-5a3d-ffa6-0377b25d678c": {
-      "accepted_share_delta": 5,
+      "accepted_share_delta_10m": 1,
       "host": "rig4",
-      "model": "NVIDIA GeForce RTX 5080",
-      "power_limit_w": 320.0
+      "memory_total": 16303.0,
+      "memory_used": 565.0,
+      "name": "NVIDIA GeForce RTX 5080",
+      "power_draw": 319.96,
+      "power_limit": 320.0,
+      "temperature": 75.0,
+      "utilization": 100.0,
+      "uuid": "GPU-bb8fe53c-aa4c-5a3d-ffa6-0377b25d678c"
     },
     "GPU-c4883078-f9cb-def5-46a3-559bfc229111": {
-      "accepted_share_delta": 4,
+      "accepted_share_delta_10m": 6,
       "host": "rig1",
-      "model": "NVIDIA GeForce RTX 4080",
-      "power_limit_w": 320.0
+      "memory_total": 16376.0,
+      "memory_used": 542.0,
+      "name": "NVIDIA GeForce RTX 4080",
+      "power_draw": 318.3,
+      "power_limit": 320.0,
+      "temperature": 78.0,
+      "utilization": 100.0,
+      "uuid": "GPU-c4883078-f9cb-def5-46a3-559bfc229111"
     },
     "GPU-e2a3a153-00dc-ac83-badb-ce72f77e37bd": {
-      "accepted_share_delta": 7,
+      "accepted_share_delta_10m": 7,
       "host": "rig1",
-      "model": "NVIDIA GeForce RTX 4080 SUPER",
-      "power_limit_w": 320.0
+      "memory_total": 16376.0,
+      "memory_used": 533.0,
+      "name": "NVIDIA GeForce RTX 4080 SUPER",
+      "power_draw": 318.21,
+      "power_limit": 320.0,
+      "temperature": 74.0,
+      "utilization": 100.0,
+      "uuid": "GPU-e2a3a153-00dc-ac83-badb-ce72f77e37bd"
     },
     "GPU-efdf3787-4161-781d-77eb-2a325347a6bd": {
-      "accepted_share_delta": 6,
+      "accepted_share_delta_10m": 9,
       "host": "rig1",
-      "model": "NVIDIA GeForce RTX 4080 SUPER",
-      "power_limit_w": 320.0
+      "memory_total": 16376.0,
+      "memory_used": 533.0,
+      "name": "NVIDIA GeForce RTX 4080 SUPER",
+      "power_draw": 318.82,
+      "power_limit": 320.0,
+      "temperature": 76.0,
+      "utilization": 100.0,
+      "uuid": "GPU-efdf3787-4161-781d-77eb-2a325347a6bd"
     }
   },
   "power_limits_w": [
     320.0
   ],
-  "total_accepted_share_delta": 112,
-  "window_seconds": 607.5,
   "xid_events": 0
 }

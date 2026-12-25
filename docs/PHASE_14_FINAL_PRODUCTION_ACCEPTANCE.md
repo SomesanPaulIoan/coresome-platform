@@ -1,108 +1,103 @@
 # Phase 14 Final Production Acceptance
 
-Date: 2026-12-24 UTC
+Date: 2026-12-25 UTC
 
 **Final classification: `CLOSED BETA BLOCKED BY SPECIFIC PREREQUISITES`**
 
-The owner authenticated interactively in an isolated production browser, including
-MFA, and all commercial acceptance work then used that authenticated customer and
-administration session. No password, TOTP secret, recovery code or session token
-was requested, printed, logged or committed.
+The internal production acceptance is complete. The owner authenticated in the
+isolated production browser with MFA, and every allocation, lifecycle, file,
+SSH, billing and isolation check used the real commercial path. No password,
+TOTP secret, recovery code, session token or private key was requested, printed,
+logged or committed.
 
-The fleet is structurally healthy and the authenticated commercial path was
-exercised through a complete 20-instance allocation. All 20 customer instances
-reached `READY`, received 20 unique GPU UUIDs in the required 4/5/6/5 host split,
-and were billed at the exact $5.50/hour total. The full 30-minute occupancy and
-post-window lifecycle portion did **not** complete. The attempt failed while the
-test harness opened eight simultaneous public SSH sessions; one timed out. The
-single-session canary had already passed. The harness now limits startup/SSH
-concurrency to two, but a further run could not be started within the owner's
-$4.00 cumulative test-consumption ceiling. Section 12 gives the exact additional
-authorization required.
-
-Two genuine production defects were found and fixed during acceptance:
-
-- termination could leave a zero-length stopped-storage gap open and unbilled;
-- the independent monitor treated 2,243 historical imported ledger rows with one
-  shared timestamp as unordered snapshot mismatches.
-
-Both fixes are deployed and the fleet, ledger, monitor and encrypted backup are
-currently clean. Independent security review and explicit owner residual-risk
-acceptance remain external launch gates.
+All 20 GPUs ran concurrently in 20 independent single-GPU customer instances for
+1,834.2 seconds with zero duplicate GPU claims, zero unexpected terminations and
+zero Xid events. A separate lifecycle run then completed Stop/Start, Restart,
+file persistence, peer-instance isolation, termination, billing closure and a
+10-minute mining restoration observation. Independent security review and the
+owner's explicit residual-risk acceptance remain external gates, so this report
+does not claim unrestricted multi-tenant launch readiness.
 
 ## Exact production release
 
 | Component | Deployed identity |
 | --- | --- |
-| Production code through billing-gap fix | `c48f80f` |
-| Production code through monitor fix | `72b011b` |
-| Inherited Phase 14 security fixes | `f619079`, `21f68d5`, `7808769`, `74ce94c` |
 | Control plane | `/opt/coresome/releases/phase14-control-21f68d5-20261224` |
-| Commercial service | `/opt/coresome-commercial/releases/phase14-billing-72b011b-20261224` |
+| Commercial service | `/opt/coresome-commercial/releases/phase14-loadfix-1ab63aa-20261225` |
 | GPU agents | `0.4.14` on all four hosts |
 | Gateway | `/opt/coresome-gateway/releases/phase5-83c3024-20261220` |
-| Public SSH binary | `/opt/coresome-public-ssh/releases/phase4-fdaad2e-public-ssh` |
-| Commercial frontend | `/assets/index-B6UENL7Y.js` |
+| Gateway commercial timeout | `10` seconds in the live runtime configuration and source template |
+| Public SSH | `/opt/coresome-public-ssh/releases/phase4-fdaad2e-public-ssh` |
+| Commercial frontend | `web/dist/assets/index-B6UENL7Y.js` |
 | Backup host | `/opt/coresome-backup/releases/phase14-backup-20261224` |
+| Rig 2 operational DNS | `eno1`: `8.8.8.8`, `8.8.4.4`, `208.67.222.222`; DHCP DNS disabled |
 
-PostgreSQL, Revolut, SmartBill, Purelymail, public SSH, browser terminal,
-File Manager, JupyterLab, global checkout policies, paid-credit records, managed
-models and the established Docker-based runtime were preserved.
+Production code and acceptance-tool commits accepted in this resumption:
 
-## Production baseline and exact GPU inventory
+- `efa5953` — MVCC status and SSH audit paths plus timestamp-independent ledger
+  monitor validation;
+- `46cd761` — full-fleet acceptance harness and inert CDP bridge sessions;
+- `1ab63aa` — bounded usage reconciliation and single-flight coalescing;
+- `ab2ed29` — process-group-safe SFTP transfer and upload/session retries;
+- `2998d1a` and `2f459cb` — persistent operational DNS fix and final lifecycle
+  acceptance tooling.
 
-All four hosts were online with 20 commercially qualified GPUs, zero claims,
-zero active instances, 20 independent Pearl miner containers and all GPUs at the
-unchanged 320 W limit. Rig 3 had no outstanding network defect: its default route
-was through `eno2` via `192.168.1.1`, DNS resolved the Pearl pool, public TCP 443
-was reachable, and all six GPUs produced accepted shares. No GPU reset, PCIe reset,
-driver unload, kernel change, host reboot, BIOS/BMC change or Docker daemon
-restart was performed.
+PostgreSQL, Revolut, SmartBill CORE invoicing, Purelymail delivery, public SSH,
+JupyterLab, browser terminal, File Manager, global checkout policies, paid-credit
+records, managed models and the Docker-based runtime were preserved.
 
-| Host | Model | Exact GPU UUID | Final 10-minute accepted-share increase |
+## Production baseline and GPU inventory
+
+All four hosts remained online. The baseline contained 20 commercially qualified
+GPUs, zero claims and 20 independent Pearl miners at the unchanged 320 W limit.
+No GPU reset, PCIe reset, driver unload, kernel change, host reboot, BIOS/BMC
+change or Docker daemon restart was performed.
+
+| Host | Model | Exact GPU UUID | 10-minute accepted-share increase |
 | --- | --- | --- | ---: |
-| Rig 1 | RTX 4080 | `GPU-c4883078-f9cb-def5-46a3-559bfc229111` | +4 |
-| Rig 1 | RTX 4080 SUPER | `GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae` | +2 |
+| Rig 1 | RTX 4080 | `GPU-c4883078-f9cb-def5-46a3-559bfc229111` | +6 |
+| Rig 1 | RTX 4080 SUPER | `GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae` | +6 |
 | Rig 1 | RTX 4080 SUPER | `GPU-e2a3a153-00dc-ac83-badb-ce72f77e37bd` | +7 |
-| Rig 1 | RTX 4080 SUPER | `GPU-efdf3787-4161-781d-77eb-2a325347a6bd` | +6 |
-| Rig 2 | RTX 4090 | `GPU-06177836-e3bb-94f3-4a27-93c4de292fe6` | +4 |
-| Rig 2 | RTX 4090 | `GPU-1ec8e934-9f53-ad06-d20c-20b151963b46` | +8 |
-| Rig 2 | RTX 4090 | `GPU-26bda789-6e57-3c63-21b5-e09b564a35ca` | +5 |
-| Rig 2 | RTX 4090 | `GPU-4d894d9b-859c-f833-0513-6f42e8c491be` | +9 |
-| Rig 2 | RTX 4090 | `GPU-95d7455c-26bc-cbc8-90e6-0c6f79355311` | +7 |
-| Rig 3 | RTX 5080 | `GPU-15f5fa6c-2058-17c3-89f8-dc2075380927` | +12 |
-| Rig 3 | RTX 5080 | `GPU-2804e3f2-bcc7-950c-3c56-103474b7ae03` | +6 |
-| Rig 3 | RTX 5080 | `GPU-281bcb28-66ac-20fa-7a28-ac0a064b755f` | +4 |
-| Rig 3 | RTX 5080 | `GPU-5c86d729-b623-7d02-7b9f-dd6e25035c7d` | +1 |
-| Rig 3 | RTX 5080 | `GPU-8473b220-75da-33f4-79f5-a1c442d95226` | +2 |
-| Rig 3 | RTX 5080 | `GPU-8939991c-0fdf-e964-83bb-0350e4382890` | +4 |
+| Rig 1 | RTX 4080 SUPER | `GPU-efdf3787-4161-781d-77eb-2a325347a6bd` | +9 |
+| Rig 2 | RTX 4090 | `GPU-06177836-e3bb-94f3-4a27-93c4de292fe6` | +3 |
+| Rig 2 | RTX 4090 | `GPU-1ec8e934-9f53-ad06-d20c-20b151963b46` | +7 |
+| Rig 2 | RTX 4090 | `GPU-26bda789-6e57-3c63-21b5-e09b564a35ca` | +7 |
+| Rig 2 | RTX 4090 | `GPU-4d894d9b-859c-f833-0513-6f42e8c491be` | +6 |
+| Rig 2 | RTX 4090 | `GPU-95d7455c-26bc-cbc8-90e6-0c6f79355311` | +8 |
+| Rig 3 | RTX 5080 | `GPU-15f5fa6c-2058-17c3-89f8-dc2075380927` | +2 |
+| Rig 3 | RTX 5080 | `GPU-2804e3f2-bcc7-950c-3c56-103474b7ae03` | +4 |
+| Rig 3 | RTX 5080 | `GPU-281bcb28-66ac-20fa-7a28-ac0a064b755f` | +11 |
+| Rig 3 | RTX 5080 | `GPU-5c86d729-b623-7d02-7b9f-dd6e25035c7d` | +8 |
+| Rig 3 | RTX 5080 | `GPU-8473b220-75da-33f4-79f5-a1c442d95226` | +6 |
+| Rig 3 | RTX 5080 | `GPU-8939991c-0fdf-e964-83bb-0350e4382890` | +7 |
 | Rig 4 | RTX 5080 | `GPU-14adb696-1c6e-c7a8-e4f1-306bfb82118a` | +5 |
-| Rig 4 | RTX 5080 | `GPU-56ecb253-e236-149b-015c-315783c66531` | +6 |
-| Rig 4 | RTX 5080 | `GPU-665ab39b-4d12-ebd5-ebe4-08920b21dbc7` | +6 |
-| Rig 4 | RTX 5080 | `GPU-771d085f-6921-12e9-2f44-df31e78fdec8` | +9 |
-| Rig 4 | RTX 5080 | `GPU-bb8fe53c-aa4c-5a3d-ffa6-0377b25d678c` | +5 |
+| Rig 4 | RTX 5080 | `GPU-56ecb253-e236-149b-015c-315783c66531` | +3 |
+| Rig 4 | RTX 5080 | `GPU-665ab39b-4d12-ebd5-ebe4-08920b21dbc7` | +7 |
+| Rig 4 | RTX 5080 | `GPU-771d085f-6921-12e9-2f44-df31e78fdec8` | +8 |
+| Rig 4 | RTX 5080 | `GPU-bb8fe53c-aa4c-5a3d-ffa6-0377b25d678c` | +1 |
 
-The 607.5-second post-acceptance observation preserved all 20 miner container
-IDs, recorded a +112 total accepted-share delta, kept every GPU at 320 W and
-recorded zero Xid events. Evidence: [`fleet-health.json`](evidence/phase14/fleet-health.json).
+The final 605-second restoration sample had 20/20 miners, positive accepted-share
+increases on every GPU (+121 total), a maximum mining temperature of 80 C, 320 W
+power limits and zero Xid events. Twelve never-allocated GPUs retained their
+original miner container IDs; eight GPUs used during allocation or reallocation
+received fresh mining containers after release. Evidence:
+[`fleet-health.json`](evidence/phase14/fleet-health.json).
 
-## Authenticated 20-instance allocation
+## Full 20-GPU concurrent acceptance
 
-Allocation used the real commercial UI/API. Provisioning was sequential so every
-quote reflected prior reservations. Twenty instances were then resident
-simultaneously; the required concurrency is occupancy, not simultaneous HTTP
-provisioning.
+Allocation used the authenticated commercial UI/API in the required 4/5/6/5
+host split. Provisioning was sequential so each quote reflected prior
+reservations; the final state was 20 concurrent `READY` instances.
 
 | Host | Count | Packages | Quote/hour |
 | --- | ---: | --- | ---: |
-| Rig 1 | 4 | 3 standard; 1 Ubuntu/CUDA capacity-balanced 4 vCPU / 16 GiB | $0.78 |
-| Rig 2 | 5 | 4 standard; 1 Ubuntu/CUDA capacity-balanced 6 vCPU / 10 GiB | $1.75 |
-| Rig 3 | 6 | 5 standard; 1 Ubuntu/CUDA capacity-balanced 2 vCPU / 16 GiB | $1.62 |
+| Rig 1 | 4 | 3 standard; 1 Ubuntu/CUDA 4 vCPU / 16 GiB | $0.78 |
+| Rig 2 | 5 | 4 standard; 1 Ubuntu/CUDA 6 vCPU / 10 GiB | $1.75 |
+| Rig 3 | 6 | 5 standard; 1 Ubuntu/CUDA 2 vCPU / 16 GiB | $1.62 |
 | Rig 4 | 5 | 5 standard | $1.35 |
-| **Total** | **20** | **20 × 20 GiB included encrypted SSD** | **$5.50** |
+| **Total** | **20** | **20 x 20 GiB included encrypted SSD** | **$5.50** |
 
-
-Exact accepted mapping:
+Exact GPU-to-deployment mapping:
 
 | Plan | Host | GPU UUID | Template | vCPU / RAM | Hourly |
 | --- | --- | --- | --- | --- | ---: |
@@ -127,218 +122,265 @@ Exact accepted mapping:
 | `r4-04` | rig4 | `GPU-771d085f-6921-12e9-2f44-df31e78fdec8` | `pytorch-cuda` | 8 / 16384 MiB | $0.27 |
 | `r4-05` | rig4 | `GPU-bb8fe53c-aa4c-5a3d-ffa6-0377b25d678c` | `pytorch-cuda` | 8 / 16384 MiB | $0.27 |
 
-All 20 reached `READY` at `2026-12-24T16:07:09Z`. The runner verified 20 unique
-claims, the exact 4/5/6/5 host split and the $5.50/hour billing rate before the
-next step. The allocation attempt ran from `15:55:26Z` to `16:09:25Z` (839 seconds
-wall time), including provisioning, 36 seconds of 20/20 READY overlap and cleanup. GPU-to-instance assignment evidence—including exact GPU UUID, model,
-template, CPU, RAM and rate—is in
-[`full-fleet-acceptance.json`](evidence/phase14/full-fleet-acceptance.json).
+The run started at `2026-12-25T14:21:18Z`; all 20 instances were `READY` at
+`14:32:13Z`. Full occupancy lasted **1,834.2 seconds** against the 1,800-second
+target. Twenty-four monitor samples all recorded 20/20 `READY` instances, 20
+unique claims and the exact `$5.50/hour` rate.
 
-The attempt then started synthetic GPU workloads. Eight simultaneous public SSH
-connections were attempted and one timed out. This is a harness concurrency
-error: the single-session public SSH canary passed, and direct public SSH
-key-scans immediately after cleanup succeeded on three consecutive attempts.
-The harness now uses at most two concurrent SSH sessions. All 20 allocations were
-terminated cleanly, all claims were released and 20 independent miners returned.
+Maximum observed workload values were 64 C GPU temperature, 168.6 W power
+draw, 684 MiB VRAM, 30% GPU utilization and 21.625 seconds agent-heartbeat age.
+Every GPU reported active synthetic workload utilization (minimum peak 8%).
+Minimum host free disk was 1,236,906,692,608 bytes. No Xid, Docker failure,
+unexpected termination, scheduler drift or PostgreSQL health failure occurred.
 
-The 30-minute full-occupancy window and the post-window full-fleet
-stop/start/restart sequence were therefore **not completed**. Roughly 36 seconds
-of 20/20 `READY` overlap occurred before cleanup began. No claim of a passed
-30-minute production acceptance is made.
+The eight-session public SSH burst passed **8/8** with a synchronized barrier,
+one attempt per session and 5.937 seconds wall time. All 20 instances then passed
+public SSH verification with one exact NVIDIA UUID visible: 17 PyTorch instances
+reported `2.10.0+cu128`; three Ubuntu/CUDA instances compiled and ran a cuBLAS
+workload with CUDA 12.8. All 20 containers passed exact CDI UUID, security
+profile v3, capability, seccomp, AppArmor, no-new-privileges, read-only root,
+mount, CPU, RAM and PID-limit checks.
 
-## Lifecycle, files and GPU independence
+File Manager upload/download/ZIP, SCP/SFTP, browser terminal and a real Jupyter
+CUDA kernel passed on one representative per host. Every SCP/SFTP check passed
+on its first attempt. A temporary second account received `404` for the owner's
+instance and invoice, `401` for the owner's File Manager session and zero owner
+billing rows, then was suspended. The public SSH host-key fingerprint matched
+`SHA256:Vbg88RcVOIZkrmitYPiandl5J81QOfz4J90aIQZdtUs`.
 
-The following live checks passed:
+After the full occupancy window, a Rig 2 provider DNS outage interrupted one
+browser Start request. The server had accepted the request, but the client lost
+the response. Cleanup terminated all 20 instances and restored all claims and
+miners. The lifecycle was completed in a targeted follow-up run after fixing the
+underlying DNS configuration, rather than repeating the completed 30-minute
+window.
 
-- A single-GPU canary exercised exact CDI UUID visibility, public SSH, CUDA and
-  PyTorch, browser terminal, File Manager upload/download/ZIP, SCP/SFTP, a
-  Jupyter kernel with one GPU, termination and temporary-key revocation.
-- Four simultaneous single-GPU instances—one on each host—all reached `READY`.
-  Each released only its selected miner and preserved every sibling miner's
-  exact container ID.
-- A four-GPU Rig 2 instance reached `READY`, stopped four miners and preserved
-  the fifth miner container ID `646e2315720d` throughout allocation and cleanup.
-- The authenticated 20-instance attempt proved that every plan can receive a
-  unique GPU concurrently and that all 20 allocations can be released cleanly.
+Evidence: [`full-fleet-acceptance.json`](evidence/phase14/full-fleet-acceptance.json)
+and the immutable raw run in
+[`full-fleet-run-20261225.json`](evidence/phase14/full-fleet-run-20261225.json).
 
-The complete full-fleet stop/start/restart/terminate sequence and active-instance
-workspace/terminal isolation were not completed in the 20-instance run and are not
-counted as passed. A separate live cross-account authorization probe passed:
-the temporary principal received 404 for the owner instance, 404 for the owner
-invoice, 401 for the workspace route and zero owner billing rows, then was
-suspended. They remain
-covered by automated and earlier isolated integration suites, which are not a
-substitute for the missing live acceptance.
+## Independent lifecycle and file persistence
 
-## Billing and financial reconciliation
+The follow-up lifecycle run used five instances: one each on Rigs 1, 3 and 4,
+and two on Rig 2. The quoted and observed rate was exactly `$1.42/hour`.
 
-No new payment, invoice, refund, credit purchase or promotional grant was
-created. Completed production records remain one payment order, seven webhook
-events, one `CORE-0001` invoice and one invoice collection.
+- A Rig 2 Stop released only the selected GPU, charged the `$0.00083333/hour`
+  storage-only rate, preserved the file and left the peer Rig 2 instance running.
+  Start reallocated the instance to another free Rig 2 GPU; only that GPU's miner
+  stopped.
+- Rig 1, Rig 3 and Rig 4 each completed Stop/Start with the same file hash through
+  File Manager and public SSH. Rig 1 reallocated the same UUID; Rigs 3 and 4
+  reallocated to another free GPU on the same host. All unrelated customer
+  containers and unallocated miner container IDs remained unchanged.
+- The dedicated Restart workflow ran on the second Rig 2 instance, returned it
+  to `READY` on the same GPU, preserved its workspace and left the peer instance
+  untouched.
+- Terminating one Rig 2 instance left the sibling instance, file and SSH access
+  operational. Its released GPU returned to Pearl mining and the terminated
+  workspace route returned `401`.
+- All five instances were terminated cleanly. The 10-minute restoration window
+  preserved 12 untouched miner container IDs, recreated miners on the eight
+  touched GPUs, produced accepted shares on every GPU and recorded zero Xid.
 
-The exact current state is:
+Evidence: [`lifecycle-acceptance.json`](evidence/phase14/lifecycle-acceptance.json).
 
-- purchased paid-credit face value: 500,000,000 fixed-point units ($5.00);
-- current paid balance: 4.08314518 USD (408,314,518 units);
-- promotional balance and ledger entries: 0;
-- cumulative Phase 14 paid-credit consumption: **0.91685482 USD**;
-- open usage and billable reservations: 0;
-- payment orders, webhooks, invoices and promotional records: unchanged.
+## Financial reconciliation
 
-The final 20-instance attempt reconciled exactly. Its net cost was
-0.53883482 USD, of which the measured provisioning ramp to all-20 `READY` was
-0.42016547 USD. Every finalized usage snapshot matches its exact usage meter and
-append-only ledger debit; no negative acceptance balance or duplicate
-idempotency key remains.
+After the measured provisioning ramp and a failed network-interrupted lifecycle
+attempt left the balance short of the mandatory reserve margin, the owner
+explicitly authorized a `$10.00` credit. It was applied through the authenticated
+financial-administration endpoint as one append-only `ADMIN_ADJUSTMENT`
+(`led-78f5881b-7f3b-4ad9-8055-5d8e555608b0`). It created no payment order,
+invoice, refund or revenue record.
 
-### Billing defects corrected
+Final fixed-point reconciliation:
 
-Commit `c48f80f` fixes the termination boundary where `gap_start` was later than
-the whole-second terminated timestamp. The reconciler now closes a zero-length
-terminated gap and reconciles a provisional charge to zero, restoring credit via
-append-only correction entries. It closed three residual snapshots and posted
-three corrections totalling +107 fixed-point units ($0.00000107).
+| Item | USD / units |
+| --- | ---: |
+| Existing purchased credits | `$10.00` / `1,000,000,000` units |
+| Owner-authorized acceptance adjustment | `$10.00` / `1,000,000,000` units |
+| Total credits | `$20.00` / `2,000,000,000` units |
+| Full 20-instance run | `$3.50338400` / `350,338,400` units |
+| Lifecycle run | `$0.24409191` / `24,409,191` units |
+| Other prior/retry Phase 14 runs | `$6.28870922` / `628,870,922` units |
+| **Cumulative Phase 14 acceptance consumption** | **`$10.03618513` / `1,003,618,513` units** |
+| Unrelated existing `image-generation-2` usage | `$0.10255443` / `10,255,443` units |
+| **Final paid balance** | **`$9.86126044` / `986,126,044` units** |
 
-Commit `72b011b` corrects the independent monitor. The PostgreSQL import assigned
-one timestamp to 2,243 historical ledger rows; ordering those rows by random UUID
-could not recover their original intra-batch sequence. The monitor now skips
-snapshot-order comparison only inside an identical-timestamp historical batch,
-while continuing to verify the ledger net and every uniquely timed entry. The
-production regression still detects real uniquely timed drift. The false
-critical incident resolved and its resolution email was delivered.
-
-### Remaining authorization requirement
-
-A new full-fleet run needs a fresh provisioning ramp, a 30-minute window, four
-stop/start checks, one dedicated restart and final cleanup. With the current
-$4.00 cumulative ceiling, only $3.08314518 remains above the mandatory $1.00
-reserve. The measured ramp plus the 30-minute window alone is $3.17016547, which
-already exceeds that headroom by **$0.08702029** before lifecycle and cleanup.
-Measured agent command durations put lifecycle and cleanup near $0.23, so the
-minimum additional authorization is **$0.32**. Authorizing **$0.40** (raising
-the cumulative ceiling from $4.00 to $4.40) provides operating margin. No further
-paid balance was consumed.
+The formula is exact: `$20.00 - $10.03618513 - $0.10255443 = $9.86126044`.
+Promotional balance and promotional ledger entries are zero. The full run
+finalized 42 snapshots and 23 usage meters; its 7,082 usage-ledger entries all
+have unique idempotency keys and net exactly `-350,338,400` units. The lifecycle
+run finalized 20 snapshots and reconciled exactly to `24,409,191` units. No
+open usage, negative acceptance balance, duplicate charge, payment/invoice
+mutation or stale reservation remains.
 
 Evidence: [`billing-reconciliation.json`](evidence/phase14/billing-reconciliation.json).
 
+### Production defects corrected
+
+- `c48f80f`: termination closed zero-length stopped-storage gaps and corrected
+  provisional charges through append-only entries.
+- `72b011b` and `efa5953`: the ledger monitor no longer treats tied or
+  timestamp-inverted rows as corrupt; it validates the complete balance-edge
+  chain while still detecting real drift.
+- `efa5953` and `1ab63aa`: instance listing and SSH audit writes no longer use the
+  global serialized writer lock. Usage reconciliation skips finalized historical
+  deployments and coalesces concurrent callers into one bounded writer cycle.
+- `46cd761`: the live acceptance bridge uses inert authenticated tabs and the
+  public SSH probe has a 10-second commercial timeout.
+- `ab2ed29`: SFTP and File Manager client retries clean up the entire process
+  group and record final transfer attempts.
+- `2998d1a` and `2f459cb`: Rig 2 uses persistent public resolvers on `eno1`,
+  disables the intermittent provider-supplied DHCP DNS servers, preserves
+  Tailscale, and completes the targeted lifecycle acceptance.
+
 ## Security validation and residual boundaries
 
-The live canary confirmed the v3 container profile: read-only root, only the
-approved eight Linux capabilities, Docker's built-in seccomp profile,
-`docker-default` AppArmor, `no-new-privileges`, private IPC/cgroup/network
-namespaces, bounded tmpfs, exact single-GPU CDI mapping, no host-management
-mounts, and enforced CPU/RAM limits. Public SSH host-key verification, browser
-grant single-use behavior, File Manager confinement, Jupyter GPU execution and
-temporary-key revocation passed.
+The live 20-instance run verified:
 
-Automated/isolated coverage also checks cross-account ownership, session/cookie
-security, MFA enforcement, SSH-key authorization, file path traversal,
-webhook signatures and idempotency, campaign concurrency ceilings, privileged
-container drift, egress policy and ledger arithmetic. The live cross-account
-negative-authorization probe passed and its temporary principal was suspended.
-It never received financial access or an active instance; terminal/Jupyter
-isolation on a fully active fleet remains untested live.
+- exact single-UUID CDI exposure for all 20 containers;
+- runtime `runc`, non-privileged execution and read-only root;
+- only `CHOWN`, `DAC_OVERRIDE`, `FOWNER`, `KILL`, `SETGID`, `SETUID`,
+  `SYS_CHROOT` and `NET_BIND_SERVICE`;
+- Docker seccomp, `docker-default` AppArmor and `no-new-privileges`;
+- private IPC/cgroup namespaces, no host-network mode, bounded tmpfs and no
+  Docker socket or host-management mount;
+- exact CPU, RAM, swap, PID and OOM limits;
+- cross-account not-found/denied behavior and cleanup revocation of the
+  temporary acceptance SSH key.
 
-All 20 GPUs remain `qualified_unsanitized`. Successful container termination is
-not a secure VRAM-erasure claim. GPU resets, PCIe resets, driver unload, kernel
-changes and BMC/headless experiments remain prohibited without separate owner
-authorization.
+Administrator/customer separation, protected administrative routes, MFA,
+session cookies, CSRF, password recovery disclosure behavior, signed payment
+webhooks and financial endpoint authorization remain covered by automated tests
+and prior live evidence. Trivy 0.77.0 reported zero HIGH/CRITICAL findings and
+zero secrets in the repository and `requirements-postgres.txt`.
 
 The residual shared-kernel, rootful Docker daemon and NVIDIA driver/CDI trust
-boundaries remain unchanged. Internal testing does not constitute independent
-certification and does not qualify unrestricted hostile multi-tenancy.
+boundaries remain. All 20 GPUs are `qualified_unsanitized`; container
+termination is not a VRAM-erasure claim. Host resets, PCIe resets, driver unload,
+kernel changes, BIOS/BMC changes and reboot experiments remain prohibited
+without separate owner authorization.
 
-Evidence: [`security-validation.json`](evidence/phase14/security-validation.json).
+Independent security review has not been completed. Internal testing is not a
+security certification. Evidence:
+[`security-validation.json`](evidence/phase14/security-validation.json) and the
+package in [`SECURITY_AUDIT_PACKAGE.md`](SECURITY_AUDIT_PACKAGE.md).
 
-## Invitations and the closed-beta campaign
+## Invitations and promotional controls
 
-The `founding-beta-001` campaign exists and was configured through the
-authenticated administration interface. It is intentionally `DISABLED`:
+Campaign `founding-beta-001` remains intentionally disabled:
 
 | Setting | Current value |
 | --- | --- |
 | Name | Coresome Early Access |
-| Identifier | `founding-beta-001` |
 | Credit per redemption | USD 10.00 |
-| Invitation validity | 30 days |
-| Credit validity | 30 days |
-| Maximum invitations | 20 |
-| Maximum redemptions | 20 |
+| Invitation / credit validity | 30 days / 30 days |
+| Maximum invitations / redemptions | 20 / 20 |
 | Maximum face value | USD 200.00 |
 | Issued invitations / grants | 0 / 0 |
+| Promotional ledger entries | 0 |
 
-PostgreSQL row locking and triggers enforce invitation, redemption and face-value
-ceilings and preserve campaign financial terms. Concurrent SQLite and PostgreSQL
-tests passed. The service correctly refuses to issue a batch while the campaign
-is disabled, so no link or token was generated, printed, committed or
-distributed. Secure activation and generation steps are in Phase 15.
+PostgreSQL row locks and triggers enforce invitation, redemption and face-value
+ceilings in the redemption transaction. Database concurrency tests pass. While
+disabled, issuance is rejected even through the authenticated administration
+route. No raw invitation token or URL was created, logged, committed or
+distributed. The secure activation and generation procedure remains in Phase 15.
 
 Evidence: [`invitation-campaign.json`](evidence/phase14/invitation-campaign.json).
 
-## Support, monitoring and credentials
+## Monitoring, support and credential status
 
-A controlled support ticket passed customer creation, administrative reply,
-customer thread continuity, email queueing, resolution and a 12-second no-loop
-check. Existing public contact, inbound-mail and outbound provider probes remain
-valid because the mail and support code was unchanged.
+- Paul Somesan is recorded as primary on-call owner in
+  `config/operations-ownership.json`; operational notification remains email to
+  `paul.somesan02@gmail.com`.
+- The independent monitor's final run has 6/6 successful checks, zero failures,
+  zero active incidents, zero pending email and zero failed deliveries. An
+  actual alert-delivery success was recorded at `2026-12-25T14:08:04Z`.
+- Rig 2 DNS had intermittent failures until `eno1` was moved to
+  `8.8.8.8`, `8.8.4.4` and `208.67.222.222` with DHCP DNS disabled. The final
+  test passed 5/5 queries for all five operational domains, and Tailscale stayed
+  online.
+- Telegram is disabled. No independent pager or secondary on-call rotation is
+  configured; email delivery is verified.
+- The controlled support round trip already passed customer creation,
+  administrative reply, thread continuity, email queueing, resolution and
+  no-loop verification; `docs/CLOSED_BETA_SUPPORT_PLAYBOOK.md` documents the
+  first-cohort procedure.
+- Revolut, SmartBill, PostgreSQL, agent, SSH-gateway and backup credentials
+  remain outside Git and reports. The five Purelymail app passwords remain
+  active. Their replacement has not been supplied, so no old password was
+  revoked; the verify-before-revoke procedure remains in Phase 15.
 
-The independent monitor now exits successfully with zero active incidents and
-zero failed checks. Alert delivery is configured and delivered to
-`paul.somesan02@gmail.com`; Telegram is not used. A named independent on-call
-owner and external paging destination remain unconfigured.
-
-Revolut, SmartBill, PostgreSQL and backup encryption credentials remain in their
-protected locations and are not present in Git, bundles or reports. The five
-Purelymail application passwords are working, but the previously shared
-credentials still require the owner-coordinated verify-before-revoke rotation.
-The exact procedure is in Phase 15.
+Evidence: [`operational-dns.json`](evidence/phase14/operational-dns.json).
 
 ## Final encrypted backup
 
-Final archive: `control-plane-20261224T163547Z.tar.gz.gpg`
+Final archive: `control-plane-20261225T162143Z.tar.gz.gpg`
 
-SHA-256: `e1be2f45508de7c7f8dca0891aa57a8eb5294408bd17433c1a489cecf6652233`
+SHA-256: `f7dd8f9c315b41156cd12a757d7bd3a45f05f7c96a6e0278deed1e151881b38b`
 
-The backup completed at `2026-12-24T16:36:08Z`, restored all three PostgreSQL
-databases in an isolated PostgreSQL instance, passed integrity and
-financial-reconciliation checks, passed isolated controller `/healthz` and
-authenticated inventory checks, and matched the Rig 4 ciphertext replica.
+The backup completed at `2026-12-25T16:22:22Z`, passed integrity and restore
+drills for control, commercial and gateway PostgreSQL databases, started the
+restored controller, reconciled the ledger and matched the Rig 4 ciphertext
+replica. No decrypted backup or encryption key is present in Git or on the VPS.
 Evidence: [`backup-verification.json`](evidence/phase14/backup-verification.json).
 
 ## Regression results
 
 | Check | Result |
 | --- | --- |
-| Full Python suite | **459 run, 449 passed, 10 optional PostgreSQL skips, 0 failed** |
-| Isolated PostgreSQL 17.12-compatible suite | **10/10 passed**, production DB untouched |
-| Billing and promotion suites after final fixes | **36/36 passed** |
-| TypeScript and commercial production build | Passed |
-| Workspace production build | Passed |
-| Documentation validation | 38 articles, 282 sections, 57 examples passed |
-| npm audit | 0 vulnerabilities |
-| Go module verify/test/vet | Passed on Go 1.25.0 before the final Python-only fixes; Go files unchanged and toolchain absent in this host |
-| Trivy repository/dependency/secret scan | 0 HIGH/CRITICAL and 0 secrets before the final Python-only fixes; manifests unchanged |
-| Live canary, partial allocations and 20-instance READY mapping | Passed |
-| Full 30-minute 20-instance occupancy and full lifecycle | **Not completed** |
-| Independent security review | **Not completed** |
+| Full Python suite | **464 run, 454 passed, 10 optional PostgreSQL skips, 0 failed** |
+| Isolated PostgreSQL 17 suite | **10/10 passed**, disposable loopback container removed after run |
+| Commercial platform suite | **42/42 passed** |
+| Billing suite | **30/30 passed** |
+| Public SSH commercial suite | **9/9 passed** |
+| Gateway workspace suite | **21/21 passed** |
+| TypeScript, commercial and workspace production builds | Passed; commercial asset `index-B6UENL7Y.js` unchanged |
+| `npm audit` | 0 vulnerabilities |
+| Documentation build/validation | Passed |
+| Trivy 0.77.0 repository scan | 0 HIGH/CRITICAL, 0 secrets |
+| Trivy `requirements-postgres.txt` scan | 0 HIGH/CRITICAL |
+| Go `mod verify`/`test`/`vet` | Not rerun in this host because Go is absent; Go sources unchanged from the previously passed run |
+| Live 20-instance concurrent occupancy | **Passed: 1,834.2 seconds, 20/20 instances** |
+| Live lifecycle, files, restart and termination | **Passed in targeted follow-up** |
+| Live financial reconciliation | **Passed, exact** |
+| Independent security review | **Not completed; external prerequisite** |
 
 Evidence: [`regression-summary.json`](evidence/phase14/regression-summary.json).
 
 ## Final restoration and protected infrastructure
 
-Final control state is 4/4 hosts online, 20/20 GPUs in `MINING`, 20 miner
-containers, zero claims, zero active instances, zero Xid events, unchanged 320 W
-limits and stable heartbeats. The final 10-minute observation preserved every
-miner ID and recorded shares increasing on all 20 GPUs.
+Final state is 4/4 hosts online, 20/20 GPUs in `MINING`, 20 independent Pearl
+containers, zero GPU claims, zero active customer instances, unchanged 320 W
+limits and zero Xid events. PostgreSQL has zero open or unbilled usage.
 
-Protected container identities remained:
+Protected container identities were unchanged before and after acceptance:
 
 - `zle-prod-app-1` — `27f3c9f251b1`;
 - `zle-prod-caddy-1` — `66e392389e1f`;
 - `zle-prod-postgres-1` — `d9ae6154d8f2`;
 - `coresome-postgres` — `331dcc667b24`.
 
-`zecelaexamene.ro`, `zecelainfo.ro` and `coresome.eu` returned HTTP 200. No
-protected database, proxy, container, payment integration or invoicing
-integration was changed. The full non-secret state is in
+`coresome.eu`, `zecelaexamene.ro` and `zecelainfo.ro` returned HTTP 200. No
+protected database, container, proxy, payment integration or invoicing
+integration was modified. The final non-secret state is in
 [`production-state.json`](evidence/phase14/production-state.json).
+
+## Remaining mandatory launch prerequisites
+
+1. Deliver the prepared [security audit package](SECURITY_AUDIT_PACKAGE.md) and
+   final evidence to an independent reviewer; remediate any findings.
+2. Record the owner's explicit residual-risk acceptance for the shared kernel,
+   rootful Docker daemon and NVIDIA driver/CDI boundary, including the permitted
+   sensitivity of the first cohort's workloads.
+3. Complete owner-coordinated replacement and verify-before-revoke rotation of
+   the five Purelymail app passwords.
+4. Decide whether email-only alerting is sufficient for the closed beta or
+   configure an independent paging destination; email delivery itself is verified.
+5. Keep the campaign disabled and issue no invitations until prerequisites 1 and
+   2 are recorded. Keep sanitization-sensitive workloads prohibited.
+
+The platform does not need another billing rebuild, new infrastructure,
+Kubernetes, a VM runtime or speculative product work before the controlled beta
+gate is reviewed.

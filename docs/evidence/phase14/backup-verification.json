@@ -1,93 +1,62 @@
 {
   "active_claims": 0,
-  "admin_api": "healthy",
-  "backup_format": "postgresql",
-  "backup_integrity": "ok",
   "backup_services": [
     "control",
     "commercial",
     "gateway"
   ],
-  "commercial_integrity": "ok",
-  "completed_at": "2026-12-24T16:36:08Z",
-  "file": "control-plane-20261224T163547Z.tar.gz.gpg",
-  "financial_reconciliation": {
-    "archived_funding_account_rows": 38,
-    "archived_funding_account_total_usd": "1682.41655777",
-    "archived_funding_usage_rows": 508,
-    "promotional_ledger_entries": 0,
-    "real_ledger_units": 408314518
-  },
-  "gateway_integrity": "ok",
+  "checked_at": "2026-12-25T16:23:54Z",
+  "completed_at": "2026-12-25T16:22:22Z",
+  "file": "control-plane-20261225T162143Z.tar.gz.gpg",
   "integrity": "ok",
-  "note": "Final encrypted PostgreSQL backup after all Phase 14 production fixes and controlled account cleanup. Restore drill and Rig 4 ciphertext checksum verified; no decrypted artifact or key is stored in Git or on the VPS.",
-  "offsite_replicas": 2,
-  "postgresql_integrity": "ok",
+  "note": "Final encrypted backup after owner-authorized ledger adjustment and all acceptance workloads; no key or decrypted artifact stored in Git or on the VPS.",
   "postgresql_services": {
     "commercial": {
-      "audit_triggers": 3,
       "database": "coresome_commercial",
-      "dump_bytes": 1212566,
-      "dump_sha256": "88908196b689e849d61caa0fce6ddaeb42ab13fba31ed318ccbeda31d6cf8411",
-      "foreign_keys": 59,
       "metrics": {
         "archived_funding_account_rows": 38,
         "archived_funding_account_total_usd": "1682.41655777",
         "archived_funding_billing_total_usd": "1682.41655777",
         "archived_funding_usage_rows": 508,
-        "deployments": 394,
-        "invoice_records": 1,
-        "payment_orders": 1,
+        "deployments": 599,
+        "invoice_records": 2,
+        "payment_orders": 2,
         "promotional_ledger_entries": 0,
-        "real_ledger_entries": 3023,
-        "real_ledger_units": 408314518,
-        "users": 40
+        "real_ledger_entries": 29383,
+        "real_ledger_units": 986126044,
+        "users": 41
       },
-      "pg_restore": "ok",
-      "restore_database": "coresome_commercial_restore",
-      "tables": 64
+      "pg_restore": "ok"
     },
     "control": {
-      "audit_triggers": 0,
       "database": "coresome_control",
-      "dump_bytes": 2160889,
-      "dump_sha256": "8dccaf752de84dfd7d9ad6aeaa6d6d2c01216508e4cef435112845eb7aee4554",
-      "foreign_keys": 24,
       "metrics": {
         "active_instances": 0,
-        "allocations": 747,
+        "allocations": 952,
         "gpu_claims": 0,
         "gpus": 20,
         "hosts": 4,
-        "storage_allocations": 747
+        "storage_allocations": 952
       },
-      "pg_restore": "ok",
-      "restore_database": "coresome_control_restore",
-      "tables": 26
+      "pg_restore": "ok"
     },
     "gateway": {
-      "audit_triggers": 0,
       "database": "coresome_gateway",
-      "dump_bytes": 306235,
-      "dump_sha256": "0f3cc9a7fc71e82ad88a68e42af9996f6176a95e7f3cb93efa1ac1c9f0ad14aa",
-      "foreign_keys": 2,
       "metrics": {
-        "access_grants": 362,
-        "audit_records": 3359,
-        "browser_sessions": 357,
-        "public_ssh_grants": 229,
-        "public_ssh_leases": 221
+        "access_grants": 434,
+        "audit_records": 4622,
+        "browser_sessions": 429,
+        "public_ssh_grants": 451,
+        "public_ssh_leases": 443
       },
-      "pg_restore": "ok",
-      "restore_database": "coresome_gateway_restore",
-      "tables": 7
+      "pg_restore": "ok"
     }
   },
   "restore_drill": "ok",
-  "restored_commercial_users": 40,
-  "restored_gateway_grants": 362,
+  "restored_commercial_users": 41,
+  "restored_gateway_grants": 434,
   "restored_gpus": 20,
   "restored_hosts": 4,
   "second_replica_verified": true,
-  "sha256": "e1be2f45508de7c7f8dca0891aa57a8eb5294408bd17433c1a489cecf6652233"
+  "sha256": "f7dd8f9c315b41156cd12a757d7bd3a45f05f7c96a6e0278deed1e151881b38b"
 }

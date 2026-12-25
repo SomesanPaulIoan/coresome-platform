@@ -1,0 +1,12 @@
+{
+  "primary_on_call_owner": {
+    "name": "Paul Somesan",
+    "email": "paul.somesan02@gmail.com"
+  },
+  "notification_channel": "email",
+  "email_recipient": "paul.somesan02@gmail.com",
+  "telegram_enabled": false,
+  "independent_pager_configured": false,
+  "coverage_model": "single named primary owner; no rotation",
+  "recorded_at": "2026-12-25T16:22:32Z"
+}

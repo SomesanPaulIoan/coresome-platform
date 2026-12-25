@@ -13,6 +13,11 @@ recorded. Sanitization-sensitive workloads are not supported.
 
 ## Channels and ownership
 
+Primary on-call owner: **Paul Somesan**. Operational notifications and customer
+escalations use `paul.somesan02@gmail.com` and the official Coresome mailboxes
+below. There is no independent pager or secondary rotation; a full Rig 2 or
+email outage is therefore an explicit coverage limitation.
+
 - `support@coresome.eu`: registered-customer tickets and replies.
 - `contact@coresome.eu`: public enquiries and cohort onboarding questions.
 - `billing@coresome.eu`: payment and invoice delivery only.

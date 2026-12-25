@@ -1,265 +1,637 @@
 {
-  "all_ready_at": "2026-12-24T16:07:09Z",
-  "allocation_path": "authenticated commercial customer UI/API",
   "assignments": [
     {
-      "gpu_model": "NVIDIA GeForce RTX 4080",
+      "actual_cost_usd": "0.12250556",
+      "deployment_id": "dep-9f6f5bc1-3493-464d-bcfe-523148b08973",
+      "final_status": "TERMINATED",
       "gpu_uuid": "GPU-c4883078-f9cb-def5-46a3-559bfc229111",
       "host": "rig1",
       "hourly_usd": 0.18,
       "key": "r1-01",
       "memory_mb": 16384,
+      "ready_at": "2026-12-25T15:04:32Z",
       "template": "jupyterlab",
+      "terminated_at": "2026-12-25T15:06:08Z",
       "vcpus": 8
     },
     {
-      "gpu_model": "NVIDIA GeForce RTX 4080 SUPER",
+      "actual_cost_usd": "0.13553389",
+      "deployment_id": "dep-67e8f05a-8397-483d-a579-8950c9aac3df",
+      "final_status": "TERMINATED",
       "gpu_uuid": "GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae",
       "host": "rig1",
       "hourly_usd": 0.2,
       "key": "r1-02",
       "memory_mb": 16384,
+      "ready_at": "2026-12-25T14:25:12Z",
       "template": "pytorch-cuda",
+      "terminated_at": "2026-12-25T15:05:52Z",
       "vcpus": 8
     },
     {
-      "gpu_model": "NVIDIA GeForce RTX 4080 SUPER",
+      "actual_cost_usd": "0.12947926",
+      "deployment_id": "dep-0fb6b05e-3ebb-447c-834f-8eb9fa2c3731",
+      "final_status": "TERMINATED",
       "gpu_uuid": "GPU-e2a3a153-00dc-ac83-badb-ce72f77e37bd",
       "host": "rig1",
       "hourly_usd": 0.2,
       "key": "r1-03",
       "memory_mb": 16384,
+      "ready_at": "2026-12-25T14:26:44Z",
       "template": "pytorch-cuda",
+      "terminated_at": "2026-12-25T15:05:35Z",
       "vcpus": 8
     },
     {
-      "gpu_model": "NVIDIA GeForce RTX 4080 SUPER",
+      "actual_cost_usd": "0.12668108",
+      "deployment_id": "dep-db39c34b-9a91-45f1-8c20-fdbc2f44dbf5",
+      "final_status": "TERMINATED",
       "gpu_uuid": "GPU-efdf3787-4161-781d-77eb-2a325347a6bd",
       "host": "rig1",
       "hourly_usd": 0.2,
       "key": "r1-04",
       "memory_mb": 16384,
+      "ready_at": "2026-12-25T14:28:24Z",
       "template": "ubuntu-cuda",
+      "terminated_at": "2026-12-25T15:06:24Z",
       "vcpus": 4
     },
     {
-      "gpu_model": "NVIDIA GeForce RTX 4090",
+      "actual_cost_usd": "0.23665009",
+      "deployment_id": "dep-4263e8a1-eeca-4c78-8c25-56b1e1cc4a8b",
+      "final_status": "TERMINATED",
       "gpu_uuid": "GPU-06177836-e3bb-94f3-4a27-93c4de292fe6",
       "host": "rig2",
       "hourly_usd": 0.35,
       "key": "r2-01",
       "memory_mb": 24576,
+      "ready_at": "2026-12-25T14:24:23Z",
       "template": "jupyterlab",
+      "terminated_at": "2026-12-25T15:05:44Z",
       "vcpus": 8
     },
     {
-      "gpu_model": "NVIDIA GeForce RTX 4090",
+      "actual_cost_usd": "0.23552740",
+      "deployment_id": "dep-e630ab9b-d456-4e93-830f-4f2dd44b7ad1",
+      "final_status": "TERMINATED",
       "gpu_uuid": "GPU-1ec8e934-9f53-ad06-d20c-20b151963b46",
       "host": "rig2",
       "hourly_usd": 0.35,
       "key": "r2-02",
       "memory_mb": 24576,
+      "ready_at": "2026-12-25T14:26:09Z",
       "template": "pytorch-cuda",
+      "terminated_at": "2026-12-25T15:06:31Z",
       "vcpus": 8
     },
     {
-      "gpu_model": "NVIDIA GeForce RTX 4090",
+      "actual_cost_usd": "0.22367429",
+      "deployment_id": "dep-221c7b7e-53a8-4959-8aa9-b63e2bc2e22f",
+      "final_status": "TERMINATED",
       "gpu_uuid": "GPU-26bda789-6e57-3c63-21b5-e09b564a35ca",
       "host": "rig2",
       "hourly_usd": 0.35,
       "key": "r2-03",
       "memory_mb": 24576,
+      "ready_at": "2026-12-25T14:27:39Z",
       "template": "pytorch-cuda",
+      "terminated_at": "2026-12-25T15:05:59Z",
       "vcpus": 8
     },
     {
-      "gpu_model": "NVIDIA GeForce RTX 4090",
+      "actual_cost_usd": "0.22069804",
+      "deployment_id": "dep-f924dacb-61aa-4042-a702-8ddd0c98ac81",
+      "final_status": "TERMINATED",
       "gpu_uuid": "GPU-4d894d9b-859c-f833-0513-6f42e8c491be",
       "host": "rig2",
       "hourly_usd": 0.35,
       "key": "r2-04",
       "memory_mb": 24576,
+      "ready_at": "2026-12-25T14:28:56Z",
       "template": "pytorch-cuda",
+      "terminated_at": "2026-12-25T15:06:47Z",
       "vcpus": 8
     },
     {
-      "gpu_model": "NVIDIA GeForce RTX 4090",
+      "actual_cost_usd": "0.20983018",
+      "deployment_id": "dep-7881067c-21fc-46a0-9178-ca0dfe73d304",
+      "final_status": "TERMINATED",
       "gpu_uuid": "GPU-95d7455c-26bc-cbc8-90e6-0c6f79355311",
       "host": "rig2",
       "hourly_usd": 0.35,
       "key": "r2-05",
       "memory_mb": 10240,
+      "ready_at": "2026-12-25T14:30:16Z",
       "template": "ubuntu-cuda",
+      "terminated_at": "2026-12-25T15:06:15Z",
       "vcpus": 6
     },
     {
-      "gpu_model": "NVIDIA GeForce RTX 5080",
+      "actual_cost_usd": "0.18816090",
+      "deployment_id": "dep-92821db4-7a2a-4870-97be-62f0aa746f7a",
+      "final_status": "TERMINATED",
       "gpu_uuid": "GPU-15f5fa6c-2058-17c3-89f8-dc2075380927",
       "host": "rig3",
       "hourly_usd": 0.27,
       "key": "r3-01",
       "memory_mb": 16384,
+      "ready_at": "2026-12-25T14:24:26Z",
       "template": "jupyterlab",
+      "terminated_at": "2026-12-25T15:06:15Z",
       "vcpus": 8
     },
     {
-      "gpu_model": "NVIDIA GeForce RTX 5080",
+      "actual_cost_usd": "0.18056219",
+      "deployment_id": "dep-e60df4eb-e8e7-4a6e-b1ff-910fafeac34e",
+      "final_status": "TERMINATED",
       "gpu_uuid": "GPU-2804e3f2-bcc7-950c-3c56-103474b7ae03",
       "host": "rig3",
       "hourly_usd": 0.27,
       "key": "r3-02",
       "memory_mb": 16384,
+      "ready_at": "2026-12-25T14:26:54Z",
       "template": "pytorch-cuda",
+      "terminated_at": "2026-12-25T15:07:02Z",
       "vcpus": 8
     },
     {
-      "gpu_model": "NVIDIA GeForce RTX 5080",
+      "actual_cost_usd": "0.16850087",
+      "deployment_id": "dep-86d195f2-3c1a-462a-84cc-a05bd83a1a80",
+      "final_status": "TERMINATED",
       "gpu_uuid": "GPU-281bcb28-66ac-20fa-7a28-ac0a064b755f",
       "host": "rig3",
       "hourly_usd": 0.27,
       "key": "r3-03",
       "memory_mb": 16384,
+      "ready_at": "2026-12-25T14:28:32Z",
       "template": "pytorch-cuda",
+      "terminated_at": "2026-12-25T15:05:59Z",
       "vcpus": 8
     },
     {
-      "gpu_model": "NVIDIA GeForce RTX 5080",
+      "actual_cost_usd": "0.16460890",
+      "deployment_id": "dep-ade397fa-6ec9-457a-b98b-5a4cd6f7d806",
+      "final_status": "TERMINATED",
       "gpu_uuid": "GPU-5c86d729-b623-7d02-7b9f-dd6e25035c7d",
       "host": "rig3",
       "hourly_usd": 0.27,
       "key": "r3-04",
       "memory_mb": 16384,
+      "ready_at": "2026-12-25T14:29:55Z",
       "template": "pytorch-cuda",
+      "terminated_at": "2026-12-25T15:06:30Z",
       "vcpus": 8
     },
     {
-      "gpu_model": "NVIDIA GeForce RTX 5080",
+      "actual_cost_usd": "0.16067372",
+      "deployment_id": "dep-e1bbdbf7-9a3e-4e51-a347-bc367e1ca2cf",
+      "final_status": "TERMINATED",
       "gpu_uuid": "GPU-8473b220-75da-33f4-79f5-a1c442d95226",
       "host": "rig3",
       "hourly_usd": 0.27,
       "key": "r3-05",
       "memory_mb": 16384,
+      "ready_at": "2026-12-25T14:31:04Z",
       "template": "pytorch-cuda",
+      "terminated_at": "2026-12-25T15:06:46Z",
       "vcpus": 8
     },
     {
-      "gpu_model": "NVIDIA GeForce RTX 5080",
+      "actual_cost_usd": "0.15178075",
+      "deployment_id": "dep-12670b91-bb37-4565-a17b-3f79d2d2ce97",
+      "final_status": "TERMINATED",
       "gpu_uuid": "GPU-8939991c-0fdf-e964-83bb-0350e4382890",
       "host": "rig3",
       "hourly_usd": 0.27,
       "key": "r3-06",
       "memory_mb": 16384,
+      "ready_at": "2026-12-25T14:31:59Z",
       "template": "ubuntu-cuda",
+      "terminated_at": "2026-12-25T15:05:43Z",
       "vcpus": 2
     },
     {
-      "gpu_model": "NVIDIA GeForce RTX 5080",
+      "actual_cost_usd": "0.18035120",
+      "deployment_id": "dep-43739ac0-b29d-4d1b-9e56-cafd44ec0d1c",
+      "final_status": "TERMINATED",
       "gpu_uuid": "GPU-14adb696-1c6e-c7a8-e4f1-306bfb82118a",
       "host": "rig4",
       "hourly_usd": 0.27,
       "key": "r4-01",
       "memory_mb": 16384,
+      "ready_at": "2026-12-25T14:25:36Z",
       "template": "jupyterlab",
+      "terminated_at": "2026-12-25T15:05:40Z",
       "vcpus": 8
     },
     {
-      "gpu_model": "NVIDIA GeForce RTX 5080",
+      "actual_cost_usd": "0.17495740",
+      "deployment_id": "dep-32ee0565-960a-46fc-b9ae-5678f92c3afa",
+      "final_status": "TERMINATED",
       "gpu_uuid": "GPU-56ecb253-e236-149b-015c-315783c66531",
       "host": "rig4",
       "hourly_usd": 0.27,
       "key": "r4-02",
       "memory_mb": 16384,
+      "ready_at": "2026-12-25T14:27:05Z",
       "template": "pytorch-cuda",
+      "terminated_at": "2026-12-25T15:05:58Z",
       "vcpus": 8
     },
     {
-      "gpu_model": "NVIDIA GeForce RTX 5080",
+      "actual_cost_usd": "0.16878661",
+      "deployment_id": "dep-43b29eda-b2e6-40bf-ad5e-63885b1da747",
+      "final_status": "TERMINATED",
       "gpu_uuid": "GPU-665ab39b-4d12-ebd5-ebe4-08920b21dbc7",
       "host": "rig4",
       "hourly_usd": 0.27,
       "key": "r4-03",
       "memory_mb": 16384,
+      "ready_at": "2026-12-25T14:28:43Z",
       "template": "pytorch-cuda",
+      "terminated_at": "2026-12-25T15:06:13Z",
       "vcpus": 8
     },
     {
-      "gpu_model": "NVIDIA GeForce RTX 5080",
+      "actual_cost_usd": "0.16549627",
+      "deployment_id": "dep-b7de192c-d252-4bf3-9cac-a65be8a8b2f1",
+      "final_status": "TERMINATED",
       "gpu_uuid": "GPU-771d085f-6921-12e9-2f44-df31e78fdec8",
       "host": "rig4",
       "hourly_usd": 0.27,
       "key": "r4-04",
       "memory_mb": 16384,
+      "ready_at": "2026-12-25T14:30:00Z",
       "template": "pytorch-cuda",
+      "terminated_at": "2026-12-25T15:06:47Z",
       "vcpus": 8
     },
     {
-      "gpu_model": "NVIDIA GeForce RTX 5080",
+      "actual_cost_usd": "0.15892540",
+      "deployment_id": "dep-827c32a9-43c7-4b41-b6fd-afd157d528d1",
+      "final_status": "TERMINATED",
       "gpu_uuid": "GPU-bb8fe53c-aa4c-5a3d-ffa6-0377b25d678c",
       "host": "rig4",
       "hourly_usd": 0.27,
       "key": "r4-05",
       "memory_mb": 16384,
+      "ready_at": "2026-12-25T14:31:10Z",
       "template": "pytorch-cuda",
+      "terminated_at": "2026-12-25T15:06:29Z",
       "vcpus": 8
     }
   ],
-  "checked_at": "2026-12-24T16:09:25Z",
-  "cleanup": {
-    "active_instances_after": 0,
-    "gpu_claims_after": 0,
-    "instances_terminated": 20,
-    "mining_containers_after": 20,
-    "temporary_ssh_key_revoked": true,
-    "xid_events_after": 0
-  },
-  "duplicate_allocations": 0,
-  "failure": {
-    "classification": "acceptance harness concurrency defect",
-    "detail": "Eight simultaneous public SSH startup probes were attempted; one connection timed out. Single-session public SSH canary passed.",
-    "runner_correction": "Workload startup and SSH verification concurrency reduced to two; not rerun because the cumulative USD 4.00 test authorization is insufficient for another measured ramp plus a 30-minute window and lifecycle checks.",
-    "stage": "synthetic workload startup"
-  },
+  "checked_at": "2026-12-25T16:23:54Z",
+  "classification": "CLOSED BETA BLOCKED BY SPECIFIC PREREQUISITES",
   "financial": {
-    "cumulative_phase14_paid_credit_consumed_usd": "0.91685482",
-    "final_paid_balance_usd": "4.08314518",
-    "invoices_changed": false,
-    "measured_setup_ramp_usd": "0.42016547",
-    "open_usage_usd": "0.00",
-    "opening_paid_balance_usd": "4.62198000",
-    "payment_orders_changed": false,
-    "promotional_credit_consumed_usd": "0.00",
-    "run_net_cost_usd": "0.53883482"
+    "cumulative_phase14_acceptance_usd": "10.03618513",
+    "full_fleet_run_usd": "3.50338400",
+    "lifecycle_run_usd": 0.24409191
   },
-  "full_occupancy": {
-    "continuous_window_completed": false,
-    "observed_ready_overlap_seconds": 36,
-    "target_seconds": 1800
+  "full_fleet_run": {
+    "all_ready_at": "2026-12-25T14:32:13Z",
+    "all_samples_ready_20": true,
+    "all_samples_unique_claims_20": true,
+    "cleanup": {
+      "control_state": "clean",
+      "dep-0fb6b05e-3ebb-447c-834f-8eb9fa2c3731": "TERMINATED",
+      "dep-12670b91-bb37-4565-a17b-3f79d2d2ce97": "TERMINATED",
+      "dep-221c7b7e-53a8-4959-8aa9-b63e2bc2e22f": "TERMINATED",
+      "dep-32ee0565-960a-46fc-b9ae-5678f92c3afa": "TERMINATED",
+      "dep-4263e8a1-eeca-4c78-8c25-56b1e1cc4a8b": "TERMINATED",
+      "dep-43739ac0-b29d-4d1b-9e56-cafd44ec0d1c": "TERMINATED",
+      "dep-43b29eda-b2e6-40bf-ad5e-63885b1da747": "TERMINATED",
+      "dep-67e8f05a-8397-483d-a579-8950c9aac3df": "TERMINATED",
+      "dep-7881067c-21fc-46a0-9178-ca0dfe73d304": "TERMINATED",
+      "dep-827c32a9-43c7-4b41-b6fd-afd157d528d1": "TERMINATED",
+      "dep-86d195f2-3c1a-462a-84cc-a05bd83a1a80": "TERMINATED",
+      "dep-92821db4-7a2a-4870-97be-62f0aa746f7a": "TERMINATED",
+      "dep-9f6f5bc1-3493-464d-bcfe-523148b08973": "TERMINATED",
+      "dep-ade397fa-6ec9-457a-b98b-5a4cd6f7d806": "TERMINATED",
+      "dep-b7de192c-d252-4bf3-9cac-a65be8a8b2f1": "TERMINATED",
+      "dep-db39c34b-9a91-45f1-8c20-fdbc2f44dbf5": "TERMINATED",
+      "dep-e1bbdbf7-9a3e-4e51-a347-bc367e1ca2cf": "TERMINATED",
+      "dep-e60df4eb-e8e7-4a6e-b1ff-910fafeac34e": "TERMINATED",
+      "dep-e630ab9b-d456-4e93-830f-4f2dd44b7ad1": "TERMINATED",
+      "dep-f924dacb-61aa-4042-a702-8ddd0c98ac81": "TERMINATED",
+      "ssh_key": "revoked"
+    },
+    "configured_power_limits_w": [
+      320.0
+    ],
+    "container_security": {
+      "apparmor": "docker-default",
+      "capabilities": [
+        "CHOWN",
+        "DAC_OVERRIDE",
+        "FOWNER",
+        "KILL",
+        "NET_BIND_SERVICE",
+        "SETGID",
+        "SETUID",
+        "SYS_CHROOT"
+      ],
+      "exact_cdi_mapping": true,
+      "instances_checked": 20,
+      "no_new_privileges": true,
+      "oom_score_adj": 500,
+      "pids_limit": 512,
+      "privileged": false,
+      "readonly_root": true,
+      "seccomp": "builtin",
+      "security_profile": "v3"
+    },
+    "cross_account_isolation": {
+      "billing_usage_rows": 0,
+      "files_status": 401,
+      "instance_status": 404,
+      "invoice_status": 404,
+      "passed": true
+    },
+    "duplicate_allocations": 0,
+    "full_occupancy_seconds": 1834.2,
+    "gpu_activity": {
+      "all_20_gpus_observed_active": true,
+      "max_utilization_percent": {
+        "GPU-06177836-e3bb-94f3-4a27-93c4de292fe6": 18.0,
+        "GPU-14adb696-1c6e-c7a8-e4f1-306bfb82118a": 29.0,
+        "GPU-15f5fa6c-2058-17c3-89f8-dc2075380927": 29.0,
+        "GPU-1ec8e934-9f53-ad06-d20c-20b151963b46": 19.0,
+        "GPU-26bda789-6e57-3c63-21b5-e09b564a35ca": 19.0,
+        "GPU-2804e3f2-bcc7-950c-3c56-103474b7ae03": 28.0,
+        "GPU-281bcb28-66ac-20fa-7a28-ac0a064b755f": 29.0,
+        "GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae": 29.0,
+        "GPU-4d894d9b-859c-f833-0513-6f42e8c491be": 19.0,
+        "GPU-56ecb253-e236-149b-015c-315783c66531": 28.0,
+        "GPU-5c86d729-b623-7d02-7b9f-dd6e25035c7d": 28.0,
+        "GPU-665ab39b-4d12-ebd5-ebe4-08920b21dbc7": 29.0,
+        "GPU-771d085f-6921-12e9-2f44-df31e78fdec8": 29.0,
+        "GPU-8473b220-75da-33f4-79f5-a1c442d95226": 29.0,
+        "GPU-8939991c-0fdf-e964-83bb-0350e4382890": 11.0,
+        "GPU-95d7455c-26bc-cbc8-90e6-0c6f79355311": 8.0,
+        "GPU-bb8fe53c-aa4c-5a3d-ffa6-0377b25d678c": 28.0,
+        "GPU-c4883078-f9cb-def5-46a3-559bfc229111": 30.0,
+        "GPU-e2a3a153-00dc-ac83-badb-ce72f77e37bd": 29.0,
+        "GPU-efdf3787-4161-781d-77eb-2a325347a6bd": 13.0
+      },
+      "max_vram_used_mib": {
+        "GPU-06177836-e3bb-94f3-4a27-93c4de292fe6": 684.0,
+        "GPU-14adb696-1c6e-c7a8-e4f1-306bfb82118a": 558.0,
+        "GPU-15f5fa6c-2058-17c3-89f8-dc2075380927": 558.0,
+        "GPU-1ec8e934-9f53-ad06-d20c-20b151963b46": 684.0,
+        "GPU-26bda789-6e57-3c63-21b5-e09b564a35ca": 684.0,
+        "GPU-2804e3f2-bcc7-950c-3c56-103474b7ae03": 558.0,
+        "GPU-281bcb28-66ac-20fa-7a28-ac0a064b755f": 558.0,
+        "GPU-3dd0c76b-d954-4dc9-7b87-1b2384b322ae": 546.0,
+        "GPU-4d894d9b-859c-f833-0513-6f42e8c491be": 684.0,
+        "GPU-56ecb253-e236-149b-015c-315783c66531": 558.0,
+        "GPU-5c86d729-b623-7d02-7b9f-dd6e25035c7d": 558.0,
+        "GPU-665ab39b-4d12-ebd5-ebe4-08920b21dbc7": 558.0,
+        "GPU-771d085f-6921-12e9-2f44-df31e78fdec8": 558.0,
+        "GPU-8473b220-75da-33f4-79f5-a1c442d95226": 558.0,
+        "GPU-8939991c-0fdf-e964-83bb-0350e4382890": 378.0,
+        "GPU-95d7455c-26bc-cbc8-90e6-0c6f79355311": 510.0,
+        "GPU-bb8fe53c-aa4c-5a3d-ffa6-0377b25d678c": 558.0,
+        "GPU-c4883078-f9cb-def5-46a3-559bfc229111": 535.0,
+        "GPU-e2a3a153-00dc-ac83-badb-ce72f77e37bd": 546.0,
+        "GPU-efdf3787-4161-781d-77eb-2a325347a6bd": 372.0
+      }
+    },
+    "instances_ready": 20,
+    "interruption_after_required_window": {
+      "cause": "Rig 2 provider DNS outage caused browser fetch transport loss",
+      "resolution": "persistent operational resolvers and retry-safe lifecycle harness; lifecycle completed separately",
+      "stage": "lifecycle start action"
+    },
+    "max_agent_heartbeat_age_s": 21.625,
+    "max_power_draw_w": 168.6,
+    "max_temperature_c": 64.0,
+    "min_disk_free_bytes": 1236906692608,
+    "minimum_full_occupancy_target_seconds": 1800,
+    "monitor_samples": 24,
+    "observed_hourly_usd": [
+      5.5
+    ],
+    "per_host_ready": {
+      "rig1": 4,
+      "rig2": 5,
+      "rig3": 6,
+      "rig4": 5
+    },
+    "quoted_hourly_usd": {
+      "rig1": 0.78,
+      "rig2": 1.75,
+      "rig3": 1.62,
+      "rig4": 1.35,
+      "total": 5.5
+    },
+    "requested_instances": 20,
+    "run_finished_at": "2026-12-25T15:07:25Z",
+    "run_started_at": "2026-12-25T14:21:18Z",
+    "ssh_concurrency_burst": {
+      "attempts_per_session": 1,
+      "barrier_synchronized": true,
+      "external_monitor_idle_wait_s": 43.108,
+      "instance_keys": [
+        "r1-01",
+        "r1-02",
+        "r1-03",
+        "r1-04",
+        "r2-01",
+        "r2-02",
+        "r2-03",
+        "r2-04"
+      ],
+      "passed": true,
+      "requested_simultaneous_sessions": 8,
+      "successful_sessions": 8,
+      "wall_seconds": 5.937
+    },
+    "ssh_cuda_pytorch": {
+      "cuda_instances_checked": 20,
+      "cuda_toolkit_instances_checked": 3,
+      "cuda_toolkit_versions": [
+        "Build cuda_12.8.r12.8/compiler.35583870_0"
+      ],
+      "cuda_versions": [
+        "12.8"
+      ],
+      "instances_checked": 20,
+      "passed": true,
+      "pytorch_instances_checked": 17,
+      "torch_versions": [
+        "2.10.0+cu128"
+      ],
+      "unique_gpu_uuids": 20
+    },
+    "synthetic_workloads": 20,
+    "unique_gpu_uuids": 20,
+    "workspace_acceptance": [
+      {
+        "file_manager": "0903f5fb9d8aa3ed5482ab5bca209161397d5d58d2c767644e0fe09e090dc350",
+        "instance_id": "dep-9f6f5bc1-3493-464d-bcfe-523148b08973",
+        "jupyter": "PHASE14_JUPYTER_R1_01 2.10.0+cu128 1",
+        "key": "r1-01",
+        "scp_sftp": true,
+        "terminal": true,
+        "transfer": {
+          "scp_seconds": 2.871,
+          "sftp_attempts": 1,
+          "sftp_seconds": 2.46
+        },
+        "zip": true
+      },
+      {
+        "file_manager": "cce752099642aa2718b8cb2e570c8a2cdd45dcab9e9a615f40419e59d1649fd5",
+        "instance_id": "dep-4263e8a1-eeca-4c78-8c25-56b1e1cc4a8b",
+        "jupyter": "PHASE14_JUPYTER_R2_01 2.10.0+cu128 1",
+        "key": "r2-01",
+        "scp_sftp": true,
+        "terminal": true,
+        "transfer": {
+          "scp_seconds": 3.49,
+          "sftp_attempts": 1,
+          "sftp_seconds": 3.313
+        },
+        "zip": true
+      },
+      {
+        "file_manager": "2d4096740decaad7dffb13b303d04fa67c58159ab0c9411bc12ea5fcb38ef36a",
+        "instance_id": "dep-92821db4-7a2a-4870-97be-62f0aa746f7a",
+        "jupyter": "PHASE14_JUPYTER_R3_01 2.10.0+cu128 1",
+        "key": "r3-01",
+        "scp_sftp": true,
+        "terminal": true,
+        "transfer": {
+          "scp_seconds": 5.636,
+          "sftp_attempts": 1,
+          "sftp_seconds": 3.823
+        },
+        "zip": true
+      },
+      {
+        "file_manager": "507216e065172842a866e365057b6a38b771bff7218b36de2d448f9639471a3c",
+        "instance_id": "dep-43739ac0-b29d-4d1b-9e56-cafd44ec0d1c",
+        "jupyter": "PHASE14_JUPYTER_R4_01 2.10.0+cu128 1",
+        "key": "r4-01",
+        "scp_sftp": true,
+        "terminal": true,
+        "transfer": {
+          "scp_seconds": 3.212,
+          "sftp_attempts": 1,
+          "sftp_seconds": 2.307
+        },
+        "zip": true
+      }
+    ]
   },
-  "instances_created": 20,
-  "instances_ready": 20,
-  "instances_requested": 20,
-  "owner_authentication": {
-    "admin_session_authenticated": true,
-    "mfa_required": true,
-    "mode": "interactive isolated browser",
-    "public_session_authenticated": true,
-    "role": "admin"
+  "lifecycle_followup": {
+    "cleanup": {
+      "control_state": "clean",
+      "ssh_key": "revoked"
+    },
+    "finished_at": "2026-12-25T16:16:52Z",
+    "hosts": {
+      "rig1": 1,
+      "rig2": 2,
+      "rig3": 1,
+      "rig4": 1
+    },
+    "instances": 5,
+    "passed": true,
+    "pricing": {
+      "expected_hourly_usd": 1.42,
+      "observed_hourly_usd": 1.42
+    },
+    "restart": {
+      "file_persisted": true,
+      "instance_id": "dep-0ee103fb-0fa3-4f75-bdf1-b20a0001ff0a",
+      "reallocated_gpu_uuid": "GPU-1ec8e934-9f53-ad06-d20c-20b151963b46",
+      "same_gpu_uuid": true,
+      "status": "READY",
+      "unrelated_containers_unchanged": true
+    },
+    "started_at": "2026-12-25T15:51:44Z",
+    "stop_start": [
+      {
+        "file_persisted_sha256": "44cbc1068ca4521c50c4b195122c16e48aa6d26dbca328e451e171d28f048de7",
+        "gpu_uuid": "GPU-06177836-e3bb-94f3-4a27-93c4de292fe6",
+        "host_id": "rig2",
+        "instance_id": "dep-b09ac368-f833-467b-bb82-8aec100fe374",
+        "miner_during_stop": "coresome-pearl-06177836",
+        "reallocated_gpu_uuid": "GPU-4d894d9b-859c-f833-0513-6f42e8c491be",
+        "restarted_status": "READY",
+        "same_gpu_reallocated": false,
+        "stopped_status": "STOPPED",
+        "storage_only_hourly_usd": 0.00083333,
+        "unrelated_containers_unchanged": true
+      },
+      {
+        "file_persisted_sha256": "6d65ca42bdd8eed868b20dfcb81b8bda5d7342efcb5a3bdf79c9e7c3faa08161",
+        "gpu_uuid": "GPU-c4883078-f9cb-def5-46a3-559bfc229111",
+        "host_id": "rig1",
+        "instance_id": "dep-6e227e6c-15d7-4e2d-bd0e-8ee29ef8918a",
+        "miner_during_stop": "coresome-pearl-c4883078",
+        "reallocated_gpu_uuid": "GPU-c4883078-f9cb-def5-46a3-559bfc229111",
+        "restarted_status": "READY",
+        "same_gpu_reallocated": true,
+        "stopped_status": "STOPPED",
+        "storage_only_hourly_usd": 0.00083333,
+        "unrelated_containers_unchanged": true
+      },
+      {
+        "file_persisted_sha256": "b3d8d008c672fbbe4e35217867c26189d06df1825b8d0dd5c930c99ec47251da",
+        "gpu_uuid": "GPU-15f5fa6c-2058-17c3-89f8-dc2075380927",
+        "host_id": "rig3",
+        "instance_id": "dep-ac89fa9f-a611-4792-9ebf-32cf9c140f5e",
+        "miner_during_stop": "coresome-pearl-15f5fa6c",
+        "reallocated_gpu_uuid": "GPU-8939991c-0fdf-e964-83bb-0350e4382890",
+        "restarted_status": "READY",
+        "same_gpu_reallocated": false,
+        "stopped_status": "STOPPED",
+        "storage_only_hourly_usd": 0.00083333,
+        "unrelated_containers_unchanged": true
+      },
+      {
+        "file_persisted_sha256": "f59ac2c074b0799ad3e9db0d6003cb39eaaa8af12cdc7aaf2a9d864b068b1307",
+        "gpu_uuid": "GPU-14adb696-1c6e-c7a8-e4f1-306bfb82118a",
+        "host_id": "rig4",
+        "instance_id": "dep-dd40b7d9-7569-47b9-b422-5cef9cc99272",
+        "miner_during_stop": "coresome-pearl-14adb696",
+        "reallocated_gpu_uuid": "GPU-665ab39b-4d12-ebd5-ebe4-08920b21dbc7",
+        "restarted_status": "READY",
+        "same_gpu_reallocated": false,
+        "stopped_status": "STOPPED",
+        "storage_only_hourly_usd": 0.00083333,
+        "unrelated_containers_unchanged": true
+      }
+    ],
+    "termination_independence": {
+      "old_files_http": 401,
+      "released_gpu_uuid": "GPU-4d894d9b-859c-f833-0513-6f42e8c491be",
+      "sibling_file_and_ssh_verified": true,
+      "sibling_instance": "dep-0ee103fb-0fa3-4f75-bdf1-b20a0001ff0a",
+      "status": "TERMINATED",
+      "terminated": "dep-b09ac368-f833-467b-bb82-8aec100fe374"
+    }
   },
-  "per_host_ready": {
-    "rig1": 4,
-    "rig2": 5,
-    "rig3": 6,
-    "rig4": 5
+  "restoration": {
+    "all_power_limits_w": 320.0,
+    "miner_containers": 20,
+    "minutes": 10,
+    "released_gpu_miners_recreated": 8,
+    "touched_gpu_uuids": [
+      "GPU-06177836-e3bb-94f3-4a27-93c4de292fe6",
+      "GPU-14adb696-1c6e-c7a8-e4f1-306bfb82118a",
+      "GPU-15f5fa6c-2058-17c3-89f8-dc2075380927",
+      "GPU-1ec8e934-9f53-ad06-d20c-20b151963b46",
+      "GPU-4d894d9b-859c-f833-0513-6f42e8c491be",
+      "GPU-665ab39b-4d12-ebd5-ebe4-08920b21dbc7",
+      "GPU-8939991c-0fdf-e964-83bb-0350e4382890",
+      "GPU-c4883078-f9cb-def5-46a3-559bfc229111"
+    ],
+    "untouched_miner_ids_unchanged": 12,
+    "xid_events": 0
   },
-  "quoted_hourly_usd": {
-    "rig1": 0.78,
-    "rig2": 1.75,
-    "rig3": 1.62,
-    "rig4": 1.35,
-    "total": 5.5
-  },
-  "result": "CLOSED BETA BLOCKED BY SPECIFIC PREREQUISITES",
-  "status": "not_completed",
-  "total_storage_gib": 400,
-  "unique_gpu_uuids": 20
+  "result": "INTERNAL OPERATIONAL ACCEPTANCE PASSED; external security review remains required"
 }
