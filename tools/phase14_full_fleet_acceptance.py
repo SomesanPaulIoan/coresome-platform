@@ -345,16 +345,35 @@ def run(
     timeout: float = 60,
     check: bool = False,
 ) -> subprocess.CompletedProcess[str]:
-    completed = subprocess.run(
+    process = subprocess.Popen(
         args,
-        input=input_text,
+        stdin=subprocess.PIPE if input_text is not None else subprocess.DEVNULL,
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
         text=True,
         encoding="utf-8",
         errors="replace",
-        timeout=timeout,
-        check=False,
+        start_new_session=True,
+    )
+    try:
+        stdout, stderr = process.communicate(
+            input=input_text, timeout=timeout
+        )
+    except subprocess.TimeoutExpired:
+        try:
+            os.killpg(process.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+        try:
+            stdout, stderr = process.communicate(timeout=10)
+        except subprocess.TimeoutExpired:
+            process.kill()
+            stdout, stderr = process.communicate()
+        raise subprocess.TimeoutExpired(
+            args, timeout, output=stdout, stderr=stderr
+        )
+    completed = subprocess.CompletedProcess(
+        args, process.returncode, stdout, stderr
     )
     if check and completed.returncode != 0:
         raise AcceptanceError(
@@ -888,10 +907,20 @@ def scan_public_ssh_host(ready: dict[str, Any], known_hosts: Path) -> str:
     if not ssh.get("available"):
         raise AcceptanceError(f"public SSH unavailable: {ssh.get('reason')}")
     port = int(ssh["port"])
-    completed = run(["ssh-keyscan", "-T", "8", "-p", str(port), PUBLIC_IP], timeout=20)
-    if completed.returncode != 0 or "ssh-ed25519" not in completed.stdout:
+    scanned = ""
+    for attempt in range(4):
+        completed = run(
+            ["ssh-keyscan", "-4", "-T", "8", "-p", str(port), PUBLIC_IP],
+            timeout=20,
+        )
+        if completed.returncode == 0 and "ssh-ed25519" in completed.stdout:
+            scanned = completed.stdout
+            break
+        if attempt < 3:
+            time.sleep(1 + attempt)
+    if not scanned:
         raise AcceptanceError("public SSH host key scan failed")
-    known_hosts.write_text(completed.stdout, encoding="utf-8")
+    known_hosts.write_text(scanned, encoding="utf-8")
     os.chmod(known_hosts, 0o600)
     fingerprint = run(["ssh-keygen", "-lf", str(known_hosts), "-E", "sha256"], timeout=10)
     if fingerprint.returncode != 0:
@@ -940,6 +969,10 @@ def ssh_instance(
         "GlobalKnownHostsFile=/dev/null",
         "-o",
         "ConnectTimeout=15",
+        "-o",
+        "ServerAliveInterval=10",
+        "-o",
+        "ServerAliveCountMax=3",
         "-p",
         str(ssh["port"]),
         f"{ssh['route']}@{PUBLIC_IP}",
@@ -1252,7 +1285,7 @@ def exercise_transfer(
     ready: dict[str, Any],
     directory: Path,
     marker: bytes,
-) -> None:
+) -> dict[str, Any]:
     ssh = ready["ssh"]
     common = [
         "-F",
@@ -1268,37 +1301,91 @@ def exercise_transfer(
         "StrictHostKeyChecking=yes",
         "-o",
         f"UserKnownHostsFile={known_hosts}",
+        "-o",
+        "GlobalKnownHostsFile=/dev/null",
+        "-o",
+        "ConnectTimeout=10",
+        "-o",
+        "ServerAliveInterval=10",
+        "-o",
+        "ServerAliveCountMax=3",
     ]
-    source = directory / "phase14-scp.bin"
+    suffix = str(ssh["route"])[-8:]
+    source = directory / f"phase14-scp-{suffix}.bin"
     source.write_bytes(marker)
-    target = f"{ssh['route']}@{PUBLIC_IP}:/workspace/phase14-scp.bin"
+    remote_scp = f"/workspace/phase14-scp-{suffix}.bin"
+    target = f"{ssh['route']}@{PUBLIC_IP}:{remote_scp}"
+    scp_started = time.monotonic()
     completed = run(
         ["scp", *common, "-P", str(ssh["port"]), str(source), target], timeout=60
     )
     if completed.returncode != 0:
         raise AcceptanceError("SCP upload failed")
     remote_hash = ssh_instance(
-        key, known_hosts, ready, "sha256sum /workspace/phase14-scp.bin", timeout=30
+        key, known_hosts, ready, f"sha256sum {remote_scp}", timeout=30
     ).stdout.split()[0]
     if remote_hash != hashlib.sha256(marker).hexdigest():
         raise AcceptanceError("SCP upload checksum mismatch")
-    downloaded = directory / "phase14-sftp.bin"
-    batch = directory / "phase14-sftp.batch"
-    batch.write_text(f"get /workspace/phase14-scp.bin {downloaded}\nbye\n", encoding="utf-8")
-    completed = run(
-        [
-            "sftp",
-            *common,
-            "-P",
-            str(ssh["port"]),
-            "-b",
-            str(batch),
-            f"{ssh['route']}@{PUBLIC_IP}",
-        ],
-        timeout=60,
+    scp_seconds = round(time.monotonic() - scp_started, 3)
+    sftp_source = directory / f"phase14-sftp-source-{suffix}.bin"
+    sftp_source.write_bytes(marker)
+    remote_sftp = f"/workspace/phase14-sftp-roundtrip-{suffix}.bin"
+    downloaded = directory / f"phase14-sftp-{suffix}.bin"
+    batch = directory / f"phase14-sftp-{suffix}.batch"
+    batch.write_text(
+        f"put {sftp_source} {remote_sftp}\n"
+        f"get {remote_sftp} {downloaded}\n"
+        "ls -l /workspace\n"
+        "bye\n",
+        encoding="utf-8",
     )
-    if completed.returncode != 0 or not downloaded.is_file() or downloaded.read_bytes() != marker:
-        raise AcceptanceError("SFTP download failed")
+    last_error = ""
+    sftp_seconds = 0.0
+    for attempt in range(1, 3):
+        downloaded.unlink(missing_ok=True)
+        started = time.monotonic()
+        try:
+            completed = run(
+                [
+                    "sftp",
+                    "-F",
+                    "/dev/null",
+                    "-P",
+                    str(ssh["port"]),
+                    *common,
+                    "-b",
+                    str(batch),
+                    f"{ssh['route']}@{PUBLIC_IP}",
+                ],
+                timeout=45,
+            )
+        except subprocess.TimeoutExpired:
+            last_error = "timeout"
+            if attempt < 2:
+                continue
+            break
+        if (
+            completed.returncode == 0
+            and downloaded.is_file()
+            and downloaded.read_bytes() == marker
+        ):
+            return {
+                "scp_seconds": scp_seconds,
+                "sftp_seconds": round(time.monotonic() - started, 3),
+                "sftp_attempts": attempt,
+            }
+        last_error = completed.stderr[-200:]
+        transient = any(
+            text in last_error
+            for text in (
+                "Connection reset",
+                "Connection closed",
+                "closed by remote host",
+            )
+        )
+        if not transient or attempt == 2:
+            break
+    raise AcceptanceError(f"SFTP round trip failed: {last_error or 'checksum mismatch'}")
 
 
 def run_terminal_probe(bridge: Bridge, deployment_id: str, marker: str) -> None:
@@ -2203,7 +2290,7 @@ def main() -> int:
                 marker = file_markers[instance_id]
                 file_result = exercise_file_manager(bridge, instance_id, marker)
                 file_names[instance_id] = file_result["name"]
-                exercise_transfer(
+                transfer = exercise_transfer(
                     key_path,
                     known_hosts,
                     ready[instance_id],
@@ -2236,6 +2323,7 @@ def main() -> int:
                         "file_manager": file_result["sha256"],
                         "zip": True,
                         "scp_sftp": True,
+                        "transfer": transfer,
                         "terminal": True,
                         "jupyter": jupyter_output,
                     }
