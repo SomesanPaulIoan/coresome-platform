@@ -1,0 +1,24 @@
+{
+  "suite": "legal-center",
+  "origin": "https://coresome.eu",
+  "checked_at": "2026-12-25T18:18:50.252Z",
+  "passed": true,
+  "checks": {
+    "legal_center_desktop_mobile_light_dark": true,
+    "nine_categories_and_footer_link": true,
+    "language_switching": true,
+    "document_toc_versions_and_verified_identity": true,
+    "all_30_public_routes_toc_and_cross_references": true
+  },
+  "screenshots": [
+    "legal-center-desktop-light.png",
+    "legal-center-desktop-dark.png",
+    "legal-center-mobile-light.png",
+    "legal-center-mobile-dark.png",
+    "terms-desktop-light.png",
+    "terms-desktop-dark.png",
+    "terms-ro-mobile-light.png",
+    "terms-ro-mobile-dark.png"
+  ],
+  "browser_events": []
+}

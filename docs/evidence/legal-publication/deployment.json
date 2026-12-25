@@ -1,0 +1,53 @@
+{
+  "suite": "legal-publication-activation",
+  "package_version": "commercial-2026-12-25",
+  "publication_date": "2026-12-25",
+  "effective_date": "2026-12-25",
+  "deployed_commit": "eeb43d3",
+  "completed_at": "2026-12-25T18:18:24Z",
+  "backup_verified": {
+    "restore_drill": "ok",
+    "second_replica_verified": true,
+    "sha256": "f7dd8f9c315b41156cd12a757d7bd3a45f05f7c96a6e0278deed1e151881b38b"
+  },
+  "release_pointer_switched": true,
+  "services_restarted": [
+    "coresome-commercial.service"
+  ],
+  "active_documents": 30,
+  "active_other_versions": 0,
+  "retired_previous_documents": 7,
+  "verified_document_apis": 30,
+  "verified_public_routes": 30,
+  "notice_gaps": 0,
+  "deliverable_change_notices_sent": 2,
+  "historical_acceptances_unchanged": true,
+  "historical_withdrawals_unchanged": true,
+  "historical_consents_unchanged": true,
+  "financial_snapshot_unchanged": true,
+  "fleet": {
+    "hosts_online": 4,
+    "gpus": 20,
+    "mining": 20,
+    "gpu_claims": 0,
+    "active_instances": 0
+  },
+  "protected_container_identities_unchanged": true,
+  "caddy_container_identity_unchanged": true,
+  "public_routes": {
+    "/": 200,
+    "/docs": 200,
+    "/admin": 200,
+    "/legal-center": 200,
+    "/legal/en/terms": 200,
+    "/legal/ro/terms": 200,
+    "/withdraw": 200,
+    "/sitemap.xml": 200,
+    "/internal/status": 404,
+    "/internal/v1/workspace/authorize": 404,
+    "jupyter_admin": 404,
+    "legacy_admin_origin": 404,
+    "protected_zecelaexamene": 200,
+    "protected_zecelainfo": 200
+  }
+}

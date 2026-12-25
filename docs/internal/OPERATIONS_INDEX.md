@@ -64,6 +64,10 @@ Qualify on a canary. Preserve exact CDI, image identity, miner containers, power
 
 ## Commerce and finance
 
+- **Legal publication:** [Legal publication and activation record](../legal/LEGAL_PUBLICATION_ACTIVATION_2026-12-25.md).
+  The active framework is commercial-2026-12-25; preserve retired rows,
+  acceptance evidence and historical archives on every future version change.
+
 - **Revolut issue:** [REVOLUT_PRODUCTION_RUNBOOK.md](../REVOLUT_PRODUCTION_RUNBOOK.md). Reconcile authoritative provider state; never credit from a browser return or webhook payload alone.
 - **SmartBill invoice/PDF issue:** [SMARTBILL_PRODUCTION_RUNBOOK.md](../SMARTBILL_PRODUCTION_RUNBOOK.md). Retry the original reference or reconcile the existing number. Do not automatically issue a replacement.
 - **Ledger discrepancy:** [FINANCIAL_LEDGER.md](../FINANCIAL_LEDGER.md) and [PAYMENT_ARCHITECTURE.md](../PAYMENT_ARCHITECTURE.md). Compare provider, order, usage, invoice and append-only ledger. Corrections use audited entries.
