@@ -9,6 +9,7 @@ Start with:
 - [Architecture](../ARCHITECTURE.md) and [Security](../SECURITY.md)
 - [Documentation index](../DOCUMENTATION_INDEX.md)
 - [Production acceptance](../PRODUCTION_ACCEPTANCE.md)
+- [Public administration access acceptance](PUBLIC_ADMIN_ACCESS_ACCEPTANCE.md)
 - [Production readiness](../PRODUCTION_READINESS.md)
 - [Operations index](OPERATIONS_INDEX.md)
 - [Ownership and maintenance](OWNERSHIP_AND_MAINTENANCE.md)

@@ -51,6 +51,9 @@ Caddy without restarting its container, and verifies that `/internal*` and the
 private infrastructure administration remain unreachable while `/admin` and
 the commercial admin APIs fail closed without authentication.
 
+The current deployed acceptance and its sanitized evidence are recorded in
+[Public Administration Access Acceptance](PUBLIC_ADMIN_ACCESS_ACCEPTANCE.md).
+
 ### Scheduler/control plane
 
 Preserve single authority. Never run two write-capable schedulers. Record claims and fences before any change. Move agents only after the controller is healthy and a consistent database boundary is maintained.

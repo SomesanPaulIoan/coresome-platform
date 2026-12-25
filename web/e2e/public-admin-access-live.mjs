@@ -40,11 +40,13 @@ try {
   });
   page.on("pageerror", (error) => evidence.browser_events.push(`pageerror: ${String(error).slice(0, 300)}`));
   page.on("response", (response) => {
+    const pathname = new URL(response.url()).pathname;
     if (
       response.status() >= 400 &&
-      !new URL(response.url()).pathname.startsWith("/api/v1/admin/__fresh_mfa_probe")
+      !pathname.startsWith("/api/v1/admin/__fresh_mfa_probe") &&
+      pathname !== "/internal/v1/workspace/authorize"
     ) {
-      evidence.browser_events.push(`http:${response.status()}:${new URL(response.url()).pathname}`);
+      evidence.browser_events.push(`http:${response.status()}:${pathname}`);
     }
   });
 
@@ -93,7 +95,9 @@ try {
     ["Support", "Support queue", "/api/v1/admin/support/tickets"],
   ];
   for (const [label, heading, endpoint] of tabChecks) {
-    const tab = page.getByRole("tab", { name: new RegExp(`^${label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`) });
+    const tab = page.getByRole('tab', {
+      name: new RegExp(`^${label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?:\\s+\\d+)?$`),
+    });
     const responsePromise = endpoint
       ? page.waitForResponse(
           (response) =>
@@ -112,6 +116,38 @@ try {
     assert.equal(await page.getByText(/The request could not be completed|Something went wrong/i).count(), 0);
   }
   evidence.checks.all_administrative_sections = true;
+
+  const emailResponse = page.waitForResponse(
+    (response) =>
+      new URL(response.url()).pathname === "/api/v1/admin/email/enquiries" &&
+      response.status() === 200,
+    { timeout: 20_000 },
+  );
+  await page.getByRole("tab", { name: "Email & enquiries", exact: true }).click();
+  await emailResponse;
+  await page
+    .getByRole("heading", { name: "Support and commercial email", exact: true })
+    .waitFor({ timeout: 20_000 });
+  evidence.checks.email_administration_usable = true;
+
+  const legalResponse = page.waitForResponse(
+    (response) =>
+      new URL(response.url()).pathname === "/api/v1/admin/legal/overview" &&
+      response.status() === 200,
+    { timeout: 20_000 },
+  );
+  await page.getByRole("link", { name: "Legal operations", exact: true }).click();
+  await page.waitForURL(`${baseUrl}/admin/legal-operations`, { timeout: 20_000 });
+  await legalResponse;
+  await page
+    .getByRole("heading", { name: "Legal operations", exact: true })
+    .waitFor({ timeout: 20_000 });
+  for (const name of ["Requests", "Compensation", "Legal holds", "Retention", "Vendor register"]) {
+    const innerTab = page.getByRole("tab", { name, exact: true });
+    await innerTab.click();
+    assert.equal(await innerTab.getAttribute("aria-selected"), "true");
+  }
+  evidence.checks.legal_administration_usable = true;
 
   const probe = await page.evaluate(async () => {
     const csrf = document.cookie

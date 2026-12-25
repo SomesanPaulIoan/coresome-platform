@@ -1,0 +1,34 @@
+{
+  "suite": "public-admin-access-deployment",
+  "completed_at": "2026-12-25T17:44:12Z",
+  "public_admin_origin": "https://coresome.eu",
+  "deployed_commit": "9db2e1f",
+  "backup_verified": {
+    "restore_drill": "ok",
+    "second_replica_verified": true,
+    "sha256": "f7dd8f9c315b41156cd12a757d7bd3a45f05f7c96a6e0278deed1e151881b38b"
+  },
+  "release_pointer_switched": true,
+  "services_restarted": [
+    "coresome-commercial.service"
+  ],
+  "caddy_container_restarted": false,
+  "protected_container_identities_unchanged": true,
+  "financial_snapshot_unchanged": true,
+  "active_work_unchanged": true,
+  "private_recovery_paths_preserved": true,
+  "public_routes": {
+    "/": 200,
+    "/docs": 200,
+    "/admin": 200,
+    "/api/v1/admin/overview": 401,
+    "/api/v1/admin/financial/overview": 401,
+    "/api/v1/admin/mfa/step-up": 401,
+    "/internal/status": 404,
+    "/internal/v1/workspace/authorize": 404,
+    "jupyter_admin": 404,
+    "legacy_admin_origin": 404,
+    "protected_zecelaexamene": 200,
+    "protected_zecelainfo": 200
+  }
+}

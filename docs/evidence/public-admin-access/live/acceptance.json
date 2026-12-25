@@ -1,0 +1,24 @@
+{
+  "suite": "public-admin-access-live",
+  "origin": "https://coresome.eu",
+  "checked_at": "2026-12-25T17:45:26.711Z",
+  "credentials_recorded": false,
+  "passed": true,
+  "checks": {
+    "existing_authenticated_owner_session": true,
+    "same_origin_admin_reuses_session": true,
+    "owner_mfa_enabled": true,
+    "all_administrative_sections": true,
+    "email_administration_usable": true,
+    "legal_administration_usable": true,
+    "fresh_mfa_gate_live": true,
+    "private_infrastructure_routes_not_exposed": true,
+    "jupyter_origin_keeps_admin_blocked": true,
+    "mobile_usability": true
+  },
+  "browser_events": [],
+  "fresh_mfa_probe": {
+    "status": 403,
+    "error": "MFA_STEP_UP_REQUIRED"
+  }
+}
