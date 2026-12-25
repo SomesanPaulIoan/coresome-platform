@@ -410,6 +410,7 @@ def create_approved_account(
             "email": email,
             "display_name": f"Phase 3D {label}",
             "password": password,
+            "confirm_password": password,
             "invite_code": invite["invite_code"],
         },
         headers={"Origin": BASE},

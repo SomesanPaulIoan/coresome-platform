@@ -113,7 +113,7 @@ export function AppsCatalogPage() {
           );
         })}
         <Notice tone="info" title="Owned infrastructure and published pricing">
-          Every application runs on Coresome-owned physical GPUs in Bistrița or Năsăud, Romania. Compute remains invitation-only and approval-based. Approved shared base models are read-only and never consume the customer SSD quota.
+          Every application runs on Coresome-owned physical GPUs in Bistrița or Năsăud, Romania. Compute remains invitation-only, and valid invitations activate eligible accounts after email verification. Approved shared base models are read-only and never consume the customer SSD quota.
         </Notice>
       </div>
     </main>

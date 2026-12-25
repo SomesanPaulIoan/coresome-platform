@@ -993,30 +993,58 @@ class CommercialPlatformTests(unittest.TestCase):
             )
         self.assertEqual(raised.exception.status, 404)
 
-    def test_invite_registration_stays_pending_until_operator_approval(self) -> None:
+    def test_invite_registration_is_approved_and_deployable_after_email_verification(self) -> None:
         invite = self.f.service.admin_create_invite(
             self.f.admin_auth,
             {"email": "pending@coresome.test", "ttl_hours": 2},
         )["invite_code"]
-        accepted = self.f.service.register(
-            {
-                "email": "pending@coresome.test",
-                "display_name": "Pending User",
-                "password": "Pending-User-Password-42!",
-                "invite_code": invite,
-                **self.f.legal_registration_fields(),
-            }
-        )
+        verification_token = "verify-token-" + "x" * 32
+        with mock.patch(
+            "commercial.service.new_token", return_value=verification_token
+        ):
+            accepted = self.f.service.register(
+                {
+                    "email": "pending@coresome.test",
+                    "display_name": "Pending User",
+                    "password": "Pending-User-Password-42!",
+                    "confirm_password": "Pending-User-Password-42!",
+                    "invite_code": invite,
+                    **self.f.legal_registration_fields(),
+                }
+            )
         self.assertTrue(accepted["accepted"])
+        self.assertIn("Account activated", accepted["message"])
+        self.assertNotIn("administrator must approve", accepted["message"])
+        connection = self.f.service._connection()
+        try:
+            user = connection.execute(
+                "SELECT id, status, email_verified, approved_at "
+                "FROM users WHERE email = 'pending@coresome.test'"
+            ).fetchone()
+            self.assertEqual(user["status"], "APPROVED")
+            self.assertEqual(int(user["email_verified"]), 0)
+            self.assertIsNotNone(user["approved_at"])
+        finally:
+            connection.close()
         auth = self.f._auth(
             "pending@coresome.test", "Pending-User-Password-42!"
         )
+        self.assertEqual(auth["user"]["status"], "APPROVED")
         self.assertFalse(auth["user"]["can_deploy"])
         key = self._add_key(auth)
         offer = self._offer()
         with self.assertRaises(ServiceError) as raised:
             self._deploy(auth, offer, key)
-        self.assertEqual(raised.exception.code, "APPROVAL_REQUIRED")
+        self.assertEqual(raised.exception.code, "EMAIL_VERIFICATION_REQUIRED")
+
+        self.f.service.verify_email({"token": verification_token})
+        auth = self.f._auth(
+            "pending@coresome.test", "Pending-User-Password-42!"
+        )
+        self.assertTrue(auth["user"]["can_deploy"])
+        self.f._fund_test_account(auth, 50)
+        deployed = self._deploy(auth, offer, key)
+        self.assertEqual(deployed["status"], "PROVISIONING")
 
     def test_deploy_is_idempotent_and_cross_account_access_is_hidden(self) -> None:
         key_a = self._add_key(self.f.customer_auth)

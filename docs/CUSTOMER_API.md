@@ -115,7 +115,7 @@ Submits a bounded public contact form with validation and anti-abuse controls. C
 
 | Method and path | Purpose |
 | --- | --- |
-| `POST /api/v1/auth/register` | Create a pending, unverified account only with a valid invitation |
+| `POST /api/v1/auth/register` | Atomically redeem a valid invitation, create an activated unverified account and allocate any campaign promotional grant; requires matching `password` and `confirm_password` |
 | `POST /api/v1/auth/login` | Sign in and establish session/CSRF cookies |
 | `POST /api/v1/auth/logout` | Revoke the current session |
 | `POST /api/v1/auth/forgot-password` | Queue a hashed, expiring reset token with a generic response |

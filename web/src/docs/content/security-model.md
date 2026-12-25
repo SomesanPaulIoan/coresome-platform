@@ -108,7 +108,7 @@ Monitoring covers host-agent availability, GPU temperature, power, VRAM, PCIe st
 
 ### Authentication and authorization
 
-Registration is invitation-only and can create only a pending, unverified account. Infrastructure access requires verified email and explicit approval.
+Registration is invitation-only. A valid, unconsumed invitation can create an activated but unverified account in the same transaction that consumes the invitation and allocates any campaign promotional credit. Infrastructure access requires verified email. Invalid, expired, revoked or previously redeemed invitations cannot create or activate an account, and historical pending accounts are never approved automatically.
 
 Sessions use HttpOnly, SameSite=Strict cookies and transport protection. Authenticated mutations require a bound CSRF value and exact-origin validation. Passwords are stored with a memory-hard hash, and login attempts are rate-limited.
 

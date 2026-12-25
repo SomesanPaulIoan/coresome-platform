@@ -77,6 +77,16 @@ does not enter paid revenue, invoices or payment orders.
 - Registration and existing-account redemption use one database transaction.
   PostgreSQL row locks and unique grant constraints preserve exactly-once
   behavior under concurrent attempts.
+- A valid invitation is the approval decision for a new registration. The
+  account, invitation-redemption record and promotional grant are committed or
+  rolled back together; the new account is `APPROVED` but remains unable to
+  deploy until email verification succeeds. Invalid, expired, revoked,
+  email-mismatched or already redeemed invitations cannot authorize approval.
+- Historical `PENDING` accounts are not rewritten. Only a new account created
+  from a valid invitation receives automatic approval.
+- Registration requires matching `password` and `confirm_password` values.
+  Confirmation is validated on the browser and server and is never stored or
+  logged.
 - One account can receive only one Founding Beta promotional grant. A second
   unused code is not consumed by an account that already has a grant.
 - Existing accounts must have a verified email, an eligible account state and

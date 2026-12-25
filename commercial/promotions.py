@@ -752,7 +752,11 @@ class PromotionPlatform:
         units = int(invitation["promo_credit_units"] or 0)
         valid_days = int(invitation["promo_valid_days"] or 0)
         if units <= 0 or valid_days <= 0:
-            return None
+            raise PromotionError(
+                409,
+                "INVITATION_UNAVAILABLE",
+                "This invitation is invalid, expired, revoked, or already redeemed",
+            )
         if units != FOUNDING_BETA_CREDIT_UNITS:
             raise PromotionError(
                 409,

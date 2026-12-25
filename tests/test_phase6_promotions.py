@@ -9,6 +9,7 @@ import threading
 import time
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from commercial.billing import BillingPlatform
 from commercial.config import DEFAULTS
@@ -21,7 +22,7 @@ from commercial.promotions import (
 from commercial.security import token_hash
 from commercial.service import ServiceError
 from coresome.database import Database
-from tests.test_commercial_platform import CommercialFixture
+from tests.test_commercial_platform import CommercialFixture, SSH_KEY
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -211,6 +212,7 @@ class Phase6PromotionTests(unittest.TestCase):
                 "email": "selected@example.test",
                 "display_name": "Selected User",
                 "password": "Selected-User-Password-42!",
+                "confirm_password": "Selected-User-Password-42!",
                 "invite_code": code,
                 **self.fixture.legal_registration_fields(),
             }
@@ -222,6 +224,7 @@ class Phase6PromotionTests(unittest.TestCase):
                     "email": "other@example.test",
                     "display_name": "Other User",
                     "password": "Other-User-Password-42!",
+                    "confirm_password": "Other-User-Password-42!",
                     "invite_code": code,
                     **self.fixture.legal_registration_fields(),
                 }
@@ -277,6 +280,291 @@ class Phase6PromotionTests(unittest.TestCase):
         self.assertEqual(summary["real"]["spendable_balance_usd"], 10.0)
         self.assertEqual(summary["real"]["balance_usd"], 0.0)
 
+    def test_password_confirmation_mismatch_does_not_consume_invitation(self) -> None:
+        campaign = self._create_campaign()
+        invitation = self.fixture.service.admin_issue_promotion_batch(
+            self.fixture.admin_auth,
+            {"campaign_id": campaign["id"], "label": "Password mismatch", "count": 1},
+        )["invitations"][0]
+        with self.assertRaises(ServiceError) as mismatch:
+            self.fixture.service.register(
+                {
+                    "email": "mismatch@example.test",
+                    "display_name": "Mismatch User",
+                    "password": "Mismatch-User-Password-42!",
+                    "confirm_password": "Different-User-Password-42!",
+                    "invite_code": invitation["invite_code"],
+                    **self.fixture.legal_registration_fields(),
+                }
+            )
+        self.assertEqual(mismatch.exception.status, 400)
+        self.assertEqual(mismatch.exception.code, "PASSWORD_MISMATCH")
+
+        connection = self.fixture.service._connection()
+        try:
+            self.assertIsNone(
+                connection.execute(
+                    "SELECT 1 FROM users WHERE email = 'mismatch@example.test'"
+                ).fetchone()
+            )
+            stored_invitation = connection.execute(
+                "SELECT used_at, used_by FROM invitations WHERE code_hash = ?",
+                (invitation["invitation_id"],),
+            ).fetchone()
+            self.assertIsNone(stored_invitation["used_at"])
+            self.assertIsNone(stored_invitation["used_by"])
+            self.assertEqual(
+                connection.execute(
+                    "SELECT count(*) FROM promotional_credit_grants WHERE campaign_id = ?",
+                    (campaign["id"],),
+                ).fetchone()[0],
+                0,
+            )
+        finally:
+            connection.close()
+
+        accepted = self.fixture.service.register(
+            {
+                "email": "mismatch@example.test",
+                "display_name": "Mismatch User",
+                "password": "Mismatch-User-Password-42!",
+                "confirm_password": "Mismatch-User-Password-42!",
+                "invite_code": invitation["invite_code"],
+                **self.fixture.legal_registration_fields(),
+            }
+        )
+        self.assertIn("Account activated", accepted["message"])
+
+    def test_invited_registration_complete_journey_is_approved_credited_and_deployable(self) -> None:
+        campaign = self._create_campaign(invitation_expires_days=30, credit_expires_days=30)
+        invitation = self.fixture.service.admin_issue_promotion_batch(
+            self.fixture.admin_auth,
+            {
+                "campaign_id": campaign["id"],
+                "label": "Complete journey",
+                "count": 1,
+            },
+        )["invitations"][0]
+        verification_token = "journey-verification-" + "x" * 32
+        with mock.patch(
+            "commercial.service.new_token", return_value=verification_token
+        ):
+            accepted = self.fixture.service.register(
+                {
+                    "email": "journey@example.test",
+                    "display_name": "Journey User",
+                    "password": "Journey-User-Password-42!",
+                    "confirm_password": "Journey-User-Password-42!",
+                    "invite_code": invitation["invite_code"],
+                    **self.fixture.legal_registration_fields(),
+                }
+            )
+        self.assertTrue(accepted["accepted"])
+        self.assertNotIn("administrator must approve", accepted["message"])
+
+        connection = self.fixture.service._connection()
+        try:
+            user = connection.execute(
+                "SELECT id, status, email_verified, approved_at FROM users "
+                "WHERE email = 'journey@example.test'"
+            ).fetchone()
+            self.assertEqual(user["status"], "APPROVED")
+            self.assertEqual(int(user["email_verified"]), 0)
+            self.assertIsNotNone(user["approved_at"])
+            invitation_row = connection.execute(
+                "SELECT used_by, used_at FROM invitations WHERE code_hash = ?",
+                (invitation["invitation_id"],),
+            ).fetchone()
+            self.assertEqual(invitation_row["used_by"], user["id"])
+            self.assertIsNotNone(invitation_row["used_at"])
+            self.assertEqual(
+                connection.execute(
+                    "SELECT count(*) FROM promotional_credit_grants WHERE user_id = ?",
+                    (user["id"],),
+                ).fetchone()[0],
+                1,
+            )
+            self.assertEqual(
+                connection.execute(
+                    "SELECT count(*) FROM promotional_credit_ledger WHERE user_id = ?",
+                    (user["id"],),
+                ).fetchone()[0],
+                1,
+            )
+            actions = {
+                row["action"]
+                for row in connection.execute(
+                    "SELECT action FROM audit_events WHERE actor_user_id = ?",
+                    (user["id"],),
+                ).fetchall()
+            }
+            self.assertTrue(
+                {"account.register", "account.approved", "promotion.granted"}
+                <= actions
+            )
+        finally:
+            connection.close()
+
+        auth = self.fixture._auth(
+            "journey@example.test", "Journey-User-Password-42!"
+        )
+        self.assertEqual(auth["user"]["status"], "APPROVED")
+        self.assertFalse(auth["user"]["can_deploy"])
+        self.assertEqual(
+            self.fixture.service.billing_summary(auth)["promotional_balance_usd"],
+            10.0,
+        )
+        offer = self.fixture.service.public_offers({"min_gpus": "3"})["offers"][0]
+        key = self.fixture.service.add_ssh_key(
+            auth, {"name": "journey-laptop", "public_key": SSH_KEY}
+        )
+        payload = {
+            "name": "journey-instance",
+            "offer_id": offer["id"],
+            "template_id": "pytorch-cuda",
+            "gpu_count": 1,
+            "storage_gb": 20,
+            "ssh_key_id": key["id"],
+        }
+        quote = self.fixture.service.pricing_quote(
+            offer["id"], "pytorch-cuda", gpu_count=1, storage_gb=20
+        )
+        payload.update(
+            {
+                "expected_pricing_version": quote["pricing_version"],
+                "expected_policy_version": quote["policy_version"],
+                "expected_hourly_usd": quote["totals"]["per_hour_usd"],
+            }
+        )
+        with self.assertRaises(ServiceError) as unverified:
+            self.fixture.service.deploy_instance(
+                auth, payload, idempotency_key="journey-before-verification"
+            )
+        self.assertEqual(unverified.exception.code, "EMAIL_VERIFICATION_REQUIRED")
+
+        self.fixture.service.verify_email({"token": verification_token})
+        auth = self.fixture._auth(
+            "journey@example.test", "Journey-User-Password-42!"
+        )
+        self.assertTrue(auth["user"]["can_deploy"])
+        deployed = self.fixture.service.deploy_instance(
+            auth, payload, idempotency_key="journey-ready-to-deploy"
+        )
+        self.assertEqual(deployed["status"], "PROVISIONING")
+
+    def test_registration_failure_rolls_back_approval_redemption_and_grant(self) -> None:
+        campaign = self._create_campaign()
+        invitation = self.fixture.service.admin_issue_promotion_batch(
+            self.fixture.admin_auth,
+            {"campaign_id": campaign["id"], "label": "Atomic rollback", "count": 1},
+        )["invitations"][0]
+        self.fixture.service.admin_update_promotion_controls(
+            self.fixture.admin_auth,
+            {
+                "redemptions_enabled": False,
+                "reason": "Atomicity test",
+                "confirm_emergency_change": True,
+            },
+        )
+        with self.assertRaises(ServiceError) as suspended:
+            self.fixture.service.register(
+                {
+                    "email": "rollback@example.test",
+                    "display_name": "Rollback User",
+                    "password": "Rollback-User-Password-42!",
+                    "confirm_password": "Rollback-User-Password-42!",
+                    "invite_code": invitation["invite_code"],
+                    **self.fixture.legal_registration_fields(),
+                }
+            )
+        self.assertEqual(suspended.exception.code, "INVITATION_REDEMPTIONS_SUSPENDED")
+        connection = self.fixture.service._connection()
+        try:
+            self.assertIsNone(
+                connection.execute(
+                    "SELECT 1 FROM users WHERE email = 'rollback@example.test'"
+                ).fetchone()
+            )
+            self.assertEqual(
+                connection.execute(
+                    "SELECT count(*) FROM legal_acceptances WHERE user_id IN "
+                    "(SELECT id FROM users WHERE email = 'rollback@example.test')"
+                ).fetchone()[0],
+                0,
+            )
+            self.assertIsNone(
+                connection.execute(
+                    "SELECT used_at FROM invitations WHERE code_hash = ?",
+                    (invitation["invitation_id"],),
+                ).fetchone()["used_at"]
+            )
+            self.assertEqual(
+                connection.execute(
+                    "SELECT count(*) FROM promotional_credit_grants WHERE campaign_id = ?",
+                    (campaign["id"],),
+                ).fetchone()[0],
+                0,
+            )
+        finally:
+            connection.close()
+
+        self.fixture.service.admin_update_promotion_controls(
+            self.fixture.admin_auth,
+            {"redemptions_enabled": True, "reason": "Atomicity test complete"},
+        )
+        accepted = self.fixture.service.register(
+            {
+                "email": "rollback@example.test",
+                "display_name": "Rollback User",
+                "password": "Rollback-User-Password-42!",
+                "confirm_password": "Rollback-User-Password-42!",
+                "invite_code": invitation["invite_code"],
+                **self.fixture.legal_registration_fields(),
+            }
+        )
+        self.assertTrue(accepted["accepted"])
+
+    def test_new_invited_registration_does_not_approve_historical_pending_account(self) -> None:
+        historical = self.fixture.service.create_user_direct(
+            email="historical@example.test",
+            display_name="Historical Pending",
+            password="Historical-Pending-42!",
+            role="customer",
+            status="PENDING",
+            email_verified=True,
+        )
+        campaign = self._create_campaign()
+        invitation = self.fixture.service.admin_issue_promotion_batch(
+            self.fixture.admin_auth,
+            {"campaign_id": campaign["id"], "label": "New account", "count": 1},
+        )["invitations"][0]
+        self.fixture.service.register(
+            {
+                "email": "newly-invited@example.test",
+                "display_name": "Newly Invited",
+                "password": "Newly-Invited-Password-42!",
+                "confirm_password": "Newly-Invited-Password-42!",
+                "invite_code": invitation["invite_code"],
+                **self.fixture.legal_registration_fields(),
+            }
+        )
+        connection = self.fixture.service._connection()
+        try:
+            self.assertEqual(
+                connection.execute(
+                    "SELECT status FROM users WHERE id = ?", (historical["id"],)
+                ).fetchone()["status"],
+                "PENDING",
+            )
+            self.assertEqual(
+                connection.execute(
+                    "SELECT status FROM users WHERE email = 'newly-invited@example.test'"
+                ).fetchone()["status"],
+                "APPROVED",
+            )
+        finally:
+            connection.close()
+
     def test_concurrent_registration_consumes_invitation_once(self) -> None:
         campaign = self._create_campaign()
         code = self.fixture.service.admin_issue_promotion_batch(
@@ -293,6 +581,7 @@ class Phase6PromotionTests(unittest.TestCase):
                         "email": f"concurrent-{index}@example.test",
                         "display_name": f"Concurrent {index}",
                         "password": "Concurrent-User-Password-42!",
+                        "confirm_password": "Concurrent-User-Password-42!",
                         "invite_code": code,
                         **self.fixture.legal_registration_fields(),
                     }
@@ -323,6 +612,25 @@ class Phase6PromotionTests(unittest.TestCase):
                     "SELECT count(*) FROM users WHERE email LIKE 'concurrent-%@example.test'"
                 ).fetchone()[0],
                 1,
+            )
+            user = connection.execute(
+                "SELECT id, status, email_verified, approved_at FROM users "
+                "WHERE email LIKE 'concurrent-%@example.test'"
+            ).fetchone()
+            self.assertEqual(user["status"], "APPROVED")
+            self.assertEqual(int(user["email_verified"]), 0)
+            self.assertIsNotNone(user["approved_at"])
+            invitation_row = connection.execute(
+                "SELECT used_by FROM invitations WHERE code_hash = ?",
+                (token_hash(code),),
+            ).fetchone()
+            self.assertEqual(invitation_row["used_by"], user["id"])
+            self.assertEqual(
+                connection.execute(
+                    "SELECT count(*) FROM users WHERE email LIKE 'concurrent-%@example.test' "
+                    "AND status = 'PENDING'"
+                ).fetchone()[0],
+                0,
             )
         finally:
             connection.close()
@@ -371,6 +679,7 @@ class Phase6PromotionTests(unittest.TestCase):
                     "email": f"bounded-{index}@example.test",
                     "display_name": f"Bounded {index}",
                     "password": "Bounded-User-Password-42!",
+                    "confirm_password": "Bounded-User-Password-42!",
                     "invite_code": batch["invitations"][index]["invite_code"],
                     **self.fixture.legal_registration_fields(),
                 }
@@ -381,6 +690,7 @@ class Phase6PromotionTests(unittest.TestCase):
                     "email": "bounded-third@example.test",
                     "display_name": "Bounded Third",
                     "password": "Bounded-User-Password-42!",
+                    "confirm_password": "Bounded-User-Password-42!",
                     "invite_code": batch["invitations"][2]["invite_code"],
                     **self.fixture.legal_registration_fields(),
                 }
@@ -804,6 +1114,7 @@ class Phase6PromotionTests(unittest.TestCase):
                     "email": "wrong@example.test",
                     "display_name": "Wrong Recipient",
                     "password": "Wrong-Recipient-Password-42!",
+                    "confirm_password": "Wrong-Recipient-Password-42!",
                     "invite_code": bound,
                     **self.fixture.legal_registration_fields(),
                 }
@@ -813,6 +1124,7 @@ class Phase6PromotionTests(unittest.TestCase):
                 "email": "bound@example.test",
                 "display_name": "Bound Recipient",
                 "password": "Bound-Recipient-Password-42!",
+                "confirm_password": "Bound-Recipient-Password-42!",
                 "invite_code": bound,
                 **self.fixture.legal_registration_fields(),
             }
@@ -831,6 +1143,7 @@ class Phase6PromotionTests(unittest.TestCase):
                     "email": "revoked@example.test",
                     "display_name": "Revoked Recipient",
                     "password": "Revoked-Recipient-Password-42!",
+                    "confirm_password": "Revoked-Recipient-Password-42!",
                     "invite_code": revoked["invite_code"],
                     **self.fixture.legal_registration_fields(),
                 }
@@ -855,6 +1168,7 @@ class Phase6PromotionTests(unittest.TestCase):
                     "email": "expired@example.test",
                     "display_name": "Expired Recipient",
                     "password": "Expired-Recipient-Password-42!",
+                    "confirm_password": "Expired-Recipient-Password-42!",
                     "invite_code": expired["invite_code"],
                     **self.fixture.legal_registration_fields(),
                 }
@@ -994,6 +1308,7 @@ class Phase6PromotionTests(unittest.TestCase):
                     "email": "paused@example.test",
                     "display_name": "Paused Redemption",
                     "password": "Paused-Redemption-Password-42!",
+                    "confirm_password": "Paused-Redemption-Password-42!",
                     "invite_code": codes[0]["invite_code"],
                     **self.fixture.legal_registration_fields(),
                 }
@@ -1258,6 +1573,7 @@ class Phase6PromotionTests(unittest.TestCase):
                 "email": "analytics@example.test",
                 "display_name": "Analytics User",
                 "password": "Analytics-User-Password-42!",
+                "confirm_password": "Analytics-User-Password-42!",
                 "invite_code": first["invite_code"],
                 **self.fixture.legal_registration_fields(),
             }
@@ -1529,6 +1845,7 @@ class Phase6PromotionTests(unittest.TestCase):
                 "email": "expiry@example.test",
                 "display_name": "Expiry User",
                 "password": "Expiry-User-Password-42!",
+                "confirm_password": "Expiry-User-Password-42!",
                 "invite_code": code,
                 **self.fixture.legal_registration_fields(),
             }

@@ -125,6 +125,7 @@ class LegalOperationsTests(unittest.TestCase):
             "email": "legal-register@example.test",
             "display_name": "Legal Register",
             "password": "Legal-Register-Password-42!",
+            "confirm_password": "Legal-Register-Password-42!",
             "invite_code": invite,
         }
         with self.assertRaises(ServiceError) as missing:
@@ -1178,6 +1179,7 @@ class LegalOperationsTests(unittest.TestCase):
                     "email": "http-register@example.test",
                     "display_name": "HTTP Register",
                     "password": "HTTP-Register-Password-42!",
+                    "confirm_password": "HTTP-Register-Password-42!",
                     "invite_code": invite,
                     **self.fixture.legal_registration_fields(),
                 }

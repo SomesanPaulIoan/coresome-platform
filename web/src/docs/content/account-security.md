@@ -1,6 +1,6 @@
 # Account access and security
 
-Coresome separates public browsing from compute access. An invitation begins registration, but an account becomes usable only after the email is verified and an administrator approves it.
+Coresome separates public browsing from compute access. A valid invitation is the account approval decision; registration activates the new account, and email verification is required before compute can be launched.
 
 ## Invitation and registration
 
@@ -8,11 +8,13 @@ An invitation may be bound to a specific email address, have an expiration date 
 
 Invitation codes are high-entropy secrets. Do not repost them in public channels. Coresome stores a hash of the invitation token and records redemption once. A redeemed invitation cannot be reused by another account.
 
-After registration, follow the verification email and complete the requested steps. Approval is a separate decision from email verification. If your account remains pending, contact Coresome with the invited address and do not create duplicate accounts.
+Invitation redemption, automatic account activation and any associated promotional-credit grant happen in one database transaction. A code that is invalid, expired, revoked, bound to a different email address or already redeemed cannot authorize registration. Historical pending accounts are never approved automatically.
+
+After registration, follow the verification email and sign in. Email verification is the final account gate for launching compute; no additional administrator approval is needed for a validly invited account. If an older account remains pending, contact Coresome with the registered address and do not create duplicate accounts.
 
 ## Passwords and sessions
 
-Use a unique password of at least 12 characters from a password manager. Coresome never asks you to disclose your password to support. Password-reset links expire and can be used once; request a new link if the old one has expired.
+Use a unique password of 12–128 characters containing at least three of: lowercase letters, uppercase letters, numbers and symbols. Registration requires the password to be entered twice, and the server verifies that both entries match. Password fields include an independent show/hide control that is compatible with password managers and keyboard navigation. Coresome never stores or logs the confirmation entry and never asks you to disclose your password to support. Password-reset links expire and can be used once; request a new link if the old one has expired.
 
 Signed-in accounts use an HttpOnly, SameSite session cookie. Mutating requests also require a matching CSRF token held by the browser. If you sign out on a shared computer, close the browser afterward. Review active sessions under **Security** and revoke anything you do not recognize.
 

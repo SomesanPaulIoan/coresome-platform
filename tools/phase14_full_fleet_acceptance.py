@@ -1622,6 +1622,7 @@ def cross_account_probe(
             "email": email,
             "display_name": "Phase 14 Controlled Cross Account",
             "password": password,
+            "confirm_password": password,
             "invite_code": invite["invite_code"],
         },
     )

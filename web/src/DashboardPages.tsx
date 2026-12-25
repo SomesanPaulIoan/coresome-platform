@@ -91,6 +91,7 @@ const EVENT_LABELS: Record<string, string> = {
   "auth.password_reset": "Password reset completed",
   "operator.account_created": "Account created",
   "account.register": "Registration completed",
+  "account.approved": "Account activated by invitation",
   "account.email_verified": "Email verified",
   "account.ssh_key_added": "SSH public key added",
   "account.ssh_key_deleted": "SSH public key removed",
@@ -181,6 +182,14 @@ function AccountGate({ user }: { user: User }) {
       <Notice tone="danger" title="Account suspended">
         Infrastructure actions are disabled. You can still open a support ticket
         from the Help section.
+      </Notice>
+    );
+  }
+  if (user.status === "APPROVED" && !user.email_verified) {
+    return (
+      <Notice tone="info" title="Verify your email to deploy">
+        Your invitation activated your account. Verify {user.email} to launch
+        eligible GPU instances. No administrator approval is required.
       </Notice>
     );
   }

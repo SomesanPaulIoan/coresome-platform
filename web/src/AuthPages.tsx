@@ -2,6 +2,8 @@ import React, { useEffect, useState } from "react";
 import {
   ArrowRight,
   CheckCircle2,
+  Eye,
+  EyeOff,
   KeyRound,
   LockKeyhole,
   Mail,
@@ -46,6 +48,93 @@ function safePostLoginDestination(raw: string | null): string {
   }
 }
 
+function passwordMeetsRequirements(password: string): boolean {
+  if (password.length < 12 || password.length > 128) return false;
+  const classes = [
+    /\p{Ll}/u,
+    /\p{Lu}/u,
+    /\p{N}/u,
+    /[^\p{L}\p{N}]/u
+  ].filter((pattern) => pattern.test(password)).length;
+  return classes >= 3;
+}
+
+function PasswordControl({
+  id,
+  name,
+  label,
+  value,
+  onChange,
+  autoComplete,
+  minLength,
+  maxLength = 128,
+  required = true,
+  hint,
+  error
+}: {
+  id: string;
+  name: string;
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  autoComplete: string;
+  minLength?: number;
+  maxLength?: number;
+  required?: boolean;
+  hint?: string;
+  error?: string;
+}) {
+  const [visible, setVisible] = useState(false);
+  const descriptionId = error ? `${id}-error` : hint ? `${id}-hint` : undefined;
+
+  return (
+    <div className="field">
+      <label htmlFor={id}>{label}</label>
+      <div className="password-input">
+        <div className="input-with-icon">
+          <LockKeyhole size={16} aria-hidden="true" />
+          <input
+            id={id}
+            name={name}
+            type={visible ? "text" : "password"}
+            autoComplete={autoComplete}
+            minLength={minLength}
+            maxLength={maxLength}
+            required={required}
+            aria-invalid={error ? true : undefined}
+            aria-describedby={descriptionId}
+            value={value}
+            onChange={(event) => onChange(event.target.value)}
+          />
+        </div>
+        <button
+          type="button"
+          className="password-visibility-toggle"
+          aria-controls={id}
+          aria-label={`${visible ? "Hide" : "Show"} ${label.toLowerCase()}`}
+          aria-pressed={visible}
+          onClick={() => setVisible((current) => !current)}
+        >
+          {visible ? (
+            <EyeOff size={18} aria-hidden="true" />
+          ) : (
+            <Eye size={18} aria-hidden="true" />
+          )}
+        </button>
+      </div>
+      {error ? (
+        <p id={`${id}-error`} className="field-error" role="alert">
+          {error}
+        </p>
+      ) : hint ? (
+        <p id={`${id}-hint`} className="field-hint">
+          {hint}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
 export function AuthPage({
   mode,
   refreshSession,
@@ -59,6 +148,7 @@ export function AuthPage({
   const [form, setForm] = useState({
     email: "",
     password: "",
+    confirm_password: "",
     display_name: "",
     invite_code: "",
     new_password: "",
@@ -75,6 +165,13 @@ export function AuthPage({
   const [legalCatalog, setLegalCatalog] = useState<RegistrationLegalCatalog | null>(null);
   const [legalError, setLegalError] = useState("");
   const signedInRedemption = mode === "register" && Boolean(user);
+  const registrationPasswordValid = passwordMeetsRequirements(form.password);
+  const passwordMismatch =
+    mode === "register" &&
+    !user &&
+    form.confirm_password.length > 0 &&
+    form.password !== form.confirm_password;
+  const resetPasswordValid = passwordMeetsRequirements(form.new_password);
 
   useEffect(() => {
     const token = query.get("token");
@@ -103,7 +200,15 @@ export function AuthPage({
     setLegalError("");
     void api<RegistrationLegalCatalog>("/api/v1/public/legal-documents")
       .then((catalog) => {
-        if (active) setLegalCatalog(catalog);
+        if (!active) return;
+        if (!Array.isArray(catalog.registration_requirements)) {
+          setLegalCatalog(null);
+          setLegalError(
+            "Current legal document versions could not be loaded.",
+          );
+          return;
+        }
+        setLegalCatalog(catalog);
       })
       .catch((caught) => {
         if (active) {
@@ -131,6 +236,24 @@ export function AuthPage({
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
+    if (mode === "register" && !user) {
+      if (!registrationPasswordValid) {
+        setError(
+          "Use 12–128 characters with at least three of: lowercase, uppercase, numbers and symbols."
+        );
+        return;
+      }
+      if (form.password !== form.confirm_password) {
+        setError("Passwords do not match.");
+        return;
+      }
+    }
+    if (mode === "reset" && !resetPasswordValid) {
+      setError(
+        "Use 12–128 characters with at least three of: lowercase, uppercase, numbers and symbols."
+      );
+      return;
+    }
     setBusy(true);
     setError("");
     setMessage("");
@@ -176,6 +299,7 @@ export function AuthPage({
               email: form.email,
               display_name: form.display_name,
               password: form.password,
+              confirm_password: form.confirm_password,
               invite_code: form.invite_code,
               accept_terms: acceptTerms,
               acknowledge_privacy: acknowledgePrivacy,
@@ -232,7 +356,7 @@ export function AuthPage({
     login: {
       eyebrow: "Welcome back",
       title: "Sign in to Coresome",
-      description: "Use your approved account to access GPU instances.",
+      description: "Use your invited account to access GPU instances.",
       button: "Sign in"
     },
     register: {
@@ -259,7 +383,7 @@ export function AuthPage({
     verify: {
       eyebrow: "Account security",
       title: "Verify your email",
-      description: "Enter the one-time verification token supplied with your invitation.",
+      description: "Enter the one-time verification token sent to your registered email address.",
       button: "Verify email"
     }
   }[mode];
@@ -275,7 +399,15 @@ export function AuthPage({
           {complete ? (
             <div className="auth-complete">
               <CheckCircle2 size={36} />
-              <h1>{signedInRedemption ? "Invitation redeemed" : mode === "register" ? "Registration received" : "Done"}</h1>
+              <h1>
+                {signedInRedemption
+                  ? "Invitation redeemed"
+                  : mode === "register"
+                    ? "Account activated"
+                    : mode === "verify"
+                      ? "Email verified"
+                      : "Done"}
+              </h1>
               <p>{message}</p>
               <Button onClick={() => navigate(signedInRedemption ? "/dashboard/billing" : "/login")}>
                 {signedInRedemption ? "View promotional balance" : "Continue to sign in"} <ArrowRight size={16} />
@@ -288,7 +420,7 @@ export function AuthPage({
               <p className="auth-description">{copy.description}</p>
               {mode === "register" && !user && (
                 <Notice tone="info" title="Coresome Founding Beta">
-                  Your invitation includes $10 in complimentary GPU compute credits. Registration remains invitation-only and compute access requires email verification and approval.
+                  Your invitation includes $10 in complimentary GPU compute credits. Registration remains invitation-only. Your invitation activates your account when you accept the current legal documents; verify your email before launching compute.
                 </Notice>
               )}
               {error && (
@@ -305,6 +437,7 @@ export function AuthPage({
                       <Mail size={16} />
                       <input
                         id="auth-email"
+                        name="email"
                         type="email"
                         autoComplete="email"
                         required
@@ -321,6 +454,7 @@ export function AuthPage({
                     <Field label="Display name" htmlFor="auth-name">
                       <input
                         id="auth-name"
+                        name="display_name"
                         autoComplete="name"
                         minLength={2}
                         maxLength={80}
@@ -340,6 +474,7 @@ export function AuthPage({
                         <KeyRound size={16} />
                         <input
                           id="auth-invite"
+                          name="invite_code"
                           autoComplete="off"
                           required
                           value={form.invite_code}
@@ -393,6 +528,7 @@ export function AuthPage({
                       <KeyRound size={16} />
                       <input
                         id="auth-invite"
+                        name="invite_code"
                         autoComplete="off"
                         required
                         value={form.invite_code}
@@ -402,32 +538,46 @@ export function AuthPage({
                   </Field>
                 )}
                 {(mode === "login" || (mode === "register" && !user)) && (
-                  <Field
+                  <PasswordControl
+                    id="auth-password"
+                    name="password"
                     label="Password"
-                    htmlFor="auth-password"
+                    value={form.password}
+                    onChange={(value) => setForm({ ...form, password: value })}
+                    autoComplete={
+                      mode === "login" ? "current-password" : "new-password"
+                    }
+                    minLength={mode === "register" ? 12 : undefined}
                     hint={
                       mode === "register"
-                        ? "At least 12 characters using three character classes."
+                        ? form.password.length > 0 && !registrationPasswordValid
+                          ? undefined
+                          : "12–128 characters with at least three of: lowercase, uppercase, numbers and symbols."
                         : undefined
                     }
-                  >
-                    <div className="input-with-icon">
-                      <LockKeyhole size={16} />
-                      <input
-                        id="auth-password"
-                        type="password"
-                        autoComplete={
-                          mode === "login" ? "current-password" : "new-password"
-                        }
-                        minLength={mode === "register" ? 12 : undefined}
-                        required
-                        value={form.password}
-                        onChange={(event) =>
-                          setForm({ ...form, password: event.target.value })
-                        }
-                      />
-                    </div>
-                  </Field>
+                    error={
+                      mode === "register" &&
+                      form.password.length > 0 &&
+                      !registrationPasswordValid
+                        ? "Use 12–128 characters with at least three of: lowercase, uppercase, numbers and symbols."
+                        : undefined
+                    }
+                  />
+                )}
+                {mode === "register" && !user && (
+                  <PasswordControl
+                    id="auth-confirm-password"
+                    name="confirm_password"
+                    label="Confirm password"
+                    value={form.confirm_password}
+                    onChange={(value) =>
+                      setForm({ ...form, confirm_password: value })
+                    }
+                    autoComplete="new-password"
+                    minLength={12}
+                    hint="Re-enter the password to confirm it."
+                    error={passwordMismatch ? "Passwords do not match." : undefined}
+                  />
                 )}
                 {mode === "login" && mfaRequired && (
                   <Field
@@ -439,6 +589,7 @@ export function AuthPage({
                       <ShieldCheck size={16} />
                       <input
                         id="auth-mfa-code"
+                        name="mfa_code"
                         autoComplete="one-time-code"
                         inputMode="text"
                         maxLength={64}
@@ -457,6 +608,7 @@ export function AuthPage({
                       <KeyRound size={16} />
                       <input
                         id="auth-token"
+                        name="token"
                         autoComplete="off"
                         required
                         value={form.token}
@@ -468,19 +620,23 @@ export function AuthPage({
                   </Field>
                 )}
                 {mode === "reset" && (
-                  <Field label="New password" htmlFor="auth-new-password">
-                    <input
-                      id="auth-new-password"
-                      type="password"
-                      autoComplete="new-password"
-                      minLength={12}
-                      required
-                      value={form.new_password}
-                      onChange={(event) =>
-                        setForm({ ...form, new_password: event.target.value })
-                      }
-                    />
-                  </Field>
+                  <PasswordControl
+                    id="auth-new-password"
+                    name="new_password"
+                    label="New password"
+                    value={form.new_password}
+                    onChange={(value) =>
+                      setForm({ ...form, new_password: value })
+                    }
+                    autoComplete="new-password"
+                    minLength={12}
+                    hint="12–128 characters with at least three of: lowercase, uppercase, numbers and symbols."
+                    error={
+                      form.new_password.length > 0 && !resetPasswordValid
+                        ? "Use 12–128 characters with at least three of: lowercase, uppercase, numbers and symbols."
+                        : undefined
+                    }
+                  />
                 )}
                 <Button
                   size="lg"
@@ -488,7 +644,13 @@ export function AuthPage({
                   disabled={
                     busy ||
                     (mode === "register" && !user &&
-                      (!legalCatalog || !acceptTerms || !acknowledgePrivacy))
+                      (!legalCatalog ||
+                        !acceptTerms ||
+                        !acknowledgePrivacy ||
+                        !registrationPasswordValid ||
+                        !form.confirm_password ||
+                        passwordMismatch)) ||
+                    (mode === "reset" && !resetPasswordValid)
                   }
                 >
                   {busy ? "Working…" : copy.button}

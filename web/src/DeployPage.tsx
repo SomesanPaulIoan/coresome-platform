@@ -341,6 +341,27 @@ export function DeployPage({ user }: { user: User }) {
   }
 
   if (!user.can_deploy) {
+    if (user.status === "APPROVED" && !user.email_verified) {
+      return (
+        <main className="page">
+          <div className="container narrow">
+            <PageHeader
+              eyebrow="Deploy"
+              title="Verify your email to deploy"
+              description="Your invitation activated your account. Email verification is the remaining step before compute can be launched."
+            />
+            <Notice tone="info" title="Email verification required">
+              Open the verification link sent to <strong>{user.email}</strong>.
+              Once verified, you can create and launch eligible GPU instances
+              immediately. No administrator approval is required.
+            </Notice>
+            <LinkButton to="/dashboard" variant="secondary">
+              Return to dashboard
+            </LinkButton>
+          </div>
+        </main>
+      );
+    }
     return (
       <main className="page">
         <div className="container narrow">
@@ -351,9 +372,8 @@ export function DeployPage({ user }: { user: User }) {
           />
           <Notice tone="warning" title="Account approval required">
             This account is <strong>{user.status}</strong>
-            {user.email_verified ? "" : " and email verification is incomplete"}
-            . An administrator must approve the account before a request can
-            reach the scheduler.
+            . An administrator must approve this historical pending account
+            before a request can reach the scheduler.
           </Notice>
           <LinkButton to="/dashboard" variant="secondary">
             Return to dashboard

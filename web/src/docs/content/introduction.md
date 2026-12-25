@@ -1,6 +1,6 @@
 # Introduction to Coresome
 
-Coresome is a European GPU compute service for running Linux workloads on physical NVIDIA GPUs in Romania. Approved customers can launch a single GPU or a supported same-host multi-GPU environment, work through a browser or public SSH, and pay for metered compute from prepaid USD service credits.
+Coresome is a European GPU compute service for running Linux workloads on physical NVIDIA GPUs in Romania. Invited customers with verified email can launch a single GPU or a supported same-host multi-GPU environment, work through a browser or public SSH, and pay for metered compute from prepaid USD service credits.
 
 Coresome operates its own GPU hosts. The catalog is built from qualified hardware and container images; it does not resell anonymous capacity from a third-party marketplace. Each allocation is tied to exact physical GPU devices on one host, so capacity and memory are not guessed from an advertising tier.
 
@@ -31,7 +31,7 @@ The runtime is native Docker with NVIDIA CDI exposure, per-container limits and 
 
 ## Access and commercial boundaries
 
-The public catalog and documentation are available without an account. Compute access remains invitation-based and requires a verified email plus administrator approval. Public registration is not unrestricted.
+The public catalog and documentation are available without an account. Compute access remains invitation-based: a valid invitation activates a new account, and its email must be verified before compute can launch. Public registration is not unrestricted.
 
 Credits are real service entitlements denominated in USD. Romanian billing profiles pay in RON using an official BNR USD/RON snapshot and receive RON invoices. Billing profiles outside Romania pay and invoice in USD through shared international rules, with no country or customer-category allowlist.
 

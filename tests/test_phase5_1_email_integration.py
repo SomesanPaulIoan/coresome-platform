@@ -1161,6 +1161,7 @@ class Phase51EmailIntegrationTests(unittest.TestCase):
                     "email": "pending@coresome.test",
                     "display_name": "Pending User",
                     "password": "Pending-Password-42!-Strong",
+                    "confirm_password": "Pending-Password-42!-Strong",
                     "invite_code": invite,
                     **fixture.legal_registration_fields(),
                 }

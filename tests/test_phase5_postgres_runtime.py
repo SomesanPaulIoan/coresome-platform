@@ -743,6 +743,138 @@ class Phase5PostgresRuntimeTests(unittest.TestCase):
         finally:
             connection.close()
         self.assertGreater(p95, 0)
+    def test_postgresql_concurrent_invitation_registration_is_atomic(self) -> None:
+        url = self.databases["commercial"]
+        config = {
+            "database": url,
+            "migrations_dir": str(ROOT / "commercial" / "migrations"),
+            "static_dir": "/tmp/static",
+            "infra": {"base_url": "https://x", "ca_cert": "x", "token_file": "x"},
+            "bind": "127.0.0.3",
+            "port": 29480,
+            "public_origin": "https://100.119.169.43:8443",
+            "registration_mode": "invite",
+            "cookie_secure": True,
+            "login_max_attempts": 5,
+            "login_window_s": 900,
+            "login_lockout_s": 900,
+            "balance_enforcement": True,
+            "location_labels": {"rig2": "Bistrita"},
+            "launch_blockers": ["test"],
+        }
+        service = CommercialService(config, infra=FakeInfra())
+        try:
+            admin = service.create_user_direct(
+                email="pg-invite-admin@example.test",
+                display_name="PG Invite Admin",
+                password="Owner-Test-Password-42!",
+                role="admin",
+                status="APPROVED",
+                email_verified=True,
+            )
+            login = service.login(
+                {
+                    "email": "pg-invite-admin@example.test",
+                    "password": "Owner-Test-Password-42!",
+                }
+            )
+            connection = service._connection()
+            try:
+                connection.execute(
+                    "UPDATE users SET mfa_enrolled_at = ? WHERE id = ?",
+                    (time.time(), admin["id"]),
+                )
+            finally:
+                connection.close()
+            admin_auth = service.authenticate(login["session_token"])
+            self.assertIsNotNone(admin_auth)
+            campaign = service.admin_create_promotion_campaign(
+                admin_auth,
+                {
+                    "name": "PostgreSQL concurrency campaign",
+                    "credit_amount_usd": "10.00",
+                    "enabled": True,
+                },
+            )
+            service.admin_update_promotion_campaign(
+                admin_auth,
+                campaign["id"],
+                {
+                    "enabled": True,
+                    "activation_scope": "RESTRICTED_BETA",
+                    "confirm_activation": True,
+                    "acknowledge_beta_limitations": True,
+                    "confirm_credential_hygiene": True,
+                },
+            )
+            invitation = service.admin_issue_promotion_batch(
+                admin_auth,
+                {
+                    "campaign_id": campaign["id"],
+                    "label": "PostgreSQL race",
+                    "count": 1,
+                },
+            )["invitations"][0]
+            catalog = service.public_legal_documents()
+            versions = {
+                item["slug"]: item["version"]
+                for item in catalog["registration_requirements"]
+            }
+
+            def register(index: int) -> str:
+                try:
+                    service.register(
+                        {
+                            "email": f"pg-invite-race-{index}@example.test",
+                            "display_name": f"PG Invite Race {index}",
+                            "password": "Postgres-Race-Password-42!",
+                            "confirm_password": "Postgres-Race-Password-42!",
+                            "invite_code": invitation["invite_code"],
+                            "accept_terms": True,
+                            "acknowledge_privacy": True,
+                            "terms_version": versions["terms"],
+                            "privacy_version": versions["privacy"],
+                        }
+                    )
+                    return "ok"
+                except Exception as error:
+                    return getattr(error, "code", type(error).__name__)
+
+            with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
+                outcomes = list(pool.map(register, range(2)))
+            self.assertEqual(sorted(outcomes), ["INVITE_REQUIRED", "ok"])
+            connection = service._connection()
+            try:
+                users = connection.execute(
+                    "SELECT id, status, email_verified, approved_at FROM users "
+                    "WHERE email LIKE 'pg-invite-race-%@example.test'"
+                ).fetchall()
+                self.assertEqual(len(users), 1)
+                self.assertEqual(users[0]["status"], "APPROVED")
+                self.assertEqual(int(users[0]["email_verified"]), 0)
+                self.assertIsNotNone(users[0]["approved_at"])
+                grant = connection.execute(
+                    "SELECT user_id, invitation_hash FROM promotional_credit_grants "
+                    "WHERE campaign_id = ?",
+                    (campaign["id"],),
+                ).fetchone()
+                grant_count = connection.execute(
+                    "SELECT count(*) FROM promotional_credit_grants WHERE campaign_id = ?",
+                    (campaign["id"],),
+                ).fetchone()[0]
+                self.assertEqual(grant_count, 1)
+                self.assertEqual(grant["user_id"], users[0]["id"])
+                self.assertEqual(grant["invitation_hash"], invitation["invitation_id"])
+                invitation_row = connection.execute(
+                    "SELECT used_by FROM invitations WHERE code_hash = ?",
+                    (invitation["invitation_id"],),
+                ).fetchone()
+                self.assertEqual(invitation_row["used_by"], users[0]["id"])
+            finally:
+                connection.close()
+        finally:
+            service.database.close()
+
     def test_commercial_service_and_revolut_financial_flow_on_postgresql(self) -> None:
         url = self.databases["commercial"]
         config = {

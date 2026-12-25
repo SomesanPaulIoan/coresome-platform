@@ -191,8 +191,8 @@ def render_template(template: str, variables: dict[str, Any], *, base_url: str) 
     if template == "welcome":
         return RenderedEmail(
             "Welcome to Coresome",
-            f"Hello {name},\n\nYour Coresome email is verified. Account access remains subject to operator approval and launch controls.",
-            _brand_shell("Welcome to Coresome", f"Hello {name}, your email address is verified.", '<p style="line-height:1.65">Your account remains subject to the documented approval and launch controls. Coresome will notify you when an approved service becomes available.</p>'),
+            f"Hello {name},\n\nYour Coresome email is verified. You can now sign in to access your dashboard, review any service credit and launch eligible compute.",
+            _brand_shell("Welcome to Coresome", f"Hello {name}, your email address is verified.", '<p style="line-height:1.65">Your account is active. Sign in to access your dashboard, review any service credit and launch eligible compute.</p>'),
         )
     if template == "password_changed":
         return RenderedEmail(

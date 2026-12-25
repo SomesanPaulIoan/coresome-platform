@@ -175,6 +175,7 @@ class FounderNotificationTests(unittest.TestCase):
                 "email": "new.founder@example.test",
                 "display_name": "New Founder",
                 "password": "New-Founder-Password-42!",
+                "confirm_password": "New-Founder-Password-42!",
                 "invite_code": raw_code,
                 **self.fixture.legal_registration_fields(),
             }
@@ -322,6 +323,7 @@ class FounderNotificationTests(unittest.TestCase):
                 "email": "digest.user@example.test",
                 "display_name": "Digest User",
                 "password": "Digest-User-Password-42!",
+                "confirm_password": "Digest-User-Password-42!",
                 "invite_code": code,
                 **self.fixture.legal_registration_fields(),
             }

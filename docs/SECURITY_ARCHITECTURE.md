@@ -37,7 +37,7 @@ The public edge, commercial application, gateway, scheduler, host agents, Postgr
 
 | Boundary | Authentication and authorization | Primary controls | Residual concern |
 | --- | --- | --- | --- |
-| Browser to public API | Invitation/approval account, session, CSRF and exact origin | HttpOnly SameSite=Strict cookies, scrypt password hashes, rate limits, CSP and server-side ownership checks | Browser compromise or stolen authenticated session |
+| Browser to public API | Invitation-activated account, verified email, session, CSRF and exact origin | HttpOnly SameSite=Strict cookies, scrypt password hashes, rate limits, CSP and server-side ownership checks | Browser compromise or stolen authenticated session |
 | Administrator to commercial service | Immutable administrator identity, role plus TOTP MFA | Public HTTPS application origin, HttpOnly/Secure session and MFA proof, fresh challenge for sensitive writes, CSRF, rate limiting, confirmation and audit | Compromised authenticated administrator or root-host compromise |
 | Commercial to scheduler | Narrow commercial token | Catalog and compute lifecycle only; no enrollment, PKI, agent-update or admin authority | Token compromise requires rotation and audit |
 | Scheduler to host agent | Per-host mTLS certificate, nonce and timestamp | Outbound only, persisted replay state, bounded rotation and revocation, command fence and idempotency | Compromised host credential affects that host |
@@ -116,8 +116,8 @@ A host-local or container-level egress policy is not a complete public abuse-pre
 
 ### Account lifecycle
 
-- Registration requires a valid invitation and creates only a pending, unverified account.
-- Email verification and explicit approval are both required for infrastructure access.
+- Registration requires a valid invitation and atomically redeems it while creating an approved but unverified account and any campaign promotional grant. Invalid, expired, revoked, email-mismatched or already redeemed invitations fail closed.
+- Email verification is required for infrastructure access; successfully invited customers do not wait for a second administrator approval. Historical pending accounts are not automatically approved.
 - Password recovery uses a generic response and hashed, expiring one-use tokens.
 - Login failures are bounded and account-scoped.
 - Session, invitation, verification and reset tokens are stored as hashes.

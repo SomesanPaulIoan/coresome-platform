@@ -48,7 +48,7 @@ const offerUrl = (offer: Offer, count = 1) =>
 const HOME_FAQS = [
   [
     "Is Coresome publicly available?",
-    "Anyone can browse live inventory and documentation. The Coresome Founding Beta is invitation-only; invitation holders receive $10 in complimentary GPU compute credits, and compute access also requires a verified email and administrator approval.",
+    "Anyone can browse live inventory and documentation. The Coresome Founding Beta is invitation-only; invitation holders receive $10 in complimentary GPU compute credits. A valid invitation activates the account, and email verification is required before launching compute.",
   ],
   [
     "What is included in the GPU price?",
@@ -929,7 +929,7 @@ export function AboutPage() {
 const FAQS = [
   [
     "Is Coresome publicly available?",
-    "Anyone can browse GPU offers. Compute requires an invitation, verified email and approval. General commercial access remains closed.",
+    "Anyone can browse GPU offers. Compute requires a valid invitation, an active account and verified email. General commercial access remains closed.",
   ],
   [
     "Which GPUs are offered?",
@@ -1068,8 +1068,8 @@ export function ContactPage() {
             <p>
               Coresome compute and customer accounts remain invitation-only.
               Registration requires an invitation issued by an existing
-              Coresome account operator, followed by email verification and
-              explicit account approval.
+              Coresome account operator. A valid invitation activates the new
+              account; email verification is required before compute access.
             </p>
             <p>
               Commercial and partnership enquiries can be sent securely to{" "}
@@ -1234,8 +1234,8 @@ export function StatusPage() {
               }
             >
               Checked {status.data.checked_at}. The public website is available.
-              Customer compute access remains invitation-only and requires account
-              approval.
+              Customer compute access remains invitation-only and requires
+              email verification.
             </Notice>
             {status.data.fleet.standard_package_capacity_shortfall > 0 && (
               <Notice

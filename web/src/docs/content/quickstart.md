@@ -1,6 +1,6 @@
 # Quickstart
 
-This quickstart takes an approved customer from the dashboard to a verified CUDA command, then releases the GPU without deleting data unexpectedly. Allow roughly 15 minutes for a first deployment; pulling or downloading a larger model can take longer.
+This quickstart takes an invited customer from the dashboard to a verified CUDA command, then releases the GPU without deleting data unexpectedly. Allow roughly 15 minutes for a first deployment; pulling or downloading a larger model can take longer.
 
 ## Objective
 
@@ -8,16 +8,16 @@ Create one encrypted GPU instance, verify that CUDA sees exactly the allocated G
 
 ## Prerequisites
 
-- An invitation and an account approved by Coresome.
+- A valid Coresome invitation and an activated customer account.
 - A verified email address and a successful sign-in.
 - Spendable credit covering the reviewed quote, or an active promotional grant.
 - A supported browser. No personal SSH key is required for the browser workflow.
 
 ## 1. Sign in and check account readiness
 
-Open [coresome.eu](/) and choose **Sign in**. Before deploying, confirm that the dashboard shows the correct email address and an approved compute status. Review **Security** to see active sessions and SSH keys.
+Open [coresome.eu](/) and choose **Sign in**. Before deploying, confirm that the dashboard shows the correct email address and verified compute status. Review **Security** to see active sessions and SSH keys.
 
-If the account is still awaiting approval, the deployment controls stay unavailable. You can review the public catalog, documentation and pricing while approval is pending.
+A valid invitation activates a new account immediately. Complete email verification to enable deployment controls; no additional administrator approval is needed. Older accounts can review the public catalog, documentation and pricing while approval is pending.
 
 ## 2. Fund usable credits
 

@@ -765,7 +765,7 @@ export function BillingPanel({ user }: { user: User }) {
               <Gift size={16} /> {redeemBusy ? "Redeeming…" : "Redeem credit"}
             </Button>
           </form>
-          <p className="field-hint">Promotional credit is separate from purchased credit, cannot be transferred or withdrawn, and expires on the date shown after redemption. Account email verification, approval and current legal acceptances may be required.</p>
+          <p className="field-hint">Promotional credit is separate from purchased credit, cannot be transferred or withdrawn, and expires on the date shown after redemption. Email verification and current legal acceptances may be required for compute access.</p>
         </Card>
 
         {data && (

@@ -55,6 +55,16 @@ MFA-protected acknowledgement cannot be bypassed by infrastructure automation.
 - Every code grants exactly USD 10.00, is cryptographically random, is stored
   only as a SHA-256 hash and is single-use.
 - One Founding Beta promotional grant is allowed per eligible account.
+- A valid invitation is the approval decision for a new registration. Invitation
+  redemption, `APPROVED` account activation and the promotional grant are one
+  transaction. Email verification remains a separate gate before compute can
+  launch. Invalid, expired, revoked, email-mismatched or already redeemed codes
+  cannot create or approve an account.
+- Historical `PENDING` accounts are never rewritten by registration deployment
+  or by another customer's successful invitation.
+- Registration requires `password` and `confirm_password`; the browser and
+  server both reject mismatches, and the confirmation value is never stored or
+  logged.
 - Redemption and provisioning emergency controls can suspend new activity
   without interrupting existing workloads, purchased credit or promotional
   balances.

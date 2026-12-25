@@ -172,12 +172,41 @@ try {
   const registrationPage = await registration.newPage();
   registrationPage.on("pageerror", (error) => evidence.browser_events.push(String(error).slice(0, 300)));
   let registrationPayload = null;
+  let verificationPayload = null;
+  let loginPayload = null;
+  let verified = false;
+  let authenticated = false;
+  const deployOffer = {
+    id: "off-1",
+    model: "NVIDIA GeForce RTX 5080",
+    vram_per_gpu_gb: 16,
+    location: "Bistrița, Romania",
+    available_count: 1,
+    max_gpu_count: 1,
+    supported_gpu_counts: [1],
+    deployable: true,
+    availability_reasons: [],
+    price: { gpu_hour_usd: 0.27 },
+    standard_package: {
+      vcpus_per_gpu: 8,
+      nominal_vram_gib_per_gpu: 16,
+      ram_gib_per_gpu: 16,
+      included_storage_gib_per_gpu: 20,
+      additional_storage_gib_month_usd: 0.03,
+      min_vcpus_per_gpu: 2,
+      min_memory_gib_per_gpu: 8,
+      max_gpus_per_allocation: 5,
+      included_in_gpu_price: true,
+    },
+  };
   await registration.route("**/api/v1/**", async (route) => {
     const request = route.request();
     const url = request.url();
     const pathname = new URL(url).pathname;
     const json = (body, status = 200) => route.fulfill({ status, contentType: "application/json", body: JSON.stringify(body) });
-    if (pathname === "/api/v1/auth/session") return json({ authenticated: false, user: null });
+    if (pathname === "/api/v1/auth/session") {
+      return json({ authenticated, user: authenticated ? customer : null });
+    }
     if (pathname === "/api/v1/public/legal-documents") {
       return json({
         registration_requirements: [
@@ -189,7 +218,58 @@ try {
     if (pathname === "/api/v1/auth/register" && request.method() === "POST") {
       registrationPayload = request.postDataJSON();
       assert.equal(url.includes(registeredCode), false);
-      return json({ accepted: true, message: "Registration received. An administrator must approve this account before infrastructure access is enabled." });
+      return json({
+        accepted: true,
+        message: "Account activated. Check your email to verify your address, then sign in to access your dashboard, promotional credit and eligible GPU deployment.",
+      }, 202);
+    }
+    if (pathname === "/api/v1/auth/verify-email" && request.method() === "POST") {
+      verificationPayload = request.postDataJSON();
+      verified = true;
+      return json({ verified: true });
+    }
+    if (pathname === "/api/v1/auth/login" && request.method() === "POST") {
+      loginPayload = request.postDataJSON();
+      authenticated = verified;
+      return json(
+        authenticated
+          ? { user: customer, expires_at: now }
+          : { error: "EMAIL_VERIFICATION_REQUIRED", message: "Verify your email first." },
+        authenticated ? 200 : 403,
+      );
+    }
+    if (pathname === "/api/v1/account/notifications") return json({ unread_count: 0, items: [] });
+    if (pathname === "/api/v1/account/preferences") return json({ ok: true });
+    if (pathname === "/api/v1/account/ssh-keys") return json({ ssh_keys: [] });
+    if (pathname === "/api/v1/billing/summary") return json(billingBody(true));
+    if (pathname === "/api/v1/billing/options") return json(billingOptions);
+    if (pathname === "/api/v1/billing/profiles") return json({ profiles: [] });
+    if (pathname === "/api/v1/public/offers") {
+      return json({
+        offers: [deployOffer],
+        count: 1,
+        fleet: {
+          qualified_gpu_count: 1,
+          available_gpu_count: 1,
+          hosts_with_offers: 1,
+        },
+        filters: {
+          models: [deployOffer.model],
+          locations: [deployOffer.location],
+          sort: ["recommended", "price", "vram", "capacity"],
+        },
+        access: "private-internal-testing",
+        generated_at: now,
+      });
+    }
+    if (pathname === "/api/v1/public/templates") {
+      return json({
+        offer_id: "off-1",
+        gpu_count: 1,
+        generated_at: now,
+        templates: [],
+        custom_images_enabled: false,
+      });
     }
     return json({});
   });
@@ -200,27 +280,98 @@ try {
   assert.equal(await registrationPage.evaluate(() => window.location.hash), "");
   assert.match(await registrationPage.locator("body").innerText(), /Coresome Founding Beta/);
   assert.match(await registrationPage.locator("body").innerText(), /Your invitation includes \$10 in complimentary GPU compute credits/);
-  await registrationPage.getByLabel("Email address").fill("new.founder@example.test");
-  await registrationPage.getByLabel("Display name").fill("New Founder");
-  await registrationPage.getByLabel("Password").fill("New-Founder-Password-42!");
-  const consent = registrationPage.locator(".auth-legal-consent input[type=checkbox]");
-  await consent.nth(0).check();
-  await consent.nth(1).check();
-  await registrationPage.getByRole("button", { name: "Create account" }).click();
-  await registrationPage.getByRole("heading", { name: "Registration received", exact: true }).waitFor();
-  assert.equal(registrationPayload.invite_code, registeredCode);
-  assert.equal(registrationPayload.terms_version, "legal-2026-12-25");
-  assert.equal(registrationPayload.privacy_version, "legal-2026-12-25");
-  assert.equal(registrationPayload.accept_terms, true);
-  assert.equal(registrationPayload.acknowledge_privacy, true);
-  evidence.checks.registration_from_fragment_and_legal_acceptance = true;
-  evidence.checks.raw_code_absent_from_request_url = true;
+  assert.doesNotMatch(await registrationPage.locator("body").innerText(), /requires administrator approval|email verification and approval/i);
   evidence.checks.mobile_dark_no_overflow = await registrationPage.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1);
   await registrationPage.evaluate(() => localStorage.setItem("coresome-theme-preference", "light"));
   await registrationPage.reload({ waitUntil: "domcontentloaded" });
   await registrationPage.getByRole("heading", { name: "Accept your invitation", exact: true }).waitFor();
   assert.equal(await registrationPage.evaluate(() => document.documentElement.dataset.theme), "light");
   evidence.checks.mobile_light_no_overflow = await registrationPage.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1);
+  await registrationPage.evaluate(() => localStorage.setItem("coresome-theme-preference", "dark"));
+  await registrationPage.reload({ waitUntil: "domcontentloaded" });
+  await registrationPage.getByRole("heading", { name: "Accept your invitation", exact: true }).waitFor();
+  await registrationPage.getByLabel("Email address").fill("new.founder@example.test");
+  await registrationPage.getByLabel("Display name").fill("New Founder");
+  await registrationPage.getByLabel("Invitation code").fill(registeredCode);
+  const passwordInput = registrationPage.locator("#auth-password");
+  const confirmationInput = registrationPage.locator("#auth-confirm-password");
+  await registrationPage.getByLabel("Password", { exact: true }).fill("New-Founder-Password-42!");
+  await registrationPage.getByLabel("Confirm password", { exact: true }).fill("Different-Password-42!");
+  await registrationPage.getByText("Passwords do not match.", { exact: true }).waitFor();
+  assert.equal(await passwordInput.getAttribute("type"), "password");
+  assert.equal(await confirmationInput.getAttribute("type"), "password");
+  await registrationPage.getByRole("button", { name: "Show password", exact: true }).click();
+  assert.equal(await passwordInput.getAttribute("type"), "text");
+  assert.equal(await confirmationInput.getAttribute("type"), "password");
+  await registrationPage.getByRole("button", { name: "Show confirm password", exact: true }).click();
+  assert.equal(await confirmationInput.getAttribute("type"), "text");
+  await registrationPage.getByRole("button", { name: "Hide password", exact: true }).click();
+  assert.equal(await passwordInput.getAttribute("type"), "password");
+  assert.equal(await confirmationInput.getAttribute("type"), "text");
+  await registrationPage.getByRole("button", { name: "Hide confirm password", exact: true }).press("Enter");
+  assert.equal(await confirmationInput.getAttribute("type"), "password");
+  evidence.checks.password_confirmation_mismatch = true;
+  evidence.checks.independent_password_visibility_and_keyboard = true;
+  const consent = registrationPage.locator(".auth-legal-consent input[type=checkbox]");
+  await consent.nth(0).check();
+  await consent.nth(1).check();
+  assert.equal(await registrationPage.getByRole("button", { name: "Create account" }).isDisabled(), true);
+  await registrationPage.getByLabel("Confirm password", { exact: true }).fill("New-Founder-Password-42!");
+  assert.equal(await registrationPage.getByText("Passwords do not match.", { exact: true }).count(), 0);
+  assert.equal(await registrationPage.getByRole("button", { name: "Create account" }).isDisabled(), false);
+  await registrationPage.getByRole("button", { name: "Create account" }).click();
+  await registrationPage.getByRole("heading", { name: "Account activated", exact: true }).waitFor();
+  assert.equal(registrationPayload.invite_code, registeredCode);
+  assert.equal(registrationPayload.confirm_password, "New-Founder-Password-42!");
+  assert.equal(registrationPage.url().includes("New-Founder-Password-42!"), false);
+  assert.equal(registrationPayload.terms_version, "legal-2026-12-25");
+  assert.equal(registrationPayload.privacy_version, "legal-2026-12-25");
+  assert.equal(registrationPayload.accept_terms, true);
+  assert.equal(registrationPayload.acknowledge_privacy, true);
+  assert.doesNotMatch(await registrationPage.locator("body").innerText(), /administrator must approve|pending approval/i);
+  evidence.checks.registration_from_fragment_and_legal_acceptance = true;
+  evidence.checks.invited_account_activated_without_manual_approval = true;
+  evidence.checks.raw_code_absent_from_request_url = true;
+
+  await registrationPage.goto(`${base}/verify-email?token=verification-token`, { waitUntil: "domcontentloaded" });
+  await registrationPage.getByLabel("One-time token").waitFor();
+  await registrationPage.getByRole("button", { name: "Verify email" }).click();
+  await registrationPage.getByRole("heading", { name: "Email verified", exact: true }).waitFor();
+  assert.equal(verificationPayload.token, "verification-token");
+
+  await registrationPage.goto(`${base}/reset-password?token=reset-token`, { waitUntil: "domcontentloaded" });
+  await registrationPage.getByRole("heading", { name: "Choose a new password", exact: true }).waitFor();
+  const resetPasswordInput = registrationPage.locator("#auth-new-password");
+  assert.equal(await resetPasswordInput.getAttribute("type"), "password");
+  await registrationPage.getByRole("button", { name: "Show new password", exact: true }).click();
+  assert.equal(await resetPasswordInput.getAttribute("type"), "text");
+  await registrationPage.getByRole("button", { name: "Hide new password", exact: true }).click();
+  assert.equal(await resetPasswordInput.getAttribute("type"), "password");
+  evidence.checks.reset_password_visibility = true;
+
+  await registrationPage.goto(`${base}/login?next=%2Fdashboard%2Fbilling`, { waitUntil: "domcontentloaded" });
+  await registrationPage.getByLabel("Email address").fill("new.founder@example.test");
+  const loginPassword = registrationPage.locator("#auth-password");
+  await registrationPage.getByLabel("Password", { exact: true }).fill("New-Founder-Password-42!");
+  assert.equal(await loginPassword.getAttribute("type"), "password");
+  await registrationPage.getByRole("button", { name: "Show password", exact: true }).click();
+  assert.equal(await loginPassword.getAttribute("type"), "text");
+  await registrationPage.getByRole("button", { name: "Hide password", exact: true }).click();
+  assert.equal(await loginPassword.getAttribute("type"), "password");
+  evidence.checks.login_password_visibility = true;
+  await registrationPage.getByRole("button", { name: "Sign in", exact: true }).click();
+  await registrationPage.getByRole("heading", { name: "Usage & billing", exact: true }).waitFor();
+  assert.equal(loginPayload.email, "new.founder@example.test");
+  assert.match(await registrationPage.locator("body").innerText(), /10\.00 promotional/);
+  assert.doesNotMatch(await registrationPage.locator("body").innerText(), /Approval required before deployment|Administrator approval required/i);
+  evidence.checks.verified_account_dashboard_with_promotional_credit = true;
+
+  await registrationPage.goto(`${base}/deploy?offer=off-1`, { waitUntil: "domcontentloaded" });
+  await registrationPage.getByRole("heading", { name: "Create instance", exact: true }).waitFor();
+  await registrationPage.getByText("1 available", { exact: true }).waitFor();
+  const deployText = await registrationPage.locator("body").innerText();
+  assert.doesNotMatch(deployText, /Account approval required|Email verification required|Verify your email to deploy/);
+  evidence.checks.eligible_gpu_deployment_available = true;
   await registration.close();
 
   evidence.checks.zero_page_errors = evidence.browser_events.length === 0;

@@ -3,6 +3,7 @@ from __future__ import annotations
 from datetime import datetime, timezone
 from decimal import Decimal
 import copy
+import hmac
 import json
 import math
 import re
@@ -446,6 +447,15 @@ class CommercialService:
             email = normalize_email(payload.get("email"))
             display_name = validate_display_name(payload.get("display_name"))
             password = validate_password(payload.get("password"))
+            confirmation = payload.get("confirm_password")
+            if not isinstance(confirmation, str) or not hmac.compare_digest(
+                password.encode("utf-8"), confirmation.encode("utf-8")
+            ):
+                raise ServiceError(
+                    400,
+                    "PASSWORD_MISMATCH",
+                    "Passwords do not match",
+                )
             invite_code = str(payload.get("invite_code") or "").strip()
         except ValidationError as error:
             raise ServiceError(400, "INVALID_INPUT", str(error)) from error
@@ -491,14 +501,16 @@ class CommercialService:
                         """
                         INSERT INTO users(
                             id, email, display_name, password_hash, role, status,
-                            email_verified, theme_preference, created_at, updated_at
-                        ) VALUES (?, ?, ?, ?, 'customer', 'PENDING', 0, 'dark', ?, ?)
+                            email_verified, theme_preference, created_at, updated_at,
+                            approved_at
+                        ) VALUES (?, ?, ?, ?, 'customer', 'APPROVED', 0, 'dark', ?, ?, ?)
                         """,
                         (
                             user_id,
                             email,
                             display_name,
                             password_hash,
+                            now,
                             now,
                             now,
                         ),
@@ -523,6 +535,14 @@ class CommercialService:
                         )
                     except PromotionError as error:
                         self._raise_promotion(error)
+                    if invite["campaign_id"] is not None and (
+                        promotion is None or not promotion.get("granted")
+                    ):
+                        raise ServiceError(
+                            409,
+                            "INVITATION_UNAVAILABLE",
+                            "This invitation is invalid, expired, revoked, or already redeemed",
+                        )
                     verification = new_token()
                     verification_ttl = max(
                         300,
@@ -550,15 +570,22 @@ class CommercialService:
                         deduplication_key=f"verify_email:{user_id}",
                         now=now,
                     )
-                    if promotion is None:
+                    if invite["campaign_id"] is None:
                         # The legacy internal-invite API remains available only
                         # to isolated operator tooling. Public campaign
                         # invitations are claimed by redeem_invitation itself.
-                        connection.execute(
+                        claimed = connection.execute(
                             "UPDATE invitations SET used_by = ?, used_at = ? "
-                            "WHERE code_hash = ? AND used_at IS NULL",
-                            (user_id, now, token_hash(invite_code)),
+                            "WHERE code_hash = ? AND used_at IS NULL "
+                            "AND revoked_at IS NULL AND expires_at > ?",
+                            (user_id, now, token_hash(invite_code), now),
                         )
+                        if claimed.rowcount != 1:
+                            raise ServiceError(
+                                403,
+                                "INVITE_REQUIRED",
+                                "A valid internal invitation is required",
+                            )
                     self._audit(
                         connection,
                         "account.register",
@@ -568,7 +595,26 @@ class CommercialService:
                         target_id=user_id,
                         ip_hash=ip_hash,
                         user_agent=user_agent,
-                        detail={"status": "PENDING"},
+                        detail={
+                            "status": "APPROVED",
+                            "approval_source": "invitation",
+                        },
+                        now=now,
+                    )
+                    self._audit(
+                        connection,
+                        "account.approved",
+                        actor_user_id=user_id,
+                        actor_role="customer",
+                        target_type="account",
+                        target_id=user_id,
+                        ip_hash=ip_hash,
+                        user_agent=user_agent,
+                        detail={
+                            "source": "invitation",
+                            "invitation_id": str(invite["code_hash"])[:16],
+                            "campaign_id": invite["campaign_id"],
+                        },
                         now=now,
                     )
                     if promotion and promotion.get("granted"):
@@ -626,13 +672,14 @@ class CommercialService:
             raise
         finally:
             connection.close()
-        # Avoid account enumeration. Verification delivery is intentionally
-        # provider-neutral and is completed by the operator approval flow.
+        # Avoid account enumeration. A valid invitation is the approval
+        # decision; email verification remains a separate security gate.
         return {
             "accepted": True,
             "message": (
-                "Registration received. An administrator must approve this "
-                "internal test account before infrastructure access is enabled."
+                "Account activated. Check your email to verify your address, "
+                "then sign in to access your dashboard, promotional credit and "
+                "eligible GPU deployment."
             ),
         }
 

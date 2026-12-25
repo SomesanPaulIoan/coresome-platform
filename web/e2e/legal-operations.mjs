@@ -126,7 +126,7 @@ try {
       if (pathname === "/api/v1/public/legal-documents") return json(route, legalCatalog());
       if (pathname === "/api/v1/auth/register" && request.method() === "POST") {
         registered = request.postDataJSON();
-        return json(route, { message: "Check your email to verify the account." }, 202);
+        return json(route, { message: "Account activated. Check your email to verify the account." }, 202);
       }
       return json(route, {});
     });
@@ -135,7 +135,8 @@ try {
     await page.getByLabel("Email address").fill("new-legal@example.test");
     await page.getByLabel("Display name").fill("New Legal User");
     await page.getByLabel("Invitation code").fill("cor_fixture_only_registration_code");
-    await page.getByLabel("Password").fill("New-Legal-Password-42!");
+    await page.getByLabel("Password", { exact: true }).fill("New-Legal-Password-42!");
+    await page.getByLabel("Confirm password", { exact: true }).fill("New-Legal-Password-42!");
     const submit = page.getByRole("button", { name: "Create account" });
     assert.equal(await submit.isDisabled(), true);
     await page.getByText(/I accept the current/).click();
@@ -143,7 +144,8 @@ try {
     assert.equal(await submit.isDisabled(), false);
     await noOverflow(page, "registration");
     await submit.click();
-    await page.getByRole("heading", { name: "Registration received" }).waitFor();
+    await page.getByRole("heading", { name: "Account activated" }).waitFor();
+    assert.equal(registered.confirm_password, "New-Legal-Password-42!");
     assert.equal(registered.accept_terms, true);
     assert.equal(registered.acknowledge_privacy, true);
     assert.equal(registered.terms_version, "commercial-2026-12-25");
