@@ -240,6 +240,13 @@ def verify_documents(
             WHERE u.role='customer' AND u.email_verified=1
               AND u.status IN ('APPROVED','SUSPENDED')
               AND u.closed_at IS NULL
+              AND NOT (
+                lower(split_part(u.email, '@', 2)) IN ('test','invalid','example','localhost')
+                OR lower(split_part(u.email, '@', 2)) LIKE '%.test'
+                OR lower(split_part(u.email, '@', 2)) LIKE '%.invalid'
+                OR lower(split_part(u.email, '@', 2)) LIKE '%.example'
+                OR lower(split_part(u.email, '@', 2)) LIKE '%.localhost'
+              )
               AND EXISTS (
                 SELECT 1 FROM legal_documents d
                 WHERE d.status='ACTIVE' AND d.language='en'

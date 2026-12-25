@@ -272,6 +272,31 @@ class LegalOperationsTests(unittest.TestCase):
                 + str(self.fixture.customer["id"])
                 + ":commercial-2026-12-25",
             )
+            connection.execute(
+                """
+                UPDATE transactional_email_outbox
+                SET status = 'CANCELLED', last_error = 'legal_package_rollback'
+                WHERE id = ?
+                """,
+                (notice["id"],),
+            )
+        finally:
+            connection.close()
+        self.assertEqual(
+            self.fixture.service.legal.ensure_contract_change_notices(
+                self.fixture.service.transactional_email
+            ),
+            1,
+        )
+        connection = self.fixture.service.database.connect()
+        try:
+            reactivated = connection.execute(
+                "SELECT status FROM transactional_email_outbox WHERE id = ?",
+                (notice["id"],),
+            ).fetchone()
+            self.assertIn(
+                reactivated["status"], {"QUEUED", "PENDING_CREDENTIALS"}
+            )
         finally:
             connection.close()
         documents = {

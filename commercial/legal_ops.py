@@ -1187,6 +1187,45 @@ class LegalOperationsPlatform:
                 for user in users:
                     if not self._reacceptance_rows(connection, str(user["id"])):
                         continue
+                    deduplication_key = (
+                        f"legal-reacceptance:{user['id']}:{package_version}"
+                    )
+                    existing = connection.execute(
+                        """
+                        SELECT id, status, last_error
+                        FROM transactional_email_outbox
+                        WHERE deduplication_key = ?
+                        """,
+                        (deduplication_key,),
+                    ).fetchone()
+                    if (
+                        existing is not None
+                        and existing["status"] == "CANCELLED"
+                        and existing["last_error"] == "legal_package_rollback"
+                    ):
+                        status = (
+                            "QUEUED"
+                            if transactional_email.available("noreply")
+                            else "PENDING_CREDENTIALS"
+                        )
+                        connection.execute(
+                            """
+                            UPDATE transactional_email_outbox
+                            SET status = ?, attempt_count = 0,
+                                next_attempt_at = ?, locked_until = NULL,
+                                last_error = NULL, sent_at = NULL,
+                                updated_at = ?
+                            WHERE id = ?
+                            """,
+                            (
+                                status,
+                                now if status == "QUEUED" else None,
+                                now,
+                                existing["id"],
+                            ),
+                        )
+                        queued += 1
+                        continue
                     inserted = transactional_email.queue_account_email(
                         connection,
                         user_id=str(user["id"]),
@@ -1208,9 +1247,7 @@ class LegalOperationsPlatform:
                                 "your next checkout. Historical acceptances remain unchanged."
                             ),
                         },
-                        deduplication_key=(
-                            f"legal-reacceptance:{user['id']}:{package_version}"
-                        ),
+                        deduplication_key=deduplication_key,
                         now=now,
                     )
                     queued += int(bool(inserted))
