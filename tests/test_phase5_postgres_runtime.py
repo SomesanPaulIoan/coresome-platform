@@ -829,8 +829,8 @@ class Phase5PostgresRuntimeTests(unittest.TestCase):
         self.assertEqual(storage_budget()["included_allocatable_bytes"], GIB)
 
     def test_phase171_whole_host_and_independent_cpu_reservations(self) -> None:
-        from coresome.included_resources import GIB
-        from coresome.scheduler import NoCapacityError
+        from coresome.included_resources import GIB, RIG2_GPU_MODEL, SYSTEM_RAM_POLICY_KEY
+        from coresome.scheduler import NoCapacityError, SchedulingError
 
         database = self._db("control")
         database.migrate()
@@ -841,7 +841,7 @@ class Phase5PostgresRuntimeTests(unittest.TestCase):
             "host_disk_reserve_gb": 0,
             "heartbeat_timeout_s": 120,
         })
-        def enroll(host: str, prefix: int, vram_mb: int, count: int, ram_mb: int) -> list[str]:
+        def enroll(host: str, prefix: int, vram_mb: int, count: int, ram_mb: int, model="Test GPU") -> list[str]:
             token, _ = control.create_enrollment_token(host, host, "local test")
             control.complete_enrollment(
                 host_id=host, token=token, cert_fingerprint=str(prefix) * 64, cert_pem="test",
@@ -852,7 +852,7 @@ class Phase5PostgresRuntimeTests(unittest.TestCase):
                 "disk_total_gb": 2000, "disk_free_gb": 2000,
                 "gpus": [
                     {"uuid": gpu, "pci_bus_id": f"0000:{index + 1:02x}:00.0",
-                     "model": "Test GPU", "vram_mb": vram_mb, "health": {"status": "ok"},
+                     "model": model, "vram_mb": vram_mb, "health": {"status": "ok"},
                      "mining_enabled": True, "mining_active": True}
                     for index, gpu in enumerate(uuids)
                 ],
@@ -908,6 +908,20 @@ class Phase5PostgresRuntimeTests(unittest.TestCase):
         self.assertEqual(sum(row["vcpus"] for row in independent), 42)
         self.assertEqual({row["gpus"][0]["gpu_uuid"] for row in independent}, set(separate))
         self.assertTrue(all(row["memory_mb"] == 16384 for row in independent))
+
+        rig2 = enroll("rig2", 4, 24564, 5, 128658, RIG2_GPU_MODEL)
+        old_request = request("rig2", rig2, 40, 122880, 1600)
+        with self.assertRaisesRegex(NoCapacityError, "insufficient RAM"):
+            control.scheduler.create_instance(old_request)
+        control.scheduler.config[SYSTEM_RAM_POLICY_KEY] = effective
+        with self.assertRaisesRegex(NoCapacityError, "system RAM policy changed"):
+            control.scheduler.create_instance(old_request)
+        approved = old_request | {"memory_mb": 102400, SYSTEM_RAM_POLICY_KEY: effective}
+        with self.assertRaisesRegex(SchedulingError, "match the host package"):
+            control.scheduler.create_instance(approved | {"memory_mb": 102399})
+        five = control.scheduler.create_instance(approved)
+        self.assertEqual((five["gpu_count"], five["vcpus"], five["memory_mb"]), (5, 40, 102400))
+        self.assertEqual(five["storage_bytes"], 1600 * GIB)
 
     def test_postgresql_concurrent_invitation_registration_is_atomic(self) -> None:
         url = self.databases["commercial"]

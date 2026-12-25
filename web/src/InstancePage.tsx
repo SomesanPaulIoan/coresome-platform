@@ -588,7 +588,7 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
           />
           <Stat
             label="Resources"
-            value={`${instance.resources.vcpus} vCPU · ${instance.resources.memory_mb / 1024} GiB`}
+            value={`${instance.resources.vcpus} vCPU · ${instance.resources.memory_mb / 1024} GiB system RAM`}
             detail={`${instance.resources.storage_gb} GiB encrypted local SSD`}
             icon={<Cpu size={17} />}
           />
@@ -1011,7 +1011,7 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
                         </dd>
                       </div>
                       <div>
-                        <dt><MemoryStick size={15} /> RAM</dt>
+                        <dt><MemoryStick size={15} /> System RAM</dt>
                         <dd>
                           {latest?.memory_mb == null ? "—" : (latest.memory_mb / 1024).toFixed(2)} /{" "}
                           {latest

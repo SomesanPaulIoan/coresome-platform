@@ -23,7 +23,8 @@ def main() -> None:
         with urllib.request.urlopen(request, timeout=30) as response:
             return json.load(response)
 
-    offers = get("/api/v1/public/offers")["offers"]
+    offer_response = get("/api/v1/public/offers")
+    offers = offer_response["offers"]
     models = get("/api/v1/public/models")["models"]
     rates = get("/api/v1/public/pricing")
     legal = get("/api/v1/public/legal-documents")
@@ -36,6 +37,8 @@ def main() -> None:
             "maximum_live_count": offer["max_gpu_count"],
             "currently_unclaimed_count": offer.get("currently_unclaimed_count"),
             "included_vcpus_per_gpu": offer["standard_package"]["vcpus_per_gpu"],
+            "included_system_ram_gib_per_gpu": offer["standard_package"]["ram_gib_per_gpu"],
+            "nominal_vram_gib_per_gpu": offer["standard_package"]["nominal_vram_gib_per_gpu"],
             "per_gpu_ssd_gib": offer["standard_package"]["included_storage_gib_per_gpu"],
             "counts": {},
         }
@@ -67,6 +70,7 @@ def main() -> None:
                 quote = get("/api/v1/public/pricing/quote", offer_id=offer["id"], gpu_count=count, template_id=candidate)
                 assert quote["engine_version"] == 6
                 assert quote["configuration"]["vcpus"] == data["included_vcpus_per_gpu"] * count
+                assert quote["configuration"]["memory_gib"] == data["included_system_ram_gib_per_gpu"] * count
                 if rates.get("adaptive_cpu_effective_at"):
                     assert len(quote["quote_signature"]) == 64
                     assert quote["signature_expires_at"] > datetime.now(timezone.utc).timestamp()
@@ -82,6 +86,8 @@ def main() -> None:
         "checked_at": datetime.now(timezone.utc).isoformat(),
         "effective_at": rates["included_resources_effective_at"],
         "adaptive_cpu_effective_at": rates.get("adaptive_cpu_effective_at"),
+        "included_system_ram_effective_at": rates.get("included_system_ram_effective_at"),
+        "fleet": offer_response["fleet"],
         "legal_package": legal["package"]["version"],
         "legal_documents": len(legal["documents"]),
         "public_models": len(models),

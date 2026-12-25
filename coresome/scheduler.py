@@ -22,11 +22,12 @@ from .database import Database
 from .included_resources import (
     GIB,
     MIN_WORKSPACE_GIB,
+    SYSTEM_RAM_POLICY_KEY,
     VCPUS_PER_GPU,
     allocatable_storage_bytes,
     effective_at,
     filesystem_reserve,
-    nominal_vram_gib,
+    included_system_ram_gib,
     workspace_gib_per_gpu,
 )
 from .state_machine import add_event, transition_gpu
@@ -233,6 +234,7 @@ class Scheduler:
             "stop_mode": stop_mode,
             "included_resources_effective_at": payload.get("included_resources_effective_at"),
             "adaptive_cpu_effective_at": payload.get("adaptive_cpu_effective_at"),
+            SYSTEM_RAM_POLICY_KEY: payload.get(SYSTEM_RAM_POLICY_KEY),
             "model_cache_ids": model_cache_ids,
             "model_id": model_id,
             "require_gpu_sanitization": bool(
@@ -281,6 +283,8 @@ class Scheduler:
                 if commercial and included:
                     if adaptive != request["adaptive_cpu_effective_at"]:
                         raise NoCapacityError("The included CPU policy changed. Refresh your quote.")
+                    if effective_at(self.config, utc_now(), SYSTEM_RAM_POLICY_KEY) != request[SYSTEM_RAM_POLICY_KEY]:
+                        raise NoCapacityError("The included system RAM policy changed. Refresh your quote.")
                     if self.database.backend != "postgresql":
                         raise NoCapacityError("Included workspace reservations require PostgreSQL")
                     if request["stop_mode"] != "storage_only" or not request["gpu_uuids"]:
@@ -942,7 +946,7 @@ class Scheduler:
                 return False
             if request.get("included_resources_effective_at"):
                 if request["memory_mb"] > free_mem and request.get("adaptive_cpu_effective_at"):
-                    raise NoCapacityError("This host has insufficient RAM for the selected GPUs at their nominal VRAM capacity.")
+                    raise NoCapacityError("This host has insufficient RAM to provide the included allocation for the selected GPUs.")
                 return request["vcpus"] <= free_cpu and request["memory_mb"] <= free_mem
         uncommitted = int(host["storage_uncommitted_bytes"] or 0)
         if uncommitted == 0:
@@ -1263,11 +1267,17 @@ class Scheduler:
         gpu_count = int(request["gpu_count"])
         placeholders = ",".join("?" for _ in placement.gpu_uuids)
         rows = connection.execute(
-            f"SELECT vram_mb FROM gpus WHERE gpu_uuid IN ({placeholders})",
+            f"SELECT model, vram_mb FROM gpus WHERE gpu_uuid IN ({placeholders})",
             placement.gpu_uuids,
         ).fetchall()
         if request.get("included_resources_effective_at"):
-            fixed_ram = sum(nominal_vram_gib(int(row["vram_mb"])) for row in rows) * 1024
+            fixed_ram = 1024 * sum(
+                included_system_ram_gib(
+                    placement.host_id, row["model"], int(row["vram_mb"]),
+                    bool(request.get(SYSTEM_RAM_POLICY_KEY)),
+                )
+                for row in rows
+            )
             cpu_per_gpu = VCPUS_PER_GPU
             if request.get("adaptive_cpu_effective_at"):
                 host = self._host_row(connection, placement.host_id)
@@ -1373,6 +1383,7 @@ class Scheduler:
         free_memory = max(0, int(host["usable_memory_mb"] or 0) - used_memory)
         adaptive = effective_at(self.config, utc_now(), "adaptive_cpu_effective_at")
         per_gpu_cpu = VCPUS_PER_GPU
+        ram_policy = effective_at(self.config, utc_now(), SYSTEM_RAM_POLICY_KEY)
         sustainable_cpu = int(host["usable_vcpus"] or 0)
         if adaptive:
             per_gpu_cpu, sustainable_cpu, free_cpu = self._adaptive_cpu_capacity(
@@ -1383,11 +1394,14 @@ class Scheduler:
                 connection, {"preferred_host": host["host_id"]}, utc_now()
             )
             if 0 < per_gpu_cpu <= free_cpu
-            and free_memory >= nominal_vram_gib(int(row["vram_mb"])) * 1024
+            and free_memory >= 1024 * included_system_ram_gib(
+                host["host_id"], row["model"], int(row["vram_mb"]), bool(ram_policy)
+            )
         ] if fresh else []
         return {
             "included_resources_effective_at": activated,
             "adaptive_cpu_effective_at": adaptive,
+            SYSTEM_RAM_POLICY_KEY: ram_policy,
             "included_vcpus_per_gpu": per_gpu_cpu,
             "sustainable_vcpus": sustainable_cpu,
             "workspace_filesystem_total_bytes": total,

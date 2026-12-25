@@ -1,0 +1,12 @@
+{
+  "model": "Qwen3 14B AWQ",
+  "parallelism": "data_parallel",
+  "template": "vllm-dp-cuda",
+  "gpu_count": 5,
+  "system_ram_gib": 100,
+  "vcpus": 40,
+  "ssd_gib": 750,
+  "compute_hourly_usd": 1.75,
+  "stopped_hourly_usd": 0.0,
+  "signature_present": true
+}

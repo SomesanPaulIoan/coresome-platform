@@ -1,0 +1,42 @@
+[
+    {
+        "host_id": "rig1",
+        "cpu_threads": 36,
+        "usable_vcpus": 31,
+        "memory_total_mb": 128485,
+        "usable_memory_mb": 115740,
+        "memory_available_mb": 123932,
+        "workspace_total_bytes": 1964618686464,
+        "workspace_available_bytes": 1608151990272
+    },
+    {
+        "host_id": "rig2",
+        "cpu_threads": 48,
+        "usable_vcpus": 40,
+        "memory_total_mb": 128658,
+        "usable_memory_mb": 112046,
+        "memory_available_mb": 120238,
+        "workspace_total_bytes": 1965172678656,
+        "workspace_available_bytes": 1339292966912
+    },
+    {
+        "host_id": "rig3",
+        "cpu_threads": 48,
+        "usable_vcpus": 43,
+        "memory_total_mb": 128762,
+        "usable_memory_mb": 113332,
+        "memory_available_mb": 121524,
+        "workspace_total_bytes": 2001018478592,
+        "workspace_available_bytes": 1713012224000
+    },
+    {
+        "host_id": "rig4",
+        "cpu_threads": 48,
+        "usable_vcpus": 43,
+        "memory_total_mb": 128762,
+        "usable_memory_mb": 113260,
+        "memory_available_mb": 121452,
+        "workspace_total_bytes": 2013991550976,
+        "workspace_available_bytes": 1767809564672
+    }
+]

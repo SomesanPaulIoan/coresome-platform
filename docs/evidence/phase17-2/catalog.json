@@ -1,0 +1,504 @@
+{
+  "checked_at": "2026-12-25T22:48:48.350130+00:00",
+  "effective_at": "2026-12-25T21:27:58+00:00",
+  "adaptive_cpu_effective_at": "2026-12-25T21:55:12+00:00",
+  "included_system_ram_effective_at": "2026-12-25T22:32:24+00:00",
+  "fleet": {
+    "available_gpu_count": 20,
+    "hosts_with_offers": 4,
+    "qualified_gpu_count": 20
+  },
+  "legal_package": "commercial-2026-12-25-phase17-2",
+  "legal_documents": 30,
+  "public_models": 26,
+  "deployable_models": 15,
+  "matrix": [
+    {
+      "gpu": "NVIDIA GeForce RTX 5080",
+      "location": "Bistrița, Romania",
+      "maximum_live_count": 6,
+      "currently_unclaimed_count": 6,
+      "included_vcpus_per_gpu": 7,
+      "included_system_ram_gib_per_gpu": 16,
+      "nominal_vram_gib_per_gpu": 16,
+      "per_gpu_ssd_gib": 190,
+      "counts": {
+        "1": {
+          "environments": [
+            "Ubuntu + CUDA"
+          ],
+          "measured_models": []
+        },
+        "2": {
+          "environments": [
+            "JupyterLab",
+            "PyTorch + CUDA",
+            "Ubuntu + CUDA",
+            "vLLM Inference",
+            "vLLM — Data-Parallel Inference"
+          ],
+          "measured_models": [
+            {
+              "model": "Qwen 2.5 0.5B Instruct",
+              "catalog_revision": "2.5",
+              "precision": "BF16",
+              "parallelism": null,
+              "parallel_size": null
+            },
+            {
+              "model": "Qwen3 14B AWQ",
+              "catalog_revision": "3",
+              "precision": "AWQ 4-bit / FP16 compute",
+              "parallelism": "data_parallel",
+              "parallel_size": 2
+            }
+          ]
+        },
+        "3": {
+          "environments": [
+            "JupyterLab",
+            "PyTorch + CUDA",
+            "Ubuntu + CUDA",
+            "vLLM — Data-Parallel Inference"
+          ],
+          "measured_models": [
+            {
+              "model": "Qwen3 14B AWQ",
+              "catalog_revision": "3",
+              "precision": "AWQ 4-bit / FP16 compute",
+              "parallelism": "data_parallel",
+              "parallel_size": 3
+            }
+          ]
+        },
+        "4": {
+          "environments": [
+            "Ubuntu + CUDA",
+            "vLLM — Data-Parallel Inference"
+          ],
+          "measured_models": [
+            {
+              "model": "Qwen3 14B AWQ",
+              "catalog_revision": "3",
+              "precision": "AWQ 4-bit / FP16 compute",
+              "parallelism": "data_parallel",
+              "parallel_size": 4
+            }
+          ]
+        },
+        "5": {
+          "environments": [
+            "Ubuntu + CUDA",
+            "vLLM — Data-Parallel Inference"
+          ],
+          "measured_models": [
+            {
+              "model": "Qwen3 14B AWQ",
+              "catalog_revision": "3",
+              "precision": "AWQ 4-bit / FP16 compute",
+              "parallelism": "data_parallel",
+              "parallel_size": 5
+            }
+          ]
+        },
+        "6": {
+          "environments": [
+            "Ubuntu + CUDA",
+            "vLLM — Data-Parallel Inference"
+          ],
+          "measured_models": [
+            {
+              "model": "Qwen3 14B AWQ",
+              "catalog_revision": "3",
+              "precision": "AWQ 4-bit / FP16 compute",
+              "parallelism": "data_parallel",
+              "parallel_size": 6
+            }
+          ]
+        }
+      },
+      "verified_quote": {
+        "environment": "ubuntu-cuda",
+        "adaptive_package": false,
+        "additional_storage_gib": 0,
+        "gpu_count": 6,
+        "included_storage_gib": 1140,
+        "memory_gib": 96,
+        "memory_mb": 98304,
+        "minimum_memory_mb": 98304,
+        "minimum_vcpus": 42,
+        "standard_memory_mb": 98304,
+        "standard_vcpus": 42,
+        "storage_gib": 1140,
+        "vcpus": 42,
+        "stopped_hourly_usd": 0.0
+      }
+    },
+    {
+      "gpu": "NVIDIA GeForce RTX 4090",
+      "location": "Bistrița, Romania",
+      "maximum_live_count": 5,
+      "currently_unclaimed_count": 5,
+      "included_vcpus_per_gpu": 8,
+      "included_system_ram_gib_per_gpu": 20,
+      "nominal_vram_gib_per_gpu": 24,
+      "per_gpu_ssd_gib": 150,
+      "counts": {
+        "1": {
+          "environments": [
+            "Ubuntu + CUDA"
+          ],
+          "measured_models": []
+        },
+        "2": {
+          "environments": [
+            "JupyterLab",
+            "PyTorch + CUDA",
+            "Ubuntu + CUDA",
+            "vLLM Inference"
+          ],
+          "measured_models": [
+            {
+              "model": "Qwen 2.5 0.5B Instruct",
+              "catalog_revision": "2.5",
+              "precision": "BF16",
+              "parallelism": null,
+              "parallel_size": null
+            },
+            {
+              "model": "Qwen3 32B AWQ",
+              "catalog_revision": "3",
+              "precision": "AWQ 4-bit / FP16 compute",
+              "parallelism": "tensor_parallel",
+              "parallel_size": 2
+            },
+            {
+              "model": "Qwen3 Coder 30B A3B Instruct FP8",
+              "catalog_revision": "3",
+              "precision": "FP8 block / BF16 compute",
+              "parallelism": "tensor_parallel",
+              "parallel_size": 2
+            }
+          ]
+        },
+        "3": {
+          "environments": [
+            "JupyterLab",
+            "PyTorch + CUDA",
+            "Ubuntu + CUDA",
+            "vLLM — Data-Parallel Inference"
+          ],
+          "measured_models": [
+            {
+              "model": "Qwen3 14B AWQ",
+              "catalog_revision": "3",
+              "precision": "AWQ 4-bit / FP16 compute",
+              "parallelism": "data_parallel",
+              "parallel_size": 3
+            }
+          ]
+        },
+        "4": {
+          "environments": [
+            "Ubuntu + CUDA",
+            "vLLM — Distributed Model"
+          ],
+          "measured_models": [
+            {
+              "model": "Qwen 2.5 72B Instruct AWQ",
+              "catalog_revision": "2.5",
+              "precision": "AWQ 4-bit / FP16 compute",
+              "parallelism": "tensor_parallel",
+              "parallel_size": 4
+            },
+            {
+              "model": "Qwen 2.5 72B Instruct AWQ",
+              "catalog_revision": "2.5",
+              "precision": "AWQ 4-bit / FP16 compute",
+              "parallelism": "pipeline_parallel",
+              "parallel_size": 4
+            }
+          ]
+        },
+        "5": {
+          "environments": [
+            "Ubuntu + CUDA",
+            "vLLM — Data-Parallel Inference"
+          ],
+          "measured_models": [
+            {
+              "model": "Qwen3 14B AWQ",
+              "catalog_revision": "3",
+              "precision": "AWQ 4-bit / FP16 compute",
+              "parallelism": "data_parallel",
+              "parallel_size": 5
+            }
+          ]
+        }
+      },
+      "verified_quote": {
+        "environment": "ubuntu-cuda",
+        "adaptive_package": false,
+        "additional_storage_gib": 0,
+        "gpu_count": 5,
+        "included_storage_gib": 750,
+        "memory_gib": 100,
+        "memory_mb": 102400,
+        "minimum_memory_mb": 102400,
+        "minimum_vcpus": 40,
+        "standard_memory_mb": 102400,
+        "standard_vcpus": 40,
+        "storage_gib": 750,
+        "vcpus": 40,
+        "stopped_hourly_usd": 0.0
+      }
+    },
+    {
+      "gpu": "NVIDIA GeForce RTX 5080",
+      "location": "Năsăud, Romania",
+      "maximum_live_count": 5,
+      "currently_unclaimed_count": 5,
+      "included_vcpus_per_gpu": 8,
+      "included_system_ram_gib_per_gpu": 16,
+      "nominal_vram_gib_per_gpu": 16,
+      "per_gpu_ssd_gib": 236,
+      "counts": {
+        "1": {
+          "environments": [
+            "Audio & Transcription",
+            "ComfyUI — Image Generation",
+            "ComfyUI — Video Generation",
+            "JupyterLab",
+            "JupyterLab — Fine-Tuning",
+            "Ollama",
+            "PyTorch + CUDA",
+            "PyTorch — Fine-Tuning",
+            "Ubuntu + CUDA",
+            "vLLM Inference"
+          ],
+          "measured_models": [
+            {
+              "model": "Stable Diffusion 1.5",
+              "catalog_revision": "1.5",
+              "precision": "FP16",
+              "parallelism": null,
+              "parallel_size": null
+            },
+            {
+              "model": "Stable Diffusion XL Base 1.0",
+              "catalog_revision": "1.0",
+              "precision": "FP16",
+              "parallelism": null,
+              "parallel_size": null
+            },
+            {
+              "model": "Wan 2.1 T2V 1.3B",
+              "catalog_revision": "2.1",
+              "precision": "FP16 + FP8 text encoder",
+              "parallelism": null,
+              "parallel_size": null
+            },
+            {
+              "model": "Qwen 2.5 0.5B",
+              "catalog_revision": "2.5",
+              "precision": "Q4 Q8 mixed Ollama distribution",
+              "parallelism": null,
+              "parallel_size": null
+            },
+            {
+              "model": "DeepSeek R1 Distill 7B",
+              "catalog_revision": "7B",
+              "precision": "Q4_K_M",
+              "parallelism": "single",
+              "parallel_size": 1
+            },
+            {
+              "model": "Mistral 7B",
+              "catalog_revision": "0.3",
+              "precision": "Q4_K_M",
+              "parallelism": "single",
+              "parallel_size": 1
+            },
+            {
+              "model": "Qwen 2.5 0.5B Instruct",
+              "catalog_revision": "2.5",
+              "precision": "BF16",
+              "parallelism": null,
+              "parallel_size": null
+            },
+            {
+              "model": "Whisper Large v3",
+              "catalog_revision": "large-v3",
+              "precision": "CTranslate2 float16",
+              "parallelism": "single",
+              "parallel_size": 1
+            },
+            {
+              "model": "Qwen3 0.6B Fine-Tuning",
+              "catalog_revision": "3",
+              "precision": "LoRA BF16",
+              "parallelism": "single",
+              "parallel_size": 1
+            },
+            {
+              "model": "Qwen3 0.6B Notebook Fine-Tuning",
+              "catalog_revision": "3",
+              "precision": "LoRA BF16",
+              "parallelism": "single",
+              "parallel_size": 1
+            }
+          ]
+        },
+        "2": {
+          "environments": [
+            "JupyterLab",
+            "PyTorch + CUDA",
+            "Ubuntu + CUDA",
+            "vLLM Inference"
+          ],
+          "measured_models": [
+            {
+              "model": "Qwen 2.5 0.5B Instruct",
+              "catalog_revision": "2.5",
+              "precision": "BF16",
+              "parallelism": null,
+              "parallel_size": null
+            }
+          ]
+        },
+        "3": {
+          "environments": [
+            "Ubuntu + CUDA"
+          ],
+          "measured_models": []
+        },
+        "4": {
+          "environments": [
+            "Ubuntu + CUDA"
+          ],
+          "measured_models": []
+        },
+        "5": {
+          "environments": [
+            "Ubuntu + CUDA",
+            "vLLM — Data-Parallel Inference"
+          ],
+          "measured_models": [
+            {
+              "model": "Qwen3 14B AWQ",
+              "catalog_revision": "3",
+              "precision": "AWQ 4-bit / FP16 compute",
+              "parallelism": "data_parallel",
+              "parallel_size": 5
+            }
+          ]
+        }
+      },
+      "verified_quote": {
+        "environment": "ubuntu-cuda",
+        "adaptive_package": false,
+        "additional_storage_gib": 0,
+        "gpu_count": 5,
+        "included_storage_gib": 1180,
+        "memory_gib": 80,
+        "memory_mb": 81920,
+        "minimum_memory_mb": 81920,
+        "minimum_vcpus": 40,
+        "standard_memory_mb": 81920,
+        "standard_vcpus": 40,
+        "storage_gib": 1180,
+        "vcpus": 40,
+        "stopped_hourly_usd": 0.0
+      }
+    },
+    {
+      "gpu": "RTX 4080 Series",
+      "location": "Bistrița, Romania",
+      "maximum_live_count": 4,
+      "currently_unclaimed_count": 4,
+      "included_vcpus_per_gpu": 7,
+      "included_system_ram_gib_per_gpu": 16,
+      "nominal_vram_gib_per_gpu": 16,
+      "per_gpu_ssd_gib": 261,
+      "counts": {
+        "1": {
+          "environments": [
+            "Ubuntu + CUDA"
+          ],
+          "measured_models": []
+        },
+        "2": {
+          "environments": [
+            "JupyterLab",
+            "PyTorch + CUDA",
+            "Ubuntu + CUDA",
+            "vLLM Inference",
+            "vLLM — Data-Parallel Inference"
+          ],
+          "measured_models": [
+            {
+              "model": "Qwen 2.5 0.5B Instruct",
+              "catalog_revision": "2.5",
+              "precision": "BF16",
+              "parallelism": null,
+              "parallel_size": null
+            },
+            {
+              "model": "Qwen 2.5 7B Instruct",
+              "catalog_revision": "2.5",
+              "precision": "BF16",
+              "parallelism": null,
+              "parallel_size": null
+            },
+            {
+              "model": "Qwen3 14B AWQ",
+              "catalog_revision": "3",
+              "precision": "AWQ 4-bit / FP16 compute",
+              "parallelism": "data_parallel",
+              "parallel_size": 2
+            }
+          ]
+        },
+        "3": {
+          "environments": [
+            "JupyterLab",
+            "PyTorch + CUDA",
+            "Ubuntu + CUDA",
+            "vLLM — Data-Parallel Inference"
+          ],
+          "measured_models": [
+            {
+              "model": "Qwen3 14B AWQ",
+              "catalog_revision": "3",
+              "precision": "AWQ 4-bit / FP16 compute",
+              "parallelism": "data_parallel",
+              "parallel_size": 3
+            }
+          ]
+        },
+        "4": {
+          "environments": [
+            "Ubuntu + CUDA"
+          ],
+          "measured_models": []
+        }
+      },
+      "verified_quote": {
+        "environment": "ubuntu-cuda",
+        "adaptive_package": false,
+        "additional_storage_gib": 0,
+        "gpu_count": 4,
+        "included_storage_gib": 1044,
+        "memory_gib": 64,
+        "memory_mb": 65536,
+        "minimum_memory_mb": 65536,
+        "minimum_vcpus": 28,
+        "standard_memory_mb": 65536,
+        "standard_vcpus": 28,
+        "storage_gib": 1044,
+        "vcpus": 28,
+        "stopped_hourly_usd": 0.0
+      }
+    }
+  ]
+}

@@ -5,7 +5,7 @@ import json
 from decimal import Decimal, ROUND_HALF_UP
 from typing import Any
 
-from coresome.included_resources import nominal_vram_gib
+from coresome.included_resources import SYSTEM_RAM_POLICY_KEY, nominal_vram_gib
 
 
 PRICING_ENGINE_VERSION = 5
@@ -44,6 +44,7 @@ def snapshot_from_pricing_row(
         (_decimal(nominal_vram) * _decimal(policy_row["ram_ratio_to_nominal_vram"]))
         .quantize(Decimal("1"), rounding=ROUND_HALF_UP)
     )
+    ram_gib_per_gpu = int(dict(policy_row).get("fixed_ram_gib_per_gpu", ram_gib_per_gpu))
     included_storage = int(policy_row["included_storage_gib_per_gpu"])
     snapshot = {
         "engine_version": PRICING_ENGINE_VERSION,
@@ -128,6 +129,8 @@ def snapshot_from_pricing_row(
         })
     if dict(policy_row).get("adaptive_cpu_effective_at"):
         snapshot["policy"]["adaptive_cpu_effective_at"] = policy_row["adaptive_cpu_effective_at"]
+    if dict(policy_row).get(SYSTEM_RAM_POLICY_KEY):
+        snapshot["policy"][SYSTEM_RAM_POLICY_KEY] = policy_row[SYSTEM_RAM_POLICY_KEY]
     return snapshot
 
 
@@ -562,6 +565,10 @@ def quote_snapshot(
             "vcpus": resources["vcpus"],
             "memory_mb": resources["memory_mb"],
             "gpu_hour_total_usd": str(gpu_hour),
+            **(
+                {SYSTEM_RAM_POLICY_KEY: snapshot["policy"][SYSTEM_RAM_POLICY_KEY]}
+                if snapshot["policy"].get(SYSTEM_RAM_POLICY_KEY) else {}
+            ),
         },
         sort_keys=True,
         separators=(",", ":"),

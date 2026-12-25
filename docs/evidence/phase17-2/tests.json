@@ -1,0 +1,11 @@
+{
+  "backend_with_postgresql": {
+    "passed": true,
+    "tests": 553,
+    "duration_s": 270.003
+  },
+  "commercial_frontend_build": "passed",
+  "workspace_frontend_build": "passed",
+  "documentation_validation": "passed",
+  "browser_acceptance": "passed"
+}

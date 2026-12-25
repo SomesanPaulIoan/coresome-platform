@@ -6,6 +6,9 @@ from typing import Any
 GIB = 1024**3
 VCPUS_PER_GPU = 8
 MIN_WORKSPACE_GIB = 5
+SYSTEM_RAM_POLICY_KEY = "included_system_ram_effective_at"
+RIG2_GPU_MODEL = "NVIDIA GeForce RTX 4090"
+RIG2_SYSTEM_RAM_GIB = 20
 
 
 def effective_at(
@@ -22,6 +25,14 @@ def effective_at(
 
 def nominal_vram_gib(vram_mb: int) -> int:
     return max(1, (max(0, vram_mb) + 512) // 1024)
+
+
+def included_system_ram_gib(
+    host_id: str, model: str, vram_mb: int, policy_active: bool
+) -> int:
+    if policy_active and host_id == "rig2" and model == RIG2_GPU_MODEL:
+        return RIG2_SYSTEM_RAM_GIB
+    return nominal_vram_gib(vram_mb)
 
 
 def filesystem_reserve(total_bytes: int) -> int:

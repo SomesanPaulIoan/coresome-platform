@@ -579,9 +579,8 @@ export function GpuCloudPage() {
           }
         />
         <Notice tone="info" title="Standard package included in every GPU rate">
-          Each rented GPU includes up to 8 vCPU, system RAM equal to its nominal VRAM,
-          and encrypted local SSD. GPU memory remains separate on each device.
-          Your deployment quote shows the included capacity.
+          Each rented GPU includes up to 8 vCPU, system RAM and encrypted local SSD.
+          Your deployment quote shows the exact allocation. GPU memory remains separate on each device.
         </Notice>
         <button
           type="button"
@@ -750,11 +749,13 @@ export function PricingPage() {
     models: Array<{ model: string; gpu_hour_usd: number }>;
     included_resources_effective_at: string | null;
     adaptive_cpu_effective_at?: string | null;
+    included_system_ram_effective_at?: string | null;
     resources: {
       cpu: string; memory: string; included_storage: string; stopped_policy: string;
     };
   }>("/api/v1/public/pricing");
-  const effective = pricing.data?.adaptive_cpu_effective_at ?? pricing.data?.included_resources_effective_at;
+  const effective = pricing.data?.included_system_ram_effective_at
+    ?? pricing.data?.adaptive_cpu_effective_at ?? pricing.data?.included_resources_effective_at;
   return (
     <main className="page">
       <div className="container">

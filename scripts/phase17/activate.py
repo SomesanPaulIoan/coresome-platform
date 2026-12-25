@@ -18,6 +18,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from commercial.config import load_config
+from coresome.included_resources import RIG2_GPU_MODEL, RIG2_SYSTEM_RAM_GIB, SYSTEM_RAM_POLICY_KEY
 from scripts.legal.deploy_legal_package import write_config_atomic
 from scripts.phase14 import deploy_control_release as control
 from scripts.phase16 import deploy_deployment_experience as commercial
@@ -46,7 +47,9 @@ def main() -> None:
     parser.add_argument("--release-id", required=True)
     parser.add_argument("--backup-sha256", required=True)
     parser.add_argument("--agent-version", required=True)
-    parser.add_argument("--adaptive-cpu", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--adaptive-cpu", action="store_true")
+    mode.add_argument("--included-system-ram", action="store_true")
     args = parser.parse_args()
     if os.geteuid() != 0:
         raise SystemExit("Run release activation as root on the Coresome control host")
@@ -74,6 +77,9 @@ def main() -> None:
     acceptances = commercial.psql("SELECT count(*) FROM legal_acceptances;")
     policy_key = "adaptive_cpu_effective_at" if args.adaptive_cpu else "included_resources_effective_at"
     manifest_path = "docs/legal/manifest-phase17-1.json" if args.adaptive_cpu else LEGAL_MANIFEST
+    if args.included_system_ram:
+        policy_key = SYSTEM_RAM_POLICY_KEY
+        manifest_path = "docs/legal/manifest-phase17-2.json"
     documents = json.loads((args.source / manifest_path).read_text())
     versions = {item["slug"]: item["version"] for item in documents["documents"]}
     previous_control = json.loads(CONTROL_CONFIG.read_text())
@@ -81,6 +87,8 @@ def main() -> None:
     effective = datetime.now(timezone.utc).isoformat(timespec="seconds")
     if args.adaptive_cpu and not previous_control.get("included_resources_effective_at"):
         raise RuntimeError("Activate included resources before adaptive CPU")
+    if args.included_system_ram and not previous_control.get("adaptive_cpu_effective_at"):
+        raise RuntimeError("Activate adaptive CPU before the included system RAM policy")
     control_config = previous_control | {policy_key: effective}
     commercial_config = previous_commercial | {
         policy_key: effective,
@@ -149,18 +157,29 @@ def main() -> None:
         offers = request_json(f"https://coresome.eu/api/v1/public/offers?v={time.time_ns()}")
         if not any(item["deployable"] for item in offers["offers"]):
             raise RuntimeError("No online GPU offer satisfies the included-resources policy")
-        if args.adaptive_cpu:
-            offer = next(item for item in offers["offers"] if item["deployable"])
+        if args.adaptive_cpu or args.included_system_ram:
+            count = 5 if args.included_system_ram else 1
+            offer = next(
+                item for item in offers["offers"] if item["deployable"]
+                and (not args.included_system_ram or item["model"] == RIG2_GPU_MODEL)
+            )
             query = urllib.parse.urlencode({
-                "offer_id": offer["id"], "template_id": "ubuntu-cuda", "gpu_count": 1,
+                "offer_id": offer["id"], "template_id": "ubuntu-cuda", "gpu_count": count,
             })
             quote = request_json(f"https://coresome.eu/api/v1/public/pricing/quote?{query}")
             if (
                 len(quote.get("quote_signature", "")) != 64
-                or quote["configuration"]["vcpus"] != offer["standard_package"]["vcpus_per_gpu"]
+                or quote["configuration"]["vcpus"] != count * offer["standard_package"]["vcpus_per_gpu"]
                 or quote["stopped_totals"]["per_hour_usd"] != 0
             ):
                 raise RuntimeError("The live signed quote disagrees with the host offer")
+            if args.included_system_ram and (
+                quote["configuration"]["vcpus"] != 40
+                or quote["configuration"]["memory_gib"] != count * RIG2_SYSTEM_RAM_GIB
+                or offer["standard_package"]["nominal_vram_gib_per_gpu"] != 24
+                or offers["fleet"]["available_gpu_count"] != 20
+            ):
+                raise RuntimeError("The live fleet did not quote all 20 GPUs with the approved system RAM")
         public = commercial.public_checks()
         failed_routes = {
             url: result for url, result in public.items()

@@ -13,7 +13,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 PACKAGE = ROOT / "docs" / "legal"
-MANIFEST = PACKAGE / "manifest-phase17-1.json"
+MANIFEST = PACKAGE / "manifest-phase17-2.json"
 OUTPUT = ROOT / "web" / "src" / "legalBundle.generated.json"
 
 

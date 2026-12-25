@@ -17,9 +17,9 @@ Memory is physical memory attached to each GPU. Two 16 GB GPUs do not become a t
 
 ## Included package
 
-Under the included-resources policy each rented GPU receives up to 8 vCPU according to host capacity and RAM equal to its nominal VRAM. The host must have capacity for the entire package before it can accept the selected count. The quote shows the included encrypted SSD.
+Each rented GPU includes up to 8 vCPU according to host capacity. The current RTX 4090 location includes 8 vCPU and 20 GiB system RAM per GPU. A five-GPU instance there includes 40 vCPU and 100 GiB system RAM, with 120 GB nominal VRAM distributed across five 24 GB GPUs. Other GPU offers include system RAM equal to their nominal VRAM. The host must be able to reserve the entire package before accepting a deployment.
 
-Additional local SSD is priced separately per GiB over a 720-hour month. It is reserved on the same host and remains billable while the instance is stopped, because the encrypted workspace remains present. CPU and system RAM do not have separate hourly prices.
+The deployment quote also shows the included encrypted SSD. Capacity is measured on the selected host after the mandatory 20% filesystem reserve. New deployments retain their workspace at no ongoing charge during Stop, subject to the retention policy. Earlier accepted quotes keep their terms.
 
 ## Availability and allocation
 

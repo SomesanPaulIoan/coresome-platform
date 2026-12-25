@@ -9,6 +9,7 @@ type PricingModel = {
   model: string;
   currency: "USD";
   gpu_hour_usd: number;
+  included_system_ram_gib_per_gpu?: number;
   pricing_version: number;
   policy_version: number;
   additional_storage_rates: {
@@ -156,7 +157,7 @@ function PricingTable() {
               <th scope="col">GPU</th>
               <th scope="col">Hourly rate</th>
               <th scope="col">vCPU / GPU</th>
-              <th scope="col">RAM / GPU</th>
+              <th scope="col">System RAM / GPU</th>
               <th scope="col">Included SSD / GPU</th>
             </tr>
           </thead>
@@ -166,7 +167,9 @@ function PricingTable() {
                 <td><strong>{model.model.replace("NVIDIA GeForce ", "")}</strong></td>
                 <td>{formatUsd(model.gpu_hour_usd)} / hour</td>
                 <td>{pricing.data?.adaptive_cpu_effective_at ? "Up to 8 vCPU" : `${model.standard_package.vcpus_per_gpu} vCPU`}</td>
-                <td>{model.standard_package.ram_ratio_to_nominal_vram} × nominal VRAM</td>
+                <td>{model.included_system_ram_gib_per_gpu
+                  ? `${model.included_system_ram_gib_per_gpu} GiB`
+                  : `${model.standard_package.ram_ratio_to_nominal_vram} × nominal VRAM`}</td>
                 <td>{pricing.data?.included_resources_effective_at ? "Included in deployment quote" : `${model.standard_package.included_storage_gib_per_gpu} GiB`}</td>
               </tr>
             ))}

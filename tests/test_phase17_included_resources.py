@@ -5,7 +5,14 @@ import unittest
 
 from commercial.pricing import interval_cost
 from commercial.service import ServiceError
-from coresome.included_resources import GIB, allocatable_storage_bytes, workspace_gib_per_gpu
+from coresome.included_resources import (
+    GIB,
+    RIG2_GPU_MODEL,
+    SYSTEM_RAM_POLICY_KEY,
+    allocatable_storage_bytes,
+    included_system_ram_gib,
+    workspace_gib_per_gpu,
+)
 from tests.test_commercial_platform import CommercialFixture
 
 
@@ -161,3 +168,48 @@ class Phase17IncludedResourcesTests(unittest.TestCase):
             "expected_quote_signature": quote["quote_signature"],
         }, idempotency_key="phase171-valid")
         self.assertEqual(deployed["resources"]["vcpus"], 14)
+
+    def test_rig2_five_gpu_offer_and_quote_keep_ram_distinct_from_vram(self) -> None:
+        fixture = self.fixture
+        service = fixture.service
+        overview = fixture.infra.overview_data
+        timestamp = "2026-01-01T00:00:00+00:00"
+        policy = {
+            "included_resources_effective_at": timestamp,
+            "adaptive_cpu_effective_at": timestamp,
+        }
+        service.config.update(policy)
+        service._quote_signing_key = b"fixture-signing-material-only" * 2
+        overview["instances"] = []
+        for gpu in overview["gpus"]:
+            gpu.update(state="MINING", commercial_qualified=True, instance_id=None)
+        storage = overview["hosts"][0]["storage"]
+        storage.update(policy | {
+            "included_vcpus_per_gpu": 8,
+            "included_workspace_gib_per_gpu": 320,
+            "included_allocatable_bytes": 1600 * GIB,
+            "included_eligible_gpu_uuids": [gpu["uuid"] for gpu in overview["gpus"]],
+            "free_vcpus": 41,
+            "free_memory_mb": 112253,
+        })
+        offer = service.public_offers()["offers"][0]
+        self.assertEqual(offer["available_count"], 4)
+        old = service.pricing_quote(offer["id"], "ubuntu-cuda", gpu_count=2, storage_gb=0)
+
+        service.config[SYSTEM_RAM_POLICY_KEY] = timestamp
+        self.assertEqual(service.public_offers()["fleet"]["available_gpu_count"], 0)
+        storage[SYSTEM_RAM_POLICY_KEY] = timestamp
+        offer = service.public_offers()["offers"][0]
+        self.assertEqual(offer["available_count"], 5)
+        self.assertEqual(offer["standard_package"]["nominal_vram_gib_per_gpu"], 24)
+        self.assertEqual(offer["standard_package"]["ram_gib_per_gpu"], 20)
+        self.assertEqual(included_system_ram_gib("another-host", RIG2_GPU_MODEL, 24564, True), 24)
+        self.assertEqual(included_system_ram_gib("rig2", "NVIDIA GeForce RTX 5080", 16303, True), 16)
+
+        quote = service.pricing_quote(offer["id"], "ubuntu-cuda", gpu_count=5, storage_gb=0)
+        self.assertEqual(quote["configuration"]["vcpus"], 40)
+        self.assertEqual(quote["configuration"]["memory_gib"], 100)
+        self.assertEqual(quote["configuration"]["storage_gib"], 1600)
+        self.assertEqual(quote["stopped_totals"]["per_hour_usd"], 0)
+        self.assertEqual(old["configuration"]["memory_gib"], 48)
+        self.assertEqual(len(quote["quote_signature"]), 64)

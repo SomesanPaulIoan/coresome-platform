@@ -25,7 +25,16 @@ from coresome.alerting import (
 )
 from coresome.common import utc_iso
 from coresome.database import Database
-from coresome.included_resources import GIB, MIN_WORKSPACE_GIB, VCPUS_PER_GPU, effective_at
+from coresome.included_resources import (
+    GIB,
+    MIN_WORKSPACE_GIB,
+    RIG2_GPU_MODEL,
+    RIG2_SYSTEM_RAM_GIB,
+    SYSTEM_RAM_POLICY_KEY,
+    VCPUS_PER_GPU,
+    effective_at,
+    included_system_ram_gib,
+)
 
 from .gateway_client import GatewayClient, GatewayError
 from .infra import InfraClient, InfraError
@@ -2738,6 +2747,7 @@ class CommercialService:
         )
         result: dict[str, dict[str, Any]] = {}
         for host_id, host in hosts.items():
+            ram_policy = dict(policy_row).get(SYSTEM_RAM_POLICY_KEY)
             qualified = [
                 gpu
                 for gpu in gpus_by_host.get(host_id, [])
@@ -2746,7 +2756,7 @@ class CommercialService:
             ]
             qualified.sort(
                 key=lambda gpu: (
-                    nominal_vram_gib(int(gpu.get("vram_mb") or 0)),
+                    included_system_ram_gib(host_id, gpu["model"], int(gpu.get("vram_mb") or 0), bool(ram_policy)),
                     str(gpu.get("uuid") or ""),
                 )
             )
@@ -2757,6 +2767,7 @@ class CommercialService:
                 matching_policy = (
                     storage.get("included_resources_effective_at") == activated
                     and storage.get("adaptive_cpu_effective_at") == adaptive
+                    and storage.get(SYSTEM_RAM_POLICY_KEY) == ram_policy
                 )
                 cpu_per_gpu = int(storage.get("included_vcpus_per_gpu") or 0) if adaptive else VCPUS_PER_GPU
                 per_gpu = int(storage.get("included_workspace_gib_per_gpu") or 0) if matching_policy else 0
@@ -2774,7 +2785,10 @@ class CommercialService:
                 names = {str(gpu["uuid"]): gpu for gpu in qualified}
                 reserved_ram = 0
                 for index, uuid in enumerate(available[:maximum]):
-                    reserved_ram += nominal_vram_gib(int(names[uuid]["vram_mb"])) * 1024
+                    gpu = names[uuid]
+                    reserved_ram += 1024 * included_system_ram_gib(
+                        host_id, gpu["model"], int(gpu["vram_mb"]), bool(ram_policy)
+                    )
                     if reserved_ram > free_memory:
                         maximum = index
                         break
@@ -3146,6 +3160,7 @@ class CommercialService:
             return dict(row) | {
                 "included_resources_effective_at": activated,
                 "adaptive_cpu_effective_at": effective_at(self.config, self._now(), "adaptive_cpu_effective_at"),
+                SYSTEM_RAM_POLICY_KEY: effective_at(self.config, self._now(), SYSTEM_RAM_POLICY_KEY),
                 "vcpus_per_gpu": VCPUS_PER_GPU,
                 "min_vcpus_per_gpu": VCPUS_PER_GPU,
                 "ram_ratio_to_nominal_vram": 1.0,
@@ -3335,11 +3350,13 @@ class CommercialService:
                 len(available),
             )
             fixed = bool(dict(policy_row).get("included_resources_effective_at"))
+            ram_policy = bool(dict(policy_row).get(SYSTEM_RAM_POLICY_KEY))
+            included_ram = included_system_ram_gib(row["host_id"], model, vram_mb, ram_policy)
             if fixed:
                 max_quantity = min(
                     max_quantity, int(host_capacity.get("remaining_slots") or 0),
                     int(host_capacity.get("free_memory_mb") or 0)
-                    // (nominal_vram_gib(vram_mb) * 1024),
+                    // (included_ram * 1024),
                 )
             model_rentable_count = sum(
                 1
@@ -3437,7 +3454,10 @@ class CommercialService:
             unclaimed = [gpu for gpu in qualified if online and self._offer_gpu_available(gpu)]
             capacity_note = ""
             if fixed and 0 < max_quantity < len(unclaimed):
-                ram_needed = sum(nominal_vram_gib(int(gpu["vram_mb"])) * 1024 for gpu in unclaimed)
+                ram_needed = 1024 * sum(
+                    included_system_ram_gib(row["host_id"], gpu["model"], int(gpu["vram_mb"]), ram_policy)
+                    for gpu in unclaimed
+                )
                 if ram_needed > int(host_capacity.get("free_memory_mb") or 0):
                     capacity_note = "Available system RAM limits this configuration to fewer GPUs."
             offer = {
@@ -3493,7 +3513,7 @@ class CommercialService:
                 "standard_package": {
                     "vcpus_per_gpu": int(host_capacity.get("included_vcpus_per_gpu") or policy_row["vcpus_per_gpu"]),
                     "nominal_vram_gib_per_gpu": nominal_vram_gib(vram_mb),
-                    "ram_gib_per_gpu": int(
+                    "ram_gib_per_gpu": included_ram if fixed else int(
                         math.ceil(
                             nominal_vram_gib(vram_mb)
                             * float(
@@ -3693,10 +3713,16 @@ class CommercialService:
             ),
             "included_resources_effective_at": dict(policy_row).get("included_resources_effective_at"),
             "adaptive_cpu_effective_at": dict(policy_row).get("adaptive_cpu_effective_at"),
+            SYSTEM_RAM_POLICY_KEY: dict(policy_row).get(SYSTEM_RAM_POLICY_KEY),
             "models": [
                 {
                     "model": row["model"],
                     **self._pricing_public(row, policy_row),
+                    **(
+                        {"included_system_ram_gib_per_gpu": RIG2_SYSTEM_RAM_GIB}
+                        if dict(policy_row).get(SYSTEM_RAM_POLICY_KEY) and row["model"] == RIG2_GPU_MODEL
+                        else {}
+                    ),
                 }
                 for row in rows
             ],
@@ -3705,7 +3731,12 @@ class CommercialService:
                     "Up to 8 vCPU per GPU, with the exact allocation shown in the deployment quote"
                     if dict(policy_row).get("adaptive_cpu_effective_at") else "8 vCPU per rented GPU"
                 ),
-                "memory": "System RAM equals each GPU’s nominal VRAM",
+                "memory": (
+                    "The RTX 4090 includes 20 GiB system RAM per GPU at its current location. "
+                    "Other offers include system RAM equal to nominal GPU VRAM"
+                    if dict(policy_row).get(SYSTEM_RAM_POLICY_KEY)
+                    else "System RAM equals each GPU’s nominal VRAM"
+                ),
                 "included_storage": "Encrypted local SSD is included. Capacity is shown in the deployment quote.",
                 "stopped_policy": "Stopped instances keep their workspace at no ongoing charge, subject to the retention policy.",
             } if dict(policy_row).get("included_resources_effective_at") else {
@@ -4503,7 +4534,10 @@ class CommercialService:
                 continue
             snapshot = snapshot_from_pricing_row(
                 pricing_row,
-                self._pricing_policy_for_host(policy_row, capacity_index.get(config["host_id"], {})),
+                self._pricing_policy_for_host(
+                    policy_row, capacity_index.get(config["host_id"], {}),
+                    config["host_id"], config["gpu_model"], int(offer["vram_per_gpu_mb"]),
+                ),
                 now=self._now(),
                 nominal_vram_mb=int(offer["vram_per_gpu_mb"]),
             )
@@ -4803,7 +4837,10 @@ class CommercialService:
                         quote = quote_snapshot(
                             snapshot_from_pricing_row(
                                 pricing_row,
-                                self._pricing_policy_for_host(policy_row, capacity_index.get(offer_host_id, {})),
+                                self._pricing_policy_for_host(
+                                    policy_row, capacity_index.get(offer_host_id, {}),
+                                    offer_host_id, exact_model, exact_vram_mb,
+                                ),
                                 now=self._now(),
                                 nominal_vram_mb=exact_vram_mb,
                             ),
@@ -5534,11 +5571,17 @@ class CommercialService:
         return [str(gpu["uuid"]) for gpu in candidates[:gpu_count]]
 
     @staticmethod
-    def _pricing_policy_for_host(policy: Any, capacity: dict[str, Any]) -> Any:
+    def _pricing_policy_for_host(
+        policy: Any, capacity: dict[str, Any], host_id: str, model: str, vram_mb: int
+    ) -> Any:
         if dict(policy).get("adaptive_cpu_effective_at"):
             included = int(capacity.get("included_vcpus_per_gpu") or 0)
             if included:
-                return dict(policy) | {"vcpus_per_gpu": included, "min_vcpus_per_gpu": included}
+                policy = dict(policy) | {"vcpus_per_gpu": included, "min_vcpus_per_gpu": included}
+        if dict(policy).get(SYSTEM_RAM_POLICY_KEY):
+            policy = dict(policy) | {
+                "fixed_ram_gib_per_gpu": included_system_ram_gib(host_id, model, vram_mb, True)
+            }
         return policy
 
     def _offer_pricing_snapshot(
@@ -5553,7 +5596,9 @@ class CommercialService:
         required_gpu_model: str | None = None,
     ) -> tuple[dict[str, Any], list[str], list[dict[str, Any]]]:
         capacity = self._standard_capacity_index(overview, policy_row).get(str(offer["host_id"]), {})
-        policy_row = self._pricing_policy_for_host(policy_row, capacity)
+        policy_row = self._pricing_policy_for_host(
+            policy_row, capacity, offer["host_id"], offer["model"], int(offer["nominal_vram_mb"])
+        )
         if not self._is_mixed_offer(offer):
             if (
                 required_gpu_model
@@ -5685,8 +5730,12 @@ class CommercialService:
             nominal_vram_mb=nominal_average_mb,
         )
         if dict(policy_row).get("included_resources_effective_at"):
-            snapshot["fixed_memory_mb"] = sum(
-                nominal_vram_gib(int(item[3]["vram_mb"])) * 1024 for item in selected
+            snapshot["fixed_memory_mb"] = 1024 * sum(
+                included_system_ram_gib(
+                    offer["host_id"], item[3]["model"], int(item[3]["vram_mb"]),
+                    bool(dict(policy_row).get(SYSTEM_RAM_POLICY_KEY)),
+                )
+                for item in selected
             )
         snapshot["model"] = offer_model
         snapshot["mixed_components"] = components
@@ -5962,7 +6011,13 @@ class CommercialService:
             gpus = {str(gpu["uuid"]): gpu for gpu in overview.get("gpus", [])}
             if len(set(selected)) != gpu_count or not set(selected).issubset(available):
                 raise ServiceError(409, "OFFER_CHANGED", "The selected GPUs are no longer available.")
-            memory = sum(nominal_vram_gib(int(gpus[uuid]["vram_mb"])) for uuid in selected)
+            memory = sum(
+                included_system_ram_gib(
+                    host_id, gpus[uuid]["model"], int(gpus[uuid]["vram_mb"]),
+                    bool(dict(policy_row).get(SYSTEM_RAM_POLICY_KEY)),
+                )
+                for uuid in selected
+            )
             cpu_per_gpu = int(capacity.get("included_vcpus_per_gpu") or VCPUS_PER_GPU)
             cpu = cpu_per_gpu * gpu_count
             if cpu > capacity["free_cpu"] or memory * 1024 > capacity["free_memory_mb"]:
@@ -12290,6 +12345,7 @@ class CommercialService:
                 "included_resources_effective_at"
             ),
             "adaptive_cpu_effective_at": accepted_snapshot.get("policy", {}).get("adaptive_cpu_effective_at"),
+            SYSTEM_RAM_POLICY_KEY: accepted_snapshot.get("policy", {}).get(SYSTEM_RAM_POLICY_KEY),
             "stop_mode": (
                 "storage_only"
                 if int(accepted_snapshot.get("engine_version") or 1) >= 4

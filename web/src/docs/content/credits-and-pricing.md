@@ -1,6 +1,6 @@
 # Credits and hourly pricing
 
-Coresome uses prepaid USD service credits. Credits pay for running GPU time and reserved encrypted storage. The price shown in the accepted deployment quote is the price attached to that reservation.
+Coresome uses prepaid USD service credits. Credits pay for running GPU time under current deployment quotes. The price shown in the accepted deployment quote is the price attached to that reservation.
 
 ## Published commercial rates
 
@@ -8,7 +8,7 @@ The table below is read when the page loads from the public pricing endpoint. It
 
 :::pricing-table
 
-New included-resources quotes include up to 8 vCPU per GPU, system RAM equal to nominal GPU memory, and encrypted local SSD. The quote gives the capacity measured for the selected hardware. Compute is the only ongoing charge while READY.
+New included-resources quotes include up to 8 vCPU per GPU, system RAM and encrypted local SSD. The current RTX 4090 location includes 20 GiB system RAM per GPU alongside its 24 GB of VRAM. Other offers include system RAM equal to nominal GPU VRAM. The quote gives the actual capacity for the selected hardware. Compute is the only ongoing charge while READY.
 
 ## How the wallet is calculated
 
@@ -32,7 +32,7 @@ Starting reacquires compatible GPUs on that host and resumes GPU billing. Termin
 
 ## Current commercial price
 
-For a current estimate, use the [cost planning calculator](/docs/pricing-calculator) or review the quote in the deployment flow. Quotes include the selected GPU model and count, included package and additional storage. If pricing changes before submission, the old quote is rejected and a fresh one is shown for confirmation.
+For a current estimate, use the [cost planning calculator](/docs/pricing-calculator) or review the quote in the deployment flow. Quotes include the selected GPU model and count, included resource package and the GPU hourly price. If pricing changes before submission, the old quote is rejected and a fresh one is shown for confirmation.
 
 ## Payment currency
 

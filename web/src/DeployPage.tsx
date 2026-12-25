@@ -243,7 +243,7 @@ export function DeployPage({ user }: { user: User }) {
   const stats = [
     ["Aggregate VRAM", `${nominal * count} GiB`],
     ["Included vCPU", fixed?.vcpus ?? (offer?.standard_package.vcpus_per_gpu ?? 0) * count],
-    ["Included RAM", `${fixed?.memory_gib ?? (offer?.standard_package.ram_gib_per_gpu ?? 0) * count} GiB`],
+    ["Included system RAM", `${fixed?.memory_gib ?? (offer?.standard_package.ram_gib_per_gpu ?? 0) * count} GiB`],
     ["Included SSD", `${fixed?.storage_gib ?? (offer?.standard_package.included_storage_gib_per_gpu ?? 0) * count} GiB`],
   ];
 
