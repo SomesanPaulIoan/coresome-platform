@@ -1,16 +1,16 @@
 # Qualified model catalog
 
-The qualified model catalog is generated from Coresome's live public model endpoint. It lists models that have an exact runtime, image, GPU, precision and parallelism record for at least one supported configuration, plus models retained in the catalog for visibility when they are not currently deployable.
+Find an AI model and compare the GPU configurations Coresome has tested. Select **Ready to deploy** to filter by current capacity.
 
 :::model-catalog
 
 ## How to read a model entry
 
-Each model record identifies the model family and revision, workload type, license, artifact size, required and recommended VRAM, supported GPU models and runtime compatibility. Where a configuration exists, the entry also shows GPU count, parallelism, context length, included CPU/memory/storage, current hourly rate and cache state.
+Each card shows the model family, workload, precision, file size and license. Expand **Tested configurations** to see GPU counts, locations, parallelism and context limits where measured. **Configure** starts with the smallest available tested configuration. The deployment review shows included CPU, system RAM and SSD.
 
 The live deployment flow revalidates the chosen entry. A model in the catalog is not a promise that every GPU count or every host is equivalent. A configuration becomes deployable only when the selected host, image qualification, GPU topology, cache readiness and resource limits all match.
 
-Compatibility and current capacity are separate checks. The catalog distinguishes **Available**, **Compatible — temporarily out of capacity**, and **Not yet qualified**. A qualified configuration remains visible when its GPUs are temporarily reserved, so you can compare alternatives without treating a capacity shortage as a permanent incompatibility. A model without exact runtime, image, GPU and parallelism evidence remains unavailable even if its advertised memory size would fit.
+Compatibility and current capacity are separate checks. A tested configuration remains visible when GPUs or verified model files are temporarily unavailable. A model without exact runtime, image, GPU and parallelism evidence remains unavailable even if its advertised memory size would fit.
 
 ## Cache and license status
 

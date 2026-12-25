@@ -1,9 +1,9 @@
 import React, { useMemo, useState } from "react";
 import { Calculator, ExternalLink, RotateCw, Search } from "lucide-react";
-import { ErrorState, LoadingBlock } from "../components";
+import { ErrorState, LinkButton, LoadingBlock } from "../components";
 import { formatBytes, formatDate, formatUsd } from "../api";
 import { useApi } from "../hooks";
-import type { ModelCatalogResponse, PlatformStatus } from "../types";
+import type { ModelCatalogResponse, ModelConfiguration, PlatformStatus } from "../types";
 
 type PricingModel = {
   model: string;
@@ -214,10 +214,29 @@ function PricingCalculator() {
   );
 }
 
+const parallelModes: Record<string, string> = {
+  single: "Single GPU",
+  tensor_parallel: "Tensor parallel",
+  pipeline_parallel: "Pipeline parallel",
+  data_parallel: "Independent replicas",
+  tensor_data_parallel: "Replicated tensor groups",
+};
+
+function modelDeploymentPath(model: string, configuration: ModelConfiguration) {
+  const params = new URLSearchParams({
+    model,
+    offer: configuration.offer_id,
+    count: String(configuration.gpu_count),
+  });
+  if (configuration.configuration_id) params.set("configuration", configuration.configuration_id);
+  return `/deploy?${params}`;
+}
+
 function ModelCatalog() {
   const catalog = useApi<ModelCatalogResponse>("/api/v1/public/models");
   const [query, setQuery] = useState("");
   const [workload, setWorkload] = useState("all");
+  const [availableOnly, setAvailableOnly] = useState(false);
   const models = catalog.data?.models ?? [];
   const workloads = useMemo(
     () => Array.from(new Set(models.map((model) => model.workload).filter(Boolean))).sort(),
@@ -225,8 +244,9 @@ function ModelCatalog() {
   );
   const filtered = useMemo(() => {
     const needle = query.trim().toLowerCase();
-    return models.filter((model) => {
+    const matches = models.filter((model) => {
       if (workload !== "all" && model.workload !== workload) return false;
+      if (availableOnly && !model.deployable) return false;
       if (!needle) return true;
       return [
         model.name,
@@ -241,7 +261,11 @@ function ModelCatalog() {
         ...model.configurations.map((item) => item.parallelism ?? ""),
       ].join(" ").toLowerCase().includes(needle);
     });
-  }, [models, query, workload]);
+    return matches.sort((left, right) =>
+      Number(right.deployable) - Number(left.deployable)
+      || Number(Boolean(right.compatible)) - Number(Boolean(left.compatible)),
+    );
+  }, [models, query, workload, availableOnly]);
 
   if (catalog.loading && !catalog.data) return <LoadingBlock label="Loading qualified models" />;
   if (catalog.error) {
@@ -260,6 +284,10 @@ function ModelCatalog() {
             placeholder="Search model, family, GPU or license"
           />
         </label>
+        <label className="docs-model-availability">
+          <input type="checkbox" checked={availableOnly} onChange={(event) => setAvailableOnly(event.target.checked)} />
+          Ready to deploy
+        </label>
         <label>
           <span className="sr-only">Filter by workload</span>
           <select value={workload} onChange={(event) => setWorkload(event.target.value)}>
@@ -273,62 +301,80 @@ function ModelCatalog() {
       </div>
       {filtered.length === 0 ? (
         <div className="docs-empty">
-          <strong>No qualified model matches those filters.</strong>
-          <p>Clear the search or choose another workload.</p>
+          <strong>No models match those filters.</strong>
+          <button type="button" className="docs-model-reset" onClick={() => {
+            setQuery("");
+            setWorkload("all");
+            setAvailableOnly(false);
+          }}>Clear filters</button>
         </div>
       ) : (
         <div className="docs-model-grid">
-          {filtered.map((model) => (
+          {filtered.map((model) => {
+            const ready = model.configurations.filter((configuration) => configuration.available === true);
+            const primary = ready.find((configuration) => configuration.recommended) ?? ready[0];
+            const status = model.deployable
+              ? "Ready to deploy"
+              : model.compatible ? "Temporarily unavailable"
+                : model.qualification_state === "pending" ? "Not yet qualified" : "Unavailable for deployment";
+            return (
             <article key={model.id} className="docs-model-card">
               <div className="docs-model-card-head">
                 <div>
-                  <p className="docs-kicker">{publicSafeText(model.family, "Model")} · v{model.version}</p>
+                  <p className="docs-kicker">{publicSafeText(model.family, "Model")}</p>
                   <h3>{model.name}</h3>
                 </div>
                 <span className={`docs-status ${model.deployable ? "is-ready" : "is-muted"}`}>
-                  {model.deployable ? "Deployable" : model.available ? "Not currently deployable" : "Unavailable"}
+                  {status}
                 </span>
               </div>
               <p>{publicSafeText(model.runtime_compatibility, "Qualified runtime")}</p>
               <dl className="docs-model-facts">
                 <div><dt>Workload</dt><dd>{model.workload.replace(/-/g, " ")}</dd></div>
                 <div><dt>Precision</dt><dd>{publicSafeText(model.precision, "—")}</dd></div>
-                <div><dt>Required VRAM</dt><dd>{model.required_vram_gb} GiB</dd></div>
-                <div><dt>Recommended VRAM</dt><dd>{model.recommended_vram_gb} GiB</dd></div>
-                <div><dt>Artifact</dt><dd>{formatBytes(model.artifact_bytes)}</dd></div>
+                <div><dt>Model files</dt><dd>{model.artifact_bytes > 0 ? formatBytes(model.artifact_bytes) : "Size unavailable"}</dd></div>
                 <div><dt>License</dt><dd>{publicSafeText(model.license, "Review model license")}</dd></div>
-                <div><dt>Cache</dt><dd>{model.cache_availability.replace(/_/g, " ")}</dd></div>
-                <div><dt>GPU families</dt><dd>{model.supported_gpu_models.map((item) => item.replace("NVIDIA GeForce ", "")).join(", ")}</dd></div>
               </dl>
-              <div className="docs-model-configs">
-                <strong>Qualified configurations</strong>
-                {model.configurations.length === 0 ? (
-                  <p>No active deployment configuration is available.</p>
-                ) : (
-                  <div className="docs-table-wrap" tabIndex={0} role="region" aria-label={`${model.name} configurations`}>
-                    <table className="docs-table docs-model-table">
-                      <thead>
-                        <tr><th scope="col">GPUs</th><th scope="col">Mode</th><th scope="col">Context</th><th scope="col">Rate</th></tr>
-                      </thead>
-                      <tbody>
-                        {model.configurations.map((configuration) => (
-                          <tr key={configuration.id}>
-                            <td>{configuration.gpu_count} × {configuration.gpu_model.replace("NVIDIA GeForce ", "")}</td>
-                            <td>{publicSafeText(configuration.parallelism, "single")}</td>
-                            <td>{configuration.context_length ? configuration.context_length.toLocaleString("en-US") : "—"}</td>
-                            <td>{formatUsd(configuration.hourly_usd)}/h</td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
+              {model.deployable && primary && (
+                <div className="docs-model-action">
+                  <div>
+                    <strong>{primary.gpu_count} × {primary.gpu_model.replace("NVIDIA GeForce ", "")}</strong>
+                    <span>{formatUsd(primary.hourly_usd, 4)}/h · {primary.location}</span>
                   </div>
-                )}
-              </div>
+                  <LinkButton to={modelDeploymentPath(model.id, primary)} size="sm"
+                    aria-label={`Configure ${model.name}`}>Configure</LinkButton>
+                </div>
+              )}
+              {model.configurations.length > 0 && (
+                <details className="docs-model-configs">
+                  <summary>Tested configurations ({model.configurations.length})</summary>
+                  <ul className="docs-model-options">
+                    {model.configurations.map((configuration) => (
+                      <li key={configuration.id}>
+                        <div>
+                          <strong>{configuration.gpu_count} × {configuration.gpu_model.replace("NVIDIA GeForce ", "")}</strong>
+                          <span>{configuration.location}{configuration.parallelism && parallelModes[configuration.parallelism]
+                            ? ` · ${parallelModes[configuration.parallelism]}` : ""}</span>
+                          {configuration.context_length && <span>{configuration.context_length.toLocaleString("en-US")} token context</span>}
+                          {!configuration.available && <span>{publicSafeText(configuration.availability_reason, "Temporarily unavailable")}</span>}
+                        </div>
+                        {configuration.available === true && (
+                          <LinkButton to={modelDeploymentPath(model.id, configuration)} variant="secondary" size="sm"
+                            aria-label={`Choose ${model.name} on ${configuration.gpu_count} ${configuration.gpu_model} in ${configuration.location}${configuration.parallelism && parallelModes[configuration.parallelism] ? ` with ${parallelModes[configuration.parallelism]}` : ""}`}>
+                            {formatUsd(configuration.hourly_usd, 4)}/h
+                          </LinkButton>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+              )}
               {!model.deployable && model.disabled_reason && (
                 <p className="docs-model-disabled">{publicSafeText(model.disabled_reason, "This configuration is not currently available.")}</p>
               )}
             </article>
-          ))}
+            );
+          })}
         </div>
       )}
     </div>

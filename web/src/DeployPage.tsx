@@ -60,6 +60,11 @@ export function DeployPage({ user }: { user: User }) {
   const [count, setCount] = useState(Number(query.get("count")) || 1);
   const [step, setStep] = useState(1);
   const [environmentId, setEnvironmentId] = useState("");
+  const [modelPreference, setModelPreference] = useState(() => {
+    const model = query.get("model");
+    const offer = query.get("offer");
+    return model && offer ? { model, offer, count, configuration: query.get("configuration") } : null;
+  });
   const [search, setSearch] = useState("");
   const [sshKey, setSshKey] = useState("");
   const [environmentVariables, setEnvironmentVariables] = useState("");
@@ -96,7 +101,12 @@ export function DeployPage({ user }: { user: User }) {
   for (const model of models.data?.models ?? []) {
     const matches = model.configurations.filter((item) => item.offer_id === offerId);
     const matchesCount = matches.filter((item) => item.gpu_count === count);
-    const configuration = matchesCount.find((item) => item.available !== false) ?? matchesCount[0];
+    const requestedConfiguration = modelPreference?.model === model.id &&
+      modelPreference.offer === offerId && modelPreference.count === count
+      ? modelPreference.configuration : null;
+    const configuration = requestedConfiguration
+      ? matchesCount.find((item) => item.configuration_id === requestedConfiguration)
+      : matchesCount.find((item) => item.available === true) ?? matchesCount[0];
     const template = configuration?.template_id ?? model.template_id;
     const templateAvailable = environments.some((item) => item.id === template && item.available);
     environments.push({
@@ -106,8 +116,8 @@ export function DeployPage({ user }: { user: User }) {
       description: model.precision || model.family,
       category: categoryFor(`${model.workload} ${model.template_id}`),
       compatible: Boolean(configuration),
-      available: Boolean(configuration && configuration.available !== false && templateAvailable),
-      alternatives: [...new Set(matches.filter((item) => item.available !== false).map((item) => item.gpu_count))].sort((a, b) => a - b),
+      available: Boolean(configuration?.available && templateAvailable),
+      alternatives: [...new Set(matches.filter((item) => item.available).map((item) => item.gpu_count))].sort((a, b) => a - b),
       model: model.id,
       configuration: configuration?.configuration_id,
     });
@@ -119,7 +129,9 @@ export function DeployPage({ user }: { user: User }) {
       .toLowerCase().includes(search.trim().toLowerCase()),
   );
   const incompatible = filtered.filter((item) => !item.available);
-  const requestedTemplate = query.get("template") ?? query.get("app");
+  const requestedEnvironment = modelPreference?.offer === offerId && modelPreference.count === count
+    ? `model:${modelPreference.model}` : query.get("template") ?? query.get("app");
+  const availableRequestedEnvironment = environments.find((item) => item.id === requestedEnvironment && item.available)?.id;
   const automaticName = useAutomaticInstanceName(chosen?.template ?? "", step === 3 && Boolean(chosen?.available));
   const quoteQuery = new URLSearchParams({
     offer_id: offerId,
@@ -146,11 +158,10 @@ export function DeployPage({ user }: { user: User }) {
   }, [offer, offers.data, count]);
 
   useEffect(() => {
-    if (step === 2 && !environmentId && requestedTemplate &&
-      environments.some((item) => item.id === requestedTemplate && item.available)) {
-      setEnvironmentId(requestedTemplate);
+    if (step === 2 && !environmentId && availableRequestedEnvironment) {
+      setEnvironmentId(availableRequestedEnvironment);
     }
-  }, [step, environmentId, requestedTemplate, templates.data]);
+  }, [step, environmentId, availableRequestedEnvironment]);
 
   useEffect(() => {
     if (!user.can_deploy) return;
@@ -164,6 +175,7 @@ export function DeployPage({ user }: { user: User }) {
   }, [step]);
 
   function selectHardware(id: string, quantity: number) {
+    if (id !== offerId || quantity !== count) setModelPreference(null);
     setOfferId(id);
     setCount(quantity);
     setEnvironmentId("");

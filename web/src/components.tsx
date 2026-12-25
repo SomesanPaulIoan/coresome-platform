@@ -54,16 +54,18 @@ export function LinkButton({
   variant = "primary",
   size = "md",
   children,
-  className = ""
+  className = "",
+  "aria-label": label,
 }: {
   to: string;
   variant?: "primary" | "secondary" | "ghost" | "quiet";
   size?: "sm" | "md" | "lg";
   children: React.ReactNode;
   className?: string;
+  "aria-label"?: string;
 }) {
   return (
-    <Link className={`button button-${variant} button-${size} ${className}`} to={to}>
+    <Link className={`button button-${variant} button-${size} ${className}`} to={to} aria-label={label}>
       {children}
     </Link>
   );

@@ -1582,6 +1582,15 @@ class CommercialModelAndThemeTests(unittest.TestCase):
             series_three_quote["totals"]["per_hour_usd"], 0.58, places=8
         )
         self.assertEqual(len(series_three_quote["gpu_breakdown"]), 3)
+        rig1_host = next(host for host in hosts if host["host_id"] == "rig1")
+        rig1_host["model_cache"] = {
+            "budget_bytes": 200 * 1024**3,
+            "used_bytes": 10 * 1024**3,
+            "free_bytes": 190 * 1024**3,
+            "entries": [
+                {"cache_id": "qwen3-14b-awq", "state": "ready"}
+            ],
+        }
         super_configuration_id = (
             "mc-phase3d-vllm-qwen3-14b-awq-rig1-4080-super-single"
         )
@@ -1621,15 +1630,6 @@ class CommercialModelAndThemeTests(unittest.TestCase):
             {"NVIDIA GeForce RTX 4080 SUPER"},
         )
 
-        rig1_host = next(host for host in hosts if host["host_id"] == "rig1")
-        rig1_host["model_cache"] = {
-            "budget_bytes": 200 * 1024**3,
-            "used_bytes": 10 * 1024**3,
-            "free_bytes": 190 * 1024**3,
-            "entries": [
-                {"cache_id": "qwen3-14b-awq", "state": "ready"}
-            ],
-        }
         model_catalog = self.fixture.service.public_models()
         vllm_model = next(
             model

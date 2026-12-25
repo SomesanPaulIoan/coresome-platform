@@ -42,7 +42,11 @@ For image-to-image, upload a source image under **Inputs** or in the workflow's 
 
 Use **Download** on the result card or select one or more files under **Outputs** for a streamed ZIP. You can also browse `/workspace/ComfyUI/` in **File Manager**. The download is the actual generated file; no second copy is staged on the web server.
 
-### 5. Inspect GPU behavior
+### 5. Run FLUX.2 Klein where offered
+
+Select **FLUX.2 Klein 4B FP8** in the image workspace if your configuration lists it. Generate a 1024 × 1024 image with the **Fast** preset at four steps. For an edit, reuse the image under **Inputs**, select image-to-image, then ask for one specific change such as a copper-green roof. Save or download both outputs so you can compare the change. The model uses a single measured GPU configuration. Check the [live model catalog](/docs/model-catalog) for availability.
+
+### 6. Inspect GPU behavior
 
 Open **Web Terminal** and run:
 
@@ -67,7 +71,7 @@ The guided workspace shows a completed preview and measured run time, and the ou
 
 ## Cleanup
 
-Download the outputs you want to keep, then use **Stop** to release the GPU while keeping the workspace or **Terminate** to destroy it. A stopped GPU does not bill compute, but encrypted SSD remains billable. Running a job for a long time keeps the instance billable even if the browser is closed.
+Download the outputs you want to keep, then use **Stop** to release the GPU while keeping the workspace or **Terminate** to destroy it. Current included-resource quotes charge zero while the instance is stopped. Older instances keep the terms on their accepted quote. A READY instance still bills if you close the browser.
 
 ## Cost considerations
 

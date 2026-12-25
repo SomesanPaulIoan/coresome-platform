@@ -81,4 +81,4 @@ Download the clips you want to keep. Use **Stop** to keep the workspace without 
 
 ## Cost considerations
 
-The instance is billable while READY, including model load and idle time between short clips. If a long project has idle gaps, download intermediate results and Stop the instance; later Start requires compatible capacity on the same host. The full reserved SSD remains billable while stopped. See [Credits and hourly pricing](/docs/credits-and-pricing) and [Storage and data persistence](/docs/storage-and-persistence).
+The instance is billable while READY, including model load and idle time between short clips. If a long project has idle gaps, download intermediate results and Stop the instance. Starting again requires compatible capacity on the same host. Current included-resource quotes charge zero while stopped. Older instances keep their quoted SSD terms. See [Credits and hourly pricing](/docs/credits-and-pricing) and [Storage and data persistence](/docs/storage-and-persistence).

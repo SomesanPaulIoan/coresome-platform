@@ -25,16 +25,16 @@ export function useApi<T>(
       setLoading(false);
       return;
     }
-    let active = true;
+    const request = new AbortController();
     setLoading(true);
-    api<T>(path)
+    api<T>(path, { signal: request.signal })
       .then((value) => {
-        if (active) {
+        if (!request.signal.aborted) {
           setResult({ path, data: value, error: null });
         }
       })
       .catch((caught: unknown) => {
-        if (!active) return;
+        if (request.signal.aborted) return;
         setResult({
           path,
           data: null,
@@ -45,10 +45,10 @@ export function useApi<T>(
         });
       })
       .finally(() => {
-        if (active) setLoading(false);
+        if (!request.signal.aborted) setLoading(false);
       });
     return () => {
-      active = false;
+      request.abort();
     };
     // The caller supplies the request dependencies explicitly.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -141,6 +141,7 @@ export function useInstanceEvents(options: {
   const snapshotRef = useRef(onSnapshot);
   const lifecycleRef = useRef(onLifecycle);
   const pollRef = useRef(poll);
+  const rescheduleFallbackRef = useRef<(() => void) | null>(null);
   const lastEventIdRef = useRef(0);
   transitionalRef.current = transitional;
   snapshotRef.current = onSnapshot;
@@ -148,7 +149,11 @@ export function useInstanceEvents(options: {
   pollRef.current = poll;
 
   useEffect(() => {
-    if (!enabled || typeof EventSource === "undefined") return;
+    rescheduleFallbackRef.current?.();
+  }, [transitional]);
+
+  useEffect(() => {
+    if (!enabled) return;
     let stopped = false;
     let fallbackTimer: number | null = null;
     let source: EventSource | null = null;
@@ -157,22 +162,29 @@ export function useInstanceEvents(options: {
       if (stopped || fallbackTimer !== null) return;
       fallbackTimer = window.setTimeout(() => {
         fallbackTimer = null;
-        if (stopped || source?.readyState === EventSource.OPEN) return;
+        if (stopped || (source && source.readyState === EventSource.OPEN)) return;
         Promise.resolve(pollRef.current()).finally(scheduleFallback);
       }, transitionalRef.current ? 2_500 : 12_000);
     };
 
-    source = new EventSource("/api/v1/instances/events", {
-      withCredentials: true,
-    });
-    source.addEventListener("open", () => {
+    rescheduleFallbackRef.current = () => {
+      if (fallbackTimer === null) return;
+      window.clearTimeout(fallbackTimer);
+      fallbackTimer = null;
+      scheduleFallback();
+    };
+    if (typeof EventSource !== "undefined") {
+      source = new EventSource("/api/v1/instances/events", { withCredentials: true });
+    }
+    scheduleFallback();
+    source?.addEventListener("open", () => {
       setConnected(true);
       if (fallbackTimer !== null) {
         window.clearTimeout(fallbackTimer);
         fallbackTimer = null;
       }
     });
-    source.addEventListener("snapshot", (raw) => {
+    source?.addEventListener("snapshot", (raw) => {
       if (raw instanceof MessageEvent) {
         try {
           const snapshot = JSON.parse(raw.data) as LifecycleSnapshotPayload;
@@ -186,7 +198,7 @@ export function useInstanceEvents(options: {
         }
       }
     });
-    source.addEventListener("lifecycle", (raw) => {
+    source?.addEventListener("lifecycle", (raw) => {
       if (raw instanceof MessageEvent) {
         try {
           const event = JSON.parse(raw.data) as LifecycleEventPayload;
@@ -199,7 +211,7 @@ export function useInstanceEvents(options: {
         }
       }
     });
-    source.addEventListener("error", () => {
+    source?.addEventListener("error", () => {
       setConnected(false);
       // EventSource reconnects automatically; polling covers the outage.
       scheduleFallback();
@@ -213,6 +225,7 @@ export function useInstanceEvents(options: {
     document.addEventListener("visibilitychange", sync);
     return () => {
       stopped = true;
+      rescheduleFallbackRef.current = null;
       source?.close();
       if (fallbackTimer !== null) window.clearTimeout(fallbackTimer);
       window.removeEventListener("focus", sync);

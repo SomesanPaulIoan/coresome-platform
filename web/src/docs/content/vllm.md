@@ -15,7 +15,7 @@ Start a qualified Qwen model on loopback, wait for vLLM health, send an OpenAI-c
 
 ## Recommended configuration
 
-Choose the configuration recommended by the catalog for your model and GPU count. The catalog records exact model revision, quantization, runtime version, required and recommended VRAM, context length, precision and qualified parallelism. Use it as the deployment authority.
+Choose your model in the [live catalog](/docs/model-catalog) and use **Configure** to start with the smallest available tested GPU count. Expand **Tested configurations** to find a different parallel mode or context limit.
 
 Examples of qualified patterns in the current catalog include Qwen3 14B AWQ on one GPU or measured multi-GPU placements, Qwen3 32B AWQ with tensor parallelism on two RTX 4090 GPUs, and Qwen 2.5 72B AWQ with tensor or pipeline parallelism on four RTX 4090 GPUs. The live [model catalog](/docs/model-catalog) is the source for the exact current list.
 
@@ -62,7 +62,7 @@ nohup vllm serve /opt/coresome/models/qwen3-14b-awq \
 echo $! > /workspace/vllm.pid
 ~~~
 
-Use `--tensor-parallel-size N` or `--pipeline-parallel-size N` only for a configuration that explicitly lists that mode. For an independent data-parallel deployment, start one complete replica per assigned GPU with its own port and API key; do not use one process to imply a unified model across replicas.
+Use `--tensor-parallel-size N` or `--pipeline-parallel-size N` only for a configuration that explicitly lists that mode. For a tested independent-replica configuration, use `--data-parallel-size N --data-parallel-size-local N` with that GPU count and the tested model and context. Each replica needs enough memory for a complete copy of the model. The extra GPUs serve concurrent requests.
 
 ### 4. Wait for health and inspect the model list
 

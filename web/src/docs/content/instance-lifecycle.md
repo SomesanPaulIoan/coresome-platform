@@ -22,7 +22,7 @@ Provisioning is not charged. Readiness requires more than a listening port: the 
 
 ## Stop and Start
 
-Stopping is intended for pausing work while retaining files. Before awarding a stopped state, Coresome confirms that the workload has shutdown. It then releases the GPU, CPU, RAM and compute port and lets each released GPU return to its independent mining container. The encrypted local SSD stays attached to the original host and becomes the only reserved billable resource.
+Stop pauses work while retaining files. Once Coresome confirms that the workload has shut down, it releases the GPU, CPU, RAM and compute port. The encrypted local SSD stays attached to the original host. Current included-resource quotes charge zero in the stopped state. Any storage charge under an older quote follows the terms you accepted.
 
 The File Manager can remain available while stopped when the template supports GPU-less file access. That access does not restart compute or restore GPU billing.
 

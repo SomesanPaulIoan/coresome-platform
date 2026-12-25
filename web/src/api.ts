@@ -52,6 +52,7 @@ type RequestOptions = {
   body?: unknown;
   idempotencyKey?: string;
   allowMfaStepUp?: boolean;
+  signal?: AbortSignal;
 };
 
 type MfaStepUpContext = {
@@ -113,6 +114,7 @@ async function performRequest<T>(
       method,
       headers,
       credentials: "same-origin",
+      signal: options.signal,
       body:
         options.body === undefined ? undefined : JSON.stringify(options.body)
     });

@@ -299,7 +299,11 @@ try {
   evidence.checks.generated_content_removes_retired_funding_terms = true;
 
   const sitemapLocations = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
-  assert.equal(sitemapLocations.length, generated.articles.length + 17);
+  assert.equal(sitemapLocations.length, new Set(sitemapLocations).size);
+  for (const article of generated.articles) {
+    const url = article.slug === generated.default_article ? "/docs" : `/docs/${article.slug}`;
+    assert.ok(sitemapLocations.includes(`https://coresome.eu${url}`), article.slug);
+  }
   for (const location of sitemapLocations) {
     const url = new URL(location);
     const response = await fetch(`${base}${url.pathname}`);
@@ -399,10 +403,9 @@ try {
   assert.equal(await page.locator(".docs-price-table tbody tr").count(), 4);
   const calculatorText = await page.locator(".docs-calculator").innerText();
   assert.match(calculatorText, /\$0\.1800/);
-  assert.match(calculatorText, /Additional SSD/);
-  const storageInput = page.locator(".docs-calculator label").filter({ hasText: "Total SSD" }).locator("input");
-  await storageInput.fill("60");
-  assert.match(await page.locator(".docs-calculator-result").innerText(), /\$[0-9]+\.[0-9]{4}/);
+  assert.match(calculatorText, /included SSD capacity/);
+  await page.getByLabel("GPU count").fill("3");
+  assert.match(await page.locator(".docs-calculator-result").innerText(), /\$0\.5400/);
   evidence.checks.authoritative_pricing_table_and_calculator = true;
 
   await page.goto(`${base}/docs/model-catalog`, { waitUntil: "domcontentloaded" });

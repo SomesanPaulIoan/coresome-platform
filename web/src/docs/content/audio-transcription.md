@@ -78,4 +78,4 @@ Download the transcript formats you need. Use **Stop** to release the GPU while 
 
 ## Cost considerations
 
-Billing follows the READY instance, not the number of minutes of audio. Model load and repeated jobs in the same instance share the GPU reservation. Batch a set of short recordings when appropriate, then Stop when the session is complete. Stopped storage remains billable until termination.
+Billing follows the READY instance. Model load and repeated jobs in the same instance share the GPU reservation. Batch short recordings when appropriate, then Stop when the session is complete. Current included-resource quotes charge zero while stopped. Older instances keep their quoted SSD terms.

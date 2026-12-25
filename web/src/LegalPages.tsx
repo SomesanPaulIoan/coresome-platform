@@ -333,34 +333,24 @@ export function LegalDocumentPage({
   );
 }
 
-export function TermsPage() {
-  return <LegalDocumentPage language="en" slug="terms" />;
-}
+const legacyLegalSlugs: Record<string, string> = {
+  "/terms": "terms",
+  "/privacy": "privacy",
+  "/acceptable-use": "acceptable-use",
+  "/payment-credit-policy": "payment-billing-credit-policy",
+  "/refund-policy": "refund-service-compensation-policy",
+  "/storage-retention-policy": "storage-retention-deletion-policy",
+  "/security-shared-responsibility": "shared-responsibility-security-policy",
+  "/legal": "legal-notice-consumer-information",
+};
 
-export function PrivacyPage() {
-  return <LegalDocumentPage language="en" slug="privacy" />;
-}
-
-export function AcceptableUsePolicyPage() {
-  return <LegalDocumentPage language="en" slug="acceptable-use" />;
-}
-
-export function PaymentCreditPolicyPage() {
-  return <LegalDocumentPage language="en" slug="payment-billing-credit-policy" />;
-}
-
-export function RefundPolicyPage() {
-  return <LegalDocumentPage language="en" slug="refund-service-compensation-policy" />;
-}
-
-export function StorageRetentionPolicyPage() {
-  return <LegalDocumentPage language="en" slug="storage-retention-deletion-policy" />;
-}
-
-export function SecuritySharedResponsibilityPage() {
-  return <LegalDocumentPage language="en" slug="shared-responsibility-security-policy" />;
-}
-
-export function LegalCompanyPage() {
-  return <LegalDocumentPage language="en" slug="legal-notice-consumer-information" />;
+export function LegalPage({ pathname, language, slug }: {
+  pathname: string;
+  language: LegalLanguage;
+  slug?: string;
+}) {
+  if (pathname === "/legal-center") return <LegalCenterPage language={language} />;
+  return slug
+    ? <LegalDocumentPage language={language} slug={slug} />
+    : <LegalDocumentPage language="en" slug={legacyLegalSlugs[pathname]} />;
 }

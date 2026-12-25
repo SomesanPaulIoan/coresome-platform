@@ -10,6 +10,7 @@ import unittest
 import urllib.error
 import urllib.request
 import uuid
+from unittest.mock import patch
 
 from commercial.server import CommercialHTTPServer, Handler
 from commercial.service import ServiceError
@@ -191,6 +192,49 @@ class Phase15DeploymentExperienceTests(unittest.TestCase):
         self.assertEqual(target["compatibility_status"], "available")
         self.assertEqual(target["qualification_state"], "qualified")
         self.assertNotEqual(target["disabled_reason"].lower(), "pending")
+        selected = next(item for item in target["configurations"] if item["recommended"])
+        quote_options = {
+            "gpu_count": selected["gpu_count"],
+            "storage_gb": selected["included_storage_gib"],
+            "model_configuration_id": selected["configuration_id"],
+        }
+        quote = service.pricing_quote(selected["offer_id"], selected["template_id"], **quote_options)
+        self.assertEqual(quote["model_configuration_id"], selected["configuration_id"])
+        deployed = service.deploy_instance(
+            self.fixture.customer_auth,
+            {
+                **quote_options,
+                "name": "exact-model",
+                "offer_id": selected["offer_id"],
+                "template_id": selected["template_id"],
+                "model_id": target["id"],
+                "ssh_key_id": "",
+                "expected_pricing_version": quote["pricing_version"],
+                "expected_policy_version": quote["policy_version"],
+                "expected_hourly_usd": quote["totals"]["per_hour_usd"],
+            },
+            idempotency_key="qualified-model-pending-metadata",
+        )
+        self.assertEqual(deployed["template_id"], selected["template_id"])
+        host["model_cache"]["entries"] = []
+        with self.assertRaises(ServiceError) as missing:
+            service.pricing_quote(selected["offer_id"], selected["template_id"], **quote_options)
+        self.assertEqual(missing.exception.code, "MODEL_NOT_CACHED")
+        host["model_cache"]["entries"] = [{"cache_id": "qwen3-14b-awq", "state": "ready"}]
+        connection = service._connection()
+        try:
+            connection.execute(
+                "UPDATE model_catalog SET qualification_state = 'disabled' WHERE id = ?",
+                (target["id"],),
+            )
+        finally:
+            connection.close()
+        disabled = next(item for item in service.public_models()["models"] if item["id"] == target["id"])
+        self.assertFalse(disabled["deployable"])
+        self.assertEqual(disabled["configurations"], [])
+        with self.assertRaises(ServiceError) as unavailable:
+            service.pricing_quote(selected["offer_id"], selected["template_id"], **quote_options)
+        self.assertEqual(unavailable.exception.code, "MODEL_CONFIGURATION_UNAVAILABLE")
 
     def test_catalog_only_exposes_persisted_exact_configurations(self) -> None:
         service = self.fixture.service
@@ -253,7 +297,9 @@ class Phase15DeploymentExperienceTests(unittest.TestCase):
         self.fixture.infra.overview_data["hosts"][0]["model_cache"] = {
             "entries": [{"cache_id": "qwen3-14b-awq", "state": "ready"}]
         }
-        matrix = service.public_model_compatibility("vllm-qwen3-14b-awq")
+        with patch.object(service, "_overview", wraps=service._overview) as overview:
+            matrix = service.public_model_compatibility("vllm-qwen3-14b-awq")
+        self.assertEqual(overview.call_count, 1)
         self.assertTrue(matrix["aggregate_vram_is_not_unified"])
         by_count = {
             item["gpu_count"]: item for item in matrix["combinations"]
@@ -264,6 +310,21 @@ class Phase15DeploymentExperienceTests(unittest.TestCase):
         self.assertEqual(by_count[4]["compatibility_status"], "not_qualified")
         self.assertIn("Available with", by_count[2]["recommendation"])
         self.assertIn("exact model", by_count[2]["reason"].lower())
+
+    def test_model_recommends_smallest_available_configuration(self) -> None:
+        service = self.fixture.service
+        self.fixture.infra.overview_data["hosts"][0]["model_cache"] = {
+            "entries": [{"cache_id": "qwen3-14b-awq", "state": "ready"}]
+        }
+        model = next(
+            item for item in service.public_models()["models"]
+            if item["id"] == "vllm-qwen3-14b-awq"
+        )
+        self.assertEqual(
+            [item["gpu_count"] for item in model["configurations"] if item["recommended"]],
+            [1],
+        )
+        self.assertTrue(any(item["available"] and item["gpu_count"] == 3 for item in model["configurations"]))
 
         insufficient = service.public_model_compatibility(
             "vllm-mistral-small-3.2-24b"

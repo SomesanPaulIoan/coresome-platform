@@ -126,7 +126,9 @@ def verify_schema() -> dict[str, str]:
     return {"deployment_columns": columns, "tables": tables}
 
 
-def install_release(source: Path, release_id: str) -> dict[str, str]:
+def install_release(
+    source: Path, release_id: str, *, activate: bool = True, retain_assets: bool = False,
+) -> dict[str, str]:
     current = APP_ROOT / "current"
     previous = current.resolve()
     if APP_ROOT / "releases" not in previous.parents:
@@ -140,6 +142,14 @@ def install_release(source: Path, release_id: str) -> dict[str, str]:
         for name in ("commercial", "coresome", "migrations", "docs", "scripts"):
             shutil.copytree(source / name, temporary / name, ignore=shutil.ignore_patterns("__pycache__", "*.pyc", ".pytest_cache"))
         shutil.copytree(source / "web" / "dist", temporary / "web" / "dist")
+        if retain_assets:
+            previous_assets = previous / "web" / "dist" / "assets"
+            for asset in previous_assets.iterdir():
+                if not asset.is_file() or asset.is_symlink():
+                    continue
+                target = temporary / "web" / "dist" / "assets" / asset.name
+                if not target.exists():
+                    shutil.copyfile(asset, target)
         group = grp.getgrnam(SERVICE_USER)
         pwd.getpwnam(SERVICE_USER)
         for path in [temporary, *temporary.rglob("*")]:
@@ -149,10 +159,8 @@ def install_release(source: Path, release_id: str) -> dict[str, str]:
     except BaseException:
         shutil.rmtree(temporary, ignore_errors=True)
         raise
-    replacement = APP_ROOT / "current.next"
-    replacement.unlink(missing_ok=True)
-    replacement.symlink_to(release)
-    os.replace(replacement, current)
+    if activate:
+        switch_release(str(release))
     return {"previous": str(previous), "release": str(release)}
 
 

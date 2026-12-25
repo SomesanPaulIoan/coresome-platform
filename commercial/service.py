@@ -4430,6 +4430,19 @@ class CommercialService:
             if isinstance(entry, dict) and entry.get("cache_id")
         }
 
+    def _require_model_cache(
+        self, overview: dict[str, Any], host_id: str, cache_ids: list[str],
+    ) -> None:
+        if not cache_ids:
+            return
+        host = next((item for item in overview.get("hosts", []) if item.get("host_id") == host_id), None)
+        entries = self._host_cache_entries(host)
+        if any(entries.get(cache_id, {}).get("state") != "ready" for cache_id in cache_ids):
+            raise ServiceError(
+                409, "MODEL_NOT_CACHED",
+                "The approved model is not yet verified in this host's local cache. Choose another recommended host or wait for cache preparation.",
+            )
+
     @staticmethod
     def _model_configuration_public(row: sqlite3.Row | dict[str, Any]) -> dict[str, Any]:
         item = dict(row)
@@ -4669,6 +4682,11 @@ class CommercialService:
         """Return model-first recommendations backed by live exact qualification."""
         overview = self._overview()
         offers = self._build_offers(overview)
+        return self._public_models(overview, offers)
+
+    def _public_models(
+        self, overview: dict[str, Any], offers: list[dict[str, Any]], *, model_id: str | None = None,
+    ) -> dict[str, Any]:
         offer_by_id = {offer["id"]: offer for offer in offers}
         connection = self._connection()
         try:
@@ -4678,9 +4696,10 @@ class CommercialService:
                 SELECT m.*, t.name AS template_name, t.active AS template_active
                 FROM model_catalog m
                 JOIN templates t ON t.id = m.template_id
-                WHERE m.active = 1
+                WHERE m.active = 1 AND (m.id = ? OR ? = '')
                 ORDER BY m.sort_order, m.name
-                """
+                """,
+                (model_id or "", model_id or ""),
             ).fetchall()
             offer_rows = {
                 row["public_id"]: row
@@ -4713,9 +4732,10 @@ class CommercialService:
             for configuration_row in connection.execute(
                 """
                 SELECT * FROM model_configurations
-                WHERE active = 1
+                WHERE active = 1 AND (model_id = ? OR ? = '')
                 ORDER BY sort_order, id
-                """
+                """,
+                (model_id or "", model_id or ""),
             ).fetchall():
                 configurations_by_model[str(configuration_row["model_id"])].append(
                     configuration_row
@@ -4734,7 +4754,7 @@ class CommercialService:
             candidates: list[dict[str, Any]] = []
             unavailable_reasons: list[str] = []
             model_configurations = configurations_by_model.get(model["id"]) or []
-            if model_configurations:
+            if model_configurations and model["qualification_state"] != "disabled":
                 candidates, unavailable_reasons = self._model_configuration_candidates(
                     model=model,
                     configurations=model_configurations,
@@ -4979,59 +4999,29 @@ class CommercialService:
                 and candidates
             )
             if candidates:
-                lowest = min(candidates, key=lambda item: item["hourly_usd"])
-                lowest["lowest_cost"] = True
-                available_candidates = [
-                    item
-                    for item in candidates
-                    if item.get("available", True)
-                ]
+                available_candidates = [item for item in candidates if item["available"]]
                 selection_candidates = available_candidates or candidates
-                def performance(item: dict[str, Any]) -> float:
-                    values = item.get("expected_performance") or {}
-                    return float(
-                        values.get("performance_score")
-                        or values.get("tokens_per_second")
-                        or 0
-                    )
-
-                highest = max(
-                    candidates,
-                    key=lambda item: (
-                        performance(item),
-                        -float(item["hourly_usd"]),
-                    ),
+                lowest = min(selection_candidates, key=lambda item: item["hourly_usd"])
+                lowest["lowest_cost"] = True
+                recommended = min(
+                    selection_candidates,
+                    key=lambda item: (item["gpu_count"], item["hourly_usd"]),
                 )
-                if any(performance(item) > 0 for item in selection_candidates):
-                    recommended = max(
-                        selection_candidates,
-                        key=lambda item: (
-                            performance(item),
-                            -float(item["hourly_usd"]),
-                        ),
-                    )
-                else:
-                    recommended_candidates = [
-                        item
-                        for item in selection_candidates
-                        if float(item["vram_per_gpu_gb"])
-                        >= model["recommended_vram_gb"]
-                    ] or selection_candidates
-                    recommended = min(
-                        recommended_candidates,
-                        key=lambda item: (
-                            item["hourly_usd"],
-                            -float(item["vram_per_gpu_gb"]),
-                        ),
-                    )
                 recommended["recommended"] = True
-                highest["higher_performance"] = True
-                if highest is lowest and highest is not recommended:
-                    highest["higher_performance"] = True
-                if highest is recommended:
-                    highest["higher_performance"] = True
-                if highest is not lowest and highest is not recommended:
-                    highest["higher_performance"] = True
+                baseline = recommended["expected_performance"].get("tokens_per_second")
+                if isinstance(baseline, (int, float)) and baseline > 0:
+                    faster = [
+                        item for item in selection_candidates
+                        if item.get("parallelism") == recommended.get("parallelism")
+                        and item.get("precision") == recommended.get("precision")
+                        and item.get("context_length") == recommended.get("context_length")
+                        and isinstance(item["expected_performance"].get("tokens_per_second"), (int, float))
+                        and item["expected_performance"]["tokens_per_second"] > baseline
+                    ]
+                    if faster:
+                        max(faster, key=lambda item: item["expected_performance"]["tokens_per_second"])[
+                            "higher_performance"
+                        ] = True
                 candidates.sort(
                     key=lambda item: (
                         not item["recommended"],
@@ -5044,7 +5034,9 @@ class CommercialService:
             available_candidates = [
                 item for item in candidates if item.get("available") is True
             ]
-            if not runtime_available:
+            if model["qualification_state"] == "disabled":
+                disabled_reason = "This model is unavailable for deployment."
+            elif not runtime_available:
                 disabled_reason = "The application runtime for this model is unavailable."
             elif not candidates:
                 disabled_reason = (
@@ -5096,7 +5088,7 @@ class CommercialService:
                     "available_configuration_count": len(available_candidates),
                     "compatible_configuration_count": len(candidates),
                     "starting_hourly_usd": (
-                        min(item["hourly_usd"] for item in candidates)
+                        min(item["hourly_usd"] for item in (available_candidates or candidates))
                         if candidates
                         else None
                     ),
@@ -5114,15 +5106,15 @@ class CommercialService:
 
     def public_model_compatibility(self, model_id: str) -> dict[str, Any]:
         """Return the explicit GPU-family/count matrix for one model."""
-        catalog = self.public_models()
+        overview = self._overview()
+        offers = self._build_offers(overview)
+        catalog = self._public_models(overview, offers, model_id=model_id)
         model = next(
             (item for item in catalog["models"] if item["id"] == model_id),
             None,
         )
         if model is None:
             raise ServiceError(404, "MODEL_NOT_FOUND", "This model is not in the catalog")
-        overview = self._overview()
-        offers = self._build_offers(overview)
         connection = self._connection()
         try:
             offer_rows = {
@@ -5444,7 +5436,7 @@ class CommercialService:
             or not bool(values.get("active"))
             or not bool(values.get("model_active"))
             or values.get("qualification_state") != "qualified"
-            or values.get("model_qualification_state") != "qualified"
+            or values.get("model_qualification_state") not in {"qualified", "pending"}
             or str(values.get("template_id")) != str(template_id)
             or str(values.get("host_id")) != str(offer["host_id"])
             or int(values.get("gpu_count") or 0) != int(gpu_count)
@@ -6234,6 +6226,11 @@ class CommercialService:
                 "INVALID_GPU_COUNT",
                 "The selected template does not support that GPU count",
             )
+        if model_configuration is not None:
+            self._require_model_cache(
+                overview, str(offer["host_id"]),
+                json.loads(model_configuration["cache_ids_json"] or "[]"),
+            )
         pricing_connection = self._connection()
         try:
             _sample_snapshot, preferred_gpu_uuids, _breakdown = (
@@ -6482,6 +6479,11 @@ class CommercialService:
                 "The selected template does not support that GPU count",
             )
         overview = self._overview()
+        if model_configuration is not None:
+            self._require_model_cache(
+                overview, str(offer["host_id"]),
+                json.loads(model_configuration["cache_ids_json"] or "[]"),
+            )
         pricing_connection = self._connection()
         try:
             _sample_snapshot, preferred_gpu_uuids, _breakdown = (
@@ -11626,7 +11628,7 @@ class CommercialService:
                     "MODEL_NOT_FOUND",
                     "The selected model is not in the approved catalog",
                 )
-            if model_row["qualification_state"] != "qualified":
+            if model_row["qualification_state"] != "qualified" and model_configuration is None:
                 raise ServiceError(
                     409,
                     "MODEL_NOT_QUALIFIED",
@@ -11670,25 +11672,10 @@ class CommercialService:
                 selected_configuration = self._model_configuration_public(
                     matching_configurations[0]
                 )
+                model_snapshot["qualification_state"] = "qualified"
                 model_snapshot["configuration"] = selected_configuration
                 model_cache_ids = list(selected_configuration["cache_ids"])
-                host = next(
-                    (
-                        item
-                        for item in overview.get("hosts", [])
-                        if item.get("host_id") == offer["host_id"]
-                    ),
-                    None,
-                )
-                host_cache = self._host_cache_entries(host)
-                for cache_id in model_cache_ids:
-                    cache_entry = host_cache.get(str(cache_id))
-                    if not cache_entry or cache_entry.get("state") != "ready":
-                        raise ServiceError(
-                            409,
-                            "MODEL_NOT_CACHED",
-                            "The approved model is not yet verified in this host's local cache. Choose another recommended host or wait for cache preparation.",
-                        )
+                self._require_model_cache(overview, str(offer["host_id"]), model_cache_ids)
             else:
                 if str(model_row["template_id"]) != template_id:
                     raise ServiceError(
@@ -11921,7 +11908,11 @@ class CommercialService:
                     ).fetchone()
                     if (
                         current_model_row is None
-                        or current_model_row["qualification_state"] != "qualified"
+                        or current_model_row["qualification_state"] == "disabled"
+                        or (
+                            current_model_row["qualification_state"] != "qualified"
+                            and model_configuration is None
+                        )
                     ):
                         raise ServiceError(
                             409,
@@ -11955,6 +11946,7 @@ class CommercialService:
                                 "MODEL_CHANGED",
                                 "The selected model configuration changed. Review the catalog before deploying.",
                             )
+                        current_model_snapshot["qualification_state"] = "qualified"
                         current_model_snapshot["configuration"] = (
                             self._model_configuration_public(
                                 current_configuration

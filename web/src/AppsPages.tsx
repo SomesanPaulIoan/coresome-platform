@@ -68,8 +68,8 @@ export function AppsCatalogPage() {
             <LinkButton to="/gpus" variant="secondary">
               Configure GPU-first <ArrowRight size={15} />
             </LinkButton>
-            <LinkButton to="/docs" variant="quiet">
-              <BookOpen size={15} /> Application guides
+            <LinkButton to="/docs/model-catalog" variant="quiet">
+              <BookOpen size={15} /> Browse AI models
             </LinkButton>
           </div>
         </div>
@@ -106,6 +106,14 @@ export function AppsCatalogPage() {
 }
 
 function ApplicationCard({ app }: { app: ApplicationCatalogEntry }) {
+  const startingConfiguration = app.compatible_configurations
+    .filter((configuration) => configuration.available === true)
+    .sort((left, right) => left.hourly_usd - right.hourly_usd)[0];
+  const params = new URLSearchParams({ app: app.id });
+  if (startingConfiguration) {
+    params.set("offer", startingConfiguration.offer_id);
+    params.set("count", String(startingConfiguration.gpu_count));
+  }
   return (
     <article className={`app-card ${app.deployable ? "" : "app-card-unavailable"}`}>
       <div className="app-card-top">
@@ -126,14 +134,14 @@ function ApplicationCard({ app }: { app: ApplicationCatalogEntry }) {
       <div className="app-card-foot">
         <div>
           {app.deployable && app.starting_hourly_usd !== null ? (
-              <><strong>{formatUsd(app.starting_hourly_usd, 4)}/h</strong><small>GPU compute</small></>
+              <><strong>From {formatUsd(app.starting_hourly_usd, 4)}/h</strong><small>GPU compute</small></>
           ) : (
             <small className="app-unavailable-reason">{app.disabled_reason || "Unavailable."}</small>
           )}
         </div>
         {app.deployable ? (
-          <LinkButton to={`/apps/deploy?app=${encodeURIComponent(app.id)}`} size="sm">
-            Deploy <ArrowRight size={14} />
+          <LinkButton to={`/apps/deploy?${params}`} size="sm">
+            Configure <ArrowRight size={14} />
           </LinkButton>
         ) : (
           <Button size="sm" variant="quiet" disabled>Unavailable</Button>

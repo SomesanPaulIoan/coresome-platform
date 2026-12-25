@@ -290,6 +290,17 @@ try {
   const page = await context.newPage();
   const pageErrors = [];
   page.on("pageerror", (error) => pageErrors.push(String(error)));
+  await page.goto(`${baseUrl}/docs/model-catalog`);
+  const modelCard = page.locator(".docs-model-card").filter({ hasText: model.name });
+  await modelCard.getByText("Ready to deploy", { exact: true }).waitFor();
+  await modelCard.getByText("Tested configurations (3)").click();
+  await modelCard.getByText("Independent replicas").waitFor();
+  await modelCard.getByRole("link", { name: /Choose Qwen3 14B AWQ on 2 .*Tensor parallel/ }).click();
+  await page.waitForURL(/\/deploy\?model=.*count=2&configuration=mc-4090-2/);
+  await page.getByRole("button", { name: "Choose environment", exact: true }).click();
+  await page.getByRole("button", { name: "Review deployment" }).click();
+  await page.locator("#deployment-name").waitFor();
+  result.checks.model_catalog_opens_exact_configuration = true;
   await page.goto(`${baseUrl}/apps/deploy?app=vllm-cuda`, { waitUntil: "domcontentloaded" });
   await page.getByRole("heading", { name: "Choose hardware" }).waitFor();
   await page.getByLabel("GPU count for RTX 4090").selectOption("5");

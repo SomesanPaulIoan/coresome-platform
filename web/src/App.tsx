@@ -1,35 +1,17 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { api } from "./api";
 import { AdminMfaStepUpDialog } from "./AdminMfaStepUpDialog";
-import { AdminPage } from "./AdminPage";
 import { AppShell } from "./AppShell";
 import { AppsCatalogPage } from "./AppsPages";
-import { AuthPage } from "./AuthPages";
 import {
   LoadingBlock,
   SiteFooter,
   SiteHeader
 } from "./components";
-import { DashboardPage } from "./DashboardPages";
-import { DeployPage } from "./DeployPage";
-import { InstancePage } from "./InstancePage";
-import {
-  AcceptableUsePolicyPage,
-  LegalDocumentPage,
-  LegalCompanyPage,
-  LegalCenterPage,
-  PaymentCreditPolicyPage,
-  PrivacyPage,
-  RefundPolicyPage,
-  SecuritySharedResponsibilityPage,
-  StorageRetentionPolicyPage,
-  TermsPage,
-} from "./LegalPages";
 import {
   AccountLegalPanel,
   PublicWithdrawalPage,
 } from "./LegalOperationsPages";
-import { AdminLegalOperationsPanel } from "./AdminLegalOperationsPanel";
 import {
   AboutPage,
   ContactPage,
@@ -40,7 +22,6 @@ import {
   PricingPage,
   StatusPage,
 } from "./MarketingPages";
-import { DocsPortal } from "./docs/DocsPortal";
 import { RouterProvider, useRouter } from "./router";
 import { SupportTicketPage } from "./SupportPages";
 import { setThemePreference } from "./theme";
@@ -50,6 +31,35 @@ import type { SessionResponse, User } from "./types";
 const WorkspacePage = React.lazy(async () => ({
   default: (await import("./WorkspacePage")).WorkspacePage
 }));
+const AdminPage = React.lazy(async () => ({
+  default: (await import("./AdminPage")).AdminPage
+}));
+const AdminLegalOperationsPanel = React.lazy(async () => ({
+  default: (await import("./AdminLegalOperationsPanel")).AdminLegalOperationsPanel
+}));
+const DashboardPage = React.lazy(async () => ({
+  default: (await import("./DashboardPages")).DashboardPage
+}));
+const DeployPage = React.lazy(async () => ({
+  default: (await import("./DeployPage")).DeployPage
+}));
+const InstancePage = React.lazy(async () => ({
+  default: (await import("./InstancePage")).InstancePage
+}));
+const DocsPortal = React.lazy(async () => ({
+  default: (await import("./docs/DocsPortal")).DocsPortal
+}));
+const AuthPage = React.lazy(async () => ({
+  default: (await import("./AuthPages")).AuthPage
+}));
+const LegalPage = React.lazy(async () => ({
+  default: (await import("./LegalPages")).LegalPage
+}));
+
+const legalPaths = new Set([
+  "/privacy", "/terms", "/acceptable-use", "/payment-credit-policy", "/refund-policy",
+  "/storage-retention-policy", "/security-shared-responsibility", "/legal-center", "/legal",
+]);
 
 export function App() {
   if (window.location.pathname.startsWith("/w/")) {
@@ -162,33 +172,14 @@ function AppFrame() {
     page = <ContactPage />;
   } else if (pathname === "/status") {
     page = <StatusPage />;
-  } else if (pathname === "/privacy") {
-    page = <PrivacyPage />;
-  } else if (pathname === "/terms") {
-    page = <TermsPage />;
-  } else if (pathname === "/acceptable-use") {
-    page = <AcceptableUsePolicyPage />;
-  } else if (pathname === "/payment-credit-policy") {
-    page = <PaymentCreditPolicyPage />;
-  } else if (pathname === "/refund-policy") {
-    page = <RefundPolicyPage />;
-  } else if (pathname === "/storage-retention-policy") {
-    page = <StorageRetentionPolicyPage />;
-  } else if (pathname === "/security-shared-responsibility") {
-    page = <SecuritySharedResponsibilityPage />;
-  } else if (legalDocumentRoute) {
-    page = (
-      <LegalDocumentPage
-        language={legalDocumentRoute[1] as "en" | "ro"}
-        slug={legalDocumentRoute[2]}
-      />
-    );
+  } else if (legalDocumentRoute || legalPaths.has(pathname)) {
+    page = <LegalPage
+      pathname={pathname}
+      language={(legalDocumentRoute?.[1] ?? query.get("lang")) === "ro" ? "ro" : "en"}
+      slug={legalDocumentRoute?.[2]}
+    />;
   } else if (pathname === "/withdraw") {
     page = <PublicWithdrawalPage />;
-  } else if (pathname === "/legal-center") {
-    page = <LegalCenterPage language={query.get("lang") === "ro" ? "ro" : "en"} />;
-  } else if (pathname === "/legal") {
-    page = <LegalCompanyPage />;
   } else if (pathname === "/dashboard") {
     page = <DashboardPage user={user!} section="overview" />;
   } else if (pathname === "/dashboard/instances") {
@@ -243,10 +234,10 @@ function AppFrame() {
             user!.role === "admin"
           }
         >
-          {page}
+          <React.Suspense fallback={<LoadingBlock />}>{page}</React.Suspense>
         </AppShell>
       ) : (
-        <div id="main-content">{page}</div>
+        <div id="main-content"><React.Suspense fallback={<LoadingBlock />}>{page}</React.Suspense></div>
       )}
       {showMarketingFooter && <SiteFooter />}
       {pathname === "/" && !authRoute && <SiteFooter />}
