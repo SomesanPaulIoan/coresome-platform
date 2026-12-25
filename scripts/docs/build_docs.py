@@ -58,6 +58,7 @@ PUBLIC_PAGES = (
     ("/storage-retention-policy", "0.3"),
     ("/security-shared-responsibility", "0.3"),
     ("/legal", "0.3"),
+    ("/legal-center", "0.3"),
 )
 
 

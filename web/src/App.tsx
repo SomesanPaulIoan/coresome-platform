@@ -15,6 +15,7 @@ import { InstancePage } from "./InstancePage";
 import {
   AcceptableUsePolicyPage,
   LegalCompanyPage,
+  LegalCenterPage,
   PaymentCreditPolicyPage,
   PrivacyPage,
   RefundPolicyPage,
@@ -166,6 +167,8 @@ function AppFrame() {
     page = <StorageRetentionPolicyPage />;
   } else if (pathname === "/security-shared-responsibility") {
     page = <SecuritySharedResponsibilityPage />;
+  } else if (pathname === "/legal-center") {
+    page = <LegalCenterPage />;
   } else if (pathname === "/legal") {
     page = <LegalCompanyPage />;
   } else if (pathname === "/dashboard") {

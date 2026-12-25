@@ -1,0 +1,18 @@
+{
+  "suite": "legal-center",
+  "origin": "http://127.0.0.1:4173",
+  "checked_at": "2026-12-25T16:53:11.747Z",
+  "passed": true,
+  "checks": {
+    "legal_center_desktop_mobile_light_dark": true,
+    "nine_categories_and_footer_link": true,
+    "document_toc_versions_and_verified_identity": true
+  },
+  "screenshots": [
+    "legal-center-desktop-light.png",
+    "legal-center-desktop-dark.png",
+    "legal-center-mobile-light.png",
+    "legal-center-mobile-dark.png"
+  ],
+  "browser_events": []
+}

@@ -13,16 +13,155 @@ const COMPANY = {
   vat: "Not registered for standard Romanian VAT; confirmed by the owner on 24 December 2026 and consistent with the public ANAF record checked on 20 December 2026.",
 };
 
-const LEGAL_LINKS = [
-  ["/terms", "Terms and Conditions"],
-  ["/privacy", "Privacy Policy"],
-  ["/acceptable-use", "Acceptable Use Policy"],
-  ["/payment-credit-policy", "Payment and Credit Policy"],
-  ["/refund-policy", "Refund Policy"],
-  ["/storage-retention-policy", "Storage Retention and Deletion Policy"],
-  ["/security-shared-responsibility", "Security and Shared Responsibility"],
-  ["/legal", "Legal company information"],
+const LEGAL_NAVIGATION = [
+  {
+    label: "Commercial terms",
+    links: [["/terms", "Terms and Conditions"]],
+  },
+  {
+    label: "Payments and refunds",
+    links: [
+      ["/payment-credit-policy", "Payment and Credit Policy"],
+      ["/refund-policy", "Refund Policy"],
+    ],
+  },
+  {
+    label: "Privacy and data protection",
+    links: [["/privacy", "Privacy Policy"]],
+  },
+  {
+    label: "Acceptable use",
+    links: [["/acceptable-use", "Acceptable Use Policy"]],
+  },
+  {
+    label: "Security and shared responsibility",
+    links: [
+      ["/security-shared-responsibility", "Security and Shared Responsibility"],
+      ["/docs/responsible-disclosure", "Responsible disclosure"],
+    ],
+  },
+  {
+    label: "Service availability",
+    links: [
+      ["/docs/support", "Support and availability"],
+      ["/status", "Service status"],
+    ],
+  },
+  {
+    label: "Storage and data retention",
+    links: [["/storage-retention-policy", "Storage Retention and Deletion Policy"]],
+  },
+  {
+    label: "Promotions and invitations",
+    links: [["/docs/promotional-credits", "Promotional credit guidance"]],
+  },
+  {
+    label: "Legal and consumer information",
+    links: [["/legal", "Legal company information"]],
+  },
 ] as const;
+
+const LEGAL_CENTER_GROUPS = [
+  {
+    title: "Commercial terms",
+    description: "The contract, account scope and verified operating-company identity.",
+    links: [
+      ["/terms", "Terms and Conditions", "Scope, account use, payments, storage, liability and governing law"],
+    ],
+  },
+  {
+    title: "Payments and refunds",
+    description: "USD service credits, checkout currency, usage charging, reversals and mandatory rights.",
+    links: [
+      ["/payment-credit-policy", "Payment and Credit Policy", "Credits, immutable quotes, metering, balances and billing history"],
+      ["/refund-policy", "Refund Policy", "Duplicate payments, chargebacks, corrections and statutory remedies"],
+    ],
+  },
+  {
+    title: "Privacy and data protection",
+    description: "Account, billing and security data processing, recipients, retention and individual rights.",
+    links: [
+      ["/privacy", "Privacy Policy", "Controller, data categories, purposes, recipients, retention and rights"],
+    ],
+  },
+  {
+    title: "Acceptable use",
+    description: "Rules protecting tenant isolation, infrastructure, third parties and lawful workloads.",
+    links: [
+      ["/acceptable-use", "Acceptable Use Policy", "Prohibited conduct, resource rules, enforcement and review"],
+    ],
+  },
+  {
+    title: "Security and shared responsibility",
+    description: "Measured platform controls, customer duties and the shared-kernel and NVIDIA trust boundary.",
+    links: [
+      ["/security-shared-responsibility", "Security and Shared Responsibility", "Container controls, residual risks, sanitization limits and evidence"],
+      ["/docs/responsible-disclosure", "Responsible disclosure", "Safe vulnerability reporting and research boundaries"],
+    ],
+  },
+  {
+    title: "Service availability",
+    description: "Operational status and support guidance. No numerical uptime SLA is currently offered.",
+    links: [
+      ["/docs/support", "Support and availability", "Contact routes, diagnostics and support scope"],
+      ["/status", "Service status", "Current published service status"],
+    ],
+  },
+  {
+    title: "Storage and data retention",
+    description: "Active compute storage, encrypted Stop retention, permanent termination and backup limits.",
+    links: [
+      ["/storage-retention-policy", "Storage Retention and Deletion Policy", "Stop, Start, Terminate, unpaid balances, backups and legal holds"],
+    ],
+  },
+  {
+    title: "Promotions and invitations",
+    description: "Invitation-only onboarding and separate promotional credit guidance.",
+    links: [
+      ["/docs/promotional-credits", "Promotional credit guidance", "Invitation, expiry, priority and non-transferability"],
+    ],
+  },
+  {
+    title: "Legal and consumer information",
+    description: "Verified operating identity, official contacts and statutory consumer protections.",
+    links: [
+      ["/legal", "Legal company information", "Verified entity, registration, registered office, VAT status and contacts"],
+      ["/terms", "Mandatory rights and legal notices", "Governing law, complaint route and preserved consumer rights"],
+    ],
+  },
+] as const;
+
+function legalText(node: React.ReactNode): string {
+  if (typeof node === "string" || typeof node === "number") return String(node);
+  if (Array.isArray(node)) return node.map(legalText).join("");
+  if (React.isValidElement<{ children?: React.ReactNode }>(node)) {
+    return legalText(node.props.children);
+  }
+  return "";
+}
+
+function legalSlug(value: string): string {
+  return value
+    .normalize("NFKD")
+    .replace(/[^a-zA-Z0-9\s-]/g, "")
+    .trim()
+    .toLowerCase()
+    .replace(/[-\s]+/g, "-");
+}
+
+function prepareLegalContent(children: React.ReactNode) {
+  const sections: Array<{ id: string; label: string }> = [];
+  const content = React.Children.map(children, (child) => {
+    if (!React.isValidElement<{ id?: string; children?: React.ReactNode }>(child) || child.type !== "h2") {
+      return child;
+    }
+    const label = legalText(child.props.children).trim();
+    const id = legalSlug(label) || `section-${sections.length + 1}`;
+    sections.push({ id, label });
+    return React.cloneElement(child, { id });
+  });
+  return { content, sections };
+}
 
 function LegalShell({
   eyebrow,
@@ -35,15 +174,22 @@ function LegalShell({
   description: string;
   children: React.ReactNode;
 }) {
+  const prepared = prepareLegalContent(children);
   return (
     <main className="page legal-page">
       <div className="container legal-layout">
         <aside className="legal-index card" aria-label="Legal documents">
           <p className="eyebrow">Document set</p>
           <h2>Coresome legal centre</h2>
-          <nav>
-            {LEGAL_LINKS.map(([to, label]) => (
-              <Link key={to} to={to}>{label}</Link>
+          <Link className="legal-centre-link" to="/legal-center">All legal documents</Link>
+          <nav aria-label="Published legal policies">
+            {LEGAL_NAVIGATION.map((group) => (
+              <div className="legal-index-group" key={group.label}>
+                <span>{group.label}</span>
+                {group.links.map(([to, label]) => (
+                  <Link key={to} to={to}>{label}</Link>
+                ))}
+              </div>
             ))}
           </nav>
           <div className="legal-index-company">
@@ -60,12 +206,19 @@ function LegalShell({
           />
           <Notice tone="info" title="Commercial payment terms">
             Version <code>{LEGAL_VERSION}</code> applies to approved Coresome
-            accounts using an active billing category. Checkout is available
-            only where the country, customer classification, currency and
-            fiscal treatment have been verified. Public registration remains
-            invitation-only.
+            accounts using an active billing category. Checkout applies the
+            active tax policy for the selected billing profile and currency.
+            Public registration remains invitation-only.
           </Notice>
-          <div className="prose legal-prose">{children}</div>
+          {prepared.sections.length > 0 && (
+            <nav className="legal-toc card" aria-label="Contents of this document">
+              <p className="eyebrow">On this page</p>
+              {prepared.sections.map((section) => (
+                <a key={section.id} href={`#${section.id}`}>{section.label}</a>
+              ))}
+            </nav>
+          )}
+          <div className="prose legal-prose">{prepared.content}</div>
           <div className="legal-document-foot">
             <p>Document version: <code>{LEGAL_VERSION}</code></p>
             <p>Operating company: {COMPANY.name}, CIF {COMPANY.taxId}, {COMPANY.address}.</p>
@@ -76,11 +229,71 @@ function LegalShell({
   );
 }
 
+export function LegalCenterPage() {
+  return (
+    <main className="page legal-page">
+      <div className="container legal-center">
+        <PageHeader
+          eyebrow="Legal Centre"
+          title="Coresome legal framework"
+          description="Find the currently published terms, payment rules, privacy commitments, security boundaries and company information in one place."
+          actions={<Badge tone="green">Version {LEGAL_VERSION}</Badge>}
+        />
+        <Notice tone="info" title="Published documents and versions">
+          Every page below displays the binding document version and operating
+          company. The version applies to approved Coresome accounts using an
+          active billing category. Checkout applies the active tax policy for
+          the selected billing profile and currency.
+        </Notice>
+        <div className="legal-center-grid">
+          {LEGAL_CENTER_GROUPS.map((group, index) => (
+            <section className="card legal-center-card" key={group.title}>
+              <div className="legal-center-number">0{index + 1}</div>
+              <div>
+                <h2>{group.title}</h2>
+                <p>{group.description}</p>
+                <div className="legal-center-links">
+                  {group.links.map(([to, label, detail]) => (
+                    <Link key={to} to={to}>
+                      <strong>{label}</strong>
+                      <span>{detail}</span>
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            </section>
+          ))}
+        </div>
+        <section className="card legal-center-transparency">
+          <div>
+            <p className="eyebrow">Version transparency</p>
+            <h2>Current published baseline</h2>
+          </div>
+          <div>
+            <p>
+              The published baseline is <code>{LEGAL_VERSION}</code>. Material
+              contract changes require a new version and renewed acceptance
+              where applicable. Historical agreements are not rewritten
+              retroactively.
+            </p>
+            <p>
+              Read the <Link to="/legal">verified company information</Link> or
+              contact <a href="mailto:support@coresome.eu">support@coresome.eu</a>{" "}
+              for account, legal or accessibility help. Never send passwords,
+              private keys or payment-card details.
+            </p>
+          </div>
+        </section>
+      </div>
+    </main>
+  );
+}
+
 export function TermsPage() {
   return (
     <LegalShell eyebrow="Commercial terms" title="Terms and Conditions" description="Contractual terms for Coresome GPU compute, prepaid service credits, billing and approved customer accounts.">
       <h2>1. Contracting party and scope</h2>
-      <p>Coresome services are operated by {COMPANY.name}. These terms describe GPU compute, applications, encrypted local storage, browser workspace access and prepaid USD service credits made available to approved accounts. Registration and infrastructure access remain invitation-only until launch approval.</p>
+      <p>Coresome services are operated by {COMPANY.name}. These terms describe GPU compute, applications, encrypted local storage, browser workspace access and prepaid USD service credits made available to approved accounts. Registration and infrastructure access are invitation-only and require approval.</p>
       <h2>2. Accounts and authorization</h2>
       <p>Customers must provide accurate account and billing information, protect authentication credentials, and use only resources assigned to their account. Coresome may suspend access for security, payment, legal or abuse reasons. Suspension or Stop does not by itself delete retained customer storage.</p>
       <h2>3. Prepaid service credits</h2>
@@ -96,7 +309,7 @@ export function TermsPage() {
       <h2>8. Suspension, refunds and disputes</h2>
       <p>Unpaid, reversed or disputed balances may restrict new deployments and cause running compute to stop. Refunds and corrections are governed by the <Link to="/refund-policy">Refund Policy</Link> and applicable mandatory law. Customer files are not automatically deleted merely because a GPU balance reaches zero.</p>
       <h2>9. Changes, governing law and account scope</h2>
-      <p>Material changes require a new document version and renewed acceptance where legally required. Coresome remains invitation-only while security and onboarding gates are completed, and these terms do not remove mandatory rights available under applicable Romanian law.</p>
+      <p>Material changes require a new document version and renewed acceptance where legally required. Coresome remains invitation-only and access requires approval. These terms do not remove mandatory rights available under applicable Romanian law.</p>
     </LegalShell>
   );
 }
@@ -115,7 +328,7 @@ export function PrivacyPage() {
       <h2>5. Processors and recipients</h2>
       <p>Coresome uses Revolut for hosted payments, SmartBill for <code>CORE</code> invoicing, the official BNR XML service for the published USD/RON reference rate, Purelymail for transactional email and infrastructure providers hosting Coresome services. Customer payment-card data is entered only on Revolut.</p>
       <h2>6. Retention and security</h2>
-      <p>Financial and audit records are retained as required for accounting and dispute handling. Customer workspace files are retained while the instance exists, including during Stop, and are destroyed on permanent termination unless a separate legal hold applies. Access is restricted by systemd sandboxing, loopback listeners, private tailnet access, authentication, MFA for administrators and audit logging.</p>
+      <p>Financial and audit records are retained as required for accounting and dispute handling. Customer workspace files are retained while the instance exists, including during Stop, and are destroyed on permanent termination unless a separate legal hold applies. Access is restricted through service isolation, private administrative networking, authentication, administrator MFA and audit logging.</p>
       <h2>7. Customer choices and rights</h2>
       <p>Customers may request access, correction, export or deletion of eligible personal data through the authenticated support channel. Some financial and security records must be retained for statutory periods or legal claims. Unrestricted public registration remains disabled.</p>
     </LegalShell>
@@ -185,7 +398,7 @@ export function StorageRetentionPolicyPage() {
       <h2>Unpaid storage</h2>
       <p>The configured storage policy uses a seven-day grace window and a warning three days before any eventual retention action. A zero GPU balance stops compute but does not itself destroy files. Automatic deletion for non-payment is not currently activated; no deletion may rely only on an inaccessible notice or an unreviewed recovery window.</p>
       <h2>Backups and legal holds</h2>
-      <p>Encrypted backups protect platform databases and configuration, not arbitrary customer workspace contents. A legal hold, security investigation or accounting obligation may require specified records to be preserved. Backup retention, restore windows and deletion propagation must be verified before launch.</p>
+      <p>Encrypted backups protect platform databases and configuration, not customer workspace contents. A legal hold, security investigation or accounting obligation may require specified platform records to be preserved. Platform backup retention and deletion follow operating policy and applicable legal obligations.</p>
       <h2>Customer action</h2>
       <p>Customers should download required files before termination. Reversing termination is not guaranteed. The owning account can verify the unique SSH host-key fingerprint for a deployment before connecting.</p>
     </LegalShell>
@@ -200,11 +413,11 @@ export function SecuritySharedResponsibilityPage() {
       <h2>Customer responsibilities</h2>
       <p>Customers must protect their SSH private keys and application credentials, patch and configure software they install, secure any private service they run, respect model and software licences, and report suspected cross-account access or host compromise promptly.</p>
       <h2>Shared-kernel and NVIDIA trust boundary</h2>
-      <p>Native Docker containers share the Linux host kernel and NVIDIA driver trusted computing base. Container hardening does not turn them into virtual machines and does not eliminate kernel or driver vulnerabilities. Unrestricted hostile multi-tenancy remains disabled pending independent security review and explicit owner acceptance.</p>
+      <p>Native Docker containers share the Linux host kernel and NVIDIA driver trusted computing base. Container hardening does not turn them into virtual machines and does not eliminate kernel or driver vulnerabilities. Customer workloads are available to approved accounts under this documented shared boundary. Workloads that require hardware-verified GPU erasure or a virtual-machine security boundary are not offered.</p>
       <h2>GPU sanitization limitation</h2>
       <p>All current GPUs remain classified according to the documented sanitization matrix. A healthy <code>nvidia-smi</code> result, successful CUDA allocation or failed marker recovery scan is not proof of hardware sanitization. Sanitization-sensitive workloads remain prohibited until supported reset or erase procedures are validated on isolated hardware and recorded per physical GPU.</p>
       <h2>No certification claim</h2>
-      <p>Internal tests, browser acceptance, penetration attempts or automated controls do not constitute independent security certification. A final independent review package and remediation cycle are required before sensitive commercial activation.</p>
+      <p>Coresome distinguishes functional testing, security regression checks, vulnerability scanning and independent assurance. Automated checks and browser acceptance do not constitute SOC 2, ISO 27001 or another independent certification.</p>
     </LegalShell>
   );
 }

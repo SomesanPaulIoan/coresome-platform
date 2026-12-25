@@ -1,0 +1,200 @@
+{
+  "checked_at": "2026-12-25T16:54:48Z",
+  "external_links": 36,
+  "ok": 34,
+  "bot_or_rate_limited": [
+    {
+      "url": "https://legislatie.just.ro/Public/DetaliiDocument/77218",
+      "status": 429,
+      "result": "bot_or_rate_limited"
+    },
+    {
+      "url": "https://legislatie.just.ro/Public/DetaliiDocumentAfis/101548",
+      "status": 429,
+      "result": "bot_or_rate_limited"
+    }
+  ],
+  "failures": [],
+  "results": [
+    {
+      "url": "https://anpc.ro",
+      "status": 200,
+      "result": "ok"
+    },
+    {
+      "url": "https://anpc.ro/",
+      "status": 200,
+      "result": "ok"
+    },
+    {
+      "url": "https://coresome.eu",
+      "status": 200,
+      "result": "ok"
+    },
+    {
+      "url": "https://coresome.eu/docs",
+      "status": 200,
+      "result": "ok"
+    },
+    {
+      "url": "https://curs.bnr.ro/nbrfxrates.xml",
+      "status": 200,
+      "result": "ok"
+    },
+    {
+      "url": "https://dataprotection.ro/index.jsp?lang=ro&page=Transmiterea_plangerilor_catre_ANSPDCP",
+      "status": 200,
+      "result": "ok"
+    },
+    {
+      "url": "https://docs.runpod.io/accounts-billing/billing",
+      "status": 200,
+      "result": "ok"
+    },
+    {
+      "url": "https://eur-lex.europa.eu/eli/dir/1993/13/oj",
+      "status": 200,
+      "result": "ok"
+    },
+    {
+      "url": "https://eur-lex.europa.eu/eli/dir/2006/112/oj",
+      "status": 200,
+      "result": "ok"
+    },
+    {
+      "url": "https://eur-lex.europa.eu/eli/dir/2011/83/oj",
+      "status": 200,
+      "result": "ok"
+    },
+    {
+      "url": "https://eur-lex.europa.eu/eli/dir/2019/770/oj",
+      "status": 200,
+      "result": "ok"
+    },
+    {
+      "url": "https://eur-lex.europa.eu/eli/reg/1215/2012/oj",
+      "status": 200,
+      "result": "ok"
+    },
+    {
+      "url": "https://eur-lex.europa.eu/eli/reg/2008/593/oj",
+      "status": 200,
+      "result": "ok"
+    },
+    {
+      "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj",
+      "status": 200,
+      "result": "ok"
+    },
+    {
+      "url": "https://eur-lex.europa.eu/eli/reg/2021/821/2026-09-21",
+      "status": 200,
+      "result": "ok"
+    },
+    {
+      "url": "https://eur-lex.europa.eu/eli/reg/2022/2065/oj",
+      "status": 200,
+      "result": "ok"
+    },
+    {
+      "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32002L0058",
+      "status": 200,
+      "result": "ok"
+    },
+    {
+      "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=OJ:L_202302673",
+      "status": 200,
+      "result": "ok"
+    },
+    {
+      "url": "https://legislatie.just.ro/Public/DetaliiDocument/158913",
+      "status": 200,
+      "result": "ok"
+    },
+    {
+      "url": "https://legislatie.just.ro/Public/DetaliiDocument/203761",
+      "status": 200,
+      "result": "ok"
+    },
+    {
+      "url": "https://legislatie.just.ro/Public/DetaliiDocument/250054",
+      "status": 200,
+      "result": "ok"
+    },
+    {
+      "url": "https://legislatie.just.ro/Public/DetaliiDocument/77218",
+      "status": 429,
+      "result": "bot_or_rate_limited"
+    },
+    {
+      "url": "https://legislatie.just.ro/Public/DetaliiDocument/91502",
+      "status": 200,
+      "result": "ok"
+    },
+    {
+      "url": "https://legislatie.just.ro/Public/DetaliiDocument/94309",
+      "status": 200,
+      "result": "ok"
+    },
+    {
+      "url": "https://legislatie.just.ro/Public/DetaliiDocumentAfis/101548",
+      "status": 429,
+      "result": "bot_or_rate_limited"
+    },
+    {
+      "url": "https://legislatie.just.ro/Public/DetaliiDocumentAfis/309285",
+      "status": 200,
+      "result": "ok"
+    },
+    {
+      "url": "https://legislatie.just.ro/Public/FormaPrintabila/00000G3IVAXZUDWOPVC2PQS4KIO4NS37",
+      "status": 200,
+      "result": "ok"
+    },
+    {
+      "url": "https://legislatie.just.ro/Public/FormaPrintabila/00000G3OJLQDM4N0QY2084M9GLYMBRR7",
+      "status": 200,
+      "result": "ok"
+    },
+    {
+      "url": "https://vast.ai/compliance",
+      "status": 200,
+      "result": "ok"
+    },
+    {
+      "url": "https://vast.ai/data-processing-agreement",
+      "status": 200,
+      "result": "ok"
+    },
+    {
+      "url": "https://vast.ai/privacy",
+      "status": 200,
+      "result": "ok"
+    },
+    {
+      "url": "https://vast.ai/terms",
+      "status": 200,
+      "result": "ok"
+    },
+    {
+      "url": "https://www.dataprotection.ro",
+      "status": 200,
+      "result": "ok"
+    },
+    {
+      "url": "https://www.runpod.io/legal/data-processing-agreement",
+      "status": 200,
+      "result": "ok"
+    },
+    {
+      "url": "https://www.runpod.io/legal/privacy-policy",
+      "status": 200,
+      "result": "ok"
+    },
+    {
+      "url": "https://www.runpod.io/legal/terms-of-service",
+      "status": 200,
+      "result": "ok"
+    }
+  ]
+}

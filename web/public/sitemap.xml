@@ -69,6 +69,10 @@
     <priority>0.3</priority>
   </url>
   <url>
+    <loc>https://coresome.eu/legal-center</loc>
+    <priority>0.3</priority>
+  </url>
+  <url>
     <loc>https://coresome.eu/docs/quickstart</loc>
     <priority>0.9</priority>
   </url>

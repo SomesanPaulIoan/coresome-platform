@@ -1,0 +1,131 @@
+# Coresome legal framework — owner review handover
+
+**Prepared:** 25 December 2026
+
+**Status:** counsel-review edition. It is staged only and does not replace the
+currently binding `commercial-2026-12-24` public pages.
+
+## 1. Completed package
+
+The complete English and Romanian package contains 30 staged documents:
+
+| # | English document | Romanian counterpart | Principal purpose |
+| ---: | --- | --- | --- |
+| 1 | [Terms of Service](drafts/en/01-terms-of-service.md) | [Termeni și condiții](drafts/ro/01-terms-of-service.md) | Integrated B2B/consumer contract, ownership, lifecycle, liability and disputes |
+| 2 | [Payment, Billing and Credit Policy](drafts/en/02-payment-billing-credit-policy.md) | [Politica de plată și credite](drafts/ro/02-payment-billing-credit-policy.md) | USD credits, RON/USD checkout, exact billing states, ledger and invoices |
+| 3 | [Refund and Service Compensation Policy](drafts/en/03-refund-service-compensation-policy.md) | [Politica de rambursare](drafts/ro/03-refund-service-compensation-policy.md) | Mandatory/voluntary refunds, failures, withdrawals, claims and double-remedy control |
+| 4 | [Acceptable Use Policy](drafts/en/04-acceptable-use-policy.md) | [Politica de utilizare acceptabilă](drafts/ro/04-acceptable-use-policy.md) | Abuse, isolation, lawful research, security-test boundary and escalation |
+| 5 | [Privacy Policy](drafts/en/05-privacy-policy.md) | [Politica de confidențialitate](drafts/ro/05-privacy-policy.md) | Controller/processor roles, purposes, bases, recipients, retention and rights |
+| 6 | [Cookie and Browser Storage Policy](drafts/en/06-cookie-policy.md) | [Politica privind cookie-urile](drafts/ro/06-cookie-policy.md) | Actual cookies/local storage; no invented trackers |
+| 7 | [Data Processing Agreement](drafts/en/07-data-processing-agreement.md) | [Acord privind prelucrarea datelor](drafts/ro/07-data-processing-agreement.md) | Article 28 clauses, processing/security annexes and role-separated vendor register |
+| 8 | [Storage, Retention and Deletion Policy](drafts/en/08-storage-retention-deletion-policy.md) | [Politica de stocare și ștergere](drafts/ro/08-storage-retention-deletion-policy.md) | Stop/Terminate, local encrypted storage, backups, non-payment and hardware limits |
+| 9 | [Service Availability and Support Policy](drafts/en/09-service-availability-support-policy.md) | [Politica de disponibilitate](drafts/ro/09-service-availability-support-policy.md) | Realistic objectives, incidents, support and no unsupported SLA |
+| 10 | [Shared Responsibility and Security Policy](drafts/en/10-shared-responsibility-security-policy.md) | [Politica securității](drafts/ro/10-shared-responsibility-security-policy.md) | Native containers, shared kernel/NVIDIA boundary, network and sanitization limits |
+| 11 | [Intellectual Property and Customer Data Policy](drafts/en/11-intellectual-property-customer-data-policy.md) | [Politica de proprietate intelectuală](drafts/ro/11-intellectual-property-customer-data-policy.md) | Customer ownership, limited licence, third-party models, notices, DSA/export scope |
+| 12 | [Promotional Credit and Invitation Terms](drafts/en/12-promotional-credit-invitation-terms.md) | [Termeni pentru credite promoționale](drafts/ro/12-promotional-credit-invitation-terms.md) | Separate grant, invitation, expiry, priority, limits and non-cash nature |
+| 13 | [Account Suspension and Termination Policy](drafts/en/13-account-suspension-termination-policy.md) | [Politica suspendării și încetării](drafts/ro/13-account-suspension-termination-policy.md) | Closure, misconduct, balances, data, appeals and review |
+| 14 | [Vulnerability Disclosure Policy](drafts/en/14-vulnerability-disclosure-policy.md) | [Politica de divulgare](drafts/ro/14-vulnerability-disclosure-policy.md) | Private reporting, safe boundaries and coordinated handling; no bounty |
+| 15 | [Legal Notice and Consumer Information](drafts/en/15-legal-notice-consumer-information.md) | [Notificare legală și informații](drafts/ro/15-legal-notice-consumer-information.md) | Verified company data, contacts, withdrawal, complaints and authorities |
+
+Supporting records:
+
+- [Legal-source verification](research/LEGAL_SOURCES.md);
+- [Vast.ai/Runpod benchmarks and differences](research/INDUSTRY_BENCHMARKS.md);
+- [Policy-to-implementation matrix](POLICY_IMPLEMENTATION_MATRIX.md);
+- [Internal Legal Handbook](LEGAL_HANDBOOK.md);
+- [Machine-readable manifest](manifest.json); and
+- the Legal Center implementation in `web/src/LegalPages.tsx` remains limited to
+  the current approved/binding pages.
+
+## 2. Significant proposed commercial decisions
+
+1. **Credits remain prepaid USD service entitlements.** Paid credit does not
+   ordinarily expire, is not transferable and has no general cash-withdrawal
+   function. Paid and promotional credit remain legally and technically separate.
+2. **There is no unrestricted discretionary cash refund.** Correctly purchased
+   and used service remains final. Customer choice, excess purchase, forgotten
+   Stop and idle compute do not by themselves reverse charges. Mandatory
+   withdrawal, statutory reimbursement, verified errors and provider disputes
+   remain outside that commercial rule.
+3. **Promotional credit is not customer money.** It can expire, is consumed
+   before paid credit when active, is limited by campaign and cannot substitute
+   exclusively for a consumer's statutory monetary remedy.
+4. **Billing follows measured states.** Provisioning before `READY` is free;
+   running GPU and additional SSD begin at `READY`; confirmed Stop ends compute
+   and bills the full reserved SSD; a failed Start stays storage-only; permanent
+   Terminate ends billing and deletes only that Workspace/key.
+5. **Genuine platform failures are corrected for the actual unavailable period.**
+   Coresome may restore source credit, reverse a charge or make a monetary refund
+   where law/approval requires. It does not compensate speculative profit or
+   double-count one incident.
+6. **Paid balances are not automatically confiscated.** Suspension/closure can
+   hold a specific disputed amount and remove unused non-cash promotional credit,
+   but a gross misconduct clause is not an automatic paid-balance forfeiture.
+7. **Proposed business liability cap:** higher of USD 100 or the amount paid or
+   consumed from paid credit for the affected Service in the preceding 12 months.
+   Indirect/lost-profit exclusions apply where law permits. Death/injury,
+   negligence, fraud, wilful misconduct, non-limitable law and properly accrued
+   customer charges remain outside the cap.
+8. **Consumers receive a separate, mandatory-rights-preserving liability rule.**
+   The business cap is not mechanically applied to consumers.
+9. **No US dispute mechanisms.** The drafts use Romanian law and business courts,
+   with consumer domicile/forum protections and no arbitration, class-action or
+   jury waiver.
+10. **No unsupported operational promises.** No numerical uptime SLA, 24/7 human
+    support, independent certification, verified GPU hardware sanitization or
+    customer-file recovery back up is claimed.
+
+## 3. Owner decisions before publication
+
+The owner should record an explicit approve/change/reject decision for:
+
+1. the business liability cap and its USD 100 minimum;
+2. the “no cash withdrawal” commercial rule, including how unused paid credit is
+   offered at voluntary Account closure;
+3. the treatment of promotional credit at campaign termination or Account
+   closure;
+4. whether and when the public consumer product is activated after the missing
+   withdrawal, closure and retention workflows are implemented;
+5. risk acceptance for the shared-kernel/NVIDIA/native-Docker trust boundary;
+6. whether the public package remains invitation-only or opens after review;
+7. the final vendor roles and cross-border safeguards, especially public DNS;
+8. fixed retention periods for operational/security logs; and
+9. which staff roles may approve voluntary refunds, statutory remedies and
+   serious suspension/termination decisions.
+
+## 4. Matters requiring Romanian counsel and accountant approval
+
+- transaction classification, immediate-performance consent and OUG 18/2026
+  online withdrawal implementation;
+- digital-service conformity remedies under OUG 141/2021 for consumer credits,
+  Workspace and managed applications;
+- clause-by-clause consumer liability and change-of-terms review under Law
+  193/2000;
+- DSA scope by product surface;
+- controller/processor roles, transfer mechanisms, TIAs and legitimate-interest
+  assessments;
+- current VAT registration, place of supply, reverse charge, OSS, invoice
+  wording, e-Factura and correction requirements;
+- actual retention rules and legal-hold implementation;
+- sanctions/export-control screening and controlled end-use exclusions;
+- intellectual-property notice and any intermediary-liability conditions; and
+- independent security-review/owner gates for public multi-tenant use.
+
+## 5. Implementation blockers identified by the review
+
+Do not publish the staged edition as effective until these are closed or the
+related consumer product is withheld:
+
+- online withdrawal function and durable receipt;
+- separate immediate-performance request where required;
+- registration-time Terms acceptance and a general legal-version registry/history;
+- self-service Account closure and Account-data export/deletion workflow;
+- fixed retention periods and automated/anonymised log disposal;
+- complete vendor/role/transfer evidence and executable SCC/TIA material;
+- unified compensation workflow linking incident, usage, ledger, provider refund
+  and invoice correction; and
+- current counsel/accountant tax and e-Factura approval.
+
+The matrix contains the full status and evidence notes. No missing feature has
+been invented in the public pages and no current customer acceptance has been
+modified.

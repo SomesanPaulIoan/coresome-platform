@@ -1,0 +1,31 @@
+{
+  "package_id": "coresome-legal-framework",
+  "package_version": "1.0-counsel-draft",
+  "status": "DRAFT_FOR_OWNER_AND_COUNSEL_REVIEW",
+  "publication_date": null,
+  "effective_date": null,
+  "company": {
+    "legal_name": "ZECE LA GRILE S.R.L.",
+    "tax_id": "53193948",
+    "trade_registry_number": "J2025100876005",
+    "registered_office": "Str. Împăratul Traian nr. 27, Mun. Bistrița, Județul Bistrița-Năsăud, România",
+    "vat_status_source": "docs/COMPANY_IDENTITY_VERIFICATION.md"
+  },
+  "documents": [
+    {"id": "COR-TOS", "title": "Terms of Service", "category": "Commercial Terms", "en": "drafts/en/01-terms-of-service.md", "ro": "drafts/ro/01-terms-of-service.md", "version": "1.0-counsel-draft", "publication": "staged"},
+    {"id": "COR-PAY", "title": "Payment, Billing and Credit Policy", "category": "Payments and Refunds", "en": "drafts/en/02-payment-billing-credit-policy.md", "ro": "drafts/ro/02-payment-billing-credit-policy.md", "version": "1.0-counsel-draft", "publication": "staged"},
+    {"id": "COR-REF", "title": "Refund and Service Compensation Policy", "category": "Payments and Refunds", "en": "drafts/en/03-refund-service-compensation-policy.md", "ro": "drafts/ro/03-refund-service-compensation-policy.md", "version": "1.0-counsel-draft", "publication": "staged"},
+    {"id": "COR-AUP", "title": "Acceptable Use Policy", "category": "Acceptable Use", "en": "drafts/en/04-acceptable-use-policy.md", "ro": "drafts/ro/04-acceptable-use-policy.md", "version": "1.0-counsel-draft", "publication": "staged"},
+    {"id": "COR-PRIV", "title": "Privacy Policy", "category": "Privacy and Data Protection", "en": "drafts/en/05-privacy-policy.md", "ro": "drafts/ro/05-privacy-policy.md", "version": "1.0-counsel-draft", "publication": "staged"},
+    {"id": "COR-COOK", "title": "Cookie and Browser Storage Policy", "category": "Privacy and Data Protection", "en": "drafts/en/06-cookie-policy.md", "ro": "drafts/ro/06-cookie-policy.md", "version": "1.0-counsel-draft", "publication": "staged"},
+    {"id": "COR-DPA", "title": "Data Processing Agreement", "category": "Privacy and Data Protection", "en": "drafts/en/07-data-processing-agreement.md", "ro": "drafts/ro/07-data-processing-agreement.md", "version": "1.0-counsel-draft", "publication": "staged"},
+    {"id": "COR-STOR", "title": "Storage, Retention and Data Deletion Policy", "category": "Storage and Data Retention", "en": "drafts/en/08-storage-retention-deletion-policy.md", "ro": "drafts/ro/08-storage-retention-deletion-policy.md", "version": "1.0-counsel-draft", "publication": "staged"},
+    {"id": "COR-AVAIL", "title": "Service Availability and Support Policy", "category": "Service Availability", "en": "drafts/en/09-service-availability-support-policy.md", "ro": "drafts/ro/09-service-availability-support-policy.md", "version": "1.0-counsel-draft", "publication": "staged"},
+    {"id": "COR-SEC", "title": "Shared Responsibility and Security Policy", "category": "Security and Shared Responsibility", "en": "drafts/en/10-shared-responsibility-security-policy.md", "ro": "drafts/ro/10-shared-responsibility-security-policy.md", "version": "1.0-counsel-draft", "publication": "staged"},
+    {"id": "COR-IP", "title": "Intellectual Property and Customer Data Policy", "category": "Commercial Terms", "en": "drafts/en/11-intellectual-property-customer-data-policy.md", "ro": "drafts/ro/11-intellectual-property-customer-data-policy.md", "version": "1.0-counsel-draft", "publication": "staged"},
+    {"id": "COR-PROMO", "title": "Promotional Credit and Invitation Terms", "category": "Promotions and Invitations", "en": "drafts/en/12-promotional-credit-invitation-terms.md", "ro": "drafts/ro/12-promotional-credit-invitation-terms.md", "version": "1.0-counsel-draft", "publication": "staged"},
+    {"id": "COR-TERM", "title": "Account Suspension and Termination Policy", "category": "Commercial Terms", "en": "drafts/en/13-account-suspension-termination-policy.md", "ro": "drafts/ro/13-account-suspension-termination-policy.md", "version": "1.0-counsel-draft", "publication": "staged"},
+    {"id": "COR-VDP", "title": "Vulnerability Disclosure Policy", "category": "Security and Shared Responsibility", "en": "drafts/en/14-vulnerability-disclosure-policy.md", "ro": "drafts/ro/14-vulnerability-disclosure-policy.md", "version": "1.0-counsel-draft", "publication": "staged"},
+    {"id": "COR-LEGAL", "title": "Legal Notice and Consumer Information", "category": "Legal and Consumer Information", "en": "drafts/en/15-legal-notice-consumer-information.md", "ro": "drafts/ro/15-legal-notice-consumer-information.md", "version": "1.0-counsel-draft", "publication": "staged"}
+  ]
+}
