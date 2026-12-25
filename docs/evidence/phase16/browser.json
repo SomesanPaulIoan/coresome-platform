@@ -1,0 +1,32 @@
+{
+  "started_at": "2026-12-25T20:45:39.582Z",
+  "checks": {
+    "qualified_model_selectable": true,
+    "gpu_card_hierarchy": true,
+    "matrix_reasons_visible": true,
+    "mobile_no_overflow": true,
+    "automatic_editable_name": true,
+    "sse_automatic_reconnect": true,
+    "sse_event_driven_ready": true,
+    "navigation_cleanup": true,
+    "no_page_errors": true,
+    "polling_fallback_transitional": true,
+    "polling_fallback_stable": true
+  },
+  "screenshots": [
+    "gpu-selection-light-desktop.png",
+    "gpu-selection-dark-desktop.png",
+    "gpu-selection-light-mobile.png",
+    "gpu-selection-dark-mobile.png",
+    "instance-list-light-desktop.png",
+    "instance-list-dark-desktop.png",
+    "instance-list-light-mobile.png",
+    "instance-list-dark-mobile.png"
+  ],
+  "failures": [],
+  "propagation_ms": 19,
+  "fallback_ms": 16264,
+  "stable_fallback_ms": 12801,
+  "completed_at": "2026-12-25T20:46:04.752Z",
+  "passed": true
+}

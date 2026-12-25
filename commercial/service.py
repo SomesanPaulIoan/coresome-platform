@@ -28,6 +28,7 @@ from coresome.database import Database
 
 from .gateway_client import GatewayClient, GatewayError
 from .infra import InfraClient, InfraError
+from .lifecycle import LifecycleHub, LifecycleSubscription
 from .billing import BillingError, BillingPlatform
 from .legal_ops import LegalOperationsError, LegalOperationsPlatform
 from .balance_notifications import BalanceNotificationError
@@ -194,6 +195,10 @@ class CommercialService:
         self._last_commercial_observations_at = 0.0
         self._workspace_live_lock = threading.Lock()
         self._workspace_live_cache: dict[str, tuple[float, bool]] = {}
+        self.lifecycle_hub = LifecycleHub(
+            max_total=int(config.get("sse_max_connections_total", 24)),
+            max_per_user=int(config.get("sse_max_connections_per_user", 2)),
+        )
         self.billing = BillingPlatform(self.database, self.config)
         self.legal = self.billing.legal
         self.legal.bind_billing(self.billing)
@@ -3703,9 +3708,22 @@ class CommercialService:
             template["capabilities"] = json.loads(
                 template.get("capabilities_json") or "[]"
             )
+            structural_decision: TemplateQualificationDecision | None = None
             decision: TemplateQualificationDecision | None = None
             compatible_gpu_counts: list[int] = []
+            available_gpu_counts: list[int] = []
             if offer is not None and gpu_count is not None:
+                structural_decision = self._evaluate_template_decision(
+                    connection=None,
+                    overview=overview,
+                    offer=offer,
+                    template=template,
+                    rules=rules_by_template.get(template["id"], []),
+                    gpu_count=gpu_count,
+                    policy_row=policy_row,
+                    capacity_index=capacity_index,
+                    check_availability=False,
+                )
                 decision = self._evaluate_template_decision(
                     connection=None,
                     overview=overview,
@@ -3717,19 +3735,16 @@ class CommercialService:
                     capacity_index=capacity_index,
                 )
             if offer is not None:
-                available_slots = len(
-                    (capacity_index.get(offer["host_id"]) or {}).get(
-                        "available_rentable_gpu_uuids"
-                    )
-                    or []
-                )
                 lower = max(1, int(row["min_gpu_count"]))
-                upper = min(template_max, available_slots)
+                upper = template_max
                 for candidate_count in range(lower, upper + 1):
-                    if candidate_count == gpu_count and decision is not None:
-                        candidate_decision = decision
+                    if (
+                        candidate_count == gpu_count
+                        and structural_decision is not None
+                    ):
+                        candidate_structural = structural_decision
                     else:
-                        candidate_decision = self._evaluate_template_decision(
+                        candidate_structural = self._evaluate_template_decision(
                             connection=None,
                             overview=overview,
                             offer=offer,
@@ -3738,9 +3753,28 @@ class CommercialService:
                             gpu_count=candidate_count,
                             policy_row=policy_row,
                             capacity_index=capacity_index,
+                            check_availability=False,
                         )
-                    if candidate_decision.qualified:
+                    if candidate_structural.qualified:
                         compatible_gpu_counts.append(candidate_count)
+                        if (
+                            candidate_count == gpu_count
+                            and decision is not None
+                        ):
+                            candidate_live = decision
+                        else:
+                            candidate_live = self._evaluate_template_decision(
+                                connection=None,
+                                overview=overview,
+                                offer=offer,
+                                template=template,
+                                rules=rules_by_template.get(template["id"], []),
+                                gpu_count=candidate_count,
+                                policy_row=policy_row,
+                                capacity_index=capacity_index,
+                            )
+                        if candidate_live.qualified:
+                            available_gpu_counts.append(candidate_count)
             declared_count_range = bool(
                 gpu_count is not None
                 and int(row["min_gpu_count"])
@@ -3748,9 +3782,12 @@ class CommercialService:
                 <= template_max
             )
             compatible = bool(
-                decision
-                and decision.qualified
+                structural_decision
+                and structural_decision.qualified
                 and declared_count_range
+            )
+            available = bool(
+                compatible and decision and decision.qualified
             )
             disabled_reason = (
                 (
@@ -3758,15 +3795,41 @@ class CommercialService:
                     f"{template_max} GPUs for this environment, "
                     "or select a different template."
                 )
-                if decision and decision.qualified and not declared_count_range
-                else decision.reason
-                if decision and not decision.qualified
+                if structural_decision
+                and structural_decision.qualified
+                and not declared_count_range
+                else structural_decision.reason
+                if structural_decision and not structural_decision.qualified
+                else "Compatible — temporarily out of capacity."
+                if compatible
                 else (
                     ""
-                    if decision
+                    if structural_decision
                     else "Select a GPU offer and quantity to check compatibility."
                 )
             )
+            compatibility_status = (
+                "available"
+                if available
+                else "temporarily_unavailable"
+                if compatible
+                else "not_qualified"
+                if structural_decision
+                and structural_decision.code
+                in {
+                    "TEMPLATE_NOT_QUALIFIED_ON_OFFER",
+                    "TEMPLATE_DISABLED",
+                    "TEMPLATE_UNAVAILABLE",
+                    "TEMPLATE_VERSION_MISMATCH",
+                    "IMAGE_VERSION_MISMATCH",
+                    "IMAGE_IDENTITY_MISMATCH",
+                    "DRIVER_UNQUALIFIED",
+                }
+                else "incompatible"
+                if offer is not None and gpu_count is not None
+                else "unscoped"
+            )
+            display_decision = structural_decision or decision
             templates.append(
                 {
                     "id": row["id"],
@@ -3784,40 +3847,70 @@ class CommercialService:
                     "min_gpu_count": row["min_gpu_count"],
                     "max_gpu_count": template_max,
                     "compatible": compatible,
+                    "available": available,
+                    "compatibility_status": compatibility_status,
                     "disabled_reason": disabled_reason,
                     "qualification_checks": (
-                        list(decision.checks) if decision else []
+                        (
+                            list(structural_decision.checks)
+                            + (
+                                [
+                                    {
+                                        "code": "live_capacity",
+                                        "passed": available,
+                                        "message": (
+                                            "Resources are available now"
+                                            if available
+                                            else "Compatible, but capacity is temporarily unavailable"
+                                        ),
+                                    }
+                                ]
+                                if structural_decision.qualified
+                                and (
+                                    not declared_count_range
+                                    or (
+                                        decision is not None
+                                        and not decision.qualified
+                                    )
+                                )
+                                else []
+                            )
+                        )
+                        if structural_decision
+                        else []
                     ),
                     "qualification_summary": (
                         {
-                            "gpu_model": decision.details.get("gpu_model"),
-                            "gpu_count": decision.details.get("gpu_count"),
+                            "gpu_model": display_decision.details.get("gpu_model") if display_decision else None,
+                            "gpu_count": display_decision.details.get("gpu_count") if display_decision else None,
                             "driver_range": (
-                                f">={decision.details.get('driver_min')} "
-                                f"<{decision.details.get('driver_max_exclusive')}"
-                                if decision.details.get("driver_min")
+                                f">={display_decision.details.get('driver_min')} "
+                                f"<{display_decision.details.get('driver_max_exclusive')}"
+                                if display_decision and display_decision.details.get("driver_min")
                                 else None
                             ),
-                            "cuda_version": decision.details.get(
+                            "cuda_version": display_decision.details.get(
                                 "cuda_version"
-                            ),
-                            "template_version": decision.details.get(
+                            ) if display_decision else None,
+                            "template_version": display_decision.details.get(
                                 "template_version"
-                            ),
+                            ) if display_decision else None,
                             "image_digest_qualified": bool(
-                                decision.details.get("image_digest")
+                                display_decision
+                                and display_decision.details.get("image_digest")
                             ),
-                            "registry_digest": decision.details.get(
+                            "registry_digest": display_decision.details.get(
                                 "registry_digest"
-                            ),
+                            ) if display_decision else None,
                             "require_same_numa": bool(
-                                decision.details.get(
+                                display_decision
+                                and display_decision.details.get(
                                     "require_same_numa"
                                 )
                             ),
-                            "topology": decision.details.get(
+                            "topology": display_decision.details.get(
                                 "shared_topology", []
-                            ),
+                            ) if display_decision else [],
                         }
                         if compatible
                         else None
@@ -3825,13 +3918,13 @@ class CommercialService:
                     "available_for_internal_testing": bool(
                         row["active"]
                         and row["qualification"] in QUALIFIED_TEMPLATE_STATES
-                        and compatible
+                        and available
                     ),
                     "deployable_for_current_account": bool(
                         approved
                         and row["active"]
                         and row["qualification"] in QUALIFIED_TEMPLATE_STATES
-                        and compatible
+                        and available
                     ),
                     "commercial_supply_chain_qualified": commercial_supply_chain_qualified,
                     "commercial_qualification": json.loads(
@@ -3858,6 +3951,7 @@ class CommercialService:
                         else ""
                     ),
                     "compatible_gpu_counts": compatible_gpu_counts,
+                    "available_gpu_counts": available_gpu_counts,
                     "max_compatible_gpu_count": (
                         max(compatible_gpu_counts)
                         if compatible_gpu_counts
@@ -3929,7 +4023,7 @@ class CommercialService:
             template_id = str(template["id"])
             candidates: list[dict[str, Any]] = []
             for offer in offers:
-                if not offer.get("deployable") or offer["id"] not in offer_rows:
+                if offer["id"] not in offer_rows:
                     continue
                 minimum_vram = int(
                     row["application_min_vram_gb"] or 0
@@ -3939,10 +4033,54 @@ class CommercialService:
                 minimum = max(1, int(row["min_gpu_count"]))
                 maximum = min(
                     self._template_max_gpu_count(row),
-                    int(offer["max_gpu_count"]),
+                    max(
+                        int(offer["max_gpu_count"]),
+                        int(offer.get("hardware_qualified_count") or 0),
+                    ),
                 )
                 for count in range(minimum, maximum + 1):
-                    decision = self._evaluate_template_decision(
+                    structural_decision = self._evaluate_template_decision(
+                        connection=None,
+                        overview=overview,
+                        offer=offer_rows[offer["id"]],
+                        template=template,
+                        rules=rules.get(template_id, []),
+                        gpu_count=count,
+                        policy_row=policy_row,
+                        capacity_index=capacity_index,
+                        check_availability=False,
+                    )
+                    if not structural_decision.qualified:
+                        continue
+                    selected_set = set(structural_decision.selected_gpu_uuids)
+                    selected_models = [
+                        str(gpu.get("model") or "")
+                        for gpu in overview.get("gpus", [])
+                        if str(gpu.get("uuid") or "") in selected_set
+                    ]
+                    if (
+                        len(selected_models) != count
+                        or any(
+                            model not in pricing_rows
+                            for model in selected_models
+                        )
+                    ):
+                        continue
+                    distinct_models = sorted(set(selected_models))
+                    gpu_model = (
+                        distinct_models[0]
+                        if len(distinct_models) == 1
+                        else str(offer["model"])
+                    )
+                    available_allocations = (
+                        self._offer_allocation_available_count(
+                            overview,
+                            str(offer_rows[offer["id"]]["host_id"]),
+                            structural_decision.selected_gpu_uuids,
+                            capacity_index,
+                        )
+                    )
+                    live_decision = self._evaluate_template_decision(
                         connection=None,
                         overview=overview,
                         offer=offer_rows[offer["id"]],
@@ -3952,56 +4090,42 @@ class CommercialService:
                         policy_row=policy_row,
                         capacity_index=capacity_index,
                     )
-                    if decision.qualified:
-                        selected_set = set(decision.selected_gpu_uuids)
-                        selected_models = [
-                            str(gpu.get("model") or "")
-                            for gpu in overview.get("gpus", [])
-                            if str(gpu.get("uuid") or "") in selected_set
-                        ]
-                        if (
-                            len(selected_models) != count
-                            or any(
-                                model not in pricing_rows
-                                for model in selected_models
-                            )
-                        ):
-                            continue
-                        distinct_models = sorted(set(selected_models))
-                        gpu_model = (
-                            distinct_models[0]
-                            if len(distinct_models) == 1
-                            else str(offer["model"])
-                        )
-                        available_allocations = (
-                            self._offer_allocation_available_count(
-                                overview,
-                                str(offer_rows[offer["id"]]["host_id"]),
-                                decision.selected_gpu_uuids,
-                                capacity_index,
-                            )
-                        )
-                        exact_hourly_usd = sum(
-                            float(pricing_rows[model]["gpu_hour_usd"])
-                            for model in selected_models
-                        )
-                        candidates.append(
-                            {
-                                "offer_id": offer["id"],
-                                "gpu_model": gpu_model,
-                                "gpu_count": count,
-                                "location": offer["location"],
-                                "location_id": offer["location_id"],
-                                "vram_per_gpu_gb": offer["vram_per_gpu_gb"],
-                                "aggregate_vram_gb": round(
-                                    offer["vram_per_gpu_gb"] * count, 1
-                                ),
-                                "available_count": available_allocations,
-                                "hourly_usd": round(exact_hourly_usd, 8),
-                                "recommendation": "",
-                            }
-                        )
-                        break
+                    available_now = bool(
+                        live_decision.qualified
+                        and available_allocations >= count
+                    )
+                    exact_hourly_usd = sum(
+                        float(pricing_rows[model]["gpu_hour_usd"])
+                        for model in selected_models
+                    )
+                    candidates.append(
+                        {
+                            "offer_id": offer["id"],
+                            "gpu_model": gpu_model,
+                            "gpu_count": count,
+                            "location": offer["location"],
+                            "location_id": offer["location_id"],
+                            "vram_per_gpu_gb": offer["vram_per_gpu_gb"],
+                            "aggregate_vram_gb": round(
+                                offer["vram_per_gpu_gb"] * count, 1
+                            ),
+                            "available_count": available_allocations,
+                            "available": available_now,
+                            "availability_status": (
+                                "available"
+                                if available_now
+                                else "temporarily_unavailable"
+                            ),
+                            "availability_reason": (
+                                ""
+                                if available_now
+                                else "Compatible — temporarily out of capacity."
+                            ),
+                            "hourly_usd": round(exact_hourly_usd, 8),
+                            "recommendation": "",
+                        }
+                    )
+                    break
             recommended_target = int(
                 row["application_recommended_vram_gb"] or 0
             )
@@ -4046,10 +4170,18 @@ class CommercialService:
                     -float(item["vram_per_gpu_gb"]),
                 )
             )
-            deployable = bool(
+            available_candidates = [
+                item for item in candidates if item.get("available") is True
+            ]
+            compatible = bool(
                 row["active"]
                 and row["qualification"] in QUALIFIED_TEMPLATE_STATES
                 and candidates
+            )
+            deployable = bool(
+                row["active"]
+                and row["qualification"] in QUALIFIED_TEMPLATE_STATES
+                and available_candidates
             )
             disabled_reason = ""
             if row["qualification"] not in QUALIFIED_TEMPLATE_STATES:
@@ -4060,9 +4192,10 @@ class CommercialService:
                 )
             elif not candidates:
                 disabled_reason = (
-                    "No currently available GPU on the qualified hosts can "
-                    "satisfy this application's exact scope and resources."
+                    "Compatible configurations are temporarily out of capacity."
                 )
+            elif not available_candidates:
+                disabled_reason = "Compatible — temporarily out of capacity."
             apps.append(
                 {
                     "id": template_id,
@@ -4088,11 +4221,12 @@ class CommercialService:
                     ),
                     "qualification_note": row["qualification_note"],
                     "featured": bool(row["application_featured"]),
+                    "compatible": compatible,
                     "deployable": deployable,
                     "disabled_reason": disabled_reason,
                     "starting_hourly_usd": (
-                        min(item["hourly_usd"] for item in candidates)
-                        if candidates
+                        min(item["hourly_usd"] for item in available_candidates)
+                        if available_candidates
                         else None
                     ),
                     "compatible_configurations": candidates,
@@ -4208,11 +4342,14 @@ class CommercialService:
                 ),
                 None,
             )
-            if not offer or not offer.get("deployable"):
+            if not offer:
                 continue
             count = config["gpu_count"]
             if count > min(
-                int(offer.get("max_gpu_count") or 0),
+                max(
+                    int(offer.get("max_gpu_count") or 0),
+                    int(offer.get("hardware_qualified_count") or 0),
+                ),
                 self._template_max_gpu_count(template),
             ):
                 continue
@@ -4234,8 +4371,6 @@ class CommercialService:
                         f"{offer['location']} has not verified {cache_id} in its local cache"
                     )
                     break
-            if not cache_ready:
-                continue
             storage_gb = max(
                 int(row["default_storage_gb"] or 20),
                 count
@@ -4263,7 +4398,25 @@ class CommercialService:
                 memory_mb=requested_memory,
             )
             configuration = quote["configuration"]
-            decision = self._evaluate_template_decision(
+            structural_decision = self._evaluate_template_decision(
+                connection=None,
+                overview=overview,
+                offer=offer_rows[offer["id"]],
+                template=template,
+                rules=rules.get(config["template_id"], []),
+                gpu_count=count,
+                policy_row=policy_row,
+                capacity_index=capacity_index,
+                vcpus=int(configuration["vcpus"]),
+                memory_mb=int(configuration["memory_mb"]),
+                storage_bytes=storage_gb * 1024**3,
+                required_gpu_model=str(config["gpu_model"]),
+                check_availability=False,
+            )
+            if not structural_decision.qualified:
+                unavailable.append(structural_decision.reason)
+                continue
+            live_decision = self._evaluate_template_decision(
                 connection=None,
                 overview=overview,
                 offer=offer_rows[offer["id"]],
@@ -4277,15 +4430,26 @@ class CommercialService:
                 storage_bytes=storage_gb * 1024**3,
                 required_gpu_model=str(config["gpu_model"]),
             )
-            if not decision.qualified:
-                unavailable.append(decision.reason)
-                continue
             available_count = self._offer_model_available_count(
                 overview,
                 str(config["host_id"]),
                 str(config["gpu_model"]),
                 capacity_index,
             )
+            available_now = bool(
+                cache_ready
+                and available_count >= count
+                and live_decision.qualified
+            )
+            if not cache_ready:
+                availability_reason = (
+                    "The verified shared model cache is temporarily unavailable "
+                    "on the qualified host."
+                )
+            elif not available_now:
+                availability_reason = "Compatible — temporarily out of capacity."
+            else:
+                availability_reason = ""
             benchmarks = {**model["benchmarks"], **config["benchmarks"]}
             candidates.append(
                 {
@@ -4308,13 +4472,18 @@ class CommercialService:
                         float(offer["vram_per_gpu_gb"]) * count, 1
                     ),
                     "available_count": available_count,
-                    "available": available_count >= count,
+                    "available": available_now,
+                    "availability_status": (
+                        "available" if available_now else "temporarily_unavailable"
+                    ),
+                    "availability_reason": availability_reason,
                     "included_vcpus": configuration["vcpus"],
                     "included_memory_gib": configuration["memory_gib"],
                     "included_storage_gib": configuration[
                         "included_storage_gib"
                     ],
                     "hourly_usd": quote["totals"]["per_hour_usd"],
+                    "gpu_hourly_usd": quote["totals"]["per_hour_usd"],
                     "daily_usd": quote["totals"]["per_24h_usd"],
                     "monthly_usd": quote["totals"]["per_30d_usd"],
                     "stopped_hourly_usd": quote["stopped_totals"][
@@ -4420,8 +4589,13 @@ class CommercialService:
                     pricing_rows=pricing_rows,
                 )
             supported_models = set(model["supported_gpu_models"])
-            for offer in ([] if model_configurations else offers):
-                if not offer.get("deployable") or offer["id"] not in offer_rows:
+            for offer in (
+                offers
+                if not model_configurations
+                and model["qualification_state"] == "qualified"
+                else []
+            ):
+                if offer["id"] not in offer_rows:
                     continue
                 offer_row = offer_rows[offer["id"]]
                 compatible_models = [
@@ -4440,15 +4614,16 @@ class CommercialService:
                     ),
                     None,
                 )
+                cache_ready = True
                 if model["cache_id"]:
                     cache_entry = self._host_cache_entries(host).get(
                         str(model["cache_id"])
                     )
                     if not cache_entry or cache_entry.get("state") != "ready":
+                        cache_ready = False
                         unavailable_reasons.append(
                             f"{offer['location']} has not verified this model in its local cache"
                         )
-                        continue
                 minimum = max(1, model["min_gpu_count"])
                 maximum = min(
                     model["max_gpu_count"],
@@ -4478,6 +4653,10 @@ class CommercialService:
                         or 0
                     )
                     if exact_vram_mb // 1024 < model["required_vram_gb"]:
+                        unavailable_reasons.append(
+                            "This model requires at least "
+                            f"{model['required_vram_gb']} GB of GPU memory per device."
+                        )
                         continue
                     available_count = self._offer_model_available_count(
                         overview,
@@ -4500,6 +4679,24 @@ class CommercialService:
                             storage_gb=included_storage,
                         )
                         configuration = quote["configuration"]
+                        structural_decision = self._evaluate_template_decision(
+                            connection=None,
+                            overview=overview,
+                            offer=offer_row,
+                            template=template or {},
+                            rules=rules.get(model["template_id"], []),
+                            gpu_count=count,
+                            policy_row=policy_row,
+                            capacity_index=capacity_index,
+                            vcpus=int(configuration["vcpus"]),
+                            memory_mb=int(configuration["memory_mb"]),
+                            storage_bytes=included_storage * 1024**3,
+                            required_gpu_model=exact_model,
+                            check_availability=False,
+                        )
+                        if not structural_decision.qualified:
+                            unavailable_reasons.append(structural_decision.reason)
+                            continue
                         decision = self._evaluate_template_decision(
                             connection=None,
                             overview=overview,
@@ -4515,7 +4712,11 @@ class CommercialService:
                             required_gpu_model=exact_model,
                         )
                         if not decision.qualified:
-                            continue
+                            available_now = False
+                        else:
+                            available_now = bool(
+                                cache_ready and available_count >= count
+                            )
                         candidates.append(
                             {
                                 "id": f"{offer['id']}:{count}:{exact_model}",
@@ -4532,7 +4733,21 @@ class CommercialService:
                                     exact_vram_mb * count / 1024, 1
                                 ),
                                 "available_count": available_count,
-                                "available": available_count >= count,
+                                "available": available_now,
+                                "availability_status": (
+                                    "available"
+                                    if available_now
+                                    else "temporarily_unavailable"
+                                ),
+                                "availability_reason": (
+                                    ""
+                                    if available_now
+                                    else (
+                                        "Compatible, but the verified shared model cache is temporarily unavailable."
+                                        if not cache_ready
+                                        else "Compatible — temporarily out of capacity."
+                                    )
+                                ),
                                 "included_vcpus": configuration["vcpus"],
                                 "included_memory_gib": configuration[
                                     "memory_gib"
@@ -4541,6 +4756,9 @@ class CommercialService:
                                     "included_storage_gib"
                                 ],
                                 "hourly_usd": quote["totals"][
+                                    "per_hour_usd"
+                                ],
+                                "gpu_hourly_usd": quote["totals"][
                                     "per_hour_usd"
                                 ],
                                 "daily_usd": quote["totals"][
@@ -4580,7 +4798,14 @@ class CommercialService:
                     if configuration["qualification_state"] == "qualified"
                 )
             qualified = bool(
-                model["qualification_state"] == "qualified"
+                (
+                    model["qualification_state"] == "qualified"
+                    or bool(model_configurations)
+                    and any(
+                        configuration["qualification_state"] == "qualified"
+                        for configuration in model_configurations
+                    )
+                )
                 and runtime_available
                 and candidates
             )
@@ -4591,7 +4816,8 @@ class CommercialService:
                     item
                     for item in candidates
                     if item.get("available", True)
-                ] or candidates
+                ]
+                selection_candidates = available_candidates or candidates
                 def performance(item: dict[str, Any]) -> float:
                     values = item.get("expected_performance") or {}
                     return float(
@@ -4607,9 +4833,9 @@ class CommercialService:
                         -float(item["hourly_usd"]),
                     ),
                 )
-                if any(performance(item) > 0 for item in available_candidates):
+                if any(performance(item) > 0 for item in selection_candidates):
                     recommended = max(
-                        available_candidates,
+                        selection_candidates,
                         key=lambda item: (
                             performance(item),
                             -float(item["hourly_usd"]),
@@ -4618,10 +4844,10 @@ class CommercialService:
                 else:
                     recommended_candidates = [
                         item
-                        for item in available_candidates
+                        for item in selection_candidates
                         if float(item["vram_per_gpu_gb"])
                         >= model["recommended_vram_gb"]
-                    ] or available_candidates
+                    ] or selection_candidates
                     recommended = min(
                         recommended_candidates,
                         key=lambda item: (
@@ -4646,33 +4872,60 @@ class CommercialService:
                     )
                 )
             disabled_reason = ""
-            if model["qualification_state"] != "qualified":
-                disabled_reason = (
-                    "This model and runtime combination is in the qualification "
-                    "pipeline and is not deployable yet."
-                )
-            elif not runtime_available:
+            available_candidates = [
+                item for item in candidates if item.get("available") is True
+            ]
+            if not runtime_available:
                 disabled_reason = "The application runtime for this model is unavailable."
             elif not candidates:
                 disabled_reason = (
                     unavailable_reasons[0]
                     if unavailable_reasons
-                    else "No live host satisfies the exact GPU, topology, memory, storage and cache requirements."
+                    else (
+                        model.get("qualification_note")
+                        or "This model has not yet passed exact GPU and runtime qualification."
+                    )
                 )
+            elif not available_candidates:
+                disabled_reason = "Compatible — temporarily out of capacity."
+                cache_missing = any(
+                    "cache" in str(item.get("availability_reason") or "").lower()
+                    for item in candidates
+                )
+                if cache_missing:
+                    disabled_reason = (
+                        "Compatible, but the verified shared model cache is "
+                        "temporarily unavailable."
+                    )
             model.update(
                 {
                     "template_name": row["template_name"],
-                    "available": qualified,
-                    "deployable": qualified,
+                    "available": bool(qualified and available_candidates),
+                    "compatible": qualified,
+                    "deployable": bool(qualified and available_candidates),
+                    "compatibility_status": (
+                        "available"
+                        if qualified and available_candidates
+                        else "temporarily_unavailable"
+                        if qualified
+                        else "not_qualified"
+                    ),
+                    "qualification_state": (
+                        "qualified"
+                        if qualified
+                        else str(model.get("qualification_state") or "pending")
+                    ),
                     "disabled_reason": disabled_reason,
                     "cache_availability": (
                         "pre_downloaded"
-                        if model["cache_id"] and candidates
+                        if model["cache_id"] and available_candidates
                         else "requires_download"
-                        if not model["cache_id"] and qualified
+                        if not model["cache_id"] and qualified and available_candidates
                         else "not_available"
                     ),
                     "configurations": candidates,
+                    "available_configuration_count": len(available_candidates),
+                    "compatible_configuration_count": len(candidates),
                     "starting_hourly_usd": (
                         min(item["hourly_usd"] for item in candidates)
                         if candidates
@@ -4688,6 +4941,227 @@ class CommercialService:
             "deployable_count": sum(item["deployable"] for item in models),
             "generated_at": overview.get("generated_at"),
             "owned_infrastructure": True,
+        }
+
+    def public_model_compatibility(self, model_id: str) -> dict[str, Any]:
+        """Return the explicit GPU-family/count matrix for one model."""
+        catalog = self.public_models()
+        model = next(
+            (item for item in catalog["models"] if item["id"] == model_id),
+            None,
+        )
+        if model is None:
+            raise ServiceError(404, "MODEL_NOT_FOUND", "This model is not in the catalog")
+        overview = self._overview()
+        offers = self._build_offers(overview)
+        connection = self._connection()
+        try:
+            offer_rows = {
+                str(row["public_id"]): dict(row)
+                for row in connection.execute(
+                    "SELECT * FROM offers WHERE active = 1"
+                ).fetchall()
+            }
+            template_rows = connection.execute(
+                "SELECT * FROM templates"
+            ).fetchall()
+        finally:
+            connection.close()
+        template_max = self._template_max_gpu_count(
+            next(
+                (
+                    dict(row)
+                    for row in template_rows
+                    if row["id"] == model["template_id"]
+                ),
+                None,
+            )
+        )
+        for configuration in model["configurations"]:
+            configuration_template = next(
+                (
+                    dict(row)
+                    for row in template_rows
+                    if row["id"] == configuration.get("template_id")
+                ),
+                None,
+            )
+            if configuration_template:
+                template_max = max(
+                    template_max,
+                    self._template_max_gpu_count(configuration_template),
+                )
+        configurations_by_key: dict[tuple[str, str, int], list[dict[str, Any]]] = defaultdict(list)
+        for configuration in model["configurations"]:
+            configurations_by_key[
+                (
+                    str(configuration["offer_id"]),
+                    str(configuration["gpu_model"]),
+                    int(configuration["gpu_count"]),
+                )
+            ].append(configuration)
+        model_qualified = bool(
+            model["qualification_state"] == "qualified"
+            or any(
+                configuration.get("configuration_id")
+                for configuration in model["configurations"]
+            )
+        )
+        available_configs = [
+            item for item in model["configurations"] if item.get("available") is True
+        ]
+
+        def alternative(exclude: tuple[str, str, int]) -> str:
+            if not available_configs:
+                return ""
+            candidate = next(
+                (
+                    item
+                    for item in available_configs
+                    if (
+                        str(item["offer_id"]),
+                        str(item["gpu_model"]),
+                        int(item["gpu_count"]),
+                    )
+                    != exclude
+                ),
+                available_configs[0],
+            )
+            return (
+                f"Available with {candidate['gpu_count']} × "
+                f"{str(candidate['gpu_model']).replace('NVIDIA GeForce ', '')}."
+            )
+
+        combinations: list[dict[str, Any]] = []
+        for offer in offers:
+            offer_row = offer_rows.get(str(offer["id"]))
+            if offer_row is None:
+                continue
+            host_id = str(offer_row["host_id"])
+            for gpu_model in self._offer_model_names(offer_row):
+                model_gpus = [
+                    gpu
+                    for gpu in overview.get("gpus", [])
+                    if str(gpu.get("host_id") or "") == host_id
+                    and str(gpu.get("model") or "") == gpu_model
+                    and bool(gpu.get("commercial_qualified"))
+                ]
+                if not model_gpus:
+                    continue
+                vram_gb = round(
+                    max(int(gpu.get("vram_mb") or 0) for gpu in model_gpus)
+                    / 1024,
+                    1,
+                )
+                configured_max = max(
+                    (
+                        int(configuration["gpu_count"])
+                        for configuration in model["configurations"]
+                        if str(configuration["offer_id"]) == str(offer["id"])
+                        and str(configuration["gpu_model"]) == gpu_model
+                    ),
+                    default=0,
+                )
+                upper = min(
+                    template_max,
+                    max(
+                        int(model["max_gpu_count"] or 1),
+                        configured_max,
+                    ),
+                    len(model_gpus),
+                )
+                for count in range(1, upper + 1):
+                    key = (str(offer["id"]), gpu_model, count)
+                    configured = configurations_by_key.get(key, [])
+                    if configured:
+                        available_now = any(
+                            item.get("available") is True for item in configured
+                        )
+                        combinations.append(
+                            {
+                                "offer_id": offer["id"],
+                                "gpu_model": gpu_model,
+                                "gpu_count": count,
+                                "vram_per_gpu_gb": vram_gb,
+                                "aggregate_vram_gb": round(vram_gb * count, 1),
+                                "location": offer["location"],
+                                "compatibility_status": (
+                                    "available"
+                                    if available_now
+                                    else "temporarily_unavailable"
+                                ),
+                                "reason": (
+                                    ""
+                                    if available_now
+                                    else next(
+                                        (
+                                            str(item.get("availability_reason") or "")
+                                            for item in configured
+                                            if item.get("availability_reason")
+                                        ),
+                                        "Compatible — temporarily out of capacity.",
+                                    )
+                                ),
+                                "configuration_ids": [
+                                    str(item.get("configuration_id") or "")
+                                    for item in configured
+                                ],
+                                "recommendation": "",
+                            }
+                        )
+                        continue
+                    if vram_gb < float(model["required_vram_gb"]):
+                        status = "incompatible"
+                        reason = (
+                            "This model requires at least "
+                            f"{model['required_vram_gb']} GB of GPU memory per device."
+                        )
+                    elif count < int(model["min_gpu_count"]):
+                        status = "incompatible"
+                        reason = (
+                            f"This model requires at least {model['min_gpu_count']} "
+                            f"GPU{'s' if int(model['min_gpu_count']) != 1 else ''}."
+                        )
+                    elif not model_qualified:
+                        status = "not_qualified"
+                        reason = (
+                            "This model has not yet passed measured GPU and "
+                            "runtime qualification."
+                        )
+                    else:
+                        status = "not_qualified"
+                        reason = (
+                            "This exact model, GPU family and GPU count has not "
+                            "passed workload qualification."
+                        )
+                    combinations.append(
+                        {
+                            "offer_id": offer["id"],
+                            "gpu_model": gpu_model,
+                            "gpu_count": count,
+                            "vram_per_gpu_gb": vram_gb,
+                            "aggregate_vram_gb": round(vram_gb * count, 1),
+                            "location": offer["location"],
+                            "compatibility_status": status,
+                            "reason": reason,
+                            "configuration_ids": [],
+                            "recommendation": alternative(key),
+                        }
+                    )
+        combinations.sort(
+            key=lambda item: (
+                item["gpu_model"],
+                item["location"],
+                item["gpu_count"],
+            )
+        )
+        return {
+            "model_id": model_id,
+            "model_name": model["name"],
+            "required_vram_gb_per_device": model["required_vram_gb"],
+            "aggregate_vram_is_not_unified": True,
+            "combinations": combinations,
+            "generated_at": catalog.get("generated_at"),
         }
 
     def _offer_record(
@@ -5092,6 +5566,7 @@ class CommercialService:
         storage_bytes: int | None = None,
         preferred_gpu_uuids: list[str] | None = None,
         required_gpu_model: str | None = None,
+        check_availability: bool = True,
     ) -> TemplateQualificationDecision:
         host_id = str(offer["host_id"])
         mixed_offer = self._is_mixed_offer(offer)
@@ -5121,8 +5596,19 @@ class CommercialService:
                 )
                 or (not mixed_offer and gpu.get("model") == model)
             )
-            and gpu.get("uuid") in available_rentable
+            and (
+                str(gpu.get("uuid")) in available_rentable
+                if check_availability
+                else bool(gpu.get("commercial_qualified"))
+                and gpu.get("health_status") in {"ok", "warning", "unknown"}
+            )
         ]
+        if required_gpu_model:
+            eligible_gpus = [
+                gpu
+                for gpu in eligible_gpus
+                if str(gpu.get("model") or "") == str(required_gpu_model)
+            ]
         positions = {
             str(gpu_uuid): index
             for index, gpu_uuid in enumerate(preferred_gpu_uuids or [])
@@ -5156,7 +5642,7 @@ class CommercialService:
                 eligible_gpus=scope_gpus,
                 gpu_model=scope_model,
                 gpu_count=gpu_count,
-                capacity=capacity,
+                capacity=capacity if check_availability else None,
                 vcpus=vcpus,
                 memory_mb=memory_mb,
                 storage_bytes=storage_bytes,
@@ -9604,6 +10090,18 @@ class CommercialService:
         status = row["status"]
         if live.get("status"):
             status = live["status"]
+        active_restart = connection.execute(
+            """
+            SELECT state FROM restart_jobs
+            WHERE deployment_id = ? AND state IN ('WAITING_STOP', 'START_REQUESTED')
+            """,
+            (row["id"],),
+        ).fetchone()
+        if (
+            active_restart is not None
+            and status not in {"TERMINATED", "FAILED", "TERMINATING"}
+        ):
+            status = "RESTARTING"
         pricing_quote = self._deployment_quote(row)
         storage_only_stopped = bool(
             status == "STOPPED"
@@ -9929,7 +10427,9 @@ class CommercialService:
             "id": row["id"],
             "name": row["name"],
             "status": status,
-            "status_reason": live.get("status_reason") or row["status_reason"],
+            "status_reason": self._customer_status_reason(
+                status, live.get("status_reason") or row["status_reason"]
+            ),
             "gpu": {
                 **gpu_summary,
                 "aggregate_vram_note": (
@@ -10055,50 +10555,100 @@ class CommercialService:
         events: list[dict[str, Any]],
     ) -> list[dict[str, Any]]:
         event_kinds = {event["kind"] for event in events}
-        ready = status in {
+        ever_ready = bool(live.get("ready_at")) or status in {
             "READY",
             "STOPPING",
             "STOPPED",
-            "STARTING",
             "TERMINATING",
             "TERMINATED",
-        } or live.get("ready_at") is not None
-        released = ready or "gpu_release_confirmed" in event_kinds
+        }
+        reserved = status != "REQUESTING" or "gpu_release_confirmed" in event_kinds
+        prepared = ever_ready or "instance_ready" in event_kinds
+        started = status in {
+            "READY", "STOPPING", "STOPPED", "TERMINATING", "TERMINATED"
+        }
+        connected = status in {"READY", "STOPPING", "STOPPED"}
         return [
             {
                 "id": "reserve",
-                "label": "Reserving GPU, CPU, RAM, SSD, and SSH port",
-                "state": "complete",
+                "label": "Reserving GPU resources",
+                "state": "complete" if reserved else "active",
             },
             {
-                "id": "release",
-                "label": "Stopping mining on selected GPU UUIDs",
-                "state": "complete"
-                if released
-                else ("active" if status in {"REQUESTING", "PROVISIONING"} else "pending"),
-            },
-            {
-                "id": "provision",
-                "label": (
-                    "Preparing encrypted storage, verifying image, launching "
-                    "workload, validating GPU access, and establishing SSH"
-                ),
+                "id": "prepare",
+                "label": "Preparing environment",
                 "state": (
                     "complete"
-                    if ready
-                    else (
-                        "active"
-                        if status in {"REQUESTING", "PROVISIONING"}
-                        else "pending"
-                    )
+                    if prepared
+                    else "active"
+                    if reserved and status in {"PROVISIONING", "REQUESTING"}
+                    else "pending"
+                ),
+            },
+            {
+                "id": "start",
+                "label": "Starting instance",
+                "state": (
+                    "complete"
+                    if started
+                    else "active"
+                    if prepared and status in {"STARTING", "RESTARTING"}
+                    else "pending"
+                ),
+            },
+            {
+                "id": "connect",
+                "label": "Connecting workspace",
+                "state": (
+                    "complete"
+                    if connected
+                    else "active"
+                    if status == "READY"
+                    else "pending"
                 ),
             },
             {
                 "id": "ready",
                 "label": "Instance ready",
-                "state": "complete" if ready else "pending",
+                "state": (
+                    "complete"
+                    if status in {"READY", "STOPPING", "STOPPED", "TERMINATING", "TERMINATED"}
+                    else "active"
+                    if status == "READY"
+                    else "pending"
+                ),
             },
         ]
+
+    @staticmethod
+    def _customer_status_reason(status: str, raw_reason: object = None) -> str:
+        status = str(status or "").upper()
+        if status == "REQUESTING":
+            return "Waiting for the scheduler to reserve your resources."
+        if status == "PROVISIONING":
+            return "Preparing your encrypted workspace and starting the instance."
+        if status == "STARTING":
+            return "Starting the instance and its connection services."
+        if status == "STOPPING":
+            return "Saving the instance state and releasing compute resources."
+        if status == "STOPPED":
+            return "Compute is stopped. Your encrypted files remain available."
+        if status == "RESTARTING":
+            return "Restarting the instance while preserving your files."
+        if status == "TERMINATING":
+            return "Permanently removing the instance and its encrypted workspace."
+        if status == "TERMINATED":
+            return "The instance and its workspace were permanently removed."
+        if status == "INTERRUPTED":
+            return "The instance was interrupted. Review its state before retrying."
+        if status == "FAILED":
+            return (
+                "Provisioning could not be completed. No running GPU usage is "
+                "billed; contact support with the instance name if you need help."
+            )
+        if status == "READY":
+            return ""
+        return "The instance state is being reconciled with the scheduler."
 
     def _persist_live_status(
         self,
@@ -10108,7 +10658,7 @@ class CommercialService:
         now: float,
         *,
         fleet_overview: dict[str, Any] | None = None,
-    ) -> None:
+    ) -> dict[str, Any]:
         status = str(live.get("status") or row["status"])
         ready_at = row["ready_at"]
         live_ready = self._timestamp(live.get("ready_at"))
@@ -10135,6 +10685,29 @@ class CommercialService:
                 row["id"],
             ),
         )
+        event_id = 0
+        if (
+            status != str(row["status"] or "")
+            or str(live.get("status_reason") or "")
+            != str(row["status_reason"] or "")
+        ):
+            event_row = connection.execute(
+                """
+                INSERT INTO deployment_events(
+                    deployment_id, kind, message, created_at
+                ) VALUES (?, ?, ?, ?)
+                RETURNING id
+                """,
+                (
+                    row["id"],
+                    f"lifecycle_{status.lower()}",
+                    self._customer_status_reason(
+                        status, live.get("status_reason")
+                    ),
+                    now,
+                ),
+            ).fetchone()
+            event_id = int(event_row["id"])
         if status != "READY":
             pricing = normalize_snapshot(
                 json.loads(row["pricing_json"] or "{}")
@@ -10227,6 +10800,23 @@ class CommercialService:
                                 hourly_usd=float(hourly),
                                 now=now,
                             )
+        return {
+            "event_id": event_id,
+            "deployment_id": row["id"],
+            "status": status,
+            "status_reason": self._customer_status_reason(
+                status, live.get("status_reason")
+            ),
+            "updated_at": self._iso(now),
+            "ready_at": self._iso(
+                self._timestamp(ready_at) if ready_at is not None else None
+            ),
+            "terminated_at": self._iso(
+                self._timestamp(terminated_at)
+                if terminated_at is not None
+                else None
+            ),
+        }
 
     @classmethod
     def _live_status_changed(
@@ -10284,6 +10874,7 @@ class CommercialService:
         ]
         if not pending:
             return
+        published: list[tuple[str, dict[str, Any]]] = []
         with self.database.transaction(connection, immediate=False):
             for row, live in pending:
                 lock = (
@@ -10303,13 +10894,17 @@ class CommercialService:
                     or not self._live_status_changed(current, live)
                 ):
                     continue
-                self._persist_live_status(
+                persisted = self._persist_live_status(
                     connection,
                     current,
                     live,
                     now,
                     fleet_overview=fleet_overview,
                 )
+                if int(persisted.get("event_id") or 0) > 0:
+                    published.append((str(current["user_id"]), persisted))
+        for user_id, payload in published:
+            self.lifecycle_hub.publish(user_id, payload)
 
     def _owned_deployment(
         self,
@@ -10329,6 +10924,130 @@ class CommercialService:
             # Return 404 rather than revealing whether another account owns it.
             raise ServiceError(404, "INSTANCE_NOT_FOUND", "Instance not found")
         return row
+
+    @staticmethod
+    def _instance_name_base(template_id: str) -> str:
+        value = str(template_id or "").strip().lower()
+        if value.startswith("pytorch"):
+            return "pytorch"
+        if value.startswith("jupyter"):
+            return "jupyterlab"
+        if value.startswith("ubuntu"):
+            return "ubuntu"
+        if value.startswith("comfyui"):
+            return "comfyui"
+        if value.startswith("vllm"):
+            return "vllm"
+        if value.startswith("ollama"):
+            return "ollama"
+        if value.startswith("audio"):
+            return "audio"
+        cleaned = re.sub(r"[^a-z0-9]+", "-", value).strip("-")
+        return (cleaned[:32].strip("-") or "instance")
+
+    def _allocate_automatic_name_in_transaction(
+        self,
+        connection: sqlite3.Connection,
+        *,
+        user_id: str,
+        base_name: str,
+        now: float,
+    ) -> tuple[str, str]:
+        rows = connection.execute(
+            "SELECT name FROM deployments WHERE user_id = ?",
+            (user_id,),
+        ).fetchall()
+        pattern = re.compile(
+            r"^" + re.escape(base_name) + r"-([1-9][0-9]*)$"
+        )
+        existing_max = max(
+            (
+                int(match.group(1))
+                for row in rows
+                if (match := pattern.fullmatch(str(row["name"] or "")))
+            ),
+            default=0,
+        )
+        desired = existing_max + 1
+        updated = connection.execute(
+            """
+            INSERT INTO instance_name_sequences(
+                user_id, base_name, last_suffix, updated_at
+            ) VALUES (?, ?, ?, ?)
+            ON CONFLICT(user_id, base_name) DO UPDATE SET
+                last_suffix = CASE
+                    WHEN instance_name_sequences.last_suffix < excluded.last_suffix
+                    THEN excluded.last_suffix
+                    ELSE instance_name_sequences.last_suffix + 1
+                END,
+                updated_at = excluded.updated_at
+            RETURNING last_suffix
+            """,
+            (user_id, base_name, desired, now),
+        ).fetchone()
+        suffix = int(updated["last_suffix"])
+        name = f"{base_name}-{suffix}"
+        return name, base_name
+
+    def allocate_instance_name(
+        self, auth: dict[str, Any], payload: dict[str, Any]
+    ) -> dict[str, Any]:
+        """Reserve the next per-account automatic name before the final step."""
+        user = self._require_user(auth, deploy=True)
+        template_id = str(payload.get("template_id") or "").strip()
+        if not template_id:
+            raise ServiceError(
+                400, "TEMPLATE_REQUIRED", "Select an environment before naming the instance"
+            )
+        connection = self._connection()
+        try:
+            template = connection.execute(
+                "SELECT id FROM templates WHERE id = ? AND active = 1",
+                (template_id,),
+            ).fetchone()
+            if template is None:
+                raise ServiceError(
+                    404, "TEMPLATE_NOT_FOUND", "This environment is unavailable"
+                )
+            now = self._now()
+            with self.database.transaction(connection):
+                base_name = self._instance_name_base(template_id)
+                name, base_name = self._allocate_automatic_name_in_transaction(
+                    connection,
+                    user_id=str(user["id"]),
+                    base_name=base_name,
+                    now=now,
+                )
+                reservation_id = f"nm-{uuid.uuid4()}"
+                connection.execute(
+                    """
+                    INSERT INTO instance_name_reservations(
+                        id, user_id, base_name, name, created_at
+                    ) VALUES (?, ?, ?, ?, ?)
+                    """,
+                    (reservation_id, user["id"], base_name, name, now),
+                )
+            return {
+                "name": name,
+                "base_name": base_name,
+                "source": "automatic",
+                "reservation_token": reservation_id,
+            }
+        finally:
+            connection.close()
+
+    @staticmethod
+    def _validate_custom_instance_name(value: object) -> str:
+        name = str(value or "").strip()
+        if (
+            not name
+            or len(name) > 80
+            or any(ord(character) < 32 or ord(character) == 127 for character in name)
+        ):
+            raise ValidationError(
+                "Enter an instance name up to 80 characters without line breaks or control characters"
+            )
+        return name
 
     def deploy_instance(
         self,
@@ -10370,11 +11089,19 @@ class CommercialService:
 
         self._require_beta_provisioning_allowed(user)
         try:
-            name = str(payload.get("name") or "").strip()
-            if not name or len(name) > 80 or "\n" in name or "\r" in name:
+            name_source = str(payload.get("name_source") or "custom").strip()
+            if name_source not in {"custom", "automatic"}:
                 raise ValidationError(
-                    "Instance name is required and must be at most 80 characters"
+                    "Instance naming mode must be custom or automatic"
                 )
+            name_reservation_token = str(
+                payload.get("name_reservation_token") or ""
+            ).strip()
+            name = (
+                str(payload.get("name") or "").strip()
+                if name_source == "automatic"
+                else self._validate_custom_instance_name(payload.get("name"))
+            )
             offer_id = str(payload.get("offer_id") or "")
             template_id = str(payload.get("template_id") or "")
             model_id = str(payload.get("model_id") or "").strip()
@@ -11165,6 +11892,35 @@ class CommercialService:
                     deployment_ssh_public_key = str(
                         ssh_key["public_key"]
                     )
+                if name_source == "automatic":
+                    reservation = None
+                    if name_reservation_token:
+                        reservation_lock = (
+                            " FOR UPDATE"
+                            if getattr(self.database, "backend", "sqlite")
+                            == "postgresql"
+                            else ""
+                        )
+                        reservation = connection.execute(
+                            "SELECT * FROM instance_name_reservations "
+                            "WHERE id = ? AND user_id = ?"
+                            + reservation_lock,
+                            (name_reservation_token, user["id"]),
+                        ).fetchone()
+                    if reservation is not None and reservation["deployed_at"] is None:
+                        name = str(reservation["name"])
+                        connection.execute(
+                            "UPDATE instance_name_reservations "
+                            "SET deployed_at = ? WHERE id = ?",
+                            (now, reservation["id"]),
+                        )
+                    else:
+                        name, _base = self._allocate_automatic_name_in_transaction(
+                            connection,
+                            user_id=str(user["id"]),
+                            base_name=self._instance_name_base(template["id"]),
+                            now=now,
+                        )
                 connection.execute(
                     """
                     INSERT INTO deployments(
@@ -11175,11 +11931,11 @@ class CommercialService:
                         image_digest, qualification_json, workspace_path_id,
                         capabilities_json, model_id, model_snapshot_json,
                         model_cache_id, model_cache_ids_json, public_ssh_route,
-                        funding_mode, created_at, updated_at
+                        funding_mode, name_source, created_at, updated_at
                     ) VALUES (
                         ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
                         'REQUESTING', 'contacting_scheduler', ?, ?, ?, ?, ?, ?, ?
-                        , ?, ?, ?, ?, ?, ?, ?, ?
+                        , ?, ?, ?, ?, ?, ?, ?, ?, ?
                     )
                     """,
                     (
@@ -11212,6 +11968,7 @@ class CommercialService:
                         json.dumps(model_cache_ids),
                         public_ssh_route,
                         "REAL",
+                        name_source,
                         now,
                         now,
                     ),
@@ -11287,6 +12044,7 @@ class CommercialService:
                 else "The scheduler could not accept this deployment."
             )
             connection = self._connection()
+            rejected_event_id = 0
             try:
                 with self.database.transaction(connection):
                     connection.execute(
@@ -11297,14 +12055,16 @@ class CommercialService:
                         """,
                         (message, self._now(), deployment_id),
                     )
-                    connection.execute(
+                    rejected_event = connection.execute(
                         """
                         INSERT INTO deployment_events(
                             deployment_id, kind, message, created_at
                         ) VALUES (?, 'deployment_rejected', ?, ?)
+                        RETURNING id
                         """,
                         (deployment_id, message, self._now()),
-                    )
+                    ).fetchone()
+                    rejected_event_id = int(rejected_event["id"])
                     self._queue_account_notification(
                         connection,
                         user,
@@ -11320,6 +12080,18 @@ class CommercialService:
                     )
             finally:
                 connection.close()
+            self.lifecycle_hub.publish(
+                str(user["id"]),
+                {
+                    "event_id": rejected_event_id,
+                    "deployment_id": deployment_id,
+                    "status": "FAILED",
+                    "status_reason": self._customer_status_reason("FAILED"),
+                    "updated_at": self._iso(self._now()),
+                    "ready_at": None,
+                    "terminated_at": None,
+                },
+            )
             raise ServiceError(
                 409 if error.status == 409 else 503,
                 "OFFER_CHANGED" if error.status == 409 else "SCHEDULER_UNAVAILABLE",
@@ -11328,6 +12100,8 @@ class CommercialService:
 
         now = self._now()
         connection = self._connection()
+        published_event: dict[str, Any] | None = None
+        public_result: dict[str, Any] | None = None
         try:
             with self.database.transaction(connection):
                 connection.execute(
@@ -11349,18 +12123,19 @@ class CommercialService:
                         deployment_id,
                     ),
                 )
-                connection.execute(
+                event_row = connection.execute(
                     """
                     INSERT INTO deployment_events(
                         deployment_id, kind, message, created_at
                     ) VALUES (?, 'scheduler_reserved', ?, ?)
+                    RETURNING id
                     """,
                     (
                         deployment_id,
                         "Scheduler atomically reserved the requested resources",
                         now,
                     ),
-                )
+                ).fetchone()
                 self._audit(
                     connection,
                     "instance.deploy_accepted",
@@ -11388,9 +12163,26 @@ class CommercialService:
                 row = connection.execute(
                     "SELECT * FROM deployments WHERE id = ?", (deployment_id,)
                 ).fetchone()
-                return self._deployment_public(connection, row, created)
+                public_result = self._deployment_public(
+                    connection, row, created
+                )
+                published_event = {
+                    "event_id": int(event_row["id"]),
+                    "deployment_id": deployment_id,
+                    "status": created["status"],
+                    "status_reason": self._customer_status_reason(
+                        created["status"], created.get("status_reason")
+                    ),
+                    "updated_at": self._iso(now),
+                    "ready_at": None,
+                    "terminated_at": None,
+                }
         finally:
             connection.close()
+        if published_event is not None:
+            self.lifecycle_hub.publish(str(user["id"]), published_event)
+        assert public_result is not None
+        return public_result
 
     def list_instances(self, auth: dict[str, Any]) -> dict[str, Any]:
         user = self._require_user(auth)
@@ -11423,6 +12215,41 @@ class CommercialService:
             }
         finally:
             connection.close()
+
+    def subscribe_lifecycle(
+        self, auth: dict[str, Any]
+    ) -> tuple[LifecycleSubscription, dict[str, Any]]:
+        """Create a bounded account-scoped stream subscription and snapshot."""
+        user = self._require_user(auth)
+        subscription = self.lifecycle_hub.subscribe(str(user["id"]))
+        if subscription is None:
+            raise ServiceError(
+                429,
+                "TOO_MANY_EVENT_STREAMS",
+                "Too many live update connections are open for this account. Close an old browser tab and retry.",
+            )
+        try:
+            snapshot = self.list_instances(auth)
+            connection = self._connection()
+            try:
+                cursor_row = connection.execute(
+                    """
+                    SELECT COALESCE(MAX(e.id), 0) AS event_cursor
+                    FROM deployment_events e
+                    JOIN deployments d ON d.id = e.deployment_id
+                    WHERE d.user_id = ?
+                    """,
+                    (user["id"],),
+                ).fetchone()
+                snapshot["event_cursor"] = int(
+                    cursor_row["event_cursor"] if cursor_row else 0
+                )
+            finally:
+                connection.close()
+            return subscription, snapshot
+        except BaseException:
+            self.lifecycle_hub.unsubscribe(subscription)
+            raise
 
     def _live_owned_deployment(
         self,
@@ -11499,7 +12326,17 @@ class CommercialService:
         payload["infrastructure_events"] = [
             {
                 "kind": event.get("kind"),
-                "message": event.get("message"),
+                "message": {
+                    "gpu_release_confirmed": "Selected GPU resources were released after confirmed cleanup.",
+                    "instance_ready": "Host verification passed and the instance is ready.",
+                    "instance_failed": "Host provisioning did not complete; resources remain protected until cleanup is confirmed.",
+                    "instance_terminated": "Instance resources were permanently removed.",
+                    "gpu_released": "Selected GPUs were released for independent mining or another qualified instance.",
+                    "compute_released_storage_retained": "Compute was released and encrypted storage was retained.",
+                }.get(
+                    str(event.get("kind") or ""),
+                    "A scheduler lifecycle confirmation was recorded.",
+                ),
                 "created_at": self._iso(event.get("created_at")),
             }
             for event in infra_events
@@ -11895,10 +12732,15 @@ class CommercialService:
                 "TRANSITION_REJECTED"
                 if error.status == 409
                 else "SCHEDULER_UNAVAILABLE",
-                str(error),
+                (
+                    "The instance cannot move to that state now. Refresh and review its current status."
+                    if error.status == 409
+                    else "The lifecycle service is temporarily unavailable. No further action was taken."
+                ),
             ) from error
         now = self._now()
         connection = self._connection()
+        published_event: dict[str, Any] | None = None
         try:
             with self.database.transaction(connection):
                 connection.execute(
@@ -11923,11 +12765,12 @@ class CommercialService:
                         deployment_id=deployment_id,
                         now=now,
                     )
-                connection.execute(
+                event_row = connection.execute(
                     """
                     INSERT INTO deployment_events(
                         deployment_id, kind, message, created_at
                     ) VALUES (?, ?, ?, ?)
+                    RETURNING id
                     """,
                     (
                         deployment_id,
@@ -11939,7 +12782,7 @@ class CommercialService:
                         }[action],
                         now,
                     ),
-                )
+                ).fetchone()
                 self._audit(
                     connection,
                     f"instance.{action}_requested",
@@ -11969,6 +12812,21 @@ class CommercialService:
                 result = self._deployment_public(
                     connection, updated, accepted_live
                 )
+                accepted_status = str(
+                    accepted.get("status") or row["status"]
+                )
+                published_event = {
+                    "event_id": int(event_row["id"]),
+                    "deployment_id": deployment_id,
+                    "status": accepted_status,
+                    "status_reason": self._customer_status_reason(
+                        accepted_status,
+                        accepted.get("status_reason") or f"{action}_requested",
+                    ),
+                    "updated_at": self._iso(now),
+                    "ready_at": None,
+                    "terminated_at": None,
+                }
         finally:
             connection.close()
         self._notify_gateway_revocation(
@@ -11976,6 +12834,8 @@ class CommercialService:
             reason=f"instance_{action}_requested",
         )
         self._refresh_balance_notifications(str(user["id"]))
+        if published_event is not None:
+            self.lifecycle_hub.publish(str(user["id"]), published_event)
         return result
 
     def stop_instance(
@@ -12115,20 +12975,46 @@ class CommercialService:
                 503, "RESTART_FAILED", "The restart could not be queued"
             ) from error
         connection = self._connection()
+        restart_event_id = 0
         try:
-            connection.execute(
-                """
-                UPDATE restart_jobs
-                SET state = 'WAITING_STOP', updated_at = ?
-                WHERE id = ?
-                """,
-                (self._now(), job_id),
-            )
+            with self.database.transaction(connection):
+                connection.execute(
+                    """
+                    UPDATE restart_jobs
+                    SET state = 'WAITING_STOP', updated_at = ?
+                    WHERE id = ?
+                    """,
+                    (self._now(), job_id),
+                )
+                event_row = connection.execute(
+                    """
+                    INSERT INTO deployment_events(
+                        deployment_id, kind, message, created_at
+                    ) VALUES (
+                        ?, 'restart_requested',
+                        'Restart requested while preserving the encrypted workspace', ?
+                    ) RETURNING id
+                    """,
+                    (deployment_id, self._now()),
+                ).fetchone()
+                restart_event_id = int(event_row["id"])
         finally:
             connection.close()
         self._notify_gateway_revocation(
             deployment_id=deployment_id,
             reason="instance_restart_requested",
+        )
+        self.lifecycle_hub.publish(
+            str(user["id"]),
+            {
+                "event_id": restart_event_id,
+                "deployment_id": deployment_id,
+                "status": "RESTARTING",
+                "status_reason": self._customer_status_reason("RESTARTING"),
+                "updated_at": self._iso(self._now()),
+                "ready_at": None,
+                "terminated_at": None,
+            },
         )
         return {
             "deployment_id": deployment_id,
@@ -14705,6 +15591,179 @@ class CommercialService:
             "accepted_status": accepted.get("status"),
             "audit_created": True,
         }
+
+    def lifecycle_tick(self) -> int:
+        """Reconcile transitional work at low latency without running billing."""
+        if not self._background_lock.acquire(blocking=False):
+            return 0
+        try:
+            overview = None
+            now = self._now()
+            connection = self._connection()
+            try:
+                rows = connection.execute(
+                    """
+                    SELECT DISTINCT d.*
+                    FROM deployments d
+                    LEFT JOIN restart_jobs r ON r.deployment_id = d.id
+                    WHERE (
+                        d.status IN (
+                            'REQUESTING', 'PROVISIONING', 'STARTING',
+                            'STOPPING', 'TERMINATING'
+                        )
+                        AND d.infra_instance_id IS NOT NULL
+                    ) OR r.state IN ('WAITING_STOP', 'START_REQUESTED')
+                    """
+                ).fetchall()
+                if not rows:
+                    return 0
+                overview = self._overview()
+                live_by_id = {
+                    item["id"]: item
+                    for item in overview.get("instances", [])
+                }
+                self._refresh_live_statuses(
+                    connection,
+                    rows,
+                    live_by_id,
+                    now,
+                    fleet_overview=overview,
+                )
+                jobs = connection.execute(
+                    """
+                    SELECT r.*, d.infra_instance_id, d.status AS deployment_status
+                    FROM restart_jobs r
+                    JOIN deployments d ON d.id = r.deployment_id
+                    WHERE r.state IN ('WAITING_STOP', 'START_REQUESTED')
+                    """
+                ).fetchall()
+            finally:
+                connection.close()
+            for job in jobs:
+                live = live_by_id.get(str(job["infra_instance_id"] or "") or "")
+                if live is None:
+                    continue
+                live_status = str(live.get("status") or "")
+                if (
+                    job["state"] == "WAITING_STOP"
+                    and live_status == "STOPPED"
+                ):
+                    try:
+                        self.infra.transition(
+                            str(job["infra_instance_id"]), "start"
+                        )
+                    except InfraError as error:
+                        connection = self._connection()
+                        try:
+                            connection.execute(
+                                """
+                                UPDATE restart_jobs
+                                SET state = 'FAILED', error = ?, updated_at = ?
+                                WHERE id = ?
+                                """,
+                                (str(error), self._now(), job["id"]),
+                            )
+                        finally:
+                            connection.close()
+                    else:
+                        connection = self._connection()
+                        try:
+                            with self.database.transaction(connection):
+                                connection.execute(
+                                    """
+                                    UPDATE restart_jobs
+                                    SET state = 'START_REQUESTED', updated_at = ?
+                                    WHERE id = ?
+                                    """,
+                                    (self._now(), job["id"]),
+                                )
+                                event_row = connection.execute(
+                                    """
+                                    INSERT INTO deployment_events(
+                                        deployment_id, kind, message, created_at
+                                    ) VALUES (
+                                        ?, 'restart_start_requested',
+                                        'Restart accepted while preserving the encrypted workspace', ?
+                                    ) RETURNING id
+                                    """,
+                                    (job["deployment_id"], self._now()),
+                                ).fetchone()
+                        finally:
+                            connection.close()
+                        self.lifecycle_hub.publish(
+                            str(job["user_id"]),
+                            {
+                                "event_id": int(event_row["id"]),
+                                "deployment_id": job["deployment_id"],
+                                "status": "RESTARTING",
+                                "status_reason": self._customer_status_reason(
+                                    "RESTARTING"
+                                ),
+                                "updated_at": self._iso(self._now()),
+                                "ready_at": None,
+                                "terminated_at": None,
+                            },
+                        )
+                elif (
+                    job["state"] == "START_REQUESTED"
+                    and live_status == "READY"
+                ):
+                    connection = self._connection()
+                    try:
+                        with self.database.transaction(connection):
+                            connection.execute(
+                                """
+                                UPDATE restart_jobs
+                                SET state = 'COMPLETED', updated_at = ?
+                                WHERE id = ?
+                                """,
+                                (self._now(), job["id"]),
+                            )
+                            event_row = connection.execute(
+                                """
+                                INSERT INTO deployment_events(
+                                    deployment_id, kind, message, created_at
+                                ) VALUES (
+                                    ?, 'restart_completed',
+                                    'Restart completed and the instance is ready', ?
+                                ) RETURNING id
+                                """,
+                                (job["deployment_id"], self._now()),
+                            ).fetchone()
+                    finally:
+                        connection.close()
+                    self.lifecycle_hub.publish(
+                        str(job["user_id"]),
+                        {
+                            "event_id": int(event_row["id"]),
+                            "deployment_id": job["deployment_id"],
+                            "status": "READY",
+                            "status_reason": "",
+                            "updated_at": self._iso(self._now()),
+                            "ready_at": self._iso(self._now()),
+                            "terminated_at": None,
+                        },
+                    )
+                elif live_status in {"FAILED", "TERMINATED"}:
+                    connection = self._connection()
+                    try:
+                        connection.execute(
+                            """
+                            UPDATE restart_jobs
+                            SET state = 'FAILED', error = ?, updated_at = ?
+                            WHERE id = ?
+                            """,
+                            (
+                                f"Instance entered {live_status}",
+                                self._now(),
+                                job["id"],
+                            ),
+                        )
+                    finally:
+                        connection.close()
+            return len(rows)
+        finally:
+            self._background_lock.release()
 
     def background_tick(self) -> None:
         if not self._background_lock.acquire(blocking=False):

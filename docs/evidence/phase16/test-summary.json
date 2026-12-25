@@ -1,0 +1,28 @@
+{
+  "browser": {
+    "checks": 11,
+    "fallback_ms": 16264,
+    "propagation_ms": 19,
+    "result": "passed",
+    "stable_fallback_ms": 12801
+  },
+  "documentation": {
+    "articles": 38,
+    "headed_sections": 300,
+    "result": "passed"
+  },
+  "frontend": {
+    "build": "passed",
+    "typescript": "passed",
+    "vite_chunk_warning": true
+  },
+  "postgresql_17_runtime": {
+    "passed": 13,
+    "result": "passed"
+  },
+  "python_regression": {
+    "failed": 0,
+    "passed": 545,
+    "skipped": 13
+  }
+}

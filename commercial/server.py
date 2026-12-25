@@ -8,6 +8,7 @@ import json
 import logging
 import mimetypes
 import os
+import queue
 import re
 import signal
 import threading
@@ -89,6 +90,60 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         if self.command != "HEAD":
             self.wfile.write(body)
+
+    def send_lifecycle_stream(self, auth: dict[str, Any]) -> None:
+        """Serve an authenticated, account-scoped Server-Sent Events stream."""
+        if self.command == "HEAD":
+            raise ServiceError(
+                405, "METHOD_NOT_ALLOWED", "Use GET to subscribe to lifecycle events"
+            )
+        subscription, snapshot = self.service.subscribe_lifecycle(auth)
+        try:
+            self.send_response(HTTPStatus.OK)
+            self._common_headers(
+                content_type="text/event-stream; charset=utf-8",
+                cache="no-cache, no-transform",
+            )
+            self.send_header("Connection", "keep-alive")
+            self.send_header("X-Accel-Buffering", "no")
+            self.end_headers()
+
+            def emit(
+                event: str,
+                payload: dict[str, Any],
+                event_id: int | None = None,
+            ) -> None:
+                lines = []
+                if event_id:
+                    lines.append(f"id: {event_id}")
+                lines.append(f"event: {event}")
+                lines.append(
+                    "data: "
+                    + json.dumps(payload, separators=(",", ":"), sort_keys=True)
+                )
+                self.wfile.write(("\n".join(lines) + "\n\n").encode("utf-8"))
+                self.wfile.flush()
+
+            cursor = int(snapshot.get("event_cursor") or 0)
+            emit("snapshot", snapshot, cursor or None)
+            last_write = time.monotonic()
+            while True:
+                try:
+                    event = subscription.events.get(timeout=1.0)
+                except queue.Empty:
+                    if time.monotonic() - last_write >= 5.0:
+                        self.wfile.write(b": keepalive\n\n")
+                        self.wfile.flush()
+                        last_write = time.monotonic()
+                    continue
+                event_id = int(event.get("event_id") or 0)
+                if event_id <= cursor:
+                    continue
+                cursor = max(cursor, event_id)
+                emit("lifecycle", event, event_id)
+                last_write = time.monotonic()
+        finally:
+            self.service.lifecycle_hub.unsubscribe(subscription)
 
     def read_json(self) -> dict[str, Any]:
         try:
@@ -467,6 +522,16 @@ class Handler(BaseHTTPRequestHandler):
             if path == "/api/v1/public/models":
                 self.send_json(HTTPStatus.OK, self.service.public_models())
                 return
+            if path.startswith("/api/v1/public/models/"):
+                parts = path.split("/")
+                if len(parts) == 7 and parts[5] and parts[6] == "compatibility":
+                    self.send_json(
+                        HTTPStatus.OK,
+                        self.service.public_model_compatibility(
+                            urllib.parse.unquote(parts[5])
+                        ),
+                    )
+                    return
             if path == "/api/v1/public/templates":
                 try:
                     template_gpu_count = (
@@ -529,6 +594,9 @@ class Handler(BaseHTTPRequestHandler):
                         **quote_args,
                     ),
                 )
+                return
+            if path == "/api/v1/instances/events":
+                self.send_lifecycle_stream(self._auth(True))
                 return
             if path == "/api/v1/account/summary":
                 self.send_json(
@@ -1230,6 +1298,14 @@ class Handler(BaseHTTPRequestHandler):
                     user_agent=self._user_agent(),
                 )
                 self.send_json(HTTPStatus.ACCEPTED, result)
+                return
+            if path == "/api/v1/instance-names" and method == "POST":
+                auth = self._auth(True)
+                self._check_csrf(auth)
+                self.send_json(
+                    HTTPStatus.CREATED,
+                    self.service.allocate_instance_name(auth, body),
+                )
                 return
             if path.startswith("/api/v1/instances/"):
                 parts = path.split("/")
@@ -2339,12 +2415,25 @@ def _worker_loop(
     config: dict[str, Any],
     stop: threading.Event,
 ) -> None:
-    interval = max(5.0, float(config.get("billing_sync_interval_s", 15)))
-    while not stop.wait(interval):
+    slow_interval = max(
+        5.0, float(config.get("billing_sync_interval_s", 15))
+    )
+    lifecycle_interval = max(
+        0.5, min(2.0, float(config.get("lifecycle_sync_interval_s", 1)))
+    )
+    last_slow_tick = time.monotonic()
+    while not stop.wait(lifecycle_interval):
+        try:
+            service.lifecycle_tick()
+        except Exception:
+            LOG.exception("commercial lifecycle reconciliation failed")
+        if time.monotonic() - last_slow_tick < slow_interval:
+            continue
         try:
             service.background_tick()
         except Exception:
             LOG.exception("commercial background reconciliation failed")
+        last_slow_tick = time.monotonic()
 
 
 def run_server(config_path: str) -> None:

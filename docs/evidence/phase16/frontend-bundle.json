@@ -1,0 +1,17 @@
+{
+  "served_from": "https://coresome.eu/",
+  "assets": [
+    {
+      "asset": "/assets/index-CsSpryk1.js",
+      "bytes": 1510168,
+      "local_match": true,
+      "served_sha256": "d6f8d31fb60c11f8ca2742be2304ad39c43dc32b3588f5adafbfff5e574048f6"
+    },
+    {
+      "asset": "/assets/index-kvByRdOr.css",
+      "bytes": 169984,
+      "local_match": true,
+      "served_sha256": "cfbf1c55e629caf88e02c32ef23bef67f570adf3ae5a099cb9fb3e1734c070d8"
+    }
+  ]
+}

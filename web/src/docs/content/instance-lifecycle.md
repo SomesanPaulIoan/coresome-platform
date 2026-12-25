@@ -1,6 +1,6 @@
 # Instance lifecycle and billing states
 
-An instance follows an audited lifecycle. The dashboard reflects the latest authoritative state rather than predicting progress from a countdown.
+An instance follows an audited lifecycle. The dashboard reflects the latest authoritative state rather than predicting progress from a countdown. Authenticated live updates push committed state transitions to open instance views immediately; if the live connection is interrupted, the page reconnects automatically and falls back to bounded polling until the stream returns.
 
 ## States
 
@@ -18,7 +18,7 @@ An instance follows an audited lifecycle. The dashboard reflects the latest auth
 
 ![Instance lifecycle and billing transitions](/docs/diagrams/instance-lifecycle.svg)
 
-Provisioning is not charged. Readiness requires more than a listening port: the host must validate the container security profile, exact GPU exposure and an authenticated interactive session through the actual customer path.
+Provisioning is not charged. Readiness requires more than a listening port: the host must validate the container security profile, exact GPU exposure and an authenticated interactive session through the actual customer path. The progress view shows confirmed backend stages—reserving GPU resources, preparing the environment, starting the instance, connecting the workspace and instance ready—without invented percentages or completion times. When readiness is confirmed, connection details, SSH, workspace tools, application endpoints, billing state and lifecycle actions update without a page refresh.
 
 ## Stop and Start
 

@@ -27,7 +27,7 @@ import {
   Notice,
   PageHeader,
 } from "./components";
-import { useApi, useOfferTemplates } from "./hooks";
+import { useApi, useAutomaticInstanceName, useOfferTemplates } from "./hooks";
 import { Link, useRouter } from "./router";
 import type {
   ApplicationCatalogEntry,
@@ -35,6 +35,8 @@ import type {
   ConfigurationConstraints,
   ModelCatalogEntry,
   ModelCatalogResponse,
+  ModelCompatibilityCombination,
+  ModelCompatibilityResponse,
   ModelConfiguration,
   PricingQuote,
   User,
@@ -125,8 +127,8 @@ function ApplicationCard({ app }: { app: ApplicationCatalogEntry }) {
     <article className={`app-card ${app.deployable ? "" : "app-card-unavailable"}`}>
       <div className="app-card-top">
         <span className="app-card-icon"><CategoryIcon category={app.category} /></span>
-        <Badge tone={app.deployable ? "green" : "neutral"}>
-          {app.deployable ? "Qualified" : "Not available"}
+        <Badge tone={app.deployable ? "green" : app.compatible ? "amber" : "neutral"}>
+          {app.deployable ? "Available" : app.compatible ? "Out of capacity" : "Not yet qualified"}
         </Badge>
       </div>
       <h3>{app.name}</h3>
@@ -143,7 +145,7 @@ function ApplicationCard({ app }: { app: ApplicationCatalogEntry }) {
           {app.deployable && app.starting_hourly_usd !== null ? (
               <><strong>{formatUsd(app.starting_hourly_usd, 4)}/h</strong><small>published quote · included standard package</small></>
           ) : (
-            <small className="app-unavailable-reason">{app.disabled_reason || "Qualification is pending."}</small>
+            <small className="app-unavailable-reason">{app.disabled_reason || "Not yet qualified."}</small>
           )}
         </div>
         {app.deployable ? (
@@ -173,6 +175,198 @@ function configurationSummary(configuration: ModelConfiguration): string {
   return `${configuration.gpu_count} × ${configuration.gpu_model.replace("NVIDIA GeForce ", "")}`;
 }
 
+type GpuConfigurationGroup = {
+  key: string;
+  offerId: string;
+  gpuModel: string;
+  location: string;
+  configurations: ModelConfiguration[];
+};
+
+function parallelismLabel(configuration: ModelConfiguration): string {
+  const size = configuration.parallel_size || configuration.gpu_count;
+  if (configuration.parallelism === "tensor_parallel") return `Tensor parallel · TP${size}`;
+  if (configuration.parallelism === "pipeline_parallel") return `Pipeline parallel · PP${size}`;
+  if (configuration.parallelism === "data_parallel") return `Independent replicas · DP${size}`;
+  return configuration.gpu_count === 1 ? "Single GPU" : "Same-host multi-GPU workload";
+}
+
+function preferredConfiguration(configurations: ModelConfiguration[]): ModelConfiguration {
+  return (
+    configurations.find((item) => item.recommended && item.available !== false) ??
+    configurations.find((item) => item.available !== false) ??
+    configurations.find((item) => item.recommended) ??
+    configurations[0]
+  );
+}
+
+function GpuSelectionCard({
+  group,
+  combinations,
+  selected,
+  selectedConfiguration,
+  onSelect,
+}: {
+  group: GpuConfigurationGroup;
+  combinations: ModelCompatibilityCombination[];
+  selected: boolean;
+  selectedConfiguration: ModelConfiguration | null;
+  onSelect: (configuration: ModelConfiguration) => void;
+}) {
+  const active =
+    selected && selectedConfiguration ? selectedConfiguration : preferredConfiguration(group.configurations);
+  const matchingCombinations = combinations.filter(
+    (item) =>
+      item.offer_id === group.offerId && item.gpu_model === group.gpuModel,
+  );
+  const counts = Array.from(
+    new Set([
+      ...group.configurations.map((item) => item.gpu_count),
+      ...matchingCombinations.map((item) => item.gpu_count),
+    ]),
+  ).sort((a, b) => a - b);
+  const sameCount = group.configurations.filter((item) => item.gpu_count === active.gpu_count);
+  const available = active.available !== false;
+  const modelName = group.gpuModel.replace("NVIDIA GeForce ", "");
+
+  function selectCount(count: number) {
+    const options = group.configurations.filter((item) => item.gpu_count === count);
+    if (options.length) onSelect(preferredConfiguration(options));
+  }
+
+  return (
+    <article className={`gpu-selection-card ${selected ? "selected" : ""}`}>
+      <header className="gpu-selection-head">
+        <span className="gpu-selection-icon"><Cpu size={20} /></span>
+        <div>
+          <strong>{modelName}</strong>
+          <small>{group.location}</small>
+        </div>
+        <Badge tone={available ? "green" : "amber"}>
+          {available ? "Available now" : "Temporarily out of capacity"}
+        </Badge>
+      </header>
+      <div className="gpu-count-control">
+        <span>GPU count</span>
+        <div className="segmented gpu-count-segmented" role="group" aria-label={`${modelName} GPU count`}>
+          {counts.map((count) => (
+            (() => {
+              const configured = group.configurations.some((item) => item.gpu_count === count);
+              const combination = matchingCombinations.find((item) => item.gpu_count === count);
+              return (
+                <button
+                  key={count}
+                  type="button"
+                  disabled={!configured}
+                  title={!configured ? combination?.reason : undefined}
+                  aria-pressed={active.gpu_count === count}
+                  className={active.gpu_count === count ? "active" : ""}
+                  aria-label={`${count} ${count === 1 ? "GPU" : "GPUs"}${configured ? "" : ` — ${combination?.reason || "not qualified"}`}`}
+                  onClick={() => selectCount(count)}
+                >
+                  {count}
+                </button>
+              );
+            })()
+          ))}
+        </div>
+      </div>
+      {matchingCombinations.some(
+        (item) => item.compatibility_status === "incompatible" || item.compatibility_status === "not_qualified",
+      ) && (
+        <details className="gpu-count-unavailable">
+          <summary>
+            {
+              matchingCombinations.filter(
+                (item) => item.compatibility_status === "incompatible" || item.compatibility_status === "not_qualified",
+              ).length
+            }{" "}
+            other unavailable count
+            {matchingCombinations.filter(
+              (item) => item.compatibility_status === "incompatible" || item.compatibility_status === "not_qualified",
+            ).length === 1 ? "" : "s"}
+          </summary>
+          <div>
+            {matchingCombinations
+              .filter(
+                (item) => item.compatibility_status === "incompatible" || item.compatibility_status === "not_qualified",
+              )
+              .map((item) => (
+                <div key={`${item.offer_id}:${item.gpu_model}:${item.gpu_count}`}>
+                  <strong>
+                    {item.gpu_count} GPU{item.gpu_count === 1 ? "" : "s"} ·{" "}
+                    {item.compatibility_status === "incompatible" ? "Incompatible" : "Not yet qualified"}
+                  </strong>
+                  <small>{item.reason}{item.recommendation ? ` ${item.recommendation}` : ""}</small>
+                </div>
+              ))}
+          </div>
+        </details>
+      )}
+      <div className="gpu-selection-summary">
+        <strong>{active.gpu_count} × {modelName}</strong>
+        <span>{parallelismLabel(active)}</span>
+      </div>
+      <dl className="gpu-spec-grid">
+        <div><dt>VRAM / GPU</dt><dd>{active.vram_per_gpu_gb} GB</dd></div>
+        <div><dt>Total VRAM</dt><dd>{active.aggregate_vram_gb} GB</dd></div>
+        <div><dt>Allocated compute</dt><dd>{active.included_vcpus} vCPU · {active.included_memory_gib} GiB RAM</dd></div>
+        <div><dt>Included SSD</dt><dd>{active.included_storage_gib} GiB</dd></div>
+      </dl>
+      {sameCount.length > 1 && (
+        <div className="gpu-parallel-options" role="group" aria-label="Parallelism options">
+          <span>Workload layout</span>
+          {sameCount.map((option) => (
+            <button
+              key={option.id}
+              type="button"
+              className={configIdEquals(selected ? selectedConfiguration : active, option) ? "active" : ""}
+              aria-pressed={configIdEquals(selected ? selectedConfiguration : active, option)}
+              onClick={() => onSelect(option)}
+            >
+              {parallelismLabel(option)}
+            </button>
+          ))}
+        </div>
+      )}
+      <footer className="gpu-selection-footer">
+        <div>
+          <span>GPU hourly price</span>
+          <strong>{formatUsd(active.gpu_hourly_usd ?? active.hourly_usd, 4)}<small>/hr</small></strong>
+        </div>
+        <div>
+          <span>Total instance price</span>
+          <strong>{formatUsd(active.hourly_usd, 4)}<small>/hr</small></strong>
+        </div>
+      </footer>
+      <p className={`gpu-selection-availability ${available ? "ready" : "waiting"}`}>
+        {available
+          ? `${active.available_count} compatible allocation${active.available_count === 1 ? "" : "s"} available now · CPU, RAM and included SSD are in the GPU price.`
+          : active.availability_reason || "Compatible — temporarily out of capacity."}
+      </p>
+      <details className="gpu-selection-details">
+        <summary>Technical details</summary>
+        <div>
+          <span>Runtime</span><strong>{active.runtime_version || active.precision || "Qualified runtime"}</strong>
+          <span>Context</span><strong>{active.context_length ? `${active.context_length.toLocaleString()} tokens` : "Profile default"}</strong>
+          <span>Evidence</span><strong>{configurationSummary(active)}</strong>
+        </div>
+      </details>
+    </article>
+  );
+}
+
+function configIdEquals(
+  left: ModelConfiguration | null,
+  right: ModelConfiguration,
+): boolean {
+  return Boolean(
+    left &&
+      (left.id === right.id ||
+        (left.configuration_id && left.configuration_id === right.configuration_id)),
+  );
+}
+
 export function AppDeployPage({ user }: { user: User }) {
   const { query, navigate } = useRouter();
   const appId = query.get("app") ?? "";
@@ -183,18 +377,25 @@ export function AppDeployPage({ user }: { user: User }) {
     () => (modelCatalog.data?.models ?? []).filter((model) => model.template_id === appId || model.configurations.some((configuration) => configuration.template_id === appId)),
     [modelCatalog.data, appId],
   );
-  const availableModels = appModels.filter((model) => model.deployable);
+  const compatibleModels = useMemo(
+    () => appModels.filter((model) => model.configurations.length > 0),
+    [appModels],
+  );
   const [step, setStep] = useState(1);
   const [modelId, setModelId] = useState("");
   const [configId, setConfigId] = useState("");
   const [storageGb, setStorageGb] = useState(20);
   const [debouncedStorage, setDebouncedStorage] = useState(20);
-  const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [idempotencyKey, setIdempotencyKey] = useState(newIdempotencyKey);
   const [priceChangeQuote, setPriceChangeQuote] = useState<PricingQuote | null>(null);
   const [priceConfirmed, setPriceConfirmed] = useState(false);
+  const compatibility = useApi<ModelCompatibilityResponse>(
+    modelId
+      ? `/api/v1/public/models/${encodeURIComponent(modelId)}/compatibility`
+      : null,
+  );
 
   const selectedModel = appModels.find((model) => model.id === modelId) ?? null;
   const modelConfigurations = useMemo(
@@ -202,10 +403,43 @@ export function AppDeployPage({ user }: { user: User }) {
     [selectedModel],
   );
   const selectedConfig = modelConfigurations.find((item) => item.id === configId) ?? null;
+  const gpuGroups = useMemo<GpuConfigurationGroup[]>(() => {
+    const grouped = new Map<string, GpuConfigurationGroup>();
+    for (const configuration of modelConfigurations) {
+      const key = `${configuration.offer_id}:${configuration.gpu_model}`;
+      const existing = grouped.get(key);
+      if (existing) {
+        existing.configurations.push(configuration);
+      } else {
+        grouped.set(key, {
+          key,
+          offerId: configuration.offer_id,
+          gpuModel: configuration.gpu_model,
+          location: configuration.location,
+          configurations: [configuration],
+        });
+      }
+    }
+    return Array.from(grouped.values()).sort((left, right) => {
+      const leftAvailable = left.configurations.some((item) => item.available !== false);
+      const rightAvailable = right.configurations.some((item) => item.available !== false);
+      if (leftAvailable !== rightAvailable) return leftAvailable ? -1 : 1;
+      return left.gpuModel.localeCompare(right.gpuModel) || left.location.localeCompare(right.location);
+    });
+  }, [modelConfigurations]);
   const selectedTemplateId = selectedConfig?.template_id || appId;
+  const automaticName = useAutomaticInstanceName(
+    selectedTemplateId,
+    step === 5,
+  );
+  const name = automaticName.name;
+  const automaticNameSelected = Boolean(
+    automaticName.reservationToken && name === automaticName.suggestedName,
+  );
   const templates = useOfferTemplates(selectedConfig?.offer_id, selectedConfig?.gpu_count ?? 1);
   const exactTemplate = templates.data?.templates.find((item) => item.id === selectedTemplateId);
   const configurationPath = selectedConfig
+    && selectedConfig.available !== false
     ? `/api/v1/public/configuration?offer_id=${encodeURIComponent(selectedConfig.offer_id)}&template_id=${encodeURIComponent(selectedTemplateId)}&gpu_count=${selectedConfig.gpu_count}${selectedConfig.configuration_id ? `&model_configuration_id=${encodeURIComponent(selectedConfig.configuration_id)}` : ""}`
     : null;
   const constraints = useApi<ConfigurationConstraints>(configurationPath);
@@ -216,11 +450,13 @@ export function AppDeployPage({ user }: { user: User }) {
   }, [modelCatalog.reload]);
 
   useEffect(() => {
-    if (!availableModels.length) return;
-    if (!availableModels.some((model) => model.id === modelId)) {
-      setModelId(availableModels[0].id);
+    if (!compatibleModels.length) return;
+    if (!compatibleModels.some((model) => model.id === modelId)) {
+      setModelId(
+        (compatibleModels.find((model) => model.deployable) ?? compatibleModels[0]).id,
+      );
     }
-  }, [availableModels, modelId]);
+  }, [compatibleModels, modelId]);
 
   useEffect(() => {
     if (!selectedModel) {
@@ -283,6 +519,10 @@ export function AppDeployPage({ user }: { user: User }) {
         idempotencyKey,
         body: {
           name: name.trim(),
+          name_source: automaticNameSelected ? "automatic" : "custom",
+          name_reservation_token: automaticNameSelected
+            ? automaticName.reservationToken
+            : "",
           offer_id: selectedConfig.offer_id,
           template_id: selectedTemplateId,
           model_id: selectedModel.id,
@@ -337,12 +577,12 @@ export function AppDeployPage({ user }: { user: User }) {
     return <main className="app-page"><div className="app-page-container narrow"><ErrorState title={apiErrorTitle(catalog.error ?? modelCatalog.error, "Application unavailable")} message={catalog.error?.message ?? modelCatalog.error?.message ?? "This application is not in the qualified catalog."} retry={() => { catalog.reload(); modelCatalog.reload(); }} /><LinkButton to="/apps" variant="secondary"><ArrowLeft size={15} /> Back to Apps</LinkButton></div></main>;
   }
 
-  if (!availableModels.length) {
+  if (!compatibleModels.length) {
     return (
       <main className="app-page app-deploy-page"><div className="app-page-container narrow">
         <PageHeader eyebrow="Coresome Apps" title={app.name} description={app.summary} actions={<LinkButton to="/apps" variant="quiet"><ArrowLeft size={15} /> All apps</LinkButton>} />
-        <Notice tone="info" title="No curated model-first profile yet">
-          This environment does not have a live-qualified model profile. You can still choose its hardware directly with the GPU-first deployment flow.
+        <Notice tone="info" title="No qualified model profile yet">
+          This environment does not have a measured model profile. You can still choose its hardware directly with the GPU-first deployment flow.
         </Notice>
         <div className="wizard-nav">
           <LinkButton to={`/deploy?template=${encodeURIComponent(app.id)}`}>Continue GPU-first <ArrowRight size={15} /></LinkButton>
@@ -371,17 +611,18 @@ export function AppDeployPage({ user }: { user: User }) {
           <div>
             {step === 1 && (
               <Card className="wizard-card">
-                <div className="card-heading"><div><p className="eyebrow">Step 1</p><h2>Choose an AI model</h2><p>Only models with a qualified runtime profile can be selected. Pending models remain visible with their current blocker.</p></div></div>
+                <div className="card-heading"><div><p className="eyebrow">Step 1</p><h2>Choose an AI model</h2><p>Models with measured compatibility stay selectable even when capacity is temporarily exhausted. Workloads without qualification evidence remain clearly identified.</p></div></div>
                 <div className="app-model-options">
                   {appModels.map((model) => (
-                    <button key={model.id} type="button" disabled={!model.deployable} className={modelId === model.id ? "template-option selected" : "template-option"} aria-pressed={modelId === model.id} onClick={() => { setModelId(model.id); setConfigId(""); }}>
+                    <button key={model.id} type="button" disabled={model.configurations.length === 0} className={modelId === model.id ? "template-option selected" : "template-option"} aria-pressed={modelId === model.id} onClick={() => { setModelId(model.id); setConfigId(""); }}>
                       <span className="icon-tile"><AppWindow size={19} /></span>
                       <span>
                         <strong>{model.name}</strong>
-                        <small>{model.deployable ? `${model.precision} · ${model.required_vram_gb} GB VRAM required · ${model.license}` : model.disabled_reason}</small>
+                        <small>{model.configurations.length > 0 ? `${model.precision} · ${model.required_vram_gb} GB GPU memory required per device · ${model.license}` : model.disabled_reason}</small>
+                        {model.configurations.length > 0 && !model.deployable && <small>{model.disabled_reason}</small>}
                       </span>
-                      <Badge tone={model.deployable ? (model.cache_availability === "pre_downloaded" ? "green" : "blue") : "neutral"}>
-                        {model.deployable ? (model.cache_availability === "pre_downloaded" ? "Pre-downloaded" : "Approved") : model.qualification_state}
+                      <Badge tone={model.deployable ? "green" : model.configurations.length > 0 ? "amber" : "neutral"}>
+                        {model.deployable ? "Available" : model.configurations.length > 0 ? "Out of capacity" : "Not yet qualified"}
                       </Badge>
                     </button>
                   ))}
@@ -421,30 +662,44 @@ export function AppDeployPage({ user }: { user: User }) {
 
             {step === 3 && selectedModel && (
               <Card className="wizard-card">
-                <div className="card-heading"><div><p className="eyebrow">Step 3</p><h2>Recommended GPU configuration</h2><p>Every option below passed exact host, GPU count, VRAM, topology, runtime and resource qualification. GPUs are never combined across hosts.</p></div></div>
+                <div className="card-heading"><div><p className="eyebrow">Step 3</p><h2>Recommended GPU configuration</h2><p>Choose a qualified GPU model and count. Availability is live; compatibility and topology come from measured host, runtime and workload evidence.</p></div></div>
                 <div className="app-gpu-options">
-                  {modelConfigurations.map((configuration) => (
-                    <button key={configuration.id} type="button" disabled={configuration.available === false} className={configId === configuration.id ? "app-gpu-option selected" : "app-gpu-option"} aria-pressed={configId === configuration.id} onClick={() => setConfigId(configuration.id)}>
-                      <span className="app-gpu-option-icon"><Cpu size={19} /></span>
-                      <span>
-                        <strong>{configuration.gpu_count} × {configuration.gpu_model.replace("NVIDIA GeForce ", "")}</strong>
-                        <small>{configuration.location} · {configuration.vram_per_gpu_gb} GB VRAM/GPU · {configuration.available_count} available</small>
-                        <small>{configuration.included_vcpus} vCPU · {configuration.included_memory_gib} GiB RAM · {configuration.included_storage_gib} GiB SSD included</small>
-                        {configuration.parallelism && <small>{configuration.parallelism.replaceAll("_", " ")} × {configuration.parallel_size} · {configuration.precision}</small>}
-                      </span>
-                      <span className="app-gpu-price"><strong>{formatUsd(configuration.hourly_usd, 4)}</strong><small>/ hour</small></span>
-                      <span className="app-config-badges">
-                        {configuration.recommended && <Badge tone="blue">Recommended</Badge>}
-                        {configuration.lowest_cost && <Badge tone="green">Lowest cost</Badge>}
-                        {configuration.higher_performance && <Badge tone="neutral">Higher performance</Badge>}
-                        {configuration.cache_state === "pre_downloaded" && <Badge tone="green">Cache ready</Badge>}
-                      </span>
-                    </button>
-                  ))}
+                  <div className="gpu-selection-grid">
+                    {gpuGroups.map((group) => (
+                      <GpuSelectionCard
+                        key={group.key}
+                        group={group}
+                        combinations={
+                          compatibility.data?.model_id === selectedModel.id
+                            ? compatibility.data.combinations
+                            : []
+                        }
+                        selected={Boolean(
+                          selectedConfig &&
+                            selectedConfig.offer_id === group.offerId &&
+                            selectedConfig.gpu_model === group.gpuModel,
+                        )}
+                        selectedConfiguration={selectedConfig}
+                        onSelect={(configuration) => setConfigId(configuration.id)}
+                      />
+                    ))}
+                  </div>
                 </div>
+                {compatibility.loading && <LoadingBlock label="Checking every qualified GPU count" />}
+                {compatibility.error && (
+                  <Notice tone="warning" title="Detailed GPU compatibility is temporarily unavailable">
+                    Qualified configurations remain selectable; unavailable GPU counts will be checked again before deployment.
+                    <Button variant="secondary" size="sm" onClick={compatibility.reload}>Try again</Button>
+                  </Notice>
+                )}
                 {selectedConfig && (
-                  <Notice tone="info" title="Distributed memory">
-                    {selectedConfig.aggregate_vram_gb} GB aggregate VRAM is physically distributed across {selectedConfig.gpu_count} GPU{selectedConfig.gpu_count === 1 ? "" : "s"}. The application uses tensor, pipeline or data parallelism only where that exact topology passed qualification. Measured profile: {configurationSummary(selectedConfig)}.
+                  <Notice
+                    tone={selectedConfig.available === false ? "warning" : "info"}
+                    title={selectedConfig.available === false ? "This selection is temporarily out of capacity" : "Distributed memory and workload topology"}
+                  >
+                    {selectedConfig.available === false
+                      ? selectedConfig.availability_reason || "Compatible — temporarily out of capacity. Select another available configuration and we will keep this option visible for when it returns."
+                      : `${selectedConfig.aggregate_vram_gb} GB total VRAM is distributed across ${selectedConfig.gpu_count} physical GPU${selectedConfig.gpu_count === 1 ? "" : "s"}. ${parallelismLabel(selectedConfig)} only because this exact topology passed qualification.`}
                   </Notice>
                 )}
               </Card>
@@ -483,7 +738,15 @@ export function AppDeployPage({ user }: { user: User }) {
               <Card className="wizard-card">
                 <div className="card-heading"><div><p className="eyebrow">Step 5</p><h2>Review and deploy</h2><p>Nothing is reserved until the scheduler accepts this exact configuration and revalidates live capacity.</p></div></div>
                 <div className="review-form">
-                  <Field label="Instance name" htmlFor="app-instance-name"><input id="app-instance-name" maxLength={80} value={name} placeholder={`${selectedModel.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`} onChange={(event) => setName(event.target.value)} /></Field>
+                  <Field
+                    label="Instance name"
+                    htmlFor="app-instance-name"
+                    hint={automaticName.loading ? "Suggesting a unique name for your instance…" : "You can change this name to identify your instance."}
+                    error={automaticName.error || undefined}
+                  >
+                    <input id="app-instance-name" maxLength={80} required value={name} placeholder="Instance name" aria-busy={automaticName.loading} onChange={(event) => automaticName.setName(event.target.value)} />
+                  </Field>
+                  {automaticName.error && <Button variant="secondary" size="sm" onClick={automaticName.retry}>Try again</Button>}
                   <Notice tone="success" title="Browser access included">No personal SSH key is required. After health checks pass, open the unified application workspace from the instance page.</Notice>
                   <div className="app-review-list">
                     <div><span>Application</span><strong>{app.name}</strong></div>
@@ -506,9 +769,9 @@ export function AppDeployPage({ user }: { user: User }) {
             <div className="wizard-nav">
               <Button variant="secondary" disabled={step === 1 || busy} onClick={() => setStep(step - 1)}><ArrowLeft size={15} /> Back</Button>
               {step < 5 ? (
-                <Button disabled={(step === 1 && !selectedModel?.deployable) || (step === 3 && !selectedConfig) || (step === 4 && (!constraints.data || !storageValid))} onClick={() => setStep(step + 1)}>Continue <ArrowRight size={15} /></Button>
+                <Button disabled={(step === 1 && (!selectedModel || selectedModel.configurations.length === 0)) || (step === 2 && !selectedModel) || (step === 3 && (!selectedConfig || selectedConfig.available === false)) || (step === 4 && (!constraints.data || !storageValid))} onClick={() => setStep(step + 1)}>Continue <ArrowRight size={15} /></Button>
               ) : (
-                <Button disabled={busy || !activeQuote || !exactTemplate?.compatible || !constraints.data || !name.trim() || Boolean(priceChangeQuote && !priceConfirmed)} onClick={deploy}><AppWindow size={16} /> {busy ? "Reserving resources…" : "Deploy application"}</Button>
+                <Button disabled={busy || !activeQuote || selectedConfig?.available === false || !exactTemplate?.compatible || !constraints.data || !name.trim() || Boolean(priceChangeQuote && !priceConfirmed)} onClick={deploy}><AppWindow size={16} /> {busy ? "Reserving resources…" : "Deploy application"}</Button>
               )}
             </div>
           </div>

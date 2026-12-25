@@ -10,6 +10,8 @@ Each model record identifies the model family and revision, workload type, licen
 
 The live deployment flow revalidates the chosen entry. A model in the catalog is not a promise that every GPU count or every host is equivalent. A configuration becomes deployable only when the selected host, image qualification, GPU topology, cache readiness and resource limits all match.
 
+Compatibility and current capacity are separate checks. The catalog distinguishes **Available**, **Compatible — temporarily out of capacity**, and **Not yet qualified**. A qualified configuration remains visible when its GPUs are temporarily reserved, so you can compare alternatives without treating a capacity shortage as a permanent incompatibility. A model without exact runtime, image, GPU and parallelism evidence remains unavailable even if its advertised memory size would fit.
+
 ## Cache and license status
 
 `Pre-downloaded` means the approved model revision is available from a reviewed host cache and is mounted read-only. `Customer download` means the workflow fetches the model into the customer's encrypted workspace, where it consumes quota and must be removed before termination unless you have downloaded it elsewhere. Some catalog records are visible for planning while no active configuration is deployable; the availability field explains that state.
@@ -20,7 +22,7 @@ Licenses are recorded per model. Apache-2.0, MIT and CreativeML OpenRAIL-M entri
 
 The configuration list is the authority for what a model supports on Coresome. Tensor parallelism splits one model across GPUs; pipeline parallelism stages it; data parallelism runs independent model replicas. Those modes have different memory, communication and concurrency behavior.
 
-On RTX 5080 hosts, qualified tensor/pipeline configurations use same-NUMA placement. Independent data-parallel replicas are labeled separately and do not imply a single model split over all GPUs. Aggregate VRAM shown in the catalog is the sum of allocated devices for planning; it is not a single CUDA memory pool.
+On RTX 5080 hosts, qualified tensor/pipeline configurations use same-NUMA placement. Independent data-parallel replicas are labeled separately and do not imply a single model split over all GPUs. Aggregate VRAM shown in the catalog is the sum of allocated devices for planning; it is not a single CUDA memory pool. A larger GPU count is offered only when that exact model count records a supported tensor, pipeline, data-parallel or other measured layout.
 
 ## Choosing a model
 

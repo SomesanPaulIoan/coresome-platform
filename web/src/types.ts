@@ -225,7 +225,10 @@ export type ApplicationConfiguration = {
   aggregate_vram_gb: number;
   available_count: number;
   available?: boolean;
+  availability_status?: "available" | "temporarily_unavailable";
+  availability_reason?: string;
   hourly_usd: number;
+  gpu_hourly_usd?: number;
   recommended: boolean;
   recommendation: string;
 };
@@ -251,6 +254,7 @@ export type ApplicationCatalogEntry = {
   commercial_supply_chain_qualified?: boolean;
   qualification_note: string;
   featured: boolean;
+  compatible?: boolean;
   deployable: boolean;
   disabled_reason: string;
   starting_hourly_usd: number | null;
@@ -280,6 +284,8 @@ export type ModelConfiguration = {
   aggregate_vram_gb: number;
   available_count: number;
   available?: boolean;
+  availability_status?: "available" | "temporarily_unavailable";
+  availability_reason?: string;
   parallelism?: string;
   parallel_size?: number;
   precision?: string;
@@ -291,6 +297,7 @@ export type ModelConfiguration = {
   included_memory_gib: number;
   included_storage_gib: number;
   hourly_usd: number;
+  gpu_hourly_usd?: number;
   daily_usd: number;
   monthly_usd: number;
   stopped_hourly_usd: number;
@@ -326,10 +333,17 @@ export type ModelCatalogEntry = {
   qualification_state: "qualified" | "pending" | "disabled";
   qualification: Record<string, unknown>;
   available: boolean;
+  compatible?: boolean;
+  compatibility_status?:
+    | "available"
+    | "temporarily_unavailable"
+    | "not_qualified";
   deployable: boolean;
   disabled_reason: string;
   cache_availability: string;
   configurations: ModelConfiguration[];
+  available_configuration_count?: number;
+  compatible_configuration_count?: number;
   starting_hourly_usd: number | null;
   has_pre_downloaded_base: boolean;
 };
@@ -340,6 +354,32 @@ export type ModelCatalogResponse = {
   deployable_count: number;
   generated_at: string | number | null;
   owned_infrastructure: boolean;
+};
+
+export type ModelCompatibilityCombination = {
+  offer_id: string;
+  gpu_model: string;
+  gpu_count: number;
+  vram_per_gpu_gb: number;
+  aggregate_vram_gb: number;
+  location: string;
+  compatibility_status:
+    | "available"
+    | "temporarily_unavailable"
+    | "incompatible"
+    | "not_qualified";
+  reason: string;
+  configuration_ids: string[];
+  recommendation: string;
+};
+
+export type ModelCompatibilityResponse = {
+  model_id: string;
+  model_name: string;
+  required_vram_gb_per_device: number;
+  aggregate_vram_is_not_unified: true;
+  combinations: ModelCompatibilityCombination[];
+  generated_at: string | number | null;
 };
 
 export type PlatformStatus = {
@@ -401,6 +441,13 @@ export type Template = {
   min_gpu_count: number;
   max_gpu_count: number;
   compatible: boolean;
+  available?: boolean;
+  compatibility_status?:
+    | "available"
+    | "temporarily_unavailable"
+    | "not_qualified"
+    | "incompatible"
+    | "unscoped";
   disabled_reason: string;
   qualification_checks: Array<{
     code: string;
@@ -423,6 +470,7 @@ export type Template = {
   signed_internal_image: boolean;
   internal_supply_chain_note: string;
   compatible_gpu_counts?: number[];
+  available_gpu_counts?: number[];
   max_compatible_gpu_count?: number | null;
 };
 

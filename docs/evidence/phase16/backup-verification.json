@@ -1,0 +1,11 @@
+{
+  "active_claims": 0,
+  "completed_at": "2026-12-25T20:35:19Z",
+  "encryption": "gpg-symmetric-aes256",
+  "file": "control-plane-20261225T203449Z.tar.gz.gpg",
+  "integrity": "ok",
+  "offsite_replicas": 2,
+  "restore_drill": "ok",
+  "second_replica_verified": true,
+  "sha256": "5332c699cdb032d97da4332a4176a8a788a5a7f9957686054d932e206e57b101"
+}

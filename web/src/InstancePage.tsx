@@ -52,7 +52,7 @@ import {
   Tabs
 } from "./components";
 import { formatGpuModels, gpuModelName } from "./gpu";
-import { useApi } from "./hooks";
+import { useApi, useInstanceEvents } from "./hooks";
 import { Link, useRouter } from "./router";
 import type { Deployment, MetricsResponse } from "./types";
 
@@ -89,16 +89,56 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
   const [terminalPanel, setTerminalPanel] = useState<EmbeddedPanel | null>(null);
   const [filesPanel, setFilesPanel] = useState<EmbeddedPanel | null>(null);
   const [stopOpen, setStopOpen] = useState(false);
+  const [liveNotice, setLiveNotice] = useState<{
+    tone: "success" | "danger";
+    title: string;
+    message: string;
+  } | null>(null);
   const terminalDockRef = useRef<HTMLDivElement>(null);
   const filesDockRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    const timer = window.setInterval(() => {
+  const currentStatus = detail.data?.status ?? "REQUESTING";
+  useInstanceEvents({
+    enabled: Boolean(detail.data),
+    transitional: [
+      "REQUESTING",
+      "PROVISIONING",
+      "STARTING",
+      "STOPPING",
+      "RESTARTING",
+      "TERMINATING",
+    ].includes(currentStatus),
+    onSnapshot: (snapshot) => {
+      const current = snapshot.instances.find(
+        (instance) => instance.id === deploymentId,
+      );
+      if (current) detail.setData(current);
+    },
+    onLifecycle: (event) => {
+      if (event.deployment_id !== deploymentId) return;
+      detail.reload();
+      if (event.status === "READY") {
+        metrics.reload();
+        setLiveNotice({
+          tone: "success",
+          title: "Instance ready",
+          message:
+            "Connection details, workspace tools and billing status are available now.",
+        });
+      } else if (event.status === "FAILED") {
+        setLiveNotice({
+          tone: "danger",
+          title: "Provisioning did not complete",
+          message:
+            "Your resources remain protected. Review the status below or contact support with the instance name.",
+        });
+      }
+    },
+    poll: () => {
       detail.reload();
       if (detail.data?.status === "READY") metrics.reload();
-    }, 15_000);
-    return () => window.clearInterval(timer);
-  }, [detail.data?.status]);
+    },
+  });
 
   useEffect(() => {
     if (query.get("view") === "monitoring") {
@@ -352,11 +392,13 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
   const stopped = status === "STOPPED";
   const terminal = ["TERMINATED", "FAILED"].includes(status);
   const transition = [
+    "REQUESTING",
     "PROVISIONING",
     "STOPPING",
     "STARTING",
     "TERMINATING",
-    "INTERRUPTED"
+    "INTERRUPTED",
+    "RESTARTING"
   ].includes(status);
   const application = instance.workspace?.application ?? null;
   const publicSsh =
@@ -444,6 +486,15 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
         {actionError && (
           <Notice tone="danger" title="Lifecycle action failed">
             {actionError}
+          </Notice>
+        )}
+        {liveNotice && (
+          <Notice
+            tone={liveNotice.tone}
+            title={liveNotice.title}
+            onDismiss={() => setLiveNotice(null)}
+          >
+            {liveNotice.message}
           </Notice>
         )}
         {transition && (
@@ -734,7 +785,7 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
                 <div className="card-heading">
                   <div>
                     <h2>Lifecycle</h2>
-                    <p>Status comes from actual scheduler and host-agent events.</p>
+                    <p>Live update from confirmed provisioning and lifecycle events.</p>
                   </div>
                 </div>
                 <ol className="progress-list">
@@ -753,7 +804,7 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
                 {instance.infrastructure_events &&
                   instance.infrastructure_events.length > 0 && (
                     <div className="actual-events">
-                      <h3>Controller confirmations</h3>
+                    <h3>Provisioning confirmations</h3>
                       {instance.infrastructure_events.map((event, index) => (
                         <div key={`${event.kind}-${index}`}>
                           <span>{event.kind.replaceAll("_", " ")}</span>

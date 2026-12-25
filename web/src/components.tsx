@@ -298,8 +298,10 @@ export function StatusBadge({ status }: { status: string }) {
         : normalized === "STOPPED" || normalized === "SUSPENDED"
           ? "amber"
           : normalized === "PROVISIONING" ||
+              normalized === "REQUESTING" ||
               normalized === "STARTING" ||
               normalized === "STOPPING" ||
+              normalized === "RESTARTING" ||
               normalized === "TERMINATING"
             ? "blue"
             : "neutral";

@@ -24,7 +24,7 @@ import {
   Notice,
   PageHeader,
 } from "./components";
-import { useApi, useOfferTemplates } from "./hooks";
+import { useApi, useAutomaticInstanceName, useOfferTemplates } from "./hooks";
 import { formatQuoteGpuBreakdown } from "./gpu";
 import { Link, useRouter } from "./router";
 import type {
@@ -49,7 +49,6 @@ export function DeployPage({ user }: { user: User }) {
   const [requestedTemplate, setRequestedTemplate] = useState(
     query.get("template"),
   );
-  const [name, setName] = useState("");
   const [sshKeyId, setSshKeyId] = useState("browser-only");
   const [storageGb, setStorageGb] = useState(20);
   const [vcpusPerGpu, setVcpusPerGpu] = useState(8);
@@ -71,6 +70,11 @@ export function DeployPage({ user }: { user: User }) {
   const [priceChangedFrom, setPriceChangedFrom] = useState<number | null>(null);
   const [priceConfirmed, setPriceConfirmed] = useState(false);
   const templates = useOfferTemplates(offerId, gpuCount);
+  const automaticName = useAutomaticInstanceName(templateId, step === 4);
+  const name = automaticName.name;
+  const automaticNameSelected = Boolean(
+    automaticName.reservationToken && name === automaticName.suggestedName,
+  );
   const selectedOffer = offers.data?.offers.find(
     (offer) => offer.id === offerId,
   );
@@ -103,6 +107,7 @@ export function DeployPage({ user }: { user: User }) {
   const quotePath =
     offerId &&
     selectedTemplate?.compatible &&
+    selectedTemplate.available !== false &&
     templateId &&
     storageValid &&
     resourceValid &&
@@ -121,7 +126,7 @@ export function DeployPage({ user }: { user: User }) {
     liveQuote.data?.configuration.vcpus === vcpusPerGpu * gpuCount &&
     liveQuote.data?.configuration.memory_mb === memoryGibPerGpu * gpuCount * 1024;
   const activeQuote =
-    storageValid && resourceValid && selectedTemplate?.compatible
+    storageValid && resourceValid && selectedTemplate?.compatible && selectedTemplate.available !== false
       ? (priceChangeQuote ?? (quoteMatchesCurrent ? liveQuote.data : null))
       : null;
 
@@ -152,7 +157,7 @@ export function DeployPage({ user }: { user: User }) {
     if (!requestedTemplate || !templateCatalogMatches || !selectedOffer) return;
     if (
       templates.data?.templates.some(
-        (t) => t.id === requestedTemplate && t.compatible,
+        (t) => t.id === requestedTemplate && t.compatible && t.available !== false,
       )
     ) {
       setTemplateId(requestedTemplate);
@@ -207,14 +212,20 @@ export function DeployPage({ user }: { user: User }) {
     const selected = templates.data?.templates.find(
       (template) => template.id === templateId,
     );
-    if (templateId && (!selected || !selected.compatible)) {
+    if (templateId && (!selected || !selected.compatible || selected.available === false)) {
       setTemplateId("");
     }
   }, [templateCatalogMatches, templates.data, templateId]);
 
   const availableTemplates = templateCatalogMatches
-    ? (templates.data?.templates.filter((template) => template.compatible) ??
-      [])
+    ? (templates.data?.templates.filter(
+        (template) => template.compatible && template.available !== false,
+      ) ?? [])
+    : [];
+  const capacityTemplates = templateCatalogMatches
+    ? (templates.data?.templates.filter(
+        (template) => template.compatible && template.available === false,
+      ) ?? [])
     : [];
   const unavailableTemplates = templateCatalogMatches
     ? (templates.data?.templates.filter((template) => !template.compatible) ??
@@ -252,6 +263,7 @@ export function DeployPage({ user }: { user: User }) {
       !selectedOffer?.deployable ||
       !templateCatalogMatches ||
       !selectedTemplate?.compatible ||
+      selectedTemplate.available === false ||
       !sshKeyId ||
       !constraints.data
     ) {
@@ -287,6 +299,10 @@ export function DeployPage({ user }: { user: User }) {
         idempotencyKey,
         body: {
           name: name.trim(),
+          name_source: automaticNameSelected ? "automatic" : "custom",
+          name_reservation_token: automaticNameSelected
+            ? automaticName.reservationToken
+            : "",
           offer_id: offerId,
           template_id: templateId,
           gpu_count: gpuCount,
@@ -448,7 +464,7 @@ export function DeployPage({ user }: { user: User }) {
                   <div className="card-heading">
                     <div>
                       <p className="eyebrow">Step 1</p>
-                      <h2 tabIndex={-1}>Choose a live GPU offer</h2>
+                      <h2 tabIndex={-1}>Choose a GPU</h2>
                       <p>
                         Select a location and the number of GPUs to use
                         together.
@@ -456,38 +472,54 @@ export function DeployPage({ user }: { user: User }) {
                     </div>
                   </div>
                   <div className="wizard-offers">
-                    {offers.data.offers.map((offer) => (
-                      <button
-                        key={offer.id}
-                        type="button"
-                        className={`wizard-offer ${offerId === offer.id ? "selected" : ""}`}
-                        disabled={!offer.deployable}
-                        aria-pressed={offerId === offer.id}
-                        title={offer.availability_reasons?.join(" ")}
-                        onClick={() => {
-                          setOfferId(offer.id);
-                          setTemplateId("");
-                          setRequestedTemplate(null);
-                        }}
-                      >
-                        <span className="gpu-chip">
-                          <CircuitBoard size={19} />
-                        </span>
-                        <span>
-                          <strong>
-                            {offer.model.replace("NVIDIA GeForce ", "")}
-                          </strong>
-                          <small>{offer.location}</small>
-                        </span>
-                        <span className="wizard-offer-price">
-                          <strong>{formatUsd(offer.price.gpu_hour_usd)}</strong>
-                          <small>GPU/hour</small>
-                        </span>
-                        <Badge tone={offer.deployable ? "green" : "amber"}>
-                          {offer.available_count} available
-                        </Badge>
-                      </button>
-                    ))}
+                    {offers.data.offers.map((offer) => {
+                      const selected = offerId === offer.id;
+                      const count = selected ? gpuCount : 1;
+                      const modelName = offer.model.replace("NVIDIA GeForce ", "");
+                      return (
+                        <button
+                          key={offer.id}
+                          type="button"
+                          className={`wizard-offer gpu-offer-card ${selected ? "selected" : ""}`}
+                          disabled={!offer.deployable}
+                          aria-pressed={selected}
+                          title={offer.availability_reasons?.join(" ")}
+                          onClick={() => {
+                            setOfferId(offer.id);
+                            setTemplateId("");
+                            setRequestedTemplate(null);
+                          }}
+                        >
+                          <span className="wizard-offer-head">
+                            <span className="gpu-chip"><CircuitBoard size={19} /></span>
+                            <span>
+                              <strong>{modelName}</strong>
+                              <small>{offer.location}</small>
+                            </span>
+                            <Badge tone={offer.deployable ? "green" : "amber"}>
+                              {offer.deployable ? `${offer.available_count} available` : "Temporarily out of capacity"}
+                            </Badge>
+                          </span>
+                          <span className="gpu-offer-summary">
+                            <strong>{count} × {modelName}</strong>
+                            <small>{offer.pcie_links.length ? `Qualified link ${offer.pcie_links.join(", ")} · same-host allocation` : "Same-host qualified allocation"}</small>
+                          </span>
+                          <span className="gpu-offer-specs">
+                            <span><small>VRAM / GPU</small><strong>{offer.vram_per_gpu_gb} GB</strong></span>
+                            <span><small>Selected VRAM</small><strong>{offer.vram_per_gpu_gb * count} GB</strong></span>
+                            <span><small>Allocated compute</small><strong>{offer.standard_package.vcpus_per_gpu * count} vCPU · {offer.standard_package.ram_gib_per_gpu * count} GiB RAM</strong></span>
+                            <span><small>Included SSD</small><strong>{offer.standard_package.included_storage_gib_per_gpu * count} GiB</strong></span>
+                          </span>
+                          <span className="gpu-offer-pricing">
+                            <span><small>GPU hourly price</small><strong>{offer.pricing_mode === "mixed_rates" ? "From " : ""}{formatUsd(offer.price.gpu_hour_usd, 4)}<em>/hr</em></strong></span>
+                            <span><small>Total instance price</small><strong>{offer.pricing_mode === "mixed_rates" ? "From " : ""}{formatUsd(offer.price.gpu_hour_usd * count, 4)}<em>/hr</em></strong></span>
+                          </span>
+                          {!offer.deployable && offer.availability_reasons?.length ? (
+                            <small className="gpu-offer-unavailable">{offer.availability_reasons[0]}</small>
+                          ) : null}
+                        </button>
+                      );
+                    })}
                   </div>
                   {selectedOffer && (
                     <div className="quantity-picker">
@@ -526,8 +558,9 @@ export function DeployPage({ user }: { user: User }) {
                       <p className="eyebrow">Step 2</p>
                       <h2 tabIndex={-1}>Choose your environment</h2>
                       <p>
-                        Available for this GPU selection and approved internal
-                        use only.
+                        Compatible environments are shown first for this GPU
+                        selection. Temporarily full configurations stay visible
+                        below with a clear explanation.
                       </p>
                     </div>
                   </div>
@@ -563,7 +596,8 @@ export function DeployPage({ user }: { user: User }) {
                   </div>
                   {!templates.loading &&
                     !templates.error &&
-                    availableTemplates.length === 0 && (
+                    availableTemplates.length === 0 &&
+                    capacityTemplates.length === 0 && (
                       <Notice tone="warning">
                         No template is qualified for this offer and GPU count.
                       </Notice>
@@ -590,6 +624,29 @@ export function DeployPage({ user }: { user: User }) {
                               <small>{template.disabled_reason}</small>
                             </span>
                             <Badge tone="amber">Unavailable</Badge>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                  {capacityTemplates.length > 0 && (
+                    <div className="template-options-disabled">
+                      <h3>Compatible — temporarily out of capacity</h3>
+                      <div className="template-options">
+                        {capacityTemplates.map((template) => (
+                          <button
+                            key={template.id}
+                            type="button"
+                            className="template-option"
+                            disabled
+                            title={template.disabled_reason}
+                          >
+                            <span className="icon-tile"><ShieldCheck size={19} /></span>
+                            <span>
+                              <strong>{template.name}</strong>
+                              <small>{template.disabled_reason}</small>
+                            </span>
+                            <Badge tone="amber">Out of capacity</Badge>
                           </button>
                         ))}
                       </div>
@@ -778,16 +835,31 @@ export function DeployPage({ user }: { user: User }) {
                     />
                   )}
                   <div className="review-form">
-                    <Field label="Instance name" htmlFor="instance-name">
+                    <Field
+                      label="Instance name"
+                      htmlFor="instance-name"
+                      hint={
+                        automaticName.loading
+                          ? "Suggesting a unique name for your instance…"
+                          : "You can change this name to identify your instance."
+                      }
+                      error={automaticName.error || undefined}
+                    >
                       <input
                         id="instance-name"
                         maxLength={80}
                         required
                         value={name}
-                        placeholder="training-run-01"
-                        onChange={(event) => setName(event.target.value)}
+                        placeholder="Instance name"
+                        aria-busy={automaticName.loading}
+                        onChange={(event) => automaticName.setName(event.target.value)}
                       />
                     </Field>
+                    {automaticName.error && (
+                      <Button variant="secondary" size="sm" onClick={automaticName.retry}>
+                        Try again
+                      </Button>
+                    )}
                     <Field
                       label="SSH access"
                       htmlFor="instance-key"
@@ -911,6 +983,7 @@ export function DeployPage({ user }: { user: User }) {
                       (step === 2 &&
                         (!templateCatalogMatches ||
                           !selectedTemplate?.compatible ||
+                          selectedTemplate.available === false ||
                           templates.loading)) ||
                       (step === 3 &&
                         (!constraints.data ||
@@ -930,7 +1003,9 @@ export function DeployPage({ user }: { user: User }) {
                       busy ||
                       !activeQuote ||
                       !selectedTemplate?.compatible ||
+                      selectedTemplate.available === false ||
                       !constraints.data ||
+                      !name.trim() ||
                       liveQuote.loading ||
                       Boolean(priceChangeQuote && !priceConfirmed)
                     }
@@ -940,7 +1015,7 @@ export function DeployPage({ user }: { user: User }) {
                       ? "Reserving resources…"
                       : priceChangeQuote
                         ? "Confirm updated quote and deploy"
-                        : "Deploy through scheduler"}
+                        : "Deploy instance"}
                   </Button>
                 )}
               </div>

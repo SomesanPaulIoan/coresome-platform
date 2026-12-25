@@ -45,7 +45,7 @@ import {
 } from "./components";
 import { parseTimestamp } from "./datetime";
 import { formatGpuModels } from "./gpu";
-import { useApi } from "./hooks";
+import { useApi, useInstanceEvents } from "./hooks";
 import { Link } from "./router";
 import { SupportListPage } from "./SupportPages";
 import { BillingPanel as CommercialBillingPanel } from "./BillingPage";
@@ -75,6 +75,7 @@ const TEMPLATE_LABELS: Record<string, string> = {
 };
 
 const ACTIVE_STATUSES = new Set([
+  "REQUESTING",
   "PROVISIONING",
   "READY",
   "STOPPING",
@@ -82,6 +83,16 @@ const ACTIVE_STATUSES = new Set([
   "STARTING",
   "TERMINATING",
   "INTERRUPTED",
+  "RESTARTING",
+]);
+
+const TRANSITIONAL_STATUSES = new Set([
+  "REQUESTING",
+  "PROVISIONING",
+  "STARTING",
+  "STOPPING",
+  "RESTARTING",
+  "TERMINATING",
 ]);
 
 const EVENT_LABELS: Record<string, string> = {
@@ -204,10 +215,15 @@ function AccountGate({ user }: { user: User }) {
 
 function OverviewPanel({ user }: { user: User }) {
   const overview = useApi<DashboardOverview>("/api/v1/dashboard");
-  useEffect(() => {
-    const timer = window.setInterval(overview.reload, 20_000);
-    return () => window.clearInterval(timer);
-  }, [overview.reload]);
+  useInstanceEvents({
+    transitional: Boolean(
+      overview.data?.recent_instances.some((instance) =>
+        TRANSITIONAL_STATUSES.has(instance.status),
+      ),
+    ),
+    onLifecycle: overview.reload,
+    poll: overview.reload,
+  });
 
   const summary = overview.data?.summary;
   return (
@@ -390,12 +406,32 @@ function InstancesPanel({ user }: { user: User }) {
   const [includeHistory, setIncludeHistory] = useState(false);
   const [busyTool, setBusyTool] = useState("");
   const [toolError, setToolError] = useState("");
-  useEffect(() => {
-    const timer = window.setInterval(instances.reload, 20_000);
-    return () => window.clearInterval(timer);
-  }, [instances.reload]);
-
   const all = instances.data?.instances ?? [];
+  useInstanceEvents({
+    transitional: all.some((instance) =>
+      TRANSITIONAL_STATUSES.has(instance.status),
+    ),
+    onSnapshot: (snapshot) =>
+      instances.setData({ instances: snapshot.instances }),
+    onLifecycle: (event) => {
+      instances.setData({
+        instances: all.map((instance) =>
+          instance.id === event.deployment_id
+            ? {
+                ...instance,
+                status: event.status,
+                status_reason: event.status_reason,
+                updated_at: event.updated_at ?? instance.updated_at,
+                ready_at: event.ready_at ?? instance.ready_at,
+                terminated_at: event.terminated_at ?? instance.terminated_at,
+              }
+            : instance,
+        ),
+      });
+      instances.reload();
+    },
+    poll: instances.reload,
+  });
   const visible = includeHistory
     ? all
     : all.filter((instance) => ACTIVE_STATUSES.has(instance.status));

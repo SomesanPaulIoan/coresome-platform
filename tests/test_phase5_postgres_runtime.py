@@ -136,6 +136,7 @@ class Phase5PostgresRuntimeTests(unittest.TestCase):
                 expected.append("postgres:026_founding_beta_invitations")
                 expected.append("postgres:027_founder_notifications")
                 expected.append("postgres:028_invitation_reissue")
+                expected.append("postgres:028_phase15_deployment_experience")
             self.assertEqual(applied, expected)
             self.assertEqual(database.migrate(), [])
 
