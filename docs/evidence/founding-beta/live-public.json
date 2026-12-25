@@ -1,0 +1,30 @@
+{
+  "suite": "founding-beta-live-public-admin",
+  "checked_at": "2026-12-25T18:55:00Z",
+  "credentials_recorded": false,
+  "public_dns_host": "coresome.eu",
+  "tailscale_required_for_customer_or_owner": false,
+  "public_routes": {
+    "/": 200,
+    "/admin": 200,
+    "/register": 200,
+    "/docs": 200,
+    "/legal-center": 200
+  },
+  "admin_api_unauthenticated": {
+    "path": "/api/v1/admin/promotions",
+    "status": 401,
+    "error": "AUTH_REQUIRED"
+  },
+  "admin_bundle": {
+    "asset": "/assets/index-DnRvRXCi.js",
+    "status": 200,
+    "founding_beta_present": true,
+    "message_template_present": true,
+    "copy_complete_message_present": true,
+    "message_preview_present": true
+  },
+  "protected_site": {
+    "https://zecelaexamene.ro/": 200
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "suite": "founding-beta-validation-summary",
+  "checked_at": "2026-12-25T18:55:00Z",
+  "python": {
+    "full_suite_tests": 509,
+    "full_suite_result": "OK",
+    "environment_gated_postgres_skips": 10,
+    "isolated_postgresql_tests": 10,
+    "isolated_postgresql_result": "OK",
+    "isolated_database": "temporary PostgreSQL 17 container, stopped and removed"
+  },
+  "frontend": {
+    "typescript_build": "passed",
+    "commercial_bundle": "passed",
+    "workspace_bundle": "passed",
+    "public_docs_build": {
+      "articles": 38,
+      "sections": 300,
+      "sitemap_urls": 78,
+      "result": "passed"
+    }
+  },
+  "browser": {
+    "admin_suite": "passed",
+    "customer_suite": "passed",
+    "admin_checks": [
+      "campaign dashboard and separate readiness",
+      "MFA/owner limitation and credential acknowledgement gate",
+      "template edit, preview, save and reset",
+      "250-code batch with unique CSV links",
+      "per-invitation complete-message preview and plain-text copy",
+      "history search, status filter and redemption detail",
+      "campaign pause and reactivate",
+      "emergency redemption suspension",
+      "desktop light and dark themes",
+      "mobile light and dark layouts without overflow"
+    ],
+    "customer_checks": [
+      "signed-in direct-link redemption",
+      "manual billing redemption card",
+      "promotional balance and expiration shown separately from paid credit",
+      "registration with current legal acceptance",
+      "raw invitation code absent from request URLs",
+      "mobile light and dark layouts without overflow"
+    ]
+  },
+  "documentation": {
+    "repository_markdown_files": 254,
+    "relative_links": 733,
+    "legal_document_pairs": 15,
+    "legal_language_versions": 30
+  },
+  "security_invariants": {
+    "fixed_campaign_20_20_200_enforcement_removed": true,
+    "promotional_grant_fixed_at_usd_10": true,
+    "hash_only_invitation_storage": true,
+    "raw_rendered_messages_not_persisted": true,
+    "payment_or_invoice_created_by_redemption": false,
+    "paid_credit_preserved": true,
+    "gpu_driver_reset_reboot_or_mining_interruption": false
+  }
+}

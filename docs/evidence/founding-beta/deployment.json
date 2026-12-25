@@ -1,0 +1,88 @@
+{
+  "suite": "founding-beta-commercial-deployment",
+  "completed_at": "2026-12-25T18:54:23Z",
+  "deployed_commit": "0135213",
+  "release": {
+    "current": "/opt/coresome-commercial/releases/founding-beta-0135213-20261225T1857Z",
+    "previous": "/opt/coresome-commercial/releases/public-legal-eeb43d3-20261225T181749Z"
+  },
+  "migration": "postgres:026_founding_beta_invitations",
+  "backup": {
+    "completed_at": "2026-12-25T18:52:49Z",
+    "file": "control-plane-20261225T185217Z.tar.gz.gpg",
+    "sha256": "3342a7234572a77ac853d98367f6c6c458f22324080d8631a613eb5253409594",
+    "integrity": "ok",
+    "restore_drill": "ok",
+    "second_replica_verified": true,
+    "active_claims": 0
+  },
+  "campaign": {
+    "id": "founding-beta-001",
+    "name": "Coresome Founding Beta",
+    "enabled": false,
+    "activation_status": "OWNER_MFA_AND_ACKNOWLEDGEMENT_REQUIRED",
+    "credit_units": 1000000000,
+    "invitation_expires_days": 30,
+    "credit_expires_days": 30,
+    "invitation_limit": null,
+    "redemption_limit": null,
+    "face_value_limit_units": null,
+    "template_characters": 1660,
+    "template_has_placeholder": true,
+    "template_has_live_token": false,
+    "invitations": 0,
+    "grants": 0,
+    "promotional_ledger_entries": 0,
+    "activation_acknowledgements": 0
+  },
+  "schema": {
+    "new_columns": 4,
+    "legacy_limit_triggers": 0,
+    "new_triggers": 4,
+    "new_tables": 3,
+    "new_table_privileges": 12
+  },
+  "controls": {
+    "redemptions_enabled": true,
+    "beta_provisioning_enabled": true,
+    "version": 1
+  },
+  "financial_reconciliation": {
+    "payment_orders": 2,
+    "payment_webhook_events": 9,
+    "invoices": 2,
+    "real_credit_ledger_rows": 29383,
+    "real_credit_purchase_units": 1000000000,
+    "real_credit_net_units": 986126044,
+    "promotional_grants": 0,
+    "promotional_ledger_rows": 0,
+    "changed_by_deployment": false
+  },
+  "fleet": {
+    "hosts_online": 4,
+    "gpus": 20,
+    "mining": 20,
+    "gpu_claims": 0,
+    "active_instances": 0
+  },
+  "protected_docker_ids": [
+    "27f3c9f251b1",
+    "331dcc667b24",
+    "66e392389e1f",
+    "d9ae6154d8f2"
+  ],
+  "protected_docker_ids_unchanged": true,
+  "configuration": {
+    "registration_mode": "invite",
+    "payments_enabled": true,
+    "checkout_enabled": true,
+    "invoicing_enabled": true,
+    "email_delivery_enabled": true
+  },
+  "security_audit_status": "SCHEDULED_NOT_COMPLETED",
+  "unrestricted_public_launch_ready": false,
+  "credential_rotation_evidence": "NOT_SUPPLIED_IN_REPOSITORY_OWNER_CONFIRMATION_REQUIRED",
+  "services_restarted": [
+    "coresome-commercial.service"
+  ]
+}

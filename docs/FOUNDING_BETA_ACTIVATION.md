@@ -71,3 +71,22 @@ not restart Docker, PostgreSQL, Caddy, Tailscale, a GPU rig, NVIDIA drivers or
 any mining container. It creates no invitation, redemption or promotional
 grant and leaves `founding-beta-001` disabled for the owner MFA-protected
 activation action.
+
+## Deployed release
+
+The release was deployed on 2026-12-25 from commit `0135213` as
+`founding-beta-0135213-20261225T1857Z`. PostgreSQL migration
+`postgres:026_founding_beta_invitations` applied, the campaign was renamed to
+**Coresome Founding Beta**, its legacy fixed-limit triggers were removed and
+the owner-approved message template was installed.
+
+The deployed campaign remains `DISABLED` with zero Founding Beta invitations,
+zero promotional grants and zero activation acknowledgements. The owner must
+complete the MFA-protected restricted-beta acknowledgement and credential
+hygiene confirmation in `https://coresome.eu/admin` before external invitations
+can be redeemed. No credential-rotation evidence was fabricated.
+
+Evidence:
+[`deployment.json`](evidence/founding-beta/deployment.json),
+[`live-public.json`](evidence/founding-beta/live-public.json) and
+[`validation.json`](evidence/founding-beta/validation.json).

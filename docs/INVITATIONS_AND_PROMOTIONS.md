@@ -3,6 +3,9 @@
 ## Status
 
 - **IMPLEMENTED AND VALIDATED** for the invitation-only Coresome Founding Beta.
+- **DEPLOYED** on 2026-12-25 from commit `0135213` in migration
+  `postgres:026_founding_beta_invitations`; campaign activation remains pending
+  the owner's MFA-protected acknowledgement and credential-hygiene confirmation.
 - **CAMPAIGN**: `founding-beta-001`, named **Coresome Founding Beta**.
 - **PUBLIC REGISTRATION**: invitation-only.
 - **UNRESTRICTED PUBLIC LAUNCH**: remains blocked.
