@@ -35,7 +35,7 @@ ls -lh /opt/coresome/models
 nvidia-smi --query-gpu=name,memory.total --format=csv,noheader
 ~~~
 
-The exact path and model directory appear on the deployment page. The example below uses the qualified Qwen3 14B AWQ single-GPU cache.
+The exact path and model directory appear on the deployment page. The example uses Qwen3 14B AWQ with two independent GPU replicas and a 2,048-token context. Select a configuration that lists those settings before following the example.
 
 ### 2. Create a local API key
 
@@ -50,7 +50,7 @@ Never place this key in a URL, notebook cell, log or shared prompt. If a remote 
 
 ### 3. Start vLLM on loopback
 
-Run the exact model, precision, context and parallelism shown by the accepted configuration. The following is the qualified single-GPU Qwen3 14B AWQ example:
+Run the model, precision, context and parallelism shown by the accepted configuration. To start two Qwen3 14B AWQ replicas in one instance, run the following in Web Terminal or SSH.
 
 ~~~bash
 nohup vllm serve /opt/coresome/models/qwen3-14b-awq \
@@ -58,6 +58,7 @@ nohup vllm serve /opt/coresome/models/qwen3-14b-awq \
   --host 127.0.0.1 --port 8000 \
   --api-key "$(cat /workspace/.vllm-api-key)" \
   --dtype float16 --max-model-len 2048 --max-num-seqs 8 \
+  --data-parallel-size 2 --data-parallel-size-local 2 \
   > /workspace/vllm.log 2>&1 &
 echo $! > /workspace/vllm.pid
 ~~~

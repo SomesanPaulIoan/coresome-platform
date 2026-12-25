@@ -325,6 +325,22 @@ class Phase15DeploymentExperienceTests(unittest.TestCase):
             [1],
         )
         self.assertTrue(any(item["available"] and item["gpu_count"] == 3 for item in model["configurations"]))
+        selected = next(item for item in model["configurations"] if item["recommended"])
+        connection = service._connection()
+        try:
+            connection.execute(
+                "UPDATE template_qualifications SET min_vcpus = 9 WHERE template_id = ? AND host_id = 'rig2'",
+                (selected["template_id"],),
+            )
+        finally:
+            connection.close()
+        with self.assertRaises(ServiceError) as resource_floor:
+            service.pricing_quote(
+                selected["offer_id"], selected["template_id"], gpu_count=selected["gpu_count"],
+                storage_gb=selected["included_storage_gib"],
+                model_configuration_id=selected["configuration_id"],
+            )
+        self.assertIn("requires at least 9 vCPU", str(resource_floor.exception))
 
         insufficient = service.public_model_compatibility(
             "vllm-mistral-small-3.2-24b"

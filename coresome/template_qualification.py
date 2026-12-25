@@ -474,17 +474,18 @@ def evaluate_template_qualification(
             )
             continue
 
-        resource_ok = True
-        if vcpus is not None:
-            resource_ok = resource_ok and vcpus >= int(rule["min_vcpus"])
-        if memory_mb is not None:
-            resource_ok = resource_ok and memory_mb >= int(
-                rule["min_memory_mb"]
+        min_vcpus = int(rule["min_vcpus"])
+        min_memory_mb = int(rule["min_memory_mb"])
+        min_storage_bytes = int(rule["min_storage_bytes"])
+        package_ok = all(
+            requested is None or requested >= minimum
+            for requested, minimum in (
+                (vcpus, min_vcpus),
+                (memory_mb, min_memory_mb),
+                (storage_bytes, min_storage_bytes),
             )
-        if storage_bytes is not None:
-            resource_ok = resource_ok and storage_bytes >= int(
-                rule["min_storage_bytes"]
-            )
+        )
+        resource_ok = package_ok
         if capacity is not None:
             available = set(
                 capacity.get("available_rentable_gpu_uuids") or []
@@ -507,8 +508,12 @@ def evaluate_template_qualification(
                 (
                     "RESOURCE_UNAVAILABLE",
                     (
-                        "The host cannot guarantee the selected CPU, RAM, and "
-                        "storage package right now."
+                        "The host cannot guarantee the selected CPU, RAM, and storage package right now."
+                        if package_ok else (
+                            f"This environment requires at least {min_vcpus} vCPU, "
+                            f"{min_memory_mb / 1024:g} GiB system RAM and "
+                            f"{min_storage_bytes / 1024**3:g} GiB SSD. Choose another tested GPU configuration."
+                        )
                     ),
                     {"rule": rule, "checks": rule_checks},
                 )
