@@ -123,6 +123,8 @@ def validate_config(config: dict[str, Any]) -> None:
         "core_series": invoicing.get("series") == "CORE",
         "company_tax_id": str(invoicing.get("company_tax_id")) == "53193948",
         "collection_reconciliation": invoicing.get("record_collection") is True,
+        "public_admin_origin": config.get("admin_origin")
+        == config.get("public_origin"),
         "real_funding_mode": config.get("funding_mode") in {None, "real"},
         "transactional_email": (config.get("email_delivery") or {}).get("enabled") is True,
     }
@@ -200,14 +202,18 @@ def restore_release(previous: str) -> None:
 
 def fetch(url: str, timeout: int = 15) -> tuple[int, bytes, str]:
     request = urllib.request.Request(url, headers={"User-Agent": "CoresomeReleaseVerifier/1.0"})
-    with urllib.request.urlopen(request, timeout=timeout) as response:
-        return response.status, response.read(), response.headers.get("Content-Type", "")
+    try:
+        with urllib.request.urlopen(request, timeout=timeout) as response:
+            return response.status, response.read(), response.headers.get("Content-Type", "")
+    except urllib.error.HTTPError as error:
+        return error.code, error.read(), error.headers.get("Content-Type", "")
 
 
 def verify_public(source: Path) -> dict[str, Any]:
     checks: dict[str, Any] = {}
     for url in (
         "https://coresome.eu/",
+        "https://coresome.eu/admin",
         "https://coresome.eu/docs",
         "https://coresome.eu/docs/quickstart",
         "https://coresome.eu/docs/security-model",
@@ -219,6 +225,7 @@ def verify_public(source: Path) -> dict[str, Any]:
         "https://coresome.eu/api/v1/public/status",
         "https://coresome.eu/api/v1/public/pricing",
         "https://coresome.eu/api/v1/public/models",
+        "https://coresome.eu/internal/v1/workspace/authorize",
         "https://zecelaexamene.ro/",
         "https://zecelainfo.ro/",
     ):
@@ -228,8 +235,21 @@ def verify_public(source: Path) -> dict[str, Any]:
         except Exception as error:  # report only the exception class
             checks[url] = {"error": type(error).__name__}
     for url, result in checks.items():
-        if result.get("http_status") != 200:
+        expected = 404 if "/internal/" in url else 200
+        if result.get("http_status") != expected:
             raise RuntimeError(f"public verification failed for {url}: {result}")
+
+    for url in (
+        "https://coresome.eu/api/v1/admin/overview",
+        "https://coresome.eu/api/v1/admin/financial/overview",
+    ):
+        status, body, _ = fetch(url)
+        payload = json.loads(body.decode("utf-8")) if body else {}
+        if status != 401 or payload.get("error") != "AUTH_REQUIRED":
+            raise RuntimeError(
+                f"unauthenticated admin API did not fail closed: {url} ({status})"
+            )
+        checks[url] = {"http_status": status, "authentication_required": True}
 
     _, index_body, _ = fetch("https://coresome.eu/docs")
     index_html = index_body.decode("utf-8")

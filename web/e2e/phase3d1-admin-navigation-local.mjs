@@ -178,17 +178,17 @@ async function installRoutes(context, role, adminOrigin = null) {
 }
 
 try {
-  // The public-origin administrator link uses the private origin in the same
-  // tab and no longer renders an external-window affordance.
+  // A stale private admin_origin value is ignored: browser administration
+  // always stays on the current public application origin.
   const linkContext = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
-  await installRoutes(linkContext, "admin", "http://localhost:4173");
+  await installRoutes(linkContext, "admin", "https://private-admin.invalid");
   const linkPage = await linkContext.newPage();
   await linkPage.goto(`${baseUrl}/dashboard`, { waitUntil: "domcontentloaded" });
   await linkPage.locator(".overview-page").waitFor({ timeout: 30_000 });
   const externalDestination = linkPage
     .locator(".app-admin-nav")
     .getByRole("link", { name: "Operations", exact: true });
-  assert.equal(await externalDestination.getAttribute("href"), "http://localhost:4173/admin");
+  assert.equal(await externalDestination.getAttribute("href"), "/admin");
   assert.equal(await externalDestination.getAttribute("target"), null);
   assert.equal(await externalDestination.locator(".app-nav-external").count(), 0);
   await linkContext.close();

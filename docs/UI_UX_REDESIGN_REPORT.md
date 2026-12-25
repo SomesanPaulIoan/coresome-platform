@@ -1,5 +1,9 @@
 # Coresome UI and UX release
 
+> Historical visual-regression record. Public administration is now available
+> on the coresome.eu application origin behind role, MFA and fresh step-up;
+> its former public-404 observation is retained only as historical evidence.
+
 ## Brand release · 19 December 2026
 
 [Public site](https://31.97.46.227:8443/) · [Logo variants and tokens](DESIGN_SYSTEM.md#brand-artwork) · Source `0ac3a43` · Live release `ui-0ac3a43`

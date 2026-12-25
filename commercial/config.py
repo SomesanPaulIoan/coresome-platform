@@ -13,13 +13,14 @@ DEFAULTS: dict[str, Any] = {
     "port": 29480,
     "max_connections": 64,
     "listen_backlog": 128,
-    "public_origin": "https://100.119.169.43:8443",
+    "public_origin": "https://coresome.eu",
     "allowed_origins": [],
     "secure_origins": [],
     "trusted_forwarded_hosts": [],
     "workspace_origin_map": {},
     "session_cookie": "coresome_session",
     "csrf_cookie": "coresome_csrf",
+    "mfa_cookie": "coresome_mfa",
     "cookie_secure": True,
     "session_ttl_s": 28_800,
     "session_idle_s": 7_200,
@@ -30,6 +31,8 @@ DEFAULTS: dict[str, Any] = {
     "login_lockout_s": 900,
     "mfa_enrollment_ttl_s": 900,
     "mfa_recovery_code_count": 10,
+    "admin_sensitive_mfa_ttl_s": 600,
+    "admin_write_rate_limit_per_minute": 60,
     "registration_mode": "invite",
     "billing_sync_interval_s": 15,
     "balance_enforcement": True,
@@ -356,13 +359,27 @@ def load_config(path: str | Path) -> dict[str, Any]:
         normalized = _origin(item, "commercial allowed_origins")
         if normalized not in allowed_origins:
             allowed_origins.append(normalized)
-    admin_origin = _origin(
+    configured_admin_origin = _origin(
         merged.get("admin_origin") or public_origin,
         "commercial admin_origin",
     )
-    if admin_origin not in allowed_origins:
+    if configured_admin_origin not in allowed_origins:
         raise RuntimeError(
             "commercial admin_origin must be included in allowed_origins"
+        )
+    # Browser administration uses the same trusted public application origin.
+    # Private recovery listeners remain allowed through allowed_origins and do
+    # not create a second administration destination for the dashboard.
+    admin_origin = public_origin
+    sensitive_mfa_ttl = int(merged.get("admin_sensitive_mfa_ttl_s", 600))
+    if not 60 <= sensitive_mfa_ttl <= 3600:
+        raise RuntimeError(
+            "commercial admin_sensitive_mfa_ttl_s must be between 60 and 3600"
+        )
+    write_limit = int(merged.get("admin_write_rate_limit_per_minute", 60))
+    if not 1 <= write_limit <= 6000:
+        raise RuntimeError(
+            "commercial admin_write_rate_limit_per_minute must be between 1 and 6000"
         )
     secure_raw = merged.get("secure_origins", [])
     if not isinstance(secure_raw, list):
@@ -407,6 +424,8 @@ def load_config(path: str | Path) -> dict[str, Any]:
         normalized_map[origin] = mapped
     merged["public_origin"] = public_origin
     merged["admin_origin"] = admin_origin
+    merged["admin_sensitive_mfa_ttl_s"] = sensitive_mfa_ttl
+    merged["admin_write_rate_limit_per_minute"] = write_limit
     merged["allowed_origins"] = allowed_origins
     merged["secure_origins"] = secure_origins
     merged["trusted_forwarded_hosts"] = trusted_hosts

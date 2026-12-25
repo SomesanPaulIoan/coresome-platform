@@ -9,6 +9,7 @@ This document records the network trust boundaries and implemented controls. It 
 | Zone | Exposure | Authentication |
 | --- | --- | --- |
 | Public website and API | Internet over trusted HTTPS | Public reads; account session for customer actions; CSRF for mutations |
+| Commercial administration | `coresome.eu` over trusted HTTPS | Immutable administrator identity, role, MFA, fresh step-up for writes, CSRF and origin |
 | Separate Jupyter origin | Internet over trusted HTTPS | One-time tool grant plus scoped gateway session |
 | Public SSH | Internet on `coresome.eu:2222` | Approved customer public key plus deployment route |
 | Commercial application | Private/loopback only | Customer session or scoped internal service credential |
@@ -18,13 +19,13 @@ This document records the network trust boundaries and implemented controls. It 
 | Workspace gateway | Private/loopback | Commercial authorization and scoped grants |
 | Private registry | Private authenticated network | TLS plus registry identity |
 
-No Docker TCP API, mining management API, database, scheduler or administrator listener is public.
+No Docker TCP API, mining management API, database, scheduler, host-agent or infrastructure-administrator listener is public. Commercial administration uses the authenticated commercial HTTPS service and cannot proxy to those private listeners.
 
 ## Edge controls
 
 The public HTTPS edge exposes only fixed routes for the website, public catalog, authenticated commercial API, documentation and separate Jupyter origin.
 
-- Administrative and internal route namespaces return not-found.
+- `/internal*`, infrastructure administration, and admin paths on the Jupyter and legacy IP origins return not-found.
 - Origin and CSRF checks protect authenticated mutations.
 - Request body, concurrency and timeout limits bound server resources.
 - Cookies are HttpOnly, SameSite=Strict and transport-protected.

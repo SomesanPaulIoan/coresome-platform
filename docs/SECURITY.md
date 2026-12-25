@@ -45,7 +45,7 @@ gVisor/nvproxy is not available: a canary requesting one exact UUID exposed all 
 
 Customer instances use dedicated bridges. The host policy allows ordinary Internet web traffic while denying loopback, RFC1918, private overlay, link-local metadata, multicast, host services and sibling instances. Per-instance nftables rate enforcement is created with the workload and removed during cleanup.
 
-The public edge exposes only the website/API and fixed SSH ingress. Administration, scheduler, PostgreSQL, Docker, mining, registry and host-agent management interfaces are not public. The public edge rejects administrative and internal route namespaces.
+The public edge exposes the customer application, the commercial administrator UI/API under server-side role and MFA enforcement, and fixed SSH ingress. Scheduler, infrastructure administration, PostgreSQL, Docker, mining, registry and host-agent management interfaces are not public. `/internal*` remains denied, and the Jupyter origin does not serve administration.
 
 Agents connect outbound with mTLS. Every request uses a unique nonce and bounded UTC timestamp. Persisted replay state rejects reuse. Certificate rotation has a bounded overlap and compromise revokes both credentials.
 
@@ -70,6 +70,7 @@ Host administrative SSH remains a separate private function.
 - Mutations require a CSRF cookie/header pair and exact origin.
 - Server-side lookup enforces resource ownership; cross-account resources return not-found.
 - Administrator routes require a role and TOTP MFA.
+- Public administration resolves the immutable user identity and role, records login MFA in a signed HttpOnly proof, requires fresh MFA for sensitive writes and rate-limits administrator writes.
 - Browser workspace tools use one-time grants and scoped cookies.
 - Jupyter uses a separate origin and path-scoped cookies.
 - File Manager uses fd-relative, no-follow operations rooted at encrypted `/workspace`.

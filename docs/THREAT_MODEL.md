@@ -187,7 +187,7 @@ The most consequential boundary is the host root and NVIDIA/driver layer. Native
 
 **Path:** route mistake, TLS failure, Caddy reload error or direct exposure of an administrative listener.
 
-**Controls:** fixed public route set, deny admin/internal paths, additive marker-delimited configuration when required, syntax validation, backup and graceful reload, automatic certificates, external health checks and protected-site verification.
+**Controls:** fixed public route set, commercial admin paths restricted to the authenticated role/MFA application, `/internal*` denied, Jupyter and legacy IP origins kept admin-blocked, additive marker-delimited configuration when required, syntax validation, backup and graceful reload, automatic certificates, external health checks and protected-site verification.
 
 **Residual:** public DDoS/WAF and edge capacity are not a complete product outside the current scale.
 
@@ -227,7 +227,7 @@ The most consequential boundary is the host root and NVIDIA/driver layer. Native
 
 **Path:** stolen password, session fixation, CSRF or missing second factor.
 
-**Controls:** scrypt password hash, HttpOnly SameSite session, CSRF and origin checks, login limits, TOTP MFA, hashed recovery codes, replay prevention, private admin route and session revocation.
+**Controls:** scrypt password hash, HttpOnly Secure SameSite session, CSRF and origin checks, login limits, TOTP MFA on every administrator login, immutable user-ID role lookup, frozen MFA proof with fresh step-up for sensitive writes, hashed single-use recovery codes, replay prevention, write rate limits, security alerts and session revocation. Public edge enforcement keeps infrastructure administration private.
 
 **Residual:** a compromised authenticated administrator or host root can perform authorized actions; audit and recovery depend on operational controls.
 

@@ -318,7 +318,7 @@ export function AdminPromotionsPanel() {
         <form className="stack-form" onSubmit={createCampaign}>
           <Field label="Campaign identifier" htmlFor="promo-identifier" hint="Lowercase letters, numbers and hyphens. Leave blank to generate an internal identifier."><input id="promo-identifier" maxLength={64} pattern="[a-z0-9][a-z0-9-]{2,63}" value={identifier} onChange={(event) => setIdentifier(event.target.value.toLowerCase())} /></Field>
           <Field label="Campaign name" htmlFor="promo-name"><input id="promo-name" maxLength={120} required value={name} onChange={(event) => setName(event.target.value)} /></Field>
-          <Field label="Internal notes" htmlFor="promo-notes" hint="Visible only in the private administration interface."><textarea id="promo-notes" rows={3} maxLength={2000} value={notes} onChange={(event) => setNotes(event.target.value)} /></Field>
+          <Field label="Internal notes" htmlFor="promo-notes" hint="Visible only to authenticated administrators."><textarea id="promo-notes" rows={3} maxLength={2000} value={notes} onChange={(event) => setNotes(event.target.value)} /></Field>
           <div className="promotion-form-row">
             <Field label="Promotional credit (USD)" htmlFor="promo-credit"><input id="promo-credit" inputMode="decimal" required value={credit} onChange={(event) => setCredit(event.target.value)} /></Field>
             <Field label="Invitation expiry (days)" htmlFor="promo-invite-days"><input id="promo-invite-days" type="number" min={1} max={365} required value={invitationDays} onChange={(event) => setInvitationDays(Number(event.target.value))} /></Field>

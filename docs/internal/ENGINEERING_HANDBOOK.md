@@ -118,6 +118,14 @@ Read [SECURITY.md](../SECURITY.md), [THREAT_MODEL.md](../THREAT_MODEL.md), [SECU
 
 An independent review is not complete until an external reviewer records it. Automated tests, live acceptance, penetration attempts and scans are internal evidence. Preserve findings, failed experiments and limitations.
 
+Public browser administration uses the same `https://coresome.eu` commercial
+origin and authenticated session. Every `/admin*` and `/api/v1/admin/*` request
+is authorized server-side from immutable user identity plus stored role and
+MFA. Sensitive writes require a recent MFA proof and otherwise refresh it once
+through the in-session step-up dialog. Scheduler, PostgreSQL, Docker, host-agent
+and infrastructure administration remain private, and Tailscale remains the
+private recovery and infrastructure transport.
+
 During an incident:
 
 1. define impact and affected boundary;

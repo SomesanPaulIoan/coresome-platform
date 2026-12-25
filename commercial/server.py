@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import hmac
 import html
 import ipaddress
@@ -70,13 +71,21 @@ class Handler(BaseHTTPRequestHandler):
         if self._is_secure_request():
             self.send_header("Strict-Transport-Security", "max-age=31536000")
 
-    def send_json(self, status: int, payload: object) -> None:
+    def send_json(
+        self,
+        status: int,
+        payload: object,
+        *,
+        extra_headers: list[tuple[str, str]] | None = None,
+    ) -> None:
         body = json.dumps(payload, separators=(",", ":"), sort_keys=True).encode(
             "utf-8"
         )
         self.send_response(status)
         self._common_headers(content_type="application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
+        for name, value in extra_headers or []:
+            self.send_header(name, value)
         self.end_headers()
         if self.command != "HEAD":
             self.wfile.write(body)
@@ -265,6 +274,116 @@ class Handler(BaseHTTPRequestHandler):
         )
         self.send_header("Set-Cookie", session_cookie)
         self.send_header("Set-Cookie", csrf_cookie)
+        mfa_verified_at = login.get("mfa_verified_at")
+        if mfa_verified_at:
+            self._set_mfa_cookie(
+                str(login["session_token"]),
+                float(mfa_verified_at),
+                float(login["expires_at"]),
+            )
+
+    @staticmethod
+    def _mfa_cookie_value(session_token: str, verified_at: float) -> str:
+        timestamp = str(int(verified_at))
+        message = (
+            "coresome-admin-mfa-v1\x00"
+            + token_hash(session_token)
+            + "\x00"
+            + timestamp
+        ).encode("utf-8")
+        signature = hmac.new(
+            session_token.encode("utf-8"), message, hashlib.sha256
+        ).hexdigest()
+        return f"v1.{timestamp}.{signature}"
+
+    def _mfa_cookie_header(
+        self, session_token: str, verified_at: float, session_expires_at: float
+    ) -> str:
+        suffix = "; Secure" if self._is_secure_request() else ""
+        max_age = max(0, int(session_expires_at - time.time()))
+        return (
+            f"{self.config.get('mfa_cookie', 'coresome_mfa')}="
+            f"{self._mfa_cookie_value(session_token, verified_at)}; "
+            f"Path=/api/v1/admin; Max-Age={max_age}; HttpOnly; "
+            f"SameSite=Strict{suffix}"
+        )
+
+    def _set_mfa_cookie(
+        self, session_token: str, verified_at: float, session_expires_at: float
+    ) -> None:
+        self.send_header(
+            "Set-Cookie",
+            self._mfa_cookie_header(
+                session_token, verified_at, session_expires_at
+            ),
+        )
+
+    def _mfa_cookie_verified_at(self, session_token: str) -> float | None:
+        raw = self._cookies().get(
+            str(self.config.get("mfa_cookie") or "coresome_mfa"), ""
+        )
+        parts = raw.split(".")
+        if len(parts) != 3 or parts[0] != "v1":
+            return None
+        try:
+            verified_at = int(parts[1])
+        except ValueError:
+            return None
+        if verified_at < 0 or verified_at > int(time.time()) + 60:
+            return None
+        expected = self._mfa_cookie_value(session_token, verified_at)
+        if not hmac.compare_digest(expected, raw):
+            return None
+        return float(verified_at)
+
+    def _require_admin_session(
+        self,
+        auth: dict[str, Any] | None,
+        *,
+        require_fresh: bool,
+    ) -> dict[str, Any]:
+        if auth is None:
+            raise ServiceError(401, "AUTH_REQUIRED", "Sign in to continue")
+        user = auth["user"]
+        if user.get("role") != "admin":
+            raise ServiceError(
+                403, "ADMIN_REQUIRED", "Administrator access is required"
+            )
+        if not user.get("mfa_enabled"):
+            raise ServiceError(
+                403,
+                "ADMIN_MFA_REQUIRED",
+                "Enroll administrator MFA before accessing administration",
+            )
+        session_token = self._cookies().get(
+            str(self.config.get("session_cookie") or "coresome_session"), ""
+        )
+        verified_at = self._mfa_cookie_verified_at(session_token)
+        if verified_at is None:
+            # Every administrator session for an MFA-enrolled account starts
+            # only after a valid second-factor challenge. The separately signed
+            # cookie records a later step-up without rotating that session.
+            verified_at = float(auth.get("session_created_at") or 0)
+        ttl = max(
+            60,
+            min(3600, int(self.config.get("admin_sensitive_mfa_ttl_s", 600))),
+        )
+        if verified_at <= 0 or (
+            require_fresh and time.time() - verified_at > ttl
+        ):
+            raise ServiceError(
+                403,
+                "MFA_STEP_UP_REQUIRED",
+                "Confirm your administrator MFA to continue this sensitive action.",
+                {
+                    "mfa_step_up_required": True,
+                    "mfa_step_up_path": "/api/v1/admin/mfa/step-up",
+                    "mfa_valid_for_seconds": ttl,
+                },
+            )
+        result = dict(auth)
+        result["mfa_verified_at"] = verified_at
+        return result
 
     def _clear_login_cookies(self) -> None:
         suffix = "; Secure" if self._is_secure_request() else ""
@@ -276,6 +395,11 @@ class Handler(BaseHTTPRequestHandler):
                 "Set-Cookie",
                 f"{name}=; Path=/; Max-Age=0; SameSite=Strict{suffix}",
             )
+        self.send_header(
+            "Set-Cookie",
+            f"{self.config.get('mfa_cookie', 'coresome_mfa')}=; "
+            f"Path=/api/v1/admin; Max-Age=0; HttpOnly; SameSite=Strict{suffix}",
+        )
 
     def do_HEAD(self) -> None:
         self.do_GET()
@@ -297,6 +421,10 @@ class Handler(BaseHTTPRequestHandler):
                 self._serve_static(path)
                 return
             auth = self._auth()
+            if path.startswith("/api/v1/admin/"):
+                auth = self._require_admin_session(
+                    auth, require_fresh=False
+                )
             if path == "/api/v1/auth/session":
                 self.send_json(
                     HTTPStatus.OK,
@@ -900,6 +1028,14 @@ class Handler(BaseHTTPRequestHandler):
                 )
                 return
             self._check_csrf(auth)
+            admin_auth: dict[str, Any] | None = None
+            if path.startswith("/api/v1/admin/"):
+                step_up = path == "/api/v1/admin/mfa/step-up"
+                admin_auth = self._require_admin_session(
+                    auth, require_fresh=not step_up
+                )
+                if not step_up:
+                    self.service.enforce_admin_write_rate_limit(admin_auth)
             workspace_session_match = re.fullmatch(
                 r"/api/v1/instances/([^/]+)/workspace/sessions", path
             )
@@ -1182,6 +1318,7 @@ class Handler(BaseHTTPRequestHandler):
                     )
                     return
             if path.startswith("/api/v1/admin/support/tickets/"):
+                assert admin_auth is not None
                 parts = path.split("/")
                 if (
                     len(parts) == 8
@@ -1192,7 +1329,7 @@ class Handler(BaseHTTPRequestHandler):
                     self.send_json(
                         HTTPStatus.CREATED,
                         self.service.admin_reply_support_ticket(
-                            self._auth(True),
+                            admin_auth,
                             parts[6],
                             body,
                             ip_hash=self._client_ip_hash(),
@@ -1204,7 +1341,7 @@ class Handler(BaseHTTPRequestHandler):
                     self.send_json(
                         HTTPStatus.OK,
                         self.service.admin_update_support_ticket(
-                            self._auth(True),
+                            admin_auth,
                             parts[6],
                             body,
                             ip_hash=self._client_ip_hash(),
@@ -1213,7 +1350,8 @@ class Handler(BaseHTTPRequestHandler):
                     )
                     return
             if path.startswith("/api/v1/admin/"):
-                self._handle_admin_write(method, path, body)
+                assert admin_auth is not None
+                self._handle_admin_write(method, path, body, admin_auth)
                 return
             raise ServiceError(404, "NOT_FOUND", "Resource not found")
         except (BrokenPipeError, ConnectionResetError):
@@ -1319,10 +1457,45 @@ class Handler(BaseHTTPRequestHandler):
         raise ServiceError(404, "NOT_FOUND", "Resource not found")
 
     def _handle_admin_write(
-        self, method: str, path: str, body: dict[str, Any]
+        self,
+        method: str,
+        path: str,
+        body: dict[str, Any],
+        auth: dict[str, Any],
     ) -> None:
-        auth = self._auth(True)
         parts = path.split("/")
+        if path == "/api/v1/admin/mfa/step-up":
+            if method != "POST":
+                raise ServiceError(
+                    405, "METHOD_NOT_ALLOWED", "Method not allowed"
+                )
+            result = self.service.admin_mfa_verify_for_session(
+                auth,
+                body.get("mfa_code") or body.get("code"),
+                ip_hash=self._client_ip_hash(),
+                user_agent=self._user_agent(),
+            )
+            session_token = self._cookies()[
+                str(
+                    self.config.get("session_cookie")
+                    or "coresome_session"
+                )
+            ]
+            self.send_json(
+                HTTPStatus.OK,
+                result,
+                extra_headers=[
+                    (
+                        "Set-Cookie",
+                        self._mfa_cookie_header(
+                            session_token,
+                            float(result["verified_at"]),
+                            float(auth["session_expires_at"]),
+                        ),
+                    )
+                ],
+            )
+            return
         if (
             len(parts) == 8
             and parts[4] == "legal"

@@ -20,7 +20,7 @@ from unittest import mock
 
 from commercial.config import load_config
 from commercial.infra import InfraError
-from commercial.security import token_hash
+from commercial.security import token_hash, totp_code
 from commercial.server import CommercialHTTPServer, Handler
 from commercial.service import CommercialService, ServiceError
 
@@ -406,6 +406,7 @@ class CommercialPublicConfigTests(unittest.TestCase):
                 "migrations_dir": str(root / "migrations"),
                 "static_dir": str(root / "static"),
                 "public_origin": "http://100.119.169.43:8443",
+                "admin_origin": "https://31.97.46.227:8443",
                 "allowed_origins": ["https://31.97.46.227:8443"],
                 "secure_origins": ["https://31.97.46.227:8443"],
                 "trusted_forwarded_hosts": ["31.97.46.227:8443"],
@@ -1758,14 +1759,29 @@ class CommercialPlatformTests(unittest.TestCase):
         thread.start()
         base = f"http://127.0.0.1:{server.server_address[1]}"
 
-        def opener_for(email: str, password: str) -> tuple[urllib.request.OpenerDirector, dict]:
+        admin_email = "owner@coresome.test"
+        admin_password = "Owner-Test-Password-42!"
+        setup = self.f.service.admin_mfa_begin(admin_email)
+        self.f.service.admin_mfa_confirm(
+            admin_email, totp_code(setup["secret"], time.time())
+        )
+
+        def opener_for(
+            email: str, password: str, mfa_code: str = ""
+        ) -> tuple[urllib.request.OpenerDirector, dict]:
             jar = http.cookiejar.CookieJar()
             opener = urllib.request.build_opener(
                 urllib.request.HTTPCookieProcessor(jar)
             )
             request = urllib.request.Request(
                 base + "/api/v1/auth/login",
-                data=json.dumps({"email": email, "password": password}).encode("utf-8"),
+                data=json.dumps(
+                    {
+                        "email": email,
+                        "password": password,
+                        "mfa_code": mfa_code,
+                    }
+                ).encode("utf-8"),
                 headers={"Content-Type": "application/json"},
                 method="POST",
             )
@@ -1802,7 +1818,9 @@ class CommercialPlatformTests(unittest.TestCase):
             self.assertEqual(denied_body["error"], "ADMIN_REQUIRED")
 
             admin, login = opener_for(
-                "owner@coresome.test", "Owner-Test-Password-42!"
+                admin_email,
+                admin_password,
+                totp_code(setup["secret"], time.time() + 30),
             )
             self.assertEqual(
                 login["user"]["admin_origin"],

@@ -123,7 +123,7 @@ A memory-marker scan is not sanitization. Current GPUs remain classified as qual
 The public web edge, customer services, scheduler, host agents, container runtime and database are separated by network and service boundaries.
 
 - Public traffic reaches only the reviewed HTTPS website/API and public SSH ingress.
-- Administrative and agent traffic uses private authenticated paths.
+- Scheduler, database, host-agent and infrastructure administration use private authenticated paths. The commercial administration interface is served by the public HTTPS application under strict server-side role and MFA enforcement.
 - Host agents initiate outbound mutually authenticated TLS connections and reject replayed nonces and stale timestamps.
 - PostgreSQL, scheduler, host agents, Docker, mining and registry services do not listen on unauthenticated public interfaces.
 - Customer containers receive a dedicated bridge and a host policy that blocks loopback, private networks, link-local metadata, multicast, host services and sibling instances.
@@ -144,7 +144,13 @@ Administrative SSH is private and key-based. Customer SSH uses a dedicated ingre
 
 ### Administrative access
 
-Administration requires an authenticated role and TOTP MFA. Recovery codes are hashed, displayed once and intended for offline storage. Financial and infrastructure actions use explicit confirmation, bounded inputs and audit events. The commercial service never receives the full infrastructure administration token.
+The owner accesses Coresome administration through the same public HTTPS origin and authenticated session as the customer application. The server resolves administrator authority from the immutable user identity and stored role; it never authorizes from a submitted email address or frontend visibility.
+
+Administrator access additionally requires completed TOTP MFA. A signed, HttpOnly session proof records successful MFA or a later step-up without rotating the session. Ordinary administration navigation continues within that session. Sensitive write operations require proof confirmed within the configured freshness window and otherwise return a server-enforced step-up challenge; one valid authenticator or recovery code extends the existing session rather than creating a second login.
+
+Every administrator request checks role, MFA state, CSRF, exact origin, rate limits and ownership on the server. Failed MFA and suspicious login activity feed security events and external alerting. Recovery codes are hashed, single-use and intended for offline storage. Administrator writes are rate-limited, and financial or infrastructure actions use explicit confirmation and audit events. The browser sessions exposed over the public origin are transported with HTTPS and Secure, HttpOnly, SameSite cookies.
+
+The private infrastructure recovery route remains available outside the public browser flow. It preserves private-overlay agent, scheduler and recovery operations without exposing PostgreSQL, Docker, host agents, control-plane administration or credentials through the public edge.
 
 ### Secret handling
 

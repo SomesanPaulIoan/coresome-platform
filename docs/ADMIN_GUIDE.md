@@ -2,7 +2,11 @@
 
 ## Access
 
-Administration is available only after an approved administrator signs in through a private Coresome route and completes TOTP MFA. The public website does not expose administrative pages or APIs.
+Administration is available through the public Coresome application at `https://coresome.eu/admin`. The owner signs in with the existing account, completes TOTP MFA and opens **Administration** from the dashboard. No VPN, Tailscale connection or private-origin login is required for browser administration.
+
+The server checks the immutable account identity, stored administrator role and MFA state on every `/api/v1/admin/*` request. Ordinary navigation reuses the authenticated session. Sensitive administrator writes require an MFA confirmation no older than the configured freshness window; when it expires, one authenticator or recovery code confirms the action in the same session and the original request resumes.
+
+Private infrastructure connectivity remains the recovery and maintenance path for scheduler, database, agent, PCIe/BIOS, console and other infrastructure operations. Public administration never exposes those management ports or services.
 
 Use a dedicated account and store recovery codes offline. Do not share passwords, MFA secrets, recovery codes, session cookies or access commands with other operators or in support tickets.
 
@@ -101,7 +105,7 @@ Emergency cleanup must wait for host acknowledgement. Never drop a claim simply 
 ## Safety boundaries
 
 - Do not run Docker prune, restart the Docker daemon, reset NVIDIA GPUs or reload drivers from routine administration.
-- Do not expose Docker, PostgreSQL, scheduler, mining or admin APIs.
+- Do not expose Docker, PostgreSQL, scheduler, mining or infrastructure-administration APIs. The commercial admin interface is reachable only through the authenticated, MFA-protected public application route.
 - Do not alter unrelated co-hosted production services.
 - Do not delete an unknown path or volume.
 - Do not edit ledger, invoice, audit or allocation history directly.

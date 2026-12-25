@@ -135,7 +135,9 @@ Revolut Hosted Checkout collects payment. Webhook signatures, timestamps, replay
 
 Support tickets, messages and attachments are owner-scoped in the commercial database. Customer messages are rendered as text. Support can inspect account and deployment metadata but not customer passwords, MFA secrets, private SSH keys, terminal streams or file contents.
 
-Administration uses a private route, administrator role and TOTP MFA. Sensitive actions require exact confirmation and audit. Financial and operational views come from authoritative database state rather than cached browser values.
+Administration is served by the same public HTTPS application origin as the customer product. Every administrator API request checks the immutable account identity, stored administrator role and completed TOTP MFA on the server. Sensitive writes require a recent MFA proof and otherwise refresh that proof in the current session without creating another login. Exact confirmation, write-rate limits and audit apply, and financial or operational views come from authoritative database state rather than cached browser values.
+
+The public administration path reaches only the commercial service. Scheduler, database, Docker, host-agent and infrastructure administration remain private, and the existing private recovery route is preserved.
 
 ## Current product boundaries
 

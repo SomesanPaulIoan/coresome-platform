@@ -237,20 +237,7 @@ export function AppShell({
       badge: unreadCount,
     },
   ];
-  const configuredAdminOrigin = (() => {
-    if (!user.admin_origin) return "";
-    try {
-      return new URL(user.admin_origin).origin;
-    } catch {
-      return "";
-    }
-  })();
-  const externalAdmin =
-    Boolean(configuredAdminOrigin) &&
-    configuredAdminOrigin !== window.location.origin;
-  const adminDestination = externalAdmin
-    ? `${configuredAdminOrigin}/admin`
-    : "/admin";
+  const adminDestination = "/admin";
 
   const sidebar = (
     <aside id="app-sidebar" className="app-sidebar" aria-label="Workspace navigation">
@@ -347,7 +334,7 @@ export function AppShell({
                     to: adminDestination,
                     label: "Operations",
                     icon: <ShieldCheck size={17} />,
-                    exact: !externalAdmin,
+                    exact: true,
                   }}
                   pathname={pathname}
                   collapsed={collapsed}
@@ -392,7 +379,7 @@ export function AppShell({
         <Logo to={adminVariant ? "/admin" : "/dashboard"} wordmark />
         <div className="app-header-context">
           <span>{adminVariant ? "Administration" : "Customer workspace"}</span>
-          <small>{adminVariant ? "Private infrastructure operations" : "GPU compute console"}</small>
+          <small>{adminVariant ? "Authenticated administration" : "GPU compute console"}</small>
         </div>
         <div className="app-header-actions">
           <Link to="/docs" className="app-header-link">

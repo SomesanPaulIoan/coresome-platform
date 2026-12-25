@@ -2,6 +2,10 @@
 
 Date: 2026-12-20 UTC
 
+> Historical cutover record. The private-origin admin limitation below was
+> superseded by the 2026-12-25 public HTTPS administration release; public
+> admin still requires the same owner identity, role, MFA and fresh step-up.
+
 ## Outcome
 
 The official Coresome address is live at **https://coresome.eu**, with

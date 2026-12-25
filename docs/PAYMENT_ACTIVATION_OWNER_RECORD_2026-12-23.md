@@ -1,5 +1,8 @@
 # Owner Payment Activation Record — 2026-12-23
 
+> Historical activation record. The private administration-origin reference
+> was superseded by the 2026-12-25 public HTTPS administration architecture.
+
 ## Owner confirmation received
 
 In the active owner-controlled Coresome release session, the owner confirmed:

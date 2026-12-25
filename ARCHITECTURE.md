@@ -67,12 +67,14 @@ flowchart TB
 
 The public web edge cannot call the infrastructure administration API. The commercial service holds a deliberately narrow scheduler credential that supports catalog snapshots and compute lifecycle operations. Host agents connect outbound over mutually authenticated TLS; physical hosts do not listen for public management traffic.
 
+The browser-based Coresome administration interface is part of the same public HTTPS commercial application. It reuses the authenticated owner session, requires the immutable administrator role and completed TOTP MFA on the server, and asks for a fresh MFA confirmation only when a sensitive write is performed outside the configured freshness window. The scheduler, database, host-agent and infrastructure administration interfaces remain private and are not proxied through that public route.
+
 ## Service responsibilities
 
 | Component | Owns | Must not control |
 | --- | --- | --- |
 | Web frontend | Rendering, browser state, user actions and documentation | Trusted prices, ownership, host or GPU selection, availability |
-| Commercial service | Accounts, approvals, sessions, support, catalog, pricing, billing, invoices and customer API | Docker socket, host devices, mining credentials or infrastructure administration |
+| Commercial service | Accounts, approvals, sessions, support, catalog, pricing, billing, invoices, customer API and role/MFA-protected public administration | Docker socket, host devices, mining credentials or infrastructure administration |
 | Authoritative scheduler | Resource admission, exact UUID claims, transactions, fencing, lifecycle and host commands | Payment crediting, UI state or unrelated VPS services |
 | Host agent | Local container, CDI, encrypted storage, network policy, telemetry and mining transitions | Other hosts, customer browsers or fleet-wide scheduling |
 | Workspace gateway | Authenticated terminal, files, Jupyter and application routes | Arbitrary destinations, GPU allocation or billing records |

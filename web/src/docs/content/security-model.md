@@ -1,6 +1,6 @@
 # Security model and isolation boundaries
 
-Coresome uses explicit resource ownership, hardened containers, private administrative paths and account-scoped services to protect customer workloads and data. This page explains the threat model, implemented controls and the boundaries that customers should account for when choosing a workload.
+Coresome uses explicit resource ownership, hardened containers, protected administration and private infrastructure paths to protect customer workloads and data. This page explains the threat model, implemented controls and the boundaries that customers should account for when choosing a workload.
 
 The platform does not claim that native containers are virtual machines, that exclusive GPU allocation proves hardware memory sanitization, or that internal testing is an independent audit or certification.
 
@@ -92,7 +92,13 @@ A normal customer deployment or termination does not restart the host, container
 
 ### Administrative access
 
-Administrators use a role-bound account and TOTP multi-factor authentication. Recovery codes are hashed and intended for offline storage. Sensitive financial and infrastructure actions require explicit confirmation and create audit events. Passwords, private keys, API credentials, webhook secrets, backup keys and session values remain outside Git, browser bundles and reports.
+The Coresome administration interface is available through the same public HTTPS origin as the customer application. After signing in and completing the account's existing TOTP MFA, an authorized administrator can open Administration from the dashboard without a VPN, separate private network or second-origin login.
+
+Administrator authority is checked on the server against the immutable account identity and stored role for every administrative API request. Hiding navigation from ordinary customers is only a user-interface convenience; it is not an access control. Unauthenticated requests fail with an authentication error, ordinary customers receive a permission error, and administrator requests require completed MFA.
+
+Ordinary administration navigation reuses the existing authenticated session without repeated challenges. State-changing administrator actions require a recent MFA confirmation. When that confirmation has expired, Coresome asks for one authenticator or recovery code in the current browser session, then retries the original action. This step-up does not create another session, email, instance, storage claim or billing record. Administrator writes also have bounded rate limits, CSRF and exact-origin checks, and audit events.
+
+Scheduler, database, host-agent and infrastructure administration remain on private authenticated paths. The public administration route cannot reach Docker, PostgreSQL, mining units, private infrastructure services or another customer's resources. Recovery codes are hashed, single-use and intended for offline storage. Passwords, private keys, API credentials, webhook secrets, backup keys and session values remain outside Git, browser bundles and reports.
 
 ### Monitoring
 

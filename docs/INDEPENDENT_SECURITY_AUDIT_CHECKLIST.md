@@ -24,6 +24,10 @@
       and public/LAN ports closed.
 - [ ] Attempt unauthenticated admin, direct tailnet admin, replay, certificate
       confusion, and stale-agent command attacks.
+- [ ] Separately verify the commercial `https://coresome.eu/admin` and
+      `/api/v1/admin/*` surface requires immutable administrator identity,
+      stored role, MFA, fresh step-up for writes, CSRF, exact origin and rate
+      limits, and cannot reach the private infrastructure admin listener.
 - [ ] Review usage metering for failed provisioning, interruption, clock
       changes, and concurrent termination.
 

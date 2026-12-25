@@ -43,6 +43,14 @@ Current commands are in [DOCUMENTATION_CONTRIBUTING.md](../DOCUMENTATION_CONTRIB
 
 Use the current release deployment script after backup, migration review and rollback preparation. Restart only `coresome-commercial.service`. Verify health, account/auth, billing summary, payment webhook, invoice queue, fleet and protected services. Never drop additive tables or delete ledger history to roll back code.
 
+For public administration ingress or MFA-policy changes, use
+`scripts/security/deploy_public_admin_access.py`. It verifies the encrypted
+backup, updates only the isolated commercial release/configuration and the
+marker-delimited Caddy route, restarts only the commercial service, reloads
+Caddy without restarting its container, and verifies that `/internal*` and the
+private infrastructure administration remain unreachable while `/admin` and
+the commercial admin APIs fail closed without authentication.
+
 ### Scheduler/control plane
 
 Preserve single authority. Never run two write-capable schedulers. Record claims and fences before any change. Move agents only after the controller is healthy and a consistent database boundary is maintained.
@@ -80,6 +88,8 @@ Follow [INCIDENT_RESPONSE_RUNBOOK.md](../INCIDENT_RESPONSE_RUNBOOK.md).
 ## Access and credential rotation
 
 Administrator actions require the approved role and TOTP MFA. Never copy passwords, MFA secrets, recovery codes or private keys into tickets, logs or chat.
+
+The browser administration interface uses the public `https://coresome.eu` origin and existing authenticated session. Ordinary navigation does not repeat MFA; sensitive writes prompt once for a fresh authenticator or recovery code within the configured freshness window. Private network access remains the recovery path for infrastructure maintenance and break-glass operations.
 
 Credential rotation is verify-before-revoke:
 

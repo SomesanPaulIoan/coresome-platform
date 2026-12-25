@@ -34,15 +34,15 @@ Services use immutable release directories and a stable current release pointer.
 
 The public entry points are `coresome.eu` for the website, API and documentation, `jupyter.coresome.eu` for the separate notebook origin, and `coresome.eu:2222` for customer SSH.
 
-Public routing is fixed. Requests cannot select an upstream address, port or host. Administrative and internal route namespaces are denied. TLS uses publicly trusted certificates with automated renewal and monitoring.
+Public routing is fixed. Requests cannot select an upstream address, port or host. The `coresome.eu` commercial site serves `/admin*` and `/api/v1/admin*` only through the commercial application, where the server enforces administrator identity, role, MFA and fresh-MFA rules. `/internal*` remains denied. The Jupyter origin and legacy IP origin continue to deny administrative paths. TLS uses publicly trusted certificates with automated renewal and monitoring.
 
 The shared reverse proxy may receive only an additive, marker-delimited Coresome route. Such a change requires a backup, syntax validation, graceful reload and verification of the unrelated site. Daemon and container restarts are not part of that procedure.
 
 ## Private management
 
-Infrastructure administration and agent communication use private authenticated paths. The administrator API is not mapped to a public or general workspace route. Agent traffic is mutual TLS, outbound from each GPU host, with nonce and timestamp replay protection.
+Infrastructure administration and agent communication use private authenticated paths. The scheduler, control-plane administrator and host-agent APIs are not mapped to a public or general workspace route. Agent traffic is mutual TLS, outbound from each GPU host, with nonce and timestamp replay protection. The private recovery route remains available for maintenance and break-glass administration.
 
-Private management routes remain available for administration and rollback but do not weaken the public-edge deny rules.
+Private management routes remain available for infrastructure administration and rollback; the public edge exposes only the authenticated commercial administration surface and continues to deny `/internal*`.
 
 ## PostgreSQL
 

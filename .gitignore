@@ -12,6 +12,8 @@ web/vite.config.d.ts
 web/vite.workspace.config.js
 web/vite.workspace.config.d.ts
 screenshots/
+!web/public/docs/screenshots/
+!web/public/docs/screenshots/**
 *.log
 .env
 build/

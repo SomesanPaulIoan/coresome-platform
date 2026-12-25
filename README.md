@@ -61,7 +61,7 @@ Coresome is built to remove avoidable layers between a customer workload and the
 | Models | A live qualified catalog with exact revisions, precision, VRAM, topology and cache status. Unsupported combinations fail closed. |
 | Storage | Local LUKS2-encrypted SSD on the same host as the GPUs; Stop preserves files, Terminate destroys them permanently. |
 | Billing | Prepaid USD credits, separate promotional credit, Revolut Hosted Checkout and automatic SmartBill invoices with original PDF delivery. |
-| Operations | Admin MFA, support queue, lifecycle events, telemetry, GPU health monitoring, encrypted backups and external health checks. |
+| Operations | Owner administration through the public HTTPS application with role, MFA and fresh step-up; support, lifecycle events, telemetry, GPU health, backups and external checks. |
 | Public API | Read-only catalog, availability, pricing, template and model endpoints. |
 
 ### A GPU allocation is not a virtual machine
@@ -186,6 +186,7 @@ Exact allocation prevents one container from being authorized to use another cus
 Coresome applies defense in depth across five boundaries:
 
 - **Public application boundary:** HttpOnly, SameSite session cookies, CSRF protection, exact-origin checks, account authorization, rate limits, administrator TOTP MFA and account-scoped responses.
+- **Administration boundary:** the public commercial application serves administrator functions only to the immutable administrator account with completed MFA; sensitive changes require a recent MFA confirmation within the same session, while scheduler and infrastructure administration remains private.
 - **Runtime boundary:** read-only roots, minimal capabilities, built-in seccomp, `docker-default` AppArmor, no-new-privileges, private namespaces, bounded tmpfs and resource controls.
 - **GPU boundary:** exact UUID allocations, CDI verification, scheduler uniqueness checks and post-creation inspection.
 - **Network boundary:** a scoped HTTP/HTTPS egress policy blocks host, peer, private-network, metadata and management destinations; no Docker, database or scheduler listener is public.

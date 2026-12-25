@@ -38,6 +38,8 @@ The shared service host also runs unrelated production services. Coresome theref
 
 The browser and public API cannot select a host or GPU. The commercial backend resolves ownership and accepted price, then calls the scheduler. The scheduler revalidates every resource in the same transaction that creates claims and commands.
 
+The browser administration UI/API is part of the commercial service at the same `https://coresome.eu` origin. It authorizes the immutable user identity and stored role, requires a TOTP-verified session, applies fresh MFA to sensitive writes and never proxies to the private scheduler or infrastructure-administration listener. The private recovery path remains available for infrastructure maintenance.
+
 ## Scheduler and resource model
 
 A deployment transaction reserves:

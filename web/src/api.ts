@@ -25,7 +25,11 @@ export function apiErrorTitle(error: ApiError | null, fallback = "Something went
   if (!error) return fallback;
   if (error.status === 0) return "Connection problem";
   if (error.status === 401) return "Sign in required";
-  if (error.status === 403) return "Permission required";
+  if (error.status === 403) {
+    return error.code === "MFA_STEP_UP_REQUIRED"
+      ? "MFA confirmation required"
+      : "Permission required";
+  }
   if (error.status === 404) return "Not available on this origin";
   if (error.status === 429) return "Please wait and try again";
   if (error.status >= 500) return "Service temporarily unavailable";
@@ -47,11 +51,48 @@ type RequestOptions = {
   method?: "GET" | "POST" | "PUT" | "DELETE";
   body?: unknown;
   idempotencyKey?: string;
+  allowMfaStepUp?: boolean;
 };
 
-export async function api<T>(
+type MfaStepUpContext = {
+  message: string;
+  validForSeconds: number;
+};
+
+type MfaStepUpHandler = (context: MfaStepUpContext) => Promise<boolean>;
+
+let mfaStepUpHandler: MfaStepUpHandler | null = null;
+let pendingMfaStepUp: Promise<boolean> | null = null;
+
+export function registerMfaStepUpHandler(
+  handler: MfaStepUpHandler
+): () => void {
+  mfaStepUpHandler = handler;
+  return () => {
+    if (mfaStepUpHandler === handler) mfaStepUpHandler = null;
+  };
+}
+
+function requestMfaStepUp(error: ApiError): Promise<boolean> {
+  if (!mfaStepUpHandler) return Promise.resolve(false);
+  if (!pendingMfaStepUp) {
+    const handler = mfaStepUpHandler;
+    pendingMfaStepUp = handler({
+      message: error.message,
+      validForSeconds:
+        typeof error.details.mfa_valid_for_seconds === "number"
+          ? error.details.mfa_valid_for_seconds
+          : 600
+    }).finally(() => {
+      pendingMfaStepUp = null;
+    });
+  }
+  return pendingMfaStepUp;
+}
+
+async function performRequest<T>(
   path: string,
-  options: RequestOptions = {}
+  options: RequestOptions
 ): Promise<T> {
   const method = options.method ?? "GET";
   const headers: Record<string, string> = {
@@ -128,6 +169,25 @@ export async function api<T>(
     );
   }
   return payload as T;
+}
+
+export async function api<T>(
+  path: string,
+  options: RequestOptions = {}
+): Promise<T> {
+  try {
+    return await performRequest<T>(path, options);
+  } catch (error) {
+    if (
+      error instanceof ApiError &&
+      error.code === "MFA_STEP_UP_REQUIRED" &&
+      options.allowMfaStepUp !== false &&
+      (await requestMfaStepUp(error))
+    ) {
+      return performRequest<T>(path, options);
+    }
+    throw error;
+  }
 }
 
 export function formatUsd(value: number, digits = 2): string {

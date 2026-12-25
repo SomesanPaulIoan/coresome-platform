@@ -17,6 +17,7 @@ The detailed release boundary is [PHASE_15_CLOSED_BETA_READINESS.md](PHASE_15_CL
 | Browser terminal, File Manager, Jupyter and guided apps | Accepted |
 | Public SSH, SCP and SFTP | Accepted |
 | Approved-account global checkout and SmartBill invoicing | Active |
+| Public same-origin administrator UI/API | Active with server-side role, MFA, fresh step-up and private recovery path |
 | Encrypted backup and restore | Verified |
 | Internal production acceptance | Passed |
 | Public registration | Disabled |

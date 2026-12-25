@@ -31,7 +31,7 @@ flowchart LR
 
 ## Public edge
 
-The public web endpoint serves the website, customer application, read-only catalog API and documentation. Administrative and internal route namespaces return not-found.
+The public `coresome.eu` web endpoint serves the website, customer application, read-only catalog API, documentation and the role/MFA-protected commercial administration UI/API. Infrastructure-administration and `/internal*` route namespaces return not-found. The Jupyter and legacy IP origins still deny commercial administration paths.
 
 The Jupyter service uses a separate public origin so notebook cookies, scripts and redirects do not share a browser security context with the account dashboard. The web edge forwards only fixed, local service endpoints; it does not accept a destination from the request.
 

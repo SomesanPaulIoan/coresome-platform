@@ -111,11 +111,13 @@ approval.
 - Customer lifecycle: `/api/v1/instances`, instance detail/metrics/logs, deploy/stop/start/restart/terminate, workspace grants/revocation, billing and usage.
 - Phase 5 customer financial: `/api/v1/billing/{summary,options,profiles,quote,payments,invoices}`, invoice PDF, payment reconciliation, hosted Revolut return; all account/billing queries are owner-scoped.
 - Phase 5 webhook: `POST /api/v1/payments/revolut/webhook` bypasses browser session/origin/CSRF only after raw-body HMAC signature and timestamp verification; it is not an unauthenticated value-grant endpoint.
-- Phase 5 private financial admin: `/api/v1/admin/financial/{overview,export,orders/*/refund,accounts/*/adjust,invoices/*/retry,invoices/*/resolve}`; administrator role plus MFA enrollment is required and sensitive mutations/exports are audited. Ambiguous invoice resolution verifies the existing CORE number, exact total and PDF.
+- Commercial financial administration: `/api/v1/admin/financial/{overview,export,orders/*/refund,accounts/*/adjust,invoices/*/retry,invoices/*/resolve}`; immutable administrator identity, role and MFA are required, sensitive mutations require fresh MFA and are audited. Ambiguous invoice resolution verifies the existing CORE number, exact total and PDF.
 - Administrator security: `/api/v1/admin/notifications` (GET/PUT),
   `/api/v1/admin/notifications/test` (POST), `/api/v1/admin/mfa` (GET),
-  `/api/v1/admin/mfa/begin` (POST), `/api/v1/admin/mfa/confirm` (POST);
-  admin role and CSRF are enforced server-side.
+  `/api/v1/admin/mfa/begin` (POST), `/api/v1/admin/mfa/confirm` (POST) and
+  `/api/v1/admin/mfa/step-up` (POST); public HTTPS origin, administrator role,
+  MFA proof, fresh MFA for writes, CSRF, origin and rate limits are enforced
+  server-side.
 - Internal gateway authorization: `/internal/v1/workspace/authorize`, `/internal/v1/public-ssh/authorize` (service-token protected).
 - Control-plane agent: enrollment, heartbeat, ping, mTLS external-monitor
   sync/report, command claim/result, certificate rotation, typed command
@@ -150,6 +152,9 @@ resource lookup, not only at the UI.
   gateway-restart and agent-disconnect revocation tests;
 - browser/API CSRF, cookie, origin, CSP, XSS, traversal, symlink, upload,
   archive, WebSocket and SSRF tests;
+- public browser-admin login/MFA, immutable administrator identity and role,
+  fresh step-up, CSRF, logout/expiry, customer and unauthenticated denial,
+  write rate limits and absence of a private-infrastructure proxy;
 - model-cache tamper/read-only tests and workspace quota evidence;
 - Docker/rootful/NVIDIA escape risk assessment and explicit residual-risk
   decision; a reviewer may conclude Docker-only is unacceptable for a tier.
@@ -158,10 +163,10 @@ resource lookup, not only at the UI.
   forged/replayed webhook, simultaneous callbacks, duplicate event, conflict
   between order ID and merchant reference, refund identity/cumulative bounds,
   chargeback and double-credit prevention;
-- private financial-admin authorization/MFA/CSRF/audit and CSV export tests;
+- commercial financial-admin authorization/MFA/fresh-step-up/CSRF/audit and CSV export tests;
 - PostgreSQL transaction/concurrency, fail-closed migration and append-only
   financial-ledger trigger tests;
-- public-domain admin/internal-route denial, exact Origin/CSP/cookie isolation,
+- public commercial `/admin` and `/api/v1/admin/*` authentication/MFA/fresh-step-up enforcement, `/internal*` and Jupyter/legacy-origin admin denial, exact Origin/CSP/cookie isolation,
   and preservation of `zecelaexamene.ro` and the existing IP origin.
 
 ## Evidence highlights and limits

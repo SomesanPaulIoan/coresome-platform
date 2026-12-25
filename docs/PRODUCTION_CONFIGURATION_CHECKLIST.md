@@ -15,7 +15,7 @@ This checklist describes the current production configuration invariants. Secret
 | Workspace gateway | Separate service and database; fixed deployment routing |
 | Public SSH | Dedicated broker; no forwarding, exact deployment lookup |
 | Registration | Invitation-only and administrator-approved |
-| Administrator security | Role plus TOTP MFA |
+| Administrator security | Public same-origin UI/API, immutable account ID plus role, TOTP MFA, fresh step-up for sensitive writes and private recovery path |
 | Payments | Revolut Hosted Checkout and signed production webhook |
 | Invoicing | SmartBill `CORE` with original PDF retrieval and collection tracking |
 | Transactional email | Purelymail identities with protected credentials |
@@ -26,7 +26,8 @@ This checklist describes the current production configuration invariants. Secret
 
 ## Security invariants
 
-- [ ] No Docker, PostgreSQL, scheduler, mining, registry or administrative API is public.
+- [ ] No Docker, PostgreSQL, scheduler, mining, registry or infrastructure-administration API is public.
+- [ ] Commercial `/admin` and `/api/v1/admin/*` are served only by the public HTTPS application and enforce role, MFA, CSRF, origin, fresh step-up for writes and rate limits.
 - [ ] No second scheduler accepts allocation writes.
 - [ ] No host-agent command is trusted without a valid certificate, fresh nonce and timestamp.
 - [ ] Every allocation reserves exact GPU UUIDs, CPU, RAM, storage and port in one transaction.

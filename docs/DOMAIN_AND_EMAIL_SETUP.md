@@ -103,14 +103,17 @@ preflight. It:
    isolated workspace gateway;
 7. routes `jupyter.coresome.eu` to the distinct Jupyter/application gateway
    with streaming disabled buffering where appropriate;
-8. returns HTTP 404 for `/admin*`, `/api/v1/admin*` and `/internal*` on both
-   public origins;
+8. routes `/admin*` and `/api/v1/admin*` on `coresome.eu` to the commercial
+   service for role/MFA-protected administration, returns HTTP 404 for
+   `/internal*`, and keeps all administration paths blocked on the Jupyter
+   origin;
 9. updates allowed/secure origins, trusted forwarded hosts, workspace origin
    maps, payment return/cancel/webhook URLs, the email base URL and sender
    domain, and the customer-facing public SSH hostname to `coresome.eu`;
 10. validates the candidate Caddyfile before reloading Caddy's existing
     process through its admin API;
-11. verifies TLS, redirects, private-path denial, IP-origin continuity,
+11. verifies TLS, redirects, public-administration fail-closed responses,
+    private-path denial, IP-origin continuity,
     `zecelaexamene.ro` and `zecelainfo.ro` HTTP 200, and unchanged Docker
     container identities.
 
@@ -232,8 +235,11 @@ The following production checks passed:
 - HTTP redirects to HTTPS and `www` redirects permanently to the apex;
 - home, login, registration, dashboard, GPU Cloud, catalog, billing,
   workspace, WebSocket, upload/download and streaming application routes work;
-- `/admin`, `/api/v1/admin/*` and `/internal/*` return 404 publicly and
-  administration remains Tailscale-only with MFA and existing authorization;
+- At the original 2026-12-20 cutover, `/admin`, `/api/v1/admin/*` and
+  `/internal/*` returned 404. The 2026-12-25 public-administration release
+  intentionally changed the apex domain to serve the commercial administrator
+  UI/API under server-side role, MFA and fresh-step-up enforcement. `/internal*`
+  and admin paths on the Jupyter/legacy origins remain 404;
 - the legacy IP origin still works;
 - `zecelaexamene.ro` and `zecelainfo.ro` remain healthy and all `zle-prod`
   container IDs are unchanged;

@@ -178,7 +178,9 @@ Account-scoped routes under `/api/v1/support/tickets` create, read and reply to 
 
 ## Administrative routes
 
-Routes beneath `/api/v1/admin` require an administrator role, CSRF protection and, for sensitive configuration and finance, enrolled TOTP MFA. Public edge routing denies these paths.
+Routes beneath `/api/v1/admin` are served by the commercial application through `https://coresome.eu`; public edge routing does not expose the separate scheduler or infrastructure administration APIs. The server requires the immutable administrator identity, administrator role, completed TOTP MFA, exact origin and CSRF protection on every request.
+
+Ordinary administrator navigation reuses the authenticated session. Sensitive writes require an MFA proof within `admin_sensitive_mfa_ttl_s` (default 600 seconds). A stale proof returns `403 MFA_STEP_UP_REQUIRED`; the caller confirms once through `POST /api/v1/admin/mfa/step-up` with `mfa_code`, then retries the original request in the same session. TOTP replay and recovery-code reuse are rejected, and failed MFA and write attempts are rate-limited and audited.
 
 Administrative capabilities include:
 

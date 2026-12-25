@@ -2693,6 +2693,10 @@ input[type="range"] {
   backdrop-filter: blur(6px);
 }
 
+.admin-mfa-step-up-backdrop {
+  z-index: 2100;
+}
+
 .modal {
   width: min(100%, 560px);
   max-height: calc(100vh - 48px);

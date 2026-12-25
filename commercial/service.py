@@ -352,8 +352,8 @@ class CommercialService:
         }
         if row["role"] == "admin":
             user["admin_origin"] = str(
-                self.config.get("admin_origin")
-                or self.config.get("public_origin")
+                self.config.get("public_origin")
+                or self.config.get("admin_origin")
                 or ""
             ).rstrip("/")
         return user
@@ -390,6 +390,8 @@ class CommercialService:
         return {
             "session_hash": row["token_hash"],
             "csrf_hash": row["csrf_hash"],
+            "session_created_at": float(row["created_at"]),
+            "session_expires_at": float(row["expires_at"]),
             "user": self._user_public(row),
         }
 
@@ -642,6 +644,47 @@ class CommercialService:
             (attempts, blocked_until, key),
         )
 
+    def _verify_second_factor(
+        self,
+        connection: sqlite3.Connection,
+        user: sqlite3.Row,
+        code: object,
+        now: float,
+    ) -> tuple[str, int | None]:
+        """Consume one valid TOTP or recovery code and apply shared MFA limits."""
+        supplied = str(code or "").strip()[:64]
+        rate_key = "mfa:" + str(user["id"])
+        self._rate_limit_check(connection, rate_key, now)
+        match = verify_totp(
+            str(user["mfa_secret"] or ""),
+            supplied,
+            timestamp=now,
+        )
+        previous_step = (
+            int(user["mfa_last_used_step"])
+            if user["mfa_last_used_step"] is not None
+            else -1
+        )
+        if match is not None and match > previous_step:
+            return "totp", match
+        normalized = normalize_recovery_code(supplied)
+        if re.fullmatch(r"[0-9a-f]{32}", normalized):
+            recovery = connection.execute(
+                """
+                SELECT id FROM mfa_recovery_codes
+                WHERE user_id = ? AND code_hash = ? AND used_at IS NULL
+                """,
+                (user["id"], token_hash(normalized)),
+            ).fetchone()
+            if recovery is not None:
+                connection.execute(
+                    "UPDATE mfa_recovery_codes SET used_at = ? WHERE id = ?",
+                    (now, recovery["id"]),
+                )
+                return "recovery_code", None
+        self._login_failed(connection, rate_key, now)
+        return "", None
+
     def login(
         self,
         payload: dict[str, Any],
@@ -710,46 +753,10 @@ class CommercialService:
                             mfa_valid = False
                         else:
                             mfa_rate_key = "mfa:" + str(user["id"])
-                            self._rate_limit_check(
-                                connection, mfa_rate_key, now
+                            mfa_method, mfa_step = self._verify_second_factor(
+                                connection, user, mfa_code, now
                             )
-                            match = verify_totp(
-                                str(user["mfa_secret"] or ""),
-                                mfa_code,
-                                timestamp=now,
-                            )
-                            previous_step = (
-                                int(user["mfa_last_used_step"])
-                                if user["mfa_last_used_step"] is not None
-                                else -1
-                            )
-                            if match is not None and match > previous_step:
-                                mfa_method = "totp"
-                                mfa_step = match
-                            elif re.fullmatch(r"[0-9a-f]{32}", normalize_recovery_code(mfa_code)):
-                                recovery = connection.execute(
-                                    """
-                                    SELECT id FROM mfa_recovery_codes
-                                    WHERE user_id = ? AND code_hash = ?
-                                      AND used_at IS NULL
-                                    """,
-                                    (
-                                        user["id"],
-                                        token_hash(
-                                            normalize_recovery_code(mfa_code)
-                                        ),
-                                    ),
-                                ).fetchone()
-                                if recovery is not None:
-                                    connection.execute(
-                                        "UPDATE mfa_recovery_codes SET used_at = ? WHERE id = ?",
-                                        (now, recovery["id"]),
-                                    )
-                                    mfa_method = "recovery_code"
                             if not mfa_method:
-                                self._login_failed(
-                                    connection, mfa_rate_key, now
-                                )
                                 self._audit(
                                     connection,
                                     "auth.mfa",
@@ -850,6 +857,7 @@ class CommercialService:
                             "session_token": session_token,
                             "csrf_token": csrf_token,
                             "expires_at": now + ttl,
+                            "mfa_verified_at": now if mfa_method else None,
                             "user": self._user_public(user),
                         }
         finally:
@@ -1509,6 +1517,150 @@ class CommercialService:
             ip_hash=ip_hash,
             user_agent=user_agent,
         )
+
+    def admin_mfa_verify_for_session(
+        self,
+        auth: dict[str, Any],
+        code: object,
+        *,
+        ip_hash: str = "",
+        user_agent: str = "",
+    ) -> dict[str, Any]:
+        """Step up an existing administrator session with a fresh MFA proof."""
+        actor = self._require_user(auth, admin=True)
+        now = self._now()
+        invalid = False
+        method = ""
+        connection = self._connection()
+        try:
+            with self.database.transaction(connection):
+                # Resolve the immutable session identity again. Authorization is
+                # never derived from a submitted email address.
+                user = connection.execute(
+                    "SELECT * FROM users WHERE id = ? AND role = 'admin'",
+                    (actor["id"],),
+                ).fetchone()
+                if user is None:
+                    raise ServiceError(
+                        403,
+                        "ADMIN_REQUIRED",
+                        "Administrator access is required",
+                    )
+                if user["mfa_enrolled_at"] is None:
+                    raise ServiceError(
+                        403,
+                        "ADMIN_MFA_REQUIRED",
+                        "Enroll administrator MFA before continuing",
+                    )
+                method, step = self._verify_second_factor(
+                    connection, user, code, now
+                )
+                if method:
+                    if step is not None:
+                        connection.execute(
+                            """
+                            UPDATE users
+                            SET mfa_last_used_step = ?, updated_at = ?
+                            WHERE id = ? AND role = 'admin'
+                            """,
+                            (step, now, user["id"]),
+                        )
+                    connection.execute(
+                        "DELETE FROM auth_rate_limits WHERE key = ?",
+                        ("mfa:" + str(user["id"]),),
+                    )
+                    self._audit(
+                        connection,
+                        "admin.mfa_step_up",
+                        actor_user_id=user["id"],
+                        actor_role=user["role"],
+                        target_type="account",
+                        target_id=user["id"],
+                        outcome="success",
+                        ip_hash=ip_hash,
+                        user_agent=user_agent,
+                        detail={"mfa": method},
+                        now=now,
+                    )
+                else:
+                    self._audit(
+                        connection,
+                        "admin.mfa_step_up",
+                        actor_user_id=user["id"],
+                        actor_role=user["role"],
+                        target_type="account",
+                        target_id=user["id"],
+                        outcome="failed",
+                        ip_hash=ip_hash,
+                        user_agent=user_agent,
+                        detail={"reason": "invalid_code"},
+                        now=now,
+                    )
+                    invalid = True
+        finally:
+            connection.close()
+        if invalid:
+            raise ServiceError(
+                401,
+                "INVALID_MFA_CODE",
+                "The authenticator or recovery code is invalid",
+            )
+        ttl = max(
+            60,
+            min(3600, int(self.config.get("admin_sensitive_mfa_ttl_s", 600))),
+        )
+        return {
+            "verified_at": now,
+            "expires_at": now + ttl,
+            "method": method,
+        }
+
+    def enforce_admin_write_rate_limit(self, auth: dict[str, Any]) -> None:
+        """Bound authenticated administrator writes per account and minute."""
+        actor = self._require_user(auth, admin=True)
+        now = self._now()
+        window = 60.0
+        maximum = max(
+            1,
+            int(self.config.get("admin_write_rate_limit_per_minute", 60)),
+        )
+        key = "admin-write:" + str(actor["id"])
+        limited = False
+        connection = self._connection()
+        try:
+            with self.database.transaction(connection):
+                row = connection.execute(
+                    "SELECT * FROM auth_rate_limits WHERE key = ?",
+                    (key,),
+                ).fetchone()
+                if row is None or float(row["window_started_at"]) + window <= now:
+                    attempts = 1
+                    started = now
+                else:
+                    attempts = int(row["attempts"] or 0) + 1
+                    started = float(row["window_started_at"])
+                connection.execute(
+                    """
+                    INSERT INTO auth_rate_limits(
+                        key, attempts, window_started_at, blocked_until
+                    ) VALUES (?, ?, ?, NULL)
+                    ON CONFLICT(key) DO UPDATE SET
+                        attempts = excluded.attempts,
+                        window_started_at = excluded.window_started_at,
+                        blocked_until = NULL
+                    """,
+                    (key, attempts, started),
+                )
+                limited = attempts > maximum
+        finally:
+            connection.close()
+        if limited:
+            raise ServiceError(
+                429,
+                "RATE_LIMITED",
+                "Too many administrator changes were submitted. Wait briefly and try again.",
+                {"retry_after_seconds": 60},
+            )
 
     def _ensure_notification_settings(
         self,
@@ -14057,7 +14209,8 @@ class CommercialService:
                 connection.execute(
                     """
                     SELECT count(*) FROM audit_events
-                    WHERE action = 'auth.mfa' AND outcome = 'failed' AND created_at >= ?
+                    WHERE action IN ('auth.mfa', 'admin.mfa_step_up')
+                      AND outcome = 'failed' AND created_at >= ?
                     """,
                     (since,),
                 ).fetchone()[0]

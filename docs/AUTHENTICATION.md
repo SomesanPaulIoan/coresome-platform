@@ -91,6 +91,17 @@ Administrator access requires TOTP multi-factor authentication in addition to a 
 - An administrator session cannot read other administrators' secrets or codes.
 - Final review suspended two dormant test administrators without MFA; the remaining approved administrator has MFA.
 
+Browser administration uses the same `https://coresome.eu` origin and session as the customer application. The backend resolves the administrator from immutable user identity and stored role; client-supplied email or frontend visibility never grants access.
+
+Login cookies are HttpOnly, SameSite=Strict and Secure on the public origin. A signed, scoped MFA-proof cookie records the login challenge and any later step-up. Ordinary administrator navigation reuses the session without another challenge. State-changing administrator requests require proof newer than `admin_sensitive_mfa_ttl_s` (default 10 minutes); a stale or missing proof returns `MFA_STEP_UP_REQUIRED` and the browser confirms once in the current session.
+
+Failed login and step-up MFA attempts share a per-administrator rate limit. Invalid codes are audited, and repeated failures feed the external security-alert observation path. Successful step-up events are audited without recording codes. Administrator writes are separately rate-limited per account.
+
+An administrator account without enrolled MFA cannot access the public
+administration API. Initial enrollment, recovery after TOTP loss and break-glass
+rotation use the protected private operations/CLI path. The public interface
+fails closed until enrollment and login MFA are complete.
+
 ## Authorization
 
 Every account, deployment, SSH key, workspace grant, metric, log, support thread, usage record, payment order and invoice is authorized against the authenticated account on the server.
@@ -112,6 +123,6 @@ Website access pages explain data use without exposing internal access procedure
 
 ## Verification
 
-Automated tests cover password hashing, recovery disclosure, CSRF, cross-origin rejection, session expiry, SSH key ownership, administrator MFA/recovery, role separation and cross-account access. Live acceptance verified unauthenticated denial, invalid invitation registration, public administrative-route denial and current MFA state.
+Automated tests cover password hashing, recovery disclosure, CSRF, cross-origin rejection, session expiry, SSH key ownership, administrator MFA/recovery, role separation, cross-account access, public-origin administration, fresh-MFA step-up and administrator-write rate limiting. Live validation covers unauthenticated denial, customer denial and direct access to the authenticated public administration interface.
 
 See [SECURITY_ARCHITECTURE.md](SECURITY_ARCHITECTURE.md), [CUSTOMER_API.md](CUSTOMER_API.md) and [PRODUCTION_ACCEPTANCE.md](PRODUCTION_ACCEPTANCE.md).

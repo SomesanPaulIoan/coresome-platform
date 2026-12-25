@@ -1,0 +1,20 @@
+{
+  "suite": "public-admin-access",
+  "origin": "http://127.0.0.1:4173",
+  "checked_at": "2026-12-25T17:31:25.756Z",
+  "credentials_recorded": false,
+  "passed": true,
+  "checks": {
+    "admin_navigation_visible_and_same_origin": true,
+    "stale_session_prompts_for_step_up": true,
+    "invalid_step_up_code_fails_closed": true,
+    "step_up_retries_original_request": true,
+    "ordinary_navigation_does_not_repeat_mfa": true,
+    "step_up_escape_preserves_underlying_action": true,
+    "sensitive_write_step_up_and_retry": true,
+    "desktop_and_mobile_themes_usable": true,
+    "customer_navigation_hidden_and_route_denied": true,
+    "unauthenticated_route_redirects_to_login": true
+  },
+  "browser_events": []
+}

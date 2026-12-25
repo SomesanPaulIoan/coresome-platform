@@ -1,12 +1,14 @@
 # Internal Control-Plane API
 
-This document summarizes the private agent and infrastructure API. It is not the customer API documented in [CUSTOMER_API.md](CUSTOMER_API.md). Exact addresses, credentials and administration commands are operational inventory outside this document.
+This document summarizes the private agent and infrastructure API. It is not the customer API or commercial administration API documented in [CUSTOMER_API.md](CUSTOMER_API.md). Exact addresses, credentials and infrastructure administration commands are operational inventory outside this document.
 
 ## Exposure
 
 The agent API uses mutually authenticated TLS over a private management path. Public Internet clients and customer containers cannot reach it.
 
-The administrative API is private, bearer-authenticated and separate from the agent listener. It is never published by the public web edge. The commercial service calls scheduler lifecycle endpoints with a narrow service credential that excludes enrollment, certificate and agent administration.
+The infrastructure administration API is private, bearer-authenticated and separate from the agent listener. It is never published by the public web edge. The commercial service calls scheduler lifecycle endpoints with a narrow service credential that excludes enrollment, certificate and agent administration.
+
+The commercial browser administration API is a different surface. `https://coresome.eu/admin` and `/api/v1/admin/*` are served by the commercial application, require the authenticated administrator role and completed MFA on every request, and require fresh MFA for sensitive writes. They do not proxy to the infrastructure administration API.
 
 ## Agent routes
 

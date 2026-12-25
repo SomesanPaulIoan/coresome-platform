@@ -108,7 +108,7 @@ https://${www_domain} {
 
 https://${domain} {
 	encode zstd gzip
-	@blocked path /admin* /api/v1/admin* /internal*
+	@blocked path /internal*
 	handle @blocked {
 		respond "Not found" 404
 	}
@@ -172,7 +172,15 @@ original = Path(target).read_text(encoding="utf-8")
 if start in original:
     if end not in original:
         raise SystemExit("partial Coresome domain marker found")
-    Path(output).write_text(original, encoding="utf-8")
+    end_index = original.index(end) + len(end)
+    before = original[:original.index(start)].rstrip("\n")
+    after = original[end_index:].lstrip("\n")
+    candidate = before + "\n\n" + block.strip("\n")
+    if after:
+        candidate += "\n\n" + after
+    else:
+        candidate += "\n"
+    Path(output).write_text(candidate, encoding="utf-8")
 else:
     Path(output).write_text(original.rstrip() + block + "\n", encoding="utf-8")
 PY
@@ -207,7 +215,7 @@ for value in (domain, jupyter_domain):
 origin_map = dict(commercial.get("workspace_origin_map") or {})
 origin_map[private] = origin_map.get(private) or {"terminal": workspace, "files": workspace, "jupyter": private_jupyter}
 origin_map[origin] = {"terminal": origin, "files": origin, "jupyter": jupyter}
-commercial.update({"allowed_origins": allowed, "secure_origins": secure, "trusted_forwarded_hosts": trusted, "workspace_origin_map": origin_map})
+commercial.update({"allowed_origins": allowed, "secure_origins": secure, "trusted_forwarded_hosts": trusted, "workspace_origin_map": origin_map, "admin_origin": origin})
 payments = dict(commercial.get("payments") or {})
 webhook_path = str(payments.get("webhook_path") or "/api/v1/payments/revolut/webhook")
 payments.update(
@@ -327,12 +335,19 @@ esac
 [[ $(curl -sS -o /dev/null --max-time 15 -w '%{http_code}' "https://${domain}/") == 200 ]]
 [[ $(curl -k -sS -o /dev/null --max-time 15 -w '%{http_code}' https://${public_ip}:8443/) == 200 ]]
 
-for path in /admin /api/v1/admin/overview /internal/v1/workspace/authorize; do
+[[ $(curl -sS -o /dev/null --max-time 10 -w '%{http_code}' "https://${domain}/admin") == 200 ]]
+for path in /api/v1/admin/overview /api/v1/admin/financial/overview; do
   code=$(curl -sS -o /dev/null --max-time 10 -w '%{http_code}' "https://${domain}${path}")
-  [[ ${code} == 404 ]] || { echo "private path exposed: ${path} status=${code}" >&2; false; }
-  jcode=$(curl -sS -o /dev/null --max-time 10 -w '%{http_code}' "https://${jupyter_domain}${path}")
-  [[ ${jcode} == 404 ]] || { echo "private path exposed on Jupyter origin: ${path} status=${jcode}" >&2; false; }
+  [[ ${code} == 401 ]] || { echo "public admin API did not fail closed: ${path} status=${code}" >&2; false; }
 done
+for path in /admin /api/v1/admin/overview /internal/v1/workspace/authorize; do
+  jcode=$(curl -sS -o /dev/null --max-time 10 -w '%{http_code}' "https://${jupyter_domain}${path}")
+  [[ ${jcode} == 404 ]] || { echo "restricted path exposed on Jupyter origin: ${path} status=${jcode}" >&2; false; }
+done
+legacy_admin=$(curl -k -sS -o /dev/null --max-time 10 -w '%{http_code}' "https://${public_ip}:8443/admin")
+[[ ${legacy_admin} == 404 ]] || { echo "legacy IP origin exposed admin: status=${legacy_admin}" >&2; false; }
+internal_code=$(curl -sS -o /dev/null --max-time 10 -w '%{http_code}' "https://${domain}/internal/v1/workspace/authorize")
+[[ ${internal_code} == 404 ]] || { echo "internal route exposed: status=${internal_code}" >&2; false; }
 
 trap - ERR
 printf 'CORESOME_DOMAIN_READY domain=https://%s www=https://%s jupyter=https://%s public_ssh=%s:2222 backup=%s caddy_restarted=false\n' \

@@ -329,7 +329,7 @@ export function PrivacyPage() {
       <h2>5. Processors and recipients</h2>
       <p>Coresome uses Revolut for hosted payments, SmartBill for <code>CORE</code> invoicing, the official BNR XML service for the published USD/RON reference rate, Purelymail for transactional email and infrastructure providers hosting Coresome services. Customer payment-card data is entered only on Revolut.</p>
       <h2>6. Retention and security</h2>
-      <p>Financial and audit records are retained as required for accounting and dispute handling. Customer workspace files are retained while the instance exists, including during Stop, and are destroyed on permanent termination unless a separate legal hold applies. Access is restricted through service isolation, private administrative networking, authentication, administrator MFA and audit logging.</p>
+      <p>Financial and audit records are retained as required for accounting and dispute handling. Customer workspace files are retained while the instance exists, including during Stop, and are destroyed on permanent termination unless a separate legal hold applies. Access is restricted through service isolation, private infrastructure networking, role-protected browser administration, administrator MFA and audit logging.</p>
       <h2>7. Customer choices and rights</h2>
       <p>Customers may request access, correction, export or deletion of eligible personal data through the authenticated support channel. Some financial and security records must be retained for statutory periods or legal claims. Unrestricted public registration remains disabled.</p>
     </LegalShell>
@@ -410,7 +410,7 @@ export function SecuritySharedResponsibilityPage() {
   return (
     <LegalShell eyebrow="Security boundary" title="Security and Shared Responsibility" description="Measured Coresome controls, customer responsibilities and the residual shared-kernel and GPU trust boundary.">
       <h2>Coresome responsibilities</h2>
-      <p>Coresome maintains exact NVIDIA GPU UUID assignment through native CDI, read-only container roots, minimum Linux capabilities, Docker seccomp and AppArmor profiles, no-new-privileges, bounded CPU/RAM/PIDs/tmpfs, private encrypted workspace storage, network denial of host and peer services, signed catalog controls, audit logs and private administration.</p>
+      <p>Coresome maintains exact NVIDIA GPU UUID assignment through native CDI, read-only container roots, minimum Linux capabilities, Docker seccomp and AppArmor profiles, no-new-privileges, bounded CPU/RAM/PIDs/tmpfs, private encrypted workspace storage, network denial of host and peer services, signed catalog controls, audit logs and role-protected administration.</p>
       <h2>Customer responsibilities</h2>
       <p>Customers must protect their SSH private keys and application credentials, patch and configure software they install, secure any private service they run, respect model and software licences, and report suspected cross-account access or host compromise promptly.</p>
       <h2>Shared-kernel and NVIDIA trust boundary</h2>

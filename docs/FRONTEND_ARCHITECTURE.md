@@ -80,6 +80,9 @@ The frontend displays only actions returned by the server, but never treats UI v
 - Session expiration or 401 returns the user to sign-in.
 - 403 and 404 are displayed without revealing cross-account object existence.
 - PRICE_CHANGED presents the refreshed quote for confirmation.
+- MFA_STEP_UP_REQUIRED opens one global administrator confirmation dialog,
+  confirms the existing session and retries the original request once; ordinary
+  reads and tab navigation do not trigger another challenge.
 - Sensitive financial and infrastructure actions require explicit confirmation.
 - MFA recovery codes are shown once in a protected flow.
 

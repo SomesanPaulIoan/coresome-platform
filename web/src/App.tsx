@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { api } from "./api";
+import { AdminMfaStepUpDialog } from "./AdminMfaStepUpDialog";
 import { AdminPage } from "./AdminPage";
 import { AppShell } from "./AppShell";
 import { AppDeployPage, AppsCatalogPage } from "./AppsPages";
@@ -103,7 +104,7 @@ function AppFrame() {
     pathname === "/deploy" ||
     pathname === "/apps/deploy" ||
     pathname === "/admin" ||
-    pathname === "/admin/legal-operations";
+    pathname.startsWith("/admin/");
   const docsRoute = pathname === "/docs" || pathname.startsWith("/docs/");
   const shellRoute =
     protectedRoute ||
@@ -229,7 +230,7 @@ function AppFrame() {
         <AppShell
           user={user!}
           adminVariant={
-            (pathname === "/admin" || pathname === "/admin/legal-operations") &&
+            (pathname === "/admin" || pathname.startsWith("/admin/")) &&
             user!.role === "admin"
           }
         >
@@ -240,6 +241,7 @@ function AppFrame() {
       )}
       {showMarketingFooter && <SiteFooter />}
       {pathname === "/" && !authRoute && <SiteFooter />}
+      <AdminMfaStepUpDialog />
     </>
   );
 }

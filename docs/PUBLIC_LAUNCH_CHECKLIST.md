@@ -16,8 +16,10 @@ Coresome publishes its website, documentation, read-only public catalog and appr
 - Registration is invitation-only and creates only a pending, unverified account.
 - Compute requires verified email, explicit approval and usable credit.
 - Unauthenticated account, billing and deployment APIs fail closed.
-- Administrator and internal route namespaces are not public.
+- The commercial administrator UI/API is reachable only through the public HTTPS application with server-side administrator, MFA and fresh-MFA checks; infrastructure administration and internal routes remain private.
 - Administrator MFA is enrolled; dormant test administrators without MFA were suspended.
+- Ordinary customers are denied administrator APIs, and unauthenticated administrator requests fail closed.
+- Sensitive administrator writes require a recent MFA confirmation that reuses the current session.
 - Browser tools use one-time grants, scoped cookies, exact origin and revocation.
 - Public SSH uses exact deployment lookup, per-deployment identity and disabled forwarding.
 - Jupyter uses a separate origin and container-private bridge credential.

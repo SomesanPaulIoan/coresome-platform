@@ -174,7 +174,7 @@ class CommercialEmailNotificationTests(unittest.TestCase):
         base = f"http://127.0.0.1:{server.server_address[1]}"
 
         def signed_in(
-            email: str, password: str
+            email: str, password: str, mfa_code: str = ""
         ) -> tuple[urllib.request.OpenerDirector, http.cookiejar.CookieJar]:
             jar = http.cookiejar.CookieJar()
             opener = urllib.request.build_opener(
@@ -182,7 +182,13 @@ class CommercialEmailNotificationTests(unittest.TestCase):
             )
             request = urllib.request.Request(
                 base + "/api/v1/auth/login",
-                data=json.dumps({"email": email, "password": password}).encode(),
+                data=json.dumps(
+                    {
+                        "email": email,
+                        "password": password,
+                        "mfa_code": mfa_code,
+                    }
+                ).encode(),
                 headers={"Content-Type": "application/json"},
                 method="POST",
             )
@@ -191,8 +197,16 @@ class CommercialEmailNotificationTests(unittest.TestCase):
             return opener, jar
 
         try:
+            admin_email = "owner@coresome.test"
+            admin_password = "Owner-Test-Password-42!"
+            setup = self.f.service.admin_mfa_begin(admin_email)
+            self.f.service.admin_mfa_confirm(
+                admin_email, totp_code(setup["secret"], time.time())
+            )
             admin, jar = signed_in(
-                "owner@coresome.test", "Owner-Test-Password-42!"
+                admin_email,
+                admin_password,
+                totp_code(setup["secret"], time.time() + 30),
             )
             csrf = next(
                 cookie.value for cookie in jar if cookie.name == "coresome_csrf"

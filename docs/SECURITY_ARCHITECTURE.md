@@ -38,7 +38,7 @@ The public edge, commercial application, gateway, scheduler, host agents, Postgr
 | Boundary | Authentication and authorization | Primary controls | Residual concern |
 | --- | --- | --- | --- |
 | Browser to public API | Invitation/approval account, session, CSRF and exact origin | HttpOnly SameSite=Strict cookies, scrypt password hashes, rate limits, CSP and server-side ownership checks | Browser compromise or stolen authenticated session |
-| Administrator to commercial service | Administrator role plus TOTP MFA | Private route, CSRF, recovery-code hashing, confirmation and audit | Insider or root-host compromise |
+| Administrator to commercial service | Immutable administrator identity, role plus TOTP MFA | Public HTTPS application origin, HttpOnly/Secure session and MFA proof, fresh challenge for sensitive writes, CSRF, rate limiting, confirmation and audit | Compromised authenticated administrator or root-host compromise |
 | Commercial to scheduler | Narrow commercial token | Catalog and compute lifecycle only; no enrollment, PKI, agent-update or admin authority | Token compromise requires rotation and audit |
 | Scheduler to host agent | Per-host mTLS certificate, nonce and timestamp | Outbound only, persisted replay state, bounded rotation and revocation, command fence and idempotency | Compromised host credential affects that host |
 | Host root to customer container | Explicit CDI UUIDs and runtime profile | Capabilities, seccomp, AppArmor, no-new-privileges, read-only root, namespaces, cgroup limits and drift checks | Shared kernel, rootful daemon and NVIDIA driver |
@@ -89,7 +89,7 @@ The all-20 matrix remains `qualified_unsanitized`. Workloads requiring verified 
 
 ### Public and private separation
 
-Only fixed, reviewed public endpoints terminate Internet traffic. Administration, scheduler, database, Docker, mining and registry services are not exposed without authentication and private networking. The public edge returns not-found for administrative and internal route namespaces.
+Only fixed, reviewed public endpoints terminate Internet traffic. The commercial administration UI and its APIs share `https://coresome.eu` with the customer application and require the server-verified administrator role, MFA and a fresh MFA proof for sensitive writes. Scheduler, infrastructure administration, database, Docker, mining and registry services remain on private authenticated paths. The public edge continues to return not-found for `/internal*`; the Jupyter and legacy IP origins do not serve Coresome administration.
 
 Host agents initiate outbound connections to the scheduler. No public listener is required on a GPU host. The shared service host's unrelated reverse proxy was changed previously only through additive, marker-delimited routing with configuration validation, backup and graceful reload.
 
@@ -122,7 +122,7 @@ A host-local or container-level egress policy is not a complete public abuse-pre
 - Login failures are bounded and account-scoped.
 - Session, invitation, verification and reset tokens are stored as hashes.
 
-The Phase 14 review suspended two dormant test administrators without MFA. The remaining approved administrator has MFA. Administrative recovery uses hashed one-time codes and a local audited break-glass path.
+The Phase 14 review suspended two dormant test administrators without MFA. The remaining approved administrator has MFA. Public administration reuses the existing session after login MFA; a signed HttpOnly proof permits ordinary navigation and a later single step-up extends sensitive-action freshness without issuing a new session. Recovery uses hashed one-time codes and a private audited break-glass path.
 
 ### Authorization and browser controls
 
@@ -200,6 +200,7 @@ Incident handling stops the cause, uses the narrowest reversible containment, re
 | Lifecycle, files and mining | `evidence/phase14/lifecycle-acceptance.json`, `evidence/phase14/fleet-health.json` |
 | Financial reconciliation | `evidence/phase14/billing-reconciliation.json` |
 | Cross-account and application checks | `evidence/phase14/cross-account-status.json`, `evidence/phase14/security-validation.json` |
+| Public administration and fresh-MFA controls | `tests/test_public_admin_access.py`, `web/e2e/public-admin-access.mjs`, live owner-session acceptance |
 | Backup restore | `evidence/phase14/backup-verification.json` |
 | Regression and build summary | `evidence/phase14/regression-summary.json` |
 | Residual readiness | [PHASE_15_CLOSED_BETA_READINESS.md](PHASE_15_CLOSED_BETA_READINESS.md) |
