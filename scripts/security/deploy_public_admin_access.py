@@ -236,6 +236,43 @@ def validate_config(config: dict[str, Any]) -> None:
         raise RuntimeError("production configuration invariant failed: " + ", ".join(failed))
 
 
+def select_public_jupyter_origin(
+    gateway_config: dict[str, Any], public_origin: str
+) -> str:
+    """Select the public, separate-origin Jupyter host from gateway config.
+
+    The gateway keeps a private Tailscale ``jupyter_origin`` for internal
+    routing. Public browser isolation is configured separately in
+    ``jupyter_origins`` and must use a child hostname of the public Coresome
+    domain so the public and Jupyter cookie scopes remain distinct.
+    """
+    public_host = (urllib.parse.urlsplit(public_origin).hostname or "").casefold()
+    raw_origins = gateway_config.get("jupyter_origins") or []
+    if not public_host or not isinstance(raw_origins, list):
+        raise RuntimeError("public Jupyter origin configuration is missing")
+    candidates: list[str] = []
+    for raw in raw_origins:
+        if not isinstance(raw, str):
+            raise RuntimeError("public Jupyter origins must be strings")
+        origin = raw.rstrip("/")
+        parsed = urllib.parse.urlsplit(origin)
+        host = (parsed.hostname or "").casefold()
+        if (
+            parsed.scheme != "https"
+            or not host
+            or host == public_host
+            or not host.endswith("." + public_host)
+        ):
+            continue
+        if origin not in candidates:
+            candidates.append(origin)
+    if len(candidates) != 1:
+        raise RuntimeError(
+            "exactly one public child-domain Jupyter origin is required"
+        )
+    return candidates[0]
+
+
 def render_caddy_candidate(
     original: str, public_origin: str, jupyter_origin: str
 ) -> str:
@@ -518,7 +555,9 @@ def main() -> int:
     validate_config(config)
     public_origin = str(config["public_origin"]).rstrip("/")
     gateway_config = json.loads(GATEWAY_CONFIG.read_text(encoding="utf-8"))
-    jupyter_origin = str(gateway_config["jupyter_origin"]).rstrip("/")
+    jupyter_origin = select_public_jupyter_origin(
+        gateway_config, public_origin
+    )
     if not public_origin.startswith("https://"):
         raise SystemExit("public origin must use HTTPS")
     updated_config = dict(config)

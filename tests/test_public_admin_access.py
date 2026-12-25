@@ -10,7 +10,10 @@ from unittest import mock
 from commercial.security import totp_code
 from commercial.server import CommercialHTTPServer, Handler
 from commercial.service import ServiceError
-from scripts.security.deploy_public_admin_access import render_caddy_candidate
+from scripts.security.deploy_public_admin_access import (
+    render_caddy_candidate,
+    select_public_jupyter_origin,
+)
 from tests.test_commercial_platform import CommercialFixture
 
 
@@ -394,6 +397,19 @@ class PublicAdminAccessTests(unittest.TestCase):
 
 
 class PublicAdminIngressCandidateTests(unittest.TestCase):
+    def test_public_jupyter_origin_ignores_private_gateway_target(self) -> None:
+        selected = select_public_jupyter_origin(
+            {
+                "jupyter_origin": "https://private-node.invalid:9445",
+                "jupyter_origins": [
+                    "https://private-node.invalid:9445",
+                    "https://jupyter.coresome.eu/",
+                ],
+            },
+            "https://coresome.eu",
+        )
+        self.assertEqual(selected, "https://jupyter.coresome.eu")
+
     def test_only_core_site_allows_commercial_admin_paths(self) -> None:
         original = """# unrelated production routes
 https://zecelaexamene.ro {
