@@ -14,6 +14,18 @@ import type { SessionResponse } from "./types";
 
 type Mode = "login" | "register" | "forgot" | "reset" | "verify";
 
+type RegistrationLegalDocument = {
+  slug: string;
+  title: string;
+  version: string;
+  language: string;
+  public_path: string;
+};
+
+type RegistrationLegalCatalog = {
+  registration_requirements: RegistrationLegalDocument[];
+};
+
 function safePostLoginDestination(raw: string | null): string {
   if (!raw || !raw.startsWith("/") || raw.startsWith("//")) {
     return "/dashboard";
@@ -56,6 +68,10 @@ export function AuthPage({
   const [message, setMessage] = useState("");
   const [complete, setComplete] = useState(false);
   const [mfaRequired, setMfaRequired] = useState(false);
+  const [acceptTerms, setAcceptTerms] = useState(false);
+  const [acknowledgePrivacy, setAcknowledgePrivacy] = useState(false);
+  const [legalCatalog, setLegalCatalog] = useState<RegistrationLegalCatalog | null>(null);
+  const [legalError, setLegalError] = useState("");
 
   useEffect(() => {
     const token = query.get("token");
@@ -78,10 +94,36 @@ export function AuthPage({
   }, [mode]);
 
   useEffect(() => {
+    if (mode !== "register") return;
+    let active = true;
+    setLegalCatalog(null);
+    setLegalError("");
+    void api<RegistrationLegalCatalog>("/api/v1/public/legal-documents")
+      .then((catalog) => {
+        if (active) setLegalCatalog(catalog);
+      })
+      .catch((caught) => {
+        if (active) {
+          setLegalError(
+            caught instanceof ApiError
+              ? caught.message
+              : "Current legal document versions could not be loaded.",
+          );
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, [mode]);
+
+  useEffect(() => {
     setError("");
     setMessage("");
     setComplete(false);
     setMfaRequired(false);
+    setAcceptTerms(false);
+    setAcknowledgePrivacy(false);
+    if (mode !== "register") setLegalCatalog(null);
   }, [mode]);
 
   async function submit(event: React.FormEvent) {
@@ -106,6 +148,13 @@ export function AuthPage({
         return;
       }
       if (mode === "register") {
+        const terms = legalCatalog?.registration_requirements.find((item) => item.slug === "terms");
+        const privacy = legalCatalog?.registration_requirements.find((item) => item.slug === "privacy");
+        if (!legalCatalog || !terms || !privacy || !acceptTerms || !acknowledgePrivacy) {
+          setError("Review and accept the current legal documents before creating an account.");
+          setBusy(false);
+          return;
+        }
         const result = await api<{ message: string }>(
           "/api/v1/auth/register",
           {
@@ -114,7 +163,11 @@ export function AuthPage({
               email: form.email,
               display_name: form.display_name,
               password: form.password,
-              invite_code: form.invite_code
+              invite_code: form.invite_code,
+              accept_terms: acceptTerms,
+              acknowledge_privacy: acknowledgePrivacy,
+              terms_version: terms.version,
+              privacy_version: privacy.version
             }
           }
         );
@@ -277,6 +330,37 @@ export function AuthPage({
                         />
                       </div>
                     </Field>
+                    {legalError && (
+                      <Notice tone="danger" title="Legal documents unavailable">
+                        {legalError}
+                      </Notice>
+                    )}
+                    {legalCatalog && (
+                      <div className="auth-legal-consent">
+                        <label className="check-field">
+                          <input
+                            type="checkbox"
+                            checked={acceptTerms}
+                            onChange={(event) => setAcceptTerms(event.target.checked)}
+                          />
+                          <span>
+                            I accept the current <a href="/terms" target="_blank" rel="noreferrer">Terms and Conditions</a>{" "}
+                            (version <code>{legalCatalog.registration_requirements.find((item) => item.slug === "terms")?.version}</code>).
+                          </span>
+                        </label>
+                        <label className="check-field">
+                          <input
+                            type="checkbox"
+                            checked={acknowledgePrivacy}
+                            onChange={(event) => setAcknowledgePrivacy(event.target.checked)}
+                          />
+                          <span>
+                            I acknowledge the current <a href="/privacy" target="_blank" rel="noreferrer">Privacy Policy</a>{" "}
+                            (version <code>{legalCatalog.registration_requirements.find((item) => item.slug === "privacy")?.version}</code>).
+                          </span>
+                        </label>
+                      </div>
+                    )}
                   </>
                 )}
                 {(mode === "login" || mode === "register") && (
@@ -360,7 +444,15 @@ export function AuthPage({
                     />
                   </Field>
                 )}
-                <Button size="lg" type="submit" disabled={busy}>
+                <Button
+                  size="lg"
+                  type="submit"
+                  disabled={
+                    busy ||
+                    (mode === "register" &&
+                      (!legalCatalog || !acceptTerms || !acknowledgePrivacy))
+                  }
+                >
                   {busy ? "Working…" : copy.button}
                   {!busy && <ArrowRight size={16} />}
                 </Button>

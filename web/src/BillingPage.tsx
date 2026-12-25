@@ -332,6 +332,8 @@ export function BillingPanel({ user }: { user: User }) {
   const [notice, setNotice] = useState("");
   const [acceptTerms, setAcceptTerms] = useState(false);
   const [ackPrivacy, setAckPrivacy] = useState(false);
+  const [requestImmediatePerformance, setRequestImmediatePerformance] = useState(false);
+  const [ackImmediatePerformance, setAckImmediatePerformance] = useState(false);
   const [saveProfile, setSaveProfile] = useState(true);
   const [returnState, setReturnState] = useState<"idle" | "checking" | "done" | "cancelled" | "error">("idle");
   const [returnMessage, setReturnMessage] = useState("");
@@ -436,6 +438,8 @@ export function BillingPanel({ user }: { user: User }) {
     setQuote(null);
     setAcceptTerms(false);
     setAckPrivacy(false);
+    setRequestImmediatePerformance(false);
+    setAckImmediatePerformance(false);
     setSelectedAmount("");
     setCustomAmount("");
     setSaveProfile(true);
@@ -549,6 +553,8 @@ export function BillingPanel({ user }: { user: User }) {
     }
     setBusy(true);
     setError("");
+    setRequestImmediatePerformance(false);
+    setAckImmediatePerformance(false);
     try {
       const result = await api<BillingQuote>("/api/v1/billing/quote", {
         method: "POST",
@@ -575,6 +581,10 @@ export function BillingPanel({ user }: { user: User }) {
       setError("Accept the Terms and Conditions and acknowledge the Privacy Policy before continuing.");
       return;
     }
+    if (requestImmediatePerformance && !ackImmediatePerformance) {
+      setError("Acknowledge the separate immediate-performance statement or clear the optional request.");
+      return;
+    }
     if (!options.data) {
       setError("Billing configuration is still loading.");
       return;
@@ -595,6 +605,8 @@ export function BillingPanel({ user }: { user: User }) {
           acknowledge_privacy: ackPrivacy,
           terms_version: options.data.terms_version,
           privacy_version: options.data.privacy_version,
+          request_immediate_performance: requestImmediatePerformance,
+          immediate_performance_acknowledged: requestImmediatePerformance && ackImmediatePerformance,
         },
       });
       if (!order.checkout_url) throw new ApiError(503, "CHECKOUT_UNAVAILABLE", "Revolut checkout is not available right now.");
@@ -1132,12 +1144,42 @@ export function BillingPanel({ user }: { user: User }) {
             <p className="billing5-quote-note">This quote is fixed until {formatBillingDate(quote.quote_expires_at)}. A later BNR update cannot change this payment order. {quote.country_code === "RO" ? "You will pay in RON through Revolut and receive the requested USD service-credit amount." : "You will pay directly in USD through Revolut."}</p>
             <label className="billing5-legal-check"><input type="checkbox" checked={acceptTerms} onChange={(event) => setAcceptTerms(event.target.checked)} /><span>I accept the <a href="/terms" target="_blank" rel="noreferrer">Terms and Conditions</a>.</span></label>
             <label className="billing5-legal-check"><input type="checkbox" checked={ackPrivacy} onChange={(event) => setAckPrivacy(event.target.checked)} /><span>I acknowledge the <a href="/privacy" target="_blank" rel="noreferrer">Privacy Policy</a>.</span></label>
+            {quote.account_type === "INDIVIDUAL" && options.data.legal_catalog?.immediate_performance && (
+              <div className="billing5-immediate-performance">
+                <label className="billing5-legal-check">
+                  <input
+                    type="checkbox"
+                    checked={requestImmediatePerformance}
+                    onChange={(event) => {
+                      setRequestImmediatePerformance(event.target.checked);
+                      if (!event.target.checked) setAckImmediatePerformance(false);
+                    }}
+                  />
+                  <span>
+                    I expressly request immediate performance of this credit purchase. This is separate from accepting the Terms.
+                  </span>
+                </label>
+                {requestImmediatePerformance && (
+                  <label className="billing5-legal-check">
+                    <input
+                      type="checkbox"
+                      checked={ackImmediatePerformance}
+                      onChange={(event) => setAckImmediatePerformance(event.target.checked)}
+                    />
+                    <span>{options.data.legal_catalog.immediate_performance.statement}</span>
+                  </label>
+                )}
+                <small>
+                  Declining this does not remove your statutory withdrawal rights. Immediate performance is optional.
+                </small>
+              </div>
+            )}
             <Notice tone="info" title="Hosted checkout">
               Coresome does not collect or store card details. You will be redirected to Revolut hosted checkout. Returning to Coresome does not credit your balance until the server independently verifies the completed payment.
             </Notice>
             <div className="billing5-modal-actions billing5-modal-actions-split">
               <Button variant="ghost" onClick={() => { setCheckoutStep(2); setQuote(null); }} disabled={busy}><ChevronLeft size={16} /> Edit billing details</Button>
-              <Button onClick={() => void startCheckout()} disabled={busy || !acceptTerms || !ackPrivacy || !options.data.checkout_enabled}>
+              <Button onClick={() => void startCheckout()} disabled={busy || !acceptTerms || !ackPrivacy || (requestImmediatePerformance && !ackImmediatePerformance) || !options.data.checkout_enabled}>
                 <CreditCard size={16} /> {busy ? "Opening Revolut..." : "Pay " + moneyText(quote.checkout_total, quote.checkout_currency)}
               </Button>
             </div>

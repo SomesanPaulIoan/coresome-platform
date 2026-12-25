@@ -996,6 +996,20 @@ export type PaymentOptions = {
   low_balance_threshold_usd: string;
   terms_version: string;
   privacy_version: string;
+  legal_catalog?: {
+    immediate_performance: {
+      version: string;
+      statement: string;
+      statement_sha256: string;
+      separate_from_terms: boolean;
+    };
+    documents: Array<{
+      slug: string;
+      title: string;
+      version: string;
+      public_path: string;
+    }>;
+  };
   invoicing_enabled: boolean;
   countries: Array<{ code: string; name: string }>;
   romanian_counties: string[];

@@ -570,6 +570,7 @@ export function SiteFooter() {
         <div>
           <h3>Legal</h3>
           <Link to="/legal-center">Legal Centre</Link>
+          <Link to="/withdraw">Withdraw a contract</Link>
           <Link to="/privacy">Privacy</Link>
           <Link to="/terms">Terms</Link>
           <Link to="/acceptable-use">Acceptable use</Link>

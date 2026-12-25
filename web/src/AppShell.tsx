@@ -8,12 +8,14 @@ import {
   ChevronRight,
   CircuitBoard,
   CreditCard,
+  FileCheck2,
   KeyRound,
   LayoutDashboard,
   LifeBuoy,
   LogOut,
   Menu,
   Server,
+  Scale,
   ShieldCheck,
   Wallet,
   X,
@@ -216,6 +218,11 @@ export function AppShell({
       label: "Security",
       icon: <ShieldCheck size={17} />,
     },
+    {
+      to: "/dashboard/legal",
+      label: "Legal & privacy",
+      icon: <FileCheck2 size={17} />,
+    },
   ];
   const helpNav: NavItem[] = [
     {
@@ -264,8 +271,8 @@ export function AppShell({
             <span className="app-nav-heading">Administration</span>
             <Link
               to="/admin"
-              className={`app-nav-link ${query.get("tab") !== "support" ? "active" : ""}`}
-              aria-current={query.get("tab") !== "support" ? "page" : undefined}
+              className={`app-nav-link ${pathname === "/admin" && query.get("tab") !== "support" ? "active" : ""}`}
+              aria-current={pathname === "/admin" && query.get("tab") !== "support" ? "page" : undefined}
               onClick={() => setMobileOpen(false)}
             >
               <span className="app-nav-icon"><ShieldCheck size={17} /></span>
@@ -279,6 +286,15 @@ export function AppShell({
             >
               <span className="app-nav-icon"><LifeBuoy size={17} /></span>
               <span className="app-nav-label">Support queue</span>
+            </Link>
+            <Link
+              to="/admin/legal-operations"
+              className={`app-nav-link ${pathname === "/admin/legal-operations" ? "active" : ""}`}
+              aria-current={pathname === "/admin/legal-operations" ? "page" : undefined}
+              onClick={() => setMobileOpen(false)}
+            >
+              <span className="app-nav-icon"><Scale size={17} /></span>
+              <span className="app-nav-label">Legal operations</span>
             </Link>
             <Link to="/dashboard" className="app-nav-link" onClick={() => setMobileOpen(false)}>
               <span className="app-nav-icon"><LayoutDashboard size={17} /></span>

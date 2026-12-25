@@ -26,6 +26,8 @@ matrix, operating procedures, and the review handover.
   every contractual commitment with the implementation evidence.
 - [`LEGAL_HANDBOOK.md`](LEGAL_HANDBOOK.md) is the repository-only operations
   and governance manual.
+- [`LEGAL_OPERATIONS_IMPLEMENTATION.md`](LEGAL_OPERATIONS_IMPLEMENTATION.md)
+  records the implemented technical controls, vendor verification and tests.
 - [`OWNER_REVIEW_HANDOVER.md`](OWNER_REVIEW_HANDOVER.md) is the concise owner
   decision list.
 

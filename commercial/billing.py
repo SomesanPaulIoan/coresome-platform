@@ -38,6 +38,7 @@ from .countries import (
 )
 from .fiscal_thresholds import FiscalThresholdError
 from .financial_ledger import FinancialLedger, LedgerError
+from .legal_ops import LegalOperationsError, LegalOperationsPlatform
 from .invoicing import InvoiceProcessor, SmartBillError
 from .money import (
     MoneyError,
@@ -175,6 +176,7 @@ class BillingPlatform:
         self.balance_notifications = BalanceNotificationManager(
             database, self.billing_config, clock=self.clock
         )
+        self.legal = LegalOperationsPlatform(database, config, clock=self.clock)
         self._last_due_reconcile = 0.0
 
     def _now(self) -> float:
@@ -287,6 +289,7 @@ class BillingPlatform:
             ),
             "terms_version": billing["terms_version"],
             "privacy_version": billing["privacy_version"],
+            "legal_catalog": self.legal.public_catalog(),
             "invoicing_enabled": bool(self.invoicing_config.get("enabled")),
             "countries": public_country_options(),
             "romanian_counties": list(ROMANIAN_COUNTIES),
@@ -1905,6 +1908,8 @@ class BillingPlatform:
         payload: dict[str, Any],
         *,
         idempotency_key: str,
+        ip_hash: str = "",
+        user_agent: str = "",
     ) -> dict[str, Any]:
         # The production commercial service has one scheduler/billing authority.
         # Serializing the compliance recheck and immutable order insertion makes
@@ -1914,6 +1919,8 @@ class BillingPlatform:
                 user_id,
                 payload,
                 idempotency_key=idempotency_key,
+                ip_hash=ip_hash,
+                user_agent=user_agent,
             )
 
     def _create_payment_order_locked(
@@ -1922,6 +1929,8 @@ class BillingPlatform:
         payload: dict[str, Any],
         *,
         idempotency_key: str,
+        ip_hash: str = "",
+        user_agent: str = "",
     ) -> dict[str, Any]:
         if not (self.payments_config.get("enabled") and self.payments_config.get("checkout_enabled")):
             raise BillingError(503, "CHECKOUT_DISABLED", "Real checkout is not enabled")
@@ -1941,6 +1950,22 @@ class BillingPlatform:
             raise BillingError(409, "TERMS_VERSION_CHANGED", "Review and accept the current Terms and Conditions")
         if str(payload.get("privacy_version") or "") != str(self.billing_config["privacy_version"]):
             raise BillingError(409, "PRIVACY_VERSION_CHANGED", "Review and acknowledge the current Privacy Policy")
+        immediate_requested = payload.get("request_immediate_performance") is True
+        immediate_acknowledged = (
+            payload.get("immediate_performance_acknowledged") is True
+        )
+        if immediate_acknowledged and not immediate_requested:
+            raise BillingError(
+                400,
+                "IMMEDIATE_PERFORMANCE_REQUEST_REQUIRED",
+                "Immediate performance requires a separate explicit request",
+            )
+        if immediate_requested and not immediate_acknowledged:
+            raise BillingError(
+                400,
+                "IMMEDIATE_PERFORMANCE_ACK_REQUIRED",
+                "Acknowledge the immediate-performance consequences before continuing",
+            )
         profile_id = str(payload.get("billing_profile_id") or "").strip()
         if profile_id:
             connection = self.database.connect()
@@ -2056,6 +2081,23 @@ class BillingPlatform:
                             quote_token_hash, now, now,
                         ),
                     )
+                    try:
+                        self.legal.record_checkout_acceptances(
+                            connection,
+                            user_id=user_id,
+                            order_id=order_id,
+                            payload=payload,
+                            ip_hash=ip_hash,
+                            user_agent=user_agent,
+                            now=now,
+                        )
+                    except LegalOperationsError as error:
+                        raise BillingError(
+                            error.status,
+                            error.code,
+                            str(error),
+                            details=error.details,
+                        ) from error
                     self._order_event(
                         connection, order_id, "order.created", "customer",
                         detail={"currency": quote["checkout_currency"], "total_minor": quote["checkout_total_minor"]},

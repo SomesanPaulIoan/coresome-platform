@@ -5,6 +5,13 @@
 **Status:** counsel-review edition. It is staged only and does not replace the
 currently binding `commercial-2026-12-24` public pages.
 
+> **Implementation update — 25 December 2026:** the independently actionable
+> legal-operations workflows have been implemented in code and tested without
+> publishing the new binding legal versions. See
+> [`LEGAL_OPERATIONS_IMPLEMENTATION.md`](LEGAL_OPERATIONS_IMPLEMENTATION.md) for
+> the exact acceptance, withdrawal, privacy/closure, hold, compensation,
+> retention and vendor-register controls and the remaining external evidence.
+
 ## 1. Completed package
 
 The complete English and Romanian package contains 30 staged documents:
@@ -33,6 +40,7 @@ Supporting records:
 - [Vast.ai/Runpod benchmarks and differences](research/INDUSTRY_BENCHMARKS.md);
 - [Policy-to-implementation matrix](POLICY_IMPLEMENTATION_MATRIX.md);
 - [Internal Legal Handbook](LEGAL_HANDBOOK.md);
+- [Legal operations technical implementation](LEGAL_OPERATIONS_IMPLEMENTATION.md);
 - [Machine-readable manifest](manifest.json); and
 - the Legal Center implementation in `web/src/LegalPages.tsx` remains limited to
   the current approved/binding pages.
@@ -111,20 +119,24 @@ The owner should record an explicit approve/change/reject decision for:
 - intellectual-property notice and any intermediary-liability conditions; and
 - independent security-review/owner gates for public multi-tenant use.
 
-## 5. Implementation blockers identified by the review
+## 5. Technical implementation and remaining publication gates
 
-Do not publish the staged edition as effective until these are closed or the
-related consumer product is withheld:
+The software controls for online withdrawal/receipts, separate
+immediate-performance consent, registration/checkout version acceptance,
+immutable acceptance evidence, Account closure, privacy export/deletion, scoped
+legal holds, linked compensation actions, configurable retention and the
+vendor register are implemented and covered by isolated automated/browser tests.
 
-- online withdrawal function and durable receipt;
-- separate immediate-performance request where required;
-- registration-time Terms acceptance and a general legal-version registry/history;
-- self-service Account closure and Account-data export/deletion workflow;
-- fixed retention periods and automated/anonymised log disposal;
-- complete vendor/role/transfer evidence and executable SCC/TIA material;
-- unified compensation workflow linking incident, usage, ledger, provider refund
-  and invoice correction; and
-- current counsel/accountant tax and e-Factura approval.
+Do not publish the staged edition as effective until the remaining external
+decisions are recorded:
+
+- owner and Romanian counsel approval of the binding English/Romanian versions;
+- protected execution/location/SCC-TIA evidence for the real vendor contracts;
+- owner approval of final enabled retention days after a production dry run;
+- current counsel/accountant tax and e-Factura approval;
+- counsel determination of DSA and consumer digital-service scope; and
+- owner risk acceptance plus independent security review before hostile
+  commercial multi-tenancy.
 
 The matrix contains the full status and evidence notes. No missing feature has
 been invented in the public pages and no current customer acceptance has been

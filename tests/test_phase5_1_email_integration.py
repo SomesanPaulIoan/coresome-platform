@@ -918,6 +918,7 @@ class Phase51EmailIntegrationTests(unittest.TestCase):
                 "044_unrestricted_global_checkout",
                 "045_phase14_commercial_supply_chain",
                 "046_phase14_promotion_campaign_limits",
+                "047_legal_operations",
             ],
         )
         connection = upgraded.connect()
@@ -1158,6 +1159,7 @@ class Phase51EmailIntegrationTests(unittest.TestCase):
                     "display_name": "Pending User",
                     "password": "Pending-Password-42!-Strong",
                     "invite_code": invite,
+                    **fixture.legal_registration_fields(),
                 }
             )
             connection = fixture.service.database.connect()

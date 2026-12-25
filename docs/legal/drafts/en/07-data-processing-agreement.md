@@ -1,6 +1,6 @@
 ---
 document_id: COR-DPA
-version: 1.0-counsel-draft
+version: 1.1-counsel-draft
 language: en
 status: DRAFT_FOR_OWNER_AND_COUNSEL_REVIEW
 publication_date: null
@@ -324,11 +324,11 @@ or vendor changes.
 
 | Party | Processing activity | Assumed role | Data / service path | Transfer status to verify |
 | --- | --- | --- | --- | --- |
-| Hostinger | VPS hosting for Coresome control-plane services | Processor | Account, billing/control metadata and service logs stored on the VPS; not ordinary customer Workspace content | Vendor location, contract and SCC/adequacy evidence |
+| Hostinger International Ltd. / contract-affiliate (public DPA also names Hostinger UK Limited and Hostinger Global S.a r.l.) | VPS hosting for Coresome control-plane services | Processor | Account, billing/control metadata and service logs stored on the VPS; not ordinary customer Workspace content | Contracting affiliate, VPS location, executed DPA/SCC and transfer evidence |
 | Revolut | Hosted checkout, payment and financial-crime processing | Processor for configured payment processing; independent controller for some payment/AML functions | Checkout name/email/Order data and transaction status; card data stays with Revolut | Merchant contract, EEA processing and transfer mechanism if applicable |
-| SmartBill | Invoice generation and document storage | Processor | Invoice identity, billing address/email, company/tax ID, Order, amounts and tax treatment | Romanian contract and location evidence |
-| Purelymail | SMTP/IMAP mailboxes and email delivery | Processor | Verification, security, invoice, support and account email content and metadata | Vendor location, contract and SCC/adequacy evidence |
-| Tailscale | Private tailnet transport for administration and host agents | Infrastructure processor or independent service provider depending on account/contract | Device/user identifiers, network metadata and encrypted administrative traffic; not public customer ingress | Contract, location and transfer mechanism |
+| Intelligent IT S.R.L. / SmartBill | Invoice generation and document storage | Processor for the Coresome invoice workflow subject to account-contract confirmation | Invoice identity, billing address/email, company/tax ID, Order, amounts and tax treatment | Romanian location; confirm Coresome processing terms |
+| Add Rabbit LLC / Purelymail | SMTP/IMAP mailboxes and email delivery | Processor subject to DPA confirmation | Verification, security, invoice, support and account email content and metadata | Mailbox location, executed processor terms and SCC/adequacy evidence |
+| Tailscale Inc. | Private tailnet transport for administration and host agents | Processor or service provider under Tailscale's public DPA | Device/user identifiers, network metadata and encrypted administrative traffic; not public customer ingress | Public policy identifies Canada, Germany, US and UK processing; verify Coresome account DPA and transfer assessment |
 | Google Public DNS and OpenDNS/Cisco | Public recursive DNS used by host or approved workload egress | External service recipient; not assumed subprocessor for stored customer content | Queried domain names and resolver metadata if the path is used | Counsel must confirm whether a subprocessor/controller allocation is required before final publication |
 | EU VIES service / European Commission and tax authorities | Validation of a business tax/VAT identifier | Independent public-service recipients / third-party verification source | Business identifier and validation result; no automated customer Workspace content | Public-service processing notice to verify |
 

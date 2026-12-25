@@ -56,6 +56,20 @@ DEFAULTS: dict[str, Any] = {
         "storage_retention_grace_days": 7,
         "storage_retention_notice_days": 3,
     },
+    "legal_operations": {
+        "document_versions": {},
+        "immediate_performance_version": "service-credit-immediate-2026-12-24",
+        "immediate_performance_statement": (
+            "I expressly request immediate performance of this purchase. "
+            "I understand that Coresome may charge a proportionate amount "
+            "for service actually supplied before any statutory withdrawal."
+        ),
+        "withdrawal_period_days": 14,
+        "privacy_request_due_days": 30,
+        "privacy_export_ttl_days": 7,
+        "retention_apply_enabled": False,
+        "retention_run_interval_seconds": 86400,
+    },
     "payments": {
         "enabled": False,
         "checkout_enabled": False,
@@ -181,8 +195,9 @@ def _validate_financial_settings(merged: dict[str, Any]) -> None:
     invoicing = merged.get("invoicing")
     email_delivery = merged.get("email_delivery")
     company = merged.get("legal_company")
-    if not all(isinstance(item, dict) for item in (billing, payments, invoicing, email_delivery, company)):
-        raise RuntimeError("legal_company, billing, payments, invoicing and email_delivery must be objects")
+    legal_operations = merged.get("legal_operations")
+    if not all(isinstance(item, dict) for item in (billing, payments, invoicing, email_delivery, company, legal_operations)):
+        raise RuntimeError("legal_company, billing, payments, invoicing, email_delivery and legal_operations must be objects")
 
     for key in ("low_balance_threshold_usd", "minimum_deployment_balance_usd"):
         _decimal_setting(billing.get(key), f"billing.{key}")
@@ -297,7 +312,7 @@ def load_config(path: str | Path) -> dict[str, Any]:
     if not isinstance(raw, dict):
         raise RuntimeError("commercial config must be a JSON object")
     merged = {**DEFAULTS, **raw}
-    for nested_key in ("legal_company", "billing", "payments", "invoicing", "email_delivery"):
+    for nested_key in ("legal_company", "billing", "payments", "invoicing", "email_delivery", "legal_operations"):
         default_value = DEFAULTS.get(nested_key)
         provided = raw.get(nested_key)
         if isinstance(default_value, dict) and provided is not None:

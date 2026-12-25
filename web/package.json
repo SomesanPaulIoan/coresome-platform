@@ -41,6 +41,7 @@
     "test:phase9-activation": "node e2e/phase9-commercial-activation.mjs",
     "test:phase10-checkout": "node e2e/phase10-global-checkout.mjs",
     "test:legal-center": "node e2e/legal-center.mjs",
+    "test:legal-operations": "node e2e/legal-operations.mjs",
     "test:phase4-jupyter-vllm": "node e2e/phase4-jupyter-vllm.mjs",
     "test:phase3a-ui": "node e2e/phase3a-product.mjs",
     "test:phase3a-live": "node e2e/phase3a-live.mjs",

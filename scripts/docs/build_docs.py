@@ -60,6 +60,7 @@ PUBLIC_PAGES = (
     ("/security-shared-responsibility", "0.3"),
     ("/legal", "0.3"),
     ("/legal-center", "0.3"),
+    ("/withdraw", "0.3"),
 )
 
 

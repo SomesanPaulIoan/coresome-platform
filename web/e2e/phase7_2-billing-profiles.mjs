@@ -112,6 +112,17 @@ const options = {
   low_balance_threshold_usd: "5.00",
   terms_version: "current",
   privacy_version: "current",
+  legal_catalog: {
+    documents: [],
+    registration_requirements: [],
+    checkout_requirements: [],
+    immediate_performance: {
+      version: "browser-immediate-1",
+      statement: "I expressly request immediate performance and understand that Coresome may charge a proportionate amount for service actually supplied before withdrawal.",
+      statement_sha256: "a".repeat(64),
+      separate_from_terms: true,
+    },
+  },
   invoicing_enabled: true,
   countries: Object.entries(countryNames).map(([code, name]) => ({ code, name })),
   romanian_counties: ["Bistrița-Năsăud", "Cluj"],
@@ -603,6 +614,22 @@ try {
   );
   await checkoutDialog.getByRole("button", { name: "Review final amount" }).click();
   await checkoutDialog.getByRole("heading", { name: "Review and pay", exact: true }).waitFor();
+  const immediateRequest = checkoutDialog.getByText(
+    "I expressly request immediate performance of this credit purchase.",
+    { exact: false },
+  );
+  await immediateRequest.waitFor();
+  assert.equal(await immediateRequest.locator("xpath=preceding-sibling::input").isChecked(), false);
+  await immediateRequest.click();
+  const immediateAck = checkoutDialog.getByText(
+    "I expressly request immediate performance and understand that Coresome may charge a proportionate amount",
+    { exact: false },
+  );
+  await immediateAck.waitFor();
+  assert.equal(await immediateAck.locator("xpath=preceding-sibling::input").isChecked(), false);
+  await immediateAck.click();
+  assert.equal(await immediateAck.locator("xpath=preceding-sibling::input").isChecked(), true);
+  evidence.checks.immediate_performance_consent_is_separate_and_unchecked = true;
   await checkoutDialog.getByRole("button", { name: /Edit billing details/ }).click();
   assert.equal(counters.payment_orders, 0);
   evidence.checks.uae_checkout_supported_without_exception = true;

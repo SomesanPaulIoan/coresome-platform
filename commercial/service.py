@@ -28,6 +28,7 @@ from coresome.database import Database
 from .gateway_client import GatewayClient, GatewayError
 from .infra import InfraClient, InfraError
 from .billing import BillingError, BillingPlatform
+from .legal_ops import LegalOperationsError, LegalOperationsPlatform
 from .balance_notifications import BalanceNotificationError
 from .config import DEFAULTS
 from .email_delivery import TEST_RECIPIENT, TRANSACTIONAL_IDENTITY_NAMES
@@ -161,7 +162,7 @@ class CommercialService:
             raise RuntimeError("commercial config must be an object")
         for default_key, default_value in DEFAULTS.items():
             config.setdefault(default_key, copy.deepcopy(default_value))
-        for nested_key in ("legal_company", "billing", "payments", "invoicing", "email_delivery"):
+        for nested_key in ("legal_company", "billing", "payments", "invoicing", "email_delivery", "legal_operations"):
             provided = config.get(nested_key)
             if isinstance(provided, dict):
                 config[nested_key] = {
@@ -189,6 +190,8 @@ class CommercialService:
         self._workspace_live_lock = threading.Lock()
         self._workspace_live_cache: dict[str, tuple[float, bool]] = {}
         self.billing = BillingPlatform(self.database, self.config)
+        self.legal = self.billing.legal
+        self.legal.bind_billing(self.billing)
         self.promotions = self.billing.promotions
         self.transactional_email = TransactionalEmailService(
             self.database, self.config
@@ -222,6 +225,15 @@ class CommercialService:
 
     @staticmethod
     def _raise_promotion(error: PromotionError) -> None:
+        raise ServiceError(
+            error.status,
+            error.code,
+            str(error),
+            details=error.details,
+        ) from error
+
+    @staticmethod
+    def _raise_legal(error: LegalOperationsError) -> None:
         raise ServiceError(
             error.status,
             error.code,
@@ -332,6 +344,11 @@ class CommercialService:
                 if "mfa_enrolled_at" in row.keys()
                 else None
             ),
+            "closed_at": (
+                self._iso(row["closed_at"])
+                if "closed_at" in row.keys()
+                else None
+            ),
         }
         if row["role"] == "admin":
             user["admin_origin"] = str(
@@ -400,6 +417,10 @@ class CommercialService:
             raise ServiceError(
                 403, "INVITE_REQUIRED", "A valid internal invitation is required"
             )
+        try:
+            self.legal.validate_registration_acceptance(payload)
+        except LegalOperationsError as error:
+            self._raise_legal(error)
         now = self._now()
         user_id = f"usr-{uuid.uuid4()}"
         password_hash = hash_password(password)
@@ -469,6 +490,16 @@ class CommercialService:
                             now,
                         ),
                     )
+                    try:
+                        self.legal.record_registration_acceptances(
+                            connection,
+                            user_id=user_id,
+                            ip_hash=ip_hash,
+                            user_agent=user_agent,
+                            now=now,
+                        )
+                    except LegalOperationsError as error:
+                        self._raise_legal(error)
                     try:
                         promotion = self.promotions.redeem_invitation(
                             connection,
@@ -1911,6 +1942,12 @@ class CommercialService:
         if admin and user["role"] != "admin":
             raise ServiceError(
                 403, "ADMIN_REQUIRED", "Administrator access is required"
+            )
+        if user.get("closed_at"):
+            raise ServiceError(
+                403,
+                "ACCOUNT_CLOSED",
+                "This account has been closed. Contact Coresome support for data-rights help.",
             )
         if user["status"] == "SUSPENDED":
             raise ServiceError(
@@ -7302,6 +7339,334 @@ class CommercialService:
             "notifications": notifications,
         }
 
+    def public_legal_documents(self) -> dict[str, Any]:
+        return self.legal.public_catalog()
+
+    def account_legal_overview(self, auth: dict[str, Any]) -> dict[str, Any]:
+        user = self._require_user(auth)
+        return self.legal.account_legal_overview(user["id"])
+
+    def submit_consumer_withdrawal(
+        self,
+        payload: dict[str, Any],
+        *,
+        auth: dict[str, Any] | None = None,
+        idempotency_key: str = "",
+        ip_hash: str = "",
+        user_agent: str = "",
+    ) -> dict[str, Any]:
+        auth_user_id = auth["user"]["id"] if auth else None
+        try:
+            result = self.legal.submit_withdrawal(
+                payload,
+                auth_user_id=auth_user_id,
+                idempotency_key=idempotency_key,
+                ip_hash=ip_hash,
+                user_agent=user_agent,
+            )
+        except LegalOperationsError as error:
+            self._raise_legal(error)
+        matched_user_id = result.pop("matched_user_id", None)
+        if matched_user_id and not result.get("idempotent_replay"):
+            connection = self._connection()
+            try:
+                user = connection.execute(
+                    "SELECT * FROM users WHERE id = ?", (matched_user_id,)
+                ).fetchone()
+                if user is not None:
+                    receipt = result["receipt"]
+                    with self.database.transaction(connection):
+                        self._queue_account_notification(
+                            connection,
+                            user,
+                            template="security_notification",
+                            variables={
+                                "title": "Withdrawal request received",
+                                "message": (
+                                    f"Coresome received withdrawal request "
+                                    f"{receipt['receipt_reference']} for contract "
+                                    f"{receipt['contract_reference']}. Keep this "
+                                    "durable receipt reference."
+                                ),
+                            },
+                            deduplication_key=f"withdrawal_receipt:{receipt['request_id']}",
+                            now=self._now(),
+                        )
+            finally:
+                connection.close()
+        return result
+
+    def create_account_closure_request(
+        self,
+        auth: dict[str, Any],
+        payload: dict[str, Any],
+    ) -> dict[str, Any]:
+        user = self._require_user(auth)
+        try:
+            return self.legal.create_closure_request(user["id"], payload)
+        except LegalOperationsError as error:
+            self._raise_legal(error)
+        raise AssertionError("unreachable")
+
+    def cancel_account_closure_request(
+        self, auth: dict[str, Any], request_id: str
+    ) -> dict[str, Any]:
+        user = self._require_user(auth)
+        try:
+            return self.legal.cancel_closure_request(user["id"], request_id)
+        except LegalOperationsError as error:
+            self._raise_legal(error)
+        raise AssertionError("unreachable")
+
+    def create_privacy_request(
+        self, auth: dict[str, Any], payload: dict[str, Any]
+    ) -> dict[str, Any]:
+        user = self._require_user(auth)
+        try:
+            return self.legal.create_privacy_request(user["id"], payload)
+        except LegalOperationsError as error:
+            self._raise_legal(error)
+        raise AssertionError("unreachable")
+
+    def download_privacy_export(
+        self, auth: dict[str, Any], artifact_id: str
+    ) -> tuple[bytes, str]:
+        user = self._require_user(auth)
+        try:
+            return self.legal.privacy_export_download(user["id"], artifact_id)
+        except LegalOperationsError as error:
+            self._raise_legal(error)
+        raise AssertionError("unreachable")
+
+    def admin_legal_overview(self, auth: dict[str, Any]) -> dict[str, Any]:
+        self._require_financial_admin(auth)
+        return self.legal.admin_overview()
+
+    def admin_review_consumer_withdrawal(
+        self,
+        auth: dict[str, Any],
+        request_id: str,
+        payload: dict[str, Any],
+    ) -> dict[str, Any]:
+        actor = self._require_financial_admin(auth)
+        try:
+            return self.legal.admin_review_withdrawal(
+                actor["id"], request_id, payload
+            )
+        except LegalOperationsError as error:
+            self._raise_legal(error)
+        raise AssertionError("unreachable")
+
+    def admin_update_account_closure(
+        self,
+        auth: dict[str, Any],
+        request_id: str,
+        payload: dict[str, Any],
+    ) -> dict[str, Any]:
+        actor = self._require_financial_admin(auth)
+        try:
+            return self.legal.admin_update_closure(
+                actor["id"], request_id, payload
+            )
+        except LegalOperationsError as error:
+            self._raise_legal(error)
+        raise AssertionError("unreachable")
+
+    def admin_update_privacy_request(
+        self,
+        auth: dict[str, Any],
+        request_id: str,
+        payload: dict[str, Any],
+    ) -> dict[str, Any]:
+        actor = self._require_financial_admin(auth)
+        try:
+            return self.legal.admin_update_privacy_request(
+                actor["id"], request_id, payload
+            )
+        except LegalOperationsError as error:
+            self._raise_legal(error)
+        raise AssertionError("unreachable")
+
+    def admin_create_legal_hold(
+        self, auth: dict[str, Any], payload: dict[str, Any]
+    ) -> dict[str, Any]:
+        actor = self._require_financial_admin(auth)
+        try:
+            return self.legal.admin_create_hold(actor["id"], payload)
+        except LegalOperationsError as error:
+            self._raise_legal(error)
+        raise AssertionError("unreachable")
+
+    def admin_release_legal_hold(
+        self,
+        auth: dict[str, Any],
+        hold_id: str,
+        payload: dict[str, Any],
+    ) -> dict[str, Any]:
+        actor = self._require_financial_admin(auth)
+        try:
+            return self.legal.admin_release_hold(
+                actor["id"], hold_id, payload
+            )
+        except LegalOperationsError as error:
+            self._raise_legal(error)
+        raise AssertionError("unreachable")
+
+    def admin_create_compensation_case(
+        self, auth: dict[str, Any], payload: dict[str, Any]
+    ) -> dict[str, Any]:
+        actor = self._require_financial_admin(auth)
+        try:
+            return self.legal.create_compensation_case(actor["id"], payload)
+        except LegalOperationsError as error:
+            self._raise_legal(error)
+        raise AssertionError("unreachable")
+
+    def admin_add_compensation_action(
+        self,
+        auth: dict[str, Any],
+        case_id: str,
+        payload: dict[str, Any],
+        *,
+        idempotency_key: str,
+    ) -> dict[str, Any]:
+        actor = self._require_financial_admin(auth)
+        try:
+            return self.legal.add_compensation_action(
+                actor["id"],
+                case_id,
+                payload,
+                idempotency_key=idempotency_key,
+            )
+        except LegalOperationsError as error:
+            self._raise_legal(error)
+        raise AssertionError("unreachable")
+
+    def admin_review_compensation_action(
+        self,
+        auth: dict[str, Any],
+        action_id: str,
+        payload: dict[str, Any],
+    ) -> dict[str, Any]:
+        actor = self._require_financial_admin(auth)
+        try:
+            return self.legal.review_compensation_action(
+                actor["id"], action_id, payload
+            )
+        except LegalOperationsError as error:
+            self._raise_legal(error)
+        raise AssertionError("unreachable")
+
+    def admin_approve_compensation_case(
+        self,
+        auth: dict[str, Any],
+        case_id: str,
+        payload: dict[str, Any],
+    ) -> dict[str, Any]:
+        actor = self._require_financial_admin(auth)
+        try:
+            return self.legal.approve_compensation_case(
+                actor["id"], case_id, payload
+            )
+        except LegalOperationsError as error:
+            self._raise_legal(error)
+        raise AssertionError("unreachable")
+
+    def admin_execute_compensation_action(
+        self,
+        auth: dict[str, Any],
+        action_id: str,
+        payload: dict[str, Any],
+    ) -> dict[str, Any]:
+        actor = self._require_financial_admin(auth)
+        try:
+            return self.legal.execute_compensation_action(
+                actor["id"], action_id, payload
+            )
+        except LegalOperationsError as error:
+            self._raise_legal(error)
+        raise AssertionError("unreachable")
+
+    def admin_complete_compensation_case(
+        self,
+        auth: dict[str, Any],
+        case_id: str,
+        payload: dict[str, Any],
+    ) -> dict[str, Any]:
+        actor = self._require_financial_admin(auth)
+        try:
+            return self.legal.complete_compensation_case(
+                actor["id"], case_id, payload
+            )
+        except LegalOperationsError as error:
+            self._raise_legal(error)
+        raise AssertionError("unreachable")
+
+    def admin_reject_compensation_case(
+        self,
+        auth: dict[str, Any],
+        case_id: str,
+        payload: dict[str, Any],
+    ) -> dict[str, Any]:
+        actor = self._require_financial_admin(auth)
+        try:
+            return self.legal.reject_compensation_case(
+                actor["id"], case_id, payload
+            )
+        except LegalOperationsError as error:
+            self._raise_legal(error)
+        raise AssertionError("unreachable")
+
+    def admin_update_retention_policy(
+        self,
+        auth: dict[str, Any],
+        data_class: str,
+        payload: dict[str, Any],
+    ) -> dict[str, Any]:
+        actor = self._require_financial_admin(auth)
+        try:
+            return self.legal.update_retention_policy(
+                actor["id"], data_class, payload
+            )
+        except LegalOperationsError as error:
+            self._raise_legal(error)
+        raise AssertionError("unreachable")
+
+    def admin_run_retention(
+        self, auth: dict[str, Any], payload: dict[str, Any]
+    ) -> dict[str, Any]:
+        actor = self._require_financial_admin(auth)
+        dry_run = payload.get("dry_run") is not False
+        requested = payload.get("data_classes")
+        classes: set[str] | None = None
+        if requested is not None:
+            if not isinstance(requested, list):
+                raise ServiceError(400, "INVALID_RETENTION_CLASSES", "data_classes must be a list")
+            classes = {str(item).strip().upper() for item in requested if str(item).strip()}
+        try:
+            return self.legal.run_retention(
+                actor_user_id=actor["id"],
+                actor_role="admin",
+                dry_run=dry_run,
+                requested_classes=classes,
+            )
+        except LegalOperationsError as error:
+            self._raise_legal(error)
+        raise AssertionError("unreachable")
+
+    def admin_update_vendor(
+        self,
+        auth: dict[str, Any],
+        vendor_id: str,
+        payload: dict[str, Any],
+    ) -> dict[str, Any]:
+        actor = self._require_financial_admin(auth)
+        try:
+            return self.legal.update_vendor(actor["id"], vendor_id, payload)
+        except LegalOperationsError as error:
+            self._raise_legal(error)
+        raise AssertionError("unreachable")
+
     @staticmethod
     def _timestamp(value: float | int | str | None) -> float | None:
         """Normalize legacy Unix seconds, Unix milliseconds and ISO values."""
@@ -11311,7 +11676,11 @@ class CommercialService:
         user = self._require_user(auth)
         try:
             return self.billing.create_payment_order(
-                user["id"], payload, idempotency_key=idempotency_key
+                user["id"],
+                payload,
+                idempotency_key=idempotency_key,
+                ip_hash=ip_hash,
+                user_agent=user_agent,
             )
         except BillingError as error:
             self._raise_billing(error)
@@ -13637,6 +14006,12 @@ class CommercialService:
             except Exception:
                 # Payment and invoice retries are durable; a transient provider
                 # outage must not interrupt usage or scheduler reconciliation.
+                pass
+            try:
+                self.legal.run_configured_retention()
+            except Exception:
+                # Retention runs are durably audited and bounded. A failed run
+                # must not interrupt customer lifecycle or billing security.
                 pass
             fiscal_now = self._now()
             if fiscal_now - self._last_fiscal_threshold_evaluation_at >= 60:

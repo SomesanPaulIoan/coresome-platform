@@ -12,6 +12,7 @@
     "add_credits_always_starts_at_step_one": true,
     "no_default_50_credit_selection": true,
     "checkout_profile_save_preserves_amount": true,
+    "immediate_performance_consent_is_separate_and_unchecked": true,
     "uae_checkout_supported_without_exception": true,
     "switching_profile_clears_stale_error": true,
     "approved_usd_quote_review": true,

@@ -1,6 +1,6 @@
 ---
 document_id: COR-DPA
-version: 1.0-counsel-draft
+version: 1.1-counsel-draft
 language: ro
 status: DRAFT_FOR_OWNER_AND_COUNSEL_REVIEW
 publication_date: null
@@ -222,9 +222,9 @@ verificată ori certificare independentă.
 | --- | --- | --- | --- | --- |
 | Hostinger | VPS pentru planul de control | Împuternicit | Metadate de cont, financiar, control și jurnale; nu Spațiul obișnuit | Loc, contract, SCC/adecvare |
 | Revolut | Checkout și plăți | Împuternicit pentru funcțiile configurate; operator independent pentru unele obligații de plată/AML | Nume, e-mail, ordin și stare; cardul rămâne la Revolut | Contract merchant, SEE și transfer |
-| SmartBill | Emitere și stocare factură | Împuternicit | Identitate, adresă, firmă, CUI/TVA, ordin, sumă, taxă | Contract și loc în România |
-| Purelymail | SMTP/IMAP și e-mail oficial | Împuternicit | Mesaje de verificare, securitate, factură și suport | Loc, contract, SCC/adecvare |
-| Tailscale | Transport privat administrativ și agenți | Împuternicit de infrastructură ori furnizor independent după contract | Dispozitiv/utilizator, metadate de rețea și trafic administrativ criptat; nu ingress public | Contract, loc și transfer |
+| Intelligent IT S.R.L. / SmartBill | Emitere și stocare factură | Împuternicit pentru fluxul Coresome, condiționat de confirmarea contractului | Identitate, adresă, firmă, CUI/TVA, ordin, sumă, taxă | Loc în România; confirmarea termenilor Coresome |
+| Add Rabbit LLC / Purelymail | SMTP/IMAP și e-mail oficial | Împuternicit condiționat de confirmarea DPA | Mesaje de verificare, securitate, factură și suport | Locul cutiilor, contract și SCC/adecvare |
+| Tailscale Inc. | Transport privat administrativ și agenți | Împuternicit ori furnizor conform DPA public | Dispozitiv/utilizator, metadate de rețea și trafic administrativ criptat; nu ingress public | Politica publică indică Canada, Germania, SUA și Regatul Unit; se verifică DPA-ul contului și evaluarea transferului |
 | Google Public DNS / OpenDNS (Cisco) | DNS public folosit de gazdă sau ieșirea aprobată | Destinatar extern; nu se presupune împuternicit pentru conținut stocat | Nume consultate și metadate DNS când fluxul este folosit | Consilierul confirmă rolul înainte de publicare |
 | VIES / Comisia Europeană și autorități | Validarea unui identificator fiscal | Serviciu public / sursă independentă | Identificator de firmă și rezultat | Se verifică notificarea serviciului public |
 

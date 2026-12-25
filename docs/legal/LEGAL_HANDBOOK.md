@@ -227,10 +227,11 @@ quote, amount, date, billing profile and performance requested.
 
 ### 7.2 Withdrawal
 
-Once the online withdrawal function is implemented, accept the submission through
-that route and send a durable receipt without undue delay. Until then, do not
-activate a consumer checkout that depends on the notice. A consumer can use
-another unambiguous durable statement to exercise an existing right.
+Accept the submission through the implemented public/authenticated `/withdraw`
+function and send the stored durable receipt without undue delay. Do not publish
+a binding consumer notice until counsel approves the effective documents. A
+consumer can still use another unambiguous durable statement to exercise an
+existing right.
 
 The withdrawal log records receipt, identity/account confirmation, contract,
 document version, time, requested effective action, supplied portion (if any),
@@ -282,10 +283,10 @@ defunct ODR link.
 8. Deliver securely and confirm completion. Record what was exported or deleted,
    what remains under legal retention, why and when it is reviewed again.
 
-The implementation must add an Account-data export and privacy case record before
-this workflow is represented as self-service. A Workspace export or Instance
-Terminate does not by itself satisfy an Account-wide GDPR access or erasure
-request.
+The Account-data export, privacy case record, response clock and deletion
+request workflow are implemented. A Workspace export or Instance Terminate does
+not by itself satisfy an Account-wide GDPR access or erasure request, so use the
+separate privacy case.
 
 ## 9. Account termination workflow
 
@@ -303,8 +304,9 @@ request.
    the normal permanent-termination path. Preserve only retained records.
 6. Send closure completion only after state and cleanup are confirmed.
 
-The product currently lacks this end-to-end self-service state. Implementing it
-is a publication blocker for a public policy that promises completed closure.
+The customer request and administrative completion state are implemented.
+Terminal instance cleanup remains an explicit prerequisite, and new binding
+policy wording still requires owner/counsel approval.
 
 ### 9.2 Termination for customer misconduct
 

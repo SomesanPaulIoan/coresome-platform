@@ -70,8 +70,34 @@ for legal analysis of the product and customer category.
   ordinary content hosted on the control-plane VPS. Infrastructure database
   backups are not arbitrary Workspace backups.
 - The implementation does not yet have final fixed retention periods for every
-  operational log class. The Privacy and Storage Policies must not become
-  effective until a deletion schedule is approved and enforced.
+  operational log class. The handler-based retention engine is implemented;
+  owner approval is still required before enabling email, billing-notification
+  or operational-audit disposal. The Privacy and Storage Policies must not
+  become effective until that schedule is approved.
+
+### Vendor public-source completion
+
+The following official pages were checked on 25 December 2026 and recorded in
+the operational vendor register with the exact remaining contract gaps:
+
+- [Hostinger DPA](https://www.hostinger.com/legal/dpa) identifies Hostinger
+  International Ltd., Hostinger UK Limited and Hostinger Global S.a r.l. as
+  possible contracting entities and states the processor role;
+- [Revolut Pay Checkout privacy notice](https://www.revolut.com/lv-LV/legal/pay-with-revolut-checkout-privacy/)
+  states that Revolut can act as both controller and processor;
+- [SmartBill privacy notice](https://www.smartbill.ro/politica-de-confidentialitate)
+  identifies Intelligent IT S.R.L.;
+- [Purelymail privacy policy](https://purelymail.com/privacy) identifies
+  Purelymail by Add Rabbit LLC and describes diagnostic/backup retention;
+- [Tailscale privacy policy](https://tailscale.com/privacy-policy) and
+  [DPA](https://tailscale.com/legal/dpa) describe processor/service-provider
+  roles and processing in Canada, Germany, the United States and the United
+  Kingdom;
+- [Google transfer frameworks](https://policies.google.com/privacy/frameworks)
+  and [OpenDNS/Cisco privacy](https://www.opendns.com/privacy-policy/) record
+  the public-DNS recipient path; and
+- [EU VIES](https://ec.europa.eu/taxation_customs/vies/) is recorded as a public
+  authority validation source rather than a Coresome file subprocessor.
 
 ## 3. DSA and intermediary services
 

@@ -7757,6 +7757,265 @@ input[type="checkbox"]:disabled {
   font: 0.9em var(--mono);
 }
 
+/* Legal operations, privacy rights and administrative casework */
+.auth-legal-consent {
+  display: grid;
+  gap: 10px;
+  padding: 13px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-soft);
+}
+
+.auth-legal-consent code,
+.billing5-immediate-performance code {
+  color: var(--accent-bright);
+  font: 0.78em var(--mono);
+}
+
+.billing5-immediate-performance {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 13px 15px;
+  border: 1px dashed color-mix(in srgb, var(--accent) 45%, var(--border));
+  border-radius: 10px;
+  background: var(--bg-soft);
+}
+
+.billing5-immediate-performance small {
+  color: var(--muted);
+  font-size: 0.69rem;
+  line-height: 1.5;
+}
+
+.legal-operations-page {
+  display: grid;
+  gap: 20px;
+}
+
+.legal-form-card,
+.legal-receipt-card {
+  padding: clamp(20px, 4vw, 32px);
+}
+
+.legal-receipt-card {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.legal-receipt-card > svg {
+  color: var(--green);
+}
+
+.legal-receipt-card h2 {
+  margin: 3px 0 10px;
+  font: 1.3rem var(--mono);
+}
+
+.legal-receipt-card p {
+  color: var(--text-soft);
+  line-height: 1.65;
+}
+
+.legal-receipt-card .legal-facts {
+  margin: 18px 0;
+}
+
+.legal-small-note {
+  color: var(--muted) !important;
+  font-size: 0.72rem;
+}
+
+.legal-operations-form,
+.legal-admin-modal,
+.legal-form-grid {
+  display: grid;
+  gap: 15px;
+}
+
+.legal-form-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.legal-confirm-check {
+  padding: 13px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--bg-soft);
+}
+
+.legal-form-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.legal-account-page {
+  padding: 26px 0 70px;
+}
+
+.legal-account-content,
+.legal-admin-content {
+  display: grid;
+  gap: 20px;
+}
+
+.legal-account-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.legal-account-card {
+  display: grid;
+  gap: 13px;
+  padding: 22px;
+}
+
+.legal-account-card p {
+  margin: 0;
+  color: var(--text-soft);
+  font-size: 0.8rem;
+  line-height: 1.62;
+}
+
+.legal-account-actions,
+.legal-inline-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.legal-danger-zone {
+  display: grid;
+  gap: 11px;
+  margin-top: 4px;
+  padding: 16px;
+  border: 1px solid color-mix(in srgb, var(--red) 35%, var(--border));
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--red) 6%, var(--surface));
+}
+
+.legal-danger-zone h3 {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.legal-account-table-card {
+  padding: 0;
+}
+
+.legal-account-table-card .responsive-table table {
+  width: 100%;
+}
+
+.legal-account-table-card td small {
+  display: block;
+  margin-top: 3px;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+.legal-record-list {
+  display: grid;
+}
+
+.legal-record-list > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 18px;
+  border-top: 1px solid var(--border);
+}
+
+.legal-record-list strong,
+.legal-record-list small {
+  display: block;
+}
+
+.legal-record-list small {
+  color: var(--muted);
+  font-size: 0.68rem;
+}
+
+.legal-admin-stats {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.legal-admin-table {
+  padding: 0 0 4px;
+  overflow: hidden;
+}
+
+.legal-admin-table .card-heading {
+  padding: 18px 20px 4px;
+}
+
+.legal-admin-table td small {
+  display: block;
+  max-width: 360px;
+  margin-top: 3px;
+  color: var(--muted);
+  line-height: 1.42;
+}
+
+.legal-admin-table .responsive-table {
+  margin-top: 10px;
+}
+
+.legal-case-modal {
+  display: grid;
+  gap: 18px;
+}
+
+.legal-case-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  color: var(--text-soft);
+  font-size: 0.76rem;
+}
+
+.legal-case-actions {
+  display: grid;
+  gap: 9px;
+}
+
+.legal-case-action {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 12px;
+  align-items: center;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--bg-soft);
+}
+
+.legal-case-action small {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 0.67rem;
+}
+
+.legal-action-form {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.legal-action-form h3 {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
 @media (max-width: 900px) {
   .legal-layout {
     grid-template-columns: 1fr;
@@ -7772,6 +8031,11 @@ input[type="checkbox"]:disabled {
   }
 
   .legal-center-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .legal-account-grid,
+  .legal-admin-stats {
     grid-template-columns: 1fr;
   }
 }
@@ -7793,6 +8057,17 @@ input[type="checkbox"]:disabled {
 
   .legal-center-card {
     gap: 10px;
+  }
+
+  .legal-form-grid,
+  .legal-record-list > div,
+  .legal-case-action,
+  .legal-receipt-card {
+    grid-template-columns: 1fr;
+  }
+
+  .legal-record-list > div {
+    gap: 5px;
   }
 }
 

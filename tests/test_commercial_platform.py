@@ -511,6 +511,14 @@ class CommercialFixture:
         self._fund_test_account(self.customer_auth, 50)
         self._fund_test_account(self.other_auth, 50)
 
+    def legal_registration_fields(self) -> dict[str, object]:
+        return {
+            "accept_terms": True,
+            "acknowledge_privacy": True,
+            "terms_version": self.config["billing"]["terms_version"],
+            "privacy_version": self.config["billing"]["privacy_version"],
+        }
+
     def _auth(self, email: str, password: str) -> dict:
         login = self.service.login({"email": email, "password": password})
         auth = self.service.authenticate(login["session_token"])
@@ -995,6 +1003,7 @@ class CommercialPlatformTests(unittest.TestCase):
                 "display_name": "Pending User",
                 "password": "Pending-User-Password-42!",
                 "invite_code": invite,
+                **self.f.legal_registration_fields(),
             }
         )
         self.assertTrue(accepted["accepted"])

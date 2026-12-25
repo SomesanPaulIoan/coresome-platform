@@ -32,6 +32,10 @@ MIGRATIONS = (
         "postgres:023_phase14_promotion_campaign_limits",
         Path("commercial/migrations/postgres/023_phase14_promotion_campaign_limits.sql"),
     ),
+    (
+        "postgres:024_legal_operations",
+        Path("commercial/migrations/postgres/024_legal_operations.sql"),
+    ),
 )
 
 
@@ -238,6 +242,46 @@ def verify_campaign_ceiling_schema() -> dict[str, Any]:
     return result
 
 
+def verify_legal_operations_schema() -> dict[str, Any]:
+    raw = psql(
+        """
+        SELECT jsonb_build_object(
+          'tables',(
+              SELECT count(*) FROM information_schema.tables
+              WHERE table_schema='public' AND table_name IN (
+                  'legal_documents','legal_acceptances',
+                  'immediate_performance_consents','consumer_withdrawal_requests',
+                  'consumer_withdrawal_receipts','account_closure_requests',
+                  'legal_holds','privacy_requests','privacy_export_artifacts',
+                  'compensation_cases','compensation_case_actions',
+                  'retention_policies','retention_runs','data_processing_vendors'
+              )
+          ),
+          'append_only_triggers',(
+              SELECT count(*) FROM pg_trigger
+              WHERE NOT tgisinternal AND tgname IN (
+                  'legal_acceptances_append_only',
+                  'immediate_performance_consents_append_only',
+                  'consumer_withdrawal_events_append_only',
+                  'consumer_withdrawal_receipts_append_only',
+                  'account_closure_events_append_only',
+                  'legal_hold_events_append_only',
+                  'privacy_request_events_append_only',
+                  'privacy_export_downloads_append_only',
+                  'compensation_case_events_append_only',
+                  'retention_run_items_append_only',
+                  'vendor_review_events_append_only'
+              )
+          )
+        );
+        """
+    )
+    result = json.loads(raw)
+    if result != {"tables": 14, "append_only_triggers": 11}:
+        raise RuntimeError(f"legal operations schema is incomplete: {result}")
+    return result
+
+
 def validate_config(config: dict[str, Any]) -> None:
     payments = config.get("payments") or {}
     invoicing = config.get("invoicing") or {}
@@ -359,6 +403,7 @@ def main() -> int:
         migrations = apply_migrations(args.source, before_financial)
         templates = verify_template_qualification()
         campaign_schema = verify_campaign_ceiling_schema()
+        legal_operations_schema = verify_legal_operations_schema()
         run(["systemctl", "start", SERVICE], timeout=60)
         if not wait_health():
             raise RuntimeError("commercial health check failed")
@@ -412,6 +457,7 @@ def main() -> int:
             "migrations": migrations,
             "template_qualification": templates,
             "campaign_ceiling_schema": campaign_schema,
+            "legal_operations_schema": legal_operations_schema,
             "financial_snapshot": before_financial,
             "post_deployment_financial_snapshot": after_financial,
             "usage_closed": usage_closed,

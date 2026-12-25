@@ -1,6 +1,6 @@
 ---
 document_id: COR-PRIV
-version: 1.0-counsel-draft
+version: 1.1-counsel-draft
 language: en
 status: DRAFT_FOR_OWNER_AND_COUNSEL_REVIEW
 publication_date: null
@@ -117,16 +117,19 @@ register:
   independent controller for payment, financial-crime and regulatory duties
   and as a processor for configured payment features; its exact role depends
   on the service and contract.
-- **SmartBill:** invoice-document processing and access to the original invoice
-  PDF under Coresome's account configuration.
-- **Purelymail:** sending and receiving official transactional, support,
-  billing, verification and operational email and providing those mailboxes.
-- **Hostinger:** hosting the Coresome control-plane VPS and associated
-  infrastructure. Customer encrypted Workspaces remain on directly operated
-  GPU rigs and are not ordinarily hosted on that VPS.
-- **Tailscale:** private-network transport and identity metadata used for
-  administrative and host-agent communication. Customer workloads do not rely
-  on Tailscale for public access.
+- **SmartBill / Intelligent IT S.R.L.:** invoice-document processing and access
+  to the original invoice PDF under Coresome's account configuration.
+- **Purelymail / Add Rabbit LLC:** sending and receiving official transactional,
+  support, billing, verification and operational email and providing those
+  mailboxes.
+- **Hostinger International Ltd. or the contract-specific Hostinger affiliate:**
+  hosting the Coresome control-plane VPS and associated infrastructure.
+  Customer encrypted Workspaces remain on directly operated GPU rigs and are
+  not ordinarily hosted on that VPS.
+- **Tailscale Inc.:** private-network transport and identity metadata used for
+  administrative and host-agent communication. Tailscale's public policy
+  identifies processing in Canada, Germany, the United States and the United
+  Kingdom. Customer workloads do not rely on Tailscale for public access.
 - **Public DNS providers and destinations requested by a workload:** when a
   customer's workload resolves an external name or connects to an Internet
   destination, the relevant DNS resolver and destination may receive DNS or

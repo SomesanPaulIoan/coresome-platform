@@ -126,6 +126,7 @@ const LEGAL_CENTER_GROUPS = [
     description: "Verified operating identity, official contacts and statutory consumer protections.",
     links: [
       ["/legal", "Legal company information", "Verified entity, registration, registered office, VAT status and contacts"],
+      ["/withdraw", "Consumer withdrawal", "Online statutory withdrawal function and durable receipt"],
       ["/terms", "Mandatory rights and legal notices", "Governing law, complaint route and preserved consumer rights"],
     ],
   },

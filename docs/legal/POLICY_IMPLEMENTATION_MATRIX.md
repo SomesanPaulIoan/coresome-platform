@@ -3,7 +3,7 @@
 **Review date:** 25 December 2026
 
 **Base:** current `main` plus the production behavior recorded in the repository
-on 24–25 December 2026
+on 24–25 December 2026, updated after the legal-operations implementation
 
 **Meaning:** “implemented” describes code and evidence, not a legal conclusion
 or the availability of an obligation under every customer category.
@@ -14,12 +14,12 @@ or the availability of an obligation under every customer category.
 | --- | --- | --- | --- |
 | Operator is ZECE LA GRILE S.R.L., CIF 53193948, Trade Registry J2025100876005, office in Bistrița | `AGENTS.md`, `docs/COMPANY_IDENTITY_VERIFICATION.md`, `commercial/config.py`, deployed legal pages | Verified | Recheck identity, VAT and e-Factura status on publication day; do not add bank/representative data without evidence. |
 | Account is invitation-only; email verification and operator approval are separate | `commercial/service.py` registration/auth/deploy gates; `docs/INVITATIONS_AND_PROMOTIONS.md`; generated docs | Implemented | Policy may state the current gate. |
-| Terms and Privacy must be accepted before payment and recorded with unique versions | `BillingPage.tsx` has unchecked boxes; `billing.py` requires `accept_terms`, `acknowledge_privacy` and exact config versions; `payment_orders` stores both versions/timestamps | Implemented for checkout | Keep separate acknowledgement distinct from contractual acceptance; add the additional voluntary/consumer notices below. |
-| Unique document versions, publication/effective dates and historical pages exist | Billing config has unique terms/privacy strings; checkout Orders store versions. Public Legal Center uses one `LEGAL_VERSION`, but no general legal-document registry or immutable public version archive exists | Partial | Add a versioned legal registry with status, language, publication/effective dates, content hash and immutable historical pages. Do not overwrite the current public content before approval. |
+| Terms and Privacy must be accepted before registration and payment and recorded with unique versions | `AuthPages.tsx`, checkout review, `commercial/legal_ops.py`, migration 047; registration and checkout create immutable `legal_acceptances` tied to content hashes and versions | Implemented and tested | Public contractual drafts remain unapproved until counsel/owner review; do not alter the current binding version. |
+| Unique document versions, publication/effective dates and historical pages exist | `legal_documents` stores immutable slug/version/language/content hash/publication/effective dates; retired versions remain; existing checkout snapshots remain intact | Implemented technically | Publish future versions only after owner/counsel approval through the existing version mechanism. Public HTML remains the current approved baseline until deployment approval. |
 | New material terms require affirmative acceptance | Current checkout checks configured versions; there is no general change-notice/re-acceptance workflow for existing Accounts | Partial | Define which changes require reacceptance; store account-level acceptance events and notify affected customers. |
-| Terms acceptance occurs at registration/account activation | Registration currently records invitation, email, password and verification; no legal version acceptance | Missing | Add registration-time clickwrap after translating the exact accepted version and before account creation. Existing Accounts need a reviewed transition, not fabricated history. |
-| Consumer immediate-performance request is separate | No separate checkbox/record exists in `BillingPage.tsx` or `payment_orders` | Missing, blocking for immediate consumer supply | Add express request and acknowledgement per transaction before opening compute/withdrawal-sensitive supply. Do not reuse the terms checkbox. |
-| Online withdrawal function and durable receipt exist | No `/withdraw` route, function or receipt record; `docs` and source searched | Missing, blocking for online consumer checkout under OUG 18/2026 | Implement UI/API, identity proof, durable acknowledgement, exact contract data and audit. Test Romanian and English content. |
+| Terms acceptance occurs at registration/account activation | `AuthPages.tsx` presents unchecked Terms/Privacy boxes and current versions; `CommercialService.register` rejects missing/stale acceptance and records both in the same transaction as account creation | Implemented and browser-tested | Counsel must approve the Romanian-language counterpart before the new binding consumer version is published. Existing Accounts are not assigned fabricated retroactive records. |
+| Consumer immediate-performance request is separate | Checkout presents optional unchecked request and separate acknowledgement; `immediate_performance_consents` stores immutable statement hash, contract reference, evidence and version | Implemented, backend and browser-tested | Counsel must confirm the exact legal classification of each consumer transaction before publishing the new binding version. |
+| Online withdrawal function and durable receipt exist | Public `/withdraw`, optional authenticated submission, rate limit, explicit effect acknowledgement and confirmation button; immutable receipt and append-only events; account view; admin review creates linked compensation case | Implemented and browser/API-tested | Counsel must approve Romanian and English wording and the final effective legal version before publishing consumer checkout under that notice. |
 | A consumer can review relevant terms before payment | Billing review links to Terms and Privacy in new tabs | Partial | Link the complete incorporated policy set and accepted versions; include immediate-service and withdrawal notices in the final review. |
 | Durable order confirmation exists | Payment/invoice emails and authenticated billing history exist | Implemented for paid credit | Add durable confirmation of implementation/resource contract where required, accepted versions and withdrawal/immediate-service status. |
 
@@ -62,7 +62,7 @@ or the availability of an obligation under every customer category.
 | Discretionary refund needs authorized admin record and provider reconciliation | `payment_refunds`, billing admin flow, `docs/PAYMENT_ARCHITECTURE.md` | Implemented control | Define written approval evidence and exact ledger/fiscal linkage in the handbook workflow. |
 | Duplicate/erroneous payment is corrected once | payment verification/idempotency/ledger | Implemented | Preserve provider outcome uncertainty handling. |
 | Provider refund timing/state is authoritative | `docs/REVOLUT_INTEGRATION.md`, payment refund code | Implemented | Do not promise card settlement time beyond provider guidance. |
-| Genuine incident has evidence, interval, charge correction and no double remedy | Monitoring, metering intervals, billing corrections and support tools exist; no single end-to-end legal-compensation case workflow is documented | Partial | Add an internal case template and audited link from incident/usage/correction/refund records before publication. |
+| Genuine incident has evidence, interval, charge correction and no double remedy | `compensation_cases`, append-only events and linked actions; admin UI/API links credit restoration, existing Revolut refund primitive, verified invoice correction and no-action outcomes; duplicate-action guards and idempotency tests | Implemented and tested | Provider/fiscal execution remains explicit and audited; accountant still approves the correction document wording. |
 | Mandatory monetary remedy is not replaced exclusively by promo credit | Policy preserves it; code supports paid refund/credit paths | Policy determined; operational workflow needs review | Legal review must define withdrawal and digital conformity/refund execution for each consumer product. |
 | Invitation is single use, hashed, email-bindable, expiring and limited | `commercial/promotions.py`, migration 046, tests, `docs/INVITATIONS_AND_PROMOTIONS.md` | Implemented | Preserve separate paid/promotional values. |
 | Campaign disablement does not delete valid grants | promotion code/migrations preserve grants; disabling affects new redemptions | Implemented | Keep immutable grant terms. |
@@ -73,10 +73,10 @@ or the availability of an obligation under every customer category.
 | --- | --- | --- | --- |
 | Suspension revokes sessions and workspace access | `admin_update_account`, session revocation, workspace revocation | Implemented | Add review/appeal records and reviewer separation for serious decisions. |
 | Paid balance is not automatically confiscated on suspension | User ledger remains; suspension changes user status and revokes access | Implemented | Define amount-specific holds only through audited payment/fraud records. |
-| Voluntary Account closure request and verified cleanup exist | No self-service closure route; statuses are PENDING/APPROVED/SUSPENDED/REJECTED; no Account deletion job | **Missing** | Implement closure request state, identity check, Workspace export/terminate options, paid-balance treatment, record retention and completion evidence. Do not claim live completion until it does. |
+| Voluntary Account closure request and verified cleanup exist | Customer `/dashboard/legal` request/cancel flow; admin completion validates terminal instances, revokes sessions/workspace/tokens, redacts unused keys, marks `closed_at`, and preserves finance/audit evidence | Implemented and tested | Workspace removal remains explicit per-instance Terminate; owner/counsel decide when the new binding policy may describe this as effective online. |
 | Inactivity does not currently delete an Account | No inactivity destructive job found | Implemented by absence | If future automation is added, update policy and tests. |
 | Termination notice records reason and appeal | Admin suspension stores reason and sends notice; no full termination case/object | Partial | Add termination case record, final access end, resource cleanup, balance action and appeal link. |
-| Legal hold can preserve specified Account records | Backend has audit/payment records but no unified legal-hold registry | Partial | Add scoped legal-hold register and deletion check before broad erasure. |
+| Legal hold can preserve specified Account records | Scoped `legal_holds`, max-90-day review, append-only hold events, admin UI/API and erasure/retention exclusions tested | Implemented and tested | Operator must define who may authorize litigation/authority holds in production. |
 | Emergency suspension and containment | Account status, session revoke, workspace revoke, stop controls exist | Implemented | Document operator runbook and preserve evidence. |
 
 ## 6. Privacy, cookies, data rights and deletion
@@ -85,12 +85,12 @@ or the availability of an obligation under every customer category.
 | --- | --- | --- | --- |
 | ZECE LA GRILE S.R.L. is controller for account/billing/security data | Current policy and company record | Determined | Validate notices, Article 30 record, legitimate-interest assessment and contact process before publication. |
 | Customer is controller and Coresome processor for Workspace personal data | Architecture supports the role; Article 28 DPA is staged | Policy prepared | Execute/vendor-review DPA evidence, execute SCCs/TIAs where required, add acceptance/customer-availability flow. |
-| Current recipients include Revolut, SmartBill, Purelymail, Hostinger, Tailscale, public DNS, VIES | Config/docs/source confirm technologies; exact data protection contracts and locations not all in repo | Partial | Complete role/location/transfer register and privacy notice before publication. |
+| Current recipients include Revolut, SmartBill, Purelymail, Hostinger, Tailscale, public DNS, VIES | `data_processing_vendors` seeds verified public entities/roles and separations; exact Coresome contract/location/transfer gaps are explicit and admin-reviewable | Implemented register; external evidence pending | Obtain executed contracts/SCC/TIA/location evidence for Hostinger, Revolut, SmartBill, Purelymail and Tailscale before publishing the new DPA/Privacy version. |
 | No analytics/marketing tracker is deployed | Live CSP checked 25 Dec 2026; source search found none | Verified | Recheck production bundle/network on publication. Require consent before adding any. |
 | Cookie inventory lists only actual session, CSRF, preference and upload-resume storage | `commercial/config.py`, `commercial/server.py`, `gateway/server.py`, `theme.ts`, `application.js`, headers | Verified for inspected build | Jupyter cookie exact names/lifetimes need a production inspection record before publishing the Cookie Policy. |
-| Privacy request intake exists | Support email/inbox and authenticated ticket workflow exist; no dedicated GDPR case table or response clock found | Partial | Add/record privacy case workflow, identity procedure, 1-month clock handling, extension and refusal record. |
-| Access/export/delete individual Account personal data works end-to-end | No full customer privacy export/delete workflow found | Missing for Account data; Workspace export/termination exists | Implement account-data export and closure pipeline; distinguish statutory retained finance/security. |
-| Fixed retention periods exist for all categories | Finance retention guidance and no destructive invoices; operational logs lack final class schedule | Partial / blocking | Approve a retention schedule, automate deletion/anonymisation where safe, document exceptions/legal holds. |
+| Privacy request intake exists | `privacy_requests`, append-only events, one-month due date, reasoned extension within three months, rejection/completion records and controller export workflow | Implemented and tested | Privacy owner/counsel must approve the case-handling identity procedure and enable the new public version. |
+| Access/export/delete individual Account personal data works end-to-end | Authenticated temporary JSON export, scoped download, erasure/deletion request, active-resource/hold checks, pseudonymisation and explicit retained finance/audit categories | Implemented and tested | External Purelymail mailbox deletion and statutory financial retention remain operator/accountant actions shown in the outcome. |
+| Fixed/configurable retention periods exist for all categories | Handler-based `retention_policies`; safe session/token/rate/workspace/export handlers enabled; email, billing-notification and operational-audit handlers configurable but disabled; finance/tax preserve-only; legal holds always skipped | Implemented engine; owner schedule approval pending | Run dry-run evidence, approve final days for email/billing/audit classes, then enable automation; preserve finance/tax and held evidence. |
 | Breach workflow exists | Incident runbook, alerts, bounded evidence | Implemented technically; process needs breach clock/decision template | Add GDPR breach assessment/notification log and processor-to-controller escalation. |
 
 ## 7. Security, hosting, support and claims
@@ -104,7 +104,7 @@ or the availability of an obligation under every customer category.
 | Platform/network blocks host, private, link-local, multicast and peer traffic | Security config/docs and tests | Implemented with verified residual limits | Rebenchmark after container/network changes. |
 | Support mailboxes and dashboard tickets exist; no 24/7 or response SLA | Purelymail integration, support UI/docs, Phase 5.1 evidence | Implemented | Add case severity/queue labels without claiming guaranteed timers. |
 | Status page/support incident communication exists | Public status route, monitoring/email systems | Implemented technically | Confirm customer incident publication procedure and no promise beyond actual capability. |
-| Compensation case workflow produces consistent credit/refund/invoice result | Underlying correction/refund/invoice pieces exist; no unified policy case entity | Partial | Add a case reference linking incident, usage interval, ledger correction, provider refund and invoice note. |
+| Compensation case workflow produces consistent credit/refund/invoice result | Integrated `compensation_cases` and actions call the existing ledger/refund primitives and record verified fiscal references; case completion requires every action executed/rejected | Implemented and tested | Real provider refunds remain explicit; accountant performs/verifies external SmartBill correction and records its reference. |
 | VIES validation exists for configured reverse-charge policies | `commercial/vies.py`, Phase 10/13 evidence | Implemented | Keep fail-closed; final tax registration remains counsel/accountant decision. |
 
 ## 8. Publication blockers
@@ -113,21 +113,20 @@ The following must close, or receive an express and documented owner/counsel
 decision that the relevant product is unavailable, before this counsel edition
 replaces the current binding public versions:
 
-1. Implement and test the OUG 18/2026 online withdrawal function, receipt and
-   transaction record if consumer online checkout remains available.
-2. Add separate immediate-performance consent where legally required and keep it
-   separate from general Terms/Privacy and for unused credits.
-3. Implement Account closure, privacy export/delete and scoped legal-hold flows.
-4. Approve fixed retention periods for every operational log category.
-5. Complete the vendor/controller/processor/transfer register and executable
-   SCC/TIA evidence.
-6. Add a general legal-document registry/history and registration-time acceptance.
-7. Define and implement the infrastructure-compensation case and invoice/refund
-   correction workflow.
-8. Obtain counsel/accountant approval for tax wording, e-Factura and current VAT
-   status by customer category.
-9. Obtain DSA-scope and digital-service conformity advice for every consumer
+1. Obtain Romanian counsel approval of the new binding Terms, Privacy, DPA,
+   withdrawal and immediate-performance wording, including Romanian-language
+   publication.
+2. Complete vendor contract/location/SCC/TIA evidence for Hostinger, Revolut,
+   SmartBill, Purelymail and Tailscale in the vendor register.
+3. Approve the final enabled retention days for email, billing-notification and
+   operational-audit classes after a production database dry run.
+4. Obtain accountant/tax-counsel approval of current VAT, place-of-supply,
+   e-Factura and correction-document wording by customer category.
+5. Obtain DSA-scope and digital-service conformity advice for every consumer
    surface.
-10. Obtain the owner's decision on business liability cap/public multi-tenant
-    risk acceptance and complete independent security review before hostile
-    commercial multi-tenancy.
+6. Obtain the owner's decision on the business liability cap/public multi-tenant
+   risk acceptance and complete independent security review before hostile
+   commercial multi-tenancy.
+7. Decide when the owner-approved legal versions are deployed; publication must
+   use the existing billing/legal version mechanism and must not rewrite
+   historical acceptances.

@@ -126,6 +126,7 @@ class Phase5PostgresRuntimeTests(unittest.TestCase):
                 expected.append("postgres:021_unrestricted_global_checkout")
                 expected.append("postgres:022_phase14_commercial_supply_chain")
                 expected.append("postgres:023_phase14_promotion_campaign_limits")
+                expected.append("postgres:024_legal_operations")
             self.assertEqual(applied, expected)
             self.assertEqual(database.migrate(), [])
 

@@ -1,6 +1,6 @@
 ---
 document_id: COR-PRIV
-version: 1.0-counsel-draft
+version: 1.1-counsel-draft
 language: ro
 status: DRAFT_FOR_OWNER_AND_COUNSEL_REVIEW
 publication_date: null

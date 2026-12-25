@@ -309,6 +309,12 @@ class Handler(BaseHTTPRequestHandler):
             if path == "/api/v1/public/status":
                 self.send_json(HTTPStatus.OK, self.service.public_status())
                 return
+            if path == "/api/v1/public/legal-documents":
+                self.send_json(
+                    HTTPStatus.OK,
+                    self.service.public_legal_documents(),
+                )
+                return
             if path == "/api/v1/public/offers":
                 self.send_json(HTTPStatus.OK, self.service.public_offers(query))
                 return
@@ -389,6 +395,20 @@ class Handler(BaseHTTPRequestHandler):
                     HTTPStatus.OK, self.service.account_summary(self._auth(True))
                 )
                 return
+            if path == "/api/v1/account/legal":
+                self.send_json(
+                    HTTPStatus.OK,
+                    self.service.account_legal_overview(self._auth(True)),
+                )
+                return
+            if path.startswith("/api/v1/privacy/exports/"):
+                parts = path.split("/")
+                if len(parts) == 7 and parts[5] and parts[6] == "download":
+                    data, filename = self.service.download_privacy_export(
+                        self._auth(True), parts[5]
+                    )
+                    self.send_download(data, filename)
+                    return
             if path == "/api/v1/account/ssh-keys":
                 self.send_json(
                     HTTPStatus.OK,
@@ -571,6 +591,12 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_json(
                     HTTPStatus.OK,
                     self.service.admin_overview(self._auth(True)),
+                )
+                return
+            if path == "/api/v1/admin/legal/overview":
+                self.send_json(
+                    HTTPStatus.OK,
+                    self.service.admin_legal_overview(self._auth(True)),
                 )
                 return
             if path == "/api/v1/admin/financial/overview":
@@ -808,6 +834,19 @@ class Handler(BaseHTTPRequestHandler):
                 return
             auth = self._auth()
             body = self.read_json() if method in {"POST", "PUT"} else {}
+            if path == "/api/v1/consumer-withdrawals" and method == "POST":
+                self._check_csrf(auth)
+                self.send_json(
+                    HTTPStatus.CREATED,
+                    self.service.submit_consumer_withdrawal(
+                        body,
+                        auth=auth,
+                        idempotency_key=self.headers.get("Idempotency-Key", ""),
+                        ip_hash=self._client_ip_hash(),
+                        user_agent=self._user_agent(),
+                    ),
+                )
+                return
             if path in {
                 "/api/v1/auth/register",
                 "/api/v1/auth/login",
@@ -902,6 +941,32 @@ class Handler(BaseHTTPRequestHandler):
                         body,
                         ip_hash=self._client_ip_hash(),
                         user_agent=self._user_agent(),
+                    ),
+                )
+                return
+            if path == "/api/v1/account/closure-requests" and method == "POST":
+                self.send_json(
+                    HTTPStatus.CREATED,
+                    self.service.create_account_closure_request(
+                        self._auth(True), body
+                    ),
+                )
+                return
+            if path.startswith("/api/v1/account/closure-requests/"):
+                parts = path.split("/")
+                if len(parts) == 7 and parts[5] and parts[6] == "cancel" and method == "POST":
+                    self.send_json(
+                        HTTPStatus.OK,
+                        self.service.cancel_account_closure_request(
+                            self._auth(True), parts[5]
+                        ),
+                    )
+                    return
+            if path == "/api/v1/privacy/requests" and method == "POST":
+                self.send_json(
+                    HTTPStatus.CREATED,
+                    self.service.create_privacy_request(
+                        self._auth(True), body
                     ),
                 )
                 return
@@ -1258,6 +1323,202 @@ class Handler(BaseHTTPRequestHandler):
     ) -> None:
         auth = self._auth(True)
         parts = path.split("/")
+        if (
+            len(parts) == 8
+            and parts[4] == "legal"
+            and parts[5] == "withdrawals"
+            and parts[6]
+            and parts[7] == "review"
+            and method == "POST"
+        ):
+            self.send_json(
+                HTTPStatus.OK,
+                self.service.admin_review_consumer_withdrawal(
+                    auth, parts[6], body
+                ),
+            )
+            return
+        if (
+            len(parts) == 7
+            and parts[4] == "legal"
+            and parts[5] == "closure-requests"
+            and parts[6]
+            and method == "POST"
+        ):
+            self.send_json(
+                HTTPStatus.OK,
+                self.service.admin_update_account_closure(
+                    auth, parts[6], body
+                ),
+            )
+            return
+        if (
+            len(parts) == 7
+            and parts[4] == "legal"
+            and parts[5] == "privacy-requests"
+            and parts[6]
+            and method == "POST"
+        ):
+            self.send_json(
+                HTTPStatus.OK,
+                self.service.admin_update_privacy_request(
+                    auth, parts[6], body
+                ),
+            )
+            return
+        if path == "/api/v1/admin/legal/holds" and method == "POST":
+            self.send_json(
+                HTTPStatus.CREATED,
+                self.service.admin_create_legal_hold(auth, body),
+            )
+            return
+        if (
+            len(parts) == 8
+            and parts[4] == "legal"
+            and parts[5] == "holds"
+            and parts[6]
+            and parts[7] == "release"
+            and method == "POST"
+        ):
+            self.send_json(
+                HTTPStatus.OK,
+                self.service.admin_release_legal_hold(
+                    auth, parts[6], body
+                ),
+            )
+            return
+        if path == "/api/v1/admin/legal/cases" and method == "POST":
+            self.send_json(
+                HTTPStatus.CREATED,
+                self.service.admin_create_compensation_case(auth, body),
+            )
+            return
+        if (
+            len(parts) == 8
+            and parts[4] == "legal"
+            and parts[5] == "cases"
+            and parts[6]
+            and parts[7] == "actions"
+            and method == "POST"
+        ):
+            self.send_json(
+                HTTPStatus.CREATED,
+                self.service.admin_add_compensation_action(
+                    auth,
+                    parts[6],
+                    body,
+                    idempotency_key=self.headers.get("Idempotency-Key", ""),
+                ),
+            )
+            return
+        if (
+            len(parts) == 8
+            and parts[4] == "legal"
+            and parts[5] == "cases"
+            and parts[6]
+            and parts[7] == "approve"
+            and method == "POST"
+        ):
+            self.send_json(
+                HTTPStatus.OK,
+                self.service.admin_approve_compensation_case(
+                    auth, parts[6], body
+                ),
+            )
+            return
+        if (
+            len(parts) == 8
+            and parts[4] == "legal"
+            and parts[5] == "cases"
+            and parts[6]
+            and parts[7] == "complete"
+            and method == "POST"
+        ):
+            self.send_json(
+                HTTPStatus.OK,
+                self.service.admin_complete_compensation_case(
+                    auth, parts[6], body
+                ),
+            )
+            return
+        if (
+            len(parts) == 8
+            and parts[4] == "legal"
+            and parts[5] == "cases"
+            and parts[6]
+            and parts[7] == "reject"
+            and method == "POST"
+        ):
+            self.send_json(
+                HTTPStatus.OK,
+                self.service.admin_reject_compensation_case(
+                    auth, parts[6], body
+                ),
+            )
+            return
+        if (
+            len(parts) == 8
+            and parts[4] == "legal"
+            and parts[5] == "actions"
+            and parts[6]
+            and parts[7] == "review"
+            and method == "POST"
+        ):
+            self.send_json(
+                HTTPStatus.OK,
+                self.service.admin_review_compensation_action(
+                    auth, parts[6], body
+                ),
+            )
+            return
+        if (
+            len(parts) == 8
+            and parts[4] == "legal"
+            and parts[5] == "actions"
+            and parts[6]
+            and parts[7] == "execute"
+            and method == "POST"
+        ):
+            self.send_json(
+                HTTPStatus.OK,
+                self.service.admin_execute_compensation_action(
+                    auth, parts[6], body
+                ),
+            )
+            return
+        if path == "/api/v1/admin/legal/retention/run" and method == "POST":
+            self.send_json(
+                HTTPStatus.OK,
+                self.service.admin_run_retention(auth, body),
+            )
+            return
+        if (
+            len(parts) == 8
+            and parts[4] == "legal"
+            and parts[5] == "retention"
+            and parts[6] == "policies"
+            and parts[7]
+            and method == "PUT"
+        ):
+            self.send_json(
+                HTTPStatus.OK,
+                self.service.admin_update_retention_policy(
+                    auth, parts[7], body
+                ),
+            )
+            return
+        if (
+            len(parts) == 7
+            and parts[4] == "legal"
+            and parts[5] == "vendors"
+            and parts[6]
+            and method == "PUT"
+        ):
+            self.send_json(
+                HTTPStatus.OK,
+                self.service.admin_update_vendor(auth, parts[6], body),
+            )
+            return
         if path == "/api/v1/admin/email/test" and method == "POST":
             self.send_json(
                 HTTPStatus.OK,

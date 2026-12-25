@@ -174,6 +174,7 @@ class Phase6PromotionTests(unittest.TestCase):
                 "display_name": "Selected User",
                 "password": "Selected-User-Password-42!",
                 "invite_code": code,
+                **self.fixture.legal_registration_fields(),
             }
         )
         self.assertTrue(accepted["accepted"])
@@ -184,6 +185,7 @@ class Phase6PromotionTests(unittest.TestCase):
                     "display_name": "Other User",
                     "password": "Other-User-Password-42!",
                     "invite_code": code,
+                    **self.fixture.legal_registration_fields(),
                 }
             )
         self.assertEqual(replay.exception.code, "INVITE_REQUIRED")
@@ -254,6 +256,7 @@ class Phase6PromotionTests(unittest.TestCase):
                         "display_name": f"Concurrent {index}",
                         "password": "Concurrent-User-Password-42!",
                         "invite_code": code,
+                        **self.fixture.legal_registration_fields(),
                     }
                 )
                 result = "ok"
@@ -328,6 +331,7 @@ class Phase6PromotionTests(unittest.TestCase):
                     "display_name": f"Bounded {index}",
                     "password": "Bounded-User-Password-42!",
                     "invite_code": batch["invitations"][index]["invite_code"],
+                    **self.fixture.legal_registration_fields(),
                 }
             )
         with self.assertRaises(ServiceError) as redemption_limit:
@@ -337,6 +341,7 @@ class Phase6PromotionTests(unittest.TestCase):
                     "display_name": "Bounded Third",
                     "password": "Bounded-User-Password-42!",
                     "invite_code": batch["invitations"][2]["invite_code"],
+                    **self.fixture.legal_registration_fields(),
                 }
             )
         self.assertEqual(
@@ -722,6 +727,7 @@ class Phase6PromotionTests(unittest.TestCase):
                 "display_name": "Expiry User",
                 "password": "Expiry-User-Password-42!",
                 "invite_code": code,
+                **self.fixture.legal_registration_fields(),
             }
         )
         self.assertFalse(hasattr(self.fixture.service, "topup_test_credit"))

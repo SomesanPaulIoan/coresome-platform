@@ -24,6 +24,11 @@ import {
   TermsPage,
 } from "./LegalPages";
 import {
+  AccountLegalPanel,
+  PublicWithdrawalPage,
+} from "./LegalOperationsPages";
+import { AdminLegalOperationsPanel } from "./AdminLegalOperationsPanel";
+import {
   AboutPage,
   ContactPage,
   FaqPage,
@@ -97,7 +102,8 @@ function AppFrame() {
     pathname.startsWith("/dashboard/") ||
     pathname === "/deploy" ||
     pathname === "/apps/deploy" ||
-    pathname === "/admin";
+    pathname === "/admin" ||
+    pathname === "/admin/legal-operations";
   const docsRoute = pathname === "/docs" || pathname.startsWith("/docs/");
   const shellRoute =
     protectedRoute ||
@@ -167,6 +173,8 @@ function AppFrame() {
     page = <StorageRetentionPolicyPage />;
   } else if (pathname === "/security-shared-responsibility") {
     page = <SecuritySharedResponsibilityPage />;
+  } else if (pathname === "/withdraw") {
+    page = <PublicWithdrawalPage />;
   } else if (pathname === "/legal-center") {
     page = <LegalCenterPage />;
   } else if (pathname === "/legal") {
@@ -181,6 +189,8 @@ function AppFrame() {
     page = <DashboardPage user={user!} section="ssh-keys" />;
   } else if (pathname === "/dashboard/security") {
     page = <DashboardPage user={user!} section="security" />;
+  } else if (pathname === "/dashboard/legal") {
+    page = <AccountLegalPanel />;
   } else if (pathname === "/dashboard/support") {
     page = <DashboardPage user={user!} section="support" />;
   } else if (pathname.startsWith("/dashboard/support/")) {
@@ -199,6 +209,8 @@ function AppFrame() {
     page = <DeployPage user={user!} />;
   } else if (pathname === "/admin") {
     page = <AdminPage user={user!} />;
+  } else if (pathname === "/admin/legal-operations") {
+    page = <AdminLegalOperationsPanel />;
   } else {
     page = <NotFoundPage />;
   }
@@ -216,7 +228,10 @@ function AppFrame() {
       {useAppShell ? (
         <AppShell
           user={user!}
-          adminVariant={pathname === "/admin" && user!.role === "admin"}
+          adminVariant={
+            (pathname === "/admin" || pathname === "/admin/legal-operations") &&
+            user!.role === "admin"
+          }
         >
           {page}
         </AppShell>
