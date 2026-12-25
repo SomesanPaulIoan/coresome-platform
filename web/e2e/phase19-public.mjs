@@ -78,6 +78,19 @@ try {
             await model.locator("summary").click();
             await model.screenshot({ path: `${output}/model-configuration-390-dark.png`, animations: "disabled" });
             const configure = model.getByRole("link", { name: /^Configure / });
+            const contrast = await configure.evaluate((element) => {
+              const style = getComputedStyle(element);
+              const luminance = (color) => {
+                const components = color.match(/\d+/g).slice(0, 3).map((value) => Number(value) / 255);
+                const [r, g, b] = components.map((value) =>
+                  value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4,
+                );
+                return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+              };
+              const values = [luminance(style.color), luminance(style.backgroundColor)];
+              return (Math.max(...values) + 0.05) / (Math.min(...values) + 0.05);
+            });
+            assert.ok(contrast >= 4.5, `Model Configure button contrast is ${contrast.toFixed(2)}:1`);
             await configure.focus();
             await configure.press("Enter");
             await page.waitForURL(/\/login\?next=/);

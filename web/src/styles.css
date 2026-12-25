@@ -10598,14 +10598,14 @@ input[type="checkbox"]:disabled {
   color: var(--accent-bright);
 }
 
-.docs-markdown a {
+.docs-markdown a:not(.button) {
   color: var(--accent-bright);
   text-decoration: underline;
   text-decoration-color: color-mix(in srgb, var(--accent-bright) 32%, transparent);
   text-underline-offset: 3px;
 }
 
-.docs-markdown a:hover {
+.docs-markdown a:not(.button):hover {
   text-decoration-color: currentColor;
 }
 
