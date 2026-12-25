@@ -1,7 +1,7 @@
 {
   "suite": "public-admin-access",
   "origin": "http://127.0.0.1:4173",
-  "checked_at": "2026-12-25T17:31:25.756Z",
+  "checked_at": "2026-12-25T17:39:47.873Z",
   "credentials_recorded": false,
   "passed": true,
   "checks": {
