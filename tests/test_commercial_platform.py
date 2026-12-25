@@ -1308,6 +1308,62 @@ class CommercialPlatformTests(unittest.TestCase):
             connection.close()
         self.assertEqual(stored["status"], "READY")
 
+    def test_reconciliation_skips_finalized_billed_deployments(self) -> None:
+        key = self._add_key(self.f.customer_auth)
+        deployed = self._deploy(
+            self.f.customer_auth, self._offer(), key
+        )
+        infra_id = next(iter(self.f.infra.instances))
+        self.f.infra.make_ready(infra_id, gpu_seconds=60)
+        instance = self.f.infra.instances[infra_id]
+        interval = self.f.infra.intervals[0]
+        stopped_at = time.time()
+        interval["stopped_at"] = stopped_at
+        interval["billable_seconds"] = 60
+        interval["billable_gpu_seconds"] = 60 * int(instance["gpu_count"])
+        instance["status"] = "TERMINATED"
+        instance["terminated_at"] = stopped_at
+        connection = self.f.service._connection()
+        try:
+            with self.f.service.database.transaction(connection):
+                connection.execute(
+                    """
+                    UPDATE deployments
+                    SET status = 'TERMINATING', terminated_at = ?
+                    WHERE id = ?
+                    """,
+                    (stopped_at, deployed["id"]),
+                )
+        finally:
+            connection.close()
+        self.f.service._sync_usage_and_ledger()
+
+        connection = self.f.service._connection()
+        try:
+            with self.f.service.database.transaction(connection):
+                connection.execute(
+                    "UPDATE deployments SET status = 'TERMINATED' WHERE id = ?",
+                    (deployed["id"],),
+                )
+            snapshots = connection.execute(
+                "SELECT billed, stopped_at FROM usage_snapshots WHERE deployment_id = ?",
+                (deployed["id"],),
+            ).fetchall()
+        finally:
+            connection.close()
+        self.assertTrue(snapshots)
+        self.assertTrue(all(bool(row["billed"]) for row in snapshots))
+        self.assertTrue(all(row["stopped_at"] is not None for row in snapshots))
+
+        self.f.service._last_usage_sync_completed_at = 0.0
+        with mock.patch.object(
+            self.f.service,
+            "_bill_usage_snapshot",
+            wraps=self.f.service._bill_usage_snapshot,
+        ) as bill:
+            self.f.service._sync_usage_and_ledger()
+        bill.assert_not_called()
+
     def test_stop_restart_terminate_and_balance_enforcement(self) -> None:
         key = self._add_key(self.f.customer_auth)
         offer = self._offer()

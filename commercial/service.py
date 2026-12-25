@@ -182,6 +182,8 @@ class CommercialService:
         )
         self._dummy_password_hash = hash_password(new_token())
         self._background_lock = threading.Lock()
+        self._usage_sync_lock = threading.Lock()
+        self._last_usage_sync_completed_at = 0.0
         self._last_fiscal_threshold_evaluation_at = 0.0
         self._last_commercial_observations_at = 0.0
         self._workspace_live_lock = threading.Lock()
@@ -7494,54 +7496,271 @@ class CommercialService:
         usage_payload: dict[str, Any] | None = None,
         overview: dict[str, Any] | None = None,
     ) -> None:
-        usage_payload = usage_payload or self.infra.usage()
-        overview = overview or self._overview()
-        intervals = usage_payload.get("intervals", [])
-        by_instance: dict[str, list[dict[str, Any]]] = defaultdict(list)
-        for interval in intervals:
-            by_instance[str(interval.get("instance_id") or "")].append(interval)
-        live_by_id = {
-            str(item.get("id") or ""): item
-            for item in overview.get("instances", [])
-        }
-        connection = self._connection()
+        requested_at = time.monotonic()
+        if not self._usage_sync_lock.acquire(timeout=15):
+            return
         try:
-            with self.database.transaction(connection):
-                # Capture the ledger timestamp only after acquiring the
-                # serialized writer transaction so concurrent billing-summary
-                # calls cannot produce out-of-order audit timestamps.
-                now = self._now()
-                deployments = connection.execute(
-                    """
-                    SELECT * FROM deployments
-                    WHERE infra_instance_id IS NOT NULL
-                      AND funding_mode = 'REAL'
-                    """
-                ).fetchall()
-                for deployment in deployments:
-                    pricing = normalize_snapshot(
-                        json.loads(deployment["pricing_json"])
-                    )
-                    instance_intervals = sorted(
-                        by_instance.get(deployment["infra_instance_id"], []),
-                        key=lambda item: float(item.get("started_at") or 0),
-                    )
-                    live = live_by_id.get(deployment["infra_instance_id"] or "")
-                    instance_status = str(
-                        (live or {}).get("status") or deployment["status"]
-                    )
-                    terminated_at = self._timestamp(
-                        (live or {}).get("terminated_at")
-                        or deployment["terminated_at"]
-                    )
-                    is_terminated = (
-                        instance_status == "TERMINATED"
-                        or terminated_at is not None
-                    )
-                    if int(pricing.get("engine_version") or 1) < 3:
-                        # Preserve grandfathered rental terms exactly: storage
-                        # was embedded in the active interval and stopped time
-                        # remained uncharged.
+            # Coalesce the browser's concurrent billing-summary polls and the
+            # background worker into one reconciliation. Waiting callers that
+            # entered behind a successful cycle reuse its committed result
+            # instead of queueing another database-wide writer transaction.
+            if self._last_usage_sync_completed_at >= requested_at:
+                return
+            usage_payload = usage_payload or self.infra.usage()
+            overview = overview or self._overview()
+            intervals = usage_payload.get("intervals", [])
+            by_instance: dict[str, list[dict[str, Any]]] = defaultdict(list)
+            for interval in intervals:
+                by_instance[str(interval.get("instance_id") or "")].append(interval)
+            live_by_id = {
+                str(item.get("id") or ""): item
+                for item in overview.get("instances", [])
+            }
+            connection = self._connection()
+            try:
+                with self.database.transaction(connection):
+                    # Capture the ledger timestamp only after acquiring the
+                    # serialized writer transaction so concurrent calls cannot
+                    # produce out-of-order audit timestamps.
+                    now = self._now()
+                    deployments = connection.execute(
+                        """
+                        SELECT * FROM deployments d
+                        WHERE d.infra_instance_id IS NOT NULL
+                          AND d.funding_mode = 'REAL'
+                          AND (
+                              d.status NOT IN ('TERMINATED', 'FAILED')
+                              OR EXISTS (
+                                  SELECT 1 FROM usage_snapshots u
+                                  WHERE u.deployment_id = d.id
+                                    AND (u.billed = 0 OR u.stopped_at IS NULL)
+                              )
+                          )
+                        """
+                    ).fetchall()
+                    for deployment in deployments:
+                        pricing = normalize_snapshot(
+                            json.loads(deployment["pricing_json"])
+                        )
+                        instance_intervals = sorted(
+                            by_instance.get(deployment["infra_instance_id"], []),
+                            key=lambda item: float(item.get("started_at") or 0),
+                        )
+                        live = live_by_id.get(deployment["infra_instance_id"] or "")
+                        instance_status = str(
+                            (live or {}).get("status") or deployment["status"]
+                        )
+                        terminated_at = self._timestamp(
+                            (live or {}).get("terminated_at")
+                            or deployment["terminated_at"]
+                        )
+                        is_terminated = (
+                            instance_status == "TERMINATED"
+                            or terminated_at is not None
+                        )
+                        if int(pricing.get("engine_version") or 1) < 3:
+                            # Preserve grandfathered rental terms exactly: storage
+                            # was embedded in the active interval and stopped time
+                            # remained uncharged.
+                            for interval in instance_intervals:
+                                stopped = interval.get("stopped_at")
+                                seconds = float(interval.get("billable_seconds") or 0)
+                                gpu_seconds = float(
+                                    interval.get("billable_gpu_seconds")
+                                    or seconds * int(interval.get("gpu_count") or 0)
+                                )
+                                cost = self._usage_cost(
+                                    pricing,
+                                    billable_seconds=seconds,
+                                    gpu_seconds=gpu_seconds,
+                                    vcpus=int(interval.get("vcpus") or 0),
+                                    memory_mb=int(interval.get("memory_mb") or 0),
+                                    disk_gb=int(interval.get("disk_gb") or 0),
+                                    charge_kind="COMPUTE_RUNNING",
+                                    gpu_count=int(interval.get("gpu_count") or 0),
+                                )
+                                self._upsert_usage_snapshot(
+                                    connection,
+                                    deployment,
+                                    snapshot_id=str(interval["id"]),
+                                    charge_kind="COMPUTE_RUNNING",
+                                    started_at=float(interval["started_at"]),
+                                    stopped_at=stopped,
+                                    seconds=seconds,
+                                    gpu_seconds=gpu_seconds,
+                                    cost_usd=cost,
+                                    pricing=pricing,
+                                    now=now,
+                                )
+                                self._bill_usage_snapshot(
+                                    connection,
+                                    deployment,
+                                    snapshot_id=str(interval["id"]),
+                                    charge_kind="COMPUTE_RUNNING",
+                                    stopped_at=stopped,
+                                    cost_usd=cost,
+                                    gpu_seconds=gpu_seconds,
+                                    now=now,
+                                )
+                            continue
+
+                        if int(pricing.get("engine_version") or 1) >= 4:
+                            # Engine v4 separates running compute, additional SSD
+                            # while running, and full reserved SSD while stopped.
+                            # No GPU or CPU/RAM charge exists in a stopped gap.
+                            included_storage = int(deployment["gpu_count"]) * int(
+                                pricing["standard_package"][
+                                    "included_storage_gib_per_gpu"
+                                ]
+                            )
+                            additional_storage = max(
+                                0, int(deployment["storage_gb"]) - included_storage
+                            )
+                            for interval in instance_intervals:
+                                stopped = interval.get("stopped_at")
+                                seconds = float(interval.get("billable_seconds") or 0)
+                                gpu_seconds = float(
+                                    interval.get("billable_gpu_seconds")
+                                    or seconds * int(interval.get("gpu_count") or 0)
+                                )
+                                compute_cost = interval_cost(
+                                    pricing,
+                                    charge_kind="COMPUTE_RUNNING",
+                                    seconds=seconds,
+                                    gpu_seconds=gpu_seconds,
+                                    gpu_count=int(deployment["gpu_count"]),
+                                    vcpus=int(deployment["vcpus"]),
+                                    memory_mb=int(deployment["memory_mb"]),
+                                    storage_gb=int(deployment["storage_gb"]),
+                                )
+                                compute_id = f"compute:{interval['id']}"
+                                self._upsert_usage_snapshot(
+                                    connection,
+                                    deployment,
+                                    snapshot_id=compute_id,
+                                    charge_kind="COMPUTE_RUNNING",
+                                    started_at=float(interval["started_at"]),
+                                    stopped_at=stopped,
+                                    seconds=seconds,
+                                    gpu_seconds=gpu_seconds,
+                                    cost_usd=compute_cost,
+                                    pricing=pricing,
+                                    now=now,
+                                )
+                                self._bill_usage_snapshot(
+                                    connection,
+                                    deployment,
+                                    snapshot_id=compute_id,
+                                    charge_kind="COMPUTE_RUNNING",
+                                    stopped_at=stopped,
+                                    cost_usd=compute_cost,
+                                    gpu_seconds=gpu_seconds,
+                                    now=now,
+                                )
+                                if additional_storage > 0:
+                                    running_storage_cost = interval_cost(
+                                        pricing,
+                                        charge_kind="STORAGE",
+                                        seconds=seconds,
+                                        gpu_seconds=0,
+                                        gpu_count=int(deployment["gpu_count"]),
+                                        vcpus=int(deployment["vcpus"]),
+                                        memory_mb=int(deployment["memory_mb"]),
+                                        storage_gb=int(deployment["storage_gb"]),
+                                    )
+                                    running_storage_id = (
+                                        f"running-storage:{interval['id']}"
+                                    )
+                                    self._upsert_usage_snapshot(
+                                        connection,
+                                        deployment,
+                                        snapshot_id=running_storage_id,
+                                        charge_kind="STORAGE",
+                                        started_at=float(interval["started_at"]),
+                                        stopped_at=stopped,
+                                        seconds=seconds,
+                                        gpu_seconds=0,
+                                        cost_usd=running_storage_cost,
+                                        pricing=pricing,
+                                        now=now,
+                                    )
+                                    self._bill_usage_snapshot(
+                                        connection,
+                                        deployment,
+                                        snapshot_id=running_storage_id,
+                                        charge_kind="STORAGE",
+                                        stopped_at=stopped,
+                                        cost_usd=running_storage_cost,
+                                        gpu_seconds=0,
+                                        now=now,
+                                    )
+
+                            for interval in instance_intervals:
+                                gap_start = interval.get("stopped_at")
+                                if gap_start is None:
+                                    continue
+                                gap_start = float(gap_start)
+                                next_interval = next(
+                                    (
+                                        candidate
+                                        for candidate in instance_intervals
+                                        if float(candidate["started_at"])
+                                        > gap_start
+                                    ),
+                                    None,
+                                )
+                                if next_interval is not None:
+                                    gap_end = float(next_interval["started_at"])
+                                    gap_stopped_at: float | None = gap_end
+                                elif is_terminated:
+                                    gap_end = max(gap_start, terminated_at or gap_start)
+                                    gap_stopped_at = gap_end
+                                else:
+                                    gap_end = now
+                                    gap_stopped_at = None
+                                if gap_end <= gap_start and (
+                                    next_interval is not None or not is_terminated
+                                ):
+                                    continue
+                                gap_seconds = gap_end - gap_start
+                                stopped_storage_cost = interval_cost(
+                                    pricing,
+                                    charge_kind="STOPPED_STORAGE",
+                                    seconds=gap_seconds,
+                                    gpu_seconds=0,
+                                    gpu_count=int(deployment["gpu_count"]),
+                                    vcpus=int(deployment["vcpus"]),
+                                    memory_mb=int(deployment["memory_mb"]),
+                                    storage_gb=int(deployment["storage_gb"]),
+                                )
+                                stopped_storage_id = (
+                                    f"stopped-storage:{interval['id']}"
+                                )
+                                self._upsert_usage_snapshot(
+                                    connection,
+                                    deployment,
+                                    snapshot_id=stopped_storage_id,
+                                    charge_kind="STOPPED_STORAGE",
+                                    started_at=gap_start,
+                                    stopped_at=gap_stopped_at,
+                                    seconds=gap_seconds,
+                                    gpu_seconds=0,
+                                    cost_usd=stopped_storage_cost,
+                                    pricing=pricing,
+                                    now=now,
+                                )
+                                self._bill_usage_snapshot(
+                                    connection,
+                                    deployment,
+                                    snapshot_id=stopped_storage_id,
+                                    charge_kind="STOPPED_STORAGE",
+                                    stopped_at=gap_stopped_at,
+                                    cost_usd=stopped_storage_cost,
+                                    gpu_seconds=0,
+                                    now=now,
+                                )
+                            continue
+
                         for interval in instance_intervals:
                             stopped = interval.get("stopped_at")
                             seconds = float(interval.get("billable_seconds") or 0)
@@ -7549,20 +7768,21 @@ class CommercialService:
                                 interval.get("billable_gpu_seconds")
                                 or seconds * int(interval.get("gpu_count") or 0)
                             )
-                            cost = self._usage_cost(
+                            cost = interval_cost(
                                 pricing,
-                                billable_seconds=seconds,
-                                gpu_seconds=gpu_seconds,
-                                vcpus=int(interval.get("vcpus") or 0),
-                                memory_mb=int(interval.get("memory_mb") or 0),
-                                disk_gb=int(interval.get("disk_gb") or 0),
                                 charge_kind="COMPUTE_RUNNING",
-                                gpu_count=int(interval.get("gpu_count") or 0),
+                                seconds=seconds,
+                                gpu_seconds=gpu_seconds,
+                                gpu_count=int(deployment["gpu_count"]),
+                                vcpus=int(deployment["vcpus"]),
+                                memory_mb=int(deployment["memory_mb"]),
+                                storage_gb=int(deployment["storage_gb"]),
                             )
+                            snapshot_id = f"compute:{interval['id']}"
                             self._upsert_usage_snapshot(
                                 connection,
                                 deployment,
-                                snapshot_id=str(interval["id"]),
+                                snapshot_id=snapshot_id,
                                 charge_kind="COMPUTE_RUNNING",
                                 started_at=float(interval["started_at"]),
                                 stopped_at=stopped,
@@ -7575,19 +7795,17 @@ class CommercialService:
                             self._bill_usage_snapshot(
                                 connection,
                                 deployment,
-                                snapshot_id=str(interval["id"]),
+                                snapshot_id=snapshot_id,
                                 charge_kind="COMPUTE_RUNNING",
                                 stopped_at=stopped,
                                 cost_usd=cost,
                                 gpu_seconds=gpu_seconds,
                                 now=now,
                             )
-                        continue
 
-                    if int(pricing.get("engine_version") or 1) >= 4:
-                        # Engine v4 separates running compute, additional SSD
-                        # while running, and full reserved SSD while stopped.
-                        # No GPU or CPU/RAM charge exists in a stopped gap.
+                        if not instance_intervals:
+                            continue
+                        first_ready = float(instance_intervals[0]["started_at"])
                         included_storage = int(deployment["gpu_count"]) * int(
                             pricing["standard_package"][
                                 "included_storage_gib_per_gpu"
@@ -7596,314 +7814,119 @@ class CommercialService:
                         additional_storage = max(
                             0, int(deployment["storage_gb"]) - included_storage
                         )
-                        for interval in instance_intervals:
-                            stopped = interval.get("stopped_at")
-                            seconds = float(interval.get("billable_seconds") or 0)
-                            gpu_seconds = float(
-                                interval.get("billable_gpu_seconds")
-                                or seconds * int(interval.get("gpu_count") or 0)
+                        if additional_storage > 0:
+                            storage_end = terminated_at if is_terminated else now
+                            storage_stopped_at = (
+                                terminated_at if is_terminated else None
                             )
-                            compute_cost = interval_cost(
+                            storage_seconds = max(0.0, storage_end - first_ready)
+                            storage_cost = interval_cost(
                                 pricing,
-                                charge_kind="COMPUTE_RUNNING",
-                                seconds=seconds,
-                                gpu_seconds=gpu_seconds,
+                                charge_kind="STORAGE",
+                                seconds=storage_seconds,
+                                gpu_seconds=0,
                                 gpu_count=int(deployment["gpu_count"]),
                                 vcpus=int(deployment["vcpus"]),
                                 memory_mb=int(deployment["memory_mb"]),
                                 storage_gb=int(deployment["storage_gb"]),
                             )
-                            compute_id = f"compute:{interval['id']}"
+                            storage_id = f"storage:{deployment['id']}"
                             self._upsert_usage_snapshot(
                                 connection,
                                 deployment,
-                                snapshot_id=compute_id,
-                                charge_kind="COMPUTE_RUNNING",
-                                started_at=float(interval["started_at"]),
-                                stopped_at=stopped,
-                                seconds=seconds,
-                                gpu_seconds=gpu_seconds,
-                                cost_usd=compute_cost,
+                                snapshot_id=storage_id,
+                                charge_kind="STORAGE",
+                                started_at=first_ready,
+                                stopped_at=storage_stopped_at,
+                                seconds=storage_seconds,
+                                gpu_seconds=0,
+                                cost_usd=storage_cost,
                                 pricing=pricing,
                                 now=now,
                             )
                             self._bill_usage_snapshot(
                                 connection,
                                 deployment,
-                                snapshot_id=compute_id,
-                                charge_kind="COMPUTE_RUNNING",
-                                stopped_at=stopped,
-                                cost_usd=compute_cost,
-                                gpu_seconds=gpu_seconds,
+                                snapshot_id=storage_id,
+                                charge_kind="STORAGE",
+                                stopped_at=storage_stopped_at,
+                                cost_usd=storage_cost,
+                                gpu_seconds=0,
                                 now=now,
                             )
-                            if additional_storage > 0:
-                                running_storage_cost = interval_cost(
-                                    pricing,
-                                    charge_kind="STORAGE",
-                                    seconds=seconds,
-                                    gpu_seconds=0,
-                                    gpu_count=int(deployment["gpu_count"]),
-                                    vcpus=int(deployment["vcpus"]),
-                                    memory_mb=int(deployment["memory_mb"]),
-                                    storage_gb=int(deployment["storage_gb"]),
-                                )
-                                running_storage_id = (
-                                    f"running-storage:{interval['id']}"
-                                )
-                                self._upsert_usage_snapshot(
-                                    connection,
-                                    deployment,
-                                    snapshot_id=running_storage_id,
-                                    charge_kind="STORAGE",
-                                    started_at=float(interval["started_at"]),
-                                    stopped_at=stopped,
-                                    seconds=seconds,
-                                    gpu_seconds=0,
-                                    cost_usd=running_storage_cost,
-                                    pricing=pricing,
-                                    now=now,
-                                )
-                                self._bill_usage_snapshot(
-                                    connection,
-                                    deployment,
-                                    snapshot_id=running_storage_id,
-                                    charge_kind="STORAGE",
-                                    stopped_at=stopped,
-                                    cost_usd=running_storage_cost,
-                                    gpu_seconds=0,
-                                    now=now,
-                                )
 
-                        for interval in instance_intervals:
+                        for index, interval in enumerate(instance_intervals):
                             gap_start = interval.get("stopped_at")
                             if gap_start is None:
                                 continue
                             gap_start = float(gap_start)
-                            next_interval = next(
-                                (
-                                    candidate
-                                    for candidate in instance_intervals
-                                    if float(candidate["started_at"])
-                                    > gap_start
-                                ),
-                                None,
+                            next_interval = (
+                                instance_intervals[index + 1]
+                                if index + 1 < len(instance_intervals)
+                                else None
                             )
                             if next_interval is not None:
                                 gap_end = float(next_interval["started_at"])
-                                gap_stopped_at: float | None = gap_end
+                                gap_stopped_at = gap_end
                             elif is_terminated:
                                 gap_end = max(gap_start, terminated_at or gap_start)
                                 gap_stopped_at = gap_end
-                            else:
+                            elif instance_status in {
+                                "STOPPING",
+                                "STOPPED",
+                                "STARTING",
+                            }:
                                 gap_end = now
                                 gap_stopped_at = None
+                            else:
+                                continue
                             if gap_end <= gap_start and (
                                 next_interval is not None or not is_terminated
                             ):
                                 continue
                             gap_seconds = gap_end - gap_start
-                            stopped_storage_cost = interval_cost(
+                            gap_cost = interval_cost(
                                 pricing,
-                                charge_kind="STOPPED_STORAGE",
+                                charge_kind="STOPPED_RESERVATION",
                                 seconds=gap_seconds,
-                                gpu_seconds=0,
+                                gpu_seconds=gap_seconds
+                                * int(deployment["gpu_count"]),
                                 gpu_count=int(deployment["gpu_count"]),
                                 vcpus=int(deployment["vcpus"]),
                                 memory_mb=int(deployment["memory_mb"]),
                                 storage_gb=int(deployment["storage_gb"]),
                             )
-                            stopped_storage_id = (
-                                f"stopped-storage:{interval['id']}"
-                            )
+                            gap_id = f"stopped:{interval['id']}"
                             self._upsert_usage_snapshot(
                                 connection,
                                 deployment,
-                                snapshot_id=stopped_storage_id,
-                                charge_kind="STOPPED_STORAGE",
+                                snapshot_id=gap_id,
+                                charge_kind="STOPPED_RESERVATION",
                                 started_at=gap_start,
                                 stopped_at=gap_stopped_at,
                                 seconds=gap_seconds,
-                                gpu_seconds=0,
-                                cost_usd=stopped_storage_cost,
+                                gpu_seconds=gap_seconds
+                                * int(deployment["gpu_count"]),
+                                cost_usd=gap_cost,
                                 pricing=pricing,
                                 now=now,
                             )
                             self._bill_usage_snapshot(
                                 connection,
                                 deployment,
-                                snapshot_id=stopped_storage_id,
-                                charge_kind="STOPPED_STORAGE",
+                                snapshot_id=gap_id,
+                                charge_kind="STOPPED_RESERVATION",
                                 stopped_at=gap_stopped_at,
-                                cost_usd=stopped_storage_cost,
-                                gpu_seconds=0,
+                                cost_usd=gap_cost,
+                                gpu_seconds=gap_seconds
+                                * int(deployment["gpu_count"]),
                                 now=now,
                             )
-                        continue
-
-                    for interval in instance_intervals:
-                        stopped = interval.get("stopped_at")
-                        seconds = float(interval.get("billable_seconds") or 0)
-                        gpu_seconds = float(
-                            interval.get("billable_gpu_seconds")
-                            or seconds * int(interval.get("gpu_count") or 0)
-                        )
-                        cost = interval_cost(
-                            pricing,
-                            charge_kind="COMPUTE_RUNNING",
-                            seconds=seconds,
-                            gpu_seconds=gpu_seconds,
-                            gpu_count=int(deployment["gpu_count"]),
-                            vcpus=int(deployment["vcpus"]),
-                            memory_mb=int(deployment["memory_mb"]),
-                            storage_gb=int(deployment["storage_gb"]),
-                        )
-                        snapshot_id = f"compute:{interval['id']}"
-                        self._upsert_usage_snapshot(
-                            connection,
-                            deployment,
-                            snapshot_id=snapshot_id,
-                            charge_kind="COMPUTE_RUNNING",
-                            started_at=float(interval["started_at"]),
-                            stopped_at=stopped,
-                            seconds=seconds,
-                            gpu_seconds=gpu_seconds,
-                            cost_usd=cost,
-                            pricing=pricing,
-                            now=now,
-                        )
-                        self._bill_usage_snapshot(
-                            connection,
-                            deployment,
-                            snapshot_id=snapshot_id,
-                            charge_kind="COMPUTE_RUNNING",
-                            stopped_at=stopped,
-                            cost_usd=cost,
-                            gpu_seconds=gpu_seconds,
-                            now=now,
-                        )
-
-                    if not instance_intervals:
-                        continue
-                    first_ready = float(instance_intervals[0]["started_at"])
-                    included_storage = int(deployment["gpu_count"]) * int(
-                        pricing["standard_package"][
-                            "included_storage_gib_per_gpu"
-                        ]
-                    )
-                    additional_storage = max(
-                        0, int(deployment["storage_gb"]) - included_storage
-                    )
-                    if additional_storage > 0:
-                        storage_end = terminated_at if is_terminated else now
-                        storage_stopped_at = (
-                            terminated_at if is_terminated else None
-                        )
-                        storage_seconds = max(0.0, storage_end - first_ready)
-                        storage_cost = interval_cost(
-                            pricing,
-                            charge_kind="STORAGE",
-                            seconds=storage_seconds,
-                            gpu_seconds=0,
-                            gpu_count=int(deployment["gpu_count"]),
-                            vcpus=int(deployment["vcpus"]),
-                            memory_mb=int(deployment["memory_mb"]),
-                            storage_gb=int(deployment["storage_gb"]),
-                        )
-                        storage_id = f"storage:{deployment['id']}"
-                        self._upsert_usage_snapshot(
-                            connection,
-                            deployment,
-                            snapshot_id=storage_id,
-                            charge_kind="STORAGE",
-                            started_at=first_ready,
-                            stopped_at=storage_stopped_at,
-                            seconds=storage_seconds,
-                            gpu_seconds=0,
-                            cost_usd=storage_cost,
-                            pricing=pricing,
-                            now=now,
-                        )
-                        self._bill_usage_snapshot(
-                            connection,
-                            deployment,
-                            snapshot_id=storage_id,
-                            charge_kind="STORAGE",
-                            stopped_at=storage_stopped_at,
-                            cost_usd=storage_cost,
-                            gpu_seconds=0,
-                            now=now,
-                        )
-
-                    for index, interval in enumerate(instance_intervals):
-                        gap_start = interval.get("stopped_at")
-                        if gap_start is None:
-                            continue
-                        gap_start = float(gap_start)
-                        next_interval = (
-                            instance_intervals[index + 1]
-                            if index + 1 < len(instance_intervals)
-                            else None
-                        )
-                        if next_interval is not None:
-                            gap_end = float(next_interval["started_at"])
-                            gap_stopped_at = gap_end
-                        elif is_terminated:
-                            gap_end = max(gap_start, terminated_at or gap_start)
-                            gap_stopped_at = gap_end
-                        elif instance_status in {
-                            "STOPPING",
-                            "STOPPED",
-                            "STARTING",
-                        }:
-                            gap_end = now
-                            gap_stopped_at = None
-                        else:
-                            continue
-                        if gap_end <= gap_start and (
-                            next_interval is not None or not is_terminated
-                        ):
-                            continue
-                        gap_seconds = gap_end - gap_start
-                        gap_cost = interval_cost(
-                            pricing,
-                            charge_kind="STOPPED_RESERVATION",
-                            seconds=gap_seconds,
-                            gpu_seconds=gap_seconds
-                            * int(deployment["gpu_count"]),
-                            gpu_count=int(deployment["gpu_count"]),
-                            vcpus=int(deployment["vcpus"]),
-                            memory_mb=int(deployment["memory_mb"]),
-                            storage_gb=int(deployment["storage_gb"]),
-                        )
-                        gap_id = f"stopped:{interval['id']}"
-                        self._upsert_usage_snapshot(
-                            connection,
-                            deployment,
-                            snapshot_id=gap_id,
-                            charge_kind="STOPPED_RESERVATION",
-                            started_at=gap_start,
-                            stopped_at=gap_stopped_at,
-                            seconds=gap_seconds,
-                            gpu_seconds=gap_seconds
-                            * int(deployment["gpu_count"]),
-                            cost_usd=gap_cost,
-                            pricing=pricing,
-                            now=now,
-                        )
-                        self._bill_usage_snapshot(
-                            connection,
-                            deployment,
-                            snapshot_id=gap_id,
-                            charge_kind="STOPPED_RESERVATION",
-                            stopped_at=gap_stopped_at,
-                            cost_usd=gap_cost,
-                            gpu_seconds=gap_seconds
-                            * int(deployment["gpu_count"]),
-                            now=now,
-                        )
+            finally:
+                connection.close()
+            self._last_usage_sync_completed_at = time.monotonic()
         finally:
-            connection.close()
+            self._usage_sync_lock.release()
 
     def _deployment_cost(
         self, connection: sqlite3.Connection, deployment_id: str
