@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any, Protocol
 
 from .common import run
+from .included_resources import allocatable_storage_bytes
 
 
 INSTANCE_ID_RE = re.compile(r"^inst-[a-f0-9-]{20,}$")
@@ -121,8 +122,16 @@ class LocalEncryptedStorage:
                     "existing encrypted storage size differs from allocation"
                 )
         else:
+            stats = os.statvfs(self.root)
+            if capacity_bytes > allocatable_storage_bytes(
+                stats.f_blocks * stats.f_frsize,
+                stats.f_bavail * stats.f_frsize,
+                infrastructure=0,
+            ):
+                raise StorageError("Workspace allocation would breach the host filesystem reserve")
             self._command(
-                ["fallocate", "-l", str(capacity_bytes), str(image)]
+                ["fallocate", "-l", str(capacity_bytes), str(image)],
+                timeout=900,
             )
             os.chmod(image, 0o600)
             key_material = secrets.token_hex(STORAGE_KEY_BYTES // 2).encode(

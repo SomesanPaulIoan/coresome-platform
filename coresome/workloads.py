@@ -3844,13 +3844,33 @@ class InstancesManager:
             values["docker_backing_physical_bytes"] = 0
         return values
 
+    def _workspace_filesystem_sample(self) -> dict[str, Any] | None:
+        if not self.lifecycle_lock.acquire(blocking=False):
+            return None
+        try:
+            materialized = {
+                str(record["storage"]["instance_id"]): self.storage.materialized_bytes(
+                    record["storage"]
+                )
+                for record in self.state.snapshot()["allocations"].values()
+                if record.get("storage") and record["storage"].get("instance_id")
+            }
+            stats = os.statvfs(self.instances_dir)
+            return {
+                "total_bytes": stats.f_blocks * stats.f_frsize,
+                "available_bytes": stats.f_bavail * stats.f_frsize,
+                "materialized_by_instance": materialized,
+            }
+        finally:
+            self.lifecycle_lock.release()
+
     def storage_inventory(
         self,
         total_bytes: int,
         available_bytes: int,
         *,
         model_cache_bytes: int = 0,
-    ) -> dict[str, int | float]:
+    ) -> dict[str, Any]:
         snapshot = self.state.snapshot()
         reserved_bytes = 0
         actual_bytes = 0
@@ -3867,9 +3887,8 @@ class InstancesManager:
             reserved_bytes += reservation
             if record.get("storage"):
                 actual_bytes += self.storage.usage_bytes(record["storage"])
-                materialized_bytes += self.storage.materialized_bytes(
-                    record["storage"]
-                )
+                materialized_bytes += self.storage.materialized_bytes(record["storage"])
+        workspace_sample = self._workspace_filesystem_sample()
         unmaterialized_bytes = max(
             0, reserved_bytes - materialized_bytes
         )
@@ -3897,6 +3916,7 @@ class InstancesManager:
         )
         return {
             "unit": "bytes",
+            "workspace_filesystem": workspace_sample,
             "physical_total_bytes": total_bytes,
             "physical_available_bytes": available_bytes,
             "root_used_bytes": root_used,

@@ -527,14 +527,11 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
               <Badge tone="green">GPU RELEASED</Badge>
               <h2>Stopped — Files retained</h2>
               <p>
-                Your encrypted workspace stays on its original host. GPU,
-                compute CPU/RAM and compute ports are released, and only the
-                reserved SSD is billed.
+                {instance.stopped_resource_policy}
               </p>
               <dl>
                 <div><dt>Storage reservation</dt><dd>{instance.storage.reserved_gib} GiB</dd></div>
-                <div><dt>Storage-only rate</dt><dd>{formatUsd(instance.storage.storage_only_hourly_usd, 6)}/hour</dd></div>
-                <div><dt>Estimated 30 days</dt><dd>{formatUsd(instance.storage.storage_only_30d_usd, 2)}</dd></div>
+                <div><dt>Ongoing charge</dt><dd>{formatUsd(instance.storage.storage_only_hourly_usd, instance.pricing.engine_version >= 6 ? 2 : 6)}/hour</dd></div>
                 <div>
                   <dt>Compatible GPUs now</dt>
                   <dd>
@@ -604,7 +601,7 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
           <Stat
             label="Estimated cost"
             value={formatUsd(instance.estimated_cost_usd, 4)}
-            detail={`${formatUsd(instance.current_hourly_estimate_usd ?? (stopped ? instance.pricing.stopped_totals.per_hour_usd : instance.hourly_estimate_usd), 4)} / hour ${stopped ? "storage-only" : "running"} test rate`}
+            detail={`${formatUsd(instance.current_hourly_estimate_usd ?? (stopped ? instance.pricing.stopped_totals.per_hour_usd : instance.hourly_estimate_usd), 4)} / hour ${stopped ? "stopped" : "running"}`}
             icon={<Activity size={17} />}
           />
         </div>
@@ -1082,7 +1079,7 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
                 </div>
                 {!instance.pricing.legacy_snapshot && (
                   <div className="cost-row">
-                    <span>{instance.pricing.policy.gpu_rental_charged_while_stopped ? "Stopped reservation rate" : "Stopped storage-only rate"}</span>
+                    <span>{instance.pricing.engine_version >= 6 ? "Ongoing charge when stopped" : "Stopped rate under accepted quote"}</span>
                     <strong>
                       {formatUsd(instance.pricing.stopped_totals.per_hour_usd, 4)}/hr
                     </strong>

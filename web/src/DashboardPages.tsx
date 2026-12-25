@@ -278,7 +278,7 @@ function OverviewPanel({ user }: { user: User }) {
               <Stat
                 label="Current hourly cost"
                 value={`${formatUsd(summary.current_spending_rate_usd, 4)}/h`}
-                detail="Reserved GPU and storage rate"
+                detail="Current rate under accepted quotes"
                 icon={<BadgeDollarSign size={17} />}
               />
             </div>
@@ -472,14 +472,14 @@ function InstancesPanel({ user }: { user: User }) {
           <Stat label="Running" value={running.length} detail="Ready for interactive work" icon={<Activity size={17} />} />
           <Stat label="Stopped workspaces" value={stopped.length} detail="Files retained · full reserved SSD billed · no GPU reservation" icon={<Clock3 size={17} />} />
           <Stat label="Reserved GPUs" value={reservedGpus} detail="Held only by active compute" icon={<Gauge size={17} />} />
-          <Stat label="Current hourly cost" value={formatUsd(all.filter((item) => ["READY", "STOPPED"].includes(item.status)).reduce((sum, item) => sum + (item.current_hourly_estimate_usd ?? item.hourly_estimate_usd), 0), 4)} detail="Running compute plus storage-only stopped workspaces" icon={<BadgeDollarSign size={17} />} />
+          <Stat label="Current hourly cost" value={formatUsd(all.filter((item) => ["READY", "STOPPED"].includes(item.status)).reduce((sum, item) => sum + (item.current_hourly_estimate_usd ?? item.hourly_estimate_usd), 0), 4)} detail="Current charges under accepted quotes" icon={<BadgeDollarSign size={17} />} />
         </div>
         {toolError && <Notice tone="danger" title="Workspace did not open">{toolError}</Notice>}
         <Card className="table-card instance-list">
           <div className="card-heading">
             <div>
               <h2>Your GPU allocations</h2>
-              <p>Stopping releases compute and keeps encrypted files with storage-only billing. Terminating destroys the workspace.</p>
+              <p>Storage-only Stop releases compute and retains encrypted files subject to your accepted quote and the retention policy. Terminate permanently removes the workspace.</p>
             </div>
             <label className="check-control">
               <input type="checkbox" checked={includeHistory} onChange={(event) => setIncludeHistory(event.target.checked)} />

@@ -14,9 +14,9 @@ Choose a qualified model in the guided Ollama workspace, generate a response whi
 
 ## Recommended configuration
 
-One RTX 4080, RTX 4080 SUPER, RTX 4090 or RTX 5080 is sufficient for the reviewed small and medium model profiles listed for Ollama. The standard package includes up to 8 vCPU, RAM equal to nominal GPU memory and 20 GiB encrypted SSD.
+One RTX 4080, RTX 4080 SUPER, RTX 4090 or RTX 5080 is sufficient for the reviewed small and medium model profiles listed for Ollama. The quote shows included CPU, RAM and local encrypted SSD.
 
-Shared model blobs are mounted read-only and are not copied into your workspace quota. Customer-generated prompts, outputs, scripts and any manually downloaded files under `/workspace` do count against the quota. Start with 20 GiB and add storage only for data you actually need to retain.
+Shared model blobs are mounted read-only and are not copied into your workspace quota. Customer-generated prompts, outputs, scripts and any manually downloaded files under `/workspace` do count against the quota. Check that the included workspace can hold the data you need to retain.
 
 The guided catalog is authoritative. Current examples include Qwen 2.5 0.5B, Qwen3 8B, Qwen 2.5 Coder 7B, DeepSeek R1 Distill 7B and Mistral 7B where the host and model qualification match. A model that appears in a general Ollama library is not automatically qualified or pre-cached by Coresome.
 

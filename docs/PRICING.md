@@ -6,40 +6,27 @@ One backend pricing engine produces public rates, deployment quotes, instance pr
 
 Current public rates are exposed through `GET /api/v1/public/pricing` and rendered by the website and documentation. This file does not freeze live currency amounts.
 
-## Resource package
+## Included resources
 
-The configurable standard package is up to:
+New quotes under the included-resources policy assign 8 vCPU per GPU and
+system RAM equal to the nominal VRAM of each selected GPU. For example, two
+RTX 4090 GPUs require 16 vCPU and 48 GiB RAM. The scheduler rejects a count
+when the physical host cannot supply the entire package.
 
-- 8 vCPU per GPU;
-- system RAM equal to nominal GPU VRAM;
-- 20 GiB encrypted local SSD per GPU.
-
-The package is included in the GPU-hour rate. CPU and system RAM are not independently priced.
-
-Full-host qualified capacity can use a transparent capacity-balanced package between the safe minimum of 2 vCPU and 8 GiB RAM per GPU and the full standard package. The live offer and accepted quote show the exact values.
-
-Hardware-qualified and standard-package-rentable counts remain separate. The scheduler reserves enough host capacity for every advertised GPU to receive its documented minimum and never silently reduces an existing resource guarantee.
+Encrypted local SSD is included. The deployment quote shows the capacity for
+the selected host and GPU count. The scheduler keeps at least 20% of the
+workspace filesystem in reserve, accounts for outstanding physical
+commitments and infrastructure, and assigns the resulting entitlement
+proportionally by eligible GPU count. See [Storage lifecycle](STORAGE_LIFECYCLE.md).
 
 ## GPU-hour pricing
 
-A deployment quote itemizes:
-
-- selected GPU model and count;
-- configured CPU, RAM and included storage;
-- additional SSD;
-- per-minute, hourly, 24-hour and 30-day projections;
-- pricing, policy and engine versions;
-- quote identity and expiry.
-
-CPU and RAM appear as included components without an independent charge. A quote accepts only a live offer/template/count/storage combination.
-
-## Additional and retained storage
-
-Additional SSD is billed per GiB over a documented 720-hour month.
-
-Stop releases GPU, CPU, RAM and compute ports after confirmed shutdown. GPU rental ends. The entire reserved SSD, not only the amount above the included package, remains billable at the storage-only rate because the workspace remains on the original host.
-
-Terminate ends storage billing after cleanup and destroys the workspace.
+The amount charged while READY follows the accepted GPU rate and measured
+GPU-seconds. Provisioning before READY and stopped workspaces under this
+policy have zero ongoing charges. Permanent termination removes the workspace
+after confirmed cleanup. Earlier accepted pricing and historical transactions
+retain their original terms. The public pricing endpoint publishes the
+effective timestamp of the active included-resources policy.
 
 ## Immutable snapshots
 
@@ -53,9 +40,11 @@ Usage follows confirmed lifecycle intervals and uses exact integer accounting. P
 
 Wallet display distinguishes paid credit, promotional credit, pending usage and available value. Low-balance alerts depend on actual running or retained charges.
 
-## Current production baseline
+## Production capacity
 
-The fleet contains 20 commercially qualified physical GPUs and 17 GPUs that can concurrently receive the full standard package after documented infrastructure reserves. All 20 can be offered with a capacity-balanced package within the configured minimum and standard range. The live catalog remains authoritative for count and availability.
+The live offer and environment catalog is authoritative. Physical inventory
+can exceed deployable capacity when the fixed CPU/RAM package, storage
+reserve, GPU health, or runtime topology prevents a given same-host count.
 
 ## Related policies
 

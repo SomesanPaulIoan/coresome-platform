@@ -223,7 +223,7 @@ def _validate_financial_settings(
         raise RuntimeError("billing.privacy_version is required")
     package_version = str(legal_operations.get("package_version") or "").strip()
     if package_version:
-        if not re.fullmatch(r"commercial-\d{4}-\d{2}-\d{2}", package_version):
+        if not re.fullmatch(r"commercial-\d{4}-\d{2}-\d{2}(?:-phase\d+)?", package_version):
             raise RuntimeError("legal_operations.package_version is invalid")
         for key in ("publication_date", "effective_date"):
             if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(legal_operations.get(key) or "")):
@@ -231,10 +231,11 @@ def _validate_financial_settings(
         if str(legal_operations.get("active_language") or "en") not in {"en", "ro"}:
             raise RuntimeError("legal_operations.active_language must be en or ro")
         if require_billing_match:
-            if str(billing.get("terms_version") or "") != package_version:
-                raise RuntimeError("billing.terms_version must match the active legal package")
-            if str(billing.get("privacy_version") or "") != package_version:
-                raise RuntimeError("billing.privacy_version must match the active legal package")
+            versions = legal_operations.get("document_versions") or {}
+            for slug in ("terms", "privacy"):
+                expected = versions.get(slug, package_version)
+                if str(billing.get(f"{slug}_version") or "") != expected:
+                    raise RuntimeError(f"billing.{slug}_version must match the active legal document")
 
     minimum = _decimal_setting(payments.get("minimum_credit_usd"), "payments.minimum_credit_usd")
     maximum = _decimal_setting(payments.get("maximum_credit_usd"), "payments.maximum_credit_usd")

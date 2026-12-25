@@ -15,7 +15,7 @@ Generate a short text-to-video WebM clip with the qualified Wan 2.1 profile, ins
 
 ## Recommended configuration
 
-Start with one compatible GPU in the live application catalog. Wan 2.1 T2V 1.3B is a bounded 16 GB-class workflow qualified on the marketed GPU families. The pinned model set is roughly 9.8 GB, so 20 GiB of workspace is enough for the first run but leaves limited room for outputs and temporary files. Increase storage for multiple projects or models.
+Start with one compatible GPU in the live application catalog. Wan 2.1 T2V 1.3B is a bounded 16 GB-class workflow qualified on the marketed GPU families. The pinned model set is roughly 9.8 GB, so 20 GiB of workspace is enough for the first run but leaves limited room for outputs and temporary files. Check the included quota before keeping multiple projects or models.
 
 The advanced Wan 2.2 TI2V 5B workflow appears only where the live model catalog lists the exact GPU configuration; the RTX 4090 scope is one such measured profile. Do not deploy it on a different GPU and assume the control is equivalent.
 

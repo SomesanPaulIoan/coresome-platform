@@ -14,7 +14,7 @@ Generate a small image from a reviewed workflow, optionally run image-to-image, 
 
 ## Recommended configuration
 
-One RTX 4080, RTX 4080 SUPER, RTX 4090 or RTX 5080 is sufficient for the qualified image profiles where listed. Start with 20 GiB encrypted SSD for a small checkpoint and outputs; reserve more if you will keep multiple model files or large image sets.
+One RTX 4080, RTX 4080 SUPER, RTX 4090 or RTX 5080 is sufficient for the qualified image profiles where listed. Check the quoted SSD capacity against checkpoint sizes and expected outputs.
 
 The catalog distinguishes shared-cache models from customer-downloaded checkpoints. Shared weights are read-only. Your inputs, outputs, temporary files and any customer-downloaded model count against the instance quota.
 

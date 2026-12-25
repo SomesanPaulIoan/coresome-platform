@@ -15,7 +15,7 @@ Confirm that PyTorch sees only the allocated GPUs, run a training step, save a c
 
 ## Recommended configuration
 
-Start with one RTX 4080, RTX 4080 SUPER, RTX 4090 or RTX 5080 for a verification and small training job. The default package includes up to 8 vCPU, RAM equal to nominal GPU memory and 20 GiB encrypted SSD.
+Start with one RTX 4080, RTX 4080 SUPER, RTX 4090 or RTX 5080 for a verification and small training job. The quote shows fixed CPU and RAM plus the encrypted SSD capacity.
 
 Choose a multi-GPU PyTorch configuration only when the model catalog lists the exact host, GPU family, count and topology. PyTorch configurations on RTX 5080 hosts require all GPUs on the same NUMA node; cross-NUMA combinations are not offered.
 
@@ -141,7 +141,7 @@ A healthy single-GPU run reports CUDA available, the exact allocated GPU count, 
 
 ## Cleanup
 
-Save the files you need. Use **Stop** to release the GPU while retaining `/workspace`, or **Terminate** to delete it permanently. Stop ends GPU billing but retains storage billing at the storage-only rate. Closing the terminal does not stop the instance.
+Save the files you need. Use **Stop** to release the GPU while retaining `/workspace`, or **Terminate** to delete it permanently. Stop ends GPU billing. The accepted quote determines storage terms. Closing the terminal does not stop the instance.
 
 ## Cost considerations
 

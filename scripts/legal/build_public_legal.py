@@ -6,13 +6,14 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import re
 from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[2]
 PACKAGE = ROOT / "docs" / "legal"
-MANIFEST = PACKAGE / "manifest.json"
+MANIFEST = PACKAGE / "manifest-phase17.json"
 OUTPUT = ROOT / "web" / "src" / "legalBundle.generated.json"
 
 
@@ -28,12 +29,15 @@ def document_body(text: str, path: Path) -> str:
     return body
 
 
-def build_bundle() -> dict[str, object]:
-    manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
+def build_bundle(manifest_filename: str | None = None) -> dict[str, object]:
+    filename = manifest_filename or os.environ.get("CORESOME_LEGAL_BUNDLE_MANIFEST", MANIFEST.name)
+    if Path(filename).name != filename:
+        raise ValueError("legal bundle manifest must be in docs/legal")
+    manifest = json.loads((PACKAGE / filename).read_text(encoding="utf-8"))
     if manifest.get("status") != "ACTIVE":
         raise ValueError("legal manifest is not ACTIVE")
     package_version = str(manifest.get("package_version") or "")
-    if not re.fullmatch(r"commercial-\d{4}-\d{2}-\d{2}", package_version):
+    if not re.fullmatch(r"commercial-\d{4}-\d{2}-\d{2}(?:-phase\d+)?", package_version):
         raise ValueError("legal package version is invalid")
     documents: list[dict[str, object]] = []
     for item in manifest.get("documents") or []:

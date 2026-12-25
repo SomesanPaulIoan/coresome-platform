@@ -97,7 +97,7 @@ Availability is a snapshot. Always request a fresh quote before a deployment; an
 `GET /pricing/quote` accepts `offer_id`, `template_id`, `gpu_count`, `storage_gb` and optional `vcpus`/`memory_mb` values where the public configuration permits them. The response includes:
 
 - `quote_id` and pricing/policy versions;
-- the configuration's GPU count, vCPU, memory, included SSD and additional SSD;
+- the configuration's GPU count, vCPU, memory and included SSD;
 - itemized `components`;
 - `totals` and `stopped_totals` for minute, hour, 24-hour and 30-day projections;
 - `standard_package`, `units` and `policy` objects.

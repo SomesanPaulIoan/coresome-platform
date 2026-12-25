@@ -1,0 +1,16 @@
+{
+  "host": "rig2",
+  "tests": {
+    "independent_customers": {
+      "simultaneously_ready": true,
+      "unrelated_miner_ids_preserved": 3
+    }
+  },
+  "cleanup": {
+    "phase17-concurrent-one": "TERMINATED",
+    "phase17-concurrent-two": "TERMINATED"
+  },
+  "power_unchanged": true,
+  "fleet_mining": 20,
+  "fleet_active": 0
+}

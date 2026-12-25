@@ -30,7 +30,7 @@ Consistent terms make it easier to compare quotas, lifecycle state and billing b
 
 **LUKS2:** A Linux disk-encryption format used for the local workspace volume. The exact implementation is an infrastructure detail; the customer-visible guarantee is encryption at rest and deletion on termination.
 
-**Included SSD:** The encrypted local storage included with each rented GPU, currently 20 GiB per GPU unless an accepted deployment quote says otherwise.
+**Included SSD:** The encrypted local storage included with each rented GPU, with capacity shown in its accepted quote.
 
 **Additional SSD:** Reserved encrypted storage above the included amount, billed by GiB over a documented 720-hour month and retained while stopped.
 

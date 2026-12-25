@@ -147,6 +147,27 @@ def build_fleet_observations(
                 }
             )
 
+        reserve = int(storage.get("mandatory_reserve_bytes") or 0)
+        workspace_available = int(storage.get("workspace_filesystem_available_bytes") or 0)
+        allocatable = int(storage.get("included_allocatable_bytes") or 0)
+        if reserve > 0 and allocatable < int(thresholds["storage_free_bytes"]):
+            observations.append({
+                "category": "fleet.storage_capacity",
+                "subject_id": host_id,
+                "subject_name": name,
+                "condition": "workspace_capacity_near_reserve",
+                "host": host_id,
+                "service": name,
+                "severity": "error" if workspace_available <= reserve else "warning",
+                "summary": f"{name} has low SSD capacity for new workspaces after reserves and commitments.",
+                "measured": {
+                    "available_bytes": workspace_available,
+                    "mandatory_reserve_bytes": reserve,
+                    "outstanding_reserved_bytes": storage.get("workspace_outstanding_bytes"),
+                    "allocatable_bytes": allocatable,
+                },
+            })
+
     for gpu in gpus:
         if not isinstance(gpu, dict):
             continue

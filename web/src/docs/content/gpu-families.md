@@ -17,7 +17,7 @@ Memory is physical memory attached to each GPU. Two 16 GB GPUs do not become a t
 
 ## Included package
 
-Every rented GPU includes up to 8 vCPU, system RAM equal to nominal GPU memory and 20 GiB of encrypted local SSD. For a full-host allocation, Coresome can assign a capacity-balanced CPU/RAM package within the approved safe minimum and standard ranges. The quote shows the exact package for the selected host and GPU count.
+Under the included-resources policy each rented GPU receives 8 vCPU and RAM equal to its nominal VRAM. The host must have capacity for the entire package before it can accept the selected count. The quote shows the included encrypted SSD.
 
 Additional local SSD is priced separately per GiB over a 720-hour month. It is reserved on the same host and remains billable while the instance is stopped, because the encrypted workspace remains present. CPU and system RAM do not have separate hourly prices.
 

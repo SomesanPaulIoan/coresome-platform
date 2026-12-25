@@ -1,0 +1,17 @@
+[
+  {
+    "route": "/",
+    "sha256": "5561b1fe17e4eb54eb48a00389a3c27629345b97c0209699aa01eb77a0cff471",
+    "size": 2487
+  },
+  {
+    "route": "/assets/index-H2dtkWHZ.js",
+    "sha256": "efed4d3d2a0cffa1d3182e11d827752cc89e2a0f0ac3930102ad3b2112cba51c",
+    "size": 1473224
+  },
+  {
+    "route": "/assets/index-BCdC_b0O.css",
+    "sha256": "6ceb1c5cc4197f2dbcf99941d04dc0a7c9c44ff13573e3e987d7ab7bae8d6e0a",
+    "size": 175660
+  }
+]

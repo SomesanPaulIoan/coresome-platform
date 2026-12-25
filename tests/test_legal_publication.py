@@ -19,7 +19,7 @@ class LegalPublicationTests(unittest.TestCase):
     def test_manifest_and_bundle_pin_the_same_30_approved_versions(self) -> None:
         manifest = load_manifest()
         expected = expected_documents(manifest)
-        bundle = build_bundle()
+        bundle = build_bundle("manifest.json")
         self.assertEqual(bundle["package_version"], PACKAGE_VERSION)
         self.assertEqual(len(expected), 30)
         self.assertEqual(len(bundle["documents"]), 30)
@@ -38,6 +38,52 @@ class LegalPublicationTests(unittest.TestCase):
             {item["public_path"] for item in bundle["documents"]},
             {str(value["public_path"]) for value in expected.values()},
         )
+
+    def test_phase17_publishes_only_changed_legal_versions(self) -> None:
+        previous = build_bundle("manifest.json")
+        current = build_bundle("manifest-phase17.json")
+        indexed = {(row["slug"], row["language"]): row for row in previous["documents"]}
+        changed = []
+        for row in current["documents"]:
+            old = indexed[(row["slug"], row["language"])]
+            if old["version"] != row["version"]:
+                self.assertNotEqual(old["content_sha256"], row["content_sha256"])
+                changed.append(row["slug"])
+            else:
+                self.assertEqual(old, row)
+        self.assertEqual(sorted(changed), sorted([
+            "terms", "payment-billing-credit-policy", "storage-retention-deletion-policy",
+        ] * 2))
+        self.assertEqual(len(current["documents"]), 30)
+
+    def test_phase17_publication_retains_prior_acceptances_and_privacy_version(self) -> None:
+        from commercial.config import _validate_financial_settings
+
+        fixture = CommercialFixture()
+        self.addCleanup(fixture.close)
+        package = build_bundle("manifest-phase17.json")
+        versions = {row["slug"]: row["version"] for row in package["documents"]}
+        config = json.loads(json.dumps(fixture.config))
+        config["billing"]["terms_version"] = versions["terms"]
+        config["legal_operations"].update({
+            "package_version": package["package_version"],
+            "manifest_path": "docs/legal/manifest-phase17.json",
+            "document_versions": versions,
+        })
+        _validate_financial_settings(config, require_billing_match=True)
+        service = fixture.service.legal
+        connection = fixture.service._connection()
+        try:
+            before = connection.execute("SELECT COUNT(*) AS n FROM legal_acceptances").fetchone()["n"]
+            service.config = config
+            service.legal_config = config["legal_operations"]
+            service.ensure_active_documents()
+            after = connection.execute("SELECT COUNT(*) AS n FROM legal_acceptances").fetchone()["n"]
+            self.assertEqual(after, before)
+            self.assertEqual(service.public_document("en", "privacy")["version"], versions["privacy"])
+            self.assertEqual(service.public_document("en", "terms")["version"], versions["terms"])
+        finally:
+            connection.close()
 
     def test_activation_updates_only_legal_version_configuration(self) -> None:
         fixture = CommercialFixture()

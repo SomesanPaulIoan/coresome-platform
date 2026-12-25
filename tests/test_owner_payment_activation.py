@@ -151,7 +151,10 @@ class OwnerPaymentActivationTests(unittest.TestCase):
         bundle = json.loads(
             (ROOT / "web/src/legalBundle.generated.json").read_text(encoding="utf-8")
         )
-        self.assertEqual(bundle["package_version"], "commercial-2026-12-25")
+        from scripts.legal.build_public_legal import build_bundle
+
+        self.assertEqual(bundle, build_bundle())
+        self.assertTrue(bundle["package_version"].startswith("commercial-"))
         self.assertEqual(len(bundle["documents"]), 30)
         self.assertIn("legalBundle.generated.json", source)
         self.assertNotIn("commercial-2026-12-24", source)

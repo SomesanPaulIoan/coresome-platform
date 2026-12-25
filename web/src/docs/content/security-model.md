@@ -171,7 +171,7 @@ Mutable tags are not used as the runtime identity. Remote image pulls are disabl
 Each workspace is a separate encrypted local volume with a filesystem-enforced hard quota.
 
 - Files under `/workspace` persist through supported Stop/Start and Restart operations.
-- Stop keeps the reserved SSD and applies the documented storage-only rate.
+- Stop keeps the reserved SSD under the terms of the accepted quote.
 - Terminate permanently destroys the selected workspace and its key; no automatic customer recovery copy exists.
 - A local disk or host failure can affect the workspace, and Coresome does not provide automated cross-host workspace backup.
 - Shared model caches contain only approved public artifacts and are separate from customer data.

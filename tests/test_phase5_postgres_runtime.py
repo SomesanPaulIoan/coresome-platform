@@ -108,6 +108,7 @@ class Phase5PostgresRuntimeTests(unittest.TestCase):
             if service == "control":
                 expected.append("postgres:002_phase5_2_commercial_observations")
                 expected.append("postgres:003_founder_notification_relay")
+                expected.append("postgres:004_workspace_filesystem_sample")
             if service == "commercial":
                 expected.append("postgres:002_theme_preference_two_state")
                 expected.append("postgres:003_phase5_1_email_integration")
@@ -747,6 +748,86 @@ class Phase5PostgresRuntimeTests(unittest.TestCase):
         finally:
             connection.close()
         self.assertGreater(p95, 0)
+    def test_phase17_atomic_fixed_resources_and_disk_reserve(self) -> None:
+        from coresome.included_resources import GIB
+        from coresome.scheduler import ConflictError, NoCapacityError, SchedulingError
+
+        database = self._db("control")
+        database.migrate()
+        timestamp = "2026-01-01T00:00:00+00:00"
+        control = Orchestrator(database, {
+            "included_resources_effective_at": timestamp,
+            "host_disk_reserve_gb": 0,
+            "heartbeat_timeout_s": 120,
+        })
+        host = "phase17-test"
+        token, _ = control.create_enrollment_token(host, host, "local test")
+        control.complete_enrollment(
+            host_id=host, token=token, cert_fingerprint="a" * 64, cert_pem="test",
+        )
+        uuids = [f"GPU-{index:08x}-0000-0000-0000-000000000000" for index in range(6)]
+        payload = {
+            "cpu_threads": 64,
+            "memory_total_mb": 160 * 1024,
+            "disk_total_gb": 2000,
+            "disk_free_gb": 2000,
+            "gpus": [
+                {"uuid": gpu, "pci_bus_id": f"0000:{index + 1:02x}:00.0",
+                 "model": "NVIDIA GeForce RTX 5080", "vram_mb": 16303,
+                 "health": {"status": "ok"}, "mining_enabled": True, "mining_active": True}
+                for index, gpu in enumerate(uuids)
+            ],
+            "storage": {"workspace_filesystem": {
+                "total_bytes": 2000 * GIB, "available_bytes": 2000 * GIB,
+                "materialized_by_instance": {},
+            }},
+        }
+        control.heartbeat(host, payload)
+
+        def storage_budget() -> dict:
+            return control.overview()["hosts"][0]["storage"]
+
+        self.assertEqual(storage_budget()["included_workspace_gib_per_gpu"], 266)
+        self.assertEqual(storage_budget()["mandatory_reserve_bytes"], 400 * GIB)
+
+        def request(name: str, selected: list[str], disk: int) -> dict:
+            return {
+                "name": name, "owner": "customer:phase17", "image": "coresome/cuda:test",
+                "gpu_uuids": selected, "gpu_count": len(selected), "vcpus": len(selected) * 8,
+                "memory_mb": len(selected) * 16 * 1024, "storage_gb": disk,
+                "included_resources_effective_at": timestamp,
+                "ssh_public_key": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAITestKeyForUnitTestsOnly test@coresome",
+            }
+
+        with self.assertRaises(SchedulingError):
+            control.scheduler.create_instance(request("wrong CPU", uuids[:3], 798) | {"vcpus": 23})
+        with self.assertRaises(NoCapacityError):
+            control.scheduler.create_instance(request("wrong SSD", uuids[:3], 799))
+
+        def allocate(name: str) -> dict | None:
+            try:
+                return control.scheduler.create_instance(request(name, uuids[:3], 798))
+            except ConflictError:
+                return None
+
+        with concurrent.futures.ThreadPoolExecutor(max_workers=2) as executor:
+            winners = [item for item in executor.map(allocate, ["first", "second"]) if item]
+        self.assertEqual(len(winners), 1)
+        self.assertEqual(storage_budget()["workspace_outstanding_bytes"], 798 * GIB)
+        # Once the heartbeat sees the backing blocks, the same reservation
+        # consumes disk only once. The reserved quota remains unchanged.
+        payload["storage"]["workspace_filesystem"] = {
+            "total_bytes": 2000 * GIB, "available_bytes": 1202 * GIB,
+            "materialized_by_instance": {winners[0]["id"]: 798 * GIB},
+        }
+        control.heartbeat(host, payload)
+        self.assertEqual(storage_budget()["workspace_outstanding_bytes"], 0)
+        self.assertEqual(storage_budget()["included_allocatable_bytes"], 802 * GIB)
+        self.assertEqual(winners[0]["storage_bytes"], 798 * GIB)
+        second = control.scheduler.create_instance(request("disjoint", uuids[3:], 801))
+        self.assertEqual(second["gpu_count"], 3)
+        self.assertEqual(storage_budget()["included_allocatable_bytes"], GIB)
+
     def test_postgresql_concurrent_invitation_registration_is_atomic(self) -> None:
         url = self.databases["commercial"]
         config = {

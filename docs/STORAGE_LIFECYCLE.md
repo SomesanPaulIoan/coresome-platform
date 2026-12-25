@@ -10,9 +10,26 @@ Each instance has one encrypted local storage reservation on the same physical h
 - lifecycle state;
 - key location and cleanup evidence;
 - retained or released status;
-- storage-only billing interval.
+- accepted billing policy and lifecycle boundaries.
 
 PostgreSQL is the production authority. Transactions and unique constraints prevent the same volume or instance from being owned by two active records.
+
+## Admission
+
+The host agent samples the filesystem containing the encrypted backing
+files. The controller subtracts 20% of total filesystem capacity and the
+configured infrastructure margin from allocatable physical free bytes.
+Preallocated workspaces already reduce physical free space. Only the portion
+of a PostgreSQL reservation that lacks matching physical backing blocks
+reduces the budget again. Reservations remain in the calculation while their
+workspaces are retained or pending verified cleanup.
+
+The scheduler divides the available bytes by the number of eligible free
+GPUs on the host. It rounds the per-GPU entitlement down to whole GiB and
+multiplies by the requested count. Encryption and filesystem overhead fit
+inside the preallocated backing file and reduce the usable file capacity.
+The agent checks the physical reserve again before allocating that file.
+Admission fails closed when storage telemetry or capacity is unavailable.
 
 ## Creation
 
@@ -51,7 +68,7 @@ Stop separates compute from retained storage:
 4. The encrypted volume is unmounted and closed while its backing file and key remain on the original host.
 5. Only the selected GPU claims and compute port are released.
 6. Released GPUs return to mining according to persisted per-GPU intent, while sibling containers retain identity.
-7. The storage record moves to retained and storage-only billing begins.
+7. The storage record moves to retained under the accepted pricing snapshot.
 
 A failed or unacknowledged shutdown does not release compute or start a contradictory billing interval.
 
@@ -63,7 +80,7 @@ While stopped:
 - the encrypted volume remains on its original host;
 - the instance cannot Start unless a compatible GPU set is available on that host;
 - supported File Manager access uses the GPU-less storage path;
-- the entire reserved SSD is billed at the storage-only rate;
+- newly included workspaces accrue zero ongoing charge. Earlier snapshots retain their accepted billing terms;
 - customer files persist across permitted Stop/Start operations.
 
 Start revalidates pricing snapshot, account credit, storage state, host capacity and template qualification. It never moves the volume to another host.
@@ -94,9 +111,8 @@ Platform backups contain database and configuration records, not customer worksp
 ## Billing boundaries
 
 - Provisioning before READY is not charged.
-- Running compute and retained storage are distinct usage components.
-- Stop ends GPU rental and begins billing for the full reserved SSD.
-- Additional SSD remains reserved and billed through Stop until Terminate.
+- New included-resources quotes bill only GPU compute.
+- Stop ends GPU rental at confirmed shutdown and preserves the awarded local SSD quota.
 - Termination ends instance billing after the confirmed cleanup boundary.
 - Balances and charges use exact integer units and append-only ledger entries.
 

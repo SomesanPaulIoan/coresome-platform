@@ -1420,6 +1420,7 @@ export type AdminOverview = {
   }>;
   pricing: Array<Price & { model: string; active: boolean; updated_at: string }>;
   standard_package_policy: {
+    included_resources_effective_at?: string | null;
     vcpus_per_gpu: number;
     ram_ratio_to_nominal_vram: number;
     included_storage_gib_per_gpu: number;

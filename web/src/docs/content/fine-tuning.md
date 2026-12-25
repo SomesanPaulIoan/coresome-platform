@@ -17,7 +17,7 @@ Do not upload unlicensed, personal or confidential datasets unless you are autho
 
 ## Recommended configuration
 
-The live model catalog currently identifies Qwen3 0.6B LoRA and QLoRA profiles. LoRA uses a BF16 base weight path; QLoRA uses 4-bit NF4 quantization with the pinned bitsandbytes runtime. One GPU is sufficient for the qualified demo scopes, and the default 20 GiB workspace is generally sufficient for small checkpoints and adapters.
+The live model catalog currently identifies Qwen3 0.6B LoRA and QLoRA profiles. LoRA uses a BF16 base weight path; QLoRA uses 4-bit NF4 quantization with the pinned bitsandbytes runtime. One GPU is sufficient for the qualified demo scopes, and a 20 GiB workspace is generally sufficient for small checkpoints and adapters.
 
 Choose the exact template, GPU model and precision shown in the catalog. A multi-GPU training plan must have its own qualified configuration; two allocated GPUs do not automatically make every peft/TRL launch parallel.
 
@@ -124,4 +124,4 @@ Download the adapter and any evaluation output you need from `/workspace`. The b
 
 ## Cost considerations
 
-Fine-tuning is charged for the READY instance by GPU-hour, including dataset loading, evaluation and idle periods. Checkpoints consume SSD quota and remain billable at the storage-only rate after Stop. Use a short smoke run to estimate time per step, then plan the full job from measured behavior rather than a single loss number.
+Fine-tuning is charged for the READY instance by GPU-hour, including dataset loading, evaluation and idle periods. Checkpoints consume SSD quota and are retained after Stop under your accepted storage terms. Use a short smoke run to estimate time per step, then plan the full job from measured behavior rather than a single loss number.

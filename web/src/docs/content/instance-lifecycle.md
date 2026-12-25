@@ -10,7 +10,7 @@ An instance follows an audited lifecycle. The dashboard reflects the latest auth
 | Starting | Host checks runtime, CDI devices and session path | Held by this instance | Not chargeable until readiness is confirmed |
 | Ready | Customer session path and security profile passed | Explicitly allocated | GPU and applicable ongoing resource usage can accrue |
 | Stopping | Stop requested; workload shutdown is being confirmed | Still held until shutdown is confirmed | Stops charging at the confirmed boundary |
-| Stopped | Workload is down; encrypted workspace remains on the original host | GPUs released back to eligible automatic mining | GPU billing stops; full reserved SSD is billed at the storage-only rate |
+| Stopped | Workload is down; encrypted workspace remains on the original host | GPUs released back to eligible automatic mining | GPU billing stops and included workspaces are free to retain under the current policy. Earlier quotes keep their accepted terms |
 | Restarting | Workspace and compute are being restarted | Existing or newly reconciled allocation | Usage follows the confirmed running interval, not the request time |
 | Restart failed | Restart could not restore a valid ready state | Fenced until cleanup or recovery completes | Do not bill an unready interval as running compute |
 | Terminating | Workload and encrypted workspace are being cleaned up | Held until cleanup is acknowledged | Billing ends at the recorded termination boundary |

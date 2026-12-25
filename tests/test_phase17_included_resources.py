@@ -1,0 +1,115 @@
+from __future__ import annotations
+
+import json
+import unittest
+
+from commercial.pricing import interval_cost
+from commercial.service import ServiceError
+from coresome.included_resources import GIB, allocatable_storage_bytes, workspace_gib_per_gpu
+from tests.test_commercial_platform import CommercialFixture
+
+
+class Phase17IncludedResourcesTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.fixture = CommercialFixture()
+        self.addCleanup(self.fixture.close)
+
+    def test_share_includes_reserve_commitments_and_operating_margin(self) -> None:
+        self.assertEqual(workspace_gib_per_gpu(allocatable_storage_bytes(
+            2000 * GIB, 2000 * GIB, 0,
+        ), 5), 320)
+        self.assertEqual(workspace_gib_per_gpu(allocatable_storage_bytes(
+            2000 * GIB, 1300 * GIB, 50 * GIB, 100 * GIB,
+        ), 5), 150)
+        self.assertEqual(allocatable_storage_bytes(2000 * GIB, 400 * GIB, 0), 0)
+
+    def test_dynamic_quote_deploy_and_snapshot_preserve_earlier_billing(self) -> None:
+        fixture = self.fixture
+        service = fixture.service
+        offer = next(offer for offer in service.public_offers()["offers"] if offer["deployable"])
+        policy_date = "2026-01-01T00:00:00+00:00"
+        old = service.pricing_quote(offer["id"], "pytorch-cuda", gpu_count=2, storage_gb=60)
+        self.assertGreater(old["stopped_totals"]["per_hour_usd"], 0)
+
+        service.config["included_resources_effective_at"] = policy_date
+        storage = fixture.infra.overview_data["hosts"][0]["storage"]
+        storage.update({
+            "included_resources_effective_at": policy_date,
+            "included_workspace_gib_per_gpu": 320,
+            "included_allocatable_bytes": 960 * GIB,
+            "included_eligible_gpu_uuids": [
+                gpu["uuid"] for gpu in fixture.infra.overview_data["gpus"]
+                if service._offer_gpu_available(gpu)
+            ],
+            "free_vcpus": 36,
+            "free_memory_mb": 100 * 1024,
+        })
+        storage["included_workspace_gib_per_gpu"] = 0
+        unavailable = next(item for item in service.public_offers()["offers"] if item["id"] == offer["id"])
+        self.assertFalse(unavailable["deployable"])
+        self.assertIn("filesystem reserve", unavailable["availability_reasons"][0])
+        storage["included_workspace_gib_per_gpu"] = 320
+        host = fixture.infra.overview_data["hosts"][0]
+        host["model_cache"] = {"entries": [{"cache_id": "qwen3-14b-awq", "state": "ready"}]}
+        connection = service._connection()
+        try:
+            connection.execute(
+                "UPDATE model_configurations SET recommended_vcpus = 2, recommended_memory_mb = 8192 "
+                "WHERE model_id = 'vllm-qwen3-14b-awq'"
+            )
+        finally:
+            connection.close()
+        models = service.public_models()["models"]
+        qwen = next(model for model in models if model["id"] == "vllm-qwen3-14b-awq")
+        self.assertTrue(qwen["configurations"])
+        for configuration in qwen["configurations"]:
+            self.assertEqual(configuration["included_vcpus"], configuration["gpu_count"] * 8)
+            self.assertEqual(configuration["included_storage_gib"], configuration["gpu_count"] * 320)
+
+        quote = service.pricing_quote(offer["id"], "pytorch-cuda", gpu_count=2, storage_gb=20)
+        self.assertEqual(quote["configuration"]["vcpus"], 16)
+        self.assertEqual(quote["configuration"]["memory_gib"], 48)
+        self.assertEqual(quote["configuration"]["storage_gib"], 640)
+        self.assertEqual(quote["configuration"]["additional_storage_gib"], 0)
+        self.assertEqual(quote["stopped_totals"]["per_hour_usd"], 0)
+        self.assertNotIn("additional_storage", {item["id"] for item in quote["components"]})
+        for status in ("PROVISIONING", "STOPPED", "STARTING", "FAILED"):
+            self.assertEqual(service._current_deployment_rates(quote, status)["per_hour_usd"], 0)
+        self.assertGreater(service._current_deployment_rates(quote, "READY")["per_hour_usd"], 0)
+
+        payload = {
+            "name": "phase17-quote-test", "offer_id": offer["id"],
+            "template_id": "pytorch-cuda", "gpu_count": 2,
+            "expected_storage_gb": 640, "expected_quote_id": quote["quote_id"],
+            "expected_pricing_version": quote["pricing_version"],
+            "expected_policy_version": quote["policy_version"],
+            "expected_hourly_usd": quote["totals"]["per_hour_usd"],
+            "vcpus": 2, "memory_mb": 1024, "storage_gb": 20,
+        }
+        storage["included_workspace_gib_per_gpu"] = 319
+        with self.assertRaises(ServiceError) as changed:
+            service.deploy_instance(fixture.customer_auth, payload, idempotency_key="phase17-stale-quote")
+        self.assertEqual(changed.exception.code, "RESOURCE_LIMIT_CHANGED")
+
+        storage["included_workspace_gib_per_gpu"] = 320
+        deployment = service.deploy_instance(fixture.customer_auth, payload, idempotency_key="phase17-valid-quote")
+        self.assertEqual(deployment["resources"]["storage_gb"], 640)
+        self.assertEqual(deployment["resources"]["vcpus"], 16)
+        connection = service._connection()
+        try:
+            row = connection.execute(
+                "SELECT pricing_json FROM deployments WHERE id = ?", (deployment["id"],)
+            ).fetchone()
+            snapshot = json.loads(row["pricing_json"])
+        finally:
+            connection.close()
+        self.assertEqual(snapshot["workspace_capacity_bytes"], 640 * GIB)
+
+        def charge(pricing: dict) -> float:
+            return interval_cost(
+                pricing, charge_kind="STOPPED_STORAGE", seconds=3600, gpu_seconds=0,
+                gpu_count=2, vcpus=16, memory_mb=48 * 1024, storage_gb=640,
+            )
+
+        self.assertEqual(charge(snapshot), 0)
+        self.assertGreater(charge(old), 0)

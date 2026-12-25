@@ -15,7 +15,7 @@ Upload a short authorized audio file, transcribe it with automatic or selected l
 
 ## Recommended configuration
 
-One RTX 4080, RTX 4080 SUPER, RTX 4090 or RTX 5080 is sufficient for the qualified Whisper Large v3 profile where the catalog lists it. The standard package includes up to 8 vCPU, RAM equal to nominal GPU memory and 20 GiB encrypted SSD.
+One RTX 4080, RTX 4080 SUPER, RTX 4090 or RTX 5080 is sufficient for the qualified Whisper Large v3 profile where the catalog lists it. Review the included CPU, RAM and encrypted SSD in your quote.
 
 Audio files and generated transcripts stay under the encrypted workspace. Model weights come from the qualified shared cache and do not consume your customer SSD quota. For long recordings, plan temporary decode and output space before uploading.
 

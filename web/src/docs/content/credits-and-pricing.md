@@ -8,7 +8,7 @@ The table below is read when the page loads from the public pricing endpoint. It
 
 :::pricing-table
 
-Each GPU-hour includes the standard package: up to 8 vCPU, system RAM equal to nominal GPU memory and 20 GiB of encrypted local SSD. CPU and system RAM do not have separate line items. Storage above the included amount is billed per GiB over a documented 720-hour month.
+New included-resources quotes include 8 vCPU per GPU, system RAM equal to nominal GPU memory, and encrypted local SSD. The quote gives the capacity measured for the selected hardware. Compute is the only ongoing charge while READY.
 
 ## How the wallet is calculated
 
@@ -26,7 +26,7 @@ Available credit is not simply the largest number on the page. It accounts for s
 
 Provisioning is not charged. GPU billing begins only after the environment is verified and becomes ready for customer use.
 
-While an instance is running, charges follow the immutable pricing and standard-package snapshot in its accepted deployment. Stopping confirms workload shutdown, releases GPU, CPU, RAM and compute ports, and ends GPU billing. The encrypted workspace remains on the same host, and the entire reserved SSD is billed at the storage-only rate.
+While an instance is running, charges follow the immutable pricing and standard-package snapshot in its accepted deployment. Stopping confirms workload shutdown, releases GPU, CPU, RAM and compute ports, and ends GPU billing. The encrypted workspace remains on the same host. For new included-resources quotes, the ongoing charge while stopped is zero. Earlier quotes retain their original terms.
 
 Starting reacquires compatible GPUs on that host and resumes GPU billing. Terminating ends all billing for the instance and destroys the encrypted workspace. A failed start does not create a fictional running charge; billing reconciliation follows the recorded state transitions and metering intervals.
 

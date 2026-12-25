@@ -1,0 +1,43 @@
+{
+  "host": "rig2",
+  "tests": {
+    "four_gpu": {
+      "vcpus": 32,
+      "ram_gib": 96,
+      "reserved_ssd_gib": 600,
+      "exact_uuid_set": true,
+      "nccl": [
+        {
+          "rank": 0,
+          "peak_cuda_allocated_bytes": 16908800,
+          "elapsed_s": 0.46387020603287965
+        },
+        {
+          "rank": 1,
+          "peak_cuda_allocated_bytes": 16908800,
+          "elapsed_s": 0.4637608720222488
+        },
+        {
+          "rank": 2,
+          "peak_cuda_allocated_bytes": 16908800,
+          "elapsed_s": 0.50588766700821
+        },
+        {
+          "rank": 3,
+          "peak_cuda_allocated_bytes": 16908800,
+          "elapsed_s": 0.43571639398578554
+        }
+      ],
+      "remaining_miner_id_preserved": true,
+      "workspace_survived_stop_start": true,
+      "workspace_released_after_termination": true
+    }
+  },
+  "cleanup": {
+    "phase17-four-canary": "TERMINATED"
+  },
+  "original_unallocated_miner_preserved": true,
+  "power_unchanged": true,
+  "fleet_mining": 20,
+  "fleet_active": 0
+}

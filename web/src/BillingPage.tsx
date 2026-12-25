@@ -233,7 +233,7 @@ function RealLedgerSection({ real }: { real: RealBillingSummary }) {
           </div>
           <div className="billing5-breakdown-rows">
             <div><span><i className="legend-dot legend-usage" /> GPU compute</span><strong>{formatUsd(real.gpu_spending_30d_usd, 4)}</strong></div>
-            <div><span><i className="legend-dot legend-storage" /> Retained and additional SSD</span><strong>{formatUsd(real.storage_spending_30d_usd, 4)}</strong></div>
+            <div><span><i className="legend-dot legend-storage" /> Storage under earlier quotes</span><strong>{formatUsd(real.storage_spending_30d_usd, 4)}</strong></div>
           </div>
         </Card>
         <Card className="billing5-breakdown-card">
@@ -773,7 +773,7 @@ export function BillingPanel({ user }: { user: User }) {
             {real?.low_balance && (
               <Notice tone={real.available_after_open_usage_usd <= 0 ? "danger" : "warning"} title={real.available_after_open_usage_usd <= 0 ? "USD service credit exhausted" : "Low USD service-credit balance"}>
                 {real.available_after_open_usage_usd <= 0
-                  ? "Running compute is stopped automatically. Encrypted files remain retained and storage charges continue until you add credits or terminate."
+                  ? "Running compute is stopped automatically. Encrypted files remain subject to the retention policy and your accepted quote."
                   : `Your current workloads are consuming ${formatUsd(data?.current_spending_rate_usd ?? 0, 2)}/hour. You have ${formatUsd(real.available_after_open_usage_usd, 2)} available${data?.estimated_remaining_seconds != null ? `, enough for about ${formatDuration(data.estimated_remaining_seconds)}` : ""}. Add credits before the balance runs out.`}
               </Notice>
             )}
@@ -828,7 +828,7 @@ export function BillingPanel({ user }: { user: User }) {
 
             {openUsage.length > 0 && (
             <Card className="table-card billing5-history-card">
-                <div className="card-heading"><div><h2>Active charges and retained storage</h2><p>Open usage appears as an estimate for a short time until it is finalized. Stopped workspaces continue billing the entire reserved SSD.</p></div></div>
+                <div className="card-heading"><div><h2>Active charges</h2><p>Open usage appears as an estimate for a short time until it is finalized.</p></div></div>
                 <div className="responsive-table">
                   <table>
                     <thead><tr><th>Instance</th><th>Charge</th><th>Started</th><th>Current estimate</th></tr></thead>
@@ -859,10 +859,9 @@ export function BillingPanel({ user }: { user: User }) {
               <Card className="billing5-breakdown-card">
                 <div className="billing5-card-title">
                   <span className="billing5-icon-box"><Landmark size={18} /></span>
-                  <div><h2>Local encrypted SSD</h2><p>20 GiB included per allocated GPU while running.</p></div>
+                  <div><h2>Local workspace</h2><p>Your accepted deployment quote sets your storage terms.</p></div>
                 </div>
-                <strong className="billing5-big-value">{formatUsd(data.additional_storage_rates.per_gib_month_usd, 2)} <small>/ GiB / 30 days</small></strong>
-                <p className="billing5-copy">When an instance is stopped, GPU, CPU and RAM are released and the entire reserved SSD is billed at {formatUsd(data.additional_storage_rates.per_gib_hour_usd, 8)} per GiB-hour. Files remain accessible without a GPU.</p>
+                <p className="billing5-copy">Historical storage charges remain visible in usage and billing history.</p>
               </Card>
             </div>
 
@@ -1046,7 +1045,7 @@ export function BillingPanel({ user }: { user: User }) {
             </Card>
 
             <Card className="table-card billing5-history-card">
-              <div className="card-heading"><div><h2>Metered usage</h2><p>GPU rental, additional SSD and retained storage intervals.</p></div></div>
+              <div className="card-heading"><div><h2>Metered usage</h2><p>GPU rental and usage under earlier quotes.</p></div></div>
               {filteredUsage.length === 0 ? (
                 <EmptyState title={historyFilterActive ? "No matching metered usage" : "No metered usage yet"} description={historyFilterActive ? "Change or clear the billing history filters." : "Usage begins only after an instance reaches READY."} />
               ) : (
@@ -1122,7 +1121,7 @@ export function BillingPanel({ user }: { user: User }) {
               <div className="billing5-custom-amount"><span>$</span><input id="billing-custom-amount" inputMode="decimal" value={customAmount} onChange={(event) => setCustomAmount(event.target.value.replace(/[^0-9.]/g, ""))} placeholder="Enter another amount" /></div>
             </Field>
             <Notice tone="info" title="Service credit only">
-              Credits are non-transferable Coresome USD service credits for GPU compute, AI applications, additional SSD and retained encrypted storage. They are not a general-purpose payment account.
+              Credits are non-transferable Coresome USD service credits for Coresome compute and related services. They are not a general-purpose payment account.
             </Notice>
             <div className="billing5-modal-actions">
               <Button variant="ghost" onClick={() => setCheckoutOpen(false)}>Cancel</Button>

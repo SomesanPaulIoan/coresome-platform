@@ -35,13 +35,13 @@ Promotional credit appears separately when it has been granted through an eligib
 
 Open **GPU Cloud** and choose a live offer with enough capacity for the number of GPUs you need. All requested GPUs must be on the same physical host.
 
-For the first exercise, select one GPU and an Ubuntu/CUDA or PyTorch environment. Each rented GPU includes up to 8 vCPU, system RAM equal to nominal GPU memory and 20 GiB of encrypted local SSD. Additional SSD is optional and remains billable while the instance is reserved.
+For the first exercise, select one GPU and an Ubuntu/CUDA or PyTorch environment. The included-resources policy assigns 8 vCPU per GPU, RAM equal to nominal GPU memory and encrypted local SSD. Review the SSD capacity for your configuration.
 
 Read the compatibility notice. The scheduler accepts a request only when the exact host, GPU family, GPU count, topology and image qualification match. On RTX 5080 hosts, qualified PyTorch, JupyterLab and vLLM configurations require same-NUMA placement.
 
 ## 4. Review and deploy
 
-Review the itemized quote before submitting it. Confirm the number of GPUs, included resources, storage amount, hourly rate and stopped-storage rate. If capacity or pricing changed while the page was open, Coresome returns the updated quote and asks you to confirm it again.
+Review the itemized quote before submitting it. Confirm the number of GPUs, included resources, storage amount, and hourly GPU rate. If capacity or pricing changed while the page was open, Coresome returns the updated quote and asks you to confirm it again.
 
 Choose **Deploy**. Provisioning is not charged. The state moves through preparation and validation and becomes **READY** only after the environment has passed its host-side checks.
 
@@ -78,7 +78,7 @@ The current [pricing table](/docs/pricing-calculator) is generated from Coresome
 
 ## 8. Stop, restart or terminate safely
 
-- **Stop** confirms workload shutdown, releases the GPU, CPU, RAM and compute port, and keeps the encrypted workspace on the same host. GPU rental stops. The reserved SSD continues to be billed at the storage-only rate.
+- **Stop** confirms workload shutdown, releases the GPU, CPU, RAM and compute port, and keeps the encrypted workspace on the same host. GPU rental stops. Included-resources deployments have zero ongoing charges after Stop. Earlier quotes retain their accepted storage terms.
 - **Start** checks that compatible GPUs are available on the storage host, reacquires them and restores compute access.
 - **Restart** restarts the container while preserving the workspace and its GPU allocation when possible.
 - **Terminate** permanently destroys the encrypted workspace and ends storage billing. Treat it as irreversible.

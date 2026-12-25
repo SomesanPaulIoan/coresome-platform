@@ -5,8 +5,11 @@ import json
 from decimal import Decimal, ROUND_HALF_UP
 from typing import Any
 
+from coresome.included_resources import nominal_vram_gib
+
 
 PRICING_ENGINE_VERSION = 5
+INCLUDED_RESOURCES_ENGINE_VERSION = 6
 HOURS_PER_DAY = Decimal("24")
 DAYS_PER_MONTH = Decimal("30")
 HOURS_PER_MONTH = HOURS_PER_DAY * DAYS_PER_MONTH
@@ -23,11 +26,6 @@ def _usd(value: Decimal) -> float:
     return float(value.quantize(USD_QUANTUM, rounding=ROUND_HALF_UP))
 
 
-def nominal_vram_gib(vram_mb: int) -> int:
-    """Map measured GPU VRAM to the marketed nominal GiB capacity."""
-    return max(1, int(_decimal(vram_mb) / GIB + Decimal("0.5")))
-
-
 def snapshot_from_pricing_row(
     row: Any,
     policy_row: Any,
@@ -35,6 +33,7 @@ def snapshot_from_pricing_row(
     now: float,
     nominal_vram_mb: int,
 ):
+    included_effective = dict(policy_row).get("included_resources_effective_at")
     gpu_hour = _decimal(row["gpu_hour_usd"])
     additional_storage_month = _decimal(
         policy_row["additional_storage_gib_month_usd"]
@@ -46,7 +45,7 @@ def snapshot_from_pricing_row(
         .quantize(Decimal("1"), rounding=ROUND_HALF_UP)
     )
     included_storage = int(policy_row["included_storage_gib_per_gpu"])
-    return {
+    snapshot = {
         "engine_version": PRICING_ENGINE_VERSION,
         "pricing_version": int(row["pricing_version"]),
         "policy_version": int(policy_row["policy_version"]),
@@ -114,6 +113,20 @@ def snapshot_from_pricing_row(
             ),
         },
     }
+
+    if included_effective:
+        snapshot["engine_version"] = INCLUDED_RESOURCES_ENGINE_VERSION
+        snapshot["policy"].update({
+            "included_resources_effective_at": included_effective,
+            "additional_storage_billed_while_reserved": False,
+            "full_storage_billed_while_stopped": False,
+            "adaptive_resource_package_supported": False,
+            "stopped_policy": (
+                "Stop releases compute. Your encrypted workspace stays on its "
+                "original host at no ongoing charge, subject to the retention policy."
+            ),
+        })
+    return snapshot
 
 
 def normalize_snapshot(raw: dict[str, Any]) -> dict[str, Any]:
@@ -267,18 +280,26 @@ def standard_resources(
     included_storage = (
         gpu_count * int(package["included_storage_gib_per_gpu"])
     )
+    fixed = snapshot["engine_version"] >= INCLUDED_RESOURCES_ENGINE_VERSION
+    if fixed:
+        included_storage = total_storage_gib
     if total_storage_gib < included_storage:
         raise ValueError(
             f"storage must include at least {included_storage} GiB"
         )
     standard_vcpus = gpu_count * int(package["vcpus_per_gpu"])
-    standard_memory_mb = gpu_count * int(package["ram_gib_per_gpu"]) * 1024
+    standard_memory_mb = int(snapshot.get("fixed_memory_mb") or (
+        gpu_count * int(package["ram_gib_per_gpu"]) * 1024
+    ))
     minimum = snapshot.get("minimum_package") or {
         "vcpus_per_gpu": int(package["vcpus_per_gpu"]),
         "memory_gib_per_gpu": int(package["ram_gib_per_gpu"]),
     }
     min_vcpus = gpu_count * int(minimum["vcpus_per_gpu"])
     min_memory_mb = gpu_count * int(minimum["memory_gib_per_gpu"]) * 1024
+    if fixed:
+        min_vcpus = standard_vcpus
+        min_memory_mb = standard_memory_mb
     effective_vcpus = standard_vcpus if vcpus is None else int(vcpus)
     effective_memory_mb = (
         standard_memory_mb if memory_mb is None else int(memory_mb)
@@ -525,6 +546,8 @@ def quote_snapshot(
             "per_24h_usd": _usd(stopped_hour * HOURS_PER_DAY),
             "per_30d_usd": _usd(stopped_hour * HOURS_PER_MONTH),
         }
+    if snapshot["engine_version"] >= INCLUDED_RESOURCES_ENGINE_VERSION:
+        components = [component for component in components if component["id"] != "additional_storage"]
     canonical = json.dumps(
         {
             "engine_version": snapshot["engine_version"],
@@ -614,6 +637,8 @@ def interval_cost(
             * _decimal(rates["storage_gib_hour_usd"])
         )
         return _usd(cost)
+    if snapshot["engine_version"] >= INCLUDED_RESOURCES_ENGINE_VERSION and charge_kind != "COMPUTE_RUNNING":
+        return 0.0
     if additional_storage_gib is None:
         package = snapshot["standard_package"]
         additional_storage_gib = max(

@@ -1,0 +1,47 @@
+{
+  "hosts": [
+    {
+      "host": "rig1",
+      "usable_vcpus": 31,
+      "usable_memory_mib": 115552,
+      "workspace_filesystem_total_bytes": 1964618686464,
+      "workspace_filesystem_available_bytes": 1608154869760,
+      "minimum_filesystem_reserve_bytes": 392923737293,
+      "preexisting_failed_storage_reservations_unreleased": 3,
+      "preexisting_failed_storage_bytes_unreleased": 37580963840
+    },
+    {
+      "host": "rig2",
+      "usable_vcpus": 41,
+      "usable_memory_mib": 112484,
+      "workspace_filesystem_total_bytes": 1965172678656,
+      "workspace_filesystem_available_bytes": 1339474653184,
+      "minimum_filesystem_reserve_bytes": 393034535732,
+      "preexisting_failed_storage_reservations_unreleased": 4,
+      "preexisting_failed_storage_bytes_unreleased": 85899345920
+    },
+    {
+      "host": "rig3",
+      "usable_vcpus": 43,
+      "usable_memory_mib": 113339,
+      "workspace_filesystem_total_bytes": 2001018478592,
+      "workspace_filesystem_available_bytes": 1713022738432,
+      "minimum_filesystem_reserve_bytes": 400203695719,
+      "preexisting_failed_storage_reservations_unreleased": 3,
+      "preexisting_failed_storage_bytes_unreleased": 32212254720
+    },
+    {
+      "host": "rig4",
+      "usable_vcpus": 43,
+      "usable_memory_mib": 113244,
+      "workspace_filesystem_total_bytes": 2013991550976,
+      "workspace_filesystem_available_bytes": 1767838347264,
+      "minimum_filesystem_reserve_bytes": 402798310196,
+      "preexisting_failed_storage_reservations_unreleased": 1,
+      "preexisting_failed_storage_bytes_unreleased": 42949672960
+    }
+  ],
+  "active_gpu_claims": 0,
+  "unreleased_storage_reservations": 11,
+  "unreleased_storage_only_preexisting_failed": true
+}

@@ -19,6 +19,16 @@ from .common import (
     validate_ssh_public_key,
 )
 from .database import Database
+from .included_resources import (
+    GIB,
+    MIN_WORKSPACE_GIB,
+    VCPUS_PER_GPU,
+    allocatable_storage_bytes,
+    effective_at,
+    filesystem_reserve,
+    nominal_vram_gib,
+    workspace_gib_per_gpu,
+)
 from .state_machine import add_event, transition_gpu
 from .template_qualification import (
     registry_digest_from_reference,
@@ -221,6 +231,7 @@ class Scheduler:
             "same_model_only": bool(payload.get("same_model_only", False)),
             "template_qualification": qualification,
             "stop_mode": stop_mode,
+            "included_resources_effective_at": payload.get("included_resources_effective_at"),
             "model_cache_ids": model_cache_ids,
             "model_id": model_id,
             "require_gpu_sanitization": bool(
@@ -261,6 +272,15 @@ class Scheduler:
                         f"{maximum_gpus}"
                     )
 
+                included = effective_at(self.config, utc_now())
+                commercial = request["owner"].startswith("customer:")
+                if commercial and included != request["included_resources_effective_at"]:
+                    raise NoCapacityError("The included resource policy changed. Refresh your quote.")
+                if commercial and included:
+                    if self.database.backend != "postgresql":
+                        raise NoCapacityError("Included workspace reservations require PostgreSQL")
+                    if request["stop_mode"] != "storage_only" or not request["gpu_uuids"]:
+                        raise SchedulingError("Included resources require an exact GPU set and retained workspace")
                 placement = self._select_placement(connection, request)
                 self._validate_template_qualification(
                     connection, request, placement
@@ -902,6 +922,20 @@ class Scheduler:
         )
         free_cpu = int(host["usable_vcpus"] or 0) - used_cpu
         free_mem = int(host["usable_memory_mb"] or 0) - used_mem
+        if effective_at(self.config, utc_now()):
+            if request.get("storage_already_reserved"):
+                return request["vcpus"] <= free_cpu and request["memory_mb"] <= free_mem
+            budget = self.included_storage_budget(connection, host)
+            if request.get("included_resources_effective_at"):
+                per_gpu = budget.get("included_workspace_gib_per_gpu", 0)
+                if per_gpu < MIN_WORKSPACE_GIB:
+                    raise NoCapacityError("This host has insufficient SSD capacity after keeping its filesystem reserve.")
+                if request["storage_bytes"] != per_gpu * request["gpu_count"] * GIB:
+                    raise NoCapacityError("Included SSD capacity changed. Refresh your quote.")
+            if request["storage_bytes"] > budget.get("included_allocatable_bytes", 0):
+                return False
+            if request.get("included_resources_effective_at"):
+                return request["vcpus"] <= free_cpu and request["memory_mb"] <= free_mem
         uncommitted = int(host["storage_uncommitted_bytes"] or 0)
         if uncommitted == 0:
             uncommitted = int(float(host["disk_free_gb"] or 0) * 1024**3)
@@ -1046,6 +1080,9 @@ class Scheduler:
             """,
             params,
         ).fetchall()
+        if effective_at(self.config, now):
+            # Placement checks the complete host row and the storage ledger.
+            return rows
         return [row for row in rows if self._host_fits(connection, row, request)]
 
     def _reserve_ssh_port(
@@ -1213,6 +1250,8 @@ class Scheduler:
     ) -> None:
         if not str(request.get("owner") or "").startswith("customer:"):
             return
+        if request.get("storage_already_reserved") and effective_at(self.config, utc_now()):
+            return
         policy = self._standard_policy(connection)
         if policy is None:
             return
@@ -1233,6 +1272,11 @@ class Scheduler:
             f"SELECT vram_mb FROM gpus WHERE gpu_uuid IN ({placeholders})",
             placement.gpu_uuids,
         ).fetchall()
+        if request.get("included_resources_effective_at"):
+            fixed_ram = sum(nominal_vram_gib(int(row["vram_mb"])) for row in rows) * 1024
+            if request["vcpus"] != VCPUS_PER_GPU * gpu_count or request["memory_mb"] != fixed_ram:
+                raise SchedulingError("Included CPU and RAM must match the fixed package for the selected GPUs")
+            return
         ratio = float(policy["ram_ratio_to_nominal_vram"])
         expected_memory = 0
         for row in rows:
@@ -1262,6 +1306,58 @@ class Scheduler:
                 "customer standard package includes at least "
                 f"{gpu_count * int(policy['included_storage_gib_per_gpu'])} GiB storage"
             )
+
+    def included_storage_budget(
+        self, connection: sqlite3.Connection, host: sqlite3.Row
+    ) -> dict[str, Any]:
+        activated = effective_at(self.config, utc_now())
+        if not activated:
+            return {}
+        sample = json.loads(host["workspace_filesystem_json"] or "{}")
+        total = int(sample.get("total_bytes", 0))
+        available = int(sample.get("available_bytes", 0))
+        materialized = sample.get("materialized_by_instance", {})
+        reservations = connection.execute(
+            """SELECT instance_id, capacity_bytes FROM storage_allocations
+               WHERE host_id = ? AND released_at IS NULL AND state <> 'RELEASED'""",
+            (host["host_id"],),
+        ).fetchall()
+        outstanding = sum(
+            max(0, int(row["capacity_bytes"]) - materialized.get(row["instance_id"], 0))
+            for row in reservations
+        )
+        infrastructure = int(float(self.config.get(
+            "storage_infrastructure_reserve_gb", self.config.get("host_disk_reserve_gb", 50)
+        )) * GIB)
+        fresh = (
+            self.database.backend == "postgresql"
+            and host["scheduling_enabled"]
+            and host["status"] == "ONLINE"
+            and float(host["last_seen"] or 0) >= utc_now() - float(self.config.get("heartbeat_timeout_s", 30))
+        )
+        budget = allocatable_storage_bytes(total, available, infrastructure, outstanding) if fresh else 0
+        used_cpu, used_memory, _, _ = self._host_usage(connection, host["host_id"])
+        free_cpu = max(0, int(host["usable_vcpus"] or 0) - used_cpu)
+        free_memory = max(0, int(host["usable_memory_mb"] or 0) - used_memory)
+        eligible = [
+            row for row in self._available_gpu_rows(
+                connection, {"preferred_host": host["host_id"]}, utc_now()
+            )
+            if free_cpu >= VCPUS_PER_GPU
+            and free_memory >= nominal_vram_gib(int(row["vram_mb"])) * 1024
+        ] if fresh else []
+        return {
+            "included_resources_effective_at": activated,
+            "workspace_filesystem_total_bytes": total,
+            "workspace_filesystem_available_bytes": available,
+            "mandatory_reserve_bytes": filesystem_reserve(total),
+            "workspace_outstanding_bytes": outstanding,
+            "included_allocatable_bytes": budget,
+            "included_workspace_gib_per_gpu": workspace_gib_per_gpu(budget, len(eligible)),
+            "included_eligible_gpu_uuids": [row["gpu_uuid"] for row in eligible],
+            "free_vcpus": free_cpu,
+            "free_memory_mb": free_memory,
+        }
 
     def _validate_template_qualification(
         self,

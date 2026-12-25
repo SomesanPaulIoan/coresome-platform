@@ -868,6 +868,22 @@ class Orchestrator:
         storage = payload.get("storage") or {}
         if not isinstance(storage, dict):
             storage = {}
+        workspace_sample = storage.get("workspace_filesystem")
+        workspace_sample_json = None
+        if isinstance(workspace_sample, dict):
+            total = int(workspace_sample["total_bytes"])
+            available = int(workspace_sample["available_bytes"])
+            materialized = workspace_sample["materialized_by_instance"]
+            if not isinstance(materialized, dict) or not 0 <= available <= total:
+                raise CoreError("invalid workspace filesystem sample")
+            workspace_sample_json = json.dumps({
+                "total_bytes": total,
+                "available_bytes": available,
+                "materialized_by_instance": {
+                    str(instance_id): max(0, int(size))
+                    for instance_id, size in materialized.items()
+                },
+            }, sort_keys=True)
         model_cache = payload.get("model_cache") or {}
         if not isinstance(model_cache, dict):
             model_cache = {}
@@ -997,6 +1013,7 @@ class Orchestrator:
                         storage_customer_actual_bytes = ?,
                         storage_customer_materialized_bytes = ?,
                         storage_unmaterialized_reserved_bytes = ?,
+                        workspace_filesystem_json = ?,
                         storage_unused_reserved_bytes = ?,
                         storage_uncommitted_bytes = ?,
                         storage_updated_at = ?, topology_json = ?,
@@ -1033,6 +1050,7 @@ class Orchestrator:
                         storage_customer_actual_bytes,
                         storage_customer_materialized_bytes,
                         storage_unmaterialized_reserved_bytes,
+                        workspace_sample_json,
                         storage_unused_reserved_bytes,
                         storage_uncommitted_bytes,
                         now,
@@ -4523,6 +4541,7 @@ class Orchestrator:
                     ),
                     "storage": {
                         "unit": "bytes",
+                        **self.scheduler.included_storage_budget(connection, row),
                         "physical_total_bytes": row["storage_total_bytes"],
                         "physical_available_bytes": row["storage_available_bytes"],
                         "root_used_bytes": row["storage_root_used_bytes"],

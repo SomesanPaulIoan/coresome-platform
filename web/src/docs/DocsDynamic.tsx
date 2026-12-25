@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useMemo, useState } from "react";
 import { Calculator, ExternalLink, RotateCw, Search } from "lucide-react";
 import { ErrorState, LoadingBlock } from "../components";
 import { formatBytes, formatDate, formatUsd } from "../api";
@@ -24,6 +24,7 @@ type PricingModel = {
 
 type PricingResponse = {
   models: PricingModel[];
+  included_resources_effective_at?: string | null;
   standard_package_policy: {
     vcpus_per_gpu: number;
     ram_ratio_to_nominal_vram: number;
@@ -165,17 +166,12 @@ function PricingTable() {
                 <td>{formatUsd(model.gpu_hour_usd)} / hour</td>
                 <td>{model.standard_package.vcpus_per_gpu} vCPU</td>
                 <td>{model.standard_package.ram_ratio_to_nominal_vram} × nominal VRAM</td>
-                <td>{model.standard_package.included_storage_gib_per_gpu} GiB</td>
+                <td>{pricing.data?.included_resources_effective_at ? "Included in deployment quote" : `${model.standard_package.included_storage_gib_per_gpu} GiB`}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-      {models[0] && (
-        <p className="docs-dynamic-note">
-          Additional storage: {formatUsd(models[0].additional_storage_rates.per_gib_month_usd, 4)} per GiB per {models[0].additional_storage_rates.hours_per_month}-hour month. This table is read from the public pricing endpoint each time it opens.
-        </p>
-      )}
     </div>
   );
 }
@@ -186,106 +182,30 @@ function PricingCalculator() {
   const [selectedModel, setSelectedModel] = useState("");
   const [gpuCount, setGpuCount] = useState(1);
   const [hours, setHours] = useState(24);
-  const [storageGib, setStorageGib] = useState(20);
-  const maxGpus = pricing.data?.standard_package_policy.max_gpus_per_allocation ?? 64;
-
-  useEffect(() => {
-    if (!selectedModel && models.length > 0) {
-      setSelectedModel(models[0].model);
-      const included = models[0].standard_package.included_storage_gib_per_gpu * gpuCount;
-      setStorageGib(included);
-    }
-  }, [models, selectedModel, gpuCount]);
-
+  const maximum = pricing.data?.standard_package_policy.max_gpus_per_allocation ?? 64;
   const model = models.find((item) => item.model === selectedModel) ?? models[0];
-  const safeGpuCount = Math.max(1, Math.min(maxGpus, Number.isFinite(gpuCount) ? gpuCount : 1));
-  const safeHours = Math.max(0, Number.isFinite(hours) ? hours : 0);
-  const includedStorage = (model?.standard_package.included_storage_gib_per_gpu ?? 0) * safeGpuCount;
-  const safeStorage = Math.max(includedStorage, Number.isFinite(storageGib) ? storageGib : includedStorage);
-  const extraStorage = Math.max(0, safeStorage - includedStorage);
-  const gpuCost = (model?.gpu_hour_usd ?? 0) * safeGpuCount * safeHours;
-  const extraPerHour = (model?.additional_storage_rates.per_gib_month_usd ?? 0)
-    * extraStorage / (model?.additional_storage_rates.hours_per_month ?? 720);
-  const extraCost = extraPerHour * safeHours;
-  const stoppedHours = safeHours > 0 ? Math.max(0, safeHours) : 0;
-  const stoppedStorageCost = (model?.additional_storage_rates.per_gib_month_usd ?? 0)
-    * safeStorage / (model?.additional_storage_rates.hours_per_month ?? 720) * stoppedHours;
-  const total = gpuCost + extraCost;
-
+  const count = Math.max(1, Math.min(maximum, Math.trunc(gpuCount) || 1));
+  const duration = Math.max(0, hours || 0);
   if (pricing.loading && !pricing.data) return <LoadingBlock label="Loading cost calculator" />;
-  if (pricing.error) {
-    return <ErrorState title="Calculator unavailable" message={pricing.error.message} retry={pricing.reload} />;
-  }
+  if (pricing.error) return <ErrorState title="Calculator unavailable" message={pricing.error.message} retry={pricing.reload} />;
   if (!model) return null;
-
+  const hourly = model.gpu_hour_usd * count;
   return (
     <div className="docs-calculator">
       <div className="docs-calculator-grid">
-        <label>
-          <span>GPU model</span>
-          <select
-            value={model.model}
-            onChange={(event) => {
-              setSelectedModel(event.target.value);
-              const next = models.find((item) => item.model === event.target.value);
-              if (next) setStorageGib(next.standard_package.included_storage_gib_per_gpu * safeGpuCount);
-            }}
-          >
-            {models.map((item) => (
-              <option key={item.model} value={item.model}>{item.model.replace("NVIDIA GeForce ", "")}</option>
-            ))}
+        <label><span>GPU model</span>
+          <select value={model.model} onChange={(event) => setSelectedModel(event.target.value)}>
+            {models.map((item) => <option key={item.model} value={item.model}>{item.model.replace("NVIDIA GeForce ", "")}</option>)}
           </select>
         </label>
-        <label>
-          <span>GPU count</span>
-          <input
-            type="number"
-            min={1}
-            max={maxGpus}
-            value={gpuCount}
-            onChange={(event) => setGpuCount(Number(event.target.value) || 1)}
-          />
-        </label>
-        <label>
-          <span>Reserved hours</span>
-          <input
-            type="number"
-            min={0}
-            step={1}
-            value={hours}
-            onChange={(event) => setHours(Math.max(0, Number(event.target.value) || 0))}
-          />
-        </label>
-        <label>
-          <span>Total SSD (GiB)</span>
-          <input
-            type="number"
-            min={includedStorage}
-            step={1}
-            value={safeStorage}
-            onChange={(event) => setStorageGib(Number(event.target.value) || includedStorage)}
-          />
-        </label>
+        <label><span>GPU count</span><input type="number" min={1} max={maximum} step={1} value={gpuCount} onChange={(event) => setGpuCount(Number(event.target.value))} /></label>
+        <label><span>Running hours</span><input type="number" min={0} step="any" value={hours} onChange={(event) => setHours(Number(event.target.value))} /></label>
       </div>
-      <div className="docs-calculator-result" aria-live="polite">
-        <span className="docs-calculator-icon"><Calculator size={20} aria-hidden="true" /></span>
-        <div>
-          <p>Estimated cost</p>
-          <strong>{formatUsd(total, 4)}</strong>
-          <small>
-            {safeGpuCount} × {model.model.replace("NVIDIA GeForce ", "")} for {safeHours} h
-          </small>
-        </div>
-        <dl>
-          <div><dt>GPU time</dt><dd>{formatUsd(gpuCost, 4)}</dd></div>
-          <div><dt>Additional SSD</dt><dd>{formatUsd(extraCost, 4)}</dd></div>
-          <div><dt>Hourly rate</dt><dd>{formatUsd((model.gpu_hour_usd * safeGpuCount) + extraPerHour, 4)}/h</dd></div>
-          <div><dt>Storage-only hourly rate</dt><dd>{formatUsd(model.additional_storage_rates.per_gib_month_usd * safeStorage / model.additional_storage_rates.hours_per_month, 4)}/h</dd></div>
-        </dl>
-      </div>
-      <p className="docs-dynamic-note">
-        Estimate only. The accepted deployment quote is authoritative and accounts for the exact host package, lifecycle and metering. A quick reference for one {safeHours}-hour stopped period is {formatUsd(stoppedStorageCost, 4)} in retained-storage cost for the selected SSD. <a href="/gpus">Compare live GPU capacity <ExternalLink size={13} aria-hidden="true" /></a>
-      </p>
+      <dl className="docs-calculator-result">
+        <div><dt>GPU compute per hour</dt><dd>{formatUsd(hourly, 4)}</dd></div>
+        <div><dt>Estimated GPU compute</dt><dd>{formatUsd(hourly * duration, 2)}</dd></div>
+      </dl>
+      <p className="docs-dynamic-note">The deployment quote shows included SSD capacity and the terms that apply when stopped.</p>
     </div>
   );
 }

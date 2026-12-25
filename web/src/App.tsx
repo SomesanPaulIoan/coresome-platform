@@ -3,7 +3,7 @@ import { api } from "./api";
 import { AdminMfaStepUpDialog } from "./AdminMfaStepUpDialog";
 import { AdminPage } from "./AdminPage";
 import { AppShell } from "./AppShell";
-import { AppDeployPage, AppsCatalogPage } from "./AppsPages";
+import { AppsCatalogPage } from "./AppsPages";
 import { AuthPage } from "./AuthPages";
 import {
   LoadingBlock,
@@ -149,7 +149,7 @@ function AppFrame() {
   } else if (pathname === "/apps") {
     page = <AppsCatalogPage />;
   } else if (pathname === "/apps/deploy") {
-    page = <AppDeployPage user={user!} />;
+    page = <DeployPage user={user!} />;
   } else if (pathname === "/pricing") {
     page = <PricingPage />;
   } else if (docsRoute) {

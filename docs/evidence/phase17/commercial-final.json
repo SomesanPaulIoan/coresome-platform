@@ -1,0 +1,51 @@
+{
+  "backup_sha256": "1983a751e073180952cb3810dde406a72b63b3b5ea95189dae5a943bb7123717",
+  "completed_at": "2026-12-25T21:40:12Z",
+  "financial_and_invitation_verification": "unchanged",
+  "fleet_after": {
+    "active_instances": 0,
+    "active_instances_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "claims_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "gpu_claims": 0,
+    "gpus": 20,
+    "hosts_online": 4,
+    "mining": 20
+  },
+  "protected_docker_ids": [
+    "27f3c9f251b1",
+    "331dcc667b24",
+    "66e392389e1f",
+    "d9ae6154d8f2"
+  ],
+  "public_checks": {
+    "https://coresome.eu/": {
+      "http_status": 200
+    },
+    "https://coresome.eu/api/v1/public/models": {
+      "http_status": 200
+    },
+    "https://coresome.eu/api/v1/public/offers": {
+      "http_status": 200
+    },
+    "https://coresome.eu/apps": {
+      "http_status": 200
+    },
+    "https://zecelaexamene.ro/": {
+      "http_status": 200
+    },
+    "https://zecelainfo.ro/": {
+      "http_status": 200
+    },
+    "model_catalog": {
+      "count": 26,
+      "deployable_count": 20,
+      "pending_with_configurations": []
+    }
+  },
+  "release": {
+    "previous": "/opt/coresome-commercial/releases/phase17-included-resources-20261225-r3",
+    "release": "/opt/coresome-commercial/releases/phase17-included-resources-20261225-final"
+  },
+  "release_id": "phase17-included-resources-20261225-final",
+  "verified_backup_archive": "control-plane-20261225T213920Z.tar.gz.gpg"
+}

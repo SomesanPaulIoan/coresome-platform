@@ -52,7 +52,7 @@ const HOME_FAQS = [
   ],
   [
     "What is included in the GPU price?",
-    "Each rented GPU includes 8 vCPU, system RAM equal to its nominal VRAM, and 20 GiB of encrypted local SSD. Additional SSD is priced separately.",
+    "Your deployment quote shows the included CPU, system RAM, and encrypted local SSD.",
   ],
   [
     "Can separate GPUs share one memory pool?",
@@ -60,7 +60,7 @@ const HOME_FAQS = [
   ],
   [
     "What happens when I stop an instance?",
-    "Stop releases the GPU, CPU, RAM and compute ports while keeping your encrypted files on the original host. GPU rental stops and only the reserved SSD is billed. You can still browse and download files without a GPU. Permanent termination destroys the workspace.",
+    "Stop releases compute while keeping encrypted files on the original host, subject to your accepted quote and the retention policy. You can access your files without a GPU. Terminate permanently removes the workspace.",
   ],
   [
     "How do I connect without an SSH key?",
@@ -250,7 +250,7 @@ export function LandingPage() {
             </li>
             <li>
               <span>03</span>
-              <div><strong>Review the included package</strong><p>Each rented GPU includes 8 vCPU, RAM equal to its nominal VRAM, and 20 GiB local encrypted SSD. The quote shows any extra storage.</p></div>
+              <div><strong>Review the included package</strong><p>Review CPU, RAM, and the local encrypted SSD capacity in your deployment quote.</p></div>
             </li>
             <li>
               <span>04</span>
@@ -490,7 +490,7 @@ function MarketplaceRow({
       </div>
       <div>
         {pkg.vcpus_per_gpu} vCPU · {pkg.ram_gib_per_gpu} GiB RAM
-        <small>{pkg.included_storage_gib_per_gpu} GiB SSD / GPU</small>
+        <small>{pkg.included_storage_gib_per_gpu > 0 ? `${pkg.included_storage_gib_per_gpu} GiB SSD / GPU` : "SSD capacity at deployment"}</small>
       </div>
       <div className="compatibility">
         {catalog.loading ? (
@@ -559,7 +559,6 @@ export function GpuCloudPage() {
       (!params.vram || o.vram_per_gpu_gb >= Number(params.vram)) &&
       (!params.availability || o.availability === params.availability),
   );
-  const storageRate = rows[0]?.price.additional_storage_rates;
   return (
     <main className="page">
       <div className="container">
@@ -582,14 +581,8 @@ export function GpuCloudPage() {
         />
         <Notice tone="info" title="Standard package included in every GPU rate">
           Each rented GPU includes 8 vCPU, system RAM equal to its nominal VRAM,
-          and 20 GiB local encrypted SSD. Combine GPUs only on one qualified
-          host; aggregate VRAM remains physically distributed.
-          {storageRate && (
-            <>
-              {" "}Extra SSD is {formatUsd(storageRate.per_gib_month_usd, 4)} per
-              GiB-month ({formatUsd(storageRate.per_gib_hour_usd, 8)}/GiB-hour).
-            </>
-          )}
+          and encrypted local SSD. GPU memory remains separate on each device.
+          Your deployment quote shows the included capacity.
         </Notice>
         <button
           type="button"
@@ -755,118 +748,38 @@ export function GpuCloudPage() {
 
 export function PricingPage() {
   const pricing = useApi<{
-    notice: string;
-    models: Array<{
-      model: string;
-      pricing_version: number;
-      gpu_hour_usd: number;
-      additional_storage_gib_month_usd: number;
-      additional_storage_rates: {
-        per_gib_month_usd: number;
-        per_gib_hour_usd: number;
-      };
-      standard_package: {
-        vcpus_per_gpu: number;
-        ram_ratio_to_nominal_vram: number;
-        included_storage_gib_per_gpu: number;
-      };
-    }>;
-    standard_package_policy: {
-      vcpus_per_gpu: number;
-      ram_ratio_to_nominal_vram: number;
-      included_storage_gib_per_gpu: number;
-      additional_storage_gib_month_usd: number;
-      policy_version: number;
+    models: Array<{ model: string; gpu_hour_usd: number }>;
+    included_resources_effective_at: string | null;
+    resources: {
+      cpu: string; memory: string; included_storage: string; stopped_policy: string;
     };
   }>("/api/v1/public/pricing");
   return (
     <main className="page">
       <div className="container">
-        <PageHeader
-          eyebrow="Published pricing"
-          title="GPU rates"
-          description="One hourly running rate includes GPU compute, CPU, RAM and 20 GiB encrypted SSD per GPU. Stopping releases compute and bills only the reserved SSD. Checkout and invoicing are available to approved accounts using their applicable billing profile."
-          actions={
-            <LinkButton to="/gpus">
-              Check availability <ArrowRight size={16} />
-            </LinkButton>
-          }
-        />
+        <PageHeader title="GPU rates" description="See the hourly rate for each GPU. Your deployment quote shows exactly what is included."
+          actions={<LinkButton to="/gpus">Check availability <ArrowRight size={16} /></LinkButton>} />
         {pricing.loading && <LoadingBlock />}
-        {pricing.error && (
-          <ErrorState title={apiErrorTitle(pricing.error, "Pricing unavailable")} message={pricing.error.message} retry={pricing.reload} />
-        )}
-        {pricing.data && (
-          <>
-            <div className="rates-list">
-              {pricing.data.models.map((m) => (
-                <div key={m.model}>
-                  <strong>{modelName(m.model)}</strong>
-                  <span>
-                    {m.standard_package.vcpus_per_gpu} vCPU ·{" "}
-                    {m.standard_package.ram_ratio_to_nominal_vram}× VRAM in
-                    system RAM ·{" "}
-                    {m.standard_package.included_storage_gib_per_gpu} GiB SSD
-                  </span>
-                  <strong>
-                    {formatUsd(m.gpu_hour_usd)} <small>/ GPU-hour</small>
-                    <small>{formatUsd(m.gpu_hour_usd * 24, 2)} / day · {formatUsd(m.gpu_hour_usd * 720, 2)} / 30 days</small>
-                  </strong>
-                </div>
-              ))}
-            </div>
-            <Card className="pricing-resources">
-              <div>
-                <h2>Additional storage</h2>
-                <p>
-                  While running, only SSD above your included allowance costs
-                  extra. While stopped, the entire reserved SSD, including the
-                  included amount, is billed at the same GiB-month rate.
-                </p>
-              </div>
-              <div className="pricing-storage-rate">
-                <strong>
-                  {formatUsd(
-                    pricing.data.standard_package_policy
-                      .additional_storage_gib_month_usd,
-                    4,
-                  )}{" "}
-                  / GiB-month
-                </strong>
-                {pricing.data.models[0]?.additional_storage_rates && (
-                  <small>
-                    {formatUsd(
-                      pricing.data.models[0].additional_storage_rates
-                        .per_gib_hour_usd,
-                      8,
-                    )}{" "}
-                    / GiB-hour · prorated over 720 hours
-                  </small>
-                )}
-              </div>
-            </Card>
-            <Card className="pricing-resources">
-              <div>
-                <h2>Stopped storage examples</h2>
-                <p>
-                  GPU, CPU, RAM and compute ports are released. The encrypted
-                  files remain manageable without a GPU on the original host.
-                </p>
-              </div>
-              <div className="pricing-storage-rate">
-                <strong>20 GiB · $0.60 / 30 days</strong>
-                <small>40 GiB · $1.20 · 100 GiB · $3.00 · 200 GiB · $6.00 · 500 GiB · $15.00</small>
-              </div>
-            </Card>
-          </>
-        )}
-        <Notice tone="info" title="When charges apply">
-          Published usage charges start when your instance is ready. Stop confirms
-          workload shutdown, releases compute, restores eligible GPUs to
-          mining, and bills only the entire reserved SSD. Start revalidates
-          compatible GPUs on the storage host. Permanent Terminate destroys the
-          encrypted files and ends storage billing.
-        </Notice>
+        {pricing.error && <ErrorState title={apiErrorTitle(pricing.error, "Pricing unavailable")} message={pricing.error.message} retry={pricing.reload} />}
+        {pricing.data && <>
+          <div className="rates-list">{pricing.data.models.map((model) => <div key={model.model}>
+            <strong>{modelName(model.model)}</strong>
+            <strong>{formatUsd(model.gpu_hour_usd)} <small>/ GPU-hour</small></strong>
+          </div>)}</div>
+          <Card className="pricing-resources"><div>
+            <h2>Included resources</h2>
+            <p>{pricing.data.resources.cpu}. {pricing.data.resources.memory}.</p>
+            <p>{pricing.data.resources.included_storage}</p>
+            {pricing.data.included_resources_effective_at && <small>
+              Effective for new deployments from <time dateTime={pricing.data.included_resources_effective_at}>
+                {new Date(pricing.data.included_resources_effective_at).toISOString().replace("T", " ").replace(".000Z", " UTC")}
+              </time>.
+            </small>}
+          </div></Card>
+          <Notice tone="info" title="When charges apply">
+            Compute billing starts when your instance is ready. {pricing.data.resources.stopped_policy}
+          </Notice>
+        </>}
       </div>
     </main>
   );

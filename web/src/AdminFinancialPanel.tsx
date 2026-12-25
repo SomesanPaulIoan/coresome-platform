@@ -644,7 +644,7 @@ export function AdminFinancialPanel() {
           icon={<BadgeDollarSign size={17} />}
         />
         <Stat label="Outstanding credits" value={formatUsd(data.revenue.outstanding_customer_credits_usd, 4)} detail="Unconsumed customer service credits; not revenue yet" icon={<Wallet size={17} />} />
-        <Stat label="GPU + storage consumed" value={formatUsd(data.revenue.gpu_consumed_usd + data.revenue.storage_consumed_usd, 4)} detail={`${formatUsd(data.revenue.gpu_consumed_usd, 4)} GPU · ${formatUsd(data.revenue.storage_consumed_usd, 4)} storage`} icon={<Landmark size={17} />} />
+        <Stat label="Compute and legacy storage" value={formatUsd(data.revenue.gpu_consumed_usd + data.revenue.storage_consumed_usd, 4)} detail={`${formatUsd(data.revenue.gpu_consumed_usd, 4)} GPU · ${formatUsd(data.revenue.storage_consumed_usd, 4)} storage`} icon={<Landmark size={17} />} />
         <Stat label="Refunds + chargebacks" value={formatUsd(data.revenue.refunds_usd + data.revenue.chargebacks_usd, 2)} detail={`${formatUsd(data.revenue.refunds_usd, 2)} refunds · ${formatUsd(data.revenue.chargebacks_usd, 2)} chargebacks`} icon={<Ban size={17} />} />
       </div>
 
@@ -929,7 +929,7 @@ export function AdminFinancialPanel() {
         </Card>
 
         <Card className="table-card admin-financial-card">
-          <div className="card-heading"><div><h2>Revenue per rig</h2><p>Finalized real GPU and storage consumption by physical host.</p></div></div>
+          <div className="card-heading"><div><h2>Revenue per rig</h2><p>Finalized GPU usage and any storage billed under historical pricing, by physical host.</p></div></div>
           {Object.keys(data.revenue_by_rig).length === 0 ? <EmptyState title="No real service revenue yet" description="Real GPU and storage consumption will be grouped by rig." /> : (
             <div className="responsive-table">
               <table>

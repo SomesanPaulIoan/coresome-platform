@@ -414,9 +414,13 @@ class LegalOperationsPlatform:
         for item in manifest["documents"]:
             if not isinstance(item, dict):
                 raise RuntimeError("legal manifest contains a non-object document")
-            if str(item.get("version") or "") != package_version:
-                raise RuntimeError("legal document version does not match the package")
             slug = str(item.get("slug") or "")
+            version = str(item.get("version") or "")
+            configured_version = (self.legal_config.get("document_versions") or {}).get(slug)
+            if version != package_version and (
+                not configured_version or version != configured_version
+            ):
+                raise RuntimeError("legal document version does not match the configured publication")
             for language in ("en", "ro"):
                 relative = str(item.get(language) or "")
                 path = (manifest_path.parent / relative).resolve()
@@ -435,7 +439,7 @@ class LegalOperationsPlatform:
                     raise RuntimeError("approved legal document public route is invalid")
                 rows.append(
                     {
-                        "id": f"doc-{slug}-{language}-{token_hash(package_version)[:16]}",
+                        "id": f"doc-{slug}-{language}-{token_hash(version)[:16]}",
                         "slug": slug,
                         "title": str(
                             item.get("title" if language == "en" else "title_ro")
@@ -443,7 +447,7 @@ class LegalOperationsPlatform:
                             or slug
                         ),
                         "category": str(item.get("category") or "Legal"),
-                        "version": package_version,
+                        "version": version,
                         "language": language,
                         "body_source": source_relative,
                         "public_path": public_path,

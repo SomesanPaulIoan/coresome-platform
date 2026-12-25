@@ -8,7 +8,7 @@ The environment exposes a read-only container root, `/etc` and `/root`. Durable 
 
 Use `/workspace` for source code, notebooks, downloaded models, datasets, checkpoints and generated outputs. Do not depend on writing under `/usr`, `/opt`, `/root` or `/etc`; those locations are read-only or non-persistent by design.
 
-The included package is 20 GiB per rented GPU. Additional SSD can be reserved at deployment time and is billed per GiB over a 720-hour month. The actual quota is shown in the deployment quote and in the workspace storage display.
+For new included-resources deployments, the encrypted SSD quota is assigned from measured storage on the selected host. Coresome reserves at least 20% of the filesystem, then accounts for existing usage, outstanding reservations and infrastructure. The actual quota is shown in the deployment quote and in the workspace storage display.
 
 ## Encryption and quota
 
@@ -28,7 +28,7 @@ Encryption protects data at rest on the storage device. It does not make a runni
 | Terminate | Permanently destroyed | No customer recovery path remains |
 | Host unavailable | Temporarily inaccessible | Coresome reports the host state; no automatic cross-host copy is promised |
 
-Stopping an instance does not free the SSD reservation or its bill. The full reserved SSD is billed at the documented storage-only rate until Start or Terminate. If you no longer need the files, terminating is the only way to end storage charges.
+Stop retains the encrypted quota. Included-resources deployments accrue no ongoing charge while stopped, subject to the retention policy. Earlier accepted quotes retain their storage billing terms.
 
 ## Uploads and downloads
 
