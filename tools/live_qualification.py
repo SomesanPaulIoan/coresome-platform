@@ -25,6 +25,11 @@ import uuid
 from pathlib import Path
 from typing import Any
 
+if __package__ in (None, ""):
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from coresome.included_resources import SYSTEM_RAM_POLICY_KEY, included_system_ram_gib
+
 
 HOSTS = {
     "rig1": ("paul-ioan-somesan-rig-ai-1", "100.121.132.6"),
@@ -1891,7 +1896,7 @@ def qualify_case(
         if not candidates:
             raise RuntimeError(
                 f"{rig} has no NUMA node with {gpu_count} available "
-                f"{model} GPUs"
+                f"{', '.join(sorted(allowed_models))} GPUs"
             )
         selected = candidates[0][1][:gpu_count]
     else:
@@ -1926,6 +1931,35 @@ def qualify_case(
     effective_storage_gb = (
         int(storage_gb) if storage_gb is not None else 20 * gpu_count
     )
+    storage = host.get("storage") or {}
+    included = storage.get("included_resources_effective_at")
+    resource_policy: dict[str, Any] = {}
+    if included:
+        if not set(selected).issubset(storage.get("included_eligible_gpu_uuids") or ()):
+            raise RuntimeError(f"{rig} selected GPUs are outside the current included-resource offer")
+        effective_vcpus = int(storage["included_vcpus_per_gpu"]) * gpu_count
+        effective_memory_mb = 1024 * sum(
+            included_system_ram_gib(
+                rig, item["model"], int(item["vram_mb"]), bool(storage.get(SYSTEM_RAM_POLICY_KEY)),
+            )
+            for item in selected_rows
+        )
+        effective_storage_gb = int(storage["included_workspace_gib_per_gpu"]) * gpu_count
+        if min(effective_vcpus, effective_memory_mb, effective_storage_gb) <= 0:
+            raise RuntimeError(f"{rig} does not have a complete included-resource offer")
+        for requested, authoritative in (
+            (vcpus, effective_vcpus),
+            (memory_mb, effective_memory_mb),
+            (storage_gb, effective_storage_gb),
+        ):
+            if requested is not None and requested != authoritative:
+                raise RuntimeError("Explicit qualification resources disagree with the included-resource offer")
+        resource_policy = {
+            "included_resources_effective_at": included,
+            "adaptive_cpu_effective_at": storage.get("adaptive_cpu_effective_at"),
+            SYSTEM_RAM_POLICY_KEY: storage.get(SYSTEM_RAM_POLICY_KEY),
+            "stop_mode": "storage_only",
+        }
     contract = {
         "qualification_id": f"live-{template_id}-{image_id[:19]}",
         "template_id": template_id,
@@ -1971,6 +2005,7 @@ def qualify_case(
             "template_qualification": contract,
             "model_id": model_id,
             "model_cache_ids": list(model_cache_ids or []),
+            **resource_policy,
         },
     )
     deployment_id = created["id"]

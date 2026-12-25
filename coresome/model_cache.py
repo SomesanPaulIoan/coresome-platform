@@ -21,6 +21,8 @@ import urllib.request
 from pathlib import Path, PurePosixPath
 from typing import Any, Callable
 
+from .included_resources import filesystem_reserve
+
 
 REVISION_RE = re.compile(r"^[0-9a-f]{40}$")
 OCI_REVISION_RE = re.compile(r"^sha256:[0-9a-f]{64}$")
@@ -290,7 +292,7 @@ class HostModelCache:
         expected = int(item["size_bytes"])
         expected_sha = str(item["sha256"])
         part = destination.with_suffix(destination.suffix + ".part")
-        if destination.is_symlink():
+        if destination.is_symlink() or part.is_symlink():
             raise ModelCacheError("cache staging artifact cannot be a symlink")
         inline_content = item.get("content")
         if inline_content is not None:
@@ -301,9 +303,9 @@ class HostModelCache:
             ):
                 raise ModelCacheError("inline cache artifact integrity mismatch")
             destination.parent.mkdir(parents=True, exist_ok=True, mode=0o755)
-            temporary = part
-            temporary.write_bytes(payload)
-            temporary.replace(destination)
+            self._require_disk_headroom(len(payload))
+            part.write_bytes(payload)
+            part.replace(destination)
             if progress:
                 progress({"file": item["path"], "bytes": expected})
             return
@@ -359,10 +361,11 @@ class HostModelCache:
                         chunk = response.read(1024 * 1024)
                         if not chunk:
                             break
+                        if existing + len(chunk) > expected:
+                            raise ModelCacheError("model artifact exceeded pinned size")
+                        self._require_disk_headroom(len(chunk))
                         handle.write(chunk)
                         existing += len(chunk)
-                        if existing > expected:
-                            raise ModelCacheError("model artifact exceeded pinned size")
                         if progress:
                             progress({"file": item["path"], "bytes": existing})
                         time.sleep(len(chunk) / self.rate_bytes_per_second)
@@ -376,6 +379,12 @@ class HostModelCache:
             part.unlink(missing_ok=True)
             raise ModelCacheError("model artifact checksum mismatch")
         part.replace(destination)
+
+    def _require_disk_headroom(self, additional_bytes: int) -> None:
+        disk = shutil.disk_usage(self.root)
+        floor = max(self.min_free_bytes, filesystem_reserve(disk.total))
+        if disk.free - additional_bytes < floor:
+            raise ModelCacheError("model cache download would consume reserved SSD headroom")
 
     def ensure(
         self,
@@ -424,14 +433,15 @@ class HostModelCache:
                     raise ModelCacheError(
                         f"model cache budget would be exceeded ({projected} > {self.budget_bytes})"
                     )
-                free = shutil.disk_usage(self.root).free
-                if free - int(manifest["total_bytes"]) < self.min_free_bytes:
-                    raise ModelCacheError(
-                        "model cache download would consume reserved SSD headroom"
-                    )
                 staging_root = self.root / ".staging"
                 staging_root.mkdir(mode=0o700, exist_ok=True)
                 staging = staging_root / f"{cache_id}-{manifest['revision']}"
+                if staging.is_symlink():
+                    raise ModelCacheError("cache staging path is invalid")
+                staged = self._staging_progress(cache_id, manifest) or {}
+                self._require_disk_headroom(
+                    int(manifest["total_bytes"]) - int(staged.get("bytes_downloaded") or 0)
+                )
                 if staging.exists():
                     if staging.is_symlink() or not staging.is_dir():
                         raise ModelCacheError("cache staging path is invalid")

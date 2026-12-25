@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import base64
 import json
 import subprocess
 import sys
@@ -20,7 +21,64 @@ if str(ROOT) not in sys.path:
 from tools.live_qualification import ControlBridge, qualify_case  # noqa: E402
 
 
-def flux2_script() -> str:
+CREATIVE_MONITOR = r'''
+import base64
+import io
+import signal
+
+from PIL import Image
+
+stop_monitor = threading.Event()
+peaks = {"memory_mib": 0, "utilization_percent": 0, "temperature_c": 0}
+samples = 0
+
+def monitor_gpu():
+    global samples
+    while not stop_monitor.is_set():
+        try:
+            output = subprocess.check_output(
+                ["nvidia-smi", "--query-gpu=memory.used,utilization.gpu,temperature.gpu",
+                 "--format=csv,noheader,nounits"],
+                text=True, timeout=5,
+            )
+            sample = [int(value) for value in output.strip().split(",")]
+            if len(sample) != len(peaks):
+                raise ValueError("the creative probe expects exactly one GPU")
+            for name, value in zip(peaks, sample):
+                peaks[name] = max(peaks[name], value)
+            samples += 1
+            if peaks["temperature_c"] >= 82:
+                os.kill(os.getpid(), signal.SIGTERM)
+                return
+        except (OSError, ValueError, subprocess.SubprocessError):
+            pass
+        stop_monitor.wait(0.5)
+
+monitor = threading.Thread(target=monitor_gpu, daemon=True)
+monitor.start()
+
+def measurements():
+    if not samples or not peaks["memory_mib"]:
+        raise RuntimeError("no allocated GPU memory was observed")
+    memory_peak = Path("/sys/fs/cgroup/memory.peak")
+    return {
+        "peak_gpu_memory_mb": peaks["memory_mib"],
+        "peak_gpu_driver_utilization_percent": peaks["utilization_percent"],
+        "peak_gpu_temperature_c": peaks["temperature_c"],
+        "peak_container_memory_bytes": int(memory_peak.read_text()) if memory_peak.is_file() else None,
+        "gpu_samples": samples,
+    }
+
+def preview(image):
+    image = image.convert("RGB")
+    image.thumbnail((640, 640))
+    with io.BytesIO() as output:
+        image.save(output, format="JPEG", quality=88)
+        return base64.b64encode(output.getvalue()).decode("ascii")
+'''
+
+
+def flux2_script(capture_preview: bool = False) -> str:
     return r'''
 import errno
 import hashlib
@@ -55,23 +113,7 @@ except OSError as error:
 if writable:
     raise RuntimeError("shared FLUX.2 weights are writable")
 
-stop_monitor = threading.Event()
-peak_memory_mb = [0]
-def monitor_memory():
-    while not stop_monitor.is_set():
-        try:
-            output = subprocess.check_output(
-                ["nvidia-smi", "--query-gpu=memory.used", "--format=csv,noheader,nounits"],
-                text=True, timeout=5,
-            )
-            value = max(int(float(line.strip())) for line in output.splitlines() if line.strip())
-            peak_memory_mb[0] = max(peak_memory_mb[0], value)
-        except Exception:
-            pass
-        stop_monitor.wait(0.25)
-
-monitor = threading.Thread(target=monitor_memory, daemon=True)
-monitor.start()
+__MONITOR__
 started = time.perf_counter()
 BASE = "http://127.0.0.1:8899"
 
@@ -132,6 +174,8 @@ def png_payload(job, expected_size):
     width, height = struct.unpack(">II", payload[16:24])
     if (width, height) != expected_size:
         raise RuntimeError(f"FLUX.2 returned {width}x{height}, expected {expected_size}")
+    with Image.open(io.BytesIO(payload)) as decoded:
+        decoded.load()
     return payload, {
         "width": width,
         "height": height,
@@ -196,13 +240,14 @@ print("CORESOME_QUALIFICATION_JSON=" + json.dumps({
         "high": {"steps": 12, "seconds": high_seconds, **high_result},
     },
     "image_edit": {"steps": 4, "seconds": edit_seconds, **edit_result},
-    "peak_gpu_memory_mb": peak_memory_mb[0],
+    **measurements(),
+    "preview_jpeg_base64": preview(Image.open(io.BytesIO(fast_bytes))) if __PREVIEW__ else None,
     "gpu_compute_processes": processes,
 }))
-'''
+'''.replace("__MONITOR__", CREATIVE_MONITOR).replace("__PREVIEW__", repr(capture_preview))
 
 
-def wan22_script(include_720p: bool) -> str:
+def wan22_script(include_720p: bool, capture_preview: bool = False) -> str:
     return r'''
 import errno
 import hashlib
@@ -237,23 +282,7 @@ except OSError as error:
 if writable:
     raise RuntimeError("shared Wan 2.2 weights are writable")
 
-stop_monitor = threading.Event()
-peak_memory_mb = [0]
-def monitor_memory():
-    while not stop_monitor.is_set():
-        try:
-            output = subprocess.check_output(
-                ["nvidia-smi", "--query-gpu=memory.used", "--format=csv,noheader,nounits"],
-                text=True, timeout=5,
-            )
-            value = max(int(float(line.strip())) for line in output.splitlines() if line.strip())
-            peak_memory_mb[0] = max(peak_memory_mb[0], value)
-        except Exception:
-            pass
-        stop_monitor.wait(0.5)
-
-monitor = threading.Thread(target=monitor_memory, daemon=True)
-monitor.start()
+__MONITOR__
 started = time.perf_counter()
 BASE = "http://127.0.0.1:8899"
 
@@ -304,7 +333,7 @@ def run_job(body, timeout=2400):
         time.sleep(1)
     raise RuntimeError("Wan 2.2 generation timed out")
 
-def video_result(job, expected_size):
+def video_result(job, expected_size, capture_preview=False):
     outputs = job.get("outputs") or []
     if not outputs:
         raise RuntimeError("Wan 2.2 returned no output")
@@ -315,9 +344,12 @@ def video_result(job, expected_size):
         stream = container.streams.video[0]
         frames = 0
         decoded_size = None
+        frame_preview = None
         for frame in container.decode(video=0):
             frames += 1
             decoded_size = (int(frame.width), int(frame.height))
+            if capture_preview and frames == 25:
+                frame_preview = preview(frame.to_image())
         duration = float(container.duration / 1_000_000) if container.duration else 0.0
     if decoded_size != expected_size:
         raise RuntimeError(f"Wan 2.2 decoded {decoded_size}, expected {expected_size}")
@@ -330,6 +362,7 @@ def video_result(job, expected_size):
         "frames": frames,
         "duration_seconds": duration,
         "codec": stream.codec_context.name,
+        "preview_jpeg_base64": frame_preview,
     }
 
 t2v_job, t2v_seconds = run_job({
@@ -338,7 +371,8 @@ t2v_job, t2v_seconds = run_job({
     "negative_prompt": "blurry, low quality, distorted, watermark, text",
     "width": 832, "height": 480, "length": 49, "steps": 20, "cfg": 5.0, "seed": 32001,
 })
-t2v = video_result(t2v_job, (832, 480))
+t2v = video_result(t2v_job, (832, 480), __PREVIEW__)
+frame_preview = t2v.pop("preview_jpeg_base64")
 if t2v["frames"] < 49:
     raise RuntimeError(f"Wan 2.2 text-to-video decoded only {t2v['frames']} frames")
 
@@ -372,7 +406,9 @@ if bool(__INCLUDE_720P__):
         "width": 1280, "height": 704, "length": 25, "steps": 12, "cfg": 5.0, "seed": 32003,
     })
     high_video = video_result(high_job, (1280, 704))
-    high = {"seconds": high_seconds, **high_video}
+    if high_video["frames"] != 25:
+        raise RuntimeError("Wan 2.2 high-resolution probe did not decode exactly 25 frames")
+    high = {"seconds": high_seconds, "steps": 12, **high_video}
 
 workspace_model_bytes = 0
 for root, _, files in os.walk("/workspace/ComfyUI/models", followlinks=False):
@@ -395,13 +431,16 @@ print("CORESOME_QUALIFICATION_JSON=" + json.dumps({
     "shared_checkpoint_readonly": True,
     "workspace_model_bytes": workspace_model_bytes,
     "application_ready_seconds": application_ready_seconds,
-    "text_to_video": {"seconds": t2v_seconds, **t2v},
-    "image_to_video": {"seconds": i2v_seconds, **i2v},
+    "text_to_video": {"seconds": t2v_seconds, "steps": 20, **t2v},
+    "image_to_video": {"seconds": i2v_seconds, "steps": 16, **i2v},
     "high_resolution": high,
-    "peak_gpu_memory_mb": peak_memory_mb[0],
+    **measurements(),
+    "preview_jpeg_base64": frame_preview,
     "gpu_compute_processes": processes,
 }))
-'''.replace("__INCLUDE_720P__", "True" if include_720p else "False")
+'''.replace("__MONITOR__", CREATIVE_MONITOR).replace(
+    "__INCLUDE_720P__", repr(include_720p)
+).replace("__PREVIEW__", repr(capture_preview))
 
 
 def main() -> int:
@@ -418,6 +457,7 @@ def main() -> int:
     parser.add_argument("--template-version", default="phase3d")
     parser.add_argument("--cuda-version", default="12.8")
     parser.add_argument("--include-720p", action="store_true")
+    parser.add_argument("--preview-output", type=Path)
     parser.add_argument("--vcpus", type=int)
     parser.add_argument("--memory-mb", type=int)
     parser.add_argument("--storage-gb", type=int)
@@ -427,6 +467,8 @@ def main() -> int:
     parser.add_argument("--vps-key", type=Path, default=Path.home() / ".ssh/pcg-hostinger-edge-ed25519")
     parser.add_argument("--vps-host", default="100.119.169.43")
     args = parser.parse_args()
+    if args.gpu_count != 1:
+        parser.error("these guided creative workflows are single-GPU qualifications")
     model_id = "flux2-klein-4b" if args.suite == "flux2" else "wan22-ti2v-5b"
     cache_id = "flux2-klein-4b-fp8" if args.suite == "flux2" else "wan2.2-ti2v-5b"
     bridge = ControlBridge(args.vps_key, args.vps_host)
@@ -465,16 +507,26 @@ def main() -> int:
                 gpu_count=args.gpu_count,
                 exact_gpu_uuids=args.gpu_uuids,
                 cuda_version=args.cuda_version,
-                require_same_numa=args.suite == "flux2",
+                require_same_numa=args.rig in ("rig3", "rig4"),
                 vcpus=args.vcpus,
                 memory_mb=args.memory_mb,
                 storage_gb=args.storage_gb,
                 model_id=model_id,
                 model_cache_ids=[cache_id],
                 template_version=args.template_version,
-                custom_script=flux2_script() if args.suite == "flux2" else wan22_script(args.include_720p),
-                workload_timeout_s=2400,
+                custom_script=(
+                    flux2_script(bool(args.preview_output))
+                    if args.suite == "flux2"
+                    else wan22_script(args.include_720p, bool(args.preview_output))
+                ),
+                workload_timeout_s=600,
             )
+            encoded = result["workload"].pop("preview_jpeg_base64")
+            if args.preview_output:
+                if not encoded:
+                    raise RuntimeError("no preview was captured")
+                args.preview_output.parent.mkdir(parents=True, exist_ok=True)
+                args.preview_output.write_bytes(base64.b64decode(encoded, validate=True))
             evidence["result"] = result
             evidence["passed"] = True
     except BaseException as error:

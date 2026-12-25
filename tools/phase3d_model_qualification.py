@@ -43,6 +43,7 @@ def vllm_script(args: argparse.Namespace) -> str:
         "enforce_eager": args.enforce_eager,
         "enable_thinking": args.enable_thinking,
         "server_ready_timeout_s": args.server_ready_timeout,
+        "temperature_limit_c": getattr(args, "temperature_limit", None),
         "model_revision": manifest["revision"],
         "model_license": manifest["license"]["spdx"],
         "model_manifest_files": [
@@ -243,6 +244,17 @@ def monitor_gpu():
                     peak_temperature_c, float(temperature)
                 )
                 peak_power_w = max(peak_power_w, float(power))
+                if (
+                    CONFIG["temperature_limit_c"] is not None
+                    and float(temperature) >= CONFIG["temperature_limit_c"]
+                ):
+                    monitor_errors.append("GPU reached the qualification temperature limit")
+                    try:
+                        os.killpg(server.pid, signal.SIGTERM)
+                    except ProcessLookupError:
+                        pass
+                    stop_monitor.set()
+                    break
         except Exception as error:
             if len(monitor_errors) < 3:
                 monitor_errors.append(str(error))
@@ -1279,6 +1291,7 @@ def main() -> int:
     parser.add_argument("--enforce-eager", action="store_true")
     parser.add_argument("--enable-thinking", action="store_true")
     parser.add_argument("--server-ready-timeout", type=int, default=900)
+    parser.add_argument("--temperature-limit", type=int, default=82)
     parser.add_argument("--hourly-usd", type=float, required=True)
     parser.add_argument("--vcpus", type=int)
     parser.add_argument("--memory-mb", type=int)
@@ -1289,6 +1302,8 @@ def main() -> int:
     parser.add_argument("--vps-key", type=Path, default=Path.home() / ".ssh/pcg-hostinger-edge-ed25519")
     parser.add_argument("--vps-host", default="100.119.169.43")
     args = parser.parse_args()
+    if not 1 <= args.temperature_limit <= 82:
+        parser.error("--temperature-limit must be between 1 and 82 Celsius")
     if args.parallelism == "data_parallel":
         args.data_parallel_replicas = args.parallel_size
     args.served_model_name = args.served_model_name or args.model_id

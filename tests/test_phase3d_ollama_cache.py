@@ -3,6 +3,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import shutil
 import tempfile
 import unittest
 from pathlib import Path
@@ -10,7 +11,7 @@ from types import SimpleNamespace
 from unittest import mock
 
 from coresome import application_server
-from coresome.model_cache import HostModelCache, validate_manifest
+from coresome.model_cache import HostModelCache, ModelCacheError, validate_manifest
 from coresome.workloads import InstancesManager, WorkloadError
 
 
@@ -83,6 +84,21 @@ class OllamaSharedCacheTests(unittest.TestCase):
             destination = Path(temporary) / inline["path"]
             cache._download_file(manifest, inline, destination, None)
             self.assertEqual(destination.read_text(encoding="utf-8"), '{"schemaVersion":2}')
+
+    def test_artifact_write_preserves_twenty_percent_filesystem_reserve(self) -> None:
+        manifest = self.oci_manifest(b"gguf-model", '{"schemaVersion":2}')
+        inline = manifest["files"][1]
+        with tempfile.TemporaryDirectory() as temporary:
+            cache = HostModelCache({
+                "model_cache_dir": temporary,
+                "model_cache_min_free_gib": 0,
+            })
+            destination = Path(temporary) / inline["path"]
+            disk = SimpleNamespace(total=1000, free=200 + inline["size_bytes"] - 1)
+            with mock.patch.object(shutil, "disk_usage", return_value=disk):
+                with self.assertRaisesRegex(ModelCacheError, "reserved SSD headroom"):
+                    cache._download_file(manifest, inline, destination, None)
+            self.assertFalse(destination.exists())
 
     def test_runtime_merges_ollama_stores_without_copying_blobs(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:

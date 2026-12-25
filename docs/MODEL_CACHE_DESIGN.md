@@ -152,3 +152,8 @@ files are read-only.
 - eviction is explicit and refuses artifacts used by active workloads;
 - administrative sync, full SHA-256 verification and cleanup use a dedicated
   narrow token and audited API.
+
+The cache writer now checks the larger of its configured minimum headroom and
+20% of the filesystem size before admission and each write. Interrupted files
+can resume under the same floor. An agent rollout and a live pressure canary
+are required to apply this change across the fleet.
