@@ -36,6 +36,10 @@ MIGRATIONS = (
         "postgres:024_legal_operations",
         Path("commercial/migrations/postgres/024_legal_operations.sql"),
     ),
+    (
+        "postgres:025_legal_contract_notices",
+        Path("commercial/migrations/postgres/025_legal_contract_notices.sql"),
+    ),
 )
 
 

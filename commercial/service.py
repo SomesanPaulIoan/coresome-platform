@@ -196,6 +196,10 @@ class CommercialService:
         self.transactional_email = TransactionalEmailService(
             self.database, self.config
         )
+        if self.legal.schema_ready:
+            self.legal.ensure_contract_change_notices(
+                self.transactional_email
+            )
         self.email_inbox = EmailInboxService(
             self.database, self.transactional_email, self.config
         )
@@ -7365,6 +7369,21 @@ class CommercialService:
             if instance["status"] == "STOPPED"
         ]
         notifications: list[dict[str, str]] = []
+        if user["role"] == "customer":
+            reacceptance = self.legal.reacceptance_requirements(user["id"])
+            if reacceptance["required"]:
+                notifications.append(
+                    {
+                        "tone": "warning",
+                        "title": "Updated legal documents require confirmation",
+                        "message": (
+                            "Review and accept the current Terms of Service and "
+                            "Privacy Policy. Your historical acceptances remain "
+                            "unchanged."
+                        ),
+                        "href": "/dashboard/legal",
+                    }
+                )
         if user["status"] == "SUSPENDED":
             notifications.append(
                 {
@@ -7493,6 +7512,39 @@ class CommercialService:
 
     def public_legal_documents(self) -> dict[str, Any]:
         return self.legal.public_catalog()
+
+    def public_legal_document(
+        self,
+        language: str,
+        slug: str,
+        *,
+        version: str | None = None,
+    ) -> dict[str, Any]:
+        try:
+            return self.legal.public_document(
+                language, slug, version=version
+            )
+        except LegalOperationsError as error:
+            self._raise_legal(error)
+
+    def accept_updated_legal_documents(
+        self,
+        auth: dict[str, Any],
+        payload: dict[str, Any],
+        *,
+        ip_hash: str = "",
+        user_agent: str = "",
+    ) -> dict[str, Any]:
+        user = self._require_user(auth)
+        try:
+            return self.legal.record_reacceptance(
+                user["id"],
+                payload,
+                ip_hash=ip_hash,
+                user_agent=user_agent,
+            )
+        except LegalOperationsError as error:
+            self._raise_legal(error)
 
     def account_legal_overview(self, auth: dict[str, Any]) -> dict[str, Any]:
         user = self._require_user(auth)

@@ -93,6 +93,20 @@ Returns exact template evaluation with image identity, qualification checks, CUD
 
 Returns an offer/template/count configuration boundary, public resource constraints, a sample quote and the reminder that the scheduler performs final atomic validation.
 
+### `GET /api/v1/public/legal-documents`
+
+Returns the active legal package, all active document versions, registration
+and checkout requirements, and the separate immediate-performance statement.
+The current package exposes 15 documents in English and Romanian. No account,
+session or Tailscale connection is required.
+
+### `GET /api/v1/public/legal-documents/<language>/<slug>`
+
+Returns one active document's version metadata, canonical URL, available
+languages and Markdown body. The server verifies the body hash against the
+immutable document row before responding. A stale or mismatched publication
+fails closed.
+
 ### `POST /api/v1/public/contact`
 
 Submits a bounded public contact form with validation and anti-abuse controls. Clients must not include passwords, keys, card data or other secrets.
@@ -114,6 +128,8 @@ Submits a bounded public contact form with validation and anti-abuse controls. C
 | `DELETE /api/v1/account/ssh-keys/<id>` | Revoke an account-owned key and active grants |
 | `GET /api/v1/account/security-events` | List account-scoped authentication and security history |
 | `GET/PUT /api/v1/account/notifications` | Read or modify safe notification preferences |
+| `GET /api/v1/account/legal` | Return active document versions, immutable historical acceptances and any required reacceptance |
+| `POST /api/v1/account/legal/reacceptance` | Record affirmative acceptance of the current Terms of Service and Privacy Policy in the existing session |
 
 Invitation, verification, reset and session tokens are stored as hashes. Cross-account account objects return not-found.
 
@@ -171,6 +187,14 @@ The commercial service verifies owner, READY state and template capability, then
 | `POST /api/v1/payments/revolut/webhook` | Provider callback after raw-body signature and replay verification |
 
 Balances and rates are real service values, not simulated data. Only the provider-confirmed completion can post paid credit. Promotional credit remains separate and expires under its immutable grant.
+
+Registration sends the current Terms and Privacy versions returned by the
+public legal catalog. Checkout accepts and records every active incorporated
+English policy against the immutable order reference. Existing customers whose
+records do not cover the active Terms and Privacy versions receive a dashboard
+notice and a deduplicated email; they can confirm through
+`/api/v1/account/legal/reacceptance` without creating a new session or changing
+payment eligibility. Historical acceptance rows are append-only.
 
 ## Support endpoints
 

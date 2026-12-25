@@ -15,6 +15,7 @@ import { DeployPage } from "./DeployPage";
 import { InstancePage } from "./InstancePage";
 import {
   AcceptableUsePolicyPage,
+  LegalDocumentPage,
   LegalCompanyPage,
   LegalCenterPage,
   PaymentCreditPolicyPage,
@@ -66,7 +67,7 @@ export function App() {
 }
 
 function AppFrame() {
-  const { pathname, navigate } = useRouter();
+  const { pathname, query, navigate } = useRouter();
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -120,6 +121,7 @@ function AppFrame() {
   }, [loading, protectedRoute, user, pathname, navigate]);
 
   let page: React.ReactNode;
+  const legalDocumentRoute = pathname.match(/^\/legal\/(en|ro)\/([a-z0-9-]+)$/);
   if (authRoute) {
     const mode =
       pathname === "/register"
@@ -174,10 +176,17 @@ function AppFrame() {
     page = <StorageRetentionPolicyPage />;
   } else if (pathname === "/security-shared-responsibility") {
     page = <SecuritySharedResponsibilityPage />;
+  } else if (legalDocumentRoute) {
+    page = (
+      <LegalDocumentPage
+        language={legalDocumentRoute[1] as "en" | "ro"}
+        slug={legalDocumentRoute[2]}
+      />
+    );
   } else if (pathname === "/withdraw") {
     page = <PublicWithdrawalPage />;
   } else if (pathname === "/legal-center") {
-    page = <LegalCenterPage />;
+    page = <LegalCenterPage language={query.get("lang") === "ro" ? "ro" : "en"} />;
   } else if (pathname === "/legal") {
     page = <LegalCompanyPage />;
   } else if (pathname === "/dashboard") {

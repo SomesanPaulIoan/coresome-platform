@@ -344,7 +344,7 @@ export function AuthPage({
                             onChange={(event) => setAcceptTerms(event.target.checked)}
                           />
                           <span>
-                            I accept the current <a href="/terms" target="_blank" rel="noreferrer">Terms and Conditions</a>{" "}
+                            I accept the current <a href={legalCatalog.registration_requirements.find((item) => item.slug === "terms")?.public_path ?? "/legal/en/terms"} target="_blank" rel="noreferrer">Terms of Service</a>{" "}
                             (version <code>{legalCatalog.registration_requirements.find((item) => item.slug === "terms")?.version}</code>).
                           </span>
                         </label>
@@ -355,10 +355,15 @@ export function AuthPage({
                             onChange={(event) => setAcknowledgePrivacy(event.target.checked)}
                           />
                           <span>
-                            I acknowledge the current <a href="/privacy" target="_blank" rel="noreferrer">Privacy Policy</a>{" "}
+                            I acknowledge the current <a href={legalCatalog.registration_requirements.find((item) => item.slug === "privacy")?.public_path ?? "/legal/en/privacy"} target="_blank" rel="noreferrer">Privacy Policy</a>{" "}
                             (version <code>{legalCatalog.registration_requirements.find((item) => item.slug === "privacy")?.version}</code>).
                           </span>
                         </label>
+                        <p className="field-hint">
+                          The Terms of Service incorporate the other approved policies.
+                          Review all 15 English and Romanian documents in the{" "}
+                          <Link to="/legal-center">Legal Centre</Link>.
+                        </p>
                       </div>
                     )}
                   </>

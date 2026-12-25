@@ -2,37 +2,37 @@
 
 **Prepared:** 25 December 2026
 
-**Status:** counsel-review edition. It is staged only and does not replace the
-currently binding `commercial-2026-12-24` public pages.
+**Final status:** approved by the owner and activated as
+`commercial-2026-12-25`, published and effective 25 December 2026.
 
-> **Implementation update — 25 December 2026:** the independently actionable
-> legal-operations workflows have been implemented in code and tested without
-> publishing the new binding legal versions. See
-> [`LEGAL_OPERATIONS_IMPLEMENTATION.md`](LEGAL_OPERATIONS_IMPLEMENTATION.md) for
-> the exact acceptance, withdrawal, privacy/closure, hold, compensation,
-> retention and vendor-register controls and the remaining external evidence.
+> **Publication record:** the owner confirmed final legal review and explicitly
+> authorized publication and activation of all 30 documents. This handover is
+> retained as the review record; its pre-publication checklist is historical.
+> The active acceptance, withdrawal, privacy/closure, hold, compensation,
+> retention and vendor-register controls are described in
+> [`LEGAL_OPERATIONS_IMPLEMENTATION.md`](LEGAL_OPERATIONS_IMPLEMENTATION.md).
 
 ## 1. Completed package
 
-The complete English and Romanian package contains 30 staged documents:
+The complete English and Romanian package contains 30 active documents:
 
 | # | English document | Romanian counterpart | Principal purpose |
 | ---: | --- | --- | --- |
-| 1 | [Terms of Service](drafts/en/01-terms-of-service.md) | [Termeni și condiții](drafts/ro/01-terms-of-service.md) | Integrated B2B/consumer contract, ownership, lifecycle, liability and disputes |
-| 2 | [Payment, Billing and Credit Policy](drafts/en/02-payment-billing-credit-policy.md) | [Politica de plată și credite](drafts/ro/02-payment-billing-credit-policy.md) | USD credits, RON/USD checkout, exact billing states, ledger and invoices |
-| 3 | [Refund and Service Compensation Policy](drafts/en/03-refund-service-compensation-policy.md) | [Politica de rambursare](drafts/ro/03-refund-service-compensation-policy.md) | Mandatory/voluntary refunds, failures, withdrawals, claims and double-remedy control |
-| 4 | [Acceptable Use Policy](drafts/en/04-acceptable-use-policy.md) | [Politica de utilizare acceptabilă](drafts/ro/04-acceptable-use-policy.md) | Abuse, isolation, lawful research, security-test boundary and escalation |
-| 5 | [Privacy Policy](drafts/en/05-privacy-policy.md) | [Politica de confidențialitate](drafts/ro/05-privacy-policy.md) | Controller/processor roles, purposes, bases, recipients, retention and rights |
-| 6 | [Cookie and Browser Storage Policy](drafts/en/06-cookie-policy.md) | [Politica privind cookie-urile](drafts/ro/06-cookie-policy.md) | Actual cookies/local storage; no invented trackers |
-| 7 | [Data Processing Agreement](drafts/en/07-data-processing-agreement.md) | [Acord privind prelucrarea datelor](drafts/ro/07-data-processing-agreement.md) | Article 28 clauses, processing/security annexes and role-separated vendor register |
-| 8 | [Storage, Retention and Deletion Policy](drafts/en/08-storage-retention-deletion-policy.md) | [Politica de stocare și ștergere](drafts/ro/08-storage-retention-deletion-policy.md) | Stop/Terminate, local encrypted storage, backups, non-payment and hardware limits |
-| 9 | [Service Availability and Support Policy](drafts/en/09-service-availability-support-policy.md) | [Politica de disponibilitate](drafts/ro/09-service-availability-support-policy.md) | Realistic objectives, incidents, support and no unsupported SLA |
-| 10 | [Shared Responsibility and Security Policy](drafts/en/10-shared-responsibility-security-policy.md) | [Politica securității](drafts/ro/10-shared-responsibility-security-policy.md) | Native containers, shared kernel/NVIDIA boundary, network and sanitization limits |
-| 11 | [Intellectual Property and Customer Data Policy](drafts/en/11-intellectual-property-customer-data-policy.md) | [Politica de proprietate intelectuală](drafts/ro/11-intellectual-property-customer-data-policy.md) | Customer ownership, limited licence, third-party models, notices, DSA/export scope |
-| 12 | [Promotional Credit and Invitation Terms](drafts/en/12-promotional-credit-invitation-terms.md) | [Termeni pentru credite promoționale](drafts/ro/12-promotional-credit-invitation-terms.md) | Separate grant, invitation, expiry, priority, limits and non-cash nature |
-| 13 | [Account Suspension and Termination Policy](drafts/en/13-account-suspension-termination-policy.md) | [Politica suspendării și încetării](drafts/ro/13-account-suspension-termination-policy.md) | Closure, misconduct, balances, data, appeals and review |
-| 14 | [Vulnerability Disclosure Policy](drafts/en/14-vulnerability-disclosure-policy.md) | [Politica de divulgare](drafts/ro/14-vulnerability-disclosure-policy.md) | Private reporting, safe boundaries and coordinated handling; no bounty |
-| 15 | [Legal Notice and Consumer Information](drafts/en/15-legal-notice-consumer-information.md) | [Notificare legală și informații](drafts/ro/15-legal-notice-consumer-information.md) | Verified company data, contacts, withdrawal, complaints and authorities |
+| 1 | [Terms of Service](versions/commercial-2026-12-25/en/01-terms-of-service.md) | [Termeni și condiții](versions/commercial-2026-12-25/ro/01-terms-of-service.md) | Integrated B2B/consumer contract, ownership, lifecycle, liability and disputes |
+| 2 | [Payment, Billing and Credit Policy](versions/commercial-2026-12-25/en/02-payment-billing-credit-policy.md) | [Politica de plată și credite](versions/commercial-2026-12-25/ro/02-payment-billing-credit-policy.md) | USD credits, RON/USD checkout, exact billing states, ledger and invoices |
+| 3 | [Refund and Service Compensation Policy](versions/commercial-2026-12-25/en/03-refund-service-compensation-policy.md) | [Politica de rambursare](versions/commercial-2026-12-25/ro/03-refund-service-compensation-policy.md) | Mandatory/voluntary refunds, failures, withdrawals, claims and double-remedy control |
+| 4 | [Acceptable Use Policy](versions/commercial-2026-12-25/en/04-acceptable-use-policy.md) | [Politica de utilizare acceptabilă](versions/commercial-2026-12-25/ro/04-acceptable-use-policy.md) | Abuse, isolation, lawful research, security-test boundary and escalation |
+| 5 | [Privacy Policy](versions/commercial-2026-12-25/en/05-privacy-policy.md) | [Politica de confidențialitate](versions/commercial-2026-12-25/ro/05-privacy-policy.md) | Controller/processor roles, purposes, bases, recipients, retention and rights |
+| 6 | [Cookie and Browser Storage Policy](versions/commercial-2026-12-25/en/06-cookie-policy.md) | [Politica privind cookie-urile](versions/commercial-2026-12-25/ro/06-cookie-policy.md) | Actual cookies/local storage; no invented trackers |
+| 7 | [Data Processing Agreement](versions/commercial-2026-12-25/en/07-data-processing-agreement.md) | [Acord privind prelucrarea datelor](versions/commercial-2026-12-25/ro/07-data-processing-agreement.md) | Article 28 clauses, processing/security annexes and role-separated vendor register |
+| 8 | [Storage, Retention and Deletion Policy](versions/commercial-2026-12-25/en/08-storage-retention-deletion-policy.md) | [Politica de stocare și ștergere](versions/commercial-2026-12-25/ro/08-storage-retention-deletion-policy.md) | Stop/Terminate, local encrypted storage, backups, non-payment and hardware limits |
+| 9 | [Service Availability and Support Policy](versions/commercial-2026-12-25/en/09-service-availability-support-policy.md) | [Politica de disponibilitate](versions/commercial-2026-12-25/ro/09-service-availability-support-policy.md) | Realistic objectives, incidents, support and no unsupported SLA |
+| 10 | [Shared Responsibility and Security Policy](versions/commercial-2026-12-25/en/10-shared-responsibility-security-policy.md) | [Politica securității](versions/commercial-2026-12-25/ro/10-shared-responsibility-security-policy.md) | Native containers, shared kernel/NVIDIA boundary, network and sanitization limits |
+| 11 | [Intellectual Property and Customer Data Policy](versions/commercial-2026-12-25/en/11-intellectual-property-customer-data-policy.md) | [Politica de proprietate intelectuală](versions/commercial-2026-12-25/ro/11-intellectual-property-customer-data-policy.md) | Customer ownership, limited licence, third-party models, notices, DSA/export scope |
+| 12 | [Promotional Credit and Invitation Terms](versions/commercial-2026-12-25/en/12-promotional-credit-invitation-terms.md) | [Termeni pentru credite promoționale](versions/commercial-2026-12-25/ro/12-promotional-credit-invitation-terms.md) | Separate grant, invitation, expiry, priority, limits and non-cash nature |
+| 13 | [Account Suspension and Termination Policy](versions/commercial-2026-12-25/en/13-account-suspension-termination-policy.md) | [Politica suspendării și încetării](versions/commercial-2026-12-25/ro/13-account-suspension-termination-policy.md) | Closure, misconduct, balances, data, appeals and review |
+| 14 | [Vulnerability Disclosure Policy](versions/commercial-2026-12-25/en/14-vulnerability-disclosure-policy.md) | [Politica de divulgare](versions/commercial-2026-12-25/ro/14-vulnerability-disclosure-policy.md) | Private reporting, safe boundaries and coordinated handling; no bounty |
+| 15 | [Legal Notice and Consumer Information](versions/commercial-2026-12-25/en/15-legal-notice-consumer-information.md) | [Notificare legală și informații](versions/commercial-2026-12-25/ro/15-legal-notice-consumer-information.md) | Verified company data, contacts, withdrawal, complaints and authorities |
 
 Supporting records:
 
@@ -76,7 +76,7 @@ Supporting records:
    customer charges remain outside the cap.
 8. **Consumers receive a separate, mandatory-rights-preserving liability rule.**
    The business cap is not mechanically applied to consumers.
-9. **No US dispute mechanisms.** The drafts use Romanian law and business courts,
+9. **No US dispute mechanisms.** The approved documents use Romanian law and business courts,
    with consumer domicile/forum protections and no arbitration, class-action or
    jury waiver.
 10. **No unsupported operational promises.** No numerical uptime SLA, 24/7 human
@@ -127,8 +127,10 @@ immutable acceptance evidence, Account closure, privacy export/deletion, scoped
 legal holds, linked compensation actions, configurable retention and the
 vendor register are implemented and covered by isolated automated/browser tests.
 
-Do not publish the staged edition as effective until the remaining external
-decisions are recorded:
+The owner has now recorded approval to publish and activate the package. The
+following external contract and operational evidence items remain preserved as
+internal governance and risk records; they are not additional publication
+approval gates for the already-approved customer documents:
 
 - owner and Romanian counsel approval of the binding English/Romanian versions;
 - protected execution/location/SCC-TIA evidence for the real vendor contracts;

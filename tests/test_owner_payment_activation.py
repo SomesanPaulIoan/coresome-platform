@@ -148,7 +148,13 @@ class OwnerPaymentActivationTests(unittest.TestCase):
 
     def test_customer_legal_version_is_commercial_version(self) -> None:
         source = (ROOT / "web/src/LegalPages.tsx").read_text(encoding="utf-8")
-        self.assertIn('const LEGAL_VERSION = "commercial-2026-12-24"', source)
+        bundle = json.loads(
+            (ROOT / "web/src/legalBundle.generated.json").read_text(encoding="utf-8")
+        )
+        self.assertEqual(bundle["package_version"], "commercial-2026-12-25")
+        self.assertEqual(len(bundle["documents"]), 30)
+        self.assertIn("legalBundle.generated.json", source)
+        self.assertNotIn("commercial-2026-12-24", source)
         self.assertNotIn("phase5-draft-2026-12-20", source)
         self.assertNotIn("Prepared for review", source)
         self.assertNotIn("Draft placeholder", source)

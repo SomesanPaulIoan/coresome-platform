@@ -50,8 +50,8 @@ DEFAULTS: dict[str, Any] = {
         "identity_evidence": "docs/COMPANY_IDENTITY_VERIFICATION.md",
     },
     "billing": {
-        "terms_version": "phase5-draft-2026-12-20",
-        "privacy_version": "phase5-draft-2026-12-20",
+        "terms_version": "commercial-2026-12-25",
+        "privacy_version": "commercial-2026-12-25",
         "low_balance_threshold_usd": "5.00",
         "minimum_deployment_balance_usd": "1.00",
         "minimum_runtime_reserve_hours": 1,
@@ -60,8 +60,16 @@ DEFAULTS: dict[str, Any] = {
         "storage_retention_notice_days": 3,
     },
     "legal_operations": {
+        "package_version": "commercial-2026-12-25",
+        "publication_date": "2026-12-25",
+        "effective_date": "2026-12-25",
+        "manifest_path": "docs/legal/manifest.json",
+        "active_language": "en",
+        "reacceptance_required": True,
+        "reacceptance_slugs": ["terms", "privacy"],
+        "contract_notice_enabled": True,
         "document_versions": {},
-        "immediate_performance_version": "service-credit-immediate-2026-12-24",
+        "immediate_performance_version": "service-credit-immediate-2026-12-25",
         "immediate_performance_statement": (
             "I expressly request immediate performance of this purchase. "
             "I understand that Coresome may charge a proportionate amount "
@@ -186,7 +194,9 @@ def _decimal_setting(value: object, label: str) -> Decimal:
     return amount
 
 
-def _validate_financial_settings(merged: dict[str, Any]) -> None:
+def _validate_financial_settings(
+    merged: dict[str, Any], *, require_billing_match: bool = False
+) -> None:
     legacy_funding_mode = str(merged.pop("funding_mode", "real")).strip().lower()
     if legacy_funding_mode != "real":
         raise RuntimeError(
@@ -208,6 +218,20 @@ def _validate_financial_settings(merged: dict[str, Any]) -> None:
         raise RuntimeError("billing.terms_version is required")
     if not str(billing.get("privacy_version") or "").strip():
         raise RuntimeError("billing.privacy_version is required")
+    package_version = str(legal_operations.get("package_version") or "").strip()
+    if package_version:
+        if not re.fullmatch(r"commercial-\d{4}-\d{2}-\d{2}", package_version):
+            raise RuntimeError("legal_operations.package_version is invalid")
+        for key in ("publication_date", "effective_date"):
+            if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(legal_operations.get(key) or "")):
+                raise RuntimeError(f"legal_operations.{key} must use YYYY-MM-DD")
+        if str(legal_operations.get("active_language") or "en") not in {"en", "ro"}:
+            raise RuntimeError("legal_operations.active_language must be en or ro")
+        if require_billing_match:
+            if str(billing.get("terms_version") or "") != package_version:
+                raise RuntimeError("billing.terms_version must match the active legal package")
+            if str(billing.get("privacy_version") or "") != package_version:
+                raise RuntimeError("billing.privacy_version must match the active legal package")
 
     minimum = _decimal_setting(payments.get("minimum_credit_usd"), "payments.minimum_credit_usd")
     maximum = _decimal_setting(payments.get("maximum_credit_usd"), "payments.maximum_credit_usd")
@@ -430,5 +454,10 @@ def load_config(path: str | Path) -> dict[str, Any]:
     merged["secure_origins"] = secure_origins
     merged["trusted_forwarded_hosts"] = trusted_hosts
     merged["workspace_origin_map"] = normalized_map
-    _validate_financial_settings(merged)
+    _validate_financial_settings(
+        merged,
+        require_billing_match=bool(
+            (raw.get("legal_operations") or {}).get("package_version")
+        ),
+    )
     return merged

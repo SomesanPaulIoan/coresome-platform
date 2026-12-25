@@ -1,22 +1,27 @@
-# Coresome legal framework — counsel review edition
+# Coresome legal framework
 
-**Status:** prepared for owner and Romanian legal-counsel review on
-2026-12-25. This edition is **not effective and is not published as binding
-terms**. The currently effective public documents remain the
-`commercial-2026-12-24` pages served by `coresome.eu`.
+**Active framework:** `commercial-2026-12-25`
 
-This directory is the authoritative staging location for the proposed legal
-framework. It contains the complete draft package, Romanian consumer-language
-versions, legal-source and benchmark research, the policy-to-implementation
-matrix, operating procedures, and the review handover.
+**Published and effective:** 25 December 2026
+
+**Status:** owner-approved and active
+
+This directory is the authoritative publication source for the Coresome legal
+framework. It contains 15 approved documents in English and Romanian, the
+immutable manifest, the public bilingual rendering input, legal-source and
+benchmark research, implementation records and the archived previous public
+version.
 
 ## Package structure
 
-- [`drafts/en/`](drafts/en/) contains the complete English documents.
-- [`drafts/ro/`](drafts/ro/) contains Romanian versions of the
+- [`versions/commercial-2026-12-25/en/`](versions/commercial-2026-12-25/en/) contains the complete English documents.
+- [`versions/commercial-2026-12-25/ro/`](versions/commercial-2026-12-25/ro/) contains Romanian versions of the
   consumer-facing documents and the liability and legal-notice provisions.
-- [`manifest.json`](manifest.json) records document identity, proposed version,
-  language, classification, status, and planned public route.
+- [`manifest.json`](manifest.json) records document identity, active version,
+  language, classification, publication and effective dates, acceptance scope
+  and canonical public route.
+- [`archive/commercial-2026-12-24/`](archive/commercial-2026-12-24/) preserves
+  the exact customer-facing source that preceded the active framework.
 - [`research/LEGAL_SOURCES.md`](research/LEGAL_SOURCES.md) records official
   Romanian and European sources checked for this edition.
 - [`research/INDUSTRY_BENCHMARKS.md`](research/INDUSTRY_BENCHMARKS.md) records
@@ -33,16 +38,17 @@ matrix, operating procedures, and the review handover.
 
 ## Publication control
 
-A draft becomes effective only after an owner approval record is created, the
-Romanian and English wording is reviewed, every blocking implementation item
-in the policy-to-implementation matrix is closed or accepted in writing, and a
-new immutable version is placed in the commercial billing configuration. No
-current payment order or customer acceptance is rewritten by publication.
+Publication is controlled by the manifest, immutable database document rows,
+the public bundle hash and the commercial billing version. The
+`commercial-2026-12-25` package was explicitly approved for publication and
+activation by the owner on 2026-12-25. Publication retires the prior active
+metadata without rewriting an order, acceptance or withdrawal record.
 
 The repository validation command is:
 
 ```bash
 python3 scripts/legal/validate_legal_package.py
+python3 scripts/legal/build_public_legal.py --check
 ```
 
 It checks manifest integrity, company identity, version metadata, prohibited

@@ -81,4 +81,4 @@ The exhaustion policy acts on the actual billable resources. Running compute is 
 
 Payment history records the date, USD credit purchased, actual amount and currency paid, provider status and matching invoice. Invoice rows provide download or resend actions when the original document is available. This history is customer-scoped; another account cannot obtain it by changing an identifier.
 
-If you open a billing request, use `billing@coresome.eu`, include your payment reference and the exact symptom, and omit card numbers, CVV values, bank passwords or one-time authentication codes. Refund and dispute handling is described in the [refund policy](/refund-policy) and requires provider confirmation before a ledger correction is final.
+If you open a billing request, use `billing@coresome.eu`, include your payment reference and the exact symptom, and omit card numbers, CVV values, bank passwords or one-time authentication codes. Refund and dispute handling is described in the [refund policy](/legal/en/refund-service-compensation-policy) and requires provider confirmation before a ledger correction is final.

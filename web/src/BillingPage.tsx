@@ -578,7 +578,7 @@ export function BillingPanel({ user }: { user: User }) {
       return;
     }
     if (!acceptTerms || !ackPrivacy) {
-      setError("Accept the Terms and Conditions and acknowledge the Privacy Policy before continuing.");
+      setError("Accept the Terms of Service and acknowledge the Privacy Policy before continuing.");
       return;
     }
     if (requestImmediatePerformance && !ackImmediatePerformance) {
@@ -668,6 +668,12 @@ export function BillingPanel({ user }: { user: User }) {
   const displayBalance = real ? real.spendable_balance_usd : data?.balance_usd ?? 0;
   const displayPending = real ? real.pending_usage_usd : data?.open_usage_usd ?? 0;
   const displayAvailable = real ? real.available_after_open_usage_usd : data?.available_after_open_usage_usd ?? 0;
+  const termsDocument = options.data?.legal_catalog?.documents.find(
+    (item) => item.slug === "terms" && item.language === "en",
+  );
+  const privacyDocument = options.data?.legal_catalog?.documents.find(
+    (item) => item.slug === "privacy" && item.language === "en",
+  );
 
   return (
     <main className="app-page billing-page billing5-page">
@@ -1142,8 +1148,13 @@ export function BillingPanel({ user }: { user: User }) {
               <div className="billing5-review-total"><span>Final payment amount</span><strong>{moneyText(quote.checkout_total, quote.checkout_currency)}</strong></div>
             </div>
             <p className="billing5-quote-note">This quote is fixed until {formatBillingDate(quote.quote_expires_at)}. A later BNR update cannot change this payment order. {quote.country_code === "RO" ? "You will pay in RON through Revolut and receive the requested USD service-credit amount." : "You will pay directly in USD through Revolut."}</p>
-            <label className="billing5-legal-check"><input type="checkbox" checked={acceptTerms} onChange={(event) => setAcceptTerms(event.target.checked)} /><span>I accept the <a href="/terms" target="_blank" rel="noreferrer">Terms and Conditions</a>.</span></label>
-            <label className="billing5-legal-check"><input type="checkbox" checked={ackPrivacy} onChange={(event) => setAckPrivacy(event.target.checked)} /><span>I acknowledge the <a href="/privacy" target="_blank" rel="noreferrer">Privacy Policy</a>.</span></label>
+            <label className="billing5-legal-check"><input type="checkbox" checked={acceptTerms} onChange={(event) => setAcceptTerms(event.target.checked)} /><span>I accept the <a href={termsDocument?.public_path ?? "/legal/en/terms"} target="_blank" rel="noreferrer">Terms of Service</a> (version <code>{termsDocument?.version ?? options.data.terms_version}</code>).</span></label>
+            <label className="billing5-legal-check"><input type="checkbox" checked={ackPrivacy} onChange={(event) => setAckPrivacy(event.target.checked)} /><span>I acknowledge the <a href={privacyDocument?.public_path ?? "/legal/en/privacy"} target="_blank" rel="noreferrer">Privacy Policy</a> (version <code>{privacyDocument?.version ?? options.data.privacy_version}</code>).</span></label>
+            <p className="billing5-quote-note">
+              Checkout records acceptance of all 15 active incorporated policies in
+              version <code>{termsDocument?.version ?? options.data.terms_version}</code>.
+              Review the complete <a href="/legal-center">Legal Centre</a> before paying.
+            </p>
             {quote.account_type === "INDIVIDUAL" && options.data.legal_catalog?.immediate_performance && (
               <div className="billing5-immediate-performance">
                 <label className="billing5-legal-check">
@@ -1171,6 +1182,8 @@ export function BillingPanel({ user }: { user: User }) {
                 )}
                 <small>
                   Declining this does not remove your statutory withdrawal rights. Immediate performance is optional.
+                  The separate request and its consequences follow the{" "}
+                  <a href="/legal/en/refund-service-compensation-policy">Refund and Service Compensation Policy</a>.
                 </small>
               </div>
             )}

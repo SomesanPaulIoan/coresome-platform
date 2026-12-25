@@ -46,10 +46,34 @@ type WithdrawalSubmission = {
 
 type AccountLegalData = {
   catalog: {
+    package: {
+      version: string;
+      publication_date: string;
+      effective_date: string;
+    };
+    documents: Array<{
+      slug: string;
+      title: string;
+      language: string;
+      public_path: string;
+      version: string;
+    }>;
     immediate_performance: {
       version: string;
       statement: string;
     };
+  };
+  reacceptance: {
+    required: boolean;
+    package_version: string;
+    effective_date: string;
+    documents: Array<{
+      slug: string;
+      title: string;
+      language: string;
+      public_path: string;
+      version: string;
+    }>;
   };
   acceptances: Array<{
     id: string;
@@ -165,6 +189,8 @@ export function PublicWithdrawalPage() {
           Coresome records receipt and sends a durable confirmation. The receipt
           does not decide identity, the applicable withdrawal period or a
           proportionate deduction. Mandatory statutory rights remain protected.
+          Read the <a href="/legal/en/refund-service-compensation-policy">Refund and Service Compensation Policy</a>{" "}
+          and <a href="/legal/en/legal-notice-consumer-information">Legal Notice and Consumer Information</a>.
         </Notice>
         {receipt ? (
           <Card className="legal-receipt-card">
@@ -284,12 +310,42 @@ export function AccountLegalPanel() {
   const [closureReason, setClosureReason] = useState("");
   const [deletionConfirm, setDeletionConfirm] = useState(false);
   const [deletionDetails, setDeletionDetails] = useState("");
+  const [acceptUpdatedTerms, setAcceptUpdatedTerms] = useState(false);
+  const [ackUpdatedPrivacy, setAckUpdatedPrivacy] = useState(false);
 
   if (data.loading && !data.data) return <LoadingBlock label="Loading account legal records" />;
   if (data.error || !data.data) {
     return <ErrorState title="Account legal records unavailable" message={data.error?.message ?? "Try again."} retry={data.reload} />;
   }
   const legal = data.data;
+  const currentTerms = legal.reacceptance.documents.find((item) => item.slug === "terms");
+  const currentPrivacy = legal.reacceptance.documents.find((item) => item.slug === "privacy");
+
+  async function acceptUpdatedDocuments() {
+    if (!currentTerms || !currentPrivacy) return;
+    setBusy("reacceptance");
+    setError("");
+    setNotice("");
+    try {
+      await api("/api/v1/account/legal/reacceptance", {
+        method: "POST",
+        body: {
+          accept_terms: acceptUpdatedTerms,
+          acknowledge_privacy: ackUpdatedPrivacy,
+          terms_version: currentTerms.version,
+          privacy_version: currentPrivacy.version,
+        },
+      });
+      setNotice("Your acceptance of the updated contractual framework was recorded.");
+      setAcceptUpdatedTerms(false);
+      setAckUpdatedPrivacy(false);
+      data.reload();
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "The updated legal acceptance could not be recorded.");
+    } finally {
+      setBusy("");
+    }
+  }
 
   async function createClosure() {
     setBusy("closure");
@@ -389,6 +445,50 @@ export function AccountLegalPanel() {
         />
         {error && <Notice tone="danger" title="Action not completed">{error}</Notice>}
         {notice && <Notice tone="success" title="Request recorded">{notice}</Notice>}
+        <Notice tone="info" title="Governing account policies">
+          Privacy requests follow the <a href="/legal/en/privacy">Privacy Policy</a>,
+          data retention follows the <a href="/legal/en/storage-retention-deletion-policy">Storage, Retention and Deletion Policy</a>,
+          and account closure follows the <a href="/legal/en/account-suspension-termination-policy">Account Suspension and Termination Policy</a>.
+        </Notice>
+        {legal.reacceptance.required && currentTerms && currentPrivacy ? (
+          <Card className="legal-account-card legal-reacceptance-card">
+            <div className="card-heading">
+              <div>
+                <p className="eyebrow">Updated contractual framework</p>
+                <h2>Review and accept version {legal.reacceptance.package_version}</h2>
+              </div>
+              <ShieldCheck size={20} />
+            </div>
+            <p>
+              This account has not yet recorded acceptance of the updated Terms of
+              Service and Privacy Policy, effective {legal.reacceptance.effective_date}.
+              Your earlier acceptance records remain unchanged.
+            </p>
+            <label className="check-field">
+              <input type="checkbox" checked={acceptUpdatedTerms} onChange={(event) => setAcceptUpdatedTerms(event.target.checked)} />
+              <span>
+                I accept the current <a href={currentTerms.public_path} target="_blank" rel="noreferrer">{currentTerms.title}</a>{" "}
+                (version <code>{currentTerms.version}</code>).
+              </span>
+            </label>
+            <label className="check-field">
+              <input type="checkbox" checked={ackUpdatedPrivacy} onChange={(event) => setAckUpdatedPrivacy(event.target.checked)} />
+              <span>
+                I acknowledge the current <a href={currentPrivacy.public_path} target="_blank" rel="noreferrer">{currentPrivacy.title}</a>{" "}
+                (version <code>{currentPrivacy.version}</code>).
+              </span>
+            </label>
+            <div className="legal-form-actions">
+              <Button
+                onClick={() => void acceptUpdatedDocuments()}
+                disabled={busy === "reacceptance" || !acceptUpdatedTerms || !ackUpdatedPrivacy}
+              >
+                <CheckCircle2 size={16} />
+                {busy === "reacceptance" ? "Recording…" : "Confirm updated documents"}
+              </Button>
+            </div>
+          </Card>
+        ) : null}
         {legal.legal_hold_active && (
           <Notice tone="warning" title="A scoped legal hold is active">
             Some records must be preserved for a documented financial, security

@@ -1171,7 +1171,7 @@ export function ContactPage() {
               />
               <span>
                 I acknowledge the Coresome{" "}
-                <Link to="/privacy">Privacy Policy</Link> and consent to being
+                <Link to="/legal/en/privacy">Privacy Policy</Link> and consent to being
                 contacted about this enquiry.
               </span>
             </label>

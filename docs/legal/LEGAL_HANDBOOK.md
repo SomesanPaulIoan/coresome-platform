@@ -86,33 +86,36 @@ when role separation is practical.
   contractual acceptance or consent to a different legal basis.
 - Registration/account activation acceptance, checkout acceptance and any
   separate consumer consent are separate records.
-- The current public version remains `commercial-2026-12-24` until a new version
-  is approved and published. Preparing this package does not change it.
+- The active public framework is `commercial-2026-12-25`, published and
+  effective 2026-12-25 after explicit owner approval. A future version changes
+  only through the same immutable publication record and customer-notice path.
 - A legal change does not modify an existing immutable price/resource snapshot
   unless required by law or expressly accepted.
 
 ## 4. Document inventory and classification
 
-| ID | Document | Primary classification | Public route proposed |
+| ID | Document | Primary classification | Canonical public route |
 | --- | --- | --- | --- |
-| COR-TOS | Terms of Service | Business and consumer contract | `/terms` |
-| COR-PAY | Payment, Billing and Credit Policy | Integrated commercial policy | `/payment-credit-policy` |
-| COR-REF | Refund and Service Compensation Policy | Integrated remedy policy | `/refund-policy` |
-| COR-AUP | Acceptable Use Policy | Integrated security/conduct policy | `/acceptable-use` |
-| COR-PRIV | Privacy Policy | Controller notice | `/privacy` |
-| COR-COOK | Cookie and Browser Storage Policy | Electronic-privacy notice | `/cookie-policy` |
-| COR-DPA | Data Processing Agreement | Business Article 28 contract + annexes | `/data-processing-agreement` or authenticated agreement |
-| COR-STOR | Storage, Retention and Data Deletion Policy | Integrated lifecycle notice | `/storage-retention-policy` |
-| COR-AVAIL | Service Availability and Support Policy | General objective, no numerical SLA | `/service-availability-support-policy` |
-| COR-SEC | Shared Responsibility and Security Policy | Transparent security-boundary notice | `/security-shared-responsibility` |
-| COR-IP | Intellectual Property and Customer Data Policy | Ownership/licence/takedown policy | `/intellectual-property-customer-data-policy` |
-| COR-PROMO | Promotional Credit and Invitation Terms | Campaign and entitlement terms | `/promotional-credit-invitation-terms` |
-| COR-TERM | Account Suspension and Termination Policy | Integrated lifecycle/review policy | `/account-suspension-termination-policy` |
-| COR-VDP | Vulnerability Disclosure Policy | Security reporting process | `/vulnerability-disclosure` |
-| COR-LEGAL | Legal Notice and Consumer Information | Statutory company/consumer notice | `/legal-notice` |
+| COR-TOS | Terms of Service | Business and consumer contract | `/legal/en/terms` |
+| COR-PAY | Payment, Billing and Credit Policy | Integrated commercial policy | `/legal/en/payment-billing-credit-policy` |
+| COR-REF | Refund and Service Compensation Policy | Integrated remedy policy | `/legal/en/refund-service-compensation-policy` |
+| COR-AUP | Acceptable Use Policy | Integrated security/conduct policy | `/legal/en/acceptable-use` |
+| COR-PRIV | Privacy Policy | Controller notice | `/legal/en/privacy` |
+| COR-COOK | Cookie and Browser Storage Policy | Electronic-privacy notice | `/legal/en/cookie-browser-storage-policy` |
+| COR-DPA | Data Processing Agreement | Business Article 28 contract + annexes | `/legal/en/data-processing-agreement` |
+| COR-STOR | Storage, Retention and Data Deletion Policy | Integrated lifecycle notice | `/legal/en/storage-retention-deletion-policy` |
+| COR-AVAIL | Service Availability and Support Policy | General objective, no numerical SLA | `/legal/en/service-availability-support-policy` |
+| COR-SEC | Shared Responsibility and Security Policy | Transparent security-boundary notice | `/legal/en/shared-responsibility-security-policy` |
+| COR-IP | Intellectual Property and Customer Data Policy | Ownership/licence/takedown policy | `/legal/en/intellectual-property-customer-data-policy` |
+| COR-PROMO | Promotional Credit and Invitation Terms | Campaign and entitlement terms | `/legal/en/promotional-credit-invitation-terms` |
+| COR-TERM | Account Suspension and Termination Policy | Integrated lifecycle/review policy | `/legal/en/account-suspension-termination-policy` |
+| COR-VDP | Vulnerability Disclosure Policy | Security reporting process | `/legal/en/vulnerability-disclosure-policy` |
+| COR-LEGAL | Legal Notice and Consumer Information | Statutory company/consumer notice | `/legal/en/legal-notice-consumer-information` |
 
-The current binding public pages remain in `web/src/LegalPages.tsx`. The counsel
-edition in `docs/legal/drafts` is not imported into the production web bundle.
+The active `commercial-2026-12-25` pages are rendered from the approved manifest
+and generated public bundle. Every canonical route has an English and Romanian
+version under `/legal/{en|ro}/{slug}`. The previous `commercial-2026-12-24`
+customer source is preserved under `docs/legal/archive/`.
 
 ## 5. Refund and service-compensation decision matrix
 

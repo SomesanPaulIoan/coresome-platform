@@ -1,11 +1,12 @@
 {
   "suite": "legal-operations",
-  "checked_at": "2026-12-25T17:24:32.267Z",
+  "checked_at": "2026-12-25T18:14:31.399Z",
   "mode": "generated-production-bundle-with-mocked-api",
   "passed": true,
   "checks": {
     "registration_versioned_acceptance": true,
     "public_withdrawal_and_durable_receipt": true,
+    "existing_customer_reacceptance": true,
     "customer_export_deletion_and_closure_ui": true,
     "admin_integrated_case_and_vendor_workflow": true
   },

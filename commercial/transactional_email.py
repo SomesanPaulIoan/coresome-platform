@@ -200,6 +200,66 @@ def render_template(template: str, variables: dict[str, Any], *, base_url: str) 
             f"Hello {name},\n\nYour Coresome password was changed and existing sessions were revoked. If this was not you, contact support immediately.",
             _brand_shell("Password changed", f"Hello {name}, your Coresome password was changed and existing sessions were revoked.", '<p style="line-height:1.65;color:#b12d3d">If you did not make this change, contact Coresome support immediately and secure your email account.</p>'),
         )
+    if template == "legal_notice":
+        package_version = str(
+            variables.get("package_version") or ""
+        ).strip()[:80]
+        effective_date = str(
+            variables.get("effective_date") or ""
+        ).strip()[:40]
+        message = str(
+            variables.get("message")
+            or "Coresome has published updated legal documents."
+        ).strip()[:1600]
+        review_path = str(
+            variables.get("review_path") or "/dashboard/legal"
+        ).strip()[:300]
+        terms_path = str(
+            variables.get("terms_path") or "/legal/en/terms"
+        ).strip()[:300]
+        privacy_path = str(
+            variables.get("privacy_path") or "/legal/en/privacy"
+        ).strip()[:300]
+        if not all(
+            path.startswith("/") and not path.startswith("//")
+            for path in (review_path, terms_path, privacy_path)
+        ):
+            raise ValueError("legal notice paths must be local application paths")
+        base = base_url.rstrip("/")
+        review_url = f"{base}{review_path}"
+        terms_url = f"{base}{terms_path}"
+        privacy_url = f"{base}{privacy_path}"
+        title = "Coresome legal documents updated"
+        effective_text = (
+            f" Effective date: {effective_date}." if effective_date else ""
+        )
+        version_text = (
+            f" Version: {package_version}." if package_version else ""
+        )
+        plain = (
+            f"Hello {name},\n\n{message}{version_text}{effective_text}\n\n"
+            f"Terms of Service: {terms_url}\n"
+            f"Privacy Policy: {privacy_url}\n"
+            f"Review and confirm in your account: {review_url}\n\n"
+            "Your historical legal acceptances remain recorded and are not rewritten."
+        )
+        body_html = (
+            _html_paragraphs(message)
+            + f'<p style="color:#66758c;font-size:12px">{html.escape(version_text.strip())} {html.escape(effective_text.strip())}</p>'
+            + f'<p style="line-height:1.65"><a href="{html.escape(terms_url, quote=True)}">Read the Terms of Service</a><br>'
+            + f'<a href="{html.escape(privacy_url, quote=True)}">Read the Privacy Policy</a></p>'
+            + _button(review_url, "Review updated documents")
+            + '<p style="color:#66758c;font-size:12px">Historical acceptance records are preserved.</p>'
+        )
+        return RenderedEmail(
+            title,
+            plain,
+            _brand_shell(
+                title,
+                f"Hello {name}, Coresome has published updated legal documents.",
+                body_html,
+            ),
+        )
     if template == "security_notification":
         title = str(variables.get("title") or "Security notification")[:180]
         message = str(variables.get("message") or "A security-relevant account event occurred.")[:1200]

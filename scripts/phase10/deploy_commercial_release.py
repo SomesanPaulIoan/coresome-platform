@@ -29,8 +29,8 @@ DATABASE = "coresome_commercial"
 OWNER_ROLE = "coresome_commercial_owner"
 SERVICE = "coresome-commercial.service"
 SERVICE_USER = "coresome-commercial"
-TERMS_VERSION = "commercial-2026-12-24"
-PRIVACY_VERSION = "commercial-2026-12-24"
+TERMS_VERSION = "commercial-2026-12-25"
+PRIVACY_VERSION = "commercial-2026-12-25"
 MIGRATIONS = (
     (
         "postgres:018_phase10_global_checkout",

@@ -7483,6 +7483,35 @@ input[type="checkbox"]:disabled {
   font-weight: 650;
 }
 
+.legal-language-switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 14px 0 0;
+}
+
+.legal-language-switch a {
+  padding: 6px 11px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--muted);
+  background: var(--bg-soft);
+  font-size: 0.7rem;
+  font-weight: 650;
+  line-height: 1.2;
+}
+
+.legal-language-switch a[aria-current="true"] {
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+  color: var(--accent-bright);
+  background: var(--accent-soft);
+}
+
+.legal-center-language-switch {
+  justify-content: flex-end;
+  margin: 0 0 20px;
+}
+
 .legal-index-group {
   display: grid;
   gap: 2px;
@@ -7509,6 +7538,20 @@ input[type="checkbox"]:disabled {
 .legal-index nav a:hover {
   color: var(--text);
   background: var(--accent-soft);
+}
+
+.legal-index nav a.is-active {
+  color: var(--accent-bright);
+  background: var(--accent-soft);
+  font-weight: 650;
+}
+
+.legal-reacceptance-card {
+  margin-bottom: 22px;
+}
+
+.legal-reacceptance-card .check-field {
+  margin-top: 12px;
 }
 
 .legal-index-company {

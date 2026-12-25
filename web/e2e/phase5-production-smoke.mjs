@@ -159,7 +159,7 @@ try {
   await customerPage.waitForTimeout(250);
   evidence.checks.customer_mobile_no_overflow = await customerPage.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
 
-  for (const [route, heading, marker] of [["/terms", "Terms and Conditions", "ZECE LA GRILE S.R.L."], ["/privacy", "Privacy Policy", "ZECE LA GRILE S.R.L."], ["/payment-credit-policy", "Payment and Credit Policy", "ZECE LA GRILE S.R.L."], ["/legal", "Legal company information", "ZECE LA GRILE S.R.L."]]) {
+  for (const [route, heading, marker] of [["/terms", "Terms of Service", "ZECE LA GRILE S.R.L."], ["/privacy", "Privacy Policy", "ZECE LA GRILE S.R.L."], ["/payment-credit-policy", "Payment, Billing and Credit Policy", "ZECE LA GRILE S.R.L."], ["/legal", "Legal Notice and Consumer Information", "ZECE LA GRILE S.R.L."]]) {
     await customerPage.goto(`${publicUrl}${route}`, { waitUntil: "domcontentloaded", timeout: 30_000 });
     await customerPage.getByRole("heading", { name: heading, exact: true }).waitFor({ timeout: 20_000 });
     assert.ok((await customerPage.locator("body").innerText()).includes(marker), `missing ${marker} on ${route}`);

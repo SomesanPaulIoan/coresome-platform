@@ -1006,7 +1006,9 @@ export type PaymentOptions = {
     documents: Array<{
       slug: string;
       title: string;
+      category: string;
       version: string;
+      language: "en" | "ro";
       public_path: string;
     }>;
   };

@@ -103,11 +103,11 @@ try {
   page.on("pageerror", (error) => evidence.browser_events.push(String(error).slice(0, 300)));
 
   await page.goto(`${base}/terms`, { waitUntil: "domcontentloaded" });
-  await page.getByRole("heading", { name: "Terms and Conditions", exact: true }).waitFor();
+  await page.getByRole("heading", { name: "Terms of Service", exact: true }).waitFor();
   let text = await page.locator("body").innerText();
-  assert.match(text, /commercial-2026-12-24/);
-  assert.match(text, /Romanian billing profiles pay and receive invoices in RON/);
-  assert.match(text, /outside Romania use USD for payment and invoicing/);
+  assert.match(text, /commercial-2026-12-25/);
+  assert.match(text, /Romanian billing profiles pay and are invoiced in RON/);
+  assert.match(text, /Profiles outside Romania pay and are invoiced in USD/);
   assert.doesNotMatch(text, /restricted owner|allowlisted test account|Other countries.*remain disabled/i);
   evidence.checks.commercial_terms_are_current = true;
 
@@ -116,10 +116,10 @@ try {
   evidence.screenshots.push("terms-commercial-light-desktop.png");
 
   await page.goto(`${base}/payment-credit-policy`, { waitUntil: "domcontentloaded" });
-  await page.getByRole("heading", { name: "Payment and Credit Policy", exact: true }).waitFor();
+  await page.getByRole("heading", { name: "Payment, Billing and Credit Policy", exact: true }).waitFor();
   text = await page.locator("body").innerText();
-  assert.match(text, /Romanian profiles are quoted and paid in RON/);
-  assert.match(text, /Profiles outside Romania are quoted and paid in USD/);
+  assert.match(text, /Romanian billing profiles pay in RON/);
+  assert.match(text, /Profiles outside Romania pay directly in USD/);
   assert.doesNotMatch(text, /allowlisted owner|International profiles.*remain disabled/i);
   evidence.checks.payment_credit_policy_matches_currency_policy = true;
 

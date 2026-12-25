@@ -55,13 +55,14 @@ function json(route, body, status = 200) {
 
 function legalCatalog() {
   return {
+    package: { id: "coresome-legal-framework", version: "commercial-2026-12-25", publication_date: "2026-12-25", effective_date: "2026-12-25", status: "ACTIVE" },
     documents: [
-      { slug: "terms", title: "Terms and Conditions", version: "commercial-2026-12-24", language: "en", public_path: "/terms", required_at_registration: true },
-      { slug: "privacy", title: "Privacy Policy", version: "commercial-2026-12-24", language: "en", public_path: "/privacy", required_at_registration: true },
+      { slug: "terms", title: "Terms of Service", version: "commercial-2026-12-25", language: "en", public_path: "/legal/en/terms", required_at_registration: true },
+      { slug: "privacy", title: "Privacy Policy", version: "commercial-2026-12-25", language: "en", public_path: "/legal/en/privacy", required_at_registration: true },
     ],
     registration_requirements: [
-      { slug: "terms", title: "Terms and Conditions", version: "commercial-2026-12-24", language: "en", public_path: "/terms" },
-      { slug: "privacy", title: "Privacy Policy", version: "commercial-2026-12-24", language: "en", public_path: "/privacy" },
+      { slug: "terms", title: "Terms of Service", version: "commercial-2026-12-25", language: "en", public_path: "/legal/en/terms" },
+      { slug: "privacy", title: "Privacy Policy", version: "commercial-2026-12-25", language: "en", public_path: "/legal/en/privacy" },
     ],
     checkout_requirements: [],
     immediate_performance: { version: "immediate-1", statement: "I request immediate performance and understand the proportionate-charge rule.", statement_sha256: "a".repeat(64), separate_from_terms: true },
@@ -71,7 +72,8 @@ function legalCatalog() {
 function accountLegalData(includeExport = false) {
   return {
     catalog: legalCatalog(),
-    acceptances: [{ id: "acc-1", document_slug: "terms", version: "commercial-2026-12-24", language: "en", context: "REGISTRATION", order_reference: null, acceptance_kind: "CONTRACT_ACCEPTANCE", accepted_at: now }],
+    reacceptance: { required: false, package_version: "commercial-2026-12-25", effective_date: "2026-12-25", documents: [] },
+    acceptances: [{ id: "acc-1", document_slug: "terms", version: "commercial-2026-12-25", language: "en", context: "REGISTRATION", order_reference: null, acceptance_kind: "CONTRACT_ACCEPTANCE", accepted_at: now }],
     immediate_performance_consents: [],
     withdrawal_requests: [],
     closure_requests: [],
@@ -144,8 +146,8 @@ try {
     await page.getByRole("heading", { name: "Registration received" }).waitFor();
     assert.equal(registered.accept_terms, true);
     assert.equal(registered.acknowledge_privacy, true);
-    assert.equal(registered.terms_version, "commercial-2026-12-24");
-    assert.equal(registered.privacy_version, "commercial-2026-12-24");
+    assert.equal(registered.terms_version, "commercial-2026-12-25");
+    assert.equal(registered.privacy_version, "commercial-2026-12-25");
     assert.deepEqual(events, []);
     await page.screenshot({ path: path.join(screenshotDir, "registration-mobile.png"), fullPage: true });
     screenshots.push("registration-mobile.png");
@@ -205,13 +207,31 @@ try {
     attach(page, events);
     let exported = false;
     let exportRequest = null;
+    let reaccepted = false;
+    let reacceptanceRequest = null;
     await page.route("**/api/v1/**", async (route) => {
       const request = route.request();
       const pathname = new URL(request.url()).pathname;
       if (pathname === "/api/v1/auth/session") return json(route, { authenticated: true, user: customer });
       if (pathname === "/api/v1/account/notifications") return json(route, { unread_count: 0, items: [] });
       if (pathname === "/api/v1/billing/summary") return json(route, { real: { balance_usd: 12 }, available_after_open_usage_usd: 12 });
-      if (pathname === "/api/v1/account/legal") return json(route, accountLegalData(exported));
+      if (pathname === "/api/v1/account/legal") {
+        const payload = accountLegalData(exported);
+        if (!reaccepted) {
+          payload.reacceptance = {
+            required: true,
+            package_version: "commercial-2026-12-25",
+            effective_date: "2026-12-25",
+            documents: legalCatalog().documents.filter((item) => ["terms", "privacy"].includes(item.slug)),
+          };
+        }
+        return json(route, payload);
+      }
+      if (pathname === "/api/v1/account/legal/reacceptance" && request.method() === "POST") {
+        reacceptanceRequest = request.postDataJSON();
+        reaccepted = true;
+        return json(route, { accepted: true, package_version: "commercial-2026-12-25" }, 201);
+      }
       if (pathname === "/api/v1/privacy/requests" && request.method() === "POST") {
         exportRequest = request.postDataJSON();
         exported = true;
@@ -222,6 +242,18 @@ try {
     });
     await page.goto(`${base}/dashboard/legal`, { waitUntil: "domcontentloaded" });
     await page.getByRole("heading", { name: "Legal agreements & privacy" }).waitFor();
+    const reacceptance = page.locator(".legal-reacceptance-card");
+    await reacceptance.getByRole("heading", { name: "Review and accept version commercial-2026-12-25" }).waitFor();
+    await reacceptance.locator("input[type='checkbox']").nth(0).check();
+    await reacceptance.locator("input[type='checkbox']").nth(1).check();
+    await reacceptance.getByRole("button", { name: "Confirm updated documents" }).click();
+    await page.getByText("Your acceptance of the updated contractual framework was recorded.").waitFor();
+    assert.equal(reacceptanceRequest.accept_terms, true);
+    assert.equal(reacceptanceRequest.acknowledge_privacy, true);
+    assert.equal(reacceptanceRequest.terms_version, "commercial-2026-12-25");
+    assert.equal(reacceptanceRequest.privacy_version, "commercial-2026-12-25");
+    assert.equal(await page.locator(".legal-reacceptance-card").count(), 0);
+    checks.existing_customer_reacceptance = true;
     await page.getByRole("heading", { name: "Accepted versions" }).waitFor();
     const deletion = page.getByRole("button", { name: "Request account deletion review" });
     assert.equal(await deletion.isDisabled(), true);

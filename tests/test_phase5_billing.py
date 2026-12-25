@@ -1207,6 +1207,10 @@ class Phase5BillingTests(unittest.TestCase):
                 "static_dir": str(root / "static"),
                 "public_origin": "https://coresome.eu",
                 "infra": {"base_url": "https://x", "ca_cert": "x", "token_file": "x"},
+                "billing": {
+                    "terms_version": "phase5-draft-2026-12-20",
+                    "privacy_version": "phase5-draft-2026-12-20",
+                },
                 "payments": {
                     "enabled": True,
                     "checkout_enabled": True,

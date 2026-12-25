@@ -61,4 +61,4 @@ When usable credit cannot support continued billing, Coresome applies its exhaus
 
 ## Refunds and adjustments
 
-Refunds and payment disputes follow provider confirmation and the published [refund policy](/refund-policy). A platform-caused charging error is reconciled against the recorded usage and ledger. Credit adjustments do not rewrite historical invoices. For a payment question, contact `billing@coresome.eu` and include the payment reference, but never include card numbers, CVV values or authentication codes.
+Refunds and payment disputes follow provider confirmation and the published [refund policy](/legal/en/refund-service-compensation-policy). A platform-caused charging error is reconciled against the recorded usage and ledger. Credit adjustments do not rewrite historical invoices. For a payment question, contact `billing@coresome.eu` and include the payment reference, but never include card numbers, CVV values or authentication codes.

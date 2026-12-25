@@ -5,9 +5,9 @@
 **Scope:** implementation of the independently actionable items in the legal
 policy-to-implementation matrix
 
-**Binding status:** the currently published `commercial-2026-12-24` legal pages
-remain unchanged. The new counsel-review versions are not published merely
-because the supporting workflows exist.
+**Binding status:** `commercial-2026-12-25` was approved by the owner on
+25 December 2026 and is the active public framework. The prior version and all
+historical acceptance records remain preserved.
 
 ## 1. Versioned acceptance and immediate performance
 
@@ -31,8 +31,16 @@ immutable order reference. The checkout's optional immediate-performance request
 is visually and legally separate from Terms acceptance. Neither action calls a
 payment provider or changes existing checkout eligibility.
 
+Existing approved customers whose records do not cover the active Terms and
+Privacy versions receive an in-account warning and one deduplicated contractual
+change email. `POST /api/v1/account/legal/reacceptance` records separate
+`REACCEPTANCE` events for those versions while leaving every earlier acceptance
+unchanged. The email template is enabled by additive migration
+`048_legal_contract_notices.sql` / PostgreSQL `025_legal_contract_notices.sql`.
+
 Public read-only metadata is available at
-`GET /api/v1/public/legal-documents`. DB triggers reject update/delete of
+`GET /api/v1/public/legal-documents`, with public document content at
+`GET /api/v1/public/legal-documents/{language}/{slug}`. DB triggers reject update/delete of
 acceptances, consent evidence and withdrawal receipts. Existing Orders continue
 to use the existing immutable payment-order versions and snapshots.
 

@@ -9,6 +9,7 @@ import secrets
 import sqlite3
 import time
 import uuid
+from pathlib import Path
 from typing import Any, Callable
 
 from coresome.common import utc_iso
@@ -26,6 +27,8 @@ ACTIVE_DEPLOYMENT_STATUSES = {
     "TERMINATING",
     "INTERRUPTED",
 }
+
+REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
 
 DOCUMENT_DEFINITIONS = (
     ("terms", "Terms and Conditions", "Commercial Terms", "/terms", 1, 1),
@@ -351,7 +354,204 @@ class LegalOperationsPlatform:
                     versions[str(slug)] = str(version).strip()
         return versions
 
+    @staticmethod
+    def _approved_body(text: str) -> str:
+        end = text.find("\n---\n", 4) if text.startswith("---\n") else -1
+        if end < 0:
+            raise RuntimeError("approved legal document has invalid front matter")
+        document_body = text[end + 5 :].lstrip("\n")
+        if not document_body.strip():
+            raise RuntimeError("approved legal document body is empty")
+        return document_body
+
+    @staticmethod
+    def _date_timestamp(value: object, label: str) -> float:
+        try:
+            return datetime.strptime(str(value), "%Y-%m-%d").replace(
+                tzinfo=timezone.utc
+            ).timestamp()
+        except ValueError as error:
+            raise RuntimeError(f"{label} must use YYYY-MM-DD") from error
+
+    def _package_manifest(self) -> tuple[Path, dict[str, Any]]:
+        relative = str(
+            self.legal_config.get("manifest_path")
+            or "docs/legal/manifest.json"
+        ).strip()
+        manifest_path = (REPOSITORY_ROOT / relative).resolve()
+        try:
+            manifest_path.relative_to(REPOSITORY_ROOT.resolve())
+        except ValueError as error:
+            raise RuntimeError("legal manifest path escapes the release") from error
+        if not manifest_path.is_file():
+            raise RuntimeError("approved legal manifest is unavailable")
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        package_version = str(self.legal_config.get("package_version") or "")
+        if manifest.get("status") != "ACTIVE":
+            raise RuntimeError("approved legal manifest is not ACTIVE")
+        if str(manifest.get("package_version") or "") != package_version:
+            raise RuntimeError("legal manifest does not match the configured package")
+        if not isinstance(manifest.get("documents"), list) or len(manifest["documents"]) != 15:
+            raise RuntimeError("approved legal manifest must contain 15 document pairs")
+        return manifest_path, manifest
+
+    def _published_document_rows(
+        self,
+    ) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+        manifest_path, manifest = self._package_manifest()
+        package_version = str(manifest["package_version"])
+        published_at = self._date_timestamp(
+            self.legal_config.get("publication_date")
+            or manifest.get("publication_date"),
+            "legal publication date",
+        )
+        effective_at = self._date_timestamp(
+            self.legal_config.get("effective_date")
+            or manifest.get("effective_date"),
+            "legal effective date",
+        )
+        rows: list[dict[str, Any]] = []
+        for item in manifest["documents"]:
+            if not isinstance(item, dict):
+                raise RuntimeError("legal manifest contains a non-object document")
+            if str(item.get("version") or "") != package_version:
+                raise RuntimeError("legal document version does not match the package")
+            slug = str(item.get("slug") or "")
+            for language in ("en", "ro"):
+                relative = str(item.get(language) or "")
+                path = (manifest_path.parent / relative).resolve()
+                try:
+                    source_relative = path.relative_to(REPOSITORY_ROOT.resolve()).as_posix()
+                except ValueError as error:
+                    raise RuntimeError("legal document path escapes the release") from error
+                if not path.is_file():
+                    raise RuntimeError(f"approved legal document is missing: {relative}")
+                document_body = self._approved_body(path.read_text(encoding="utf-8"))
+                content_hash = hashlib.sha256(
+                    document_body.encode("utf-8")
+                ).hexdigest()
+                public_path = str(item.get(f"public_path_{language}") or "")
+                if public_path != f"/legal/{language}/{slug}":
+                    raise RuntimeError("approved legal document public route is invalid")
+                rows.append(
+                    {
+                        "id": f"doc-{slug}-{language}-{token_hash(package_version)[:16]}",
+                        "slug": slug,
+                        "title": str(
+                            item.get("title" if language == "en" else "title_ro")
+                            or item.get("title")
+                            or slug
+                        ),
+                        "category": str(item.get("category") or "Legal"),
+                        "version": package_version,
+                        "language": language,
+                        "body_source": source_relative,
+                        "public_path": public_path,
+                        "content_sha256": content_hash,
+                        "required_at_registration": bool(
+                            item.get("required_at_registration")
+                        )
+                        if language == "en"
+                        else False,
+                        "required_at_checkout": bool(
+                            item.get("required_at_checkout")
+                        ),
+                        "metadata": {
+                            "document_id": str(item.get("id") or ""),
+                            "package_version": package_version,
+                            "publication_date": manifest.get("publication_date"),
+                            "effective_date": manifest.get("effective_date"),
+                            "bilingual_pair": slug,
+                        },
+                    }
+                )
+        return {
+            "published_at": published_at,
+            "effective_at": effective_at,
+            "package_version": package_version,
+            "manifest": manifest,
+        }, rows
+
+    def _ensure_published_documents(self) -> None:
+        context, desired = self._published_document_rows()
+        keys = {
+            (row["slug"], row["version"], row["language"])
+            for row in desired
+        }
+        now = self._now()
+        connection = self.database.connect()
+        try:
+            with self.database.transaction(connection):
+                for row in connection.execute(
+                    "SELECT * FROM legal_documents WHERE status = 'ACTIVE'"
+                ).fetchall():
+                    key = (row["slug"], row["version"], row["language"])
+                    if key not in keys:
+                        connection.execute(
+                            "UPDATE legal_documents SET status = 'RETIRED', updated_at = ? WHERE id = ?",
+                            (now, row["id"]),
+                        )
+                for item in desired:
+                    existing = connection.execute(
+                        "SELECT * FROM legal_documents WHERE id = ?",
+                        (item["id"],),
+                    ).fetchone()
+                    if existing is not None:
+                        immutable = (
+                            "slug", "title", "category", "version", "language",
+                            "body_source", "public_path", "content_sha256",
+                            "required_at_registration", "required_at_checkout",
+                        )
+                        if any(existing[key] != item[key] for key in immutable):
+                            raise RuntimeError(
+                                f"approved legal document version is immutable: {item['id']}"
+                            )
+                        connection.execute(
+                            """
+                            UPDATE legal_documents
+                            SET status = 'ACTIVE',
+                                published_at = COALESCE(published_at, ?),
+                                effective_at = COALESCE(effective_at, ?),
+                                updated_at = ?
+                            WHERE id = ?
+                            """,
+                            (
+                                context["published_at"],
+                                context["effective_at"],
+                                now,
+                                item["id"],
+                            ),
+                        )
+                        continue
+                    connection.execute(
+                        """
+                        INSERT INTO legal_documents(
+                            id, slug, title, category, version, language,
+                            status, body_source, public_path, content_sha256,
+                            required_at_registration, required_at_checkout,
+                            published_at, effective_at, metadata_json,
+                            created_at, updated_at
+                        ) VALUES (?, ?, ?, ?, ?, ?, 'ACTIVE', ?, ?, ?, ?, ?,
+                                  ?, ?, ?, ?, ?)
+                        """,
+                        (
+                            item["id"], item["slug"], item["title"],
+                            item["category"], item["version"], item["language"],
+                            item["body_source"], item["public_path"],
+                            item["content_sha256"],
+                            int(item["required_at_registration"]),
+                            int(item["required_at_checkout"]),
+                            context["published_at"], context["effective_at"],
+                            self._json(item["metadata"]), now, now,
+                        ),
+                    )
+        finally:
+            connection.close()
+
     def ensure_active_documents(self) -> None:
+        if str(self.legal_config.get("package_version") or "").strip():
+            self._ensure_published_documents()
+            return
         versions = self._document_versions()
         language = str(self.legal_config.get("active_language") or "en")
         if language not in {"en", "ro"}:
@@ -445,6 +645,46 @@ class LegalOperationsPlatform:
             "effective_at": self._iso(row["effective_at"]),
         }
 
+    def _public_document_content(self, row: Any) -> dict[str, Any]:
+        source = str(row["body_source"] or "")
+        if not source or source == "public-page":
+            raise LegalOperationsError(
+                404,
+                "LEGAL_DOCUMENT_CONTENT_UNAVAILABLE",
+                "This historical document is preserved in the legal archive.",
+            )
+        path = (REPOSITORY_ROOT / source).resolve()
+        try:
+            path.relative_to(REPOSITORY_ROOT.resolve())
+        except ValueError as error:
+            raise LegalOperationsError(
+                404, "LEGAL_DOCUMENT_NOT_FOUND", "Legal document not found"
+            ) from error
+        if not path.is_file():
+            raise LegalOperationsError(
+                404,
+                "LEGAL_DOCUMENT_CONTENT_UNAVAILABLE",
+                "Legal document content is unavailable",
+            )
+        try:
+            document_body = self._approved_body(path.read_text(encoding="utf-8"))
+        except RuntimeError as error:
+            raise LegalOperationsError(
+                500,
+                "LEGAL_DOCUMENT_INVALID",
+                "Published legal document is unavailable",
+            ) from error
+        digest = hashlib.sha256(document_body.encode("utf-8")).hexdigest()
+        if not secrets.compare_digest(digest, str(row["content_sha256"])):
+            raise LegalOperationsError(
+                500,
+                "LEGAL_DOCUMENT_HASH_MISMATCH",
+                "Published legal document failed integrity verification",
+            )
+        result = self._public_document(row)
+        result["body_markdown"] = document_body
+        return result
+
     def public_catalog(self) -> dict[str, Any]:
         connection = self.database.connect()
         try:
@@ -459,15 +699,85 @@ class LegalOperationsPlatform:
             connection.close()
         documents = [self._public_document(row) for row in rows]
         return {
+            "package": {
+                "id": "coresome-legal-framework",
+                "version": str(self.legal_config.get("package_version") or ""),
+                "publication_date": self.legal_config.get("publication_date"),
+                "effective_date": self.legal_config.get("effective_date"),
+                "status": "ACTIVE",
+            },
             "documents": documents,
             "registration_requirements": [
-                item for item in documents if item["required_at_registration"]
+                item
+                for item in documents
+                if item["required_at_registration"] and item["language"] == "en"
             ],
             "checkout_requirements": [
-                item for item in documents if item["required_at_checkout"]
+                item
+                for item in documents
+                if item["required_at_checkout"] and item["language"] == "en"
             ],
             "immediate_performance": self.immediate_performance_terms(),
         }
+
+    def public_document(
+        self,
+        language: str,
+        slug: str,
+        *,
+        version: str | None = None,
+    ) -> dict[str, Any]:
+        if language not in {"en", "ro"}:
+            raise LegalOperationsError(
+                404, "LEGAL_DOCUMENT_NOT_FOUND", "Legal document not found"
+            )
+        if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", slug):
+            raise LegalOperationsError(
+                404, "LEGAL_DOCUMENT_NOT_FOUND", "Legal document not found"
+            )
+        connection = self.database.connect()
+        try:
+            if version:
+                if not re.fullmatch(r"[A-Za-z0-9._-]{1,80}", version):
+                    raise LegalOperationsError(
+                        404, "LEGAL_DOCUMENT_NOT_FOUND", "Legal document not found"
+                    )
+                row = connection.execute(
+                    """
+                    SELECT * FROM legal_documents
+                    WHERE slug = ? AND language = ? AND version = ?
+                    """,
+                    (slug, language, version),
+                ).fetchone()
+            else:
+                row = connection.execute(
+                    """
+                    SELECT * FROM legal_documents
+                    WHERE slug = ? AND language = ? AND status = 'ACTIVE'
+                    ORDER BY effective_at DESC LIMIT 1
+                    """,
+                    (slug, language),
+                ).fetchone()
+            if row is None:
+                raise LegalOperationsError(
+                    404, "LEGAL_DOCUMENT_NOT_FOUND", "Legal document not found"
+                )
+            languages = [
+                str(item["language"])
+                for item in connection.execute(
+                    """
+                    SELECT language FROM legal_documents
+                    WHERE slug = ? AND version = ? AND status = 'ACTIVE'
+                    ORDER BY language
+                    """,
+                    (row["slug"], row["version"]),
+                ).fetchall()
+            ]
+        finally:
+            connection.close()
+        result = self._public_document_content(row)
+        result["available_languages"] = languages
+        return result
 
     def immediate_performance_terms(self) -> dict[str, Any]:
         statement = str(
@@ -587,8 +897,12 @@ class LegalOperationsPlatform:
                 now,
             ),
         )
+        stored = connection.execute(
+            "SELECT id FROM legal_acceptances WHERE evidence_key = ?",
+            (evidence_key,),
+        ).fetchone()
         return {
-            "id": acceptance_id,
+            "id": str(stored["id"]) if stored is not None else acceptance_id,
             "document_slug": row["slug"],
             "version": row["version"],
             "acceptance_kind": self._acceptance_kind(row),
@@ -686,6 +1000,223 @@ class LegalOperationsPlatform:
                 ),
             )
         return acceptances
+
+    def _reacceptance_rows(
+        self, connection: Any, user_id: str
+    ) -> list[Any]:
+        configured = self.legal_config.get("reacceptance_slugs") or [
+            "terms",
+            "privacy",
+        ]
+        if not isinstance(configured, list):
+            raise RuntimeError("legal reacceptance_slugs must be a list")
+        slugs = [
+            str(item)
+            for item in configured
+            if re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", str(item))
+        ]
+        if not slugs:
+            return []
+        placeholders = ",".join("?" for _ in slugs)
+        return connection.execute(
+            f"""
+            SELECT d.*
+            FROM legal_documents d
+            WHERE d.status = 'ACTIVE' AND d.language = 'en'
+              AND d.slug IN ({placeholders})
+              AND NOT EXISTS (
+                  SELECT 1 FROM legal_acceptances a
+                  WHERE a.user_id = ? AND a.document_id = d.id
+              )
+            ORDER BY d.slug
+            """,
+            (*slugs, user_id),
+        ).fetchall()
+
+    def reacceptance_requirements(self, user_id: str) -> dict[str, Any]:
+        connection = self.database.connect()
+        try:
+            rows = self._reacceptance_rows(connection, user_id)
+        finally:
+            connection.close()
+        return {
+            "required": bool(rows) and bool(
+                self.legal_config.get("reacceptance_required", False)
+            ),
+            "package_version": str(
+                self.legal_config.get("package_version") or ""
+            ),
+            "effective_date": self.legal_config.get("effective_date"),
+            "documents": [self._public_document(row) for row in rows],
+        }
+
+    def record_reacceptance(
+        self,
+        user_id: str,
+        payload: dict[str, Any],
+        *,
+        ip_hash: str = "",
+        user_agent: str = "",
+    ) -> dict[str, Any]:
+        if not self.legal_config.get("reacceptance_required", False):
+            raise LegalOperationsError(
+                409,
+                "LEGAL_REACCEPTANCE_NOT_REQUIRED",
+                "No renewed legal acceptance is currently required",
+            )
+        if payload.get("accept_terms") is not True:
+            raise LegalOperationsError(
+                400,
+                "TERMS_ACCEPTANCE_REQUIRED",
+                "Explicit acceptance of the current Terms of Service is required",
+            )
+        if payload.get("acknowledge_privacy") is not True:
+            raise LegalOperationsError(
+                400,
+                "PRIVACY_ACK_REQUIRED",
+                "Explicit acknowledgement of the current Privacy Policy is required",
+            )
+        package_version = str(
+            self.legal_config.get("package_version") or ""
+        )
+        now = self._now()
+        connection = self.database.connect()
+        try:
+            with self.database.transaction(connection):
+                rows = {
+                    str(row["slug"]): row
+                    for row in connection.execute(
+                        """
+                        SELECT * FROM legal_documents
+                        WHERE status = 'ACTIVE' AND language = 'en'
+                          AND slug IN ('terms', 'privacy')
+                        """
+                    ).fetchall()
+                }
+                if set(rows) != {"terms", "privacy"}:
+                    raise LegalOperationsError(
+                        503,
+                        "LEGAL_DOCUMENTS_UNAVAILABLE",
+                        "Current legal documents are unavailable",
+                    )
+                if str(payload.get("terms_version") or "") != str(
+                    rows["terms"]["version"]
+                ):
+                    raise LegalOperationsError(
+                        409,
+                        "TERMS_VERSION_CHANGED",
+                        "Review and accept the current Terms of Service",
+                    )
+                if str(payload.get("privacy_version") or "") != str(
+                    rows["privacy"]["version"]
+                ):
+                    raise LegalOperationsError(
+                        409,
+                        "PRIVACY_VERSION_CHANGED",
+                        "Review and acknowledge the current Privacy Policy",
+                    )
+                acceptances = [
+                    self._insert_acceptance(
+                        connection,
+                        user_id=user_id,
+                        row=rows["terms"],
+                        context="REACCEPTANCE",
+                        order_reference=package_version,
+                        ip_hash=ip_hash,
+                        user_agent=user_agent,
+                        now=now,
+                    ),
+                    self._insert_acceptance(
+                        connection,
+                        user_id=user_id,
+                        row=rows["privacy"],
+                        context="REACCEPTANCE",
+                        order_reference=package_version,
+                        ip_hash=ip_hash,
+                        user_agent=user_agent,
+                        now=now,
+                    ),
+                ]
+                self._audit(
+                    connection,
+                    "legal.reacceptance_completed",
+                    actor_user_id=user_id,
+                    actor_role="customer",
+                    target_type="legal_package",
+                    target_id=package_version,
+                    detail={
+                        "documents": [item["document_slug"] for item in acceptances],
+                        "version": package_version,
+                    },
+                    now=now,
+                )
+        finally:
+            connection.close()
+        return {
+            "accepted": True,
+            "package_version": package_version,
+            "acceptances": acceptances,
+            "pending": self.reacceptance_requirements(user_id),
+        }
+
+    def ensure_contract_change_notices(self, transactional_email: Any) -> int:
+        if not (
+            self.legal_config.get("reacceptance_required", False)
+            and self.legal_config.get("contract_notice_enabled", False)
+        ):
+            return 0
+        package_version = str(
+            self.legal_config.get("package_version") or ""
+        )
+        if not package_version:
+            return 0
+        now = self._now()
+        queued = 0
+        connection = self.database.connect()
+        try:
+            with self.database.transaction(connection):
+                users = connection.execute(
+                    """
+                    SELECT id, email, display_name FROM users
+                    WHERE role = 'customer' AND email_verified = 1
+                      AND status IN ('APPROVED', 'SUSPENDED')
+                      AND closed_at IS NULL
+                    ORDER BY id
+                    """
+                ).fetchall()
+                for user in users:
+                    if not self._reacceptance_rows(connection, str(user["id"])):
+                        continue
+                    inserted = transactional_email.queue_account_email(
+                        connection,
+                        user_id=str(user["id"]),
+                        recipient_email=str(user["email"]),
+                        template="legal_notice",
+                        variables={
+                            "display_name": str(user["display_name"]),
+                            "package_version": package_version,
+                            "effective_date": str(
+                                self.legal_config.get("effective_date") or ""
+                            ),
+                            "terms_path": "/legal/en/terms",
+                            "privacy_path": "/legal/en/privacy",
+                            "review_path": "/dashboard/legal",
+                            "message": (
+                                "Coresome has published an updated legal framework. "
+                                "Review the Terms of Service and Privacy Policy and "
+                                "confirm the updated versions in your account before "
+                                "your next checkout. Historical acceptances remain unchanged."
+                            ),
+                        },
+                        deduplication_key=(
+                            f"legal-reacceptance:{user['id']}:{package_version}"
+                        ),
+                        now=now,
+                    )
+                    queued += int(bool(inserted))
+        finally:
+            connection.close()
+        return queued
 
     def list_acceptances_for_user(self, user_id: str) -> list[dict[str, Any]]:
         connection = self.database.connect()
@@ -2132,6 +2663,7 @@ class LegalOperationsPlatform:
             connection.close()
         return {
             "catalog": self.public_catalog(),
+            "reacceptance": self.reacceptance_requirements(user_id),
             "acceptances": self.list_acceptances_for_user(user_id),
             "immediate_performance_consents": consents,
             "withdrawal_requests": self.list_withdrawals_for_user(user_id),

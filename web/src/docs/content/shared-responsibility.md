@@ -35,7 +35,7 @@ Use least privilege inside the workspace. If a script only needs one model API k
 
 Workspace files are stored on encrypted local storage attached to the instance's host. They persist across Stop/Start and Restart. Terminating the instance destroys the encrypted workspace and its key unless a documented legal hold requires preservation; Coresome does not provide a customer-recovery copy after ordinary termination. Platform database backups do not contain customer workspaces.
 
-Uploads and downloads are scoped to the authenticated account and deployment. File Manager, SFTP, SCP and browser downloads may appear in browser history, terminal history or the customer's own tooling according to the customer's configuration. Coresome does not record terminal input/output or customer file contents for analytics. Operational metadata such as lifecycle events, usage intervals and connection authorization events can be retained for security, billing and audit purposes as described in the [privacy policy](/privacy).
+Uploads and downloads are scoped to the authenticated account and deployment. File Manager, SFTP, SCP and browser downloads may appear in browser history, terminal history or the customer's own tooling according to the customer's configuration. Coresome does not record terminal input/output or customer file contents for analytics. Operational metadata such as lifecycle events, usage intervals and connection authorization events can be retained for security, billing and audit purposes as described in the [privacy policy](/legal/en/privacy).
 
 Model files can be loaded from a reviewed host cache. That cache holds only public, explicitly redistributable artifacts with pinned revisions, and it is separate from customer-private data. Do not assume a private model uploaded to your workspace becomes part of the shared cache.
 
@@ -47,4 +47,4 @@ If you suspect unauthorized access, revoke the affected SSH key or session, stop
 
 Internal functional tests, vulnerability scans and security regression tests are separate evidence categories. None is represented as an independent audit or certification. The [security model](/docs/security-model) explains the shared-kernel and driver boundary in detail.
 
-The [privacy policy](/privacy), [acceptable-use policy](/acceptable-use), [storage retention policy](/storage-retention-policy) and [security shared responsibility policy](/security-shared-responsibility) remain the governing legal documents. Technical documentation explains how the current system behaves and does not replace those terms.
+The [privacy policy](/legal/en/privacy), [acceptable-use policy](/legal/en/acceptable-use), [storage retention policy](/legal/en/storage-retention-deletion-policy) and [security shared responsibility policy](/legal/en/shared-responsibility-security-policy) remain the governing legal documents. Technical documentation explains how the current system behaves and does not replace those terms.

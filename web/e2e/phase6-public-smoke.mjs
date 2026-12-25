@@ -200,14 +200,14 @@ try {
   evidence.checks.pricing_page_is_commercial_only = true;
 
   const legalRoutes = [
-    ["/terms", "Terms and Conditions"],
+    ["/terms", "Terms of Service"],
     ["/privacy", "Privacy Policy"],
     ["/acceptable-use", "Acceptable Use Policy"],
-    ["/payment-credit-policy", "Payment and Credit Policy"],
-    ["/refund-policy", "Refund Policy"],
-    ["/storage-retention-policy", "Storage Retention and Deletion Policy"],
-    ["/security-shared-responsibility", "Security and Shared Responsibility"],
-    ["/legal", "Legal company information"],
+    ["/payment-credit-policy", "Payment, Billing and Credit Policy"],
+    ["/refund-policy", "Refund and Service Compensation Policy"],
+    ["/storage-retention-policy", "Storage, Retention and Deletion Policy"],
+    ["/security-shared-responsibility", "Shared Responsibility and Security Policy"],
+    ["/legal", "Legal Notice and Consumer Information"],
   ];
   const legalContext = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const legalPage = await legalContext.newPage();
@@ -216,7 +216,7 @@ try {
     await legalPage.goto(`${base}${route}`, { waitUntil: "domcontentloaded", timeout: 30_000 });
     await legalPage.getByRole("heading", { name: heading, exact: true }).waitFor();
     const text = await legalPage.locator("body").innerText();
-    assert.match(text, /commercial-2026-12-24/);
+    assert.match(text, /commercial-2026-12-25/);
     assert.doesNotMatch(text, /Prepared for review|Draft placeholder|pending legal review/i);
     assert.match(text, /ZECE LA GRILE S\.R\.L\./);
   }

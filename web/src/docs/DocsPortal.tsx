@@ -347,7 +347,7 @@ function DocsSidebar({
         </nav>
         <div className="docs-sidebar-foot">
           <Link to="/contact"><CircleHelp size={15} aria-hidden="true" /> Contact support</Link>
-          <Link to="/security-shared-responsibility"><BookOpen size={15} aria-hidden="true" /> Security &amp; trust</Link>
+          <Link to="/legal/en/shared-responsibility-security-policy"><BookOpen size={15} aria-hidden="true" /> Security &amp; trust</Link>
         </div>
       </aside>
     </>

@@ -25,6 +25,7 @@ GENERATED = ROOT / "web/src/docs/generated.json"
 SEARCH_INDEX = ROOT / "web/src/docs/search-index.json"
 SITEMAP = ROOT / "web/public/sitemap.xml"
 ROBOTS = ROOT / "web/public/robots.txt"
+LEGAL_MANIFEST = ROOT / "docs/legal/manifest.json"
 
 FORBIDDEN_PUBLIC_PATTERNS = (
     (re.compile(r"\bsimulated\b", re.I), "retired simulated-funding terminology"),
@@ -51,17 +52,18 @@ PUBLIC_PAGES = (
     ("/faq", "0.6"),
     ("/contact", "0.5"),
     ("/status", "0.5"),
-    ("/privacy", "0.3"),
-    ("/terms", "0.3"),
-    ("/acceptable-use", "0.3"),
-    ("/payment-credit-policy", "0.3"),
-    ("/refund-policy", "0.3"),
-    ("/storage-retention-policy", "0.3"),
-    ("/security-shared-responsibility", "0.3"),
-    ("/legal", "0.3"),
     ("/legal-center", "0.3"),
     ("/withdraw", "0.3"),
 )
+
+
+def legal_routes() -> list[tuple[str, str]]:
+    manifest = json.loads(LEGAL_MANIFEST.read_text(encoding="utf-8"))
+    return [
+        (str(item[f"public_path_{language}"]), "0.3")
+        for item in manifest.get("documents") or []
+        for language in ("en", "ro")
+    ]
 
 
 def slugify(value: str) -> str:
@@ -204,6 +206,7 @@ def build(validate_external: bool = False) -> dict[str, Any]:
                     errors.append(f"{slug}: broken heading link {link}")
             elif path.startswith("/"):
                 known = {item[0] for item in PUBLIC_PAGES}
+                known.update(item[0] for item in legal_routes())
                 if path not in known:
                     errors.append(f"{slug}: unknown site route in link {link}")
 
@@ -285,6 +288,7 @@ def xml_escape(value: str) -> str:
 
 def write_sitemap(articles: list[dict[str, Any]]) -> None:
     urls: list[tuple[str, str]] = list(PUBLIC_PAGES)
+    urls.extend(legal_routes())
     urls.extend(
         (f"/docs/{article['slug']}", "0.7" if article["slug"] != "quickstart" else "0.9")
         for article in articles

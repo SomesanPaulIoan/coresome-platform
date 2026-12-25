@@ -443,6 +443,18 @@ class Handler(BaseHTTPRequestHandler):
                     self.service.public_legal_documents(),
                 )
                 return
+            if path.startswith("/api/v1/public/legal-documents/"):
+                parts = path.split("/")
+                if len(parts) == 7 and parts[5] and parts[6]:
+                    self.send_json(
+                        HTTPStatus.OK,
+                        self.service.public_legal_document(
+                            parts[5],
+                            parts[6],
+                            version=query.get("version"),
+                        ),
+                    )
+                    return
             if path == "/api/v1/public/offers":
                 self.send_json(HTTPStatus.OK, self.service.public_offers(query))
                 return
@@ -1073,6 +1085,17 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_json(
                     HTTPStatus.OK,
                     self.service.update_preferences(
+                        self._auth(True),
+                        body,
+                        ip_hash=self._client_ip_hash(),
+                        user_agent=self._user_agent(),
+                    ),
+                )
+                return
+            if path == "/api/v1/account/legal/reacceptance" and method == "POST":
+                self.send_json(
+                    HTTPStatus.CREATED,
+                    self.service.accept_updated_legal_documents(
                         self._auth(True),
                         body,
                         ip_hash=self._client_ip_hash(),

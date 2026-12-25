@@ -1,5 +1,12 @@
 # Legal operations production deployment — 25 December 2026
 
+> **Historical deployment record:** this report describes the operations
+> infrastructure rollout that preserved the then-active
+> `commercial-2026-12-24` pages. The owner subsequently approved and authorized
+> publication of `commercial-2026-12-25`; the current activation record is
+> `LEGAL_PUBLICATION_ACTIVATION_2026-12-25.md`. The earlier measurements and
+> limitations below remain preserved.
+
 This record contains deployment and validation evidence only. It contains no
 credentials, private keys, customer records, server addresses or decrypted
 backup contents.

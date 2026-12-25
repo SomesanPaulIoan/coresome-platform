@@ -60,4 +60,4 @@ Where Romanian e-invoicing rules require a separate tax-authority submission, th
 
 If a payment is refunded or disputed, a correction follows the requirements that apply to the original invoice. Coresome records the payment and ledger outcome separately from the invoice history. Never treat an invoice email as proof that a separate e-invoice submission or collection event happened; those statuses are recorded and reconciled separately.
 
-For a missing or incorrect invoice, contact `billing@coresome.eu` with the payment reference and invoice number. Never send payment authentication codes or full card details. The governing terms remain in the [payment and credit policy](/payment-credit-policy), [refund policy](/refund-policy) and [terms](/terms).
+For a missing or incorrect invoice, contact `billing@coresome.eu` with the payment reference and invoice number. Never send payment authentication codes or full card details. The governing terms remain in the [payment and credit policy](/legal/en/payment-billing-credit-policy), [refund policy](/legal/en/refund-service-compensation-policy) and [terms](/legal/en/terms).

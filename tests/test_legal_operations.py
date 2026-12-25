@@ -15,6 +15,7 @@ from commercial.bnr import BNRService
 from commercial.legal_ops import LegalOperationsError
 from commercial.server import CommercialHTTPServer, Handler
 from commercial.service import ServiceError
+from commercial.transactional_email import render_template
 from tests.test_commercial_platform import CommercialFixture, SSH_KEY
 from tests.test_phase5_billing import BNR_XML, FakeRevolut
 
@@ -168,15 +169,33 @@ class LegalOperationsTests(unittest.TestCase):
 
     def test_public_catalog_exposes_current_versions_and_separate_consent_text(self) -> None:
         catalog = self.fixture.service.public_legal_documents()
+        self.assertEqual(catalog["package"]["version"], "commercial-2026-12-25")
+        self.assertEqual(len(catalog["documents"]), 30)
+        self.assertEqual(
+            {item["language"] for item in catalog["documents"]}, {"en", "ro"}
+        )
+        self.assertTrue(
+            all(
+                item["version"] == "commercial-2026-12-25"
+                and item["public_path"].startswith("/legal/")
+                for item in catalog["documents"]
+            )
+        )
         self.assertEqual(
             {item["slug"] for item in catalog["registration_requirements"]},
             {"terms", "privacy"},
         )
-        self.assertGreaterEqual(len(catalog["checkout_requirements"]), 7)
+        self.assertEqual(len(catalog["checkout_requirements"]), 15)
         consent = catalog["immediate_performance"]
         self.assertTrue(consent["separate_from_terms"])
         self.assertEqual(len(consent["statement_sha256"]), 64)
         self.assertIn("proportionate", consent["statement"].lower())
+        english = self.fixture.service.public_legal_document("en", "terms")
+        romanian = self.fixture.service.public_legal_document("ro", "terms")
+        self.assertEqual(english["version"], "commercial-2026-12-25")
+        self.assertIn("Terms of Service", english["body_markdown"])
+        self.assertIn("Termeni", romanian["body_markdown"])
+        self.assertEqual(english["available_languages"], ["en", "ro"])
 
     def test_checkout_records_each_versioned_policy_and_optional_immediate_consent(self) -> None:
         order = self._order(immediate=True, acknowledged=True)
@@ -190,7 +209,7 @@ class LegalOperationsTests(unittest.TestCase):
                 "SELECT * FROM immediate_performance_consents WHERE contract_reference = ?",
                 (order["id"],),
             ).fetchall()
-            self.assertGreaterEqual(len(acceptances), 7)
+            self.assertEqual(len(acceptances), 15)
             self.assertIn("terms", {row["document_slug"] for row in acceptances})
             self.assertIn("privacy", {row["document_slug"] for row in acceptances})
             self.assertTrue(all(row["context"] == "CHECKOUT" for row in acceptances))
@@ -216,6 +235,162 @@ class LegalOperationsTests(unittest.TestCase):
             missing_ack.exception.code,
             "IMMEDIATE_PERFORMANCE_ACK_REQUIRED",
         )
+
+    def test_existing_customer_reacceptance_and_change_notice_are_idempotent(self) -> None:
+        before = self.fixture.service.account_legal_overview(
+            self.fixture.customer_auth
+        )["reacceptance"]
+        self.assertTrue(before["required"])
+        self.assertEqual(
+            {item["slug"] for item in before["documents"]},
+            {"terms", "privacy"},
+        )
+        self.fixture.service.transactional_email.config["enabled"] = True
+        queued = self.fixture.service.legal.ensure_contract_change_notices(
+            self.fixture.service.transactional_email
+        )
+        self.assertGreaterEqual(queued, 2)
+        self.assertEqual(
+            self.fixture.service.legal.ensure_contract_change_notices(
+                self.fixture.service.transactional_email
+            ),
+            0,
+        )
+        connection = self.fixture.service.database.connect()
+        try:
+            notice = connection.execute(
+                """
+                SELECT * FROM transactional_email_outbox
+                WHERE user_id = ? AND template = 'legal_notice'
+                """,
+                (self.fixture.customer["id"],),
+            ).fetchone()
+            self.assertIsNotNone(notice)
+            self.assertEqual(
+                notice["deduplication_key"],
+                "legal-reacceptance:"
+                + str(self.fixture.customer["id"])
+                + ":commercial-2026-12-25",
+            )
+        finally:
+            connection.close()
+        documents = {
+            item["slug"]: item for item in before["documents"]
+        }
+        accepted = self.fixture.service.accept_updated_legal_documents(
+            self.fixture.customer_auth,
+            {
+                "accept_terms": True,
+                "acknowledge_privacy": True,
+                "terms_version": documents["terms"]["version"],
+                "privacy_version": documents["privacy"]["version"],
+            },
+            ip_hash="d" * 64,
+            user_agent="legal-reacceptance-test",
+        )
+        self.assertTrue(accepted["accepted"])
+        self.assertFalse(accepted["pending"]["required"])
+        connection = self.fixture.service.database.connect()
+        try:
+            rows = connection.execute(
+                """
+                SELECT * FROM legal_acceptances
+                WHERE user_id = ? AND context = 'REACCEPTANCE'
+                ORDER BY document_slug
+                """,
+                (self.fixture.customer["id"],),
+            ).fetchall()
+            self.assertEqual(
+                [row["document_slug"] for row in rows],
+                ["privacy", "terms"],
+            )
+            self.assertTrue(all(row["order_reference"] == "commercial-2026-12-25" for row in rows))
+        finally:
+            connection.close()
+        replay = self.fixture.service.accept_updated_legal_documents(
+            self.fixture.customer_auth,
+            {
+                "accept_terms": True,
+                "acknowledge_privacy": True,
+                "terms_version": "commercial-2026-12-25",
+                "privacy_version": "commercial-2026-12-25",
+            },
+        )
+        self.assertEqual(
+            {item["id"] for item in accepted["acceptances"]},
+            {item["id"] for item in replay["acceptances"]},
+        )
+        rendered = render_template(
+            "legal_notice",
+            {
+                "display_name": "Customer",
+                "package_version": "commercial-2026-12-25",
+                "effective_date": "2026-12-25",
+                "terms_path": "/legal/en/terms",
+                "privacy_path": "/legal/en/privacy",
+                "review_path": "/dashboard/legal",
+            },
+            base_url="https://coresome.eu",
+        )
+        self.assertIn("commercial-2026-12-25", rendered.text)
+        self.assertIn("https://coresome.eu/legal/en/terms", rendered.text)
+        self.assertIn("https://coresome.eu/dashboard/legal", rendered.text)
+
+    def test_activation_retires_legacy_documents_without_rewriting_acceptance(self) -> None:
+        legacy_id = "doc-terms-en-commercial-2026-12-24"
+        acceptance_id = "lacc-legacy-preserved"
+        now = time.time()
+        connection = self.fixture.service.database.connect()
+        try:
+            connection.execute(
+                """
+                INSERT INTO legal_documents(
+                    id, slug, title, category, version, language, status,
+                    body_source, public_path, content_sha256,
+                    required_at_registration, required_at_checkout,
+                    published_at, effective_at, metadata_json, created_at, updated_at
+                ) VALUES (?, 'terms', 'Legacy Terms', 'Commercial Terms',
+                          'commercial-2026-12-24', 'en', 'ACTIVE', 'public-page',
+                          '/terms', ?, 1, 1, ?, ?, '{}', ?, ?)
+                """,
+                (legacy_id, "a" * 64, now, now, now, now),
+            )
+            connection.execute(
+                """
+                INSERT INTO legal_acceptances(
+                    id, user_id, document_id, document_slug,
+                    document_version, language, context, order_reference,
+                    acceptance_kind, evidence_key, content_sha256,
+                    ip_hash, user_agent, evidence_json, accepted_at
+                ) VALUES (?, ?, ?, 'terms', 'commercial-2026-12-24', 'en',
+                          'REGISTRATION', '', 'CONTRACT_ACCEPTANCE', ?, ?, '', '',
+                          '{}', ?)
+                """,
+                (
+                    acceptance_id,
+                    self.fixture.customer["id"],
+                    legacy_id,
+                    "legacy-evidence-" + legacy_id,
+                    "a" * 64,
+                    now,
+                ),
+            )
+        finally:
+            connection.close()
+        self.fixture.service.legal.ensure_active_documents()
+        connection = self.fixture.service.database.connect()
+        try:
+            legacy = connection.execute(
+                "SELECT status FROM legal_documents WHERE id = ?", (legacy_id,)
+            ).fetchone()
+            acceptance = connection.execute(
+                "SELECT * FROM legal_acceptances WHERE id = ?", (acceptance_id,)
+            ).fetchone()
+            self.assertEqual(legacy["status"], "RETIRED")
+            self.assertEqual(acceptance["document_version"], "commercial-2026-12-24")
+            self.assertEqual(acceptance["content_sha256"], "a" * 64)
+        finally:
+            connection.close()
 
     def test_withdrawal_is_one_time_receipted_matched_and_never_auto_refunds(self) -> None:
         order = self._order()
@@ -812,10 +987,54 @@ class LegalOperationsTests(unittest.TestCase):
             ) as response:
                 public = json.loads(response.read())
                 self.assertEqual(response.status, 200)
+                self.assertEqual(len(public["documents"]), 30)
                 self.assertEqual(
                     {item["slug"] for item in public["registration_requirements"]},
                     {"terms", "privacy"},
                 )
+            with urllib.request.urlopen(
+                f"{origin}/api/v1/public/legal-documents/ro/privacy",
+                timeout=5,
+            ) as response:
+                document = json.loads(response.read())
+                self.assertEqual(response.status, 200)
+                self.assertEqual(document["version"], "commercial-2026-12-25")
+                self.assertIn("Politica de confidențialitate", document["body_markdown"])
+            customer_login = self.fixture.service.login(
+                {
+                    "email": "customer-a@coresome.test",
+                    "password": "Customer-A-Password-42!",
+                }
+            )
+            reacceptance_body = json.dumps(
+                {
+                    "accept_terms": True,
+                    "acknowledge_privacy": True,
+                    "terms_version": "commercial-2026-12-25",
+                    "privacy_version": "commercial-2026-12-25",
+                }
+            ).encode()
+            reacceptance_request = urllib.request.Request(
+                f"{origin}/api/v1/account/legal/reacceptance",
+                data=reacceptance_body,
+                headers={
+                    "Content-Type": "application/json",
+                    "Origin": self.fixture.config["public_origin"],
+                    "Cookie": (
+                        "coresome_session="
+                        + customer_login["session_token"]
+                        + "; coresome_csrf="
+                        + customer_login["csrf_token"]
+                    ),
+                    "X-CSRF-Token": customer_login["csrf_token"],
+                },
+                method="POST",
+            )
+            with urllib.request.urlopen(reacceptance_request, timeout=5) as response:
+                accepted = json.loads(response.read())
+                self.assertEqual(response.status, 201)
+                self.assertTrue(accepted["accepted"])
+                self.assertFalse(accepted["pending"]["required"])
             payload = json.dumps(
                 {
                     "consumer_name": "HTTP Consumer",
@@ -895,6 +1114,21 @@ class LegalOperationsTests(unittest.TestCase):
             (
                 "postgres:024_legal_operations",
                 Path("commercial/migrations/postgres/024_legal_operations.sql"),
+            ),
+            deploy_commercial_release.MIGRATIONS,
+        )
+        notice_sqlite = (
+            root / "commercial/migrations/048_legal_contract_notices.sql"
+        ).read_text(encoding="utf-8")
+        notice_postgres = (
+            root / "commercial/migrations/postgres/025_legal_contract_notices.sql"
+        ).read_text(encoding="utf-8")
+        self.assertIn("legal_notice", notice_sqlite)
+        self.assertIn("legal_notice", notice_postgres)
+        self.assertIn(
+            (
+                "postgres:025_legal_contract_notices",
+                Path("commercial/migrations/postgres/025_legal_contract_notices.sql"),
             ),
             deploy_commercial_release.MIGRATIONS,
         )

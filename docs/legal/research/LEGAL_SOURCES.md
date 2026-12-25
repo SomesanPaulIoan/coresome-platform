@@ -2,7 +2,7 @@
 
 **Verification date:** 25 December 2026
 
-**Purpose:** support the counsel-review edition; not legal advice
+**Purpose:** support the owner-approved and active framework; not legal advice
 
 **Recheck rule:** confirm the consolidated text in force on the actual owner
 approval and publication dates. Links and summaries below are not a substitute

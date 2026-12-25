@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Validate the staged Coresome legal counsel-review package.
+"""Validate the published Coresome legal framework.
 
-This is a repository consistency check, not a legal review. It deliberately
-does not publish drafts, change commercial configuration, or inspect customer
-databases.
+This is a repository consistency check, not a legal review. It validates the
+owner-approved publication manifest, public routes, immutable version metadata
+and the archived previous publication.
 """
 
 from __future__ import annotations
@@ -21,12 +21,13 @@ PUBLIC_LEGAL = ROOT / "web" / "src" / "LegalPages.tsx"
 
 REQUIRED_FRONTMATTER = {
     "document_id",
+    "package_version",
     "version",
     "language",
     "status",
     "publication_date",
     "effective_date",
-    "planned_route",
+    "public_route",
 }
 
 SECRET_PATTERNS = {
@@ -153,15 +154,22 @@ def validate_manifest(errors: list[str]) -> dict[str, object]:
     except Exception as error:
         fail(errors, f"manifest cannot be loaded: {error}")
         return {}
-    if data.get("status") != "DRAFT_FOR_OWNER_AND_COUNSEL_REVIEW":
-        fail(errors, "manifest status must remain a counsel-review draft")
-    if data.get("publication_date") is not None or data.get("effective_date") is not None:
-        fail(errors, "staged package must not claim a publication or effective date")
+    package_version = str(data.get("package_version") or "")
+    if data.get("status") != "ACTIVE":
+        fail(errors, "manifest status must be ACTIVE for the published package")
+    if not re.fullmatch(r"commercial-\d{4}-\d{2}-\d{2}", package_version):
+        fail(errors, "manifest package_version is invalid")
+    if data.get("publication_date") != "2026-12-25":
+        fail(errors, "manifest publication_date does not match the approved package")
+    if data.get("effective_date") != "2026-12-25":
+        fail(errors, "manifest effective_date does not match the approved package")
     documents = data.get("documents")
     if not isinstance(documents, list) or len(documents) != 15:
         fail(errors, "manifest must define exactly 15 legal documents")
         return data
     ids: set[str] = set()
+    slugs: set[str] = set()
+    routes: set[str] = set()
     for item in documents:
         if not isinstance(item, dict):
             fail(errors, "manifest contains a non-object document entry")
@@ -170,6 +178,20 @@ def validate_manifest(errors: list[str]) -> dict[str, object]:
         if doc_id in ids:
             fail(errors, f"duplicate document id in manifest: {doc_id}")
         ids.add(doc_id)
+        slug = str(item.get("slug") or "")
+        if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", slug):
+            fail(errors, f"{doc_id}: invalid public slug")
+        if slug in slugs:
+            fail(errors, f"duplicate document slug in manifest: {slug}")
+        slugs.add(slug)
+        if item.get("version") != package_version:
+            fail(errors, f"{doc_id}: document version does not match the package")
+        if item.get("publication") != "active":
+            fail(errors, f"{doc_id}: publication state must be active")
+        if bool(item.get("required_at_registration")) != (doc_id in {"COR-TOS", "COR-PRIV"}):
+            fail(errors, f"{doc_id}: registration scope must cover only Terms and Privacy")
+        if item.get("required_at_checkout") is not True:
+            fail(errors, f"{doc_id}: every approved incorporated policy must apply at checkout")
         for field in ("en", "ro"):
             rel = item.get(field)
             if not isinstance(rel, str):
@@ -178,6 +200,13 @@ def validate_manifest(errors: list[str]) -> dict[str, object]:
             path = PACKAGE / rel
             if not path.is_file():
                 fail(errors, f"{doc_id}: missing {field} file {rel}")
+            expected_route = f"/legal/{field}/{slug}"
+            manifest_route = item.get(f"public_path_{field}")
+            if manifest_route != expected_route:
+                fail(errors, f"{doc_id}: {field} public path must be {expected_route}")
+            if expected_route in routes:
+                fail(errors, f"duplicate public route: {expected_route}")
+            routes.add(expected_route)
     return data
 
 
@@ -199,17 +228,19 @@ def validate_document(item: dict[str, object], language: str, errors: list[str])
         fail(errors, f"{rel}: missing front matter keys {', '.join(missing)}")
     expected = {
         "document_id": item.get("id"),
+        "package_version": data_package_version(item),
         "version": item.get("version"),
         "language": language,
-        "status": "DRAFT_FOR_OWNER_AND_COUNSEL_REVIEW",
-        "publication_date": "null",
-        "effective_date": "null",
+        "status": "ACTIVE",
+        "publication_date": "2026-12-25",
+        "effective_date": "2026-12-25",
+        "public_route": item.get(f"public_path_{language}"),
     }
     for key, value in expected.items():
         if str(meta.get(key)) != str(value):
             fail(errors, f"{rel}: front matter {key} does not match manifest")
-    if not re.fullmatch(r"/[a-z0-9-]+", meta.get("planned_route", "")):
-        fail(errors, f"{rel}: planned route is invalid")
+    if not re.fullmatch(r"/legal/(?:en|ro)/[a-z0-9-]+", meta.get("public_route", "")):
+        fail(errors, f"{rel}: public route is invalid")
     document_body = body(text)
     if len(document_body.split()) < 500:
         fail(errors, f"{rel}: document body is unexpectedly short")
@@ -261,10 +292,22 @@ def validate_public_isolation(errors: list[str]) -> None:
         fail(errors, "public legal page source is missing")
         return
     source = PUBLIC_LEGAL.read_text(encoding="utf-8")
-    if 'const LEGAL_VERSION = "commercial-2026-12-24";' not in source:
-        fail(errors, "current binding public legal version changed without publication approval")
-    if "docs/legal/drafts" in source or "1.0-counsel-draft" in source:
-        fail(errors, "unapproved counsel drafts must not be imported by the public legal page")
+    if 'source={body}' not in source or 'legalBundle.generated.json' not in source:
+        fail(errors, "public legal pages must render the approved versioned content")
+    if "commercial-2026-12-24" in source or "1.0-counsel-draft" in source:
+        fail(errors, "obsolete or draft legal copy must not remain in current public pages")
+
+
+def data_package_version(item: dict[str, object]) -> str:
+    return str(item.get("version") or "")
+
+
+def validate_historical_archive(errors: list[str]) -> None:
+    archive = PACKAGE / "archive" / "commercial-2026-12-24"
+    if not (archive / "README.md").is_file() or not (archive / "LegalPages.tsx").is_file():
+        fail(errors, "previous legal publication archive is incomplete")
+    if not any((PACKAGE / "versions" / "commercial-2026-12-25").rglob("*.md")):
+        fail(errors, "approved legal version directory is empty")
 
 
 def main() -> int:
@@ -278,6 +321,7 @@ def main() -> int:
                 validate_document(item, "ro", errors)
     validate_markdown_links(errors)
     validate_public_isolation(errors)
+    validate_historical_archive(errors)
     if errors:
         print("LEGAL PACKAGE VALIDATION FAILED", file=sys.stderr)
         for error in errors:
@@ -285,8 +329,8 @@ def main() -> int:
         return 1
     print(
         "LEGAL PACKAGE VALIDATION PASSED: "
-        "15 document pairs, 30 staged language versions, manifest/list/company/"
-        "consumer-safeguard/internal-link/public-isolation checks"
+        "15 approved document pairs, 30 active language versions, publication/"
+        "company/consumer-safeguard/internal-link/archive/public-isolation checks"
     )
     return 0
 

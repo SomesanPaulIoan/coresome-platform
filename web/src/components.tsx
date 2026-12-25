@@ -571,14 +571,14 @@ export function SiteFooter() {
           <h3>Legal</h3>
           <Link to="/legal-center">Legal Centre</Link>
           <Link to="/withdraw">Withdraw a contract</Link>
-          <Link to="/privacy">Privacy</Link>
-          <Link to="/terms">Terms</Link>
-          <Link to="/acceptable-use">Acceptable use</Link>
-          <Link to="/payment-credit-policy">Payments &amp; credits</Link>
-          <Link to="/refund-policy">Refunds</Link>
-          <Link to="/storage-retention-policy">Storage retention</Link>
-          <Link to="/security-shared-responsibility">Security</Link>
-          <Link to="/legal">Company information</Link>
+          <Link to="/legal/en/terms">Terms of Service</Link>
+          <Link to="/legal/en/privacy">Privacy Policy</Link>
+          <Link to="/legal/en/payment-billing-credit-policy">Payments &amp; credits</Link>
+          <Link to="/legal/en/refund-service-compensation-policy">Refunds &amp; compensation</Link>
+          <Link to="/legal/en/storage-retention-deletion-policy">Storage retention</Link>
+          <Link to="/legal/en/shared-responsibility-security-policy">Security</Link>
+          <Link to="/legal/en/legal-notice-consumer-information">Company &amp; consumer notice</Link>
+          <Link to="/legal-center?lang=ro">Legal Centre · Română</Link>
           <span className="footer-note">Commercial payments · approved accounts</span>
         </div>
       </div>

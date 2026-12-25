@@ -15,6 +15,7 @@ GENERATED = ROOT / "web/src/docs/generated.json"
 SEARCH = ROOT / "web/src/docs/search-index.json"
 SITEMAP = ROOT / "web/public/sitemap.xml"
 PUBLIC_ROOT = ROOT / "web/public"
+LEGAL_MANIFEST = ROOT / "docs/legal/manifest.json"
 
 
 def fail(message: str) -> None:
@@ -54,6 +55,12 @@ def main() -> None:
         url = "https://coresome.eu/docs" if slug == "introduction" else f"https://coresome.eu/docs/{slug}"
         if url not in locations:
             fail(f"sitemap misses {url}")
+    legal = json.loads(LEGAL_MANIFEST.read_text(encoding="utf-8"))
+    for item in legal.get("documents") or []:
+        for language in ("en", "ro"):
+            url = f"https://coresome.eu{item[f'public_path_{language}']}"
+            if url not in locations:
+                fail(f"sitemap misses {url}")
     if len(locations) != len(set(locations)):
         fail("sitemap contains duplicate URLs")
     print(f"Validated {len(articles)} articles, {sum(len(a['headings']) for a in articles)} headed sections, {len(search)} search records and {len(locations)} sitemap URLs.")
