@@ -1,3 +1,5 @@
+> Historical Phase 6–7 record. Superseded by [OWNER_ACTIONS.md](OWNER_ACTIONS.md) and [PRODUCTION_READINESS.md](PRODUCTION_READINESS.md).
+
 # Final Owner Actions — Phase 6
 
 > Phase 10 supersedes the checkout-allowlist and commercial-category sections

@@ -1,147 +1,142 @@
-# Payment Architecture — Phase 5
+# Payment and Billing Architecture
 
-## Scope and activation state
+## Current state
 
-The financial implementation is deployed behind separate server-side flags:
+Coresome uses verified paid USD credits and separate expiring promotional credits. Checkout and invoicing are deployed for approved accounts under the global billing policy. Public registration remains invitation-only; payment availability does not grant compute access by itself.
 
-| Control | Default | Purpose |
-|---|---|---|
-| `payments.enabled` | `false` | Allows quote and payment APIs to operate |
-| `payments.checkout_enabled` | `false` | Allows a Revolut hosted checkout |
-| `invoicing.enabled` | `false` | Enables the SmartBill submission worker |
-| `invoicing.fiscal_gate_approved` | `false` | Requires accountant/owner approval before issuance |
-| `email_delivery.enabled` | deployed `true` in Phase 5.1 | Sends Purelymail transactional mail; live delivery and received authentication are verified independently from payment gates |
+The seller and invoice issuer is ZECE LA GRILE S.R.L., CIF 53193948, using SmartBill series `CORE`. Revolut Hosted Checkout collects payment. Wallet prices, usage and balances are denominated in USD. Romanian profiles pay and invoice in RON using an official BNR snapshot; profiles outside Romania pay and invoice directly in USD.
 
-Production funds workloads only from verified paid USD service credits and
-active promotional grants granted through approved invitations. There is no
-alternate funding mode. Phase 6 keeps checkout and invoicing disabled until
-their owner, fiscal and security prerequisites are complete; email transport
-is configured independently.
+There is no alternate simulated funding path. Legacy pre-production balances are isolated in an immutable, non-spendable archive with no commercial-application access.
 
 ## Trust boundaries
 
-The browser never supplies a trusted price, currency, tax rate, exchange rate,
-provider order ID, merchant reference, or account identity. The backend derives
-them from authenticated identity, the approved billing profile, verified
-company identity, approved tax policy, the BNR cache, and the configured
-merchant account.
+The browser submits a requested credit amount, billing profile and accepted legal versions. It never supplies a trusted:
 
-Card details are entered only on Revolut hosted checkout. Coresome does not
-receive or store card numbers, CVV values, or Revolut login credentials.
+- price, currency, tax rate or exchange rate;
+- account identity or approval status;
+- provider order ID or merchant reference;
+- verified payment state;
+- invoice number or credit ledger amount.
+
+Coresome derives those values from authenticated identity, immutable configuration and authoritative provider state. Card, bank and payment-authentication details remain on Revolut's infrastructure.
 
 ## Data model
 
-Migration `023_phase5_financial_platform.sql` adds:
+The commercial database owns:
 
-- `billing_profiles`: country-aware individual/business profiles;
-- `tax_policies`: versioned, approval-gated tax treatments;
-- `bnr_exchange_rates`: verified official BNR rate snapshots;
-- `payment_orders`: immutable quote plus mutable provider lifecycle fields;
-- `payment_order_events`: append-only order state audit;
-- `payment_webhook_events`: replay and duplicate tracking;
-- `real_credit_ledger`: append-only exact-unit service-credit ledger;
-- `real_usage_meter`: idempotent open-interval usage accrual;
-- `invoice_records` and `invoice_events`: durable invoice queue and audit;
-- `payment_refunds` and `payment_disputes`: provider refund and dispute state;
-- `billing_notification_events`: durable payment/billing notifications.
+- versioned legal documents and accepted customer versions;
+- individual or business billing profiles;
+- versioned and approved tax policies;
+- verified BNR USD/RON snapshots;
+- immutable checkout quotes;
+- payment orders and provider lifecycle state;
+- append-only provider event records with unique fingerprints;
+- paid service-credit ledger in exact integer units;
+- separate promotional-credit grants and ledger;
+- usage snapshots and idempotent meters;
+- invoice records, original PDF cache and delivery events;
+- provider-confirmed collections;
+- refunds and disputes;
+- billing notifications and audit events.
 
-Phase 7 archives the retired legacy balance and billing rows in an isolated,
-immutable audit schema with no commercial application access, removes the
-operational tables and deletes them from all customer and normal administration
-views. No archived value can fund a workload. New customers start with zero
-paid and zero promotional balance unless they redeem a valid promotional
-invitation.
+Financial tables use constraints and append-only triggers. Corrections are new audited entries. Accepted deployment quotes store the exact pricing and standard-package versions for the lifetime of the rental.
 
-## Customer flow
+## Checkout flow
 
-1. The customer selects a USD credit amount within configured limits. Account
-   identity and approval are enforced by authentication. Commercial checkout
-   is available to all approved accounts; eligibility is controlled by the
-   selected country, customer type, VAT classification and active tax policy.
-2. The customer supplies an individual or business billing profile explicitly.
-   Country and tax residency are not inferred from IP address.
-3. Coresome validates the profile and selects an approved policy for the exact
-   country and customer classification. A missing policy returns
-   `CHECKOUT_REGION_UNAVAILABLE`; no hardcoded VAT rule is used. Policies that
-   require VIES fail closed if the official service rejects the VAT ID or is
-   unavailable.
-4. For Romania, the backend loads an official BNR USD/RON publication and
-   creates an exact Decimal RON quote. Elsewhere it creates a direct USD quote.
-5. The final amount, currency, tax treatment, BNR publication and expiry are
-   displayed. Terms acceptance and Privacy acknowledgement are unchecked.
-6. The browser submits an idempotency key and billing profile. The backend first
-   persists an immutable order and `CORESOME-...` merchant reference.
-7. The backend creates or recovers the Revolut order and returns its hosted
-   checkout URL.
-8. Revolut redirects the customer to the configured `coresome.eu` return page.
-   The billing page asks the backend to reconcile, while the prepared
-   `payment=cancelled` state tells the customer no credit was added. Neither
-   browser URL is proof of payment.
-9. The backend retrieves the order directly from Revolut with the server secret
-   and verifies ID, amount, currency, state and merchant reference.
-10. One serialized transaction marks the order completed, appends one
-    `CREDIT_PURCHASE` ledger entry with key `payment:<order-id>`, queues an
-    invoice record and queues a payment-confirmation notification.
+1. An approved customer selects a USD credit amount within configured limits.
+2. The customer selects or creates an individual/business billing profile with explicit country and tax classification.
+3. Coresome selects the active tax policy for that exact context. EU VAT-registered business profiles require live VIES validation when the policy requires it. Unsupported or unavailable treatment fails closed without creating an order.
+4. The backend calculates an immutable quote:
+   - USD service credit;
+   - exact tax treatment;
+   - payment and invoice currency;
+   - BNR publication and exchange snapshot for RON;
+   - total payable amount;
+   - quote expiry;
+   - accepted terms and privacy versions.
+5. The browser submits the quote with an idempotency key. A database claim prevents concurrent provider-order creation.
+6. Coresome persists the order and merchant reference, creates or recovers the Revolut Hosted Checkout order and returns its hosted URL.
+7. Payment and card authentication occur only on Revolut.
+8. A browser return requests server reconciliation only. It cannot prove payment or alter the ledger.
 
-## Webhook processing
+## Payment verification and webhooks
 
-The public Revolut webhook is handled before browser authentication, origin and
-CSRF checks because it is server-to-server. It requires a valid raw-body
-signature and bounded timestamp. The order ID and merchant reference are lookup
-hints only; the verified Revolut API response is the financial authority.
+The provider webhook is a server-to-server route outside browser-session, origin and CSRF checks. That exemption is allowed only after verification.
 
-Duplicate and replay protection uses:
+The handler requires:
 
-- a `UNIQUE` SHA-256 event fingerprint;
-- idempotent order state transitions;
-- unique provider order IDs and merchant references;
-- the ledger idempotency key;
-- unique refund and dispute provider identifiers;
-- provider-side refund idempotency keys.
+- a valid raw-body signature;
+- a bounded provider timestamp;
+- a unique SHA-256 fingerprint stored under a uniqueness constraint;
+- an order and merchant reference that match a durable Coresome order.
 
-Out-of-order cancellation or failure events cannot regress a completed order.
-An `ORDER_COMPLETED` event can complete an order previously observed as expired
-if Revolut authoritatively reports captured funds, preventing the platform from
-withholding credits for money actually received.
+The webhook is a hint to reconcile, not the financial authority. Coresome retrieves the provider order directly with its server-side credential and verifies provider/account ownership, exact amount in minor units, currency, merchant reference, completed state and, for refunds or disputes, provider ID and cumulative amounts.
 
-## Reconciliation safeguards
+A completed order is posted once. Out-of-order cancellation, failure or expiry events cannot regress it. A completed event for an order previously observed as expired may settle it when authoritative provider state proves captured funds.
 
-The background worker reconciles creating/pending orders, pending refunds and
-provider disputes. It never credits from a success URL, client state, webhook
-payload amount, or unverified redirect.
+## Ledger and usage
 
-Server verification checks authenticated merchant-account order ownership,
-exact integer minor-unit amount, exact currency, merchant reference when
-returned, completed/outstanding state, cumulative refunds, and dispute
-amount/currency/final state. Mismatches never change the wallet. A retry can
-only produce one credit entry.
+Paid and promotional balances remain separate.
 
-## Real usage charging
+- Paid credit is posted by one `CREDIT_PURCHASE` ledger entry with a unique payment-derived idempotency key.
+- Promotional grants are created only by a valid single-use invitation redemption under database locks and triggers.
+- Promotional credit expires, is consumed before paid credit according to the active policy and cannot become paid or withdrawable credit.
+- Usage is calculated from authoritative lifecycle intervals and immutable pricing snapshots.
+- Reconciliation appends only the positive difference between recorded and newly calculated usage. A downward correction creates a separate append-only correction.
+- Running compute, additional SSD and stopped retained storage are distinct components.
+- Provisioning before READY is not charged.
 
-For a deployment whose immutable funding mode is `REAL`, usage snapshots are
-converted to exact 1e-8 USD integer units. `real_usage_meter` stores the amount
-already charged for the interval. Each reconciliation appends only the positive
-delta; a later downward correction appends a distinct `CORRECTION` entry.
-Compute, running additional SSD and stopped full-SSD usage use distinct ledger
-or reference semantics.
+The ledger monitor validates the complete balance-edge chain. It detects real drift without treating tied or timestamp-inverted rows as corruption.
 
-## Low-balance protection
+## Invoices and collections
 
-Before deployment or Start, the service checks paid USD balance against the
-configured minimum reserve. Running workloads reconcile open usage. At zero
-available real credit, the worker requests controlled Stop for the exact
-instance, releases compute, restarts that GPU's mining unit, and preserves
-encrypted storage. A short bounded debt can occur from a final metering tick or
-asynchronous chargeback; it blocks new deployments and is surfaced to
-administration rather than allowing unbounded compute.
+One eligible payment order can create one SmartBill `CORE` invoice. The queue uses exact Decimal JSON, preserves the immutable billing snapshot and records errors without submitting a blind replacement after an ambiguous response.
+
+Invoice issuance, original PDF availability, customer email delivery, provider-confirmed collection and any separate tax-authority submission are independent states.
+
+- Ambiguous responses stop for manual reconciliation.
+- Retrying PDF retrieval references the existing invoice.
+- Billing email attaches the original PDF.
+- Authenticated download verifies account ownership.
+- A missing email can resend the same document under rate limits.
+- Refunds and disputes are reconciled with the provider and require the applicable accounting correction.
+
+No PDF, email or payment collection is represented as proof of e-Factura or other tax-authority acceptance.
+
+## Currency and tax policy
+
+The application stores reusable policies rather than code-per-country tax logic.
+
+| Profile | Payment and invoice | Processing |
+| --- | --- | --- |
+| Romania | RON / RON | Supplier's recorded Romanian status; official BNR USD/RON conversion |
+| EU individual or non-VAT business | USD / USD | Shared EU treatment with active threshold monitoring |
+| EU VAT-registered business | USD / USD | Reverse charge with live VIES verification at quote and order creation |
+| Non-EU individual or business | USD / USD | Shared global invoice treatment stating that Coresome collects no destination tax |
+| Non-EU VAT-registered business | USD / USD | Customer accounts for applicable local tax under self-assessment |
+
+Checkout no longer consults geographic or customer-category allowlists. Activating a billing rule is not a claim that a statutory registration has been obtained; seller registrations and filings remain owner/accountant obligations.
+
+## Refunds, disputes and low balance
+
+Refund and dispute provider identifiers are unique and reconciled before a ledger correction. A refund does not rewrite the original order history or issue a duplicate credit. Chargebacks can block new deployments and surface to financial administration.
+
+The balance worker accepts the provider-confirmed completion and checks reserve/available-credit rules before deployment or Start. At exhaustion, compute can be stopped while storage remains under the retention policy. Low-balance notification activates only for real retained or running charges; an idle small balance is not a warning.
 
 ## Administration
 
-Financial administration is private-origin only and requires an MFA-enrolled
-administrator. Refunds, manual adjustments and invoice retries require explicit
-confirmation and create audit events. CSV exports are authenticated and
-audited. Revenue, outstanding credits, consumed GPU/storage value, refunds,
-chargebacks, invoice state, balances, per-rig/GPU revenue, BNR history,
-reconciliation findings and integration health come from the authoritative
-database. Processing fees remain unavailable until a reconciled Revolut fee
-statement is imported.
+Financial administration requires an administrator role with enrolled TOTP MFA. Refund initiation, manual adjustment, policy activation, threshold changes, invoice reconciliation and CSV export require explicit confirmation and audit events.
+
+Administrators can inspect provider/order reconciliation, balances, usage, invoice state, refunds, disputes, webhook health, BNR history, tax-policy status and threshold alerts. Secrets, card data and provider credentials are never displayed.
+
+## Evidence and remaining limitations
+
+- [Phase 11 commercial deployment](PHASE_11_FINAL_COMMERCIAL_LAUNCH_REPORT.md)
+- [Phase 13 global checkout](PHASE_13_UNRESTRICTED_GLOBAL_CHECKOUT.md)
+- [Phase 14 financial reconciliation](evidence/phase14/billing-reconciliation.json)
+- [Revolut production runbook](REVOLUT_PRODUCTION_RUNBOOK.md)
+- [SmartBill production runbook](SMARTBILL_PRODUCTION_RUNBOOK.md)
+- [Financial ledger](FINANCIAL_LEDGER.md)
+- [BNR exchange-rate policy](BNR_EXCHANGE_RATE_POLICY.md)
+
+Material limits remain: SmartBill has no general search by Coresome reference for an ambiguous submission; separate e-Factura status must not be inferred from PDF or email; tax registration and filing obligations are external company responsibilities; and no high-availability claim is made for the single PostgreSQL service.

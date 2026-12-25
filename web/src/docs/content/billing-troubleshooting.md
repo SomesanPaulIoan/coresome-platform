@@ -25,7 +25,7 @@ If a payment method was charged but Coresome shows declined or cancelled, do not
 
 ## Wrong currency or exchange rate
 
-Wallet credits are always USD. A Romanian billing profile pays and invoices in RON using the official BNR USD/RON snapshot shown in the checkout review. When its billing category is available, a profile outside Romania pays and invoices in USD without a USD/RON conversion. If the review screen shows a different currency or profile than you expected, go back and correct the saved billing profile before continuing. Do not proceed with a checkout quote you do not understand.
+Wallet credits are always USD. A Romanian billing profile pays and invoices in RON using the official BNR USD/RON snapshot shown in the checkout review. A profile outside Romania pays and invoices in USD without a USD/RON conversion. If the review screen shows a different currency or profile than you expected, go back and correct the saved billing profile before continuing. Do not proceed with a checkout quote you do not understand.
 
 An exchange-rate snapshot is immutable for the order. A later BNR rate does not rewrite a completed order or invoice.
 

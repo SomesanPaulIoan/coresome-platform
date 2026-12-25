@@ -1,89 +1,47 @@
-# Company Identity Verification — Phase 5
+# Company and Billing Identity Verification
 
-Verification date: 2026-12-20 (UTC). No credential value, token, private key,
-webhook secret, customer record, or decrypted backup was copied into this
-repository or included in this report.
+Verified: 2026-12-20 UTC; provider status updated through the 2026-12-25 production acceptance.
 
-## Verified operating company
-
-The Coresome operating entity is:
+## Operating company
 
 | Field | Verified value |
-|---|---|
-| Legal name | **ZECE LA GRILE S.R.L.** |
-| Tax identification number | `53193948` |
-| Trade Registry number | `J2025100876005` |
+| --- | --- |
+| Legal name | ZECE LA GRILE S.R.L. |
+| Tax identifier | 53193948 |
+| Trade registry number | J2025100876005 |
 | Registered office | Str. Împăratul Traian nr. 27, Mun. Bistrița, Județul Bistrița-Năsăud, România |
-| VAT registration status | Not registered for VAT in the official register checked on 2026-12-20 |
-| RO e-Factura register status | Not listed as a registered issuer in the same checked response |
+| VAT status recorded for billing policy | Not registered for standard Romanian VAT |
+| SmartBill invoice series | `CORE` |
 
-The identity was confirmed against the official Romanian ANAF taxpayer web
-service (`https://webservicesp.anaf.ro/api/PlatitorTvaRest/v9/tva`). The public
-VAT/e-Factura status is evidence at the verification time only. It must be
-rechecked before live invoicing and must not be turned into a hardcoded VAT
-exemption rule. Tax treatment remains behind an approved policy record and
-accountant review.
+Identity was checked against the official Romanian ANAF taxpayer service. Public registry and VAT status must be rechecked before material billing-policy changes and must not be hardcoded into broad tax decisions.
 
-## Zece la Info VPS discovery
+## Provider isolation
 
-The Zece la Info production VPS was inspected read-only over the owner-supplied
-Tailscale SSH account. The discovery established the following account
-mapping without reading secret values into this repository:
+Coresome uses dedicated Revolut and SmartBill credentials and the `CORE` invoice series. It does not share payment credentials or invoice series with unrelated business activities.
 
-- the main Zece la Info SmartBill configuration identifies company CIF
-  `53193948`; initial authenticated discovery returned `GAM`, `ZLG` and `ZLB`,
-  and a post-creation read-only check returned `CORE`, `GAM`, `ZLG` and `ZLB`;
-- the main application code uses the main `REVOLUT_*` and `SMARTBILL_*`
-  settings for `zecelainfo.ro` and invoice series `ZLG`;
-- the meditation implementation uses separately named
-  `MEDITATIONS_REVOLUT_*` and `MEDITATIONS_SMARTBILL_*` credentials and series
-  `ZLI`;
-- the main Revolut account's registered webhook list includes
-  `https://zecelainfo.ro/api/payments/revolut/webhook/main`; the meditation
-  integration is separately configured with its own webhook secret.
+Credentials:
 
-This establishes that the discovered main Revolut and SmartBill configuration
-belongs to the Zece la Grile flows rather than the meditation/tutoring flows.
-Revolut's Merchant API does not expose a legal-entity-name lookup for the
-authenticated secret key. The provider dashboard owner/mapping confirmation
-remains an activation prerequisite before live checkout.
+- live outside Git in protected server-owned files;
+- are installed through no-echo workflows;
+- are never shown in logs, browser bundles, reports or tickets;
+- are rotated verify-before-revoke;
+- do not authorize transfers between business activities.
 
-## Explicitly excluded company and credentials
+Any provider account that must be shared at the merchant level uses separate namespaced orders, webhooks, credentials where supported and reconciliation reports.
 
-**ZECE LA INFORMATICA S.R.L.** is a separate company used for tutoring or
-educational activity. Its credentials, company identity, invoice series,
-customer data, and bank details are excluded from Coresome. The `ZLI` series
-and any `MEDITATIONS_*` setting must never be used by Coresome.
+## Current commercial state
 
-No credential from an existing website was transferred automatically. Coresome
-must receive dedicated server-side secret files where the provider supports
-isolated keys, webhooks, or users. If provider account sharing is unavoidable,
-strict namespaced order references, separate webhooks, least-privilege keys,
-and independent monitoring are required before activation.
+Revolut Hosted Checkout and SmartBill `CORE` invoicing are active for approved accounts under the global checkout policy. The current seller treatment, currency, tax context and invoice rules are implemented through versioned tax policies rather than a country allowlist.
 
-## Bank account status
+The 2026-12-25 backup and acceptance verified the financial records without initiating another payment. Live payment evidence spans approved-account checkout, provider webhook verification, paid-credit ledger entries, SmartBill invoice/PDF retrieval, email delivery, collection reconciliation and exact ledger reconciliation.
 
-The ANAF public response returned no IBAN, and the application configuration
-does not contain a bank account. Existing educational invoice PDFs were not
-copied. Card payments will be handled by Revolut hosted checkout; any bank
-details required on SmartBill-issued invoices must be confirmed by the owner
-and accountant directly in SmartBill Cloud.
+## Compliance boundaries
 
-## Coresome-specific provider setup
+- The application records tax treatment; it does not create a statutory tax registration.
+- A Romania small-business declaration and EU threshold state need current owner/accountant facts and monitoring.
+- EU VAT-registered business reverse charge uses live VIES validation.
+- Non-EU treatment states what Coresome collects and does not assert a destination exemption.
+- RO e-Factura is tracked only with separate evidence. SmartBill PDF, email and collection are not proof of tax-authority submission.
+- Bank details or fiscal wording required on invoices must be confirmed in SmartBill by the owner and accountant.
 
-Before live payments:
-
-1. Create a dedicated Coresome Revolut API key and webhook secret under the
-   verified Zece la Grile merchant account. Never reuse the meditation key.
-2. Confirm the merchant account legal entity name in Revolut Business with
-   the owner.
-3. The dedicated SmartBill series `CORE` has been created under Zece la Grile
-   and configured in Coresome. Confirm the applicable tax name/rate and company
-   bank details with the accountant before invoicing activation.
-4. SmartBill credentials are stored in root/service-owned files outside Git
-   with restrictive permissions. Revolut credentials remain pending.
-5. Confirm company bank details in SmartBill only after accountant approval.
-
-The current Phase 5 deployment has `CORE` configured and SmartBill credentials
-stored securely, while checkout, invoicing, and live email delivery remain
-disabled. No real payment or real invoice is created by this release.
+See [PAYMENT_ARCHITECTURE.md](PAYMENT_ARCHITECTURE.md), [BILLING_AND_INVOICING.md](BILLING_AND_INVOICING.md), [PRODUCTION_ACCEPTANCE.md](PRODUCTION_ACCEPTANCE.md) and [PRODUCTION_READINESS.md](PRODUCTION_READINESS.md).

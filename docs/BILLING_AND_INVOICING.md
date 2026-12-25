@@ -1,135 +1,73 @@
-# Billing and Automated Invoicing — Phase 5
+# Billing and Automated Invoicing
 
-## Operating company and provider
+## Current state
 
-Invoices must be issued exclusively by **ZECE LA GRILE S.R.L.**, CIF
-`53193948`, under the verified identity in
-[COMPANY_IDENTITY_VERIFICATION.md](COMPANY_IDENTITY_VERIFICATION.md).
+Coresome operates prepaid USD service credits for approved accounts. Checkout and invoicing are active under the global billing rules. Public registration is separate and remains closed.
 
-The existing Zece la Info integration uses SmartBill. Coresome implements a
-dedicated SmartBill client against the official `ws.smartbill.ro/SBORO/api`
-contract and uses the dedicated series `CORE`. The owner created `CORE` under
-the Zece la Grile SmartBill account, and the Coresome VPS configuration was
-verified read-only on 2026-12-20: the provider returned HTTP 200 for CIF
-`53193948` with series `CORE`, `GAM`, `ZLB` and `ZLG`. Coresome is configured
-for `CORE` only. The code rejects any other series, and configuration rejects a
-company tax ID that does not match the verified operating company.
+The seller and issuer is ZECE LA GRILE S.R.L., CIF 53193948, using SmartBill series `CORE`. Coresome does not collect or store card credentials; payment authentication takes place on Revolut Hosted Checkout.
 
-The educational/tutoring company and `ZLI` series are excluded.
+## Currency
 
-## Activation gates
+Wallet balances, GPU rates, storage rates and usage remain in USD.
 
-Invoice generation is implemented but remains disabled:
+| Billing profile | Payment | Invoice | Conversion |
+| --- | --- | --- | --- |
+| Romania | RON | RON | Official BNR USD/RON snapshot shown before checkout |
+| Outside Romania | USD | USD | None |
 
-- `invoicing.enabled=false`;
-- `invoicing.fiscal_gate_approved=false`;
-- the `CORE` series is present and configured, but company bank details,
-  applicable VAT treatment and accountant approval remain open;
-- the applicable tax policy remains `DRAFT` pending accountant review.
+An accepted quote freezes the payment currency, total and exchange snapshot for that order. A later rate never rewrites it.
 
-The service will not issue an invoice until all gates are satisfied. A
-verified payment still produces an `invoice_records` row in
-`PENDING_FISCAL_REVIEW`, so reconciliation and later activation do not lose
-track of it.
+## Tax-policy selection
 
-## Durable queue
+The application stores reusable policies for the complete ISO country set. It does not use a geographic allowlist or infer tax treatment from IP address.
 
-Each completed payment creates exactly one `invoice_records` row keyed by
-`payment_order_id UNIQUE`. The queue stores an immutable customer snapshot,
-invoice currency, subtotal, tax, total, tax treatment and line items. The
-customer snapshot is isolated from later edits to the billing-profile table.
+- Romanian profiles use the recorded supplier status and BNR conversion.
+- EU consumers use shared threshold-monitored treatment.
+- EU VAT-registered businesses use reverse charge after live VIES validation.
+- Non-EU profiles use the shared USD treatment and an invoice statement that Coresome collects no destination tax.
+- Non-EU VAT-registered businesses account for applicable local tax under self-assessment.
 
-States:
+Activating a policy does not invent a registration. Statutory registrations and filings remain company/accountant obligations.
 
-- `PENDING_FISCAL_REVIEW`: paid, but accounting/configuration gate is not open;
-- `QUEUED`: claimable by the worker;
-- `SUBMITTING`: currently held by a worker with a bounded lock;
-- `ISSUED`: provider returned a series/number;
-- `FAILED`: provider explicitly rejected the request; retry is allowed;
-- `AMBIGUOUS`: network timeout/invalid response after submission; automatic
-  retry is prohibited until manual provider reconciliation;
-- `CREDITED` / `VOIDED`: reserved for approved correction workflow.
+## Payment verification
 
-The provider request includes the Coresome payment order reference in the
-provider observation text. A successful response persists the exact series,
-number, provider ID, PDF URL and issuance timestamp. Duplicate worker claims
-are prevented by a transactionally acquired lock. A retry of an explicitly
-failed request is safe because the unique local invoice row prevents a second
-invoice record. An ambiguous outcome is quarantined instead of creating a
-second real invoice.
+A browser return is not proof of payment. The server verifies provider order identity, account ownership, exact amount, currency, reference and state. A signed webhook accelerates reconciliation but does not replace provider verification.
+
+Replay fingerprints, idempotent transitions and unique ledger keys prevent duplicate credit. Refunds and disputes are verified by provider ID and bounds.
+
+## Invoice issuance
+
+After a verified completed payment, Coresome queues one eligible SmartBill invoice using the immutable billing snapshot.
+
+- The request uses exact Decimal values.
+- One payment order can create at most one invoice.
+- SmartBill number and provider identity are stored once confirmed.
+- Ambiguous submission responses stop for operator reconciliation.
+- A retry references the original operation and cannot blindly create a replacement.
 
 ## PDF and email
 
-Authorized customers can request the PDF through
-`GET /api/v1/billing/invoices/{invoice_id}/pdf`. The backend checks account
-ownership, fetches the PDF from SmartBill with the server credentials, checks
-the `%PDF-` signature and size bound, and streams
-`Content-Disposition: attachment`. The PDF is not exposed as a public static
-file and is not stored on the one-vCPU VPS.
+The original SmartBill PDF is retrieved after issuance, verified by provider content and cached as the downloadable document. Billing email attaches that original file.
 
-An invoice-issued email is queued in the durable notification table. Real
-delivery remains disabled until official `coresome.eu` sender credentials are
-configured. No test customer email is sent to any existing Zece la Info user.
+Issuance, PDF availability, email delivery and accounting collection are separate statuses:
 
-## Currency and amount
+- a delay in one does not imply the invoice is missing;
+- resending email sends the same original document under rate limits;
+- a missing PDF triggers retrieval of the original invoice, not a new invoice;
+- Download PDF is enabled only after the original bytes are available.
 
-- Romanian profiles: checkout and invoice currency **RON**, reflecting the
-  actual Revolut amount converted from the requested USD credit with the
-  immutable BNR snapshot.
-- Profiles outside Romania: checkout and invoice currency **USD**.
-- EUR and other checkout currencies are not supported in Phase 5.
+## Collection and tax-authority state
 
-The invoice amount is the actual amount paid. It is not calculated again from
-a later BNR rate, pricing change, or tax-policy update.
+A provider-confirmed collection can be recorded against the matching invoice without changing its total or issuing another credit.
 
-## Tax policy
+RO e-Factura or another tax-authority submission is tracked separately from invoice issuance, PDF, email and payment collection. Coresome does not mark a submission or acceptance state without its own evidence. SmartBill's available API does not provide an e-Factura submission operation, so external confirmation remains manual where applicable.
 
-Tax is not hardcoded. `tax_policies` contains country, customer type, VAT
-registration state, version, treatment, rate in basis points, inclusive/
-exclusive handling, reverse-charge flag, invoice note, approval identity,
-approval time and evidence reference. Only an `APPROVED` row may produce a
-quote. The implementation includes exact Decimal tax arithmetic and supports
-0, exclusive and inclusive approved policies, but the live database contains
-only a draft review row.
+## Refunds and disputes
 
-See [TAX_AND_EFACTURA_REVIEW.md](TAX_AND_EFACTURA_REVIEW.md) for the questions
-that must be resolved by Romanian counsel and the company accountant before
-approval.
+Refund state, provider identity and cumulative amount are reconciled before any ledger or invoice correction. Applicable credit notes or storno follow the approved accounting process. A refund email, PDF message or customer notice does not create a financial effect.
 
-## Corrections and credit notes
+## Customer records
 
-The data model records refunds, chargebacks and append-only ledger corrections
-without silently editing an issued invoice. Provider-side credit-note/storno
-submission remains gated with the invoice worker and requires an approved
-accounting procedure. `AMBIGUOUS` invoice outcomes are never resolved by
-blindly incrementing a provider number.
+Customers see account-owned payment orders, invoice numbers, amounts, currencies, PDF and delivery states. Cross-account invoices return not-found. Billing profiles used by an issued invoice remain snapshotted and cannot rewrite history.
 
-## Provider failure behavior
-
-- explicit 4xx/5xx responses known not to issue an invoice move to `FAILED`
-  with exponential backoff;
-- network timeout or incomplete provider response moves to `AMBIGUOUS` and
-  requires administrative reconciliation;
-- a payment or credit failure never causes a duplicate credit and an invoice
-  failure never causes a duplicate payment;
-- the ledger credit is committed atomically before the invoice worker runs,
-  so invoice retry cannot duplicate wallet value.
-
-## Administrative controls
-
-The private Financial tab lists invoice state, attempts and last sanitized
-error. A failed invoice can be manually queued. An ambiguous invoice cannot be
-blindly retried. All retry actions require an MFA-enrolled administrator,
-confirmation, and are audited.
-
-## Status
-
-- SmartBill client, queue, retry, ambiguity handling, PDF proxy, customer
-  history and admin view: **IMPLEMENTED and AUTOMATED TESTS PASSED** with a mock
-  provider.
-- SmartBill `CORE` series and ZECE LA GRILE S.R.L. CIF mapping:
-  **CREATED / READ-ONLY LIVE VERIFIED / CONFIGURED** on the Coresome VPS.
-- Live SmartBill issuance: **BLOCKED — OWNER/ACCOUNTANT ACTION REQUIRED**
-  (company/bank/tax configuration, statutory review and activation).
-- Real invoice validation: **not performed**. No unnecessary real invoice was
-  issued.
+See [PAYMENT_ARCHITECTURE.md](PAYMENT_ARCHITECTURE.md), [FINANCIAL_LEDGER.md](FINANCIAL_LEDGER.md), [BNR_EXCHANGE_RATE_POLICY.md](BNR_EXCHANGE_RATE_POLICY.md) and [SMARTBILL_PRODUCTION_RUNBOOK.md](SMARTBILL_PRODUCTION_RUNBOOK.md).

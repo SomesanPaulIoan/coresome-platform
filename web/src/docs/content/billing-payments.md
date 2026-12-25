@@ -40,7 +40,7 @@ The service-credit denomination is always USD.
 | Romania | RON | RON | Official BNR USD/RON snapshot shown before checkout |
 | Outside Romania | USD | USD | No USD/RON conversion |
 
-Currency does not decide tax treatment. The review step shows the final tax and total for the selected billing category. A billing category that is not currently available cannot proceed to payment; no order is created. You can still save a profile for another purchase later.
+Currency does not decide tax treatment. The review step applies the shared rule for the selected country and customer classification and shows the final tax and total. If a required verification fails, such as live VIES validation for an EU VAT-registered business, no order is created. You can correct or save the profile and try again.
 
 :::note Checkout availability follows the billing category
 The currency table describes Coresome's currency policy. Approved individual and business accounts in Romania use RON checkout. Every other billing profile uses direct USD checkout and a USD invoice through shared international rules. There is no country, state or customer-category checkout allowlist or denylist. The review step shows the applicable tax treatment; VAT-registered EU businesses use reverse charge with VAT-number verification, while other international invoices state when Coresome collects no destination tax.

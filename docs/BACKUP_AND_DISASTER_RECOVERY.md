@@ -1,171 +1,91 @@
 # Backup and Disaster Recovery
 
-## Implemented backup set
+## Scope
 
-The Rig 2 backup host streams a consistent snapshot from the VPS and encrypts
-it outside the VPS failure domain. For the active PostgreSQL deployment the
-encrypted archive contains:
+Coresome backs up the platform service plane: control, commercial and gateway databases plus required non-secret configuration. It does not back up customer workspaces, arbitrary host data or decrypted credentials.
 
-- `postgres/control.dump` (hosts, GPUs, claims, allocations, ports, storage,
-  usage, credentials and workspace leases);
-- `postgres/commercial.dump` (accounts, invitations, pricing versions, catalog,
-  qualification, deployments, immutable legacy archive metadata, real-credit ledger,
-  payment/invoice state, support, audit events and MFA metadata);
-- `postgres/gateway.dump` (browser grants/sessions, public SSH grants/leases
-  and gateway audit);
-- an integrity manifest with dump SHA-256 values and private reconciliation
-  metrics;
-- control, commercial, and gateway configuration files;
-- service DSN files inside the encrypted archive;
-- control CA/server PKI and the distinct loopback service tokens;
-- gateway TLS key/certificate and commercial gateway credentials.
+Recovery of the platform is separate from recovery of a customer instance. A local GPU-host disk failure can destroy that instance's encrypted workspace.
 
-When the service drop-ins select SQLite, the exporter uses the fallback
-`control.db`, `commercial.db`, `gateway.db` online-backup path instead.
+## Backup set
 
-Secrets exist only inside the encrypted archive and the root-only service
-configuration locations. They are never written to Git, reports, or logs.
+An encrypted archive contains:
 
-## Execution and encryption
+- custom-format dumps of the control, commercial and gateway PostgreSQL databases;
+- required configuration for the scheduler, commercial service, gateway and public SSH broker;
+- control-plane PKI and encrypted service connection files;
+- database and archive SHA-256 manifest;
+- schema and migration metadata needed for restore verification.
 
-`coresome-control-plane-backup.timer` runs daily at 03:17 UTC with a random
-delay on Rig 2. The script:
+Credentials may be required to start the restored services, so they exist only inside the encrypted archive and protected service configuration. They never appear in Git, reports or logs.
 
-1. detects the active service backend and writes either custom-format
-   `pg_dump` files or SQLite online-backup snapshots into a temporary root-only
-   directory on the VPS;
-2. streams a tar archive over authenticated Tailscale SSH with strict host-key
-   checking;
-3. encrypts it on Rig 2 with GPG AES-256, SHA-512 S2K and a high iteration
-   count before writing to disk;
-4. verifies SHA-256 and decrypts only into a root-only temporary directory for
-   the restore drill;
-5. copies the encrypted archive and checksum over authenticated Tailscale SSH
-   to Rig 4 in Năsăud, where it is stored mode `0600` without a decryption key;
-6. compares the remote SHA-256 before publishing the verified status.
+## Encryption and off-host execution
 
-The encryption key is root-only at `/etc/coresome-backup/vps-config.key` on
-Rig 2. Ciphertext escrow/key-recovery material remains on separate escrow
-rigs and is not copied to Git or the VPS. Rig 4 holds ciphertext only.
+A backup host outside the primary service-host failure domain streams a consistent archive and encrypts it before retention. The encryption key is stored separately from the archive and outside Git and the primary service host.
 
-## Automatic restore drill
+The process:
 
-`verify-control-plane-backup.py` runs after every backup. It rejects unsafe
-archive paths, links and special files; verifies dump hashes; restores all
-three PostgreSQL dumps into a disposable loopback-only PG 17 container (or
-checks SQLite integrity in fallback mode); validates service config and secret
-presence; checks financial reconciliation and restored foreign keys/triggers;
-verifies the control/admin API; and live-starts a second controller on
-ephemeral `127.0.0.2` ports using the restored database. It never starts two
-production controllers.
+1. verifies required database and configuration inputs;
+2. creates database dumps using consistent PostgreSQL export;
+3. records hashes in a bounded manifest;
+4. encrypts the archive outside the primary service host;
+5. verifies completion before replacing the last known-good archive;
+6. copies only ciphertext and checksum to a second host.
 
-The final PostgreSQL live drill on 2026-12-20 restored 4 hosts, 20 GPUs,
-38 commercial users, exact archived-legacy reconciliation and all
-gateway grants, then live-started the restored control plane:
+A partial or failed archive never overwrites the last verified copy.
 
-```json
-{
-  "backup_integrity": "ok",
-  "backup_format": "postgresql",
-  "postgresql_integrity": "ok",
-  "commercial_integrity": "ok",
-  "gateway_integrity": "ok",
-  "restored_hosts": 4,
-  "restored_gpus": 20,
-  "active_claims": 0,
-  "admin_api": "healthy",
-  "second_replica_verified": true
-}
-```
+## Restore verification
 
-Evidence: [`BACKUP_AND_RECOVERY.md`](BACKUP_AND_RECOVERY.md),
-`docs/evidence/phase4-backup-status.json` and the service journal.
+A backup is usable only after:
 
-## Recovery objectives
+- archive checksum verification;
+- decryption in an isolated temporary recovery environment;
+- integrity validation of all three databases;
+- schema and migration verification;
+- row-count and key-index checks against the manifest;
+- controller startup against the restored database;
+- ledger and balance-chain reconciliation;
+- protected-service and secret-hygiene checks;
+- matching ciphertext digest on the second replica.
 
-With the current daily schedule:
+The restored controller runs with agents disconnected until consistency is proved. Two write-capable schedulers are never started against the same fleet.
 
-- **Control/commercial/gateway RPO:** up to 24 hours for a total VPS loss;
-  SQLite WAL protects committed transactions while the VPS remains healthy.
-- **Measured drill time:** backup, checksum, restore integrity checks and
-  isolated controller live-start complete in a few seconds for the current
-  database sizes.
-- **Practical RTO:** approximately 1-2 hours for a replacement VPS after
-  provisioning, DNS/Tailscale enrollment, release installation, secret
-  restoration, agent move one at a time and fresh validation. The measured
-  software restore is much faster; external provisioning and validation are
-  not included in the few-second drill.
-- **Customer local workspaces:** excluded from VPS backups. A rig SSD failure
-  loses workspaces on that rig; no NAS or cross-host copy exists.
-- **Mining and model artifacts:** unallocated GPUs have independent mining
-  units; public model cache revisions are checksum-verifiable and can be
-  re-fetched. Private registry image layers are immutable but are not copied
-  by this VPS database backup; an approved registry backup/registration
-  target remains a launch task.
+## Recovery procedure
 
-## Restore procedure
+1. Declare the service failure and preserve the last known-good archive and second replica.
+2. Establish the exact recovery point and whether the primary host is recoverable.
+3. Verify the archive checksum without changing the original.
+4. Decrypt and restore in an isolated environment using the separately held key.
+5. Start PostgreSQL and the scheduler with no agent command acceptance.
+6. Verify counts, claims, fences, pricing snapshots, balances, invoices and ledger chain.
+7. Reconcile any gap between the recovery point and observed provider/usage state.
+8. Reconnect agents one at a time, preserving local claims and mining state.
+9. Verify public and protected services, launch/access invariants and the final fleet state.
+10. Record recovery point, reconciliation, gaps and follow-up actions.
 
-For a VPS loss after provisioning a replacement:
+Customer workspaces are not reconstructed. An instance whose local host/disk failed remains unavailable.
 
-1. Keep all old controllers stopped; only one scheduler authority may run.
-2. Decrypt the latest archive on the replacement in a root-only directory and
-   verify its SHA-256 sidecar.
-3. Restore `control.db`, `commercial.db` and `gateway.db` with owners/modes
-   `0600` and the restored config/PKI/tokens in their isolated directories.
-4. Generate a new server certificate SAN from the preserved CA if the IP
-   changed; rotate the admin token and any transport credential that could
-   have been exposed.
-5. Start the control plane with no agents connected. Verify integrity,
-   account/catalog counts, pricing, inventory and zero leaked claims.
-6. Move agents one at a time. Agents retain local claims while disconnected;
-   never release an uncertain GPU solely because the restored DB lacks a row.
-7. Start commercial and gateway services only after control-plane health and
-   token checks pass. Run a fresh encrypted backup and restore drill.
+## Failure scenarios
 
-Rollback between releases uses the installers' pre-release SQLite snapshots
-and immutable previous release symlinks. A failed backup never replaces the
-last verified archive.
+| Failure | Recovery behavior |
+| --- | --- |
+| Controller process failure | systemd restart; agents retain local claims and reconnect idempotently |
+| Primary service-host loss | Recover on replacement infrastructure from the latest verified backup; service is unavailable until operator action |
+| PostgreSQL corruption | Restore all three databases into an isolated service and reconcile the recovery gap |
+| Primary backup corruption | Reject it, retain the last known-good copy and use the second ciphertext replica |
+| GPU-host loss | Host and its local instances go offline; no cross-host workspace recovery is claimed |
+| Backup-key loss | Archives cannot be restored; key recovery and custody are separate controls |
+| Commands uncertain during outage | Hosts keep fences; no timeout releases resources |
 
-## Phase 4.1 production validation (2026-12-20)
+## Current validation
 
-Before the email/control/commercial rollout, Rig 2 ran the all-service
-encrypted backup and restore drill at `20261220T113643Z`:
+The 2026-12-25 encrypted backup passed archive integrity, checksum verification, isolated restore of all three PostgreSQL databases, restored-controller startup, ledger validation and second-replica ciphertext comparison. See [backup verification evidence](evidence/phase14/backup-verification.json).
 
-```text
-/var/backups/coresome/vps/control-plane-20261220T113643Z.tar.gz.gpg
-integrity=ok
-restore_drill=ok
-second_replica_verified=true
-offsite_replicas=2
-```
+## Current limits
 
-The control and commercial installers independently snapshotted their SQLite
-databases before activating immutable releases:
+- One primary service host and one PostgreSQL deployment remain a shared failure domain.
+- Restore requires operator coordination; automatic failover is not implemented.
+- Recovery objectives and offsite retention must be approved for the intended commercial availability scope.
+- Backup encryption protects platform data, not workspace contents.
+- A backup does not prove GPU hardware sanitization or replace application consistency testing.
 
-```text
-/var/backups/coresome-control/phase41-457e9c0-control-before.db
-/var/backups/coresome-commercial/phase41-16650b5-commercial-before.db
-```
-
-The encrypted archive remains on Rig 2 and the independent Rig 4 ciphertext
-replica; the decryption key remains outside both backup-data locations in the
-approved key-escrow workflow. The automatic restore drill restored all three
-databases, found 4 hosts/20 GPUs and zero active claims, and started an
-isolated second controller without touching the production authority. No
-customer workspace files are included in these backups.
-
-The deployed monitor now checks the latest archive age and streaming SHA-256
-checksum every minute. Its current report has `backup.ok=true`. The Phase 5.1
-`alerts@coresome.eu` Purelymail credential is installed on Rig 2, SMTP login
-is verified and operational notification delivery was live-verified through
-the external monitor.
-
-## Retention and remaining gaps
-
-No automatic deletion of old backups is enabled. That avoids deleting a
-known-good copy during an incident. The owner should approve a retention
-schedule (for example 30 daily, 12 monthly) after observing backup growth.
-
-The remaining backup/DR gaps are: no tested key-recovery drill using the
-escrowed key; no point-in-time WAL shipping; no registry-layer backup; and
-no HA database. These are launch gates rather than claims of completion.
+See [ARCHITECTURE.md](ARCHITECTURE.md), [HIGH_AVAILABILITY_ARCHITECTURE.md](HIGH_AVAILABILITY_ARCHITECTURE.md) and [PHASE_15_CLOSED_BETA_READINESS.md](PHASE_15_CLOSED_BETA_READINESS.md).

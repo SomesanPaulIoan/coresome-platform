@@ -114,14 +114,15 @@ def validate_config(config: dict[str, Any]) -> None:
     checks = {
         "payments_enabled": payments.get("enabled") is True,
         "checkout_enabled": payments.get("checkout_enabled") is True,
-        "checkout_allowlist": payments.get("checkout_restrict_to_allowlist") is True
-        and bool(payments.get("checkout_allowed_user_ids")),
+        "payment_secret_file": bool(payments.get("secret_key_file")),
+        "webhook_secret_file": bool(payments.get("webhook_secret_file")),
+        "legacy_checkout_allowlist_absent": "checkout_restrict_to_allowlist" not in payments,
         "production_webhook": payments.get("webhook_url")
         == "https://coresome.eu/api/v1/payments/revolut/webhook",
         "invoicing_enabled": invoicing.get("enabled") is True,
-        "approved_fiscal_state": invoicing.get("fiscal_gate_approved") is True,
         "core_series": invoicing.get("series") == "CORE",
         "company_tax_id": str(invoicing.get("company_tax_id")) == "53193948",
+        "collection_reconciliation": invoicing.get("record_collection") is True,
         "real_funding_mode": config.get("funding_mode") in {None, "real"},
         "transactional_email": (config.get("email_delivery") or {}).get("enabled") is True,
     }
@@ -209,6 +210,8 @@ def verify_public(source: Path) -> dict[str, Any]:
         "https://coresome.eu/",
         "https://coresome.eu/docs",
         "https://coresome.eu/docs/quickstart",
+        "https://coresome.eu/docs/security-model",
+        "https://coresome.eu/legal-center",
         "https://coresome.eu/docs/pricing-calculator",
         "https://coresome.eu/docs/model-catalog",
         "https://coresome.eu/sitemap.xml",

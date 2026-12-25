@@ -1,134 +1,113 @@
-# Phase 3C Storage Lifecycle
+# Storage Lifecycle
 
 ## Contract
 
-Compute and persistent local storage now have separate lifecycle records in
-the authoritative control-plane SQLite database:
+Each instance has one encrypted local storage reservation on the same physical host as its GPUs. A storage record owns:
 
-- `allocations` remains the fenced compute allocation and is reused with a new
-  `compute_generation` and fence token when a retained instance starts again;
-- `storage_allocations` owns the retained encrypted volume on the original
-  host, its byte capacity, and its `ACTIVE`, `RETAINED`, `TERMINATING`,
-  `RELEASED`, or `FAILED` state;
-- `compute_releases` records every confirmed compute release, generation, GPU
-  UUID set, mining recovery result, and timestamp;
-- `instances.stop_mode` distinguishes Phase 3C `storage_only` instances from
-  grandfathered `retained_compute` instances created under earlier pricing
-  terms.
+- byte capacity;
+- encrypted volume identity;
+- host and instance ownership;
+- lifecycle state;
+- key location and cleanup evidence;
+- retained or released status;
+- storage-only billing interval.
 
-Existing instances are not silently converted. They retain their original
-stop semantics and pricing snapshot until permanent termination.
+PostgreSQL is the production authority. Transactions and unique constraints prevent the same volume or instance from being owned by two active records.
 
-## Stop transaction
+## Creation
 
-1. The commercial layer authorizes the customer and sends Stop.
-2. The control plane fences the instance as `STOPPING`, revokes browser
-   sessions, and queues one idempotent `stop_instance` command with the
-   allocation fence token.
-3. The host agent confirms the token, stops the application, removes only that
-   instance container, removes its per-instance network rate table, detaches
-   the LUKS2 mapper without deleting it, restarts mining only where prior
-   mining intent allows, and verifies unrelated containers and GPU power
-   limits are unchanged.
-4. The control plane accepts the result only after GPU release is confirmed.
-   It deletes the GPU claims and allocation port, moves the GPUs through
-   `CLEANING` to `MINING` or `AVAILABLE`, marks the compute allocation
-   `RELEASED`, and leaves the storage allocation `RETAINED` on the original
-   host.
-5. If an agent or control-plane failure leaves the result uncertain, the
-   instance remains `STOPPING` with `stop_recovery_required`; its GPU claims are
-   not made available to another customer.
+1. The scheduler reserves GPU, CPU, RAM, storage and port in one transaction.
+2. The host calculates the exact bytes and verifies storage headroom and infrastructure margin.
+3. A per-instance 64-byte ASCII hexadecimal key is generated.
+4. A preallocated backing file is formatted as LUKS2 with PBKDF2 and an explicit 64-byte key-file length.
+5. The encrypted device is opened and formatted with ext4 for the reserved capacity.
+6. The volume is mounted only inside the instance at `/workspace`.
+7. The key remains controlled by the host storage backend, not the customer container.
 
-The GPU rental interval closes only at the confirmed stop timestamp. CPU,
-RAM, GPU and compute-port reservation end at that point.
+Provisioning is not billable until the instance reaches READY.
 
-## Stopped file access
+## Quota
 
-File Manager remains available while compute is stopped. A file grant causes
-the host agent to mount only that instance's encrypted workspace and start a
-bounded, GPU-less storage-access container using the already pinned runtime
-image ID.
+The ext4 filesystem is the hard quota. Partial uploads, application caches, model artifacts, checkpoints and outputs consume the same reserved capacity.
 
-The storage container has no GPU device, a read-only root, no external route,
-no shell, no PTY, no forwarding, a 64-PID limit, 256 MiB hard memory limit,
-0.25 CPU default, dropped capabilities, only `CHOWN`, `DAC_OVERRIDE`, `SETGID`,
-`SETUID` and `SYS_CHROOT` (required by OpenSSH privilege separation), Docker's
-built-in seccomp profile, `docker-default` AppArmor and
-`no-new-privileges`. OpenSSH is forced to execute only the fd-relative,
-no-follow `workspace_bridge.py` service. It accepts no arbitrary command.
+File Manager, forced commands and transfer helpers:
 
-The service is created lazily on the first files grant and removed after the
-last access key is revoked or expires. Revocation also detaches the mapper.
-The same `workspace_bridge.py` enforces traversal, symlink, reserved-path,
-quota, archive and upload limits as the running File Manager.
+- operate relative to the workspace root;
+- reject traversal and symlink escapes;
+- reserve internal transfer paths;
+- stream bounded chunks;
+- verify offsets before resuming;
+- remove temporary transfer metadata on completion, cancellation or revocation.
 
-If the rig is offline or the volume cannot be opened, the request fails with
-an honest availability error. GPU availability is never required for file
-operations.
+Shared model caches are read-only and excluded from customer quota. They are never written using a customer key.
 
-## Start
+## Stop
 
-Start is valid only from `STOPPED` with `storage_state = RETAINED` on a
-storage-only instance. In one database transaction the scheduler:
+Stop separates compute from retained storage:
 
-- rechecks exact template, model, host, GPU model, count, driver, topology,
-  CPU, RAM, and storage rules;
-- selects currently available qualified GPU UUIDs on the **original host**;
-- updates the compute allocation generation and fence token;
-- reserves the compute port and GPU claims and marks the storage allocation
-  active;
-- queues GPU preparation with the same retained LUKS image.
+1. The commercial service authorizes the owner and verifies lifecycle state.
+2. The scheduler fences the instance as stopping and queues one idempotent command.
+3. The host confirms application shutdown and removes the selected container and per-instance network policy.
+4. The encrypted volume is unmounted and closed while its backing file and key remain on the original host.
+5. Only the selected GPU claims and compute port are released.
+6. Released GPUs return to mining according to persisted per-GPU intent, while sibling containers retain identity.
+7. The storage record moves to retained and storage-only billing begins.
 
-No cross-host migration or aggregate-memory assumption is introduced. If no
-compatible GPU set exists, no reservation or charge is created and the
-instance remains stopped with files accessible.
+A failed or unacknowledged shutdown does not release compute or start a contradictory billing interval.
 
-Restart availability evaluates both physical GPU availability and the
-retained vCPU/RAM package. A stopped instance reports the exact missing GPU,
-CPU or RAM constraint instead of claiming capacity is available when only the
-GPU count would fit.
+## Stopped state
 
-A failed restart releases only the attempted compute generation and returns
-the instance to `STOPPED` with storage retained. It never destroys the volume.
+While stopped:
 
-## Permanent termination
+- GPU, CPU, RAM and compute-port reservations are released;
+- the encrypted volume remains on its original host;
+- the instance cannot Start unless a compatible GPU set is available on that host;
+- supported File Manager access uses the GPU-less storage path;
+- the entire reserved SSD is billed at the storage-only rate;
+- customer files persist across permitted Stop/Start operations.
 
-Termination revokes every browser session, removes the compute or
-storage-access container, unmounts and closes LUKS, destroys the 64-byte key,
-removes the encrypted backing image and exact instance directory, releases
-storage records, and restores mining only on GPUs still fenced to that
-instance. It never touches a GPU currently owned by another customer.
+Start revalidates pricing snapshot, account credit, storage state, host capacity and template qualification. It never moves the volume to another host.
 
-## Retention and credit exhaustion
+## Restart
 
-Stopped storage is not deleted automatically. If spendable service credit is
-exhausted, warnings and a visible storage-only estimate are shown, but this
-phase does not enable an undisclosed destructive grace-period policy. A
-proposed owner approval item is a configurable grace period with an explicit
-download-only recovery window before any future deletion. Real payments remain
-controlled by their launch gates.
+Restart preserves storage and does not create a new volume. The container is recreated or restarted using the accepted immutable image and runtime profile. The existing storage mapping and file set remain attached after identity checks.
 
-## Phase 3C live lifecycle evidence
+## Termination
 
-The controlled commercial fleet matrix exercised each complete host in
-sequence through a real authenticated account:
+Termination requires explicit data-loss acknowledgement.
 
-| Host configuration | Running resources | Running rate | Reserved SSD | Stopped rate | Storage-only file round trip | Restart and cleanup |
-|---|---:|---:|---:|---:|---|---|
-| Rig 1, 4 mixed RTX 4080 / 4080 SUPER | 28 vCPU, 64 GiB RAM | $0.78/h | 80 GiB | $0.003333/h | Passed upload + download | Passed, offer returned |
-| Rig 2, 5 × RTX 4090 | 40 vCPU, 105 GiB RAM | $1.75/h | 100 GiB | $0.004167/h | Passed upload + download | Passed, offer returned |
-| Rig 3, 6 × RTX 5080 | 42 vCPU, 96 GiB RAM | $1.62/h | 120 GiB | $0.005000/h | Passed upload + download | Passed, offer returned |
-| Rig 4, 5 × RTX 5080 | 40 vCPU, 80 GiB RAM | $1.35/h | 100 GiB | $0.004167/h | Passed upload + download | Passed, offer returned |
+1. The scheduler fences the instance and revokes browser, gateway and SSH access.
+2. The host confirms the container is absent and removes only its network policy and volume mapping.
+3. The encrypted backing file and key are securely removed according to the validated local backend.
+4. The storage record moves to released.
+5. Remaining compute claims and ports are removed.
+6. Each released GPU returns to independent mining.
 
-Each scenario confirmed that the public offer became fully reserved while
-running, returned to all GPUs available after Stop, exposed only
-`STOPPED_STORAGE` billing while stopped, preserved the file SHA-256 through
-Stop and Start, returned to the exact running rate after restart, terminated,
-and restored every GPU to the commercial pool. The raw evidence is in
-[`evidence/phase3c-commercial-fleet.json`](evidence/phase3c-commercial-fleet.json).
+Cleanup of one instance must not remove a sibling volume, another customer's network table or an unrelated miner.
 
-The separate two-account test in
-[`evidence/phase3c-storage-two-account.json`](evidence/phase3c-storage-two-account.json)
-verifies cross-account not-found behavior, stopped upload/download and ZIP
-access while another customer occupies compute GPUs, failed Start at full
-occupancy, successful restart after release, and final termination cleanup.
+## Failure and recovery
+
+Uncertain storage state remains fenced. A host must acknowledge cleanup before the scheduler makes the path or capacity available.
+
+Platform backups contain database and configuration records, not customer workspace bytes. A host or disk failure can make a workspace unavailable. No cross-host file recovery or automated customer snapshot is claimed.
+
+## Billing boundaries
+
+- Provisioning before READY is not charged.
+- Running compute and retained storage are distinct usage components.
+- Stop ends GPU rental and begins billing for the full reserved SSD.
+- Additional SSD remains reserved and billed through Stop until Terminate.
+- Termination ends instance billing after the confirmed cleanup boundary.
+- Balances and charges use exact integer units and append-only ledger entries.
+
+The accepted deployment stores the applicable pricing and stop policy. Legacy snapshots retain their original terms and are not silently converted.
+
+## Current limits
+
+- Storage is local to one GPU host.
+- Encryption protects data at rest; it is not a backup.
+- Automatic deletion for non-payment is not activated.
+- Independent verification of physical SSD remanence after destruction is not part of the product claim.
+- High availability and cross-host replication are not implemented.
+
+See [INSTANCE_LIFECYCLE.md](INSTANCE_LIFECYCLE.md), [PAYMENT_ARCHITECTURE.md](PAYMENT_ARCHITECTURE.md) and [PHASE_14_FINAL_PRODUCTION_ACCEPTANCE.md](PHASE_14_FINAL_PRODUCTION_ACCEPTANCE.md).

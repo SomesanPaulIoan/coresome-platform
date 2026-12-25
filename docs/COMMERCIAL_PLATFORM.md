@@ -2,272 +2,149 @@
 
 ## Scope
 
-Phase 2B adds the first complete customer-facing product on the existing
-Hostinger VPS. Phase 2C.1 publishes the website and approved-customer browser
-workspace at `https://coresome.eu`; registration and compute access
-remain invitation-only and administrator-approved.
+The commercial platform is the customer-facing control layer above the authoritative GPU scheduler. It serves the public catalog, account lifecycle, approved-account dashboard, deployment workflow, workspace grants, support and billing through one backend pricing and authorization model.
 
-The commercial application is deliberately separate from the infrastructure
-authority:
+The public website and documentation are live at [coresome.eu](https://coresome.eu). Compute remains invitation-only and requires an approved, verified account. The commercial platform does not own infrastructure inventory, GPU claims, host commands or usage truth.
 
-```text
-browser
-  |
-  | public HTTPS :8443 via zle-prod Caddy + fixed relay
-  v
-coresome-commercial (127.0.0.3:29480)
-  |-- commercial PostgreSQL database
-  |-- sessions, approvals, SSH keys, pricing, paid and promotional credit
-  |-- same-host offer catalog and scoped telemetry
-  |
-  | scoped loopback HTTPS bearer
-  v
-coresome control plane (127.0.0.2:29444)
-  |-- sole authoritative scheduler
-  |-- GPU claims, ports, fences, commands, usage intervals
-  |-- 127.0.0.2:29443 mTLS agents
-  v
-four host agents -> Docker, NVIDIA CDI, LUKS2, mining units
-```
+## Service isolation
 
-There is no second scheduler. A customer action is authorized and normalized by
-the commercial service, then executed by the existing control plane.
+The commercial application is a separate systemd service with its own user, sandbox, database role, configuration, release directory, loopback listener and narrow scheduler credential.
 
-## Isolation
+It must never receive:
 
-The commercial service runs as `coresome-commercial` under
-`coresome-commercial.service`:
+- the infrastructure administrator token;
+- a Docker socket or host device;
+- host filesystem access;
+- private registry or mining credentials;
+- unrestricted access to the scheduler control-plane database.
 
-- code under `/opt/coresome-commercial`;
-- non-secret configuration under `/etc/coresome-commercial/config.json`;
-- dedicated SQLite database at
-  `/var/lib/coresome-commercial/commercial.db`;
-- scoped control-plane token readable only by the service account;
-- listener bound to `127.0.0.3:29480`;
-- no Docker socket, host devices, host shell, private CA key, or full admin
-  token;
-- systemd sandbox with no capabilities, strict filesystem protection, private
-  temporary/device namespaces, 20% CPU quota, and 256 MiB memory maximum.
+The control-plane credential used by commerce can read a bounded public/capacity snapshot and manage compute lifecycle through typed routes. It cannot enroll hosts, change agent configuration, request updates, revoke certificates or publish infrastructure administration.
 
-The existing `coresome` controller remains the only scheduler authority. The
-production site `zecelaexamene.ro` and its Docker project remain outside the
-Coresome deployment.
+## Authority model
 
-## Internal API boundary
+~~~mermaid
+flowchart LR
+    user["Authenticated customer"] --> commercial["Commercial service"]
+    commercial --> scheduler["Scheduler lifecycle API"]
+    scheduler --> database[("Authoritative resource database")]
+    scheduler --> agent["Qualified GPU host"]
+    commercial --> commercialDb[("Commercial database")]
+    admin["MFA administrator"] --> commercial
+    commercial --> providers["Revolut, SmartBill and email"]
+~~~
 
-The control-plane admin listener remains on `127.0.0.2:29444` and is not
-published through Tailscale Serve. The controller accepts a second,
-commercial-scoped bearer token from the commercial service:
+The browser never supplies trusted host, GPU UUID, owner, availability, qualification, price or account approval. The backend derives all of them from authenticated identity, configuration and a fresh scheduler snapshot. The scheduler revalidates ownership, capacity, image identity and pricing context inside the transaction.
 
-Allowed:
+## Account and access lifecycle
 
-- read scheduler overview;
-- read instance detail, scoped metrics and bounded logs;
-- read usage intervals and operations status;
-- create a customer-owned compute allocation;
-- request start, stop, or termination.
+1. A valid invitation creates a pending account bound to an intended email.
+2. Email verification proves control of that address.
+3. An administrator approves infrastructure access.
+4. The customer signs in with an HttpOnly, SameSite=Strict session and receives a bound CSRF value.
+5. Account suspension, missing approval or expired session denies infrastructure access.
 
-Forbidden:
+Registration is not public. Administrators use TOTP MFA. Account password recovery uses generic responses and hashed, expiring one-use tokens. Account SSH keys are public-key-only and can be revoked without changing the browser session.
 
-- enrollment tokens and agent enrollment;
-- host configuration and agent updates;
-- certificate revocation or rotation administration;
-- arbitrary admin routes and database inspection routes.
+## Catalog and offers
 
-Commercial-created allocations must carry an owner matching
-`customer:<account-id>`. Browser input never controls that owner.
+The public catalog combines inventory, exact qualification and presentation:
 
-## Customer permissions
+- GPU model, VRAM, host counts and public location label;
+- hardware-qualified, standard-package rentable and currently available counts;
+- supported same-host counts;
+- included CPU, RAM and encrypted SSD by GPU;
+- public hourly and storage rates;
+- qualified application/template/model configurations;
+- availability and any customer-facing incompatibility reason.
 
-The commercial database owns:
+Private host names and GPU UUIDs are not returned. An offer is deployable only when an exact compatible host, count, topology and image scope is available.
 
-- users, roles, account status, and email-verification state;
-- password hashes, sessions, CSRF hashes, rate limits, and account tokens;
-- invitation hashes and one-time use;
-- customer SSH public keys and fingerprints;
-- public offer identifiers mapped to private physical host/model pairs;
-- GPU pricing, standard-package policy, versioned pricing audit events;
-- deployment ownership and customer-facing lifecycle metadata;
-- paid and promotional append-only credit ledgers and real usage snapshots;
-- immutable archive metadata for retired historical funding records;
-- commercial security and administrative audit events.
+### Templates and models
 
-Every instance, metric, log, lifecycle action, and billing view is authorized
-against the signed-in account. Cross-account lookups return `404`.
+Template compatibility is exact-scope: host, GPU family, count, topology, driver range, image identity and current capacity. A GPU-model match on another host is not deployability.
 
-## GPU offer model
+The catalog distinguishes:
 
-Customers see offers grouped by one physical host. A single-model offer covers
-one concrete GPU model. A series offer uses `pricing_mode=mixed_rates` and a
-`gpu_models_json` allowlist to present related physical models as one catalog
-row; the production example is Rig 1's **RTX 4080 Series**, covering its one
-RTX 4080 and three RTX 4080 SUPER GPUs.
+- active commercially qualified templates;
+- exact model configuration and revision;
+- shared-cache and customer-download states;
+- tensor, pipeline and independent data-parallel patterns;
+- same-NUMA restrictions;
+- disabled entries with actionable reasons.
 
-A series offer never erases the concrete model identity. Offer counting uses
-the unique physical GPU UUIDs, pricing snapshots retain one component per
-selected UUID, and template qualification is evaluated against each exact GPU
-model. Only an explicit `__MIXED__` rule may combine concrete models in one
-workload. The backend derives:
+Legacy images may remain cached for rollback but are not active catalog rows.
 
-- available count from eligible unclaimed scheduler GPUs;
-- hardware-qualified, reserved/rented, and internal-only counts separately;
-- aggregate VRAM as a sum of physically separate memory, never a memory pool;
-- PCIe generation/width strings from current GPU heartbeats;
-- validated benchmark summaries by model;
-- hardware-qualified count and standard-package rentable count separately;
-- CPU, memory, and uncommitted storage from the current host snapshot;
-- the versioned standard package included per GPU;
-- configurable GPU rates and additional-SSD GiB-month pricing.
+## Pricing and resource package
 
-Private host IDs and GPU UUIDs are retained by the backend. Customers receive
-opaque offer IDs and, only for their own instance, SSH connection details.
-The configuration quote returns the exact selected model breakdown, and the
-instance API persists the allocated UUID/model set so model counts, prices and
-details remain accurate while running or stopped.
+One backend pricing engine computes public pricing, quotes, deployment snapshots, instance detail and usage. Frontends do not duplicate pricing formulas.
 
-Every rented GPU includes 8 vCPU, system RAM equal to nominal GPU VRAM, and
-20 GiB encrypted local SSD. The package scales linearly with GPU quantity and
-is included in the GPU price. CPU and RAM are not customer-selectable or
-separately priced. Customers may configure total local SSD above the included
-amount within scheduler limits.
+Every rented GPU includes a configurable package up to 8 vCPU, system RAM equal to nominal GPU VRAM and 20 GiB encrypted local SSD by default. Full-host capacity may receive a documented capacity-balanced package between the safe minimum and standard ranges. CPU and RAM remain included in the GPU price. Additional SSD is billed per GiB over a 720-hour month and remains reserved through Stop.
 
-The backend qualifies a host's concurrent standard-package capacity before
-advertising or scheduling GPUs. If the host cannot guarantee the package for
-every hardware-qualified GPU while preserving infrastructure reserves, the
-rentable capacity is reduced and the mismatch is exposed to administrators.
+Every new quote references a pricing and standard-package version. Every accepted deployment stores an immutable snapshot. A policy change affects new quotes and deployments; it does not rewrite an existing rental.
 
-Template qualification is also exact-scope. It evaluates the physical host,
-GPU family, GPU count, topology, driver range, CUDA/template version, image
-identity and current package capacity. The public catalog cannot enable a
-template from a model-level match learned on another host.
+If pricing or qualification changes between review and submission, the API returns a conflict and updated quote for explicit confirmation.
 
-## Scheduling and resource configuration
+## Deployment and lifecycle
 
-At deploy time the backend:
+The customer chooses an offer or application, compatible template/model, GPU count, storage and optional personal SSH key. The backend derives the resource package and exact configuration. A deployment transaction reserves exact GPU UUIDs, CPU, RAM, storage and one compute port on one host.
 
-1. requires an approved, verified account;
-2. evaluates the exact template qualification and stores its accepted
-   version/contract in the deployment transaction;
-3. loads the current pricing and standard-package versions and derives vCPU,
-   RAM, included SSD, additional SSD, and an itemized quote;
-4. compares them with the pricing/policy versions and hourly total accepted
-   by the customer, returning `PRICE_CHANGED` with a refreshed quote if they
-   differ;
-5. reads a fresh scheduler snapshot and computes the total-SSD fair-share
-   upper bound;
-6. checks available paid plus active promotional service credit;
-7. sends exact eligible GPU UUIDs for the selected same-host offer;
-8. uses a server-derived idempotency key;
-9. lets the scheduler atomically revalidate the standard package and claim
-   GPU, CPU, RAM, storage, and SSH port.
+The host prepares encrypted storage, network, image and container, then verifies:
 
-If capacity changes after the page was loaded, the scheduler conflict is
-returned as an explicit refresh error. The frontend never allocates hardware.
-The backend never accepts customer-supplied CPU, RAM, GPU UUIDs, host IDs,
-prices, account status, or ownership as authority.
+- immutable local image identity;
+- exact CDI GPU UUIDs;
+- security profile v3;
+- CUDA or application health;
+- authenticated session readiness.
 
-## Lifecycle and events
+Only an acknowledged READY state starts billable use.
 
-The UI displays real backend statuses:
+### Stop, Start, Restart and Terminate
 
-- `REQUESTING`;
-- `PROVISIONING`;
-- `READY`;
-- `STOPPING`;
-- `STOPPED`;
-- `STARTING`;
-- `TERMINATING`;
-- `TERMINATED`;
-- `FAILED`.
+- **Stop** confirms shutdown, releases compute, preserves encrypted storage and bills the entire reserved SSD at the storage-only rate. Supported GPU-less file access remains available.
+- **Start** revalidates account credit and same-host capacity, reacquires a qualified GPU set and resumes compute. The workspace never moves hosts implicitly.
+- **Restart** preserves files and restores the verified runtime.
+- **Terminate** requires explicit data-loss acknowledgement, removes only the selected instance's workspace and resources and restores mining independently on released GPU UUIDs.
 
-Provisioning progress is grouped only where the backend exposes evidence:
-reservation, GPU release, combined storage/image/workload/GPU/SSH provisioning,
-and ready. It uses controller confirmations such as `gpu_release_confirmed` and
-`instance_ready`; there are no timer-driven fake completion states.
+Terminating one instance does not interrupt a sibling workload or change unrelated miner identities.
 
-An instance cannot become `READY` merely because its SSH TCP port accepts a
-connection. The agent authenticates with a temporary probe key, allocates a
-PTY, executes a bounded marker command, and restores the exact customer key
-list before readiness is confirmed.
+## Connections and customer workspace
 
-For Phase 3C `storage_only` rentals, Stop confirms workload shutdown, releases
-the GPU, CPU, RAM and compute port, and keeps the encrypted local SSD on its
-original host. GPU rental stops and the entire reserved SSD is billed at the
-storage-only rate. Files remain downloadable without a GPU. Engine-v3 rentals
-retain their original stop terms, and permanent termination still requires
-explicit data-loss acknowledgement and the exact instance name in the browser
-dialog.
+Approved customers use browser and conventional methods supported by the READY template:
 
-## Customer SSH runtime
+- Web Terminal: real PTY inside the workload container;
+- File Manager: scoped uploads, downloads, rename, delete and streamed ZIP;
+- JupyterLab: loopback notebook service through an isolated authenticated origin;
+- guided ComfyUI, Ollama, audio, fine-tuning and vLLM interfaces;
+- public SSH, SCP and SFTP at `coresome.eu:2222`;
+- distribution-provided OpenSSH clients and supported VS Code Remote SSH shell use.
 
-The current container profile is `v3`. Ubuntu OpenSSH in the pinned image
-links Linux audit support, and without `CAP_AUDIT_WRITE` its session-open path
-terminates a shell after successful authentication and PTY allocation.
-Adding that capability to tenants would permit forged host-global audit
-records, so profile `v3` instead mounts a checksum-pinned compatibility shim
-that makes only `audit_open()` report an unsupported kernel audit interface.
+The browser grants a one-time code in the URL fragment and exchanges it for a scoped cookie. Gateway routing comes only from the authoritative deployment record. Terminal input, output and customer files are not recorded for analytics. SSH forwarding is disabled.
 
-The original eight-capability allowlist, seccomp, AppArmor,
-no-new-privileges, read-only root, namespaces, mounts, and resource limits are
-unchanged. The forced session wrapper removes loader variables before
-customer commands. `DisableForwarding=yes` and explicit denial directives
-block TCP, stream-local, agent, X11, and tunnel forwarding while preserving
-normal shell, remote command, SCP, and SFTP channels.
+## Billing and payments
 
-## Telemetry privacy
+The wallet uses prepaid USD service credits:
 
-Container telemetry comes from the existing per-instance metrics endpoint. GPU
-utilization, used VRAM, temperature, power, and state are joined only for GPU
-UUIDs stored against the authenticated customer deployment.
+- paid credit from verified provider payments;
+- separate expiring promotional credit;
+- pending usage before final reconciliation;
+- available credit after source rules and pending usage.
 
-The customer response omits GPU UUIDs, private host IDs, unrelated GPUs,
-host-wide mining data, and other customers' containers. CPU utilization is
-relative to the deployment's vCPU entitlement. Sample time, RAM/SSD limits and
-network units are explicit. GPU utilization is cross-checked against compute
-process count, VRAM, power and performance state; an idle-inconsistent driver
-reading is retained as a diagnostic but reported as unavailable. Logs use the
-existing redaction/limit path.
+Revolut Hosted Checkout collects payment. Webhook signatures, timestamps, replay fingerprints, authoritative provider lookup, exact amounts and idempotency protect the ledger. SmartBill `CORE` invoices retrieve the original PDF and track issuance, collection, PDF, delivery and tax-authority state separately.
 
-## Tailscale exposure
+## Support and administration
 
-The VPS uses userspace Tailscale. The commercial service binds `127.0.0.3` so
-it is not implicitly exposed through a `127.0.0.1` listener. Tailscale Serve
-adds only:
+Support tickets, messages and attachments are owner-scoped in the commercial database. Customer messages are rendered as text. Support can inspect account and deployment metadata but not customer passwords, MFA secrets, private SSH keys, terminal streams or file contents.
 
-```text
-100.119.169.43:8443 -> 127.0.0.3:29480
-```
+Administration uses a private route, administrator role and TOTP MFA. Sensitive actions require exact confirmation and audit. Financial and operational views come from authoritative database state rather than cached browser values.
 
-The existing agent mapping remains:
+## Current product boundaries
 
-```text
-100.119.169.43:9443 -> 127.0.0.2:29443
-```
+- No general customer deployment API, API key, OAuth client, SDK, CLI or webhook product is offered.
+- Public registration remains closed.
+- Customer instances use native containers and the documented shared-kernel/NVIDIA boundary.
+- Sanitization-sensitive workloads are prohibited.
+- Customer local workspaces are not automatically backed up or migrated across hosts.
+- Bulk browser and SSH transfer capacity still traverses the shared service host.
+- The deployment is not highly available.
 
-The public IPv4 listener is the additive Coresome Caddy site on port 8443. The
-commercial service still binds only loopback, and the existing private
-Tailscale mapping remains for infrastructure administration/rollback.
-
-## Current limits
-
-- public website with invitation-only, approval-gated compute; real payments
-  and hostile public multi-tenancy remain disabled;
-- 20/20 commercial-qualified physical GPUs; capacity-balanced CPU/RAM packages
-  keep every safe same-host count 1–4/5/6/5 available while preserving host
-  reserves and standard-package guarantees;
-- native containers remain trusted-internal, not a public hostile-tenant
-  boundary;
-- Ubuntu, PyTorch, JupyterLab and vLLM use signed registry manifests and
-  enforced SPDX attestations, but remain trusted-internal images rather than
-  independently reviewed public commercial supply-chain releases;
-- PyTorch, JupyterLab and tensor/pipeline vLLM on Rigs 3 and 4 require
-  measured same-NUMA GPU sets. Independent vLLM replicas are offered only for
-  the exact cross-NUMA counts that passed qualification;
-- paid and promotional credits are separate append-only ledgers, and retired
-  historical funding rows are archived outside the commercial application's
-  accessible schema;
-- PostgreSQL remains the single-authority production database;
-- public SSH is enabled at `coresome.eu:2222` only for approved accounts and
-  owned READY instances, with public-key-only authentication, server-side
-  routing, session revocation and forwarding disabled; see
-  [`PUBLIC_SSH_SECURITY.md`](PUBLIC_SSH_SECURITY.md).
+These boundaries are exposed in product documentation and must not be hidden behind frontend availability or price checks.

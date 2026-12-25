@@ -1,225 +1,209 @@
-# Coresome Security Architecture — Phase 5.3
+# Coresome Security Architecture
 
-## Scope and assurance statement
+This document is the current internal reference for the production security boundary. Customer-facing explanations are published at [Security model and isolation boundaries](https://coresome.eu/docs/security-model). The latest measured baseline is the [production acceptance](PHASE_14_FINAL_PRODUCTION_ACCEPTANCE.md) and [readiness record](PHASE_15_CLOSED_BETA_READINESS.md).
 
-Coresome uses owner-operated NVIDIA hosts and native Docker containers. The
-owner explicitly selected Docker as the commercial runtime; this architecture
-does not claim that native Docker is a proven hostile multi-tenant boundary.
-The host kernel, rootful Docker daemon, NVIDIA driver and container runtime form
-a shared trusted computing base. That residual risk is tracked in
-[`SECURITY_RISK_REGISTER.md`](SECURITY_RISK_REGISTER.md) and requires independent
-review and owner acceptance before a commercial hostile-multi-tenant tier.
+## Assurance position
 
-## Topology
+Coresome operates native Linux containers on self-managed GPU hosts. The owner selected native Docker as the commercial runtime after alternative runtime tests failed to preserve exact GPU isolation. The host kernel, rootful Docker daemon, NVIDIA driver and available GPU firmware remain in the shared trusted computing base.
 
-```text
-Internet
-  |
-  +-- HTTPS 443 --> Caddy on the VPS
-  |                    +--> coresome.eu --> 127.0.0.3:29480 commercial API/UI
-  |                    +--> jupyter.coresome.eu --> authenticated Jupyter origin
-  |
-  +-- SSH 2222 ----> coresome-public-ssh (dedicated unprivileged service)
-  |                         | Unix socket
-  |                         v
-  |                   gateway broker --> commercial authorization
-  |                                         |
-  |                                         v
-  |                                   control-plane mTLS
+Internal functional validation, security regression tests, vulnerability scanning and independent assurance are separate evidence classes. The first three have substantial recorded evidence. An independent security review and certification do not exist, and none is implied by the acceptance results.
 
-Tailscale peer 100.119.169.43
-  +-- Serve :9443 --> 127.0.0.2:29443 mTLS agent API
-  +-- private admin --> 127.0.0.2:29444 control-plane admin API
+## Current topology
 
-Four GPU rigs / 20 GPUs
-  +-- outbound mTLS heartbeat/command poll to control plane
-  +-- coresome-agent --> typed host operations
-                        +-- per-instance native Docker container, exact CDI UUID
-                        +-- per-UUID independent miner container/unit
-                        +-- LUKS2 per-instance workspace
+~~~mermaid
+flowchart TB
+    internet["Internet"] --> edge["Public HTTPS edge"]
+    internet --> ssh["Public SSH ingress"]
+    edge --> commercial["Commercial service"]
+    edge --> gateway["Workspace gateway"]
+    ssh --> gateway
+    commercial --> scheduler["Authoritative scheduler"]
+    gateway --> scheduler
+    commercial --> pg[("PostgreSQL 17")]
+    scheduler --> agents["Outbound agent mTLS"]
+    agents --> host["Four self-managed GPU hosts"]
+    host --> containers["Customer containers"]
+    host --> miners["Per-GPU mining containers"]
+    host --> storage["Encrypted local storage"]
+    backup["Off-host encrypted backup"] --> second["Second ciphertext replica"]
+    monitor["External monitor"] --> edge
+    monitor --> ssh
+    monitor --> scheduler
+~~~
 
-Production PostgreSQL 17 container on the VPS
-  +-- loopback-only 127.0.0.3:55432, dedicated bridge/volume
-  +-- separate databases/roles for control, commercial and gateway
-```
-
-The VPS also hosts the unrelated `zle-prod` Compose project for
-`zecelaexamene.ro`. Those containers, volumes, networks, Caddy routes,
-certificates, database and service units are outside Coresome's blast radius.
-Coresome does not restart the shared VPS Docker daemon, Tailscale daemon or
-global firewall tables.
+The public edge, commercial application, gateway, scheduler, host agents, PostgreSQL and GPU hosts are separate processes or systems. The shared service host contains unrelated production software under separate ownership. Coresome operations therefore use isolated users, releases, credentials and database roles and do not restart or reconfigure unrelated projects.
 
 ## Trust boundaries and least privilege
 
-| Boundary | Components | Authentication / authorization | Main controls |
-|---|---|---|---|
-| Public browser | Caddy, static UI, public commercial API | Invitation-only accounts; scrypt passwords; HttpOnly `SameSite=Strict` session; CSRF cookie/header; admin TOTP | Strict origin allowlist, CSP, bounded requests/concurrency, rate limits, no public admin route |
-| Public SSH | `coresome-public-ssh` on 2222 | Account key, exact deployment route, broker-issued short lease | Ed25519 host key, no password/KBI/forwarding, IPv4/IPv6 `/64` limits, revocation |
-| Commercial service | `coresome-commercial.service` on loopback | Customer session or narrow commercial control-plane token | Separate systemd user/sandbox, PostgreSQL commercial DB, no Docker socket/host devices/admin token |
-| Gateway | Browser workspace and public SSH broker | One-time code/cookie or SSH key plus commercial authorization | Separate service/DB, no destination authority from browser/SSH client, fixed tool adapters |
-| Control plane | `coresome-control-plane.service` | Agent mTLS, nonce/timestamp, distinct admin/commercial/gateway/model-cache bearers | One scheduler authority, typed commands, audited fencing, least-privilege service scopes |
-| Financial administration | Private commercial admin UI/API | Administrator role, enrolled TOTP, CSRF, exact confirmation and reason | Separate ledger/order/invoice views, MFA fail-closed, audited CSV/export/action |
-| Provider callbacks | Revolut webhook endpoint | Raw-body HMAC, request timestamp, unique event fingerprint | Five-minute window, duplicate suppression, authoritative provider lookup before credit |
-| Host agent | `coresome-agent.service` on each rig | Per-host mTLS certificate and replay headers | Command allowlist, exact UUID claims/fences, CDI/image/runtime drift verification |
-| Customer workload | Native Docker/runc container | Keys/grants resolved through account/deployment authorization | Eight-capability allowlist, seccomp, AppArmor, no-new-privileges, read-only root, namespaces, resource/I/O limits, anonymous LUKS workspace |
-| Storage | Per-instance LUKS2 image and quota filesystem | Root-managed key/unlock, owner-scoped file bridge | Local NVMe/SSD only, PBKDF2 explicit 64-byte key file, hard quota, retained on stop, destroyed on terminate |
-| Private registry | Tailscale/loopback TLS registry | Registry credentials outside Git; digest/signature/SBOM policy | Deletion disabled, no public listener, local image ID verified per host |
-| Mining | One unit/container per physical GPU UUID | Host systemd/root | Exact UUID, 320 W limits, runtime mask while reserved, unrelated container IDs preserved |
+| Boundary | Authentication and authorization | Primary controls | Residual concern |
+| --- | --- | --- | --- |
+| Browser to public API | Invitation/approval account, session, CSRF and exact origin | HttpOnly SameSite=Strict cookies, scrypt password hashes, rate limits, CSP and server-side ownership checks | Browser compromise or stolen authenticated session |
+| Administrator to commercial service | Administrator role plus TOTP MFA | Private route, CSRF, recovery-code hashing, confirmation and audit | Insider or root-host compromise |
+| Commercial to scheduler | Narrow commercial token | Catalog and compute lifecycle only; no enrollment, PKI, agent-update or admin authority | Token compromise requires rotation and audit |
+| Scheduler to host agent | Per-host mTLS certificate, nonce and timestamp | Outbound only, persisted replay state, bounded rotation and revocation, command fence and idempotency | Compromised host credential affects that host |
+| Host root to customer container | Explicit CDI UUIDs and runtime profile | Capabilities, seccomp, AppArmor, no-new-privileges, read-only root, namespaces, cgroup limits and drift checks | Shared kernel, rootful daemon and NVIDIA driver |
+| Customer container to network | Dedicated bridge and host firewall policy | HTTP/HTTPS allow path, private/metadata/host/peer denial, rate limits and audit | Internet abuse and DDoS |
+| Gateway to workload | One-time grant and short-lived credential | Deployment/tool scope, fixed routing, separate Jupyter origin, revocation and no recording | Gateway or browser vulnerability |
+| Service to data/provider | Separate roles and server-side secrets | Least privilege, exact financial arithmetic, signatures and reconciliation | Provider compromise or ambiguous response |
 
-The host agent, Docker, NVIDIA runtime/driver, LUKS mapper and systemd are
-privileged. The commercial service, control plane, gateway, public SSH broker
-and monitors use separate users, sandboxing and minimal writable state.
+## Container and GPU controls
 
-## Financial security controls
+### Required runtime profile
 
-- Paid USD service credits and promotional grants use separate append-only
-  ledgers. Retired historical funding rows are immutable and outside the
-  commercial application role's accessible schema; they cannot fund workloads.
-- The real ledger is append-only with unique idempotency keys and exact 1e-8
-  USD integer units. SQLite and PostgreSQL triggers reject update/delete.
-- PostgreSQL serializes financial writer transactions with a database-scoped
-  advisory transaction lock; SQLite uses `BEGIN IMMEDIATE`. Purchase/usage,
-  adjustment, refund, chargeback and correction paths are idempotent.
-- Payment quotes are immutable, HMAC-signed, bound to account/profile/amount/
-  tax/FX/expiry and can produce at most one local order. The order snapshots
-  billing/legal acceptance and freezes BNR publication/rate data.
-- A database creation claim prevents duplicate provider order creation across
-  workers. Provider lookup verifies order type, ID, amount, currency and
-  merchant reference before credit.
-- Browser returns never grant credit. Only authoritative provider state or a
-  signature-verified callback followed by provider lookup can complete an
-  order.
-- Refund totals are cumulative and bounded; refund provider objects must match
-  type, original order, amount and currency. A debit is appended only after
-  confirmed completion. Signed refund-order webhooks reconcile the provider
-  `related_order_id` directly and are deduplicated. Chargeback and
-  won-dispute reversal are unique.
-- SmartBill records are uniquely associated with payment orders, store an
-  immutable customer/tax snapshot and use exact decimal JSON. Ambiguous
-  provider outcomes stop for MFA-administrator reconciliation; no blind retry.
-- Invoice email attachments are retrieved from the authorized provider PDF and
-  delivered through the durable outbox. Customer downloads are owner-scoped.
-- Financial administration requires TOTP enrollment. Sensitive writes require
-  exact confirmation, a reason and append-only audit; no client supplies a
-  trusted price, amount, owner or account balance.
-- Financial administrators can inspect durable webhook outcomes, retry state,
-  duplicate counts and payment lifecycle audit through the private MFA-gated
-  interface without exposing signing secrets or raw callbacks.
+The active profile is `v3`. Readiness and restart fail on drift in:
 
-## Session, MFA and browser controls
+- runtime and local `sha256:` image ID;
+- `--pull=never`;
+- non-privileged execution;
+- read-only root and read-only runtime paths;
+- Linux PID, IPC, mount and network namespaces;
+- the eight-capability allowlist;
+- built-in seccomp;
+- `docker-default` AppArmor;
+- `no-new-privileges`;
+- bind mounts and bounded tmpfs;
+- CPU, RAM, swap, PIDs and OOM priority;
+- network mode;
+- image and deployment host-key files;
+- the pinned SSH audit shim and forced session wrapper;
+- disabled SSH forwarding channels.
 
-- Passwords use scrypt with a unique salt; only token hashes are stored for
-  sessions, invitations, resets and verification.
-- Session cookies are HttpOnly and SameSite=Strict; authenticated mutations
-  require a bound CSRF cookie/header and exact Origin validation.
-- Administrator TOTP is RFC 6238 SHA-1/6 digits/30 seconds with a 160-bit
-  random secret, one-step tolerance, last-step replay prevention and ten hashed
-  one-time recovery codes. Enrollment is two-phase and confirmation revokes
-  prior sessions.
-- The owner account is not automatically enrolled. Financial administration
-  remains fail-closed until the owner completes enrollment.
-- The browser gateway accepts no arbitrary destination, container, command,
-  path or upstream URL; it resolves only the authoritative deployment and fixed
-  tool adapter. Jupyter stays on loopback in the container and has a distinct
-  origin.
+Customer SSH loading variables are reserved and removed before customer commands. The audit shim changes only the unsupported audit-open result; it does not add `CAP_AUDIT_WRITE`.
 
-## Network and storage controls
+### GPU allocation
 
-Customer containers use an IPv4-only bridge. Outbound policy permits TCP/UDP
-80/443 through Docker DNS and blocks loopback, RFC1918, CGNAT/Tailscale,
-link-local/metadata, multicast, reserved ranges and new container-to-host
-traffic. Per-allocation nftables tables enforce rate limits and are removed on
-acknowledged release.
+Every request is converted into exact NVIDIA UUIDs on one host. The scheduler has a unique claim constraint. The agent validates the host inventory, creates native CDI entries and compares CUDA-visible UUIDs with the reservation. CDI is generated before Docker on each boot, avoiding persistent device-index mappings after reboot.
 
-Workspaces are local LUKS2/ext4 images with explicit PBKDF2, a 64-byte
-ASCII-hex key file and hard filesystem quota. Stop releases GPU/compute billing
-and retains encrypted files at the full SSD rate; permanent termination unmaps
-and removes only the owned encrypted backing file. Destruction is
-cryptographic erasure of the LUKS key/backing volume, not proof of physical SSD
-media sanitization.
+The live acceptance verified one exact UUID in each of 20 containers, CUDA/PyTorch execution and no unexpected device exposure. This protects against accidental and normal-operation cross-allocation. It does not prove a hardware-enforced enclave or memory erasure.
 
-The model cache is local read-only, manifest/checksum verified, public and
-immutable. Customer data and credentials cannot enter it.
+### Unsupported runtime choices
 
-## GPU isolation and handoff
+- Rootless Docker was measured and rejected for the fleet because exposed profiles and block-I/O controls were weaker.
+- gVisor/nvproxy was rejected after a canary requested one GPU but CUDA exposed all host GPUs.
+- A memory-marker recovery scan was rejected as sanitization evidence.
+- Unsupported experimental reset or driver-unload procedures are prohibited on production GPU hosts.
 
-- Every customer container receives only explicit
-  `--device nvidia.com/gpu=<UUID>` and runs from the resolved local image ID
-  with `--pull=never`.
-- Drift checks compare runtime, image ID, privileges, read-only root,
-  capabilities, seccomp, AppArmor, no-new-privileges, mounts, CPU/RAM/swap/PIDs,
-  OOM priority, tmpfs, network, SSH shim/session wrapper and nftables rules.
-- A GPU is runtime-masked from mining only for the exact claimed UUID. An
-  unrelated miner's container ID must remain unchanged.
-- The scheduler's sanitization gate keeps `qualified_unsanitized` GPUs out of
-  sanitization-sensitive workloads. All 20 production GPUs remain in that
-  class. A reset/inaccessible-memory scan is not hardware sanitization proof.
-- Controlled Rig 1 canary attempts proved exact UUID exposure and 8 GiB
-  synthetic allocation scanning, but NVIDIA default FLR was blocked by the
-  primary-GPU rule, a persistenced client, or active sibling GPU clients on the
-  same host driver. The later owner-approved full-rig-idle Rig 1 attempt stopped
-  all four miners, the host agent, monitor and persistenced and verified a
-  continuous holder-free state for 30.34 seconds; NVIDIA driver `580.178.04`
-  still refused the exact-UUID reset as `In use by another client`. Read-only
-  diagnostics attributed the non-primary B3 refusal to loaded `nvidia_drm` and
-  `nvidia_modeset`; the owner-approved Stage 1 canary unloaded only those
-  modules, preserved `nvidia`/`nvidia_uvm`, and the exact B3 reset succeeded.
-  Modules, CDI, services and four miners were restored, the fleet returned to
-  20/20 mining, and Rigs 2–4 were untouched. The primary `0000:65:00.0` GPU
-  remains a separate boot-VGA reset dependency; persistent headless boot is
-  untested and all 20 GPUs remain `qualified_unsanitized`.
-- PCIe FLR/bus capability, IOMMU group and NUMA are recorded as topology, not
-  as reset or sanitization guarantees. Rig 3 group 32 is a shared reset domain;
-  Rig 2 has a GPU with historical uncorrectable remapped rows.
+The all-20 matrix remains `qualified_unsanitized`. Workloads requiring verified hardware erasure are prohibited.
 
-## Monitoring, backups and recovery
+## Infrastructure security
 
-The commercial background worker computes sanitized observations for webhook
-failures, reconciliation/ledger discrepancies, duplicate events, invoice
-failures, SMTP/IMAP/queue health, administrator MFA failures, denied access,
-email backlog and PostgreSQL connection pressure. It submits them through the
-narrow commercial token to the controller. Rig 2's external monitor combines
-them with outside-VPS checks and delivers email through
-`alerts@coresome.eu` to `paul.somesan02@gmail.com`.
+### Public and private separation
 
-The external monitor checks controller ping/sync, public website/API, public
-SSH host key, `zecelaexamene.ro`, backup ciphertext/age/checksum and TLS
-expiration. Fleet observations cover host/agent/GPU health, Xid, quarantine,
-temperature, unexpected mining state, orphan claims and failed lifecycle.
+Only fixed, reviewed public endpoints terminate Internet traffic. Administration, scheduler, database, Docker, mining and registry services are not exposed without authentication and private networking. The public edge returns not-found for administrative and internal route namespaces.
 
-PostgreSQL is backed up by `pg_dump`, encrypted on Rig 2, restored into a
-disposable PostgreSQL cluster with live controller startup verification and
-replicated as ciphertext to Rig 4. A failed backup cannot overwrite the last
-known-good snapshot. The deployment is a single VPS/PostgreSQL failure domain;
-no HA or automatic failover is claimed.
+Host agents initiate outbound connections to the scheduler. No public listener is required on a GPU host. The shared service host's unrelated reverse proxy was changed previously only through additive, marker-delimited routing with configuration validation, backup and graceful reload.
+
+### Host controls
+
+- Ubuntu Linux with controlled kernel and NVIDIA versions;
+- exact NVIDIA UUID inventory;
+- Docker Unix socket only, with no TCP management API;
+- one independent mining container per physical GPU;
+- validated 320 W GPU power limits;
+- systemd resource isolation for Coresome services;
+- per-instance network policy;
+- no automatic kernel, driver or Container Toolkit changes.
+
+Kernel or driver changes require an isolated canary, preservation of SSH and remote console, an ordered maintenance plan and measured recovery.
+
+### Customer egress
+
+Customer containers may perform the reviewed web traffic needed for package, model and API access. They cannot reach loopback, RFC1918, private overlay, link-local metadata, multicast, host services, another instance or unsupported ports. Established responses are allowed; new host-input traffic is denied. Per-instance nftables tables enforce rate limits and are removed with the workload.
+
+A host-local or container-level egress policy is not a complete public abuse-prevention product. External DDoS protection, aggregate bandwidth fairness and broader abuse operations remain scale and assurance work.
+
+## Application security
+
+### Account lifecycle
+
+- Registration requires a valid invitation and creates only a pending, unverified account.
+- Email verification and explicit approval are both required for infrastructure access.
+- Password recovery uses a generic response and hashed, expiring one-use tokens.
+- Login failures are bounded and account-scoped.
+- Session, invitation, verification and reset tokens are stored as hashes.
+
+The Phase 14 review suspended two dormant test administrators without MFA. The remaining approved administrator has MFA. Administrative recovery uses hashed one-time codes and a local audited break-glass path.
+
+### Authorization and browser controls
+
+Every account resource is authorized on the server. Cross-account requests receive not-found or generic denial without disclosing existence. Mutations require the CSRF cookie/header pair and exact origin. Cookies are HttpOnly, SameSite=Strict and transport-protected.
+
+Workspace tools use one-time fragment codes, deployment- and tool-scoped cookies, fixed server-side routing, bounded WebSockets and revocation on lifecycle, suspension, logout or expiry. Jupyter has a distinct origin and a container-private bridge credential. Dashboard cookies are not available to notebooks.
+
+The Phase 14 live probe returned not-found for another account's instance and invoice, denied File Manager access, returned no owner billing rows and revoked the temporary credential.
+
+## Payment and invoicing security
+
+Checkout is active for approved accounts under the global policy. Its security design is independent of price or tax policy.
+
+- The backend derives account, billing profile, tax treatment, currency, exchange-rate snapshot and amount.
+- Quotes are immutable and signed; the database forbids concurrent provider order creation for one quote.
+- Card data never enters Coresome; it is collected only by Revolut Hosted Checkout.
+- Webhooks use the raw request body, signature and timestamp window. A unique fingerprint prevents replay.
+- A verified provider lookup is the financial authority for order, currency and exact minor-unit amount.
+- The paid-credit ledger is append-only with a unique idempotency key per order.
+- Refunds and disputes use provider identity and cumulative-bound checks before ledger correction.
+- SmartBill creates one `CORE` invoice per eligible payment. Exact Decimal JSON is used. Ambiguous responses stop for administrative reconciliation rather than creating a replacement.
+- Invoice ownership is verified before PDF download or resend.
+- Promotional and paid ledgers are separate, and promotional database locks enforce campaign, grant and maximum-face-value limits.
+
+Payment collection, invoice issuance, PDF availability, email delivery and e-Factura status are separate observable states. No browser redirect can grant credit. No email or PDF is treated as proof of a tax-authority submission.
+
+## Supply-chain security
+
+Coresome maintains immutable catalog identity for every active template:
+
+- pinned base images and dependencies;
+- signed private-registry manifest digest;
+- signed SPDX SBOM attestation;
+- raw vulnerability results and policy assessment next to publication evidence;
+- zero unaccepted HIGH/CRITICAL findings;
+- deletion disabled on the private registry;
+- digest-pinned catalog rules shared by catalog, quote, scheduler and host agent;
+- verification that the signed manifest identity and host-local Docker image ID match the expected host-specific identity;
+- no mutable tag at container start;
+- no automatic image, driver, kernel or toolkit upgrade.
+
+The latest readiness record identifies 12 active templates and 55 active production rules that are commercially supply-chain qualified. The named residual policy review remains part of independent assessment. Legacy images retained for rollback are inactive in the commercial catalog.
+
+## Data and recovery controls
+
+### Customer storage
+
+Local encrypted volumes use LUKS2 PBKDF2 and a hard ext4 quota. Keys are generated as 64 ASCII hexadecimal bytes and passed with an explicit 64-byte key-file length. File Manager uses fd-relative and no-follow operations, rejects traversal and symlinks and streams data without staging customer files on the service host.
+
+Stop preserves the workspace on its original host and starts the storage-only rate. Terminate removes only that volume and key. Backup systems exclude customer workspaces.
+
+### Platform backups
+
+All three production PostgreSQL databases and required configuration are included in one encrypted archive. Verification includes:
+
+- checksum comparison;
+- isolated restore of control, commercial and gateway databases;
+- restored-controller health and ledger verification;
+- matching SHA-256 on a second ciphertext replica;
+- atomic retention so a failed backup does not overwrite the last known-good copy.
+
+Decryption keys remain outside Git and outside the primary service host. The current deployment is recoverable but not highly available: the scheduler and databases share one service-host failure domain.
+
+## Monitoring, incident response and assurance
+
+External monitoring verifies scheduler/agent availability, public website and API, public SSH identity, backup age and checksum, TLS and unrelated protected service health. GPU monitoring records temperature, power, utilization, VRAM, Xid, PCIe and physical state. Email alert delivery is live and tested. An independent pager and secondary on-call rotation are still absent.
+
+Incident handling stops the cause, uses the narrowest reversible containment, revokes affected grants and preserves evidence without secrets or customer file contents. A compromised host credential is revoked; uncertain allocations remain fenced until cleanup is acknowledged.
 
 ## Evidence map
 
-- Container/runtime: `coresome/workloads.py`, `docs/CONTAINER_SECURITY.md`, `tests/test_phase1_core.py`.
-- Network: `coresome/network_policy.py`, `docs/NETWORK_SECURITY.md`.
-- Public SSH: `public_ssh/`, `gateway/public_ssh.py`, `docs/PUBLIC_SSH_SECURITY.md`.
-- Workspace/Jupyter/storage: `gateway/`, `coresome/storage.py`, `docs/BROWSER_WORKSPACE.md`, `docs/STORAGE_LIFECYCLE.md`.
-- Financial: `commercial/{billing,revolut,invoicing,financial_ledger,bnr}.py`, `docs/FINANCIAL_LEDGER.md`, `docs/PAYMENT_ARCHITECTURE.md`.
-- Monitoring: `coresome/alerting.py`, `coresome/alerting_store.py`, `scripts/phase2a2/external-monitor.py`, `docs/INCIDENT_RESPONSE_RUNBOOK.md`.
-- PostgreSQL/backup: `docs/POSTGRESQL_MIGRATION.md`, `docs/BACKUP_AND_DISASTER_RECOVERY.md`, `docs/evidence/phase5_3/production-database-preflight.json`.
-- GPU evidence: `docs/GPU_SANITIZATION_MATRIX.md`, `docs/GPU_SANITIZATION_EVIDENCE.md`, `docs/evidence/phase5_3/gpu-*.json`, `docs/evidence/phase5_3/rig1-full-idle-summary.json`.
-- Browser/security evidence: `docs/evidence/phase5_2/billing-browser.json`, `screenshots/phase5_2/`, Phase 4/5.1 evidence.
+| Area | Current evidence |
+| --- | --- |
+| Full functional acceptance | [PHASE_14_FINAL_PRODUCTION_ACCEPTANCE.md](PHASE_14_FINAL_PRODUCTION_ACCEPTANCE.md), `evidence/phase14/full-fleet-acceptance.json` |
+| Lifecycle, files and mining | `evidence/phase14/lifecycle-acceptance.json`, `evidence/phase14/fleet-health.json` |
+| Financial reconciliation | `evidence/phase14/billing-reconciliation.json` |
+| Cross-account and application checks | `evidence/phase14/cross-account-status.json`, `evidence/phase14/security-validation.json` |
+| Backup restore | `evidence/phase14/backup-verification.json` |
+| Regression and build summary | `evidence/phase14/regression-summary.json` |
+| Residual readiness | [PHASE_15_CLOSED_BETA_READINESS.md](PHASE_15_CLOSED_BETA_READINESS.md) |
+| Threat and risk | [THREAT_MODEL.md](THREAT_MODEL.md), [SECURITY_RISK_REGISTER.md](SECURITY_RISK_REGISTER.md) |
+| Review package | [SECURITY_AUDIT_PACKAGE.md](SECURITY_AUDIT_PACKAGE.md) |
 
-## Unresolved gates
-
-- Independent external security review and owner acceptance of native Docker/
-  NVIDIA shared-kernel risk.
-- Customer images are rebuilt, signed, SBOM-attested and requalified (9 images,
-  57/57 real workload cases). The 638 raw HIGH/CRITICAL records per image are
-  the content-verified unfixed header-only `linux-libc-dev` assessment; the
-  catalog is on signed `phase5s` digests. Independent review still covers the
-  supply-chain and image-update process.
-- Stronger per-GPU sanitization evidence after the Rig 1 full-idle driver
-  refusal; all current devices remain `qualified_unsanitized`.
-- Owner MFA enrollment and recovery-code custody.
-- Dedicated Revolut production credentials and webhook are installed and
-  live-verified for non-financial transport. Controlled real payment, approved
-  fiscal policy and SmartBill live invoicing remain closed until owner/accountant
-  approval.
-- Sanitization-sensitive workloads, public registration and unrestricted
-  hostile public multi-tenancy remain disabled.
+Historical evidence demonstrates the reason for existing controls but remains subordinate to the current architecture and latest acceptance.

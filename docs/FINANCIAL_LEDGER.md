@@ -1,126 +1,83 @@
-# Financial Ledger — Phase 5
+# Financial Ledger
 
-## Principles
+## Scope
 
-Real Coresome balances are USD prepaid service credits. They are not a bank
-account, stored-value wallet with cash redemption rights, or transferable
-asset. Simulated internal balances remain in separate tables and are never
-converted into real credits.
+The financial ledger is the authoritative record of paid and promotional service-credit movements. It is separate from provider dashboards, browser state, invoices and infrastructure usage records.
 
-The real ledger is append-only and authoritative. There is no writable balance
-column that may be changed without a ledger entry. A user's balance is the sum
-of all entries for that user.
+Coresome uses exact integer arithmetic in units of `10^-8 USD`. Floating-point values are never accepted as the source of a posted charge or credit.
 
-## Exact arithmetic
+## Paid credit
 
-Financial settlement uses Python `Decimal` with ROUND_HALF_UP for defined quote
-rounding. The authoritative internal USD unit is 1e-8 USD, stored as a signed
-64-bit integer:
+Paid credit is funded by verified Revolut payments or audited administrative adjustments. Each entry records:
 
-```text
-1 USD = 100,000,000 ledger units
-```
+- account;
+- entry type;
+- exact amount units;
+- resulting balance;
+- provider/order or adjustment reference;
+- idempotency key;
+- audit actor when applicable;
+- UTC timestamp and immutable metadata.
 
-The purchase amount is validated to at most two decimal places and converted
-to integer units. RON and USD checkout amounts are stored in integer minor
-units (cents/bani). No floating-point value participates in ledger addition,
-credit verification, tax calculation or exchange-rate conversion. Floating
-point appears only as a display number in JSON responses after exact data has
-been stored.
+One completed payment order can produce at most one `CREDIT_PURCHASE` entry. Refund corrections and audited adjustments are new entries and never edit prior history.
 
-## Entry types
+The operational system has no alternate simulated funding source. Retired pre-production balances are isolated in an immutable archive with no commercial-application access and cannot fund compute.
 
-| Type | Direction | Meaning |
-|---|---|---|
-| `CREDIT_PURCHASE` | positive | Verified Revolut purchase |
-| `GPU_USAGE` | negative | Finalized or reconciled compute usage |
-| `STORAGE_USAGE` | negative | Additional SSD while running or full SSD while stopped |
-| `PROMOTIONAL_CREDIT` | positive | Explicit audited promotion |
-| `ADMIN_ADJUSTMENT` | signed | Confirmed administrator adjustment |
-| `REFUND` | negative | Verified provider refund or approved credit refund |
-| `CHARGEBACK` | negative | Lost dispute |
-| `CORRECTION` | signed | Exact correction/reversal of a metering mistake |
-| `REVERSAL` | positive | Reversal of a chargeback or erroneous charge |
+## Promotional credit
 
-Each row records its idempotency key, reference type/ID, description, safe
-metadata, creator, timestamp, and balance-after value calculated inside the
-same serialized transaction.
+Promotional credit is a separate expiring service entitlement. It:
 
-## Database enforcement
+- is created only from a valid redeemed invitation;
+- records campaign, grant, expiry and exact amount;
+- is consumed before paid credit according to the active policy;
+- cannot be converted to paid credit, transferred, withdrawn or refunded as cash;
+- expires on the recorded boundary.
 
-`real_credit_ledger` has:
+Campaign row locks, unique constraints and triggers enforce invitation count, redemption count, per-grant value and maximum cumulative face value.
 
-- a primary key and unique `idempotency_key`;
-- a non-zero amount check;
-- foreign-key ownership to `users`;
-- SQLite triggers that abort every UPDATE and DELETE;
-- PostgreSQL `coresome_append_only()` triggers that abort UPDATE and DELETE.
+## Usage and corrections
 
-Payment order quote fields are likewise protected by a trigger. PostgreSQL
-baselines and SQLite migrations implement the same append-only intent.
+Usage is calculated from confirmed infrastructure intervals and the deployment's immutable pricing snapshot. The commercial service stores snapshots and idempotent meters so a retry charges only the delta since the last accepted amount.
 
-## Idempotency
+- A positive delta creates a usage entry.
+- A downward correction creates a distinct correction entry with a new key.
+- A closed interval cannot be reopened by a duplicate reconciliation.
+- Provisioning before READY has no running interval.
+- Stop closes compute usage and retains the storage-only component.
+- Terminate closes all instance usage at the confirmed cleanup boundary.
 
-Financial operations use deterministic keys:
+## Integrity controls
 
-- payment purchase: `payment:<payment-order-id>`;
-- running usage progression: `real-usage:<snapshot-id>:<target-units>`;
-- usage decrease/correction: `real-usage-adjust:<snapshot>:<from>:<to>`;
-- provider refund: `refund:<order-id>:<provider-refunded-minor>` or a unique
-  provider refund request key;
-- dispute loss: `chargeback:<provider-dispute-id>`;
-- dispute win/reversal: `dispute-won:<provider-dispute-id>`;
-- administrator adjustment: caller-supplied bounded idempotency key.
+- entries are append-only at the database layer;
+- idempotency keys are unique;
+- provider and adjustment references are unique where applicable;
+- balances cannot become negative through normal customer usage;
+- balance-change history must reproduce the current balance;
+- monetary calculations use exact Decimal or integer conversion at explicit precision boundaries;
+- administrative corrections require MFA, confirmation and audit;
+- the ledger monitor verifies the complete balance edge chain.
 
-If a key already exists, `FinancialLedger.append` returns the existing entry
-only when user, type and amount match; otherwise it raises a conflict. A
-retry cannot create a second credit, charge, refund or chargeback.
+A tied or out-of-order timestamp is not by itself proof of corruption. Validation follows account balance semantics, unique keys and exact amounts instead of assuming monotonic row timestamps.
 
-## Concurrency
+## Reconciliation
 
-SQLite transactions use `BEGIN IMMEDIATE`. PostgreSQL transactions acquire a
-database-scoped advisory transaction lock for the same serialized-writer
-contract while read transactions remain concurrent. The ledger uniqueness and
-append-only constraints are a second line of defense if a future application
-path bypasses the intended transaction.
+Reconciliation compares:
 
-Concurrent tests prove:
+1. Revolut provider orders and verified events;
+2. durable payment orders and quote snapshots;
+3. paid-credit ledger entries;
+4. usage snapshots and meters;
+5. invoice records and collection state;
+6. customer balance and transaction history.
 
-- two simultaneous charges equal to more than half the balance cannot both
-  overdraw a wallet;
-- simultaneous payment reconciliation produces one purchase row;
-- duplicate webhook delivery produces no second credit;
-- duplicate refund/dispute reconciliation produces no second debit;
-- paid and promotional ledger entries remain isolated from one another.
+Any unexplained difference blocks silent correction. Provider lookup or accounting confirmation determines the valid state before an audited correction is appended.
 
-## Balance derivation
+## Reporting
 
-`real_credit_ledger` remains the source of truth. `real_usage_meter` stores
-only what has already been charged for an interval; it does not replace the
-ledger. Wallet balances and administration summaries sum the ledger.
+Administrative views derive revenue, outstanding credits, consumption, refunds, disputes, invoice status and account balances from the database. Exports are authenticated and audited. They do not include card data, provider secrets or private keys.
 
-## Negative balances
+## Current evidence
 
-Usage and confirmed chargebacks may create a small or proportional negative
-balance because service was already consumed or provider funds were reversed.
-Normal purchase/refund guards block an ordinary negative result. A negative
-balance blocks new deployments and causes active compute to stop at the next
-reconciliation; it does not by itself delete encrypted storage.
+The 2026-12-25 acceptance reconciled 42 full-run snapshots, 23 meters and 7,082 ledger entries with unique idempotency keys and exact net consumption. A separate lifecycle run reconciled 20 snapshots exactly, and no completed payment or invoice record changed during acceptance.
 
-## Reconciliation and exports
-
-The private administration overview compares completed payment orders with
-purchase entries and invoices, reports pending webhooks, identifies negative
-wallets, and exposes exact ledger totals. CSV exports cover ledger,
-payment orders, invoices, balances, exchange rates and adjustments; every
-export requires an MFA-enrolled administrator and writes an audit event.
-
-## Current status
-
-- Ledger schema, exact arithmetic, idempotency, concurrency behavior,
-  append-only triggers and SQLite/PostgreSQL tests: **IMPLEMENTED and
-  AUTOMATED TESTS PASSED**.
-- Live production real-credit activity: **none**. Customer funding uses the
-  real and promotional ledgers only; checkout and invoicing remain disabled by
-  launch gates. Historical retired funding rows are archived outside the
-  application schema and are never promoted or reclassified.
+See [billing reconciliation evidence](evidence/phase14/billing-reconciliation.json), [PAYMENT_ARCHITECTURE.md](PAYMENT_ARCHITECTURE.md) and [PHASE_14_FINAL_PRODUCTION_ACCEPTANCE.md](PHASE_14_FINAL_PRODUCTION_ACCEPTANCE.md).

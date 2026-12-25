@@ -1,395 +1,294 @@
 # Coresome Threat Model
 
+This threat model describes the production Coresome platform as of the 2026-12-25 acceptance baseline. It covers customer compute, workspaces, public SSH, payments, invoicing, infrastructure control and recovery. Controls are cited as implemented behavior; residual risk is stated explicitly.
+
 ## Security objectives
 
-1. Protect tenant files, models, credentials, processes, GPU contents, and
-   billable resource ownership from other tenants.
-2. Protect each rig's host OS, NVIDIA driver, Docker daemon, mining secrets,
-   wallet/pool material, management keys, and unrelated mining workloads.
-3. Protect control-plane allocation ownership, audit records, usage intervals,
-   PKI, and encrypted backups.
-4. Protect `zecelaexamene.ro`, its database, certificates, files, and service
-   availability on the shared Hostinger VPS.
-5. Protect image signing keys and prevent an unsigned or mutable image from
-   entering an approved commercial catalog.
-6. Detect outages, integrity failures, abuse, and security-policy drift outside
-   the primary failure domain.
+1. Keep account-owned instances, files, telemetry, invoices, support records and balances unavailable to other accounts.
+2. Preserve exact GPU ownership and prevent simultaneous double allocation.
+3. Prevent one customer container from accessing host management, another tenant or an unallocated GPU through normal interfaces.
+4. Protect host credentials, mining operations, control-plane state and unrelated shared-host services.
+5. Protect customer sessions, administrator access, payment events, credits and invoice records.
+6. Keep vulnerable, mutable or unsigned images out of the qualified catalog.
+7. Detect availability, backup, financial and security failures and recover without silently releasing uncertain resources.
+8. Describe security assurance without treating tests or scans as an independent audit.
 
 ## Assets
 
-- tenant data, code, model weights, environment variables, and SSH keys;
-- encrypted local instance volumes and their generated key files;
-- NVIDIA GPU state and VRAM contents across sequential allocations;
-- Pearl mining wallet/pool configuration and accepted work;
-- host SSH keys, Tailscale identity, agent private keys, and local claims;
-- controller SQLite state, private CA, server key, admin token, and usage data;
-- registry image blobs, signatures, SBOMs, scanner results, and credentials;
-- image-signing private key and backup encryption/recovery keys;
-- `zecelaexamene.ro` application, PostgreSQL data, uploads, TLS material, and
-  Caddy/Docker configuration;
-- operator accounts, Tailscale access, and incident-response records.
-
-## Trust boundaries
-
-```text
-Internet
-  |  TLS/IP-allowlist-free public website + approved browser workspace
-  v
-Hosting VPS
-  |- zle-prod: app + private postgres + Caddy
-  |    `- additive Coresome Caddy sites on IPv4:8443 and Jupyter hostname:9445
-  |- isolated Coresome controller + SQLite
-  |- isolated commercial service + SQLite
-  `- isolated browser access gateway + SQLite
-       |- Tailscale-only ingress (:9444 terminal/files, :9445 Jupyter)
-       |- fixed deployment lookup + ephemeral workload SSH keys
-       `- no Docker socket, host devices or administrative API authority
-          ^
-          | outbound agent mTLS + nonce
-          |
-Tailscale tailnet
-  |- Rig 1: host / rootful Docker / NVIDIA / Pearl
-  |- Rig 2: host / rootful Docker / NVIDIA / Pearl / private registry
-  |- Rig 3: host / rootful Docker / NVIDIA / Pearl
-  `- Rig 4: host / rootful Docker / NVIDIA / Pearl
-          ^
-          |
-   customer container root
-   (same host kernel and NVIDIA driver; least privilege + device cgroup)
-
-Backups: VPS snapshot stream -> encrypted archive on Rig 2 -> recovery-key
-escrow on Rig 1 and Rig 3.
-Supply chain: approved image -> signed private registry -> digest-pinned host.
-Alerts: Rig 2 external monitor -> local alert spool -> optional HTTPS webhook.
-```
+- customer code, files, models, datasets, prompts, outputs and workspace credentials;
+- encrypted local workspaces and their generated keys;
+- allocated GPU state and residual VRAM contents;
+- account identities, approvals, sessions, SSH keys and support records;
+- payment orders, provider events, balances, usage, invoices and collections;
+- scheduler inventory, claims, fences, commands and usage intervals;
+- host certificates, agent keys, administrative credentials and PKI;
+- independent mining configuration and accepted-work state;
+- private-registry images, signatures, SBOMs and scan evidence;
+- encrypted backups, restore tooling and backup encryption keys;
+- public website, documentation, APIs and unrelated co-hosted production services.
 
 ## Actors and capabilities
 
 | Actor | Capability |
 | --- | --- |
-| Unauthenticated Internet user | Scans public addresses; can reach only explicitly exposed services |
-| Approved tenant | Root inside one assigned container, arbitrary code, Internet on 80/443 |
-| Malicious tenant | Attempts escape, GPU overreach, denial of service, abuse, data leakage |
-| Malicious browser session | Forges origins, deployment/tool IDs, grants or WebSockets; attempts CSRF, cross-account access or exhaustion |
-| Customer Jupyter/application code | Runs arbitrary JavaScript in a non-dashboard origin and attempts cookie, token, redirect or upstream escape |
-| Compromised customer image | Runs with same container privileges and can attempt supply-chain attacks |
-| Compromised rig user/operator | Host root unless contained by operational controls and audit |
-| Compromised VPS | Can affect Coresome controller and potentially zle-prod through shared VPS |
-| Supply-chain attacker | Attempts mutable tags, unsigned images, malicious layers, compromised tools |
-| Network observer | Sees Tailscale/Internet metadata; cannot read mTLS or HTTPS payloads |
-| Insider administrator | Holds or can request infrastructure access; actions must be auditable |
+| Unauthenticated Internet client | Reach only explicitly public web and SSH endpoints; attempt abuse or credential attacks |
+| Approved customer | Authenticated account with one or more allocated instances; may run arbitrary code inside assigned containers |
+| Malicious tenant | Attempts kernel/runtime escape, unallocated-GPU access, network pivot, resource exhaustion or cross-account access |
+| Compromised browser session | Attempts CSRF, origin bypass, workspace grant theft, account enumeration or sensitive actions |
+| Malicious workload content | Runs with customer-container privileges and can exploit installed dependencies or the NVIDIA/container boundary |
+| Compromised host credential | Controls one enrolled GPU host and its local claims |
+| Compromised service credential | Acts within the narrow role attached to that credential |
+| Supply-chain attacker | Attempts mutable tags, image tampering, weak dependencies or signing compromise |
+| Provider/network attacker | Attempts webhook forgery, replay, amount substitution or transport compromise |
+| Insider or host root | Broad infrastructure access; actions must be bounded and audited |
+| Infrastructure failure | Loses connectivity, service host, database, storage host, backup or monitoring availability |
 
-## Threat analysis and controls
+## Boundaries
 
-### T1 — Tenant escapes to host kernel or NVIDIA driver
+~~~mermaid
+flowchart TB
+    internet["Internet"] --> publicEdge["Public HTTPS and SSH edge"]
+    publicEdge --> services["Commercial and workspace services"]
+    services --> scheduler["Scheduler and host control"]
+    scheduler --> host["GPU host root / Docker / NVIDIA driver"]
+    host --> tenant["Customer container"]
+    host --> miner["Independent mining container"]
+    host --> storage["Encrypted local workspace"]
+    services --> db[("PostgreSQL")]
+    services --> providers["Revolut, SmartBill and email"]
+    backup["Encrypted backup"] --> replica["Second ciphertext replica"]
+~~~
 
-**Path:** customer root exploits a kernel, container runtime, Docker daemon, or
-NVIDIA ioctl.
+The most consequential boundary is the host root and NVIDIA/driver layer. Native containers share the Linux kernel and driver even when the scheduler and runtime profile are correct.
 
-**Controls:** unprivileged `runc`, read-only root, no host mounts/socket,
-capability allowlist, `no-new-privileges`, seccomp, AppArmor, private
-namespaces, CDI, device cgroup, resource limits, patched host baselines.
+## Threat analysis
 
-**Residual:** rootful Docker, host kernel, and NVIDIA driver remain in the
-trusted computing base. A kernel or privileged driver exploit can compromise
-the rig and other tenants. No user-namespace remap is active. This is a
-public-multi-tenancy launch blocker.
+### T1 — Container escapes to the host kernel or NVIDIA driver
 
-### T2 — Container reaches an unallocated GPU
+**Path:** malicious code exploits the kernel, rootful container daemon, runtime or NVIDIA ioctl path.
 
-**Path:** manipulate `NVIDIA_VISIBLE_DEVICES`, create device nodes, open an
-existing unallocated minor, use `/dev/nvidiactl`, or exploit nvproxy scoping.
+**Controls:** non-privileged `runc`, capability allowlist, seccomp, `docker-default` AppArmor, no-new-privileges, read-only root, private namespaces, no host mounts or socket, resource limits and drift verification.
 
-**Controls:** exact CDI device by UUID, no `--gpus=all`, Docker device cgroup,
-no `CAP_MKNOD`, CUDA Driver API UUID check, `nvidia-smi` UUID verification,
-unallocated-device open test.
+**Residual:** kernel, daemon and driver remain in the shared TCB. This boundary requires independent review and appropriate workload sensitivity; it is not removed by container hardening.
 
-**Residual:** `nvidiactl`, UVM, same-GPU DRM/modeset nodes are present.
-nvproxy is rejected and disabled after exposing all GPUs.
+### T2 — Container sees another or unallocated GPU
 
-### T3 — Tenant accesses host credentials, Docker, or mining data
+**Path:** a broad selector, stale CDI index or runtime bug exposes extra devices.
 
-**Path:** read host filesystem, Docker socket, agent key, Tailscale socket,
-mining env/wallet, or signal host processes.
+**Controls:** exact NVIDIA UUID claims, database uniqueness, native CDI names, boot-time CDI regeneration, CUDA-visible UUID comparison and post-start profile inspection. gVisor/nvproxy is excluded after it over-exposed GPUs.
 
-**Controls:** separate PID/mount/network namespaces, narrow read-only runtime
-mount, private encrypted workspace, no host root/Docker sockets, dropped
-capabilities, scoped network policy.
+**Residual:** a driver/kernel exploit could bypass device authorization. Functional tests do not prove resistance to a malicious GPU driver exploit.
 
-**Residual:** kernel/daemon compromise reverses these controls. Host operators
-remain trusted for tenant plaintext.
+### T3 — Customer accesses host credentials, Docker or mining data
 
-### T4 — Lateral movement or abuse on networks
+**Path:** host paths, socket, environment or management network reaches credentials.
 
-**Path:** reach Tailscale, LAN, router, metadata, VPS/control plane, another
-tenant, or use arbitrary Internet ports for abuse.
+**Controls:** no Docker socket or host filesystem mount; host credentials remain outside the container; restricted mounts; private network denial; server-side runtime inspection.
 
-**Controls:** non-ICC bridge, `CORESOME-EGRESS`, `CORESOME-HOST-INPUT`,
-RFC1918/CGNAT/link-local denial, DNS embedded through Docker, only public
-80/443, per-instance nftables byte-rate limits, closed public ingress.
+**Residual:** host-root compromise defeats this boundary.
 
-**Residual:** HTTP/HTTPS can proxy abuse. Public launch requires an outbound
-proxy/allowlist, malware/egress policy, connection limits, and external abuse
-response.
+### T4 — Network pivot or abusive egress
 
-### T5 — Cross-tenant file or process access
+**Path:** container reaches host services, metadata, private networks, sibling workloads or misuses Internet access.
 
-**Path:** shared mounts, process namespaces, same bridge, predictable paths, or
-uncleared storage.
+**Controls:** dedicated bridge; deny loopback, RFC1918, private overlay, link-local, multicast, host and peer destinations; reviewed HTTP/HTTPS access; per-instance nftables rate enforcement; audit signals; no Docker/database/scheduler public listener.
 
-**Controls:** unique LUKS volume per allocation, no shared customer volumes,
-private PID namespace, non-ICC bridge, secure removal, unique SSH/runtime
-directories, exact container mounts.
+**Residual:** distributed scanning, malware or application-layer abuse require product-level response and external edge capacity.
 
-**Residual:** physical SSD controller/underlying NVMe cells are not securely
-erased between allocations. LUKS prevents ordinary filesystem access after key
-destruction but not hardware-level forensic recovery.
+### T5 — Cross-account file or process access
 
-### T6 — GPU VRAM/state leakage between sequential tenants
+**Path:** another account guesses an instance, file path, metric, ticket or workspace grant.
 
-**Path:** next allocation observes residual VRAM, caches, or device state.
+**Controls:** server-side ownership on every lookup; not-found responses; fd-relative file operations; no-follow and traversal rejection; deployment-scoped gateway routes; private mount/process namespaces; live two-account negative tests.
 
-**Controls:** one tenant at a time per GPU, process termination, allocation
-release check. Phase 2A.1 marker scan found zero matches.
+**Residual:** a gateway or authorization defect could expose a valid account's resource until revoked, so every new endpoint requires ownership regression coverage.
 
-**Residual:** marker recovery is not a hardware sanitization guarantee.
-Supported NVIDIA reset/sanitization is required before reassignment. No live
-reset was executed because the current rigs have no isolated canary and all
-GPUs have active services. Sanitization-sensitive workloads are prohibited.
+### T6 — GPU VRAM/state leakage between workloads
 
-### T7 — Resource exhaustion
+**Path:** a later tenant reads residual VRAM, GPU memory or context state.
 
-**Path:** CPU/memory/PID/tmpfs/disk/network exhaustion affects host, mining, or
-another tenant.
+**Controls:** exact UUID isolation; `qualified_unsanitized` policy; scheduler gate for sanitization-required workloads; no reset experiments on production mining hosts.
 
-**Controls:** cgroup CPU/RAM/swap/PIDs, OOM priority, tmpfs limits, read-only
-root, LUKS hard capacity, bounded logs, fair-share reservations, nftables
-250 Mbps upload / 1000 Mbps download defaults.
+**Residual:** no supported hardware sanitization procedure is qualified. Workloads requiring verified erasure are prohibited; normal accepted use is limited to the documented shared-host trust boundary.
 
-**Residual:** per-container rate limits do not guarantee fair aggregate
-Internet usage under coordinated multi-tenant saturation; external shaping and
-provider bandwidth accounting are required.
+### T7 — Resource exhaustion or overcommit
 
-### T8 — Supply-chain compromise
+**Path:** large allocations or writes starve other GPUs, host services or customers.
 
-**Path:** mutable tag, unsigned image, malicious layer, vulnerable package,
-compromised build host or signing key.
+**Controls:** one transaction for GPU/CPU/RAM/storage/port; byte-based storage; filesystem hard quota; standard and capacity-balanced reservation margins; fair-share checks; cgroup limits; infrastructure reserve.
 
-**Controls:** private authenticated TLS registry, `--pull=never`, local
-SHA-256 image identity, Cosign verification mode, signed SPDX SBOM, Trivy
-high/critical gate, checksum-verified pinned security tools.
+**Residual:** workload CPU or memory demand above its limit can slow its own instance; unexpected host failure can still affect local workloads.
 
-**Residual:** registry auth is shared admin for this phase; production needs
-fine-grained publisher/reader identity, key rotation/HSM, policy admission,
-and continuous rescanning of stored digests.
+### T8 — Image or dependency compromise
 
-### T9 — Control-plane impersonation or replay
+**Path:** mutable tag, vulnerable package, poisoned build or compromised registry credential.
 
-**Path:** stolen agent cert, replayed request, stale command, stale allocation
-fence, admin endpoint exposure.
+**Controls:** private authenticated registry, disabled deletion, pinned base images, immutable digest catalog, manifest signature, SPDX SBOM attestation, vulnerability policy, exact local image ID and host-specific identity checks, `--pull=never`.
 
-**Controls:** mTLS, one-time enrollment, certificate-to-host mapping, unique
-nonce/timestamp, overlap-bounded rotation, revocation, loopback admin, fence
-tokens, idempotency, durable PostgreSQL transactions with advisory write
-serialization and append-only constraints.
+**Residual:** signing-key separation and HSM rotation remain part of independent assessment. A 0-finding scan does not prove absence of malicious content.
 
-**Residual:** the single PostgreSQL instance shares the VPS failure domain and
-has no HA/failover; split-brain prevention still requires one controller
-authority.
+### T9 — Control-plane impersonation or command replay
 
-### T10 — VPS production collateral damage
+**Path:** attacker impersonates a host or replays a command/result.
 
-**Path:** Coresome deployment/upgrade exhausts VPS, modifies Docker/Caddy/
-firewall, or shares database/files with `zecelaexamene.ro`.
+**Controls:** per-host mTLS certificates, unique nonce and bounded timestamp, persisted replay state, certificate binding, command idempotency, monotonic fences, persisted result replay and revocation.
 
-**Controls:** independent systemd service/user/dirs/DB/token/PKI, CPU/RAM
-limits, no Docker dependency, loopback listeners, no reverse-proxy changes,
-backup and rollback, production health monitoring.
+**Residual:** compromise of a host private key permits actions for that host until revoked and contained.
 
-**Residual:** shared VPS kernel, storage device, network, and host failure
-domain. Coresome compromise as root on host would threaten production;
-mandatory kernel isolation is outside current privileges.
+### T10 — Shared service-host collateral damage
 
-### T11 — Backup loss, tampering, or key loss
+**Path:** a Coresome restart, resource spike or compromise affects unrelated co-hosted production.
 
-**Path:** VPS or Rig 2 loss, corrupted DB, malicious backup replacement,
-encryption-key loss.
+**Controls:** separate users, releases, systemd limits, databases, credentials, logs and narrow deployment scripts; no global container prune, daemon restart or firewall replacement; pre/post protected-container checks.
 
-**Controls:** consistent SQLite snapshot, GPG AES-256, offsite Rig 2 copy,
-SHA-256, live restore drill, root-only key, RSA-4096 encrypted key escrow on
-Rig 1 and Rig 3, external monitor checks age/checksum.
+**Residual:** the shared kernel, Docker daemon and host resources remain common dependencies at the infrastructure level.
 
-**Residual:** Rig 2 is single holder of backups; escrow keys allow key
-recovery but not backup recovery if Rig 2 is lost. A second encrypted backup
-copy off Rig 2 is still required.
+### T11 — Backup loss, tamper or unrecoverable key
 
-### T12 — Monitoring blindness or delayed response
+**Path:** host loss, corrupt archive, failed overwrite or lost encryption key.
 
-**Path:** monitor runs on failed VPS, alert silently lost, no human response.
+**Controls:** encrypted all-database and configuration archive, checksum, isolated restore, restored-controller health and ledger check, atomic retention, second ciphertext copy, keys outside Git and the primary host.
 
-**Controls:** independent Rig 2 monitor, local alert spool outside VPS,
-optional authenticated HTTPS webhook, cooldown, backup/integrity checks.
+**Residual:** the service remains single-failure-domain; restore time and offsite retention are operational objectives rather than HA.
 
-**Residual:** no third-party alert destination has been configured; an
-incident-response owner and escalation contact still require approval.
+### T12 — Monitoring blindness or missing response
 
-### T13 — Browser gateway becomes a general proxy or leaks credentials
+**Path:** outage is not detected or an email goes unobserved.
 
-**Path:** browser supplies a destination/command, steals a one-time grant,
-replays a cookie, triggers cross-site requests or WebSockets, reads a reusable
-token or compromises the gateway.
+**Controls:** external monitor outside the primary service host, GPU/service/database/backup/payment checks, deduplication, retries, recovery events and verified email delivery.
 
-**Controls:** one-time fragment grant, exact Origin, tool/deployment-scoped
-HttpOnly SameSite=Strict cookies, CSRF pair, fixed tool routes, authoritative
-deployment lookup, fresh per-session ED25519 keys, exact workload host-key
-verification, narrow broker/service tokens, systemd sandbox, concurrency and
-rate limits, fail-closed authorization polling and connection-metadata audit.
+**Residual:** no independent pager or secondary on-call rotation; loss of the external monitor location reduces coverage.
 
-**Residual:** the gateway is browser-facing code and needs independent review
-and public load/denial-of-service qualification. The VPS is in the current
-public file path; commercial scale requires a separated bulk-data path. A gateway
-compromise must not grant scheduler or Docker authority, but it can expose
-currently authorized workload sessions until revoked.
+### T13 — Workspace gateway becomes a general proxy
 
-### T14 — Customer notebook reaches Coresome identity or another Jupyter session
+**Path:** browser supplies destination, port or command to reach internal systems.
 
-**Path:** notebook JavaScript reads dashboard cookies, reuses a Jupyter token,
-opens a cross-origin write/WebSocket, follows an upstream redirect or accesses
-another deployment.
+**Controls:** fixed server-side tool adapters, opaque deployment IDs, account authorization, one-time fragment grants, exact origin, CSRF, bounded requests and separate gateway credentials.
 
-**Controls:** Jupyter on a separate listener/port and origin from the
-dashboard; path-scoped gateway cookies; exact Jupyter Origin on writes and
-WebSockets; stripping `token` from query strings and responses; token-cookie
-removal; redirect confinement; container-side identity provider with a
-per-deployment secret inserted only by the fixed bridge.
+**Residual:** an authorization or request-smuggling defect in the gateway is high impact and needs independent review.
 
-**Residual:** arbitrary customer Python remains trusted only inside its own
-container security domain. Public launch still needs independent
-origin/cookie/proxy review and stronger workload isolation.
+### T14 — Jupyter reaches Coresome identity or another session
 
-### T15 — File transfer escapes workspace, exhausts quota or amplifies memory
+**Path:** notebook shares dashboard origin/cookies, token appears in URL/logs or bridge forwards arbitrary traffic.
 
-**Path:** traversal, absolute path, symlink race, internal transfer-path
-manipulation, cross-instance request, oversized chunk, whole-file buffering,
-temporary-file quota bypass or residue from interrupted transfers.
+**Controls:** Jupyter binds loopback; separate public origin; path-scoped cookies; per-deployment secret in container; fixed bridge; token query blocking; no browser exposure of the reusable secret.
 
-**Controls:** forced container bridge, fd-relative operations, `O_NOFOLLOW`,
-traversal and reserved-path denial, per-deployment SSH key, fixed bridge
-operations, 8 MiB chunk cap, bounded readers, transfer locking, encrypted
-filesystem quota for temporary and completed data, checksum verification,
-atomic rename, cancellation cleanup and age-based receipt cleanup.
+**Residual:** malicious notebook code can still act within its own container and write files under its own workspace.
 
-**Residual:** the central VPS remains a bandwidth/latency bottleneck for the
-current public release. A separate authenticated data plane and external
-abuse/bandwidth controls are launch requirements.
+### T15 — File operation escapes workspace or amplifies memory
 
-### T16 — Public Caddy ingress damages production or exposes management paths
-
-**Path:** replace existing `zecelaexamene.ro` routes, restart the shared Caddy
-container, expose admin/internal paths, use a certificate warning bypass, or
-let a fixed relay become an arbitrary proxy.
-
-**Controls:** original Caddyfile backup; marker-delimited additive block;
-byte-for-byte preservation of the original prefix; syntax validation; graceful
-admin-API reload; unchanged container ID/StartedAt checks; external
-`zecelaexamene.ro` health monitoring; public 404 rules for admin/internal
-paths; fixed systemd relay destinations; Let's Encrypt IP/hostname
-certificates and short-lived renewal monitor.
-
-**Residual:** public Caddy remains a shared production trust/failure domain
-with `zle-prod`. The additive change received internal validation, not an
-independent review of the full Caddy/runtime integration. Public traffic also
-reaches the one-vCPU VPS file/gateway path and requires external WAF/DDoS and
-data-plane work before commercial scale.
-
-## Commercial tiers
-
-### Coresome Compute
-
-Proposed product: hardened native Docker on Coresome rigs or approved provider
-hosts for customers/workloads that accept the shared host-kernel/NVIDIA trust
-boundary.
-
-Entry conditions:
-
-- independent security audit completed;
-- explicit owner risk acceptance for each allowed workload sensitivity;
-- signed/image-verified catalog with registry ACL separation;
-- managed GPU reset/sanitization decision;
-- egress proxy/abuse response;
-- PostgreSQL/billing migration before payment.
-
-This tier is not enabled.
-
-### Coresome Secure
-
-Proposed product: VM/microVM security domain per tenant or approved group,
-dedicated virtual CPUs/RAM, encrypted virtual disks, VFIO or supported
-mediated GPUs, isolated virtual networking, and hardware-aware IOMMU/PCIe
-placement.
-
-Requirements:
-
-- dedicated hardware canary, not a mining GPU in a shared production rig;
-- IOMMU group and reset dependency map per GPU;
-- no concurrent host mining on a VFIO-bound GPU;
-- guest NVIDIA driver and CUDA/PyTorch/NCCL/vLLM qualification;
-- GPU reset/sanitization before each reassignment;
-- no consumer GeForce vGPU assumption;
-- management/attestation and customer ingress separated from admin networks.
-
-This tier is not implemented or enabled.
-
-## Launch blockers
-
-- no independent audit/owner approval for shared-kernel native Docker;
-- no verified per-GPU sanitization workflow;
-- no independent review/owner risk acceptance for the owner-selected
-  Docker-only shared-kernel/NVIDIA boundary;
-- no independent security review of the browser gateway, file bridge and
-  Jupyter origin/token integration;
-- no public-scale bulk-transfer data path; the control-plane VPS remains in
-  the customer file path;
-- no fine-grained registry identity/signing-key rotation/HSM;
-- no production egress proxy and automated abuse enforcement;
-- no externally configured alert destination/on-call owner;
-- no independent PostgreSQL replication, automatic failover or HA-tested
-  controller deployment.
-
-These blockers must remain documented until evidence and approvals close them.
-
-## Phase 4 addendum — Docker-only operations and reliability
-
-The owner selected Docker as the exclusive commercial workload runtime. The
-shared-kernel, rootful daemon, NVIDIA driver and VRAM-remanence threats remain
-residual risks rather than a VM migration deliverable.
-
-Phase 4 added these controls:
-
-- **T19 — Administrator session takeover:** scrypt passwords, hashed session
-  tokens, private admin origin, login rate limiting, CSRF/origin checks and
-  optional RFC 6238 TOTP with replay prevention, one-time hashed recovery
-  codes and a local audited break-glass reset. Residual: owner enrollment is
-  still required.
-- **T20 — Operator misuse or accidental fencing:** drain, maintenance, GPU
-  quarantine and requalification require admin authorization, exact-ID
-  confirmation, reason/evidence and audits in both services. Running
-  workloads are never stopped by these controls.
-- **T21 — Public SSH IPv6 limit evasion:** limits are keyed by IPv4 address or
-  IPv6 `/64`, closing prefix-rotation bypass.
-- **T22 — Slowloris/thread exhaustion:** commercial and control HTTP servers
-  have bounded request slots, queued backlog limits, 15-second read timeouts
-  and generic 500 responses.
-- **T23 — Backup failure domain:** backups include all three PostgreSQL dumps
-  (or SQLite fallback), config/PKI, a disposable PostgreSQL restore and live
-  control start, and replicate ciphertext to Rig 4 without the decryption key.
-- **T24 — Alerting blind spot:** Rig 2 external monitoring supports
-  severity-filtered webhook/Telegram channels, retry, deduplication, reminders
-  and recovery events; missing destinations report `ready=false`.
-- **T25 — Shared-VPS saturation:** the 70-GPU PostgreSQL run preserved all
-  allocation invariants and produced 70 unique claims with no duplicates.
-  PostgreSQL is capped at 384 MiB RAM and 0.25 vCPU; Hostinger KVM 2 is the
-  measured fallback if normal load threatens the protected educational
-  services.
-- **T26 — Local workspace loss:** control-plane backups do not cover customer
-  local SSD files; there is no NAS or cross-host replication.
+**Path:** traversal, symlink race, archive bomb, huge upload or unbounded ZIP allocation.
+
+**Controls:** fd-relative/no-follow handling, workspace root enforcement, reserved-path rejection, bounded chunks, streaming ZIP and download, same quota enforcement, revocation and subprocess cleanup.
+
+**Residual:** customer can consume authorized quota and bandwidth; scanner behavior depends on the customer's own tooling.
+
+### T16 — Public ingress exposes management or damages shared services
+
+**Path:** route mistake, TLS failure, Caddy reload error or direct exposure of an administrative listener.
+
+**Controls:** fixed public route set, deny admin/internal paths, additive marker-delimited configuration when required, syntax validation, backup and graceful reload, automatic certificates, external health checks and protected-site verification.
+
+**Residual:** public DDoS/WAF and edge capacity are not a complete product outside the current scale.
+
+### T17 — Payment quote or provider order substitution
+
+**Path:** browser changes amount, currency, account, tax, profile or reuses a quote.
+
+**Controls:** server-derived identity/profile/policy/price; signed immutable quote; quote expiry and hash uniqueness; database creation claim; authoritative provider lookup against order, amount, currency and merchant reference.
+
+**Residual:** provider creation lacks a universal idempotency header; lookup and the unique creation claim compensate but a lost-response ambiguity still requires reconciliation.
+
+### T18 — Webhook forgery or replay
+
+**Path:** attacker sends fake or repeated provider event.
+
+**Controls:** raw-body HMAC signature, timestamp window, unique hashed event fingerprint, duplicate/idempotent state transitions and authoritative provider lookup.
+
+**Residual:** compromise of the provider signing secret would require immediate rotation and full event reconciliation.
+
+### T19 — Duplicate credit or ledger corruption
+
+**Path:** browser refresh, concurrent callback, retry or correction posts credit twice.
+
+**Controls:** exact integer ledger, append-only triggers, unique idempotency key per order, row locks and unique provider identifiers.
+
+**Residual:** administrative adjustment remains a high-trust operation protected by role, MFA, confirmation and audit.
+
+### T20 — Duplicate or incorrect invoice
+
+**Path:** SmartBill timeout, ambiguous response, retry race or cross-account download.
+
+**Controls:** one invoice row per payment order, unique external number, no automatic replacement after ambiguity, exact Decimal payload, manual reconciliation and owner-scoped PDF access.
+
+**Residual:** SmartBill has no general lookup by Coresome reference; ambiguous outcomes require operator review.
+
+### T21 — Administrator takeover
+
+**Path:** stolen password, session fixation, CSRF or missing second factor.
+
+**Controls:** scrypt password hash, HttpOnly SameSite session, CSRF and origin checks, login limits, TOTP MFA, hashed recovery codes, replay prevention, private admin route and session revocation.
+
+**Residual:** a compromised authenticated administrator or host root can perform authorized actions; audit and recovery depend on operational controls.
+
+### T22 — Operator misuse or accidental fencing
+
+**Path:** an operator stops, drains or quarantines the wrong resource.
+
+**Controls:** exact deployment/host/GPU confirmation, typed actions, reason and audit events; no arbitrary shell route; normal customer lifecycle does not expose drain controls.
+
+**Residual:** audited access does not make an intentional malicious administrator harmless.
+
+### T23 — Provider, email or infrastructure credential compromise
+
+**Path:** secret appears in Git, logs, browser bundle, screenshot or shared identity.
+
+**Controls:** protected files, dedicated credentials, split alerting credentials, secret-pattern scans, bounded redaction, service isolation and verify-before-revoke rotation.
+
+**Residual:** Purelymail replacement passwords are not yet installed and verified; old credentials must not be revoked until replacement works.
+
+### T24 — Scheduler double-allocation or stale-state race
+
+**Path:** concurrent requests, controller restart, stale heartbeat or uncertain host command.
+
+**Controls:** single scheduler authority, PostgreSQL advisory serialization, unique constraints, transaction atomicity, host-local claims, fence epochs, idempotent cleanup and no timeout-based release after host contact.
+
+**Residual:** database or service-host loss pauses scheduling; agents retain fences rather than creating unsafe local choices.
+
+### T25 — Database or service failure without failover
+
+**Path:** loss of the single service host or PostgreSQL instance.
+
+**Controls:** bounded database, encrypted backup, restore drill, external monitor and outbound agents that retain local claims.
+
+**Residual:** no automatic failover or HA claim. Restore is a recovery procedure, not continuous availability.
+
+### T26 — Public SSH abuse or forwarding pivot
+
+**Path:** Internet client guesses routes, rotates IPv6 prefixes or tunnels traffic through a customer session.
+
+**Controls:** public-key authentication, exact deployment route, short-lived credentials, source IPv4 or `/64` limits, host-key verification, disabled forwarding and lifecycle revocation.
+
+**Residual:** Internet-exposed port requires DDoS/edge controls and independent review at larger scale.
+
+## Control mapping
+
+| Control family | Location |
+| --- | --- |
+| Scheduler and database invariants | `coresome/scheduler.py`, `coresome/database.py`, PostgreSQL migrations |
+| Runtime profile and CDI | `coresome/workloads.py`, `coresome/agent.py` |
+| Storage encryption and cleanup | `coresome/storage.py` |
+| Network policy | `coresome/network_policy.py` |
+| Commercial authorization and payments | `commercial/server.py`, `commercial/service.py`, `commercial/financial_ledger.py`, `commercial/revolut.py`, `commercial/invoicing.py` |
+| Workspace gateway | `gateway/`, `coresome/workspace_bridge.py`, `coresome/jupyter_bridge.py` |
+| Public SSH | `public_ssh/` |
+| Supply-chain policy | `tools/image_vulnerability_policy.py`, publication scripts, qualification records |
+
+## Assurance categories
+
+- **Functional validation:** live 20-instance occupancy, lifecycle, files, SSH, Jupyter, billing, backup and mining restoration in Phase 14.
+- **Security regression testing:** automated and live authorization, profile, network, concurrency, webhook and cleanup checks.
+- **Vulnerability and secret scanning:** repository and image scans under the publication policy; zero accepted HIGH/CRITICAL repository findings and zero repository secrets at the recorded baseline.
+- **Independent assurance:** not complete. The current shared-kernel/NVIDIA boundary, ingress and data plane, sanitization limitation, failure domains and supply-chain policy require external review.
+
+The detailed review inputs and current evidence are consolidated in [SECURITY_AUDIT_PACKAGE.md](SECURITY_AUDIT_PACKAGE.md).

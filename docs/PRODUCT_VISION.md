@@ -2,91 +2,83 @@
 
 ## Purpose
 
-Coresome is a European GPU Cloud platform for international customers, with
-its official public domain at `coresome.eu`.
-It starts with four self-operated Linux GPU rigs and a small, deterministic
-orchestrator. The same control and host interfaces are intended to support
-external providers, additional locations, and thousands of physical hosts
-without changing the customer-facing lifecycle.
+Coresome is an owner-operated GPU cloud platform for AI development, model evaluation, inference, generation, transcription and fine-tuning. The product makes dedicated physical GPU compute accessible with predictable pricing, transparent technical boundaries and a developer workflow that does not require customers to operate a host.
 
-The initial commercial product is GPU compute backed by local host resources.
-The platform will grow into adjacent compute and storage services only after
-the allocation, isolation, accounting, and recovery foundations are reliable.
-
-## Product sequence
-
-1. **GPU Compute**: on-demand 1–6 GPU instances, local ephemeral storage,
-   SSH/SCP/SFTP access, scheduler-backed configuration, and qualified
-   templates. Custom images remain disabled until safe ingestion and
-   qualification exist.
-2. **Mining fallback**: healthy unallocated GPUs run Pearl mining so idle
-   capacity has a measurable baseline. Customer workloads always take
-   precedence over mining on the GPUs they reserve.
-3. **Local storage lifecycle**: each instance receives dedicated encrypted local
-   storage with a hard capacity limit. Storage is ephemeral and exists for the
-   lifetime of that instance.
-4. **Commercial storage**: persistent network volumes, NAS, S3-compatible object
-   storage, distributed storage, and storage subscriptions.
-5. **Higher-level workloads**: cloud editing, rendering, AI training and
-   inference, and GPU marketplace offerings.
+The platform is built from directly controlled resources and simple, deterministic orchestration. It does not resell anonymous marketplace capacity or hide the physical nature of the service behind an abstract compute tier.
 
 ## Product principles
 
-- **Stable identity**: GPUs are identified by NVIDIA UUID, never by a mutable
-  device index.
-- **Independent placement**: every physical GPU can be reserved, released, and
-  monitored independently. Multi-GPU instances are formed only from explicitly
-  reserved UUIDs on one host.
-- **No accidental interruption**: provisioning or terminating one instance
-  must not restart unrelated workloads, Docker, the NVIDIA driver, or the
-  host.
-- **Honest capacity**: physical free space, committed reservations, actual
-  customer use, infrastructure reserve, and uncommitted commercial capacity
-  are separate measurements.
-- **Reversible automation**: every control-plane command is idempotent and
-  fenced to one allocation. Failure paths either compensate or preserve a
-  recoverable local record.
-- **Trusted internal first**: Phase 1 is an internal test platform. Public
-  multi-tenant workloads require VM or equivalent isolation before launch.
+- **Physical identity:** every GPU is allocated by stable NVIDIA UUID.
+- **One authority:** the scheduler commits capacity and cannot be bypassed by the UI or price estimate.
+- **Independent lifecycle:** one workload can start, stop or terminate without disturbing another GPU or container.
+- **Local encrypted storage:** customer files stay with the GPU host that provides the instance.
+- **Measured qualification:** hardware, model, image and topology claims require exact-scope evidence.
+- **Transparent cost:** one pricing engine produces quotes and captures immutable snapshots.
+- **Operational restraint:** failures leave resources fenced rather than silently reallocated.
+- **Direct economics:** efficient use of owned hardware supports accessible prices and sustainable growth.
+- **Documented boundaries:** customers see the shared-kernel, driver and storage limitations before choosing a workload.
 
-## Near-term customer promise
+## Present capabilities
 
-A customer selects a GPU model and quantity, a qualified image, and any
-additional local ephemeral storage beyond the included package, then supplies
-an instance name, optional non-secret environment, and an SSH public key.
-Coresome derives a capacity-aware allocation automatically, targeting up to 8
-vCPU, system RAM equal to nominal GPU VRAM, and 20 GiB of local encrypted SSD
-per rented GPU. It atomically reserves those resources on one physical host,
-stops mining only on the selected GPU UUIDs, provisions the workload and
-storage, and returns private SSH details. Stop preserves the encrypted files
-on their original host while releasing GPU and compute resources; only the
-entire reserved SSD remains billed. Start revalidates and reacquires a
-compatible configuration on that host. Permanent termination destroys the
-storage and returns released GPUs to mining independently.
+The current platform provides:
 
-Customers are explicitly told that local instance storage is ephemeral. It
-does not survive permanent termination or physical storage failure, and it is
-not a backup service.
+- owned GPU compute across four Linux hosts and 20 NVIDIA GPUs;
+- single-GPU and qualified same-host multi-GPU instances;
+- exact CDI allocation, hardened containers and resource limits;
+- encrypted local workspaces;
+- Web Terminal, File Manager, JupyterLab and guided AI applications;
+- public SSH, SCP and SFTP;
+- qualified Ubuntu/CUDA, PyTorch, vLLM, Ollama, ComfyUI, transcription and fine-tuning images;
+- independent per-GPU mining for idle capacity;
+- verified paid credits, promotional grants, Revolut checkout, SmartBill invoicing and exact ledger accounting;
+- account, support, administrative MFA, monitoring and encrypted backup controls.
 
-## Phase 2B customer experience
+Access is invitation-based and approval-gated. Internal production acceptance is complete, while independent security assessment and explicit residual-risk acceptance remain necessary before unrestricted multi-tenant availability.
 
-The first complete commercial surface is private and invitation-only. It
-connects an authenticated customer application to the existing authoritative
-scheduler rather than creating a second orchestration path.
+## Customer promise
 
-An approved internal customer can create an account, inspect real same-host
-GPU offers, choose a GPU quantity and total local SSD capacity within the
-scheduler limit, select an internally qualified template, manage SSH public
-keys, review an itemized backend quote, deploy a real instance, connect over
-the private path, monitor scoped telemetry, stop/start/restart or terminate it,
-and review usage with paid and promotional service-credit billing.
+For each accepted and READY deployment, Coresome aims to provide:
 
-CPU and RAM are not separate customer choices. The standard package is derived
-from versioned configuration and shown as included in the GPU price. Host
-capacity is reduced when a rig cannot guarantee that package for every
-hardware-qualified GPU concurrently, without lowering safety reserves.
+1. the exact qualified GPU configuration shown in the accepted quote;
+2. a documented runtime, image and resource package;
+3. isolated account access and no access from another customer account;
+4. deterministic Stop, Start, Restart and Terminate behavior;
+5. clear distinction between running compute, retained storage and destroyed data;
+6. lifecycle and billing records derived from the backend rather than browser guesses;
+7. a support path that never requires disclosure of passwords, private keys or card data.
 
-The product continuously distinguishes hardware-qualified capacity, currently
-available capacity, reserved/rented capacity, and internal-only hardware. The
-marketing interface states that public launch remains blocked by the security,
-isolation, sanitization, supply-chain, backup, alerting, and billing gates.
+The promise does not include dedicated physical hosts, VM-level isolation, hardware GPU memory sanitization, customer-workspace backup, continuous availability or a service-level guarantee.
+
+## Future direction
+
+Growth is driven by measured capacity and operational maturity.
+
+### Fleet expansion
+
+Additional hosts enter through the same host onboarding, inventory, qualification, reservation, monitoring and mining-preservation model. A larger distributed fleet should support multiple locations without creating a second scheduler or changing customer lifecycle semantics.
+
+### Redundant service plane
+
+Before claiming higher availability, the platform needs redundant application services, independent database failure domains, tested failover and independent monitoring. Replication is an infrastructure decision, not a UI feature.
+
+### Dedicated data plane
+
+Large model, dataset and output transfers should move to an authenticated data service when measured demand exceeds the shared control host. The data path must remain deployment-bound, short-lived, quota-aware and unable to select arbitrary destinations.
+
+### Customer automation
+
+A customer API, API keys, CLI, SDK and webhooks require a dedicated authorization model with narrow scopes, revocation, audit and rate limits. Their existence is not implied by the read-only public catalog API.
+
+### Persistent and shared services
+
+Network storage, object services, managed deployment endpoints, multi-node training and external provider participation are potential future products. Each requires its own security, lifecycle, accounting and recovery contract before activation.
+
+## What will not change
+
+- Exact GPU identity and atomic allocation.
+- Per-GPU mining and lifecycle independence.
+- Physical ownership and transparent infrastructure economics.
+- Fail-closed security and qualification.
+- Data-locality rules for current compute instances.
+- Honest disclosure of shared-kernel and sanitization limits.
+- Documentation driven by implementation and measured evidence.

@@ -1,179 +1,152 @@
 # Coresome Engineering and Operations Handbook
 
-This handbook is the private entry point for engineers and technical operators who maintain Coresome. It is versioned with the repository and is not copied into the public web bundle. Some procedures remain in specialized runbooks; this file provides the map, prerequisites, ownership and release checks without duplicating secrets or executable instructions.
+This handbook is the repository entry point for engineers and operators who maintain Coresome. It maps current authority, invariants and procedures. It is not copied into the public web bundle and must not contain credentials, private keys, passwords, session data, customer files or decrypted backup contents.
 
-> **Confidentiality boundary:** This handbook must never contain private keys, passwords, tokens, session cookies, decrypted backup data, customer personal information or live provider URLs with credentials. Record secret names and their approved storage location, not secret values.
+## Current authority
 
-## 1. System architecture and dependencies
+Start with:
 
-Read first:
+- [Architecture](../ARCHITECTURE.md) and [Security](../SECURITY.md)
+- [Documentation index](../DOCUMENTATION_INDEX.md)
+- [Production acceptance](../PRODUCTION_ACCEPTANCE.md)
+- [Production readiness](../PRODUCTION_READINESS.md)
+- [Operations index](OPERATIONS_INDEX.md)
+- [Ownership and maintenance](OWNERSHIP_AND_MAINTENANCE.md)
 
-- [ARCHITECTURE.md](../ARCHITECTURE.md) — service and data-flow overview.
-- [INFRASTRUCTURE.md](../INFRASTRUCTURE.md) — physical hosts, networking and storage.
-- [CONTROL_PLANE.md](../CONTROL_PLANE.md) — scheduler, host communication and authority.
-- [GPU_SCHEDULER.md](../GPU_SCHEDULER.md) — exact allocation, capacity and lifecycle rules.
-- [COMMERCIAL_PLATFORM.md](../COMMERCIAL_PLATFORM.md) — customer application and service boundary.
-- [HIGH_AVAILABILITY_ARCHITECTURE.md](../HIGH_AVAILABILITY_ARCHITECTURE.md) and [DATA_GATEWAY_ARCHITECTURE.md](../DATA_GATEWAY_ARCHITECTURE.md) — current constraints and future capacity work.
+Phase-labelled reports are historical evidence. Use them to understand decisions and regressions, but do not override newer implementation or acceptance evidence with an older release summary.
 
-Dependency map:
+The platform has completed internal production acceptance with four hosts and 20 GPUs, including 20 concurrent single-GPU instances for 1,834.2 seconds, lifecycle and file persistence, cross-account denial, exact billing reconciliation, backup restore and mining restoration. Compute remains invitation-only. Independent security assessment, residual-risk acceptance, sanitization-sensitive workloads, independent paging and HA remain explicit boundaries.
+
+## Service dependencies
 
 | Service | Depends on | Must not access or control |
 | --- | --- | --- |
-| Public frontend | Commercial API, public TLS/static route | Scheduler admin APIs, payment secrets, host files |
-| Commercial service | PostgreSQL, scheduler API, billing providers, email outbox | Host Docker socket, mining credentials, unrelated VPS projects |
-| Authoritative scheduler | Control-plane database, host agents | Public browser input as scheduling authority |
-| Host agent | Local Docker/NVIDIA CDI, encrypted local storage, host network policy | Other hosts, customer browser, admin token |
-| Workspace gateway | Commercial authorization, deployment routing, workload session adapters | Arbitrary upstream destination from browser |
-| Public SSH ingress | Commercial SSH authorization, delegated workload route | Host administrative SSH |
+| Public web | Commercial API and public documentation | Scheduler admin API, database, host files, payment secrets |
+| Commercial service | PostgreSQL, narrow scheduler API, payment/invoice/email providers | Docker socket, host devices, mining, unrestricted control plane |
+| Scheduler | PostgreSQL, host agents | Provider secrets, public browser authority |
+| Host agent | Local Docker/CDI, storage, network policy and miners | Other hosts, customer browser or fleet-wide scheduling |
+| Workspace gateway | Commercial authorization, deployment routing, fixed bridges | Arbitrary destination, scheduler writes or billing state |
+| Public SSH broker | Commercial authorization and gateway broker | Host admin SSH or generic forwarding |
+| External monitor | Health endpoints, GPU/commercial observations, email skill | Write access to customer or financial state |
 
-Never introduce a second scheduler or make the frontend authoritative for price, ownership, host selection, GPU UUID or readiness.
+There is one authoritative scheduler. The commercial application and browser are never allocation authority.
 
-## 2. Deployment architecture and environments
+## Deployment and environments
 
-Canonical references:
+Production services use immutable releases, separate users, systemd isolation and narrow credentials. The shared service host also runs unrelated production services. Coresome must not restart their containers, reverse proxy, database service, networking daemon or global firewall.
 
-- [COMMERCIAL_PLATFORM.md](../COMMERCIAL_PLATFORM.md) and [FRONTEND_ARCHITECTURE.md](../FRONTEND_ARCHITECTURE.md).
-- [VPS_DEPLOYMENT.md](../VPS_DEPLOYMENT.md) and the release-specific deployment scripts under `scripts/`.
-- [PRODUCTION_CONFIGURATION_CHECKLIST.md](../PRODUCTION_CONFIGURATION_CHECKLIST.md).
-- [PHASE6_OPERATIONS_RUNBOOK.md](../PHASE6_OPERATIONS_RUNBOOK.md) and [PHASE6_ROLLBACK_RUNBOOK.md](../PHASE6_ROLLBACK_RUNBOOK.md).
+Release rules:
 
-Production deployment rules:
+1. Record the exact source, build, migration and deployed configuration identity.
+2. Verify a fresh encrypted backup when data or schema changes are involved.
+3. Record unrelated container identities, active instance/claim state and the financial snapshot.
+4. Restart or replace only the affected Coresome service.
+5. Verify health, authentication, fleet state, financial reconciliation, docs and protected services.
+6. Preserve the previous immutable release and exact rollback path.
+7. Record observed results in sanitized evidence and the owning release record.
 
-1. Freeze unrelated work and record the current release, service state and protected container IDs.
-2. Verify the exact source commit, generated assets, migrations and configuration diff.
-3. Take and verify an encrypted database backup before a state-changing migration or billing deployment.
-4. Deploy one affected service at a time. Restart only services whose binaries, assets or configuration changed.
-5. Never restart the VPS Docker daemon, PostgreSQL, Tailscale, Caddy or unrelated `zle-prod` containers as a generic deployment step.
-6. Verify health, TLS, auth, payments/webhooks, invoices, email, public docs and protected sites after each step.
-7. Preserve a release-specific rollback path and record observed results, not intended results.
+Static documentation changes replace only the frontend release target. They do not restart PostgreSQL, Caddy, host agents, Docker, NVIDIA or customer instances.
 
-Environment configuration is owned by the service that consumes it. Templates belong in version control; values belong in root-only or service-user secret stores. Changing a secret name is a coordinated compatibility change for application, deployment and rollback.
+## PostgreSQL, migrations and recovery
 
-## 3. PostgreSQL, migrations and recovery
-
-References:
-
-- [POSTGRESQL_MIGRATION.md](../POSTGRESQL_MIGRATION.md) and [POSTGRESQL_PRODUCTION_CUTOVER.md](../POSTGRESQL_PRODUCTION_CUTOVER.md).
-- [FINANCIAL_LEDGER.md](../FINANCIAL_LEDGER.md) and [BILLING_LIFECYCLE.md](../BILLING_LIFECYCLE.md).
-- [BACKUP_AND_DISASTER_RECOVERY.md](../BACKUP_AND_DISASTER_RECOVERY.md) and [BACKUP_AND_RECOVERY.md](../BACKUP_AND_RECOVERY.md).
-- [POSTGRESQL_BENCHMARKS.md](../POSTGRESQL_BENCHMARKS.md).
+PostgreSQL 17 is the production authority with separate control, commercial and gateway databases, owners and application roles. The service is bounded and shares the service-host failure domain; it is not HA.
 
 Migration procedure:
 
-1. Review schema locks, indexes, backfill volume, nullability, defaults and reversibility.
-2. Run against an isolated restored copy first; verify row counts and financial invariants.
-3. Record the database backup digest and restore-check result.
-4. Apply migrations before starting code that requires them, using the release's tested runner.
-5. Verify schema version, application readiness and financial reconciliation before removing rollback resources.
-6. Rollback is code-first when possible. Destructive down migrations require a separately reviewed recovery plan.
+1. Review locks, indexes, backfill, constraints, defaults and rollback compatibility.
+2. Run against an isolated restored database.
+3. Verify exact row counts and financial invariants.
+4. Take and verify an encrypted backup.
+5. Apply additive migrations before starting dependent code.
+6. Verify schema version, application health, provider/ledger reconciliation and fleet state.
+7. Prefer code-first rollback; never use destructive down migration to simplify rollback.
 
-PostgreSQL is authoritative for financial events and ledger effects. Never edit ledger rows directly to fix a UI issue. A correction uses the approved accounting adjustment workflow, idempotency key and audit trail.
+The paid and promotional ledgers, invoice history and correction entries are append-only. Never edit them directly. Use the audited adjustment or reconciliation route.
 
-## 4. Host onboarding and GPU qualification
+Backup verification includes checksum, isolated restore of all three databases, restored-controller health and ledger validation, and matching ciphertext in a second location. Keys stay outside Git and the primary service host.
 
-References:
+## Host onboarding and GPU qualification
 
-- [HOST_ONBOARDING.md](../HOST_ONBOARDING.md) and [FLEET_QUALIFICATION_MATRIX.md](../FLEET_QUALIFICATION_MATRIX.md).
-- [GPU_INVENTORY.md](../GPU_INVENTORY.md), [TEMPLATE_QUALIFICATION_MATRIX.md](../TEMPLATE_QUALIFICATION_MATRIX.md) and [MODEL_QUALIFICATION_MATRIX.md](../MODEL_QUALIFICATION_MATRIX.md).
-- [IMAGE_SECURITY_ASSESSMENT.md](../IMAGE_SECURITY_ASSESSMENT.md) and [CONTAINER_SECURITY.md](../CONTAINER_SECURITY.md).
-- [PATCH_MANAGEMENT.md](../PATCH_MANAGEMENT.md) and [PHASE_2A_2_REPORT.md](../PHASE_2A_2_REPORT.md).
+Read [HOST_ONBOARDING.md](../HOST_ONBOARDING.md), [FLEET_QUALIFICATION_MATRIX.md](../FLEET_QUALIFICATION_MATRIX.md), [TEMPLATE_QUALIFICATION_MATRIX.md](../TEMPLATE_QUALIFICATION_MATRIX.md) and [PATCH_MANAGEMENT.md](../PATCH_MANAGEMENT.md).
 
-Onboarding requirements:
+Onboarding requires:
 
-- Stable host identity, SSH and console recovery, approved networking and local encrypted storage.
-- NVIDIA driver inventory and exact UUID mapping; do not treat PCI bus addresses as durable identity.
-- One independent miner unit per physical GPU, with persisted enable/disable intent.
-- Native CDI exposure mapping only current UUIDs; regenerate runtime CDI configuration on boot rather than persisting `/dev/nvidiaN` mappings.
-- Qualification of every advertised GPU count, template, model, topology and CPU/RAM/SSD package.
-- Measured verification that reserving a GPU stops only that UUID's miner and that release restores it without changing sibling containers.
-- No reset experiments on a production mining host. Reset or sanitization work requires isolated canary hardware and a reviewed plan.
+- stable private SSH, console recovery and network management;
+- the host NVIDIA driver and exact GPU UUID inventory;
+- one independent miner per physical GPU and persisted enable intent;
+- boot-time CDI generation rather than persistent device-index mappings;
+- exact-scope qualification for advertised GPU counts, templates, models, drivers, topology and packages;
+- proof that allocation affects only selected UUIDs and preserves sibling miner container IDs and power limits;
+- measured CUDA, stability, temperature, power, Xid and recovery evidence before commercial activation.
 
-Keep the `qualified_unsanitized` classification accurate until a supported NVIDIA sanitization procedure is implemented and independently evaluated. A memory-marker scan is not hardware sanitization.
+Never reset, unload drivers or change GPU topology on a production mining host as an experiment. Sanitization work requires isolated canary hardware and a separately approved plan. Memory-marker scans do not prove hardware erasure.
 
-## 5. Runtime, network and storage
+## Runtime, network and storage
 
-References:
+- Native hardened Docker is the selected workload runtime; never describe it as a VM or hardware-isolated tenancy.
+- Use exact native CDI device names and immutable local image IDs.
+- Preserve runtime profile v3, the eight-capability allowlist, seccomp, AppArmor, no-new-privileges, read-only root, namespaces, network policy and resource limits.
+- Keep CDI generation boot-time and verify container UUIDs.
+- Enforce CPU, RAM, storage and topology reserves with infrastructure margins.
+- Workspace storage stays local, encrypted, byte-based and hard-quota enforced.
+- Stop preserves storage; Terminate removes only the selected volume and key.
+- Customer egress allows reviewed web traffic and denies host, private, metadata, multicast and peer destinations.
+- Never expose Docker, PostgreSQL, mining, scheduler, registry or admin APIs on an unauthenticated interface.
 
-- [NETWORK_SECURITY.md](../NETWORK_SECURITY.md), [TENANT_ISOLATION_MATRIX.md](../TENANT_ISOLATION_MATRIX.md) and [SECURITY_ARCHITECTURE.md](../SECURITY_ARCHITECTURE.md).
-- [STORAGE_LIFECYCLE.md](../STORAGE_LIFECYCLE.md), [BROWSER_WORKSPACE.md](../BROWSER_WORKSPACE.md), [WEB_TERMINAL.md](../WEB_TERMINAL.md), [FILE_MANAGER.md](../FILE_MANAGER.md) and [ACCESS_GATEWAY.md](../ACCESS_GATEWAY.md).
-- [PUBLIC_SSH_ARCHITECTURE.md](../PUBLIC_SSH_ARCHITECTURE.md) and [PUBLIC_SSH_SECURITY.md](../PUBLIC_SSH_SECURITY.md).
+## Payments and commerce
 
-Operational invariants:
+Read [PAYMENT_ARCHITECTURE.md](../PAYMENT_ARCHITECTURE.md), [FINANCIAL_LEDGER.md](../FINANCIAL_LEDGER.md), [REVOLUT_PRODUCTION_RUNBOOK.md](../REVOLUT_PRODUCTION_RUNBOOK.md) and [SMARTBILL_PRODUCTION_RUNBOOK.md](../SMARTBILL_PRODUCTION_RUNBOOK.md).
 
-- Native rootful Docker remains the accepted runtime only for the documented restricted trust boundary; never describe it as a VM or hardware-isolated tenancy.
-- Customer GPUs are exact CDI UUID devices. Never use `all`, a mutable wrapper runtime or a broad device selector.
-- Keep the reviewed v3 container profile, least-privilege capabilities, seccomp/AppArmor, no-new-privileges, read-only root, resource limits, network policy and exact image digest checks.
-- Storage is local to the GPU host, byte-based internally, hard-quota enforced and encrypted. Stop preserves it; Terminate deletes the key and volume.
-- Workspace tools accept no arbitrary destination from the browser. Preserve one-time grants, scoped cookies, origin checks, revocation and fixed adapters.
-- Keep customer egress limited to approved HTTP/HTTPS use through controlled DNS; block private networks, metadata, loopback, host services and sibling instances.
-- Never expose Docker, PostgreSQL, mining, scheduler or admin listeners on an unauthenticated public interface.
+Approved-account checkout is active under the global rules: RON/BNR for Romania and direct USD for international profiles. Software behavior does not establish a statutory tax registration.
 
-## 6. Financial and provider operations
+Rules:
 
-References:
+- credit only from verified server/provider state;
+- verify webhook signatures, timestamp and replay fingerprint;
+- verify exact provider order, amount, currency and reference;
+- store one append-only ledger effect per order;
+- keep promotional credit separate and expiration-aware;
+- issue at most one SmartBill `CORE` invoice per eligible payment;
+- retrieve the original PDF; never issue a duplicate for delivery failure;
+- keep invoice, collection, email and e-Factura states separate;
+- never infer approval or filing from a PDF or email;
+- never expose financial controls without administrator MFA, confirmation and audit.
 
-- [PAYMENT_ARCHITECTURE.md](../PAYMENT_ARCHITECTURE.md), [REVOLUT_INTEGRATION.md](../REVOLUT_INTEGRATION.md) and [REVOLUT_PRODUCTION_RUNBOOK.md](../REVOLUT_PRODUCTION_RUNBOOK.md).
-- [PHASE_9_OPERATIONS_RUNBOOK.md](../PHASE_9_OPERATIONS_RUNBOOK.md) — Romanian category activation, fiscal threshold alerts, SmartBill collection and manual e-Factura evidence.
-- [BILLING_AND_INVOICING.md](../BILLING_AND_INVOICING.md), [PHASE_7_1_OPERATIONS_RUNBOOK.md](../PHASE_7_1_OPERATIONS_RUNBOOK.md) and [SMARTBILL_PRODUCTION_RUNBOOK.md](../SMARTBILL_PRODUCTION_RUNBOOK.md).
-- [PHASE_7_1_REPORT.md](../PHASE_7_1_REPORT.md), [PHASE_7_2_REPORT.md](../PHASE_7_2_REPORT.md), [PHASE_7_3_REPORT.md](../PHASE_7_3_REPORT.md) and [PHASE_7_SIMULATED_FUNDING_REMOVAL_REPORT.md](../PHASE_7_SIMULATED_FUNDING_REMOVAL_REPORT.md).
-- [BNR_EXCHANGE_RATE_POLICY.md](../BNR_EXCHANGE_RATE_POLICY.md) and [TAX_AND_EFACTURA_REVIEW.md](../TAX_AND_EFACTURA_REVIEW.md).
+## Security, assurance and incidents
 
-Financial rules:
+Read [SECURITY.md](../SECURITY.md), [THREAT_MODEL.md](../THREAT_MODEL.md), [SECURITY_RISK_REGISTER.md](../SECURITY_RISK_REGISTER.md), [SECURITY_AUDIT_PACKAGE.md](../SECURITY_AUDIT_PACKAGE.md) and [INCIDENT_RESPONSE_RUNBOOK.md](../INCIDENT_RESPONSE_RUNBOOK.md).
 
-- Credits are posted after verified provider/server state, never from a redirect or browser parameter.
-- Store provider events durably, verify signatures and timestamps, and process idempotently. Preserve out-of-order and recovery handling.
-- Match provider order, immutable checkout quote, account, exact currency/amount and tax snapshot before posting.
-- Paid and promotional ledgers remain separate. Promotional grants expire and are consumed under the approved policy.
-- SmartBill invoice issuance, PDF retrieval, email delivery and provider collection are separate observable states. Never create a replacement invoice to fix PDF retrieval or delivery.
-- Preserve original invoice PDFs and immutable billing snapshots. Profile edits do not rewrite issued invoices.
-- Record BNR and fiscal snapshots, e-Factura status and manual submission evidence where required. Email delivery is not proof of e-Factura submission.
-- Customer-facing screens must not expose internal policy identifiers or approval terminology.
+An independent review is not complete until an external reviewer records it. Automated tests, live acceptance, penetration attempts and scans are internal evidence. Preserve findings, failed experiments and limitations.
 
-## 7. Email and communications
+During an incident:
 
-References:
+1. define impact and affected boundary;
+2. preserve evidence without secrets or customer file content;
+3. use reversible containment: revoke a key/session, fence an allocation, quarantine a GPU or disable a provider action;
+4. do not release uncertain resources on a timeout;
+5. follow the incident runbook;
+6. record recovery, evidence and follow-up ownership.
 
-- [DOMAIN_AND_EMAIL_SETUP.md](../DOMAIN_AND_EMAIL_SETUP.md), [EMAIL_ALERTING.md](../EMAIL_ALERTING.md), [MONITORING_AND_ALERTING.md](../MONITORING_AND_ALERTING.md) and [SUPPORT_SYSTEM.md](../SUPPORT_SYSTEM.md).
+Credentials rotate verify-before-revoke. The current Purelymail rotation is incomplete until replacement passwords are installed and delivery verified.
 
-Mailboxes: `alerts@`, `billing@`, `contact@`, `noreply@`, `support@coresome.eu`. Operational infrastructure alerts use the approved external recipient and must stay independent from customer billing notices. Never implement an unapproved notification channel.
+## Monitoring and scale
 
-Transactional outbox behavior must distinguish queued, SMTP-accepted, failed and provider-confirmed delivery. Use unique idempotency keys, bounded retries and audit events. SMTP acceptance is not guaranteed inbox delivery.
+Read [MONITORING_AND_ALERTING.md](../MONITORING_AND_ALERTING.md), [EXTERNAL_MONITORING.md](../EXTERNAL_MONITORING.md), [HIGH_AVAILABILITY_ARCHITECTURE.md](../HIGH_AVAILABILITY_ARCHITECTURE.md) and [DATA_GATEWAY_ARCHITECTURE.md](../DATA_GATEWAY_ARCHITECTURE.md).
 
-## 8. Access, security review and incident response
+Monitor agents, GPUs, allocation/mining consistency, disks, PostgreSQL, payment and email queues, backups, public endpoints and protected services. External checks run outside the primary failure domain. Email delivery is verified; independent paging and secondary coverage are absent.
 
-References:
+Scale only through measured host qualification and data-driven capacity. Do not claim HA, bulk-transfer capacity or wider GPU topology without evidence and the required design work.
 
-- [SECURITY.md](../SECURITY.md), [THREAT_MODEL.md](../THREAT_MODEL.md), [SECURITY_RISK_REGISTER.md](../SECURITY_RISK_REGISTER.md) and [INDEPENDENT_SECURITY_AUDIT_CHECKLIST.md](../INDEPENDENT_SECURITY_AUDIT_CHECKLIST.md).
-- [PHASE_4_1_REPORT.md](../PHASE_4_1_REPORT.md), [PHASE_6_FINAL_RELEASE_REPORT.md](../PHASE_6_FINAL_RELEASE_REPORT.md) and [SECURITY_AUDIT_PACKAGE.md](../SECURITY_AUDIT_PACKAGE.md).
-- [INCIDENT_RESPONSE_RUNBOOK.md](../INCIDENT_RESPONSE_RUNBOOK.md) and [ADMIN_GUIDE.md](../ADMIN_GUIDE.md).
+## Engineering change procedure
 
-Administrative access requires the approved role and TOTP MFA. Recovery codes are handled with the owner and stored securely; they are never enrolled or copied automatically by an engineering agent. Rotate credentials in a verify-before-revoke sequence and record only credential location, owner, replacement date and verification evidence.
+1. Identify current behavior, evidence, affected boundaries and rollback.
+2. Preserve scheduler, database, runtime, finance, ownership and public/private invariants.
+3. Implement the smallest focused change; place reusable automation in `scripts/`.
+4. Run relevant Python, PostgreSQL, frontend, browser, docs, Go and security checks.
+5. Update public and internal documentation that describes behavior or limits.
+6. Verify backup and rollback for every stateful release.
+7. Deploy only changed services and verify protected services plus fleet/finance state.
+8. Record sanitized measured evidence and limitations.
+9. Commit after checks pass and push to `origin/main`.
 
-An independent security audit is not complete until an external reviewer performs and records it. Internal tests, automated scans and penetration attempts are labeled as internal evidence. Public hostile multi-tenancy remains disabled until the unresolved shared-kernel/NVIDIA TCB, sanitization, network-abuse and independent-review gates are accepted.
-
-## 9. Monitoring, capacity and fleet expansion
-
-References:
-
-- [MONITORING_AND_ALERTING.md](../MONITORING_AND_ALERTING.md), [EXTERNAL_MONITORING.md](../EXTERNAL_MONITORING.md) and [CAPACITY_AND_LOAD_TESTING.md](../CAPACITY_AND_LOAD_TESTING.md).
-- [CONCURRENT_GPU_STABILITY_REPORT.md](../CONCURRENT_GPU_STABILITY_REPORT.md) and [GPU_BENCHMARKS.md](../GPU_BENCHMARKS.md).
-
-Measure host health, GPU count and UUIDs, allocation/rental/mining state, storage headroom, service health, webhook lag/failures, invoice and email delivery, backup freshness, database health and external alerting readiness. A green component that has no external alert destination is not paged monitoring.
-
-Capacity decisions use measured usable CPU, RAM, storage margin, topology and same-NUMA limits. Keep standard and capacity-balanced GPU counts separate. A new host or GPU count must pass the exact release, isolation, mining preservation and workload qualification suite before it is advertised.
-
-## 10. Engineering change procedure
-
-Use this sequence for every material release:
-
-1. **Scope and evidence:** identify current behavior, existing reports and launch gates; do not rebuild working features or invent missing evidence.
-2. **Design:** preserve atomic reservation, exact UUID/CDI, container profile, migration, billing and public/private boundaries.
-3. **Implementation:** keep changes focused; add reusable automation under `scripts/`; add non-secret templates in Git.
-4. **Tests:** include relevant unit, PostgreSQL concurrency, frontend type/build, browser, financial, lifecycle and security checks. Mark unexecuted tests as unexecuted.
-5. **Documentation:** update public docs and this handbook when behavior, limits, APIs or operations change. Run `npm --prefix web run docs:validate`.
-6. **Backup and rollback:** verify current backup and exact rollback target before deployment.
-7. **Incremental deployment:** deploy only changed components; verify health and protected systems after each step.
-8. **Production evidence:** record observed routes, states, counts, timestamps and limitations in `docs/evidence/` and the phase report.
-9. **Commit and push:** commit only after the relevant checks pass; keep secrets and private evidence out of public assets.
-
-For the documentation-specific workflow, see [DOCUMENTATION_CONTRIBUTING.md](../DOCUMENTATION_CONTRIBUTING.md) and [DOCUMENTATION_STYLE_GUIDE.md](../DOCUMENTATION_STYLE_GUIDE.md). For the navigation map to existing procedures, see [OPERATIONS_INDEX.md](OPERATIONS_INDEX.md) and [OWNERSHIP_AND_MAINTENANCE.md](OWNERSHIP_AND_MAINTENANCE.md).
+See [DOCUMENTATION_CONTRIBUTING.md](../DOCUMENTATION_CONTRIBUTING.md) and [DOCUMENTATION_STYLE_GUIDE.md](../DOCUMENTATION_STYLE_GUIDE.md) for documentation-specific rules.

@@ -109,12 +109,16 @@ From the repository root:
 python3 scripts/docs/build_docs.py
 python3 scripts/docs/validate_docs.py
 python3 scripts/docs/validate_examples.py
+python3 scripts/docs/validate_repository_docs.py
+python3 scripts/legal/validate_legal_package.py
 npm --prefix web run docs:validate
 npm --prefix web run build
 npm --prefix web run test:phase8-docs
 ```
 
 `npm run build` in `web/` runs the docs generator through `prebuild`. The generated JSON and sitemap are committed so a reviewer can see the exact public inventory and metadata.
+
+The legal-centre browser suite expects a local preview of the built commercial bundle on port 4173. Start `npm --prefix web run preview -- --host 127.0.0.1 --port 4173`, then run `npm --prefix web run test:legal-center` in a second terminal.
 
 The validation checks cover:
 
@@ -125,7 +129,10 @@ The validation checks cover:
 - generated search records and documentation images;
 - sitemap uniqueness and coverage of all manifest articles;
 - syntax parsing for Python, JSON, Bash and JavaScript examples where the environment supports it;
-- route count, metadata, search, copy, tabs, pricing/model rendering, themes, mobile navigation, 404 and console errors in the browser.
+- route count, metadata, search, copy, tabs, pricing/model rendering, themes, mobile navigation, 404 and console errors in the browser;
+- relative links in tracked Markdown, top-level public-content boundaries and Mermaid fences.
+
+When `mmdc` is available, run `python3 scripts/docs/validate_repository_docs.py --check-mermaid --check-external` to render top-level Mermaid diagrams and verify external links.
 
 The example validator cannot execute or prove interactive services, GPU commands, provider flows or shell commands that require production credentials. The article owner must test those workflows in an approved environment and record the result. Never mark an untested GPU or payment workflow as live-validated.
 

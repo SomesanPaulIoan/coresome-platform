@@ -37,7 +37,7 @@ Revolut payment confirmation and SmartBill invoice issuance are handled by the c
 | Host to customer container | Device, filesystem, capability, network and resource limits | Shared NVIDIA driver and host kernel trust boundary |
 | Customer workspace | Encryption at rest and per-instance quota | Backup, disaster recovery or hardware sanitization |
 
-The [security model](/docs/security-model) explains those limits without describing the runtime as a virtual machine. Public architecture pages omit management addresses, host identifiers, credentials, internal ports and private operational procedures.
+The [security model](/docs/security-model) explains those limits without describing the runtime as a virtual machine. This architecture describes service relationships without publishing management addresses, host identifiers, credentials, internal ports or private operational procedures.
 
 ## Why the scheduler is authoritative
 

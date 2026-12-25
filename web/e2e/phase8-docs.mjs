@@ -299,7 +299,7 @@ try {
   evidence.checks.generated_content_removes_retired_funding_terms = true;
 
   const sitemapLocations = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
-  assert.equal(sitemapLocations.length, generated.articles.length + 16);
+  assert.equal(sitemapLocations.length, generated.articles.length + 17);
   for (const location of sitemapLocations) {
     const url = new URL(location);
     const response = await fetch(`${base}${url.pathname}`);

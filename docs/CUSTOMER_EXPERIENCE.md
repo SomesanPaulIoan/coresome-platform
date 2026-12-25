@@ -1,183 +1,113 @@
 # Coresome Customer Experience
 
-Phase 3A preserves the OpenAI-created Coresome visual identity: the original
-logo assets, blue/black/white palette, geometric display typography, homepage
-illustration, minimalist surfaces, and light/dark themes. New interfaces use
-the existing tokens and shared components.
-
 ## Public information architecture
 
-The homepage keeps the `GPU compute. On demand.` hero and presents information
-in this order:
+The public website presents Coresome as an owner-operated GPU cloud. It is organized around:
 
-1. Hero and primary discovery action.
-2. Live GPU availability.
-3. How Coresome works.
-4. Qualified AI environments.
-5. Browser workspace demonstration using an actual Coresome File Manager image.
-6. Infrastructure overview with live host, GPU, and SSD measurements.
-7. Frequently asked questions.
-8. Final GPU Cloud and sign-in actions.
-9. Footer.
+- a concise product overview and live capacity;
+- the live GPU marketplace;
+- qualified applications and models;
+- published GPU and storage pricing;
+- versioned documentation;
+- public service status;
+- legal, privacy, acceptable-use, retention and security pages.
 
-Live values come from `/api/v1/public/offers`, `/api/v1/public/status`, and
-`/api/v1/public/templates`. No uptime, capacity, benchmark, customer count, or
-geographic claim is fabricated.
-
-Coresome is presented as an owned GPU cloud. Customer-facing navigation uses
-**GPU Cloud**, not a third-party hardware marketplace.
+Availability, pricing, models and templates come from public backend endpoints. The website does not embed a second hard-coded price list or invent deployability when an exact qualification rule is absent.
 
 ## Physical locations
 
-The commercial data model separates physical locations from host identities:
+Customer-facing offers expose a public location label and country, not private host identities or GPU UUIDs. Placement remains a scheduler decision after the customer selects an offer, count and qualified environment.
 
-- `infrastructure_locations` stores customer-safe location IDs and display
-  names.
-- `host_locations` maps private host IDs to those locations.
-- Rigs 1, 2, and 3 map to **Bistrița, Romania**.
-- Rig 4 maps to **Năsăud, Romania**.
+Capacity is shown as a live snapshot. The deployment quote revalidates it.
 
-Customer APIs expose location IDs and city/country names. They do not expose
-private addresses, network details, or host IDs. Existing reservations,
-pricing snapshots, GPU UUIDs, and scheduler topology remain attached to host
-and allocation records and are unchanged by location presentation.
+## Authentication shell
 
-## Authenticated application shell
+The public header changes with session state. Approved accounts can reach the dashboard, deployments, usage, SSH keys, security, support and administration when their role permits it.
 
-Protected customer routes use a compact application header and collapsible
-sidebar. The navigation is grouped as Compute, Account, and Help. The marketing
-header and footer are removed from protected pages. Signed-in GPU Cloud and
-Documentation pages also retain the application shell.
+Sign-in, invitation registration, email verification, password recovery and account security are separate flows. Registration remains invitation-only and cannot approve itself.
 
-The header contains documentation access, theme selection, real support
-notifications, and an account menu. Administrator navigation appears only for
-an authenticated administrator role. `/admin` remains denied at the public
-edge and uses a separate administration navigation when opened through the
-private route.
+## Dashboard
 
-The sidebar collapses on desktop and becomes a focused drawer on smaller
-viewports. The content area uses a wider maximum width than the marketing site.
+The dashboard shows only account-owned resources:
 
-## Dashboard overview
+- current and recent instances;
+- running, stopped and retained-storage state;
+- account balance and pending usage;
+- SSH public keys;
+- active sessions and security events;
+- support tickets;
+- notifications.
 
-`GET /api/v1/dashboard` returns authoritative account data from the commercial
-service, scheduler snapshot, billing calculation, support unread state, and
-account activity. The Overview page shows:
-
-- running instances and active compute allocations;
-- separate stopped workspaces retaining storage only;
-- GPUs reserved only by active or transitioning compute;
-- paid balance, active promotional balance and recorded open usage;
-- current reserved hourly spending rate;
-- estimated remaining runtime after recorded open usage;
-- account notifications and support unread state;
-- recent instances and recent account activity.
-
-For a first-time customer, the page presents one concise getting-started path
-instead of empty charts. The estimate is not represented as a payment or
-billing guarantee.
+The UI communicates confirmed backend state. Loading skeletons, stale tags and retry states do not imply that an action succeeded.
 
 ## Instances
 
-The Instances page shows instance identity, state, GPU model and count,
-distributed VRAM, environment, included CPU/RAM/SSD, running time, hourly rate,
-accumulated cost, and browser actions. It polls status without taking focus from
-an open confirmation dialog. Stop confirmation shows running cost, retained
-SSD, storage-only cost, restart availability expectations and unsaved-state
-warnings. Termination data loss remains a separate destructive confirmation.
+An instance page shows:
 
-Instance detail retains the existing monitoring, events, logs, lifecycle,
-terminal, File Manager, JupyterLab, and conventional SSH sections. Quick links
-from the list open the instance's monitoring view directly.
+- accepted template, GPU count, package and immutable pricing snapshot;
+- lifecycle state and event timeline;
+- approved Web Terminal, File Manager, Jupyter or application actions;
+- monitoring and bounded, redacted logs;
+- public SSH connection details when READY and SSH was enabled;
+- Stop, Start, Restart and Terminate controls with state-aware confirmation.
 
-## GPU Cloud
+A hidden or forged browser button cannot bypass backend ownership and lifecycle checks.
 
-The catalog keeps the redesign's table presentation and adds:
+## GPU Cloud and deployment
 
-- city-level location filtering;
-- availability breakdown for reserved/rented, internal-only, and
-  standard-package capacity exclusions;
-- host maximum and exact compatible quantity for the current environment;
-- included CPU, RAM, and SSD per GPU;
-- hourly GPU rate and additional-storage rate;
-- compatible templates from exact-scope qualification records.
+The marketplace shows public offers, supported GPU counts, per-GPU VRAM, included resources and live availability. The deployment workflow then validates the exact selected offer and count against template or model qualification.
 
-The standard package remains 8 vCPU, RAM equal to nominal VRAM, and 20 GiB SSD
-per rented GPU. The UI explains that aggregate VRAM is physically distributed
-and requires compatible multi-GPU software.
+The review step shows:
 
-## Deployment
+- itemized GPU and additional-storage components;
+- included CPU, RAM and SSD;
+- hourly, daily and monthly projections;
+- storage-only stopped rate;
+- pricing and policy versions;
+- qualification and compatibility checks.
 
-The GPU-first wizard remains the advanced workflow. It calculates all included
-resources from the selected GPU count, exposes only qualified environments,
-shows the authoritative quote, marks browser-only access as the default, and
-makes personal SSH keys optional. Additional SSD and storage lifecycle are
-shown before deployment. Idempotency keys and server-side quote validation are
-unchanged.
+If capacity, pricing or qualification changes, the backend returns a refreshed quote for explicit confirmation. Accepted deployments store their immutable snapshot.
 
-## Coresome Apps
+## Applications and models
 
-The homepage includes a curated application discovery section below live GPU
-availability. It uses the existing visual language, actual qualified catalog
-records and a prominent link to the complete Apps page; it does not invent
-benchmarks, availability, locations or application promises.
+The model and application catalogs expose exact revisions, licenses, precision, VRAM, parallelism and cache state. Guided applications reuse the existing instance contract and scheduler; they do not create another allocation path.
 
-The Apps page groups qualified records by use case (Image & Video Generation,
-Language Models, AI Development, and later Training/Fine-Tuning or Audio when
-those records are qualified). Each card displays its source license where
-known, the application summary, the live starting simulated rate and a
-customer-safe disabled reason when no exact host/GPU scope is available.
+Unavailable entries explain why they cannot be used. The wizard never selects a configuration that the quote or scheduler will reject.
 
-The application-first wizard keeps the choices short: compatible GPU,
-model/workflow, local SSD and review. It derives the compatible GPU list and
-the authoritative quote from the same backend endpoints as the GPU-first
-wizard, explains why a recommendation was selected, and makes browser-only
-access the default without asking for a personal SSH key. The review step
-shows the exact resource package, storage lifecycle, estimated price and
-browser readiness path before the scheduler accepts a reservation.
+## Billing
 
-After `READY`, the instance page exposes the template-specific action such as
-**Open ComfyUI**, **Open Ollama**, or **Open JupyterLab**. Guided application
-pages use actual byte progress for model downloads, show application health
-from the container, and provide the approved image/video/chat actions without
-requiring SSH. Opening or reconnecting the application does not create a new
-instance or price record.
+The Usage & Billing area shows:
 
-Creative applications provide **Generate**, **Inputs**, and **Outputs** tabs.
-Inputs accepts drag-and-drop or a normal multi-file picker, uploads up to
-three files at once in bounded chunks, and shows confirmed bytes, speed,
-progress, cancel, retry and resume controls. The same view shows an encrypted
-storage meter and image thumbnails; a selected image can be handed directly to
-ComfyUI. Outputs shows generated image thumbnails and playable video previews
-with one-click direct downloads. Selecting multiple outputs starts a streamed
-ZIP download. The files remain under `/workspace/ComfyUI`, so they are also
-available in the existing File Manager.
+- paid and promotional credit separately;
+- pending usage;
+- available credit and current hourly spending;
+- estimated remaining runtime only when spending is active;
+- payment and invoice history;
+- billing profiles and immutable invoice snapshots;
+- refunds, disputes and provider reconciliation state.
 
-## Billing and SSH keys
+Credits and rates are real service values. A browser return or purchase size does not create a low-balance warning. Notifications depend on actual running or retained charges.
 
-Billing clearly distinguishes paid and promotional credit and displays each balance, recorded
-open usage, current compute plus storage-only rate, estimated runtime,
-per-minute/hour/24-hour/720-hour totals, per-instance usage, compute,
-running-storage and stopped-full-SSD charge kinds, and transaction history. It
-states that Stop releases compute and keeps only full reserved-SSD billing,
-while grandfathered snapshots retain their original terms.
+## SSH and security
 
-The SSH Keys page explains that browser-only access requires no personal key,
-how to create and identify a public key locally, and that public conventional
-SSH ingress is not advertised.
+Customers add only public SSH keys. The dashboard displays exact connection data and host-key fingerprints after readiness. Activity and security events are account-scoped. MFA enrollment is limited to administrators.
 
-## Security activity
+## Support
 
-Timestamps are normalized across Unix seconds, Unix milliseconds, ISO strings
-with offsets, null, and invalid values. Display is explicit UTC. Known actions
-use plain-language labels, while technical identifiers and owned resource IDs
-remain available in a disclosure. Filters and bounded pagination support larger
-histories.
+Support tickets and replies are tied to the authenticated account. Customer messages are rendered as text and are never treated as executable Markdown or HTML. Support views expose only necessary account and deployment context and never customer file content, terminal streams or secrets.
 
-## Responsive and accessibility behavior
+## Responsive behavior and accessibility
 
-The Phase 3A mocked browser regression checks nine routes at 390, 768, and
-1440 px in both themes. The live workspace regression additionally checks
-terminal and File Manager at 390, 768, 1024, 1280, 1440, and 1920 px in both
-themes. Focus preservation, skip navigation, semantic controls, visible focus,
-reduced motion, and local table scrolling remain in place.
+The product supports desktop and mobile layouts, light and dark themes, keyboard navigation, focus trapping in dialogs, reduced motion and horizontally scrollable technical tables. The documentation adds search, table of contents, anchored headings, code copying and language tabs.
+
+Browser acceptance covers desktop and 390 px mobile layouts, light/dark themes, keyboard focus, deployment confirmation, lifecycle controls, billing, tickets, documentation, Jupyter isolation and console/network failures.
+
+## Current limitations
+
+- No customer deployment API, API key, SDK, CLI or webhook product.
+- No custom image upload interface.
+- Public registration and unrestricted onboarding remain disabled.
+- Browser and SSH transfer sessions share the current service-host data path.
+- Jupyter is accessed only through the approved isolated origin; port forwarding is disabled.
+
+The public experience should remain consistent with the backend even when this removes a convenient shortcut. See [CUSTOMER_API.md](CUSTOMER_API.md), [FRONTEND_ARCHITECTURE.md](FRONTEND_ARCHITECTURE.md) and [PUBLIC_LAUNCH_CHECKLIST.md](PUBLIC_LAUNCH_CHECKLIST.md).

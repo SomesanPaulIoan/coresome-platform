@@ -1,434 +1,346 @@
 # Coresome
 
-**European GPU Cloud** — Coresome is an owned GPU-cloud infrastructure platform
-under controlled development. The official public domain is
-[coresome.eu](https://coresome.eu). The product provides GPU compute,
-local encrypted workspace storage, AI inference/training, browser workspaces,
-and independent idle-GPU mining.
+**Owned GPU cloud infrastructure for AI, machine learning and high-performance Linux workloads.**
 
-The repository contains the Phase 0 operational baseline, the Phase 1 GPU
-orchestration implementation, the Phase 2A production-control migration, and
-the Phase 2B/2B.1 private commercial platform for four self-operated Linux
-rigs with 20 NVIDIA GPUs.
+Coresome is a production-oriented GPU compute platform operated directly by its engineering team. The platform combines exact NVIDIA GPU allocation, encrypted local storage, isolated customer workspaces, qualified AI environments, deterministic scheduling and integrated billing on infrastructure owned and operated by Coresome.
 
-## Phase 7 simulated-funding removal
+[Website](https://coresome.eu) · [Documentation](https://coresome.eu/docs) · [Architecture](ARCHITECTURE.md) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md)
 
-- production supports only verified paid credits and authorized promotional
-  credits; the funding-mode option and simulated funding endpoints are removed;
-- historical legacy funding rows are immutable in an isolated, non-spendable
-  audit schema inaccessible to the commercial application role;
-- customer, administrator, public pricing, notifications and production
-  bundles contain no retired simulated-funding terminology or controls;
-- migrations `009`–`011` record the archive, reverse an observed legacy
-  rebilling regression exactly and keep operational legacy usage at zero;
-- final release, reconciliation, browser screenshots and validation are in
-  [`docs/PHASE_7_SIMULATED_FUNDING_REMOVAL_REPORT.md`](docs/PHASE_7_SIMULATED_FUNDING_REMOVAL_REPORT.md).
+## Mission and vision
 
-## Phase 6 restricted production release
+Coresome exists to make dedicated GPU compute affordable and accessible without adding unnecessary infrastructure intermediaries. Customers should be able to reserve the physical GPUs they need, start productive work quickly and understand exactly what they are paying for.
 
-- production customer funding now uses the real USD service-credit ledger and
-  a separate expiring promotional-credit ledger while historical simulated
-  balances remain preserved and customer-hidden;
-- invitation campaigns support one-time fragment links, optional email
-  binding, revocation, batches and conversion statistics, with campaigns
-  created disabled and activation requiring MFA plus explicit confirmation;
-- paid credit and promotional credit are never mixed; promotional credit is
-  consumed first, expires, and cannot be withdrawn, transferred, converted or
-  refunded as cash;
-- PostgreSQL migration `008_phase6_invitations_promotions` and the Phase 6
-  commercial UI are deployed while checkout, SmartBill issuance, owner MFA,
-  public registration and independent security approval remain fail-closed;
-- release state, live payment prerequisites, fleet evidence, owner actions,
-  operations and rollback are documented in
-  [`docs/PHASE_6_FINAL_RELEASE_REPORT.md`](docs/PHASE_6_FINAL_RELEASE_REPORT.md).
+The product is built around direct operation, transparent pricing and automation that is safe enough for production infrastructure. The long-term vision is a distributed fleet of qualified GPU hosts spanning multiple locations, all managed through the same scheduler, security model, customer lifecycle and financial controls.
 
-## Phase 0 baseline
+## Current platform
 
-- CloudGaming.ro runtime, 18 QEMU guests, legacy images, caches, and services
-  removed;
-- every installed GPU returned to the native Linux NVIDIA driver;
-- one independently controlled Pearl mining container per healthy GPU;
-- encrypted backups and inventory evidence preserved outside Git;
-- every GPU identified by stable NVIDIA UUID.
+Coresome currently operates **four self-managed Linux GPU hosts with 20 physical NVIDIA GPUs**. The production platform includes:
 
-## Phase 1 foundation
+- exact single-GPU and same-host multi-GPU allocations;
+- RTX 4080, RTX 4080 SUPER, RTX 4090 and RTX 5080 capacity;
+- NVIDIA CDI device exposure and digest-pinned container runtimes;
+- encrypted local SSD workspaces with hard quotas;
+- browser terminal, File Manager and JupyterLab access;
+- public SSH, SCP and SFTP with per-deployment host keys;
+- qualified CUDA, PyTorch, vLLM, Ollama, ComfyUI, Whisper and fine-tuning environments;
+- independent per-GPU mining for idle capacity;
+- Revolut Hosted Checkout, SmartBill invoicing and an exact append-only ledger;
+- fleet, GPU, database, backup and external health monitoring;
+- PostgreSQL-backed scheduling, commercial and workspace services;
+- atomic reservations protected by database constraints and fencing.
 
-- central control plane with SQLite WAL as authoritative allocation state;
-- mutually authenticated, outbound host agents;
-- explicit persistent GPU state machine and atomic reservations for GPU UUID,
-  CPU, RAM, storage, and SSH ports;
-- 1–6 GPU placements using one physical host and preferably one GPU model;
-- per-instance CPU, RAM, and local encrypted storage reservations with
-  GPU-proportional fairness;
-- hard local storage quotas through LUKS2/ext4 and a replaceable storage
-  backend interface;
-- automatic mining stop for only allocated GPU UUIDs and independent recovery
-  after termination;
-- internal Ubuntu+CUDA, PyTorch, Jupyter, and custom-image lifecycle;
-- SSH/SCP/SFTP access, restart-safe ephemeral storage, usage metering, audit
-  events, and loopback-only administration;
-- qualification scripts and automated invariant tests.
+The public website and documentation are available at [coresome.eu](https://coresome.eu). Customer compute remains invitation-only and requires account approval. Coresome has completed an internal production-acceptance program, while an independent security assessment and explicit acceptance of the documented residual risks remain outstanding before unrestricted multi-tenant availability.
 
-The automated suite includes 1,000-request concurrency stress, duplicate
-idempotency, deadline rollback, provisioning failure, termination during
-provisioning, control-plane and agent restart recovery, network partition,
-stale fencing, orphan claims, and mining-start prevention on claimed GPUs.
+## Why Coresome
 
-Phase 1 instances are for trusted internal testing. Ordinary Docker is not the
-production isolation boundary for public multi-tenant customers.
+Coresome is built to remove avoidable layers between a customer workload and the GPU that runs it.
 
-## Phase 2A production preparation
+- **Directly operated infrastructure.** Coresome owns and operates the GPU hosts and the software that schedules them.
+- **No unnecessary intermediaries.** Customers reserve capacity directly from the platform that operates the hardware and owns the scheduler.
+- **Automation over manual operations.** Provisioning, recovery, monitoring, accounting and lifecycle changes use fenced, repeatable automation.
+- **Dedicated physical GPUs.** Every reservation assigns exact NVIDIA UUIDs to one customer instance for its lifetime.
+- **Predictable pricing.** GPU-hour, included CPU/RAM/storage and additional storage are calculated by one backend pricing engine and captured in immutable deployment snapshots.
+- **Atomic capacity.** GPU, CPU, RAM, storage and port ownership are reserved together in one database transaction.
+- **Efficient utilization.** Healthy GPUs that are not rented run an independent background miner until they are needed.
+- **Independent lifecycle.** Starting, stopping or terminating one instance never restarts unrelated containers, miners, the GPU driver, Docker or the physical host.
+- **Automated recovery.** Commands are idempotent and fenced; uncertain resources remain held until acknowledged cleanup completes.
+- **Long-term scale.** Capacity is data-driven, so qualified hosts can be added without changing customer lifecycle semantics.
+- **Sustainable economics.** Direct ownership, measured utilization and simple service boundaries keep operations understandable and cost-effective.
+- **Customer control.** Customers control the code, models, environments, data and service configuration inside their isolated instance.
+- **Developer-first delivery.** Customers can work through a browser, OpenSSH, SCP, SFTP or VS Code Remote SSH without building their own host platform.
+- **Documented boundaries.** Public documentation describes what the platform does, what it guarantees and where shared infrastructure creates residual risk.
 
-- central controller migrated from Rig 2 to an isolated service on the
-  existing Hostinger VPS, without changing `zecelaexamene.ro`;
-- outbound mTLS, replay nonces, per-host certificate rotation, and revocation;
-- loopback-only admin API and Tailscale-only agent ingress;
-- encrypted offsite database/config backups with an automatic restore drill;
-- CPU/RAM/disk/network, fleet, database, backup, and production-site monitor;
-- customer egress and host-input isolation for management/private networks;
-- single, four-GPU, and concurrent multi-customer live validation;
-- gVisor/nvproxy evaluated and rejected after an exact-UUID isolation failure.
+## Product overview
 
-Public customer access remains disabled. Production workload isolation,
-PostgreSQL migration/HA, public ingress, registry security, and abuse controls
-remain explicit launch gates documented in
-[`docs/PHASE_2A_REPORT.md`](docs/PHASE_2A_REPORT.md).
+| Product area | Current capability |
+| --- | --- |
+| GPU compute | One to six same-host GPUs in a supported configuration, scheduled against exact physical devices and measured capacity. |
+| Workspace | Read-only container runtime with durable writes under encrypted `/workspace`, enforced quota and standard package resources. |
+| Connections | Web Terminal, File Manager, JupyterLab, guided application workspaces, public SSH, SCP and SFTP. |
+| AI environments | Ubuntu + CUDA, PyTorch, JupyterLab, vLLM, Ollama, ComfyUI image/video, Whisper, LoRA and QLoRA fine-tuning. |
+| Models | A live qualified catalog with exact revisions, precision, VRAM, topology and cache status. Unsupported combinations fail closed. |
+| Storage | Local LUKS2-encrypted SSD on the same host as the GPUs; Stop preserves files, Terminate destroys them permanently. |
+| Billing | Prepaid USD credits, separate promotional credit, Revolut Hosted Checkout and automatic SmartBill invoices with original PDF delivery. |
+| Operations | Admin MFA, support queue, lifecycle events, telemetry, GPU health monitoring, encrypted backups and external health checks. |
+| Public API | Read-only catalog, availability, pricing, template and model endpoints. |
 
-## Phase 2A.1 container security investigation
+### A GPU allocation is not a virtual machine
 
-- native Docker hardened with exact NVIDIA CDI UUIDs, local SHA-256 image IDs,
-  explicit seccomp/AppArmor, minimal capabilities, private namespaces, strict
-  resource limits, and post-create drift verification;
-- RTX 4080 SUPER, RTX 4090, and shared-IOMMU RTX 5080 authorization measured;
-- CUDA, PyTorch, NCCL, vLLM single-GPU, and vLLM TP2 validated;
-- rootless Docker tested but not adopted because per-container AppArmor and
-  I/O controls were unavailable;
-- gVisor/nvproxy failure linked to its CDI/DRA GPU over-exposure issue;
-- Hardened native Docker remains trusted/internal until independent review and
-  explicit owner risk acceptance;
-- Kata/QEMU VFIO remain hardware-qualification candidates for untrusted public
-  workloads.
+A customer instance is a hardened native Linux container with exact GPU devices, controlled capabilities, resource limits and isolated networking. Another instance may run on the same physical host using other GPUs. The host Linux kernel, rootful container daemon and NVIDIA driver remain shared trust anchors. See [Security](SECURITY.md) for the complete boundary.
 
-The public security blocker remains in force. See
-[`docs/CONTAINER_SECURITY.md`](docs/CONTAINER_SECURITY.md) and
-[`docs/PHASE_2A_1_REPORT.md`](docs/PHASE_2A_1_REPORT.md).
+The platform does not claim hardware-level GPU memory sanitization. Workloads requiring verified hardware erasure remain outside the supported security claim until a supported reset and sanitization procedure is qualified.
 
-## Phase 2A.2 final security qualification
+## Architectural principles
 
-- read-only FLR/reset assessment for all 20 GPUs; no unsafe production reset;
-- per-instance egress rate limits, 80/443-only Internet access, and central
-  abuse audit signals;
-- private authenticated Tailscale registry with immutable digests, Cosign
-  signatures, signed SPDX SBOM, and Trivy scan gate;
-- RSA-4096 encrypted backup-key escrow on two independent rigs;
-- independent Rig 2 external monitoring of VPS, `zecelaexamene.ro`, and
-  encrypted backups;
-- patch-management policy, threat model, independent audit checklist, and
-  Coresome Compute/Secure architecture gates.
+1. **The scheduler is the only allocation authority.** The browser never chooses a host or GPU UUID, trusts a client price or bypasses capacity checks.
+2. **Stable identity replaces hardware position.** GPUs are identified by NVIDIA UUID; PCI bus addresses are topology data only.
+3. **Transactions protect capacity.** GPU claims, ports and active resources have unique constraints in addition to scheduler checks.
+4. **Preparation is fenced.** A timeout cannot silently release a resource that a host may have claimed.
+5. **Mining yields per GPU.** Only the selected UUID's independent mining unit is stopped; all other GPUs keep their original containers and power settings.
+6. **Customer data stays local.** Workspaces remain on the encrypted storage of the host that owns the GPU allocation.
+7. **Security controls fail closed.** Runtime, image, device, network, ownership or qualification drift blocks readiness.
+8. **The commercial service owns commerce, not infrastructure.** It calls a narrow scheduler interface and never receives the administrative token or host control plane.
+9. **Operations are observable.** Lifecycle state, usage, payments, backups and host health are measured and audited.
+10. **Scale by qualification.** New hosts and GPUs enter the fleet only after inventory, topology, image, isolation and recovery tests pass.
 
-No public product is enabled and the launch blocker remains. See
-[`docs/PHASE_2A_2_REPORT.md`](docs/PHASE_2A_2_REPORT.md),
-[`docs/THREAT_MODEL.md`](docs/THREAT_MODEL.md), and
-[`docs/INDEPENDENT_SECURITY_AUDIT_CHECKLIST.md`](docs/INDEPENDENT_SECURITY_AUDIT_CHECKLIST.md).
+## Infrastructure architecture
 
-## Phase 2B private commercial platform
+```mermaid
+flowchart LR
+    browser["Customer browser"] -->|"HTTPS"| web["Coresome web application"]
+    ssh["SSH / SCP / SFTP client"] -->|"SSH 2222"| ingress["Public SSH ingress"]
+    web --> commercial["Commercial service"]
+    web --> gateway["Workspace gateway"]
+    ingress --> gateway
+    commercial --> scheduler["Authoritative scheduler API"]
+    gateway --> scheduler
+    commercial --> database[("PostgreSQL 17")]
+    scheduler --> database
+    commercial --> checkout["Revolut Hosted Checkout"]
+    checkout -->|"signed webhook"| commercial
+    commercial --> invoicing["SmartBill invoicing"]
+    scheduler -->|"outbound mTLS commands"| agent["GPU host agent"]
+    agent --> containers["Independent customer containers"]
+    agent --> storage["Encrypted local SSD"]
+    agent --> miners["Independent per-GPU miners"]
+```
 
-- premium React/TypeScript marketing site, GPU Cloud, docs, pricing,
-  status, legal placeholders, and responsive dark/light design;
-- invitation-only customer accounts with scrypt passwords, hashed sessions,
-  CSRF, login rate limiting, approval states, security history, and SSH
-  public-key management;
-- scheduler-backed same-host GPU offers, dynamic fair-share resource limits,
-  a versioned standard GPU package, published commercial pricing, and a
-  qualified-template catalog;
-- real deploy, authenticated-PTY-validated SSH/SCP/SFTP, live scoped
-  monitoring, stop, start, restart, and acknowledged permanent termination;
-- usage intervals, paid and promotional service-credit history, and
-  balance-exhaustion stop without releasing resources;
-- separate protected administration for fleet, accounts, pricing, templates,
-  events, backup/monitor status, and launch blockers;
-- isolated `coresome-commercial` service, database, user, systemd sandbox,
-  loopback listener, and narrow controller token;
-- agent `0.2.14` with profile `v3`, authenticated SSH session readiness,
-  deployment host-key fingerprints, qualification-contract validation, and
-  cross-checked GPU telemetry;
-- repeatable live browser suite covering single-GPU, four-GPU,
-  concurrent-customer, cross-account, storage, CUDA, telemetry, billing, and
-  mining-recovery scenarios.
+The control plane, commercial application, workspace gateway, public SSH broker and PostgreSQL are separate services with narrow credentials. Customer requests can reach only explicitly exposed HTTPS and SSH endpoints. Host agents initiate outbound mutually authenticated connections, so no physical host needs an inbound management listener on the public Internet.
 
-Phase 2B.2 adds exact host/GPU-model/count/driver/topology/template
-qualification, signed and SBOM-attested Ubuntu/PyTorch/Jupyter/vLLM images,
-workspace-backed Python environments, authoritative SSH host fingerprints,
-entitlement-relative CPU metrics and honest GPU utilization diagnostics. The
-final catalog enforces same-NUMA placement for RTX 5080 distributed software
-on Rigs 3 and 4 after measured cross-NUMA NCCL failures. See
-`docs/PHASE_2B_2_REPORT.md` and `docs/TEMPLATE_QUALIFICATION_MATRIX.md`.
+On each GPU host:
 
-## Phase 2B.1 acceptance remediation
+- the NVIDIA driver and Container Toolkit bind physical devices to exact CDI names;
+- one container runs each customer instance and receives only its allocated GPU UUIDs;
+- one encrypted LUKS2-backed workspace is mounted at `/workspace` with a filesystem-enforced quota;
+- each unallocated GPU runs its own independent Pearl mining container;
+- the control-plane agent verifies runtime, image, device, security-profile and session readiness before reporting the instance as ready.
 
-- corrected the OpenSSH audit-session failure without adding
-  `CAP_AUDIT_WRITE`; profile `v3` uses a checksum-pinned compatibility shim,
-  preserves the original eight-capability policy, and disables customer SSH
-  forwarding;
-- made `READY` require a real authenticated PTY session probe instead of a
-  TCP listener check, and validated interactive shell, remote command, SCP,
-  SFTP, environment propagation, and CUDA/PyTorch access;
-- replaced customer CPU/RAM selection and duplicated pricing formulas with
-  one versioned backend engine. Every GPU includes 8 vCPU, RAM equal to nominal
-  GPU VRAM, and 20 GiB encrypted local SSD; additional SSD is
-  `$0.03/GiB/720-hour month` and remains billable while reserved;
-- added itemized minute/hour/24-hour/30-day quotes, explicit confirmation when
-  pricing changes before deployment, and immutable per-instance pricing
-  snapshots;
-- qualified guaranteed standard-package capacity per host. The fleet has 19
-  hardware-qualified GPUs and 17 standard-package rentable GPUs: Rig 1 can
-  guarantee 3 of 4 and Rig 3 can guarantee 5 of 6 without weakening host
-  reserves;
-- fixed the destructive-confirmation focus loss caused by telemetry polling
-  resetting dialog focus, with a browser regression at an 80 ms poll interval;
-- 72 automated backend tests, the strict TypeScript/Vite build, and the live
-  single-GPU, four-GPU, security, SSH, storage, pricing, and mining tests
-  passed.
+## Technology stack
 
-The application is deployed privately at `http://100.119.169.43:8443` through
-Tailscale. Public access, public registration, real billing, hostile-tenant
-isolation, verified GPU sanitization, and the other launch gates remain
-disabled. See [`docs/PHASE_2B_REPORT.md`](docs/PHASE_2B_REPORT.md),
-[`docs/PHASE_2B_1_REPORT.md`](docs/PHASE_2B_1_REPORT.md), and
-[`docs/COMMERCIAL_PLATFORM.md`](docs/COMMERCIAL_PLATFORM.md).
+| Layer | Technology |
+| --- | --- |
+| GPU hosts | Ubuntu Linux, NVIDIA driver, NVIDIA Container Toolkit, NVIDIA CDI, Docker Engine |
+| Storage | LUKS2 PBKDF2 encrypted local volumes, ext4 quotas and a replaceable storage-backend interface |
+| Control plane | Python services, PostgreSQL 17 with exact-unit financial storage, systemd isolation |
+| Host agents | Python agents with outbound mTLS, replay protection, command idempotency and local fencing |
+| Frontend | React 18, TypeScript and Vite |
+| Public SSH | Go broker with hardened OpenSSH session handling |
+| Networking | Public HTTPS edge, tightly scoped workspace routes, private agent transport and host-local network policy |
+| Payments | Revolut Hosted Checkout and signed webhooks; SmartBill; official BNR exchange-rate snapshots |
+| Monitoring | GPU telemetry, service and backup health, independent external checks and email alert delivery |
+| Qualification | Exact-scope host/image/model records, signed OCI digests, SPDX SBOM attestations and vulnerability policy |
 
-## Phase 2C browser workspace
+## GPU provisioning and orchestration
 
-- authenticated Web Terminal, File Manager and isolated JupyterLab access
-  through a separate sandboxed gateway;
-- resumable bounded-chunk uploads, streamed downloads, per-instance quotas,
-  exact ownership checks and immediate lifecycle/session revocation;
-- creator-owned workspace routes with one-time connect codes, path-scoped
-  cookies and no public rig ports.
+A deployment is handled as one authority chain:
 
-The browser workspace is available only to approved accounts through the
-reviewed HTTPS gateway. It does not remove the shared-kernel, NVIDIA,
-sanitization, registry or independent-review launch blockers.
+1. The customer chooses a public offer, qualified template or model configuration, GPU count and storage.
+2. The commercial backend derives account, price, tax, resource package, image identity and eligibility.
+3. The scheduler revalidates live capacity and reserves exact GPU UUIDs, CPU, RAM, storage and a compute port in one transaction.
+4. Only that selected host receives a preparation command, authenticated with its enrolled certificate.
+5. The agent verifies the immutable image ID, exposes only the requested CDI devices, prepares encrypted local storage and enforces the container profile.
+6. Readiness requires CUDA device verification, security-profile drift checks and an authenticated session probe through the real customer path.
+7. Provisioning is not charged. Billing begins only after readiness is confirmed.
+8. The recorded lifecycle controls future Stop, Start, Restart and Terminate operations.
 
-## Phase 4 — deployed hardening and reliability
+The scheduler enforces host capacity, template qualification, GPU topology, exact model/image identity and proportional resource allocations. Concurrency is resolved by database row locking, unique constraints and fencing. A failed or ambiguous request never creates a second claim or releases capacity while a host operation may still exist.
 
-The owner has selected Docker as the exclusive commercial workload runtime.
-Phase 4 delivered hardened HTTP/server limits, administrator TOTP MFA,
-audited host/GPU operations controls, all-service encrypted backups with a
-Rig 4 ciphertext replica, expanded monitoring and recovery alerts, GPU
-hardware/reset handoff assessment, a sanitized PostgreSQL migration
-rehearsal, a 70-GPU synthetic load benchmark, and the independent-review
-documentation package. The decision and residual shared-kernel/NVIDIA risks
-are recorded in
-[`docs/PHASE_4_ARCHITECTURE_DECISION.md`](docs/PHASE_4_ARCHITECTURE_DECISION.md);
-the deployment record is [`docs/PHASE_4_REPORT.md`](docs/PHASE_4_REPORT.md).
-Unrestricted hostile multi-tenancy, real payments and independent approval
-remain gated.
+### Stop, Start, Restart and Terminate
 
-## Phase 3A customer workspace
+- **Stop** confirms workload shutdown, releases GPU, CPU, RAM and compute resources, preserves encrypted storage and begins the documented storage-only rate.
+- **Start** revalidates the accepted configuration, account credit and same-host capacity, then allocates a qualified GPU set on the storage host.
+- **Restart** preserves the encrypted workspace and restores a verified ready state while minimizing the change to existing allocations.
+- **Terminate** destroys only the selected instance's workspace and resources, then restores mining independently on each released GPU UUID.
 
-- OpenAI-created brand identity preserved across the public site and a new
-  authenticated application shell with Overview, Instances, GPU Cloud,
-  billing, SSH keys, security, settings and support navigation;
-- explicit Bistrița and Năsăud location model above four separate compute
-  hosts, location-aware GPU Cloud filtering and administrator capacity views;
-- corrected timestamp normalization for security activity, paginated and
-  filtered audit history, and plain-language event labels;
-- authenticated customer/administrator support tickets with owned-instance
-  associations, replies, unread state, filtering, assignment and closure;
-- authoritative pricing, stopped-storage disclosure, simulated billing
-  clarity and browser-only deployment without a personal SSH key.
+## Customer workspace capabilities
 
-See [`docs/PHASE_3A_REPORT.md`](docs/PHASE_3A_REPORT.md),
-[`docs/CUSTOMER_EXPERIENCE.md`](docs/CUSTOMER_EXPERIENCE.md), and
-[`docs/SUPPORT_SYSTEM.md`](docs/SUPPORT_SYSTEM.md).
+Approved customers can work entirely in the browser or use conventional developer tools:
 
-## Phase 3B Coresome Apps
+- **Web Terminal:** a real PTY inside the READY container.
+- **File Manager:** quota-aware browsing, resumable uploads, streamed downloads and ZIP creation rooted at `/workspace`.
+- **JupyterLab:** a loopback notebook server reached through an isolated authenticated gateway origin.
+- **Guided applications:** reviewed Ollama, ComfyUI, audio, fine-tuning and inference workflows with bounded inputs.
+- **Public SSH:** ordinary shell, command and SFTP channels at `coresome.eu:2222`.
+- **SCP and SFTP:** file transfer through the public SSH gateway.
+- **VS Code Remote SSH:** supported for shell-based development where only standard session channels are required.
 
-- curated homepage application discovery and a qualified Apps catalog with an
-  application-first deployment wizard alongside the existing GPU-first flow;
-- signed, digest-pinned ComfyUI Image, ComfyUI Video and Ollama environments
-  running on the existing hardened workload containers and scheduler;
-- application-level readiness checks, loopback-only services and authenticated
-  browser access through the existing workspace gateway;
-- dedicated Inputs and Outputs views with drag-and-drop, standard multi-file
-  upload, three concurrent resumable transfers, measured speed/progress,
-  cancel/retry, quota display, image thumbnails, video previews, one-click
-  streamed downloads and session-bound streamed ZIP archives;
-- generated ComfyUI outputs remain visible in the existing encrypted
-  workspace and File Manager; opening an application never creates another
-  GPU reservation or price record.
+SSH forwarding, arbitrary tunnels and generic browser proxies are disabled. Workspace grants expire and are revoked on logout, suspension and lifecycle transitions.
 
-Open WebUI and the additional candidate applications remain disabled until
-their origin, security, image and hardware qualification blockers close.
-ComfyUI's GPL-3.0 obligations require legal review before external commercial
-distribution. See [`docs/PHASE_3B_REPORT.md`](docs/PHASE_3B_REPORT.md),
-[`docs/apps/COMFYUI_IMAGE.md`](docs/apps/COMFYUI_IMAGE.md),
-[`docs/apps/COMFYUI_VIDEO.md`](docs/apps/COMFYUI_VIDEO.md), and
-[`docs/apps/OLLAMA.md`](docs/apps/OLLAMA.md).
+## GPU allocation and resource isolation
 
-## Phase 3C unified workspace and full fleet
+Coresome treats each physical GPU as an independently schedulable resource.
 
-- one account-level light or dark theme propagated without weakening
-  application-origin or cookie isolation; legacy `system` values are migrated
-  to dark and are no longer offered or accepted;
-- a unified instance workspace with an integrated docked terminal and
-  resizable File Manager, plus the redesigned ComfyUI creative studio and
-  persistent Inputs/Outputs asset panel;
-- true storage-only Stop: GPU, CPU, RAM and compute ports are released after
-  confirmed shutdown, GPU rental stops, the entire reserved SSD is billed,
-  and files remain accessible without a GPU;
-- an owner-managed read-only host model cache with pinned revisions,
-  authoritative SHA-256 verification, resumable downloads and in-use
-  eviction protection;
-- a model-first deployment wizard, a detailed advanced model catalog and a
-  responsive GPU-first configurator with adaptive CPU/RAM packages;
-- all **20 physical GPUs commercially qualified and mining when unused**, with
-  every same-host count exposed: Rig 1 as one 1–4 GPU RTX 4080 Series offer
-  containing its one RTX 4080 and three RTX 4080 SUPER GPUs, Rig 2 1–5 RTX
-  4090, Rig 3 1–6 RTX 5080 and Rig 4 1–5 RTX 5080.
+- A GPU is identified by stable UUID and bound to the host NVIDIA driver.
+- Multi-GPU instances receive an explicit same-host set and one container.
+- A unique database constraint prevents one UUID from appearing in two claims.
+- The host receives exact native CDI device names rather than a broad "all GPUs" selector.
+- CPU, RAM, storage, PID count, swap, OOM priority and compute ports are bounded.
+- Same-NUMA rules remain mandatory for the measured PyTorch, JupyterLab and vLLM configurations on RTX 5080 hosts.
+- GPU temperature, power, utilization, VRAM, PCIe state and Xid events are monitored.
+- Normal instance lifecycle operations never change unrelated mining containers or GPU power limits.
 
-The measured fleet qualification, canary, lifecycle, billing, cache and
-browser evidence is in [`docs/PHASE_3C_REPORT.md`](docs/PHASE_3C_REPORT.md),
-[`docs/UNIFIED_WORKSPACE.md`](docs/UNIFIED_WORKSPACE.md),
-[`docs/STORAGE_LIFECYCLE.md`](docs/STORAGE_LIFECYCLE.md),
-[`docs/BILLING_LIFECYCLE.md`](docs/BILLING_LIFECYCLE.md),
-[`docs/MODEL_CACHE_OPERATIONS.md`](docs/MODEL_CACHE_OPERATIONS.md),
-[`docs/MODEL_CATALOG.md`](docs/MODEL_CATALOG.md), and
-[`docs/MODEL_QUALIFICATION_MATRIX.md`](docs/MODEL_QUALIFICATION_MATRIX.md).
+Exact allocation prevents one container from being authorized to use another customer's GPU. It does not create a VM boundary or prove that residual GPU memory has been erased after container termination.
 
-## Phase 3D advanced models and public SSH
+## Security architecture
 
-- a substantially expanded AI catalog with exact model configurations for
-  Qwen3 14B/32B AWQ, Qwen 2.5 72B AWQ (TP4 and PP4), Qwen3 Coder 30B FP8,
-  five shared-cache Ollama models, FLUX.2 Klein 4B, Wan 2.2 TI2V 5B and
-  Whisper Large v3;
-- genuine measured multi-GPU execution across 2–6 GPUs, including bounded
-  CPU thread pools, capacity-balanced CPU/RAM packages and a separate hidden
-  independent-replica profile that preserves the same-NUMA rule for
-  tensor/pipeline vLLM on the RTX 5080 hosts;
-- working LoRA, QLoRA and JupyterLab fine-tuning with read-only shared base
-  weights, customer-owned checkpoints and resume verified on real GPUs;
-- conventional public SSH at `coresome.eu:2222`, with public-key-only
-  authentication, server-side opaque routing, per-deployment host-key
-  verification, SCP/SFTP, lifecycle revocation and disabled forwarding;
-- model-first recommendations showing exact qualified GPU count, VRAM,
-  CPU/RAM, location, availability, price and measured performance.
+Coresome applies defense in depth across five boundaries:
 
-The complete evidence and deployment record are in
-[`docs/PHASE_3D_REPORT.md`](docs/PHASE_3D_REPORT.md),
-[`docs/ADVANCED_MODEL_CATALOG.md`](docs/ADVANCED_MODEL_CATALOG.md),
-[`docs/MULTI_GPU_BENCHMARKS.md`](docs/MULTI_GPU_BENCHMARKS.md),
-[`docs/PUBLIC_SSH_ARCHITECTURE.md`](docs/PUBLIC_SSH_ARCHITECTURE.md),
-[`docs/PUBLIC_SSH_SECURITY.md`](docs/PUBLIC_SSH_SECURITY.md) and
-[`docs/DEVELOPER_QUICKSTART.md`](docs/DEVELOPER_QUICKSTART.md).
+- **Public application boundary:** HttpOnly, SameSite session cookies, CSRF protection, exact-origin checks, account authorization, rate limits, administrator TOTP MFA and account-scoped responses.
+- **Runtime boundary:** read-only roots, minimal capabilities, built-in seccomp, `docker-default` AppArmor, no-new-privileges, private namespaces, bounded tmpfs and resource controls.
+- **GPU boundary:** exact UUID allocations, CDI verification, scheduler uniqueness checks and post-creation inspection.
+- **Network boundary:** a scoped HTTP/HTTPS egress policy blocks host, peer, private-network, metadata and management destinations; no Docker, database or scheduler listener is public.
+- **Data boundary:** per-instance encrypted local storage, hard quotas, fd-relative file operations, traversal rejection, isolated Jupyter origin and no customer file staging on the control plane.
 
-The follow-up Rig 1 catalog consolidation is documented in
-[`docs/PHASE_3D_1_RTX4080_SERIES_REPORT.md`](docs/PHASE_3D_1_RTX4080_SERIES_REPORT.md).
-The same-tab administration and Support Queue routing fix is documented in
-[`docs/PHASE_3D_1_ADMIN_NAVIGATION_REPORT.md`](docs/PHASE_3D_1_ADMIN_NAVIGATION_REPORT.md).
+Payments occur on Revolut's Hosted Checkout page, so Coresome does not collect card credentials. Raw-body webhook signatures, timestamp windows, replay fingerprints, provider verification, exact monetary arithmetic, immutable ledger entries and idempotency keys protect credits and invoices. See [Security](SECURITY.md) for the threat model, supply-chain process, backup controls and explicit limitations.
 
-## Documentation
+## Billing and payment infrastructure
 
-- [`AGENTS.md`](AGENTS.md): permanent engineering, safety, GPU, and storage
-  rules.
-- [`docs/INFRASTRUCTURE.md`](docs/INFRASTRUCTURE.md): hosts, networking,
-  storage, and baseline services.
-- [`docs/GPU_INVENTORY.md`](docs/GPU_INVENTORY.md): UUIDs, topology, health,
-  and measured qualification results.
-- [`docs/MINING.md`](docs/MINING.md): Phase 0 per-GPU Pearl operation.
-- [`docs/PRODUCT_VISION.md`](docs/PRODUCT_VISION.md): product direction.
-- [`docs/ROADMAP.md`](docs/ROADMAP.md): phase boundaries.
-- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md): component and technology
-  decisions.
-- [`docs/ORCHESTRATOR.md`](docs/ORCHESTRATOR.md): control-plane behavior.
-- [`docs/HOST_AGENT.md`](docs/HOST_AGENT.md): host communication,
-  reconciliation, and workload management.
-- [`docs/GPU_SCHEDULER.md`](docs/GPU_SCHEDULER.md): placement, fairness, and
-  topology.
-- [`docs/INSTANCE_LIFECYCLE.md`](docs/INSTANCE_LIFECYCLE.md): provisioning,
-  restart, termination, and local storage.
-- [`docs/COMMERCIAL_PLATFORM.md`](docs/COMMERCIAL_PLATFORM.md): Phase 2B
-  authority boundaries, isolation, deployment, and product behavior.
-- [`docs/FRONTEND_ARCHITECTURE.md`](docs/FRONTEND_ARCHITECTURE.md): customer
-  application structure, routing, data loading, and browser tests.
-- [`docs/DESIGN_SYSTEM.md`](docs/DESIGN_SYSTEM.md): visual language and
-  accessible components.
-- [`docs/CUSTOMER_API.md`](docs/CUSTOMER_API.md): public and authenticated
-  customer/admin HTTP contracts.
-- [`docs/AUTHENTICATION.md`](docs/AUTHENTICATION.md): account lifecycle,
-  password/session/CSRF controls, and audit.
-- [`docs/PRICING.md`](docs/PRICING.md): published commercial pricing,
-  authoritative metering, paid and promotional credits, and policy boundaries.
-- [`docs/CUSTOMER_GUIDE.md`](docs/CUSTOMER_GUIDE.md): approved internal test
-  customer workflow.
-- [`docs/ADMIN_GUIDE.md`](docs/ADMIN_GUIDE.md): operator surfaces, accounts,
-  deployment, safety checks, and rollback.
-- [`docs/PHASE_2B_REPORT.md`](docs/PHASE_2B_REPORT.md): implementation,
-  screenshots, measured provisioning times, automated/live validation, and
-  remaining blockers.
-- [`docs/PHASE_2B_1_REPORT.md`](docs/PHASE_2B_1_REPORT.md): SSH root cause and
-  profile v3 remediation, standard-package pricing, capacity qualification,
-  dialog-focus fix, and Phase 2B.1 live evidence.
-- [`docs/PHASE_3A_REPORT.md`](docs/PHASE_3A_REPORT.md): customer workspace,
-  physical locations, timestamp remediation, billing and support acceptance.
-- [`docs/PHASE_3B_REPORT.md`](docs/PHASE_3B_REPORT.md): qualified Coresome
-  Apps, creative file transfers, compatibility matrix, benchmarks, supply
-  chain and production evidence.
-- [`docs/CUSTOMER_EXPERIENCE.md`](docs/CUSTOMER_EXPERIENCE.md): dashboard,
-  deployment, billing, workspace and application customer flows.
-- [`docs/SUPPORT_SYSTEM.md`](docs/SUPPORT_SYSTEM.md): ticket lifecycle,
-  authorization, unread state and administration.
-- [`docs/SECURITY.md`](docs/SECURITY.md): current trust boundary and public
-  launch requirements.
-- [`docs/API.md`](docs/API.md): internal agent/admin API and CLI.
-- [`docs/PHASE_0_REPORT.md`](docs/PHASE_0_REPORT.md): infrastructure reset
-  evidence.
-- [`docs/PHASE_1_REPORT.md`](docs/PHASE_1_REPORT.md): orchestration
-  implementation and measured validation results.
-- [`docs/CONTROL_PLANE.md`](docs/CONTROL_PLANE.md): current authority and
-  migration/rollback model.
-- [`docs/VPS_DEPLOYMENT.md`](docs/VPS_DEPLOYMENT.md): isolated Hostinger VPS
-  deployment and production protections.
-- [`docs/NETWORK_ARCHITECTURE.md`](docs/NETWORK_ARCHITECTURE.md): Tailscale,
-  ingress reservations, and customer egress.
-- [`docs/TENANT_ISOLATION.md`](docs/TENANT_ISOLATION.md): current tenant
-  boundaries and the gVisor failure/public VM design.
-- [`docs/BACKUP_AND_RECOVERY.md`](docs/BACKUP_AND_RECOVERY.md): encrypted
-  offsite backup and restore drill.
-- [`docs/RUNTIME_BENCHMARKS.md`](docs/RUNTIME_BENCHMARKS.md): runtime
-  compatibility and measured latency.
-- [`docs/PHASE_2A_REPORT.md`](docs/PHASE_2A_REPORT.md): migration results,
-  measured validation, commits, and remaining launch gates.
-- [`docs/CONTAINER_SECURITY.md`](docs/CONTAINER_SECURITY.md): Vast.ai-style
-  investigation, native hardening, and runtime architecture comparison.
-- [`docs/PHASE_2A_1_REPORT.md`](docs/PHASE_2A_1_REPORT.md): Phase 2A.1
-  measured security results and remaining gates.
-- [`docs/PHASE_2A_2_REPORT.md`](docs/PHASE_2A_2_REPORT.md): final security
-  qualification, registry, egress, reset, escrow, and remaining blockers.
-- [`docs/THREAT_MODEL.md`](docs/THREAT_MODEL.md): assets, actors, boundaries,
-  threats, products, and risks.
-- [`docs/INDEPENDENT_SECURITY_AUDIT_CHECKLIST.md`](docs/INDEPENDENT_SECURITY_AUDIT_CHECKLIST.md):
-  evidence and testing required for independent review.
-- [`docs/PATCH_MANAGEMENT.md`](docs/PATCH_MANAGEMENT.md): approved versions and
-  controlled patch/rollback policy.
+Coresome uses prepaid USD service credits.
 
-## Repository layout
+- **Paid credit** is posted only after authoritative server-side payment verification.
+- **Promotional credit** is separate, expiring, single-use and governed by campaign database constraints.
+- **Pending usage** is shown separately from finalized ledger entries.
+- **GPU-hour pricing** includes the configured CPU, RAM and SSD package; additional SSD follows the published 720-hour rate.
+- **Exact arithmetic** is stored as integer units, with append-only ledger records and unique idempotency keys.
+- **Invoices** use the SmartBill `CORE` series, with original PDF retrieval and delivery status recorded independently.
+- **Currency rules** use RON and an official BNR snapshot for Romanian profiles, and direct USD for international profiles.
+- **Global checkout** applies shared tax treatments to all ISO countries for approved accounts.
+- **Reconciliation** compares provider events, payment orders, ledger entries, usage meters, invoices and collections.
 
-- `coresome/`: control plane, agent, scheduler, lifecycle, storage, PKI, CLI,
-  and internal dashboard.
-- `migrations/`: durable SQLite schema changes.
-- `containers/`: reproducible internal compute images and benchmarks.
-- `scripts/coresome/`: validated Phase 0 per-GPU mining controls.
-- `scripts/phase0/`: infrastructure cleanup and backup automation.
-- `scripts/phase1/`: control-plane/agent installation, image build, release
-  deployment, and GPU qualification.
-- `tests/`: automated lifecycle, scheduling, isolation, recovery, and storage
-  tests.
+A successful browser redirect never grants credit. Duplicate checkout submissions, webhook replays, delayed callbacks, refunds and disputes resolve through idempotent server-side state transitions. SmartBill ambiguity is handled without blindly creating a second invoice.
 
-## Safety
+## API capabilities
 
-Private keys, wallet material, admin tokens, PKI secrets, decrypted backups,
-and customer credentials must never enter Git. Do not restart Docker, NVIDIA,
-Tailscale, unrelated containers, or a host during a normal instance lifecycle.
-The detailed invariants are in [`AGENTS.md`](AGENTS.md).
+The public catalog exposes read-only APIs for status, offers, pricing, applications, models, templates, configuration and quotes. These endpoints never return private host identities, GPU UUIDs or customer data.
+
+Authenticated browser sessions support accounts, SSH keys, deployments, lifecycle actions, telemetry, workspace grants, support, billing, payments, invoices, invitations and administration. The backend enforces ownership and role checks on every resource lookup.
+
+Coresome does **not** currently provide a general customer deployment API, public API keys, OAuth applications, SDK, CLI or customer webhooks. Those capabilities require a separately reviewed authentication, authorization and audit design.
+
+## Supported AI and ML environments
+
+Qualified images are pinned by immutable digest and evaluated against exact host, GPU family, count, topology and driver scope.
+
+| Environment | Typical use |
+| --- | --- |
+| Ubuntu + CUDA | Custom CUDA development, compiled workloads and framework installation |
+| PyTorch | Training, evaluation, data-parallel and qualified multi-GPU jobs |
+| JupyterLab | Interactive notebooks and project environments under `/workspace` |
+| vLLM | Qualified AWQ/FP8 inference configurations with tensor or pipeline parallelism where measured |
+| Ollama | Reviewed local language models through a guided or loopback interface |
+| ComfyUI | Reviewed Stable Diffusion and FLUX image workflows |
+| Video generation | Qualified Wan image-to-video and text-to-video workflows |
+| Audio transcription | Whisper transcription with portable output formats |
+| Fine-tuning | LoRA and QLoRA adapter training, checkpoint resume and export |
+
+The live [documentation](https://coresome.eu/docs) and model catalog are authoritative for deployable combinations. A model or package is not supported merely because its framework or GPU exists.
+
+## Monitoring and observability
+
+Coresome monitors both customer-visible state and the infrastructure that makes it true:
+
+- host-agent heartbeat and certificate health;
+- GPU temperature, power, utilization, VRAM, PCIe link state and Xid events;
+- exact reserved, rented, available and mining state by GPU;
+- container profile, readiness and image identity;
+- PostgreSQL capacity, health and financial reconciliation;
+- payment webhook, invoice, email and queue state;
+- encrypted backup completion and restore verification;
+- public website, documentation, public SSH and API availability from outside the primary service host.
+
+Telemetry is bounded and scoped to the owning account. Host-driver GPU utilization is marked unreliable when independent evidence is inconsistent; Coresome does not replace an unreliable reading with a fabricated zero.
+
+## Reliability and operational philosophy
+
+Coresome prefers explicit state and reversible recovery over optimistic assumptions.
+
+- One scheduler authority governs allocation writes.
+- Database constraints, transactional claims and per-resource fences protect capacity.
+- Host-local claims survive control-plane interruptions and prevent unsafe mining restart.
+- Commands are idempotent; unknown state remains quarantined until cleanup is acknowledged.
+- Deployments use immutable releases and preserve unrelated services, containers and network paths.
+- Backups are encrypted off-host, checksum-verified, copied to a second failure domain as ciphertext and tested through restarting a restored controller.
+- Database and configuration recovery is distinct from customer-workspace recovery; local customer disks are not an automated backup product.
+- PostgreSQL, the scheduler and the main application share a single service-host failure domain. Coresome does not claim high availability or automatic failover.
+
+## Production acceptance
+
+The latest verified internal acceptance, dated **2026-12-25 UTC**, exercised the real commercial and scheduler path. The measured results include:
+
+- four online compute hosts and 20 physical GPUs;
+- 20 simultaneous independent single-GPU instances;
+- 20 unique allocated GPU UUIDs with no duplicate claim;
+- 1,834.2 seconds of sustained concurrent operation;
+- eight simultaneous successful public SSH sessions;
+- exact single-UUID CDI exposure and successful CUDA/PyTorch execution on all 20 instances;
+- enforced CPU, memory, PID, capability, seccomp, AppArmor and read-only-root controls;
+- File Manager, SCP, SFTP, browser terminal and JupyterLab CUDA-kernel workflows;
+- cross-account not-found and denied-response checks;
+- independent Stop/Start, Restart and Terminate behavior with peer-container preservation;
+- encrypted-workspace persistence across supported lifecycle operations;
+- exact reconciliation of usage snapshots, ledger entries, balances and invoices;
+- encrypted backup restoration with controller health and ledger verification;
+- automatic return of released GPUs to independent mining with all 20 GPUs reporting accepted shares and zero Xid events during final observation.
+
+These results demonstrate functional and operational validation of the tested release. They are distinct from security regression testing, vulnerability scanning and independent assurance. The release also passed the automated Python and PostgreSQL suites, frontend production builds, repository secret scanning and image vulnerability policy checks; the recorded scan found zero HIGH/CRITICAL repository findings and zero repository secrets. An independent security assessment has not been completed, and automated or live testing is not represented as certification.
+
+Authoritative evidence: [production acceptance](docs/PRODUCTION_ACCEPTANCE.md) and [operational readiness and residual prerequisites](docs/PRODUCTION_READINESS.md).
+
+## Engineering and documentation standards
+
+Coresome treats code, infrastructure state and documentation as one deliverable.
+
+- Behavior changes include matching public and internal documentation.
+- Prices, availability and model qualification come from live backend data rather than duplicated constants.
+- Public documentation is built from version-controlled Markdown and validated for links, syntax, routes, generated search data and sitemap coverage.
+- Internal engineering procedures, security findings, operations runbooks and historical release records are separated from the public documentation bundle.
+- Security and reliability claims require measured evidence. Benchmarks identify the tested hardware, model, precision and settings.
+- Credentials, private keys, session values, customer files and decrypted backups never enter Git, logs, screenshots or reports.
+- Production changes preserve unrelated services and use the narrowest validated restart set.
+
+See [Contributing](CONTRIBUTING.md), the [documentation index](docs/DOCUMENTATION_INDEX.md) and the [engineering handbook](docs/internal/ENGINEERING_HANDBOOK.md).
+
+## Scalability and long-term direction
+
+The present architecture separates scheduling, commercial state, workspace access, storage and host control so the fleet can grow without changing customer semantics. Capacity is discovered from host inventory and qualification records; no customer API depends on a four-host or twenty-GPU constant.
+
+Growth from the current fleet follows a controlled path:
+
+1. Qualify additional GPU hosts for image identity, CUDA, stability, power, temperature, topology and mining preservation.
+2. Add capacity through the existing inventory, reservation and monitoring model.
+3. Move bulk transfer traffic to an authenticated data-plane service when measured demand requires it.
+4. Add redundant service, database and monitoring failure domains before making availability claims.
+5. Introduce locations and provider participation only through the same authoritative scheduler and fencing rules.
+6. Add customer automation APIs, persistent network storage and higher-level services after their security, lifecycle and accounting contracts are defined.
+
+Future capabilities are described as direction rather than current availability. Coresome does not advertise an unimplemented product as operational.
+
+## Repository map
+
+| Path | Contents |
+| --- | --- |
+| `coresome/` | scheduler, control plane, host agent, storage, networking, runtime and administration |
+| `commercial/` | accounts, catalog, pricing, billing, payments, invoices, support and public API |
+| `gateway/` | authenticated browser workspace, terminal, files and Jupyter bridge |
+| `public_ssh/` | public SSH/SCP/SFTP ingress broker |
+| `web/` | commercial frontend, public documentation portal and browser workspace |
+| `containers/` | reproducible qualified AI and developer images |
+| `migrations/` and `commercial/migrations/` | PostgreSQL schemas and controlled migrations |
+| `scripts/` | deployment, qualification, backup, security and maintenance automation |
+| `tests/` | scheduler, lifecycle, financial, security, gateway and release regression tests |
+| `docs/` | public sources, architecture, security, operations, evidence and historical records |
+
+## Documentation and links
+
+- [Public website](https://coresome.eu)
+- [Public documentation](https://coresome.eu/docs)
+- [Quickstart](https://coresome.eu/docs/quickstart)
+- [Platform architecture](https://coresome.eu/docs/platform-architecture)
+- [Security model](https://coresome.eu/docs/security-model)
+- [Public API reference](https://coresome.eu/docs/public-api)
+- [Repository architecture](ARCHITECTURE.md)
+- [Security architecture](SECURITY.md)
+- [Documentation index](docs/DOCUMENTATION_INDEX.md)
+- [Contributing](CONTRIBUTING.md)
+
+Coresome should only be described with the precision of its evidence. This repository is the source of technical truth; the public website is the customer-facing presentation of that truth.

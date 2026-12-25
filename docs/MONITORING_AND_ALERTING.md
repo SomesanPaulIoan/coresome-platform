@@ -1,144 +1,124 @@
 # Monitoring and Alerting
 
-## Why lightweight collectors
+## Architecture
 
-The production control VPS has one vCPU and is deliberately kept within a
-small CPU/memory quota so `zecelaexamene.ro` retains headroom. A full
-Prometheus/Grafana/Alertmanager stack on that same VPS would consume capacity
-and still share its failure domain. Phase 4 therefore uses the maintained
-Python/standard-library monitors already operated on the VPS and an independent
-Rig 2 external monitor. The architecture and output formats are suitable for
-later forwarding to Prometheus or an external time-series service without
-turning the VPS into the monitoring authority.
+Coresome uses lightweight standard-library collectors on the service host and GPU hosts, plus an external monitor on a separate GPU host. The monitoring plane is intentionally small because the primary service host has one vCPU and also runs unrelated production software.
 
-## Metric collection
+The model records intervals, detects bounded conditions and alerts from outside the primary failure domain. It does not store business records; PostgreSQL remains authoritative for scheduling, usage, payments and invoices.
 
-### GPU and rig telemetry
+~~~mermaid
+flowchart LR
+    gpu["GPU host telemetry"] --> scheduler["Scheduler telemetry store"]
+    platform["Service-host collector"] --> scheduler
+    providers["Payment, invoice, email and DB health"] --> scheduler
+    monitor["External monitor"] -->|"checks"| edge["Public endpoints"]
+    monitor -->|"mTLS"| scheduler
+    monitor --> mail["Operational email"]
+    scheduler --> mail
+~~~
 
-Each rig runs `coresome-gpu-monitor.timer` every 15 seconds and includes
-nvidia-smi and kernel-Xid observations in agent heartbeats:
+## GPU telemetry
 
-- NVIDIA UUID, model, driver version, temperature, power draw/limit, VRAM
-  total/used, validated/reported utilization quality, performance state, SM
-  and memory clocks;
-- PCIe current/max generation and width, topology/NUMA/IOMMU ancestry;
-- Xid events, Remapped Rows health, mining unit state, accepted/rejected
-  shares and hashrate;
-- allocation state, exact tenant ownership, encrypted workspace and LUKS
-  usage where applicable.
+GPU hosts report:
 
-The control plane stores telemetry/history and renders GPU state events and
-health history in Operations. Agent heartbeat loss marks the host OFFLINE;
-missing GPUs are quarantined rather than advertised.
+- stable UUID, model, driver and agent version;
+- temperature, power draw/limit, VRAM, clocks, utilization and quality status;
+- PCIe generation/width, NUMA and IOMMU context;
+- Xid events and GPU health diagnostics;
+- miner unit/container state, accepted work and hashrate;
+- allocation state and local claims;
+- encrypted workspace and storage use.
 
-### VPS and platform telemetry
+Heartbeat loss marks a host offline. Missing GPU inventory or uncertain local claims quarantines affected UUIDs instead of advertising them. GPU utilization is presented as live only when independent evidence is consistent; otherwise it is marked unavailable.
 
-`coresome-monitor.timer` runs every minute and writes
-`/var/lib/coresome/monitoring/latest.json` (atomic, mode `0600`) with:
+## Platform telemetry
 
-- VPS load, memory total/available, filesystem total/available and network
-  receive/transmit rates;
-- controller latency, host online/total, GPU total/mining/unhealthy and recent
-  warning events;
-- active instances, stopped workspaces, reserved and remaining allocatable
-  storage, model-cache occupancy, total GPU power and hashrate;
-- SQLite integrity and file sizes;
-- encrypted backup age, integrity and restore-drill result;
-- `zecelaexamene.ro` HTTP status, latency, response bytes and served TLS
-  certificate days remaining;
-- failure list for host offline, empty GPU inventory, unhealthy GPU,
-  controller/database/backup failure, disk/memory pressure, site outage or
-  certificate expiry (<14 days).
+The collectors record:
 
-The live run on 2026-12-20 reported 4/4 hosts online, 20 GPUs, HTTP 200 and
-56.43 days of certificate validity with no failures in the final snapshot.
+- CPU, memory, filesystem and network pressure;
+- scheduler latency and host/agent status;
+- installed, qualified, mining, reserved, rented and unhealthy GPUs;
+- active and stopped instances;
+- physical, reserved, actual and uncommitted storage;
+- PostgreSQL health, connections and capacity;
+- backup age, checksum and restore verification;
+- webhook, payment-order, ledger, invoice and email queue state;
+- public website, documentation, public SSH and protected-service health;
+- TLS certificate lifetime.
 
-### External monitoring
+Measurements are bounded and sanitized. Credentials and customer content are excluded.
 
-Rig 2 is outside the VPS failure domain and runs
-`coresome-external-monitor.timer` every minute. It checks:
+## External monitoring
 
-- VPS agent mTLS ping with the host certificate and replay headers;
-- Coresome public HTTPS page content and certificate validity;
-- the public commercial API contract;
-- the public SSH protocol and exact Ed25519 host-key fingerprint;
-- `zecelaexamene.ro` HTTP status and served TLS certificate validity;
-- presence, age and streaming SHA-256 verification of the latest encrypted
-  backup.
+The external monitor runs outside the primary service-host failure domain. It verifies:
 
-The Rig 4 encrypted backup replica provides an additional survivable copy.
-The external monitor does not rely on the VPS monitor being healthy. It also
-exchanges bounded fleet context and test-message requests with the control
-plane over its existing mTLS agent identity and caches the last validated
-settings locally for complete-VPS-outage notification.
+- public HTTPS and API availability;
+- the public documentation routes and sitemap;
+- public SSH protocol and stable host-key identity;
+- authenticated scheduler/agent health where configured;
+- backup presence, age and checksum;
+- time remaining on public certificates;
+- protected co-hosted service health without changing it.
 
-## Alert routing and lifecycle
+Its state is cached locally so an outage of the primary host does not eliminate the ability to detect and report that outage.
 
-`scripts/phase2a2/external-monitor.py` uses the shared Coresome email engine
-from `coresome/alerting.py`. Email to `paul.somesan02@gmail.com` is the primary
-notification channel; Telegram is not a production dependency. Phase 5.1
-installed the dedicated `alerts@coresome.eu` Purelymail credential in
-root-only `/etc/coresome-alerting` files outside Git. SMTP authentication is
-verified and Purelymail domain signing is active. The monitor reports
-`configured=true`, `ready=true` and a successful controlled test delivery.
-Credentials never appear in logs, state, API output, reports or email bodies.
+## Alert lifecycle
 
-Implemented behavior:
+Operational alerts use a server-side email engine.
 
-- 35 categories cover hardware/fleet, customer workloads, platform operations
-  and backup/security events;
-- minimum durations prevent one-sample transient email;
-- incidents are deduplicated by category/subject/condition and grouped inside
-  the configured window;
-- firing and reminder retries use bounded backoff and remain visible in
-  delivery health when exhausted;
-- unresolved incidents receive configurable reminders (default six hours);
-- healthy recovery emits a separate `RESOLVED` notification;
-- discrete provisioning failures notify once without a false recovery;
-- maintenance windows suppress expected events;
-- missing SMTP credentials are reported as `credentials_pending`, never as
-  successful delivery;
-- every message includes severity, category, affected host/service/GPU,
-  Europe/Bucharest and UTC timestamps, duration, measurements, explanation,
-  operator action, incident reference and the private administration link.
+- Incidents are deduplicated by condition and subject.
+- Minimum duration avoids one-sample noise.
+- Retries use bounded backoff and surface exhausted delivery.
+- Unresolved incidents receive reminders.
+- Recovery emits a resolved event.
+- Maintenance windows can suppress expected events.
+- Missing credentials report an unready state rather than false delivery success.
+- Every message identifies severity, category, affected resource, UTC time, measured evidence and operator action.
 
-The administration **Security & alerts** tab exposes the recipient, category
-enablement/severity/minimum duration, thresholds, grouping, reminders,
-maintenance windows, delivery health, test requests, recent alerts and local
-QR-code TOTP enrollment. A server-side versioned settings record is mirrored
-to the control plane; customer sessions cannot read or modify it.
+Email delivery to the configured operational recipient has been live-tested. The Purelymail credential used for alerting is separate from customer billing/contact identities and remains outside Git.
 
-Detailed configuration, Phase 5 credential handoff and validation evidence
-are in [`EMAIL_ALERTING.md`](EMAIL_ALERTING.md) and
-[`EXTERNAL_MONITORING.md`](EXTERNAL_MONITORING.md).
+## Administration
 
-## Current alert coverage
+The private Security & Alerts view exposes:
 
-| Required category | Source/check |
-|---|---|
-| Host offline | Authoritative host status plus independent mTLS controller check |
-| GPU unhealthy / temperature / Xid / quarantine | Agent telemetry and exact-UUID observations |
-| Mining failure | Per-GPU miner state and maintenance reconciliation |
-| Customer instance failure | Recent failed provisioning (one-shot) and interrupted state |
-| Scheduler inconsistency / orphaned claim | Local-claim quarantine, reconciliation and host state |
-| Storage capacity exhaustion | Host physical bytes and configured critical threshold |
-| Database failure | Controller/database integrity checks and service failures |
-| Backup failure | Streaming SHA-256, archive age and restore-drill status |
-| Public website outage | External Coresome HTML and `zecelaexamene.ro` checks |
-| SSH gateway outage | Exact public SSH key/protocol check |
-| Certificate expiry | Lifetime-aware TLS threshold (14 days or 20% for short-lived IP certs) |
-| Suspicious authentication | Login rate limits/audit events; public SSH auth failure limits |
-| Resource saturation | Host/GPU CPU, RAM, storage, power, network and connection limits |
+- notification channel and test delivery;
+- alert categories, severity and thresholds;
+- deduplication, grouping and reminders;
+- maintenance windows;
+- recent incidents and delivery outcomes;
+- administrator MFA enrollment and recovery handling.
 
-## Known gaps
+Actions require an administrator role and are audited. Customer sessions cannot read or modify operational alert settings.
 
-- Email integration, templates, deduplication, retry, recovery and admin
-  settings are complete and deployed. Credentials are installed, SMTP/IMAP
-  authentication succeeds, the Rig 2 alert test was delivered, and all five
-  identities passed live delivery and received authentication validation.
-- The lightweight collectors do not provide long-term time-series storage or
-  graph dashboards. Add an external Prometheus/Alertmanager or equivalent
-  service on monitoring infrastructure independent of the VPS before a large
-  commercial launch.
-- Rig 2 is the sole active external watcher; a second independent watcher and
-  external heartbeat/dead-man alert should be added with the HA deployment.
+## Coverage
+
+| Condition | Detection |
+| --- | --- |
+| Host or agent unavailable | Heartbeat and external controller check |
+| GPU failure, temperature, power or Xid | GPU telemetry and exact-UUID history |
+| Mining failure | Per-GPU unit/container state and accepted-work checks |
+| Scheduler inconsistency | Local claims, fences, claims and reconciliation state |
+| Storage exhaustion | Physical, reserved and actual capacity |
+| PostgreSQL failure or pressure | Health, connection and capacity checks |
+| Backup failure | Archive/checksum, age and restore-drill result |
+| Payment or invoice failure | Provider callback, order, ledger, invoice and queue health |
+| Public service or certificate failure | External HTTPS, SSH and TLS checks |
+| Suspicious authentication or application failure | Rate-limit and audit signals |
+
+## Current limitations
+
+- The collector does not provide long-term time-series storage, query language or rich dashboards.
+- The external monitor is the only independent watcher.
+- Email delivery is verified, but there is no independent pager, dead-man service or secondary on-call rotation.
+- A loss of the external monitor host can create a monitoring blind spot.
+- Monitoring does not replace independent security review or automatic failover.
+
+Before broader scale, a second monitoring failure domain and a maintained time-series/alert platform outside the primary service host should be qualified.
+
+## Evidence
+
+- [PHASE_14_FINAL_PRODUCTION_ACCEPTANCE.md](PHASE_14_FINAL_PRODUCTION_ACCEPTANCE.md)
+- [EMAIL_ALERTING.md](EMAIL_ALERTING.md)
+- [EXTERNAL_MONITORING.md](EXTERNAL_MONITORING.md)
+- [INCIDENT_RESPONSE_RUNBOOK.md](INCIDENT_RESPONSE_RUNBOOK.md)
+- [evidence/phase14](evidence/phase14/)

@@ -1,3 +1,5 @@
+> Historical pre-activation record from 2026-12-23. The blocked state below records the controls required before first payment. Approved-account checkout and invoicing were subsequently activated during the 2026-12-24 commercial rollout; current behavior is in [PAYMENT_ARCHITECTURE.md](PAYMENT_ARCHITECTURE.md) and [PRODUCTION_ACCEPTANCE.md](PRODUCTION_ACCEPTANCE.md).
+
 # Live Payment Acceptance Report
 
 Date: 2026-12-23 UTC

@@ -5,8 +5,9 @@
 This package gives an independent reviewer the architecture, controls,
 evidence, known limitations and decisions needed to assess Coresome. The
 coding agent cannot approve its own implementation or replace an independent
-security review. Unrestricted hostile multi-tenancy and real payments remain
-gated.
+security review. Approved-account commerce is active under the global checkout policy. Unrestricted
+hostile multi-tenancy, public registration and sanitization-sensitive workloads
+remain gated.
 
 ## Review inputs
 
@@ -33,7 +34,7 @@ gated.
 | Load/capacity | `CAPACITY_AND_LOAD_TESTING.md`, `docs/evidence/phase4-load-test.json` |
 | Browser/security evidence | `docs/evidence/phase4-browser-regression.json`, `phase4-workspace-browser.json`, `phase4-operations-browser.json`, `phase4_1-security-alerts-browser.json`, `phase4-public-ssh*.json` |
 | Launch gates | `PUBLIC_LAUNCH_CHECKLIST.md`, `INDEPENDENT_SECURITY_AUDIT_CHECKLIST.md` |
-| Phase 5 payments | `PAYMENT_ARCHITECTURE.md`, `REVOLUT_INTEGRATION.md`, `BNR_EXCHANGE_RATE_POLICY.md`, `FINANCIAL_LEDGER.md` |
+| Current payments | `PAYMENT_ARCHITECTURE.md`, `REVOLUT_INTEGRATION.md`, `BNR_EXCHANGE_RATE_POLICY.md`, `FINANCIAL_LEDGER.md`, `PHASE_13_UNRESTRICTED_GLOBAL_CHECKOUT.md` |
 | Phase 5 fiscal/legal | `BILLING_AND_INVOICING.md`, `TAX_AND_EFACTURA_REVIEW.md`, `COMPANY_IDENTITY_VERIFICATION.md`, `web/src/LegalPages.tsx` |
 | Phase 5 PostgreSQL | `POSTGRESQL_PRODUCTION_CUTOVER.md`, `commercial/migrations/postgres/`, `docs/evidence/phase5/postgresql-*.json` |
 | Phase 5 GPU handoff | `GPU_SANITIZATION_MATRIX.md`, `scripts/phase5/gpu_sanitization_preflight.py`, `docs/evidence/phase5/gpu-sanitization-preflight-rig*.json` |
@@ -194,9 +195,12 @@ resource lookup, not only at the UI.
   digests, keys and indexes, activated sequentially and verified live. The
   service is bounded at 384 MiB RAM and 0.25 vCPU on the shared VPS; this is a
   production cutover without HA, not a failover claim.
-- Phase 5 payment/financial validations were performed with controlled mock
-  providers and exact synthetic data. No real money moved and no real invoice
-  was issued.
+- Phase 5 mock-provider tests remain unit evidence. They are superseded as an
+  activation statement by the Phase 11 and Phase 13 production deployments:
+  approved-account checkout, signed Revolut webhooks, BNR quotes, SmartBill
+  `CORE` invoices, original PDF retrieval and billing email are operational.
+  Phase 14 reconciled the live orders, invoices, collections and ledger without
+  initiating another payment.
 - Phase 5.2 browser evidence covers the real wallet UI, add-credit modal,
   Romanian RON and international USD review, unchecked legal controls, invoice
   history, refund/dispute history, active/retained charges, history filters,
@@ -257,7 +261,9 @@ hardware sanitization, or a complete public security certification.
    contact/support workflows and operational alert delivery are deployed and
    live-verified. All five senders delivered controlled messages; received
    SPF/DKIM passed and aligned DMARC passes under `p=reject`.
-6. No real payments or public onboarding are enabled.
+6. Checkout and invoicing are active for approved accounts under the global
+   policy. Public registration, unrestricted customer activation and
+   sanitization-sensitive workloads remain disabled.
 7. Internal tests/penetration attempts do not replace independent review.
 8. The production PostgreSQL import, live fleet regression, 70-GPU benchmark,
    encrypted backup/restore drill and rollback dry run completed. The database
@@ -269,12 +275,14 @@ hardware sanitization, or a complete public security certification.
 10. All 20 GPUs remain `qualified_unsanitized`; the scheduler gate and evidence
     contract fail closed rather than implying hardware sanitization.
 11. Signed quotes, provider creation claims, refund verification, exact
-    SmartBill JSON and ambiguity reconciliation are validated with synthetic
-    providers. They are not evidence that a Revolut production checkout or
-    fiscal invoice has been approved.
-12. The machine-readable production launch checklist is
-    `COMMERCIAL_LAUNCH_GATES.json`; `check_launch_gates.py` rejects financial,
-    invoicing or open-onboarding flags that exceed unsatisfied gates.
+    SmartBill JSON and ambiguity reconciliation were initially validated with
+    synthetic providers. Phase 11/13 production activation subsequently
+    verified the configured checkout and invoice path. These controls do not
+    prove tax registration or e-Factura submission for every jurisdiction.
+12. The current readiness authority is `PHASE_15_CLOSED_BETA_READINESS.md`
+    with `COMMERCIAL_LAUNCH_CHECKLIST.md`. `COMMERCIAL_LAUNCH_GATES.json` and
+    `check_launch_gates.py` are historical Phase 5 release artifacts and must not
+    override the current global checkout configuration.
 
 ## Reviewer exit criteria
 

@@ -24,9 +24,9 @@ Editing or archiving a profile changes future profile selection only. Historical
 
 ## Checkout and invoice currency
 
-Wallet credits are USD. Romanian billing profiles pay and invoice in RON using the official BNR USD/RON snapshot shown before payment. When an international billing category is available, profiles outside Romania pay and invoice in USD without a USD/RON conversion.
+Wallet credits are USD. Romanian billing profiles pay and invoice in RON using the official BNR USD/RON snapshot shown before payment. Profiles outside Romania pay and invoice in USD without a USD/RON conversion.
 
-The checkout review shows the final credit amount, payable amount, currency, applicable tax information and exchange rate where required. A foreign currency choice does not override tax rules, and an unsupported billing category cannot proceed to payment. The customer-facing message explains the unavailable category without exposing internal approval records.
+The checkout review shows the final credit amount, payable amount, currency, applicable tax information and exchange rate where required. A foreign currency choice does not override tax rules. If a required verification such as live VIES validation fails, no order is created and the review explains the actionable verification issue without exposing internal records.
 
 ## Original invoice preparation
 

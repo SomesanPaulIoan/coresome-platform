@@ -166,7 +166,7 @@ export function AdminPage({ user }: { user: User }) {
             <h2>Private infrastructure access</h2>
             <p>
               Administration and Operations are available only through the
-              private Tailscale origin. Open that origin and sign in there to
+              private administration origin. Open that origin and sign in there to
               view hosts, GPUs, customers, pricing and operational controls.
             </p>
             <LinkButton to={destination}>Open private Operations</LinkButton>

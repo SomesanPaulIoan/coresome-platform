@@ -1,343 +1,159 @@
-# Coresome Phase 1 Architecture
-
-## Phase 5 production update
-
-Coresome's production control, commercial and gateway services now use the
-dedicated `coresome-postgres` PostgreSQL 17 container on the existing VPS,
-bound to `127.0.0.3:55432` with least-privilege roles, bounded resources and
-encrypted off-host backups. The SQLite descriptions in historical Phase 1/2
-sections below record the state at those phases; Phase 5 supersedes them. The
-database and Coresome still share the VPS failure domain, so this is not high
-availability or automatic failover. See `POSTGRESQL_PRODUCTION_CUTOVER.md`.
-
-## Phase 3B Coresome Apps update
-
-Coresome Apps extends the existing commercial platform without adding a
-second scheduler or infrastructure provider. An application catalog entry is
-still a commercial template backed by an exact per-host qualification record,
-signed private-registry image, scheduler reservation and immutable pricing
-snapshot.
-
-The customer-facing application-first wizard chooses an application, model or
-workflow, compatible GPU configuration, encrypted SSD capacity and exact
-simulated quote before submitting the same `POST /api/v1/instances` contract
-used by the GPU-first wizard. Recommendations come from live qualified
-capacity in the scheduler snapshot. The advanced GPU-first workflow remains
-available.
-
-Guided applications run loopback-only services inside the existing hardened
-workload container:
-
-- ComfyUI listens on `127.0.0.1:8188`; the image and video templates mount
-  different allowlisted model profiles and expose only reviewed workflows;
-- Ollama listens on `127.0.0.1:11434`; the guided catalog permits only the
-  qualified Qwen 2.5 0.5B model while the isolated terminal can still use the
-  normal Ollama CLI;
-- a fixed loopback application API on `127.0.0.1:8899` controls allowlisted
-  model downloads, bounded uploads, workflow submission, output serving and
-  inference. It does not accept arbitrary URLs, host paths or shell commands;
-- the existing `application_bridge.py` forced-command bridge reaches only that
-  fixed loopback API. The gateway reuses the isolated Jupyter hostname and
-  path-scoped cookies for application workspaces and never exposes a rig port.
-
-The existing supervisor starts the application process and loopback API under
-the same container restrictions. The host agent does not mark a deployment
-`READY` until the application-level upstream health check passes. Opening or
-reconnecting the browser application only creates/reuses a workspace grant;
-it never creates another reservation, storage claim or price record.
-
-Models and generated files remain under the encrypted per-instance
-`/workspace` quota. Nothing is copied to the VPS or shared between customers.
-Application images use the existing signed-digest, signed SPDX SBOM and
-vulnerability-policy publication path. The physical fleet model remains two
-Romanian locations with four individual hosts; the application feature does
-not add third-party providers, commissions, NAS, persistent shared storage or
-real payments.
-
-Implementation, compatibility matrices, measured benchmarks and deployment
-evidence are recorded in [`PHASE_3B_REPORT.md`](PHASE_3B_REPORT.md).
-
-## Phase 2C.1 public website update
-
-The owner-authorized public entry point is
-`https://coresome.eu`. Existing `zle-prod` Caddy terminates public TLS
-using a Let's Encrypt short-lived IP certificate and an appended isolated site
-block. Fixed systemd relays connect it only to the commercial service and
-loopback workspace gateway.
-
-JupyterLab uses the distinct public origin
-`https://jupyter.coresome.eu`, over both IPv4 and IPv6, so customer
-notebooks do not share browser cookies or an origin with the account dashboard.
-The existing private Tailscale Serve routes remain for infrastructure
-administration and rollback.
-
-Public administration and internal URLs return 404. Invitation-only
-registration, explicit account approval, simulated billing, exact host/GPU
-qualification, encrypted local storage and per-GPU mining independence remain.
-The public website release does not approve hostile public multi-tenancy or
-real payments.
-
-## Phase 2C browser workspace update
-
-Browser access is provided by an independent `coresome-gateway` systemd
-service on the VPS. It binds three loopback listeners; Phase 2C first published
-them through Tailscale Serve ports `9444` (Terminal/File Manager) and `9445`
-(isolated JupyterLab), which remain as private rollback routes. The mTLS agent
-API remains private on port `9443`.
-
-The gateway owns authorization-session state and never becomes a scheduler.
-The commercial service authorizes account/deployment/tool scope; a narrow
-control-plane broker installs a fresh ephemeral SSH key only on the READY
-deployment; the gateway verifies the deployment host key and reaches the
-existing workload container over Tailscale. The browser supplies no network
-destination or command.
-
-Terminal sessions use a real PTY. Files use an fd-relative container bridge
-rooted at encrypted `/workspace`. Jupyter remains loopback-only inside the
-container and is authenticated by a per-deployment bridge secret that never
-reaches the browser. See [`ACCESS_GATEWAY.md`](ACCESS_GATEWAY.md) and
-[`BROWSER_WORKSPACE.md`](BROWSER_WORKSPACE.md).
-
-The public website interface is authorized; independent security review,
-stronger isolation, sanitization, public-scale data transfer, external paging
-and independent HA remain general commercial/hostile-tenant launch blockers.
-The single-VPS PostgreSQL cutover is complete.
-
-## Phase 2B.1 commercial update
-
-At Phase 2B.1 the customer-facing platform was a separate
-`coresome-commercial` systemd service and SQLite database on the VPS (now the
-PostgreSQL database `coresome_commercial`). It binds only to `127.0.0.3`, is
-published only through the private Tailscale Serve mapping on port 8443, and
-uses a narrow bearer token for scheduler inventory and compute lifecycle. It
-does not expose the control-plane admin API to the browser.
-
-The control plane remains the only GPU/resource scheduler. Customer requests
-use a versioned standard package of 8 vCPU, RAM equal to nominal GPU VRAM, and
-20 GiB encrypted local SSD per GPU, plus scheduler-bounded additional SSD.
-CPU and RAM are derived rather than customer-supplied. One backend pricing
-engine produces immutable deployment quotes; policy changes require explicit
-re-confirmation and never rewrite an existing rental.
-
-New containers use runtime profile `v3`, which preserves the hardened
-native-Docker baseline while adding a checksum-pinned SSH audit compatibility
-shim, disabled SSH forwarding, and authenticated PTY readiness validation.
-Public access, real billing, hostile-tenant isolation, and GPU sanitization
-remain outside the current trust boundary.
-
-## Phase 2A production update
-
-Phase 2A supersedes the Phase 1 deployment addresses and trust boundary. The
-single authoritative scheduler now runs on the Hostinger VPS as an isolated
-systemd service. Rig 2's former controller is stopped.
-
-```text
-four host agents
-  -> outbound mTLS + replay nonce
-  -> Tailscale VPS 100.119.169.43:9443
-  -> userspace Tailscale Serve
-  -> 127.0.0.2:29443
-  -> Coresome controller + SQLite WAL
-
-operator -> VPS SSH -> 127.0.0.2:29444 bearer admin API
-```
-
-The VPS also hosts production `zecelaexamene.ro`, completely isolated in its
-own Compose project. Coresome has a dedicated user, directories, systemd
-unit, PKI, token, database, backups, logs, network, and CPU/RAM limits. It
-does not use the VPS Docker daemon.
-
-At Phase 2A, SQLite remained authoritative because the VPS did not yet have a
-qualified bounded PostgreSQL deployment. Phase 5 later deployed PostgreSQL
-within enforced resource limits on the same VPS; high availability remains a
-separate open architecture decision.
-
-Agents are authenticated by per-host certificates and send a unique nonce plus
-timestamp. Certificate rotation uses a bounded overlap and administrative
-revocation fences the host. Live userspace Tailscale behavior requires
-`127.0.0.2` loopback listeners; only agent port 9443 is mapped by Serve.
-
-Native customer containers retain local encrypted storage and per-GPU mining
-independence. A scoped pair of iptables chains limits Internet egress and
-blocks host/private/Tailscale/cross-instance destinations without replacing
-global firewall rules.
-
-Native Docker remains trusted-internal-only. gVisor/nvproxy failed the exact
-GPU-UUID isolation canary and is not schedulable. The owner selected Docker as
-the exclusive commercial runtime for Phase 4; VM-backed migration is no
-longer part of the implementation plan. The decision and its residual risk
-are recorded in
-[`PHASE_4_ARCHITECTURE_DECISION.md`](PHASE_4_ARCHITECTURE_DECISION.md) and
-[`TENANT_ISOLATION.md`](TENANT_ISOLATION.md).
-
-Phase 2A.1 hardened the native path with explicit native CDI UUID devices,
-local SHA-256 image IDs, read-only cache-bounded containers, explicit
-seccomp/AppArmor/capability policy, and post-create drift checks. It did not
-remove the public blocker: the host kernel, rootful daemon, and NVIDIA driver
-remain in the container trust boundary, and a supported GPU sanitization flow
-is not yet qualified. The runtime comparison and recommendation are in
-[`CONTAINER_SECURITY.md`](CONTAINER_SECURITY.md) and
-[`PHASE_2A_1_REPORT.md`](PHASE_2A_1_REPORT.md).
-
-The detailed current topology, deployment, backup, security, and measured
-validation are in `CONTROL_PLANE.md`, `VPS_DEPLOYMENT.md`,
-`NETWORK_ARCHITECTURE.md`, `BACKUP_AND_RECOVERY.md`,
-`RUNTIME_BENCHMARKS.md`, and `PHASE_2A_REPORT.md`. The sections below preserve
-the Phase 1 component rationale and remain accurate where not superseded by
-this section.
-
-## Deployment shape
-
-Phase 1 runs one central control plane and four host agents.
-
-```text
-                       loopback only
-                admin CLI / dashboard
-                         |
-                         v
-  +------------------ control plane ------------------+
-  | SQLite WAL (authoritative allocation state)      |
-  | scheduler + lifecycle + metering + audit events  |
-  +--------------------------------------------------+
-             ^                  ^                  ^
-             | mTLS             | mTLS             | mTLS
-             | outbound         | outbound         | outbound
-         +-------+          +-------+          +-------+
-         | host  |          | host  |   ...    | host  |
-         | agent |          | agent |          | agent |
-         +-------+          +-------+          +-------+
-           local state, UUID claims, Docker, mining CLI
-```
-
-The control plane listens on Rig 2's Tailscale address for authenticated host
-traffic and on loopback for the administration API. It is not a public
-internet service.
-
-## Technology decisions
-
-### SQLite in WAL mode
-
-SQLite is the authoritative Phase 1 database because the fleet has one control
-plane and low write volume. `BEGIN IMMEDIATE`, foreign keys, a primary key on
-`gpu_claims.gpu_uuid`, and a unique allocation idempotency key provide the
-transactional guarantees needed to prevent double allocation. WAL mode permits
-heartbeat and admin reads while lifecycle transactions commit.
-
-The database abstraction is isolated behind `coresome/database.py`. Moving to
-PostgreSQL is appropriate when more than one active control-plane instance is
-required; it should not be introduced before that operational need.
-
-### Python standard library services
-
-The control plane, agent, CLI, HTTP handlers, TLS primitives, and tests use the
-Python standard library. This keeps deployment reproducible and avoids a
-runtime dependency tree on every rig. Docker is invoked through its local Unix
-socket; NVIDIA access uses the existing validated runtime.
-
-### Outbound agent communication
-
-Agents are not required to listen for control-plane connections. They poll and
-post to the control plane over mutually authenticated TLS. A host can sit
-behind a provider firewall without an incoming management rule. The same agent
-model can be installed on external providers later.
-
-### Local encrypted storage
-
-`LocalEncryptedStorage` implements the `StorageBackend` protocol. Each instance
-gets a preallocated LUKS2 backing file on the host SSD, mounted as ext4 through
-`/dev/mapper/coresome-*`. The ext4 filesystem itself is the hard quota: writes
-cannot exceed the encrypted volume. A 64-byte ASCII key is formatted and opened
-with an explicit 64-byte key-file length, using the supported PBKDF2 KDF.
-
-The interface separates storage preparation, usage, capacity, and removal from
-the scheduler and instance state machine. A network, NAS, or object backend can
-be added later without changing GPU reservation rules.
-
-## Control-plane components
-
-- `coresome/core.py`: host registration/heartbeats, command results, lifecycle
-  transitions, usage intervals, maintenance, and overview queries.
-- `coresome/scheduler.py`: request validation, atomic placement, fair resource
-  limits, GPU selection, and command enqueueing in the reservation transaction.
-- `coresome/state_machine.py`: explicit GPU states and audited transitions.
-- `coresome/workloads.py`: exact-UUID mining and Docker operations.
-- `coresome/storage.py`: local storage backend.
-- `coresome/control_plane.py`: mTLS host API and loopback admin HTTP server.
-- `coresome/agent.py`: heartbeat, command execution, local reconciliation, and
-  controlled updates.
-
-## Data ownership
-
-The control plane owns:
-
-- enrolled hosts and certificate fingerprints;
-- GPU inventory, qualification, health, and lifecycle state;
-- allocations, GPU claims, fence tokens, instance records, and commands;
-- usage intervals and billing-relevant GPU seconds;
-- audit events and lifecycle metrics.
-
-Each agent owns:
-
-- its local allocation records, desired state, and UUID claims;
-- Docker container and storage lifecycle for local allocations;
-- per-UUID mining enablement through the validated Phase 0 CLI;
-- reconciliation when the control plane is temporarily unreachable.
-
-The two state stores are reconciled through idempotent commands and
-monotonic fence tokens. A replicated distributed transaction is avoided.
-Agents report their local allocation claims on every heartbeat. The control
-plane records those claims and blocks matching GPUs whenever the database
-cannot prove ownership. Unknown local claims are quarantined rather than
-returned to the scheduler. After a configurable grace period the control plane
-issues an idempotent cleanup command and waits for agent acknowledgement.
-
-## Allocation invariant
-
-One GPU UUID can appear in at most one row of `gpu_claims` because
-`gpu_uuid` is that table's primary key. The same `BEGIN IMMEDIATE` transaction
-that creates the allocation also creates every `instance_gpus` row, claim,
-desired-mining update, preparation command, and `allocation_ports` row.
-`allocation_ports` has a unique `(host_id, port)` key and remains present until
-cleanup is acknowledged, so SSH ports cannot be reused while a workload may
-still exist. Concurrent scheduler workers therefore cannot reserve the same
-GPU, CPU, RAM, storage, or port.
-
-SQLite WAL connections use a busy timeout, immediate write transactions, full
-synchrony, and short critical sections. The 1,000-request stress test confirms
-that only physically possible allocations commit and failed requests leave no
-partial rows.
-
-## Explicit non-goals in Phase 1
-
-- Kubernetes, a message broker, or a service mesh;
-- persistent customer storage;
-- cross-host volumes or automatic data migration;
-- public tenant access;
-- control-plane high availability;
-- payment processing;
-- unauthenticated Docker access.
-
-## Phase 3A customer application layer
-
-The commercial service remains the application authority above the existing
-scheduler. It owns customers, support tickets, account activity, simulated
-billing, pricing snapshots, and presentation of infrastructure locations.
-
-Physical placement is separated from host identity by
-`infrastructure_locations` and `host_locations`. The current mapping is:
-
-- `loc_bistrita` → Rigs 1, 2, and 3;
-- `loc_nasaud` → Rig 4.
-
-Offers and customer deployments expose location IDs and city/country labels.
-The scheduler continues to use private host IDs and exact GPU UUIDs. Location
-metadata never replaces scheduler placement, qualification, or fencing.
-
-The authenticated React application consumes the same commercial API as the
-public site. Support tickets and messages are account-scoped rows in the
-commercial database; unread counters drive in-app notifications. No support
-data is stored in the control-plane scheduler database and no second scheduler
-is introduced.
-
-See `PHASE_3A_REPORT.md`, `SUPPORT_SYSTEM.md`, and
-`CUSTOMER_EXPERIENCE.md`.
+# Coresome Platform Architecture
+
+This is the engineering reference for the production Coresome platform. It supersedes the historical phase-by-phase architecture descriptions retained in release reports. The concise repository overview is [ARCHITECTURE.md](../ARCHITECTURE.md).
+
+## Production topology
+
+Coresome uses one authoritative scheduler, a separate commercial service, a workspace gateway, a public SSH broker, PostgreSQL 17 and host agents on GPU nodes.
+
+~~~mermaid
+flowchart LR
+    public["Public HTTPS application"] --> commercial["Commercial service"]
+    public --> gateway["Workspace gateway"]
+    ssh["Public SSH ingress"] --> gateway
+    commercial --> control["Scheduler and control plane"]
+    gateway --> control
+    commercial --> pg[("PostgreSQL 17")]
+    control --> agents["GPU host agents"]
+    agents --> workloads["One customer container per allocation"]
+    agents --> storage["Local LUKS2 workspaces"]
+    agents --> miners["One independent miner per unallocated GPU"]
+    commercial --> providers["Payment, invoice and email providers"]
+~~~
+
+The public edge handles the customer website, authenticated API and approved workspace paths. Infrastructure management connections are separate, authenticated and unavailable from the public listeners.
+
+The shared service host also runs unrelated production services. Coresome therefore owns isolated users, systemd units, release directories, databases, credentials, backups, logs and resource limits. A Coresome deployment must not restart the shared container daemon, Caddy, database container, private network daemon or unrelated application containers.
+
+## Authority and service boundaries
+
+| Service | Authority | Isolation |
+| --- | --- | --- |
+| Commercial service | Accounts, roles, sessions, approvals, support, catalog presentation, pricing, billing, payments, invoices and customer API | Dedicated systemd user and sandbox, narrow scheduler credential, no host devices or container socket |
+| Scheduler/control plane | Inventory, scheduler admission, allocation claims, lifecycle, fences, host commands, usage intervals and telemetry | Dedicated service and database authority; administration is not public |
+| Host agent | Local container, GPU, storage, network, telemetry and mining operations for one host | Outbound mTLS only; local claims retained while disconnected |
+| Workspace gateway | Authorized terminal, File Manager, Jupyter and guided application connections | Dedicated user and database; accepts only deployment/tool selectors |
+| Public SSH broker | Authenticated public SSH/SCP/SFTP sessions for READY deployments | No forwarding, no host administration, short-lived workload credentials |
+| PostgreSQL 17 | Durable control, commercial and gateway state under separate databases and roles | Bound to a private listener with least-privilege application roles |
+
+The browser and public API cannot select a host or GPU. The commercial backend resolves ownership and accepted price, then calls the scheduler. The scheduler revalidates every resource in the same transaction that creates claims and commands.
+
+## Scheduler and resource model
+
+A deployment transaction reserves:
+
+- exact qualified NVIDIA UUIDs;
+- one compatible physical host;
+- GPU-proportional CPU, system RAM, swap and local storage;
+- one compute port;
+- the accepted template, image identity, topology and pricing snapshot;
+- the desired per-GPU mining transition and a preparation command.
+
+The schema enforces unique GPU claims, unique ports and active-resource ownership. Transaction serialization prevents two concurrent writes from committing the same resource. Every command carries an idempotency key and a fence epoch. A resource that may have reached a host is not released merely because a timeout or heartbeat expires; cleanup must be acknowledged.
+
+Host enrollment uses per-host certificates. Requests carry a nonce and timestamp, replay state is persisted, and rotation uses a bounded overlap. A revoked host certificate fences further commands.
+
+## Container runtime
+
+Customer workloads use the v3 native Docker profile.
+
+Required properties are:
+
+- explicit native CDI device names for each reserved GPU UUID;
+- immutable local image ID with remote pull disabled;
+- non-privileged runtime;
+- read-only container root, `/etc`, `/root` and runtime files;
+- Linux PID, IPC, mount and network namespaces;
+- the eight-capability allowlist;
+- Docker built-in seccomp and `docker-default` AppArmor;
+- `no-new-privileges`;
+- CPU, RAM, swap, PID, tmpfs, log, OOM and storage limits;
+- no Docker socket, host device, management mount or private infrastructure network;
+- the checksum-pinned SSH audit compatibility shim and forced session wrapper.
+
+The host inspects the resulting container before readiness. Drift in any required property blocks the instance and starts no billable usage.
+
+Self-hosted alternative runtimes that failed exact-device qualification are not schedulable. Rootless Docker is not the fleet baseline. gVisor/nvproxy is not enabled because its measured CDI behavior exposed unrequested GPUs.
+
+## GPU, NUMA and mining
+
+NVIDIA UUIDs are the durable resource identity. PCI bus position, NUMA node, PCIe ancestry, negotiated link and IOMMU group are recorded as placement and security context.
+
+Each unallocated healthy GPU has one independent Pearl systemd unit and container. Reservation runtime-masks only the selected units, verifies no corresponding mining container remains and stops the exact containers. Cleanup unmasks and restores only released UUIDs. Unrelated mining container IDs and 320 W power limits are compared before and after lifecycle actions.
+
+Rigs with RTX 5080 GPUs require same-NUMA placement for PyTorch, JupyterLab and vLLM because qualified distributed configurations use that topology. Rigs 1 and 2 support their separately measured same-host counts. Template qualification records the exact host, model, count, driver, image and topology; matching only a GPU family is insufficient.
+
+## Storage backend
+
+The `StorageBackend` interface separates preparation, metering, capacity and removal from the scheduler. The production implementation uses local host storage:
+
+1. generate a 64-byte ASCII hexadecimal key;
+2. create a preallocated volume;
+3. format LUKS2 with the explicit PBKDF2 KDF and explicit key length;
+4. open the encrypted device and format ext4 for the instance quota;
+5. mount it into `/workspace`;
+6. close and remove only that instance during permanent termination.
+
+The filesystem itself limits actual usage, so partial uploads and application writes consume the same quota. Stop confirms shutdown before releasing compute, preserves the volume and bills the reserved SSD. Start reacquires GPU and compute capacity on the same storage host.
+
+Reviewed model caches are separate read-only mounts with explicit artifact budgets. They contain only public, explicitly redistributable models with immutable revisions and measured SHA-256 manifests.
+
+## Workspace and public SSH
+
+The gateway is a policy enforcement point, not a scheduler or generic proxy. The commercial service authorizes an account, deployment and tool. The gateway exchanges a one-time fragment code for a scoped cookie, verifies deployment identity and rechecks authorization throughout the session.
+
+- Terminal uses a real PTY.
+- File Manager and forced file commands are rooted at `/workspace`.
+- Jupyter listens on container loopback behind a fixed per-deployment bridge.
+- Guided applications expose only reviewed model IDs, bounded inputs and fixed loopback services.
+- No customer content or terminal stream is recorded for analytics.
+
+Public SSH resolves an authoritative READY deployment and issues a fresh, short-lived credential for that workload. The ingress verifies the deployment's unique host key. Customer sessions cannot ask the broker for a destination and cannot enable TCP, remote, agent, X11 or tunnel forwarding.
+
+## Commercial data and financial authority
+
+The commercial database owns account identity, approval, roles, sessions, SSH public keys, support tickets, billing profiles, quote versions, payment orders, invoice records, promotional grants and commercial audit events.
+
+The scheduler database owns infrastructure inventory, placement, claims, fences, lifecycle commands, usage intervals and infrastructure audit events. There is no second scheduler.
+
+~~~mermaid
+sequenceDiagram
+    participant Browser
+    participant Commercial
+    participant Database
+    participant Revolut
+    participant SmartBill
+
+    Browser->>Commercial: Purchase request
+    Commercial->>Database: Persist immutable quote and order
+    Commercial->>Revolut: Create Hosted Checkout
+    Revolut-->>Browser: Complete payment off-site
+    Revolut->>Commercial: Signed webhook
+    Commercial->>Revolut: Authoritative order lookup
+    Commercial->>Database: Append one idempotent paid-credit entry
+    Commercial->>SmartBill: Create one CORE invoice
+    SmartBill-->>Commercial: Original invoice identity and PDF
+    Commercial->>Commercial: Queue email and collection reconciliation
+~~~
+
+Quote, amount, currency, tax, exchange-rate snapshot, merchant reference and account must match before credit is posted. A repeated event, browser refresh or ambiguous response cannot create a duplicate ledger entry or invoice. Corrections are append-only records.
+
+## Monitoring and backup
+
+Monitoring collects host heartbeat, GPU telemetry, allocation/mining consistency, container identity, storage headroom, PostgreSQL health, payment and invoice lag, email delivery and backup state. The external monitor runs outside the primary service host and checks public and private health from its own failure domain.
+
+Backups encrypt all three PostgreSQL dumps and required configuration, verify checksums, run restore and controller-start checks and copy ciphertext to a second host without decryption keys. Keys remain outside Git and the primary service host. Infrastructure restore is not customer-workspace recovery.
+
+## Current limits
+
+- One service host contains the scheduler, commercial services and PostgreSQL; no automatic failover exists.
+- The current control path also carries interactive file traffic; large-scale bulk transfer requires a separate data service.
+- Email alerting is live, but an independent pager and secondary on-call rotation remain unconfigured.
+- Native containers share the host kernel and NVIDIA driver.
+- GPUs remain classified without verified hardware memory sanitization.
+- Customer workspaces have no automated backup or cross-host recovery.
+- The independent security assessment has not been completed.
+
+## Historical architecture
+
+Reports named `PHASE_*_REPORT.md` preserve the decisions, failures and evidence for earlier releases. They are useful for understanding why controls exist but are not authoritative where the current architecture, [Phase 14 acceptance](PHASE_14_FINAL_PRODUCTION_ACCEPTANCE.md) or [Phase 15 readiness](PHASE_15_CLOSED_BETA_READINESS.md) supersedes them. See [DOCUMENTATION_INDEX.md](DOCUMENTATION_INDEX.md).

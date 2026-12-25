@@ -3,254 +3,101 @@
 ## Stack
 
 - React 18;
-- TypeScript in strict mode;
-- Vite 5 for local development and reproducible production bundles;
+- TypeScript strict mode;
+- Vite 6 for development and production builds;
 - Lucide icons;
 - plain CSS design tokens and components;
-- Playwright browser validation against the deployed Tailscale service.
+- Playwright browser validation;
+- a document-renderer that turns versioned Markdown into React elements without arbitrary HTML injection.
 
-There is no client-side data store that duplicates authoritative infrastructure
-state. The browser keeps only page state, the theme preference, and short-lived
-form state. Authentication uses same-origin cookies.
+There is no client store that duplicates authoritative hardware, allocation, pricing or financial state. The browser keeps page state, theme preference and short-lived form state. Authentication uses same-origin cookies.
 
 ## Source layout
 
-```text
+~~~text
 web/
   src/
     App.tsx                 route composition and session bootstrap
-    router.tsx              small History API router
-    api.ts                  typed fetch wrapper, CSRF, formatting
+    router.tsx              History API router
+    api.ts                  typed fetch, CSRF and formatting
     types.ts                API contracts
     hooks.ts                bounded data loading
-    components.tsx          logo, navigation, buttons, forms, dialogs, charts
-    MarketingPages.tsx      landing, GPU, pricing, docs, status, legal, FAQ
-    AuthPages.tsx           login, invitation, reset, verify
-    DashboardPages.tsx      instances, usage, SSH keys, security
-    DeployPage.tsx          scheduler-backed deployment wizard
-    InstancePage.tsx        lifecycle, SSH, telemetry, logs, termination
-    AdminPage.tsx           fleet, accounts, instances, pricing, templates
-    styles.css              design system and responsive layouts
-  e2e/
-    confirmation-focus.mjs  live-polling dialog focus regression
-    live-validation.mjs     real infrastructure/browser scenarios
-```
-
-Components are split by product responsibility instead of by arbitrary atomic
-size. API and domain types live in one place and are shared across pages.
+    components.tsx          shared UI primitives
+    MarketingPages.tsx      public product, GPU, pricing, status and FAQ
+    AuthPages.tsx           sign-in, invitation, recovery and verification
+    DashboardPages.tsx      instances, usage, SSH keys and security
+    DeployPage.tsx          scheduler-backed deployment workflow
+    InstancePage.tsx        lifecycle, access, telemetry and logs
+    AdminPage.tsx           fleet, accounts, catalog and finance controls
+    AppsPages.tsx           qualified application catalog and deployment
+    WorkspacePage.tsx       isolated browser workspace entry
+    docs/                   documentation portal, renderer and content
+    styles.css              responsive design tokens and layouts
+  workspace/                terminal/files/Jupyter workspace frontend
+  e2e/                      development and production browser evidence
+~~~
 
 ## Routing
 
-Public routes:
+The commercial bundle serves public, authenticated and administrative routes. `/docs` is a dedicated documentation portal with article navigation, search, table of contents and a custom not-found page.
 
-- `/`
-- `/gpus`
-- `/pricing`
-- `/docs`
-- `/about`
-- `/faq`
-- `/contact`
-- `/status`
-- `/privacy`
-- `/terms`
+The browser workspace is a separate Vite build under `workspace/` and is served from an isolated route/origin model. A Jupyter tool uses its own public origin so notebook scripts do not share account-dashboard cookies.
 
-Account and compute routes:
-
-- `/login`, `/register`, `/forgot-password`, `/reset-password`,
-  `/verify-email`
-- `/dashboard`
-- `/dashboard/billing`
-- `/dashboard/ssh-keys`
-- `/dashboard/security`
-- `/deploy`
-- `/dashboard/instances/:id`
-- `/admin`
-
-The server returns `index.html` for non-API application routes. Unknown API
-paths return JSON errors and never the SPA shell.
+The router is deliberately small and history-based. Deep links are handled by the server and verified in the production bundle.
 
 ## Data loading
 
-The public marketing and marketplace pages call:
+The typed API client:
 
-- `/api/v1/public/status`;
-- `/api/v1/public/offers`;
-- `/api/v1/public/pricing`;
-- `/api/v1/public/pricing/quote`;
-- `/api/v1/public/templates`;
-- `/api/v1/public/configuration`.
+- sends credentials for same-origin account requests;
+- attaches the CSRF header to mutations;
+- applies timeouts and bounded error states;
+- surfaces safe request identifiers;
+- does not retry mutations blindly after an ambiguous response;
+- distinguishes stale pricing/qualification conflicts from transient failures.
 
-Authenticated pages use same-origin, credential-including requests. Mutations
-send the `coresome_csrf` value as `X-CSRF-Token`. Deploy requests use a
-cryptographically generated `Idempotency-Key`.
+Public pricing, availability, template and model views read backend endpoints rather than embedding prices or qualification constants.
 
-The instance page refreshes state every 15 seconds and refreshes telemetry only
-for a running instance. Network counters are converted to rates by the
-backend. There is no per-second polling of the VPS or host agents.
+## Documentation
 
-The deployment wizard gets all CPU, RAM, SSD, availability, and price values
-from the backend. It renders the server's itemized quote for GPU rental,
-included CPU/RAM/SSD, additional SSD, and totals per minute, hour, 24 hours,
-and 30 days. There is no independent frontend pricing formula. CPU and RAM
-are shown as included package resources rather than editable controls.
+Documentation source lives in `web/src/docs/content/`. `scripts/docs/build_docs.py` validates the manifest, public boundary, links, heading anchors, article length and code fences, then generates:
 
-Price changes are not applied silently. If the backend returns
-`PRICE_CHANGED`, the wizard replaces the visible quote with the authoritative
-updated quote and requires explicit confirmation before resubmitting the
-deployment.
+- `generated.json`;
+- `search-index.json`;
+- `sitemap.xml`;
+- `robots.txt`.
 
-The instance page retains its last successful data during background refresh.
-Its confirmation dialog keeps the `onClose` callback in a ref and runs focus
-setup only when the dialog opens, so telemetry polling cannot remount the
-dialog or move focus away from the instance-name input.
+The renderer supports headings, paragraphs, lists, tables, images, links, callouts, language tabs and fixed dynamic components. It does not interpret arbitrary inline HTML or execute Markdown as React code.
 
-## Error and state handling
+Dynamic components read public APIs for prices, calculator data, model cards, fleet summary and architecture overview. The production bundle is scanned for internal terminology and secrets.
 
-The frontend distinguishes:
+## Authentication and authorization UX
 
-- loading;
-- empty;
-- API error with retry;
-- offline/network error;
-- unavailable offer after capacity changes;
-- `PRICE_CHANGED` with an updated quote requiring confirmation;
-- insufficient paid and promotional service credit;
-- account approval or suspension;
-- stopped versus terminated resources;
-- exact offer/GPU-count template compatibility, with a disabled reason for
-  every unavailable displayed entry;
-- stale catalog, configuration and quote responses keyed to the request path
-  so a previous offer or GPU count cannot remain actionable;
-- telemetry freshness, entitlement-relative CPU use, and unavailable GPU
-  utilization with its diagnostic reason.
+The frontend displays only actions returned by the server, but never treats UI visibility as authorization. Server checks own account, role, state and capability.
 
-Server errors are never converted into optimistic success. The scheduler's
-response remains the lifecycle authority.
+- Authentication uses HttpOnly, SameSite=Strict cookies.
+- CSRF values are bound to the browser.
+- Session expiration or 401 returns the user to sign-in.
+- 403 and 404 are displayed without revealing cross-account object existence.
+- PRICE_CHANGED presents the refreshed quote for confirmation.
+- Sensitive financial and infrastructure actions require explicit confirmation.
+- MFA recovery codes are shown once in a protected flow.
 
-## Security
+## Responsive and theme behavior
 
-- no control-plane bearer token, customer password, or CSRF token is stored in
-  `localStorage` or `sessionStorage`;
-- session cookie is HttpOnly and SameSite=Strict;
-- CSRF is a separate double-submit cookie bound to the session hash;
-- all rendering uses React text nodes; no `dangerouslySetInnerHTML`;
-- the server sends CSP, frame denial, `nosniff`, referrer policy, permissions
-  policy, and HSTS when an HTTPS origin is configured;
-- external scripts, fonts, and assets are prohibited by CSP;
-- SSH private keys never enter the browser or backend.
+The interface supports desktop and mobile layouts and explicit light/dark themes. Tests cover 390 px mobile width, navigation drawers, dialogs, tables, tabs, terminal focus, documentation search, theme persistence and horizontal-overflow detection.
 
-## Browser workspace frontend
+The design system defines color, typography, spacing, focus and motion tokens. Reduced-motion and keyboard focus are part of acceptance.
 
-The instance detail page derives the **Browser workspace** card from the
-backend's persisted capability snapshot and live lifecycle state. It shows
-Open Terminal, File Manager, optional JupyterLab and optional conventional SSH
-only when authorized.
+## Browser acceptance
 
-`WorkspacePage.tsx` is served by the separate gateway origin and contains:
+Tests use:
 
-- xterm.js terminal tabs with fit/resize, fullscreen, clipboard, reconnect,
-  connection status and a bounded rendering backlog;
-- the File Manager with breadcrumbs, bounded search, sorting, multi-selection,
-  guarded file mutations, drag/drop, resumable chunk uploads, streamed ranged
-  downloads, visible progress, cancellation and storage usage;
-- no dashboard polling: workspace tools run in their own protected tabs, so
-  dashboard state refreshes cannot reset navigation or steal terminal focus.
+- deterministic mocked API responses for ordinary UI regressions;
+- a production build served locally for exact asset checks;
+- authenticated, isolated production sessions for live acceptance where authorized;
+- screenshots with synthetic data only.
 
-Launch codes arrive in the fragment and are consumed once by the gateway's
-minimal connect page. They are not stored in `localStorage`,
-`sessionStorage`, application state or server access logs.
+Live acceptance does not record customer input, files, Jupyter traffic or secrets. A successful build or browser test does not execute arbitrary production workflows or prove external security assurance.
 
-## Build and release
-
-```bash
-cd web
-npm ci
-npm run build
-```
-
-The Vite bundle is produced in `web/dist` and copied into an immutable release
-under `/opt/coresome-commercial/releases/<release-id>/web/dist`.
-`npm` and `node_modules` are not required on the VPS.
-
-Generated screenshots and test reports are ignored by default. The sanitized
-Phase 2C acceptance screenshots under `screenshots/phase2c-live/` are
-explicitly versioned evidence. The source, lockfile, live-validation script
-and browser-workspace test helpers are versioned.
-
-`npm run test:focus` runs the browser regression against an accelerated
-telemetry interval. It types an instance name one character at a time while
-25 background poll responses arrive, verifies focus and cursor position after
-each character, and validates paste-style entry.
-
-## Live browser test
-
-`npm run test:live` requires:
-
-- `CORESOME_E2E_URL`;
-- `CORESOME_E2E_OWNER_PASSWORD`;
-- `CORESOME_E2E_CUSTOMER_A_PASSWORD`;
-- `CORESOME_E2E_CUSTOMER_B_PASSWORD`;
-- `CORESOME_E2E_ZERO_PASSWORD`.
-
-The runner fetches no credentials itself. It uses an explicitly configured
-Tailscale URL and a local Chrome binary. Results and screenshots are written
-outside Git.
-
-## Phase 3A application shell
-
-`AppShell.tsx` provides the authenticated application frame: collapsible
-sidebar, compact header, theme control, documentation link, support
-notification bell, account menu, and an administration-specific navigation
-variant. Protected routes plus authenticated GPU Cloud and documentation keep
-the application shell; public visitors keep the marketing header and footer.
-
-`DashboardPages.tsx` implements Overview, Instances, Usage & Billing, SSH Keys,
-and Security activity. `SupportPages.tsx` implements customer ticket creation,
-conversation, closure, and the administrator queue/detail workflow. The
-Support navigation and bell are driven by `/api/v1/account/notifications`.
-
-Dates are parsed by `datetime.ts`, which accepts Unix seconds, Unix
-milliseconds, and ISO offsets and fails closed for null or invalid input.
-`api.ts` exposes the shared UTC formatter. `Location` display comes from the
-commercial API, never from host IDs or client-side mapping.
-
-`npm run test:phase3a-ui` runs the mocked responsive product regression. The
-live helpers are `test:phase3a-live`, `phase3a-screenshots.mjs`, and
-`phase3a-workspace-evidence.mjs`; credentials are supplied only through
-root-only files outside Git.
-
-## Phase 3B Coresome Apps frontend
-
-`AppsPages.tsx` provides the public/authenticated Apps catalog and the
-application-first deployment wizard. `LandingPage` replaces the old notebook
-configurator with the application discovery section while preserving the
-existing hero, illustration, typography and blue/black/white palette.
-
-The catalog renders real `/api/v1/public/apps` records: category filters,
-availability-aware starting price, model/license badges and a disabled reason
-for anything not deployable. The wizard derives compatible GPU choices from
-the live scheduler-backed catalog, checks exact template compatibility,
-calculates the package and authoritative quote, exposes SSD capacity and shows
-the browser-access path before the single idempotent deploy request. It keeps
-the GPU-first wizard available for advanced customers.
-
-The application workspace itself is served by the gateway (not the React
-bundle) from the isolated workspace origin. `gateway/static/application.html`
-and `application.js` provide the guided model-download, ComfyUI workflow and
-Ollama chat controls; they contain no service credentials and use only the
-fixed loopback API proxy. The instance page selects the context-aware action
-label and readiness copy from backend capability data.
-
-For ComfyUI, the same static client adds Generate, Inputs and Outputs views.
-Inputs uses drag/drop and a standard multi-file input, a three-worker chunked
-upload pool with byte/speed progress, cancel/retry/resume state and the
-workspace quota meter. Outputs provides lazy thumbnails, native video previews,
-direct streamed download links, multi-selection and a server-streamed ZIP
-action. No file operations use browser-side whole-file buffering or arbitrary
-paths.
-
-`web/e2e/phase3b-live.mjs`, `phase3b-screenshots.mjs`, and the
-`scripts/phase3b/start-vps-staging.sh` / `stop-vps-staging.sh` helpers are
-versioned qualification harnesses. They use test accounts, loopback staging
-resources and TLS hostname validation; public tests run against the ordinary
-HTTPS origin.
+Current production acceptance covers the commercial app, documentation portal, mobile/light/dark pages, File Manager, terminal, Jupyter, support, billing and administration. Commands and evidence are indexed in [DOCUMENTATION_INDEX.md](DOCUMENTATION_INDEX.md).

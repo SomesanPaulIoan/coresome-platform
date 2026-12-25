@@ -1,210 +1,91 @@
-# Coresome Roadmap
+# Coresome Capability Roadmap
 
-The dates are intentionally absent until the operational prerequisites for each
-stage are met.
+This roadmap describes capability areas rather than development phases. Completed phase reports remain available as historical evidence in the [documentation index](DOCUMENTATION_INDEX.md).
 
-## Phase 0 — infrastructure baseline
+## Operating now
 
-Completed:
+### Core compute
 
-- 18 CloudGaming QEMU guests and legacy orchestration removed;
-- all 20 GPUs returned to the native Linux NVIDIA driver;
-- one independent Pearl mining container per GPU;
-- storage and configuration recovery documented and validated.
+- Four self-managed GPU hosts and 20 qualified NVIDIA GPUs.
+- Exact single-GPU and same-host multi-GPU scheduling.
+- PostgreSQL transaction, constraint and fence enforcement.
+- Native CDI device allocation and hardened container profile v3.
+- Independent per-GPU mining for idle capacity.
 
-## Phase 1 — core GPU orchestrator
+### Customer platform
 
-Current phase:
+- Public website and documentation.
+- Invitation-only, approval-gated accounts.
+- GPU and application catalogs generated from authoritative data.
+- One backend pricing and standard-package policy.
+- Deployment, Stop, Start, Restart and Terminate lifecycle.
+- Browser terminal, File Manager, JupyterLab and guided AI applications.
+- Public SSH, SCP and SFTP without forwarding tunnels.
 
-- central control plane and durable allocation state;
-- mTLS-enrolled host agents;
-- UUID-based GPU state machine and atomic scheduler;
-- 1–6 GPU internal Docker instances;
-- local encrypted ephemeral storage with hard quotas;
-- automatic mining stop/recovery tied to individual GPU UUIDs;
-- usage intervals, audit events, admin API and loopback dashboard;
-- hardware qualification and recovery validation.
+### Data and finance
 
-Public customer access remains disabled.
+- LUKS2-encrypted local workspaces with hard quotas.
+- Stop/Start file persistence and permanent deletion on Terminate.
+- Verified paid and promotional ledgers with exact arithmetic.
+- Revolut Hosted Checkout and signed webhook reconciliation.
+- SmartBill `CORE` invoices with original PDF retrieval and email delivery.
+- RON and USD currency policy with global checkout for approved accounts.
 
-## Phase 2A — production controller and security qualification
+### Operations and assurance
 
-Completed:
+- Administrator TOTP MFA, support, audit and operational controls.
+- GPU, service, database, payment and backup monitoring.
+- Encrypted off-host backup, verified restore and second ciphertext copy.
+- Internal 20-instance production acceptance and lifecycle evidence.
+- Automated regression, supply-chain and secret scans.
 
-- controller migrated to the isolated Hostinger VPS service;
-- Tailscale-only agent ingress, loopback-only administration, mTLS, replay
-  protection, rotation, and revocation;
-- hardened native-container profile, egress policy, private registry,
-  signatures/SBOM, backup escrow, and independent monitoring;
-- explicit public launch blockers retained.
+## Before unrestricted customer access
 
-## Phase 2B — private commercial platform
+The following capabilities remain prerequisites or qualifications, not roadmap claims:
 
-Completed initially for private internal testing and retained for the public
-approved-account release:
+1. Independent security assessment of the shared-kernel, rootful-Docker, NVIDIA driver/CDI, public SSH, workspace gateway, file paths and network boundary.
+2. Explicit owner decision on residual risk and permitted workload sensitivity.
+3. Supported GPU reset/sanitization qualification for workloads that require verified hardware erasure.
+4. Independent paging and a secondary on-call rotation.
+5. Completion of the verify-before-revoke email credential rotation.
+6. Independent review of public ingress, edge abuse controls and the current control-host data path.
+7. Evaluation of the single-service-host failure domain.
 
-- premium dark-first marketing site and responsive GPU marketplace;
-- invitation/approval accounts, sessions, CSRF, rate limiting, security
-  history, and SSH public key management;
-- scheduler-backed 1–6 GPU offer filtering, guaranteed standard-package
-  allocations, and scheduler-bounded additional SSD configuration;
-- real deploy, SSH, monitoring, stop, start, restart, and permanent
-  termination through the existing orchestrator;
-- scoped telemetry, lifecycle events, and one authoritative published pricing,
-  quote, paid/promotional credit, and usage engine;
-- separate protected administration area for fleet, accounts, pricing,
-  templates, events, backup/monitor state, and launch blockers;
-- repeatable browser end-to-end validation and current live evidence.
+These items are tracked in [PHASE_15_CLOSED_BETA_READINESS.md](PHASE_15_CLOSED_BETA_READINESS.md). They are not development phases and do not imply that the current platform is unready for its approved-account scope.
 
-Public access remains disabled. Native Docker remains trusted-internal only.
+## Next engineering priorities
 
-## Phase 2B.1 — acceptance remediation
+### Reliability
 
-Completed and deployed:
+- Define recovery objectives for the service plane.
+- Add redundant application/database deployment with tested failover before making HA claims.
+- Add independent paging and second monitoring failure domain.
+- Increase automated reconciliation coverage for service and provider failures.
 
-- OpenSSH audit-session failure fixed with runtime profile `v3`, no added
-  container capabilities, forwarding disabled, and an authenticated PTY
-  readiness probe;
-- interactive SSH, remote commands, SCP, SFTP, environment propagation, and
-  CUDA/PyTorch validated on live allocated GPUs;
-- standard package of 8 vCPU, RAM equal to nominal VRAM, and 20 GiB SSD per
-  GPU enforced by the commercial backend and scheduler;
-- additional SSD priced per GiB per 720-hour month and billed while reserved;
-- itemized quotes, versioned pricing snapshots, and explicit confirmation of
-  price changes before deployment;
-- guaranteed standard-package capacity qualification: 17 rentable GPUs from
-  19 hardware-qualified, with Rig 1 at 3/4 and Rig 3 at 5/6 until host CPU
-  capacity changes;
-- confirmation-dialog focus and cursor position preserved during telemetry
-  polling.
+### Scale
 
-Public access and all launch blockers remain unchanged.
+- Qualify additional hosts through the existing inventory and qualification pipeline.
+- Move large customer transfers to an authenticated, deployment-scoped data service.
+- Add aggregate bandwidth and abuse controls measured at target concurrency.
+- Continue exact per-host topology qualification before widening GPU counts.
 
-## Phase 2B.2 — customer experience and productive AI runtimes
+### Product completeness
 
-Completed for approved internal accounts:
+- Design a scoped customer automation API, credential rotation and SDK if customer demand warrants it.
+- Evaluate persistent or network storage without weakening current local-storage lifecycle guarantees.
+- Qualify additional models and acceleration packages with measured, architecture-specific evidence.
+- Support external hosts or locations only through the same scheduler, fencing and finance invariants.
 
-- signed, SBOM-attested and vulnerability-gated Phase 2B.2 images for Ubuntu +
-  CUDA, PyTorch + CUDA, JupyterLab and vLLM, distributed to all four rigs;
-- exact host/model/count/topology/driver/digest qualification shared by the
-  catalog, quote path, scheduler and agent;
-- same-NUMA RTX 5080 placement limits on Rigs 3 and 4 after measured
-  cross-NUMA NCCL failures;
-- working Python/pip/venv/toolchain environments, workspace caches and
-  preinstalled AI libraries without privileged containers;
-- verified Qwen2.5-7B BF16 inference, model-download recovery and vLLM
-  single/TP2 inference;
-- authoritative SSH fingerprints, stable deployment identity, entitlement-
-  relative CPU telemetry, honest GPU utilization diagnostics and consistent
-  pricing/lifecycle UX.
+## Deliberately deferred
 
-Jupyter browser ingress, `coresome-gateway`, and the approved-account Phase 2C
-browser workspace were completed privately and then published through the
-Phase 2C.1 public HTTPS release. Shared model-cache rollout and unrestricted
-commercial/hostile-tenant launch remain gated.
+- Public Docker, database, mining, scheduler or administrative APIs.
+- Shared-kernel workloads that require verified GPU memory erase.
+- Cross-host automatic migration of local workspaces.
+- Centralized NAS dependency for local instance correctness.
+- Kubernetes or a service mesh without a measured operational need.
+- Public registration, geographical allowlists or an alternative funding mode.
+- Claims of certification, hardware sanitization, high availability or uptime without separate evidence.
 
-## Phase 2C — commercial billing and production readiness
+## Planning rule
 
-Completed for the approved private environment:
-
-- real PTY Web Terminal, graphical File Manager and authenticated JupyterLab
-  over a separate TLS gateway;
-- browser-only deployments without a personal SSH key;
-- deployment/tool-scoped grants, ephemeral SSH credentials and lifecycle
-  revocation;
-- bounded streamed file operations, resumable checksum-verified uploads and
-  isolated Jupyter origins;
-- controlled RTX 5080 same-NUMA NCCL/NUMA characterization without widening
-  the qualification restriction.
-
-Completed in Phase 2C.1:
-
-- public HTTPS website at `https://coresome.eu` without client
-  Tailscale, VPN, IP allowlist or extra gate;
-- additive Caddy IP/hostname certificate automation, graceful reload,
-  monitoring and rollback without restarting `zle-prod`;
-- browser workspace on the public IPv4 origin and JupyterLab on the distinct
-  public hostname `https://jupyter.coresome.eu`;
-- external no-Tailscale acceptance on real GPU deployments, including two
-  RTX 5080 GPUs, File Manager transfers and lifecycle/revocation tests.
-
-Remaining Phase 2C public-production work:
-
-- PostgreSQL migration with equivalent claims, fences, idempotency, and
-  transaction semantics;
-- production payments, reconciliation, invoices, tax, refunds, and ledger
-  controls;
-- public identity verification, onboarding policy, and support workflow;
-- public ingress architecture with authenticated gateways and isolated data
-  paths;
-- independent review and owner risk acceptance of the Docker-only
-  shared-kernel/NVIDIA trust boundary, plus managed GPU sanitization of the
-  measured hardware.
-
-## Phase 3 — local storage, advanced models and public SSH
-
-Completed in Phase 3A–3D:
-
-- encrypted local per-instance storage with storage-only Stop and File
-  Manager without a GPU;
-- shared host-local read-only model cache for approved public artifacts;
-- unified browser workspace with terminal, File Manager, JupyterLab and
-  guided Creative, Ollama and audio applications;
-- measured advanced model catalog with exact configurations for FLUX.2 Klein
-  4B, Wan 2.2 TI2V 5B, Whisper Large v3, Qwen3 14B/32B AWQ, Qwen 2.5 72B AWQ,
-  Qwen3 Coder 30B FP8, five Ollama models and LoRA/QLoRA fine-tuning;
-- genuine multi-GPU qualification across 2–6 GPUs, including TP/PP and
-  explicitly labelled independent data-parallel replicas;
-- conventional authenticated public SSH, SCP/SFTP and headless Remote-SSH
-  transport at `coresome.eu:2222` without Tailscale or VPN.
-
-The following remain launch gates and are not completed by Phase 3D:
-
-- independent hostile multi-tenant security review and owner risk acceptance;
-- NVIDIA-supported GPU reset/sanitization for workloads that require verified
-  hardware erase;
-- PostgreSQL/HA migration and production payments/reconciliation;
-- public-scale data-ingress separation and DDoS/edge protection;
-- cross-host model sharding or distributed training beyond one physical host.
-
-## Phase 2 — market expansion prerequisites
-
-- public identity, billing accounts, quotas, and abuse controls;
-- VM-backed or microVM-backed GPU-passthrough isolation for untrusted
-  workloads;
-- per-tenant network policy and controlled ingress/egress;
-- image registry, provenance, signing, caching, and vulnerability policy;
-- highly available control-plane deployment and encrypted database backups;
-- customer API/CLI/console, support workflows, and pricing;
-- payment integration, credits, refunds, and provider commissions.
-
-## Phase 3 — persistent storage
-
-- storage-backend API implementations for network volumes and S3-compatible
-  object storage;
-- explicit attachment and detach lifecycle;
-- encryption key management, snapshots, retention, and backup policy;
-- per-GB/month subscriptions without changing GPU placement semantics.
-
-## Phase 4 — distributed marketplace
-
-- external provider enrollment and health attestation;
-- location, hardware, price, and reputation-aware placement;
-- capacity leases and provider-side fencing;
-- workload preemption rules that never interrupt an active customer without a
-  declared SLA.
-
-## Later compute products
-
-- cloud editing and rendering with persistent project storage;
-- managed Jupyter and AI inference endpoints;
-- multi-node training only after high-speed interconnect qualification;
-- marketplace workloads with public-tenant isolation.
-
-## Deferred deliberately
-
-- centralized NAS;
-- cross-host automatic data migration;
-- Kubernetes or a service mesh before operational need;
-- public Docker API access;
-- persistent storage subscriptions inside Phase 1.
+A capability is current only when it is implemented, validated and documented as available. Direction may be discussed, but it is not included in the supported product, security claim or price until its acceptance evidence exists.

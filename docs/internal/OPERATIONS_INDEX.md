@@ -1,84 +1,102 @@
 # Coresome Operations Index
 
-This index routes an on-call engineer or technical operator to the authoritative procedure. Read the linked runbook before acting. Do not infer success from a service being enabled, a browser redirect, a queued email or a stale dashboard cache.
+This is the entry map for an engineer or on-call operator. Read the linked procedure before acting. Do not infer success from a service being enabled, a browser redirect, a queued message or a stale cache.
 
-## Before any production action
+## Before production action
 
-1. Identify the exact release/commit, affected service and current health.
-2. Establish whether the action changes PostgreSQL, billing, frontend/static assets, GPU lifecycle, networking, credentials or only a read-only query.
-3. Identify and protect unrelated services and data. On the shared VPS, `zle-prod` containers, databases, routes, certificates and volumes are outside the Coresome blast radius.
-4. Confirm a verified encrypted backup when data or migrations are involved.
-5. Record rollback target and the smallest service restart set before executing.
+1. Identify the exact release, affected service and observed health.
+2. State whether the action changes PostgreSQL, commerce, frontend, GPU lifecycle, networking, credentials or only a read-only query.
+3. Protect unrelated co-hosted services and their containers, databases, routes and certificates.
+4. Verify an encrypted backup when data, schema, finance or broad configuration changes.
+5. Record the rollback release and the smallest restart set.
+6. Confirm active instances, GPU claims, miner state and the current financial snapshot.
 
-## Daily operations
+## Daily checks
 
-| Check | Procedure / evidence | Expected invariant |
+| Check | Evidence | Expected invariant |
 | --- | --- | --- |
-| Public site and TLS | Public route smoke and certificate expiry check | `coresome.eu`, docs, pricing, GPU catalog and status respond over valid TLS |
-| Protected sites | Read-only health of the unrelated production websites | Unchanged and healthy |
-| Fleet | Scheduler overview / [ADMIN_GUIDE.md](../ADMIN_GUIDE.md) | Four hosts, twenty qualified GPUs, no unexplained offline state |
-| Allocations | Scheduler and deployment queries | Zero duplicate claims; intentional customer allocations only |
-| Mining | Per-GPU state and original container IDs | Every idle GPU has its independent miner; customer stop/start does not restart siblings |
-| Database | PostgreSQL health and capacity | Connections, latency, disk and replication/backup state within thresholds |
-| Webhook health | Payment operations console / [REVOLUT_PRODUCTION_RUNBOOK.md](../REVOLUT_PRODUCTION_RUNBOOK.md) | No unacknowledged critical event backlog; signature failures alert |
-| Invoice and email queue | Billing operations / [PHASE_7_1_OPERATIONS_RUNBOOK.md](../PHASE_7_1_OPERATIONS_RUNBOOK.md) | Issued/PDF/download/delivery states visible; failed jobs retry safely |
-| Backups | Backup verifier / [BACKUP_AND_DISASTER_RECOVERY.md](../BACKUP_AND_DISASTER_RECOVERY.md) | Fresh encrypted backup, successful integrity test and restore evidence |
+| Public site and docs | HTTPS smoke, sitemap, documentation routes | `coresome.eu` and `/docs` return valid content |
+| Protected co-hosted services | Read-only health checks | Unchanged and healthy |
+| Fleet | Scheduler overview | Four hosts and 20 qualified GPUs; no unexplained offline or quarantine state |
+| Claims and instances | Authoritative database and scheduler | Only intentional allocations; no duplicate or uncertain release |
+| Idle GPUs | Per-UUID miner containers | Independent miner on every eligible unallocated GPU; 320 W limits |
+| PostgreSQL | Health, connections, disk and capacity | Within limits; no unresolved migration or readiness state |
+| Payments | Provider/order/ledger reconciliation | No unexplained pending or duplicate event; invalid signatures rejected |
+| Invoices and email | Queue and provider state | Original PDF and delivery tracked independently; no blind duplicate |
+| Backups | Backup verifier and restore evidence | Fresh encrypted archive, checksum and verified restore |
+| External monitor | Latest successful outside-VPS run | No unreported active incident or delivery failure |
 
 ## Deployment and rollback
 
-- **Web/frontend:** use the release script for the commercial frontend. Build and validate docs before upload. Verify `/docs`, deep links, sitemap, assets and public APIs. Roll back by restoring the previous immutable frontend release pointer, without restarting PostgreSQL.
-- **Commercial service:** inspect migration compatibility, back up PostgreSQL, deploy the immutable release, restart only the commercial service, then verify health and auth. Use [PHASE6_ROLLBACK_RUNBOOK.md](../PHASE6_ROLLBACK_RUNBOOK.md) or the current release-specific equivalent.
-- **Scheduler/control plane:** preserve single authority, scheduler state and host reservations. Never run two write-capable schedulers; use [CONTROL_PLANE.md](../CONTROL_PLANE.md) and the scheduler rollback runbook.
-- **Host agent:** qualify on a canary and preserve CDI/mining/image identity. Do not restart Docker or NVIDIA drivers as a convenience.
-- **Documentation:** run `python3 scripts/docs/build_docs.py`, `python3 scripts/docs/validate_docs.py`, the frontend build and `npm --prefix web run test:phase8-docs`. Deployment changes only static assets if no shared application code changed.
+### Documentation/frontend
 
-## Financial operations
+1. Run the backend, documentation, frontend and browser checks required by the change.
+2. Build into the immutable release source.
+3. Verify an encrypted backup and recorded financial/work snapshot.
+4. Run the static documentation deployment procedure; it changes only the release symlink and restarts no service.
+5. Confirm the served asset matches the build, public routes return 200, fleet/claims/finance are unchanged and protected containers retain identity.
+6. Roll back by restoring the previous immutable release pointer.
 
-- **Phase 9 activation/rollback:** [PHASE_9_OPERATIONS_RUNBOOK.md](../PHASE_9_OPERATIONS_RUNBOOK.md). Covers Romanian policy activation, USD readiness, fiscal threshold alerts, e-Factura manual tracking and collection recording.
+Current commands are in [DOCUMENTATION_CONTRIBUTING.md](../DOCUMENTATION_CONTRIBUTING.md). Static deployment evidence is written outside Git; sanitized results go in the release record.
 
-- **Revolut payment issue:** [REVOLUT_PRODUCTION_RUNBOOK.md](../REVOLUT_PRODUCTION_RUNBOOK.md). Use provider/server reconciliation before any manual action; never credit from a browser return or create a second provider payment.
-- **SmartBill issuance/PDF issue:** [SMARTBILL_PRODUCTION_RUNBOOK.md](../SMARTBILL_PRODUCTION_RUNBOOK.md) and [PHASE_7_1_OPERATIONS_RUNBOOK.md](../PHASE_7_1_OPERATIONS_RUNBOOK.md). Retry the original PDF retrieval and delivery; do not issue a replacement invoice.
-- **Ledger discrepancy:** [FINANCIAL_LEDGER.md](../FINANCIAL_LEDGER.md) and [BILLING_LIFECYCLE.md](../BILLING_LIFECYCLE.md). Compare provider, payment order, invoice, usage and ledger events. Corrections require the audited adjustment path.
-- **BNR or tax snapshots:** [BNR_EXCHANGE_RATE_POLICY.md](../BNR_EXCHANGE_RATE_POLICY.md), [TAX_AND_EFACTURA_REVIEW.md](../TAX_AND_EFACTURA_REVIEW.md) and current approved tax-policy records. Do not infer approval from currency or country.
+### Commercial service
 
-## Customer access and workspace
+Use the current release deployment script after backup, migration review and rollback preparation. Restart only `coresome-commercial.service`. Verify health, account/auth, billing summary, payment webhook, invoice queue, fleet and protected services. Never drop additive tables or delete ledger history to roll back code.
 
-- **SSH incident:** [PUBLIC_SSH_ARCHITECTURE.md](../PUBLIC_SSH_ARCHITECTURE.md) and [PUBLIC_SSH_SECURITY.md](../PUBLIC_SSH_SECURITY.md). Revoke the exact key or lease; never disclose the ingress host key or host administrative route.
-- **Browser workspace/Jupyter incident:** [ACCESS_GATEWAY.md](../ACCESS_GATEWAY.md), [JUPYTER_ACCESS.md](../JUPYTER_ACCESS.md) and [FILE_MANAGER.md](../FILE_MANAGER.md). Fail closed, revoke the deployment/tool grant and preserve audit metadata without customer file content.
-- **Storage lifecycle:** [STORAGE_LIFECYCLE.md](../STORAGE_LIFECYCLE.md). Stop preserves storage and bills the reserved SSD. Terminate destroys the encrypted volume. Never delete an unknown path; identify ownership and backup requirements first.
+### Scheduler/control plane
+
+Preserve single authority. Never run two write-capable schedulers. Record claims and fences before any change. Move agents only after the controller is healthy and a consistent database boundary is maintained.
+
+### Host agent
+
+Qualify on a canary. Preserve exact CDI, image identity, miner containers, power limits and unrelated workloads. Do not restart Docker or the NVIDIA driver as a convenience.
+
+## Commerce and finance
+
+- **Revolut issue:** [REVOLUT_PRODUCTION_RUNBOOK.md](../REVOLUT_PRODUCTION_RUNBOOK.md). Reconcile authoritative provider state; never credit from a browser return or webhook payload alone.
+- **SmartBill invoice/PDF issue:** [SMARTBILL_PRODUCTION_RUNBOOK.md](../SMARTBILL_PRODUCTION_RUNBOOK.md). Retry the original reference or reconcile the existing number. Do not automatically issue a replacement.
+- **Ledger discrepancy:** [FINANCIAL_LEDGER.md](../FINANCIAL_LEDGER.md) and [PAYMENT_ARCHITECTURE.md](../PAYMENT_ARCHITECTURE.md). Compare provider, order, usage, invoice and append-only ledger. Corrections use audited entries.
+- **BNR or tax policy:** [BNR_EXCHANGE_RATE_POLICY.md](../BNR_EXCHANGE_RATE_POLICY.md), [TAX_AND_EFACTURA_REVIEW.md](../TAX_AND_EFACTURA_REVIEW.md) and active policy records. Never infer filing or registration from currency or invoice creation.
+- **Invitation campaign:** [INVITATIONS_AND_PROMOTIONS.md](../INVITATIONS_AND_PROMOTIONS.md). Campaigns start disabled. Verify limits, code path and campaign state before issuance.
+
+## Customer access
+
+- **SSH incident:** [PUBLIC_SSH_ARCHITECTURE.md](../PUBLIC_SSH_ARCHITECTURE.md), [PUBLIC_SSH_SECURITY.md](../PUBLIC_SSH_SECURITY.md) and [SSH_ACCESS.md](../SSH_ACCESS.md). Revoke the exact key or lease; never expose host administration.
+- **Browser/Jupyter incident:** [ACCESS_GATEWAY.md](../ACCESS_GATEWAY.md), [BROWSER_WORKSPACE.md](../BROWSER_WORKSPACE.md), [FILE_MANAGER.md](../FILE_MANAGER.md) and [JUPYTER_ACCESS.md](../JUPYTER_ACCESS.md). Fail closed, revoke the scoped grant and preserve metadata without customer files.
+- **Storage:** [STORAGE_LIFECYCLE.md](../STORAGE_LIFECYCLE.md). Stop preserves files and storage billing. Terminate destroys only the selected workspace. Never delete an unknown path.
 
 ## Infrastructure incidents
 
-1. Declare impact and affected scope. Distinguish an application fault from a host, provider or unrelated-infrastructure issue.
-2. Preserve logs and evidence without copying secrets or customer content into tickets.
-3. Stop the cause rather than expanding access. Use the narrowest reversible containment: revoke a lease, disable a feature flag, stop an affected allocation or pause a queue consumer.
-4. Follow [INCIDENT_RESPONSE_RUNBOOK.md](../INCIDENT_RESPONSE_RUNBOOK.md).
-5. Record customer-visible impact, actions, approvals, timestamps, recovery and follow-up owners.
-6. Update monitoring and tests so the same failure is observable and reproducible.
+Follow [INCIDENT_RESPONSE_RUNBOOK.md](../INCIDENT_RESPONSE_RUNBOOK.md).
 
-## Credential and MFA operations
+1. Declare impact and affected scope.
+2. Distinguish application, provider, host and unrelated-service causes.
+3. Preserve sanitized evidence.
+4. Contain with the narrowest reversible action.
+5. Keep uncertain allocations fenced.
+6. Record impact, actions, approvals, recovery and follow-up owners.
+7. Add or correct the test and runbook that should have caught the event.
 
-- Use [ADMIN_GUIDE.md](../ADMIN_GUIDE.md) and [SECURITY_ARCHITECTURE.md](../SECURITY_ARCHITECTURE.md).
-- MFA enrollment, TOTP secret entry and recovery-code receipt are completed by the authorized owner. Engineers do not silently enroll the owner or store recovery codes.
-- Credential rotation: verify the replacement in the provider and target service first, deploy/activate the replacement, confirm success, and only then revoke the old secret. Update the rotation record without recording either value.
-- A leaked credential is a compromise until rotation and audit review are complete. Check provider logs for use before revocation.
+## Access and credential rotation
 
-## Maintenance and capacity windows
+Administrator actions require the approved role and TOTP MFA. Never copy passwords, MFA secrets, recovery codes or private keys into tickets, logs or chat.
 
-- Use [PATCH_MANAGEMENT.md](../PATCH_MANAGEMENT.md) for host/OS/driver/toolkit/container maintenance.
-- Never use unattended driver, kernel or host upgrades.
-- A disruptive GPU or network test requires explicit owner approval, no external customer workload on the affected host and a rollback/restore plan.
-- Preserve 320 W configured power limits unless a separately approved measured change says otherwise.
-- Capacity work follows [CAPACITY_AND_LOAD_TESTING.md](../CAPACITY_AND_LOAD_TESTING.md); fleet expansion follows [HOST_ONBOARDING.md](../HOST_ONBOARDING.md).
+Credential rotation is verify-before-revoke:
 
-## Escalation map
+1. install the replacement through the protected no-echo workflow;
+2. test the exact consumer;
+3. revoke the old credential;
+4. re-test;
+5. record location, owner, replacement date and verification evidence.
 
-| Issue | Primary owner | Evidence required before escalation |
-| --- | --- | --- |
-| Security boundary or potential compromise | Security owner / account owner | Affected scope, UTC time, safe logs, containment action |
-| Payment or ledger integrity | Finance/accounting owner and engineering owner | Provider reference, payment order, quote, ledger events, reconciliation result |
-| Tax, e-Factura or invoice wording | Accounting owner | Provider document, approved policy reference, exact question |
-| GPU hardware reset/sanitization | Infrastructure owner | Isolated canary qualification; never production trial |
-| Independent launch review | External reviewer | Sanitized package, current risk acceptance and unresolved findings |
+The Purelymail five-identity rotation remains open until replacements are supplied and verified. Do not revoke a working credential before that passes.
 
-Keep [ENGINEERING_HANDBOOK.md](ENGINEERING_HANDBOOK.md) and [OWNERSHIP_AND_MAINTENANCE.md](OWNERSHIP_AND_MAINTENANCE.md) updated when a new service, provider or control is introduced.
+## Maintenance and escalation
+
+Use [PATCH_MANAGEMENT.md](../PATCH_MANAGEMENT.md) for kernel, NVIDIA, Docker, toolkit and dependency changes. One host at a time, verified remote console and management access, measured rollback and preserved mining dominance apply.
+
+Primary operations ownership and current escalation are maintained in [OWNERSHIP_AND_MAINTENANCE.md](OWNERSHIP_AND_MAINTENANCE.md) and `config/operations-ownership.json`. Email delivery is verified. Independent paging and secondary coverage are not configured.
+
+## Current readiness
+
+The current operational boundary and prerequisites are in [PRODUCTION_READINESS.md](../PRODUCTION_READINESS.md). Internal acceptance is complete. Do not activate public registration, sanitization-sensitive workloads, a second scheduler or an HA claim without separate evidence and approval.

@@ -1,214 +1,82 @@
-# Internal APIs (Phase 1 + Phase 2A)
+# Internal Control-Plane API
 
-## Authentication and exposure
+This document summarizes the private agent and infrastructure API. It is not the customer API documented in [CUSTOMER_API.md](CUSTOMER_API.md). Exact addresses, credentials and administration commands are operational inventory outside this document.
 
-The host API is HTTPS on `100.119.169.43:9443` through Tailscale Serve,
-forwarded to `127.0.0.2:29443` on the VPS. It requires a registered client
-certificate for every route except enrollment.
+## Exposure
 
-The admin API is HTTPS on `127.0.0.2:29444` and requires:
+The agent API uses mutually authenticated TLS over a private management path. Public Internet clients and customer containers cannot reach it.
 
-```http
-Authorization: Bearer <admin-token>
-```
-
-The token is read from `/etc/coresome/admin.token`, mode `0600`. It is not
-mapped by Tailscale Serve or bound on the public interface.
-The internal dashboard at `/` does not return control-plane data without that
-token. Neither listener is a public endpoint.
-
-Responses are JSON except the dashboard HTML and agent release archive.
-Errors use `{"error": "..."}`.
-
-Every authenticated agent POST must include:
-
-```http
-X-Coresome-Nonce: <32-128 lowercase hex characters>
-X-Coresome-Timestamp: <Unix seconds>
-```
-
-A nonce is single-use per host. The default timestamp window is 300 seconds.
+The administrative API is private, bearer-authenticated and separate from the agent listener. It is never published by the public web edge. The commercial service calls scheduler lifecycle endpoints with a narrow service credential that excludes enrollment, certificate and agent administration.
 
 ## Agent routes
 
-### Enroll
+### Enrollment
 
-`POST /api/v1/enroll`
+A one-time, short-lived enrollment token creates one host identity and certificate. The token is stored only as a hash and invalidated after use.
 
-```json
-{
-  "host_id": "rig1",
-  "token": "<one-time-enrollment-token>",
-  "csr_pem": "<PEM certificate request>"
-}
-```
+### Heartbeat and telemetry
 
-Returns the signed client certificate, CA certificate, and fingerprint. The
-token is consumed atomically.
+The agent reports:
 
-### Heartbeat
+- host and agent version;
+- CPU, memory, storage and pressure;
+- exact GPU inventory and health;
+- local claims and allocation state;
+- mining and power state;
+- bounded GPU and system telemetry.
 
-`POST /api/v1/agent/heartbeat`
+The scheduler associates the body with the certificate-bound host. A report cannot select another host ID.
 
-The certificate identifies the host. The body contains non-secret inventory:
-CPU/RAM/disk, storage accounting, networking, topology, GPU telemetry/health,
-and instance metrics. The response supplies heartbeat and poll intervals.
+### Command claim and result
 
-### Claim a command
+Agents claim pending typed commands using the host identity. A command includes an idempotency key, allocation fence and allowlisted action. Results are stored before acknowledgement and may be replayed safely.
 
-`POST /api/v1/agent/commands/claim`
+### Certificate rotation and revocation
 
-Long-polls until a pending command or timeout. Returns `204` when none exists,
-otherwise a command with ID, kind, instance/allocation IDs, fence token,
-payload, and attempt number.
+Rotation installs a bounded-overlap certificate and retires the old one after confirmation. Compromise revokes current and overlap credentials and fences the host.
 
-### Report a command result
+### Authenticated ping and staged release
 
-`POST /api/v1/agent/commands/<command-id>/result`
+The agent can verify connectivity and download only a scheduler-staged, typed release artifact. The route cannot execute an arbitrary shell command.
 
-```json
-{"success": true, "result": {}, "error": null}
-```
+### External-monitor observation
 
-Completed/failed results are idempotent.
+A restricted agent identity reports bounded sanitized external health and backup observations to the scheduler for operational alerting.
 
-### Rotate the host certificate
+## Administrative capabilities
 
-`POST /api/v1/agent/certificate/rotate`
+The infrastructure administration API supports typed operations for:
 
-```json
-{"csr_pem": "<PEM certificate request for the same host_id>"}
-```
+- overview and database health;
+- host inventory, enrollment and maintenance state;
+- GPU quarantine and requalification;
+- exact-ID instance lifecycle intervention;
+- pricing and policy configuration with confirmation;
+- support, cache, monitor and backup state;
+- scheduler observation records;
+- bounded command results.
 
-The current or still-valid overlap certificate authenticates the request. The
-response contains a new certificate and fingerprint. The previous fingerprint
-remains accepted only for the configured overlap period.
+Admin mutations carry an audit actor, reason and idempotency key where applicable. Infrastructure-interrupting actions require exact resource confirmation. There is no arbitrary shell endpoint.
 
-### Authenticated ping
+## Commercial service boundary
 
-`POST /api/v1/agent/ping`
+The commercial token can:
 
-Returns `ok`, authenticated `host_id`, and server time. It is used after
-certificate installation without claiming a workload command.
+- read bounded public/capacity state;
+- submit typed deploy, Stop, Start, Restart and Terminate requests;
+- read deployment and usage state needed for commercial presentation;
+- submit sanitized commercial observations for monitoring.
 
-### Download a staged release
+It cannot enroll hosts, change agent configuration, rotate/revoke host certificates, read administrative secrets or administer the scheduler database.
 
-`GET /api/v1/agent/releases/<version>`
+## Data and error contract
 
-Returns the release archive only for an authenticated host.
+Requests are JSON with bounded bodies. Responses use stable status codes and error identifiers. Sensitive credentials, private keys, host paths and SQL errors are removed from returned and logged messages.
 
-## Admin read routes
+Machine-readable timestamps are UTC. Usage and financial values that cross service boundaries use exact integer units. Unknown or stale fence state fails closed.
 
-| Method | Path | Purpose |
-|---|---|---|
-| GET | `/healthz` | Unauthenticated loopback liveness |
-| GET | `/` | Internal loopback dashboard |
-| GET | `/api/v1/overview` | Fleet summary, hosts, GPUs, groups, instances, events |
-| GET | `/api/v1/hosts` | Host inventory, topology, and storage accounting |
-| GET | `/api/v1/gpus` | GPU state, qualification, health, telemetry, topology |
-| GET | `/api/v1/instances` | Instance summaries and usage |
-| GET | `/api/v1/instances/<id>` | One instance, GPU UUIDs, billing exposure |
-| GET | `/api/v1/instances/<id>/metrics?` | Recent container/storage metrics |
-| GET | `/api/v1/instances/<id>/logs?tail=200` | Bounded, redacted container logs |
-| GET | `/api/v1/commands/<id>` | Command delivery state and result |
-| GET | `/api/v1/events` | Recent system audit events |
-| GET | `/api/v1/gpu-events` | Recent GPU state transitions |
-| GET | `/api/v1/usage` | Usage intervals and billable GPU seconds |
-| GET | `/api/v1/database-health` | Authenticated local SQLite `quick_check`, counts, and sizes |
+## Routine and emergency controls
 
-Storage fields are byte integers. PCIe widths/generations are integers.
-Aggregate VRAM is explicitly marked as physically distributed.
+Use the operations index before an administrative action. Routine customer lifecycle uses the scheduler's normal fenced path. An emergency intervention must state the reason, preserve uncertain resources, avoid restarting unrelated services and record the resulting state.
 
-## Admin mutation routes
-
-### Create an instance
-
-`POST /api/v1/instances`
-
-Recommended headers:
-
-```http
-Content-Type: application/json
-Idempotency-Key: <caller-generated-key>
-```
-
-Example body:
-
-```json
-{
-  "name": "internal-cuda-test",
-  "image": "coresome/cuda-ubuntu:phase1",
-  "gpu_count": 2,
-  "gpu_uuids": [
-    "GPU-11111111-...",
-    "GPU-22222222-..."
-  ],
-  "vcpus": 8,
-  "memory_mb": 16384,
-  "storage_gb": 80,
-  "ssh_public_key": "ssh-ed25519 AAAA...",
-  "env": {"MY_EXPERIMENT": "phase1"},
-  "preferred_host": "rig2",
-  "owner": "internal"
-}
-```
-
-`gpu_uuids` is optional. If present its length must equal `gpu_count` and all
-UUIDs must be eligible on one host. `CORESOME_AGENT*` and
-`NVIDIA_VISIBLE_DEVICES` environment names are reserved and rejected.
-
-### Instance transitions
-
-- `POST /api/v1/instances/<id>/stop`
-- `POST /api/v1/instances/<id>/start`
-- `POST /api/v1/instances/<id>/terminate`
-
-These return `202` with the accepted state and enqueue an idempotent host
-command. Poll `GET /api/v1/instances/<id>` for the resulting state.
-The instance representation exposes `reservation_expires_at` and
-`provisioning_deadline_at`; a deadline that has not been acknowledged by an
-agent does not authorize immediate release of CPU, RAM, storage, port, or GPU.
-
-### Enrollment and agent maintenance
-
-- `POST /api/v1/enrollment-tokens`
-- `POST /api/v1/hosts/<id>/config`
-- `POST /api/v1/hosts/<id>/update`
-- `POST /api/v1/hosts/<id>/revoke-certificate`
-
-Enrollment is normally performed with the root-only CLI, which writes the
-one-time token to an operator-selected mode-0600 file.
-
-## Operator CLI
-
-`coresome-ctl` calls the admin API using the protected configuration and token:
-
-```bash
-sudo coresome-ctl overview
-sudo coresome-ctl hosts
-sudo coresome-ctl gpus
-sudo coresome-ctl instances
-sudo coresome-ctl usage
-sudo coresome-ctl events
-sudo coresome-ctl status <instance-id>
-
-sudo coresome-ctl create \
-  --name internal-canary \
-  --image coresome/cuda-ubuntu:phase1 \
-  --gpu-count 1 \
-  --gpu-uuid GPU-... \
-  --vcpus 4 --memory-mb 8192 --storage-gb 20 \
-  --ssh-key-file canary.pub \
-  --preferred-host rig2 --wait ready
-
-sudo coresome-ctl stop <instance-id> --wait
-sudo coresome-ctl start <instance-id> --wait
-sudo coresome-ctl terminate <instance-id> --wait
-
-sudo coresome-ctl quarantine --gpu-uuid GPU-... --reason "..."
-sudo coresome-ctl quarantine --gpu-uuid GPU-... --reason "reviewed" --clear
-sudo coresome-ctl revoke-host-certificate --host-id rig2
-```
-
-The output's SSH command deliberately shows `<private-key-file>` rather than
-printing or storing the customer's private key.
+See [CONTROL_PLANE.md](CONTROL_PLANE.md), [CUSTOMER_API.md](CUSTOMER_API.md) and [SECURITY_ARCHITECTURE.md](SECURITY_ARCHITECTURE.md).

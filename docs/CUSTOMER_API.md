@@ -1,379 +1,199 @@
-# Customer API
+# Customer and Administrative API
 
 ## Base and authentication
 
-The Phase 2B base URL is configured at deployment and is not hardcoded in the
-frontend:
+The production browser origin is:
 
-```text
-http://100.119.169.43:8443
-```
+~~~text
+https://coresome.eu
+~~~
 
-It is reachable only on the Coresome Tailscale node. The service listens on
-`127.0.0.3:29480`; Tailscale Serve forwards only port 8443.
+The commercial API is served on the same origin. Internal scheduler, database, host-agent and administrative transports are not customer endpoints.
 
-JSON requests use `Content-Type: application/json`. Successful login sets:
+JSON requests use `Content-Type: application/json`. A successful sign-in sets:
 
-- `coresome_session`: HttpOnly, SameSite=Strict session cookie;
-- `coresome_csrf`: readable SameSite=Strict CSRF cookie.
+- `coresome_session`: HttpOnly, SameSite=Strict, transport-protected session cookie;
+- `coresome_csrf`: SameSite=Strict CSRF cookie readable by the frontend.
 
-Every authenticated mutation sends:
+Authenticated mutations require:
 
-```http
+~~~http
 X-CSRF-Token: <coresome_csrf value>
-```
+~~~
 
-Deployment requires:
+Deployment and other retryable mutations require an idempotency key where the route accepts one. Errors use a stable shape:
 
-```http
-Idempotency-Key: <8-120 character caller key>
-```
+~~~json
+{
+  "error": "STABLE_CODE",
+  "message": "Human-readable explanation",
+  "request_id": "safe-correlation-id"
+}
+~~~
 
-Errors use:
-
-```json
-{"error": "STABLE_CODE", "message": "Human-readable explanation"}
-```
-
-Unexpected backend failures return HTTP 500 with the same shape plus a safe
-12-character `request_id` for support correlation. The browser displays that
-reference without exposing stack traces, host paths or database details.
-
-The browser never receives a control-plane bearer token.
+Unexpected failures return a generic 500 without stack traces, host paths or database detail. The browser never receives an infrastructure or scheduler administration token.
 
 ## Public endpoints
 
+These endpoints require no account and return public catalog data only. Private host identities, GPU UUIDs, infrastructure addresses and customer records are excluded.
+
 ### `GET /healthz`
 
-Process liveness only.
+Process health.
 
 ### `GET /api/v1/public/status`
 
-Returns:
+Returns aggregate fleet and service state:
 
-- current fleet counts;
-- hardware-qualified, standard-package rentable, currently available,
-  reserved/rented, and internal-only GPU counts;
-- standard-package capacity shortfall when a host cannot guarantee the package
-  for every hardware-qualified GPU;
-- aggregate available local SSD bytes;
-- controller/agent/API health;
-- explicit `private-internal-testing` state and launch blockers.
+- online and total hosts;
+- installed, hardware-qualified, standard-package rentable and currently available GPUs;
+- reserved/rented counts and capacity shortfall;
+- aggregate location and storage capacity;
+- controller, customer API and agent health.
+
+Availability is a snapshot. The scheduler rechecks capacity in the deployment transaction.
 
 ### `GET /api/v1/public/offers`
 
-Returns same-host GPU offers with optional filters:
+Returns deployable same-host offers and optional filters for model, location, minimum GPU/storage/RAM/VRAM, maximum price, multi-GPU support and sort order.
 
-- `model`;
-- `location`;
-- `min_gpus`;
-- `min_vram_gb`;
-- `max_price`;
-- `min_ram_gb`;
-- `min_storage_gb`;
-- `multi_gpu=true`;
-- `sort=recommended|price|vram|capacity`.
-
-Offer fields include opaque ID, model, VRAM per GPU, available/qualified/
-standard-package rentable/reserved/internal counts, supported GPU counts,
-aggregate available VRAM, location label, host CPU/RAM/SSD capacity, included
-per-GPU standard package, capacity shortfall, current PCIe links, benchmark
-summary, test price, and availability.
-
-Private host IDs and GPU UUIDs are not returned.
+Each offer includes an opaque ID, public model and location labels, per-GPU VRAM, supported counts, aggregate package, availability, included resources and current public price information.
 
 ### `GET /api/v1/public/pricing`
 
-Returns configurable GPU-hour rates, the versioned standard-package policy
-(8 vCPU, RAM equal to nominal VRAM, 20 GiB SSD per GPU by default), the
-additional-SSD rate per GiB per 720-hour month, stopped-reservation policy,
-and an explicit simulated-test notice. CPU and RAM do not have independent
-customer prices.
+Returns the authoritative GPU-hour rates, standard-package policy, additional-storage rates, billing policy and version identifiers. CPU and RAM are included in the configured GPU package rather than sold as separate line items.
 
 ### `GET /api/v1/public/pricing/quote`
 
-Query:
+Query inputs include:
 
 - `offer_id`;
 - `template_id`;
-- `gpu_count` (1–6);
-- `storage_gb` (total local SSD, including the per-GPU included amount).
+- `gpu_count`;
+- `storage_gb`;
+- supported CPU/RAM values when the public capacity-balanced range permits them.
 
-Returns the authoritative itemized quote:
-
-- model, pricing version, policy version, and pricing engine version;
-- derived vCPU, RAM, included SSD, and additional SSD for the configuration;
-- GPU, included CPU, included RAM, included SSD, and additional-SSD components;
-- component cost per minute, hour, 24 hours, and 30 days;
-- total cost per minute, hour, 24 hours, and 30 days;
-- stopped-reservation totals and the explicit stopped policy;
-- opaque quote ID derived from the complete pricing state.
-
-Storage below the included package is rejected with `INVALID_STORAGE`.
-
-### `GET /api/v1/public/templates`
-
-Query:
-
-- `offer_id`;
-- `gpu_count`.
-
-Returns the catalog evaluated against that exact opaque offer and count. Each
-entry includes `compatible`, `disabled_reason`, qualification checks, template
-version, CUDA version, signed registry digest, capability list and a public
-qualification summary including any same-NUMA requirement. Host IDs and GPU
-UUIDs are never returned. The landing-page catalog may omit the query;
-deployment selection must include it. A disabled template always carries an
-actionable qualification reason.
-
-Each template entry also reports `browser_mode` (`terminal`, `jupyter`,
-`guided`, or `none`) so the landing page can distinguish GPU-first developer
-stacks from one-click application workspaces.
+The response contains the opaque quote, pricing and policy versions, exact package, memory and storage, itemized components, running and stopped projections, and the stopped-storage policy. A stale or incompatible combination fails instead of returning an assumed price.
 
 ### `GET /api/v1/public/apps`
 
-Returns the qualified Coresome Apps catalog grouped by application category.
-Each entry includes its display summary and action label, reviewed model or
-workflow metadata and license, live compatible GPU configurations,
-recommendation reason, current simulated starting hourly rate, and a
-customer-facing disabled reason when no exact scope has available capacity
-or qualification. Private host IDs, GPU UUIDs, image credentials and
-infrastructure topology are never exposed.
+Returns the qualified application catalog, compatible configurations, model/workflow details, cache state and customer-facing unavailable reasons. An application is deployable only for an exact compatible scope.
+
+### `GET /api/v1/public/models`
+
+Returns model family, revision, licence, workload, precision, artifact size, required and recommended VRAM, supported GPUs, qualification state, cache state and configurations. A configuration includes GPU count, topology, context and public rate information.
+
+### `GET /api/v1/public/templates`
+
+Query: `offer_id` and `gpu_count`.
+
+Returns exact template evaluation with image identity, qualification checks, CUDA/driver scope, topology requirement and an actionable disabled reason. The deployment path must revalidate the accepted version.
 
 ### `GET /api/v1/public/configuration`
 
-Query:
+Returns an offer/template/count configuration boundary, public resource constraints, a sample quote and the reminder that the scheduler performs final atomic validation.
 
-- `offer_id`;
-- `template_id`;
-- `gpu_count`.
+### `POST /api/v1/public/contact`
 
-Returns minimum/maximum CPU/RAM/SSD, suggested values, time-of-check estimate,
-included standard package, a sample quote, aggregate VRAM, and a reminder that
-the scheduler revalidates atomically. CPU and RAM values are derived and
-read-only; only GPU count, template, and total SSD are configurable.
+Submits a bounded public contact form with validation and anti-abuse controls. Clients must not include passwords, keys, card data or other secrets.
 
-## Authentication endpoints
+## Authentication and account endpoints
 
-### `POST /api/v1/auth/register`
+| Method and path | Purpose |
+| --- | --- |
+| `POST /api/v1/auth/register` | Create a pending, unverified account only with a valid invitation |
+| `POST /api/v1/auth/login` | Sign in and establish session/CSRF cookies |
+| `POST /api/v1/auth/logout` | Revoke the current session |
+| `POST /api/v1/auth/forgot-password` | Queue a hashed, expiring reset token with a generic response |
+| `POST /api/v1/auth/reset-password` | Consume one reset token and replace the password |
+| `POST /api/v1/auth/verify-email` | Verify a one-use email token |
+| `GET /api/v1/auth/session` | Return the safe current-session profile |
+| `GET /api/v1/account/summary` | Return account, approval and entitlement state |
+| `GET /api/v1/account/ssh-keys` | List account-owned keys |
+| `POST /api/v1/account/ssh-keys` | Add a validated public SSH key |
+| `DELETE /api/v1/account/ssh-keys/<id>` | Revoke an account-owned key and active grants |
+| `GET /api/v1/account/security-events` | List account-scoped authentication and security history |
+| `GET/PUT /api/v1/account/notifications` | Read or modify safe notification preferences |
 
-Body:
-
-```json
-{
-  "email": "customer@example.com",
-  "display_name": "Customer",
-  "password": "<12-128 character password>",
-  "invite_code": "inv_..."
-}
-```
-
-Creates a `PENDING`, unverified account only with a valid one-time invitation.
-The response is generic and does not grant infrastructure access.
-
-### `POST /api/v1/auth/login`
-
-Body: `{"email": "...", "password": "..."}`.
-
-Sets session/CSRF cookies. Failed attempts are account-keyed and locked after
-the configured threshold.
-
-### `POST /api/v1/auth/logout`
-
-Revokes the current session and expires both cookies.
-
-### `POST /api/v1/auth/forgot-password`
-
-Records a one-hour reset-token hash when the account exists. The response is
-identical for unknown accounts.
-
-### `POST /api/v1/auth/reset-password`
-
-Body: `{"token": "...", "new_password": "..."}`.
-
-Consumes a one-time reset token and revokes all existing sessions.
-
-### `POST /api/v1/auth/verify-email`
-
-Body: `{"token": "..."}`.
-
-Consumes a one-time email-verification token.
-
-### `GET /api/v1/auth/session`
-
-Returns `authenticated`, safe user profile, role and approval/verification
-state. Wallet balances are read from the owner-scoped billing endpoint. It does
-not return session or CSRF token values.
-
-## Account endpoints
-
-### `GET /api/v1/account/summary`
-
-Current user, SSH key count, and billing summary.
-
-### `GET /api/v1/account/ssh-keys`
-
-Public keys, names, SHA-256 fingerprints, and timestamps. Private keys are
-never accepted.
-
-### `POST /api/v1/account/ssh-keys`
-
-Body: `{"name": "...", "public_key": "ssh-ed25519 ..."}`.
-
-Validates an allowlisted OpenSSH public-key prefix, base64 blob, and
-per-account uniqueness.
-
-### `DELETE /api/v1/account/ssh-keys/<id>`
-
-Deletes an owned key that is not used by a non-terminal deployment.
-
-### `GET /api/v1/account/security-events`
-
-Returns recent authentication, SSH-key, deployment, and account audit events
-visible to the authenticated account.
+Invitation, verification, reset and session tokens are stored as hashes. Cross-account account objects return not-found.
 
 ## Instance endpoints
 
 ### `GET /api/v1/instances`
 
-Returns only the authenticated customer's deployments, synchronized from the
-control plane.
+Returns only the authenticated account's deployments, synchronized from the scheduler.
 
 ### `POST /api/v1/instances`
 
-Body:
+The body includes a name, opaque offer, template, GPU count, storage, optional personal SSH key, optional non-reserved environment values and accepted pricing identifiers. The backend derives owner, host, exact GPU UUIDs, availability, qualification, image identity, package and final price.
 
-```json
-{
-  "name": "training-run-01",
-  "offer_id": "off_...",
-  "template_id": "pytorch-cuda",
-  "gpu_count": 1,
-  "storage_gb": 20,
-  "ssh_key_id": "key-...",
-  "env": {"OMP_NUM_THREADS": "8"},
-  "expected_pricing_version": 1,
-  "expected_policy_version": 1,
-  "expected_hourly_usd": 0.27,
-  "confirm_price_change": false
-}
-```
-
-The backend validates customer-selected vCPU and RAM against the live
-capacity-balanced range, then derives included SSD, price, owner, image, host,
-GPU UUIDs, availability, and idempotency authority itself. If current pricing
-or policy differs from the accepted quote, the response is `409 PRICE_CHANGED`
-with `updated_quote`; the caller must obtain user confirmation and resubmit
-with `confirm_price_change: true`.
-
-Accepted deployments store an immutable versioned pricing and
-standard-package snapshot. Later configuration changes do not alter the
-rental.
+If accepted pricing or policy changed, the route returns `409 PRICE_CHANGED` with a fresh quote. The client must present the new quote for confirmation before resubmitting. Accepted deployments store immutable pricing, standard-package and qualification snapshots.
 
 ### `GET /api/v1/instances/<deployment-id>`
 
-Returns safe configuration, lifecycle status, scoped SSH details, estimated
-cost, the itemized quote and immutable pricing snapshot, stopped-resource
-policy, progress, actual confirmations, and events. Another account receives
-`404`. SSH details are shown only after the agent has validated an
-authenticated PTY session.
+Returns safe lifecycle state, accepted configuration and price, progress, events, scoped access details and telemetry summary. Another account receives `404`. SSH details appear only after the host has verified the authenticated session path and the deployment is READY.
 
-### `POST /api/v1/instances/<deployment-id>/stop`
+### Lifecycle mutations
 
-Requests an idempotent scheduler stop. After the agent confirms application
-shutdown, GPU, CPU, RAM and compute-port reservations are released, the
-encrypted workspace remains on its original host, and GPU rental stops. The
-entire reserved SSD is billed at the storage-only rate until Start or
-Termination. File Manager and downloads remain available without a GPU.
-Legacy engine-v3 snapshots retain their original stopped terms.
+| Path | Behavior |
+| --- | --- |
+| `POST /api/v1/instances/<id>/stop` | Confirm shutdown, release compute and retain encrypted storage |
+| `POST /api/v1/instances/<id>/start` | Revalidate credit and same-host capacity, then restore compute |
+| `POST /api/v1/instances/<id>/restart` | Restore READY while preserving the workspace |
+| `POST /api/v1/instances/<id>/terminate` | Require `acknowledge_data_loss: true` and permanently clean the selected instance |
 
-### `POST /api/v1/instances/<deployment-id>/start`
+All lifecycle actions are idempotent and fenced. Stop does not delete files. Terminate destroys the workspace and revokes access.
 
-Checks available paid and promotional service credit, revalidates qualified GPU availability on the
-original storage host, and requests scheduler start. If no compatible GPU set
-is available, the instance remains stopped, files remain accessible and no
-GPU rental begins.
+### Telemetry and diagnostics
 
-### `POST /api/v1/instances/<deployment-id>/restart`
+- `GET /api/v1/instances/<id>/metrics` returns bounded, deployment-scoped metrics. CPU percentage is normalized to the vCPU entitlement; raw Docker CPU and quality metadata are retained. Inconsistent host-driver GPU utilization is returned as unavailable rather than as a fabricated zero.
+- `GET /api/v1/instances/<id>/logs?tail=200` retrieves bounded, redacted container logs for the owner.
 
-Creates a single restart job that requests stop, waits for confirmed `STOPPED`,
-and then requests start. Duplicate jobs are suppressed per deployment.
+### Workspace grants
 
-### `POST /api/v1/instances/<deployment-id>/terminate`
+`POST /api/v1/instances/<id>/workspace/grants` accepts a fixed tool selector: `terminal`, `files`, `jupyter` or `application`.
 
-Body:
+The commercial service verifies owner, READY state and template capability, then returns a short-lived connect URL whose one-time code is in the fragment. Opening the tool never creates a GPU, storage, support or billing record. Cross-account requests receive `404`. Grants are revoked on logout, suspension and lifecycle transitions.
 
-```json
-{"acknowledge_data_loss": true}
-```
+## Billing and payment endpoints
 
-Without the acknowledgement the request is rejected. The scheduler performs
-container/storage/key cleanup and mining restoration.
+| Method and path | Purpose |
+| --- | --- |
+| `GET /api/v1/billing/summary` | Paid/promotional balance, pending usage, available credit, rate and transaction history |
+| `GET /api/v1/billing/options` | Approved credit amounts, policies and currencies |
+| `POST /api/v1/billing/quote` | Create an immutable checkout quote from the authenticated profile |
+| `GET/POST/PUT /api/v1/billing/profiles` | Manage account-owned billing profiles and safe snapshots |
+| `POST /api/v1/billing/payments` | Create or recover a Revolut Hosted Checkout order from an accepted quote |
+| `GET /api/v1/billing/payments` | List account-owned payment orders and provider state |
+| `GET /api/v1/billing/invoices` | List account-owned invoices, PDF and delivery state |
+| `GET /api/v1/billing/invoices/<id>/pdf` | Download the verified original PDF for the owning account |
+| `POST /api/v1/billing/payments/<id>/reconcile` | Request server-side provider reconciliation without changing a trusted amount |
+| `POST /api/v1/payments/revolut/webhook` | Provider callback after raw-body signature and replay verification |
 
-### `GET /api/v1/instances/<deployment-id>/metrics`
+Balances and rates are real service values, not simulated data. Only the provider-confirmed completion can post paid credit. Promotional credit remains separate and expires under its immutable grant.
 
-Returns the last 120 instance metric observations, derived upload/download
-rates, and current telemetry only for that deployment's allocated GPUs.
-`cpu_percent` is relative to the deployment's vCPU entitlement, while
-`cpu_raw_percent` preserves Docker's single-logical-CPU percentage. The
-response includes vCPU, RAM and SSD limits, network units, explicit sample
-times, and per-GPU utilization quality. An internally inconsistent idle GPU
-reading returns `utilization_percent: null` with
-`utilization_status: "unreliable"` and retains
-`utilization_reported_percent` plus the diagnostic reason.
+## Support endpoints
 
-### `GET /api/v1/instances/<deployment-id>/logs?tail=200`
+Account-scoped routes under `/api/v1/support/tickets` create, read and reply to tickets. Attachments are bounded and ownership-checked. Support does not expose another account's ticket, message or attachment.
 
-Fetches bounded, redacted container logs on demand through the existing agent
-command path.
+## Administrative routes
 
-### `POST /api/v1/instances/<deployment-id>/workspace/grants`
+Routes beneath `/api/v1/admin` require an administrator role, CSRF protection and, for sensitive configuration and finance, enrolled TOTP MFA. Public edge routing denies these paths.
 
-Body: `{"tool": "terminal" | "files" | "jupyter" | "application"}`.
+Administrative capabilities include:
 
-The `application` tool is accepted only for a `READY` deployment whose
-template declares a reviewed guided application (`comfyui-image`,
-`comfyui-video`, or `ollama`). The commercial service stores the expected
-application kind in the gateway grant; the gateway and authorization endpoint
-fail closed if the deployment template and kind do not match.
+- overview, accounts, approvals, pricing and template policy;
+- fleet operations with exact confirmation and audit;
+- support queue and email health;
+- invitation campaigns, promotions and exports;
+- financial overview, refunds, audited adjustments, invoice reconciliation and thresholds;
+- notification settings and tests;
+- MFA enrollment and recovery.
 
-Creates a one-time, account/deployment/tool-scoped browser grant only while
-the caller owns the deployment, the live scheduler state is `READY`, and the
-template capability allows the tool. The response contains a short-lived
-`connect_url` whose random code is in the URL fragment, not a query string.
+Administrative API responses do not return provider secrets, passwords, MFA secrets, session tokens or private keys. Infrastructure enrollment and host-certificate authority remain in the internal control plane and are not exposed through the commercial API.
 
-The grant does not create a GPU reservation, storage allocation, lifecycle
-transition or price record. The gateway must exchange it once before the
-tool opens. Stop, Restart, Terminate, logout and account suspension revoke the
-underlying browser authorization. A cross-account deployment receives `404`.
+## Rate and error behavior
 
-## Billing endpoints
+Read endpoints are safe to retry with bounded backoff. Operations with side effects require idempotency and must not be retried blindly after an ambiguous response. On `429`, respect backoff; on `401`, refresh or sign in; on `403`, stop and verify role or account state; on `404`, do not probe other identifiers. `409` indicates stale pricing, qualification, capacity or lifecycle state and requires a fresh authoritative object.
 
-All billing responses include `simulated: true`.
-
-### `GET /api/v1/billing/summary`
-
-Returns balance, open estimated usage, available-after-open balance, finalized
-usage snapshots, and transaction history.
-
-## Administration endpoints
-
-All require an administrator role and CSRF-bound session.
-
-These endpoints are available only through the private Tailscale commercial
-origin. Public Caddy intentionally returns 404 for `/api/v1/admin*`.
-
-- `GET /api/v1/admin/overview`;
-- `POST /api/v1/admin/invites`;
-- `POST /api/v1/admin/accounts/<id>/status`;
-- `PUT /api/v1/admin/pricing/<model>` for the GPU-hour rate;
-- `PUT /api/v1/admin/standard-package-policy` for vCPU per GPU, RAM ratio,
-  included SSD per GPU, and additional-SSD monthly rate;
-- `POST /api/v1/admin/templates/<id>/toggle`;
-- `POST /api/v1/admin/instances/<id>/stop|start|terminate`.
-
-Infrastructure-interrupting admin actions require `confirm_instance_id` to
-match exactly and create an audit event.
-
-These routes are handled by the commercial service. They are not control-plane
-admin routes and do not accept the full infrastructure token.
+There is currently no public API key, OAuth application, customer deployment API, SDK, CLI or customer webhook product. Browser session credentials must not be extracted into unattended automation.

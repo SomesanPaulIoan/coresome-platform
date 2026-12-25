@@ -38,12 +38,12 @@ For a current estimate, use the [cost planning calculator](/docs/pricing-calcula
 
 Wallet balances and compute prices are always denominated in USD. The billing country determines checkout currency:
 
-| Billing profile | Payment when category is available | Invoice | Conversion shown before checkout |
+| Billing profile | Payment | Invoice | Conversion shown before checkout |
 | --- | --- | --- | --- |
 | Romania | RON | RON | Official BNR USD/RON rate and publication date |
 | Outside Romania | USD | USD | No USD/RON conversion |
 
-Currency does not determine tax treatment. The checkout review explains whether the selected billing category can be purchased. A profile can be saved for later even if checkout for that category is not currently available, and no order is created in that case.
+Currency does not determine tax treatment. The checkout review applies the shared tax rule for the selected country and customer classification. A VAT-registered EU business profile requires successful VIES verification before an order is created; other profiles use the applicable shared invoice rule.
 
 International checkout uses shared EU and non-EU rules for every country and customer category. A country does not need a separate approved policy record. VAT-registered EU businesses use reverse charge after VAT-number verification; other non-EU profiles use the shared USD treatment and invoice wording that states what Coresome collects.
 

@@ -1,142 +1,79 @@
 # Network Architecture
 
-## Management plane
+## Design goals
 
-The four rigs and the VPS already share the Tailscale tailnet. Phase 2A
-reuses it and adds no VPN:
+Coresome separates public customer traffic, private service-to-host control and host-local container networking. Every listener has one owner, exposure class and authentication model. Host addresses and management ports are intentionally omitted from this repository document.
 
-```text
-Rig 1 100.121.132.6  \
-Rig 2 100.106.202.56  > outbound mTLS -> VPS 100.119.169.43:9443
-Rig 3 100.123.210.104/
-Rig 4 100.80.13.40   /
-```
+## Zones
 
-The agent initiates every control-plane connection. No inbound agent port is
-required on a rig. The VPS terminates Tailscale at an existing userspace node,
-then Serve forwards 9443 to `127.0.0.2:29443`; the Coresome server still
-requires a registered client certificate.
-
-The admin API binds `127.0.0.2:29444`. It is intentionally absent from Serve,
-Docker, Caddy, and the public interface. Database storage is a local file and
-has no socket/port.
-
-## Customer container network
-
-The native runtime uses Docker bridge `coresome-instances`, with
-bridge interface `coresome-inst0` and `enable_icc=false`. Each container
-publishes workload SSH only on its rig's Tailscale IPv4 address. Public SSH
-does not expose that listener directly; the Phase 3D ingress on the VPS
-routes an authorized connection through the gateway's loopback Tailscale
-SOCKS5 endpoint to the exact workload endpoint.
-
-Two dedicated iptables chains enforce egress without replacing global tables:
-
-```text
-DOCKER-USER -> CORESOME-EGRESS              (forwarded traffic)
-INPUT       -> CORESOME-HOST-INPUT          (container-to-host traffic)
-```
-
-Both jumps match only `-i coresome-inst0`. Other host, Docker, and production
-rules remain in place.
-
-`CORESOME-EGRESS`:
-
-- returns `ESTABLISHED,RELATED` traffic first;
-- drops destinations in `0/8`, `10/8`, `100.64/10`, `127/8`,
-  `169.254/16`, `172.16/12`, `192.168/16`, `224/4`, and `240/4`;
-- optionally drops configured public control-plane addresses;
-- allows new TCP/UDP only to ports 80 and 443;
-- requires Docker's embedded resolver for DNS; direct external DNS is blocked;
-- rejects other new TCP/UDP ports.
-
-`CORESOME-HOST-INPUT`:
-
-- returns established replies needed for host-to-container published SSH;
-- drops all other packets originating from the customer bridge that target
-  host-local services.
-
-The policy is installed in memory during provisioning and reconciliation.
-The marker under `/run/coresome` detects a fingerprint mismatch. The agent
-refuses to rewrite a differing policy while a customer container is active.
-IPv6 on the customer bridge must remain disabled.
-
-Each running instance also receives a dedicated nftables table named
-`coresome_rate_<hash>`. The production defaults are 250 Mbps upload and
-1000 Mbps download, using byte-rate token buckets. The table is removed on
-stop/termination. Production rate values were restored after a 16/32 Mbps
-canary measured approximately 2.20 MB/s upload and 5.88 MB/s download
-including configured bursts.
-
-## Adversarial verification
-
-From CPU-only containers on Rig 2, with native Docker and no GPUs:
-
-| Target | Result |
-| --- | --- |
-| `example.com:443` | HTTP 200 |
-| DNS lookup | successful |
-| Rig 2 Tailscale address | timeout/blocked |
-| Rig 2 LAN address | timeout/blocked |
-| Docker gateway `172.18.0.1` | timeout/blocked |
-| VPS public address | timeout/blocked |
-| metadata `169.254.169.254:80` | timeout/blocked |
-| second customer container | timeout/blocked |
-| public TCP 22/23/25 | `ConnectionRefusedError` |
-| Docker socket inside container | absent |
-
-The same checks passed through a provisioned single-GPU instance and between
-two concurrent instances on Rig 3. Their `/workspace` files were not
-interchangeable.
-
-## Phase 3D public SSH ingress
-
-The public customer SSH listener is `coresome.eu:2222`. It is a separate
-systemd-sandboxed Go service with no host SSH, Docker, database or private
-network access. The path is:
-
-```text
-Internet client -> coresome-public-ssh :2222
-  -> gateway Unix broker (peer UID checked)
-  -> commercial ownership/key/account check
-  -> control-plane ephemeral lease for one READY instance
-  -> VPS loopback userspace Tailscale SOCKS5
-  -> exact selected workload on its rig Tailscale address
-```
-
-The commercial route is an opaque `cs-<20 hex>` username, never a client
-supplied destination. Only session channels reach the workload; direct TCP,
-reverse tunnels, agent/X11 and stream-local forwarding are denied at both the
-ingress and the hardened workload `sshd`. Connections poll authorization and
-close on key revocation, suspension, Stop, Restart, termination or authority
-failure. The public ingress firewall has an additive `CORESOME-PUBLIC-SSH`
-chain and never replaces existing host, Tailscale or `zle-prod` rules.
-
-## Future direct per-rig ingress
-
-Phase 2A preserves these external port ranges for the future ingress layer:
-
-| Rig | Reserved external range | Note |
+| Zone | Components | Exposure |
 | --- | --- | --- |
-| 1 | `50000-50999` | |
-| 2 | `51000-51999` | |
-| 3 | `52000-52999` | |
-| 4 | `50000-50999` | separate public IP/network |
+| Public edge | Website, public API, public SSH and separate Jupyter origin | Internet with TLS or hardened SSH |
+| Private application | Commercial, workspace gateway and scheduler services | Private/loopback application transport |
+| Host control | Outbound agent mTLS and certificate management | Private authenticated transport |
+| Data | PostgreSQL and encrypted backups | Private listeners; ciphertext backup copies |
+| GPU host | Customer bridges, container egress policy and miner units | Local host network only |
 
-These are reservations, not active listeners. The Phase 1 internal allocation
-range remains `22000-22999` and is not a public ingress design.
+~~~mermaid
+flowchart LR
+    client["Public client"] -->|"HTTPS"| edge["Public HTTPS edge"]
+    client -->|"SSH"| ssh["Public SSH ingress"]
+    edge --> commercial["Commercial service"]
+    edge --> gateway["Workspace gateway"]
+    ssh --> gateway
+    commercial --> scheduler["Scheduler"]
+    gateway --> scheduler
+    scheduler --> database[("Private PostgreSQL")]
+    scheduler -->|"outbound mTLS"| agent["Host agent"]
+    agent --> customer["Customer container network"]
+    agent --> mining["Per-GPU mining network"]
+~~~
 
-Before direct per-rig public data paths are introduced, use dedicated authenticated SSH gateways and direct
-per-rig data paths so high-volume SCP/SFTP does not transit the shared
-Hostinger VPS. Administrative SSH must remain separate from customer traffic.
-Browser services require an authenticated proxy with host-specific routing,
-TLS policy, rate limits, and audit logs. Phase 3D's public SSH gateway is the
-current approved control path; direct per-rig bulk ingress remains disabled.
+## Public edge
 
-## Abuse-control limitation
+The public web endpoint serves the website, customer application, read-only catalog API and documentation. Administrative and internal route namespaces return not-found.
 
-Port and private-network restrictions reduce obvious abuse, but unrestricted
-Internet access on HTTP/HTTPS is not a complete public anti-abuse system.
-Public launch requires an egress proxy or provider-level policy with DNS and
-destination controls, bandwidth/connection limits, malware/provider block
-lists, abuse reporting, and per-tenant accounting.
+The Jupyter service uses a separate public origin so notebook cookies, scripts and redirects do not share a browser security context with the account dashboard. The web edge forwards only fixed, local service endpoints; it does not accept a destination from the request.
+
+Public SSH terminates at a dedicated ingress. It authenticates an approved account key, resolves the authoritative deployment, creates a short-lived workload credential and denies forwarding channels. The client cannot choose a host or private destination.
+
+## Management and agent plane
+
+The service host and GPU hosts use private authenticated networking for management. GPU agents initiate outbound connections to the scheduler; no public inbound agent listener is required.
+
+Each agent presents a per-host certificate. Requests include a unique nonce and bounded UTC timestamp, and the scheduler retains replay state. Rotation uses a limited overlap and compromise revokes both current and overlap credentials.
+
+The shared service host also runs unrelated production software. Coresome services use isolated users, routes, database roles, backup paths and resource quotas. A Coresome change must not replace global firewall tables, restart the shared network daemon or alter unrelated DNS/TLS.
+
+## Customer network
+
+Customer containers use a dedicated Docker bridge with inter-container communication disabled. The bridge is IPv4-only because the deployed rule set has no equivalent IPv6 policy.
+
+A host-local forward chain:
+
+1. permits established and related replies;
+2. drops loopback, private networks, private overlay/CGNAT, link-local metadata, multicast and reserved destinations;
+3. allows only the reviewed TCP/UDP web ports for customer Internet access;
+4. drops new traffic to host services and sibling instances.
+
+A host-input chain drops new customer-to-host traffic. Per-instance nftables tables add bounded rate enforcement and are removed with the instance. The container has no host-network mode, Docker socket or management route.
+
+## Database and provider traffic
+
+PostgreSQL binds to a private address and is reachable only by authorized service roles on the service host. It is not exposed to the public edge, customer containers or GPU hosts.
+
+Outbound provider connections occur only from the commercial application using server-side credentials. Payment callbacks terminate at one fixed signed-webhook route. The webhook validates raw-body HMAC, timestamp and replay fingerprint before reconciliation.
+
+## DNS, TLS and certificates
+
+Public web and Jupyter origins use publicly trusted certificates with automated renewal. Monitoring checks certificate validity and endpoint health. Internal agent and gateway communication uses independent authentication; public TLS is not treated as sufficient for management access.
+
+Public web content is served at `coresome.eu` and documentation at `coresome.eu/docs`. Future origin changes are configuration-driven and require reviewed DNS, TLS and rollback plans.
+
+## Current limits and future work
+
+- Public bulk file transfer still traverses the shared service host.
+- Public DDoS/WAF and aggregate bandwidth fairness are not complete scale controls.
+- The management and application services share one service-host failure domain.
+- A dedicated authenticated data plane is required before a substantially larger public transfer workload.
+- Larger scale requires independent replication, paging and failure-domain separation without exposing raw host listeners.

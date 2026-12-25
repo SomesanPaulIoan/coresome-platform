@@ -1,169 +1,94 @@
-# Coresome File Manager
+# File Manager
 
-The File Manager is a graphical, instance-scoped browser view of the
-customer's encrypted `/workspace`. It never mounts customer volumes on the
-VPS, never accepts a host path and never starts a stopped instance.
+## Scope
 
-## Functional surface
+File Manager provides an authenticated browser view of an instance's encrypted `/workspace`. It does not expose the physical host, the container root or another customer's storage.
 
-The browser UI provides:
+Supported operations are:
 
-- folder navigation with breadcrumbs, Up, Refresh and bounded search;
-- folder creation;
-- single-file and multi-file upload;
-- drag-and-drop upload into the current folder;
-- download, rename, move, copy and delete;
-- multi-file selection and destructive confirmation;
-- sorting by name, size and modification time;
-- file size and modification timestamp;
-- encrypted-filesystem used, remaining and total storage;
-- per-file upload/download progress and clear error state;
-- cancellation of active uploads and cleanup of their partial data.
-
-Filename and file content are treated as untrusted data. Downloads are always
-sent as `application/octet-stream` attachments with a sandboxed content policy;
-HTML, JavaScript, SVG and other active files are not rendered inline in the
-privileged dashboard origin.
-
-The File Manager is available while the deployment is `READY` and the template
-supports Python. For storage-only instances it is also available while
-`STOPPED` through the bounded GPU-less storage-access service. It is
-unavailable while provisioning, restarting or terminated. Opening it never
-reserves a GPU, starts compute or alters billing.
+- directory listing and bounded search within the workspace;
+- chunked/resumable upload;
+- exact file download;
+- streamed ZIP download of selected files;
+- rename and confirmed delete;
+- quota and transfer-status display;
+- GPU-less access to supported retained workspaces.
 
 ## Architecture
 
-```text
-browser File Manager
-  |
-  | HTTPS, instance/tool cookie, CSRF, exact Origin
-  v
-gateway
-  |
-  | forced OpenSSH command, no PTY, fixed deployment
-  v
-container-side workspace bridge
-  |
-  | fd-relative operations with O_NOFOLLOW
-  v
-encrypted ext4 /workspace on the GPU host
-```
+The commercial service verifies account, deployment and lifecycle state, then creates a one-time deployment/tool grant. The gateway exchanges it for a scoped cookie and connects through a fixed server-side adapter.
 
-The gateway does not construct shell commands from browser paths or filenames.
-It sends a JSON operation to a fixed server-owned helper through a forced SSH
-command. The helper performs all filesystem work inside the workload
-container. Customer filenames are passed as data, never shell syntax.
+The browser supplies only the authorized deployment/tool and a relative workspace path. It cannot supply a host, IP, port, container ID, remote command or upstream URL.
 
-The encrypted volume remains the only durable store. The gateway has no
-permanent customer staging directory. Upload bodies are bounded in memory to
-one 8 MiB chunk, streamed over SSH to a hidden temporary file inside the
-customer's encrypted filesystem and renamed atomically after validation.
-Downloads are streamed in the other direction. An uploaded file is never
-buffered whole in VPS memory.
+File operations execute through the workload's fixed workspace bridge. Customer files do not traverse or reside temporarily on the control service host.
 
-## File-operation security
+~~~mermaid
+flowchart LR
+    browser["Browser"] --> gateway["Workspace gateway"]
+    gateway --> auth["Commercial authorization"]
+    gateway --> bridge["Fixed workspace bridge"]
+    bridge --> workspace["Encrypted /workspace"]
+~~~
 
-The container bridge opens `/workspace` once with `O_DIRECTORY | O_NOFOLLOW`,
-checks ownership, and performs every operation relative to directory file
-descriptors one component at a time. This prevents validation/use races and
-directory traversal.
+## Filesystem security
 
-The bridge enforces:
+- All paths are resolved relative to the authoritative workspace root.
+- Descriptor-relative operations and no-follow semantics prevent symlink races.
+- Traversal sequences and absolute escapes are rejected.
+- The reserved transfer namespace cannot be addressed as customer content.
+- The implementation refuses special files and unsupported file types.
+- Errors do not reveal host paths.
+- Access is rechecked during long operations and revoked on lifecycle or account transition.
 
-- absolute path length of 4096 bytes and at most 128 components;
-- rejection of NUL bytes and every `..` component;
-- `O_NOFOLLOW` on root, directories, files, copy targets and temporary files;
-- rejection of symlink and special-file copy;
-- no modification of the `/workspace` root itself;
-- list and search limits of 5,000 entries;
-- search depth of eight and a ten-second search deadline;
-- recursive copy/delete limits of 50,000 entries;
-- locked upload temporary files to prevent offset races.
+The workspace's ext4 filesystem provides the hard quota. A successful-looking browser request is not accepted as proof that bytes fit; the final backend operation enforces the filesystem boundary.
 
-The hidden `.coresome-transfers` directory is omitted from listings, opened
-through the same no-follow checks and rejected as a reserved path by every
-user-addressable bridge operation. A browser operation therefore cannot list,
-rename, delete, copy into or upload into the internal transfer area.
+## Resumable upload
 
-The helper does not expose environment variables, credentials, runtime
-configuration, `/run/coresome`, the container root or any path outside the
-rooted `/workspace` descriptor. Cross-instance access is prevented by the
-deployment-scoped ephemeral SSH key and the container boundary.
+Uploads use bounded chunks that do not require the whole file in service-host memory.
 
-## Streaming and resumable upload
+1. The backend validates destination, filename and declared metadata.
+2. A temporary transfer record is created under the same workspace quota.
+3. Each chunk is checked against the confirmed offset and length.
+4. A retry rechecks the server-side offset rather than trusting the browser.
+5. The final file is published atomically after all bytes are accepted.
+6. Cancellation or expired authorization closes the process group and removes temporary state.
 
-The UI splits a file into chunks no larger than 8 MiB. Each request carries:
+An interrupted upload may leave no final file. A completed file counts against the same quota as any other workspace data.
 
-- a random 32-character hexadecimal upload ID;
-- the root-relative destination;
-- an offset, expected total size and final-chunk flag;
-- a SHA-256 value when the browser can calculate it without unbounded memory.
+## Downloads and ZIP
 
-The container bridge:
+Single-file downloads stream from the workload in bounded chunks. ZIP creation streams from a session-bound, single-use operation and does not buffer the archive in service-host memory or create a permanent duplicate under `/workspace`.
 
-1. checks the current temporary-file length and rejects an offset ahead of it;
-2. truncates safely to a retried offset when a prior response was lost;
-3. appends at that offset, flushes with `fsync`, and keeps the partial file
-   inside the quota-controlled encrypted filesystem;
-4. enforces the declared size;
-5. computes SHA-256 over the complete file;
-6. rejects a provided-checksum mismatch;
-7. atomically renames the temporary file into the destination;
-8. writes a bounded completion receipt and returns the verified checksum,
-   size and current storage usage.
+Download completion depends on both the server sending the stream and the customer's browser writing it. Customers should verify size or checksum for important output before deleting the source.
 
-The browser retries a failed chunk, asks the server for the stored offset and
-continues from the exact confirmed position. The 24 MiB live acceptance test
-injects a transport failure into a middle chunk and verifies that the resumed
-file and a subsequent download have the correct SHA-256.
+## Lifecycle
 
-The UI computes a SHA-256 for files up to 64 MiB. The server computes and
-returns the full-file SHA-256 on every finalized upload, including larger
-files, without loading the whole file into VPS memory.
+### Running
 
-Two upload workers operate concurrently for a selected batch. The gateway's
-global upload semaphore bounds aggregate chunk processing. Cancellation aborts
-the browser request and deletes the hidden partial file and receipt. A
-maintenance operation removes abandoned `u-*` transfer files older than
-24 hours, and permanent termination destroys the whole encrypted volume.
+File Manager requires an authorized READY deployment and the tool capability from its template.
 
-## Download and progress
+### Stopped
 
-Downloads use an HTTP streaming response with `Accept-Ranges: bytes`. Browsers
-using the File System Access API write 8 MiB ranges positionally and retry an
-interrupted range; browsers without that API receive a normal attachment
-download. The gateway streams 64 KiB chunks and terminates the child process
-on a broken connection.
+For supported storage-only instances, File Manager remains available through the GPU-less workspace path. Using it does not reacquire a GPU, resume compute or change the storage-only rate.
 
-The live suite downloads with the normal browser download manager, compares
-the result byte-for-byte and records measured time and MiB/s in the Phase 2C
-report.
+### Restart and Terminate
 
-## Storage quota and lifecycle
+Restart revokes the active grant and requires a new connection after READY. Terminate revokes access, closes transfers and permanently removes the encrypted workspace.
 
-The per-instance LUKS2 ext4 volume is the hard quota boundary. Partially
-uploaded hidden files consume the same filesystem as completed files, so an
-upload can never borrow space reserved for another customer. Disk-full errors
-become a clear `STORAGE_FULL` response. There is no unreserved staging volume
-outside this quota.
+A host outage can make a retained workspace temporarily inaccessible. No automatic cross-host copy exists.
 
-The live quota test allocated a 20 GiB encrypted workspace and attempted a
-21 GiB allocation. The kernel returned `ENOSPC` (`EXIT:1`); available bytes
-changed only from `20,898,590,720` to `20,898,586,624`, and no partial
-allocation remained.
+## Resource and abuse controls
 
-- **Stop** preserves all completed workspace files and keeps browsing,
-  uploads, downloads and ZIP archives available without a GPU. **Start** and
-  **Restart** preserve the same encrypted workspace.
-- **Terminate** destroys the encrypted volume and all hidden transfer files.
-- File Manager never starts a stopped instance or changes compute billing.
-- Workspace storage is local-compute state, not an independent backup.
+- request and chunk size limits;
+- bounded concurrent transfers per account/deployment;
+- bounded total and per-transfer rate;
+- session expiry and revocation;
+- traversal, symlink and reserved-path rejection;
+- no arbitrary command execution;
+- no content logging or customer-file analytics.
 
-## Current scalability limitation
+## Current limitation
 
-The private Phase 2C path is functionally complete for approved accounts and
-keeps memory and filesystem use bounded, but all bytes currently pass through
-the VPS gateway. The control-plane VPS must not become the permanent public
-bulk-data bottleneck. A separate data gateway or per-rig authenticated ingress
-is required before public launch; the evaluated design constraints are in
-[`ACCESS_GATEWAY.md`](ACCESS_GATEWAY.md).
+The interactive transfer path still traverses the shared service host and is suitable for the current approved-account scope. Large-scale bulk transfer requires a dedicated authenticated data gateway with measured concurrency, bandwidth and isolation.
+
+See [DATA_GATEWAY_ARCHITECTURE.md](DATA_GATEWAY_ARCHITECTURE.md), [ACCESS_GATEWAY.md](ACCESS_GATEWAY.md) and [STORAGE_LIFECYCLE.md](STORAGE_LIFECYCLE.md).

@@ -484,11 +484,6 @@ function MarketplaceRow({
             limit
           </small>
         )}
-        {(o.availability_details?.internal_only ?? 0) > 0 && (
-          <small className="offer-limit">
-            {o.availability_details?.internal_only} internal-only excluded
-          </small>
-        )}
       </div>
       <div>
         {pkg.vcpus_per_gpu} vCPU · {pkg.ram_gib_per_gpu} GiB RAM
@@ -787,7 +782,7 @@ export function PricingPage() {
         <PageHeader
           eyebrow="Published pricing"
           title="GPU rates"
-          description="One hourly running rate includes GPU compute, CPU, RAM and 20 GiB encrypted SSD per GPU. Stopping releases compute and bills only the reserved SSD. Purchasing credits requires an approved account and the launch checkout controls."
+          description="One hourly running rate includes GPU compute, CPU, RAM and 20 GiB encrypted SSD per GPU. Stopping releases compute and bills only the reserved SSD. Checkout and invoicing are available to approved accounts using their applicable billing profile."
           actions={
             <LinkButton to="/gpus">
               Check availability <ArrowRight size={16} />
@@ -947,11 +942,11 @@ const FAQS = [
   ],
   [
     "Where is my data stored?",
-    "On local encrypted NVMe/SSD attached to the same physical host as your GPUs. There is no centralized NAS in this phase.",
+    "On local encrypted NVMe/SSD attached to the same physical host as your GPUs. Compute-instance storage does not depend on a centralized NAS.",
   ],
   [
     "Can I purchase credits now?",
-    "Published rates are shown publicly, while checkout and invoicing stay behind separate approval and fiscal controls. Approved accounts can purchase only when the production checkout is active.",
+    "Published rates are shown publicly. Approved accounts can buy credits and receive invoices when their billing profile resolves to the applicable active tax policy. Public registration remains invitation-only.",
   ],
   [
     "Can I use my own image?",
@@ -1235,9 +1230,9 @@ export function StatusPage() {
                   : "Infrastructure status is degraded"
               }
             >
-              Checked {status.data.checked_at}. The public website is available;
-              general commercial and hostile-multi-tenant launch remains gated
-              by the documented controls.
+              Checked {status.data.checked_at}. The public website is available.
+              Customer compute access remains invitation-only and requires account
+              approval.
             </Notice>
             {status.data.fleet.standard_package_capacity_shortfall > 0 && (
               <Notice
@@ -1258,7 +1253,7 @@ export function StatusPage() {
               <StatusItem
                 name="Scheduler and control plane"
                 ok={status.data.services.control_plane}
-                detail="Single authoritative loopback controller"
+                detail="Authoritative GPU allocation service"
               />
               <StatusItem
                 name="GPU host agents"
@@ -1271,7 +1266,7 @@ export function StatusPage() {
               <StatusItem
                 name="Customer API"
                 ok={status.data.services.customer_api}
-                detail="Public HTTPS via the isolated ingress"
+                detail="Public HTTPS via the reviewed edge"
               />
             </div>
             <Card className="status-capacity">
@@ -1290,10 +1285,6 @@ export function StatusPage() {
                 <div>
                   <strong>{status.data.fleet.reserved_or_rented_gpus}</strong>
                   <span>reserved or rented</span>
-                </div>
-                <div>
-                  <strong>{status.data.fleet.internal_only_gpus}</strong>
-                  <span>internal-only</span>
                 </div>
               </div>
             </Card>

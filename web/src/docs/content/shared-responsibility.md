@@ -33,14 +33,18 @@ Use least privilege inside the workspace. If a script only needs one model API k
 
 ## Data lifecycle
 
-Workspace files are stored on encrypted local storage attached to the instance's host. They persist across Stop/Start and Restart. Terminating the instance destroys the encrypted workspace and its key; Coresome does not provide a customer-recovery copy after termination.
+Workspace files are stored on encrypted local storage attached to the instance's host. They persist across Stop/Start and Restart. Terminating the instance destroys the encrypted workspace and its key unless a documented legal hold requires preservation; Coresome does not provide a customer-recovery copy after ordinary termination. Platform database backups do not contain customer workspaces.
 
 Uploads and downloads are scoped to the authenticated account and deployment. File Manager, SFTP, SCP and browser downloads may appear in browser history, terminal history or the customer's own tooling according to the customer's configuration. Coresome does not record terminal input/output or customer file contents for analytics. Operational metadata such as lifecycle events, usage intervals and connection authorization events can be retained for security, billing and audit purposes as described in the [privacy policy](/privacy).
 
-Model files can be loaded from a reviewed host cache. That cache holds public or explicitly approved artifacts and is separate from customer-private data. Do not assume a private model uploaded to your workspace becomes part of the shared cache.
+Model files can be loaded from a reviewed host cache. That cache holds only public, explicitly redistributable artifacts with pinned revisions, and it is separate from customer-private data. Do not assume a private model uploaded to your workspace becomes part of the shared cache.
+
+Automatic deletion for non-payment is not currently activated. A low balance can stop running compute while the encrypted workspace remains subject to the published retention and storage-only policy. Always download important files and terminate an instance when you no longer need them.
 
 ## Incidents and communication
 
 If you suspect unauthorized access, revoke the affected SSH key or session, stop affected workloads when safe and contact `support@coresome.eu`. Do not delete evidence you may need to understand the event unless the data itself is harmful to retain. Coresome evaluates incidents against the affected services and may revoke grants or isolate resources. Any communication should avoid sending live credentials.
+
+Internal functional tests, vulnerability scans and security regression tests are separate evidence categories. None is represented as an independent audit or certification. The [security model](/docs/security-model) explains the shared-kernel and driver boundary in detail.
 
 The [privacy policy](/privacy), [acceptable-use policy](/acceptable-use), [storage retention policy](/storage-retention-policy) and [security shared responsibility policy](/security-shared-responsibility) remain the governing legal documents. Technical documentation explains how the current system behaves and does not replace those terms.
