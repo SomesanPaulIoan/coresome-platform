@@ -162,6 +162,23 @@ class AcceptanceError(RuntimeError):
     pass
 
 
+def transient_bridge_error(error: BaseException) -> bool:
+    message = str(error).lower()
+    return any(
+        marker in message
+        for marker in (
+            "failed to fetch",
+            "transport failure",
+            "timed out",
+            "timeout",
+            "deadline exceeded",
+            "broken pipe",
+            "connection reset",
+            "connection closed",
+        )
+    )
+
+
 class Bridge:
     def __init__(self, base: str, token_file: Path) -> None:
         self.base = base.rstrip("/")
@@ -270,20 +287,37 @@ class Bridge:
         )
 
     def open_files_session(self, deployment_id: str) -> str:
-        status, grant = self.dashboard_write(
-            "POST",
-            f"/api/v1/instances/{urllib.parse.quote(deployment_id)}/workspace/grants",
-            {"tool": "files"},
+        last_error: BaseException | None = None
+        for attempt in range(4):
+            try:
+                status, grant = self.dashboard_write(
+                    "POST",
+                    f"/api/v1/instances/{urllib.parse.quote(deployment_id)}/workspace/grants",
+                    {"tool": "files"},
+                    timeout=60,
+                )
+                if status not in {200, 201} or not grant.get("connect_url"):
+                    raise AcceptanceError(
+                        f"files grant was not created HTTP {status}: {grant.get('error') or ''}"
+                    )
+                self.consume(str(grant["connect_url"]))
+                status, session, _ = self.call(
+                    "GET",
+                    f"/w/{urllib.parse.quote(deployment_id)}/files/api/session",
+                    timeout=45,
+                )
+                if status == 200 and session.get("csrf_token"):
+                    return str(session["csrf_token"])
+                last_error = AcceptanceError(f"files session failed HTTP {status}")
+            except AcceptanceError as error:
+                if not transient_bridge_error(error):
+                    raise
+                last_error = error
+            if attempt < 3:
+                time.sleep(1 + attempt)
+        raise AcceptanceError(
+            f"files session unavailable after retries: {last_error or 'unknown error'}"
         )
-        if status not in {200, 201} or not grant.get("connect_url"):
-            raise AcceptanceError("files grant was not created")
-        self.consume(str(grant["connect_url"]))
-        status, session, _ = self.call(
-            "GET", f"/w/{urllib.parse.quote(deployment_id)}/files/api/session"
-        )
-        if status != 200 or not session.get("csrf_token"):
-            raise AcceptanceError(f"files session failed HTTP {status}")
-        return str(session["csrf_token"])
 
     def files_request(
         self,
@@ -307,35 +341,74 @@ class Bridge:
     def upload_file(
         self, deployment_id: str, csrf: str, path: str, content: bytes
     ) -> None:
-        upload_id = secrets.token_hex(16)
-        status, initialized, _ = self.files_request(
-            deployment_id,
-            csrf,
-            "POST",
-            "uploads/init",
-            body={"upload_id": upload_id, "path": path, "size": len(content)},
+        last_error: BaseException | None = None
+        for attempt in range(4):
+            upload_id = secrets.token_hex(16)
+            try:
+                status, initialized, _ = self.files_request(
+                    deployment_id,
+                    csrf,
+                    "POST",
+                    "uploads/init",
+                    body={
+                        "upload_id": upload_id,
+                        "path": path,
+                        "size": len(content),
+                    },
+                )
+                if status not in {200, 201}:
+                    detail = initialized.get("error") or initialized.get("message") or ""
+                    if status not in {409, 425, 429, 500, 502, 503, 504}:
+                        raise AcceptanceError(
+                            f"file upload initialization failed HTTP {status}: {detail}"
+                        )
+                    last_error = AcceptanceError(
+                        f"file upload initialization failed HTTP {status}: {detail}"
+                    )
+                elif int(initialized.get("offset") or 0) != 0:
+                    last_error = AcceptanceError("file upload initialization returned a nonzero offset")
+                else:
+                    query = urllib.parse.urlencode(
+                        {
+                            "path": path,
+                            "offset": 0,
+                            "size": len(content),
+                            "final": "true",
+                            "sha256": hashlib.sha256(content).hexdigest(),
+                        }
+                    )
+                    status, result, _ = self.files_request(
+                        deployment_id,
+                        csrf,
+                        "PUT",
+                        f"uploads/{upload_id}?{query}",
+                        raw=content,
+                        headers={"Content-Type": "application/octet-stream"},
+                    )
+                    if status == 200 and result.get("finalized"):
+                        return
+                    detail = result.get("error") or result.get("message") or ""
+                    last_error = AcceptanceError(
+                        f"file upload did not finalize HTTP {status}: {detail}"
+                    )
+                # A response can be lost after the final chunk committed.
+                check_status, _, downloaded = self.files_request(
+                    deployment_id,
+                    csrf,
+                    "GET",
+                    "download?" + urllib.parse.urlencode({"path": path}),
+                )
+                if check_status == 200 and downloaded == content:
+                    return
+            except AcceptanceError as error:
+                if not transient_bridge_error(error):
+                    raise
+                last_error = error
+            if attempt < 3:
+                time.sleep(1 + attempt)
+        raise AcceptanceError(
+            f"file upload failed after retries: {last_error or 'unknown error'}"
         )
-        if status not in {200, 201} or int(initialized.get("offset") or 0) != 0:
-            raise AcceptanceError("file upload initialization failed")
-        query = urllib.parse.urlencode(
-            {
-                "path": path,
-                "offset": 0,
-                "size": len(content),
-                "final": "true",
-                "sha256": hashlib.sha256(content).hexdigest(),
-            }
-        )
-        status, result, _ = self.files_request(
-            deployment_id,
-            csrf,
-            "PUT",
-            f"uploads/{upload_id}?{query}",
-            raw=content,
-            headers={"Content-Type": "application/octet-stream"},
-        )
-        if status != 200 or not result.get("finalized"):
-            raise AcceptanceError("file upload did not finalize")
 
 
 def run(
