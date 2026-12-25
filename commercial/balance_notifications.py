@@ -54,6 +54,7 @@ class BalanceNotificationManager:
         self.database = database
         self.billing_config = billing_config
         self.clock = clock or __import__("time").time
+        self.founder_notifications: Any | None = None
 
     def _now(self) -> float:
         return float(self.clock())
@@ -562,6 +563,22 @@ class BalanceNotificationManager:
                         now,
                     ),
                 )
+                if inserted.rowcount and self.founder_notifications is not None:
+                    prior_hourly = (
+                        int(state["hourly_rate_units"] or 0)
+                        if state is not None and "hourly_rate_units" in state.keys()
+                        else 0
+                    )
+                    self.founder_notifications.capture_credit_exhausted(
+                        connection,
+                        user_id=user_id,
+                        stopped_resource=stopped_resource,
+                        retained_storage_gb=retained_storage_gb,
+                        available_usd="$"
+                        + units_to_display(max(0, available_units), digits=2),
+                        hourly_usd="$" + units_to_display(prior_hourly, digits=2),
+                        now=now,
+                    )
                 connection.execute(
                     """
                     INSERT INTO balance_notification_states(

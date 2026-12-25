@@ -836,6 +836,14 @@ class Handler(BaseHTTPRequestHandler):
                     ),
                 )
                 return
+            if path == "/api/v1/admin/founder-notifications":
+                self.send_json(
+                    HTTPStatus.OK,
+                    self.service.admin_founder_notifications(
+                        self._auth(True)
+                    ),
+                )
+                return
             if path == "/api/v1/admin/email/status":
                 self.send_json(
                     HTTPStatus.OK,
@@ -1984,6 +1992,48 @@ class Handler(BaseHTTPRequestHandler):
                 HTTPStatus.ACCEPTED,
                 self.service.admin_request_notification_test(
                     auth,
+                    ip_hash=self._client_ip_hash(),
+                    user_agent=self._user_agent(),
+                ),
+            )
+            return
+        if path == "/api/v1/admin/founder-notifications" and method == "PUT":
+            self.send_json(
+                HTTPStatus.OK,
+                self.service.admin_update_founder_notifications(
+                    auth,
+                    body,
+                    ip_hash=self._client_ip_hash(),
+                    user_agent=self._user_agent(),
+                ),
+            )
+            return
+        if (
+            path == "/api/v1/admin/founder-notifications/test"
+            and method == "POST"
+        ):
+            self.send_json(
+                HTTPStatus.ACCEPTED,
+                self.service.admin_request_founder_notification_test(
+                    auth,
+                    body,
+                    ip_hash=self._client_ip_hash(),
+                    user_agent=self._user_agent(),
+                ),
+            )
+            return
+        if (
+            len(parts) == 7
+            and parts[4] == "founder-notifications"
+            and parts[5]
+            and parts[6] == "retry"
+            and method == "POST"
+        ):
+            self.send_json(
+                HTTPStatus.OK,
+                self.service.admin_retry_founder_notification(
+                    auth,
+                    parts[5],
                     ip_hash=self._client_ip_hash(),
                     user_agent=self._user_agent(),
                 ),

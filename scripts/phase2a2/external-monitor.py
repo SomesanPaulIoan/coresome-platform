@@ -11,6 +11,8 @@ from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
+from email.message import EmailMessage
+from email.utils import formatdate
 import base64
 import hashlib
 import http.client
@@ -20,6 +22,7 @@ from pathlib import Path
 import re
 import secrets
 import socket
+import smtplib
 import ssl
 import subprocess
 import time
@@ -32,6 +35,7 @@ from coresome.alerting import (
     CATEGORY_DEFINITIONS,
     DEFAULT_ADMIN_URL,
     DEFAULT_RECIPIENT,
+    SMTPTransport,
     _safe_value,
     default_settings,
     deliver_outbox,
@@ -642,8 +646,122 @@ def _apply_test_outcome(
         delivery["last_error"] = "credentials_pending"
 
 
+def deliver_founder_messages(
+    messages: list[dict[str, Any]],
+    smtp: Any | None,
+    root: Path,
+    *,
+    now: float,
+) -> list[dict[str, Any]]:
+    """Send founder alerts with the Rig 2 alerts identity and deduplicate by relay id."""
+    if not messages:
+        return []
+    ledger_path = root / "founder-delivered.json"
+    try:
+        sent = json.loads(ledger_path.read_text(encoding="utf-8"))
+        if not isinstance(sent, dict):
+            sent = {}
+    except (FileNotFoundError, json.JSONDecodeError, OSError):
+        sent = {}
+    results: list[dict[str, Any]] = []
+    for item in messages[:20]:
+        message_id = str(item.get("id") or "")[:180]
+        if not message_id:
+            continue
+        if message_id in sent:
+            results.append(
+                {
+                    "id": message_id,
+                    "status": "delivered",
+                    "attempt": int(item.get("attempt") or 0),
+                    "recovered": True,
+                }
+            )
+            continue
+        if smtp is None:
+            results.append(
+                {
+                    "id": message_id,
+                    "status": "pending_credentials",
+                    "error": "alerts_identity_unavailable",
+                }
+            )
+            continue
+        recipient = str(item.get("recipient_email") or "").strip()
+        subject = str(item.get("subject") or "").strip()[:200]
+        text_body = str(item.get("text_body") or "")
+        html_body = str(item.get("html_body") or "")
+        relay_message_id = str(item.get("message_id") or "").strip()
+        if not recipient or not subject or not text_body or not relay_message_id:
+            results.append(
+                {
+                    "id": message_id,
+                    "status": "failed_permanent",
+                    "error": "invalid_relay_payload",
+                }
+            )
+            continue
+        email = EmailMessage()
+        email["From"] = f"Coresome Founder Notifications <{smtp.from_address}>"
+        email["To"] = recipient
+        email["Subject"] = subject
+        email["Date"] = formatdate(localtime=False)
+        email["Message-ID"] = relay_message_id
+        email["Reply-To"] = "support@coresome.eu"
+        email["Auto-Submitted"] = "auto-generated"
+        email["X-Coresome-Event"] = str(item.get("event_id") or "")[:180]
+        email.set_content(text_body)
+        email.add_alternative(html_body, subtype="html")
+        try:
+            SMTPTransport(smtp).send(email)
+        except Exception as error:
+            permanent = False
+            if isinstance(error, smtplib.SMTPRecipientsRefused):
+                codes = [
+                    int(entry[0])
+                    for entry in error.recipients.values()
+                    if isinstance(entry, (list, tuple))
+                    and entry
+                    and str(entry[0]).isdigit()
+                ]
+                permanent = bool(codes) and all(500 <= code < 600 for code in codes)
+            elif isinstance(error, smtplib.SMTPResponseException):
+                permanent = 500 <= int(error.smtp_code) < 600
+            results.append(
+                {
+                    "id": message_id,
+                    "status": "failed_permanent" if permanent else "failed",
+                    "permanent": permanent,
+                    "error": type(error).__name__,
+                }
+            )
+            continue
+        sent[message_id] = {
+            "message_id": relay_message_id,
+            "accepted_at": _iso(now),
+        }
+        ledger_path.parent.mkdir(parents=True, mode=0o700, exist_ok=True)
+        temporary = ledger_path.with_name(".founder-delivered.json.new")
+        temporary.write_text(
+            json.dumps(sent, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+        )
+        os.chmod(temporary, 0o600)
+        temporary.replace(ledger_path)
+        results.append(
+            {
+                "id": message_id,
+                "status": "delivered",
+                "attempt": int(item.get("attempt") or 0),
+            }
+        )
+    return results
+
+
 def _normalize_context(payload: dict[str, Any]) -> tuple[
-    dict[str, Any], list[dict[str, Any]], list[dict[str, Any]]
+    dict[str, Any],
+    list[dict[str, Any]],
+    list[dict[str, Any]],
+    list[dict[str, Any]],
 ]:
     settings = public_settings(validate_settings(payload.get("settings")))
     fleet = payload.get("fleet_observations")
@@ -658,7 +776,18 @@ def _normalize_context(payload: dict[str, Any]) -> tuple[
         if isinstance(tests, list)
         else []
     )
-    return settings, fleet_observations[:500], test_requests[:5]
+    relay = payload.get("founder_messages")
+    founder_messages = (
+        [item for item in relay if isinstance(item, dict) and item.get("id")]
+        if isinstance(relay, list)
+        else []
+    )
+    return (
+        settings,
+        fleet_observations[:500],
+        test_requests[:5],
+        founder_messages[:20],
+    )
 
 
 def run_monitor(
@@ -751,7 +880,7 @@ def run_monitor(
 
     if context is not None:
         try:
-            settings, fleet_observations, test_requests = _normalize_context(
+            settings, fleet_observations, test_requests, founder_messages = _normalize_context(
                 context
             )
             _write_cached_context(alert_root, settings, fleet_observations)
@@ -760,6 +889,7 @@ def run_monitor(
             context = None
             settings, fleet_observations = cached_settings, cached_fleet
             test_requests = []
+            founder_messages = []
     else:
         settings, fleet_observations = cached_settings, cached_fleet
         test_requests = []
@@ -797,6 +927,12 @@ def run_monitor(
         _apply_test_outcome(
             state, settings, smtp, result, now=observed
         )
+    founder_results = deliver_founder_messages(
+        founder_messages,
+        smtp,
+        alert_root,
+        now=observed,
+    )
 
     notification = _notification_summary(
         state,
@@ -818,6 +954,7 @@ def run_monitor(
         "alert_state": alert_state,
         "alert_outcomes": outcomes,
         "test_results": test_results,
+        "founder_delivery_results": founder_results,
         "fleet_observations": len(fleet_observations),
         "control_sync": {"context": "ok" if context is not None else context_error},
     }

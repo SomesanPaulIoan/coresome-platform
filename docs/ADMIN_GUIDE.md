@@ -71,10 +71,24 @@ Campaigns are created disabled. Before activation, verify:
 
 - campaign name and immutable terms;
 - credit amount and expiry;
-- maximum invitations/redemptions and cumulative face value;
 - intended cohort and distribution channel.
 
-Issue one controlled batch. Tokens are single-use secrets; the server stores only hashes. Leave the campaign disabled when not actively issuing invitations.
+The Founding Beta campaign has no fixed invitation, redemption or face-value
+ceiling. Any optional campaign limits are administrator-controlled and absent
+by default. Issue single or batch invitations from the campaign view, with an
+expiration, optional recipient email, and an internal note. A generic invitation
+does not require a recipient email.
+
+Raw invitation codes are single-use secrets and are shown only at generation
+time for copying or CSV download. The server stores only hashes. Customize and
+save the plain-text invitation message template; `[Invitation Link]` is replaced
+for each generated code. Copy or preview individual messages without storing raw
+codes or rendered token-containing messages for later copying.
+
+Use search and filters to review invitation and redemption history. Revoke an
+unused invitation when a raw code is lost, then issue a replacement. Pause the
+campaign or suspend redemptions when abuse or operational risk requires a
+temporary stop. Leave the campaign paused when it is not actively being used.
 
 ### Support
 
@@ -83,6 +97,35 @@ The support view is account-scoped and audited. Reply to the ticket, do not exfi
 ### Security and alerts
 
 Review operational incident state, alert delivery, thresholds, maintenance windows and administrator MFA. Real alert delivery may be tested with explicit confirmation. Do not disable categories to hide a persistent failure.
+
+Open **Administration → Security & alerts → Founder notifications** at
+`https://coresome.eu/admin?tab=notifications`. The section provides independent
+controls for registrations, Founding Beta redemption, first and subsequent GPU
+launches, terminations, verified payments, refunds, disputes, invoice failures,
+credit exhaustion and confirmed instance failures.
+
+The default recipient is `paul.somesan02@gmail.com` and the default sender is
+`alerts@coresome.eu`. Delivery uses the existing Purelymail integration without
+copying the `alerts` credential to the VPS. The commercial service writes a
+durable event and outbox entry; the authenticated control-plane relay passes the
+message to the existing Rig 2 external monitor, which sends it through the local
+`alerts` identity. A delivery is reported sent only after Purelymail accepts it.
+
+Review the Founding Beta summary for generated, redeemed, unused, expired and
+revoked invitations; registered, launched and paying beta customers; promotional
+credit granted and consumed; and conversion rates. Promotional credit is shown
+separately and is never revenue.
+
+The daily digest defaults to 09:00 `Europe/Bucharest`. It reports previous-day
+and cumulative cash receipts, refunds and disputes, paid usage, promotional
+credit, administrative adjustments, GPU hours and utilization, Beta activity,
+incidents and unresolved financial errors. Cash receipts remain separate from
+purchased credits, consumed credits, promotional grants and accounting revenue.
+
+Use **Send labelled test** only for clearly non-financial verification. It does
+not create a customer, payment, invoice or balance change. Configuration writes,
+test requests and manual retries require the existing administrator role and a
+fresh MFA step-up, and are recorded in the audit log.
 
 ### Shared model cache
 

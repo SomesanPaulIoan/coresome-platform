@@ -320,6 +320,92 @@ class PublicAdminAccessTests(unittest.TestCase):
         self.assertEqual([row["outcome"] for row in rows], ["success", "failed"])
         self.assertIn('"mfa": "recovery_code"', rows[0]["detail_json"])
 
+    def test_founder_notification_configuration_and_test_require_fresh_admin_mfa(self) -> None:
+        cookies, _ = self.login_admin()
+        status, _, initial = self.request(
+            "GET", "/api/v1/admin/founder-notifications", cookies=cookies
+        )
+        self.assertEqual(status, 200)
+        self.assertEqual(
+            initial["settings"]["recipient_email"],
+            "paul.somesan02@gmail.com",
+        )
+        self.assertEqual(
+            initial["settings"]["sender_address"],
+            "alerts@coresome.eu",
+        )
+        self.assertTrue(initial["templates"])
+
+        stale = dict(cookies)
+        stale["coresome_mfa"] = Handler._mfa_cookie_value(
+            cookies["coresome_session"], time.time() - 601
+        )
+        status, _, denied = self.request(
+            "PUT",
+            "/api/v1/admin/founder-notifications",
+            cookies=stale,
+            csrf=stale["coresome_csrf"],
+            body={"recipient_email": "blocked@example.test"},
+        )
+        self.assertEqual(status, 403)
+        self.assertEqual(denied["error"], "MFA_STEP_UP_REQUIRED")
+        status, _, denied_test = self.request(
+            "POST",
+            "/api/v1/admin/founder-notifications/test",
+            cookies=stale,
+            csrf=stale["coresome_csrf"],
+            body={"category": "customer_registration", "confirm_test": True},
+        )
+        self.assertEqual(status, 403)
+        self.assertEqual(denied_test["error"], "MFA_STEP_UP_REQUIRED")
+
+        status, _, saved = self.request(
+            "PUT",
+            "/api/v1/admin/founder-notifications",
+            cookies=cookies,
+            csrf=cookies["coresome_csrf"],
+            body={
+                "recipient_email": "owner.notifications@example.test",
+                "digest_enabled": False,
+                "categories": {
+                    "customer_registration": {
+                        "enabled": True,
+                        "delivery_mode": "digest",
+                    }
+                },
+            },
+        )
+        self.assertEqual(status, 200)
+        self.assertEqual(
+            saved["settings"]["recipient_email"],
+            "owner.notifications@example.test",
+        )
+        status, _, queued = self.request(
+            "POST",
+            "/api/v1/admin/founder-notifications/test",
+            cookies=cookies,
+            csrf=cookies["coresome_csrf"],
+            body={"category": "customer_registration", "confirm_test": True},
+        )
+        self.assertEqual(status, 202)
+        self.assertTrue(queued["test"])
+        self.assertIn("clearly labelled", queued["notice"].lower())
+
+        customer_headers = self.request(
+            "POST",
+            "/api/v1/auth/login",
+            body={
+                "email": "customer-a@coresome.test",
+                "password": "Customer-A-Password-42!",
+            },
+        )[1]
+        customer = self.cookies_from(customer_headers)
+        status, _, customer_denied = self.request(
+            "GET", "/api/v1/admin/founder-notifications", cookies=customer
+        )
+        self.assertEqual(status, 403)
+        self.assertEqual(customer_denied["error"], "ADMIN_REQUIRED")
+
     def test_totp_step_up_is_single_use_and_failed_attempts_alert(self) -> None:
         login = self.f.service.login(
             {

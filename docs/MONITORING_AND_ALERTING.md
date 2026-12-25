@@ -77,6 +77,27 @@ Operational alerts use a server-side email engine.
 
 Email delivery to the configured operational recipient has been live-tested. The Purelymail credential used for alerting is separate from customer billing/contact identities and remains outside Git.
 
+## Founder business notifications
+
+Founder notifications use a separate durable business-event ledger in the
+commercial PostgreSQL database. Events are generated from authoritative
+application transactions and the verified Revolut webhook path. Successful
+payment notifications are never generated from a browser return.
+
+Messages use `alerts@coresome.eu` and default to
+`paul.somesan02@gmail.com`. Because the alert credential stays on Rig 2, the
+commercial service renders the bounded message and submits it over its narrow
+authenticated control-plane channel. The existing Rig 2 external monitor claims
+it, sends it through the local Purelymail identity, and returns the acceptance
+outcome. Delivery failures are retried or classified without rolling back the
+payment, credit or lifecycle transaction that produced the event.
+
+The digest reports cash receipts, purchased credits, consumed credits,
+promotional credit and administrative adjustments as separate categories.
+Promotional credit is never counted as cash revenue. Configuration, delivery
+history, template previews, labelled tests and audited manual retries are under
+**Administration → Security & alerts → Founder notifications**.
+
 ## Administration
 
 The private Security & Alerts view exposes:
@@ -86,6 +107,7 @@ The private Security & Alerts view exposes:
 - deduplication, grouping and reminders;
 - maintenance windows;
 - recent incidents and delivery outcomes;
+- independent founder notification settings, history, template previews and the Founding Beta summary;
 - administrator MFA enrollment and recovery handling.
 
 Actions require an administrator role and are audited. Customer sessions cannot read or modify operational alert settings.

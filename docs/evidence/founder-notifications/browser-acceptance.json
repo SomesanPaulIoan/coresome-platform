@@ -1,0 +1,24 @@
+{
+  "suite": "founder-notifications-browser",
+  "mode": "generated-production-bundle-with-mocked-api",
+  "checked_at": "2026-12-25T20:03:44.311Z",
+  "credentials_recorded": false,
+  "passed": true,
+  "checks": {
+    "founder_panel_and_relay_sender_visible": true,
+    "independent_category_recipient_and_digest_configuration": true,
+    "template_preview": true,
+    "labelled_non_financial_test": true,
+    "delivery_history_and_audited_retry": true,
+    "desktop_light_and_dark": true,
+    "mobile_no_overflow": true,
+    "zero_page_errors": true
+  },
+  "screenshots": [
+    "screenshots/desktop-light.png",
+    "screenshots/desktop-dark.png",
+    "screenshots/mobile-dark.png",
+    "screenshots/mobile-light.png"
+  ],
+  "browser_events": []
+}

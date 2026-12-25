@@ -401,6 +401,66 @@ def render_template(template: str, variables: dict[str, Any], *, base_url: str) 
     if template == "conversation":
         subject = str(variables.get("subject") or "Coresome message").strip()[:180]
         message = _plain_paragraphs(variables.get("body_text") or "")
+        if variables.get("founder_notification"):
+            intro = str(
+                variables.get("founder_intro")
+                or "A new Coresome business event requires your attention."
+            ).strip()[:500]
+            note = str(variables.get("founder_note") or "").strip()[:1000]
+            admin_url = str(
+                variables.get("admin_url")
+                or f"{base_url.rstrip('/')}/admin?tab=notifications"
+            ).strip()[:500]
+            test_label = str(variables.get("test_label") or "").strip()[:300]
+            rows: list[tuple[str, str]] = []
+            raw_rows = variables.get("rows") or []
+            if isinstance(raw_rows, list):
+                for item in raw_rows[:40]:
+                    if isinstance(item, (list, tuple)) and len(item) == 2:
+                        label = str(item[0]).strip()[:100]
+                        value = str(item[1]).strip()[:800]
+                        if label and value:
+                            rows.append((label, value))
+            plain_parts = ["Coresome founder notification", "", subject, "", intro]
+            if test_label:
+                plain_parts.extend(["", f"TEST MESSAGE: {test_label}"])
+            if message:
+                plain_parts.extend(["", message])
+            if rows:
+                plain_parts.extend(["", "Event details:"])
+                plain_parts.extend(f"- {label}: {value}" for label, value in rows)
+            if note:
+                plain_parts.extend(["", note])
+            plain_parts.extend(["", f"Open administration: {admin_url}"])
+            html_body = ""
+            if test_label:
+                html_body += (
+                    '<div style="margin:0 0 18px;padding:12px 14px;border:1px solid #e3b341;'
+                    'border-radius:9px;background:#fff8df;color:#6b4f00;font-weight:700">'
+                    f"TEST MESSAGE: {html.escape(test_label)}</div>"
+                )
+            if message:
+                html_body += _html_paragraphs(message)
+            if rows:
+                table_rows = "".join(
+                    '<tr>'
+                    f'<td style="padding:8px 12px 8px 0;color:#66758c;vertical-align:top">{html.escape(label)}</td>'
+                    f'<td style="padding:8px 0;text-align:right;font-weight:650;overflow-wrap:anywhere">{html.escape(value)}</td>'
+                    "</tr>"
+                    for label, value in rows
+                )
+                html_body += (
+                    '<table role="presentation" style="width:100%;border-collapse:collapse;margin:18px 0;'
+                    f'border-top:1px solid #dbe5f3;border-bottom:1px solid #dbe5f3">{table_rows}</table>'
+                )
+            if note:
+                html_body += _html_paragraphs(note)
+            html_body += _button(admin_url, "Open administration")
+            return RenderedEmail(
+                subject,
+                "\n".join(plain_parts),
+                _brand_shell(subject, intro, html_body),
+            )
         return RenderedEmail(
             subject,
             f"Hello {name},\n\n{message}",

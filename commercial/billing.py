@@ -176,6 +176,7 @@ class BillingPlatform:
         self.balance_notifications = BalanceNotificationManager(
             database, self.billing_config, clock=self.clock
         )
+        self.founder_notifications: Any | None = None
         self.legal = LegalOperationsPlatform(database, config, clock=self.clock)
         self._last_due_reconcile = 0.0
 
@@ -2771,6 +2772,10 @@ class BillingPlatform:
                     outcome = "PROCESSED" if handled_refund else "IGNORED"
                 else:
                     self.reconcile_order(str(local["id"]), actor="revolut_webhook")
+                    if self.founder_notifications is not None:
+                        self.founder_notifications.capture_verified_payment(
+                            str(local["id"]), now=self._now()
+                        )
                     outcome = "PROCESSED"
             elif event in REVOLUT_DISPUTE_EVENTS:
                 dispute_id = str(payload.get("dispute_id") or "").strip()

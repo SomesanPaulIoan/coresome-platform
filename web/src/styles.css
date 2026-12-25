@@ -6151,6 +6151,124 @@ td {
   margin-top: 14px;
 }
 
+.founder-notification-panel {
+  grid-column: 1 / -1;
+  min-width: 0;
+  padding: 22px;
+}
+
+.founder-notification-panel h2,
+.founder-settings-section h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.founder-notification-body {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.founder-settings-section {
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+}
+
+.founder-settings-section h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.founder-settings-section .responsive-table {
+  overflow-x: auto;
+}
+
+.founder-settings-section table {
+  min-width: 44rem;
+}
+
+.founder-settings-section td small {
+  display: block;
+  margin-top: 0.2rem;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.founder-test-section {
+  grid-template-columns: minmax(0, 1fr) minmax(16rem, 0.8fr);
+  align-items: end;
+}
+
+.founder-test-section p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.founder-test-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 0.75rem;
+}
+
+.founder-template-grid {
+  display: grid;
+  grid-template-columns: minmax(14rem, 0.6fr) minmax(0, 1.4fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+.founder-template-preview {
+  display: grid;
+  gap: 0.55rem;
+  min-width: 0;
+}
+
+.founder-template-preview pre {
+  max-height: 24rem;
+  margin: 0;
+  padding: 1rem;
+  overflow: auto;
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 0.65rem;
+  font: inherit;
+  font-size: 0.88rem;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.founder-html-preview {
+  min-width: 0;
+  padding: 0.45rem;
+  background: #f4f7fb;
+  border: 1px solid var(--border);
+  border-radius: 0.8rem;
+}
+
+.founder-html-preview iframe {
+  display: block;
+  width: 100%;
+  height: 24rem;
+  background: #fff;
+  border: 0;
+  border-radius: 0.55rem;
+}
+
+.founder-template-preview small {
+  color: var(--muted);
+}
+
+.founder-settings-section > small {
+  color: var(--muted);
+}
+
 .security-admin-column {
   display: grid;
   gap: 18px;
@@ -6438,6 +6556,12 @@ td {
   }
 
   .mfa-qr-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .founder-test-section,
+  .founder-template-grid,
+  .founder-test-controls {
     grid-template-columns: 1fr;
   }
 

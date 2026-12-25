@@ -112,6 +112,22 @@ def _safe_error_text(error: BaseException, secret: str | None = None) -> str:
     return f"{label}: {raw}" if raw else label
 
 
+def _permanent_smtp_failure(error: BaseException) -> bool:
+    """Return true only for a definite SMTP 5xx rejection."""
+    if isinstance(error, smtplib.SMTPRecipientsRefused):
+        codes = [
+            int(item[0])
+            for item in error.recipients.values()
+            if isinstance(item, (list, tuple))
+            and item
+            and str(item[0]).isdigit()
+        ]
+        return bool(codes) and all(500 <= code < 600 for code in codes)
+    if isinstance(error, smtplib.SMTPResponseException):
+        return 500 <= int(error.smtp_code) < 600
+    return False
+
+
 def _default_reply_to(identity: str) -> str:
     if identity == "noreply":
         return "support@coresome.eu"
@@ -784,7 +800,7 @@ class TransactionalEmailService:
     def process_due(self, *, limit: int = 20) -> dict[str, Any]:
         available = [
             identity
-            for identity in TRANSACTIONAL_IDENTITY_NAMES
+            for identity in (*TRANSACTIONAL_IDENTITY_NAMES, "alerts")
             if self._identity_smtp_config(identity, require_enabled=True) is not None
         ]
         if not available:
@@ -864,7 +880,9 @@ class TransactionalEmailService:
                     str(row["recipient_email"]),
                     rendered,
                     from_name=(
-                        "Coresome Billing"
+                        "Coresome Founder Notifications"
+                        if str(row["delivery_kind"] or "") == "founder"
+                        else "Coresome Billing"
                         if str(row["template"]) == "invoice_delivery"
                         or str(row["identity"]) == "billing"
                         else None
@@ -881,10 +899,23 @@ class TransactionalEmailService:
                 transport.send(message)
             except Exception as error:
                 label = _safe_error_text(error, smtp.password)
-                if isinstance(error, (smtplib.SMTPServerDisconnected, TimeoutError, OSError)):
+                if isinstance(error, smtplib.SMTPServerDisconnected) or isinstance(
+                    error, TimeoutError
+                ) or (
+                    isinstance(error, OSError)
+                    and not isinstance(error, smtplib.SMTPException)
+                ):
                     self._uncertain_account(row, label, now)
                 else:
-                    self._fail_account(row, label, now)
+                    self._fail_account(
+                        row,
+                        label,
+                        now,
+                        permanent=(
+                            str(row["delivery_kind"] or "") == "founder"
+                            and _permanent_smtp_failure(error)
+                        ),
+                    )
                 continue
             message_id = str(message.get("Message-ID") or "")
             self._sent_account(row, message_id, now)
@@ -1075,11 +1106,16 @@ class TransactionalEmailService:
         finally:
             connection.close()
 
-    def _fail_account(self, row: Any, error: str, now: float) -> None:
+    def _fail_account(
+        self, row: Any, error: str, now: float, *, permanent: bool = False
+    ) -> None:
         attempt = int(row["attempt_count"]) + 1
         base = max(30, int(self.config.get("retry_base_seconds", 120)))
         maximum = max(base, int(self.config.get("retry_max_seconds", 21600)))
         delay = min(maximum, base * (2 ** min(attempt - 1, 10)))
+        error_text = _safe_text(
+            ("PERMANENT_FAILURE: " if permanent else "") + error, 400
+        )
         connection = self.database.connect()
         try:
             with self.database.transaction(connection):
@@ -1090,7 +1126,13 @@ class TransactionalEmailService:
                         next_attempt_at=?, last_error=?, updated_at=?
                     WHERE id=? AND status='SENDING'
                     """,
-                    (attempt, now + delay, _safe_text(error, 400), now, row["id"]),
+                    (
+                        attempt,
+                        None if permanent else now + delay,
+                        error_text,
+                        now,
+                        row["id"],
+                    ),
                 )
         finally:
             connection.close()

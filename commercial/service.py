@@ -35,6 +35,10 @@ from .email_delivery import TEST_RECIPIENT, TRANSACTIONAL_IDENTITY_NAMES
 from .email_identities import IMAP_IDENTITIES
 from .email_inbox import UNSET, EmailInboxError, EmailInboxService
 from .fiscal_thresholds import FiscalThresholdError, FiscalThresholdMonitor
+from .founder_notifications import (
+    FounderNotificationError,
+    FounderNotificationService,
+)
 from .transactional_email import TransactionalEmailService
 from .pricing import (
     PRICING_ENGINE_VERSION,
@@ -196,6 +200,23 @@ class CommercialService:
         self.transactional_email = TransactionalEmailService(
             self.database, self.config
         )
+        self.founder_notifications = FounderNotificationService(
+            self.database,
+            self.transactional_email,
+            self.config,
+            clock=self._now,
+        )
+        if hasattr(self.infra, "submit_founder_relay") and hasattr(
+            self.infra, "founder_relay_status"
+        ):
+            self.founder_notifications.configure_remote_relay(
+                submit=self.infra.submit_founder_relay,
+                status=self.infra.founder_relay_status,
+            )
+        self.billing.founder_notifications = self.founder_notifications
+        self.billing.balance_notifications.founder_notifications = (
+            self.founder_notifications
+        )
         if self.legal.schema_ready:
             self.legal.ensure_contract_change_notices(
                 self.transactional_email
@@ -229,6 +250,15 @@ class CommercialService:
 
     @staticmethod
     def _raise_promotion(error: PromotionError) -> None:
+        raise ServiceError(
+            error.status,
+            error.code,
+            str(error),
+            details=error.details,
+        ) from error
+
+    @staticmethod
+    def _raise_founder(error: FounderNotificationError) -> None:
         raise ServiceError(
             error.status,
             error.code,
@@ -558,6 +588,21 @@ class CommercialService:
                             },
                             now=now,
                         )
+                    self.founder_notifications.capture_registration(
+                        connection,
+                        user_id=user_id,
+                        invitation=invite,
+                        promotion=promotion,
+                        now=now,
+                    )
+                    if promotion and promotion.get("granted"):
+                        self.founder_notifications.capture_invitation_redemption(
+                            connection,
+                            user_id=user_id,
+                            invitation=invite,
+                            promotion=promotion,
+                            now=now,
+                        )
                     connection.execute(
                         "DELETE FROM auth_rate_limits WHERE key = ?",
                         (registration_rate_key,),
@@ -682,6 +727,13 @@ class CommercialService:
                             "This account has already received its Founding Beta promotional grant",
                         )
                     if deferred_error is None and promotion is not None:
+                        self.founder_notifications.capture_invitation_redemption(
+                            connection,
+                            user_id=str(user["id"]),
+                            invitation=invitation,
+                            promotion=promotion,
+                            now=now,
+                        )
                         self._audit(
                             connection,
                             "promotion.redemption",
@@ -2243,6 +2295,151 @@ class CommercialService:
                 "and report the result on its next cycle."
             ),
         }
+
+    def admin_founder_notifications(self, auth: dict[str, Any]) -> dict[str, Any]:
+        self._require_user(auth, admin=True)
+        try:
+            return self.founder_notifications.overview(now=self._now())
+        except FounderNotificationError as error:
+            self._raise_founder(error)
+        raise AssertionError("unreachable")
+
+    def admin_update_founder_notifications(
+        self,
+        auth: dict[str, Any],
+        payload: dict[str, Any],
+        *,
+        ip_hash: str = "",
+        user_agent: str = "",
+    ) -> dict[str, Any]:
+        actor = self._require_user(auth, admin=True)
+        now = self._now()
+        connection = self._connection()
+        try:
+            with self.database.transaction(connection):
+                settings = self.founder_notifications.update_settings(
+                    connection, payload, actor_id=actor["id"], now=now
+                )
+                self._audit(
+                    connection,
+                    "admin.founder_notification_settings_updated",
+                    actor_user_id=actor["id"],
+                    actor_role=actor["role"],
+                    target_type="founder_notification_settings",
+                    target_id="1",
+                    ip_hash=ip_hash,
+                    user_agent=user_agent,
+                    detail={
+                        "enabled": settings["enabled"],
+                        "recipient_email": settings["recipient_email"],
+                        "enabled_categories": sum(
+                            1
+                            for item in settings["categories"].values()
+                            if item.get("enabled")
+                        ),
+                        "digest_enabled": settings["digest_enabled"],
+                        "digest_time": settings["digest_time"],
+                        "digest_timezone": settings["digest_timezone"],
+                        "version": settings["version"],
+                    },
+                    now=now,
+                )
+        except FounderNotificationError as error:
+            self._raise_founder(error)
+        finally:
+            connection.close()
+        result = self.founder_notifications.overview(now=now)
+        result["notice"] = "Founder notification preferences saved."
+        return result
+
+    def admin_request_founder_notification_test(
+        self,
+        auth: dict[str, Any],
+        payload: dict[str, Any],
+        *,
+        ip_hash: str = "",
+        user_agent: str = "",
+    ) -> dict[str, Any]:
+        actor = self._require_user(auth, admin=True)
+        if payload.get("confirm_test") is not True:
+            raise ServiceError(
+                400,
+                "FOUNDER_TEST_CONFIRMATION_REQUIRED",
+                "Confirm that this is a clearly labelled non-financial test notification",
+            )
+        category = str(payload.get("category") or "delivery").strip()[:80]
+        now = self._now()
+        try:
+            event = self.founder_notifications.queue_test(
+                category=category, actor_id=actor["id"], now=now
+            )
+        except FounderNotificationError as error:
+            self._raise_founder(error)
+        connection = self._connection()
+        try:
+            with self.database.transaction(connection):
+                self._audit(
+                    connection,
+                    "admin.founder_notification_test_queued",
+                    actor_user_id=actor["id"],
+                    actor_role=actor["role"],
+                    target_type="founder_notification_event",
+                    target_id=str(event["id"]),
+                    ip_hash=ip_hash,
+                    user_agent=user_agent,
+                    detail={
+                        "category": category,
+                        "recipient_email": event["recipient_email"],
+                        "test": True,
+                    },
+                    now=now,
+                )
+        finally:
+            connection.close()
+        return {
+            "queued": True,
+            "test": True,
+            "event": event,
+            "notice": (
+                "Clearly labelled test notification queued. It contains no customer "
+                "or financial transaction data."
+            ),
+        }
+
+    def admin_retry_founder_notification(
+        self,
+        auth: dict[str, Any],
+        event_id: str,
+        *,
+        ip_hash: str = "",
+        user_agent: str = "",
+    ) -> dict[str, Any]:
+        actor = self._require_user(auth, admin=True)
+        now = self._now()
+        try:
+            event = self.founder_notifications.retry_event(
+                event_id, actor_id=actor["id"], now=now
+            )
+        except FounderNotificationError as error:
+            self._raise_founder(error)
+        connection = self._connection()
+        try:
+            with self.database.transaction(connection):
+                self._audit(
+                    connection,
+                    "admin.founder_notification_retried",
+                    actor_user_id=actor["id"],
+                    actor_role=actor["role"],
+                    target_type="founder_notification_event",
+                    target_id=event_id,
+                    ip_hash=ip_hash,
+                    user_agent=user_agent,
+                    detail={"status": event["status"]},
+                    now=now,
+                )
+        finally:
+            connection.close()
+        return event
 
     def _require_user(
         self,
@@ -9862,6 +10059,8 @@ class CommercialService:
         row: sqlite3.Row,
         live: dict[str, Any],
         now: float,
+        *,
+        fleet_overview: dict[str, Any] | None = None,
     ) -> None:
         status = str(live.get("status") or row["status"])
         ready_at = row["ready_at"]
@@ -9939,6 +10138,48 @@ class CommercialService:
                     ),
                     now=now,
                 )
+                if self.founder_notifications is not None:
+                    updated = connection.execute(
+                        "SELECT * FROM deployments WHERE id = ?", (row["id"],)
+                    ).fetchone()
+                    if updated is not None:
+                        hourly = self._resource_estimate(
+                            json.loads(updated["pricing_json"]),
+                            gpu_count=updated["gpu_count"],
+                            vcpus=updated["vcpus"],
+                            memory_mb=updated["memory_mb"],
+                            storage_gb=updated["storage_gb"],
+                        )["hourly_usd"]
+                        if status == "READY":
+                            self.founder_notifications.capture_instance_ready(
+                                connection,
+                                updated,
+                                customer_user_id=str(row["user_id"]),
+                                fleet_overview=fleet_overview,
+                                hourly_usd=float(hourly),
+                                now=now,
+                            )
+                        elif status == "TERMINATED":
+                            self.founder_notifications.capture_instance_terminated(
+                                connection,
+                                updated,
+                                customer_user_id=str(row["user_id"]),
+                                fleet_overview=fleet_overview,
+                                hourly_usd=float(hourly),
+                                billed_usd=self._deployment_cost(
+                                    connection, str(row["id"])
+                                ),
+                                now=now,
+                            )
+                        elif status == "FAILED":
+                            self.founder_notifications.capture_instance_failure(
+                                connection,
+                                updated,
+                                customer_user_id=str(row["user_id"]),
+                                fleet_overview=fleet_overview,
+                                hourly_usd=float(hourly),
+                                now=now,
+                            )
 
     @classmethod
     def _live_status_changed(
@@ -9974,6 +10215,8 @@ class CommercialService:
         rows: list[sqlite3.Row],
         live_by_id: dict[str, dict[str, Any]],
         now: float,
+        *,
+        fleet_overview: dict[str, Any] | None = None,
     ) -> None:
         """Persist only real status changes without the database writer lock.
 
@@ -10013,7 +10256,13 @@ class CommercialService:
                     or not self._live_status_changed(current, live)
                 ):
                     continue
-                self._persist_live_status(connection, current, live, now)
+                self._persist_live_status(
+                    connection,
+                    current,
+                    live,
+                    now,
+                    fleet_overview=fleet_overview,
+                )
 
     def _owned_deployment(
         self,
@@ -11113,7 +11362,7 @@ class CommercialService:
                 (user["id"],),
             ).fetchall()
             self._refresh_live_statuses(
-                connection, rows, live_by_id, now
+                connection, rows, live_by_id, now, fleet_overview=overview
             )
             return {
                 "instances": [
@@ -14434,7 +14683,7 @@ class CommercialService:
                     """
                 ).fetchall()
                 self._refresh_live_statuses(
-                    connection, rows, live_by_id, now
+                    connection, rows, live_by_id, now, fleet_overview=overview
                 )
                 jobs = connection.execute(
                     """
@@ -14527,6 +14776,16 @@ class CommercialService:
                 # outage must not interrupt usage or scheduler reconciliation.
                 pass
             try:
+                self.founder_notifications.prepare_due(
+                    now=now,
+                    fleet_overview=overview,
+                    operational_context_provider=self._founder_operational_context,
+                )
+            except Exception:
+                # Founder event capture is durable and isolated from customer
+                # billing, scheduling and lifecycle authority.
+                pass
+            try:
                 self.legal.run_configured_retention()
             except Exception:
                 # Retention runs are durably audited and bounded. A failed run
@@ -14542,10 +14801,15 @@ class CommercialService:
                     # Monitoring failure must not stop billing reconciliation.
                     pass
             try:
-                self.transactional_email.process_due(limit=20)
+                self.transactional_email.process_due(limit=50)
             except Exception:
                 # The outbox is durable and retries on the next tick when the
                 # owner has configured official SMTP credentials.
+                pass
+            try:
+                self.founder_notifications.sync_delivery_statuses(now=self._now())
+            except Exception:
+                # Delivery status mirrors remain refreshable on the next tick.
                 pass
             try:
                 self.transactional_email.refresh_health(max_age_s=300)
@@ -14567,6 +14831,29 @@ class CommercialService:
                 pass
         finally:
             self._background_lock.release()
+
+    def _founder_operational_context(self) -> dict[str, Any]:
+        control_status, _control_error = self._notification_control_status()
+        incidents: list[str] = []
+        if isinstance(control_status, dict):
+            alert_state = control_status.get("alert_state")
+            active = (
+                alert_state.get("active_incidents")
+                if isinstance(alert_state, dict)
+                else None
+            )
+            if isinstance(active, list):
+                for item in active[:20]:
+                    if not isinstance(item, dict):
+                        continue
+                    severity = str(item.get("severity") or "warning").upper()
+                    subject = str(
+                        item.get("subject_name")
+                        or item.get("category")
+                        or "Operational incident"
+                    )
+                    incidents.append(f"{severity}: {subject[:180]}")
+        return {"incidents": incidents}
 
     def _security_operational_observations(self, now: float) -> list[dict[str, Any]]:
         since = now - 900

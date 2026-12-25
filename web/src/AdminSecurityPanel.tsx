@@ -26,6 +26,7 @@ import {
   Notice
 } from "./components";
 import { useApi } from "./hooks";
+import { FounderNotificationsPanel } from "./FounderNotificationsPanel";
 
 
 type CategorySetting = {
@@ -1223,6 +1224,8 @@ export function AdminSecurityPanel({ adminEmail }: { adminEmail: string }) {
       </div>
 
       <EmailHealthPanel />
+
+      <FounderNotificationsPanel />
 
       <Modal
         open={Boolean(mfaSetup)}

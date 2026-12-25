@@ -22,6 +22,8 @@ from .database import Database
 TEST_REQUEST_RE = re.compile(r"^[0-9a-f]{16,64}$")
 MONITOR_HOST_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$")
 ALLOWED_TEST_STATUSES = {"delivered", "failed", "pending_credentials"}
+FOUNDER_RELAY_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.:-]{7,180}$")
+FOUNDER_RELAY_STATUSES = {"delivered", "failed", "failed_permanent", "pending_credentials"}
 FAILURE_EVENT_ALERT_WINDOW_S = 3600
 COMMERCIAL_OBSERVATION_PREFIXES = ("billing.", "email.", "security.", "platform.database")
 COMMERCIAL_OBSERVATION_MAX_AGE_S = 1800
@@ -468,6 +470,228 @@ class AlertingStore:
             for row in rows
         ]
 
+    def enqueue_founder_messages(
+        self, messages: object, *, now: float | None = None
+    ) -> dict[str, Any]:
+        observed = time.time() if now is None else float(now)
+        if not isinstance(messages, list) or not messages:
+            raise ValueError("founder relay messages must be a non-empty list")
+        if len(messages) > 50:
+            raise ValueError("founder relay batch is too large")
+        clean: list[dict[str, Any]] = []
+        for raw in messages:
+            if not isinstance(raw, dict):
+                raise ValueError("founder relay message must be an object")
+            message_id = str(raw.get("id") or "").strip()
+            event_id = str(raw.get("event_id") or "").strip()
+            recipient = str(raw.get("recipient_email") or "").strip().lower()
+            subject = str(raw.get("subject") or "").strip()
+            text_body = str(raw.get("text_body") or "")
+            html_body = str(raw.get("html_body") or "")
+            smtp_message_id = str(raw.get("message_id") or "").strip()
+            if not FOUNDER_RELAY_ID_RE.fullmatch(message_id):
+                raise ValueError("founder relay message id is invalid")
+            if not FOUNDER_RELAY_ID_RE.fullmatch(event_id):
+                raise ValueError("founder relay event id is invalid")
+            if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", recipient) or len(recipient) > 254:
+                raise ValueError("founder relay recipient is invalid")
+            if not subject or len(subject) > 200:
+                raise ValueError("founder relay subject is invalid")
+            if not text_body or len(text_body) > 200_000 or len(html_body) > 300_000:
+                raise ValueError("founder relay body is invalid")
+            if not smtp_message_id or len(smtp_message_id) > 300:
+                raise ValueError("founder relay Message-ID is invalid")
+            clean.append(
+                {
+                    "id": message_id,
+                    "event_id": event_id,
+                    "recipient_email": recipient,
+                    "subject": subject,
+                    "text_body": text_body,
+                    "html_body": html_body,
+                    "message_id": smtp_message_id,
+                }
+            )
+        connection = self.database.connect()
+        inserted = 0
+        try:
+            with self.database.transaction(connection):
+                for item in clean:
+                    changed = connection.execute(
+                        """
+                        INSERT INTO alert_founder_messages(
+                            id, event_id, recipient_email, subject, text_body,
+                            html_body, message_id, status, attempts,
+                            next_attempt_at, locked_until, created_at, updated_at
+                        ) VALUES (?, ?, ?, ?, ?, ?, ?, 'pending', 0, ?, NULL, ?, ?)
+                        ON CONFLICT(id) DO UPDATE SET
+                            status = 'pending', attempts = 0,
+                            next_attempt_at = excluded.next_attempt_at,
+                            locked_until = NULL, last_error = NULL,
+                            updated_at = excluded.updated_at
+                        WHERE alert_founder_messages.status <> 'delivered'
+                        """,
+                        (
+                            item["id"],
+                            item["event_id"],
+                            item["recipient_email"],
+                            item["subject"],
+                            item["text_body"],
+                            item["html_body"],
+                            item["message_id"],
+                            observed,
+                            observed,
+                            observed,
+                        ),
+                    )
+                    inserted += int(changed.rowcount)
+        finally:
+            connection.close()
+        return {"accepted": len(clean), "queued": inserted}
+
+    def claim_founder_messages(
+        self, host_id: str, *, limit: int = 20, now: float | None = None
+    ) -> list[dict[str, Any]]:
+        if not MONITOR_HOST_RE.fullmatch(host_id):
+            raise ValueError("monitor host identity is invalid")
+        observed = time.time() if now is None else float(now)
+        connection = self.database.connect()
+        try:
+            with self.database.transaction(connection):
+                rows = connection.execute(
+                    """
+                    SELECT * FROM alert_founder_messages
+                    WHERE (
+                        status = 'pending'
+                        OR (status = 'failed' AND next_attempt_at IS NOT NULL
+                            AND next_attempt_at <= ?)
+                        OR (status = 'queued' AND locked_until IS NOT NULL
+                            AND locked_until <= ?)
+                    )
+                    ORDER BY created_at ASC, id ASC LIMIT ?
+                    """,
+                    (observed, observed, max(1, min(int(limit), 25))),
+                ).fetchall()
+                result: list[dict[str, Any]] = []
+                for row in rows:
+                    changed = connection.execute(
+                        """
+                        UPDATE alert_founder_messages
+                        SET status = 'queued', attempts = attempts + 1,
+                            locked_until = ?, updated_at = ?
+                        WHERE id = ?
+                          AND (
+                              status IN ('pending', 'failed')
+                              OR (status = 'queued' AND locked_until <= ?)
+                          )
+                        """,
+                        (observed + 300, observed, row["id"], observed),
+                    )
+                    if changed.rowcount != 1:
+                        continue
+                    result.append(
+                        {
+                            "id": str(row["id"]),
+                            "event_id": str(row["event_id"]),
+                            "recipient_email": str(row["recipient_email"]),
+                            "subject": str(row["subject"]),
+                            "text_body": str(row["text_body"]),
+                            "html_body": str(row["html_body"]),
+                            "message_id": str(row["message_id"]),
+                            "attempt": int(row["attempts"] or 0) + 1,
+                        }
+                    )
+                return result
+        finally:
+            connection.close()
+
+    @staticmethod
+    def _record_founder_results_connection(
+        connection: Any, results: list[dict[str, Any]], now: float
+    ) -> int:
+        updated = 0
+        for raw in results[:50]:
+            if not isinstance(raw, dict):
+                continue
+            message_id = str(raw.get("id") or "")
+            status = str(raw.get("status") or "")
+            if not FOUNDER_RELAY_ID_RE.fullmatch(message_id):
+                continue
+            row = connection.execute(
+                "SELECT * FROM alert_founder_messages WHERE id = ?",
+                (message_id,),
+            ).fetchone()
+            if row is None or row["status"] == "delivered":
+                continue
+            error = _safe_value(raw.get("error") or "")[:400] or None
+            delivered_at = row["delivered_at"]
+            if status == "delivered":
+                next_status = "delivered"
+                next_attempt = None
+                delivered_at = now
+                error = None
+            elif status == "pending_credentials":
+                next_status = "pending"
+                next_attempt = now + 300
+            elif status == "failed_permanent" or bool(raw.get("permanent")):
+                next_status = "failed_permanent"
+                next_attempt = None
+                error = error or "permanent_delivery_failure"
+            elif status == "failed":
+                next_status = "failed"
+                attempt = max(1, int(row["attempts"] or 1))
+                next_attempt = now + min(3600, 60 * (2 ** min(attempt - 1, 6)))
+                error = error or "delivery_failed"
+            else:
+                continue
+            updated += int(
+                connection.execute(
+                    """
+                    UPDATE alert_founder_messages
+                    SET status = ?, last_error = ?, next_attempt_at = ?,
+                        locked_until = NULL, delivered_at = ?, updated_at = ?
+                    WHERE id = ? AND status <> 'delivered'
+                    """,
+                    (
+                        next_status,
+                        error,
+                        next_attempt,
+                        delivered_at,
+                        now,
+                        message_id,
+                    ),
+                ).rowcount
+            )
+        return updated
+
+    def founder_message_status(
+        self, ids: list[str], *, now: float | None = None
+    ) -> list[dict[str, Any]]:
+        clean = [str(item) for item in ids if FOUNDER_RELAY_ID_RE.fullmatch(str(item))][:200]
+        if not clean:
+            return []
+        placeholders = ",".join("?" for _ in clean)
+        connection = self.database.connect()
+        try:
+            rows = connection.execute(
+                f"SELECT * FROM alert_founder_messages WHERE id IN ({placeholders})",
+                tuple(clean),
+            ).fetchall()
+        finally:
+            connection.close()
+        return [
+            {
+                "id": str(row["id"]),
+                "status": str(row["status"]),
+                "attempts": int(row["attempts"] or 0),
+                "last_error": row["last_error"],
+                "next_attempt_at": row["next_attempt_at"],
+                "delivered_at": row["delivered_at"],
+                "message_id": str(row["message_id"]),
+            }
+            for row in rows
+        ]
+
     def record_sync(
         self,
         host_id: str,
@@ -505,6 +729,9 @@ class AlertingStore:
         test_results = payload.get("test_results") or []
         if not isinstance(test_results, list) or len(test_results) > 25:
             raise ValueError("test_results must be a bounded list")
+        founder_results = payload.get("founder_delivery_results") or []
+        if not isinstance(founder_results, list) or len(founder_results) > 50:
+            raise ValueError("founder delivery results must be a bounded list")
 
         connection = self.database.connect()
         try:
@@ -535,6 +762,9 @@ class AlertingStore:
                     ),
                 )
                 processed = 0
+                self._record_founder_results_connection(
+                    connection, founder_results, observed
+                )
                 for raw in test_results:
                     if not isinstance(raw, dict):
                         continue
@@ -748,11 +978,16 @@ class AlertingStore:
             return []
         return [item for item in observations if isinstance(item, dict)][:50]
 
-    def sync_context(self, overview: dict[str, Any]) -> dict[str, Any]:
+    def sync_context(
+        self, overview: dict[str, Any], *, host_id: str = "rig2", now: float | None = None
+    ) -> dict[str, Any]:
         settings = self.get_settings()
         return {
             "settings": settings,
             "test_requests": self.pending_tests(),
+            "founder_messages": self.claim_founder_messages(
+                host_id, limit=20, now=now
+            ),
             "fleet_observations": (
                 build_fleet_observations(overview, validate_settings(settings))
                 + self._commercial_observations(overview)

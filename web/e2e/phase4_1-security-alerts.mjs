@@ -71,7 +71,7 @@ try {
     "Platform operations",
     "Backup and security",
   ].every((label) => body.includes(label));
-  result.checks.alert_categories_visible = (await page.locator('input[aria-label^="Enable "]').count()) === 35;
+  result.checks.alert_categories_visible = (await page.locator('input[aria-label^="Enable "]').count()) === 48;
   result.checks.mfa_enrollment_action_visible = (await page.getByRole("button", { name: /Start MFA enrollment|Rotate authenticator/ }).count()) === 1;
   result.checks.send_test_button_visible = (await page.getByRole("button", { name: "Send test email", exact: true }).count()) === 1;
   result.checks.operations_support_tabs_preserved = (await page.getByRole("tab", { name: /Fleet & health/ }).count()) === 1

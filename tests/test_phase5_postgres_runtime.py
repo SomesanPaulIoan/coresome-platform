@@ -29,6 +29,8 @@ from commercial.billing import BillingPlatform
 from commercial.bnr import BNRService
 from commercial.config import DEFAULTS
 from commercial.financial_ledger import FinancialLedger, LedgerError
+from commercial.founder_notifications import FounderNotificationService
+from commercial.email_delivery import TransactionalEmailService
 from commercial.fiscal_thresholds import FiscalThresholdMonitor
 from commercial.invoicing import InvoiceProcessor
 from commercial.service import CommercialService
@@ -103,6 +105,7 @@ class Phase5PostgresRuntimeTests(unittest.TestCase):
             expected = ["postgres:001_baseline"]
             if service == "control":
                 expected.append("postgres:002_phase5_2_commercial_observations")
+                expected.append("postgres:003_founder_notification_relay")
             if service == "commercial":
                 expected.append("postgres:002_theme_preference_two_state")
                 expected.append("postgres:003_phase5_1_email_integration")
@@ -129,6 +132,7 @@ class Phase5PostgresRuntimeTests(unittest.TestCase):
                 expected.append("postgres:024_legal_operations")
                 expected.append("postgres:025_legal_contract_notices")
                 expected.append("postgres:026_founding_beta_invitations")
+                expected.append("postgres:027_founder_notifications")
             self.assertEqual(applied, expected)
             self.assertEqual(database.migrate(), [])
 
@@ -1119,6 +1123,82 @@ class Phase5PostgresRuntimeTests(unittest.TestCase):
                 )
         finally:
             admin.close()
+
+
+    def test_founder_notification_event_capture_is_concurrency_safe_on_postgresql(self) -> None:
+        database = self._db("commercial")
+        database.migrate()
+        config = {
+            "public_origin": "https://coresome.eu",
+            "email_delivery": {
+                **copy.deepcopy(DEFAULTS["email_delivery"]),
+                "enabled": True,
+                "identity_config_dir": "/nonexistent-founder-test-identities",
+            },
+        }
+        email = TransactionalEmailService(
+            database, config, clock=lambda: 1_800_000_000
+        )
+        founder = FounderNotificationService(
+            database, email, config, clock=lambda: 1_800_000_000
+        )
+        barrier = threading.Barrier(2)
+        outcomes: list[bool] = []
+        lock = threading.Lock()
+
+        def capture() -> None:
+            connection = database.connect()
+            try:
+                barrier.wait(timeout=10)
+                with database.transaction(connection):
+                    _event_id, inserted = founder._capture_event(
+                        connection,
+                        event_key="founder.concurrent.pg:one",
+                        event_type="payment.refund",
+                        category="refunds",
+                        customer_user_id=None,
+                        occurred_at=1_800_000_000,
+                        subject="[Coresome] Confirmed refund — 1.00 USD",
+                        payload={
+                            "customer": {
+                                "id": "usr-pg",
+                                "name": "PG Customer",
+                                "email": "pg@example.test",
+                            },
+                            "amount": "1.00",
+                            "currency": "USD",
+                        },
+                        now=1_800_000_000,
+                    )
+                with lock:
+                    outcomes.append(inserted)
+            finally:
+                connection.close()
+
+        threads = [threading.Thread(target=capture) for _ in range(2)]
+        for thread in threads:
+            thread.start()
+        for thread in threads:
+            thread.join()
+        self.assertEqual(sorted(outcomes), [False, True])
+        connection = database.connect()
+        try:
+            self.assertEqual(
+                connection.execute(
+                    "SELECT count(*) FROM founder_notification_events "
+                    "WHERE event_key = 'founder.concurrent.pg:one'"
+                ).fetchone()[0],
+                1,
+            )
+            self.assertEqual(
+                connection.execute(
+                    "SELECT count(*) FROM transactional_email_outbox "
+                    "WHERE delivery_kind = 'founder'"
+                ).fetchone()[0],
+                1,
+            )
+        finally:
+            connection.close()
 
 
 if __name__ == "__main__":

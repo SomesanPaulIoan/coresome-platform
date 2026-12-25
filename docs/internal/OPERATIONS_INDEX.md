@@ -72,7 +72,8 @@ Qualify on a canary. Preserve exact CDI, image identity, miner containers, power
 - **SmartBill invoice/PDF issue:** [SMARTBILL_PRODUCTION_RUNBOOK.md](../SMARTBILL_PRODUCTION_RUNBOOK.md). Retry the original reference or reconcile the existing number. Do not automatically issue a replacement.
 - **Ledger discrepancy:** [FINANCIAL_LEDGER.md](../FINANCIAL_LEDGER.md) and [PAYMENT_ARCHITECTURE.md](../PAYMENT_ARCHITECTURE.md). Compare provider, order, usage, invoice and append-only ledger. Corrections use audited entries.
 - **BNR or tax policy:** [BNR_EXCHANGE_RATE_POLICY.md](../BNR_EXCHANGE_RATE_POLICY.md), [TAX_AND_EFACTURA_REVIEW.md](../TAX_AND_EFACTURA_REVIEW.md) and active policy records. Never infer filing or registration from currency or invoice creation.
-- **Invitation campaign:** [INVITATIONS_AND_PROMOTIONS.md](../INVITATIONS_AND_PROMOTIONS.md). Campaigns start disabled. Verify limits, code path and campaign state before issuance.
+- **Invitation campaign:** [INVITATIONS_AND_PROMOTIONS.md](../INVITATIONS_AND_PROMOTIONS.md). Campaigns start disabled. Verify optional administrator limits, code path and campaign state before issuance.
+- **Founder notifications:** [FOUNDER_NOTIFICATIONS_RUNBOOK.md](FOUNDER_NOTIFICATIONS_RUNBOOK.md). Preserve the split `alerts` credential, inspect the durable event/outbox/relay path, and use audited retry actions instead of replaying SMTP by hand.
 
 ## Customer access
 

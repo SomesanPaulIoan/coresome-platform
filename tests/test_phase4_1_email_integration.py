@@ -376,6 +376,58 @@ class ControlAlertingStoreTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "older"):
             self.store.record_sync("rig2", stale, now=1_797_760_800)
 
+    def test_founder_relay_claim_delivery_and_acknowledgement_round_trip(self) -> None:
+        accepted = self.store.enqueue_founder_messages(
+            [
+                {
+                    "id": "mail-founder-relay-0001",
+                    "event_id": "fev-founder-relay-0001",
+                    "recipient_email": "paul.somesan02@gmail.com",
+                    "subject": "[Coresome] Founder activity",
+                    "text_body": "Plain founder notification",
+                    "html_body": "<p>Branded founder notification</p>",
+                    "message_id": "<founder-relay-0001@coresome.eu>",
+                }
+            ],
+            now=1_797_760_800,
+        )
+        self.assertEqual(accepted, {"accepted": 1, "queued": 1})
+        claimed = self.store.claim_founder_messages(
+            "rig2", now=1_797_760_801
+        )
+        self.assertEqual(len(claimed), 1)
+        self.assertEqual(claimed[0]["id"], "mail-founder-relay-0001")
+        self.assertEqual(
+            self.store.claim_founder_messages("rig2", now=1_797_760_802),
+            [],
+        )
+        reclaimed = self.store.claim_founder_messages(
+            "rig2", now=1_797_761_102
+        )
+        self.assertEqual(len(reclaimed), 1)
+        self.assertEqual(reclaimed[0]["attempt"], 2)
+        self.assertEqual(
+            self.store.founder_message_status(["mail-founder-relay-0001"])[0]["status"],
+            "queued",
+        )
+        self.store.record_sync(
+            "rig2",
+            {
+                "generated_at": "2026-12-20T12:20:00Z",
+                "checks": {},
+                "failures": [],
+                "founder_delivery_results": [
+                    {"id": "mail-founder-relay-0001", "status": "delivered"}
+                ],
+            },
+            now=1_797_760_900,
+        )
+        delivered = self.store.founder_message_status(
+            ["mail-founder-relay-0001"]
+        )[0]
+        self.assertEqual(delivered["status"], "delivered")
+        self.assertIsNotNone(delivered["delivered_at"])
+
     def test_monitor_identity_is_configurable_without_hardcoded_fleet_topology(self) -> None:
         self.assertEqual(allowed_monitor_hosts({}), {"rig2"})
         self.assertEqual(

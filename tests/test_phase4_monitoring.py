@@ -144,6 +144,60 @@ class ExternalEmailMonitorTests(unittest.TestCase):
         self.assertTrue(result["ok"])
         self.assertEqual(result["fingerprint"], expected)
 
+    def test_founder_relay_uses_alerts_sender_and_deduplicates_after_acceptance(self) -> None:
+        sent = []
+
+        class FakeTransport:
+            def __init__(self, _smtp):
+                pass
+
+            def send(self, message):
+                sent.append(message)
+
+        smtp = alerting.SMTPConfig(
+            host="smtp.example.test",
+            port=465,
+            from_address="alerts@coresome.eu",
+            security="ssl",
+        )
+        relay = [
+            {
+                "id": "mail-founder-relay-0002",
+                "event_id": "fev-founder-relay-0002",
+                "recipient_email": "paul.somesan02@gmail.com",
+                "subject": "[Coresome] Founder activity",
+                "text_body": "Plain founder message",
+                "html_body": "<p>Branded founder message</p>",
+                "message_id": "<founder-relay-0002@coresome.eu>",
+                "attempt": 1,
+            }
+        ]
+        with tempfile.TemporaryDirectory() as directory, mock.patch.object(
+            MONITOR, "SMTPTransport", FakeTransport
+        ):
+            first = MONITOR.deliver_founder_messages(
+                relay, smtp, Path(directory), now=1_797_760_000
+            )
+            second = MONITOR.deliver_founder_messages(
+                relay, smtp, Path(directory), now=1_797_760_060
+            )
+        self.assertEqual(first[0]["status"], "delivered")
+        self.assertEqual(second[0]["status"], "delivered")
+        self.assertTrue(second[0].get("recovered"))
+        self.assertEqual(len(sent), 1)
+        self.assertEqual(
+            str(sent[0]["From"]),
+            "Coresome Founder Notifications <alerts@coresome.eu>",
+        )
+        self.assertEqual(sent[0]["To"], "paul.somesan02@gmail.com")
+        self.assertEqual(
+            sent[0]["Message-ID"], "<founder-relay-0002@coresome.eu>"
+        )
+        self.assertIn(
+            "Branded founder message",
+            sent[0].get_body(preferencelist=("html",)).get_content(),
+        )
+
     def test_public_https_checks_validate_rendered_html_and_api_contract(self) -> None:
         with mock.patch.object(
             MONITOR,

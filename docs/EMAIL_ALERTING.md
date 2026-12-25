@@ -183,7 +183,8 @@ It provides:
 - independent monitor identity, last report and failing check names;
 - global enable, minimum severity, grouping window and reminder interval;
 - GPU temperature and storage thresholds;
-- all 35 category enable/severity/minimum-duration controls;
+- all 35 operational category enable/severity/minimum-duration controls;
+- 13 independent founder business-notification controls, recipient/digest settings, delivery history and branded template previews;
 - bounded maintenance windows with reason and optional subject filters;
 - a single clearly labelled test-message request;
 - recent test status, active incidents and notification history;

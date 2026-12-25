@@ -106,7 +106,9 @@ class AgentHandler(BaseHandler):
                 self.send_json(
                     HTTPStatus.OK,
                     {
-                        **store.sync_context(self.ctx["core"].overview()),
+                        **store.sync_context(
+                            self.ctx["core"].overview(), host_id=host_id
+                        ),
                         "report": stored,
                     },
                 )
@@ -534,6 +536,49 @@ class AdminHandler(BaseHandler):
                     self.read_json(262_144)
                 )
                 self.send_json(HTTPStatus.ACCEPTED, result)
+                return
+            if path == "/api/v1/commercial/founder-relay":
+                if scope != "commercial":
+                    self.send_json(
+                        HTTPStatus.FORBIDDEN,
+                        {"error": "commercial token is required for founder relay"},
+                    )
+                    return
+                body = self.read_json(1_048_576)
+                try:
+                    result = self.ctx["alerting"].enqueue_founder_messages(
+                        body.get("messages")
+                    )
+                except ValueError as error:
+                    self.send_json(
+                        HTTPStatus.BAD_REQUEST, {"error": str(error)}
+                    )
+                    return
+                self.send_json(HTTPStatus.ACCEPTED, result)
+                return
+            if path == "/api/v1/commercial/founder-relay/status":
+                if scope != "commercial":
+                    self.send_json(
+                        HTTPStatus.FORBIDDEN,
+                        {"error": "commercial token is required for founder relay"},
+                    )
+                    return
+                body = self.read_json(131_072)
+                ids = body.get("ids")
+                if not isinstance(ids, list):
+                    self.send_json(
+                        HTTPStatus.BAD_REQUEST,
+                        {"error": "ids must be a list of founder relay message ids"},
+                    )
+                    return
+                self.send_json(
+                    HTTPStatus.OK,
+                    {
+                        "messages": self.ctx["alerting"].founder_message_status(
+                            ids
+                        )
+                    },
+                )
                 return
             if path == "/api/v1/notification-settings":
                 if scope not in {"admin", "commercial"}:
