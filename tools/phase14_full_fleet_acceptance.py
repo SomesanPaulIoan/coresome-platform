@@ -17,12 +17,14 @@ import signal
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
 import zipfile
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
@@ -71,6 +73,89 @@ PLAN = (
     {"key": "r4-04", "host": "rig4", "offer_model": "NVIDIA GeForce RTX 5080", "location": "Năsăud, Romania", "template": "pytorch-cuda", "vcpus": 8, "memory_mb": 16384},
     {"key": "r4-05", "host": "rig4", "offer_model": "NVIDIA GeForce RTX 5080", "location": "Năsăud, Romania", "template": "pytorch-cuda", "vcpus": 8, "memory_mb": 16384},
 )
+
+PYTORCH_WORKLOAD = r'''
+import json
+import pathlib
+import sys
+import time
+
+import torch
+
+duration = float(sys.argv[1]) if len(sys.argv) > 1 else 2100.0
+a = torch.randn((4096, 4096), device="cuda", dtype=torch.float32)
+b = torch.randn((4096, 4096), device="cuda", dtype=torch.float32)
+end = time.monotonic() + duration
+count = 0
+while time.monotonic() < end:
+    product = a @ b
+    torch.cuda.synchronize()
+    count += 1
+    if count == 1 or count % 10 == 0:
+        pathlib.Path("/workspace/phase14-workload.json").write_text(
+            json.dumps({
+                "operations": count,
+                "runtime": "pytorch",
+                "torch": torch.__version__,
+                "cuda": torch.version.cuda,
+            }),
+            encoding="utf-8",
+        )
+    time.sleep(0.01)
+'''
+
+CUDA_WORKLOAD_SOURCE = r'''
+#include <cublas_v2.h>
+#include <cuda_runtime.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <time.h>
+#include <unistd.h>
+
+int main(int argc, char **argv) {
+    int seconds = argc > 1 ? atoi(argv[1]) : 2100;
+    const char *status_path = argc > 2 ? argv[2] : NULL;
+    const int n = 4096;
+    const size_t bytes = (size_t)n * (size_t)n * sizeof(unsigned short);
+    void *a = NULL, *b = NULL, *c = NULL;
+    cublasHandle_t handle = NULL;
+    if (cudaMalloc(&a, bytes) != cudaSuccess ||
+        cudaMalloc(&b, bytes) != cudaSuccess ||
+        cudaMalloc(&c, bytes) != cudaSuccess) return 2;
+    cudaMemset(a, 1, bytes);
+    cudaMemset(b, 1, bytes);
+    cudaMemset(c, 0, bytes);
+    if (cublasCreate(&handle) != CUBLAS_STATUS_SUCCESS) return 3;
+    const float alpha = 1.0f;
+    const float beta = 0.0f;
+    time_t end = time(NULL) + seconds;
+    unsigned long long count = 0;
+    while (time(NULL) < end) {
+        cublasStatus_t status = cublasGemmEx(
+            handle, CUBLAS_OP_N, CUBLAS_OP_N, n, n, n,
+            &alpha, a, CUDA_R_16F, n, b, CUDA_R_16F, n,
+            &beta, c, CUDA_R_16F, n, CUBLAS_COMPUTE_32F,
+            CUBLAS_GEMM_DEFAULT_TENSOR_OP);
+        if (status != CUBLAS_STATUS_SUCCESS) return 4;
+        if (cudaDeviceSynchronize() != cudaSuccess) return 5;
+        count += 1;
+        if (status_path && (count == 1 || count % 10 == 0)) {
+            FILE *file = fopen(status_path, "w");
+            if (file) {
+                fprintf(file, "{\"operations\":%llu,\"runtime\":\"cuda-cublas\"}\n", count);
+                fclose(file);
+            }
+        }
+        usleep(10000);
+    }
+    printf("{\"operations\":%llu,\"runtime\":\"cuda-cublas\"}\n", count);
+    cublasDestroy(handle);
+    cudaFree(c);
+    cudaFree(b);
+    cudaFree(a);
+    return 0;
+}
+'''
 
 
 class AcceptanceError(RuntimeError):
@@ -437,6 +522,21 @@ def baseline_miners() -> dict[str, dict[str, str]]:
     counts = {host: len(items) for host, items in result.items()}
     if counts != {"rig1": 4, "rig2": 5, "rig3": 6, "rig4": 5}:
         raise AcceptanceError(f"unexpected baseline miner counts: {counts}")
+    wrong_limits = {
+        host: sorted(
+            {
+                f"{float(gpu['power_limit']):.2f}"
+                for gpu in data["gpus"]
+                if abs(float(gpu["power_limit"]) - 320.0) > 0.01
+            }
+        )
+        for host, data in health.items()
+    }
+    wrong_limits = {host: values for host, values in wrong_limits.items() if values}
+    if wrong_limits:
+        raise AcceptanceError(
+            f"baseline GPU power limit drift detected before allocation: {wrong_limits}"
+        )
     return result
 
 
@@ -632,16 +732,27 @@ def terminate_instance(bridge: Bridge, deployment_id: str) -> dict[str, Any]:
 
 
 def request_termination(bridge: Bridge, deployment_id: str) -> int:
-    status, payload = bridge.dashboard_write(
-        "POST",
-        f"/api/v1/instances/{urllib.parse.quote(deployment_id)}/terminate",
-        {"acknowledge_data_loss": True},
-        allow_error=True,
-        timeout=45,
-    )
-    if status not in {200, 202, 409}:
-        raise AcceptanceError(f"terminate failed HTTP {status}")
-    return status
+    last_error: BaseException | None = None
+    for attempt in range(5):
+        try:
+            status, payload = bridge.dashboard_write(
+                "POST",
+                f"/api/v1/instances/{urllib.parse.quote(deployment_id)}/terminate",
+                {"acknowledge_data_loss": True},
+                allow_error=True,
+                timeout=45,
+            )
+            if status not in {200, 202, 409}:
+                raise AcceptanceError(f"terminate failed HTTP {status}")
+            return status
+        except BaseException as error:
+            last_error = error
+            if attempt < 4:
+                time.sleep(2 * (attempt + 1))
+    assert last_error is not None
+    raise AcceptanceError(
+        f"termination request failed after retries: {type(last_error).__name__}"
+    ) from last_error
 
 
 def terminate_many(
@@ -649,16 +760,15 @@ def terminate_many(
     deployment_ids: list[str],
     *,
     timeout: float = 900,
+    allow_failed: bool = False,
 ) -> dict[str, dict[str, Any]]:
     if not deployment_ids:
         return {}
-    # Queue every termination first so the four host agents can drain their
-    # per-host command queues concurrently, then poll one shared list.
-    for deployment_id in deployment_ids:
-        request_termination(bridge, deployment_id)
     wanted = set(deployment_ids)
     deadline = time.monotonic() + timeout
     last: dict[str, dict[str, Any]] = {}
+    request_errors: dict[str, BaseException] = {}
+    requested: set[str] = set()
     while time.monotonic() < deadline:
         status, payload, _ = bridge.call("GET", "/api/v1/instances", timeout=45)
         if status != 200:
@@ -668,19 +778,48 @@ def terminate_many(
             for item in payload.get("instances") or []
             if str(item.get("id")) in wanted
         }
-        failed = [
-            item
-            for item in last.values()
-            if item.get("status") == "FAILED"
-        ]
-        if failed:
+        failed = [item for item in last.values() if item.get("status") == "FAILED"]
+        if failed and not allow_failed:
             raise AcceptanceError("termination transitioned an instance to FAILED")
+        terminal = {"TERMINATED"}
+        if allow_failed:
+            terminal.add("FAILED")
         if len(last) == len(wanted) and all(
-            item.get("status") == "TERMINATED" for item in last.values()
+            item.get("status") in terminal for item in last.values()
         ):
             return last
+        # Do not assume a request whose response was lost did not commit. Poll
+        # first and only reissue for instances that have not entered the
+        # authoritative TERMINATING/terminal path.
+        to_request = [
+            deployment_id
+            for deployment_id in sorted(wanted)
+            if deployment_id not in requested
+            and str(last.get(deployment_id, {}).get("status") or "")
+            not in {"TERMINATING", *terminal}
+        ]
+        if to_request:
+            with ThreadPoolExecutor(max_workers=min(8, len(to_request))) as pool:
+                futures = {
+                    pool.submit(request_termination, bridge, deployment_id): deployment_id
+                    for deployment_id in to_request
+                }
+                for future in as_completed(futures):
+                    deployment_id = futures[future]
+                    try:
+                        future.result()
+                        requested.add(deployment_id)
+                        request_errors.pop(deployment_id, None)
+                    except BaseException as error:
+                        request_errors[deployment_id] = error
         time.sleep(2)
-    raise TimeoutError(f"instances did not terminate: {sorted(wanted)}")
+    detail = ", ".join(
+        f"{deployment_id}={type(error).__name__}"
+        for deployment_id, error in sorted(request_errors.items())
+    )
+    raise TimeoutError(
+        f"instances did not terminate: {sorted(wanted)}" + (f" ({detail})" if detail else "")
+    )
 
 
 def billing_summary(bridge: Bridge) -> dict[str, Any]:
@@ -831,9 +970,16 @@ def ssh_instance(
 
 
 def verify_ssh_workload(
-    key: Path, known_hosts: Path, ready: dict[str, Any], expected_uuid: str
+    key: Path,
+    known_hosts: Path,
+    ready: dict[str, Any],
+    expected_uuid: str,
+    *,
+    require_torch: bool = True,
+    attempts: int = 6,
 ) -> dict[str, Any]:
-    code = r'''
+    if require_torch:
+        code = r'''
 import json, os, re, subprocess
 from pathlib import Path
 import torch
@@ -858,19 +1004,95 @@ print(json.dumps({
   'memory_max': memory_max,
 }))
 '''
+    else:
+        code = r'''
+import json, os, re, subprocess
+from pathlib import Path
+
+CUDA_SOURCE = __CUDA_SOURCE__
+raw = subprocess.check_output(['nvidia-smi', '-L'], text=True)
+uuids = re.findall(r'GPU-[0-9a-f-]+', raw)
+assert len(uuids) == 1, uuids
+source = Path('/workspace/.phase14-cuda-verify.cu')
+binary = Path('/workspace/.phase14-cuda-verify')
+source.write_text(CUDA_SOURCE, encoding='utf-8')
+build = subprocess.run(
+    ['/usr/local/cuda/bin/nvcc', '-O2', '-Wno-deprecated-gpu-targets',
+     '-o', str(binary), str(source), '-lcublas'],
+    capture_output=True, text=True, timeout=90,
+)
+assert build.returncode == 0, build.stderr[-1000:]
+try:
+    completed = subprocess.run(
+        [str(binary), '2', '/tmp/phase14-cuda-verify.json'],
+        capture_output=True, text=True, timeout=45,
+    )
+finally:
+    for cleanup_path in (source, binary, Path('/tmp/phase14-cuda-verify.json')):
+        cleanup_path.unlink(missing_ok=True)
+assert completed.returncode == 0, completed.stderr[-1000:]
+cuda = json.loads(completed.stdout.strip().splitlines()[-1])
+assert int(cuda.get('operations') or 0) >= 1
+cpu_max = Path('/sys/fs/cgroup/cpu.max').read_text().strip() if Path('/sys/fs/cgroup/cpu.max').exists() else ''
+memory_max = Path('/sys/fs/cgroup/memory.max').read_text().strip() if Path('/sys/fs/cgroup/memory.max').exists() else ''
+print(json.dumps({
+  'device_uuids': uuids,
+  'device_count': 1,
+  'torch_version': None,
+  'torch_cuda': None,
+  'matrix_value': None,
+  'cuda_workload_ok': True,
+  'cuda_operations': int(cuda['operations']),
+  'cuda_toolkit': subprocess.check_output(['/usr/local/cuda/bin/nvcc', '--version'], text=True).splitlines()[-1],
+  'cpu_max': cpu_max,
+  'memory_max': memory_max,
+}))
+'''
+        code = code.replace("__CUDA_SOURCE__", repr(CUDA_WORKLOAD_SOURCE))
     completed = ssh_instance(
         key,
         known_hosts,
         ready,
         "python3 -c " + shlex.quote(code),
         timeout=120,
+        attempts=attempts,
     )
     result = json.loads(completed.stdout.strip().splitlines()[-1])
     if result["device_uuids"] != [expected_uuid] or result["device_count"] != 1:
         raise AcceptanceError("public SSH exposed unexpected CUDA devices")
-    if abs(result["matrix_value"] - 512.0) > 0.01:
-        raise AcceptanceError("CUDA matrix workload returned an unexpected result")
+    if require_torch:
+        if abs(result["matrix_value"] - 512.0) > 0.01:
+            raise AcceptanceError("PyTorch CUDA workload returned an unexpected result")
+    elif not result.get("cuda_workload_ok") or int(result.get("cuda_operations") or 0) < 1:
+        raise AcceptanceError("CUDA toolkit workload did not complete")
     return result
+
+
+def wait_external_monitor_idle(*, timeout: float = 90) -> float:
+    """Return immediately after one fresh Rig 2 monitor cycle finishes.
+
+    The public gateway allows eight connections per source IP. The independent
+    monitor runs on Rig 2 and opens one public-SSH probe there, so launching the
+    eight-session client burst while that probe is active would be a ninth
+    connection from one source. Waiting for a fresh full monitor cycle to finish
+    gives the burst nearly a minute before the next same-source probe.
+    """
+    if shutil.which("systemctl") is None:
+        return 0.0
+    started = time.monotonic()
+    deadline = started + timeout
+    saw_active = False
+    while time.monotonic() < deadline:
+        state = run(
+            ["systemctl", "is-active", "coresome-external-monitor.service"],
+            timeout=10,
+        ).stdout.strip()
+        if state in {"active", "activating", "reloading"}:
+            saw_active = True
+        elif saw_active and state in {"inactive", "failed"}:
+            return round(time.monotonic() - started, 3)
+        time.sleep(0.5)
+    raise TimeoutError("external monitor did not complete a fresh cycle for the SSH burst")
 
 
 def inspect_host_instances(host_id: str, items: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -1099,31 +1321,72 @@ def run_jupyter_probe(bridge: Bridge, deployment_id: str, marker: str) -> str:
 
 
 def start_light_gpu_workload(
-    key: Path, known_hosts: Path, ready: dict[str, Any], expected_uuid: str
-) -> None:
-    code = r'''
-import pathlib, time, torch
-x=torch.randn((512,512),device='cuda',dtype=torch.float16)
-end=time.time()+2100
-count=0
-while time.time()<end:
-    y=x@x
-    torch.cuda.synchronize()
-    count+=1
-    if count%10==0:
-        pathlib.Path('/workspace/phase14-workload.json').write_text(
-            '{"operations":%d,"torch":"%s","cuda":"%s"}'%(count,torch.__version__,torch.version.cuda)
+    key: Path,
+    known_hosts: Path,
+    ready: dict[str, Any],
+    expected_uuid: str,
+    *,
+    template: str,
+    duration: int = 2100,
+) -> dict[str, Any]:
+    runtime = "cuda-cublas" if template == "ubuntu-cuda" else "pytorch"
+    if runtime == "cuda-cublas":
+        encoded = base64.b64encode(CUDA_WORKLOAD_SOURCE.encode("utf-8")).decode("ascii")
+        prepare = (
+            f"python3 -c \"import base64,pathlib; "
+            f"pathlib.Path('/workspace/.phase14-cuda-workload.cu').write_bytes("
+            f"base64.b64decode('{encoded}'))\"\n"
+            "/usr/local/cuda/bin/nvcc -O2 -Wno-deprecated-gpu-targets "
+            "-o /workspace/.phase14-cuda-workload "
+            "/workspace/.phase14-cuda-workload.cu -lcublas\n"
+            f"nohup /workspace/.phase14-cuda-workload {int(duration)} "
+            "/workspace/phase14-workload.json </dev/null "
+            ">/workspace/phase14-workload.log 2>&1 &\n"
         )
-        time.sleep(0.15)
-'''
-    command = (
-        "nohup python3 -c "
-        + shlex.quote(code)
-        + " </dev/null >/workspace/phase14-workload.log 2>&1 & printf '%s' $!"
+    else:
+        encoded = base64.b64encode(PYTORCH_WORKLOAD.encode("utf-8")).decode("ascii")
+        prepare = (
+            f"python3 -c \"import base64,pathlib; "
+            f"pathlib.Path('/tmp/phase14-pytorch-workload.py').write_bytes("
+            f"base64.b64decode('{encoded}'))\"\n"
+            f"nohup python3 /tmp/phase14-pytorch-workload.py {int(duration)} "
+            "</dev/null >/workspace/phase14-workload.log 2>&1 &\n"
+        )
+    script = (
+        "set -e\n"
+        + prepare
+        + "pid=$!\n"
+        "for _ in $(seq 1 120); do\n"
+        "  if [ -s /workspace/phase14-workload.json ] && kill -0 \"$pid\" 2>/dev/null; then\n"
+        "    printf '%s' \"$pid\"; exit 0\n"
+        "  fi\n"
+        "  if ! kill -0 \"$pid\" 2>/dev/null; then\n"
+        "    tail -n 20 /workspace/phase14-workload.log >&2\n"
+        "    exit 1\n"
+        "  fi\n"
+        "  sleep 0.5\n"
+        "done\n"
+        "tail -n 20 /workspace/phase14-workload.log >&2\n"
+        "exit 1\n"
     )
-    pid = ssh_instance(key, known_hosts, ready, command, timeout=30, attempts=1).stdout.strip()
+    command = "bash -lc " + shlex.quote(script)
+    started = time.monotonic()
+    pid = ssh_instance(
+        key,
+        known_hosts,
+        ready,
+        command,
+        timeout=180,
+        attempts=1,
+    ).stdout.strip()
     if not pid.isdigit():
         raise AcceptanceError("synthetic GPU workload did not start")
+    return {
+        "pid": int(pid),
+        "runtime": runtime,
+        "startup_seconds": round(time.monotonic() - started, 3),
+        "gpu_uuid": expected_uuid,
+    }
 
 
 def curl_json(
@@ -1287,6 +1550,9 @@ def monitor_snapshot(
     instance_ids: list[str],
     *,
     opening_available: float,
+    opening_run_balance: float,
+    remaining_authorized_usd: float,
+    reserve_balance_usd: float,
     expected_rate: float,
     host_counts: dict[str, int],
 ) -> dict[str, Any]:
@@ -1321,8 +1587,17 @@ def monitor_snapshot(
     if int(billing.get("billable_reservation_count") or 0) != len(instance_ids):
         raise AcceptanceError("billable reservation count differs from allocations")
     available_after = float(billing.get("available_after_open_usage_usd") or 0)
-    if available_after <= 1.0:
-        raise AcceptanceError("authorized $4.00 acceptance budget would be exceeded")
+    paid_balance = float(billing.get("paid_balance_usd") or 0)
+    run_spend = max(0.0, opening_run_balance - paid_balance)
+    if paid_balance < reserve_balance_usd:
+        raise AcceptanceError(
+            f"mandatory ${reserve_balance_usd:.2f} paid-balance reserve would be crossed"
+        )
+    if run_spend > remaining_authorized_usd + 0.000001:
+        raise AcceptanceError(
+            f"authorized acceptance budget would be exceeded: spent ${run_spend:.8f} of "
+            f"${remaining_authorized_usd:.8f} remaining"
+        )
     health = all_fleet_health()
     host_summary: dict[str, Any] = {}
     total_instances = 0
@@ -1355,6 +1630,16 @@ def monitor_snapshot(
             "power_limit_w": [float(gpu["power_limit"]) for gpu in data["gpus"]],
             "utilization_percent": [float(gpu["utilization"]) for gpu in data["gpus"]],
             "vram_used_mib": [float(gpu["memory_used"]) for gpu in data["gpus"]],
+            "gpu_metrics": {
+                gpu["uuid"]: {
+                    "utilization_percent": float(gpu["utilization"]),
+                    "vram_used_mib": float(gpu["memory_used"]),
+                    "power_draw_w": round(float(gpu["power_draw"]), 2),
+                    "power_limit_w": float(gpu["power_limit"]),
+                    "temperature_c": float(gpu["temperature"]),
+                }
+                for gpu in data["gpus"]
+            },
             "xid_events": int(data["xid_count"]),
             "load1": data["load1"],
             "memory_available_bytes": data["memory_available_bytes"],
@@ -1382,6 +1667,10 @@ def monitor_snapshot(
         "billing": {
             "open_usage_usd": billing.get("open_usage_usd"),
             "available_after_open_usage_usd": available_after,
+            "paid_balance_usd": paid_balance,
+            "run_spend_usd": round(run_spend, 8),
+            "remaining_authorized_usd": round(remaining_authorized_usd, 8),
+            "reserve_balance_usd": reserve_balance_usd,
             "current_spending_rate_usd": rate,
             "spent_since_run_open_usd": round(opening_available - available_after, 8),
         },
@@ -1472,6 +1761,9 @@ def main() -> int:
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--bridge", default="http://127.0.0.1:9333")
     parser.add_argument("--token-file", type=Path, default=Path("/tmp/phase14-bridge-token"))
+    parser.add_argument("--prior-acceptance-spend-usd", default="0.91685482")
+    parser.add_argument("--authorized-ceiling-usd", default="4.40")
+    parser.add_argument("--reserve-balance-usd", default="1.00")
     args = parser.parse_args()
     bridge = Bridge(args.bridge, args.token_file)
     evidence: dict[str, Any] = {
@@ -1504,12 +1796,26 @@ def main() -> int:
         if not owner_user_id:
             raise AcceptanceError("owner session has no user identifier")
         opening = billing_summary(bridge)
-        if float(opening["paid_balance_usd"]) < 4.0:
-            raise AcceptanceError("paid balance is below the approved test budget")
-        if float(opening["paid_balance_usd"]) - 1.0 < 3.25:
+        opening_paid_balance = Decimal(str(opening["paid_balance_usd"]))
+        prior_acceptance_spend = Decimal(args.prior_acceptance_spend_usd)
+        authorized_ceiling = Decimal(args.authorized_ceiling_usd)
+        reserve_balance = Decimal(args.reserve_balance_usd)
+        remaining_authorized = authorized_ceiling - prior_acceptance_spend
+        available_above_reserve = opening_paid_balance - reserve_balance
+        minimum_projected_run = Decimal("3.25")
+        if remaining_authorized < minimum_projected_run:
+            required = minimum_projected_run - remaining_authorized
             raise AcceptanceError(
-                "remaining authorized budget does not cover the planned 30-minute run with provisioning margin"
+                "authorization is insufficient for the measured ramp, 30-minute window "
+                f"and lifecycle margin; increase the cumulative ceiling by ${required:.2f}"
             )
+        if available_above_reserve < minimum_projected_run:
+            required = minimum_projected_run - available_above_reserve
+            raise AcceptanceError(
+                f"paid balance cannot fund the projected run while preserving "
+                f"${reserve_balance:.2f}; add at least ${required:.2f} of paid credit"
+            )
+        usable_test_budget = min(remaining_authorized, available_above_reserve)
         if float(opening["promotional_balance_usd"]) != 0:
             raise AcceptanceError("unexpected promotional balance on owner account")
         opening_finance = financial_database_state([], owner_user_id)
@@ -1518,12 +1824,19 @@ def main() -> int:
             "promotional_balance_usd": opening["promotional_balance_usd"],
             "available_after_open_usage_usd": opening["available_after_open_usage_usd"],
             "open_usage_usd": opening["open_usage_usd"],
+            "prior_acceptance_spend_usd": float(prior_acceptance_spend),
+            "authorized_acceptance_ceiling_usd": float(authorized_ceiling),
+            "remaining_authorized_usd": float(remaining_authorized),
+            "available_above_reserve_usd": float(available_above_reserve),
+            "usable_test_budget_usd": float(usable_test_budget),
+            "reserve_balance_usd": float(reserve_balance),
         }
         baseline = baseline_miners()
         evidence["baseline_miners"] = baseline
         record()
         print(
             "PREFLIGHT owner_balance=", opening["paid_balance_usd"],
+            "remaining_authorized=", f"${remaining_authorized:.8f}",
             "miners=", {host: len(items) for host, items in baseline.items()},
             flush=True,
         )
@@ -1650,6 +1963,9 @@ def main() -> int:
                     bridge,
                     instance_ids,
                     opening_available=opening_available,
+                    opening_run_balance=float(opening_paid_balance),
+                    remaining_authorized_usd=float(usable_test_budget),
+                    reserve_balance_usd=float(reserve_balance),
                     expected_rate=5.50,
                     host_counts=host_expected,
                 )
@@ -1683,6 +1999,7 @@ def main() -> int:
 
             # Start a modest synthetic CUDA workload on every instance for the
             # full observation window.
+            workload_results: dict[str, dict[str, Any]] = {}
             with ThreadPoolExecutor(max_workers=2) as pool:
                 futures = {
                     pool.submit(
@@ -1691,11 +2008,20 @@ def main() -> int:
                         known_hosts,
                         ready[instance_id],
                         mappings[instance_id]["gpu_uuids"][0],
+                        template=spec_by_id[instance_id]["template"],
                     ): instance_id
                     for instance_id in instance_ids
                 }
                 for future in as_completed(futures):
-                    future.result()
+                    instance_id = futures[future]
+                    workload_results[instance_id] = future.result()
+            evidence["synthetic_workloads"] = [
+                {
+                    "key": spec_by_id[instance_id]["key"],
+                    **workload_results[instance_id],
+                }
+                for instance_id in instance_ids
+            ]
             time.sleep(10)
             capture_monitor_sample("workload_started")
             # Verify the exact container security and resource configuration.
@@ -1740,6 +2066,73 @@ def main() -> int:
             }
 
             ssh_results: dict[str, dict[str, Any]] = {}
+
+            def accept_ssh_result(
+                instance_id: str, result: dict[str, Any]
+            ) -> None:
+                spec = spec_by_id[instance_id]
+                if result["device_uuids"] != mappings[instance_id]["gpu_uuids"]:
+                    raise AcceptanceError("exact GPU UUID visibility mismatch")
+                cpu_parts = result.get("cpu_max", "").split()
+                if len(cpu_parts) != 2 or cpu_parts[0] == "max":
+                    raise AcceptanceError("container CPU quota is missing")
+                actual_vcpus = float(cpu_parts[0]) / float(cpu_parts[1])
+                if abs(actual_vcpus - int(spec["vcpus"])) > 0.001:
+                    raise AcceptanceError("live container CPU quota mismatch")
+                if int(result.get("memory_max") or 0) != int(spec["memory_mb"]) * 1024 * 1024:
+                    raise AcceptanceError("live container memory limit mismatch")
+                if spec["template"] == "ubuntu-cuda":
+                    if not result.get("cuda_workload_ok"):
+                        raise AcceptanceError("CUDA toolkit workload failed")
+                elif abs(float(result.get("matrix_value") or 0) - 512.0) > 0.01:
+                    raise AcceptanceError("PyTorch CUDA workload failed")
+                ssh_results[instance_id] = result
+
+            # Exercise the previously failing eight-session case with all
+            # connections released together by a barrier. First wait for the
+            # independent monitor's own SSH probe on this host to finish so the
+            # test is exactly eight connections rather than nine.
+            burst_ids = instance_ids[:8]
+            idle_wait = wait_external_monitor_idle()
+            barrier = threading.Barrier(len(burst_ids))
+
+            def burst_call(instance_id: str) -> tuple[str, dict[str, Any], float]:
+                barrier.wait(timeout=30)
+                started = time.monotonic()
+                result = verify_ssh_workload(
+                    key_path,
+                    known_hosts,
+                    ready[instance_id],
+                    mappings[instance_id]["gpu_uuids"][0],
+                    require_torch=spec_by_id[instance_id]["template"]
+                    != "ubuntu-cuda",
+                    attempts=1,
+                )
+                return instance_id, result, time.monotonic() - started
+
+            burst_started = time.monotonic()
+            with ThreadPoolExecutor(max_workers=8) as pool:
+                futures = [pool.submit(burst_call, instance_id) for instance_id in burst_ids]
+                for future in as_completed(futures):
+                    instance_id, result, _duration = future.result()
+                    accept_ssh_result(instance_id, result)
+            evidence["ssh_concurrency_burst"] = {
+                "requested_simultaneous_sessions": 8,
+                "successful_sessions": 8,
+                "attempts_per_session": 1,
+                "barrier_synchronized": True,
+                "external_monitor_idle_wait_s": idle_wait,
+                "wall_seconds": round(time.monotonic() - burst_started, 3),
+                "instance_keys": [spec_by_id[instance_id]["key"] for instance_id in burst_ids],
+                "passed": True,
+            }
+            print("SSH_CONCURRENCY_BURST_VERIFIED 8/8", flush=True)
+            record()
+
+            # Verify the remaining twelve instances with retry tolerance for a
+            # transient network interruption. The dedicated eight-session burst
+            # above remains the authoritative concurrency check.
+            remaining_ssh_ids = instance_ids[8:]
             with ThreadPoolExecutor(max_workers=2) as pool:
                 futures = {
                     pool.submit(
@@ -1748,29 +2141,47 @@ def main() -> int:
                         known_hosts,
                         ready[instance_id],
                         mappings[instance_id]["gpu_uuids"][0],
+                        require_torch=spec_by_id[instance_id]["template"]
+                        != "ubuntu-cuda",
                     ): instance_id
-                    for instance_id in instance_ids
+                    for instance_id in remaining_ssh_ids
                 }
                 for future in as_completed(futures):
                     instance_id = futures[future]
-                    result = future.result()
-                    spec = spec_by_id[instance_id]
-                    if result["device_uuids"] != mappings[instance_id]["gpu_uuids"]:
-                        raise AcceptanceError("exact GPU UUID visibility mismatch")
-                    cpu_parts = result.get("cpu_max", "").split()
-                    if len(cpu_parts) != 2 or cpu_parts[0] == "max":
-                        raise AcceptanceError("container CPU quota is missing")
-                    actual_vcpus = float(cpu_parts[0]) / float(cpu_parts[1])
-                    if abs(actual_vcpus - int(spec["vcpus"])) > 0.001:
-                        raise AcceptanceError("live container CPU quota mismatch")
-                    if int(result.get("memory_max") or 0) != int(spec["memory_mb"]) * 1024 * 1024:
-                        raise AcceptanceError("live container memory limit mismatch")
-                    ssh_results[instance_id] = result
+                    accept_ssh_result(instance_id, future.result())
             evidence["ssh_cuda_pytorch"] = {
                 "instances_checked": len(ssh_results),
                 "unique_gpu_uuids": len({item["device_uuids"][0] for item in ssh_results.values()}),
-                "torch_versions": sorted({item["torch_version"] for item in ssh_results.values()}),
-                "cuda_versions": sorted({item["torch_cuda"] for item in ssh_results.values()}),
+                "cuda_instances_checked": len(ssh_results),
+                "pytorch_instances_checked": sum(
+                    spec_by_id[instance_id]["template"] != "ubuntu-cuda"
+                    for instance_id in ssh_results
+                ),
+                "cuda_toolkit_instances_checked": sum(
+                    spec_by_id[instance_id]["template"] == "ubuntu-cuda"
+                    for instance_id in ssh_results
+                ),
+                "torch_versions": sorted(
+                    {
+                        str(item["torch_version"])
+                        for item in ssh_results.values()
+                        if item.get("torch_version") is not None
+                    }
+                ),
+                "cuda_versions": sorted(
+                    {
+                        str(item["torch_cuda"])
+                        for item in ssh_results.values()
+                        if item.get("torch_cuda") is not None
+                    }
+                ),
+                "cuda_toolkit_versions": sorted(
+                    {
+                        str(item["cuda_toolkit"])
+                        for item in ssh_results.values()
+                        if item.get("cuda_toolkit")
+                    }
+                ),
                 "passed": True,
             }
             print("SECURITY_AND_SSH_VERIFIED 20/20", flush=True)
@@ -1850,6 +2261,9 @@ def main() -> int:
                     bridge,
                     instance_ids,
                     opening_available=opening_available,
+                    opening_run_balance=float(opening_paid_balance),
+                    remaining_authorized_usd=float(usable_test_budget),
+                    reserve_balance_usd=float(reserve_balance),
                     expected_rate=5.50,
                     host_counts=host_expected,
                 )
@@ -1873,6 +2287,38 @@ def main() -> int:
             evidence["full_occupancy_seconds"] = round(
                 time.monotonic() - occupancy_started, 1
             )
+            max_utilization_by_gpu: dict[str, float] = {}
+            max_vram_by_gpu: dict[str, float] = {}
+            for monitor_sample in monitor_samples:
+                for host_data in monitor_sample.get("hosts", {}).values():
+                    for gpu_uuid, metrics in (
+                        host_data.get("gpu_metrics") or {}
+                    ).items():
+                        max_utilization_by_gpu[gpu_uuid] = max(
+                            max_utilization_by_gpu.get(gpu_uuid, 0.0),
+                            float(metrics.get("utilization_percent") or 0),
+                        )
+                        max_vram_by_gpu[gpu_uuid] = max(
+                            max_vram_by_gpu.get(gpu_uuid, 0.0),
+                            float(metrics.get("vram_used_mib") or 0),
+                        )
+            if len(max_utilization_by_gpu) != 20 or any(
+                value <= 0 for value in max_utilization_by_gpu.values()
+            ):
+                raise AcceptanceError(
+                    "one or more GPUs never reported active workload utilization"
+                )
+            evidence["workload_utilization"] = {
+                "all_20_gpus_observed_active": True,
+                "max_utilization_percent": {
+                    key: round(value, 2)
+                    for key, value in sorted(max_utilization_by_gpu.items())
+                },
+                "max_vram_used_mib": {
+                    key: round(value, 2)
+                    for key, value in sorted(max_vram_by_gpu.items())
+                },
+            }
 
             # Stop/start one representative per host and prove unrelated
             # customer containers remain untouched while the GPU returns to mining.
@@ -2193,20 +2639,29 @@ def main() -> int:
                 raise AcceptanceError("an acceptance usage snapshot remains open")
             if any(not item["billed"] for item in db_finance["snapshots"]):
                 raise AcceptanceError("an acceptance usage snapshot remains unbilled")
-            expected_unchanged_counts = {
-                "payment_orders": 1,
-                "payment_webhook_events": 7,
-                "invoice_records": 1,
-                "invoice_collections": 1,
-                "promotional_credit_ledger": 0,
-            }
-            if db_finance["counts"] != expected_unchanged_counts:
+            if db_finance["counts"] != opening_finance["counts"]:
                 raise AcceptanceError(f"payment or invoice records changed: {db_finance['counts']}")
-            final_balance = float(final_billing["paid_balance_usd"])
-            cumulative_spend = round(5.0 - final_balance, 8)
-            run_spend = round(float(opening["paid_balance_usd"]) - final_balance, 8)
-            if cumulative_spend > 4.0 + 0.000001:
-                raise AcceptanceError(f"authorized $4.00 budget was exceeded: {cumulative_spend}")
+            final_balance_decimal = Decimal(str(final_billing["paid_balance_usd"]))
+            final_balance = float(final_balance_decimal)
+            run_spend_decimal = opening_paid_balance - final_balance_decimal
+            cumulative_spend_decimal = prior_acceptance_spend + run_spend_decimal
+            run_spend = float(run_spend_decimal)
+            cumulative_spend = float(cumulative_spend_decimal)
+            if final_balance_decimal < reserve_balance:
+                raise AcceptanceError(
+                    f"final paid balance ${final_balance:.8f} crossed the "
+                    f"${reserve_balance:.2f} reserve"
+                )
+            if run_spend_decimal > usable_test_budget + Decimal("0.000001"):
+                raise AcceptanceError(
+                    f"acceptance run spent ${run_spend:.8f}, exceeding the available "
+                    f"${usable_test_budget:.8f} test budget"
+                )
+            if cumulative_spend_decimal > authorized_ceiling + Decimal("0.000001"):
+                raise AcceptanceError(
+                    f"authorized ${authorized_ceiling:.2f} acceptance ceiling was "
+                    f"exceeded: ${cumulative_spend:.8f}"
+                )
             snapshot_cost = sum(float(item["cost_usd"]) for item in db_finance["snapshots"])
             snapshot_cost_units = sum(int(item["cost_units"]) for item in db_finance["snapshots"])
             meter_by_id = {
@@ -2251,7 +2706,9 @@ def main() -> int:
                 "final_promotional_balance_usd": final_billing["promotional_balance_usd"],
                 "run_spend_usd": run_spend,
                 "cumulative_phase14_spend_usd": cumulative_spend,
-                "authorized_budget_usd": 4.0,
+                "prior_acceptance_spend_usd": float(prior_acceptance_spend),
+                "authorized_budget_usd": float(authorized_ceiling),
+                "reserve_balance_usd": float(reserve_balance),
                 "usage_snapshot_count": len(db_finance["snapshots"]),
                 "usage_snapshot_cost_usd": snapshot_cost,
                 "usage_snapshot_cost_units": snapshot_cost_units,
@@ -2386,7 +2843,9 @@ def main() -> int:
         pending_cleanup = list(reversed(created))
         if pending_cleanup:
             try:
-                terminated = terminate_many(bridge, pending_cleanup)
+                terminated = terminate_many(
+                    bridge, pending_cleanup, allow_failed=True
+                )
                 cleanup.update(
                     {
                         deployment_id: str(item.get("status") or "TERMINATED")
@@ -2426,6 +2885,26 @@ def main() -> int:
                     )
         except Exception as cleanup_error:
             cleanup["orphan_discovery"] = f"error:{type(cleanup_error).__name__}"
+        # Do not report a completed cleanup while any authoritative control
+        # claim or active instance remains. Retry termination discovery once
+        # more through the orphan branch above if necessary.
+        try:
+            cleanup_deadline = time.monotonic() + 300
+            while time.monotonic() < cleanup_deadline:
+                cleanup_control = control_state()
+                if (
+                    cleanup_control["active_instances"] == 0
+                    and not cleanup_control["claims"]
+                ):
+                    cleanup["control_state"] = "clean"
+                    break
+                time.sleep(3)
+            else:
+                cleanup["control_state"] = "not_clean"
+        except Exception as cleanup_error:
+            cleanup["control_state"] = (
+                f"error:{type(cleanup_error).__name__}"
+            )
         if key_id:
             try:
                 revoke_ssh_key(bridge, key_id)

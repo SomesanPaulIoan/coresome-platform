@@ -9,6 +9,8 @@ const bind = process.env.CORESOME_BRIDGE_BIND ?? "127.0.0.1";
 const port = Number(process.env.CORESOME_BRIDGE_PORT ?? "9333");
 const token = process.env.CORESOME_BRIDGE_TOKEN ?? "";
 const publicOrigin = "https://coresome.eu";
+const privateOrigin = "http://100.119.169.43:8443";
+const inertPath = "/robots.txt";
 const allowedGatewayOrigins = new Set([
   "https://coresome.eu",
   "https://jupyter.coresome.eu",
@@ -23,12 +25,19 @@ const context = browser.contexts()[0];
 if (!context) throw new Error("CDP browser context is unavailable");
 
 async function publicPage() {
-  let page = context.pages().find((item) => item.url().startsWith(`${publicOrigin}/`));
+  let page = context.pages().find((item) => {
+    try {
+      const url = new URL(item.url());
+      return url.origin === publicOrigin && url.pathname === inertPath;
+    } catch {
+      return false;
+    }
+  });
   if (!page) {
     page = await context.newPage();
   }
-  if (!page.url().startsWith(`${publicOrigin}/`)) {
-    await page.goto(`${publicOrigin}/dashboard`, {
+  if (page.url() !== `${publicOrigin}${inertPath}`) {
+    await page.goto(`${publicOrigin}${inertPath}`, {
       waitUntil: "domcontentloaded",
       timeout: 30_000,
     });
@@ -37,12 +46,17 @@ async function publicPage() {
 }
 
 async function privatePage() {
-  let page = context.pages().find((item) =>
-    item.url().startsWith("http://100.119.169.43:8443/"),
-  );
+  let page = context.pages().find((item) => {
+    try {
+      const url = new URL(item.url());
+      return url.origin === privateOrigin && url.pathname === inertPath;
+    } catch {
+      return false;
+    }
+  });
   if (!page) page = await context.newPage();
-  if (!page.url().startsWith("http://100.119.169.43:8443/")) {
-    await page.goto("http://100.119.169.43:8443/admin?tab=promotions", {
+  if (page.url() !== `${privateOrigin}${inertPath}`) {
+    await page.goto(`${privateOrigin}${inertPath}`, {
       waitUntil: "domcontentloaded",
       timeout: 30_000,
     });
