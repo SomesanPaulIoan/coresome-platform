@@ -28,6 +28,7 @@ Read these first:
 5. [Threat model](THREAT_MODEL.md) and [risk register](SECURITY_RISK_REGISTER.md) — threats, mitigations and residual risk.
 6. [Payment architecture](PAYMENT_ARCHITECTURE.md) — approved-account global checkout, ledger, invoices and provider verification.
 7. [Engineering handbook](internal/ENGINEERING_HANDBOOK.md) and [operations index](internal/OPERATIONS_INDEX.md) — maintenance and deployment.
+8. [Documentation modernization report](DOCUMENTATION_MODERNIZATION_REPORT_2026-12-25.md) — current repository rewrite, validation and static deployment evidence.
 
 ## Public documentation portal
 

@@ -92,7 +92,9 @@ try {
   assert.equal(sitemapResponse.status, 200);
   const sitemap = await sitemapResponse.text();
   const locations = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
-  assert.equal(locations.length, 54);
+  const expectedSitemap = fs.readFileSync(path.join(repoRoot, "web/public/sitemap.xml"), "utf8");
+  const expectedLocations = [...expectedSitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
+  assert.deepEqual([...locations].sort(), [...expectedLocations].sort());
   for (const location of locations) {
     const response = await fetchWithRetry(location);
     assert.equal(response.status, 200, `sitemap URL returned ${response.status}: ${location}`);
