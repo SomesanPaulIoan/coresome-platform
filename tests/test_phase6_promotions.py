@@ -635,6 +635,113 @@ class Phase6PromotionTests(unittest.TestCase):
         finally:
             connection.close()
 
+    def test_revoked_grant_can_be_reissued_without_erasing_audit_history(self) -> None:
+        campaign = self._create_campaign()
+        invitation = self.fixture.service.admin_issue_promotion_batch(
+            self.fixture.admin_auth,
+            {"campaign_id": campaign["id"], "label": "Reissue", "count": 1},
+        )["invitations"][0]
+        first = {
+            "email": "reissue-one@example.test",
+            "display_name": "Reissue One",
+            "password": "Reissue-User-Password-42!",
+            "confirm_password": "Reissue-User-Password-42!",
+            "invite_code": invitation["invite_code"],
+            **self.fixture.legal_registration_fields(),
+        }
+        self.fixture.service.register(first)
+        connection = self.fixture.service._connection()
+        try:
+            original = connection.execute(
+                "SELECT g.id FROM promotional_credit_grants g "
+                "JOIN users u ON u.id = g.user_id WHERE u.email = ?",
+                (first["email"],),
+            ).fetchone()
+            original_grant_id = str(original["id"])
+            revocation_time = time.time()
+            with self.fixture.service.database.transaction(connection):
+                revoked = self.fixture.service.promotions.revoke_grant(
+                    connection,
+                    original_grant_id,
+                    actor="owner-reset",
+                    reason="Owner-approved full invitation reset",
+                    now=revocation_time,
+                )
+                replay = self.fixture.service.promotions.revoke_grant(
+                    connection,
+                    original_grant_id,
+                    actor="owner-reset",
+                    reason="Owner-approved full invitation reset",
+                    now=revocation_time + 1,
+                )
+                reset = connection.execute(
+                    "UPDATE invitations SET used_by = NULL, used_at = NULL "
+                    "WHERE code_hash = ? AND used_by IS NOT NULL",
+                    (invitation["invitation_id"],),
+                )
+                self.assertEqual(reset.rowcount, 1)
+            self.assertTrue(revoked["revoked"])
+            self.assertEqual(int(revoked["reversed_units"]), 1_000_000_000)
+            self.assertTrue(replay["already_revoked"])
+            self.assertEqual(
+                connection.execute(
+                    "SELECT count(*) FROM promotional_credit_ledger "
+                    "WHERE grant_id = ? AND entry_type = 'ADMIN_REVERSAL'",
+                    (original_grant_id,),
+                ).fetchone()[0],
+                1,
+            )
+        finally:
+            connection.close()
+
+        second = {
+            "email": "reissue-two@example.test",
+            "display_name": "Reissue Two",
+            "password": "Reissue-User-Password-42!",
+            "confirm_password": "Reissue-User-Password-42!",
+            "invite_code": invitation["invite_code"],
+            **self.fixture.legal_registration_fields(),
+        }
+        self.fixture.service.register(second)
+        connection = self.fixture.service._connection()
+        try:
+            grants = connection.execute(
+                "SELECT g.id, g.revoked_at, g.user_id, g.created_at, "
+                "COALESCE(SUM(l.amount_units), 0) AS balance "
+                "FROM promotional_credit_grants g "
+                "LEFT JOIN promotional_credit_ledger l ON l.grant_id = g.id "
+                "WHERE g.invitation_hash = ? "
+                "GROUP BY g.id, g.revoked_at, g.user_id, g.created_at "
+                "ORDER BY g.created_at",
+                (invitation["invitation_id"],),
+            ).fetchall()
+            self.assertEqual(len(grants), 2)
+            self.assertEqual(grants[0]["id"], original_grant_id)
+            self.assertIsNotNone(grants[0]["revoked_at"])
+            self.assertEqual(int(grants[0]["balance"]), 0)
+            self.assertIsNone(grants[1]["revoked_at"])
+            self.assertEqual(int(grants[1]["balance"]), 1_000_000_000)
+            invitation_row = connection.execute(
+                "SELECT used_by, used_at FROM invitations WHERE code_hash = ?",
+                (invitation["invitation_id"],),
+            ).fetchone()
+            self.assertEqual(invitation_row["used_by"], grants[1]["user_id"])
+            self.assertIsNotNone(invitation_row["used_at"])
+        finally:
+            connection.close()
+
+        history = self.fixture.service.admin_promotion_invitations(
+            self.fixture.admin_auth, campaign["id"], limit=10
+        )
+        matching = [
+            item
+            for item in history["invitations"]
+            if item["id"] == invitation["invitation_id"]
+        ]
+        self.assertEqual(len(matching), 1)
+        self.assertEqual(matching[0]["redemption"]["grant_id"], grants[1]["id"])
+        self.assertEqual(matching[0]["redemption"]["initial_credit_usd"], 10.0)
+
     def test_optional_limits_are_admin_controlled_and_database_enforced(self) -> None:
         campaign = self.fixture.service.admin_create_promotion_campaign(
             self.fixture.admin_auth,

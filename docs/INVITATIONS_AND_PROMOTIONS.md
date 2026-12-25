@@ -89,10 +89,24 @@ does not enter paid revenue, invoices or payment orders.
   logged.
 - One account can receive only one Founding Beta promotional grant. A second
   unused code is not consumed by an account that already has a grant.
+- Migration `051_invitation_reissue` and PostgreSQL mirror
+  `028_invitation_reissue` retain every historical grant while enforcing at
+  most one active (`revoked_at IS NULL`) grant per invitation. An owner-approved
+  account reset pseudonymizes the old account, appends an `ADMIN_REVERSAL` to
+  zero the old grant, revokes it, and releases the same unexpired invitation.
+  The new registration then receives one clean active USD 10.00 grant. Ledger,
+  deployment and audit history is never deleted or rewritten.
 - Existing accounts must have a verified email, an eligible account state and
   any required current legal reacceptance before redeeming.
 - Promotional credit is consumed before paid credit where applicable. It cannot
   be transferred, withdrawn, converted to paid credit or refunded as cash.
+
+The production reset helper is
+`scripts/phase15/reset_invited_account.py`. It requires an approved
+MFA-enrolled operator, the exact invitation hash prefix and an explicit reason,
+and refuses to continue with active deployments, open usage, active legal holds
+or unresolved support tickets. It outputs only opaque account and invitation
+identifiers, never the raw invitation code or account email.
 
 ## Message generator and token security
 

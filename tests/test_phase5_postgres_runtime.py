@@ -33,10 +33,12 @@ from commercial.founder_notifications import FounderNotificationService
 from commercial.email_delivery import TransactionalEmailService
 from commercial.fiscal_thresholds import FiscalThresholdMonitor
 from commercial.invoicing import InvoiceProcessor
+from commercial.security import token_hash
 from commercial.service import CommercialService
 from coresome.core import Orchestrator
 from coresome.database import Database
 from gateway.store import GatewayStore
+from scripts.phase15.reset_invited_account import reset_invited_account
 from tests.test_commercial_platform import FakeInfra
 from tests.test_phase5_billing import BNR_XML, FakeInvoiceClient, FakeRevolut
 
@@ -133,6 +135,7 @@ class Phase5PostgresRuntimeTests(unittest.TestCase):
                 expected.append("postgres:025_legal_contract_notices")
                 expected.append("postgres:026_founding_beta_invitations")
                 expected.append("postgres:027_founder_notifications")
+                expected.append("postgres:028_invitation_reissue")
             self.assertEqual(applied, expected)
             self.assertEqual(database.migrate(), [])
 
@@ -870,6 +873,179 @@ class Phase5PostgresRuntimeTests(unittest.TestCase):
                     (invitation["invitation_id"],),
                 ).fetchone()
                 self.assertEqual(invitation_row["used_by"], users[0]["id"])
+            finally:
+                connection.close()
+        finally:
+            service.database.close()
+
+    def test_postgresql_invited_account_reset_reissues_same_code_atomically(self) -> None:
+        url = self.databases["commercial"]
+        config = {
+            "database": url,
+            "migrations_dir": str(ROOT / "commercial" / "migrations"),
+            "static_dir": "/tmp/static",
+            "infra": {"base_url": "https://x", "ca_cert": "x", "token_file": "x"},
+            "bind": "127.0.0.3",
+            "port": 29480,
+            "public_origin": "https://100.119.169.43:8443",
+            "registration_mode": "invite",
+            "cookie_secure": True,
+            "login_max_attempts": 5,
+            "login_window_s": 900,
+            "login_lockout_s": 900,
+            "balance_enforcement": True,
+            "location_labels": {"rig2": "Bistrita"},
+            "launch_blockers": ["test"],
+        }
+        service = CommercialService(config, infra=FakeInfra())
+        try:
+            admin = service.create_user_direct(
+                email="pg-reset-admin@example.test",
+                display_name="PG Reset Admin",
+                password="Owner-Test-Password-42!",
+                role="admin",
+                status="APPROVED",
+                email_verified=True,
+            )
+            login = service.login(
+                {
+                    "email": "pg-reset-admin@example.test",
+                    "password": "Owner-Test-Password-42!",
+                }
+            )
+            connection = service._connection()
+            try:
+                connection.execute(
+                    "UPDATE users SET mfa_enrolled_at = ? WHERE id = ?",
+                    (time.time(), admin["id"]),
+                )
+            finally:
+                connection.close()
+            admin_auth = service.authenticate(login["session_token"])
+            self.assertIsNotNone(admin_auth)
+            campaign = service.admin_create_promotion_campaign(
+                admin_auth,
+                {
+                    "name": "PostgreSQL reset campaign",
+                    "credit_amount_usd": "10.00",
+                    "enabled": True,
+                },
+            )
+            service.admin_update_promotion_campaign(
+                admin_auth,
+                campaign["id"],
+                {
+                    "enabled": True,
+                    "activation_scope": "RESTRICTED_BETA",
+                    "confirm_activation": True,
+                    "acknowledge_beta_limitations": True,
+                    "confirm_credential_hygiene": True,
+                },
+            )
+            invitation = service.admin_issue_promotion_batch(
+                admin_auth,
+                {"campaign_id": campaign["id"], "label": "Reset race", "count": 1},
+            )["invitations"][0]
+            catalog = service.public_legal_documents()
+            versions = {
+                item["slug"]: item["version"]
+                for item in catalog["registration_requirements"]
+            }
+            registration = {
+                "email": "reset.target@example.test",
+                "display_name": "Reset Target",
+                "password": "Reset-Target-Password-42!",
+                "confirm_password": "Reset-Target-Password-42!",
+                "invite_code": invitation["invite_code"],
+                "accept_terms": True,
+                "acknowledge_privacy": True,
+                "terms_version": versions["terms"],
+                "privacy_version": versions["privacy"],
+            }
+            service.register(registration)
+            connection = service._connection()
+            try:
+                old_user = connection.execute(
+                    "SELECT id FROM users WHERE email = 'reset.target@example.test'"
+                ).fetchone()
+                old_user_id = str(old_user["id"])
+                old_grant = connection.execute(
+                    "SELECT id FROM promotional_credit_grants WHERE user_id = ?",
+                    (old_user_id,),
+                ).fetchone()
+                old_grant_id = str(old_grant["id"])
+            finally:
+                connection.close()
+
+            result = reset_invited_account(
+                url,
+                email=registration["email"],
+                expected_invitation_prefix=token_hash(
+                    invitation["invite_code"]
+                )[:16],
+                reason="Owner approved complete customer onboarding reset",
+                operator_user_id=str(admin["id"]),
+            )
+            self.assertTrue(result["reset_completed"])
+            self.assertEqual(result["revoked_grants"], [old_grant_id])
+            self.assertEqual(int(result["reversed_units"]), 1_000_000_000)
+
+            connection = service._connection()
+            try:
+                old_user = connection.execute(
+                    "SELECT email, status, closed_at FROM users WHERE id = ?",
+                    (old_user_id,),
+                ).fetchone()
+                self.assertTrue(str(old_user["email"]).startswith("deleted+"))
+                self.assertEqual(old_user["status"], "SUSPENDED")
+                self.assertIsNotNone(old_user["closed_at"])
+                invitation_row = connection.execute(
+                    "SELECT used_by, used_at FROM invitations WHERE code_hash = ?",
+                    (invitation["invitation_id"],),
+                ).fetchone()
+                self.assertIsNone(invitation_row["used_by"])
+                self.assertIsNone(invitation_row["used_at"])
+                old_grant = connection.execute(
+                    "SELECT revoked_at, (SELECT COALESCE(SUM(amount_units), 0) "
+                    "FROM promotional_credit_ledger WHERE grant_id = ?) "
+                    "FROM promotional_credit_grants WHERE id = ?",
+                    (old_grant_id, old_grant_id),
+                ).fetchone()
+                self.assertIsNotNone(old_grant["revoked_at"])
+                self.assertEqual(int(old_grant[1]), 0)
+            finally:
+                connection.close()
+
+            service.register(registration)
+            connection = service._connection()
+            try:
+                new_user = connection.execute(
+                    "SELECT id, status, email_verified FROM users "
+                    "WHERE email = 'reset.target@example.test'"
+                ).fetchone()
+                self.assertNotEqual(new_user["id"], old_user_id)
+                self.assertEqual(new_user["status"], "APPROVED")
+                self.assertEqual(int(new_user["email_verified"]), 0)
+                grants = connection.execute(
+                    "SELECT g.id, g.revoked_at, g.created_at, "
+                    "COALESCE(SUM(l.amount_units), 0) AS balance "
+                    "FROM promotional_credit_grants g "
+                    "LEFT JOIN promotional_credit_ledger l ON l.grant_id = g.id "
+                    "WHERE g.invitation_hash = ? "
+                    "GROUP BY g.id, g.revoked_at, g.created_at "
+                    "ORDER BY g.created_at",
+                    (invitation["invitation_id"],),
+                ).fetchall()
+                self.assertEqual(len(grants), 2)
+                self.assertEqual(int(grants[0]["balance"]), 0)
+                self.assertIsNotNone(grants[0]["revoked_at"])
+                self.assertEqual(int(grants[1]["balance"]), 1_000_000_000)
+                self.assertIsNone(grants[1]["revoked_at"])
+                used = connection.execute(
+                    "SELECT used_by FROM invitations WHERE code_hash = ?",
+                    (invitation["invitation_id"],),
+                ).fetchone()
+                self.assertEqual(used["used_by"], new_user["id"])
             finally:
                 connection.close()
         finally:

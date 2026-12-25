@@ -827,7 +827,7 @@ class PromotionPlatform:
             user_id=user_id,
             entry_type="GRANT",
             amount_units=units,
-            idempotency_key=f"promo:grant:{invitation_hash}",
+            idempotency_key=f"promo:grant:{grant_id}",
             description=f"Promotional credit grant from campaign {campaign['name']}",
             reference_type="invitation",
             reference_id=invitation_hash,
@@ -856,6 +856,86 @@ class PromotionPlatform:
             "credit_exact_usd": units_to_display(units),
             "expires_at": self._iso(expires_at),
             "balance_usd": float(units_to_usd(units)),
+        }
+
+    def revoke_grant(
+        self,
+        connection: Any,
+        grant_id: str,
+        *,
+        actor: str,
+        reason: str,
+        now: float,
+    ) -> dict[str, Any]:
+        """Revoke one grant while preserving its append-only ledger history."""
+        normalized_reason = " ".join(str(reason or "").split())
+        if len(normalized_reason) < 3 or len(normalized_reason) > 500:
+            raise PromotionError(
+                400,
+                "INVALID_PROMOTION_INPUT",
+                "Promotional grant revocation requires a reason between 3 and 500 characters",
+            )
+        grant = connection.execute(
+            "SELECT * FROM promotional_credit_grants WHERE id = ?",
+            (grant_id,),
+        ).fetchone()
+        if grant is None:
+            raise PromotionError(404, "PROMOTION_GRANT_NOT_FOUND", "Promotional grant not found")
+        if grant["revoked_at"] is not None:
+            return {
+                "grant_id": str(grant["id"]),
+                "revoked": True,
+                "already_revoked": True,
+                "reversed_units": 0,
+                "balance_units": 0,
+                "revoked_at": self._iso(float(grant["revoked_at"])),
+            }
+        balance = int(
+            connection.execute(
+                "SELECT COALESCE(SUM(amount_units), 0) "
+                "FROM promotional_credit_ledger WHERE grant_id = ?",
+                (grant_id,),
+            ).fetchone()[0]
+            or 0
+        )
+        if balance < 0:
+            raise PromotionError(
+                409,
+                "PROMOTIONAL_LEDGER_CONFLICT",
+                "Promotional grant balance is negative and cannot be revoked automatically",
+            )
+        reversed_units = 0
+        if balance > 0:
+            self._append(
+                connection,
+                grant_id=grant_id,
+                user_id=str(grant["user_id"]),
+                entry_type="ADMIN_REVERSAL",
+                amount_units=-balance,
+                idempotency_key=f"promo:revoke:{grant_id}",
+                description=f"Promotional grant revoked: {normalized_reason}",
+                reference_type="promotional_grant",
+                reference_id=grant_id,
+                metadata={"reason": normalized_reason},
+                created_by=actor[:200],
+                now=now,
+            )
+            reversed_units = balance
+        connection.execute(
+            """
+            UPDATE promotional_credit_grants
+            SET revoked_at = ?, revoked_by = ?, revoke_reason = ?
+            WHERE id = ? AND revoked_at IS NULL
+            """,
+            (now, actor[:200], normalized_reason[:500], grant_id),
+        )
+        return {
+            "grant_id": grant_id,
+            "revoked": True,
+            "already_revoked": False,
+            "reversed_units": reversed_units,
+            "balance_units": 0,
+            "revoked_at": self._iso(now),
         }
 
     def _append(
@@ -1768,7 +1848,16 @@ class PromotionPlatform:
             FROM invitations i
             LEFT JOIN users u ON u.id = i.used_by
             LEFT JOIN promotional_credit_grants g
-              ON g.invitation_hash = i.code_hash
+              ON g.id = (
+                SELECT candidate.id
+                FROM promotional_credit_grants candidate
+                WHERE candidate.invitation_hash = i.code_hash
+                ORDER BY
+                  CASE WHEN candidate.revoked_at IS NULL THEN 0 ELSE 1 END,
+                  candidate.created_at DESC,
+                  candidate.id DESC
+                LIMIT 1
+              )
             WHERE {where}
             ORDER BY i.created_at DESC, i.code_hash DESC
             LIMIT ? OFFSET ?

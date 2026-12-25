@@ -64,6 +64,11 @@ the campaign for external invitations.
 - Registration requires `password` and `confirm_password`; the browser and
   server both reject mismatches, and the confirmation value is never stored or
   logged.
+- An owner-approved reset can pseudonymize an invited account and release the
+  same unexpired code for another complete registration. The previous grant is
+  revoked with an append-only `ADMIN_REVERSAL`, and partial uniqueness permits
+  one new active USD 10.00 grant without deleting financial or deployment
+  history.
 - Redemption and provisioning emergency controls can suspend new activity
   without interrupting existing workloads, purchased credit or promotional
   balances.

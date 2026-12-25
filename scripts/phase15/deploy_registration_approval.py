@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Deploy the invitation-registration release without changing database schema.
+"""Deploy invitation registration and reissue support without disrupting fleet.
 
-This deployment is intentionally code-only. It preserves active workloads,
-mining, protected containers and existing records, and restarts only the
-commercial service.
+The deployment applies the additive invitation-reissue migration, preserves
+active workloads, mining, protected containers and existing records, and
+restarts only the commercial service.
 """
 
 from __future__ import annotations
@@ -27,8 +27,15 @@ CONFIG_PATH = Path("/etc/coresome-commercial/config.json")
 BACKUP_STATUS = Path("/var/lib/coresome/backup-status.json")
 SERVICE = "coresome-commercial.service"
 SERVICE_USER = "coresome-commercial"
+OWNER_ROLE = "coresome_commercial_owner"
 PROTECTED_ORIGIN = "https://zecelaexamene.ro/"
 HEALTH_URL = "http://127.0.0.3:29480/healthz"
+MIGRATIONS = (
+    (
+        "postgres:028_invitation_reissue",
+        Path("commercial/migrations/postgres/028_invitation_reissue.sql"),
+    ),
+)
 
 
 def run(args: list[str], *, timeout: int = 120) -> str:
@@ -220,6 +227,102 @@ def validate_config(config: dict[str, Any]) -> None:
         raise RuntimeError("registration must remain invitation-only")
 
 
+def migration_applied(version: str) -> bool:
+    return (
+        psql(
+            "coresome_commercial",
+            "SELECT count(*) FROM schema_migrations WHERE version = '"
+            + version
+            + "';",
+        )
+        == "1"
+    )
+
+
+def apply_migrations(
+    source: Path, before_commercial: dict[str, Any]
+) -> list[dict[str, str]]:
+    results: list[dict[str, str]] = []
+    for version, relative in MIGRATIONS:
+        if migration_applied(version):
+            results.append({"version": version, "result": "already-applied"})
+            continue
+        sql_path = source / relative
+        if not sql_path.is_file():
+            raise RuntimeError(f"migration is missing: {relative}")
+        wrapped = (
+            "BEGIN;\n"
+            f"SET LOCAL ROLE {OWNER_ROLE};\n"
+            + sql_path.read_text(encoding="utf-8")
+            + "\nINSERT INTO schema_migrations(version, applied_at) VALUES ('"
+            + version
+            + "', EXTRACT(EPOCH FROM NOW()));\nCOMMIT;\n"
+        )
+        psql("coresome_commercial", wrapped, timeout=180)
+        after = commercial_snapshot()
+        for key in (
+            "users_fingerprint",
+            "pending_users_fingerprint",
+            "campaign_state",
+            "counts",
+            "paid_credit_purchase_units",
+        ):
+            if after[key] != before_commercial[key]:
+                raise RuntimeError(f"protected commercial state changed during migration: {key}")
+        results.append({"version": version, "result": "applied"})
+    return results
+
+
+def verify_invitation_reissue_schema() -> dict[str, Any]:
+    raw = psql(
+        "coresome_commercial",
+        """
+        SELECT json_build_object(
+          'legacy_global_unique_constraints',(
+            SELECT count(*) FROM pg_constraint
+            WHERE conrelid='promotional_credit_grants'::regclass
+              AND conname='promotional_credit_grants_invitation_hash_key'
+          ),
+          'active_invitation_partial_unique_indexes',(
+            SELECT count(*) FROM pg_indexes
+            WHERE schemaname='public'
+              AND tablename='promotional_credit_grants'
+              AND indexname='uq_promotional_grant_active_invitation'
+              AND indexdef LIKE '%WHERE (revoked_at IS NULL)%'
+          ),
+          'grant_delete_trigger',(
+            SELECT count(*) FROM pg_trigger
+            WHERE tgrelid='promotional_credit_grants'::regclass
+              AND NOT tgisinternal
+              AND tgname='promotional_credit_grants_no_delete'
+          ),
+          'grant_terms_immutable_trigger',(
+            SELECT count(*) FROM pg_trigger
+            WHERE tgrelid='promotional_credit_grants'::regclass
+              AND NOT tgisinternal
+              AND tgname='promotional_grant_campaign_terms_immutable'
+          ),
+          'redemption_guard_trigger',(
+            SELECT count(*) FROM pg_trigger
+            WHERE tgrelid='promotional_credit_grants'::regclass
+              AND NOT tgisinternal
+              AND tgname='promotion_campaign_redemption_guard'
+          )
+        );
+        """,
+    )
+    result = json.loads(raw)
+    if (
+        result["legacy_global_unique_constraints"] != 0
+        or result["active_invitation_partial_unique_indexes"] != 1
+        or result["grant_delete_trigger"] != 1
+        or result["grant_terms_immutable_trigger"] != 1
+        or result["redemption_guard_trigger"] != 1
+    ):
+        raise RuntimeError(f"invitation-reissue schema is incomplete: {result}")
+    return result
+
+
 def install_release(source: Path, release_id: str) -> dict[str, str]:
     current = APP_ROOT / "current"
     previous = current.resolve()
@@ -282,6 +385,8 @@ def verify_runtime_invariants(
     before_control: dict[str, Any],
     before_docker: list[str],
     snapshot_epoch: float,
+    *,
+    expected_schema_migrations: str | None = None,
 ) -> dict[str, Any]:
     after_commercial = commercial_snapshot(before_epoch=snapshot_epoch)
     if (
@@ -296,11 +401,13 @@ def verify_runtime_invariants(
         raise RuntimeError("historical pending-account set changed during deployment")
     if after_commercial["campaign_state"] != before_commercial["campaign_state"]:
         raise RuntimeError("promotion campaign state changed during deployment")
-    if (
-        after_commercial["schema_migrations"]
-        != before_commercial["schema_migrations"]
-    ):
-        raise RuntimeError("database schema changed during code-only deployment")
+    expected_schema = (
+        expected_schema_migrations
+        if expected_schema_migrations is not None
+        else before_commercial["schema_migrations"]
+    )
+    if after_commercial["schema_migrations"] != expected_schema:
+        raise RuntimeError("database schema does not match the deployed migration set")
     for table, before_count in before_commercial["counts"].items():
         if after_commercial["counts"][table] < int(before_count):
             raise RuntimeError(f"protected table lost rows during deployment: {table}")
@@ -358,6 +465,9 @@ def main() -> int:
     try:
         run(["systemctl", "stop", SERVICE], timeout=60)
         stopped = True
+        migrations = apply_migrations(args.source, before_commercial)
+        expected_schema = commercial_snapshot()["schema_migrations"]
+        invitation_reissue_schema = verify_invitation_reissue_schema()
         switch_release(release_state["release"])
         run(["systemctl", "start", SERVICE], timeout=60)
         if not wait_health():
@@ -367,12 +477,17 @@ def main() -> int:
             before_control,
             before_docker,
             snapshot_epoch,
+            expected_schema_migrations=expected_schema,
         )
         result = {
             "release_id": args.release_id,
             "completed_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
             "release": release_state,
-            "migration_applied": False,
+            "migrations": migrations,
+            "migration_applied": any(
+                item["result"] == "applied" for item in migrations
+            ),
+            "invitation_reissue_schema": invitation_reissue_schema,
             "backup": {
                 "file": backup_status.get("file"),
                 "sha256": args.backup_sha256,

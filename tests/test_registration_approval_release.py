@@ -38,9 +38,52 @@ def control_snapshot() -> dict:
 
 
 class RegistrationApprovalReleaseTests(unittest.TestCase):
-    def test_deployment_is_code_only_and_never_runs_database_migrations(self) -> None:
-        self.assertFalse(hasattr(release, "MIGRATIONS"))
-        self.assertFalse(hasattr(release, "apply_migrations"))
+    def test_deployment_applies_only_the_invitation_reissue_migration(self) -> None:
+        self.assertEqual(
+            release.MIGRATIONS,
+            (
+                (
+                    "postgres:028_invitation_reissue",
+                    mock.ANY,
+                ),
+            ),
+        )
+
+    def test_migration_is_applied_as_owner_and_records_schema_version(self) -> None:
+        before = commercial_snapshot()
+        with tempfile.TemporaryDirectory() as temporary:
+            source = Path(temporary)
+            migration = source / release.MIGRATIONS[0][1]
+            migration.parent.mkdir(parents=True)
+            migration.write_text("ALTER TABLE sample DROP CONSTRAINT sample_key;\n")
+            with (
+                mock.patch.object(release, "migration_applied", return_value=False),
+                mock.patch.object(release, "psql") as psql,
+                mock.patch.object(release, "commercial_snapshot", return_value=before),
+            ):
+                result = release.apply_migrations(source, before)
+        self.assertEqual(
+            result,
+            [{"version": "postgres:028_invitation_reissue", "result": "applied"}],
+        )
+        command = psql.call_args.args[1]
+        self.assertIn("SET LOCAL ROLE coresome_commercial_owner", command)
+        self.assertIn("schema_migrations", command)
+
+    def test_schema_verification_requires_partial_uniqueness_and_guards(self) -> None:
+        valid = {
+            "legacy_global_unique_constraints": 0,
+            "active_invitation_partial_unique_indexes": 1,
+            "grant_delete_trigger": 1,
+            "grant_terms_immutable_trigger": 1,
+            "redemption_guard_trigger": 1,
+        }
+        with mock.patch.object(release, "psql", return_value=json.dumps(valid)):
+            self.assertEqual(release.verify_invitation_reissue_schema(), valid)
+        unsafe = {**valid, "active_invitation_partial_unique_indexes": 0}
+        with mock.patch.object(release, "psql", return_value=json.dumps(unsafe)):
+            with self.assertRaisesRegex(RuntimeError, "schema is incomplete"):
+                release.verify_invitation_reissue_schema()
 
     def test_verified_backup_gate_does_not_require_an_idle_live_fleet(self) -> None:
         status = {
