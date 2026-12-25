@@ -68,6 +68,7 @@ These articles contain no host addresses, private management names, GPU UUIDs, p
 | [Public SSH architecture](PUBLIC_SSH_ARCHITECTURE.md) | Public ingress, broker and session boundary |
 | [Workspace gateway](ACCESS_GATEWAY.md) | Terminal, files, applications and Jupyter access |
 | [Commercial platform](COMMERCIAL_PLATFORM.md) | Customer authority, catalog, commerce and isolation |
+| [Founding Beta activation](FOUNDING_BETA_ACTIVATION.md) and [invitations](INVITATIONS_AND_PROMOTIONS.md) | Restricted invitation beta, campaign controls, message generator and public-launch boundary |
 | [Payment architecture](PAYMENT_ARCHITECTURE.md) | Checkout, webhooks, ledger, invoices and reconciliation |
 | [Customer API](CUSTOMER_API.md) | Public and authenticated application contracts |
 | [Frontend architecture](FRONTEND_ARCHITECTURE.md) | Application, routing, state and browser testing |

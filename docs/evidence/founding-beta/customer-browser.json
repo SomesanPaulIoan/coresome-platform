@@ -1,0 +1,17 @@
+{
+  "suite": "founding-beta-customer-ui",
+  "mode": "local-mocked-api",
+  "credentials_recorded": false,
+  "passed": true,
+  "checks": {
+    "raw_code_absent_from_request_url": true,
+    "signed_in_direct_link_redemption": true,
+    "promotional_balance_expiry_and_manual_redemption_visible": true,
+    "mobile_billing_redemption": true,
+    "registration_from_fragment_and_legal_acceptance": true,
+    "mobile_dark_no_overflow": true,
+    "mobile_light_no_overflow": true,
+    "zero_page_errors": true
+  },
+  "browser_events": []
+}

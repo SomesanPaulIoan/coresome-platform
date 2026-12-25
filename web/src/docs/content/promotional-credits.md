@@ -1,14 +1,14 @@
 # Invitations and promotional credits
 
-Coresome can offer selected users promotional service credit through an invitation campaign. Promotional credit is a genuine USD-denominated service entitlement for qualified compute. It is not cash, a withdrawable balance or transferable property.
+Coresome offers invitation-only Founding Beta codes through the **Coresome Founding Beta** campaign. Each valid code grants exactly $10.00 in promotional service credit after a single successful redemption. Promotional credit is a genuine USD-denominated service entitlement for qualified compute. It is not cash, a withdrawable balance or transferable property.
 
 ## How an invitation works
 
-An administrator creates an invitation with a campaign name, credit amount, invitation expiration and promotional credit expiry. It can be bound to an email address and is intended for one redemption. The link contains a high-entropy token; treat it like a password and do not post it publicly.
+An administrator generates each invitation with a configurable expiration, optional recipient email binding and an internal recipient note. The default invitation validity is 30 days, and the default promotional credit validity after redemption is 30 days; the owner controls campaign terms. Each link contains a high-entropy single-use token; treat it like a password and do not post it publicly.
 
-When you open the invitation, register with the intended email and complete verification. The invitation can create a pending account, but compute access still requires the account to be approved. A code cannot be redeemed by a different account after it has been used.
+You can open an invitation link or enter the code manually. If you are new to Coresome, create an account with the intended email and accept the current legal documents. If you already have an eligible account, sign in and redeem the code from the workspace or billing page. Email verification, any required current legal reacceptance and account approval are enforced before eligible compute access is enabled.
 
-Credits are shown separately from paid credit in the wallet and history. A grant is limited to one eligible account per campaign policy and cannot be earned again by retrying the same request, opening several tabs or replaying a redemption call. Redemption and account eligibility are checked in one transaction, so a concurrent retry cannot grant twice.
+Your invitation includes $10 in complimentary GPU compute credits. Credits are shown separately from paid credit in the wallet and history, together with the grant expiration date. Only one Founding Beta grant is available per eligible account. A code cannot be earned again by retrying the same request, opening several tabs or replaying a redemption call. Redemption and account eligibility are checked in one transaction, so a concurrent retry cannot grant twice.
 
 ## Expiration and spending order
 
@@ -25,11 +25,11 @@ Promotional credit:
 - cannot be used to pay taxes, invoices or an unsupported checkout category;
 - expires on the recorded date even if part of the grant is unused.
 
-## Eligibility and limits
+## Eligibility and campaign settings
 
-A promotion may be limited to an email domain, a person, a campaign, a maximum number of invitations, a maximum number of redemptions or one grant per eligible account. Not every account will be eligible for every campaign. A saved billing profile and an unredeemed invitation are unrelated: saving a profile never grants promotional credit, and redeeming a code never creates a payment order.
+An invitation may be bound to one email address or remain generic for manual distribution. The administrator can configure optional campaign-wide invitation, redemption or face-value limits; the Founding Beta does not have a fixed 20-code or $200 ceiling. Real available GPU capacity, account eligibility and resource limits still apply to every deployment. A saved billing profile and an unredeemed invitation are unrelated: saving a profile never grants promotional credit, and redeeming a code never creates a payment order or invoice.
 
-Coresome may revoke an unused invitation before redemption or suspend a campaign if it is configured incorrectly. Once a grant is validly redeemed, the balance is governed by its recorded expiration and the commercial terms in force at redemption. Promotional credit is not a guarantee of continued capacity or future pricing.
+Coresome may revoke an unused invitation before redemption, pause the campaign, or suspend new redemptions or new beta provisioning during an incident. Once a grant is validly redeemed, the balance is governed by its recorded expiration and the commercial terms in force at redemption. Promotional credit is not a guarantee of continued capacity or future pricing.
 
 ## Using the credit
 

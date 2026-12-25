@@ -1,0 +1,21 @@
+{
+  "suite": "founding-beta-promotions-ui",
+  "mode": "local-mocked-api",
+  "credentials_recorded": false,
+  "passed": true,
+  "checks": {
+    "campaign_dashboard_and_readiness": true,
+    "activation_requires_mfa_owner_limitations_and_credentials": true,
+    "template_edit_preview_save_and_reset": true,
+    "large_batch_csv_contains_unique_links": true,
+    "individual_message_preview_and_plain_text_copy": true,
+    "history_search_filter_and_redemption_details": true,
+    "campaign_pause_and_reactivate": true,
+    "emergency_redemption_suspension": true,
+    "desktop_light_dark": true,
+    "mobile_light_no_overflow": true,
+    "mobile_dark_no_overflow": true,
+    "zero_page_errors": true
+  },
+  "browser_events": []
+}

@@ -133,7 +133,7 @@ function AppFrame() {
             : pathname === "/verify-email"
               ? "verify"
               : "login";
-    page = <AuthPage mode={mode} refreshSession={refreshSession} />;
+    page = <AuthPage mode={mode} refreshSession={refreshSession} user={user} />;
   } else if (protectedRoute && (loading || !user)) {
     page = (
       <main className="page">

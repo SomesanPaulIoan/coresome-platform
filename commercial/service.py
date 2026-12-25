@@ -441,36 +441,13 @@ class CommercialService:
                 self._rate_limit_check(
                     connection, registration_rate_key, now
                 )
-                invite = connection.execute(
-                    "SELECT * FROM invitations WHERE code_hash = ?",
-                    (token_hash(invite_code),),
-                ).fetchone()
-                if (
-                    invite is None
-                    or invite["used_at"] is not None
-                    or invite["expires_at"] <= now
-                    or (
-                        "revoked_at" in invite.keys()
-                        and invite["revoked_at"] is not None
-                    )
-                    or (
-                        invite["email"] is not None
-                        and str(invite["email"]).lower() != email
-                    )
-                ):
-                    self._login_failed(
-                        connection, registration_rate_key, now
-                    )
-                    self._audit(
-                        connection,
-                        "account.register",
-                        target_type="invite",
-                        outcome="rejected",
-                        ip_hash=ip_hash,
-                        user_agent=user_agent,
-                        detail={"reason": "invalid_invite"},
-                        now=now,
-                    )
+                invite = self.promotions.invitation_for_redemption(
+                    connection,
+                    token_hash(invite_code),
+                    email=email,
+                    now=now,
+                )
+                if invite is None:
                     raise ServiceError(
                         403,
                         "INVITE_REQUIRED",
@@ -512,6 +489,7 @@ class CommercialService:
                             invite,
                             user_id=user_id,
                             now=now,
+                            redeemer_email=email,
                         )
                     except PromotionError as error:
                         self._raise_promotion(error)
@@ -542,10 +520,15 @@ class CommercialService:
                         deduplication_key=f"verify_email:{user_id}",
                         now=now,
                     )
-                    connection.execute(
-                        "UPDATE invitations SET used_by = ?, used_at = ? WHERE code_hash = ?",
-                        (user_id, now, token_hash(invite_code)),
-                    )
+                    if promotion is None:
+                        # The legacy internal-invite API remains available only
+                        # to isolated operator tooling. Public campaign
+                        # invitations are claimed by redeem_invitation itself.
+                        connection.execute(
+                            "UPDATE invitations SET used_by = ?, used_at = ? "
+                            "WHERE code_hash = ? AND used_at IS NULL",
+                            (user_id, now, token_hash(invite_code)),
+                        )
                     self._audit(
                         connection,
                         "account.register",
@@ -579,6 +562,23 @@ class CommercialService:
                         "DELETE FROM auth_rate_limits WHERE key = ?",
                         (registration_rate_key,),
                     )
+        except ServiceError as error:
+            if error.code == "INVITE_REQUIRED":
+                with self.database.transaction(connection):
+                    self._login_failed(
+                        connection, registration_rate_key, now
+                    )
+                    self._audit(
+                        connection,
+                        "account.register",
+                        target_type="invite",
+                        outcome="rejected",
+                        ip_hash=ip_hash,
+                        user_agent=user_agent,
+                        detail={"reason": "invalid_invite"},
+                        now=now,
+                    )
+            raise
         finally:
             connection.close()
         # Avoid account enumeration. Verification delivery is intentionally
@@ -590,6 +590,167 @@ class CommercialService:
                 "internal test account before infrastructure access is enabled."
             ),
         }
+
+    def redeem_promotion_invitation(
+        self,
+        auth: dict[str, Any],
+        payload: dict[str, Any],
+        *,
+        ip_hash: str = "",
+        user_agent: str = "",
+    ) -> dict[str, Any]:
+        user = self._require_user(auth)
+        if user["status"] not in {"PENDING", "APPROVED"}:
+            raise ServiceError(
+                403,
+                "ACCOUNT_NOT_ELIGIBLE",
+                "This account is not eligible to redeem an invitation",
+            )
+        if not user["email_verified"]:
+            raise ServiceError(
+                403,
+                "EMAIL_VERIFICATION_REQUIRED",
+                "Verify the account email before redeeming an invitation",
+            )
+        legal = self.legal.reacceptance_requirements(str(user["id"]))
+        if legal["required"]:
+            raise ServiceError(
+                409,
+                "LEGAL_REACCEPTANCE_REQUIRED",
+                "Review and accept the current legal documents before redeeming an invitation",
+                details={"legal_path": "/dashboard/legal"},
+            )
+        code = str(payload.get("invite_code") or "").strip()
+        if len(code) < 20:
+            raise ServiceError(
+                403,
+                "INVITATION_UNAVAILABLE",
+                "This invitation is invalid, expired, revoked, or already redeemed",
+            )
+        now = self._now()
+        user_key = "promo-redeem:user:" + token_hash(str(user["id"]))[:32]
+        ip_key = "promo-redeem:ip:" + token_hash(ip_hash or "unknown")[:32]
+        connection = self._connection()
+        response: dict[str, Any] | None = None
+        deferred_error: ServiceError | None = None
+        promotion_error: PromotionError | None = None
+        try:
+            with self.database.transaction(connection):
+                for key in (user_key, ip_key):
+                    self._rate_limit_check(connection, key, now)
+                invitation = self.promotions.invitation_for_redemption(
+                    connection,
+                    token_hash(code),
+                    email=str(user["email"]),
+                    now=now,
+                )
+                if invitation is None or not invitation["campaign_id"]:
+                    for key in (user_key, ip_key):
+                        self._login_failed(connection, key, now)
+                    self._audit(
+                        connection,
+                        "promotion.redemption",
+                        actor_user_id=str(user["id"]),
+                        actor_role=str(user["role"]),
+                        target_type="invitation",
+                        target_id=token_hash(code)[:16],
+                        outcome="rejected",
+                        ip_hash=ip_hash,
+                        user_agent=user_agent,
+                        detail={"reason": "invitation_unavailable"},
+                        now=now,
+                    )
+                    deferred_error = ServiceError(
+                        403,
+                        "INVITATION_UNAVAILABLE",
+                        "This invitation is invalid, expired, revoked, or already redeemed",
+                    )
+                else:
+                    promotion = self.promotions.redeem_invitation(
+                        connection,
+                        invitation,
+                        user_id=str(user["id"]),
+                        now=now,
+                        redeemer_email=str(user["email"]),
+                    )
+                    if deferred_error is None and (
+                        promotion is None or not promotion.get("granted")
+                    ):
+                        deferred_error = ServiceError(
+                            409,
+                            "FOUNDING_BETA_GRANT_ALREADY_REDEEMED",
+                            "This account has already received its Founding Beta promotional grant",
+                        )
+                    if deferred_error is None and promotion is not None:
+                        self._audit(
+                            connection,
+                            "promotion.redemption",
+                            actor_user_id=str(user["id"]),
+                            actor_role=str(user["role"]),
+                            target_type="invitation",
+                            target_id=token_hash(code)[:16],
+                            ip_hash=ip_hash,
+                            user_agent=user_agent,
+                            detail={
+                                "campaign_id": promotion["campaign_id"],
+                                "credit_exact_usd": promotion["credit_exact_usd"],
+                                "expires_at": promotion["expires_at"],
+                            },
+                            now=now,
+                        )
+                        self._audit(
+                            connection,
+                            "promotion.granted",
+                            actor_user_id=str(user["id"]),
+                            actor_role=str(user["role"]),
+                            target_type="promotional_grant",
+                            target_id=str(promotion["grant_id"]),
+                            ip_hash=ip_hash,
+                            user_agent=user_agent,
+                            detail={
+                                "campaign_id": promotion["campaign_id"],
+                                "credit_exact_usd": promotion["credit_exact_usd"],
+                                "expires_at": promotion["expires_at"],
+                            },
+                            now=now,
+                        )
+                        connection.execute(
+                            "DELETE FROM auth_rate_limits WHERE key IN (?, ?)",
+                            (user_key, ip_key),
+                        )
+                        response = {
+                            **promotion,
+                            "redeemed": True,
+                            "message": (
+                                "Your $10.00 Founding Beta promotional credit is now available. "
+                                "It is separate from purchased credit and expires on the date shown."
+                            ),
+                        }
+                    elif deferred_error is not None:
+                        self._audit(
+                            connection,
+                            "promotion.redemption",
+                            actor_user_id=str(user["id"]),
+                            actor_role=str(user["role"]),
+                            target_type="invitation",
+                            target_id=token_hash(code)[:16],
+                            outcome="rejected",
+                            ip_hash=ip_hash,
+                            user_agent=user_agent,
+                            detail={"reason": deferred_error.code.lower()},
+                            now=now,
+                        )
+        except PromotionError as error:
+            promotion_error = error
+        finally:
+            connection.close()
+        if promotion_error is not None:
+            self._raise_promotion(promotion_error)
+        if deferred_error is not None:
+            raise deferred_error
+        if response is None:
+            raise AssertionError("promotion redemption produced no result")
+        return response
 
     def _rate_limit_check(
         self, connection: sqlite3.Connection, key: str, now: float
@@ -2125,6 +2286,36 @@ class CommercialService:
                     "Verify the account email before deploying compute.",
                 )
         return user
+
+    def _require_beta_provisioning_allowed(self, user: dict[str, Any]) -> None:
+        now = self._now()
+        connection = self._connection()
+        try:
+            controls = connection.execute(
+                "SELECT beta_provisioning_enabled, reason "
+                "FROM promotion_access_controls WHERE id = 1"
+            ).fetchone()
+            if controls is None or bool(controls["beta_provisioning_enabled"]):
+                return
+            active_grant = connection.execute(
+                """
+                SELECT 1 FROM promotional_credit_grants
+                WHERE user_id = ? AND revoked_at IS NULL AND expires_at > ?
+                LIMIT 1
+                """,
+                (user["id"], now),
+            ).fetchone()
+        finally:
+            connection.close()
+        if active_grant is not None:
+            raise ServiceError(
+                503,
+                "BETA_PROVISIONING_SUSPENDED",
+                "New Founding Beta provisioning is temporarily suspended",
+                details={
+                    "reason": str(controls["reason"] or "Operator suspension"),
+                },
+            )
 
     def _overview(self) -> dict[str, Any]:
         try:
@@ -9881,6 +10072,7 @@ class CommercialService:
         finally:
             connection.close()
 
+        self._require_beta_provisioning_allowed(user)
         try:
             name = str(payload.get("name") or "").strip()
             if not name or len(name) > 80 or "\n" in name or "\r" in name:
@@ -11335,6 +11527,7 @@ class CommercialService:
                 ),
             )
         if action == "start":
+            self._require_beta_provisioning_allowed(user)
             model_cache_ids = json.loads(row["model_cache_ids_json"] or "[]")
             if model_cache_ids:
                 overview = self._overview()
@@ -13156,10 +13349,10 @@ class CommercialService:
                     detail={
                         "name": campaign["name"],
                         "credit_exact_usd": campaign["credit_amount_exact_usd"],
-                        "max_invitations": campaign["max_invitations"],
-                        "max_redemptions": campaign["max_redemptions"],
-                        "max_face_value_exact_usd": campaign[
-                            "max_face_value_exact_usd"
+                        "invitation_limit": campaign["invitation_limit"],
+                        "redemption_limit": campaign["redemption_limit"],
+                        "face_value_limit_exact_usd": campaign[
+                            "face_value_limit_exact_usd"
                         ],
                         "enabled": False,
                     },
@@ -13186,12 +13379,32 @@ class CommercialService:
         user_agent: str = "",
     ) -> dict[str, Any]:
         actor = self._require_financial_admin(auth)
-        if payload.get("enabled") is True and payload.get("confirm_activation") is not True:
-            raise ServiceError(
-                400,
-                "CAMPAIGN_ACTIVATION_CONFIRMATION_REQUIRED",
-                "Confirm activation explicitly before enabling a campaign",
-            )
+        activating = payload.get("enabled") is True
+        if activating:
+            if payload.get("confirm_activation") is not True:
+                raise ServiceError(
+                    400,
+                    "CAMPAIGN_ACTIVATION_CONFIRMATION_REQUIRED",
+                    "Confirm activation explicitly before enabling a campaign",
+                )
+            if payload.get("activation_scope") != "RESTRICTED_BETA":
+                raise ServiceError(
+                    400,
+                    "RESTRICTED_BETA_SCOPE_REQUIRED",
+                    "The Founding Beta activation scope must be explicitly restricted to invited users",
+                )
+            if payload.get("acknowledge_beta_limitations") is not True:
+                raise ServiceError(
+                    400,
+                    "BETA_LIMITATIONS_ACKNOWLEDGEMENT_REQUIRED",
+                    "Acknowledge the shared-kernel, NVIDIA and GPU-sanitization limitations before activation",
+                )
+            if payload.get("confirm_credential_hygiene") is not True:
+                raise ServiceError(
+                    400,
+                    "CREDENTIAL_HYGIENE_CONFIRMATION_REQUIRED",
+                    "Confirm previously exposed production credentials are rotated or revoked before external invitations",
+                )
         now = self._now()
         connection = self._connection()
         try:
@@ -13199,6 +13412,18 @@ class CommercialService:
                 campaign = self.promotions.update_campaign(
                     connection, campaign_id, payload, now=now
                 )
+                acknowledgement = None
+                if activating:
+                    acknowledgement = self.promotions.record_beta_activation(
+                        connection,
+                        campaign_id,
+                        actor["id"],
+                        acknowledgements={
+                            "credential_hygiene_attestation_scope": "owner_verified_before_external_onboarding",
+                        },
+                        now=now,
+                    )
+                    campaign["last_activation_acknowledgement"] = acknowledgement
                 self._audit(
                     connection,
                     "admin.promotion_campaign_updated",
@@ -13211,6 +13436,22 @@ class CommercialService:
                     detail={
                         "name": campaign["name"],
                         "status": campaign["status"],
+                        "activation_scope": (
+                            "RESTRICTED_BETA" if activating else None
+                        ),
+                        "activation_acknowledgement_id": (
+                            acknowledgement["id"]
+                            if acknowledgement is not None
+                            else None
+                        ),
+                        "message_template_changed": (
+                            "invitation_message_template" in payload
+                        ),
+                        "invitation_limit": campaign["invitation_limit"],
+                        "redemption_limit": campaign["redemption_limit"],
+                        "face_value_limit_exact_usd": campaign[
+                            "face_value_limit_exact_usd"
+                        ],
                     },
                     now=now,
                 )
@@ -13249,10 +13490,71 @@ class CommercialService:
                     detail={
                         "campaign_id": result["campaign_id"],
                         "count": result["count"],
+                        "face_value_exact_usd": result["face_value_exact_usd"],
+                        "invitation_expires_days": result[
+                            "invitation_expires_days"
+                        ],
                     },
                     now=now,
                 )
                 return result
+        except PromotionError as error:
+            self._raise_promotion(error)
+        finally:
+            connection.close()
+        raise AssertionError("unreachable")
+
+    def admin_update_promotion_controls(
+        self,
+        auth: dict[str, Any],
+        payload: dict[str, Any],
+        *,
+        ip_hash: str = "",
+        user_agent: str = "",
+    ) -> dict[str, Any]:
+        actor = self._require_financial_admin(auth)
+        disabling = any(
+            payload.get(key) is False
+            for key in ("redemptions_enabled", "beta_provisioning_enabled")
+        )
+        if disabling and payload.get("confirm_emergency_change") is not True:
+            raise ServiceError(
+                400,
+                "EMERGENCY_CONTROL_CONFIRMATION_REQUIRED",
+                "Confirm the emergency suspension explicitly",
+            )
+        now = self._now()
+        connection = self._connection()
+        try:
+            with self.database.transaction(connection):
+                controls = self.promotions.update_access_controls(
+                    connection,
+                    actor["id"],
+                    payload,
+                    now=now,
+                )
+                self._audit(
+                    connection,
+                    "admin.promotion_controls_updated",
+                    actor_user_id=actor["id"],
+                    actor_role="admin",
+                    target_type="promotion_access_controls",
+                    target_id="1",
+                    ip_hash=ip_hash,
+                    user_agent=user_agent,
+                    detail={
+                        "redemptions_enabled": controls[
+                            "redemptions_enabled"
+                        ],
+                        "beta_provisioning_enabled": controls[
+                            "beta_provisioning_enabled"
+                        ],
+                        "reason": controls["reason"],
+                        "version": controls["version"],
+                    },
+                    now=now,
+                )
+                return controls
         except PromotionError as error:
             self._raise_promotion(error)
         finally:
@@ -13295,7 +13597,14 @@ class CommercialService:
         raise AssertionError("unreachable")
 
     def admin_promotion_invitations(
-        self, auth: dict[str, Any], campaign_id: str
+        self,
+        auth: dict[str, Any],
+        campaign_id: str,
+        *,
+        status: str = "",
+        search: str = "",
+        limit: int = 200,
+        offset: int = 0,
     ) -> dict[str, Any]:
         self._require_financial_admin(auth)
         connection = self._connection()
@@ -13305,12 +13614,18 @@ class CommercialService:
             ).fetchone()
             if exists is None:
                 raise ServiceError(404, "CAMPAIGN_NOT_FOUND", "Promotion campaign not found")
-            return {
-                "campaign_id": campaign_id,
-                "invitations": self.promotions.invitations_for_campaign(
-                    connection, campaign_id, limit=500, now=self._now()
-                ),
-            }
+            result = self.promotions.invitation_history(
+                connection,
+                campaign_id,
+                status=status,
+                search=search,
+                limit=limit,
+                offset=offset,
+                now=self._now(),
+            )
+            return {"campaign_id": campaign_id, **result}
+        except PromotionError as error:
+            self._raise_promotion(error)
         finally:
             connection.close()
 

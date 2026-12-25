@@ -2,107 +2,182 @@
 
 ## Status
 
-- **IMPLEMENTED**
-- **AUTOMATED TESTS PASSED**
-- **DEPLOYED** in PostgreSQL migration `postgres:008_phase6_invitations_promotions`
-- **UI VERIFIED** with a mocked desktop/mobile browser suite
-- No production campaign, batch, invitation, grant or promotional ledger entry has been created.
+- **IMPLEMENTED AND VALIDATED** for the invitation-only Coresome Founding Beta.
+- **CAMPAIGN**: `founding-beta-001`, named **Coresome Founding Beta**.
+- **PUBLIC REGISTRATION**: invitation-only.
+- **UNRESTRICTED PUBLIC LAUNCH**: remains blocked.
+- **INDEPENDENT SECURITY AUDIT**: scheduled before unrestricted public launch;
+  not completed, certified or implied by internal testing.
+- **GPU SANITIZATION**: all fleet GPUs remain unsanitized for hostile handoff;
+  sanitization-sensitive workloads remain prohibited.
 
-The module is private and requires an administrator account with enrolled TOTP
-MFA. It does not distribute invitations automatically and does not create a
-public registration path.
+The administration interface is available at `https://coresome.eu/admin` and
+does not require a Tailscale client. It uses the existing administrator session,
+exact-Origin and CSRF controls, enrolled MFA, and fresh MFA step-up for every
+sensitive write. Invitations are never sent or distributed automatically.
+
+## Activation requirements
+
+Activating external Founding Beta access requires one MFA-protected action that
+records all of the following in the append-only
+`beta_activation_acknowledgements` table:
+
+- activation scope `RESTRICTED_BETA`;
+- acknowledgement of the shared-kernel, rootful Docker, NVIDIA driver/CDI and
+  GPU-handoff limitations;
+- continued prohibition of sanitization-sensitive workloads;
+- owner verification that previously exposed production credentials were
+  rotated or appropriately revoked before external onboarding;
+- independent audit status `SCHEDULED_NOT_COMPLETED`;
+- unrestricted public launch state `false`.
+
+Deployment prepares the campaign and migration but does not activate it or
+create invitations. The owner completes the acknowledgement through the public
+administration interface after MFA step-up.
 
 ## Data model
 
 | Object | Purpose |
 |---|---|
-| `promotion_campaigns` | Immutable credit amount, invitation expiry, credit expiry, internal name/notes and enabled/archived state |
-| `invitation_batches` | Non-secret batch metadata and counts |
-| `invitations` | Existing one-time registration table extended with campaign, batch, promotional grant snapshot, note and revocation fields; stores only SHA-256 code hashes |
-| `promotional_credit_grants` | One grant per account (`UNIQUE(user_id)`), referenced to one redeemed invitation and campaign, with an explicit expiry |
-| `promotional_credit_ledger` | Separate append-only grant, usage, usage-reversal and expiry ledger in exact 1e-8 USD units |
+| `promotion_campaigns` | Fixed USD 10 credit, expiry terms, reusable message template, enabled/archived state and optional administrator-owned limits |
+| `promotion_batches` | Unbounded non-secret generation metadata; per-request technical limit is 5,000 codes and does not cap campaign totals |
+| `invitation_batches` | Preserved historical Phase 6 batch metadata; not used for new generation |
+| `invitations` | Hashed single-use code, optional email binding, label/note, expiry, revocation and redemption history |
+| `promotional_credit_grants` | One grant per account (`UNIQUE(user_id)`), referenced to one redeemed invitation and expiration |
+| `promotional_credit_ledger` | Separate append-only grant, usage, reversal and expiry ledger in exact 1e-8 USD units |
+| `promotion_access_controls` | Audited emergency controls for new redemptions and invited-account provisioning |
+| `beta_activation_acknowledgements` | Append-only restricted-beta activation records |
 
-The paid USD ledger (`real_credit_ledger`) and the isolated immutable legacy
-funding archive are not reused for promotional grants. New manual
-`PROMOTIONAL_CREDIT` entries in the paid ledger are rejected, and the retired
-operational balance tables are absent.
+Migration `commercial/migrations/049_founding_beta_invitations.sql`
+(`postgres:026_founding_beta_invitations`) removes database enforcement of the
+historic fixed 20-invitation, 20-redemption and USD 200 campaign values. The
+legacy columns and all historical invitation, grant and ledger rows remain
+unchanged for audit. New nullable columns provide optional administrator-owned
+limits. No replacement hardcoded campaign cap exists.
 
-## Commercial rules
+The paid USD ledger is never used for promotional grants. Promotional credit
+does not enter paid revenue, invoices or payment orders.
 
-- New campaigns are always created disabled, including when a create request
-  supplies `enabled=true`.
-- Activation is a separate MFA-authenticated request with
-  `confirm_activation=true`; it creates an audit event.
-- Disabling or archiving a campaign prevents new batches and blocks redemption
-  of existing unclaimed links. Existing grants and ledger rows are preserved.
-- An invitation code is single-use, expires, can be email-bound and can be
-  revoked before use. Only its hash is stored.
-- Codes and share links are returned once. Share links use
-  `/register#invite=<code>` so the browser keeps the secret in the URL fragment,
-  the server and reverse proxy never receive it, and the registration page
-  removes it from browser history after copying it into form state.
-- One account can receive only one initial promotional grant. Duplicate
-  redemption requests and concurrent registrations are serialized by the
-  database transaction and unique constraints.
-- Promotional credit is not withdrawable, transferable, cash-refundable or
-  convertible into paid credit.
-- Usage consumes active promotional grants first, ordered by expiry. Remaining
-  cost is appended to the paid USD ledger. A later usage correction restores
-  paid usage before restoring promotional usage.
-- Active promotional credit excludes expired or revoked grants. The background
-  reconciler writes one `PROMO_EXPIRY` entry for each expired grant.
-- Campaign statistics show issued, unused, expired, revoked, redeemed and
-  approved-redemption counts plus granted, consumed, remaining and expired
-  credit.
+## Fixed grant and redemption rules
+
+- Every campaign code grants exactly USD 10.00.
+- Default invitation validity is 30 days. Each generation may choose a
+  different 1–365 day expiration; the campaign stores its reusable default.
+- Default promotional credit validity is 30 days after redemption, configurable
+  per campaign within the existing policy range.
+- Codes use 192 bits of cryptographic randomness, are unique, and are stored
+  only as SHA-256 hashes.
+- Codes may be generic or bound to an optional email address and include an
+  internal recipient label or note.
+- A code is single-use, revocable before use and unusable while expired or
+  while its campaign is paused.
+- Registration and existing-account redemption use one database transaction.
+  PostgreSQL row locks and unique grant constraints preserve exactly-once
+  behavior under concurrent attempts.
+- One account can receive only one Founding Beta promotional grant. A second
+  unused code is not consumed by an account that already has a grant.
+- Existing accounts must have a verified email, an eligible account state and
+  any required current legal reacceptance before redeeming.
+- Promotional credit is consumed before paid credit where applicable. It cannot
+  be transferred, withdrawn, converted to paid credit or refunded as cash.
+
+## Message generator and token security
+
+Each campaign stores a reusable plain-text message template containing the
+literal placeholder `[Invitation Link]`. The browser substitutes the unique
+fragment link locally for each generated invitation. The server does not store
+or return a fully rendered message containing a live token.
+
+Templates reject values that omit `[Invitation Link]` or appear to contain live
+`cor_` or `inv_` invitation tokens. Generation responses include only an
+ephemeral raw code, fragment link and the placeholder template snapshot. The
+administration screen supports code copy, link copy, complete-message copy,
+rendered preview and one-time CSV export. Closing the generation dialog
+discards raw values.
+
+Share links use `/register#invite=<code>`. Browsers do not send URL fragments to
+the server, reverse proxy or access logs. The registration and signed-in
+redemption pages remove the fragment from browser history after moving the
+value into component memory. Raw codes never appear in audit records, analytics,
+the database or rendered-message persistence.
 
 ## Administration workflow
 
-Open **Administration → Invitations & promotions** over the private origin.
+Open `https://coresome.eu/admin` and choose **Invitations & promotions**.
 
-1. Create a campaign. The suggested initial amount is `$10.00`; the campaign is
-   created `DISABLED`.
-2. Review expiry and campaign notes and explicitly activate the approved
-   cohort campaign.
-3. Generate a batch with generic links or one email restriction per line.
-4. Copy the one-time links and share them through the approved private outreach
-   channel. Coresome does not send or publish them automatically.
-5. Use the campaign's **Invitations** action to inspect status and revoke
-   unused links.
-6. Use **CSV** to export campaign conversion and credit statistics. Exports are
-   administrator-audited and never contain invitation codes.
+1. Review **Coresome Founding Beta**, its `$10.00` fixed grant, 30-day defaults,
+   optional limits and reusable message template.
+2. Edit the template or preview it with paragraph spacing preserved. Use
+   **Reset to default** to restore the owner-approved text.
+3. Reactivate the campaign with MFA step-up, both limitation and credential
+   acknowledgements, and explicit restricted-beta scope.
+4. Use **Generate invitation** or **Generate multiple**. Recipient email is
+   optional for generic codes; add an internal label and choose expiration.
+5. Review the calculated face value before submission. Copy each code, link or
+   complete personalized message, preview the rendered message, or download the
+   newly generated codes as CSV. Coresome never sends or posts messages.
+6. Use **Invitations & history** to search by recipient, label, note or batch,
+   filter by status, inspect redemption/grant/expiry history and revoke unused
+   codes.
+7. Use **Pause campaign** to stop both generation and redemption. Use emergency
+   controls to suspend only new redemptions or new invited-account provisioning
+   while preserving existing workloads and balances.
+8. Export campaign-level analytics as audited CSV. Campaign exports never
+   contain raw invitation codes.
 
-## Private API
+## Analytics
+
+The dashboard reports generated, available, redeemed, expired and revoked
+invitations; redemption rate; issued face value; outstanding promotional
+exposure; total promotional credit granted, consumed, expired and remaining;
+paying customers acquired through invitations; and real net paid sales from
+invited customers. Real paid sales use provider-confirmed paid service-credit
+purchases net of refunds and chargebacks and never include promotional credit.
+
+Batch generation shows the informational total face value before confirmation.
+This is not a campaign ceiling.
+
+## API
 
 | Method and path | Purpose |
 |---|---|
-| `GET /api/v1/admin/promotions` | Campaign list, totals and policy |
-| `POST /api/v1/admin/promotions/campaigns` | Create disabled campaign |
-| `PUT /api/v1/admin/promotions/campaigns/{id}` | Enable/disable/archive with confirmation and audit |
-| `POST /api/v1/admin/promotions/batches` | Generate up to 200 one-time links |
-| `GET /api/v1/admin/promotions/invitations?campaign_id={id}` | Non-secret invitation status |
+| `GET /api/v1/admin/promotions` | Campaigns, analytics, readiness and emergency controls |
+| `POST /api/v1/admin/promotions/campaigns` | Create a disabled campaign |
+| `PUT /api/v1/admin/promotions/campaigns/{id}` | Settings, optional limits, template, activation and pause |
+| `POST /api/v1/admin/promotions/batches` | Generate single or bulk invitation codes |
+| `GET /api/v1/admin/promotions/invitations` | Search, filter and paginate non-secret invitation history |
 | `POST /api/v1/admin/promotions/invitations/{id}/revoke` | Revoke an unused invitation |
-| `GET /api/v1/admin/promotions/export?campaign_id={id}` | Audited campaign CSV |
+| `PUT /api/v1/admin/promotions/controls` | Audited emergency controls |
+| `GET /api/v1/admin/promotions/export` | Audited campaign analytics CSV |
+| `POST /api/v1/promotions/redeem` | Authenticated existing-account code redemption |
 
-All routes use the existing administrator session, exact-Origin and CSRF
-controls for writes, and the financial-admin MFA gate.
+The legacy `/api/v1/admin/invites` route returns HTTP 410 so administration
+cannot bypass the fixed `$10.00` campaign workflow.
 
-## Customer view
+## Customer experience
 
-The wallet displays paid credit and active promotional credit separately,
-shows promotional consumption in its own append-only history and includes both
-ledgers in usage totals and runway. Promotional grants do not appear as cash,
-paid credit, transferable credit or a payment transaction.
+The registration page and signed-in direct-link flow accept `/register#invite=`
+without a Tailscale client. The billing page also provides manual code entry for
+eligible signed-in accounts. Promotional balance, grant expiration and usage
+are displayed separately from purchased credit. Invitation redemption creates
+no payment order, paid-ledger entry, invoice or cash-refundable balance.
 
 ## Validation
 
-- `tests/test_phase6_promotions.py` covers disabled defaults, explicit
-  activation, hashed storage, fragment links, revocation, email binding,
-  duplicate and concurrent redemption, one-grant-per-account, expiry,
-  promotional-before-paid usage, correction and real-mode blocking of simulated
-  funding.
-- `tests/test_phase6_release_tooling.py` covers migration pairing and release
-  safety.
-- `web/e2e/phase6-promotions-ui.mjs` covers campaign rendering, activation
-  confirmation, one-time link display, mobile overflow and browser errors.
-- Production `postgres:008_phase6_invitations_promotions` exists with 16/16
-  expected privileges for `coresome_commercial_app`. No campaign exists.
+- `tests/test_phase6_promotions.py`: fixed grant, large batches over the old 200
+  limit, optional limits, activation acknowledgements, MFA, hashed storage,
+  fragment links, template persistence, rendered-message separation,
+  existing-account redemption, email binding, expiry, revocation, concurrent
+  redemption, one-grant farming prevention, paid-credit preservation,
+  promotional consumption/expiry, emergency controls, history filtering and
+  analytics.
+- `tests/test_phase5_postgres_runtime.py`: PostgreSQL migration, removed legacy
+  trigger names, optional-limit concurrency and unrestricted generation above
+  the historic fixed ceiling.
+- `web/e2e/phase6-promotions-ui.mjs`: activation, template edit/preview/save/
+  reset, 250-code batch, CSV uniqueness, code/link/message copy, per-invitation
+  message preview, history search, pause, emergency controls, desktop/mobile
+  and light/dark themes.
+- `web/e2e/founding-beta-customer-ui.mjs`: signed-in fragment redemption,
+  manual billing redemption, promotional balance/expiry display, registration
+  with current legal acceptance, mobile layout and token-free request URLs.

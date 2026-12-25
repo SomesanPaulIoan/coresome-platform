@@ -10,7 +10,7 @@ import {
 import { api, ApiError } from "./api";
 import { Button, Card, Field, Logo, Notice, ThemeToggle } from "./components";
 import { Link, useRouter } from "./router";
-import type { SessionResponse } from "./types";
+import type { SessionResponse, User } from "./types";
 
 type Mode = "login" | "register" | "forgot" | "reset" | "verify";
 
@@ -48,10 +48,12 @@ function safePostLoginDestination(raw: string | null): string {
 
 export function AuthPage({
   mode,
-  refreshSession
+  refreshSession,
+  user = null,
 }: {
   mode: Mode;
   refreshSession: () => Promise<void>;
+  user?: User | null;
 }) {
   const { navigate, query } = useRouter();
   const [form, setForm] = useState({
@@ -72,6 +74,7 @@ export function AuthPage({
   const [acknowledgePrivacy, setAcknowledgePrivacy] = useState(false);
   const [legalCatalog, setLegalCatalog] = useState<RegistrationLegalCatalog | null>(null);
   const [legalError, setLegalError] = useState("");
+  const signedInRedemption = mode === "register" && Boolean(user);
 
   useEffect(() => {
     const token = query.get("token");
@@ -148,6 +151,16 @@ export function AuthPage({
         return;
       }
       if (mode === "register") {
+        if (user) {
+          const result = await api<{ message: string }>("/api/v1/promotions/redeem", {
+            method: "POST",
+            body: { invite_code: form.invite_code },
+          });
+          setMessage(result.message);
+          setComplete(true);
+          await refreshSession();
+          return;
+        }
         const terms = legalCatalog?.registration_requirements.find((item) => item.slug === "terms");
         const privacy = legalCatalog?.registration_requirements.find((item) => item.slug === "privacy");
         if (!legalCatalog || !terms || !privacy || !acceptTerms || !acknowledgePrivacy) {
@@ -224,10 +237,11 @@ export function AuthPage({
     },
     register: {
       eyebrow: "Invitation access",
-      title: "Accept your invitation",
-      description:
-        "Enter your invitation code. Compute access requires email verification and approval.",
-      button: "Create account"
+      title: signedInRedemption ? "Redeem your invitation" : "Accept your invitation",
+      description: signedInRedemption
+        ? `Your invitation includes $10 in complimentary GPU compute credits. Redeem your code and start exploring Coresome. Signed in as ${user?.email ?? "your account"}.`
+        : "Your invitation includes $10 in complimentary GPU compute credits. Redeem your code and start exploring Coresome.",
+      button: signedInRedemption ? "Redeem invitation" : "Create account"
     },
     forgot: {
       eyebrow: "Account recovery",
@@ -261,10 +275,10 @@ export function AuthPage({
           {complete ? (
             <div className="auth-complete">
               <CheckCircle2 size={36} />
-              <h1>{mode === "register" ? "Registration received" : "Done"}</h1>
+              <h1>{signedInRedemption ? "Invitation redeemed" : mode === "register" ? "Registration received" : "Done"}</h1>
               <p>{message}</p>
-              <Button onClick={() => navigate(mode === "reset" ? "/login" : "/login")}>
-                Continue to sign in <ArrowRight size={16} />
+              <Button onClick={() => navigate(signedInRedemption ? "/dashboard/billing" : "/login")}>
+                {signedInRedemption ? "View promotional balance" : "Continue to sign in"} <ArrowRight size={16} />
               </Button>
             </div>
           ) : (
@@ -272,6 +286,11 @@ export function AuthPage({
               <p className="eyebrow">{copy.eyebrow}</p>
               <h1>{copy.title}</h1>
               <p className="auth-description">{copy.description}</p>
+              {mode === "register" && !user && (
+                <Notice tone="info" title="Coresome Founding Beta">
+                  Your invitation includes $10 in complimentary GPU compute credits. Registration remains invitation-only and compute access requires email verification and approval.
+                </Notice>
+              )}
               {error && (
                 <Notice tone="danger" title="Request not completed">
                   {error}
@@ -279,7 +298,7 @@ export function AuthPage({
               )}
               <form onSubmit={submit} className="auth-form">
                 {(mode === "login" ||
-                  mode === "register" ||
+                  (mode === "register" && !user) ||
                   mode === "forgot") && (
                   <Field label="Email address" htmlFor="auth-email">
                     <div className="input-with-icon">
@@ -297,7 +316,7 @@ export function AuthPage({
                     </div>
                   </Field>
                 )}
-                {mode === "register" && (
+                {mode === "register" && !user && (
                   <>
                     <Field label="Display name" htmlFor="auth-name">
                       <input
@@ -366,9 +385,23 @@ export function AuthPage({
                         </p>
                       </div>
                     )}
-                  </>
+                    </>
                 )}
-                {(mode === "login" || mode === "register") && (
+                {mode === "register" && user && (
+                  <Field label="Invitation code" htmlFor="auth-invite" hint="The code is redeemed once and never stored in plaintext.">
+                    <div className="input-with-icon">
+                      <KeyRound size={16} />
+                      <input
+                        id="auth-invite"
+                        autoComplete="off"
+                        required
+                        value={form.invite_code}
+                        onChange={(event) => setForm({ ...form, invite_code: event.target.value })}
+                      />
+                    </div>
+                  </Field>
+                )}
+                {(mode === "login" || (mode === "register" && !user)) && (
                   <Field
                     label="Password"
                     htmlFor="auth-password"
@@ -454,7 +487,7 @@ export function AuthPage({
                   type="submit"
                   disabled={
                     busy ||
-                    (mode === "register" &&
+                    (mode === "register" && !user &&
                       (!legalCatalog || !acceptTerms || !acknowledgePrivacy))
                   }
                 >
@@ -470,6 +503,9 @@ export function AuthPage({
                   </>
                 )}
                 {mode !== "login" && <Link to="/login">Back to sign in</Link>}
+                {mode === "register" && !user && (
+                  <small>Already have an account? Sign in, open Billing, and redeem the same code there.</small>
+                )}
               </div>
             </>
           )}

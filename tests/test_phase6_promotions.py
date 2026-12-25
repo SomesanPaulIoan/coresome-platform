@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import copy
+import json
+import shutil
 import sqlite3
 import tempfile
 import threading
@@ -10,7 +12,12 @@ from pathlib import Path
 
 from commercial.billing import BillingPlatform
 from commercial.config import DEFAULTS
-from commercial.promotions import PromotionError, PromotionPlatform
+from commercial.promotions import (
+    DEFAULT_INVITATION_MESSAGE_TEMPLATE,
+    FOUNDING_BETA_CREDIT_UNITS,
+    PromotionError,
+    PromotionPlatform,
+)
 from commercial.security import token_hash
 from commercial.service import ServiceError
 from coresome.database import Database
@@ -41,22 +48,26 @@ class Phase6PromotionTests(unittest.TestCase):
         *,
         activate: bool = True,
         credit: str = "10.00",
-        max_invitations: int = 200,
-        max_redemptions: int = 200,
-        max_face_value_usd: str | None = None,
+        invitation_limit: int | None = None,
+        redemption_limit: int | None = None,
+        face_value_limit_usd: str | None = None,
+        invitation_expires_days: int = 14,
+        credit_expires_days: int = 30,
+        message_template: str | None = None,
     ) -> dict:
         payload = {
             "name": "Selected early users",
             "notes": "Approved outreach cohort",
             "credit_amount_usd": credit,
-            "invitation_expires_days": 14,
-            "credit_expires_days": 60,
-            "max_invitations": max_invitations,
-            "max_redemptions": max_redemptions,
+            "invitation_expires_days": invitation_expires_days,
+            "credit_expires_days": credit_expires_days,
+            "invitation_limit": invitation_limit,
+            "redemption_limit": redemption_limit,
+            "face_value_limit_usd": face_value_limit_usd,
             "enabled": True,
         }
-        if max_face_value_usd is not None:
-            payload["max_face_value_usd"] = max_face_value_usd
+        if message_template is not None:
+            payload["invitation_message_template"] = message_template
         campaign = self.fixture.service.admin_create_promotion_campaign(
             self.fixture.admin_auth,
             payload,
@@ -66,9 +77,36 @@ class Phase6PromotionTests(unittest.TestCase):
             campaign = self.fixture.service.admin_update_promotion_campaign(
                 self.fixture.admin_auth,
                 campaign["id"],
-                {"enabled": True, "confirm_activation": True},
+                self._activation_payload(),
             )
         return campaign
+
+    @staticmethod
+    def _activation_payload() -> dict[str, object]:
+        return {
+            "enabled": True,
+            "activation_scope": "RESTRICTED_BETA",
+            "confirm_activation": True,
+            "acknowledge_beta_limitations": True,
+            "confirm_credential_hygiene": True,
+        }
+
+    def _accept_current_legal(self, user_id: str) -> None:
+        requirements = self.fixture.service.legal.reacceptance_requirements(user_id)
+        if not requirements["required"]:
+            return
+        versions = {
+            item["slug"]: item["version"] for item in requirements["documents"]
+        }
+        self.fixture.service.legal.record_reacceptance(
+            user_id,
+            {
+                "accept_terms": True,
+                "acknowledge_privacy": True,
+                "terms_version": versions["terms"],
+                "privacy_version": versions["privacy"],
+            },
+        )
 
     def test_campaigns_start_disabled_and_issue_one_time_fragment_links(self) -> None:
         campaign = self._create_campaign(activate=False)
@@ -91,7 +129,7 @@ class Phase6PromotionTests(unittest.TestCase):
         campaign = self.fixture.service.admin_update_promotion_campaign(
             self.fixture.admin_auth,
             campaign["id"],
-            {"enabled": True, "confirm_activation": True},
+            self._activation_payload(),
         )
         self.assertTrue(campaign["enabled"])
         batch = self.fixture.service.admin_issue_promotion_batch(
@@ -289,7 +327,7 @@ class Phase6PromotionTests(unittest.TestCase):
         finally:
             connection.close()
 
-    def test_campaign_identifier_and_database_limits(self) -> None:
+    def test_optional_limits_are_admin_controlled_and_database_enforced(self) -> None:
         campaign = self.fixture.service.admin_create_promotion_campaign(
             self.fixture.admin_auth,
             {
@@ -298,19 +336,22 @@ class Phase6PromotionTests(unittest.TestCase):
                 "credit_amount_usd": "10.00",
                 "invitation_expires_days": 30,
                 "credit_expires_days": 30,
-                "max_invitations": 3,
-                "max_redemptions": 2,
-                "max_face_value_usd": "20.00",
+                "invitation_limit": 3,
+                "redemption_limit": 2,
+                "face_value_limit_usd": "20.00",
             },
         )
         self.assertEqual(campaign["id"], "founding-beta-test")
-        self.assertEqual(campaign["max_invitations"], 3)
-        self.assertEqual(campaign["max_redemptions"], 2)
-        self.assertEqual(campaign["max_face_value_usd"], 20.0)
+        self.assertEqual(campaign["invitation_limit"], 3)
+        self.assertEqual(campaign["redemption_limit"], 2)
+        self.assertEqual(campaign["face_value_limit_usd"], 20.0)
+        self.assertNotIn("max_invitations", campaign)
+        self.assertNotIn("max_redemptions", campaign)
+        self.assertNotIn("max_face_value_usd", campaign)
         campaign = self.fixture.service.admin_update_promotion_campaign(
             self.fixture.admin_auth,
             campaign["id"],
-            {"enabled": True, "confirm_activation": True},
+            self._activation_payload(),
         )
         batch = self.fixture.service.admin_issue_promotion_batch(
             self.fixture.admin_auth,
@@ -361,11 +402,6 @@ class Phase6PromotionTests(unittest.TestCase):
                     """,
                     (campaign["id"],),
                 )
-            with self.assertRaises(sqlite3.IntegrityError):
-                connection.execute(
-                    "UPDATE promotion_campaigns SET max_redemptions = 3 WHERE id = ?",
-                    (campaign["id"],),
-                )
             third_user = self.fixture.service.create_user_direct(
                 email="bounded-direct@example.test",
                 display_name="Bounded Direct",
@@ -392,38 +428,97 @@ class Phase6PromotionTests(unittest.TestCase):
         finally:
             connection.close()
 
+        # Clearing optional limits permits later batches without touching any
+        # historical invitation or promotional ledger row.
         self.fixture.service.admin_update_promotion_campaign(
             self.fixture.admin_auth,
             campaign["id"],
-            {"enabled": False},
+            {
+                "invitation_limit": None,
+                "redemption_limit": None,
+                "face_value_limit_usd": None,
+            },
         )
-        with self.assertRaises(sqlite3.IntegrityError):
-            connection = self.fixture.service._connection()
-            try:
-                with self.fixture.service.database.transaction(connection):
-                    connection.execute(
-                        """
-                        INSERT INTO promotional_credit_grants(
-                            id, user_id, invitation_hash, campaign_id,
-                            initial_units, expires_at, created_at
-                        ) VALUES ('direct-disabled', ?, ?, ?, 1000000000,
-                            9999999999, 1)
-                        """,
-                        (
-                            self.fixture.other["id"],
-                            "unused-disabled-hash",
-                            campaign["id"],
-                        ),
-                    )
-            finally:
-                connection.close()
+        more = self.fixture.service.admin_issue_promotion_batch(
+            self.fixture.admin_auth,
+            {"campaign_id": campaign["id"], "label": "Expanded cohort", "count": 1},
+        )
+        self.assertEqual(more["count"], 1)
+
+    def test_large_batch_generation_has_no_fixed_campaign_ceiling(self) -> None:
+        campaign = self._create_campaign(
+            invitation_expires_days=30,
+            credit_expires_days=30,
+        )
+        self.assertIsNone(campaign["invitation_limit"])
+        self.assertIsNone(campaign["redemption_limit"])
+        self.assertIsNone(campaign["face_value_limit_usd"])
+        first = self.fixture.service.admin_issue_promotion_batch(
+            self.fixture.admin_auth,
+            {
+                "campaign_id": campaign["id"],
+                "label": "Founding Beta outreach",
+                "count": 250,
+                "invitation_expires_days": 21,
+                "note": "Manual LinkedIn distribution",
+            },
+        )
+        self.assertEqual(first["count"], 250)
+        self.assertEqual(first["face_value_usd"], 2500.0)
+        self.assertEqual(first["invitation_expires_days"], 21)
+        self.assertEqual(len({item["invite_code"] for item in first["invitations"]}), 250)
+        second = self.fixture.service.admin_issue_promotion_batch(
+            self.fixture.admin_auth,
+            {"campaign_id": campaign["id"], "label": "More outreach", "count": 5},
+        )
+        self.assertEqual(second["count"], 5)
+
+        overview = self.fixture.service.admin_promotions_overview(self.fixture.admin_auth)
+        item = next(c for c in overview["campaigns"] if c["id"] == campaign["id"])
+        self.assertEqual(item["invitations_total"], 255)
+        self.assertIsNone(item["invitations_remaining"])
+        self.assertEqual(item["face_value_issued_usd"], 2550.0)
+        self.assertFalse(overview["policy"]["fixed_campaign_limits"])
+
+        connection = self.fixture.service._connection()
+        try:
+            raw_codes = [entry["invite_code"] for entry in first["invitations"]]
+            serialized = json.dumps(
+                [
+                    dict(row)
+                    for row in connection.execute(
+                        "SELECT * FROM invitations WHERE campaign_id = ?",
+                        (campaign["id"],),
+                    ).fetchall()
+                ]
+            )
+            audit_rows = json.dumps(
+                [
+                    dict(row)
+                    for row in connection.execute(
+                        "SELECT * FROM audit_events WHERE action = 'admin.promotion_batch_created'"
+                    ).fetchall()
+                ]
+            )
+            for code in raw_codes:
+                self.assertNotIn(code, serialized)
+                self.assertNotIn(code, audit_rows)
+            self.assertEqual(
+                connection.execute(
+                    "SELECT count(*) FROM promotion_batches WHERE campaign_id = ?",
+                    (campaign["id"],),
+                ).fetchone()[0],
+                2,
+            )
+        finally:
+            connection.close()
 
     def test_concurrent_invitation_issue_and_redemption_obey_database_ceiling(self) -> None:
         campaign = self._create_campaign(
             activate=True,
-            max_invitations=1,
-            max_redemptions=1,
-            max_face_value_usd="10.00",
+            invitation_limit=1,
+            redemption_limit=1,
+            face_value_limit_usd="10.00",
         )
         outcomes: list[str] = []
         lock = threading.Lock()
@@ -449,9 +544,9 @@ class Phase6PromotionTests(unittest.TestCase):
 
         second = self._create_campaign(
             activate=True,
-            max_invitations=2,
-            max_redemptions=1,
-            max_face_value_usd="10.00",
+            invitation_limit=2,
+            redemption_limit=1,
+            face_value_limit_usd="10.00",
         )
         batch = self.fixture.service.admin_issue_promotion_batch(
             self.fixture.admin_auth,
@@ -515,6 +610,714 @@ class Phase6PromotionTests(unittest.TestCase):
             )
         finally:
             connection.close()
+
+    def test_activation_requires_owner_mfa_and_records_restricted_scope(self) -> None:
+        campaign = self._create_campaign(activate=False)
+        with self.assertRaises(ServiceError) as scope:
+            self.fixture.service.admin_update_promotion_campaign(
+                self.fixture.admin_auth,
+                campaign["id"],
+                {
+                    "enabled": True,
+                    "confirm_activation": True,
+                    "acknowledge_beta_limitations": True,
+                    "confirm_credential_hygiene": True,
+                },
+            )
+        self.assertEqual(scope.exception.code, "RESTRICTED_BETA_SCOPE_REQUIRED")
+        with self.assertRaises(ServiceError) as limitations:
+            self.fixture.service.admin_update_promotion_campaign(
+                self.fixture.admin_auth,
+                campaign["id"],
+                {
+                    **self._activation_payload(),
+                    "acknowledge_beta_limitations": False,
+                },
+            )
+        self.assertEqual(
+            limitations.exception.code,
+            "BETA_LIMITATIONS_ACKNOWLEDGEMENT_REQUIRED",
+        )
+        with self.assertRaises(ServiceError) as credential:
+            self.fixture.service.admin_update_promotion_campaign(
+                self.fixture.admin_auth,
+                campaign["id"],
+                {
+                    **self._activation_payload(),
+                    "confirm_credential_hygiene": False,
+                },
+            )
+        self.assertEqual(
+            credential.exception.code,
+            "CREDENTIAL_HYGIENE_CONFIRMATION_REQUIRED",
+        )
+
+        connection = self.fixture.service._connection()
+        try:
+            connection.execute(
+                "UPDATE users SET mfa_enrolled_at = NULL WHERE id = ?",
+                (self.fixture.admin["id"],),
+            )
+        finally:
+            connection.close()
+        with self.assertRaises(ServiceError) as mfa:
+            self.fixture.service.admin_promotions_overview(self.fixture.admin_auth)
+        self.assertEqual(mfa.exception.code, "ADMIN_MFA_REQUIRED")
+        connection = self.fixture.service._connection()
+        try:
+            connection.execute(
+                "UPDATE users SET mfa_enrolled_at = ? WHERE id = ?",
+                (time.time(), self.fixture.admin["id"]),
+            )
+        finally:
+            connection.close()
+
+        activated = self.fixture.service.admin_update_promotion_campaign(
+            self.fixture.admin_auth,
+            campaign["id"],
+            self._activation_payload(),
+        )
+        self.assertTrue(activated["enabled"])
+        acknowledgement = activated["last_activation_acknowledgement"]
+        self.assertEqual(acknowledgement["scope"], "RESTRICTED_BETA")
+        self.assertEqual(
+            acknowledgement["independent_security_audit_status"],
+            "SCHEDULED_NOT_COMPLETED",
+        )
+        self.assertFalse(acknowledgement["unrestricted_public_launch_ready"])
+
+        overview = self.fixture.service.admin_promotions_overview(self.fixture.admin_auth)
+        self.assertEqual(
+            overview["readiness"]["independent_security_audit"]["status"],
+            "SCHEDULED_NOT_COMPLETED",
+        )
+        self.assertFalse(overview["readiness"]["unrestricted_public_launch_ready"])
+        self.assertFalse(
+            overview["readiness"]["sanitization_sensitive_workloads_allowed"]
+        )
+        connection = self.fixture.service._connection()
+        try:
+            stored = connection.execute(
+                "SELECT * FROM beta_activation_acknowledgements WHERE campaign_id = ?",
+                (campaign["id"],),
+            ).fetchall()
+            self.assertEqual(len(stored), 1)
+            detail = json.loads(stored[0]["acknowledgements_json"])
+            self.assertTrue(detail["credential_hygiene_owner_attested"])
+            self.assertTrue(detail["sanitization_sensitive_workloads_prohibited"])
+        finally:
+            connection.close()
+
+    def test_promotional_credit_is_fixed_at_ten_dollars(self) -> None:
+        with self.assertRaises(ServiceError) as changed:
+            self.fixture.service.admin_create_promotion_campaign(
+                self.fixture.admin_auth,
+                {
+                    "name": "Wrong amount",
+                    "credit_amount_usd": "9.99",
+                },
+            )
+        self.assertEqual(changed.exception.code, "PROMOTION_CREDIT_FIXED")
+        connection = self.fixture.service._connection()
+        try:
+            with self.assertRaises(sqlite3.IntegrityError):
+                connection.execute(
+                    """
+                    INSERT INTO promotion_campaigns(
+                        id, name, credit_units, created_by, created_at, updated_at
+                    ) VALUES ('wrong-db', 'Wrong DB', ?, ?, 1, 1)
+                    """,
+                    (FOUNDING_BETA_CREDIT_UNITS - 1, self.fixture.admin["id"]),
+                )
+        finally:
+            connection.close()
+
+    def test_existing_verified_account_redemption_preserves_paid_balance(self) -> None:
+        campaign = self._create_campaign()
+        self._accept_current_legal(self.fixture.customer["id"])
+        batch = self.fixture.service.admin_issue_promotion_batch(
+            self.fixture.admin_auth,
+            {"campaign_id": campaign["id"], "label": "Existing accounts", "count": 2},
+        )
+        first_code = batch["invitations"][0]["invite_code"]
+        redeemed = self.fixture.service.redeem_promotion_invitation(
+            self.fixture.customer_auth,
+            {"invite_code": first_code},
+        )
+        self.assertTrue(redeemed["redeemed"])
+        self.assertEqual(redeemed["credit_exact_usd"], "10.00000000")
+        self.assertEqual(redeemed["credit_usd"], 10.0)
+        with self.assertRaises(ServiceError) as replay:
+            self.fixture.service.redeem_promotion_invitation(
+                self.fixture.customer_auth,
+                {"invite_code": first_code},
+            )
+        self.assertEqual(replay.exception.code, "INVITATION_UNAVAILABLE")
+        with self.assertRaises(ServiceError) as farming:
+            self.fixture.service.redeem_promotion_invitation(
+                self.fixture.customer_auth,
+                {"invite_code": batch["invitations"][1]["invite_code"]},
+            )
+        self.assertEqual(
+            farming.exception.code,
+            "FOUNDING_BETA_GRANT_ALREADY_REDEEMED",
+        )
+        summary = self.fixture.service.billing_summary(self.fixture.customer_auth)
+        self.assertEqual(summary["promotional_balance_usd"], 10.0)
+        self.assertEqual(summary["real"]["balance_usd"], 50.0)
+        grants = summary["real"]["promotional_grants"]
+        self.assertEqual(grants[0]["status"], "ACTIVE")
+        self.assertEqual(grants[0]["remaining_credit_usd"], 10.0)
+
+        connection = self.fixture.service._connection()
+        try:
+            self.assertEqual(
+                connection.execute("SELECT count(*) FROM payment_orders").fetchone()[0],
+                0,
+            )
+            self.assertEqual(
+                connection.execute("SELECT count(*) FROM invoice_records").fetchone()[0],
+                0,
+            )
+            second = connection.execute(
+                "SELECT used_at FROM invitations WHERE code_hash = ?",
+                (batch["invitations"][1]["invitation_id"],),
+            ).fetchone()
+            self.assertIsNone(second["used_at"])
+        finally:
+            connection.close()
+
+    def test_email_binding_expiry_and_revocation_fail_closed(self) -> None:
+        campaign = self._create_campaign()
+        bound = self.fixture.service.admin_issue_promotion_batch(
+            self.fixture.admin_auth,
+            {
+                "campaign_id": campaign["id"],
+                "label": "Bound recipient",
+                "emails": ["bound@example.test"],
+                "note": "Partner outreach",
+            },
+        )["invitations"][0]["invite_code"]
+        with self.assertRaises(ServiceError):
+            self.fixture.service.register(
+                {
+                    "email": "wrong@example.test",
+                    "display_name": "Wrong Recipient",
+                    "password": "Wrong-Recipient-Password-42!",
+                    "invite_code": bound,
+                    **self.fixture.legal_registration_fields(),
+                }
+            )
+        self.fixture.service.register(
+            {
+                "email": "bound@example.test",
+                "display_name": "Bound Recipient",
+                "password": "Bound-Recipient-Password-42!",
+                "invite_code": bound,
+                **self.fixture.legal_registration_fields(),
+            }
+        )
+
+        revoked = self.fixture.service.admin_issue_promotion_batch(
+            self.fixture.admin_auth,
+            {"campaign_id": campaign["id"], "label": "Revoked", "count": 1},
+        )["invitations"][0]
+        self.fixture.service.admin_revoke_promotion_invitation(
+            self.fixture.admin_auth, revoked["invitation_id"]
+        )
+        with self.assertRaises(ServiceError) as revoked_error:
+            self.fixture.service.register(
+                {
+                    "email": "revoked@example.test",
+                    "display_name": "Revoked Recipient",
+                    "password": "Revoked-Recipient-Password-42!",
+                    "invite_code": revoked["invite_code"],
+                    **self.fixture.legal_registration_fields(),
+                }
+            )
+        self.assertEqual(revoked_error.exception.code, "INVITE_REQUIRED")
+
+        expired = self.fixture.service.admin_issue_promotion_batch(
+            self.fixture.admin_auth,
+            {"campaign_id": campaign["id"], "label": "Expired", "count": 1},
+        )["invitations"][0]
+        connection = self.fixture.service._connection()
+        try:
+            connection.execute(
+                "UPDATE invitations SET expires_at = ? WHERE code_hash = ?",
+                (time.time() - 10, expired["invitation_id"]),
+            )
+        finally:
+            connection.close()
+        with self.assertRaises(ServiceError) as expired_error:
+            self.fixture.service.register(
+                {
+                    "email": "expired@example.test",
+                    "display_name": "Expired Recipient",
+                    "password": "Expired-Recipient-Password-42!",
+                    "invite_code": expired["invite_code"],
+                    **self.fixture.legal_registration_fields(),
+                }
+            )
+        self.assertEqual(expired_error.exception.code, "INVITE_REQUIRED")
+
+    def test_unverified_account_cannot_redeem_until_verified(self) -> None:
+        campaign = self._create_campaign()
+        code = self.fixture.service.admin_issue_promotion_batch(
+            self.fixture.admin_auth,
+            {"campaign_id": campaign["id"], "label": "Verification", "count": 1},
+        )["invitations"][0]
+        user = self.fixture.service.create_user_direct(
+            email="unverified@example.test",
+            display_name="Unverified",
+            password="Unverified-Password-42!",
+            role="customer",
+            status="PENDING",
+            email_verified=False,
+        )
+        auth = self.fixture._auth("unverified@example.test", "Unverified-Password-42!")
+        with self.assertRaises(ServiceError) as unverified:
+            self.fixture.service.redeem_promotion_invitation(
+                auth, {"invite_code": code["invite_code"]}
+            )
+        self.assertEqual(unverified.exception.code, "EMAIL_VERIFICATION_REQUIRED")
+        connection = self.fixture.service._connection()
+        try:
+            self.assertIsNone(
+                connection.execute(
+                    "SELECT used_at FROM invitations WHERE code_hash = ?",
+                    (code["invitation_id"],),
+                ).fetchone()["used_at"]
+            )
+            connection.execute(
+                "UPDATE users SET email_verified = 1 WHERE id = ?", (user["id"],)
+            )
+        finally:
+            connection.close()
+        self._accept_current_legal(user["id"])
+        auth = self.fixture._auth("unverified@example.test", "Unverified-Password-42!")
+        redeemed = self.fixture.service.redeem_promotion_invitation(
+            auth, {"invite_code": code["invite_code"]}
+        )
+        self.assertTrue(redeemed["granted"])
+
+    def test_concurrent_existing_account_redemption_is_exactly_once(self) -> None:
+        campaign = self._create_campaign()
+        code = self.fixture.service.admin_issue_promotion_batch(
+            self.fixture.admin_auth,
+            {"campaign_id": campaign["id"], "label": "Concurrent account", "count": 1},
+        )["invitations"][0]["invite_code"]
+        first = self.fixture.service.create_user_direct(
+            email="account-race-one@example.test",
+            display_name="Account Race One",
+            password="Account-Race-One-Password-42!",
+            role="customer",
+            status="APPROVED",
+            email_verified=True,
+        )
+        second = self.fixture.service.create_user_direct(
+            email="account-race-two@example.test",
+            display_name="Account Race Two",
+            password="Account-Race-Two-Password-42!",
+            role="customer",
+            status="APPROVED",
+            email_verified=True,
+        )
+        auths = [
+            self.fixture._auth("account-race-one@example.test", "Account-Race-One-Password-42!"),
+            self.fixture._auth("account-race-two@example.test", "Account-Race-Two-Password-42!"),
+        ]
+        for user in (first, second):
+            self._accept_current_legal(user["id"])
+        barrier = threading.Barrier(2)
+        outcomes: list[str] = []
+        lock = threading.Lock()
+
+        def redeem(index: int) -> None:
+            barrier.wait(timeout=10)
+            try:
+                self.fixture.service.redeem_promotion_invitation(
+                    auths[index], {"invite_code": code}
+                )
+                result = "ok"
+            except ServiceError as error:
+                result = error.code
+            with lock:
+                outcomes.append(result)
+
+        threads = [threading.Thread(target=redeem, args=(index,)) for index in range(2)]
+        for thread in threads:
+            thread.start()
+        for thread in threads:
+            thread.join()
+        self.assertEqual(sorted(outcomes), ["INVITATION_UNAVAILABLE", "ok"])
+        connection = self.fixture.service._connection()
+        try:
+            self.assertEqual(
+                connection.execute(
+                    "SELECT count(*) FROM promotional_credit_grants WHERE invitation_hash = ?",
+                    (token_hash(code),),
+                ).fetchone()[0],
+                1,
+            )
+        finally:
+            connection.close()
+
+    def test_emergency_controls_suspend_redemption_and_beta_provisioning(self) -> None:
+        campaign = self._create_campaign()
+        self._accept_current_legal(self.fixture.customer["id"])
+        codes = self.fixture.service.admin_issue_promotion_batch(
+            self.fixture.admin_auth,
+            {"campaign_id": campaign["id"], "label": "Emergency", "count": 2},
+        )["invitations"]
+        with self.assertRaises(ServiceError) as confirm:
+            self.fixture.service.admin_update_promotion_controls(
+                self.fixture.admin_auth,
+                {"redemptions_enabled": False, "reason": "Review"},
+            )
+        self.assertEqual(
+            confirm.exception.code,
+            "EMERGENCY_CONTROL_CONFIRMATION_REQUIRED",
+        )
+        suspended = self.fixture.service.admin_update_promotion_controls(
+            self.fixture.admin_auth,
+            {
+                "redemptions_enabled": False,
+                "reason": "Abuse review",
+                "confirm_emergency_change": True,
+            },
+        )
+        self.assertFalse(suspended["redemptions_enabled"])
+        with self.assertRaises(ServiceError) as redemption_paused:
+            self.fixture.service.register(
+                {
+                    "email": "paused@example.test",
+                    "display_name": "Paused Redemption",
+                    "password": "Paused-Redemption-Password-42!",
+                    "invite_code": codes[0]["invite_code"],
+                    **self.fixture.legal_registration_fields(),
+                }
+            )
+        self.assertEqual(
+            redemption_paused.exception.code,
+            "INVITATION_REDEMPTIONS_SUSPENDED",
+        )
+        self.fixture.service.admin_update_promotion_controls(
+            self.fixture.admin_auth,
+            {"redemptions_enabled": True, "reason": "Review complete"},
+        )
+        self.fixture.service.redeem_promotion_invitation(
+            self.fixture.customer_auth, {"invite_code": codes[0]["invite_code"]}
+        )
+        self.fixture.service.admin_update_promotion_controls(
+            self.fixture.admin_auth,
+            {
+                "beta_provisioning_enabled": False,
+                "reason": "Emergency capacity review",
+                "confirm_emergency_change": True,
+            },
+        )
+        with self.assertRaises(ServiceError) as provisioning_paused:
+            self.fixture.service.deploy_instance(
+                self.fixture.customer_auth,
+                {},
+                idempotency_key="emergency-control-test",
+            )
+        self.assertEqual(
+            provisioning_paused.exception.code,
+            "BETA_PROVISIONING_SUSPENDED",
+        )
+
+    def test_invitation_message_template_is_reusable_and_not_rendered_in_storage(self) -> None:
+        campaign = self._create_campaign()
+        self.assertEqual(
+            campaign["invitation_message_template"],
+            DEFAULT_INVITATION_MESSAGE_TEMPLATE,
+        )
+        self.assertTrue(DEFAULT_INVITATION_MESSAGE_TEMPLATE.startswith("Hi!\n\nI'm Paul"))
+        self.assertIn("- 11 × NVIDIA RTX 5080\n- 5 × NVIDIA RTX 4090\n- 4 × NVIDIA RTX 4080", DEFAULT_INVITATION_MESSAGE_TEMPLATE)
+        self.assertIn("70 GPUs by mid-February 2027", DEFAULT_INVITATION_MESSAGE_TEMPLATE)
+        self.assertIn("Here's your personal invitation: [Invitation Link]", DEFAULT_INVITATION_MESSAGE_TEMPLATE)
+        self.assertTrue(DEFAULT_INVITATION_MESSAGE_TEMPLATE.endswith("Paul-Ioan Someșan\nFounder, Coresome\nhttps://coresome.eu"))
+        custom = (
+            "Hello from Coresome!\n\n"
+            "Your personal invitation: [Invitation Link]\n\n"
+            "This is a $10 Founding Beta grant."
+        )
+        updated = self.fixture.service.admin_update_promotion_campaign(
+            self.fixture.admin_auth,
+            campaign["id"],
+            {"invitation_message_template": custom},
+        )
+        self.assertEqual(updated["invitation_message_template"], custom)
+        batch = self.fixture.service.admin_issue_promotion_batch(
+            self.fixture.admin_auth,
+            {"campaign_id": campaign["id"], "label": "Templated", "count": 2},
+        )
+        self.assertEqual(batch["invitation_message_template"], custom)
+        links = [item["share_url"] for item in batch["invitations"]]
+        self.assertEqual(len(set(links)), 2)
+        self.assertTrue(all("[Invitation Link]" in batch["invitation_message_template"] for _ in links))
+        connection = self.fixture.service._connection()
+        try:
+            stored_campaign = connection.execute(
+                "SELECT invitation_message_template FROM promotion_campaigns WHERE id = ?",
+                (campaign["id"],),
+            ).fetchone()[0]
+            self.assertEqual(stored_campaign, custom)
+            serialized_controls = json.dumps(
+                [
+                    dict(row)
+                    for row in connection.execute(
+                        "SELECT * FROM promotion_batches WHERE campaign_id = ?",
+                        (campaign["id"],),
+                    ).fetchall()
+                ]
+            )
+            for item in batch["invitations"]:
+                self.assertNotIn(item["invite_code"], stored_campaign)
+                self.assertNotIn(item["invite_code"], serialized_controls)
+        finally:
+            connection.close()
+        with self.assertRaises(ServiceError) as raw_token:
+            self.fixture.service.admin_update_promotion_campaign(
+                self.fixture.admin_auth,
+                campaign["id"],
+                {
+                    "invitation_message_template": custom + "\n" + links[0],
+                },
+            )
+        self.assertEqual(raw_token.exception.code, "RAW_INVITATION_TOKEN_FORBIDDEN")
+        with self.assertRaises(ServiceError) as placeholder:
+            self.fixture.service.admin_update_promotion_campaign(
+                self.fixture.admin_auth,
+                campaign["id"],
+                {"invitation_message_template": "No link placeholder"},
+            )
+        self.assertEqual(
+            placeholder.exception.code,
+            "INVITATION_LINK_PLACEHOLDER_REQUIRED",
+        )
+        reset = self.fixture.service.admin_update_promotion_campaign(
+            self.fixture.admin_auth,
+            campaign["id"],
+            {"invitation_message_template": DEFAULT_INVITATION_MESSAGE_TEMPLATE},
+        )
+        self.assertEqual(
+            reset["invitation_message_template"],
+            DEFAULT_INVITATION_MESSAGE_TEMPLATE,
+        )
+
+    def test_migration_removes_fixed_limits_preserves_history_and_seeds_message(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            migrations = Path(directory) / "migrations"
+            work = Path(directory) / "work"
+            migrations.mkdir()
+            work.mkdir()
+            for migration in sorted(MIGRATIONS.glob("*.sql")):
+                if migration.name < "049_founding_beta_invitations.sql":
+                    shutil.copy2(migration, migrations / migration.name)
+            database = Database(work / "historical.db", migrations)
+            database.migrate()
+            connection = database.connect()
+            try:
+                connection.execute(
+                    "INSERT INTO users(id,email,display_name,password_hash,role,status,email_verified,created_at,updated_at) "
+                    "VALUES ('admin','admin@example.test','Admin','unused','admin','APPROVED',1,1,1)"
+                )
+                connection.execute(
+                    """
+                    INSERT INTO promotion_campaigns(
+                        id,name,notes,enabled,credit_units,invitation_expires_days,
+                        credit_expires_days,max_invitations,max_redemptions,
+                        max_face_value_units,created_by,created_at,updated_at
+                    ) VALUES ('founding-beta-001','Old name','',1,1000000000,30,30,
+                              20,20,20000000000,'admin',1,1)
+                    """
+                )
+                connection.execute(
+                    """
+                    INSERT INTO invitations(
+                        code_hash,email,created_by,created_at,expires_at,
+                        campaign_id,batch_id,promo_credit_units,promo_valid_days,note
+                    ) VALUES ('historical-hash',NULL,'admin',1,9999999999,
+                              'founding-beta-001','historical-batch',1000000000,30,'Historical')
+                    """
+                )
+                connection.execute(
+                    """
+                    INSERT INTO promotional_credit_grants(
+                        id,user_id,invitation_hash,campaign_id,initial_units,
+                        expires_at,created_at
+                    ) VALUES ('historical-grant','historical-user','historical-hash',
+                              'founding-beta-001',1000000000,9999999999,1)
+                    """
+                )
+                connection.execute(
+                    "UPDATE promotion_campaigns SET enabled = 0 WHERE id = 'founding-beta-001'"
+                )
+                connection.execute(
+                    """
+                    INSERT INTO promotional_credit_ledger(
+                        id,grant_id,user_id,entry_type,amount_units,
+                        balance_after_units,idempotency_key,description,
+                        created_by,created_at
+                    ) VALUES ('historical-ledger','historical-grant','historical-user',
+                              'GRANT',1000000000,1000000000,'historical-key',
+                              'Historical grant','test',1)
+                    """
+                )
+            finally:
+                connection.close()
+                database.close()
+
+            shutil.copy2(
+                MIGRATIONS / "049_founding_beta_invitations.sql",
+                migrations / "049_founding_beta_invitations.sql",
+            )
+            upgraded = Database(work / "historical.db", migrations)
+            self.assertEqual(
+                upgraded.migrate(), ["049_founding_beta_invitations"]
+            )
+            connection = upgraded.connect()
+            try:
+                campaign = connection.execute(
+                    "SELECT * FROM promotion_campaigns WHERE id = 'founding-beta-001'"
+                ).fetchone()
+                self.assertEqual(campaign["name"], "Coresome Founding Beta")
+                self.assertEqual(
+                    campaign["invitation_message_template"],
+                    DEFAULT_INVITATION_MESSAGE_TEMPLATE,
+                )
+                self.assertIsNone(campaign["invitation_limit"])
+                self.assertIsNone(campaign["redemption_limit"])
+                self.assertIsNone(campaign["face_value_limit_units"])
+                self.assertEqual(int(campaign["max_invitations"]), 20)
+                self.assertEqual(int(campaign["max_redemptions"]), 20)
+                self.assertEqual(
+                    int(campaign["max_face_value_units"]), 20_000_000_000
+                )
+                self.assertEqual(
+                    tuple(connection.execute(
+                        "SELECT used_at, revoked_at, note FROM invitations WHERE code_hash = 'historical-hash'"
+                    ).fetchone()),
+                    (None, None, "Historical"),
+                )
+                self.assertEqual(
+                    connection.execute(
+                        "SELECT initial_units FROM promotional_credit_grants WHERE id = 'historical-grant'"
+                    ).fetchone()[0],
+                    1_000_000_000,
+                )
+                self.assertEqual(
+                    connection.execute(
+                        "SELECT amount_units FROM promotional_credit_ledger WHERE id = 'historical-ledger'"
+                    ).fetchone()[0],
+                    1_000_000_000,
+                )
+                old_triggers = connection.execute(
+                    "SELECT count(*) FROM sqlite_master WHERE type = 'trigger' AND name IN "
+                    "('promotion_campaign_limits_immutable','promotion_campaign_invitation_limit','promotion_campaign_redemption_limit')"
+                ).fetchone()[0]
+                self.assertEqual(old_triggers, 0)
+            finally:
+                connection.close()
+                upgraded.close()
+
+    def test_campaign_history_filters_and_analytics_separate_promotions_from_revenue(self) -> None:
+        campaign = self._create_campaign()
+        self._accept_current_legal(self.fixture.customer["id"])
+        first = self.fixture.service.admin_issue_promotion_batch(
+            self.fixture.admin_auth,
+            {
+                "campaign_id": campaign["id"],
+                "label": "Partner outreach",
+                "emails": ["analytics@example.test"],
+                "note": "Founding Beta partner",
+            },
+        )["invitations"][0]
+        second = self.fixture.service.admin_issue_promotion_batch(
+            self.fixture.admin_auth,
+            {
+                "campaign_id": campaign["id"],
+                "label": "Existing customer",
+                "count": 1,
+                "note": "Existing account",
+            },
+        )["invitations"][0]
+        third = self.fixture.service.admin_issue_promotion_batch(
+            self.fixture.admin_auth,
+            {"campaign_id": campaign["id"], "label": "Revoked", "count": 1},
+        )["invitations"][0]
+        fourth = self.fixture.service.admin_issue_promotion_batch(
+            self.fixture.admin_auth,
+            {"campaign_id": campaign["id"], "label": "Expired", "count": 1},
+        )["invitations"][0]
+        self.fixture.service.register(
+            {
+                "email": "analytics@example.test",
+                "display_name": "Analytics User",
+                "password": "Analytics-User-Password-42!",
+                "invite_code": first["invite_code"],
+                **self.fixture.legal_registration_fields(),
+            }
+        )
+        self.fixture.service.redeem_promotion_invitation(
+            self.fixture.customer_auth, {"invite_code": second["invite_code"]}
+        )
+        self.fixture.service.admin_revoke_promotion_invitation(
+            self.fixture.admin_auth, third["invitation_id"]
+        )
+        connection = self.fixture.service._connection()
+        try:
+            connection.execute(
+                "UPDATE invitations SET expires_at = ? WHERE code_hash = ?",
+                (time.time() - 10, fourth["invitation_id"]),
+            )
+            self.fixture.service.billing.ledger.append(
+                connection,
+                user_id=self.fixture.customer["id"],
+                entry_type="CREDIT_PURCHASE",
+                amount_units=1_000_000_000,
+                idempotency_key="analytics-invited-purchase",
+                description="Provider-confirmed invited-customer purchase",
+                now=time.time(),
+            )
+        finally:
+            connection.close()
+
+        overview = self.fixture.service.admin_promotions_overview(self.fixture.admin_auth)
+        item = next(c for c in overview["campaigns"] if c["id"] == campaign["id"])
+        self.assertEqual(item["invitations_total"], 4)
+        self.assertEqual(item["invitations_unused"], 0)
+        self.assertEqual(item["invitations_redeemed"], 2)
+        self.assertEqual(item["invitations_revoked"], 1)
+        self.assertEqual(item["invitations_expired"], 1)
+        self.assertEqual(item["redemption_rate"], 0.5)
+        self.assertEqual(item["face_value_issued_usd"], 40.0)
+        self.assertEqual(item["outstanding_promotional_exposure_usd"], 20.0)
+        self.assertEqual(item["initial_credit_usd"], 20.0)
+        self.assertEqual(item["remaining_credit_usd"], 20.0)
+        self.assertEqual(item["consumed_credit_usd"], 0.0)
+        self.assertEqual(item["paying_customers_acquired"], 1)
+        self.assertEqual(item["real_revenue_usd"], 10.0)
+        self.assertEqual(overview["totals"]["real_revenue_usd"], 10.0)
+
+        revoked = self.fixture.service.admin_promotion_invitations(
+            self.fixture.admin_auth, campaign["id"], status="REVOKED"
+        )
+        self.assertEqual(revoked["total_matching"], 1)
+        self.assertEqual(revoked["invitations"][0]["status"], "REVOKED")
+        searched = self.fixture.service.admin_promotion_invitations(
+            self.fixture.admin_auth,
+            campaign["id"],
+            search="customer-a@coresome.test",
+        )
+        self.assertEqual(searched["total_matching"], 1)
+        redemption = searched["invitations"][0]["redemption"]
+        self.assertEqual(redemption["initial_credit_usd"], 10.0)
+        self.assertEqual(redemption["remaining_credit_usd"], 10.0)
+        self.assertEqual(searched["total_for_campaign"], 4)
 
     def test_usage_consumes_expiring_promotional_credit_before_paid_credit(self) -> None:
         temporary = tempfile.TemporaryDirectory()

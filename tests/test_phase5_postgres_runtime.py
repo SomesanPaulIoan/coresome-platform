@@ -128,6 +128,7 @@ class Phase5PostgresRuntimeTests(unittest.TestCase):
                 expected.append("postgres:023_phase14_promotion_campaign_limits")
                 expected.append("postgres:024_legal_operations")
                 expected.append("postgres:025_legal_contract_notices")
+                expected.append("postgres:026_founding_beta_invitations")
             self.assertEqual(applied, expected)
             self.assertEqual(database.migrate(), [])
 
@@ -955,11 +956,11 @@ class Phase5PostgresRuntimeTests(unittest.TestCase):
                 INSERT INTO promotion_campaigns(
                     id, name, notes, enabled, credit_units,
                     invitation_expires_days, credit_expires_days,
-                    max_invitations, max_redemptions, max_face_value_units,
+                    invitation_limit, redemption_limit, face_value_limit_units,
                     created_by, created_at, updated_at, enabled_at
                 ) VALUES (
                     'pg-campaign-invites', 'PG bounded', '', 1, 1000000000,
-                    30, 30, 2, 2, 1000000000,
+                    30, 30, 2, 1, 2000000000,
                     'usr-pg-promo-0', %s, %s, %s
                 )
                 """,
@@ -1063,6 +1064,45 @@ class Phase5PostgresRuntimeTests(unittest.TestCase):
                 """
             ).fetchone()
             self.assertEqual(totals, (1, 1000000000))
+            self.assertEqual(
+                admin.execute(
+                    """
+                    SELECT count(*) FROM pg_trigger
+                    WHERE NOT tgisinternal AND tgname IN (
+                        'promotion_campaign_limits_immutable',
+                        'promotion_campaign_invitation_limit',
+                        'promotion_campaign_redemption_limit'
+                    )
+                    """
+                ).fetchone()[0],
+                0,
+            )
+            admin.execute(
+                """
+                UPDATE promotion_campaigns
+                SET invitation_limit = NULL, redemption_limit = NULL,
+                    face_value_limit_units = NULL
+                WHERE id = 'pg-campaign-invites'
+                """
+            )
+            admin.execute(
+                """
+                INSERT INTO invitations(
+                    code_hash, email, created_by, created_at, expires_at,
+                    campaign_id, promo_credit_units, promo_valid_days
+                )
+                SELECT 'pg-unlimited-' || value, NULL, 'usr-pg-promo-0', %s, %s,
+                       'pg-campaign-invites', 1000000000, 30
+                FROM generate_series(1, 25) AS value
+                """,
+                (now, now + 30 * 86400),
+            )
+            self.assertEqual(
+                admin.execute(
+                    "SELECT count(*) FROM invitations WHERE campaign_id = 'pg-campaign-invites'"
+                ).fetchone()[0],
+                27,
+            )
             admin.execute(
                 "UPDATE promotion_campaigns SET enabled = 0 WHERE id = 'pg-campaign-invites'"
             )

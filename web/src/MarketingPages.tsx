@@ -48,7 +48,7 @@ const offerUrl = (offer: Offer, count = 1) =>
 const HOME_FAQS = [
   [
     "Is Coresome publicly available?",
-    "Anyone can browse live inventory and documentation. Compute requires an invitation, verified email, and administrator approval.",
+    "Anyone can browse live inventory and documentation. The Coresome Founding Beta is invitation-only; invitation holders receive $10 in complimentary GPU compute credits, and compute access also requires a verified email and administrator approval.",
   ],
   [
     "What is included in the GPU price?",
@@ -121,6 +121,9 @@ export function LandingPage() {
           <p className="lead">
             Launch ready-to-use AI apps or configure your own dedicated GPU
             environment directly in your browser.
+          </p>
+          <p className="founding-beta-pitch">
+            <strong>Coresome Founding Beta.</strong> Your invitation includes $10 in complimentary GPU compute credits. Redeem your code and start exploring Coresome.
           </p>
           <div className="intro-actions">
             <LinkButton to="/gpus">

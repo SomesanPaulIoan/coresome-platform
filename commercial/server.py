@@ -798,10 +798,24 @@ class Handler(BaseHTTPRequestHandler):
                 )
                 return
             if path == "/api/v1/admin/promotions/invitations":
+                try:
+                    invitation_limit = int(query.get("limit", "200"))
+                    invitation_offset = int(query.get("offset", "0"))
+                except ValueError as error:
+                    raise ServiceError(
+                        400,
+                        "INVALID_INPUT",
+                        "Invitation pagination values must be integers",
+                    ) from error
                 self.send_json(
                     HTTPStatus.OK,
                     self.service.admin_promotion_invitations(
-                        self._auth(True), query.get("campaign_id", "")
+                        self._auth(True),
+                        query.get("campaign_id", ""),
+                        status=query.get("status", ""),
+                        search=query.get("search", ""),
+                        limit=invitation_limit,
+                        offset=invitation_offset,
                     ),
                 )
                 return
@@ -982,6 +996,18 @@ class Handler(BaseHTTPRequestHandler):
                         body,
                         auth=auth,
                         idempotency_key=self.headers.get("Idempotency-Key", ""),
+                        ip_hash=self._client_ip_hash(),
+                        user_agent=self._user_agent(),
+                    ),
+                )
+                return
+            if path == "/api/v1/promotions/redeem" and method == "POST":
+                self._check_csrf(auth)
+                self.send_json(
+                    HTTPStatus.OK,
+                    self.service.redeem_promotion_invitation(
+                        auth,
+                        body,
                         ip_hash=self._client_ip_hash(),
                         user_agent=self._user_agent(),
                     ),
@@ -1985,9 +2011,15 @@ class Handler(BaseHTTPRequestHandler):
             )
             return
         if path == "/api/v1/admin/invites" and method == "POST":
+            raise ServiceError(
+                410,
+                "LEGACY_INVITE_RETIRED",
+                "Generate invitation codes from Administration → Invitations & promotions",
+            )
+        if path == "/api/v1/admin/promotions/controls" and method == "PUT":
             self.send_json(
-                HTTPStatus.CREATED,
-                self.service.admin_create_invite(
+                HTTPStatus.OK,
+                self.service.admin_update_promotion_controls(
                     auth,
                     body,
                     ip_hash=self._client_ip_hash(),

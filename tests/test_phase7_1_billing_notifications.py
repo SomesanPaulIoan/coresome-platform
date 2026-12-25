@@ -896,8 +896,8 @@ class BalanceNotificationPhase71Tests(unittest.TestCase):
                         invitation_expires_days,credit_expires_days,
                         max_invitations,max_redemptions,max_face_value_units,
                         created_by,created_at,updated_at,enabled_at
-                    ) VALUES ('campaign','Billing fixture','',1,500000000,
-                              30,30,1,1,500000000,'test',?,?,?)
+                    ) VALUES ('campaign','Billing fixture','',1,1000000000,
+                              30,30,1,1,1000000000,'test',?,?,?)
                     """,
                     (self.now, self.now, self.now),
                 )
@@ -906,7 +906,7 @@ class BalanceNotificationPhase71Tests(unittest.TestCase):
                     INSERT INTO promotional_credit_grants(
                         id,user_id,invitation_hash,campaign_id,initial_units,expires_at,
                         created_at
-                    ) VALUES ('grant-1','usr-bal','invitehash','campaign',500000000,?,?)
+                    ) VALUES ('grant-1','usr-bal','invitehash','campaign',1000000000,?,?)
                     """,
                     (self.now + 1800, self.now),
                 )
@@ -915,7 +915,7 @@ class BalanceNotificationPhase71Tests(unittest.TestCase):
                     INSERT INTO promotional_credit_ledger(
                         id,grant_id,user_id,entry_type,amount_units,balance_after_units,
                         idempotency_key,description,metadata_json,created_by,created_at
-                    ) VALUES ('promo-1','grant-1','usr-bal','GRANT',500000000,500000000,
+                    ) VALUES ('promo-1','grant-1','usr-bal','GRANT',1000000000,1000000000,
                               'promo-grant','test','{}','test',?)
                     """,
                     (self.now,),

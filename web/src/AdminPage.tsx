@@ -10,7 +10,6 @@ import {
   LifeBuoy,
   MapPin,
   Play,
-  Plus,
   RefreshCw,
   Server,
   ShieldAlert,
@@ -94,10 +93,6 @@ export function AdminPage({ user }: { user: User }) {
   const promotionsView = tab === "promotions";
   const overviewView = !supportView && !notificationsView && !financialView && !promotionsView;
   const [error, setError] = useState("");
-  const [inviteOpen, setInviteOpen] = useState(false);
-  const [inviteEmail, setInviteEmail] = useState("");
-  const [inviteTtl, setInviteTtl] = useState(24);
-  const [inviteCode, setInviteCode] = useState("");
   const [actionInstance, setActionInstance] = useState<{
     id: string;
     name: string;
@@ -220,20 +215,6 @@ export function AdminPage({ user }: { user: User }) {
     }
   }
 
-  async function createInvite(event: React.FormEvent) {
-    event.preventDefault();
-    setError("");
-    try {
-      const result = await api<{ invite_code: string }>("/api/v1/admin/invites", {
-        method: "POST",
-        body: { email: inviteEmail || null, ttl_hours: inviteTtl }
-      });
-      setInviteCode(result.invite_code);
-    } catch (caught) {
-      setError(caught instanceof ApiError ? caught.message : "Invite creation failed.");
-    }
-  }
-
   async function confirmInstanceAction() {
     if (!actionInstance || confirmation !== actionInstance.id) return;
     try {
@@ -340,16 +321,11 @@ export function AdminPage({ user }: { user: User }) {
                 : financialView
                   ? "Reconcile revenue, credits, Revolut payments, invoices, exchange rates and accounting exports."
                 : promotionsView
-                  ? "Create controlled invitation campaigns, issue one-time links, revoke unused invitations and export conversion statistics."
+                  ? "Manage the invitation-only Coresome Founding Beta, generate single or bulk codes, personalize messages, review redemptions and use emergency controls."
                 : "Infrastructure actions require confirmation and are audited."
           }
           actions={
             <>
-              {overviewView && (
-                <Button variant="secondary" onClick={() => setInviteOpen(true)}>
-                  <Plus size={16} /> Invite customer
-                </Button>
-              )}
               {!financialView && !promotionsView && (
                 <Button variant="quiet" onClick={overview.reload}>
                   <RefreshCw size={16} /> Refresh
@@ -1050,57 +1026,6 @@ export function AdminPage({ user }: { user: User }) {
         )}
         {tab === "support" && <AdminSupportPanel adminId={user.id} />}
       </div>
-      <Modal
-        open={inviteOpen}
-        title="Create internal invitation"
-        description="The invitation code is shown once. Share it through a secure channel."
-        onClose={() => {setInviteOpen(false); setInviteCode("");}}
-        footer={
-          inviteCode ? (
-            <Button onClick={() => {setInviteOpen(false); setInviteCode("");}}>Done</Button>
-          ) : undefined
-        }
-      >
-        {inviteCode ? (
-          <div className="invite-result">
-            <Notice tone="success" title="Invitation created">
-              This code works once and will not appear again.
-            </Notice>
-            <code>{inviteCode}</code>
-            <Button
-              variant="secondary"
-              onClick={() => navigator.clipboard.writeText(inviteCode)}
-            >
-              Copy invitation
-            </Button>
-          </div>
-        ) : (
-          <form onSubmit={createInvite} className="stack-form">
-            <Field label="Email restriction (optional)" htmlFor="invite-email">
-              <input
-                id="invite-email"
-                type="email"
-                value={inviteEmail}
-                placeholder="customer@example.com"
-                onChange={(event) => setInviteEmail(event.target.value)}
-              />
-            </Field>
-            <Field label="Expires after" htmlFor="invite-ttl">
-              <select
-                id="invite-ttl"
-                value={inviteTtl}
-                onChange={(event) => setInviteTtl(Number(event.target.value))}
-              >
-                <option value={1}>1 hour</option>
-                <option value={24}>24 hours</option>
-                <option value={72}>72 hours</option>
-                <option value={168}>7 days</option>
-              </select>
-            </Field>
-            <Button type="submit">Create one-time invitation</Button>
-          </form>
-        )}
-      </Modal>
       <Modal
         open={Boolean(actionInstance)}
         title={`Confirm ${actionInstance?.action ?? ""} action`}

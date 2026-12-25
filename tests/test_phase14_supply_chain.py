@@ -121,6 +121,28 @@ class Phase14SupplyChainTests(unittest.TestCase):
             self.assertIn("promotion_campaign_invitation_limit", sql)
             self.assertIn("promotion_campaign_redemption_limit", sql)
 
+    def test_founding_beta_migration_removes_fixed_limits_and_adds_controls(self) -> None:
+        sqlite_sql = (
+            ROOT / "commercial/migrations/049_founding_beta_invitations.sql"
+        ).read_text(encoding="utf-8")
+        postgres_sql = (
+            ROOT / "commercial/migrations/postgres/026_founding_beta_invitations.sql"
+        ).read_text(encoding="utf-8")
+        for sql in (sqlite_sql, postgres_sql):
+            self.assertIn("DROP TRIGGER", sql)
+            self.assertIn("invitation_limit", sql)
+            self.assertIn("redemption_limit", sql)
+            self.assertIn("face_value_limit_units", sql)
+            self.assertIn("promotion_batches", sql)
+            self.assertIn("promotion_access_controls", sql)
+            self.assertIn("beta_activation_acknowledgements", sql)
+            self.assertIn("invitation_message_template", sql)
+            self.assertIn("[Invitation Link]", sql)
+            self.assertIn("SCHEDULED_NOT_COMPLETED", sql)
+            self.assertIn("unrestricted_public_launch_ready", sql)
+        self.assertIn("DROP TRIGGER IF EXISTS promotion_campaign_invitation_limit", sqlite_sql)
+        self.assertIn("DROP TRIGGER promotion_campaign_invitation_limit", postgres_sql)
+
 
 if __name__ == "__main__":
     unittest.main()

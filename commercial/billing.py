@@ -3129,6 +3129,9 @@ class BillingPlatform:
             promotional_rows = self.promotions.ledger_for_user(
                 connection, user_id, limit=200
             )
+            promotional_grants = self.promotions.grants_for_user(
+                connection, user_id, now=self._now()
+            )
             invoice_rows = connection.execute(
                 "SELECT * FROM invoice_records WHERE user_id = ? ORDER BY created_at DESC LIMIT 100",
                 (user_id,),
@@ -3240,6 +3243,7 @@ class BillingPlatform:
                     for row in ledger_rows
                 ],
                 "promotional_transactions": promotional_rows,
+                "promotional_grants": promotional_grants,
                 "payment_orders": self.list_orders_for_connection(connection, user_id),
                 "invoices": [self._invoice_public(row) for row in invoice_rows],
                 "refunds": [self._refund_public(row) for row in refund_rows],

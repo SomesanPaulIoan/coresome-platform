@@ -35,6 +35,7 @@
     "test:phase5-fleet": "node e2e/phase5-fleet-live.mjs",
     "test:phase6-public": "node e2e/phase6-public-smoke.mjs",
     "test:phase6-promotions": "node e2e/phase6-promotions-ui.mjs",
+    "test:founding-beta-customer": "node e2e/founding-beta-customer-ui.mjs",
     "test:phase7-clean-funded-ui": "node e2e/phase7-clean-funded-ui.mjs",
     "test:phase7_1-billing-notifications": "node e2e/phase7_1-billing-notifications.mjs",
     "test:phase7_2-billing-profiles": "node e2e/phase7_2-billing-profiles.mjs",

@@ -8,7 +8,9 @@ import {
   CreditCard,
   Download,
   FileText,
+  Gift,
   Landmark,
+  KeyRound,
   Pencil,
   Plus,
   ReceiptText,
@@ -349,7 +351,38 @@ export function BillingPanel({ user }: { user: User }) {
   const [profileModalError, setProfileModalError] = useState("");
   const [profileDeleteTarget, setProfileDeleteTarget] = useState<BillingProfile | null>(null);
   const [profileActionBusy, setProfileActionBusy] = useState("");
+  const [redeemCode, setRedeemCode] = useState("");
+  const [redeemBusy, setRedeemBusy] = useState(false);
+  const [redeemError, setRedeemError] = useState("");
+  const [redeemNotice, setRedeemNotice] = useState("");
   const data = billing.data;
+
+  async function redeemInvitation(event: React.FormEvent) {
+    event.preventDefault();
+    setRedeemBusy(true);
+    setRedeemError("");
+    setRedeemNotice("");
+    try {
+      const result = await api<{ message: string }>("/api/v1/promotions/redeem", {
+        method: "POST",
+        body: { invite_code: redeemCode },
+      });
+      setRedeemCode("");
+      setRedeemNotice(result.message);
+      billing.reload();
+    } catch (caught) {
+      const code = caught instanceof ApiError ? caught.code : "";
+      setRedeemError(
+        caught instanceof ApiError
+          ? code === "LEGAL_REACCEPTANCE_REQUIRED"
+            ? "Review and accept the current legal documents in Account → Legal before redeeming this invitation."
+            : caught.message
+          : "The invitation could not be redeemed.",
+      );
+    } finally {
+      setRedeemBusy(false);
+    }
+  }
 
   useEffect(() => {
     const timer = window.setInterval(billing.reload, 20_000);
@@ -709,6 +742,32 @@ export function BillingPanel({ user }: { user: User }) {
         {notice && <Notice tone="success" title="Billing updated" onDismiss={() => setNotice("")}>{notice}</Notice>}
         {error && <Notice tone="danger" title="Billing action could not be completed">{error}</Notice>}
 
+        <Card className="billing-redeem-card">
+          <div className="card-heading">
+            <div>
+              <h2><KeyRound size={17} /> Redeem an invitation</h2>
+              <p>Your invitation includes $10 in complimentary GPU compute credits. Redeem your code and start exploring Coresome.</p>
+            </div>
+          </div>
+          {redeemError && <Notice tone="danger" title="Invitation not redeemed">{redeemError}</Notice>}
+          {redeemNotice && <Notice tone="success" title="Invitation redeemed">{redeemNotice}</Notice>}
+          <form className="billing-redeem-form" onSubmit={redeemInvitation}>
+            <Field label="Invitation code" htmlFor="billing-invite-code" hint="The code is sent once in this request and is never stored in plaintext.">
+              <input
+                id="billing-invite-code"
+                autoComplete="off"
+                required
+                value={redeemCode}
+                onChange={(event) => setRedeemCode(event.target.value)}
+              />
+            </Field>
+            <Button type="submit" disabled={redeemBusy || !redeemCode.trim()}>
+              <Gift size={16} /> {redeemBusy ? "Redeeming…" : "Redeem credit"}
+            </Button>
+          </form>
+          <p className="field-hint">Promotional credit is separate from purchased credit, cannot be transferred or withdrawn, and expires on the date shown after redemption. Account email verification, approval and current legal acceptances may be required.</p>
+        </Card>
+
         {data && (
           <>
             {real?.low_balance && (
@@ -739,6 +798,11 @@ export function BillingPanel({ user }: { user: User }) {
             {real && (
               <Card className="table-card billing5-history-card">
                 <div className="card-heading"><div><h2>Promotional credit</h2><p>Promotional grants, expiry dates and usage are shown separately from paid credit. Promotional credit is used first and cannot be converted to cash.</p></div></div>
+                {(real.promotional_grants ?? []).filter((grant) => grant.status === "ACTIVE").map((grant) => (
+                  <Notice key={grant.id} tone="info" title={`${grant.campaign_name} grant`}>
+                    {formatUsd(grant.remaining_credit_usd, 2)} remaining from a {formatUsd(grant.initial_credit_usd, 2)} grant. Expires {formatBillingDate(grant.expires_at)}. Promotional credit is separate from purchased credit.
+                  </Notice>
+                ))}
                 {promotionalTransactions.length === 0 ? (
                   <EmptyState icon={<CreditCard size={28} />} title="No promotional activity" description="Promotional grants and expirations appear here separately from paid USD credits." />
                 ) : (

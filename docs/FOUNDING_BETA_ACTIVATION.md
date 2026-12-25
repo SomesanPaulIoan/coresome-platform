@@ -1,0 +1,73 @@
+# Coresome Founding Beta Activation
+
+Date: 2026-12-25 UTC
+
+## Owner decision
+
+The owner approved the invitation-only **Coresome Founding Beta** on the
+existing `founding-beta-001` campaign. Public registration remains
+invitation-only. The owner distributes invitation codes and personalized
+messages manually through `https://coresome.eu/admin`; Coresome does not send
+or publish invitations automatically.
+
+Independent external security review is scheduled before unrestricted public
+launch and is **not completed**. Activation of this restricted beta is not
+security certification, public-launch approval or acceptance of hostile
+multi-tenant workloads.
+
+## Separate readiness states
+
+| State | Status |
+|---|---|
+| Restricted invitation-only Founding Beta | Implemented and available for owner activation after MFA and explicit acknowledgement |
+| Independent external security review | **Scheduled; not completed** |
+| Unrestricted public registration and hostile multi-tenancy | **Not ready; blocked** |
+| Sanitization-sensitive workloads | **Prohibited** |
+
+The owner activation action requires:
+
+1. an authenticated administrator session with enrolled TOTP MFA and fresh
+   MFA step-up;
+2. explicit `RESTRICTED_BETA` scope;
+3. acknowledgement of the remaining shared-kernel, rootful Docker, NVIDIA
+   driver/CDI and unsanitized GPU-handoff limitations;
+4. confirmation that the prohibited sanitization-sensitive workload boundary
+   remains in force;
+5. confirmation that previously exposed production credentials have been
+   rotated or appropriately revoked before external onboarding; and
+6. an append-only acknowledgement record that independent security review is
+   still `SCHEDULED_NOT_COMPLETED` and unrestricted public launch is not ready.
+
+The repository and deployment automation do not contain evidence that a
+specific credential rotation occurred. They never claim that it did. The owner
+must verify that fact before selecting the credential confirmation in the
+administration interface. Deployment leaves the campaign disabled, so the
+MFA-protected acknowledgement cannot be bypassed by infrastructure automation.
+
+## Invitation controls
+
+- Migration `049_founding_beta_invitations` and PostgreSQL mirror
+  `026_founding_beta_invitations` remove enforcement of the prior 20
+  invitations, 20 redemptions and USD 200 campaign ceilings.
+- Historical campaign limit columns, invitations, grants and ledger entries
+  remain unchanged as audit history. Optional nullable limits are owned by the
+  administrator and are not a replacement fixed cap.
+- Every code grants exactly USD 10.00, is cryptographically random, is stored
+  only as a SHA-256 hash and is single-use.
+- One Founding Beta promotional grant is allowed per eligible account.
+- Redemption and provisioning emergency controls can suspend new activity
+  without interrupting existing workloads, purchased credit or promotional
+  balances.
+- The reusable message template stores only `[Invitation Link]` as a
+  placeholder. The browser substitutes each unique fragment link locally.
+  Coresome never persists rendered token-containing messages and never sends
+  them automatically.
+
+## Deployment boundary
+
+Deployment applies the additive migration, replaces only the commercial release
+and static frontend, and restarts only `coresome-commercial.service`. It does
+not restart Docker, PostgreSQL, Caddy, Tailscale, a GPU rig, NVIDIA drivers or
+any mining container. It creates no invitation, redemption or promotional
+grant and leaves `founding-beta-001` disabled for the owner MFA-protected
+activation action.

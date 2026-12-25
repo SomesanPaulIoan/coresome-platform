@@ -859,6 +859,16 @@ export type RealBillingSummary = {
     other_usd: number;
   }>;
   transactions: RealLedgerEntry[];
+  promotional_grants: Array<{
+    id: string;
+    campaign_id: string;
+    campaign_name: string;
+    initial_credit_usd: number;
+    remaining_credit_usd: number;
+    status: "ACTIVE" | "EXPIRED" | "REVOKED";
+    created_at: string;
+    expires_at: string;
+  }>;
   promotional_transactions: Array<{
     id: string;
     grant_id: string;
@@ -906,10 +916,11 @@ export type PromotionCampaign = {
   credit_amount_exact_usd: string;
   invitation_expires_days: number;
   credit_expires_days: number;
-  max_invitations: number;
-  max_redemptions: number;
-  max_face_value_usd: number;
-  max_face_value_exact_usd: string;
+  invitation_message_template: string;
+  invitation_limit: number | null;
+  redemption_limit: number | null;
+  face_value_limit_usd: number | null;
+  face_value_limit_exact_usd: string | null;
   created_at: string;
   updated_at: string;
   enabled_at: string | null;
@@ -921,14 +932,28 @@ export type PromotionCampaign = {
   invitations_revoked: number;
   invitations_redeemed: number;
   approved_redemptions: number;
+  redemption_rate: number;
   conversion_rate: number;
   grants: number;
-  redemptions_remaining: number;
-  face_value_remaining_usd: number;
+  redemptions_remaining: number | null;
+  face_value_issued_usd: number;
+  outstanding_promotional_exposure_usd: number;
+  face_value_remaining_usd: number | null;
   initial_credit_usd: number;
   remaining_credit_usd: number;
   consumed_credit_usd: number;
   expired_credit_usd: number;
+  paying_customers_acquired: number;
+  real_revenue_usd: number;
+  last_activation_acknowledgement: {
+    id: string;
+    actor_user_id: string;
+    scope: "RESTRICTED_BETA";
+    limitations_version: string;
+    independent_security_audit_status: "SCHEDULED_NOT_COMPLETED";
+    unrestricted_public_launch_ready: false;
+    acknowledged_at: string;
+  } | null;
 };
 
 export type PromotionOverview = {
@@ -938,20 +963,47 @@ export type PromotionOverview = {
     campaigns: number;
     enabled_campaigns: number;
     invitations: number;
-    maximum_invitations: number;
+    invitations_available: number;
+    invitations_expired: number;
+    invitations_revoked: number;
     redeemed: number;
-    maximum_redemptions: number;
+    redemption_rate: number;
     approved_redemptions: number;
     grants: number;
+    face_value_issued_usd: number;
+    outstanding_promotional_exposure_usd: number;
     initial_credit_usd: number;
-    maximum_face_value_usd: number;
     remaining_credit_usd: number;
     consumed_credit_usd: number;
     expired_credit_usd: number;
+    paying_customers_acquired: number;
+    real_revenue_usd: number;
+  };
+  controls: {
+    redemptions_enabled: boolean;
+    beta_provisioning_enabled: boolean;
+    reason: string;
+    updated_at: string | null;
+    version: number;
+  };
+  readiness: {
+    restricted_beta: "OWNER_ACTIVATION_REQUIRED" | "ACTIVE";
+    independent_security_audit: {
+      status: "SCHEDULED_NOT_COMPLETED";
+      required_before: "UNRESTRICTED_PUBLIC_LAUNCH";
+    };
+    unrestricted_public_launch_ready: false;
+    sanitization_sensitive_workloads_allowed: false;
   };
   policy: {
     initial_campaign_default: string;
-    suggested_credit_usd: number;
+    fixed_credit_usd: number;
+    default_invitation_expiry_days: number;
+    default_credit_expiry_days: number;
+    campaign_limits_optional: boolean;
+    fixed_campaign_limits: boolean;
+    max_codes_per_generation_request: number;
+    default_invitation_message_template: string;
     one_initial_grant_per_account: boolean;
     withdrawable: boolean;
     transferable: boolean;
