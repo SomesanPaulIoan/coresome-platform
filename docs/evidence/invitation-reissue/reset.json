@@ -1,0 +1,61 @@
+{
+  "suite": "invited-account-owner-reset",
+  "completed_at": "2026-12-25T20:40:20Z",
+  "account_id": "usr-5a310d04-a25e-4aed-baf4-f19e67fd6250",
+  "previous_status": "APPROVED",
+  "account": {
+    "original_email_user_rows": 0,
+    "pseudonymized": true,
+    "status": "SUSPENDED",
+    "closed_at": "2026-12-25T20:40:20Z",
+    "sessions_revoked": 2,
+    "active_sessions_after_reset": 0,
+    "account_tokens_deleted": 1,
+    "account_tokens_after_reset": 0,
+    "ssh_keys_redacted": 1,
+    "email_history_rows_redacted": 7,
+    "audit_event_recorded": "admin.invited_account_reset"
+  },
+  "invitation": {
+    "invitation_id_prefix": "2688045a6932ab4e",
+    "used_at": null,
+    "used_by": null,
+    "revoked_at": null,
+    "expires_at": 1800818888.193769,
+    "valid_for_registration": true,
+    "active_grants_after_reset": 0
+  },
+  "previous_promotional_grant": {
+    "grant_id": "promo-95ce0ab4-7f92-45c9-8e4a-c49d42bd365e",
+    "revoked_at": "2026-12-25T20:40:20Z",
+    "revoke_reason": "Owner requested complete invitation onboarding reset",
+    "initial_units": 1000000000,
+    "reversed_units": 995738165,
+    "balance_units": 0,
+    "retained_ledger_rows": 51,
+    "ledger_entry_type_added": "ADMIN_REVERSAL"
+  },
+  "retained_history": {
+    "deployments": 1,
+    "deployment_statuses": [
+      "TERMINATED"
+    ],
+    "usage_snapshots": 2,
+    "founder_notification_events": 1,
+    "financial_and_audit_history_deleted": false
+  },
+  "production_after_reset": {
+    "campaign_founding_beta_001_enabled": true,
+    "original_email_can_register_again": true,
+    "invitation_still_unconsumed": true,
+    "service_active": true,
+    "internal_health": 200,
+    "protected_origin": 200,
+    "hosts_online": 4,
+    "gpus": 20,
+    "mining": 20,
+    "gpu_claims": 0,
+    "active_instances": 0
+  },
+  "result": "ready_for_full_customer_journey_again"
+}

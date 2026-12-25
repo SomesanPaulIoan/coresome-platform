@@ -1,0 +1,82 @@
+{
+  "suite": "invitation-reissue-commercial-deployment",
+  "completed_at": "2026-12-25T20:40:17Z",
+  "deployed_commit": "e4a56d9af3257a99814db72df7df27898a252bb5",
+  "release_id": "invitation-reissue-e4a56d9-20261225T2042Z",
+  "release": {
+    "current": "/opt/coresome-commercial/releases/invitation-reissue-e4a56d9-20261225T2042Z",
+    "previous": "/opt/coresome-commercial/releases/invitation-reissue-a3d4e3f-20261225T2036Z"
+  },
+  "migration": {
+    "version": "postgres:028_invitation_reissue",
+    "status": "applied",
+    "final_release_result": "already-applied",
+    "legacy_global_unique_constraints": 0,
+    "active_invitation_partial_unique_indexes": 1,
+    "grant_delete_trigger": 1,
+    "grant_terms_immutable_trigger": 1,
+    "redemption_guard_trigger": 1
+  },
+  "backup": {
+    "manual_pre_change": {
+      "completed_at": "2026-12-25T20:30:32Z",
+      "file": "control-plane-20261225T203000Z.tar.gz.gpg",
+      "sha256": "3680aeebcacb47beb032681ee35565ec6d912d02459b4a86449ab4a90ac191ae",
+      "integrity": "ok",
+      "restore_drill": "ok",
+      "second_replica_verified": true
+    },
+    "deployment_gate": {
+      "completed_at": "2026-12-25T20:35:19Z",
+      "file": "control-plane-20261225T203449Z.tar.gz.gpg",
+      "sha256": "5332c699cdb032d97da4332a4176a8a788a5a7f9957686054d932e206e57b101",
+      "integrity": "ok",
+      "restore_drill": "ok",
+      "second_replica_verified": true
+    }
+  },
+  "before_deployment": {
+    "schema_migrations": "51:c904e42d33ee228f768025911ddbdddd",
+    "invitations": 27,
+    "promotional_credit_grants": 1,
+    "promotional_credit_ledger": 50,
+    "real_credit_ledger": 29383,
+    "payment_orders": 2,
+    "payment_webhook_events": 9,
+    "invoice_records": 2,
+    "invoice_collections": 2,
+    "pending_users": 0
+  },
+  "after_deployment": {
+    "schema_migrations": "52:e36e0f5e671c74f6a5dd41f18260edec",
+    "invitations": 27,
+    "promotional_credit_grants": 1,
+    "promotional_credit_ledger": 50,
+    "real_credit_ledger": 29383,
+    "payment_orders": 2,
+    "payment_webhook_events": 9,
+    "invoice_records": 2,
+    "invoice_collections": 2,
+    "pending_users": 0
+  },
+  "fleet": {
+    "hosts_online": 4,
+    "gpus": 20,
+    "mining": 20,
+    "gpu_claims": 0,
+    "active_instances": 0,
+    "gpu_state_fingerprint_unchanged": true,
+    "claim_fingerprint_unchanged": true
+  },
+  "protected_docker_ids": [
+    "27f3c9f251b1",
+    "331dcc667b24",
+    "66e392389e1f",
+    "d9ae6154d8f2"
+  ],
+  "protected_docker_ids_unchanged": true,
+  "protected_origin_status": 200,
+  "services_restarted": [
+    "coresome-commercial.service"
+  ]
+}

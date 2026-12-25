@@ -105,6 +105,16 @@ pending users. All 20 GPUs remained mining with zero claims or active
 instances, the four protected Docker identities were unchanged, and
 `zecelaexamene.ro` returned HTTP 200.
 
+The invitation-reissue release was deployed on 2026-12-25 from commit `e4a56d9`
+as `invitation-reissue-e4a56d9-20261225T2042Z`. It applied
+`postgres:028_invitation_reissue`, which retains revoked grants in the
+append-only history while allowing one new active grant for a reissued code.
+An owner-approved reset pseudonymized the previous account, zeroed and revoked
+its previous grant through `ADMIN_REVERSAL`, and released the same unexpired
+invitation without consuming it. At verification all 20 GPUs were mining with
+zero claims, the four protected Docker identities were unchanged, and
+`zecelaexamene.ro` returned HTTP 200.
+
 Evidence:
 [`deployment.json`](evidence/founding-beta/deployment.json),
 [`live-public.json`](evidence/founding-beta/live-public.json) and
@@ -112,4 +122,7 @@ Evidence:
 activation; and
 [`deployment.json`](evidence/registration-approval/deployment.json) and
 [`validation.json`](evidence/registration-approval/validation.json) for the
-registration-approval release.
+registration-approval release; and
+[`deployment.json`](evidence/invitation-reissue/deployment.json) and
+[`reset.json`](evidence/invitation-reissue/reset.json) for the invitation
+reissue and owner-approved reset.
