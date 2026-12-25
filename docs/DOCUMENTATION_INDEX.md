@@ -69,6 +69,7 @@ These articles contain no host addresses, private management names, GPU UUIDs, p
 | [Workspace gateway](ACCESS_GATEWAY.md) | Terminal, files, applications and Jupyter access |
 | [Commercial platform](COMMERCIAL_PLATFORM.md) | Customer authority, catalog, commerce and isolation |
 | [Founding Beta activation](FOUNDING_BETA_ACTIVATION.md) and [invitations](INVITATIONS_AND_PROMOTIONS.md) | Restricted invitation beta, campaign controls, message generator and public-launch boundary |
+| [Founder notifications](FOUNDER_NOTIFICATIONS_REPORT.md) | Business-activity notifications, daily digest, reliability controls and production delivery evidence |
 | [Payment architecture](PAYMENT_ARCHITECTURE.md) | Checkout, webhooks, ledger, invoices and reconciliation |
 | [Customer API](CUSTOMER_API.md) | Public and authenticated application contracts |
 | [Frontend architecture](FRONTEND_ARCHITECTURE.md) | Application, routing, state and browser testing |

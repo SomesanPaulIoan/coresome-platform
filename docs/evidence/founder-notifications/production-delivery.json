@@ -1,0 +1,36 @@
+{
+  "verified_at": "2026-12-25T20:16:48.828567Z",
+  "environment": "production",
+  "delivery_label": "Clearly labelled non-financial founder notification delivery verification",
+  "non_financial_test": true,
+  "recipient": "paul.somesan02@gmail.com",
+  "sender": "alerts@coresome.eu",
+  "event_id": "fev-7bd2106d-d095-4588-a446-5a0895779bd8",
+  "delivery_path": [
+    "commercial PostgreSQL founder event and transactional outbox",
+    "authenticated commercial-to-control founder relay",
+    "Rig 2 external monitor",
+    "local alerts@coresome.eu Purelymail identity"
+  ],
+  "commercial_event_status": "SENT",
+  "commercial_outbox_status": "SENT",
+  "control_relay_status": "delivered",
+  "attempts": 1,
+  "purelymail_smtp_accepted": true,
+  "local_acceptance_receipt_recorded": true,
+  "local_acceptance_receipt_recorded_at": "2026-12-25T20:16:38.363620Z",
+  "control_delivery_recorded_at": "2026-12-25T20:16:48.828567Z",
+  "commercial_sent_at": "2026-12-25T20:16:48.828567Z",
+  "message_id_prefix": "<179822975892.617083.192",
+  "full_message_id_recorded": false,
+  "full_message_body_recorded": false,
+  "credentials_recorded": false,
+  "customer_or_financial_records_created_by_test": false,
+  "test_scope": [
+    "founder_notification_events",
+    "transactional_email_outbox",
+    "alert_founder_messages",
+    "Rig 2 protected delivery ledger",
+    "Purelymail SMTP"
+  ]
+}

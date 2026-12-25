@@ -1,0 +1,123 @@
+{
+  "recorded_at": "2026-12-25T20:18:31Z",
+  "git_commit": "6287aa053775340a52022a8476b52358efbb1154",
+  "deployment": {
+    "backup": {
+      "file": "control-plane-20261225T200900Z.tar.gz.gpg",
+      "sha256": "5a994676989a04bf88dfdb91f62d146dcf0b8881ac77db6a59d6d1ae60e7ad57",
+      "integrity": "ok",
+      "restore_drill": "ok",
+      "second_replica_verified": true,
+      "active_claims": 0
+    },
+    "migrations": {
+      "control": "postgres:003_founder_notification_relay",
+      "commercial": "postgres:027_founder_notifications",
+      "additive_only": true
+    },
+    "releases": {
+      "control": "/opt/coresome/releases/founder-notifications-control-6287aa0-20261225T2020Z",
+      "commercial": "/opt/coresome-commercial/releases/founder-notifications-commercial-6287aa0-20261225T2022Z",
+      "external_monitor": "founder-notifications-6287aa0-20261225T2023Z"
+    },
+    "active_workload": {
+      "present_during_restart": true,
+      "state_before": "READY on Rig 3",
+      "claims_fingerprint_before": "a5df030bfc556ca5e5b58d1a70cf52402de81ed4fe616a26d28ed4c7758be7cd",
+      "claims_fingerprint_after": "a5df030bfc556ca5e5b58d1a70cf52402de81ed4fe616a26d28ed4c7758be7cd",
+      "preserved_by_deployment": true,
+      "completed_naturally_after_deployment": true
+    },
+    "financial_snapshot_before_commercial_restart": {
+      "payment_orders": 2,
+      "payment_webhook_events": 9,
+      "invitations": 27,
+      "real_credit_ledger": 29383,
+      "promotional_credit_ledger": 44,
+      "promotional_credit_grants": 1,
+      "invoice_records": 2,
+      "invoice_collections": 2,
+      "paid_credit_units": 1000000000,
+      "real_ledger_net_units": 986126044,
+      "promotion_campaigns": 2
+    },
+    "financial_snapshot_after_commercial_restart": {
+      "payment_orders": 2,
+      "payment_webhook_events": 9,
+      "invitations": 27,
+      "real_credit_ledger": 29383,
+      "promotional_credit_ledger": 44,
+      "promotional_credit_grants": 1,
+      "invoice_records": 2,
+      "invoice_collections": 2,
+      "paid_credit_units": 1000000000,
+      "real_ledger_net_units": 986126044,
+      "promotion_campaigns": 2
+    },
+    "financial_snapshot_unchanged_by_restart": true,
+    "rig2_container_fingerprint_before": "a88c4ed781cae074304891046dfbd6fe7e2e6a77c79888e998eb372fbf66c5d5",
+    "rig2_container_fingerprint_after": "a88c4ed781cae074304891046dfbd6fe7e2e6a77c79888e998eb372fbf66c5d5",
+    "protected_docker_ids": [
+      "27f3c9f251b1",
+      "331dcc667b24",
+      "66e392389e1f",
+      "d9ae6154d8f2"
+    ],
+    "services_active": {
+      "coresome-control-plane.service": true,
+      "coresome-commercial.service": true,
+      "coresome-gateway.service": true,
+      "coresome-public-ssh.service": true,
+      "coresome-external-monitor.timer": true
+    }
+  },
+  "final_production_state": {
+    "hosts_online": 4,
+    "gpus": 20,
+    "mining": 20,
+    "gpu_claims": 0,
+    "active_instances": 0,
+    "control_migration_applied": true,
+    "commercial_migration_applied": true,
+    "protected_docker_ids_unchanged": true,
+    "coresome_public_http": 200,
+    "coresome_docs_http": 200,
+    "coresome_healthz_http": 200,
+    "admin_route_http": 200,
+    "unauthenticated_founder_admin_api_http": 401,
+    "zecelaexamene_http": 200,
+    "zecelainfo_http": 200
+  },
+  "deployed_bundle": {
+    "founder_notifications_panel": true,
+    "founding_beta_summary": true,
+    "branded_email_preview": true,
+    "founder_api_path": true
+  },
+  "validation": {
+    "backend_suite": {"tests": 525, "skipped": 11, "result": "ok"},
+    "isolated_postgresql_17_suite": {"tests": 11, "result": "ok"},
+    "frontend_build_and_typescript": "passed",
+    "founder_notifications_browser": "passed",
+    "founding_beta_promotions_browser": "passed",
+    "founding_beta_customer_browser": "passed",
+    "npm_audit": "0 vulnerabilities",
+    "pip_audit_postgresql_dependency": "no known vulnerabilities",
+    "repository_docs_validation": "passed",
+    "legal_package_validation": "passed",
+    "git_diff_check": "passed"
+  },
+  "production_test": {
+    "founder_test_delivered": true,
+    "clearly_labelled_non_financial": true,
+    "no_customer_payment_invoice_credit_or_invitation_created": true,
+    "evidence": "docs/evidence/founder-notifications/production-delivery.json"
+  },
+  "limitations": [
+    "Rig 2 remains the single external sender and monitoring failure domain.",
+    "SMTP acceptance cannot provide mathematical exactly-once delivery across a crash between server acceptance and local ledger persistence.",
+    "The daily digest is sent on the first healthy worker tick at or after the configured time.",
+    "The digest reports verified cash receipts and service-credit activity but does not calculate accounting revenue.",
+    "Confirmed instance failure and credit-exhaustion notifications remain configurable and disabled by default."
+  ]
+}
