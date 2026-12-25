@@ -145,6 +145,12 @@ A reviewable change should explain:
 
 Keep commits atomic and messages direct. Do not rewrite Git history or change repository visibility as part of routine work. Commit only after the relevant verification succeeds, then push to the configured `main` branch.
 
+## Model qualification evidence
+
+Record the immutable model revision, redistribution license, signed image digest and host-resolved image ID before using the internal qualification path. Save post-cleanup measurements for inference or generation, including precision, GPU count, placement mode, memory, output validity and dropped unauthenticated requests where applicable. A startup check cannot qualify a workload. Record which miner IDs stayed unchanged and confirm that test claims and usage intervals closed.
+
+For code that changes the catalog or wizard, run the signed quote and lifecycle browser fixture and check the public catalog in both themes. Keep test prompts, screenshots and artifacts synthetic. See the [qualification matrix](docs/MODEL_QUALIFICATION_MATRIX.md) and [frontend architecture](docs/FRONTEND_ARCHITECTURE.md).
+
 ## Licensing and ownership
 
 Repository ownership notices and any license terms already in force must be preserved. Do not add a new license or transfer ownership permissions as part of an ordinary contribution.

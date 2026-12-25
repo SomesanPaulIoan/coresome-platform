@@ -15,6 +15,12 @@ The architecture is designed to provide:
 - exact, reconcilable billing and payment records;
 - horizontal growth by qualifying additional hosts, not by adding host-specific customer logic.
 
+## Model selection
+
+The commercial service evaluates persisted model configurations against a single live scheduler snapshot, signed image contracts and verified cache readiness. Available configurations are ordered with the smallest tested GPU count first. A catalog link supplies the selected offer and model configuration to the deployment wizard. The quote and scheduler still validate the exact selection before reserving capacity.
+
+Multi-GPU inference can distribute one model with tensor or pipeline parallelism or serve complete replicas independently. Each mode has its own qualified GPU count, topology and runtime. See the [model catalog architecture](docs/MODEL_CATALOG.md) and [fleet measurements](docs/MULTI_GPU_BENCHMARKS.md).
+
 ## System context
 
 ~~~mermaid

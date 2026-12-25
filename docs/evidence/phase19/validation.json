@@ -1,0 +1,121 @@
+{
+  "python_and_isolated_postgresql": {
+    "passed": true,
+    "tests": 555,
+    "seconds": 266.32
+  },
+  "typescript_production_web_and_workspace": "passed",
+  "go_module_verify_tests_and_vet": "passed",
+  "npm_audit_findings": 0,
+  "trivy_repository_high_critical": 0,
+  "trivy_repository_secrets": 0,
+  "trivy_postgres_dependency_high_critical": 0,
+  "public_docs": {
+    "articles": 38,
+    "sitemap_urls": 78,
+    "validated_examples": 57
+  },
+  "legal_package": {
+    "document_pairs": 15,
+    "active_language_versions": 30
+  },
+  "authenticated_browser_suites": {
+    "documentation": {
+      "passed": true,
+      "checks": {
+        "generated_content_removes_retired_funding_terms": true,
+        "sitemap_all_routes_resolve": true,
+        "docs_home_sidebar_breadcrumbs_toc": true,
+        "copy_code_button_and_metadata": true,
+        "anchor_navigation_and_pagination": true,
+        "desktop_light_and_dark": true,
+        "language_tabs": true,
+        "global_search_keyboard_and_result_navigation": true,
+        "authoritative_pricing_table_and_calculator": true,
+        "live_model_catalog_search_and_internal_label_sanitization": true,
+        "architecture_diagram_and_public_status": true,
+        "custom_docs_404_and_noindex": true,
+        "all_38_public_routes_render_and_scan_clean": true,
+        "mobile_navigation_search_tables_light_dark": true,
+        "no_console_page_or_http_errors": true
+      }
+    },
+    "legal_center": {
+      "passed": true,
+      "checks": {
+        "legal_center_desktop_mobile_light_dark": true,
+        "nine_categories_and_footer_link": true,
+        "language_switching": true,
+        "document_toc_versions_and_verified_identity": true,
+        "all_30_public_routes_toc_and_cross_references": true
+      }
+    },
+    "founding_beta_account": {
+      "passed": true,
+      "checks": {
+        "raw_code_absent_from_request_url": true,
+        "signed_in_direct_link_redemption": true,
+        "promotional_balance_expiry_and_manual_redemption_visible": true,
+        "mobile_billing_redemption": true,
+        "mobile_dark_no_overflow": true,
+        "mobile_light_no_overflow": true,
+        "password_confirmation_mismatch": true,
+        "independent_password_visibility_and_keyboard": true,
+        "registration_from_fragment_and_legal_acceptance": true,
+        "invited_account_activated_without_manual_approval": true,
+        "reset_password_visibility": true,
+        "login_password_visibility": true,
+        "verified_account_dashboard_with_promotional_credit": true,
+        "eligible_gpu_deployment_available": true,
+        "zero_page_errors": true
+      }
+    },
+    "billing_profiles": {
+      "passed": true,
+      "checks": {
+        "profile_modal_independent_of_checkout": true,
+        "uae_profile_saved_without_payment": true,
+        "profile_edit": true,
+        "set_default_profile": true,
+        "add_credits_always_starts_at_step_one": true,
+        "no_default_50_credit_selection": true,
+        "checkout_profile_save_preserves_amount": true,
+        "immediate_performance_consent_is_separate_and_unchecked": true,
+        "uae_checkout_supported_without_exception": true,
+        "switching_profile_clears_stale_error": true,
+        "approved_usd_quote_review": true,
+        "close_and_reopen_resets_checkout_state": true,
+        "archive_profile_preserves_invoice_view": true,
+        "zero_payment_orders_from_profile_actions": true,
+        "mobile_regression": true
+      }
+    },
+    "legal_operations": {
+      "passed": true,
+      "checks": {
+        "registration_versioned_acceptance": true,
+        "public_withdrawal_and_durable_receipt": true,
+        "existing_customer_reacceptance": true,
+        "customer_export_deletion_and_closure_ui": true,
+        "admin_integrated_case_and_vendor_workflow": true
+      }
+    },
+    "invitations_and_promotions": {
+      "passed": true,
+      "checks": {
+        "campaign_dashboard_and_readiness": true,
+        "activation_requires_mfa_owner_limitations_and_credentials": true,
+        "template_edit_preview_save_and_reset": true,
+        "large_batch_csv_contains_unique_links": true,
+        "individual_message_preview_and_plain_text_copy": true,
+        "history_search_filter_and_redemption_details": true,
+        "campaign_pause_and_reactivate": true,
+        "emergency_redemption_suspension": true,
+        "desktop_light_dark": true,
+        "mobile_light_no_overflow": true,
+        "mobile_dark_no_overflow": true,
+        "zero_page_errors": true
+      }
+    }
+  }
+}

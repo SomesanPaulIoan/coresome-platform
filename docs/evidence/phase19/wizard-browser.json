@@ -1,0 +1,28 @@
+{
+  "started_at": "2026-12-25T23:34:54.432Z",
+  "checks": {
+    "model_catalog_opens_exact_configuration": true,
+    "fixed_and_arbitrary_count_controls": true,
+    "three_step_deployment_and_automatic_name": true,
+    "sse_automatic_reconnect": true,
+    "sse_event_driven_ready": true,
+    "navigation_cleanup": true,
+    "no_page_errors": true,
+    "polling_fallback_transitional": true,
+    "polling_fallback_stable": true
+  },
+  "screenshots": [
+    "hardware-desktop-light.png",
+    "hardware-desktop-dark.png",
+    "environment-desktop-dark.png",
+    "review-desktop-dark.png",
+    "review-mobile-dark.png",
+    "review-mobile-light.png"
+  ],
+  "failures": [],
+  "propagation_ms": 22,
+  "fallback_ms": 14678,
+  "stable_fallback_ms": 12018,
+  "completed_at": "2026-12-25T23:35:17.133Z",
+  "passed": true
+}

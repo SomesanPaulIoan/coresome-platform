@@ -34,6 +34,10 @@ Severity is the current operational rating after implemented controls.
 | R-22 | Commercial gate bypass or accidental activation | High | Misconfiguration, deployment without owner/accountant approval | Real funds, invoices, onboarding, sanitization tier | Server-side tax-policy resolution; MFA-protected policy administration; explicit legal version acceptance; public registration closed independently of billing; deployment validation against current commercial invariants | `tests/test_phase10_1_eu_us_checkout.py`, `tests/test_phase10_global_checkout.py`, `tests/test_phase14_supply_chain.py`, Phase 13/14 evidence | Global tax and onboarding policy changes remain high-impact configuration. Public registration and unrestricted activation remain disabled independently of billing eligibility; dual review is required for production policy changes. |
 | R-23 | PostgreSQL capacity/connection pressure on one-vCPU VPS | Medium | Growth, connection leak, burst traffic | Coresome and shared VPS services | Bounded PostgreSQL container/pools, 40 connections, loopback-only access, monitor threshold at 80%, capacity evidence | Phase 5 production 70-GPU benchmark; Phase 5.3 preflight measured 7/40 commercial connections and 23.9 MB database | Single VPS remains a shared failure/resource domain. Upgrade to Hostinger KVM 2 only if measured pressure requires it. |
 
+## Image advisory follow-up
+
+A 25 December rescan flagged fixable HIGH and CRITICAL findings on the current signed vLLM image, including a reported fix for its Transformers package. The scan also flagged orjson findings without a reported fix. This updates R-11. A replacement image and any wider model publication require advisory validation, a fresh supply-chain decision and exact GPU/runtime requalification. This session used the existing image for bounded qualification. [Image scan summary](evidence/phase18/runtime-image-scan-summary.json)
+
 ## Current owner and external decisions
 
 1. Commission and record an independent security review of the shared-kernel,

@@ -9,10 +9,18 @@ license, revision and runtime review is in
 [`ADVANCED_MODEL_CATALOG.md`](ADVANCED_MODEL_CATALOG.md); the measured
 performance matrix is in [`MULTI_GPU_BENCHMARKS.md`](MULTI_GPU_BENCHMARKS.md).
 
-A model is deployable only when it has `qualification_state = 'qualified'`, an
+A model is deployable only when it has accepted qualification, an
 active signed template, a verified read-only cache entry on the selected host,
 and a live configuration that matches the exact host, GPU family, GPU count,
 precision, context, parallelism and CPU/RAM/storage package.
+
+An active, qualified exact configuration can resolve legacy pending model
+metadata. Explicitly disabled models fail the catalog and quote gates. Exact
+quotes require the same verified cache entries as deployment. The model
+catalog recommends the smallest available tested GPU count and presents
+alternatives with their own placement mode and rate. Further hardware
+measurements, including the internal five-stage Qwen pipeline run, are in the
+[Phase 18 report](PHASE_18_ADVANCED_AI_MODELS_REPORT.md).
 
 ## Qualified model summary
 

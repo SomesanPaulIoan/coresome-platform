@@ -40,6 +40,10 @@ Usage follows confirmed lifecycle intervals and uses exact integer accounting. P
 
 Wallet display distinguishes paid credit, promotional credit, pending usage and available value. Low-balance alerts depend on actual running or retained charges.
 
+## Model pricing
+
+The model catalog displays an hourly GPU rate for the exact offer and device count. Its Configure link opens the deployment wizard with that hardware and runtime selection. The signed quote on the review step is the authority for the rate, included CPU, system RAM and SSD, and stopped terms.
+
 ## Production capacity
 
 The live offer and environment catalog is authoritative. Physical inventory

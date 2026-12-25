@@ -1,0 +1,44 @@
+{
+  "models": 26,
+  "deployable": 15,
+  "checks": [
+    {
+      "model": "Qwen3 14B AWQ",
+      "count": 2,
+      "mode": "data_parallel",
+      "signed_quote": true,
+      "hourly_usd": 0.4,
+      "stopped_hourly_usd": 0,
+      "system_ram_gib": 32
+    },
+    {
+      "model": "Qwen3 14B AWQ",
+      "count": 6,
+      "mode": "data_parallel",
+      "signed_quote": true,
+      "hourly_usd": 1.62,
+      "stopped_hourly_usd": 0,
+      "system_ram_gib": 96
+    },
+    {
+      "model": "Qwen 2.5 72B Instruct AWQ",
+      "count": 4,
+      "mode": "pipeline_parallel",
+      "signed_quote": true,
+      "hourly_usd": 1.4,
+      "stopped_hourly_usd": 0,
+      "system_ram_gib": 80
+    }
+  ],
+  "published_unavailable_examples": [
+    {
+      "model": "FLUX.2 Klein 4B FP8",
+      "displayed_reason": "This environment requires at least 8 vCPU, 16 GiB system RAM and 20 GiB SSD. Choose another tested GPU configuration."
+    },
+    {
+      "model": "Wan 2.2 TI2V 5B",
+      "displayed_reason": "This environment requires at least 8 vCPU, 24 GiB system RAM and 20 GiB SSD. Choose another tested GPU configuration."
+    }
+  ],
+  "fleet_available": 20
+}

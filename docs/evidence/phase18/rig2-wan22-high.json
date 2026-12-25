@@ -1,0 +1,82 @@
+{
+  "suite": "phase3d-wan22",
+  "gpu_count": 1,
+  "host": "rig2",
+  "gpu_models": [
+    "NVIDIA GeForce RTX 4090"
+  ],
+  "started_at_unix": 1798240939,
+  "finished_at_unix": 1798241122,
+  "signed_registry_digest": "sha256:04254f31e0b112fee70657a7d6c61667b112685893370ec7a1bda71454c2dfde",
+  "host_resolved_image_id": "sha256:04254f31e0b112fee70657a7d6c61667b112685893370ec7a1bda71454c2dfde",
+  "driver_versions": [
+    "580.178.04"
+  ],
+  "numa_counts": {
+    "-1": 1
+  },
+  "artifacts": [
+    {
+      "model": "Comfy-Org/Wan_2.2_ComfyUI_Repackaged",
+      "revision": "5df3a4a3ed0628002308022198249dbbbd045d09",
+      "license": "Apache-2.0",
+      "bytes": 18144966705
+    }
+  ],
+  "requested_resources": {
+    "memory_mb": 20480,
+    "storage_gb": 149,
+    "vcpus": 8
+  },
+  "provisioning_seconds": 84.989,
+  "unrelated_miners_verified": 4,
+  "power_limits_unchanged": true,
+  "terminated": true,
+  "workload": {
+    "application_ready_seconds": 0.03028215898666531,
+    "cache_id": "wan2.2-ti2v-5b",
+    "gpu_samples": 142,
+    "high_resolution": {
+      "bytes": 128701,
+      "codec": "vp9",
+      "duration_seconds": 1.042,
+      "frames": 25,
+      "height": 704,
+      "seconds": 21.039765581022948,
+      "sha256": "e1f22416026f74c4d55dfe3ecf5785c5c394460eedb374427d6bdd18a39ee60a",
+      "steps": 12,
+      "width": 1280
+    },
+    "image_to_video": {
+      "bytes": 136166,
+      "codec": "vp9",
+      "duration_seconds": 2.042,
+      "frames": 49,
+      "height": 480,
+      "seconds": 23.04437413997948,
+      "sha256": "91b67ef995d585db9a17883fbef8f03dab81f3bbc15d757ae73f04ff914be514",
+      "steps": 16,
+      "width": 832
+    },
+    "model_id": "wan22-ti2v-5b",
+    "peak_container_memory_bytes": 2802614272,
+    "peak_gpu_driver_utilization_percent": 100,
+    "peak_gpu_memory_mb": 24060,
+    "peak_gpu_temperature_c": 62,
+    "shared_checkpoint_readonly": true,
+    "shared_source": "shared-cache",
+    "suite": "phase3d-wan22-ti2v-5b",
+    "text_to_video": {
+      "bytes": 402703,
+      "codec": "vp9",
+      "duration_seconds": 2.042,
+      "frames": 49,
+      "height": 480,
+      "seconds": 31.05911042902153,
+      "sha256": "35d09427eaaa1e14fc4d2b7cd5f3f6df63c6ff197a6fdfd500428f172faf5f39",
+      "steps": 20,
+      "width": 832
+    },
+    "workspace_model_bytes": 0
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "method": "Production entry module file size and gzip -n compressed size; route chunks are measured separately",
+  "before_commit": "0fbebb3",
+  "before_entry_bytes": 1476597,
+  "before_entry_gzip_bytes": 434818,
+  "after_entry_bytes": 293433,
+  "after_entry_gzip_bytes": 85585,
+  "entry_bytes_reduction_percent": 80.13
+}

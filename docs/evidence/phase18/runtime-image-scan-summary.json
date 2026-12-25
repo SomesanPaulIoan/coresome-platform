@@ -1,0 +1,94 @@
+{
+  "scanner": "Trivy 0.77.0",
+  "database_updated_at": "2026-12-25T13:08:08Z",
+  "source": "Existing signed local images, vulnerability and secret scanners",
+  "publication": "No new runtime image published",
+  "reports": {
+    "inference": {
+      "image_id": "sha256:07895a895ce19d1124ac276b1ca2c0a3067da4fb4827b022811767feac0b8cdc",
+      "raw_high_critical": 686,
+      "fixable_raw_findings": 314,
+      "secrets_found": 0,
+      "package_findings": [
+        {
+          "package": "linux-libc-dev",
+          "severity": "CRITICAL",
+          "raw_count": 47,
+          "fixable_count": 29,
+          "installed_versions": [
+            "6.8.0-155.155"
+          ]
+        },
+        {
+          "package": "linux-libc-dev",
+          "severity": "HIGH",
+          "raw_count": 635,
+          "fixable_count": 284,
+          "installed_versions": [
+            "6.8.0-155.155"
+          ]
+        },
+        {
+          "package": "orjson",
+          "severity": "CRITICAL",
+          "raw_count": 1,
+          "fixable_count": 0,
+          "installed_versions": [
+            "3.13.0"
+          ]
+        },
+        {
+          "package": "orjson",
+          "severity": "HIGH",
+          "raw_count": 2,
+          "fixable_count": 0,
+          "installed_versions": [
+            "3.13.0"
+          ]
+        },
+        {
+          "package": "transformers",
+          "severity": "HIGH",
+          "raw_count": 1,
+          "fixable_count": 1,
+          "installed_versions": [
+            "5.20.2"
+          ]
+        }
+      ],
+      "advisory_references_for_non_header_packages": {
+        "CVE-2026-120506": "https://avd.aquasec.com/nvd/cve-2026-120506",
+        "CVE-2026-111182": "https://avd.aquasec.com/nvd/cve-2026-111182",
+        "CVE-2026-111186": "https://avd.aquasec.com/nvd/cve-2026-111186",
+        "CVE-2026-145808": "https://avd.aquasec.com/nvd/cve-2026-145808"
+      }
+    },
+    "creative": {
+      "image_id": "sha256:04254f31e0b112fee70657a7d6c61667b112685893370ec7a1bda71454c2dfde",
+      "raw_high_critical": 682,
+      "fixable_raw_findings": 313,
+      "secrets_found": 0,
+      "package_findings": [
+        {
+          "package": "linux-libc-dev",
+          "severity": "CRITICAL",
+          "raw_count": 47,
+          "fixable_count": 29,
+          "installed_versions": [
+            "6.8.0-155.155"
+          ]
+        },
+        {
+          "package": "linux-libc-dev",
+          "severity": "HIGH",
+          "raw_count": 635,
+          "fixable_count": 284,
+          "installed_versions": [
+            "6.8.0-155.155"
+          ]
+        }
+      ],
+      "advisory_references_for_non_header_packages": {}
+    }
+  }
+}

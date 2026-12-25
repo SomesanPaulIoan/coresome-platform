@@ -1,0 +1,227 @@
+{
+  "count": 5,
+  "image_digest": "sha256:07895a895ce19d1124ac276b1ca2c0a3067da4fb4827b022811767feac0b8cdc",
+  "provisioning_seconds": 122.816,
+  "terminated": true,
+  "unrelated_miners_verified": 0,
+  "ranks": [
+    {
+      "rank": 0,
+      "torch": "2.14.0+cu130",
+      "cuda": "13.0",
+      "nccl": [
+        2,
+        30,
+        7
+      ],
+      "all_reduce": [
+        {
+          "bytes_per_rank": 1048576,
+          "iterations": 10,
+          "median_seconds": 0.0005781229992862791,
+          "max_seconds": 0.0006181150092743337
+        },
+        {
+          "bytes_per_rank": 33554432,
+          "iterations": 10,
+          "median_seconds": 0.014909228979377076,
+          "max_seconds": 0.015403434983454645
+        },
+        {
+          "bytes_per_rank": 67108864,
+          "iterations": 10,
+          "median_seconds": 0.03003603854449466,
+          "max_seconds": 0.030524375033564866
+        }
+      ],
+      "allocated_bytes": 100663296,
+      "reserved_bytes": 123731968
+    },
+    {
+      "rank": 1,
+      "torch": "2.14.0+cu130",
+      "cuda": "13.0",
+      "nccl": [
+        2,
+        30,
+        7
+      ],
+      "all_reduce": [
+        {
+          "bytes_per_rank": 1048576,
+          "iterations": 10,
+          "median_seconds": 0.0005683284834958613,
+          "max_seconds": 0.000597623991779983
+        },
+        {
+          "bytes_per_rank": 33554432,
+          "iterations": 10,
+          "median_seconds": 0.014885368495015427,
+          "max_seconds": 0.01529224298428744
+        },
+        {
+          "bytes_per_rank": 67108864,
+          "iterations": 10,
+          "median_seconds": 0.030036773532629013,
+          "max_seconds": 0.030479234002996236
+        }
+      ],
+      "allocated_bytes": 100663296,
+      "reserved_bytes": 123731968
+    },
+    {
+      "rank": 2,
+      "torch": "2.14.0+cu130",
+      "cuda": "13.0",
+      "nccl": [
+        2,
+        30,
+        7
+      ],
+      "all_reduce": [
+        {
+          "bytes_per_rank": 1048576,
+          "iterations": 10,
+          "median_seconds": 0.0005839590157847852,
+          "max_seconds": 0.000627405010163784
+        },
+        {
+          "bytes_per_rank": 33554432,
+          "iterations": 10,
+          "median_seconds": 0.014888663979945704,
+          "max_seconds": 0.015283062995877117
+        },
+        {
+          "bytes_per_rank": 67108864,
+          "iterations": 10,
+          "median_seconds": 0.030037543474463746,
+          "max_seconds": 0.03048727399436757
+        }
+      ],
+      "allocated_bytes": 100663296,
+      "reserved_bytes": 123731968
+    },
+    {
+      "rank": 3,
+      "torch": "2.14.0+cu130",
+      "cuda": "13.0",
+      "nccl": [
+        2,
+        30,
+        7
+      ],
+      "all_reduce": [
+        {
+          "bytes_per_rank": 1048576,
+          "iterations": 10,
+          "median_seconds": 0.0005866939900442958,
+          "max_seconds": 0.0006396850221790373
+        },
+        {
+          "bytes_per_rank": 33554432,
+          "iterations": 10,
+          "median_seconds": 0.014936819497961551,
+          "max_seconds": 0.01528582302853465
+        },
+        {
+          "bytes_per_rank": 67108864,
+          "iterations": 10,
+          "median_seconds": 0.0300572190026287,
+          "max_seconds": 0.030492294987197965
+        }
+      ],
+      "allocated_bytes": 100663296,
+      "reserved_bytes": 123731968
+    },
+    {
+      "rank": 4,
+      "torch": "2.14.0+cu130",
+      "cuda": "13.0",
+      "nccl": [
+        2,
+        30,
+        7
+      ],
+      "all_reduce": [
+        {
+          "bytes_per_rank": 1048576,
+          "iterations": 10,
+          "median_seconds": 0.000584214023547247,
+          "max_seconds": 0.0006443550228141248
+        },
+        {
+          "bytes_per_rank": 33554432,
+          "iterations": 10,
+          "median_seconds": 0.01491575947147794,
+          "max_seconds": 0.015286213019862771
+        },
+        {
+          "bytes_per_rank": 67108864,
+          "iterations": 10,
+          "median_seconds": 0.0300589440157637,
+          "max_seconds": 0.030457913991995156
+        }
+      ],
+      "allocated_bytes": 100663296,
+      "reserved_bytes": 123731968
+    }
+  ],
+  "driver_transports_observed": [
+    "SHM/",
+    "NET/Socket"
+  ],
+  "devices_before": [
+    {
+      "temperature_c": 39,
+      "pcie_gen": 1,
+      "pcie_lanes": 8
+    },
+    {
+      "temperature_c": 40,
+      "pcie_gen": 1,
+      "pcie_lanes": 16
+    },
+    {
+      "temperature_c": 30,
+      "pcie_gen": 1,
+      "pcie_lanes": 16
+    },
+    {
+      "temperature_c": 34,
+      "pcie_gen": 1,
+      "pcie_lanes": 16
+    },
+    {
+      "temperature_c": 40,
+      "pcie_gen": 1,
+      "pcie_lanes": 16
+    }
+  ],
+  "devices_after": [
+    {
+      "temperature_c": 43,
+      "pcie_gen": 4,
+      "pcie_lanes": 8
+    },
+    {
+      "temperature_c": 42,
+      "pcie_gen": 4,
+      "pcie_lanes": 16
+    },
+    {
+      "temperature_c": 34,
+      "pcie_gen": 3,
+      "pcie_lanes": 16
+    },
+    {
+      "temperature_c": 37,
+      "pcie_gen": 4,
+      "pcie_lanes": 16
+    },
+    {
+      "temperature_c": 42,
+      "pcie_gen": 4,
+      "pcie_lanes": 16
+    }
+  ]
+}

@@ -1,0 +1,110 @@
+{
+  "suite": "vllm",
+  "parallelism": "data_parallel",
+  "precision": "float16",
+  "gpu_count": 6,
+  "host": "rig3",
+  "gpu_models": [
+    "NVIDIA GeForce RTX 5080"
+  ],
+  "started_at_unix": 1798239902,
+  "finished_at_unix": 1798240345,
+  "signed_registry_digest": "sha256:07895a895ce19d1124ac276b1ca2c0a3067da4fb4827b022811767feac0b8cdc",
+  "host_resolved_image_id": "sha256:8d71379a40d637e9d71ef7f0d1552784196d934ee3e3e2590885151aba4ce89e",
+  "driver_versions": [
+    "580.178.04"
+  ],
+  "numa_counts": {
+    "3": 1,
+    "1": 1,
+    "2": 3,
+    "0": 1
+  },
+  "artifacts": [
+    {
+      "model": "Qwen/Qwen3-14B-AWQ",
+      "revision": "31c69efc29464b6bb0aee1398b5a7b50a99340c3",
+      "license": "Apache-2.0",
+      "bytes": 9992666255
+    }
+  ],
+  "requested_resources": {
+    "memory_mb": 98304,
+    "storage_gb": 1140,
+    "vcpus": 42
+  },
+  "provisioning_seconds": 146.206,
+  "unrelated_miners_verified": 0,
+  "power_limits_unchanged": true,
+  "terminated": true,
+  "workload": {
+    "cache_ids": [
+      "qwen3-14b-awq"
+    ],
+    "completion_tokens": 192,
+    "concurrent_requests": 8,
+    "concurrent_successful": 8,
+    "concurrent_tokens_per_second": 185.1437722095636,
+    "concurrent_wall_seconds": 2.074063823034521,
+    "configured_context_limit": 4096,
+    "cpu_offload_gb": 0.0,
+    "cpu_threads_per_worker": 2,
+    "data_parallel_size": 6,
+    "decode_tokens_per_second": 26.558398683938194,
+    "gpu_count": 6,
+    "gpu_memory_utilization": 0.84,
+    "inference_seconds": 7.37217388296267,
+    "long_context_completion_tokens": 64,
+    "long_context_prompt_tokens_per_second": 2153.9168945373117,
+    "long_context_time_to_first_token_s": 1.7800129660172388,
+    "max_model_len": 4096,
+    "model_id": "qwen3-14b-awq",
+    "model_license": "Apache-2.0",
+    "model_manifest_files_verified": 10,
+    "model_placement": "independent_replicas",
+    "model_revision": "31c69efc29464b6bb0aee1398b5a7b50a99340c3",
+    "parallel_size": 6,
+    "parallelism": "data_parallel",
+    "peak_container_memory_bytes": 31462719488,
+    "peak_power_w": 232.78,
+    "peak_temperature_c": 66.0,
+    "precision": "float16",
+    "prompt_tokens": 45,
+    "prompt_tokens_per_second": 315.0767171064792,
+    "server_ready_seconds": 127.10768662201008,
+    "shared_checkpoint_readonly": true,
+    "suite": "phase3d-vllm",
+    "sustained_requests": 6,
+    "sustained_seconds": [
+      2.4956393190077506,
+      2.392986398015637,
+      2.5756370979943313,
+      2.3974522309727035,
+      2.413765874982346,
+      2.417093512020074
+    ],
+    "sustained_tokens_per_second": 26.135651158432154,
+    "tested_context_tokens": 3834,
+    "time_to_first_token_s": 0.1428223589900881,
+    "tokens_per_second": 26.043878379444923,
+    "unauthenticated_api_status": 401,
+    "warmup_seconds": 40.30924684199272,
+    "workspace_weight_files": 0,
+    "peak_vram_mb_by_selected_device": [
+      13760,
+      13760,
+      13760,
+      13760,
+      13762,
+      13760
+    ],
+    "peak_gpu_utilization_percent_by_selected_device": [
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0
+    ]
+  }
+}

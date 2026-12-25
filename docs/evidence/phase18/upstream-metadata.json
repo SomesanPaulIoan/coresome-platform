@@ -1,0 +1,368 @@
+{
+  "retrieved_at": "2026-12-25T23:07:48+00:00",
+  "source": "Hugging Face publisher repositories via unauthenticated model metadata API",
+  "model_cards": [
+    {
+      "model": "black-forest-labs/FLUX.2-klein-4B",
+      "publisher_namespace": "black-forest-labs",
+      "source": "https://huggingface.co/black-forest-labs/FLUX.2-klein-4B/tree/e7b7dc27f91deacad38e78976d1f2b499d76a294",
+      "revision": "e7b7dc27f91deacad38e78976d1f2b499d76a294",
+      "license_metadata": "apache-2.0",
+      "gated": false,
+      "pipeline": "image-to-image",
+      "runtime_metadata": "diffusers",
+      "safetensors_parameter_metadata": {
+        "BF16": 3875544576
+      }
+    },
+    {
+      "model": "black-forest-labs/FLUX.2-klein-9b-fp8",
+      "publisher_namespace": "black-forest-labs",
+      "source": "https://huggingface.co/black-forest-labs/FLUX.2-klein-9b-fp8/tree/4d7225e69b516f7dc74779d1f6602abbe6ab4647",
+      "revision": "4d7225e69b516f7dc74779d1f6602abbe6ab4647",
+      "license_metadata": "other",
+      "gated": "auto",
+      "pipeline": "image-to-image",
+      "runtime_metadata": "diffusers",
+      "safetensors_parameter_metadata": null
+    },
+    {
+      "model": "black-forest-labs/FLUX.2-dev",
+      "publisher_namespace": "black-forest-labs",
+      "source": "https://huggingface.co/black-forest-labs/FLUX.2-dev/tree/e8af80c9dd820ab07ee4171d024f03e5c4b3024b",
+      "revision": "e8af80c9dd820ab07ee4171d024f03e5c4b3024b",
+      "license_metadata": "other",
+      "gated": "auto",
+      "pipeline": "image-to-image",
+      "runtime_metadata": "diffusers",
+      "safetensors_parameter_metadata": {
+        "BF16": 32223281152
+      }
+    },
+    {
+      "model": "black-forest-labs/FLUX.1-schnell",
+      "publisher_namespace": "black-forest-labs",
+      "source": "https://huggingface.co/black-forest-labs/FLUX.1-schnell/tree/169573f54945f633efbe126a40a5676b4228363c",
+      "revision": "169573f54945f633efbe126a40a5676b4228363c",
+      "license_metadata": "apache-2.0",
+      "gated": "auto",
+      "pipeline": "text-to-image",
+      "runtime_metadata": "diffusers",
+      "safetensors_parameter_metadata": {
+        "BF16": 11891178560
+      }
+    },
+    {
+      "model": "black-forest-labs/FLUX.1-dev",
+      "publisher_namespace": "black-forest-labs",
+      "source": "https://huggingface.co/black-forest-labs/FLUX.1-dev/tree/45d95c497444bbaebe766e1528792fc9158c0c3a",
+      "revision": "45d95c497444bbaebe766e1528792fc9158c0c3a",
+      "license_metadata": "other",
+      "gated": "auto",
+      "pipeline": "text-to-image",
+      "runtime_metadata": "diffusers",
+      "safetensors_parameter_metadata": {
+        "BF16": 11901408320
+      }
+    },
+    {
+      "model": "Qwen/Qwen-Image-2512",
+      "publisher_namespace": "Qwen",
+      "source": "https://huggingface.co/Qwen/Qwen-Image-2512/tree/25468b98e3276ca6700de15c6628e51b7de54a26",
+      "revision": "25468b98e3276ca6700de15c6628e51b7de54a26",
+      "license_metadata": "apache-2.0",
+      "gated": false,
+      "pipeline": "text-to-image",
+      "runtime_metadata": "diffusers",
+      "safetensors_parameter_metadata": {
+        "BF16": 20430401088
+      }
+    },
+    {
+      "model": "Qwen/Qwen-Image-Edit-2511",
+      "publisher_namespace": "Qwen",
+      "source": "https://huggingface.co/Qwen/Qwen-Image-Edit-2511/tree/6f3ccc0b56e431dc6a0c2b2039706d7d26f22cb9",
+      "revision": "6f3ccc0b56e431dc6a0c2b2039706d7d26f22cb9",
+      "license_metadata": "apache-2.0",
+      "gated": false,
+      "pipeline": "image-to-image",
+      "runtime_metadata": "diffusers",
+      "safetensors_parameter_metadata": {
+        "BF16": 20430401088
+      }
+    },
+    {
+      "model": "stabilityai/stable-diffusion-xl-base-1.0",
+      "publisher_namespace": "stabilityai",
+      "source": "https://huggingface.co/stabilityai/stable-diffusion-xl-base-1.0/tree/462165984030d82259a11f4367a4eed129e94a7b",
+      "revision": "462165984030d82259a11f4367a4eed129e94a7b",
+      "license_metadata": "openrail++",
+      "gated": false,
+      "pipeline": "text-to-image",
+      "runtime_metadata": "diffusers",
+      "safetensors_parameter_metadata": {
+        "F32": 2567463684
+      }
+    },
+    {
+      "model": "stabilityai/stable-diffusion-3.5-large",
+      "publisher_namespace": "stabilityai",
+      "source": "https://huggingface.co/stabilityai/stable-diffusion-3.5-large/tree/371acb7e6e7999a3f8b9e17e4582105f3633a0ef",
+      "revision": "371acb7e6e7999a3f8b9e17e4582105f3633a0ef",
+      "license_metadata": "other",
+      "gated": "auto",
+      "pipeline": "text-to-image",
+      "runtime_metadata": "diffusers",
+      "safetensors_parameter_metadata": {
+        "BF16": 8146280768
+      }
+    },
+    {
+      "model": "Wan-AI/Wan2.2-T2V-A14B",
+      "publisher_namespace": "Wan-AI",
+      "source": "https://huggingface.co/Wan-AI/Wan2.2-T2V-A14B/tree/c8c270b13ee05bfa474194ac9fb07a5868a97cea",
+      "revision": "c8c270b13ee05bfa474194ac9fb07a5868a97cea",
+      "license_metadata": "apache-2.0",
+      "gated": false,
+      "pipeline": "text-to-video",
+      "runtime_metadata": "wan2.2",
+      "safetensors_parameter_metadata": null
+    },
+    {
+      "model": "Wan-AI/Wan2.1-T2V-14B",
+      "publisher_namespace": "Wan-AI",
+      "source": "https://huggingface.co/Wan-AI/Wan2.1-T2V-14B/tree/a064a6c71f5be440641209c07bf2a5ce7a2ff5e4",
+      "revision": "a064a6c71f5be440641209c07bf2a5ce7a2ff5e4",
+      "license_metadata": "apache-2.0",
+      "gated": false,
+      "pipeline": "text-to-video",
+      "runtime_metadata": "diffusers",
+      "safetensors_parameter_metadata": {
+        "F32": 14288491584
+      }
+    },
+    {
+      "model": "tencent/HunyuanVideo-1.5",
+      "publisher_namespace": "tencent",
+      "source": "https://huggingface.co/tencent/HunyuanVideo-1.5/tree/9b49404b3f5df2a8f0b31df27a0c7ab872e7b038",
+      "revision": "9b49404b3f5df2a8f0b31df27a0c7ab872e7b038",
+      "license_metadata": "other",
+      "gated": false,
+      "runtime_metadata": "HunyuanVideo-1.5"
+    },
+    {
+      "model": "Lightricks/LTX-Video",
+      "publisher_namespace": "Lightricks",
+      "source": "https://huggingface.co/Lightricks/LTX-Video/tree/8984fa25007f376c1a299016d0957a37a2f797bb",
+      "revision": "8984fa25007f376c1a299016d0957a37a2f797bb",
+      "license_metadata": "other",
+      "gated": false,
+      "pipeline": "image-to-video",
+      "runtime_metadata": "diffusers",
+      "safetensors_parameter_metadata": {
+        "F32": 1923385472
+      }
+    },
+    {
+      "model": "zai-org/CogVideoX1.5-5B",
+      "publisher_namespace": "zai-org",
+      "source": "https://huggingface.co/zai-org/CogVideoX1.5-5B/tree/fdc5267c90b5c06492985b966e43aae984e189e0",
+      "revision": "fdc5267c90b5c06492985b966e43aae984e189e0",
+      "license_metadata": "other",
+      "gated": false,
+      "pipeline": "text-to-video",
+      "runtime_metadata": "diffusers",
+      "safetensors_parameter_metadata": {
+        "BF16": 5570676352
+      }
+    },
+    {
+      "model": "Qwen/Qwen3.5-122B-A10B",
+      "publisher_namespace": "Qwen",
+      "source": "https://huggingface.co/Qwen/Qwen3.5-122B-A10B/tree/dc4d348443bc740c68e2d77492492c11606384d5",
+      "revision": "dc4d348443bc740c68e2d77492492c11606384d5",
+      "license_metadata": "apache-2.0",
+      "gated": false,
+      "pipeline": "image-text-to-text",
+      "runtime_metadata": "transformers",
+      "safetensors_parameter_metadata": {
+        "BF16": 125086490096,
+        "F32": 6912
+      }
+    },
+    {
+      "model": "Qwen/Qwen3.5-122B-A10B-FP8",
+      "publisher_namespace": "Qwen",
+      "source": "https://huggingface.co/Qwen/Qwen3.5-122B-A10B-FP8/tree/a099dee70ccfcd8d5dda56aaa0b60cb8ecadabc9",
+      "revision": "a099dee70ccfcd8d5dda56aaa0b60cb8ecadabc9",
+      "license_metadata": "apache-2.0",
+      "gated": false,
+      "pipeline": "image-text-to-text",
+      "runtime_metadata": "transformers",
+      "safetensors_parameter_metadata": {
+        "BF16": 2050776560,
+        "F8_E4M3": 123035713536,
+        "F32": 6912
+      }
+    },
+    {
+      "model": "Qwen/Qwen3-8B",
+      "publisher_namespace": "Qwen",
+      "source": "https://huggingface.co/Qwen/Qwen3-8B/tree/b968826d9c46dd6066d109eabc6255188de91218",
+      "revision": "b968826d9c46dd6066d109eabc6255188de91218",
+      "license_metadata": "apache-2.0",
+      "gated": false,
+      "pipeline": "text-generation",
+      "runtime_metadata": "transformers",
+      "safetensors_parameter_metadata": {
+        "BF16": 8190735360
+      },
+      "root_safetensors_bytes_excluding_tokenizer": 16381516776
+    },
+    {
+      "model": "deepseek-ai/DeepSeek-V3.2",
+      "publisher_namespace": "deepseek-ai",
+      "source": "https://huggingface.co/deepseek-ai/DeepSeek-V3.2/tree/a7e62ac04ecb2c0a54d736dc46601c5606cf10a6",
+      "revision": "a7e62ac04ecb2c0a54d736dc46601c5606cf10a6",
+      "license_metadata": "mit",
+      "gated": false,
+      "pipeline": "text-generation",
+      "runtime_metadata": "transformers",
+      "safetensors_parameter_metadata": {
+        "BF16": 3946184704,
+        "F8_E4M3": 681408069632,
+        "F32": 1075456
+      },
+      "root_safetensors_bytes_excluding_tokenizer": 689483049129
+    },
+    {
+      "model": "meta-llama/Llama-3.3-70B-Instruct",
+      "publisher_namespace": "meta-llama",
+      "source": "https://huggingface.co/meta-llama/Llama-3.3-70B-Instruct/tree/6f6073b423013f6a7d4d9f39144961bfbfbc386b",
+      "revision": "6f6073b423013f6a7d4d9f39144961bfbfbc386b",
+      "license_metadata": "llama3.3",
+      "gated": "manual",
+      "pipeline": "text-generation",
+      "runtime_metadata": "transformers",
+      "safetensors_parameter_metadata": {
+        "BF16": 70553706496
+      },
+      "root_safetensors_bytes_excluding_tokenizer": 141107497872
+    },
+    {
+      "model": "mistralai/Mistral-Small-3.2-24B-Instruct-2506",
+      "publisher_namespace": "mistralai",
+      "source": "https://huggingface.co/mistralai/Mistral-Small-3.2-24B-Instruct-2506/tree/95a6d26c4bfb886c58daf9d3f7332c857cb27b43",
+      "revision": "95a6d26c4bfb886c58daf9d3f7332c857cb27b43",
+      "license_metadata": "apache-2.0",
+      "gated": false,
+      "pipeline": null,
+      "runtime_metadata": "vllm",
+      "safetensors_parameter_metadata": {
+        "BF16": 24011361280
+      },
+      "root_safetensors_bytes_excluding_tokenizer": 48022800560
+    },
+    {
+      "model": "mistralai/Mixtral-8x7B-Instruct-v0.1",
+      "publisher_namespace": "mistralai",
+      "source": "https://huggingface.co/mistralai/Mixtral-8x7B-Instruct-v0.1/tree/602298b38fe326f77cfaa480a57cd0494aaf3bfb",
+      "revision": "602298b38fe326f77cfaa480a57cd0494aaf3bfb",
+      "license_metadata": "apache-2.0",
+      "gated": false,
+      "pipeline": null,
+      "runtime_metadata": "vllm",
+      "safetensors_parameter_metadata": {
+        "BF16": 46702792704
+      },
+      "root_safetensors_bytes_excluding_tokenizer": 93405713504
+    },
+    {
+      "model": "google/gemma-3-27b-it",
+      "publisher_namespace": "google",
+      "source": "https://huggingface.co/google/gemma-3-27b-it/tree/005ad3404e59d6023443cb575daa05336842228a",
+      "revision": "005ad3404e59d6023443cb575daa05336842228a",
+      "license_metadata": "gemma",
+      "gated": "manual",
+      "pipeline": "image-text-to-text",
+      "runtime_metadata": "transformers",
+      "safetensors_parameter_metadata": {
+        "BF16": 27432406640
+      },
+      "root_safetensors_bytes_excluding_tokenizer": 54864980440
+    },
+    {
+      "model": "openai/gpt-oss-20b",
+      "publisher_namespace": "openai",
+      "source": "https://huggingface.co/openai/gpt-oss-20b/tree/6cee5e81ee83917806bbde320786a8fb61efebee",
+      "revision": "6cee5e81ee83917806bbde320786a8fb61efebee",
+      "license_metadata": "apache-2.0",
+      "gated": false,
+      "pipeline": "text-generation",
+      "runtime_metadata": "transformers",
+      "safetensors_parameter_metadata": {
+        "BF16": 1804459584,
+        "U8": 19110297600
+      },
+      "root_safetensors_bytes_excluding_tokenizer": 13761316904
+    },
+    {
+      "model": "openai/gpt-oss-120b",
+      "publisher_namespace": "openai",
+      "source": "https://huggingface.co/openai/gpt-oss-120b/tree/b5c939de8f754692c1647ca79fbf85e8c1e70f8a",
+      "revision": "b5c939de8f754692c1647ca79fbf85e8c1e70f8a",
+      "license_metadata": "apache-2.0",
+      "gated": false,
+      "pipeline": "text-generation",
+      "runtime_metadata": "transformers",
+      "safetensors_parameter_metadata": {
+        "BF16": 2167371072,
+        "U8": 114661785600
+      },
+      "root_safetensors_bytes_excluding_tokenizer": 65248893184
+    },
+    {
+      "model": "openai/whisper-large-v3",
+      "publisher_namespace": "openai",
+      "source": "https://huggingface.co/openai/whisper-large-v3/tree/06f233fe06e710322aca913c1bc4249a0d71fce1",
+      "revision": "06f233fe06e710322aca913c1bc4249a0d71fce1",
+      "license_metadata": "apache-2.0",
+      "gated": false,
+      "pipeline": "automatic-speech-recognition",
+      "runtime_metadata": "transformers",
+      "safetensors_parameter_metadata": {
+        "F16": 1543490560
+      },
+      "root_safetensors_bytes_excluding_tokenizer": 3087130976
+    },
+    {
+      "model": "hexgrad/Kokoro-82M",
+      "publisher_namespace": "hexgrad",
+      "source": "https://huggingface.co/hexgrad/Kokoro-82M/tree/f3ff3571791e39611d31c381e3a41a3af07b4987",
+      "revision": "f3ff3571791e39611d31c381e3a41a3af07b4987",
+      "license_metadata": "apache-2.0",
+      "gated": false,
+      "pipeline": "text-to-speech",
+      "runtime_metadata": null,
+      "safetensors_parameter_metadata": null
+    },
+    {
+      "model": "Qwen/Qwen-Image-2.1",
+      "publisher_namespace": "Qwen",
+      "source": "https://huggingface.co/Qwen/Qwen-Image-2.1/tree/d26bb61231c349cf6b7896fa83353113880e1ba3",
+      "revision": "d26bb61231c349cf6b7896fa83353113880e1ba3",
+      "license_metadata": "other",
+      "gated": false,
+      "runtime_metadata": "diffusers"
+    },
+    {
+      "model": "black-forest-labs/flux-3-image-klein",
+      "publisher_namespace": "black-forest-labs",
+      "source": "https://huggingface.co/black-forest-labs/flux-3-image-klein/tree/3b767ff9b5261d71645e2ec49d87d298d955238d",
+      "revision": "3b767ff9b5261d71645e2ec49d87d298d955238d",
+      "license_metadata": "other",
+      "gated": "auto",
+      "runtime_metadata": "diffusers"
+    }
+  ]
+}

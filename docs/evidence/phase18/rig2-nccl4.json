@@ -1,0 +1,185 @@
+{
+  "count": 4,
+  "image_digest": "sha256:07895a895ce19d1124ac276b1ca2c0a3067da4fb4827b022811767feac0b8cdc",
+  "provisioning_seconds": 105.954,
+  "terminated": true,
+  "unrelated_miners_verified": 1,
+  "ranks": [
+    {
+      "rank": 0,
+      "torch": "2.14.0+cu130",
+      "cuda": "13.0",
+      "nccl": [
+        2,
+        30,
+        7
+      ],
+      "all_reduce": [
+        {
+          "bytes_per_rank": 1048576,
+          "iterations": 10,
+          "median_seconds": 0.0005540479905903339,
+          "max_seconds": 0.0005826139822602272
+        },
+        {
+          "bytes_per_rank": 33554432,
+          "iterations": 10,
+          "median_seconds": 0.0148380329774227,
+          "max_seconds": 0.015149159997235984
+        },
+        {
+          "bytes_per_rank": 67108864,
+          "iterations": 10,
+          "median_seconds": 0.02955839250353165,
+          "max_seconds": 0.03069646004587412
+        }
+      ],
+      "allocated_bytes": 100663296,
+      "reserved_bytes": 123731968
+    },
+    {
+      "rank": 1,
+      "torch": "2.14.0+cu130",
+      "cuda": "13.0",
+      "nccl": [
+        2,
+        30,
+        7
+      ],
+      "all_reduce": [
+        {
+          "bytes_per_rank": 1048576,
+          "iterations": 10,
+          "median_seconds": 0.00054975799866952,
+          "max_seconds": 0.0005746629904024303
+        },
+        {
+          "bytes_per_rank": 33554432,
+          "iterations": 10,
+          "median_seconds": 0.014870334009174258,
+          "max_seconds": 0.015056508011184633
+        },
+        {
+          "bytes_per_rank": 67108864,
+          "iterations": 10,
+          "median_seconds": 0.029556478490121663,
+          "max_seconds": 0.030708990001585335
+        }
+      ],
+      "allocated_bytes": 100663296,
+      "reserved_bytes": 123731968
+    },
+    {
+      "rank": 2,
+      "torch": "2.14.0+cu130",
+      "cuda": "13.0",
+      "nccl": [
+        2,
+        30,
+        7
+      ],
+      "all_reduce": [
+        {
+          "bytes_per_rank": 1048576,
+          "iterations": 10,
+          "median_seconds": 0.0005506229645106941,
+          "max_seconds": 0.0005765340174548328
+        },
+        {
+          "bytes_per_rank": 33554432,
+          "iterations": 10,
+          "median_seconds": 0.014870604005409405,
+          "max_seconds": 0.015237471961881965
+        },
+        {
+          "bytes_per_rank": 67108864,
+          "iterations": 10,
+          "median_seconds": 0.029503686528187245,
+          "max_seconds": 0.030732679995708168
+        }
+      ],
+      "allocated_bytes": 100663296,
+      "reserved_bytes": 123731968
+    },
+    {
+      "rank": 3,
+      "torch": "2.14.0+cu130",
+      "cuda": "13.0",
+      "nccl": [
+        2,
+        30,
+        7
+      ],
+      "all_reduce": [
+        {
+          "bytes_per_rank": 1048576,
+          "iterations": 10,
+          "median_seconds": 0.000549838034203276,
+          "max_seconds": 0.0005773029988631606
+        },
+        {
+          "bytes_per_rank": 33554432,
+          "iterations": 10,
+          "median_seconds": 0.014879598486004397,
+          "max_seconds": 0.015124779019970447
+        },
+        {
+          "bytes_per_rank": 67108864,
+          "iterations": 10,
+          "median_seconds": 0.029558822483522817,
+          "max_seconds": 0.030722230032552034
+        }
+      ],
+      "allocated_bytes": 100663296,
+      "reserved_bytes": 123731968
+    }
+  ],
+  "driver_transports_observed": [
+    "SHM/",
+    "NET/Socket"
+  ],
+  "devices_before": [
+    {
+      "temperature_c": 39,
+      "pcie_gen": 1,
+      "pcie_lanes": 8
+    },
+    {
+      "temperature_c": 42,
+      "pcie_gen": 1,
+      "pcie_lanes": 16
+    },
+    {
+      "temperature_c": 30,
+      "pcie_gen": 1,
+      "pcie_lanes": 16
+    },
+    {
+      "temperature_c": 34,
+      "pcie_gen": 1,
+      "pcie_lanes": 16
+    }
+  ],
+  "devices_after": [
+    {
+      "temperature_c": 43,
+      "pcie_gen": 4,
+      "pcie_lanes": 8
+    },
+    {
+      "temperature_c": 44,
+      "pcie_gen": 4,
+      "pcie_lanes": 16
+    },
+    {
+      "temperature_c": 34,
+      "pcie_gen": 3,
+      "pcie_lanes": 16
+    },
+    {
+      "temperature_c": 37,
+      "pcie_gen": 4,
+      "pcie_lanes": 16
+    }
+  ]
+}

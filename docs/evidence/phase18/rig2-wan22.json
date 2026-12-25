@@ -1,0 +1,70 @@
+{
+  "suite": "phase3d-wan22",
+  "gpu_count": 1,
+  "host": "rig2",
+  "gpu_models": [
+    "NVIDIA GeForce RTX 4090"
+  ],
+  "started_at_unix": 1798240277,
+  "finished_at_unix": 1798240439,
+  "signed_registry_digest": "sha256:04254f31e0b112fee70657a7d6c61667b112685893370ec7a1bda71454c2dfde",
+  "host_resolved_image_id": "sha256:04254f31e0b112fee70657a7d6c61667b112685893370ec7a1bda71454c2dfde",
+  "driver_versions": [
+    "580.178.04"
+  ],
+  "numa_counts": {
+    "-1": 1
+  },
+  "artifacts": [
+    {
+      "model": "Comfy-Org/Wan_2.2_ComfyUI_Repackaged",
+      "revision": "5df3a4a3ed0628002308022198249dbbbd045d09",
+      "license": "Apache-2.0",
+      "bytes": 18144966705
+    }
+  ],
+  "requested_resources": {
+    "memory_mb": 20480,
+    "storage_gb": 150,
+    "vcpus": 8
+  },
+  "provisioning_seconds": 89.163,
+  "unrelated_miners_verified": 4,
+  "power_limits_unchanged": true,
+  "terminated": true,
+  "workload": {
+    "application_ready_seconds": 0.030034005001652986,
+    "cache_id": "wan2.2-ti2v-5b",
+    "gpu_samples": 112,
+    "high_resolution": null,
+    "image_to_video": {
+      "bytes": 136166,
+      "codec": "vp9",
+      "duration_seconds": 2.042,
+      "frames": 49,
+      "height": 480,
+      "seconds": 23.04355477396166,
+      "sha256": "8f71a5a87adfde4deb3061febaeb161eb45a77ece71c3bef5d6e2dd417e48749",
+      "width": 832
+    },
+    "model_id": "wan22-ti2v-5b",
+    "peak_container_memory_bytes": 21317578752,
+    "peak_gpu_driver_utilization_percent": 100,
+    "peak_gpu_memory_mb": 23164,
+    "peak_gpu_temperature_c": 61,
+    "shared_checkpoint_readonly": true,
+    "shared_source": "shared-cache",
+    "suite": "phase3d-wan22-ti2v-5b",
+    "text_to_video": {
+      "bytes": 402703,
+      "codec": "vp9",
+      "duration_seconds": 2.042,
+      "frames": 49,
+      "height": 480,
+      "seconds": 36.06962475500768,
+      "sha256": "99243f32a3bcea12aabeff95ed101b21563a512ae2382837a2ed8381a675a8a7",
+      "width": 832
+    },
+    "workspace_model_bytes": 0
+  }
+}

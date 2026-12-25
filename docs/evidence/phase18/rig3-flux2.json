@@ -1,0 +1,83 @@
+{
+  "suite": "phase3d-flux2",
+  "gpu_count": 1,
+  "host": "rig3",
+  "gpu_models": [
+    "NVIDIA GeForce RTX 5080"
+  ],
+  "started_at_unix": 1798240363,
+  "finished_at_unix": 1798240486,
+  "signed_registry_digest": "sha256:04254f31e0b112fee70657a7d6c61667b112685893370ec7a1bda71454c2dfde",
+  "host_resolved_image_id": "sha256:672efa9395fb011f075ab4e92087bd9e69563eabf0ea8752360119b7b0c3b951",
+  "driver_versions": [
+    "580.178.04"
+  ],
+  "numa_counts": {
+    "0": 1
+  },
+  "artifacts": [
+    {
+      "model": "black-forest-labs/FLUX.2-klein-4b-fp8",
+      "revision": "5b4408e59397a4a37ccb46afe426d8ed86379441",
+      "license": "Apache-2.0",
+      "bytes": 12451817860
+    }
+  ],
+  "requested_resources": {
+    "memory_mb": 16384,
+    "storage_gb": 190,
+    "vcpus": 7
+  },
+  "provisioning_seconds": 83.791,
+  "unrelated_miners_verified": 5,
+  "power_limits_unchanged": true,
+  "terminated": true,
+  "workload": {
+    "application_ready_seconds": 0.02905872103292495,
+    "cache_id": "flux2-klein-4b-fp8",
+    "gpu_samples": 36,
+    "image_edit": {
+      "bytes": 1662568,
+      "height": 1024,
+      "seconds": 4.518071778991725,
+      "sha256": "2d5e107b76538cc1af915583dee40f0cd97b410bc787978272952190910b99ee",
+      "steps": 4,
+      "width": 1024
+    },
+    "model_id": "flux2-klein-4b",
+    "peak_container_memory_bytes": 2398519296,
+    "peak_gpu_driver_utilization_percent": 100,
+    "peak_gpu_memory_mb": 14868,
+    "peak_gpu_temperature_c": 70,
+    "presets": {
+      "balanced": {
+        "bytes": 1528308,
+        "height": 768,
+        "seconds": 3.513724486983847,
+        "sha256": "7dc38a7d5d0e53543483a9dd4e029dbac654a73f18d13efab6893df014464810",
+        "steps": 8,
+        "width": 1344
+      },
+      "fast": {
+        "bytes": 1710035,
+        "height": 1024,
+        "seconds": 6.025218521011993,
+        "sha256": "05d5c520a54804fc0bcedffc7f7f405d5b00157c00e1698f45a4578addddcdb6",
+        "steps": 4,
+        "width": 1024
+      },
+      "high": {
+        "bytes": 1645662,
+        "height": 1344,
+        "seconds": 4.517911483999342,
+        "sha256": "f36362a72967fe57c861130d685c586b265c4c7cf993b17dba2789845aee0012",
+        "steps": 12,
+        "width": 768
+      }
+    },
+    "shared_checkpoint_readonly": true,
+    "shared_source": "shared-cache",
+    "suite": "phase3d-flux2-klein-4b",
+    "workspace_model_bytes": 0
+  }
+}
