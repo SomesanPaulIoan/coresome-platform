@@ -4489,7 +4489,14 @@ class BillingPlatform:
                     "reason": "Revolut fee statements are not yet ingested into the authoritative ledger",
                 },
             },
-            "payment_statuses": [dict(row) for row in status_rows],
+            "payment_statuses": [
+                {
+                    "status": str(row["status"]),
+                    "count": int(row["count"]),
+                    "amount_minor": int(row["amount_minor"]),
+                }
+                for row in status_rows
+            ],
             "orders": [self._admin_order_public(row) for row in orders],
             "pending_payments": [self._admin_order_public(row) for row in orders if row["status"] in {"CREATING", "PENDING"}],
             "failed_payments": [self._admin_order_public(row) for row in orders if row["status"] in {"FAILED", "CANCELLED", "EXPIRED"}],
@@ -4542,7 +4549,13 @@ class BillingPlatform:
                 "completed_orders_missing_credit": [dict(row) for row in completed_missing_credit],
                 "completed_orders_missing_invoice": [dict(row) for row in completed_missing_invoice],
                 "pending_webhooks": [dict(row) for row in pending_webhooks],
-                "negative_wallets": [dict(row) for row in negative_wallets],
+                "negative_wallets": [
+                    {
+                        "user_id": str(row["user_id"]),
+                        "balance_units": int(row["balance_units"]),
+                    }
+                    for row in negative_wallets
+                ],
             },
             "integration_health": {
                 "payments_enabled": bool(self.payments_config.get("enabled")),

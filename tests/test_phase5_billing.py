@@ -13,6 +13,7 @@ import urllib.request
 from datetime import datetime, timezone
 from decimal import Decimal
 from pathlib import Path
+from unittest import mock
 
 from commercial.billing import BillingError, BillingPlatform
 from commercial.bnr import BNRService
@@ -726,6 +727,57 @@ class Phase5BillingTests(unittest.TestCase):
                 connection.close()
         finally:
             fixture.close()
+
+    def test_admin_financial_overview_serializes_database_decimal_aggregates(self) -> None:
+        self.billing.create_payment_order(
+            "usr-1",
+            self._payment_payload("RO"),
+            idempotency_key="decimal-overview-order",
+        )
+        original_connect = self.database.connect
+
+        class DecimalCursor:
+            def __init__(self, cursor: object) -> None:
+                self.cursor = cursor
+
+            def fetchall(self) -> list[dict[str, object]]:
+                rows = self.cursor.fetchall()
+                return [
+                    {
+                        "status": row["status"],
+                        "count": int(row["count"]),
+                        # PostgreSQL SUM(bigint) produces numeric/Decimal even
+                        # though SQLite returns an integer for the same query.
+                        "amount_minor": Decimal(int(row["amount_minor"])),
+                    }
+                    for row in rows
+                ]
+
+        class ConnectionProxy:
+            def __init__(self, connection: object) -> None:
+                self.connection = connection
+
+            def __getattr__(self, name: str) -> object:
+                return getattr(self.connection, name)
+
+            def execute(self, sql: str, params: object = ()) -> object:
+                cursor = self.connection.execute(sql, params)
+                if "SELECT status, count(*) AS count" in sql:
+                    return DecimalCursor(cursor)
+                return cursor
+
+        with mock.patch.object(
+            self.database,
+            "connect",
+            side_effect=lambda: ConnectionProxy(original_connect()),
+        ):
+            overview = self.billing.admin_financial_overview(gpu_inventory=[])
+
+        statuses = overview["payment_statuses"]
+        self.assertEqual(len(statuses), 1)
+        self.assertIsInstance(statuses[0]["count"], int)
+        self.assertIsInstance(statuses[0]["amount_minor"], int)
+        json.dumps(overview)
 
     def test_quote_token_preserves_exact_bnr_quote_and_rejects_tampering(self) -> None:
         profile = self._profile("RO")
