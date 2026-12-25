@@ -5593,7 +5593,12 @@ class CommercialService:
             now = self._now()
             audit_connection = self._connection()
             try:
-                with self.database.transaction(audit_connection):
+                # This audit update does not participate in the serialized
+                # financial writer invariant. Keep it MVCC-isolated so a slow
+                # usage reconciliation cannot make SSH authorization unavailable.
+                with self.database.transaction(
+                    audit_connection, immediate=False
+                ):
                     audit_connection.execute(
                         """
                         UPDATE ssh_keys
@@ -7499,10 +7504,13 @@ class CommercialService:
             str(item.get("id") or ""): item
             for item in overview.get("instances", [])
         }
-        now = self._now()
         connection = self._connection()
         try:
             with self.database.transaction(connection):
+                # Capture the ledger timestamp only after acquiring the
+                # serialized writer transaction so concurrent billing-summary
+                # calls cannot produce out-of-order audit timestamps.
+                now = self._now()
                 deployments = connection.execute(
                     """
                     SELECT * FROM deployments
@@ -9149,6 +9157,81 @@ class CommercialService:
                     now=now,
                 )
 
+    @classmethod
+    def _live_status_changed(
+        cls, row: sqlite3.Row, live: dict[str, Any]
+    ) -> bool:
+        """Return whether persisting the live scheduler state changes the row."""
+        status = str(live.get("status") or row["status"])
+        live_ready = cls._timestamp(live.get("ready_at"))
+        ready_at = (
+            live_ready
+            if live_ready is not None
+            else cls._timestamp(row["ready_at"])
+        )
+        live_terminated = cls._timestamp(live.get("terminated_at"))
+        terminated_at = (
+            live_terminated
+            if live_terminated is not None
+            else cls._timestamp(row["terminated_at"])
+        )
+        reason = live.get("status_reason")
+        normalized_reason = None if reason is None else str(reason)
+        current_reason = row["status_reason"]
+        return (
+            status != str(row["status"] or "")
+            or normalized_reason != current_reason
+            or ready_at != cls._timestamp(row["ready_at"])
+            or terminated_at != cls._timestamp(row["terminated_at"])
+        )
+
+    def _refresh_live_statuses(
+        self,
+        connection: sqlite3.Connection,
+        rows: list[sqlite3.Row],
+        live_by_id: dict[str, dict[str, Any]],
+        now: float,
+    ) -> None:
+        """Persist only real status changes without the database writer lock.
+
+        Status reconciliation is independent of the serialized financial
+        writer invariant. PostgreSQL row locks keep concurrent refreshes of
+        the same deployment ordered without blocking unrelated billing and
+        provisioning transactions.
+        """
+        pending = [
+            (row, live_by_id.get(row["infra_instance_id"] or ""))
+            for row in rows
+            if row["status"] not in {"TERMINATED", "FAILED"}
+        ]
+        pending = [
+            (row, live)
+            for row, live in pending
+            if live is not None and self._live_status_changed(row, live)
+        ]
+        if not pending:
+            return
+        with self.database.transaction(connection, immediate=False):
+            for row, live in pending:
+                lock = (
+                    " FOR UPDATE"
+                    if getattr(self.database, "backend", "sqlite")
+                    == "postgresql"
+                    else ""
+                )
+                current = connection.execute(
+                    "SELECT * FROM deployments WHERE id = ?" + lock,
+                    (row["id"],),
+                ).fetchone()
+                if (
+                    current is None
+                    or current["status"] in {"TERMINATED", "FAILED"}
+                    or live is None
+                    or not self._live_status_changed(current, live)
+                ):
+                    continue
+                self._persist_live_status(connection, current, live, now)
+
     def _owned_deployment(
         self,
         connection: sqlite3.Connection,
@@ -10245,21 +10328,9 @@ class CommercialService:
                 """,
                 (user["id"],),
             ).fetchall()
-            with self.database.transaction(connection):
-                for row in rows:
-                    live = live_by_id.get(row["infra_instance_id"] or "")
-                    if live is not None and row["status"] not in {
-                        "TERMINATED",
-                        "FAILED",
-                    }:
-                        self._persist_live_status(connection, row, live, now)
-            rows = connection.execute(
-                """
-                SELECT * FROM deployments
-                WHERE user_id = ? ORDER BY created_at DESC LIMIT 200
-                """,
-                (user["id"],),
-            ).fetchall()
+            self._refresh_live_statuses(
+                connection, rows, live_by_id, now
+            )
             return {
                 "instances": [
                     self._deployment_public(
@@ -10300,17 +10371,16 @@ class CommercialService:
         if live is not None:
             connection = self._connection()
             try:
-                with self.database.transaction(connection):
-                    row = self._owned_deployment(
-                        connection, auth, deployment_id
-                    )
-                    self._persist_live_status(
-                        connection, row, live, self._now()
-                    )
-                    row = connection.execute(
-                        "SELECT * FROM deployments WHERE id = ?",
-                        (deployment_id,),
-                    ).fetchone()
+                self._refresh_live_statuses(
+                    connection,
+                    [row],
+                    {str(row["infra_instance_id"]): live},
+                    self._now(),
+                )
+                row = connection.execute(
+                    "SELECT * FROM deployments WHERE id = ?",
+                    (deployment_id,),
+                ).fetchone()
             finally:
                 connection.close()
         return row, live
@@ -13452,11 +13522,9 @@ class CommercialService:
                       AND status NOT IN ('TERMINATED', 'FAILED')
                     """
                 ).fetchall()
-                with self.database.transaction(connection):
-                    for row in rows:
-                        live = live_by_id.get(row["infra_instance_id"])
-                        if live is not None:
-                            self._persist_live_status(connection, row, live, now)
+                self._refresh_live_statuses(
+                    connection, rows, live_by_id, now
+                )
                 jobs = connection.execute(
                     """
                     SELECT r.*, d.infra_instance_id

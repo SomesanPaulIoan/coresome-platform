@@ -215,7 +215,7 @@ if not path.exists():
         "commercial": {
             "base_url": "http://127.0.0.3:29480",
             "service_token_file": "/etc/coresome-gateway/commercial-call.token",
-            "timeout_s": 8,
+            "timeout_s": 10,
         },
         "control_plane": {
             "base_url": "https://127.0.0.2:29444",

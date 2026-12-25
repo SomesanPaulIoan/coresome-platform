@@ -951,6 +951,46 @@ class Phase5BillingTests(unittest.TestCase):
             connection.close()
         self.assertEqual(self.billing.operational_observations(), [])
 
+    def test_inverted_ledger_timestamps_validate_by_balance_chain(self) -> None:
+        # Upload and reconciliation workers can capture timestamps before they
+        # acquire the serialized writer transaction. A valid chain can
+        # therefore appear out of timestamp order and must not page the owner.
+        connection = self.database.connect()
+        try:
+            with self.database.transaction(connection):
+                connection.execute(
+                    """
+                    INSERT INTO users(
+                        id,email,display_name,password_hash,role,status,
+                        email_verified,created_at,updated_at
+                    ) VALUES ('usr-clock','clock@example.test','Clock Test',
+                              'unused','customer','APPROVED',1,?,?)
+                    """,
+                    (self.now, self.now),
+                )
+                connection.execute(
+                    """
+                    INSERT INTO real_credit_ledger(
+                        id,user_id,entry_type,amount_units,balance_after_units,
+                        idempotency_key,reference_type,reference_id,description,
+                        metadata_json,created_by,created_at
+                    ) VALUES
+                        ('led-clock-1','usr-clock','CREDIT_PURCHASE',100000000,
+                         100000000,'clock-1','payment','one','Synthetic credit',
+                         '{}','test',?),
+                        ('led-clock-2','usr-clock','GPU_USAGE',-25000000,
+                         75000000,'clock-2','usage','two','Synthetic usage',
+                         '{}','test',?),
+                        ('led-clock-3','usr-clock','CORRECTION',25000000,
+                         100000000,'clock-3','usage','two','Synthetic correction',
+                         '{}','test',?)
+                    """,
+                    (self.now, self.now + 2, self.now + 1),
+                )
+        finally:
+            connection.close()
+        self.assertEqual(self.billing.operational_observations(), [])
+
     def test_payment_profiles_orders_and_invoices_are_owner_scoped(self) -> None:
         connection = self.database.connect()
         try:

@@ -7,6 +7,7 @@ import time
 import unittest
 import uuid
 from pathlib import Path
+from unittest import mock
 
 from commercial.security import ssh_fingerprint
 from commercial.service import ServiceError
@@ -155,6 +156,31 @@ class PublicSshCommercialTests(unittest.TestCase):
             }
         )
         self.assertTrue(check["active"])
+
+    def test_authorization_audit_uses_mvcc_not_serialized_writer_lock(self) -> None:
+        key_value, key_type, key_base64 = public_key(b"z" * 32)
+        self.f.service.add_ssh_key(
+            self.f.customer_auth,
+            {"name": "laptop", "public_key": key_value},
+        )
+        deployed = self._deploy(self.f.customer_auth)
+        _, route = self._mark_ready(deployed["id"])
+        with mock.patch.object(
+            self.f.service.database,
+            "transaction",
+            wraps=self.f.service.database.transaction,
+        ) as transaction:
+            decision = self.f.service.authorize_public_ssh(
+                {
+                    "route_username": route,
+                    "key_type": key_type,
+                    "key_base64": key_base64,
+                    "key_fingerprint": ssh_fingerprint(key_value),
+                    "check_only": False,
+                }
+            )
+        self.assertTrue(decision["active"])
+        transaction.assert_called_once_with(mock.ANY, immediate=False)
 
     def test_public_deploy_does_not_install_personal_key(self) -> None:
         key_value, _, _ = public_key(b"b" * 32)

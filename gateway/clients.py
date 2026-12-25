@@ -70,7 +70,10 @@ def _request_json(
 class CommercialClient:
     def __init__(self, config: dict[str, Any]) -> None:
         self.base_url = str(config["base_url"]).rstrip("/")
-        self.timeout = float(config.get("timeout_s", 8))
+        # Public SSH authorization crosses the commercial service into the
+        # control plane. Allow for a short control-plane scheduling stall while
+        # still returning before the public SSH broker's 12-second deadline.
+        self.timeout = float(config.get("timeout_s", 10))
         self.token = Path(config["service_token_file"]).read_text(
             encoding="utf-8"
         ).strip()

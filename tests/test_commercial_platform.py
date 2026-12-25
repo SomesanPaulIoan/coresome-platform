@@ -1269,6 +1269,45 @@ class CommercialPlatformTests(unittest.TestCase):
             ],
         )
 
+    def test_instance_list_skips_unchanged_status_writes(self) -> None:
+        key = self._add_key(self.f.customer_auth)
+        deployed = self._deploy(
+            self.f.customer_auth, self._offer(), key
+        )
+        with mock.patch.object(
+            self.f.service.database,
+            "transaction",
+            wraps=self.f.service.database.transaction,
+        ) as transaction:
+            listed = self.f.service.list_instances(self.f.customer_auth)
+        self.assertEqual(listed["instances"][0]["id"], deployed["id"])
+        transaction.assert_not_called()
+
+    def test_instance_list_persists_ready_transition_without_writer_lock(self) -> None:
+        key = self._add_key(self.f.customer_auth)
+        deployed = self._deploy(
+            self.f.customer_auth, self._offer(), key
+        )
+        infra_id = next(iter(self.f.infra.instances))
+        self.f.infra.make_ready(infra_id, gpu_seconds=10)
+        with mock.patch.object(
+            self.f.service.database,
+            "transaction",
+            wraps=self.f.service.database.transaction,
+        ) as transaction:
+            listed = self.f.service.list_instances(self.f.customer_auth)
+        self.assertEqual(listed["instances"][0]["status"], "READY")
+        transaction.assert_called_once_with(mock.ANY, immediate=False)
+        connection = self.f.service._connection()
+        try:
+            stored = connection.execute(
+                "SELECT status FROM deployments WHERE id = ?",
+                (deployed["id"],),
+            ).fetchone()
+        finally:
+            connection.close()
+        self.assertEqual(stored["status"], "READY")
+
     def test_stop_restart_terminate_and_balance_enforcement(self) -> None:
         key = self._add_key(self.f.customer_auth)
         offer = self._offer()

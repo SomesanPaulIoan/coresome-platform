@@ -11,6 +11,7 @@ import threading
 import time
 import urllib.parse
 import uuid
+from collections import defaultdict
 from datetime import datetime, timezone
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 from pathlib import Path
@@ -84,6 +85,36 @@ POLICY_GROUP_COUNTRIES = {
     "EU": frozenset(EU_COUNTRIES - {"RO"}),
     "XX": frozenset(COUNTRY_NAMES) - EU_COUNTRIES,
 }
+
+
+def ledger_chain_reconciles(rows: list[Any]) -> bool:
+    """Validate balance snapshots as an ordered chain independent of clocks.
+
+    Ledger writers are serialized by the database writer transaction, but a
+    caller can capture its timestamp before waiting for that transaction. The
+    timestamps of otherwise valid entries can therefore invert under load.
+    Each entry defines an edge from balance-before to balance-after; all edges
+    must form one continuous trail from zero to the current wallet balance.
+    """
+    outgoing: dict[int, list[int]] = defaultdict(list)
+    total_units = 0
+    for row in rows:
+        amount = int(row["amount_units"])
+        after = int(row["balance_after_units"])
+        outgoing[after - amount].append(after)
+        total_units += amount
+    if not rows:
+        return total_units == 0
+    stack = [0]
+    trail: list[int] = []
+    while stack:
+        current = stack[-1]
+        next_balances = outgoing.get(current)
+        if next_balances:
+            stack.append(next_balances.pop())
+        else:
+            trail.append(stack.pop())
+    return len(trail) == len(rows) + 1 and trail[0] == total_units
 
 
 def _json_string_list(raw: object, *, upper: bool = True) -> list[str]:
@@ -4541,24 +4572,33 @@ class BillingPlatform:
                     "GROUP BY user_id HAVING SUM(amount_units) < 0)"
                 ).fetchone()[0]
             )
-            ledger_mismatches = int(
-                connection.execute(
+            timestamp_mismatches = [
+                (str(row[0]), int(row[1]))
+                for row in connection.execute(
                     """
-                    SELECT count(*) FROM (
-                        SELECT balance_after_units,
-                               COUNT(*) OVER (
-                                   PARTITION BY user_id, created_at
-                               ) AS same_timestamp_rows,
+                    SELECT user_id, count(*) FROM (
+                        SELECT user_id, balance_after_units,
                                SUM(amount_units) OVER (
                                    PARTITION BY user_id ORDER BY created_at, id
                                    ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
                                ) AS running_units
                         FROM real_credit_ledger
-                    ) WHERE same_timestamp_rows = 1
-                      AND balance_after_units <> running_units
+                    ) WHERE balance_after_units <> running_units
+                    GROUP BY user_id
                     """
-                ).fetchone()[0]
-            )
+                ).fetchall()
+            ]
+            ledger_mismatches = 0
+            for user_id, mismatch_count in timestamp_mismatches:
+                rows = connection.execute(
+                    """
+                    SELECT amount_units, balance_after_units
+                    FROM real_credit_ledger WHERE user_id = ?
+                    """,
+                    (user_id,),
+                ).fetchall()
+                if not ledger_chain_reconciles(rows):
+                    ledger_mismatches += mismatch_count
             failed_invoices = int(
                 connection.execute(
                     "SELECT count(*) FROM invoice_records WHERE status = 'FAILED' AND updated_at <= ?",
