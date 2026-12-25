@@ -1,0 +1,59 @@
+{
+  "suite": "registration-approval-commercial-deployment",
+  "completed_at": "2026-12-25T20:20:49Z",
+  "deployed_commit": "7a1a62e73bc7ceb2e607bb92c9c33a7610f6215a",
+  "release_id": "registration-approval-7a1a62e-20261225T2024Z",
+  "release": {
+    "current": "/opt/coresome-commercial/releases/registration-approval-7a1a62e-20261225T2024Z",
+    "previous": "/opt/coresome-commercial/releases/founder-notifications-commercial-6287aa0-20261225T2022Z"
+  },
+  "migration_applied": false,
+  "schema_migrations_before": "51:c904e42d33ee228f768025911ddbdddd",
+  "schema_migrations_after": "51:c904e42d33ee228f768025911ddbdddd",
+  "backup": {
+    "completed_at": "2026-12-25T20:05:31Z",
+    "file": "control-plane-20261225T200900Z.tar.gz.gpg",
+    "sha256": "5a994676989a04bf88dfdb91f62d146dcf0b8881ac77db6a59d6d1ae60e7ad57",
+    "integrity": "ok",
+    "restore_drill": "ok",
+    "second_replica_verified": true
+  },
+  "commercial_state": {
+    "existing_users_fingerprint_unchanged": true,
+    "historical_pending_users_fingerprint_unchanged": true,
+    "pending_users": 0,
+    "approved_users_observed_after_deploy": 11,
+    "campaign_state_unchanged": true,
+    "active_campaign": "founding-beta-001",
+    "invitations": 27,
+    "promotional_credit_grants": 1,
+    "promotional_credit_ledger_rows": 50,
+    "real_credit_ledger_rows": 29383,
+    "paid_credit_purchase_units": 1000000000,
+    "payment_orders": 2,
+    "payment_webhook_events": 9,
+    "invoice_records": 2,
+    "invoice_collections": 2,
+    "promotion_campaigns": 2
+  },
+  "fleet": {
+    "hosts_online": 4,
+    "gpus": 20,
+    "mining": 20,
+    "gpu_claims": 0,
+    "active_instances": 0,
+    "gpu_state_fingerprint_unchanged": true,
+    "claim_fingerprint_unchanged": true
+  },
+  "protected_docker_ids": [
+    "27f3c9f251b1",
+    "331dcc667b24",
+    "66e392389e1f",
+    "d9ae6154d8f2"
+  ],
+  "protected_docker_ids_unchanged": true,
+  "protected_origin_status": 200,
+  "services_restarted": [
+    "coresome-commercial.service"
+  ]
+}

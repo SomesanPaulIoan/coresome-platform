@@ -19,7 +19,7 @@ multi-tenant workloads.
 
 | State | Status |
 |---|---|
-| Restricted invitation-only Founding Beta | Implemented and available for owner activation after MFA and explicit acknowledgement |
+| Restricted invitation-only Founding Beta | Active; campaign `founding-beta-001` enabled and 27 invitations issued |
 | Independent external security review | **Scheduled; not completed** |
 | Unrestricted public registration and hostile multi-tenancy | **Not ready; blocked** |
 | Sanitization-sensitive workloads | **Prohibited** |
@@ -40,9 +40,8 @@ The owner activation action requires:
 
 The repository and deployment automation do not contain evidence that a
 specific credential rotation occurred. They never claim that it did. The owner
-must verify that fact before selecting the credential confirmation in the
-administration interface. Deployment leaves the campaign disabled, so the
-MFA-protected acknowledgement cannot be bypassed by infrastructure automation.
+completed the MFA-protected restricted-beta acknowledgement before activating
+the campaign for external invitations.
 
 ## Invitation controls
 
@@ -75,28 +74,37 @@ MFA-protected acknowledgement cannot be bypassed by infrastructure automation.
 
 ## Deployment boundary
 
-Deployment applies the additive migration, replaces only the commercial release
-and static frontend, and restarts only `coresome-commercial.service`. It does
-not restart Docker, PostgreSQL, Caddy, Tailscale, a GPU rig, NVIDIA drivers or
-any mining container. It creates no invitation, redemption or promotional
-grant and leaves `founding-beta-001` disabled for the owner MFA-protected
-activation action.
+The initial deployment applied the additive migration and left
+`founding-beta-001` disabled. The later registration-approval release is
+code-only: it replaces only the commercial release and static frontend and
+restarts only `coresome-commercial.service`. It does not apply a database
+migration or restart Docker, PostgreSQL, Caddy, Tailscale, a GPU rig, NVIDIA
+drivers or any mining container. It creates no invitation, redemption or
+promotional grant and preserves the owner-controlled active campaign state.
 
-## Deployed release
+## Deployed releases
 
-The release was deployed on 2026-12-25 from commit `0135213` as
+The initial release was deployed on 2026-12-25 from commit `0135213` as
 `founding-beta-0135213-20261225T1857Z`. PostgreSQL migration
 `postgres:026_founding_beta_invitations` applied, the campaign was renamed to
 **Coresome Founding Beta**, its legacy fixed-limit triggers were removed and
 the owner-approved message template was installed.
 
-The deployed campaign remains `DISABLED` with zero Founding Beta invitations,
-zero promotional grants and zero activation acknowledgements. The owner must
-complete the MFA-protected restricted-beta acknowledgement and credential
-hygiene confirmation in `https://coresome.eu/admin` before external invitations
-can be redeemed. No credential-rotation evidence was fabricated.
+The registration-approval release was deployed on 2026-12-25 from commit
+`7a1a62e` as `registration-approval-7a1a62e-20261225T2024Z`. It added automatic
+activation for new validly invited accounts, strict backend password
+confirmation, and accessible password-visibility controls without changing
+the schema. At deployment time the active campaign had 27 invitations, one
+promotional grant, 50 promotional-ledger rows, 11 approved users and zero
+pending users. All 20 GPUs remained mining with zero claims or active
+instances, the four protected Docker identities were unchanged, and
+`zecelaexamene.ro` returned HTTP 200.
 
 Evidence:
 [`deployment.json`](evidence/founding-beta/deployment.json),
 [`live-public.json`](evidence/founding-beta/live-public.json) and
-[`validation.json`](evidence/founding-beta/validation.json).
+[`validation.json`](evidence/founding-beta/validation.json) for the initial
+activation; and
+[`deployment.json`](evidence/registration-approval/deployment.json) and
+[`validation.json`](evidence/registration-approval/validation.json) for the
+registration-approval release.

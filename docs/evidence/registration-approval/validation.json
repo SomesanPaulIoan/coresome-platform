@@ -1,0 +1,86 @@
+{
+  "suite": "registration-approval-validation",
+  "checked_at": "2026-12-25T20:20:49Z",
+  "python": {
+    "full_suite_tests": 533,
+    "full_suite_result": "OK",
+    "environment_gated_postgres_skips": 12,
+    "isolated_postgresql_tests": 12,
+    "isolated_postgresql_result": "OK",
+    "isolated_database": "temporary loopback-only PostgreSQL 17 container, stopped and removed"
+  },
+  "frontend": {
+    "typescript_build": "passed",
+    "commercial_bundle": "passed",
+    "workspace_bundle": "passed",
+    "documentation_build": "38 articles, 9 categories",
+    "live_commercial_asset": "/assets/index-CpwdJjkT.js"
+  },
+  "browser": {
+    "founding_beta_customer_suite": "passed",
+    "legal_operations_suite": "passed",
+    "brand_theme_and_responsive_suite": "passed",
+    "customer_journey_checks": [
+      "invitation fragment prefill and removal from history",
+      "password confirmation mismatch blocks submission",
+      "matching confirmation required for submission",
+      "required legal acceptance with current versions",
+      "automatic invitation activation without administrator approval",
+      "email verification",
+      "login and password-reset visibility controls",
+      "independent registration password visibility controls and keyboard operation",
+      "verified dashboard with separate $10 promotional credit",
+      "eligible GPU deployment wizard available",
+      "mobile light/dark layouts without overflow or page errors"
+    ]
+  },
+  "backend": {
+    "concurrent_invitation_redemption_once": true,
+    "concurrent_postgresql_registration_atomic": true,
+    "password_confirmation_mismatch_rolls_back": true,
+    "approval_redemption_and_grant_rollback_together": true,
+    "invalid_expired_revoked_email_mismatched_invitations_rejected": true,
+    "historical_pending_accounts_not_auto_approved": true,
+    "complete_journey_reaches_verified_deployment": true
+  },
+  "production": {
+    "routes": {
+      "/": 200,
+      "/register": 200,
+      "/login": 200,
+      "/reset-password": 200,
+      "/docs": 200,
+      "/legal-center": 200
+    },
+    "live_bundle": {
+      "confirm_password": true,
+      "password_mismatch_message": true,
+      "account_activated_message": true,
+      "password_visibility_toggle": true,
+      "registration_confirm_input": true,
+      "reset_password_input": true,
+      "accessible_button_state": true
+    },
+    "password_mismatch_probe": {
+      "status": 400,
+      "error": "PASSWORD_MISMATCH",
+      "probe_account_created": false
+    },
+    "service_active": true,
+    "internal_health": 200,
+    "protected_origin": 200,
+    "production_test_account_or_grant_created": false
+  },
+  "security_invariants": {
+    "registration_mode": "invite",
+    "confirmation_never_stored_or_logged": true,
+    "invitation_redemption_approval_and_grant_atomic": true,
+    "historical_pending_accounts_unchanged": true,
+    "financial_records_unchanged": true,
+    "gpu_infrastructure_untouched": true,
+    "protected_website_untouched": true,
+    "services_restarted": [
+      "coresome-commercial.service"
+    ]
+  }
+}
