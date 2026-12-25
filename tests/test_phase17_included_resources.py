@@ -113,3 +113,51 @@ class Phase17IncludedResourcesTests(unittest.TestCase):
 
         self.assertEqual(charge(snapshot), 0)
         self.assertGreater(charge(old), 0)
+
+    def test_phase171_quote_signs_policy_and_host_specific_cpu(self) -> None:
+        fixture = self.fixture
+        service = fixture.service
+        offer = next(offer for offer in service.public_offers()["offers"] if offer["deployable"])
+        timestamp = "2026-01-01T00:00:00+00:00"
+        service.config.update({
+            "included_resources_effective_at": timestamp,
+            "adaptive_cpu_effective_at": timestamp,
+        })
+        service._quote_signing_key = b"fixture-signing-material-only" * 2
+        storage = fixture.infra.overview_data["hosts"][0]["storage"]
+        storage.update({
+            "included_resources_effective_at": timestamp,
+            "adaptive_cpu_effective_at": timestamp,
+            "included_vcpus_per_gpu": 7,
+            "included_workspace_gib_per_gpu": 320,
+            "included_allocatable_bytes": 960 * GIB,
+            "included_eligible_gpu_uuids": [
+                gpu["uuid"] for gpu in fixture.infra.overview_data["gpus"]
+                if service._offer_gpu_available(gpu)
+            ],
+            "free_vcpus": 21,
+            "free_memory_mb": 100 * 1024,
+        })
+        quote = service.pricing_quote(offer["id"], "pytorch-cuda", gpu_count=2, storage_gb=0)
+        self.assertEqual(quote["configuration"]["vcpus"], 14)
+        self.assertEqual(quote["configuration"]["memory_gib"], 48)
+        self.assertEqual(quote["stopped_totals"]["per_hour_usd"], 0)
+        self.assertEqual(len(quote["quote_signature"]), 64)
+        payload = {
+            "name": "phase171-signed", "offer_id": offer["id"],
+            "template_id": "pytorch-cuda", "gpu_count": 2,
+            "expected_storage_gb": 640, "expected_quote_id": quote["quote_id"],
+            "expected_pricing_version": quote["pricing_version"],
+            "expected_policy_version": quote["policy_version"],
+            "expected_hourly_usd": quote["totals"]["per_hour_usd"],
+            "quote_signature_expires_at": quote["signature_expires_at"],
+        }
+        with self.assertRaises(ServiceError) as changed:
+            service.deploy_instance(fixture.customer_auth, payload | {
+                "expected_quote_signature": "0" * 64,
+            }, idempotency_key="phase171-tampered")
+        self.assertEqual(changed.exception.code, "QUOTE_CHANGED")
+        deployed = service.deploy_instance(fixture.customer_auth, payload | {
+            "expected_quote_signature": quote["quote_signature"],
+        }, idempotency_key="phase171-valid")
+        self.assertEqual(deployed["resources"]["vcpus"], 14)

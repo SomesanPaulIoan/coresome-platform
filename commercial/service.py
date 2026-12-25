@@ -183,6 +183,20 @@ class CommercialService:
         )
         self.database.migrate()
         self.infra = infra or InfraClient(self.config["infra"])
+        signing_key_file = config.get("quote_signing_key_file")
+        if signing_key_file:
+            signing_material = Path(signing_key_file).read_bytes().strip()
+        elif isinstance(self.infra, InfraClient):
+            signing_material = self.infra.token.encode()
+        else:
+            signing_material = b""
+        self._quote_signing_key = (
+            hmac.digest(signing_material, b"coresome/deployment-quote/v1", "sha256")
+            if len(signing_material) >= 32 else b""
+        )
+        if config.get("adaptive_cpu_effective_at") and not self._quote_signing_key:
+            raise RuntimeError("Adaptive CPU requires a configured quote signing key")
+
         gateway_config = self.config.get("gateway")
         self.gateway = (
             gateway
@@ -2739,7 +2753,12 @@ class CommercialService:
             activated = dict(policy_row).get("included_resources_effective_at")
             if activated:
                 storage = host.get("storage") or {}
-                matching_policy = storage.get("included_resources_effective_at") == activated
+                adaptive = dict(policy_row).get("adaptive_cpu_effective_at")
+                matching_policy = (
+                    storage.get("included_resources_effective_at") == activated
+                    and storage.get("adaptive_cpu_effective_at") == adaptive
+                )
+                cpu_per_gpu = int(storage.get("included_vcpus_per_gpu") or 0) if adaptive else VCPUS_PER_GPU
                 per_gpu = int(storage.get("included_workspace_gib_per_gpu") or 0) if matching_policy else 0
                 free_cpu = int(storage.get("free_vcpus") or 0)
                 free_memory = int(storage.get("free_memory_mb") or 0)
@@ -2748,7 +2767,10 @@ class CommercialService:
                     str(gpu["uuid"]) for gpu in qualified if str(gpu["uuid"]) in eligible
                     and CommercialService._offer_gpu_available(gpu)
                 ] if per_gpu >= MIN_WORKSPACE_GIB else []
-                maximum = min(len(available), free_cpu // VCPUS_PER_GPU)
+                maximum = (
+                    min(len(available), free_cpu // cpu_per_gpu, 8192 // per_gpu)
+                    if cpu_per_gpu and per_gpu >= MIN_WORKSPACE_GIB else 0
+                )
                 names = {str(gpu["uuid"]): gpu for gpu in qualified}
                 reserved_ram = 0
                 for index, uuid in enumerate(available[:maximum]):
@@ -2770,6 +2792,7 @@ class CommercialService:
                     "free_memory_mb": free_memory,
                     "free_storage_bytes": int(storage.get("included_allocatable_bytes") or 0),
                     "included_workspace_gib_per_gpu": per_gpu,
+                    "included_vcpus_per_gpu": cpu_per_gpu,
                 }
                 continue
             usable_cpu = max(0, int(host.get("usable_vcpus") or 0))
@@ -2961,12 +2984,7 @@ class CommercialService:
                     for host_id in host_ids
                 ),
                 "currently_available_gpus": sum(
-                    len(
-                        (capacity_index.get(host_id) or {}).get(
-                            "available_rentable_gpu_uuids"
-                        )
-                        or []
-                    )
+                    int((capacity_index.get(host_id) or {}).get("remaining_slots") or 0)
                     for host_id in host_ids
                 ),
                 "reserved_or_rented_gpus": sum(
@@ -3040,8 +3058,7 @@ class CommercialService:
             for item in capacity.values()
         )
         standard_available = sum(
-            len(item["available_rentable_gpu_uuids"])
-            for item in capacity.values()
+            int(item["remaining_slots"]) for item in capacity.values()
         )
         capacity_shortfall = sum(
             int(item["capacity_shortfall"]) for item in capacity.values()
@@ -3128,6 +3145,7 @@ class CommercialService:
         if activated:
             return dict(row) | {
                 "included_resources_effective_at": activated,
+                "adaptive_cpu_effective_at": effective_at(self.config, self._now(), "adaptive_cpu_effective_at"),
                 "vcpus_per_gpu": VCPUS_PER_GPU,
                 "min_vcpus_per_gpu": VCPUS_PER_GPU,
                 "ram_ratio_to_nominal_vram": 1.0,
@@ -3405,6 +3423,23 @@ class CommercialService:
                     availability_reasons = ["Insufficient SSD capacity after keeping the filesystem reserve."]
                 else:
                     availability_reasons = ["No GPUs are currently available with the included resources."]
+            gpu_rates = sorted(
+                Decimal(str(pricing[str(gpu["model"])]["gpu_hour_usd"]))
+                for gpu in available if str(gpu["model"]) in pricing
+            )
+            hourly_prices = {
+                str(quantity): {
+                    "hourly_usd": float(sum(gpu_rates[:quantity])),
+                    "from": gpu_rates[:quantity] != gpu_rates[-quantity:],
+                }
+                for quantity in range(1, min(max_quantity, len(gpu_rates)) + 1)
+            }
+            unclaimed = [gpu for gpu in qualified if online and self._offer_gpu_available(gpu)]
+            capacity_note = ""
+            if fixed and 0 < max_quantity < len(unclaimed):
+                ram_needed = sum(nominal_vram_gib(int(gpu["vram_mb"])) * 1024 for gpu in unclaimed)
+                if ram_needed > int(host_capacity.get("free_memory_mb") or 0):
+                    capacity_note = "Available system RAM limits this configuration to fewer GPUs."
             offer = {
                 "id": public_id,
                 "model": model,
@@ -3414,6 +3449,8 @@ class CommercialService:
                 "vram_per_gpu_gb": round(vram_mb / 1024, 1),
                 "available_count": max_quantity if fixed else len(available),
                 "hardware_qualified_count": len(qualified),
+                "currently_unclaimed_count": len(unclaimed),
+                "capacity_note": capacity_note,
                 "standard_package_rentable_count": model_standard_count,
                 "reserved_or_rented_count": occupied,
                 "internal_only_count": internal_only,
@@ -3452,8 +3489,9 @@ class CommercialService:
                 ),
                 "pcie_links": links,
                 "price": price,
+                "hourly_price_by_gpu_count": hourly_prices,
                 "standard_package": {
-                    "vcpus_per_gpu": int(policy_row["vcpus_per_gpu"]),
+                    "vcpus_per_gpu": int(host_capacity.get("included_vcpus_per_gpu") or policy_row["vcpus_per_gpu"]),
                     "nominal_vram_gib_per_gpu": nominal_vram_gib(vram_mb),
                     "ram_gib_per_gpu": int(
                         math.ceil(
@@ -3609,7 +3647,7 @@ class CommercialService:
             if str(gpu["uuid"]) in covered_gpu_uuids
             and bool(gpu.get("commercial_qualified"))
         }
-        available_uuids: set[str] = set()
+        available_uuids: dict[str, set[str]] = defaultdict(set)
         offered_host_ids: set[str] = set()
         for gpu in overview.get("gpus", []):
             uuid = str(gpu["uuid"])
@@ -3629,10 +3667,13 @@ class CommercialService:
                 and self._offer_gpu_available(gpu)
                 and uuid in available_set
             ):
-                available_uuids.add(uuid)
+                available_uuids[host_id].add(uuid)
         return {
             "qualified_gpu_count": len(qualified_uuids),
-            "available_gpu_count": len(available_uuids),
+            "available_gpu_count": sum(
+                min(len(uuids), int(capacity_index[host_id]["remaining_slots"]))
+                for host_id, uuids in available_uuids.items()
+            ),
             "hosts_with_offers": len(offered_host_ids),
         }
 
@@ -3651,6 +3692,7 @@ class CommercialService:
                 "unavailable while launch gates remain in review."
             ),
             "included_resources_effective_at": dict(policy_row).get("included_resources_effective_at"),
+            "adaptive_cpu_effective_at": dict(policy_row).get("adaptive_cpu_effective_at"),
             "models": [
                 {
                     "model": row["model"],
@@ -3659,7 +3701,10 @@ class CommercialService:
                 for row in rows
             ],
             "resources": {
-                "cpu": "8 vCPU per rented GPU",
+                "cpu": (
+                    "Up to 8 vCPU per GPU, with the exact allocation shown in the deployment quote"
+                    if dict(policy_row).get("adaptive_cpu_effective_at") else "8 vCPU per rented GPU"
+                ),
                 "memory": "System RAM equals each GPU’s nominal VRAM",
                 "included_storage": "Encrypted local SSD is included. Capacity is shown in the deployment quote.",
                 "stopped_policy": "Stopped instances keep their workspace at no ongoing charge, subject to the retention policy.",
@@ -4458,7 +4503,7 @@ class CommercialService:
                 continue
             snapshot = snapshot_from_pricing_row(
                 pricing_row,
-                policy_row,
+                self._pricing_policy_for_host(policy_row, capacity_index.get(config["host_id"], {})),
                 now=self._now(),
                 nominal_vram_mb=int(offer["vram_per_gpu_mb"]),
             )
@@ -4758,7 +4803,7 @@ class CommercialService:
                         quote = quote_snapshot(
                             snapshot_from_pricing_row(
                                 pricing_row,
-                                policy_row,
+                                self._pricing_policy_for_host(policy_row, capacity_index.get(offer_host_id, {})),
                                 now=self._now(),
                                 nominal_vram_mb=exact_vram_mb,
                             ),
@@ -5488,6 +5533,14 @@ class CommercialService:
         )
         return [str(gpu["uuid"]) for gpu in candidates[:gpu_count]]
 
+    @staticmethod
+    def _pricing_policy_for_host(policy: Any, capacity: dict[str, Any]) -> Any:
+        if dict(policy).get("adaptive_cpu_effective_at"):
+            included = int(capacity.get("included_vcpus_per_gpu") or 0)
+            if included:
+                return dict(policy) | {"vcpus_per_gpu": included, "min_vcpus_per_gpu": included}
+        return policy
+
     def _offer_pricing_snapshot(
         self,
         connection: sqlite3.Connection,
@@ -5499,6 +5552,8 @@ class CommercialService:
         preferred: list[str] | None = None,
         required_gpu_model: str | None = None,
     ) -> tuple[dict[str, Any], list[str], list[dict[str, Any]]]:
+        capacity = self._standard_capacity_index(overview, policy_row).get(str(offer["host_id"]), {})
+        policy_row = self._pricing_policy_for_host(policy_row, capacity)
         if not self._is_mixed_offer(offer):
             if (
                 required_gpu_model
@@ -5536,9 +5591,6 @@ class CommercialService:
                 "OFFER_CHANGED",
                 "The selected GPU model is not part of this offer.",
             )
-        capacity = self._standard_capacity_index(
-            overview, policy_row
-        ).get(str(offer["host_id"]), {})
         available = set(capacity.get("available_rentable_gpu_uuids") or [])
         rate_rows = {
             str(row["model"]): row
@@ -5911,7 +5963,8 @@ class CommercialService:
             if len(set(selected)) != gpu_count or not set(selected).issubset(available):
                 raise ServiceError(409, "OFFER_CHANGED", "The selected GPUs are no longer available.")
             memory = sum(nominal_vram_gib(int(gpus[uuid]["vram_mb"])) for uuid in selected)
-            cpu = VCPUS_PER_GPU * gpu_count
+            cpu_per_gpu = int(capacity.get("included_vcpus_per_gpu") or VCPUS_PER_GPU)
+            cpu = cpu_per_gpu * gpu_count
             if cpu > capacity["free_cpu"] or memory * 1024 > capacity["free_memory_mb"]:
                 raise ServiceError(
                     409, "RESOURCE_UNAVAILABLE",
@@ -5927,7 +5980,7 @@ class CommercialService:
                 "max_additional_storage_gb": 0,
             }
             for level in ("minimum", "maximum", "recommended", "standard"):
-                limits[f"{level}_vcpus_per_gpu"] = VCPUS_PER_GPU
+                limits[f"{level}_vcpus_per_gpu"] = cpu_per_gpu
                 limits[f"{level}_memory_gib_per_gpu"] = memory // gpu_count
                 limits[f"{level}_vcpus_total"] = cpu
                 limits[f"{level}_memory_mb_total"] = memory * 1024
@@ -6294,6 +6347,16 @@ class CommercialService:
             ),
         }
 
+    def _deployment_quote_signature(
+        self, quote_id: str, offer_id: str, template_id: str,
+        model_configuration_id: str, qualification: dict[str, Any], expires_at: int,
+    ) -> str:
+        payload = json.dumps([
+            "deployment-quote-v1", quote_id, offer_id, template_id,
+            model_configuration_id, qualification, expires_at,
+        ], sort_keys=True, separators=(",", ":")).encode()
+        return hmac.digest(self._quote_signing_key, payload, "sha256").hex()
+
     def pricing_quote(
         self,
         offer_id: str,
@@ -6515,6 +6578,13 @@ class CommercialService:
                 "gpu_breakdown": gpu_breakdown,
             }
         )
+        if dict(policy_row).get("adaptive_cpu_effective_at"):
+            expires = int(self._now()) + 600
+            quote["signature_expires_at"] = expires
+            quote["quote_signature"] = self._deployment_quote_signature(
+                quote["quote_id"], offer_id, template_id, model_configuration_id,
+                decision.contract(dict(template)), expires,
+            )
         return quote
 
     def list_ssh_keys(self, auth: dict[str, Any]) -> list[dict[str, Any]]:
@@ -11968,6 +12038,18 @@ class CommercialService:
                         409, "PRICE_CHANGED",
                         "The deployment quote changed. Review the current quote and try again.",
                     )
+                if accepted_snapshot["policy"].get("adaptive_cpu_effective_at"):
+                    expires = payload.get("quote_signature_expires_at")
+                    signature = payload.get("expected_quote_signature")
+                    if (
+                        not isinstance(expires, int) or not now <= expires <= now + 600
+                        or not isinstance(signature, str) or not re.fullmatch(r"[a-f0-9]{64}", signature)
+                        or not hmac.compare_digest(signature, self._deployment_quote_signature(
+                            accepted_quote["quote_id"], offer_id, template_id, model_configuration_id,
+                            current_contract, expires,
+                        ))
+                    ):
+                        raise ServiceError(409, "QUOTE_CHANGED", "Refresh and review the current deployment quote.")
                 pricing_changed = (
                     accepted_quote["pricing_version"]
                     != expected_pricing_version
@@ -12207,6 +12289,7 @@ class CommercialService:
             "included_resources_effective_at": accepted_snapshot.get("policy", {}).get(
                 "included_resources_effective_at"
             ),
+            "adaptive_cpu_effective_at": accepted_snapshot.get("policy", {}).get("adaptive_cpu_effective_at"),
             "stop_mode": (
                 "storage_only"
                 if int(accepted_snapshot.get("engine_version") or 1) >= 4
@@ -14322,7 +14405,7 @@ class CommercialService:
                         for values in capacity_index.values()
                     ),
                     "currently_available_gpus": sum(
-                        len(values["available_rentable_gpu_uuids"])
+                        int(values["remaining_slots"])
                         for values in capacity_index.values()
                     ),
                     "capacity_shortfall": sum(

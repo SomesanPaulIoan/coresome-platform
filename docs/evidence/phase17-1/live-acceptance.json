@@ -1,0 +1,253 @@
+{
+  "full_hosts": {
+    "rig1": {
+      "cuda_device_io_count": 4,
+      "exact_uuid_set": true,
+      "vcpus": 28,
+      "ram_mib": 65536,
+      "storage_reserved_bytes": 1120986464256,
+      "workspace_filesystem_bytes": 1102222147584,
+      "unrelated_miner_ids_preserved": 0,
+      "workspace_survived_stop_start": true,
+      "storage_released": true
+    },
+    "rig4": {
+      "cuda_device_io_count": 5,
+      "exact_uuid_set": true,
+      "vcpus": 40,
+      "ram_mib": 81920,
+      "storage_reserved_bytes": 1267015352320,
+      "workspace_filesystem_bytes": 1245959098368,
+      "unrelated_miner_ids_preserved": 0,
+      "workspace_survived_stop_start": true,
+      "storage_released": true
+    },
+    "rig3": {
+      "cuda_device_io_count": 6,
+      "exact_uuid_set": true,
+      "vcpus": 42,
+      "ram_mib": 98304,
+      "storage_reserved_bytes": 1224065679360,
+      "workspace_filesystem_bytes": 1203683524608,
+      "unrelated_miner_ids_preserved": 0,
+      "workspace_survived_stop_start": true,
+      "storage_released": true
+    },
+    "rig2": {
+      "cuda_device_io_count": 4,
+      "exact_uuid_set": true,
+      "vcpus": 32,
+      "ram_mib": 98304,
+      "storage_reserved_bytes": 644245094400,
+      "workspace_filesystem_bytes": 632967823360,
+      "unrelated_miner_ids_preserved": 1,
+      "workspace_survived_stop_start": true,
+      "storage_released": true
+    }
+  },
+  "concurrent": {
+    "rig1": {
+      "independent_instances": [
+        {
+          "cuda_device_io_count": 3,
+          "exact_uuid_set": true,
+          "vcpus": 21,
+          "ram_mib": 49152,
+          "storage_reserved_bytes": 840739848192,
+          "workspace_filesystem_bytes": 826378657792
+        },
+        {
+          "cuda_device_io_count": 1,
+          "exact_uuid_set": true,
+          "vcpus": 7,
+          "ram_mib": 16384,
+          "storage_reserved_bytes": 282394099712,
+          "workspace_filesystem_bytes": 276808933376
+        }
+      ],
+      "rank_samples": [
+        {
+          "rank": 0,
+          "peak_cuda_allocated_bytes": 16908800,
+          "elapsed_s": 0.29677610204089433
+        },
+        {
+          "rank": 1,
+          "peak_cuda_allocated_bytes": 16908800,
+          "elapsed_s": 0.24884754500817508
+        },
+        {
+          "rank": 2,
+          "peak_cuda_allocated_bytes": 16908800,
+          "elapsed_s": 0.258892546989955
+        }
+      ],
+      "ready_instance_count": 2
+    },
+    "rig2": {
+      "independent_instances": [
+        {
+          "cuda_device_io_count": 2,
+          "exact_uuid_set": true,
+          "vcpus": 16,
+          "ram_mib": 49152,
+          "storage_reserved_bytes": 322122547200,
+          "workspace_filesystem_bytes": 315909537792
+        },
+        {
+          "cuda_device_io_count": 2,
+          "exact_uuid_set": true,
+          "vcpus": 16,
+          "ram_mib": 49152,
+          "storage_reserved_bytes": 322122547200,
+          "workspace_filesystem_bytes": 315909537792
+        }
+      ],
+      "rank_samples": [
+        {
+          "rank": 0,
+          "peak_cuda_allocated_bytes": 16908800,
+          "elapsed_s": 0.36019452899927273
+        },
+        {
+          "rank": 1,
+          "peak_cuda_allocated_bytes": 16908800,
+          "elapsed_s": 0.3908680939930491
+        }
+      ],
+      "ready_instance_count": 2
+    },
+    "rig4": {
+      "independent_instances": [
+        {
+          "cuda_device_io_count": 2,
+          "exact_uuid_set": true,
+          "vcpus": 16,
+          "ram_mib": 32768,
+          "storage_reserved_bytes": 506806140928,
+          "workspace_filesystem_bytes": 497685921792
+        },
+        {
+          "cuda_device_io_count": 3,
+          "exact_uuid_set": true,
+          "vcpus": 24,
+          "ram_mib": 49152,
+          "storage_reserved_bytes": 760209211392,
+          "workspace_filesystem_bytes": 747111890944
+        }
+      ],
+      "rank_samples": [
+        {
+          "rank": 0,
+          "peak_cuda_allocated_bytes": 16908800,
+          "elapsed_s": 0.5514538219431415
+        },
+        {
+          "rank": 1,
+          "peak_cuda_allocated_bytes": 16908800,
+          "elapsed_s": 0.5344555920455605
+        }
+      ],
+      "ready_instance_count": 2
+    },
+    "rig3": {
+      "independent_instances": [
+        {
+          "cuda_device_io_count": 3,
+          "exact_uuid_set": true,
+          "vcpus": 21,
+          "ram_mib": 49152,
+          "storage_reserved_bytes": 612032839680,
+          "workspace_filesystem_bytes": 601261072384
+        },
+        {
+          "cuda_device_io_count": 3,
+          "exact_uuid_set": true,
+          "vcpus": 21,
+          "ram_mib": 49152,
+          "storage_reserved_bytes": 612032839680,
+          "workspace_filesystem_bytes": 601261072384
+        }
+      ],
+      "rank_samples": [
+        {
+          "rank": 0,
+          "peak_cuda_allocated_bytes": 16908800,
+          "elapsed_s": 0.5683478700229898
+        },
+        {
+          "rank": 1,
+          "peak_cuda_allocated_bytes": 16908800,
+          "elapsed_s": 0.5324694609735161
+        },
+        {
+          "rank": 2,
+          "peak_cuda_allocated_bytes": 16908800,
+          "elapsed_s": 0.5326008819974959
+        }
+      ],
+      "ready_instance_count": 2
+    }
+  },
+  "cleanup": {
+    "phase171-185d5caf-rig2-full": "TERMINATED",
+    "phase171-185d5caf-rig1-full": "TERMINATED",
+    "phase171-185d5caf-rig3-full": "TERMINATED",
+    "phase171-185d5caf-rig4-full": "TERMINATED",
+    "phase171-185d5caf-rig2-pytorch": "TERMINATED",
+    "phase171-185d5caf-rig4-pytorch": "TERMINATED",
+    "phase171-185d5caf-rig3-pytorch": "TERMINATED",
+    "phase171-185d5caf-rig1-pytorch": "TERMINATED",
+    "phase171-185d5caf-rig2-generic": "TERMINATED",
+    "phase171-185d5caf-rig1-generic": "TERMINATED",
+    "phase171-185d5caf-rig3-generic": "TERMINATED",
+    "phase171-185d5caf-rig4-generic": "TERMINATED"
+  },
+  "run": "phase171-185d5caf",
+  "simultaneously_ready_gpus": 19,
+  "simultaneously_ready_instances": 8,
+  "power_unchanged": {
+    "rig1": true,
+    "rig2": true,
+    "rig3": true,
+    "rig4": true
+  },
+  "new_xid_errors": {
+    "rig1": 0,
+    "rig2": 0,
+    "rig3": 0,
+    "rig4": 0
+  },
+  "fleet_mining": 20,
+  "fleet_active": 0,
+  "shares": {
+    "rig1": [
+      6498,
+      6497,
+      6551,
+      6637
+    ],
+    "rig2": [
+      6157,
+      6324,
+      6417,
+      6380,
+      6512
+    ],
+    "rig3": [
+      6383,
+      6406,
+      6373,
+      6537,
+      6566,
+      6534
+    ],
+    "rig4": [
+      6476,
+      6589,
+      6673,
+      6714,
+      6738
+    ]
+  }
+}

@@ -34,6 +34,8 @@ def main() -> None:
             "gpu": offer["model"],
             "location": offer["location"],
             "maximum_live_count": offer["max_gpu_count"],
+            "currently_unclaimed_count": offer.get("currently_unclaimed_count"),
+            "included_vcpus_per_gpu": offer["standard_package"]["vcpus_per_gpu"],
             "per_gpu_ssd_gib": offer["standard_package"]["included_storage_gib_per_gpu"],
             "counts": {},
         }
@@ -64,7 +66,10 @@ def main() -> None:
                     continue
                 quote = get("/api/v1/public/pricing/quote", offer_id=offer["id"], gpu_count=count, template_id=candidate)
                 assert quote["engine_version"] == 6
-                assert quote["configuration"]["vcpus"] == 8 * count
+                assert quote["configuration"]["vcpus"] == data["included_vcpus_per_gpu"] * count
+                if rates.get("adaptive_cpu_effective_at"):
+                    assert len(quote["quote_signature"]) == 64
+                    assert quote["signature_expires_at"] > datetime.now(timezone.utc).timestamp()
                 assert quote["configuration"]["included_storage_gib"] == data["per_gpu_ssd_gib"] * count
                 assert quote["stopped_totals"]["per_hour_usd"] == 0
                 data["verified_quote"] = {
@@ -76,6 +81,7 @@ def main() -> None:
     print(json.dumps({
         "checked_at": datetime.now(timezone.utc).isoformat(),
         "effective_at": rates["included_resources_effective_at"],
+        "adaptive_cpu_effective_at": rates.get("adaptive_cpu_effective_at"),
         "legal_package": legal["package"]["version"],
         "legal_documents": len(legal["documents"]),
         "public_models": len(models),

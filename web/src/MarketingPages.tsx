@@ -281,7 +281,6 @@ export function LandingPage() {
                 <article key={environment.id} className="environment-item">
                   <div className="environment-meta">
                     <Badge tone="blue">{environment.cuda_version ? `CUDA ${environment.cuda_version}` : "Browser tools"}</Badge>
-                    <span>v{environment.template_version}</span>
                   </div>
                   <h3>{environment.name}</h3>
                   <p>{environment.description}</p>
@@ -580,7 +579,7 @@ export function GpuCloudPage() {
           }
         />
         <Notice tone="info" title="Standard package included in every GPU rate">
-          Each rented GPU includes 8 vCPU, system RAM equal to its nominal VRAM,
+          Each rented GPU includes up to 8 vCPU, system RAM equal to its nominal VRAM,
           and encrypted local SSD. GPU memory remains separate on each device.
           Your deployment quote shows the included capacity.
         </Notice>
@@ -750,10 +749,12 @@ export function PricingPage() {
   const pricing = useApi<{
     models: Array<{ model: string; gpu_hour_usd: number }>;
     included_resources_effective_at: string | null;
+    adaptive_cpu_effective_at?: string | null;
     resources: {
       cpu: string; memory: string; included_storage: string; stopped_policy: string;
     };
   }>("/api/v1/public/pricing");
+  const effective = pricing.data?.adaptive_cpu_effective_at ?? pricing.data?.included_resources_effective_at;
   return (
     <main className="page">
       <div className="container">
@@ -770,9 +771,9 @@ export function PricingPage() {
             <h2>Included resources</h2>
             <p>{pricing.data.resources.cpu}. {pricing.data.resources.memory}.</p>
             <p>{pricing.data.resources.included_storage}</p>
-            {pricing.data.included_resources_effective_at && <small>
-              Effective for new deployments from <time dateTime={pricing.data.included_resources_effective_at}>
-                {new Date(pricing.data.included_resources_effective_at).toISOString().replace("T", " ").replace(".000Z", " UTC")}
+            {effective && <small>
+              Effective for new deployments from <time dateTime={effective}>
+                {new Date(effective).toISOString().replace("T", " ").replace(".000Z", " UTC")}
               </time>.
             </small>}
           </div></Card>

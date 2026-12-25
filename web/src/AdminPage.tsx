@@ -1238,7 +1238,7 @@ function StandardPolicyEditor({
   }
 
   if (policy.included_resources_effective_at) {
-    return <Card><h2>Included resources</h2><p>Each GPU includes 8 vCPU and RAM equal to its nominal VRAM. SSD capacity is calculated per host after the mandatory filesystem reserve. New workspaces accrue no separate storage charges.</p></Card>;
+    return <Card><h2>Included resources</h2><p>Each GPU includes up to 8 vCPU according to host capacity and RAM equal to its nominal VRAM. SSD capacity is calculated per host after the mandatory filesystem reserve. New workspaces accrue no separate storage charges.</p></Card>;
   }
 
   return (

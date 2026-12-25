@@ -232,6 +232,7 @@ class Scheduler:
             "template_qualification": qualification,
             "stop_mode": stop_mode,
             "included_resources_effective_at": payload.get("included_resources_effective_at"),
+            "adaptive_cpu_effective_at": payload.get("adaptive_cpu_effective_at"),
             "model_cache_ids": model_cache_ids,
             "model_id": model_id,
             "require_gpu_sanitization": bool(
@@ -276,7 +277,10 @@ class Scheduler:
                 commercial = request["owner"].startswith("customer:")
                 if commercial and included != request["included_resources_effective_at"]:
                     raise NoCapacityError("The included resource policy changed. Refresh your quote.")
+                adaptive = effective_at(self.config, utc_now(), "adaptive_cpu_effective_at")
                 if commercial and included:
+                    if adaptive != request["adaptive_cpu_effective_at"]:
+                        raise NoCapacityError("The included CPU policy changed. Refresh your quote.")
                     if self.database.backend != "postgresql":
                         raise NoCapacityError("Included workspace reservations require PostgreSQL")
                     if request["stop_mode"] != "storage_only" or not request["gpu_uuids"]:
@@ -923,6 +927,8 @@ class Scheduler:
         free_cpu = int(host["usable_vcpus"] or 0) - used_cpu
         free_mem = int(host["usable_memory_mb"] or 0) - used_mem
         if effective_at(self.config, utc_now()):
+            if effective_at(self.config, utc_now(), "adaptive_cpu_effective_at"):
+                _, _, free_cpu = self._adaptive_cpu_capacity(connection, host, used_cpu)
             if request.get("storage_already_reserved"):
                 return request["vcpus"] <= free_cpu and request["memory_mb"] <= free_mem
             budget = self.included_storage_budget(connection, host)
@@ -935,6 +941,8 @@ class Scheduler:
             if request["storage_bytes"] > budget.get("included_allocatable_bytes", 0):
                 return False
             if request.get("included_resources_effective_at"):
+                if request["memory_mb"] > free_mem and request.get("adaptive_cpu_effective_at"):
+                    raise NoCapacityError("This host has insufficient RAM for the selected GPUs at their nominal VRAM capacity.")
                 return request["vcpus"] <= free_cpu and request["memory_mb"] <= free_mem
         uncommitted = int(host["storage_uncommitted_bytes"] or 0)
         if uncommitted == 0:
@@ -1252,10 +1260,24 @@ class Scheduler:
             return
         if request.get("storage_already_reserved") and effective_at(self.config, utc_now()):
             return
+        gpu_count = int(request["gpu_count"])
+        placeholders = ",".join("?" for _ in placement.gpu_uuids)
+        rows = connection.execute(
+            f"SELECT vram_mb FROM gpus WHERE gpu_uuid IN ({placeholders})",
+            placement.gpu_uuids,
+        ).fetchall()
+        if request.get("included_resources_effective_at"):
+            fixed_ram = sum(nominal_vram_gib(int(row["vram_mb"])) for row in rows) * 1024
+            cpu_per_gpu = VCPUS_PER_GPU
+            if request.get("adaptive_cpu_effective_at"):
+                host = self._host_row(connection, placement.host_id)
+                cpu_per_gpu, _, _ = self._adaptive_cpu_capacity(connection, host, 0)
+            if request["vcpus"] != cpu_per_gpu * gpu_count or request["memory_mb"] != fixed_ram:
+                raise SchedulingError("Included CPU and RAM must match the host package for the selected GPUs")
+            return
         policy = self._standard_policy(connection)
         if policy is None:
             return
-        gpu_count = int(request["gpu_count"])
         expected_vcpus = gpu_count * int(policy["vcpus_per_gpu"])
         minimum_vcpus = gpu_count * int(
             policy["min_vcpus_per_gpu"]
@@ -1267,16 +1289,6 @@ class Scheduler:
                 f"customer vCPU allocation must be between {minimum_vcpus} "
                 f"and {expected_vcpus}"
             )
-        placeholders = ",".join("?" for _ in placement.gpu_uuids)
-        rows = connection.execute(
-            f"SELECT vram_mb FROM gpus WHERE gpu_uuid IN ({placeholders})",
-            placement.gpu_uuids,
-        ).fetchall()
-        if request.get("included_resources_effective_at"):
-            fixed_ram = sum(nominal_vram_gib(int(row["vram_mb"])) for row in rows) * 1024
-            if request["vcpus"] != VCPUS_PER_GPU * gpu_count or request["memory_mb"] != fixed_ram:
-                raise SchedulingError("Included CPU and RAM must match the fixed package for the selected GPUs")
-            return
         ratio = float(policy["ram_ratio_to_nominal_vram"])
         expected_memory = 0
         for row in rows:
@@ -1306,6 +1318,26 @@ class Scheduler:
                 "customer standard package includes at least "
                 f"{gpu_count * int(policy['included_storage_gib_per_gpu'])} GiB storage"
             )
+
+    def _adaptive_cpu_capacity(
+        self, connection: sqlite3.Connection, host: sqlite3.Row, used_cpu: int
+    ) -> tuple[int, int, int]:
+        """Limit committed CPU and calculate a stable entitlement for this host."""
+        gpu_count = int(connection.execute(
+            """SELECT COUNT(*) AS count FROM gpus
+               WHERE host_id = ? AND commercial_qualified = 1
+                 AND health_status IN ('ok', 'warning', 'unknown')""",
+            (host["host_id"],),
+        ).fetchone()["count"])
+        # Keep a whole extra vCPU available for ordinary host activity.
+        reserve = max(0, int(self.config.get("host_vcpu_reserve", 4))) + 1
+        sustainable = max(0, int(host["cpu_threads"] or 0) - reserve)
+        per_gpu = min(VCPUS_PER_GPU, sustainable // gpu_count) if gpu_count else 0
+        # The heartbeat still limits admission under current pressure. Subtract
+        # commitments from the static budget only. Host load already includes
+        # running customer work on the dynamic side of this comparison.
+        free = max(0, min(sustainable - used_cpu, int(host["usable_vcpus"] or 0)))
+        return per_gpu, sustainable, free
 
     def included_storage_budget(
         self, connection: sqlite3.Connection, host: sqlite3.Row
@@ -1339,15 +1371,25 @@ class Scheduler:
         used_cpu, used_memory, _, _ = self._host_usage(connection, host["host_id"])
         free_cpu = max(0, int(host["usable_vcpus"] or 0) - used_cpu)
         free_memory = max(0, int(host["usable_memory_mb"] or 0) - used_memory)
+        adaptive = effective_at(self.config, utc_now(), "adaptive_cpu_effective_at")
+        per_gpu_cpu = VCPUS_PER_GPU
+        sustainable_cpu = int(host["usable_vcpus"] or 0)
+        if adaptive:
+            per_gpu_cpu, sustainable_cpu, free_cpu = self._adaptive_cpu_capacity(
+                connection, host, used_cpu
+            )
         eligible = [
             row for row in self._available_gpu_rows(
                 connection, {"preferred_host": host["host_id"]}, utc_now()
             )
-            if free_cpu >= VCPUS_PER_GPU
+            if 0 < per_gpu_cpu <= free_cpu
             and free_memory >= nominal_vram_gib(int(row["vram_mb"])) * 1024
         ] if fresh else []
         return {
             "included_resources_effective_at": activated,
+            "adaptive_cpu_effective_at": adaptive,
+            "included_vcpus_per_gpu": per_gpu_cpu,
+            "sustainable_vcpus": sustainable_cpu,
             "workspace_filesystem_total_bytes": total,
             "workspace_filesystem_available_bytes": available,
             "mandatory_reserve_bytes": filesystem_reserve(total),

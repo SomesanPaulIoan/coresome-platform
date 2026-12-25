@@ -126,6 +126,8 @@ def snapshot_from_pricing_row(
                 "original host at no ongoing charge, subject to the retention policy."
             ),
         })
+    if dict(policy_row).get("adaptive_cpu_effective_at"):
+        snapshot["policy"]["adaptive_cpu_effective_at"] = policy_row["adaptive_cpu_effective_at"]
     return snapshot
 
 

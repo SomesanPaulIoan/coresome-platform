@@ -520,7 +520,6 @@ function InstancesPanel({ user }: { user: User }) {
                         </td>
                         <td>
                           <strong>{TEMPLATE_LABELS[instance.template_id] ?? instance.template_id}</strong>
-                          <small>{instance.template_version ? `Version ${instance.template_version}` : "Qualified image"}</small>
                         </td>
                         <td>
                           {instance.resources.vcpus} vCPU · {(instance.resources.memory_mb / 1024).toFixed(0)} GiB RAM

@@ -1,0 +1,7 @@
+{
+  "active_gpu_claims": 0,
+  "orphan_local_claims": 0,
+  "test_storage_reservations_not_released": 0,
+  "closed_test_usage_intervals": 16,
+  "open_test_usage_intervals": 0
+}

@@ -928,13 +928,8 @@ export function InstancePage({ deploymentId }: { deploymentId: string }) {
                 <h2>Configuration</h2>
                 <dl className="detail-grid">
                   <div>
-                    <dt>Template</dt>
-                    <dd>
-                      {instance.template_id}
-                      {instance.template_version
-                        ? ` · ${instance.template_version}`
-                        : ""}
-                    </dd>
+                    <dt>Environment</dt>
+                    <dd>{instance.template_id}</dd>
                   </div>
                   <div><dt>Allocated GPUs</dt><dd>{gpuAllocation}</dd></div>
                   <div>

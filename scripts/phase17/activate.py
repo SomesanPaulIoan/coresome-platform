@@ -11,6 +11,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
@@ -45,6 +46,7 @@ def main() -> None:
     parser.add_argument("--release-id", required=True)
     parser.add_argument("--backup-sha256", required=True)
     parser.add_argument("--agent-version", required=True)
+    parser.add_argument("--adaptive-cpu", action="store_true")
     args = parser.parse_args()
     if os.geteuid() != 0:
         raise SystemExit("Run release activation as root on the Coresome control host")
@@ -70,20 +72,24 @@ def main() -> None:
     ids = commercial.protected_docker_ids()
     financial = commercial.financial_snapshot()
     acceptances = commercial.psql("SELECT count(*) FROM legal_acceptances;")
-    documents = json.loads((args.source / LEGAL_MANIFEST).read_text())
+    policy_key = "adaptive_cpu_effective_at" if args.adaptive_cpu else "included_resources_effective_at"
+    manifest_path = "docs/legal/manifest-phase17-1.json" if args.adaptive_cpu else LEGAL_MANIFEST
+    documents = json.loads((args.source / manifest_path).read_text())
     versions = {item["slug"]: item["version"] for item in documents["documents"]}
     previous_control = json.loads(CONTROL_CONFIG.read_text())
     previous_commercial = json.loads(commercial.CONFIG_PATH.read_text())
     effective = datetime.now(timezone.utc).isoformat(timespec="seconds")
-    control_config = previous_control | {"included_resources_effective_at": effective}
+    if args.adaptive_cpu and not previous_control.get("included_resources_effective_at"):
+        raise RuntimeError("Activate included resources before adaptive CPU")
+    control_config = previous_control | {policy_key: effective}
     commercial_config = previous_commercial | {
-        "included_resources_effective_at": effective,
+        policy_key: effective,
         "billing": previous_commercial["billing"] | {"terms_version": versions["terms"]},
         "legal_operations": previous_commercial["legal_operations"] | {
             "package_version": documents["package_version"],
             "publication_date": documents["publication_date"],
             "effective_date": documents["effective_date"],
-            "manifest_path": LEGAL_MANIFEST,
+            "manifest_path": manifest_path,
             "document_versions": versions,
         },
     }
@@ -138,11 +144,23 @@ def main() -> None:
             raise RuntimeError("Commercial health check failed")
 
         pricing = request_json(f"https://coresome.eu/api/v1/public/pricing?v={time.time_ns()}")
-        if pricing["included_resources_effective_at"] != effective:
+        if pricing.get(policy_key) != effective:
             raise RuntimeError("Public pricing has not activated the included-resources policy")
         offers = request_json(f"https://coresome.eu/api/v1/public/offers?v={time.time_ns()}")
         if not any(item["deployable"] for item in offers["offers"]):
             raise RuntimeError("No online GPU offer satisfies the included-resources policy")
+        if args.adaptive_cpu:
+            offer = next(item for item in offers["offers"] if item["deployable"])
+            query = urllib.parse.urlencode({
+                "offer_id": offer["id"], "template_id": "ubuntu-cuda", "gpu_count": 1,
+            })
+            quote = request_json(f"https://coresome.eu/api/v1/public/pricing/quote?{query}")
+            if (
+                len(quote.get("quote_signature", "")) != 64
+                or quote["configuration"]["vcpus"] != offer["standard_package"]["vcpus_per_gpu"]
+                or quote["stopped_totals"]["per_hour_usd"] != 0
+            ):
+                raise RuntimeError("The live signed quote disagrees with the host offer")
         public = commercial.public_checks()
         failed_routes = {
             url: result for url, result in public.items()
@@ -159,7 +177,7 @@ def main() -> None:
 
         frontend = args.source / "web/dist/index.html"
         evidence = {
-            "release": args.release_id, "effective_at": effective,
+            "release": args.release_id, "effective_at": effective, "policy": policy_key,
             "backup_sha256": args.backup_sha256, "agent_version": args.agent_version,
             "legal_package": documents["package_version"], "historical_acceptances": int(acceptances),
             "financial_preserved": True, "fleet": before, "protected_containers_preserved": True,

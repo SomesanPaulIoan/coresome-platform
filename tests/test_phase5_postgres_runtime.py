@@ -828,6 +828,87 @@ class Phase5PostgresRuntimeTests(unittest.TestCase):
         self.assertEqual(second["gpu_count"], 3)
         self.assertEqual(storage_budget()["included_allocatable_bytes"], GIB)
 
+    def test_phase171_whole_host_and_independent_cpu_reservations(self) -> None:
+        from coresome.included_resources import GIB
+        from coresome.scheduler import NoCapacityError
+
+        database = self._db("control")
+        database.migrate()
+        effective = "2026-01-01T00:00:00+00:00"
+        control = Orchestrator(database, {
+            "included_resources_effective_at": effective,
+            "adaptive_cpu_effective_at": effective,
+            "host_disk_reserve_gb": 0,
+            "heartbeat_timeout_s": 120,
+        })
+        def enroll(host: str, prefix: int, vram_mb: int, count: int, ram_mb: int) -> list[str]:
+            token, _ = control.create_enrollment_token(host, host, "local test")
+            control.complete_enrollment(
+                host_id=host, token=token, cert_fingerprint=str(prefix) * 64, cert_pem="test",
+            )
+            uuids = [f"GPU-{prefix + 10 * index:08x}-0000-0000-0000-000000000000" for index in range(count)]
+            control.heartbeat(host, {
+                "cpu_threads": 48, "cpu_load_1m": 0.1, "memory_total_mb": ram_mb,
+                "disk_total_gb": 2000, "disk_free_gb": 2000,
+                "gpus": [
+                    {"uuid": gpu, "pci_bus_id": f"0000:{index + 1:02x}:00.0",
+                     "model": "Test GPU", "vram_mb": vram_mb, "health": {"status": "ok"},
+                     "mining_enabled": True, "mining_active": True}
+                    for index, gpu in enumerate(uuids)
+                ],
+                "storage": {"workspace_filesystem": {
+                    "total_bytes": 2000 * GIB, "available_bytes": 2000 * GIB,
+                    "materialized_by_instance": {},
+                }},
+            })
+            return uuids
+
+        def request(host, devices, cpu, memory, disk):
+            return {
+                "name": f"{host}-{devices[0]}", "owner": "customer:phase171",
+                "image": "coresome/cuda:test", "preferred_host": host,
+                "gpu_uuids": devices, "gpu_count": len(devices), "vcpus": cpu,
+                "memory_mb": memory, "storage_gb": disk,
+                "included_resources_effective_at": effective,
+                "adaptive_cpu_effective_at": effective,
+                "ssh_public_key": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAITestKeyForUnitTestsOnly test@coresome",
+            }
+
+        # A legacy editor minimum must not override the new host entitlement.
+        connection = database.connect()
+        try:
+            connection.execute("UPDATE standard_package_policy SET min_vcpus_per_gpu = 8")
+        finally:
+            connection.close()
+        whole = enroll("whole", 1, 16303, 6, 128762)
+        separate = enroll("separate", 2, 16303, 6, 128762)
+        limited = enroll("ram-limit", 3, 24564, 5, 128658)
+        all_six = control.scheduler.create_instance(request("whole", whole, 42, 98304, 1596))
+        self.assertEqual(all_six["gpu_count"], 6)
+        self.assertEqual(all_six["vcpus"], 42)
+        with self.assertRaisesRegex(NoCapacityError, "insufficient RAM"):
+            control.scheduler.create_instance(request("ram-limit", limited, 40, 122880, 1600))
+        four = control.scheduler.create_instance(request("ram-limit", limited[:4], 32, 98304, 1280))
+        self.assertEqual(four["memory_mb"], 98304)
+
+        def allocate_one(device):
+            for _ in range(10):
+                host = next(item for item in control.overview()["hosts"] if item["host_id"] == "separate")
+                disk = host["storage"]["included_workspace_gib_per_gpu"]
+                self.assertEqual(host["storage"]["included_vcpus_per_gpu"], 7)
+                try:
+                    return control.scheduler.create_instance(request("separate", [device], 7, 16384, disk))
+                except NoCapacityError as error:
+                    if "Included SSD capacity changed" not in str(error):
+                        raise
+            self.fail("Concurrent SSD retries did not settle")
+
+        with concurrent.futures.ThreadPoolExecutor(max_workers=6) as executor:
+            independent = list(executor.map(allocate_one, separate))
+        self.assertEqual(sum(row["vcpus"] for row in independent), 42)
+        self.assertEqual({row["gpus"][0]["gpu_uuid"] for row in independent}, set(separate))
+        self.assertTrue(all(row["memory_mb"] == 16384 for row in independent))
+
     def test_postgresql_concurrent_invitation_registration_is_atomic(self) -> None:
         url = self.databases["commercial"]
         config = {

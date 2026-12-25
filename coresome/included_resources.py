@@ -8,13 +8,15 @@ VCPUS_PER_GPU = 8
 MIN_WORKSPACE_GIB = 5
 
 
-def effective_at(config: dict[str, Any], now: float) -> str | None:
-    raw = config.get("included_resources_effective_at")
+def effective_at(
+    config: dict[str, Any], now: float, key: str = "included_resources_effective_at"
+) -> str | None:
+    raw = config.get(key)
     if not raw:
         return None
     timestamp = datetime.fromisoformat(str(raw).replace("Z", "+00:00"))
     if timestamp.utcoffset() is None:
-        raise ValueError("included_resources_effective_at requires an explicit timezone")
+        raise ValueError(f"{key} requires an explicit timezone")
     return timestamp.isoformat() if now >= timestamp.timestamp() else None
 
 

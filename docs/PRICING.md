@@ -8,7 +8,7 @@ Current public rates are exposed through `GET /api/v1/public/pricing` and render
 
 ## Included resources
 
-New quotes under the included-resources policy assign 8 vCPU per GPU and
+New quotes under the included-resources policy assign up to 8 vCPU per GPU according to host capacity and
 system RAM equal to the nominal VRAM of each selected GPU. For example, two
 RTX 4090 GPUs require 16 vCPU and 48 GiB RAM. The scheduler rejects a count
 when the physical host cannot supply the entire package.

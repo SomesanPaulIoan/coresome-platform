@@ -8,7 +8,7 @@ The table below is read when the page loads from the public pricing endpoint. It
 
 :::pricing-table
 
-New included-resources quotes include 8 vCPU per GPU, system RAM equal to nominal GPU memory, and encrypted local SSD. The quote gives the capacity measured for the selected hardware. Compute is the only ongoing charge while READY.
+New included-resources quotes include up to 8 vCPU per GPU, system RAM equal to nominal GPU memory, and encrypted local SSD. The quote gives the capacity measured for the selected hardware. Compute is the only ongoing charge while READY.
 
 ## How the wallet is calculated
 

@@ -36,6 +36,8 @@ function quote(config, storageGb = 20) {
   const stoppedHourly = 0;
   return {
     quote_id: `quote-${config.gpu_count}-${storageGb}`,
+    quote_signature: "a".repeat(64),
+    signature_expires_at: 1798235900,
     engine_version: 6,
     pricing_version: 1,
     policy_version: 1,
@@ -206,7 +208,7 @@ const server = http.createServer((req, res) => {
   if (pathname === "/api/v1/public/offers") return json(res, 200, {
     offers: [
       { id: "offer-4090", model: "NVIDIA GeForce RTX 4090", pricing_mode: "single_model", location: "Bistrița, Romania", available_count: 5, deployable: true, supported_gpu_counts: [1, 2, 3, 4, 5], price: { gpu_hour_usd: 0.35 }, standard_package: { vcpus_per_gpu: 8, nominal_vram_gib_per_gpu: 24, ram_gib_per_gpu: 24, included_storage_gib_per_gpu: 170 } },
-      { id: "offer-5080", model: "NVIDIA GeForce RTX 5080", pricing_mode: "single_model", location: "Năsăud, Romania", available_count: 6, deployable: true, supported_gpu_counts: [1, 2, 3, 4, 5, 6], price: { gpu_hour_usd: 0.27 }, standard_package: { vcpus_per_gpu: 8, nominal_vram_gib_per_gpu: 16, ram_gib_per_gpu: 16, included_storage_gib_per_gpu: 243 } },
+      { id: "offer-5080", model: "NVIDIA GeForce RTX 5080", pricing_mode: "single_model", location: "Năsăud, Romania", available_count: 6, deployable: true, supported_gpu_counts: [1, 2, 3, 4, 5, 6], price: { gpu_hour_usd: 0.27 }, standard_package: { vcpus_per_gpu: 7, nominal_vram_gib_per_gpu: 16, ram_gib_per_gpu: 16, included_storage_gib_per_gpu: 243 } },
       { id: "offer-5080-other", model: "NVIDIA GeForce RTX 5080", pricing_mode: "single_model", location: "Bistrița, Romania", available_count: 5, deployable: true, supported_gpu_counts: [1, 2, 3, 4, 5], price: { gpu_hour_usd: 0.27 }, standard_package: { vcpus_per_gpu: 8, nominal_vram_gib_per_gpu: 16, ram_gib_per_gpu: 16, included_storage_gib_per_gpu: 215 } },
     ],
   });
@@ -294,6 +296,7 @@ try {
   assert.match(await page.getByLabel("Configuration summary").innerText(), /120 GiB/);
   assert.match(await page.getByLabel("Configuration summary").innerText(), /850 GiB/);
   await page.getByLabel("GPU count for RTX 5080").selectOption("6");
+  assert.match(await page.getByLabel("Configuration summary").innerText(), /Included vCPU\s*42/);
   assert.match(await page.getByLabel("Configuration summary").innerText(), /1458 GiB/);
   await page.getByLabel("GPU count for RTX 4090").selectOption("3");
   assert.match(await page.getByLabel("Configuration summary").innerText(), /72 GiB/);
@@ -330,6 +333,7 @@ try {
   await page.waitForURL("**/dashboard/instances/dep-browser");
   assert.equal(submitted.name_source, "automatic");
   assert.equal(submitted.expected_storage_gb, 340);
+  assert.equal(submitted.expected_quote_signature, "a".repeat(64));
   assert.equal(submitted.model_configuration_id, "mc-4090-2");
   assert.equal(submitted.vcpus, undefined);
   assert.equal(submitted.memory_mb, undefined);

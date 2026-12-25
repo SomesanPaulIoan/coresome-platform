@@ -25,6 +25,7 @@ type PricingModel = {
 type PricingResponse = {
   models: PricingModel[];
   included_resources_effective_at?: string | null;
+  adaptive_cpu_effective_at?: string | null;
   standard_package_policy: {
     vcpus_per_gpu: number;
     ram_ratio_to_nominal_vram: number;
@@ -164,7 +165,7 @@ function PricingTable() {
               <tr key={model.model}>
                 <td><strong>{model.model.replace("NVIDIA GeForce ", "")}</strong></td>
                 <td>{formatUsd(model.gpu_hour_usd)} / hour</td>
-                <td>{model.standard_package.vcpus_per_gpu} vCPU</td>
+                <td>{pricing.data?.adaptive_cpu_effective_at ? "Up to 8 vCPU" : `${model.standard_package.vcpus_per_gpu} vCPU`}</td>
                 <td>{model.standard_package.ram_ratio_to_nominal_vram} × nominal VRAM</td>
                 <td>{pricing.data?.included_resources_effective_at ? "Included in deployment quote" : `${model.standard_package.included_storage_gib_per_gpu} GiB`}</td>
               </tr>

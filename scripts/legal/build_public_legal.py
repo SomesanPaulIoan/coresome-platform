@@ -13,7 +13,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 PACKAGE = ROOT / "docs" / "legal"
-MANIFEST = PACKAGE / "manifest-phase17.json"
+MANIFEST = PACKAGE / "manifest-phase17-1.json"
 OUTPUT = ROOT / "web" / "src" / "legalBundle.generated.json"
 
 
@@ -37,7 +37,7 @@ def build_bundle(manifest_filename: str | None = None) -> dict[str, object]:
     if manifest.get("status") != "ACTIVE":
         raise ValueError("legal manifest is not ACTIVE")
     package_version = str(manifest.get("package_version") or "")
-    if not re.fullmatch(r"commercial-\d{4}-\d{2}-\d{2}(?:-phase\d+)?", package_version):
+    if not re.fullmatch(r"commercial-\d{4}-\d{2}-\d{2}(?:-phase\d+(?:-\d+)?)?", package_version):
         raise ValueError("legal package version is invalid")
     documents: list[dict[str, object]] = []
     for item in manifest.get("documents") or []:

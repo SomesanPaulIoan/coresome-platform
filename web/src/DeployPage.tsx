@@ -47,6 +47,13 @@ function gpuName(offer: Offer) {
   return offer.model.replace(/^NVIDIA GeForce /, "");
 }
 
+function hardwareRate(offer: Offer, count: number) {
+  return offer.hourly_price_by_gpu_count?.[String(count)] ?? {
+    hourly_usd: offer.price.gpu_hour_usd * count,
+    from: offer.pricing_mode === "mixed_rates",
+  };
+}
+
 export function DeployPage({ user }: { user: User }) {
   const { query, navigate } = useRouter();
   const [offerId, setOfferId] = useState(query.get("offer") ?? "");
@@ -201,6 +208,8 @@ export function DeployPage({ user }: { user: User }) {
           expected_pricing_version: currentQuote.pricing_version,
           expected_hourly_usd: currentQuote.totals.per_hour_usd,
           expected_quote_id: currentQuote.quote_id,
+          expected_quote_signature: currentQuote.quote_signature,
+          quote_signature_expires_at: currentQuote.signature_expires_at,
         },
       });
       navigate(`/dashboard/instances/${result.id}`);
@@ -229,7 +238,8 @@ export function DeployPage({ user }: { user: User }) {
   const labels = ["Hardware", "Environment", "Review"];
   const nominal = offer?.standard_package.nominal_vram_gib_per_gpu ?? 0;
   const fixed = currentQuote?.configuration;
-  const price = currentQuote?.totals.per_hour_usd ?? (offer ? offer.price.gpu_hour_usd * count : null);
+  const previewRate = offer ? hardwareRate(offer, count) : null;
+  const price = currentQuote?.totals.per_hour_usd ?? previewRate?.hourly_usd ?? null;
   const stats = [
     ["Aggregate VRAM", `${nominal * count} GiB`],
     ["Included vCPU", fixed?.vcpus ?? (offer?.standard_package.vcpus_per_gpu ?? 0) * count],
@@ -261,6 +271,7 @@ export function DeployPage({ user }: { user: User }) {
                 const active = items.find((item) => item.id === offerId);
                 const candidate = active ?? items.find((item) => item.deployable) ?? items[0];
                 const displayedCount = active ? count : candidate.supported_gpu_counts[0] ?? 1;
+                const displayedRate = hardwareRate(candidate, displayedCount);
                 return <article className={`deployment-gpu${active ? " is-selected" : ""}`} key={candidate.model}>
                   <button type="button" className="deployment-gpu-select" aria-pressed={Boolean(active)}
                     disabled={!candidate.deployable}
@@ -284,6 +295,7 @@ export function DeployPage({ user }: { user: User }) {
                       {candidate.deployable ? `${candidate.available_count} available` : "Unavailable"}
                     </span>}
                   </div>
+                  {candidate.capacity_note && <p className="deployment-card-message">{candidate.capacity_note}</p>}
                   {!candidate.deployable && candidate.availability_reasons?.[0] &&
                     <p className="deployment-card-message">{candidate.availability_reasons[0]}</p>}
                   <div className="deployment-gpu-footer">
@@ -295,7 +307,7 @@ export function DeployPage({ user }: { user: User }) {
                       </select>
                     </label>
                     <span>{candidate.deployable ? <>
-                      <strong>{candidate.pricing_mode === "mixed_rates" && displayedCount > 1 ? "From " : ""}{formatUsd(candidate.price.gpu_hour_usd * displayedCount, 2)}</strong><small> / hr</small>
+                      <strong>{displayedRate.from ? "From " : ""}{formatUsd(displayedRate.hourly_usd, 2)}</strong><small> / hr</small>
                     </> : "—"}</span>
                   </div>
                 </article>;
@@ -390,7 +402,7 @@ export function DeployPage({ user }: { user: User }) {
             {chosen && <div className="deployment-summary-environment">{chosen.name}</div>}
             <dl>{stats.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
             {step > 1 && price !== null && <div className="deployment-price">
-              <span>GPU compute</span><strong>{!currentQuote && offer.pricing_mode === "mixed_rates" && count > 1 ? "From " : ""}{formatUsd(price, 2)}<small> / hr</small></strong>
+              <span>GPU compute</span><strong>{!currentQuote && previewRate?.from ? "From " : ""}{formatUsd(price, 2)}<small> / hr</small></strong>
             </div>}
             {step === 3 && currentQuote && <p className="deployment-muted">
               {currentQuote.stopped_totals.per_hour_usd === 0 ? "$0 ongoing charge when stopped. Workspace retention policy applies." : `${formatUsd(currentQuote.stopped_totals.per_hour_usd, 6)}/hr when stopped.`}

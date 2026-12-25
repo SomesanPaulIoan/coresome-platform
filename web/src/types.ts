@@ -87,6 +87,8 @@ export type PricingComponent = {
 
 export type PricingQuote = {
   quote_id: string;
+  quote_signature?: string;
+  signature_expires_at?: number;
   engine_version: number;
   pricing_version: number;
   policy_version: number;
@@ -153,6 +155,8 @@ export type Offer = {
   vram_per_gpu_gb: number;
   available_count: number;
   hardware_qualified_count: number;
+  currently_unclaimed_count?: number;
+  capacity_note?: string;
   standard_package_rentable_count: number;
   capacity_shortfall: number;
   host_capacity_shortfall?: number;
@@ -182,6 +186,7 @@ export type Offer = {
   available_storage_gb: number;
   pcie_links: string[];
   price: Price;
+  hourly_price_by_gpu_count?: Record<string, { hourly_usd: number; from: boolean }>;
   standard_package: {
     vcpus_per_gpu: number;
     nominal_vram_gib_per_gpu: number;

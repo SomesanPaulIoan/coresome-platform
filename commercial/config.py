@@ -223,7 +223,7 @@ def _validate_financial_settings(
         raise RuntimeError("billing.privacy_version is required")
     package_version = str(legal_operations.get("package_version") or "").strip()
     if package_version:
-        if not re.fullmatch(r"commercial-\d{4}-\d{2}-\d{2}(?:-phase\d+)?", package_version):
+        if not re.fullmatch(r"commercial-\d{4}-\d{2}-\d{2}(?:-phase\d+(?:-\d+)?)?", package_version):
             raise RuntimeError("legal_operations.package_version is invalid")
         for key in ("publication_date", "effective_date"):
             if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(legal_operations.get(key) or "")):
