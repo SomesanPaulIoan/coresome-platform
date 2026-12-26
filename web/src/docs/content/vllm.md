@@ -123,4 +123,4 @@ Keep `/workspace/vllm.log` only if you need diagnostics. Then Stop to retain fil
 
 ## Cost considerations
 
-Time is charged while the instance is billable, including model loading and idle time after the server is ready. Warm the server only for as long as you need it, and stop the instance when the inference session is finished. See [Credits and hourly pricing](/docs/credits-and-pricing) for the authoritative current quote and [Benchmark methodology](/docs/benchmark-methodology) for how performance evidence is reported.
+Compute billing begins when the instance reaches READY. GPU time used by an on-demand model load or an idle server after READY counts toward usage. Stop the instance when you finish the inference session. [Credits and hourly pricing](/docs/credits-and-pricing) · [Benchmark methodology](/docs/benchmark-methodology)

@@ -747,8 +747,7 @@ export function AdminPage({ user }: { user: User }) {
                                   disabled={Boolean(cacheBusy)}
                                   onClick={() => {
                                     const selected = window.prompt(
-                                      `Cache IDs to evict on ${cache.host_id} (comma separated):`,
-                                      ready.join(",")
+                                      `Cache IDs to evict on ${cache.host_id} (comma separated):`
                                     );
                                     if (!selected) return;
                                     void runCacheAction(

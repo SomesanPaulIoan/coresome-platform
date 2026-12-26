@@ -14,7 +14,9 @@ Compatibility and current capacity are separate checks. A tested configuration r
 
 ## Cache and license status
 
-`Pre-downloaded` means the approved model revision is available from a reviewed host cache and is mounted read-only. `Customer download` means the workflow fetches the model into the customer's encrypted workspace, where it consumes quota and must be removed before termination unless you have downloaded it elsewhere. Some catalog records are visible for planning while no active configuration is deployable; the availability field explains that state.
+`Pre-downloaded` means the approved model revision is available from a host cache and is mounted read-only. Shared model preparation takes place before deployment and uses no workspace quota. An application can still need time to load the cached weights into GPU memory during start or on its first request.
+
+`Customer download` means the workflow fetches weights into your encrypted workspace. Those files use your SSD quota and are removed with the workspace when you terminate the instance. Catalog records without a deployable configuration show the reason in the availability field.
 
 Licenses are recorded per model. Apache-2.0, MIT and CreativeML OpenRAIL-M entries have different redistribution, commercial-use and acceptable-use terms. Coresome's catalog entry does not replace the model card, license text or your obligation to review them. Open weights are not uniformly permissive.
 
