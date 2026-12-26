@@ -11,6 +11,17 @@ const browser = await chromium.launch({
 });
 
 const now = "2026-12-20T09:00:00Z";
+const gib = 1024 ** 3;
+const cacheModels = ["flux2-klein-4b-fp8", "wan2.2-ti2v-5b"];
+const cacheFixture = {
+  host_id: "rig4", name: "Rig 4", budget_bytes: 200 * gib, used_bytes: 40 * gib,
+  free_bytes: 160 * gib, filesystem_available_bytes: 1500 * gib,
+  integrity_checked: "metadata", reservation_protocol: 1, reserved_bytes: 0,
+  entries: cacheModels.map((cache_id) => ({
+    cache_id, model_id: cache_id, revision: "a".repeat(40), total_bytes: 12 * gib,
+    state: "missing", pinned: true, license: "Apache-2.0",
+  })),
+};
 const ticket = {
   id: "sup-navigation-test",
   subject: "Navigation regression ticket",
@@ -80,7 +91,7 @@ const adminOverview = {
     hosts: [],
     gpus: [],
     standard_capacity: [],
-    model_cache: [],
+    model_cache: [cacheFixture],
   },
   customers: [],
   instances: [],
@@ -103,7 +114,7 @@ const adminOverview = {
   },
 };
 
-async function installRoutes(context, role, adminOrigin = null) {
+async function installRoutes(context, role, adminOrigin = null, cache = {}) {
   await context.route("**/api/v1/**", async (route) => {
     const request = route.request();
     const path = new URL(request.url()).pathname;
@@ -147,7 +158,19 @@ async function installRoutes(context, role, adminOrigin = null) {
           body: JSON.stringify({ error: "ADMIN_REQUIRED" }),
         });
       }
-      return ok(adminOverview);
+      const { infrastructure } = adminOverview;
+      const cacheData = cache.data ?? cacheFixture;
+      return ok({ ...adminOverview, infrastructure: {
+        ...infrastructure,
+        summary: { ...infrastructure.summary, model_cache_used_bytes: cacheData.used_bytes },
+        model_cache: [cacheData],
+      } });
+    }
+    if (path === "/api/v1/admin/model-cache/rig4/sync" && cache.download) {
+      assert.equal(role, "admin");
+      assert.equal(request.method(), "POST");
+      cache.download(request.postDataJSON());
+      return ok({ state: "pending" });
     }
     if (path === "/api/v1/admin/support/tickets") {
       return ok({
@@ -244,6 +267,38 @@ try {
   assert.deepEqual(pageErrors, []);
   await context.close();
 
+  for (const [width, theme] of [[375, "light"], [390, "dark"], [768, "light"], [1024, "dark"], [1440, "light"], [1920, "dark"]]) {
+    const cacheContext = await browser.newContext({ viewport: { width, height: 900 } });
+    await cacheContext.addInitScript((value) => localStorage.setItem("coresome-theme-preference", value), theme);
+    const data = structuredClone(cacheFixture);
+    const requested = [];
+    await installRoutes(cacheContext, "admin", baseUrl, { data, download(payload) {
+      requested.push(payload.cache_ids);
+      data.reserved_bytes = 12 * gib;
+      data.entries[1].progress = { state: "downloading", bytes_downloaded: 4 * gib, total_bytes: 12 * gib };
+    } });
+    const cachePage = await cacheContext.newPage();
+    await cachePage.goto(`${baseUrl}/admin?tab=models`);
+    const model = cachePage.getByRole("combobox", { name: "Model to cache on Rig 4" });
+    const download = cachePage.getByRole("button", { name: "Download model", exact: true });
+    await model.selectOption(cacheModels[1]);
+    await download.click();
+    await cachePage.getByText(/reserved for import/).waitFor();
+    await cachePage.getByText("downloading", { exact: true }).waitFor();
+    assert.deepEqual(requested, [[cacheModels[1]]]);
+    assert.equal(await download.isDisabled(), true);
+    assert.equal(await cachePage.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    if (width <= 768) {
+      assert.equal(await cachePage.locator(".model-cache-panel .responsive-table").evaluateAll((tables) => (
+        tables.every((table) => table.scrollWidth <= table.clientWidth)
+      )), true);
+    }
+    if (process.env.CORESOME_CACHE_SCREENSHOTS && [390, 1440].includes(width)) {
+      await cachePage.locator(".model-cache-panel").screenshot({ path: `${process.env.CORESOME_CACHE_SCREENSHOTS}/cache-${width}-${theme}.png` });
+    }
+    await cacheContext.close();
+  }
+
   const deniedContext = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
   await installRoutes(deniedContext, "customer");
   const deniedPage = await deniedContext.newPage();
@@ -251,7 +306,7 @@ try {
   await deniedPage.getByText("Administrator access required", { exact: true }).waitFor({ timeout: 30_000 });
   await deniedContext.close();
 
-  console.log("ADMIN_NAVIGATION_LOCAL_OK operations=true support=true history=true same_tab=true unauthorized=true");
+  console.log("ADMIN_NAVIGATION_LOCAL_OK operations=true support=true history=true same_tab=true unauthorized=true cache_desktop_mobile=true");
 } finally {
   await browser.close();
 }

@@ -5421,6 +5421,61 @@ td {
   gap: 4px;
 }
 
+.model-cache-select {
+  min-width: 0;
+  max-width: 100%;
+  min-height: 36px;
+  padding: 5px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+}
+
+@media (max-width: 768px) {
+  .admin-page .model-cache-panel .responsive-table {
+    max-height: none;
+  }
+
+  .model-cache-panel :is(table, tbody, tr, td) {
+    display: block;
+  }
+
+  .model-cache-panel thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .model-cache-panel tbody tr {
+    padding: 10px 18px;
+    border-top: 1px solid var(--border);
+  }
+
+  .admin-page .model-cache-panel td {
+    padding: 6px 0;
+    border: 0;
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+
+  .model-cache-panel td::before {
+    content: attr(data-label);
+    display: block;
+    color: var(--muted);
+    font-weight: 600;
+    margin-bottom: 3px;
+  }
+
+  .model-cache-actions {
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+}
+
 .instance-quick-action {
   display: inline-grid;
   place-items: center;

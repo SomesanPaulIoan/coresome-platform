@@ -655,7 +655,7 @@ export function AdminPage({ user }: { user: User }) {
         )}
 
         {tab === "models" && (
-          <div className="admin-grid">
+          <div className="admin-grid model-cache-panel">
             <Card className="table-card wide-card">
               <div className="card-heading">
                 <div>
@@ -670,7 +670,7 @@ export function AdminPage({ user }: { user: User }) {
                 </Badge>
               </div>
               <div className="responsive-table">
-                <table>
+                <table role="table">
                   <thead>
                     <tr>
                       <th>Host</th>
@@ -691,24 +691,24 @@ export function AdminPage({ user }: { user: User }) {
                         .map((entry: any) => String(entry.cache_id));
                       return (
                         <tr key={cache.host_id}>
-                          <td>
+                          <td data-label="Host">
                             <strong>{cache.host_id}</strong>
                             <small>{cache.name}</small>
                           </td>
-                          <td>
+                          <td data-label="Capacity">
                             {formatBytes(cache.used_bytes)} / {formatBytes(cache.budget_bytes)}
                             <small>{formatBytes(cache.free_bytes)} budget remaining</small>
                             {cache.filesystem_available_bytes != null &&
                               <small>{formatBytes(cache.filesystem_available_bytes)} free on filesystem</small>}
                             {!!cache.reserved_bytes && <small>{formatBytes(cache.reserved_bytes)} reserved for import</small>}
                           </td>
-                          <td>
+                          <td data-label="Integrity">
                             <Badge tone={cache.entries.some((entry: any) => entry.state === "integrity_error") ? "red" : "green"}>
                               {cache.integrity_checked ?? "pending"}
                             </Badge>
                           </td>
-                          <td>
-                            <div className="instance-quick-actions">
+                          <td data-label="Controls">
+                            <div className="instance-quick-actions model-cache-actions">
                               <Button
                                 size="sm"
                                 variant="secondary"
@@ -720,6 +720,7 @@ export function AdminPage({ user }: { user: User }) {
                               {selectedCacheId && cache.reservation_protocol === 1 && (
                                 <>
                                   <select
+                                    className="model-cache-select"
                                     aria-label={`Model to cache on ${cache.name}`}
                                     value={selectedCacheId}
                                     onChange={(event) => {
@@ -778,7 +779,7 @@ export function AdminPage({ user }: { user: User }) {
                   </div>
                 </div>
                 <div className="responsive-table">
-                  <table>
+                  <table role="table">
                     <thead>
                       <tr><th>Model</th><th>Revision</th><th>Size</th><th>State</th><th>Progress / integrity</th></tr>
                     </thead>
@@ -788,11 +789,11 @@ export function AdminPage({ user }: { user: User }) {
                         const progress = entry.progress || {};
                         return (
                           <tr key={entry.cache_id}>
-                            <td><strong>{entry.cache_id}</strong><small>{entry.model_id} · {entry.license}</small></td>
-                            <td><code>{String(entry.revision || "").slice(0, 12)}</code><small>{entry.pinned ? "pinned" : "unpinned"}</small></td>
-                            <td>{formatBytes(entry.total_bytes)}</td>
-                            <td><Badge tone={entry.state === "ready" ? "green" : entry.state === "missing" ? "neutral" : "amber"}>{entry.state === "missing" && progress.state ? progress.state : entry.state}</Badge></td>
-                            <td>
+                            <td data-label="Model"><strong>{entry.cache_id}</strong><small>{entry.model_id} · {entry.license}</small></td>
+                            <td data-label="Revision"><code>{String(entry.revision || "").slice(0, 12)}</code><small>{entry.pinned ? "pinned" : "unpinned"}</small></td>
+                            <td data-label="Size">{formatBytes(entry.total_bytes)}</td>
+                            <td data-label="State"><Badge tone={entry.state === "ready" ? "green" : entry.state === "missing" ? "neutral" : "amber"}>{entry.state === "missing" && progress.state ? progress.state : entry.state}</Badge></td>
+                            <td data-label="Progress / integrity">
                               {(progress.state === "downloading" || progress.state === "paused") && progress.total_bytes
                                 ? `${formatBytes(progress.bytes_downloaded)} / ${formatBytes(progress.total_bytes)}`
                                 : entry.full_checksum_verified
