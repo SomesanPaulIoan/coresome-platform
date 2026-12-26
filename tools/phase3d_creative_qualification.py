@@ -150,7 +150,7 @@ def preview(image):
 '''
 
 
-def flux2_script(capture_preview: bool = False) -> str:
+def flux2_script(capture_preview: bool = False, repeat_first: bool = False) -> str:
     return r'''
 import errno
 import hashlib
@@ -256,11 +256,19 @@ def png_payload(job, expected_size):
     }
 
 prompt = "A cinematic alpine research observatory at sunrise, realistic glass and concrete architecture, distant snowy peaks, fine natural detail"
-fast_job, fast_seconds = run_job({
+fast_settings = {
     "model_id": "flux2-klein-4b", "workflow": "text_to_image", "prompt": prompt,
     "width": 1024, "height": 1024, "steps": 4, "seed": 31001,
-})
+}
+fast_job, fast_seconds = run_job(fast_settings)
 fast_bytes, fast_result = png_payload(fast_job, (1024, 1024))
+warm_first = None
+if __REPEAT_FIRST__:
+    warm_job, warm_seconds = run_job({**fast_settings, "seed": 31005})
+    _, warm_result = png_payload(warm_job, (1024, 1024))
+    if warm_result["sha256"] == fast_result["sha256"]:
+        raise RuntimeError("FLUX.2 warm probe reused the previous image")
+    warm_first = {"steps": 4, "seconds": warm_seconds, **warm_result}
 balanced_job, balanced_seconds = run_job({
     "model_id": "flux2-klein-4b", "workflow": "text_to_image", "prompt": prompt,
     "width": 1344, "height": 768, "steps": 8, "seed": 31002,
@@ -312,14 +320,20 @@ print("CORESOME_QUALIFICATION_JSON=" + json.dumps({
         "high": {"steps": 12, "seconds": high_seconds, **high_result},
     },
     "image_edit": {"steps": 4, "seconds": edit_seconds, **edit_result},
+    "warm_first_preset": warm_first,
     **measurements(),
     "preview_jpeg_base64": preview(Image.open(io.BytesIO(fast_bytes))) if __PREVIEW__ else None,
     "gpu_compute_processes": processes,
 }))
-'''.replace("__MONITOR__", CREATIVE_MONITOR).replace("__PREVIEW__", repr(capture_preview))
+'''.replace("__MONITOR__", CREATIVE_MONITOR).replace("__PREVIEW__", repr(capture_preview)).replace(
+    "__REPEAT_FIRST__", repr(repeat_first)
+)
 
 
-def wan22_script(include_720p: bool, capture_preview: bool = False, capture_video: bool = False) -> str:
+def wan22_script(
+    include_720p: bool, capture_preview: bool = False, capture_video: bool = False,
+    repeat_first: bool = False,
+) -> str:
     return r'''
 import errno
 import hashlib
@@ -440,16 +454,24 @@ def video_result(job, expected_size, capture_preview=False, capture_video=False)
         "video_base64": base64.b64encode(payload).decode("ascii") if capture_video and len(payload) <= 2 * 1024**2 else None,
     }
 
-t2v_job, t2v_seconds = run_job({
+t2v_settings = {
     "model_id": "wan22-ti2v-5b", "workflow": "text_to_video",
     "prompt": "A red tram glides through a rainy European city at dusk, reflections on wet cobblestones, cinematic motion, natural detail",
     "negative_prompt": "blurry, low quality, distorted, watermark, text",
     "width": 832, "height": 480, "length": 49, "steps": 20, "cfg": 5.0, "seed": 32001,
-})
+}
+t2v_job, t2v_seconds = run_job(t2v_settings)
 t2v = video_result(t2v_job, (832, 480), __PREVIEW__, __VIDEO__)
 frame_preview = t2v.pop("preview_jpeg_base64")
 if t2v["frames"] < 49:
     raise RuntimeError(f"Wan 2.2 text-to-video decoded only {t2v['frames']} frames")
+warm_first = None
+if __REPEAT_FIRST__:
+    warm_job, warm_seconds = run_job({**t2v_settings, "seed": 32004})
+    warm_result = video_result(warm_job, (832, 480))
+    if warm_result["frames"] != 49 or warm_result["sha256"] == t2v["sha256"]:
+        raise RuntimeError("Wan 2.2 warm probe did not produce a new decodable video")
+    warm_first = {"steps": 20, "seconds": warm_seconds, **warm_result}
 
 input_dir = Path("/workspace/ComfyUI/input")
 input_dir.mkdir(parents=True, exist_ok=True)
@@ -509,13 +531,16 @@ print("CORESOME_QUALIFICATION_JSON=" + json.dumps({
     "text_to_video": {"seconds": t2v_seconds, "steps": 20, **t2v},
     "image_to_video": {"seconds": i2v_seconds, "steps": 16, **i2v},
     "high_resolution": high,
+    "warm_first_preset": warm_first,
     **measurements(),
     "preview_jpeg_base64": frame_preview,
     "gpu_compute_processes": processes,
 }))
 '''.replace("__MONITOR__", CREATIVE_MONITOR).replace(
     "__INCLUDE_720P__", repr(include_720p)
-).replace("__PREVIEW__", repr(capture_preview)).replace("__VIDEO__", repr(capture_video))
+).replace("__PREVIEW__", repr(capture_preview)).replace("__VIDEO__", repr(capture_video)).replace(
+    "__REPEAT_FIRST__", repr(repeat_first)
+)
 
 
 def main() -> int:
@@ -534,6 +559,7 @@ def main() -> int:
     parser.add_argument("--include-720p", action="store_true")
     parser.add_argument("--preview-output", type=Path)
     parser.add_argument("--video-output", type=Path)
+    parser.add_argument("--repeat-first", action="store_true", help="Repeat the first preset with a new seed on the warm process")
     parser.add_argument("--vcpus", type=int)
     parser.add_argument("--memory-mb", type=int)
     parser.add_argument("--storage-gb", type=int)
@@ -593,9 +619,9 @@ def main() -> int:
                 model_cache_ids=[cache_id],
                 template_version=args.template_version,
                 custom_script=(
-                    flux2_script(bool(args.preview_output))
+                    flux2_script(bool(args.preview_output), args.repeat_first)
                     if args.suite == "flux2"
-                    else wan22_script(args.include_720p, bool(args.preview_output), bool(args.video_output))
+                    else wan22_script(args.include_720p, bool(args.preview_output), bool(args.video_output), args.repeat_first)
                 ),
                 workload_timeout_s=600,
                 workload_diagnostics=creative_runtime_diagnostics,

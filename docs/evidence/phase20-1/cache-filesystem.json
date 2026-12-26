@@ -1,0 +1,19 @@
+{
+  "filesystem": "ext4 in a private mount namespace",
+  "image_bytes": 117440512,
+  "measured_filesystem_bytes": 105836544,
+  "reserve_bytes": 21167309,
+  "lowest_available_bytes": 22212608,
+  "interrupted_partial_bytes": 2097152,
+  "range_requests": [
+    0,
+    2097152
+  ],
+  "resumed_seconds": 0.5495391159784049,
+  "warm_lookup_seconds": 0.0011837839847430587,
+  "sha256_verified": true,
+  "readonly_artifact": true,
+  "eviction_in_use_refused": true,
+  "logical_budget_counts_retained_files": true,
+  "transport": "deterministic fixture"
+}

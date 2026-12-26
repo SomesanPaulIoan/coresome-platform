@@ -247,6 +247,8 @@ Exact GPU allocation is not hardware sanitization. Residual GPU memory is not tr
 
 Production services run from immutable release directories under isolated systemd units. Database migrations and service changes use a verified encrypted backup, a recorded rollback target and the smallest restart set. Static documentation changes replace only the frontend release target and require no service restart.
 
+An exact model configuration can bind a separately qualified runtime to one host, GPU family and count. The commercial service checks the sealed runtime identity, included resource package and the approved cache revision before issuing a signed quote. Allocation retains the accepted contract so that Stop and Start keep the original workload identity. A model-specific qualification does not replace the generic application image or widen any other model's hardware scope.
+
 Normal Coresome deployment does not restart unrelated websites, containers, the database engine, private networking, the shared edge proxy or global firewall tables. GPU driver, kernel and Container Toolkit changes require a separate maintenance and canary qualification process.
 
 ## Availability and scale

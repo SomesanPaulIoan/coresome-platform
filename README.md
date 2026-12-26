@@ -66,6 +66,8 @@ Coresome is built to remove avoidable layers between a customer workload and the
 | Operations | Owner administration through the public HTTPS application with role, MFA and fresh step-up; support, lifecycle events, telemetry, GPU health, backups and external checks. |
 | Public API | Read-only catalog, availability, pricing, template and model endpoints. |
 
+The guided FLUX.2 Klein 4B FP8 and Wan 2.2 TI2V 5B profiles use verified weights already on the host. Choose the exact single-GPU profile in the [live model catalog](https://coresome.eu/docs/model-catalog). The [Compute Benchmarks](https://coresome.eu/docs/compute-benchmarks) page records the tested image and video settings, execution times and memory use.
+
 ### A GPU allocation is not a virtual machine
 
 A customer instance is a hardened native Linux container with exact GPU devices, controlled capabilities, resource limits and isolated networking. Another instance may run on the same physical host using other GPUs. The host Linux kernel, rootful container daemon and NVIDIA driver remain shared trust anchors. See [Security](SECURITY.md) for the complete boundary.

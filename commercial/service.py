@@ -3256,9 +3256,9 @@ class CommercialService:
                 "gpu_hour_usd": components["gpu"]["cost_per_hour_usd"],
                 "cpu_hour_usd": 0.0,
                 "memory_hour_usd": 0.0,
-                "storage_hour_usd": components["additional_storage"][
-                    "cost_per_hour_usd"
-                ],
+                "storage_hour_usd": components.get("additional_storage", {}).get(
+                    "cost_per_hour_usd", 0
+                ),
                 "hourly_usd": quote["totals"]["per_hour_usd"],
                 "daily_usd": quote["totals"]["per_24h_usd"],
             }
@@ -4470,16 +4470,27 @@ class CommercialService:
 
     def _require_model_cache(
         self, overview: dict[str, Any], host_id: str, cache_ids: list[str],
+        revisions: dict[str, str] | None = None,
     ) -> None:
         if not cache_ids:
             return
         host = next((item for item in overview.get("hosts", []) if item.get("host_id") == host_id), None)
         entries = self._host_cache_entries(host)
-        if any(entries.get(cache_id, {}).get("state") != "ready" for cache_id in cache_ids):
+        if any(
+            not self._model_cache_entry_ready(entries.get(cache_id), (revisions or {}).get(cache_id))
+            for cache_id in cache_ids
+        ):
             raise ServiceError(
                 409, "MODEL_NOT_CACHED",
                 "The approved model is not yet verified in this host's local cache. Choose another recommended host or wait for cache preparation.",
             )
+
+    @staticmethod
+    def _model_cache_entry_ready(entry: dict[str, Any] | None, revision: str | None) -> bool:
+        return bool(
+            entry and entry.get("state") == "ready"
+            and (revision is None or entry.get("revision") == revision)
+        )
 
     @staticmethod
     def _model_configuration_public(row: sqlite3.Row | dict[str, Any]) -> dict[str, Any]:
@@ -4530,6 +4541,9 @@ class CommercialService:
             template = templates.get(config["template_id"])
             if not template or not template.get("active"):
                 continue
+            template, model_rules = self._model_runtime_selection(
+                template, rules.get(config["template_id"], []), row,
+            )
             offer = next(
                 (
                     item
@@ -4563,10 +4577,10 @@ class CommercialService:
                 None,
             )
             host_cache = self._host_cache_entries(host)
+            cache_revisions = model_rules[0].get("cache_revisions", {}) if model_rules else {}
             cache_ready = True
             for cache_id in config["cache_ids"]:
-                entry = host_cache.get(str(cache_id))
-                if not entry or entry.get("state") != "ready":
+                if not self._model_cache_entry_ready(host_cache.get(str(cache_id)), cache_revisions.get(cache_id)):
                     cache_ready = False
                     unavailable.append(
                         f"{offer['location']} has not verified {cache_id} in its local cache"
@@ -4614,7 +4628,7 @@ class CommercialService:
                 overview=overview,
                 offer=offer_rows[offer["id"]],
                 template=template,
-                rules=rules.get(config["template_id"], []),
+                rules=model_rules,
                 gpu_count=count,
                 policy_row=policy_row,
                 capacity_index=capacity_index,
@@ -4632,7 +4646,7 @@ class CommercialService:
                 overview=overview,
                 offer=offer_rows[offer["id"]],
                 template=template,
-                rules=rules.get(config["template_id"], []),
+                rules=model_rules,
                 gpu_count=count,
                 policy_row=policy_row,
                 capacity_index=capacity_index,
@@ -4766,12 +4780,19 @@ class CommercialService:
                     "SELECT * FROM templates"
                 ).fetchall()
             }
+            for scope in connection.execute(
+                "SELECT * FROM model_runtime_qualifications WHERE active = 1"
+            ).fetchall():
+                rule = self._model_runtime_rule(scope)
+                rules[str(rule["template_id"])].append(rule)
             configurations_by_model: dict[str, list[sqlite3.Row]] = defaultdict(list)
             for configuration_row in connection.execute(
                 """
-                SELECT * FROM model_configurations
-                WHERE active = 1 AND (model_id = ? OR ? = '')
-                ORDER BY sort_order, id
+                SELECT c.*, r.id AS runtime_qualification_id
+                FROM model_configurations c
+                LEFT JOIN model_runtime_qualifications r ON r.configuration_id = c.id
+                WHERE c.active = 1 AND (c.model_id = ? OR ? = '')
+                ORDER BY c.sort_order, c.id
                 """,
                 (model_id or "", model_id or ""),
             ).fetchall():
@@ -4911,7 +4932,7 @@ class CommercialService:
                             overview=overview,
                             offer=offer_row,
                             template=template or {},
-                            rules=rules.get(model["template_id"], []),
+                            rules=[rule for rule in rules.get(model["template_id"], []) if not rule.get("runtime_image")],
                             gpu_count=count,
                             policy_row=policy_row,
                             capacity_index=capacity_index,
@@ -4929,7 +4950,7 @@ class CommercialService:
                             overview=overview,
                             offer=offer_row,
                             template=template or {},
-                            rules=rules.get(model["template_id"], []),
+                            rules=[rule for rule in rules.get(model["template_id"], []) if not rule.get("runtime_image")],
                             gpu_count=count,
                             policy_row=policy_row,
                             capacity_index=capacity_index,
@@ -5376,7 +5397,7 @@ class CommercialService:
 
     @staticmethod
     def _template_rules(
-        connection: sqlite3.Connection, template_id: str
+        connection: sqlite3.Connection, template_id: str,
     ) -> list[dict[str, Any]]:
         rules = []
         for row in connection.execute(
@@ -5396,6 +5417,80 @@ class CommercialService:
             )
             rules.append(rule)
         return rules
+
+    @staticmethod
+    def _model_runtime_rule(scope: sqlite3.Row) -> dict[str, Any]:
+        rule = dict(scope)
+        rule.update(
+            min_gpu_count=scope["gpu_count"],
+            max_gpu_count=scope["gpu_count"],
+            qualification_state="production-qualified",
+            signature_required=True,
+            sbom_required=True,
+            evidence=json.loads(rule.pop("evidence_json")),
+            cache_revisions=json.loads(rule.pop("cache_revisions_json")),
+            validated_at=utc_iso(scope["validated_at"]),
+        )
+        return rule
+
+    @staticmethod
+    def _model_runtime_selection(
+        template: sqlite3.Row | dict[str, Any],
+        rules: list[dict[str, Any]],
+        configuration: sqlite3.Row | dict[str, Any] | None,
+    ) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+        """Resolve a signed runtime bound only to the exact model configuration."""
+        selected = dict(template)
+        config = dict(configuration) if configuration is not None else {}
+        qualification_id = config.get("runtime_qualification_id")
+        if not qualification_id:
+            return selected, [rule for rule in rules if not rule.get("runtime_image")]
+        rule = next((item for item in rules if item["id"] == qualification_id), None)
+        if (
+            rule is None
+            or not selected.get("commercial_supply_chain_qualified")
+            or not rule.get("active")
+            or not rule.get("runtime_image")
+            or rule["configuration_id"] != config["id"]
+            or rule["template_id"] != selected["id"]
+            or rule["host_id"] != config["host_id"]
+            or rule["gpu_model"] != config["gpu_model"]
+            or rule["min_gpu_count"] != config["gpu_count"]
+            or rule["max_gpu_count"] != config["gpu_count"]
+        ):
+            return selected, []
+        revisions = rule.get("cache_revisions")
+        if (
+            not isinstance(revisions, dict)
+            or not revisions
+            or set(revisions) != set(json.loads(config["cache_ids_json"]))
+            or any(not re.fullmatch(r"[a-f0-9]{40}|sha256:[a-f0-9]{64}", str(value)) for value in revisions.values())
+        ):
+            return selected, []
+        selected.update(
+            image=rule["runtime_image"],
+            registry_digest=rule["registry_digest"],
+            image_digest=rule["image_digest"],
+            template_version=rule["template_version"],
+            cuda_version=rule["cuda_version"],
+        )
+        return selected, [rule]
+
+    def _load_model_runtime(
+        self,
+        connection: sqlite3.Connection,
+        template: sqlite3.Row,
+        configuration: sqlite3.Row | None,
+    ) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+        runtime_id = configuration["runtime_qualification_id"] if configuration is not None else None
+        if not runtime_id:
+            return dict(template), self._template_rules(connection, template["id"])
+        scope = connection.execute(
+            "SELECT * FROM model_runtime_qualifications WHERE configuration_id = ? AND id = ?",
+            (configuration["id"], runtime_id),
+        ).fetchone()
+        rules = [self._model_runtime_rule(scope)] if scope is not None else []
+        return self._model_runtime_selection(template, rules, configuration)
 
     @staticmethod
     def _template_max_gpu_count(
@@ -5460,10 +5555,11 @@ class CommercialService:
             return None
         row = connection.execute(
             """
-            SELECT c.*, m.active AS model_active,
+            SELECT c.*, r.id AS runtime_qualification_id, m.active AS model_active,
                    m.qualification_state AS model_qualification_state
             FROM model_configurations c
             JOIN model_catalog m ON m.id = c.model_id
+            LEFT JOIN model_runtime_qualifications r ON r.configuration_id = c.id
             WHERE c.id = ?
             """,
             (configuration_id,),
@@ -6226,7 +6322,6 @@ class CommercialService:
                 (template_id,),
             ).fetchone()
             policy_row = self._standard_policy(connection)
-            rules = self._template_rules(connection, template["id"]) if template else []
             model_configuration = (
                 self._offer_model_configuration(
                     connection,
@@ -6238,6 +6333,9 @@ class CommercialService:
                 if template is not None
                 else None
             )
+            rules = []
+            if template is not None:
+                template, rules = self._load_model_runtime(connection, template, model_configuration)
             required_gpu_model = (
                 str(model_configuration["gpu_model"])
                 if model_configuration is not None
@@ -6268,6 +6366,7 @@ class CommercialService:
             self._require_model_cache(
                 overview, str(offer["host_id"]),
                 json.loads(model_configuration["cache_ids_json"] or "[]"),
+                rules[0].get("cache_revisions") if rules else None,
             )
         pricing_connection = self._connection()
         try:
@@ -6485,7 +6584,6 @@ class CommercialService:
                 (template_id,),
             ).fetchone()
             policy_row = self._standard_policy(connection)
-            rules = self._template_rules(connection, template["id"]) if template else []
             model_configuration = (
                 self._offer_model_configuration(
                     connection,
@@ -6497,6 +6595,9 @@ class CommercialService:
                 if template is not None
                 else None
             )
+            rules = []
+            if template is not None:
+                template, rules = self._load_model_runtime(connection, template, model_configuration)
             required_gpu_model = (
                 str(model_configuration["gpu_model"])
                 if model_configuration is not None
@@ -6521,6 +6622,7 @@ class CommercialService:
             self._require_model_cache(
                 overview, str(offer["host_id"]),
                 json.loads(model_configuration["cache_ids_json"] or "[]"),
+                rules[0].get("cache_revisions") if rules else None,
             )
         pricing_connection = self._connection()
         try:
@@ -11543,11 +11645,6 @@ class CommercialService:
                     "INVALID_INPUT",
                     f"GPU count must be 1 through {maximum_gpus}",
                 )
-            template_rules = (
-                self._template_rules(connection, template["id"])
-                if template
-                else []
-            )
             model_configuration = (
                 self._offer_model_configuration(
                     connection,
@@ -11559,6 +11656,9 @@ class CommercialService:
                 if template is not None
                 else None
             )
+            template_rules = []
+            if template is not None:
+                template, template_rules = self._load_model_runtime(connection, template, model_configuration)
             if model_configuration is not None:
                 if (
                     not model_id
@@ -11691,9 +11791,11 @@ class CommercialService:
             try:
                 configuration_rows = configuration_connection.execute(
                     """
-                    SELECT * FROM model_configurations
-                    WHERE model_id = ? AND active = 1
-                    ORDER BY sort_order, id
+                    SELECT c.*, r.id AS runtime_qualification_id
+                    FROM model_configurations c
+                    LEFT JOIN model_runtime_qualifications r ON r.configuration_id = c.id
+                    WHERE c.model_id = ? AND c.active = 1
+                    ORDER BY c.sort_order, c.id
                     """,
                     (model_id,),
                 ).fetchall()
@@ -11721,13 +11823,21 @@ class CommercialService:
                         "MODEL_CONFIGURATION_UNAVAILABLE",
                         "This exact model, runtime, host, GPU model and GPU count combination is not qualified",
                     )
+                if matching_configurations[0]["runtime_qualification_id"] and model_configuration is None:
+                    raise ServiceError(
+                        409, "MODEL_CONFIGURATION_REQUIRED",
+                        "Select the exact verified model configuration and request a new quote.",
+                    )
                 selected_configuration = self._model_configuration_public(
                     matching_configurations[0]
                 )
                 model_snapshot["qualification_state"] = "qualified"
                 model_snapshot["configuration"] = selected_configuration
                 model_cache_ids = list(selected_configuration["cache_ids"])
-                self._require_model_cache(overview, str(offer["host_id"]), model_cache_ids)
+                self._require_model_cache(
+                    overview, str(offer["host_id"]), model_cache_ids,
+                    template_rules[0].get("cache_revisions") if template_rules else None,
+                )
             else:
                 if str(model_row["template_id"]) != template_id:
                     raise ServiceError(
@@ -11953,6 +12063,7 @@ class CommercialService:
                         "TEMPLATE_UNAVAILABLE",
                         "This template is no longer available. Refresh and choose again.",
                     )
+                current_configuration = None
                 if model_id:
                     current_model_row = connection.execute(
                         "SELECT * FROM model_catalog WHERE id = ? AND active = 1",
@@ -11983,8 +12094,10 @@ class CommercialService:
                         )
                         current_configuration = connection.execute(
                             """
-                            SELECT * FROM model_configurations
-                            WHERE id = ? AND model_id = ? AND active = 1
+                            SELECT c.*, r.id AS runtime_qualification_id
+                            FROM model_configurations c
+                            LEFT JOIN model_runtime_qualifications r ON r.configuration_id = c.id
+                            WHERE c.id = ? AND c.model_id = ? AND c.active = 1
                             """,
                             (config_id, model_id),
                         ).fetchone()
@@ -12010,8 +12123,8 @@ class CommercialService:
                             "MODEL_CHANGED",
                             "The selected model or its qualification changed. Review the catalog before deploying.",
                         )
-                current_rules = self._template_rules(
-                    connection, current_template["id"]
+                current_template, current_rules = self._load_model_runtime(
+                    connection, current_template, current_configuration,
                 )
                 current_selected_for_limits = (
                     self._offer_candidate_gpu_uuids(
@@ -12307,7 +12420,7 @@ class CommercialService:
                         vcpus,
                         memory_mb,
                         storage_gb,
-                        template["image"],
+                        current_template["image"],
                         deployment_ssh_key_id,
                         infra_idempotency,
                         json.dumps(accepted_snapshot, sort_keys=True),
@@ -12372,7 +12485,7 @@ class CommercialService:
         request = {
             "owner": f"customer:{user['id']}",
             "name": name,
-            "image": template["image"],
+            "image": qualification_contract["image"],
             "gpu_count": gpu_count,
             "gpu_uuids": accepted_gpu_uuids[:gpu_count],
             "vcpus": vcpus,
@@ -13035,11 +13148,13 @@ class CommercialService:
                     None,
                 )
                 cache_entries = self._host_cache_entries(host)
+                cache_revisions = json.loads(row["qualification_json"] or "{}").get("cache_revisions") or {}
                 missing_cache = [
                     str(cache_id)
                     for cache_id in model_cache_ids
-                    if (cache_entries.get(str(cache_id)) or {}).get("state")
-                    != "ready"
+                    if not self._model_cache_entry_ready(
+                        cache_entries.get(str(cache_id)), cache_revisions.get(cache_id),
+                    )
                 ]
                 if missing_cache:
                     raise ServiceError(

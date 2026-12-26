@@ -44,7 +44,7 @@ Use **Download** on the result card or select one or more files under **Outputs*
 
 ### 5. Run FLUX.2 Klein where offered
 
-Select **FLUX.2 Klein 4B FP8** in the image workspace if your configuration lists it. Generate a 1024 × 1024 image with the **Fast** preset at four steps. For an edit, reuse the image under **Inputs**, select image-to-image, then ask for one specific change such as a copper-green roof. Save or download both outputs so you can compare the change. The model uses a single measured GPU configuration. Check the [live model catalog](/docs/model-catalog) for availability.
+Open [Models](/docs/model-catalog), choose **FLUX.2 Klein 4B FP8**, and select the tested single RTX 5080 configuration. Review the included 7 vCPU, 16 GiB system RAM and current SSD quota before deploying. Once the instance is READY, open the image application and use **Fast** to generate one 1024 × 1024 image in four steps. Try a prompt such as “A glass observatory above a snowy valley at dawn, wide-angle photograph.” For an edit, open the image under **Inputs**, select image-to-image, and ask for one specific change such as a copper-green roof. Outputs persist in the workspace across Stop and Start. The reviewed checkpoint is already provided by the host cache.
 
 ### 6. Inspect GPU behavior
 

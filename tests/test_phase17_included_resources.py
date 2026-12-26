@@ -30,6 +30,120 @@ class Phase17IncludedResourcesTests(unittest.TestCase):
         ), 5), 150)
         self.assertEqual(allocatable_storage_bytes(2000 * GIB, 400 * GIB, 0), 0)
 
+    def test_scoped_model_runtime_preserves_generic_contract_and_pins_signed_deploy(self) -> None:
+        fixture = self.fixture
+        service = fixture.service
+        policy = {
+            "included_resources_effective_at": "2026-01-01T00:00:00+00:00",
+            "adaptive_cpu_effective_at": "2026-01-01T00:00:00+00:00",
+            SYSTEM_RAM_POLICY_KEY: "2026-01-01T00:00:00+00:00",
+        }
+        service.config.update(policy)
+        service._quote_signing_key = b"fixture-signing-material-only" * 2
+        overview = fixture.infra.overview_data
+        overview["instances"] = []
+        for gpu in overview["gpus"]:
+            gpu.update(state="MINING", commercial_qualified=True, instance_id=None)
+        host = overview["hosts"][0]
+        host["storage"].update(policy | {
+            "included_vcpus_per_gpu": 8, "included_workspace_gib_per_gpu": 150,
+            "included_allocatable_bytes": 750 * GIB,
+            "included_eligible_gpu_uuids": [gpu["uuid"] for gpu in overview["gpus"]],
+            "free_vcpus": 40, "free_memory_mb": 100 * 1024,
+        })
+        revision = "c" * 40
+        host["model_cache"] = {"entries": [{
+            "cache_id": "wan2.2-ti2v-5b", "state": "ready", "revision": revision,
+        }]}
+        template_id = "comfyui-video"
+        model_id = "comfyui-video-wan22-ti2v-5b"
+        offer_id = service.public_offers()["offers"][0]["id"]
+        scope_id = "qual-wan22-scoped-test"
+        digest = "sha256:" + "a" * 64
+        image_id = "sha256:" + "b" * 64
+        image = f"registry.test/creative/runtime@{digest}"
+        with service.database.transaction(connection := service._connection()):
+            configuration_id = connection.execute(
+                "SELECT id FROM model_configurations WHERE model_id = ? AND host_id = 'rig2'",
+                (model_id,),
+            ).fetchone()[0]
+            connection.execute(
+                "UPDATE templates SET commercial_supply_chain_qualified = 1 WHERE id = ?",
+                (template_id,),
+            )
+            connection.execute(
+                "UPDATE template_qualifications SET min_memory_mb = 24576 WHERE template_id = ? AND host_id = 'rig2'",
+                (template_id,),
+            )
+            connection.execute(
+                """
+                INSERT INTO model_runtime_qualifications (
+                    configuration_id, id, template_id, host_id, gpu_model, gpu_count,
+                    driver_min, driver_max_exclusive, cuda_version, template_version,
+                    min_vcpus, min_memory_mb, min_storage_bytes,
+                    active, validated_at, updated_at, allow_shared_pcie, allow_shared_iommu,
+                    require_same_numa, evidence_json, registry_digest, image_digest, runtime_image, cache_revisions_json
+                ) VALUES (?, ?, ?, 'rig2', ?, 1, '580.178.04', '581.0.0', '12.8',
+                    'creative-test', 8, 20480, ?, 1, 1, 1, 1, 1, 0, '{}', ?, ?, ?, ?)
+                """,
+                (configuration_id, scope_id, template_id, RIG2_GPU_MODEL, 20 * GIB, digest, image_id, image,
+                 json.dumps({"wan2.2-ti2v-5b": revision})),
+            )
+        self.addCleanup(connection.close)
+
+        model = next(row for row in service.public_models()["models"] if row["id"] == model_id)
+        config, = model["configurations"]
+        self.assertTrue(config["available"])
+        self.assertEqual(config["included_memory_gib"], 20)
+        legacy = next(row for row in service.public_templates(
+            fixture.customer_auth, offer_id=offer_id, gpu_count=1,
+        )["templates"] if row["id"] == template_id)
+        self.assertFalse(legacy["available"])
+        with self.assertRaises(ServiceError):
+            service.pricing_quote(offer_id, template_id, gpu_count=1, storage_gb=0)
+
+        selection = {"model_configuration_id": configuration_id}
+        host["model_cache"]["entries"][0]["revision"] = "d" * 40
+        with self.assertRaises(ServiceError) as wrong_revision:
+            service.pricing_quote(offer_id, template_id, gpu_count=1, storage_gb=0, **selection)
+        self.assertEqual(wrong_revision.exception.code, "MODEL_NOT_CACHED")
+        host["model_cache"]["entries"][0]["revision"] = revision
+        constraints = service.configuration_constraints(offer_id, template_id, 1, **selection)
+        self.assertEqual(constraints["quote"]["configuration"]["memory_gib"], 20)
+        quote = service.pricing_quote(offer_id, template_id, gpu_count=1, storage_gb=0, **selection)
+        self.assertEqual(quote["configuration"]["memory_gib"], 20)
+        self.assertEqual(quote["stopped_totals"]["per_hour_usd"], 0)
+        payload = {
+            **selection, "model_id": model_id, "name": "wan-scoped", "offer_id": offer_id,
+            "template_id": template_id, "gpu_count": 1, "expected_storage_gb": 150,
+            "expected_quote_id": quote["quote_id"], "expected_quote_signature": quote["quote_signature"],
+            "quote_signature_expires_at": quote["signature_expires_at"],
+            "expected_pricing_version": quote["pricing_version"],
+            "expected_policy_version": quote["policy_version"],
+            "expected_hourly_usd": quote["totals"]["per_hour_usd"],
+        }
+        with service.database.transaction(connection):
+            connection.execute("UPDATE model_runtime_qualifications SET updated_at = 2 WHERE id = ?", (scope_id,))
+        with self.assertRaises(ServiceError) as stale:
+            service.deploy_instance(fixture.customer_auth, payload, idempotency_key="scoped-stale")
+        self.assertEqual(stale.exception.code, "QUOTE_CHANGED")
+        fresh = service.pricing_quote(offer_id, template_id, gpu_count=1, storage_gb=0, **selection)
+        service.deploy_instance(fixture.customer_auth, payload | {
+            "expected_quote_signature": fresh["quote_signature"],
+            "quote_signature_expires_at": fresh["signature_expires_at"],
+        }, idempotency_key="scoped-verified")
+        request = next(call[1] for call in fixture.infra.calls if call[0] == "create")
+        self.assertEqual(request["image"], image)
+        self.assertEqual(request["template_qualification"]["image_digest"], image_id)
+        self.assertEqual(request["template_qualification"]["template_id"], template_id)
+        self.assertEqual(request["memory_mb"], 20480)
+        self.assertEqual(request["model_cache_ids"], ["wan2.2-ti2v-5b"])
+
+        with service.database.transaction(connection):
+            connection.execute("UPDATE model_runtime_qualifications SET active = 0 WHERE id = ?", (scope_id,))
+        with self.assertRaises(ServiceError):
+            service.pricing_quote(offer_id, template_id, gpu_count=1, storage_gb=0, **selection)
+
     def test_dynamic_quote_deploy_and_snapshot_preserve_earlier_billing(self) -> None:
         fixture = self.fixture
         service = fixture.service

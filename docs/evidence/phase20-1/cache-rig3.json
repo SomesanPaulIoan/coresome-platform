@@ -1,0 +1,16 @@
+{
+  "cache_id": "flux2-klein-4b-fp8",
+  "model_id": "black-forest-labs/FLUX.2-klein-4b-fp8",
+  "revision": "5b4408e59397a4a37ccb46afe426d8ed86379441",
+  "source_type": "huggingface",
+  "license": "Apache-2.0",
+  "files": 3,
+  "total_bytes": 12451817860,
+  "verified_files": 3,
+  "budget_bytes": 214748364800,
+  "verified_seconds": 8.813,
+  "read_only_tree": true,
+  "cache_disk_total_bytes": 2001018478592,
+  "cache_disk_available_bytes": 1712886681600,
+  "reserve_floor_bytes": 400203695719
+}

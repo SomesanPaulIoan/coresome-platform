@@ -924,6 +924,7 @@ class Phase51EmailIntegrationTests(unittest.TestCase):
                 "050_founder_notifications",
                 "051_invitation_reissue",
                 "051_phase15_deployment_experience",
+                "052_model_runtime_qualification",
             ],
         )
         connection = upgraded.connect()

@@ -57,7 +57,7 @@ class TemplateQualificationDecision:
     def contract(self, template: dict[str, Any]) -> dict[str, Any]:
         if not self.qualified:
             raise ValueError("an unqualified template has no deployment contract")
-        return {
+        contract = {
             "qualification_id": self.qualification_id,
             "template_id": template["id"],
             "template_version": template.get("template_version"),
@@ -92,6 +92,9 @@ class TemplateQualificationDecision:
             "validated_at": self.details.get("validated_at"),
             "updated_at": self.details.get("updated_at"),
         }
+        if self.details.get("cache_revisions"):
+            contract["cache_revisions"] = self.details["cache_revisions"]
+        return contract
 
 
 def _check(
@@ -550,6 +553,7 @@ def evaluate_template_qualification(
             "validated_at": rule.get("validated_at"),
             "updated_at": rule.get("updated_at"),
             "evidence": rule.get("evidence") or {},
+            "cache_revisions": rule.get("cache_revisions"),
             "shared_topology": [
                 {"kind": kind, "value": value}
                 for kind, value in sorted(selected_topologies)

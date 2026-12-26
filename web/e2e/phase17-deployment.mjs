@@ -311,11 +311,25 @@ try {
   await page.getByRole("button", { name: "Clear filters" }).click();
   await modelCard.getByText("Tested configurations (3)").click();
   result.checks.hardware_and_price_filters_match_the_same_configuration = true;
+  const templatesRoute = "**/api/v1/public/templates?*";
+  await page.route(templatesRoute, async (route) => {
+    const response = await route.fetch();
+    const data = await response.json();
+    for (const template of data.templates) {
+      Object.assign(template, {
+        compatible: false, available: false, compatibility_status: "incompatible",
+        disabled_reason: "Generic environment requires a different resource package.",
+      });
+    }
+    await route.fulfill({ response, json: data });
+  });
   await modelCard.getByRole("link", { name: /Choose Qwen3 14B AWQ on 2 .*Tensor parallel/ }).click();
   await page.waitForURL(/\/deploy\?model=.*count=2&configuration=mc-4090-2/);
   await page.getByRole("button", { name: "Choose environment", exact: true }).click();
   await page.getByRole("button", { name: "Review deployment" }).click();
   await page.locator("#deployment-name").waitFor();
+  await capture(page, "exact-model-review");
+  await page.unroute(templatesRoute);
   result.checks.model_catalog_opens_exact_configuration = true;
   await page.goto(`${baseUrl}/apps/deploy?app=vllm-cuda`, { waitUntil: "domcontentloaded" });
   await page.getByRole("heading", { name: "Choose hardware" }).waitFor();

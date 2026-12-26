@@ -37,7 +37,14 @@ Wan 2.2 TI2V 5B used the Comfy repack at revision `5df3a4a3ed0628002308022198249
 
 ![A red tram on wet cobblestones, a decoded frame from the Wan text-to-video qualification](/docs/benchmarks/wan-tram-frame.jpg)
 
-Check the current profile before starting the [image](/docs/comfyui) or [video](/docs/video-generation) guide.
+A commercial-resource retest used the signed ComfyUI runtime and verified files already on each host. The first generation starts with a new application process. The repeat uses the same dimensions and steps with another seed in the same process. These are end-to-end generation measurements and do not isolate model initialization.
+
+| Model and GPU | First generation | Same-process repeat | Peak device memory | Peak container memory |
+| --- | ---: | ---: | ---: | ---: |
+| FLUX.2 Klein 4B FP8, 1 × RTX 5080, 1024 × 1024, 4 steps | 6.02 s | 2.51 s | 14,836 MiB | 2.12 GiB |
+| Wan 2.2 TI2V 5B, 1 × RTX 4090, 832 × 480, 49 frames, 20 steps | 31.06 s | 29.06 s | 23,164 MiB | 2.54 GiB |
+
+ComfyUI configured CPU as the offload destination for the text encoder and VAE. The run did not quantify transferred weights or activations. See the [FLUX.2 image guide](/docs/comfyui) and [Wan video guide](/docs/video-generation) for the corresponding presets.
 
 ## Multi-GPU communication
 

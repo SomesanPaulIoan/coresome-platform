@@ -1,0 +1,16 @@
+{
+  "cache_id": "wan2.2-ti2v-5b",
+  "model_id": "Comfy-Org/Wan_2.2_ComfyUI_Repackaged",
+  "revision": "5df3a4a3ed0628002308022198249dbbbd045d09",
+  "source_type": "huggingface",
+  "license": "Apache-2.0",
+  "files": 3,
+  "total_bytes": 18144966705,
+  "verified_files": 3,
+  "budget_bytes": 214748364800,
+  "verified_seconds": 13.031,
+  "read_only_tree": true,
+  "cache_disk_total_bytes": 1965172678656,
+  "cache_disk_available_bytes": 1337209024512,
+  "reserve_floor_bytes": 393034535732
+}

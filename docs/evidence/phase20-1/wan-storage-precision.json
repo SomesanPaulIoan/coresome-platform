@@ -1,0 +1,14 @@
+{
+  "diffusion_models/wan2.2_ti2v_5B_fp16.safetensors": {
+    "F16": 9999575424
+  },
+  "text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors": {
+    "F32": 672,
+    "F16": 2100797440,
+    "F8_E4M3": 4630511616,
+    "U8": 4548313
+  },
+  "vae/wan2.2_vae.safetensors": {
+    "F16": 1409377336
+  }
+}

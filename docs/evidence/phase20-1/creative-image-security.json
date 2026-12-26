@@ -1,0 +1,15 @@
+{
+  "registry_digest": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+  "scanner": "Trivy 0.77.0",
+  "signature_verified": true,
+  "spdx_attestation_verified": true,
+  "raw_high_critical": 369,
+  "raw_spdx_high_critical": 0,
+  "assessed_header_only_linux_libc_dev": 369,
+  "blocked_high_critical": 0,
+  "secret_findings": 0,
+  "image_scan_sha256": "7520a8d51a977d7507ddea0d4c79d2f63483807502a71f285d956bc38e77dcfa",
+  "sbom_scan_sha256": "5677a86c9aacf1387acd0da9db6cea8c77a9534d2c66883ac1ec1c24cf9c2c10",
+  "signature_trust": "Coresome pinned Cosign public key and authenticated private registry TLS",
+  "tested_comfyui_revision": "3345662d7ab15b79fad722a618152b8d3d4dc7a7"
+}

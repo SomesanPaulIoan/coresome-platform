@@ -46,7 +46,7 @@ Choose **Wan 2.1 T2V 1.3B** for the bounded text-to-video smoke test. Confirm th
 
 Use a small first run such as 320 × 256, 9 frames and 4 steps. Enter a simple prompt, submit the workflow and watch the progress state. Model loading, prompt encoding and VAE decoding are distinct parts of the run; a first execution can take longer than a warm run.
 
-For a qualified Wan 2.2 text-to-video or image-to-video entry, choose that reviewed model and follow its displayed dimensions and frame count. Upload a start image under **Inputs** when the workflow asks for one, wait for the file transfer to finish, then submit the bounded job.
+For **Wan 2.2 TI2V 5B**, start in the [model catalog](/docs/model-catalog) and choose the tested single RTX 4090 configuration. Review the included 8 vCPU, 20 GiB system RAM and current SSD quota. Once READY, open the video application and start with **832 × 480, 49 frames and 20 steps** for text-to-video. A sample prompt is “A red tram rolls slowly along wet cobblestones at blue hour, fixed camera.” For image-to-video, upload a starting image under **Inputs** and use 16 steps at the same resolution and frame count. The reviewed checkpoint is provided by the read-only host cache. Outputs persist in the workspace across Stop and Start.
 
 ### 4. Inspect and download the result
 

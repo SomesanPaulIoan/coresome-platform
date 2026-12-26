@@ -1,0 +1,14 @@
+{
+  "diffusion_models/flux-2-klein-4b-fp8.safetensors": {
+    "F32": 640,
+    "BF16": 390085632,
+    "F8_E4M3": 3680501760
+  },
+  "text_encoders/qwen_3_4b.safetensors": {
+    "BF16": 8044936192
+  },
+  "vae/flux2-vae.safetensors": {
+    "I64": 8,
+    "F32": 336185484
+  }
+}

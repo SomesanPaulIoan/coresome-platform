@@ -116,7 +116,7 @@ export function DeployPage({ user }: { user: User }) {
       description: model.precision || model.family,
       category: categoryFor(`${model.workload} ${model.template_id}`),
       compatible: Boolean(configuration),
-      available: Boolean(configuration?.available && templateAvailable),
+      available: Boolean(configuration?.available && (configuration.configuration_id || templateAvailable)),
       alternatives: [...new Set(matches.filter((item) => item.available).map((item) => item.gpu_count))].sort((a, b) => a - b),
       model: model.id,
       configuration: configuration?.configuration_id,

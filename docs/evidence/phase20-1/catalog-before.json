@@ -1,0 +1,22 @@
+{
+  "status": [
+    {
+      "id": "comfyui-image-flux2-klein-4b",
+      "qualification_state": "qualified",
+      "gpu_counts": []
+    },
+    {
+      "id": "comfyui-video-wan22-ti2v-5b",
+      "qualification_state": "qualified",
+      "gpu_counts": []
+    },
+    {
+      "id": "vllm-qwen2.5-72b-instruct-awq",
+      "qualification_state": "qualified",
+      "gpu_counts": [
+        4,
+        4
+      ]
+    }
+  ]
+}

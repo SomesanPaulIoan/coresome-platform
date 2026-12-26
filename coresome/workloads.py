@@ -2815,6 +2815,11 @@ class InstancesManager:
             raise WorkloadError("model_cache_ids must be a list of strings")
         try:
             model_cache_mounts = self.model_cache.cached_mounts(cache_ids)
+            expected_revisions = template_qualification.get("cache_revisions")
+            if expected_revisions is not None and expected_revisions != {
+                mount["cache_id"]: mount["revision"] for mount in model_cache_mounts
+            }:
+                raise ModelCacheError("cached model revisions differ from the accepted qualification")
         except ModelCacheError as error:
             raise WorkloadError(f"model cache is not ready: {error}") from error
         spec = {
