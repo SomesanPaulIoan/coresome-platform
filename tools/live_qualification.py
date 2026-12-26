@@ -1849,6 +1849,7 @@ def qualify_case(
     custom_script: str | None = None,
     workload_timeout_s: float | None = None,
     workload_diagnostics: Callable[[str, Path, str], dict[str, Any]] | None = None,
+    persistent_output_probe: str | None = None,
 ) -> dict:
     overview = request_ok(bridge, "GET", "/api/v1/overview")[1]
     host = next(item for item in overview["hosts"] if item["host_id"] == rig)
@@ -2010,6 +2011,7 @@ def qualify_case(
         },
     )
     deployment_id = created["id"]
+    touched_uuids = set(selected)
     try:
         def ready_instance() -> dict | None:
             _, item = request_ok(
@@ -2077,6 +2079,37 @@ def qualify_case(
         )
         if workload_diagnostics is not None:
             workload["runtime_diagnostics"] = workload_diagnostics(rig, audit_key, deployment_id)
+        if persistent_output_probe is not None:
+            output_before = remote_script(
+                private_key, deployment, persistent_output_probe, known_hosts, timeout=30,
+            )
+            path = f"/api/v1/instances/{deployment_id}"
+            request_ok(bridge, "POST", path + "/stop")
+
+            def stopped_instance() -> dict | None:
+                details = request_ok(bridge, "GET", path)[1]
+                if details["status"] in {"FAILED", "TERMINATED", "INTERRUPTED"}:
+                    raise RuntimeError(f"qualification could not stop: {details['status']}")
+                return details if details["status"] == "STOPPED" else None
+
+            stopped = wait_for(stopped_instance, timeout=180, label=f"{name} STOPPED")
+            if stopped["storage_state"] != "RETAINED":
+                raise RuntimeError("stopped qualification failed to retain storage")
+            _, restart = request_ok(bridge, "POST", path + "/start")
+            restarted_gpus = {gpu["gpu_uuid"] for gpu in restart["gpus"]}
+            touched_uuids.update(restarted_gpus)
+            selected_miners.update(map(miner_name, restarted_gpus))
+            deployment = wait_for(ready_instance, timeout=300, label=f"{name} READY after Start")
+            restart_fingerprint = verify_instance_host_key(private_key, deployment, known_hosts)
+            output_after = remote_script(
+                private_key, deployment, persistent_output_probe, known_hosts, timeout=30,
+            )
+            if restart_fingerprint != fingerprint or output_before != output_after:
+                raise RuntimeError("instance connection identity or generated outputs changed across Stop/Start")
+            workload["stop_start"] = {
+                "workspace_storage_retained": True, "ssh_identity_preserved": True,
+                "outputs_verified": len(output_after["outputs"]), "application_ready": True,
+            }
         result = {
             "name": name,
             "deployment_id": deployment_id,
@@ -2120,7 +2153,7 @@ def qualify_case(
             deployment_id,
             rig,
             selected_miners,
-            set(selected),
+            touched_uuids,
             baseline,
             audit_key,
         )
@@ -2131,12 +2164,16 @@ def qualify_case(
         # orphaned. Release through the real API and wait for exact mining
         # container restoration before returning the original error.
         try:
+            if persistent_output_probe is not None:
+                details = request_ok(bridge, "GET", f"/api/v1/instances/{deployment_id}")[1]
+                touched_uuids.update(gpu["gpu_uuid"] for gpu in details["gpus"])
+                selected_miners.update(map(miner_name, touched_uuids))
             terminate_and_verify(
                 bridge,
                 deployment_id,
                 rig,
                 selected_miners,
-                set(selected),
+                touched_uuids,
                 baseline,
                 audit_key,
             )

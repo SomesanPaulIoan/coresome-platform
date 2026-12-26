@@ -23,6 +23,31 @@ if str(ROOT) not in sys.path:
 from tools.live_qualification import HOSTS, ControlBridge, qualify_case, run, ssh_base  # noqa: E402
 
 
+CREATIVE_PERSISTENCE_PROBE = r'''
+import hashlib
+import json
+import urllib.request
+from pathlib import Path
+
+with urllib.request.urlopen("http://127.0.0.1:8899/api/meta", timeout=10) as response:
+    meta = json.load(response)
+if not meta.get("upstream_healthy") or not any(
+    model.get("state") == "ready" and model.get("source") == "shared-cache"
+    for model in meta.get("models", [])
+):
+    raise RuntimeError("guided application is not ready")
+root = Path("/workspace/ComfyUI/output")
+outputs = {}
+for file in sorted(root.rglob("*")):
+    if file.is_file() and file.suffix.lower() in {".png", ".jpg", ".jpeg", ".webm", ".mp4"}:
+        with file.open("rb") as handle:
+            outputs[str(file.relative_to(root))] = hashlib.file_digest(handle, "sha256").hexdigest()
+if not outputs:
+    raise RuntimeError("qualification has no generated outputs to reconnect to")
+print("CORESOME_QUALIFICATION_JSON=" + json.dumps({"outputs": outputs}))
+'''
+
+
 CREATIVE_RUNTIME_PROBE = r'''
 import json
 import re
@@ -560,6 +585,7 @@ def main() -> int:
     parser.add_argument("--preview-output", type=Path)
     parser.add_argument("--video-output", type=Path)
     parser.add_argument("--repeat-first", action="store_true", help="Repeat the first preset with a new seed on the warm process")
+    parser.add_argument("--verify-stop-start", action="store_true", help="Reconnect and verify generated files after Stop and Start")
     parser.add_argument("--vcpus", type=int)
     parser.add_argument("--memory-mb", type=int)
     parser.add_argument("--storage-gb", type=int)
@@ -625,6 +651,7 @@ def main() -> int:
                 ),
                 workload_timeout_s=600,
                 workload_diagnostics=creative_runtime_diagnostics,
+                persistent_output_probe=CREATIVE_PERSISTENCE_PROBE if args.verify_stop_start else None,
             )
             samples = result["workload"]
             resources = result["requested_resources"]

@@ -18,6 +18,7 @@ try {
     for (const theme of ["light", "dark"]) {
       const context = await browser.newContext({ viewport: { width, height: 900 } });
       await context.addInitScript((value) => localStorage.setItem("coresome-theme-preference", value), theme);
+      await context.addInitScript({ path: axePath });
       const page = await context.newPage();
       for (const route of routes) {
         const response = await page.goto(new URL(route, base).href);
@@ -26,7 +27,6 @@ try {
         await page.locator("main").evaluate((main) => document.fonts.ready.then(() => main.isConnected));
         if (route === "/docs/model-catalog") await page.locator(".docs-model-card").first().waitFor();
         if (route === "/apps") await page.locator(".app-card").first().waitFor();
-        await page.addScriptTag({ path: axePath });
         const audit = await page.evaluate(async () => {
           const result = await window.axe.run({
             runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] },
