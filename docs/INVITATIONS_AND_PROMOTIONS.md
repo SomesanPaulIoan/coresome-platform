@@ -74,7 +74,7 @@ does not enter paid revenue, invoices or payment orders.
   internal recipient label or note.
 - A code is single-use, revocable before use and unusable while expired or
   while its campaign is paused.
-- Registration and existing-account redemption use one database transaction.
+- Registration applies the invitation and creates its promotional grant in one database transaction.
   PostgreSQL row locks and unique grant constraints preserve exactly-once
   behavior under concurrent attempts.
 - A valid invitation is the approval decision for a new registration. The
@@ -96,8 +96,8 @@ does not enter paid revenue, invoices or payment orders.
   zero the old grant, revokes it, and releases the same unexpired invitation.
   The new registration then receives one clean active USD 10.00 grant. Ledger,
   deployment and audit history is never deleted or rewritten.
-- Existing accounts must have a verified email, an eligible account state and
-  any required current legal reacceptance before redeeming.
+- Founding Beta invitations are for new account registration. Existing customers
+  can view their promotional balance and grant history in Usage & Billing.
 - Promotional credit is consumed before paid credit where applicable. It cannot
   be transferred, withdrawn, converted to paid credit or refunded as cash.
 
@@ -123,8 +123,8 @@ rendered preview and one-time CSV export. Closing the generation dialog
 discards raw values.
 
 Share links use `/register#invite=<code>`. Browsers do not send URL fragments to
-the server, reverse proxy or access logs. The registration and signed-in
-redemption pages remove the fragment from browser history after moving the
+the server, reverse proxy or access logs. The registration page removes the
+fragment from browser history after moving the
 value into component memory. Raw codes never appear in audit records, analytics,
 the database or rendered-message persistence.
 
@@ -176,25 +176,25 @@ This is not a campaign ceiling.
 | `POST /api/v1/admin/promotions/invitations/{id}/revoke` | Revoke an unused invitation |
 | `PUT /api/v1/admin/promotions/controls` | Audited emergency controls |
 | `GET /api/v1/admin/promotions/export` | Audited campaign analytics CSV |
-| `POST /api/v1/promotions/redeem` | Authenticated existing-account code redemption |
+| `POST /api/v1/auth/register` | Atomically create an invited account and apply its grant |
 
 The legacy `/api/v1/admin/invites` route returns HTTP 410 so administration
 cannot bypass the fixed `$10.00` campaign workflow.
+The former `POST /api/v1/promotions/redeem` route returns HTTP 410.
 
 ## Customer experience
 
-The registration page and signed-in direct-link flow accept `/register#invite=`
-without a Tailscale client. The billing page also provides manual code entry for
-eligible signed-in accounts. Promotional balance, grant expiration and usage
-are displayed separately from purchased credit. Invitation redemption creates
-no payment order, paid-ledger entry, invoice or cash-refundable balance.
+The registration page accepts `/register#invite=` and manual entry. A signed-in
+visitor opening a registration link returns to the dashboard. Usage & Billing
+displays promotional balance, grant expiration and usage separately from
+purchased credit. These grants use the promotional ledger.
 
 ## Validation
 
 - `tests/test_phase6_promotions.py`: fixed grant, large batches over the old 200
   limit, optional limits, activation acknowledgements, MFA, hashed storage,
   fragment links, template persistence, rendered-message separation,
-  existing-account redemption, email binding, expiry, revocation, concurrent
+  existing-account rejection, email binding, expiry, revocation, concurrent
   redemption, one-grant farming prevention, paid-credit preservation,
   promotional consumption/expiry, emergency controls, history filtering and
   analytics.
@@ -205,6 +205,6 @@ no payment order, paid-ledger entry, invoice or cash-refundable balance.
   reset, 250-code batch, CSV uniqueness, code/link/message copy, per-invitation
   message preview, history search, pause, emergency controls, desktop/mobile
   and light/dark themes.
-- `web/e2e/founding-beta-customer-ui.mjs`: signed-in fragment redemption,
-  manual billing redemption, promotional balance/expiry display, registration
+- `web/e2e/founding-beta-customer-ui.mjs`: signed-in registration link handling,
+  promotional balance and expiry display, registration
   with current legal acceptance, mobile layout and token-free request URLs.

@@ -1064,6 +1064,12 @@ class Handler(BaseHTTPRequestHandler):
                 return
             auth = self._auth()
             body = self.read_json() if method in {"POST", "PUT"} else {}
+            if path == "/api/v1/promotions/redeem" and method == "POST":
+                raise ServiceError(
+                    410,
+                    "REGISTRATION_INVITATION_ONLY",
+                    "Founding Beta invitations are applied during account registration.",
+                )
             if path == "/api/v1/consumer-withdrawals" and method == "POST":
                 self._check_csrf(auth)
                 self.send_json(
@@ -1077,18 +1083,12 @@ class Handler(BaseHTTPRequestHandler):
                     ),
                 )
                 return
-            if path == "/api/v1/promotions/redeem" and method == "POST":
-                self._check_csrf(auth)
-                self.send_json(
-                    HTTPStatus.OK,
-                    self.service.redeem_promotion_invitation(
-                        auth,
-                        body,
-                        ip_hash=self._client_ip_hash(),
-                        user_agent=self._user_agent(),
-                    ),
+            if path == "/api/v1/auth/register" and method == "POST" and auth:
+                raise ServiceError(
+                    409,
+                    "ALREADY_SIGNED_IN",
+                    "You are already signed in to Coresome.",
                 )
-                return
             if path in {
                 "/api/v1/auth/register",
                 "/api/v1/auth/login",

@@ -10026,28 +10026,6 @@ input[type="checkbox"]:disabled {
   margin-top: 1rem;
 }
 
-.billing-redeem-card {
-  display: grid;
-  gap: 0.85rem;
-  margin: 1rem 0;
-  padding: 1rem 1.15rem;
-}
-
-.billing-redeem-card h2 {
-  display: flex;
-  align-items: center;
-  gap: 0.45rem;
-  margin: 0;
-  font-size: 1.05rem;
-}
-
-.billing-redeem-form {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: end;
-  gap: 0.75rem;
-}
-
 .promotion-form-row {
   display: grid;
   grid-template-columns: 1.2fr 1fr 1fr;
@@ -10148,10 +10126,6 @@ input[type="checkbox"]:disabled {
   }
 
   .promotion-history-filters {
-    grid-template-columns: 1fr;
-  }
-
-  .billing-redeem-form {
     grid-template-columns: 1fr;
   }
 

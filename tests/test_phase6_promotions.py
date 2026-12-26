@@ -8,6 +8,8 @@ import tempfile
 import threading
 import time
 import unittest
+import urllib.error
+import urllib.request
 from pathlib import Path
 from unittest import mock
 
@@ -20,6 +22,7 @@ from commercial.promotions import (
     PromotionPlatform,
 )
 from commercial.security import token_hash
+from commercial.server import CommercialHTTPServer, Handler
 from commercial.service import ServiceError
 from coresome.database import Database
 from tests.test_commercial_platform import CommercialFixture, SSH_KEY
@@ -91,23 +94,6 @@ class Phase6PromotionTests(unittest.TestCase):
             "acknowledge_beta_limitations": True,
             "confirm_credential_hygiene": True,
         }
-
-    def _accept_current_legal(self, user_id: str) -> None:
-        requirements = self.fixture.service.legal.reacceptance_requirements(user_id)
-        if not requirements["required"]:
-            return
-        versions = {
-            item["slug"]: item["version"] for item in requirements["documents"]
-        }
-        self.fixture.service.legal.record_reacceptance(
-            user_id,
-            {
-                "accept_terms": True,
-                "acknowledge_privacy": True,
-                "terms_version": versions["terms"],
-                "privacy_version": versions["privacy"],
-            },
-        )
 
     def test_campaigns_start_disabled_and_issue_one_time_fragment_links(self) -> None:
         campaign = self._create_campaign(activate=False)
@@ -1149,58 +1135,91 @@ class Phase6PromotionTests(unittest.TestCase):
         finally:
             connection.close()
 
-    def test_existing_verified_account_redemption_preserves_paid_balance(self) -> None:
+    def test_existing_account_cannot_consume_a_registration_invitation(self) -> None:
+        service = self.fixture.service
         campaign = self._create_campaign()
-        self._accept_current_legal(self.fixture.customer["id"])
-        batch = self.fixture.service.admin_issue_promotion_batch(
+        invitation = service.admin_issue_promotion_batch(
             self.fixture.admin_auth,
-            {"campaign_id": campaign["id"], "label": "Existing accounts", "count": 2},
+            {"campaign_id": campaign["id"], "label": "Registration only", "count": 1},
+        )["invitations"][0]
+        login = service.login({
+            "email": self.fixture.customer["email"],
+            "password": "Customer-A-Password-42!",
+        })
+        server = CommercialHTTPServer(
+            ("127.0.0.1", 0), Handler, {"service": service, "config": self.fixture.config},
         )
-        first_code = batch["invitations"][0]["invite_code"]
-        redeemed = self.fixture.service.redeem_promotion_invitation(
-            self.fixture.customer_auth,
-            {"invite_code": first_code},
-        )
-        self.assertTrue(redeemed["redeemed"])
-        self.assertEqual(redeemed["credit_exact_usd"], "10.00000000")
-        self.assertEqual(redeemed["credit_usd"], 10.0)
-        with self.assertRaises(ServiceError) as replay:
-            self.fixture.service.redeem_promotion_invitation(
-                self.fixture.customer_auth,
-                {"invite_code": first_code},
-            )
-        self.assertEqual(replay.exception.code, "INVITATION_UNAVAILABLE")
-        with self.assertRaises(ServiceError) as farming:
-            self.fixture.service.redeem_promotion_invitation(
-                self.fixture.customer_auth,
-                {"invite_code": batch["invitations"][1]["invite_code"]},
-            )
-        self.assertEqual(
-            farming.exception.code,
-            "FOUNDING_BETA_GRANT_ALREADY_REDEEMED",
-        )
-        summary = self.fixture.service.billing_summary(self.fixture.customer_auth)
-        self.assertEqual(summary["promotional_balance_usd"], 10.0)
-        self.assertEqual(summary["real"]["balance_usd"], 50.0)
-        grants = summary["real"]["promotional_grants"]
-        self.assertEqual(grants[0]["status"], "ACTIVE")
-        self.assertEqual(grants[0]["remaining_credit_usd"], 10.0)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        base = f"http://127.0.0.1:{server.server_address[1]}"
+        registration = {
+            "email": "new-recipient@example.test",
+            "display_name": "New Recipient",
+            "password": "New-Recipient-Password-42!",
+            "confirm_password": "New-Recipient-Password-42!",
+            "invite_code": invitation["invite_code"],
+            **self.fixture.legal_registration_fields(),
+        }
 
-        connection = self.fixture.service._connection()
+        def post(path: str, payload: dict, *, signed_in: bool = False):
+            headers = {"Content-Type": "application/json"}
+            if signed_in:
+                config = self.fixture.config
+                headers["Cookie"] = (
+                    f"{config['session_cookie']}={login['session_token']}; "
+                    f"{config['csrf_cookie']}={login['csrf_token']}"
+                )
+                headers["X-CSRF-Token"] = login["csrf_token"]
+            return urllib.request.urlopen(
+                urllib.request.Request(
+                    base + path, data=json.dumps(payload).encode(), headers=headers, method="POST",
+                ),
+                timeout=5,
+            )
+
         try:
-            self.assertEqual(
-                connection.execute("SELECT count(*) FROM payment_orders").fetchone()[0],
-                0,
-            )
-            self.assertEqual(
-                connection.execute("SELECT count(*) FROM invoice_records").fetchone()[0],
-                0,
-            )
-            second = connection.execute(
-                "SELECT used_at FROM invitations WHERE code_hash = ?",
-                (batch["invitations"][1]["invitation_id"],),
-            ).fetchone()
-            self.assertIsNone(second["used_at"])
+            with self.assertRaises(urllib.error.HTTPError) as retired:
+                post("/api/v1/promotions/redeem", {"invite_code": invitation["invite_code"]}, signed_in=True)
+            with retired.exception as response:
+                self.assertEqual(response.code, 410)
+                self.assertEqual(json.load(response)["error"], "REGISTRATION_INVITATION_ONLY")
+
+            with self.assertRaises(urllib.error.HTTPError) as signed_in_registration:
+                post("/api/v1/auth/register", registration, signed_in=True)
+            with signed_in_registration.exception as response:
+                self.assertEqual(response.code, 409)
+                self.assertEqual(json.load(response)["error"], "ALREADY_SIGNED_IN")
+
+            with post("/api/v1/auth/register", registration | {"email": self.fixture.customer["email"]}) as response:
+                self.assertEqual(response.status, 202)
+
+            with post("/api/v1/auth/register", registration) as response:
+                self.assertEqual(response.status, 202)
+            with self.assertRaises(urllib.error.HTTPError) as replay:
+                post("/api/v1/auth/register", registration | {"email": "replay@example.test"})
+            with replay.exception as response:
+                self.assertEqual(response.code, 403)
+        finally:
+            server.shutdown()
+            server.server_close()
+            thread.join(timeout=5)
+
+        summary = service.billing_summary(self.fixture.customer_auth)
+        self.assertEqual(summary["promotional_balance_usd"], 0)
+        self.assertEqual(summary["real"]["balance_usd"], 50.0)
+        connection = service._connection()
+        try:
+            grant, = connection.execute(
+                """
+                SELECT u.email, u.status, u.email_verified, g.initial_units
+                FROM promotional_credit_grants g JOIN users u ON u.id = g.user_id
+                WHERE g.invitation_hash = ?
+                """,
+                (invitation["invitation_id"],),
+            ).fetchall()
+            self.assertEqual(tuple(grant), (registration["email"], "APPROVED", 0, FOUNDING_BETA_CREDIT_UNITS))
+            self.assertEqual(connection.execute("SELECT count(*) FROM payment_orders").fetchone()[0], 0)
+            self.assertEqual(connection.execute("SELECT count(*) FROM invoice_records").fetchone()[0], 0)
         finally:
             connection.close()
 
@@ -1282,111 +1301,8 @@ class Phase6PromotionTests(unittest.TestCase):
             )
         self.assertEqual(expired_error.exception.code, "INVITE_REQUIRED")
 
-    def test_unverified_account_cannot_redeem_until_verified(self) -> None:
-        campaign = self._create_campaign()
-        code = self.fixture.service.admin_issue_promotion_batch(
-            self.fixture.admin_auth,
-            {"campaign_id": campaign["id"], "label": "Verification", "count": 1},
-        )["invitations"][0]
-        user = self.fixture.service.create_user_direct(
-            email="unverified@example.test",
-            display_name="Unverified",
-            password="Unverified-Password-42!",
-            role="customer",
-            status="PENDING",
-            email_verified=False,
-        )
-        auth = self.fixture._auth("unverified@example.test", "Unverified-Password-42!")
-        with self.assertRaises(ServiceError) as unverified:
-            self.fixture.service.redeem_promotion_invitation(
-                auth, {"invite_code": code["invite_code"]}
-            )
-        self.assertEqual(unverified.exception.code, "EMAIL_VERIFICATION_REQUIRED")
-        connection = self.fixture.service._connection()
-        try:
-            self.assertIsNone(
-                connection.execute(
-                    "SELECT used_at FROM invitations WHERE code_hash = ?",
-                    (code["invitation_id"],),
-                ).fetchone()["used_at"]
-            )
-            connection.execute(
-                "UPDATE users SET email_verified = 1 WHERE id = ?", (user["id"],)
-            )
-        finally:
-            connection.close()
-        self._accept_current_legal(user["id"])
-        auth = self.fixture._auth("unverified@example.test", "Unverified-Password-42!")
-        redeemed = self.fixture.service.redeem_promotion_invitation(
-            auth, {"invite_code": code["invite_code"]}
-        )
-        self.assertTrue(redeemed["granted"])
-
-    def test_concurrent_existing_account_redemption_is_exactly_once(self) -> None:
-        campaign = self._create_campaign()
-        code = self.fixture.service.admin_issue_promotion_batch(
-            self.fixture.admin_auth,
-            {"campaign_id": campaign["id"], "label": "Concurrent account", "count": 1},
-        )["invitations"][0]["invite_code"]
-        first = self.fixture.service.create_user_direct(
-            email="account-race-one@example.test",
-            display_name="Account Race One",
-            password="Account-Race-One-Password-42!",
-            role="customer",
-            status="APPROVED",
-            email_verified=True,
-        )
-        second = self.fixture.service.create_user_direct(
-            email="account-race-two@example.test",
-            display_name="Account Race Two",
-            password="Account-Race-Two-Password-42!",
-            role="customer",
-            status="APPROVED",
-            email_verified=True,
-        )
-        auths = [
-            self.fixture._auth("account-race-one@example.test", "Account-Race-One-Password-42!"),
-            self.fixture._auth("account-race-two@example.test", "Account-Race-Two-Password-42!"),
-        ]
-        for user in (first, second):
-            self._accept_current_legal(user["id"])
-        barrier = threading.Barrier(2)
-        outcomes: list[str] = []
-        lock = threading.Lock()
-
-        def redeem(index: int) -> None:
-            barrier.wait(timeout=10)
-            try:
-                self.fixture.service.redeem_promotion_invitation(
-                    auths[index], {"invite_code": code}
-                )
-                result = "ok"
-            except ServiceError as error:
-                result = error.code
-            with lock:
-                outcomes.append(result)
-
-        threads = [threading.Thread(target=redeem, args=(index,)) for index in range(2)]
-        for thread in threads:
-            thread.start()
-        for thread in threads:
-            thread.join()
-        self.assertEqual(sorted(outcomes), ["INVITATION_UNAVAILABLE", "ok"])
-        connection = self.fixture.service._connection()
-        try:
-            self.assertEqual(
-                connection.execute(
-                    "SELECT count(*) FROM promotional_credit_grants WHERE invitation_hash = ?",
-                    (token_hash(code),),
-                ).fetchone()[0],
-                1,
-            )
-        finally:
-            connection.close()
-
     def test_emergency_controls_suspend_redemption_and_beta_provisioning(self) -> None:
         campaign = self._create_campaign()
-        self._accept_current_legal(self.fixture.customer["id"])
         codes = self.fixture.service.admin_issue_promotion_batch(
             self.fixture.admin_auth,
             {"campaign_id": campaign["id"], "label": "Emergency", "count": 2},
@@ -1428,9 +1344,20 @@ class Phase6PromotionTests(unittest.TestCase):
             self.fixture.admin_auth,
             {"redemptions_enabled": True, "reason": "Review complete"},
         )
-        self.fixture.service.redeem_promotion_invitation(
-            self.fixture.customer_auth, {"invite_code": codes[0]["invite_code"]}
-        )
+        verification_token = "emergency-control-verification-token"
+        with mock.patch("commercial.service.new_token", return_value=verification_token):
+            self.fixture.service.register(
+                {
+                    "email": "paused@example.test",
+                    "display_name": "Paused Redemption",
+                    "password": "Paused-Redemption-Password-42!",
+                    "confirm_password": "Paused-Redemption-Password-42!",
+                    "invite_code": codes[0]["invite_code"],
+                    **self.fixture.legal_registration_fields(),
+                }
+            )
+        self.fixture.service.verify_email({"token": verification_token})
+        invited_auth = self.fixture._auth("paused@example.test", "Paused-Redemption-Password-42!")
         self.fixture.service.admin_update_promotion_controls(
             self.fixture.admin_auth,
             {
@@ -1441,7 +1368,7 @@ class Phase6PromotionTests(unittest.TestCase):
         )
         with self.assertRaises(ServiceError) as provisioning_paused:
             self.fixture.service.deploy_instance(
-                self.fixture.customer_auth,
+                invited_auth,
                 {},
                 idempotency_key="emergency-control-test",
             )
@@ -1648,7 +1575,6 @@ class Phase6PromotionTests(unittest.TestCase):
 
     def test_campaign_history_filters_and_analytics_separate_promotions_from_revenue(self) -> None:
         campaign = self._create_campaign()
-        self._accept_current_legal(self.fixture.customer["id"])
         first = self.fixture.service.admin_issue_promotion_batch(
             self.fixture.admin_auth,
             {
@@ -1662,9 +1588,9 @@ class Phase6PromotionTests(unittest.TestCase):
             self.fixture.admin_auth,
             {
                 "campaign_id": campaign["id"],
-                "label": "Existing customer",
+                "label": "Second prospect",
                 "count": 1,
-                "note": "Existing account",
+                "note": "Second recipient",
             },
         )["invitations"][0]
         third = self.fixture.service.admin_issue_promotion_batch(
@@ -1685,8 +1611,15 @@ class Phase6PromotionTests(unittest.TestCase):
                 **self.fixture.legal_registration_fields(),
             }
         )
-        self.fixture.service.redeem_promotion_invitation(
-            self.fixture.customer_auth, {"invite_code": second["invite_code"]}
+        self.fixture.service.register(
+            {
+                "email": "analytics-paid@example.test",
+                "display_name": "Analytics Paid User",
+                "password": "Analytics-Paid-Password-42!",
+                "confirm_password": "Analytics-Paid-Password-42!",
+                "invite_code": second["invite_code"],
+                **self.fixture.legal_registration_fields(),
+            }
         )
         self.fixture.service.admin_revoke_promotion_invitation(
             self.fixture.admin_auth, third["invitation_id"]
@@ -1697,9 +1630,12 @@ class Phase6PromotionTests(unittest.TestCase):
                 "UPDATE invitations SET expires_at = ? WHERE code_hash = ?",
                 (time.time() - 10, fourth["invitation_id"]),
             )
+            invited_customer = connection.execute(
+                "SELECT id FROM users WHERE email = ?", ("analytics-paid@example.test",)
+            ).fetchone()
             self.fixture.service.billing.ledger.append(
                 connection,
-                user_id=self.fixture.customer["id"],
+                user_id=invited_customer["id"],
                 entry_type="CREDIT_PURCHASE",
                 amount_units=1_000_000_000,
                 idempotency_key="analytics-invited-purchase",
@@ -1734,7 +1670,7 @@ class Phase6PromotionTests(unittest.TestCase):
         searched = self.fixture.service.admin_promotion_invitations(
             self.fixture.admin_auth,
             campaign["id"],
-            search="customer-a@coresome.test",
+            search="analytics-paid@example.test",
         )
         self.assertEqual(searched["total_matching"], 1)
         redemption = searched["invitations"][0]["redemption"]

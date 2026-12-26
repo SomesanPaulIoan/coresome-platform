@@ -1,0 +1,25 @@
+{
+  "suite": "founding-beta-customer-ui",
+  "mode": "local-mocked-api",
+  "credentials_recorded": false,
+  "passed": true,
+  "checks": {
+    "signed_in_invitation_link_returns_to_dashboard": true,
+    "promotional_balance_and_expiry_visible": true,
+    "billing_redemption_controls_absent": true,
+    "mobile_billing_redemption_controls_absent": true,
+    "mobile_dark_no_overflow": true,
+    "mobile_light_no_overflow": true,
+    "password_confirmation_mismatch": true,
+    "independent_password_visibility_and_keyboard": true,
+    "raw_code_absent_from_request_url": true,
+    "registration_from_fragment_and_legal_acceptance": true,
+    "invited_account_activated_without_manual_approval": true,
+    "reset_password_visibility": true,
+    "login_password_visibility": true,
+    "verified_account_dashboard_with_promotional_credit": true,
+    "eligible_gpu_deployment_available": true,
+    "zero_page_errors": true
+  },
+  "browser_events": []
+}

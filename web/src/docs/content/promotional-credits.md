@@ -6,9 +6,9 @@ Coresome offers invitation-only Founding Beta codes through the **Coresome Found
 
 An administrator generates each invitation with a configurable expiration, optional recipient email binding and an internal recipient note. The default invitation validity is 30 days, and the default promotional credit validity after redemption is 30 days; the owner controls campaign terms. Each link contains a high-entropy single-use token; treat it like a password and do not post it publicly.
 
-You can open an invitation link or enter the code manually. If you are new to Coresome, create an account with the intended email, enter the password twice and accept the current legal documents. A valid invitation automatically activates the new account and grants its promotional credit in the same transaction. If you already have an eligible account, sign in and redeem the code from the workspace or billing page. Email verification and any required current legal reacceptance are enforced before eligible compute access is enabled.
+Open your invitation link or enter the code on the registration page. Create an account with the intended email and accept the current legal documents. Registration applies the invitation, activates the account and grants the promotional credit in one transaction. Sign in after verifying your email to see the balance and expiration date in **Usage & Billing**.
 
-Your invitation includes $10 in complimentary GPU compute credits. Credits are shown separately from paid credit in the wallet and history, together with the grant expiration date. Only one Founding Beta grant is available per eligible account. A code cannot be earned again by retrying the same request, opening several tabs or replaying a redemption call. Invitation redemption, account activation and promotional grant allocation are checked in one transaction, so a concurrent retry cannot approve a second account or grant credit twice. Historical pending accounts are not approved by this change.
+Each invitation is single-use. The wallet and transaction history show promotional credit separately from purchased credit. The expiration date follows the campaign terms recorded when the grant was issued.
 
 ## Expiration and spending order
 

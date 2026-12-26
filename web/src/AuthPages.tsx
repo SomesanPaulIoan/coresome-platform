@@ -12,7 +12,6 @@ import {
 import { api, ApiError } from "./api";
 import { Button, Card, Field, Logo, Notice, ThemeToggle } from "./components";
 import { Link, useRouter } from "./router";
-import type { SessionResponse, User } from "./types";
 
 type Mode = "login" | "register" | "forgot" | "reset" | "verify";
 
@@ -138,11 +137,9 @@ function PasswordControl({
 export function AuthPage({
   mode,
   refreshSession,
-  user = null,
 }: {
   mode: Mode;
   refreshSession: () => Promise<void>;
-  user?: User | null;
 }) {
   const { navigate, query } = useRouter();
   const [form, setForm] = useState({
@@ -164,11 +161,9 @@ export function AuthPage({
   const [acknowledgePrivacy, setAcknowledgePrivacy] = useState(false);
   const [legalCatalog, setLegalCatalog] = useState<RegistrationLegalCatalog | null>(null);
   const [legalError, setLegalError] = useState("");
-  const signedInRedemption = mode === "register" && Boolean(user);
   const registrationPasswordValid = passwordMeetsRequirements(form.password);
   const passwordMismatch =
     mode === "register" &&
-    !user &&
     form.confirm_password.length > 0 &&
     form.password !== form.confirm_password;
   const resetPasswordValid = passwordMeetsRequirements(form.new_password);
@@ -236,7 +231,7 @@ export function AuthPage({
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
-    if (mode === "register" && !user) {
+    if (mode === "register") {
       if (!registrationPasswordValid) {
         setError(
           "Use 12–128 characters with at least three of: lowercase, uppercase, numbers and symbols."
@@ -274,16 +269,6 @@ export function AuthPage({
         return;
       }
       if (mode === "register") {
-        if (user) {
-          const result = await api<{ message: string }>("/api/v1/promotions/redeem", {
-            method: "POST",
-            body: { invite_code: form.invite_code },
-          });
-          setMessage(result.message);
-          setComplete(true);
-          await refreshSession();
-          return;
-        }
         const terms = legalCatalog?.registration_requirements.find((item) => item.slug === "terms");
         const privacy = legalCatalog?.registration_requirements.find((item) => item.slug === "privacy");
         if (!legalCatalog || !terms || !privacy || !acceptTerms || !acknowledgePrivacy) {
@@ -361,11 +346,9 @@ export function AuthPage({
     },
     register: {
       eyebrow: "Invitation access",
-      title: signedInRedemption ? "Redeem your invitation" : "Accept your invitation",
-      description: signedInRedemption
-        ? `Your invitation includes $10 in complimentary GPU compute credits. Redeem your code and start exploring Coresome. Signed in as ${user?.email ?? "your account"}.`
-        : "Your invitation includes $10 in complimentary GPU compute credits. Redeem your code and start exploring Coresome.",
-      button: signedInRedemption ? "Redeem invitation" : "Create account"
+      title: "Accept your invitation",
+      description: "Create your account with an invitation that includes $10 in complimentary GPU compute credit.",
+      button: "Create account"
     },
     forgot: {
       eyebrow: "Account recovery",
@@ -400,17 +383,11 @@ export function AuthPage({
             <div className="auth-complete">
               <CheckCircle2 size={36} />
               <h1>
-                {signedInRedemption
-                  ? "Invitation redeemed"
-                  : mode === "register"
-                    ? "Account activated"
-                    : mode === "verify"
-                      ? "Email verified"
-                      : "Done"}
+                {mode === "register" ? "Account activated" : mode === "verify" ? "Email verified" : "Done"}
               </h1>
               <p>{message}</p>
-              <Button onClick={() => navigate(signedInRedemption ? "/dashboard/billing" : "/login")}>
-                {signedInRedemption ? "View promotional balance" : "Continue to sign in"} <ArrowRight size={16} />
+              <Button onClick={() => navigate("/login")}>
+                Continue to sign in <ArrowRight size={16} />
               </Button>
             </div>
           ) : (
@@ -418,9 +395,9 @@ export function AuthPage({
               <p className="eyebrow">{copy.eyebrow}</p>
               <h1>{copy.title}</h1>
               <p className="auth-description">{copy.description}</p>
-              {mode === "register" && !user && (
+              {mode === "register" && (
                 <Notice tone="info" title="Coresome Founding Beta">
-                  Your invitation includes $10 in complimentary GPU compute credits. Registration remains invitation-only. Your invitation activates your account when you accept the current legal documents; verify your email before launching compute.
+                  Registration activates your account and adds the credit automatically. Verify your email before launching compute.
                 </Notice>
               )}
               {error && (
@@ -430,7 +407,7 @@ export function AuthPage({
               )}
               <form onSubmit={submit} className="auth-form">
                 {(mode === "login" ||
-                  (mode === "register" && !user) ||
+                  mode === "register" ||
                   mode === "forgot") && (
                   <Field label="Email address" htmlFor="auth-email">
                     <div className="input-with-icon">
@@ -449,7 +426,7 @@ export function AuthPage({
                     </div>
                   </Field>
                 )}
-                {mode === "register" && !user && (
+                {mode === "register" && (
                   <>
                     <Field label="Display name" htmlFor="auth-name">
                       <input
@@ -522,22 +499,7 @@ export function AuthPage({
                     )}
                     </>
                 )}
-                {mode === "register" && user && (
-                  <Field label="Invitation code" htmlFor="auth-invite" hint="The code is redeemed once and never stored in plaintext.">
-                    <div className="input-with-icon">
-                      <KeyRound size={16} />
-                      <input
-                        id="auth-invite"
-                        name="invite_code"
-                        autoComplete="off"
-                        required
-                        value={form.invite_code}
-                        onChange={(event) => setForm({ ...form, invite_code: event.target.value })}
-                      />
-                    </div>
-                  </Field>
-                )}
-                {(mode === "login" || (mode === "register" && !user)) && (
+                {(mode === "login" || mode === "register") && (
                   <PasswordControl
                     id="auth-password"
                     name="password"
@@ -564,7 +526,7 @@ export function AuthPage({
                     }
                   />
                 )}
-                {mode === "register" && !user && (
+                {mode === "register" && (
                   <PasswordControl
                     id="auth-confirm-password"
                     name="confirm_password"
@@ -643,7 +605,7 @@ export function AuthPage({
                   type="submit"
                   disabled={
                     busy ||
-                    (mode === "register" && !user &&
+                    (mode === "register" &&
                       (!legalCatalog ||
                         !acceptTerms ||
                         !acknowledgePrivacy ||
@@ -665,9 +627,6 @@ export function AuthPage({
                   </>
                 )}
                 {mode !== "login" && <Link to="/login">Back to sign in</Link>}
-                {mode === "register" && !user && (
-                  <small>Already have an account? Sign in, open Billing, and redeem the same code there.</small>
-                )}
               </div>
             </>
           )}

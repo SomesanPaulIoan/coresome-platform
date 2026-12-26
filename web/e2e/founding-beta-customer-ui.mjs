@@ -6,7 +6,8 @@ import { chromium } from "@playwright/test";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const base = (process.env.CORESOME_FOUNDING_BETA_UI_URL ?? "http://127.0.0.1:4174").replace(/\/$/, "");
-const outputPath = path.join(repoRoot, "docs", "evidence", "founding-beta", "customer-browser.json");
+const outputPath = process.env.CORESOME_FOUNDING_BETA_UI_OUTPUT ??
+  path.join(repoRoot, "docs", "evidence", "founding-beta", "customer-browser.json");
 const now = new Date().toISOString();
 const inviteCode = "cor_customer_ui_fixture_0000000000000000";
 const registeredCode = "cor_register_ui_fixture_0000000000000000";
@@ -117,55 +118,55 @@ try {
   const signedIn = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   const signedInPage = await signedIn.newPage();
   signedInPage.on("pageerror", (error) => evidence.browser_events.push(String(error).slice(0, 300)));
-  let redeemed = false;
-  const redemptionPayloads = [];
+  const invitationRequests = [];
   await signedIn.route("**/api/v1/**", async (route) => {
     const request = route.request();
     const pathname = new URL(request.url()).pathname;
     const json = (body, status = 200) => route.fulfill({ status, contentType: "application/json", body: JSON.stringify(body) });
     if (pathname === "/api/v1/auth/session") return json({ authenticated: true, user: customer });
+    if (pathname === "/api/v1/dashboard") return json({
+      recent_instances: [],
+      recent_activity: [],
+      notifications: [],
+      summary: { balance_usd: 35, paid_balance_usd: 25, promotional_balance_usd: 10, estimated_remaining_seconds: null },
+    });
     if (pathname === "/api/v1/account/notifications") return json({ unread_count: 0, items: [] });
     if (pathname === "/api/v1/account/preferences") return json({ ok: true });
-    if (pathname === "/api/v1/promotions/redeem" && request.method() === "POST") {
-      const payload = request.postDataJSON();
-      redemptionPayloads.push(payload);
-      if (!request.url().includes(inviteCode)) {
-        evidence.checks.raw_code_absent_from_request_url = true;
-      }
-      redeemed = true;
-      return json({ redeemed: true, granted: true, credit_usd: 10, credit_exact_usd: "10.00000000", expires_at: now, message: "Your $10.00 Founding Beta promotional credit is now available. It is separate from purchased credit and expires on the date shown." });
+    if (["/api/v1/promotions/redeem", "/api/v1/auth/register"].includes(pathname)) {
+      invitationRequests.push(pathname);
+      return json({ error: "registration-only fixture" }, 410);
     }
-    if (pathname === "/api/v1/billing/summary") return json(billingBody(redeemed));
+    if (pathname === "/api/v1/billing/summary") return json(billingBody(true));
     if (pathname === "/api/v1/billing/options") return json(billingOptions);
     if (pathname === "/api/v1/billing/profiles") return json({ profiles: [] });
     return json({});
   });
 
   await signedInPage.goto(`${base}/register#invite=${inviteCode}`, { waitUntil: "domcontentloaded", timeout: 30_000 });
-  await signedInPage.getByLabel("Invitation code").waitFor();
-  assert.equal(await signedInPage.getByLabel("Invitation code").inputValue(), inviteCode);
+  await signedInPage.waitForURL(new URL("/dashboard", base).href);
+  await signedInPage.getByRole("heading", { name: /Welcome back/ }).waitFor();
   assert.equal(await signedInPage.evaluate(() => window.location.hash), "");
-  assert.match(await signedInPage.locator("body").innerText(), /Your invitation includes \$10 in complimentary GPU compute credits/);
-  await signedInPage.getByRole("button", { name: "Redeem invitation" }).click();
-  await signedInPage.getByRole("heading", { name: "Invitation redeemed", exact: true }).waitFor();
-  assert.equal(redemptionPayloads.length, 1);
-  assert.equal(redemptionPayloads[0].invite_code, inviteCode);
-  evidence.checks.signed_in_direct_link_redemption = true;
+  assert.equal(await signedInPage.getByLabel("Invitation code").count(), 0);
+  assert.deepEqual(invitationRequests, []);
+  evidence.checks.signed_in_invitation_link_returns_to_dashboard = true;
 
-  await signedInPage.getByRole("button", { name: "View promotional balance" }).click();
+  await signedInPage.goto(new URL("/dashboard/billing", base).href);
   await signedInPage.getByRole("heading", { name: "Usage & billing", exact: true }).waitFor();
+  await signedInPage.getByText("Coresome Founding Beta grant").first().waitFor();
   const billingText = await signedInPage.locator("body").innerText();
   assert.match(billingText, /25\.00 paid/);
   assert.match(billingText, /10\.00 promotional/);
-  assert.match(billingText, /Coresome Founding Beta grant/);
   assert.match(billingText, /Expires/);
-  assert.match(billingText, /Redeem an invitation/);
-  evidence.checks.promotional_balance_expiry_and_manual_redemption_visible = true;
+  assert.doesNotMatch(billingText, /Redeem an invitation|Redeem credit/);
+  evidence.checks.promotional_balance_and_expiry_visible = true;
+  evidence.checks.billing_redemption_controls_absent = true;
 
   await signedInPage.setViewportSize({ width: 390, height: 844 });
   assert.equal(await signedInPage.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false);
-  assert.equal(await signedInPage.getByLabel("Invitation code").isVisible(), true);
-  evidence.checks.mobile_billing_redemption = true;
+  assert.equal(await signedInPage.getByLabel("Invitation code").count(), 0);
+  assert.deepEqual(invitationRequests, []);
+  assert.equal(await signedInPage.getByRole("link", { name: /redeem|invitation/i }).count(), 0);
+  evidence.checks.mobile_billing_redemption_controls_absent = true;
   await signedIn.close();
 
   const registration = await browser.newContext({ viewport: { width: 390, height: 844 } });
@@ -218,6 +219,7 @@ try {
     if (pathname === "/api/v1/auth/register" && request.method() === "POST") {
       registrationPayload = request.postDataJSON();
       assert.equal(url.includes(registeredCode), false);
+      evidence.checks.raw_code_absent_from_request_url = true;
       return json({
         accepted: true,
         message: "Account activated. Check your email to verify your address, then sign in to access your dashboard, promotional credit and eligible GPU deployment.",
@@ -279,7 +281,7 @@ try {
   assert.equal(await registrationPage.getByLabel("Invitation code").inputValue(), registeredCode);
   assert.equal(await registrationPage.evaluate(() => window.location.hash), "");
   assert.match(await registrationPage.locator("body").innerText(), /Coresome Founding Beta/);
-  assert.match(await registrationPage.locator("body").innerText(), /Your invitation includes \$10 in complimentary GPU compute credits/);
+  assert.match(await registrationPage.locator("body").innerText(), /includes \$10 in complimentary GPU compute credit/);
   assert.doesNotMatch(await registrationPage.locator("body").innerText(), /requires administrator approval|email verification and approval/i);
   evidence.checks.mobile_dark_no_overflow = await registrationPage.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1);
   await registrationPage.evaluate(() => localStorage.setItem("coresome-theme-preference", "light"));

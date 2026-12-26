@@ -136,6 +136,7 @@ function AppFrame() {
     "/reset-password",
     "/verify-email"
   ].includes(pathname);
+  const registrationRoute = pathname === "/register";
   const protectedRoute =
     pathname === "/dashboard" ||
     pathname.startsWith("/dashboard/") ||
@@ -154,12 +155,22 @@ function AppFrame() {
       navigate(`/login?next=${encodeURIComponent(pathname + window.location.search)}`, {
         replace: true
       });
+    } else if (registrationRoute && user) {
+      navigate("/dashboard", { replace: true });
     }
-  }, [loading, protectedRoute, user, pathname, navigate]);
+  }, [loading, protectedRoute, registrationRoute, user, pathname, navigate]);
 
   let page: React.ReactNode;
   const legalDocumentRoute = pathname.match(/^\/legal\/(en|ro)\/([a-z0-9-]+)$/);
-  if (authRoute) {
+  if ((protectedRoute && (loading || !user)) || (registrationRoute && (loading || user))) {
+    page = (
+      <main className="page">
+        <div className="container">
+          <LoadingBlock label="Checking your session" />
+        </div>
+      </main>
+    );
+  } else if (authRoute) {
     const mode =
       pathname === "/register"
         ? "register"
@@ -170,15 +181,7 @@ function AppFrame() {
             : pathname === "/verify-email"
               ? "verify"
               : "login";
-    page = <AuthPage mode={mode} refreshSession={refreshSession} user={user} />;
-  } else if (protectedRoute && (loading || !user)) {
-    page = (
-      <main className="page">
-        <div className="container">
-          <LoadingBlock label="Checking your session" />
-        </div>
-      </main>
-    );
+    page = <AuthPage mode={mode} refreshSession={refreshSession} />;
   } else if (pathname === "/") {
     page = <LandingPage />;
   } else if (pathname === "/gpus") {
