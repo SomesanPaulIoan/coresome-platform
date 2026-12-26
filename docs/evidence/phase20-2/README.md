@@ -9,4 +9,4 @@
 - [Ubuntu + CUDA image and signed SBOM](ubuntu-runtime-image-security.json), [RTX 4090](rig2-ubuntu-runtime-qualification.json) and [RTX 5080](rig4-ubuntu-runtime-qualification.json) hardware checks, and [legacy findings by immutable image](legacy-image-findings.json)
 - [Creative multi-GPU analysis](creative-multi-gpu.md) and [existing production creative model handoff](public-creative-browser.json)
 - [Mobile administration production release](cache-mobile-deployment.json), [encrypted backup](mobile-release-backup.json), [automated public accessibility checks](public-accessibility.json), [before](screenshots/cache-before-390-dark.png), and [after](screenshots/cache-after-390-dark.png)
-- [Automated validation summary](validation-summary.json) and [final fleet inventory](final-fleet.json)
+- [Automated validation summary](validation-summary.json), [final fleet inventory](final-fleet.json), and [final test cleanup and mining acceptance](final-cleanup.json)
