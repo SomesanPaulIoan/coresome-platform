@@ -118,7 +118,9 @@ class IsolatedPostgresRestore:
         deadline = time.monotonic() + 60
         while time.monotonic() < deadline:
             ready = subprocess.run(
-                ["docker", "exec", self.name, "pg_isready", "-U", "postgres", "-d", "postgres"],
+                # The image's initialization server briefly accepts socket
+                # connections before the final PostgreSQL process starts.
+                ["docker", "exec", self.name, "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "postgres"],
                 stdout=subprocess.DEVNULL,
                 stderr=subprocess.DEVNULL,
                 check=False,

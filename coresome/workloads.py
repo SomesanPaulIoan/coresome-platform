@@ -1370,6 +1370,7 @@ class InstancesManager:
             ("creator_media.py", "creator_media.py"),
             ("creator_queue.py", "creator_queue.py"),
             ("creator_qwen_image.py", "creator_qwen_image.py"),
+            ("creator_wan_i2v.py", "creator_wan_i2v.py"),
             ("creator_storyboard.py", "creator_storyboard.py"),
             ("creator_storyboard_cpu.py", "creator_storyboard_cpu.py"),
         ):
@@ -1978,6 +1979,7 @@ class InstancesManager:
                 "creator_media.py",
                 "creator_queue.py",
                 "creator_qwen_image.py",
+                "creator_wan_i2v.py",
                 "creator_storyboard.py",
                 "creator_storyboard_cpu.py",
             ):

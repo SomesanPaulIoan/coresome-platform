@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from "react";
 import { Calculator, ExternalLink, RotateCw, Search } from "lucide-react";
 import { ErrorState, LinkButton, LoadingBlock } from "../components";
+import { appModelUrl } from "../AppsPages";
 import { formatBytes, formatDate, formatUsd } from "../api";
 import { useApi } from "../hooks";
 import type { ModelCatalogResponse, ModelConfiguration, PlatformStatus } from "../types";
@@ -222,14 +223,13 @@ const parallelModes: Record<string, string> = {
   tensor_data_parallel: "Replicated tensor groups",
 };
 
-function modelDeploymentPath(model: string, configuration: ModelConfiguration) {
+function modelReviewPath(template: string, model: string, configuration: ModelConfiguration) {
   const params = new URLSearchParams({
+    app: template,
     model,
-    offer: configuration.offer_id,
-    count: String(configuration.gpu_count),
+    selection: configuration.id,
   });
-  if (configuration.configuration_id) params.set("configuration", configuration.configuration_id);
-  return `/deploy?${params}`;
+  return `/apps/deploy?${params}`;
 }
 
 function ModelCatalog() {
@@ -378,8 +378,8 @@ function ModelCatalog() {
                     <span>{primary.aggregate_vram_gb} GiB total VRAM</span>
                     <span>{formatUsd(primary.hourly_usd, 4)}/h · {primary.location}</span>
                   </div>
-                  <LinkButton to={modelDeploymentPath(model.id, primary)} size="sm"
-                    aria-label={`Configure ${model.name}`}>Configure</LinkButton>
+                  <LinkButton to={appModelUrl(model.template_id, model.id)} size="sm"
+                    aria-label={`View setups for ${model.name}`}>View setups</LinkButton>
                 </div>
               )}
               {configurations.length > 0 && (
@@ -396,7 +396,7 @@ function ModelCatalog() {
                           {!configuration.available && <span>{publicSafeText(configuration.availability_reason, "Temporarily unavailable")}</span>}
                         </div>
                         {configuration.available === true && (
-                          <LinkButton to={modelDeploymentPath(model.id, configuration)} variant="secondary" size="sm"
+                          <LinkButton to={modelReviewPath(model.template_id, model.id, configuration)} variant="secondary" size="sm"
                             aria-label={`Choose ${model.name} on ${configuration.gpu_count} ${configuration.gpu_model} in ${configuration.location}${configuration.parallelism && parallelModes[configuration.parallelism] ? ` with ${parallelModes[configuration.parallelism]}` : ""}`}>
                             {formatUsd(configuration.hourly_usd, 4)}/h
                           </LinkButton>

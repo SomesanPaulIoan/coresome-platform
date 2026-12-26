@@ -21,7 +21,10 @@ const localStoryboard = process.env.CORESOME_CREATOR_LOCAL_STORYBOARD === "1";
 caps.local_storyboard = localStoryboard;
 const premiumCaps = JSON.parse(execFileSync("python3", ["-c", "import json;from coresome.creator_capabilities import A14B,capability;print(json.dumps(capability(A14B,studio=True)))"], { cwd: repo }));
 const premiumVideo = readFileSync(resolve(repo, "docs/evidence/phase21-2/wan-a14b-managed.mp4"));
+const i2vCaps = JSON.parse(execFileSync("python3", ["-c", "import json;from coresome.creator_wan_i2v import MODEL;from coresome.creator_capabilities import capability;print(json.dumps(capability(MODEL,studio=True)))"], { cwd: repo }));
+const i2vVideo = readFileSync(resolve(repo, "docs/evidence/phase21-2/wan-i2v-managed-vertical.mp4"));
 let premiumMode = false;
+let imageToVideoMode = false;
 const jobs = new Map();
 const projects = new Map();
 const uploaded = new Map();
@@ -107,6 +110,11 @@ const server = createServer(async (request, response) => {
       reference_strategy: index ? "previous_frame" : "none",
     })) });
   }
+  if (route === "proxy/api/meta" && imageToVideoMode) return json(response, {
+    kind: "comfyui", name: "Creator Studio", profile: "video", creator_studio: i2vCaps, upstream_healthy: true,
+    selected_model_id: "wan22-i2v-a14b-fp8", workflows: ["image_to_video"],
+    models: [{ id: "wan22-i2v-a14b-fp8", name: i2vCaps.name, state: "ready", workflows: ["image_to_video"] }],
+  });
   if (route === "proxy/api/meta" && premiumMode) return json(response, {
     kind: "comfyui", name: "Creator Studio", profile: "video", creator_studio: premiumCaps, upstream_healthy: true,
     selected_model_id: "wan22-t2v-a14b-fp8", workflows: ["text_to_video"],
@@ -137,6 +145,8 @@ const server = createServer(async (request, response) => {
     if (type === "reference" && assets.has(id)) return serveMedia(request, response, fixtureImage, "image/jpeg");
     const job = jobs.get(id);
     if (!job?.output) return json(response, { error: "Not found" }, 404);
+    if (imageToVideoMode) return serveMedia(request, response, i2vVideo, "video/mp4",
+      url.searchParams.has("download") ? job.output.filename : null);
     if (premiumMode) return serveMedia(request, response, premiumVideo, "video/mp4");
     return type === "last-frame" ? serveMedia(request, response, fixtureImage, "image/jpeg")
       : serveMedia(request, response, job.kind === "assembly" ? finalVideo : clipVideo, "video/mp4", url.searchParams.has("download") ? job.output.filename : null);
@@ -350,12 +360,34 @@ try {
     url: `api/creator/media/${premiumJob.id}/video`, filename: "wan-a14b-managed.mp4" };
   await page.reload();
   await expect(page.getByText(/Wan 2.2 T2V-A14B FP8 · Generate clips from text/)).toBeVisible();
+  await expect(page.getByText("High Quality", { exact: true })).toBeVisible();
   await expect(page.getByRole("heading", { name: "New clip" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Continue video" })).toHaveCount(0);
   await expect(page.locator("#creator-simple-reference")).toBeHidden();
   await expect(page.getByRole("button", { name: "9:16 Vertical" })).toHaveCount(0);
   await page.waitForFunction(() => document.querySelector("#creator-screen video")?.videoWidth === 832);
   await page.screenshot({ path: resolve(output, "studio-premium.jpg"), type: "jpeg", quality: 87 });
+  imageToVideoMode = true;
+  jobs.clear();
+  const i2vJob = videoJob({ title: "Lantern passage", width: 468, height: 832, steps: 20 }, "completed", "assembly");
+  i2vJob.finished_at = Date.now() / 1000;
+  i2vJob.output = { width: 468, height: 832, frames: 98, fps: 16, bytes: i2vVideo.length,
+    url: `api/creator/media/${i2vJob.id}/video`, filename: "wan-i2v-managed-vertical.mp4" };
+  await page.reload();
+  await expect(page.getByText(/Wan 2.2 I2V-A14B FP8 · Animate a reference image/)).toBeVisible();
+  await expect(page.getByText("High Quality", { exact: true })).toBeVisible();
+  await expect(page.locator("#creator-simple-reference")).toBeVisible();
+  await page.getByRole("button", { name: "9:16 Vertical" }).click();
+  await page.locator("#creator-prompt").fill("Pass an amber lantern across a moonlit room");
+  await page.getByRole("button", { name: "Generate clip" }).click();
+  await expect(page.getByText("Choose a reference image before generating.")).toBeVisible();
+  await page.locator("#creator-simple").getByLabel("Choose or replace image").setInputFiles(resolve(evidence, "continuity.jpg"));
+  await expect(page.locator("#creator-simple").getByAltText("Selected reference image")).toBeVisible();
+  await page.waitForFunction(() => document.querySelector("#creator-screen video")?.videoHeight === 832);
+  const i2vDownload = page.waitForEvent("download");
+  await page.getByRole("link", { name: "Download MP4" }).click();
+  assert.equal((await i2vDownload).suggestedFilename(), "wan-i2v-managed-vertical.mp4");
+  await page.screenshot({ path: resolve(output, "studio-i2v.jpg"), type: "jpeg", quality: 87 });
   assert.deepEqual(pageErrors, []);
   const recording = page.video();
   await desktop.close();
@@ -372,6 +404,7 @@ try {
     physical_devices: false, uses_browser_fixture: true, video_source: "Physical RTX 4090 canary H.264 export",
     storyboard_provider: localStoryboard ? "Local CPU route with browser fixture" : "Customer Ollama route with browser fixture",
     premium_playback: "Physical four-GPU MP4 with model-specific controls",
+    image_to_video_playback: "Physical five-GPU vertical MP4, reference required and vertical preset verified",
   }, null, 2) + "\n");
 } finally {
   await browser.close();

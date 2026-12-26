@@ -45,6 +45,8 @@ FORBIDDEN_PUBLIC_PATTERNS = (
 PUBLIC_PAGES = (
     ("/", "1.0"),
     ("/apps", "0.7"),
+    ("/apps/image", "0.7"),
+    ("/apps/video", "0.7"),
     ("/gpus", "0.9"),
     ("/pricing", "0.9"),
     ("/docs", "0.9"),

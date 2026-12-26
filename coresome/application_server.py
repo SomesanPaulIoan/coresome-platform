@@ -32,7 +32,7 @@ from typing import Any
 
 
 if __package__:
-    from . import creator_a14b, creator_capabilities, creator_media, creator_qwen_image, creator_storyboard, creator_storyboard_cpu
+    from . import creator_a14b, creator_capabilities, creator_media, creator_qwen_image, creator_storyboard, creator_storyboard_cpu, creator_wan_i2v
     from .creator_queue import Conflict as CreatorConflict, CreatorQueue
 else:
     # The supervisor uses -I. Only import siblings from the verified,
@@ -45,6 +45,7 @@ else:
         import creator_qwen_image
         import creator_storyboard
         import creator_storyboard_cpu
+        import creator_wan_i2v
         from creator_queue import Conflict as CreatorConflict, CreatorQueue
     finally:
         sys.path.pop(0)
@@ -1477,17 +1478,20 @@ def _meta() -> dict[str, Any]:
                             "resolution": creator_capabilities.capability(model)}],
                 "storage": {"total_bytes": usage.total, "used_bytes": usage.used, "free_bytes": usage.free},
             }
-        if _creator_selected() and _creator_model() == creator_capabilities.A14B:
+        if _creator_selected() and _creator_model() != creator_capabilities.WAN:
             model = _creator_model()
             capability = _creator_controls(model)
+            image_only = model == creator_wan_i2v.MODEL
+            ready = creator_wan_i2v.cache_ready() if image_only else creator_a14b.cache_ready()
+            workflows = ["image_to_video"] if image_only else ["text_to_video"]
             return {
                 "kind": "comfyui", "name": "Creator Studio", "creator_studio": capability,
                 "profile": "video", "selected_model_id": model,
-                "upstream_healthy": _healthy(),
-                "models": [{"id": model, "name": capability["name"], "state": "ready" if creator_a14b.cache_ready()
-                            else "unavailable", "source": "shared-cache", "workflows": ["text_to_video"],
+                "upstream_healthy": ready and _healthy(),
+                "models": [{"id": model, "name": capability["name"], "state": "ready" if ready
+                            else "unavailable", "source": "shared-cache", "workflows": workflows,
                             "resolution": capability}],
-                "workflows": ["text_to_video"],
+                "workflows": workflows,
                 "storage": {"total_bytes": usage.total, "used_bytes": usage.used, "free_bytes": usage.free},
             }
         models = []
@@ -1666,10 +1670,10 @@ class Handler(BaseHTTPRequestHandler):
             if parsed.path.startswith("/api/creator/"):
                 self._post_creator(parsed.path)
                 return
-            if _creator_selected() and _creator_model() == creator_capabilities.A14B and parsed.path in {
+            if _creator_selected() and _creator_model() != creator_capabilities.WAN and parsed.path in {
                 "/api/upload", "/api/models/download", "/api/generate",
             }:
-                raise ValueError("Use Creator Studio to queue a text-to-video clip.")
+                raise ValueError("Use Creator Studio to queue a clip for the selected model.")
             if parsed.path == "/api/storyboard" and _kind() == "ollama":
                 self._json(200, _storyboard(self._json_body()))
                 return
@@ -1854,6 +1858,10 @@ class Handler(BaseHTTPRequestHandler):
             if not queue.image_conditioning:
                 for scene in result["scenes"]:
                     scene["reference_strategy"] = "none"
+            elif queue.image_required:
+                for index, scene in enumerate(result["scenes"]):
+                    if scene["reference_strategy"] == "none":
+                        scene["reference_strategy"] = "previous_frame" if index else "upload"
             self._json(200, result)
             return
         handlers = {

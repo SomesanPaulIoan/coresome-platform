@@ -17,12 +17,13 @@ from contextlib import contextmanager
 from pathlib import Path
 
 if __package__:
-    from . import creator_capabilities as caps, creator_media as media, creator_storyboard, creator_storyboard_cpu
+    from . import creator_capabilities as caps, creator_media as media, creator_storyboard, creator_storyboard_cpu, creator_wan_i2v
 else:
     import creator_capabilities as caps
     import creator_media as media
     import creator_storyboard
     import creator_storyboard_cpu
+    import creator_wan_i2v
 
 
 ACTIVE = ("queued", "preparing", "generating", "encoding")
@@ -95,9 +96,11 @@ class CreatorQueue:
         self.model = model
         self.capabilities = caps.capability(model, studio=True)
         self.image_conditioning = self.capabilities["image_conditioning"]
-        self.benchmarks = (
-            BENCHMARK_SECONDS if model == caps.WAN else {(832, 480, 49, 20, False): 226.268}
-        )
+        self.image_required = self.capabilities.get("image_required", False)
+        self.benchmarks = {
+            caps.WAN: BENCHMARK_SECONDS, caps.A14B: {(832, 480, 49, 20, False): 226.268},
+            creator_wan_i2v.MODEL: {(832, 480, 49, 20, True): 282, (480, 832, 49, 20, True): 282},
+        }.get(model, {})
         self.progress_port = progress_port
         self.lock = threading.RLock()
         self.execution_slot = threading.Lock()
@@ -299,12 +302,11 @@ class CreatorQueue:
         result["prompt"] = text(body.get("prompt", ""), 2000, "Prompt", required=True)
         result["negative_prompt"] = text(body.get("negative_prompt", ""), 2000, "Negative prompt")
         result["title"] = text(body.get("title", "") or result["prompt"][:70], 90, "Title", required=True)
-        steps = caps.integer(
-            body.get("steps", 16 if body.get("reference") or body.get("continue_from") else 20), "Steps",
-        )
+        fixed_steps = self.capabilities.get("fixed_steps")
+        default_steps = fixed_steps or (16 if body.get("reference") or body.get("continue_from") else 20)
+        steps = caps.integer(body.get("steps", default_steps), "Steps")
         if not 4 <= steps <= 40:
             raise ValueError("Choose 4–40 denoising steps.")
-        fixed_steps = self.capabilities.get("fixed_steps")
         if fixed_steps is not None and steps != fixed_steps:
             raise ValueError(f"This model uses {fixed_steps} denoising steps.")
         seed = body.get("seed")
@@ -350,7 +352,8 @@ class CreatorQueue:
                                  for field, limit in creator_storyboard.SCENE_FIELDS.items()}
                     scenes.append({
                         **validated, "number": index + 1, "duration_seconds": duration,
-                        "reference_strategy": "previous_frame" if index and self.image_conditioning else "none",
+                        "reference_strategy": "previous_frame" if index and self.image_conditioning
+                        else "upload" if self.image_required else "none",
                     })
                 result = creator_storyboard.validate({"scenes": scenes}, len(lengths), durations)
                 with self.transaction():
@@ -368,6 +371,8 @@ class CreatorQueue:
                 return self._get(saved["id"])
             settings = self._settings(body)
             source_id = body.get("continue_from")
+            if self.image_required and settings.get("reference") is None and source_id is None:
+                raise ValueError("Choose a reference image or a completed clip for image-to-video generation.")
             if source_id is not None and settings.get("reference") is None:
                 source = self._get(source_id)
                 self._check_dependency(source, settings)
@@ -503,6 +508,8 @@ class CreatorQueue:
                     raise ValueError("Invalid scene or reference strategy.")
                 if strategy != "none" and not self.image_conditioning:
                     raise ValueError("This video model takes text prompts.")
+                if strategy == "none" and self.image_required:
+                    raise ValueError("Choose a reference source for each scene.")
                 if index == 0 and strategy == "previous_frame":
                     raise ValueError("The first scene needs its own reference or a text prompt.")
                 scene = {name: text(entry.get(name, ""), limit, name.replace("_", " ").capitalize())
@@ -537,7 +544,7 @@ class CreatorQueue:
         result = self._settings({**project["canvas"], "length": scene["length"], "title": scene["title"],
                                  "prompt": prompt, "negative_prompt": scene["negative_prompt"],
                                  "reference": scene["reference"], "fit": scene["fit"],
-                                 "steps": 16 if (scene["reference"] or prior) else 20})
+                                 "steps": self.capabilities.get("fixed_steps") or (16 if scene["reference"] or prior else 20)})
         result.update(project_id=project["id"], scene_id=scene["id"])
         if prior:
             result["continue_from"] = prior
@@ -819,7 +826,7 @@ class CreatorQueue:
         job_id, settings = job["id"], job["settings"]
         self._wait_until_idle(job_id)
         if self.model == caps.A14B:
-            return self._generate_a14b(job_id, settings, stage)
+            return self._generate_managed(job_id, settings, stage, "creator_a14b.py")
         input_name = "creator-" + job_id + ".png"
         prepared = self.base / "input" / input_name
         ready_input = False
@@ -840,6 +847,10 @@ class CreatorQueue:
                     image.save(stream, format="PNG")
                 with (stage / "reference.png").open("xb") as stream:
                     image.save(stream, format="PNG")
+            if self.model == creator_wan_i2v.MODEL:
+                if not ready_input:
+                    raise ValueError("This model needs a reference image.")
+                return self._generate_managed(job_id, settings, stage, "creator_wan_i2v.py")
             _, graph = self.workflow({
                 **settings, "model_id": self.model, "workflow": "image_to_video" if ready_input else "text_to_video",
                 "image_name": input_name if ready_input else None,
@@ -865,10 +876,10 @@ class CreatorQueue:
             if ready_input:
                 prepared.unlink(missing_ok=True)
 
-    def _generate_a14b(self, job_id, settings, stage):
+    def _generate_managed(self, job_id, settings, stage, filename):
         self._state(job_id, "generating")
         self._check(job_id, space=True)
-        worker = Path(__file__).with_name("creator_a14b.py")
+        worker = Path(__file__).with_name(filename)
         deadline = time.monotonic() + 1800
         with subprocess.Popen(
             [sys.executable, "-I", "-B", str(worker), str(stage)], stdin=subprocess.PIPE,

@@ -1,0 +1,92 @@
+{
+  "release": "phase21-2-creative-ee0be7e7f8",
+  "completed_at": "2026-12-26T21:38:05.345542+00:00",
+  "backup_sha256": "11c500eca2edfc622c5888fe1479b99d0381d4952477ea8d281e9d25b0db1767",
+  "gateway_role_health": true,
+  "protected_services_and_financial_state_preserved": true,
+  "fleet": {
+    "hosts_online": 4,
+    "gpus": 20,
+    "mining": 20,
+    "gpu_claims": 0,
+    "active_instances": 0
+  },
+  "public_checks": {
+    "https://coresome.eu/": {
+      "http_status": 200
+    },
+    "https://coresome.eu/apps": {
+      "http_status": 200
+    },
+    "https://coresome.eu/api/v1/public/offers": {
+      "http_status": 200
+    },
+    "https://coresome.eu/api/v1/public/models": {
+      "http_status": 200
+    },
+    "https://zecelaexamene.ro/": {
+      "http_status": 200
+    },
+    "https://zecelainfo.ro/": {
+      "http_status": 200
+    },
+    "model_catalog": {
+      "count": 28,
+      "deployable_count": 19,
+      "pending_with_configurations": []
+    },
+    "entry_asset": "/assets/index-D5l-tct7.js",
+    "model_page_verified": true,
+    "video_guide_http_status": 200,
+    "managed_wan_i2v_quote": {
+      "model": "Wan 2.2 I2V-A14B FP8",
+      "gpu_model": "NVIDIA GeForce RTX 5080",
+      "resources": {
+        "adaptive_package": false,
+        "additional_storage_gib": 0,
+        "gpu_count": 5,
+        "included_storage_gib": 920,
+        "memory_gib": 80,
+        "memory_mb": 81920,
+        "minimum_memory_mb": 81920,
+        "minimum_vcpus": 35,
+        "standard_memory_mb": 81920,
+        "standard_vcpus": 35,
+        "storage_gib": 920,
+        "vcpus": 35
+      },
+      "hourly_usd": 1.35,
+      "stopped_hourly_usd": 0,
+      "signed_quote": true
+    },
+    "ubuntu_replacement": {
+      "registry_digest": "sha256:4eec69c82c87a59616ad8868d12c6438eae76fb4d37512091654e0d4e537cdf2",
+      "tested_live_maximum_quotes": [
+        {
+          "gpu_model": "RTX 4080 Series",
+          "location": "Bistri\u021ba, Romania",
+          "gpu_count": 4,
+          "signed_quote": true
+        },
+        {
+          "gpu_model": "NVIDIA GeForce RTX 4090",
+          "location": "Bistri\u021ba, Romania",
+          "gpu_count": 5,
+          "signed_quote": true
+        },
+        {
+          "gpu_model": "NVIDIA GeForce RTX 5080",
+          "location": "Bistri\u021ba, Romania",
+          "gpu_count": 6,
+          "signed_quote": true
+        },
+        {
+          "gpu_model": "NVIDIA GeForce RTX 5080",
+          "location": "N\u0103s\u0103ud, Romania",
+          "gpu_count": 5,
+          "signed_quote": true
+        }
+      ]
+    }
+  }
+}

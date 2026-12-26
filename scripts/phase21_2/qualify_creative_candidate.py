@@ -4,6 +4,7 @@
 import argparse
 import base64
 import json
+import re
 import signal
 import subprocess
 import sys
@@ -57,25 +58,39 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--wait", type=int, default=1200)
     parser.add_argument("--shard-denoisers", action="store_true", help="Use five RTX 5080s for split Wan denoisers.")
-    parser.add_argument("--managed", action="store_true", help="Require the guided Qwen image path and Stop/Start.")
+    parser.add_argument("--managed", action="store_true", help="Require the guided application and Stop/Start.")
     args = parser.parse_args()
     cache_id, rig = args.cache_id, TARGETS[args.cache_id]
     script, template, timeout, allowed_outputs = PROBES[cache_id]
     if args.shard_denoisers and template != "comfyui-video":
         parser.error("Denoiser sharding applies to the Wan candidate.")
-    if args.managed and template != "comfyui-image":
-        parser.error("The managed candidate path currently applies to Qwen-Image.")
-    if args.managed:
+    if args.managed and template == "comfyui-image":
         script, allowed_outputs = "probe_managed_qwen_image.py", {"qwen-image-2512-managed.png"}
+        managed_model = "comfyui-image-qwen-image-2512-fp8"
+    elif args.managed:
+        if not args.shard_denoisers:
+            parser.error("The managed Wan path requires the five-device split.")
+        script, allowed_outputs = "probe_managed_wan_i2v.py", {"wan-i2v-managed-vertical.mp4"}
+        managed_model = "comfyui-video-wan22-i2v-a14b-fp8"
+    else:
+        managed_model = None
     gpu_count = 5 if args.shard_denoisers else 4
     if args.shard_denoisers:
         timeout = 960
     manifest = json.loads((ROOT / "models/candidates" / (cache_id + ".json")).read_bytes())
-    source = (Path(__file__).with_name(script)).read_text().replace(
-        'print("CORESOME_QUALIFICATION_JSON=" + json.dumps(metrics))',
-        'metrics["driver_peak_mib_utilization_c_by_visible_order"] = [driver_peaks[gpu] for gpu in metrics["visible_gpu_ids"]]\n'
-        '    print("CORESOME_QUALIFICATION_JSON=" + json.dumps(metrics))',
+    cache_pins = {cache_id: manifest["revision"]}
+    if managed_model == "comfyui-video-wan22-i2v-a14b-fp8":
+        storyboard = json.loads((ROOT / "models/cache/qwen3-0.6b.json").read_bytes())
+        cache_pins["qwen3-0.6b"] = storyboard["revision"]
+    source = re.sub(
+        r'^([ \t]*)print\("CORESOME_QUALIFICATION_JSON=" \+ json.dumps\(metrics\)\)$',
+        lambda match: match[1] + 'metrics["driver_peak_mib_utilization_c_by_visible_order"] = '
+        + '[driver_peaks[gpu] for gpu in metrics["visible_gpu_ids"]]\n' + match[0],
+        Path(__file__).with_name(script).read_text(),
+        flags=re.MULTILINE,
     )
+    source = THERMAL_PROBE + f"EXPECTED_DEVICES={gpu_count}\n" + source
+    compile(source, script, "exec")
     args.output.mkdir(parents=True, exist_ok=True)
     bridge = ControlBridge(Path.home() / ".ssh/pcg-hostinger-edge-ed25519", CONTROLLER)
     try:
@@ -102,9 +117,9 @@ def main():
                 image_id=CLASSIC_IMAGE_ID, registry_digest=WAN_IMAGE, template_id=template,
                 template_version="phase5s", cuda_version="12.8", suite="phase21-2-" + cache_id,
                 rig=rig, gpu_models=["NVIDIA GeForce RTX 5080"], gpu_count=gpu_count,
-                model_cache_ids=[cache_id], model_cache_revisions={cache_id: manifest["revision"]},
-                model_id="comfyui-image-qwen-image-2512-fp8" if args.managed else None,
-                custom_script=THERMAL_PROBE + f"EXPECTED_DEVICES={gpu_count}\n" + source, workload_timeout_s=timeout,
+                model_cache_ids=list(cache_pins), model_cache_revisions=cache_pins,
+                model_id=managed_model,
+                custom_script=source, workload_timeout_s=timeout,
                 persistent_output_probe=CREATIVE_PERSISTENCE_PROBE if args.managed else None,
             )
         workload = result["workload"]

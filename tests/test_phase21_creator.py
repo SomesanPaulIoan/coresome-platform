@@ -10,7 +10,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from coresome import application_server, creator_capabilities as caps, creator_media, creator_storyboard, creator_storyboard_cpu
-from coresome import creator_qwen_image
+from coresome import creator_qwen_image, creator_wan_i2v
 from coresome.creator_queue import Conflict, CreatorQueue
 
 
@@ -134,6 +134,19 @@ class CreatorQueueTests(unittest.TestCase):
         settings = job["settings"]
         self.assertEqual((settings["length"], settings["fps"], settings["steps"]), (49, 16, 20))
         self.assertEqual((settings["width"], settings["height"]), (832, 480))
+
+    def test_premium_image_to_video_requires_image_conditioning(self):
+        workspace = self.base.parent / "image-to-video"
+        workspace.mkdir()
+        queue = CreatorQueue(workspace / "ComfyUI", None, None, model=creator_wan_i2v.MODEL, start=False)
+        self.addCleanup(queue.close)
+        with self.assertRaisesRegex(ValueError, "Choose a reference image"):
+            queue.submit(self.request("An amber lantern moves through mist."))
+        with patch.object(queue, "_asset", return_value={"id": "test"}):
+            job = queue.submit({**self.request("An amber lantern moves through mist."), "reference": uid()})
+        settings = job["settings"]
+        self.assertEqual((settings["output_width"], settings["output_height"], settings["fps"]), (468, 832, 16))
+        self.assertEqual(settings["steps"], 20)
 
     def complete(self, job):
         job["started_at"] = job["created_at"]

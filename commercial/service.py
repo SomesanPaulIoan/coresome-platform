@@ -10674,6 +10674,7 @@ class CommercialService:
                         if (selected_model or {}).get("id") in {
                             "comfyui-video-wan22-ti2v-5b", "comfyui-video-wan22-t2v-a14b-fp8",
                             "comfyui-image-qwen-image-2512-fp8",
+                            "comfyui-video-wan22-i2v-a14b-fp8",
                         }
                         else template_metadata["application_action_label"] or "Open application"
                     ),

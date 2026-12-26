@@ -1,0 +1,9 @@
+{
+  "rig": "rig3",
+  "samples": 197,
+  "host_used_peak_bytes": 10346860544,
+  "host_file_cache_peak_bytes": 117091422208,
+  "interval_start_utc": 1798320195.8916533,
+  "interval_end_utc": 1798320788.4178805,
+  "definition": "MemTotal minus MemAvailable while a qualification container was present"
+}

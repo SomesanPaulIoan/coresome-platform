@@ -1,16 +1,17 @@
 """Guided generation limits and the browser's capability contract."""
 
 if __package__:
-    from . import creator_qwen_image
+    from . import creator_qwen_image, creator_wan_i2v
 else:
     import creator_qwen_image
+    import creator_wan_i2v
 
 WAN = "wan22-ti2v-5b"
 WAN_SCOPE = "comfyui-video-wan22-ti2v-5b"
 A14B = "wan22-t2v-a14b-fp8"
 A14B_SCOPE = "comfyui-video-wan22-t2v-a14b-fp8"
 A14B_CACHE = "wan2.2-t2v-a14b-fp8"
-STUDIO_MODELS = {WAN_SCOPE: WAN, A14B_SCOPE: A14B}
+STUDIO_MODELS = {WAN_SCOPE: WAN, A14B_SCOPE: A14B, creator_wan_i2v.SCOPE: creator_wan_i2v.MODEL}
 
 WAN_IMAGE = "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488"
 CLASSIC_CREATIVE_IMAGE = "sha256:ae219d61034c5c35b328a6a801dc923356b4412c7920ee31ff675aa17d09998d"
@@ -31,6 +32,18 @@ def qualified_scope(host, spec):
             and int(spec.get("memory_mb") or 0) >= 65536
             and int(spec.get("vcpus") or 0) >= 32
             and revisions.get(creator_qwen_image.MODEL) == creator_qwen_image.REVISION
+        )
+    if spec.get("model_id") == creator_wan_i2v.SCOPE:
+        return (
+            host == "rig3" and len(set(spec.get("gpu_uuids") or ())) == 5
+            and spec.get("image_id") == CLASSIC_CREATIVE_IMAGE
+            and contract.get("registry_digest") == WAN_IMAGE
+            and contract.get("template_id") == "comfyui-video"
+            and contract.get("gpu_model") == "NVIDIA GeForce RTX 5080"
+            and _signed_creative_runtime(contract)
+            and int(spec.get("memory_mb") or 0) >= 81920
+            and int(spec.get("vcpus") or 0) >= 35
+            and revisions.get(creator_wan_i2v.CACHE) == creator_wan_i2v.REVISION
         )
     model = STUDIO_MODELS.get(spec.get("model_id"))
     if model is None:
@@ -90,6 +103,14 @@ def _preset(ratio, name, native, output):
 
 
 def capability(model, *, studio=False):
+    if model == creator_wan_i2v.MODEL:
+        return {
+            "alignment": 32, "default": (832, 480), "fps": 16, "default_frames": 49,
+            "native_sizes": [{"size": size, "frames": (49,)} for size in ((832, 480), (480, 832))],
+            "presets": [_preset(*preset) for preset in WAN_ASPECTS if preset[0] in ("16:9", "9:16")],
+            "name": "Wan 2.2 I2V-A14B FP8", "image_conditioning": True,
+            "image_required": True, "fixed_steps": 20,
+        }
     if model == creator_qwen_image.MODEL:
         size = (creator_qwen_image.SIZE,) * 2
         return {"alignment": 64, "minimum": size, "maximum": size, "default": size, "fps": None,
@@ -140,7 +161,7 @@ def dimensions(model, body, *, studio=False):
     caps = capability(model, studio=studio)
     width = integer(body.get("width", caps["default"][0]), "Width")
     height = integer(body.get("height", caps["default"][1]), "Height")
-    if studio or model == A14B:
+    if studio or model in (A14B, creator_wan_i2v.MODEL):
         native = {tuple(entry["size"]): entry["frames"] for entry in caps["native_sizes"]}
         allowed = native.get((width, height))
         if not allowed:

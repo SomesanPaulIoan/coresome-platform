@@ -1,0 +1,292 @@
+{
+  "name": "qual-phase21-2-ubuntu-remediation-rig3-6g-1798319770",
+  "suite": "phase21-2-ubuntu-remediation",
+  "rig": "rig3",
+  "gpu_model": "NVIDIA GeForce RTX 5080",
+  "gpu_models": [
+    "NVIDIA GeForce RTX 5080"
+  ],
+  "gpu_count": 6,
+  "requested_resources": {
+    "vcpus": 42,
+    "memory_mb": 98304,
+    "storage_gb": 1104
+  },
+  "model_id": null,
+  "model_cache_ids": [],
+  "gpu_driver_versions": [
+    "580.178.04"
+  ],
+  "image_ref": "100.106.202.56:9500/coresome/cuda-ubuntu@sha256:4eec69c82c87a59616ad8868d12c6438eae76fb4d37512091654e0d4e537cdf2",
+  "registry_digest": "sha256:4eec69c82c87a59616ad8868d12c6438eae76fb4d37512091654e0d4e537cdf2",
+  "image_id": "sha256:8ee60ffda89874f8688b0100a99e49ebdbf81a44896dae46c383da89e28057c2",
+  "provisioning_seconds": 101.038,
+  "unrelated_miners_verified": 0,
+  "power_limits_unchanged": true,
+  "workload": {
+    "suite": "ubuntu-cuda",
+    "python": "3.12.3",
+    "tools": {
+      "python": "/usr/local/bin/python",
+      "python3": "/usr/bin/python3",
+      "pip": "/usr/local/bin/pip",
+      "pip3": "/usr/local/bin/pip3",
+      "git": "/usr/bin/git",
+      "git-lfs": "/usr/local/bin/git-lfs",
+      "gcc": "/usr/bin/gcc",
+      "g++": "/usr/bin/g++",
+      "make": "/usr/bin/make",
+      "cmake": "/usr/bin/cmake",
+      "ninja": "/usr/bin/ninja",
+      "pkg-config": "/usr/bin/pkg-config",
+      "jq": "/usr/bin/jq",
+      "curl": "/usr/bin/curl",
+      "wget": "/usr/bin/wget",
+      "rsync": "/usr/bin/rsync",
+      "ssh": "/usr/bin/ssh",
+      "scp": "/usr/bin/scp",
+      "sftp": "/usr/bin/sftp",
+      "tmux": "/usr/bin/tmux",
+      "vim": "/usr/bin/vim",
+      "nano": "/usr/bin/nano"
+    },
+    "venv_package_install": "cowsay==6.1",
+    "cuda_probe": {
+      "cuda_driver_ok": true,
+      "cuda_visible_devices": null,
+      "devices": [
+        {
+          "cuda_memcpy_ok": true,
+          "device_memory_copy_gbps": 820.2588777607023,
+          "device_to_host_gbps": 9.159405733180511,
+          "host_to_device_gbps": 10.319788924571755,
+          "name": "NVIDIA GeForce RTX 5080",
+          "ordinal": 0
+        },
+        {
+          "cuda_memcpy_ok": true,
+          "device_memory_copy_gbps": 823.0875753641591,
+          "device_to_host_gbps": 9.164333184710241,
+          "host_to_device_gbps": 10.308919841959955,
+          "name": "NVIDIA GeForce RTX 5080",
+          "ordinal": 1
+        },
+        {
+          "cuda_memcpy_ok": true,
+          "device_memory_copy_gbps": 818.2266211668433,
+          "device_to_host_gbps": 7.1145738807664785,
+          "host_to_device_gbps": 7.042490079862863,
+          "name": "NVIDIA GeForce RTX 5080",
+          "ordinal": 2
+        },
+        {
+          "cuda_memcpy_ok": true,
+          "device_memory_copy_gbps": 818.5235180222238,
+          "device_to_host_gbps": 7.1079086788305705,
+          "host_to_device_gbps": 7.042330171212165,
+          "name": "NVIDIA GeForce RTX 5080",
+          "ordinal": 3
+        },
+        {
+          "cuda_memcpy_ok": true,
+          "device_memory_copy_gbps": 822.3785322526048,
+          "device_to_host_gbps": 7.109704332185196,
+          "host_to_device_gbps": 6.894192352849078,
+          "name": "NVIDIA GeForce RTX 5080",
+          "ordinal": 4
+        },
+        {
+          "cuda_memcpy_ok": true,
+          "device_memory_copy_gbps": 822.6294546149944,
+          "device_to_host_gbps": 7.129991182199966,
+          "host_to_device_gbps": 6.90664542182572,
+          "name": "NVIDIA GeForce RTX 5080",
+          "ordinal": 5
+        }
+      ],
+      "peer": [
+        {
+          "peer_access": false,
+          "source": 0,
+          "status": 217,
+          "target": 1
+        },
+        {
+          "peer_access": false,
+          "source": 0,
+          "status": 217,
+          "target": 2
+        },
+        {
+          "peer_access": false,
+          "source": 0,
+          "status": 217,
+          "target": 3
+        },
+        {
+          "peer_access": false,
+          "source": 0,
+          "status": 217,
+          "target": 4
+        },
+        {
+          "peer_access": false,
+          "source": 0,
+          "status": 217,
+          "target": 5
+        },
+        {
+          "peer_access": false,
+          "source": 1,
+          "status": 217,
+          "target": 0
+        },
+        {
+          "peer_access": false,
+          "source": 1,
+          "status": 217,
+          "target": 2
+        },
+        {
+          "peer_access": false,
+          "source": 1,
+          "status": 217,
+          "target": 3
+        },
+        {
+          "peer_access": false,
+          "source": 1,
+          "status": 217,
+          "target": 4
+        },
+        {
+          "peer_access": false,
+          "source": 1,
+          "status": 217,
+          "target": 5
+        },
+        {
+          "peer_access": false,
+          "source": 2,
+          "status": 217,
+          "target": 0
+        },
+        {
+          "peer_access": false,
+          "source": 2,
+          "status": 217,
+          "target": 1
+        },
+        {
+          "peer_access": false,
+          "source": 2,
+          "status": 217,
+          "target": 3
+        },
+        {
+          "peer_access": false,
+          "source": 2,
+          "status": 217,
+          "target": 4
+        },
+        {
+          "peer_access": false,
+          "source": 2,
+          "status": 217,
+          "target": 5
+        },
+        {
+          "peer_access": false,
+          "source": 3,
+          "status": 217,
+          "target": 0
+        },
+        {
+          "peer_access": false,
+          "source": 3,
+          "status": 217,
+          "target": 1
+        },
+        {
+          "peer_access": false,
+          "source": 3,
+          "status": 217,
+          "target": 2
+        },
+        {
+          "peer_access": false,
+          "source": 3,
+          "status": 217,
+          "target": 4
+        },
+        {
+          "peer_access": false,
+          "source": 3,
+          "status": 217,
+          "target": 5
+        },
+        {
+          "peer_access": false,
+          "source": 4,
+          "status": 217,
+          "target": 0
+        },
+        {
+          "peer_access": false,
+          "source": 4,
+          "status": 217,
+          "target": 1
+        },
+        {
+          "peer_access": false,
+          "source": 4,
+          "status": 217,
+          "target": 2
+        },
+        {
+          "peer_access": false,
+          "source": 4,
+          "status": 217,
+          "target": 3
+        },
+        {
+          "peer_access": false,
+          "source": 4,
+          "status": 217,
+          "target": 5
+        },
+        {
+          "peer_access": false,
+          "source": 5,
+          "status": 217,
+          "target": 0
+        },
+        {
+          "peer_access": false,
+          "source": 5,
+          "status": 217,
+          "target": 1
+        },
+        {
+          "peer_access": false,
+          "source": 5,
+          "status": 217,
+          "target": 2
+        },
+        {
+          "peer_access": false,
+          "source": 5,
+          "status": 217,
+          "target": 3
+        },
+        {
+          "peer_access": false,
+          "source": 5,
+          "status": 217,
+          "target": 4
+        }
+      ]
+    }
+  },
+  "terminated": true
+}

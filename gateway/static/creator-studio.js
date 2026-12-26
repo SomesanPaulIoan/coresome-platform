@@ -77,11 +77,13 @@
     if (shell.dataset.mounted) return window.creatorStudio;
     shell.dataset.mounted = "true";
     const imageConditioning = caps.image_conditioning !== false;
+    const imageRequired = caps.image_required === true;
     const localStoryboard = caps.local_storyboard === true;
     $("creator-planner-settings").open = !localStoryboard;
     show($("creator-local-planner"), localStoryboard);
     show($("creator-simple-reference"), imageConditioning);
     show($("creator-scene-strategy").closest("label"), imageConditioning);
+    if (imageRequired) $("creator-scene-strategy").querySelector('[value="none"]').hidden = true;
     if (caps.fixed_steps) {
       $("creator-steps").value = caps.fixed_steps;
       $("creator-steps").readOnly = true;
@@ -250,7 +252,7 @@
       const summary = node("figcaption", "Drop a PNG, JPEG or WebP here.", "note");
       const figure = node("figure");
       figure.append(image, summary);
-      const note = node("p", "To use a FLUX image from another instance, download it from its Outputs and choose it here.", "note creator-reference-note");
+      const note = node("p", "To use a generated image from another instance, download it from its Outputs and choose it here.", "note creator-reference-note");
       const progress = node("progress");
       progress.max = 100;
       progress.setAttribute("aria-label", "Reference upload progress");
@@ -512,7 +514,8 @@
     function makeScene(first) {
       return { id: crypto.randomUUID(), title: "", visual_prompt: "", camera: "", subject: "",
         environment: "", lighting: "", continuity: "", negative_prompt: "", length: caps.default_frames,
-        fit: "crop", reference: null, reference_strategy: first || !imageConditioning ? "none" : "previous_frame" };
+        fit: "crop", reference: null,
+        reference_strategy: imageRequired && first ? "upload" : first || !imageConditioning ? "none" : "previous_frame" };
     }
 
     function setMode(next) {
@@ -723,6 +726,7 @@
       void action($("creator-generate"), async () => {
         if (simpleReference.busy()) throw new Error("Wait for the reference image to finish uploading.");
         if (!modelReady()) throw new Error("The shared model is still preparing on this instance.");
+        if (imageRequired && !simpleReference.get()?.id && !continuedFrom) throw new Error("Choose a reference image before generating.");
         const settings = { ...simpleCanvas.settings(), prompt: $("creator-prompt").value,
           negative_prompt: $("creator-negative").value, fit: simpleReference.fit() };
         if (simpleReference.get()?.id) settings.reference = simpleReference.get().id;
@@ -773,7 +777,7 @@
       changed();
     });
     function repairFirst() {
-      if (project.scenes[0].reference_strategy === "previous_frame") project.scenes[0].reference_strategy = "none";
+      if (project.scenes[0].reference_strategy === "previous_frame") project.scenes[0].reference_strategy = imageRequired ? "upload" : "none";
     }
     function move(delta) {
       const target = activeScene + delta;

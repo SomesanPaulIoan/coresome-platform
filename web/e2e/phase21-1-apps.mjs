@@ -137,6 +137,7 @@ try {
     const browser = await engine.launch();
     try {
       const context = await browser.newContext(viewport);
+      if (process.env.CORESOME_AXE_PATH) await context.addInitScript({ path: process.env.CORESOME_AXE_PATH });
       const page = await context.newPage();
       await page.goto(origin + "/apps");
       await page.getByRole("link", { name: /Video Generation/ }).click();
@@ -144,9 +145,15 @@ try {
       await expect(page.getByRole("heading", { name: "Video Generation models" })).toBeVisible();
       await expect(page.getByRole("link", { name: "Review deployment" })).toHaveCount(0);
       await expect(page.getByRole("main").getByRole("link", { name: "GPU Cloud" })).toHaveCount(0);
-      await expect(page.getByRole("link", { name: "Choose Wan pending profile" })).toBeVisible();
+      await expect(page.getByRole("link", { name: "View details: Wan pending profile" })).toBeVisible();
       await expect(page.getByText("Coming soon", { exact: true })).toBeVisible();
-      await page.getByRole("link", { name: "Choose Wan 2.2 T2V-A14B FP8" }).click();
+      if (process.env.CORESOME_AXE_PATH) {
+        const findings = await page.evaluate(async () => (await window.axe.run({
+          runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"] },
+        })).violations.map(({ id, nodes }) => ({ id, targets: nodes.map((entry) => entry.target) })));
+        assert.deepEqual(findings, []);
+      }
+      await page.getByRole("link", { name: "Choose model: Wan 2.2 T2V-A14B FP8" }).click();
       await expect(page).toHaveURL(origin + "/apps/video/comfyui-video-wan22-t2v-a14b-fp8");
       await expect(page.getByRole("heading", { name: "Choose a setup" })).toBeVisible();
       await expect(page.getByRole("heading", { name: "4 × RTX 4090" })).toBeVisible();

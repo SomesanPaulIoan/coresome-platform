@@ -382,7 +382,7 @@ export function AppShell({
           <small>{adminVariant ? "Authenticated administration" : "GPU compute console"}</small>
         </div>
         <div className="app-header-actions">
-          <Link to="/docs" className="app-header-link">
+          <Link to="/docs" className="app-header-link" aria-label="Docs">
             <BookOpen size={16} /> <span>Docs</span>
           </Link>
           {!adminVariant && billingSummary && (() => {

@@ -1,0 +1,33 @@
+{
+  "postgresql_enabled_unittest": {
+    "executed": 580,
+    "failed": 0,
+    "skipped_missing_media": 2
+  },
+  "creator_studio_unit_tests_in_signed_runtime": {
+    "executed": 16,
+    "failed": 0,
+    "skipped": 0
+  },
+  "npm_production_vulnerabilities": {
+    "info": 0,
+    "low": 0,
+    "moderate": 0,
+    "high": 0,
+    "critical": 0,
+    "total": 0
+  },
+  "pinned_postgresql_python_dependency_vulnerabilities": 0,
+  "npm_all_dependencies_vulnerabilities": {
+    "info": 0,
+    "low": 0,
+    "moderate": 0,
+    "high": 0,
+    "critical": 0,
+    "total": 0
+  },
+  "documentation": {
+    "public_articles": 39,
+    "examples": 56
+  }
+}

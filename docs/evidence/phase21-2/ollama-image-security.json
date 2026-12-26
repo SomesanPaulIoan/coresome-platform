@@ -1,0 +1,14 @@
+{
+  "registry_digest": "sha256:b3d0ac254545dc4ea8e4d6d9cc0a3b770533d53c0c5243a392a1ac993147761c",
+  "published_at": "2026-12-26T21:30:40Z",
+  "signature_verified": true,
+  "spdx_attestation_verified": true,
+  "spdx_sha256": "7dea4ea99ea47530cacf620d57d6bbec3d52f5c93806e2df712fdb5d74cf55a5",
+  "spdx_version": "SPDX-2.3",
+  "image_scan_sha256": "5b59b2c9bd96b22b4a1747e74ce793fe285c0ffa80dc4475ac5e7394c4f65d1a",
+  "raw_high_critical_count": 369,
+  "content_verified_header_findings": 369,
+  "blocking_findings": 0,
+  "sbom_scan_sha256": "bd47589d3894f12cb520b686b13371427be9a1c69a2a27ea025addfbbbc58311",
+  "sbom_scan_high_critical_count": 0
+}

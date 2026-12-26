@@ -1,0 +1,5 @@
+{
+  "release": "phase21-2-backup-84cd60ba1c",
+  "rollback_release": "phase14-backup-20261224",
+  "backup_and_restore_service_succeeded": true
+}

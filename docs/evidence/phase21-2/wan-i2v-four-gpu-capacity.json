@@ -1,0 +1,13 @@
+{
+  "rig": "rig3",
+  "gpu_model": "NVIDIA GeForce RTX 5080",
+  "gpu_count": 4,
+  "width": 352,
+  "height": 640,
+  "native_frames": 33,
+  "distribution": "One denoiser per GPU plus one GPU each for text and VAE",
+  "checkpoint_revision": "5df3a4a3ed0628002308022198249dbbbd045d09",
+  "result": "CUDA out of memory during the first FP8 denoiser",
+  "requested_mib": 106.0,
+  "free_at_failure_mib": 25.25
+}

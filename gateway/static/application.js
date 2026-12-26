@@ -17,6 +17,11 @@
   const uploadTasks = new Map();
   const COMFY_FILE_ROOTS = { input: "/ComfyUI/input", output: "/ComfyUI/output" };
   const AUDIO_FILE_ROOTS = { input: "/audio/input", output: "/audio/output" };
+  const CREATIVE_TIERS = new Map([
+    ["flux2-klein-4b", "Fast"], ["wan22-ti2v-5b", "Fast"],
+    ["qwen-image-2512-fp8", "High Quality"], ["wan22-t2v-a14b-fp8", "High Quality"],
+    ["wan22-i2v-a14b-fp8", "High Quality"],
+  ]);
   let FILE_ROOTS = COMFY_FILE_ROOTS;
   const UPLOAD_IDS_KEY = "coresome-app-upload-ids-v1";
   const MAX_UPLOAD_BYTES = 8 * 1024 * 1024 * 1024;
@@ -405,6 +410,9 @@
     const isOllama = meta.kind === "ollama";
     const isAudio = meta.kind === "audio";
     const creator = isComfy && meta.creator_studio && window.mountCreatorStudio;
+    const tier = isComfy ? CREATIVE_TIERS.get(meta.selected_model_id) : null;
+    $("creative-tier").textContent = tier || "";
+    $("creative-tier").classList.toggle("hidden", !tier);
     document.body.classList.toggle("creator-active", Boolean(creator));
     $("creator-shell").classList.toggle("hidden", !creator);
     $("comfy-form").classList.toggle("hidden", !isComfy || Boolean(creator));

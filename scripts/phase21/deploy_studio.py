@@ -95,13 +95,16 @@ def main():
     parser.add_argument("--enable-managed-wan", action="store_true")
     parser.add_argument("--enable-local-storyboard", action="store_true")
     parser.add_argument("--enable-managed-image", action="store_true")
+    parser.add_argument("--enable-managed-i2v", action="store_true")
+    parser.add_argument("--replace-ubuntu-image", action="store_true")
     args = parser.parse_args()
     if os.geteuid() != 0:
         parser.error("Run on the production VPS as root.")
     if not re.fullmatch(r"phase21-(?:creator|1-apps|2-creative)-[a-z0-9-]{1,48}", args.release_id):
         parser.error("Use an immutable Creator Studio or Apps release identifier.")
-    if (args.enable_managed_wan or args.enable_local_storyboard or args.enable_managed_image
-            ) and not args.release_id.startswith("phase21-2-creative-"):
+    advanced = (args.enable_managed_wan, args.enable_local_storyboard, args.enable_managed_image,
+                args.enable_managed_i2v, args.replace_ubuntu_image)
+    if any(advanced) and not args.release_id.startswith("phase21-2-creative-"):
         parser.error("Advanced creative profiles require a Phase 21.2 creative release.")
     if not re.fullmatch(r"[a-f0-9]{64}", args.backup_sha256):
         parser.error("Supply the SHA-256 from the verified backup.")
@@ -134,8 +137,15 @@ def main():
         if args.enable_managed_image:
             from scripts.phase21_2 import catalog_qwen_image
             profiles.append((catalog_qwen_image, "managed_qwen_image_quote"))
+        if args.enable_managed_i2v:
+            from scripts.phase21_2 import catalog_wan_i2v
+            profiles.append((catalog_wan_i2v, "managed_wan_i2v_quote"))
         for profile, _ in profiles:
             profile.stage(args.source)
+        if args.replace_ubuntu_image:
+            from scripts.phase21_2 import catalog_ubuntu
+            catalog_ubuntu.verify_evidence(args.source)
+            profiles.append((catalog_ubuntu, "ubuntu_replacement"))
         storyboard = None
         if args.enable_local_storyboard:
             from scripts.phase21_2 import catalog_storyboard

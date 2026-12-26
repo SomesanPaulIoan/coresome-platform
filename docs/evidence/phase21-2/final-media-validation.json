@@ -1,0 +1,43 @@
+{
+  "wan-a14b-managed.mp4": {
+    "sha256": "4f8a9391e0c03a677ab18cc9d9f098bce27f2c988b0ae9d5bc271c45dd2de683",
+    "codec": "h264",
+    "width": 832,
+    "height": 480,
+    "fps": "16/1",
+    "frames": 49,
+    "full_decode": true
+  },
+  "wan-i2v-managed-vertical.mp4": {
+    "sha256": "8562683adfced21c585b9129dcd061ac28433c04ac164c0581f5972ec517ac5b",
+    "codec": "h264",
+    "width": 468,
+    "height": 832,
+    "fps": "16/1",
+    "frames": 98,
+    "full_decode": true
+  },
+  "wan-i2v-physical-landscape.mp4": {
+    "sha256": "20634783722b9c357d319e46a48594e7d7a36cce45535d5cd6418395ae1219ba",
+    "codec": "h264",
+    "width": 832,
+    "height": 480,
+    "fps": "16/1",
+    "frames": 49,
+    "full_decode": true
+  },
+  "qwen-image-2512-managed.png": {
+    "sha256": "803a96faf8ffd3831f8f3fbf44b32e45bb04a28e27dceb7e90fd8356eefb4e30",
+    "format": "PNG",
+    "width": 1024,
+    "height": 1024,
+    "full_decode": true
+  },
+  "flux-klein-blue-hour.png": {
+    "sha256": "b83485b80129df7b4ea33527c4a3e85203585c67b67fb135c977a25af04834ee",
+    "format": "PNG",
+    "width": 1024,
+    "height": 1024,
+    "full_decode": true
+  }
+}

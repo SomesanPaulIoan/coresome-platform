@@ -6,7 +6,13 @@ Open [Apps](/apps) and choose a video model to see available configurations. **W
 
 Select **Wan 2.2 T2V-A14B FP8** in Video Generation. Review the four-GPU quote and deploy. Open **Creator Studio**, describe the shot and select **Generate clip**. The measured preset uses 20 sampling steps and produces 49 frames at 16 fps, for about 3.06 seconds per clip. Choose the 832 × 480 native canvas with **Custom** or use the centered 832 × 468 landscape export.
 
-Studio can assemble separately prompted A14B scenes into an MP4. Reference images, final-frame continuation and vertical inference are available in the fast TI2V profile. To switch profiles, review and deploy a separate instance from Apps. Before running a long project, use the hourly rate in your quote and allow time for loading, sampling and encoding. The [measured A14B render](/docs/compute-benchmarks#guided-video-generation) took roughly four minutes including application processing.
+Studio can assemble separately prompted T2V-A14B scenes into an MP4. Choose an image-to-video profile to start from a reference or continue from the last frame. To switch profiles, review and deploy a separate instance from Apps. Before running a long project, use the hourly rate in your quote and allow time for loading, sampling and encoding. The [measured T2V-A14B render](/docs/compute-benchmarks#guided-video-generation) took roughly four minutes including application processing.
+
+## Animate a reference with Wan 2.2 I2V-A14B
+
+Choose **Wan 2.2 I2V-A14B FP8** in [Video Generation](/apps/video) to check availability for the five-RTX 5080 setup. In Creator Studio, upload an image and describe how the subject or camera should move. The model generates 49 frames at 16 fps with 20 sampling steps. Native sizes are 832 × 480 and 480 × 832. The vertical preset exports 468 × 832 at 9:16.
+
+In Studio, select an image for the first scene and choose **Continue from previous scene** for later scenes. Review the timeline before sending it to the queue. A two-scene sequence produces about 6.13 seconds at the model's native frame rate. For faster iterations and the validated 15–60 second workflows, choose Wan 2.2 TI2V 5B.
 
 ## Generate your first MP4
 
@@ -57,7 +63,7 @@ Select **Continue video** on a completed clip or choose **Continue from previous
 4. Review the scenes in the timeline before sending them for video generation. You can edit prompts, duplicate or move scenes, change clip duration and choose the reference source. Open **Import or export storyboard JSON** if you want to copy a structured scene list between projects.
 5. Give the first scene an original prompt or image. Select **Review & generate** to see estimated runtime, storage and cost before queueing.
 6. If you regenerate a scene, later scenes that used its previous frame are marked outdated. Regenerate those scenes to restore the current sequence. Successful older clips remain in Outputs.
-7. When all current scenes are complete, choose **Assemble MP4**. Studio joins the clips in timeline order with straight cuts and checks the full export. You can retry assembly using the existing source clips. Final playback duration is the sum of the included frame counts divided by 24.
+7. When all current scenes are complete, choose **Assemble MP4**. Studio joins the clips in timeline order with straight cuts and checks the full export. You can retry assembly using the existing source clips. Final playback duration is the total frame count divided by the project's frame rate. Wan TI2V 5B uses 24 fps and the A14B profiles use 16 fps.
 
 ## Cost and model limits
 

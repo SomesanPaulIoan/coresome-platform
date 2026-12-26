@@ -1,0 +1,9 @@
+{
+  "registry_digest": "sha256:b3d0ac254545dc4ea8e4d6d9cc0a3b770533d53c0c5243a392a1ac993147761c",
+  "commercially_enabled": false,
+  "test_model": "qwen2.5:0.5b",
+  "attempts": [
+    {"rig": "rig2", "gpu": "RTX 4090", "gpu_count": 1, "managed_request_timeout_seconds": 60, "result": "timed_out"},
+    {"rig": "rig1", "gpu": "RTX 4080 SUPER", "gpu_count": 1, "managed_request_timeout_seconds": 90, "ollama_version": "0.40.24", "loaded_runners": 1, "result": "timed_out"}
+  ]
+}
