@@ -184,7 +184,7 @@ export function AppsCatalogPage() {
           <div className="apps-models">
             {options.map((option) => <Link key={option.id} to={optionsUrl(option)} aria-current={selected?.id === option.id ? "page" : undefined}>
               <strong>{optionName(option)}</strong>
-              <span>{[interfaceName(option), option.model?.precision].filter(Boolean).join(" · ")}</span>
+              <span>{interfaceName(option)}</span>
               <small>{option.status === "available" ? "Available" : option.status === "temporarily_unavailable" ? "Temporarily out of capacity" : "Not currently supported"}</small>
             </Link>)}
           </div>
@@ -197,6 +197,9 @@ export function AppsCatalogPage() {
           </div>
           <p>{modelNotes(selected)}</p>
           {selected.model && <p>{[selected.model.version, selected.model.license].filter(Boolean).join(" · ")}</p>}
+          {selected.model?.precision && <details className="deployment-details">
+            <summary>Model precision</summary><p>{selected.model.precision}</p>
+          </details>}
           {selected.status === "not_qualified" || !available.length ? <Card className="apps-empty">
             <h3 aria-live="polite">{selected.status === "not_qualified" ? "Not currently supported." : "Temporarily out of capacity."}</h3>
             <p>{selected.status === "not_qualified" ? "Choose another model to see available configurations." : "This model can deploy when a compatible group of GPUs and its included resources become available."}</p>

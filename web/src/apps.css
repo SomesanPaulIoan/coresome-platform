@@ -4,6 +4,15 @@
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
   gap: 12px;
 }
+.app-journey .apps-jobs {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+@media (max-width: 960px) {
+  .app-journey .apps-jobs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 380px) {
+  .app-journey .apps-jobs { grid-template-columns: minmax(0, 1fr); }
+}
 .app-journey .apps-jobs a,
 .app-journey .apps-models a {
   display: flex;
@@ -30,7 +39,7 @@
   align-items: center;
   justify-content: space-between;
   align-self: stretch;
-  min-height: 48px;
+  min-height: 54px;
 }
 .app-journey .apps-job-visual img {
   width: min(105px, 42%);
