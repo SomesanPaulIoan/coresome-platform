@@ -1,0 +1,26 @@
+{
+  "load_seconds": 3.41,
+  "inference_seconds": 38.324,
+  "peak_cgroup_memory_bytes": 3533799424,
+  "cuda_visible": false,
+  "scene_count": 3,
+  "synthetic_storyboard": {
+    "scenes": [
+      {
+        "title": "The Dawn of the Seed",
+        "visual_prompt": "A clay courier in a yellow raincoat cycles through an empty cobalt-blue market at dawn, delivering a glowing glass seed to a greenhouse keeper, and watching a tiny plant emerge.",
+        "camera": "low-angle shot from the courier's perspective, capturing the market's atmosphere and the seed's glowing light."
+      },
+      {
+        "title": "The Green Awakening",
+        "visual_prompt": "The courier delivers the seed to a greenhouse keeper, who is surrounded by greenery and a small, glowing plant emerging from the soil.",
+        "camera": "mid-angle shot from the courier's viewpoint, showing the seed's placement and the plant's growth."
+      },
+      {
+        "title": "The Seed's Journey",
+        "visual_prompt": "The tiny plant begins to grow, showing its roots and leaves, as the courier watches from the market.",
+        "camera": "wide-angle shot from the courier's perspective, emphasizing the plant's growth and the market's emptiness."
+      }
+    ]
+  }
+}

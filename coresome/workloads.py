@@ -1370,6 +1370,7 @@ class InstancesManager:
             ("creator_media.py", "creator_media.py"),
             ("creator_queue.py", "creator_queue.py"),
             ("creator_storyboard.py", "creator_storyboard.py"),
+            ("creator_storyboard_cpu.py", "creator_storyboard_cpu.py"),
         ):
             source = Path(__file__).with_name(source_name)
             if not source.is_file():
@@ -1976,6 +1977,7 @@ class InstancesManager:
                 "creator_media.py",
                 "creator_queue.py",
                 "creator_storyboard.py",
+                "creator_storyboard_cpu.py",
             ):
                 expected = Path(__file__).with_name(name).read_bytes()
                 actual = (runtime / name).read_bytes()

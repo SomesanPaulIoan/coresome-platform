@@ -10,7 +10,7 @@ SCENE_FIELDS = {
 
 
 def schema(count, durations):
-    properties = {name: {"type": "string", "maxLength": limit, "minLength": int(name != "negative_prompt")}
+    properties = {name: {"type": "string", "maxLength": limit, "minLength": int(name in ("title", "visual_prompt"))}
                   for name, limit in SCENE_FIELDS.items()}
     properties.update({
         "number": {"type": "integer", "minimum": 1, "maximum": count},
@@ -39,7 +39,7 @@ def validate(plan, count, durations):
             raise ValueError("Storyboard scene numbers must follow scene order.")
         for name, limit in SCENE_FIELDS.items():
             value = scene[name]
-            if not isinstance(value, str) or len(value) > limit or (name != "negative_prompt" and not value.strip()):
+            if not isinstance(value, str) or len(value) > limit or (name in ("title", "visual_prompt") and not value.strip()):
                 raise ValueError(f"Scene {number} has an invalid {name.replace('_', ' ')}.")
         if type(scene["duration_seconds"]) not in (int, float) or scene["duration_seconds"] not in durations:
             raise ValueError(f"Scene {number} uses an unavailable duration.")

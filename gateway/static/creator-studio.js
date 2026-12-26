@@ -77,6 +77,9 @@
     if (shell.dataset.mounted) return window.creatorStudio;
     shell.dataset.mounted = "true";
     const imageConditioning = caps.image_conditioning !== false;
+    const localStoryboard = caps.local_storyboard === true;
+    $("creator-planner-settings").open = !localStoryboard;
+    show($("creator-local-planner"), localStoryboard);
     show($("creator-simple-reference"), imageConditioning);
     show($("creator-scene-strategy").closest("label"), imageConditioning);
     if (caps.fixed_steps) {
@@ -536,6 +539,7 @@
     function loadProjectFields() {
       $("creator-project-title").value = project.title;
       $("creator-story-idea").value = project.instruction || "";
+      $("creator-visual-guide").value = project.visual_guide || "";
       $("creator-project-select").value = project.id || "";
       projectCanvas.set(project.canvas);
       updateStoryLength();
@@ -635,7 +639,8 @@
       const canvasSettings = projectCanvas.settings();
       const scenes = project.scenes.map(({ job, stale, job_id, ...sceneData }) => sceneData);
       const saved = await post("projects/save", { id: project.id, version: project.version,
-        canvas: canvasSettings, title: project.title, instruction: project.instruction, scenes });
+        canvas: canvasSettings, title: project.title, instruction: project.instruction,
+        visual_guide: project.visual_guide || "", scenes });
       project = await get("projects/" + saved.id);
       if (!project.id) throw new Error("Project was not saved.");
       sessionStorage.setItem(sessionKey + ":project", project.id);
@@ -742,7 +747,8 @@
       }
       void loadProject(id).catch((error) => announce(error.message, true));
     });
-    for (const [id, key] of [["creator-project-title", "title"], ["creator-story-idea", "instruction"]]) {
+    for (const [id, key] of [["creator-project-title", "title"], ["creator-story-idea", "instruction"],
+      ["creator-visual-guide", "visual_guide"]]) {
       $(id).addEventListener("input", (event) => { project[key] = event.target.value; changed(); });
     }
     for (const [field, key] of Object.entries(sceneFields)) {
@@ -814,14 +820,16 @@
     async function refreshProviders() {
       const select = $("creator-story-provider");
       const previous = select.value;
+      const local = localStoryboard ? [option("local", "This instance · included CPU")] : [];
+      select.replaceChildren(...local);
       $("creator-refresh-providers").disabled = true;
       try {
         const result = await planRequest();
-        select.replaceChildren(...result.workspaces.map(({ id, name }) => option(id, name || `Ollama · ${id.slice(-8)}`)));
+        select.append(...result.workspaces.map(({ id, name }) => option(id, name || `Ollama · ${id.slice(-8)}`)));
         if (result.workspaces.some(({ id }) => id === previous)) select.value = previous;
-        if (!result.workspaces.length) select.append(option("", "No open Ollama workspace"));
+        if (!localStoryboard && !result.workspaces.length) select.append(option("", "No open Ollama workspace"));
       } catch {
-        select.replaceChildren(option("", "Unable to check Ollama workspaces"));
+        if (!localStoryboard) select.append(option("", "Unable to check Ollama workspaces"));
       } finally {
         $("creator-refresh-providers").disabled = false;
       }
@@ -878,12 +886,13 @@
           const last = scenes.at(-1);
           const instructions = [
             `Storyboard shots ${offset + 1}–${offset + part.length} of ${length.length}. Canvas ${canvas.aspect}. ${template}`,
+            project.visual_guide ? "Shared visual direction: " + project.visual_guide : "",
             offset ? `Continue after ${last.title}. Keep ${last.subject} and ${last.environment}.` : "",
             offset + part.length === length.length ? "Resolve the sequence in this group." : "Leave room for the story to continue.",
           ].filter(Boolean).join(" ");
           const prompt = instructions + "\nStory: " + idea.slice(0, 1992 - instructions.length);
           status.textContent = `Planning scenes ${offset + 1}–${offset + part.length} of ${length.length}…`;
-          const plan = await planRequest({
+          const plan = workspace === "local" ? await post("storyboard/generate", { prompt, canvas, lengths: part }) : await planRequest({
             workspace, prompt, count: part.length, durations: [...new Set(part.map((frames) => Number((frames / caps.fps).toFixed(4))))],
           });
           scenes.push(...await validatedScenes(plan, canvas, part, offset));

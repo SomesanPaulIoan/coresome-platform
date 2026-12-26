@@ -9,7 +9,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from unittest.mock import patch
 
-from coresome import application_server, creator_capabilities as caps, creator_media, creator_storyboard
+from coresome import application_server, creator_capabilities as caps, creator_media, creator_storyboard, creator_storyboard_cpu
 from coresome.creator_queue import Conflict, CreatorQueue
 
 
@@ -94,6 +94,26 @@ class CreatorQueueTests(unittest.TestCase):
 
     def request(self, prompt):
         return {"request_id": uid(), "prompt": prompt, "aspect": "9:16"}
+
+    def test_local_storyboard_waits_for_exclusive_runtime_and_reuses_confirmed_request(self):
+        body = {"request_id": uid(), "prompt": "The amber lantern floats over a basalt lagoon.",
+                "canvas": {"aspect": "9:16"}, "lengths": [49, 81]}
+        proposed = [
+            {"title": "Lantern rises", "visual_prompt": "Amber lantern rises over the mist.", "camera": "Wide shot"},
+            {"title": "Lantern settles", "visual_prompt": "Its reflection settles on the water.", "camera": "Close-up"},
+        ]
+        with (
+            patch.object(creator_storyboard_cpu, "available", return_value=True),
+            patch.object(creator_storyboard_cpu, "propose", side_effect=[None, proposed]) as planner,
+        ):
+            with self.queue.execution_slot, self.assertRaises(Conflict):
+                self.queue.plan_storyboard(body)
+            result = self.queue.plan_storyboard(body)
+            self.assertEqual(self.queue.plan_storyboard(body), result)
+            self.assertEqual(planner.call_count, 2)
+        self.assertEqual([scene["duration_seconds"] for scene in result["scenes"]], [2.0417, 3.375])
+        self.assertEqual(result["scenes"][1]["reference_strategy"], "previous_frame")
+        self.assertEqual(self.queue.snapshot()["jobs"], [])
 
     def test_premium_contract_limits_inputs_and_uses_native_frame_rate(self):
         workspace = self.base.parent / "premium"

@@ -216,6 +216,7 @@
                   <section class="form" aria-labelledby="creator-storyboard-title">
                     <div class="creator-heading"><h2 id="creator-storyboard-title">Storyboard</h2></div>
                     <label>Story idea<textarea id="creator-story-idea" maxlength="2000" placeholder="Describe the story you want to tell"></textarea></label>
+                    <label>Visual direction <input id="creator-visual-guide" maxlength="500" placeholder="Shared characters, clothing, setting, lighting and style"></label>
                     <div class="row">
                       <label>Story template<select id="creator-story-template">
                         <option value="">From scratch</option>
@@ -236,11 +237,15 @@
                     </div>
                     <div id="creator-project-canvas"></div>
                     <p class="note" id="creator-story-length" role="status"></p>
-                    <label>Storyboard workspace<select id="creator-story-provider"></select></label>
-                    <p class="note">Uses Qwen 2.5 Coder 7B in an Ollama workspace you already have open in this account. The planner uses that workspace’s allocated GPU and regular rental rate.</p>
+                    <p class="note hidden" id="creator-local-planner">The local planner uses this instance’s included CPU when video generation is idle.</p>
+                    <details class="advanced-settings" id="creator-planner-settings">
+                      <summary>Storyboard provider</summary>
+                      <label>Storyboard workspace<select id="creator-story-provider"></select></label>
+                      <p class="note">You can also use Qwen 2.5 Coder 7B in a ready Ollama workspace in this account. That workspace uses its own GPU and hourly rate.</p>
+                      <button class="secondary" type="button" id="creator-refresh-providers">Refresh workspaces</button>
+                    </details>
                     <div class="creator-actions">
                       <button class="primary" type="button" id="creator-generate-story">Generate storyboard</button>
-                      <button class="secondary" type="button" id="creator-refresh-providers">Refresh workspaces</button>
                     </div>
                     <p class="note" id="creator-story-status" role="status"></p>
                     <details class="advanced-settings" id="creator-storyboard">

@@ -35,11 +35,14 @@ def main():
     parser.add_argument("--workload-timeout", type=int, default=630)
     parser.add_argument("--stop-start", action="store_true")
     parser.add_argument("--storyboard", action="store_true", help="Use the already qualified Rig 3 local Ollama profile.")
+    parser.add_argument("--local-storyboard", action="store_true", help="Mount the approved CPU planner in the video workspace.")
     parser.add_argument(
         "--storyboard-model", choices=("qwen2.5-coder:7b", "mistral:7b"), default="qwen2.5-coder:7b",
     )
     parser.add_argument("--candidate", action="store_true", help="Run the candidate bridge on an isolated loopback port.")
     args = parser.parse_args()
+    if args.storyboard and args.local_storyboard:
+        parser.error("Choose either the Ollama provider or the in-workspace planner.")
     args.output.mkdir(parents=True, exist_ok=True)
     probe = args.probe.read_text().replace("# CREATIVE_MONITOR", CREATIVE_MONITOR)
     if args.storyboard_model != "qwen2.5-coder:7b":
@@ -47,7 +50,8 @@ def main():
             parser.error("A different planner requires the isolated storyboard candidate.")
         probe = probe.replace("qwen2.5-coder:7b", args.storyboard_model)
     if args.candidate:
-        names = ("application_server", "creator_capabilities", "creator_media", "creator_queue", "creator_storyboard")
+        names = ("application_server", "creator_a14b", "creator_capabilities", "creator_media",
+                 "creator_queue", "creator_storyboard", "creator_storyboard_cpu")
         candidate = {name + ".py": (ROOT / "coresome" / (name + ".py")).read_text() for name in names}
         if args.storyboard_model != "qwen2.5-coder:7b":
             candidate["application_server.py"] = candidate["application_server.py"].replace(
@@ -79,6 +83,10 @@ def main():
             "image_id": DIGEST, "registry_digest": DIGEST, "model_id": "comfyui-video-wan22-ti2v-5b",
             "model_cache_ids": ["wan2.2-ti2v-5b"], "model_cache_revisions": {"wan2.2-ti2v-5b": REVISION},
         }
+        if args.local_storyboard:
+            path = ROOT / "models/cache/qwen3-0.6b.json"
+            configuration["model_cache_ids"].append("qwen3-0.6b")
+            configuration["model_cache_revisions"]["qwen3-0.6b"] = json.loads(path.read_bytes())["revision"]
     bridge = ControlBridge(Path.home() / ".ssh/pcg-hostinger-edge-ed25519", "100.119.169.43")
     try:
         with tempfile.TemporaryDirectory(prefix="coresome-phase21-") as directory:

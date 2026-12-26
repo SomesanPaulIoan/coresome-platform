@@ -411,7 +411,7 @@
     }
     $("ollama-form").classList.toggle("hidden", !isOllama);
     $("audio-form").classList.toggle("hidden", !isAudio);
-    if (isComfy) {
+    if (isComfy && !creator) {
       const workflowLabels = {
         text_to_image: "Generate image",
         image_to_image: "Transform an image",

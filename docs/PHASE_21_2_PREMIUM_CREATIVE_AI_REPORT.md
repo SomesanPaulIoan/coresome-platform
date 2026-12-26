@@ -6,6 +6,8 @@ Wan 2.2 T2V-A14B FP8 a produs un MP4 prin coada Creator Studio pe patru RTX 4090
 
 Modelul este disponibil comercial în Founding Beta. Oferta verificată în producție a fost de **1,40 USD/oră**, cu 572 GiB SSD incluse în momentul verificării și 0 USD/oră pentru instanța oprită.
 
+Instanțele Wan nou create includ generarea de storyboard direct în Studio. Planificarea folosește CPU-ul inclus, fără o alocare GPU separată. Testul integrat a generat trei scene în 43,91 secunde, apoi a randat vertical scena editată.
+
 ## Implemented, physically qualified and live
 
 The internal canary used the production scheduler, the signed ComfyUI image, the agent-provisioned guided application, its managed queue and its MP4 endpoint. It cancelled one active render before starting another, checked idempotent submission and byte-range playback, decoded the complete output and verified the same file hash and SSH host identity after Stop/Start. The deployment was terminated.
@@ -47,3 +49,15 @@ The Apps browser fixture exercised premium hardware recommendations and the exis
 The commercial service and workspace gateway activated `phase21-2-creative-30635bb730` at 20:42 UTC. The preceding encrypted backup passed verification, an isolated restore and second-replica validation. The release verified the A14B recommendation and signed price in production, gateway roles, the public Apps and video guide, protected sites and unchanged financial state. The rollback targets are commercial `phase21-1-apps-ui-a4c1a79` and gateway `phase21-1-apps-8e073f8`. The catalog activation procedure can disable the three linked A14B rows in one transaction.
 
 [Production release and signed quote](evidence/phase21-2/production-release.json) · [Verified release backup](evidence/phase21-2/production-backup.json)
+
+## Direct storyboarding
+
+The local Qwen3 0.6B planner uses the current instance’s included CPU with a four-thread limit. The workspace verifies the read-only pinned model cache. Storyboarding and video rendering share an execution lock. The editor validates each plan, accepts prompt edits, ordering and duplication, and applies the project’s shared visual direction when rendering. Ollama remains an alternate provider.
+
+The CPU-only trial on Rig 4 used revision `c1899de289a04d12100db370d81485cdf75e47ca`. It generated three validated scenes in 38.32 seconds after a 3.41-second load, using 3,533,799,424 bytes of peak container memory. The managed Rig 2 canary generated three scenes in 43.91 seconds, saved the edited order and shared visual direction, then rendered a vertical 468 × 832 MP4 from the revised project.
+
+[CPU-only trial](evidence/phase21-2/storyboard-cpu.json) · [Managed storyboard qualification](evidence/phase21-2/local-storyboard-managed.json)
+
+Release `phase21-2-creative-af37085eda` made local storyboarding available by default for new Wan TI2V 5B and T2V-A14B deployments. The existing model scopes now include the Qwen cache revision in their signed deployment contract. The rollout verified live signed GPU rates of $0.35/h and $1.40/h, respectively. Existing deployment snapshots retain their pinned cache revisions. The editor’s advanced provider still supports ready Ollama workspaces authorized by the same account.
+
+[Production storyboard release](evidence/phase21-2/storyboard-release.json) · [Verified backup](evidence/phase21-2/storyboard-backup.json) · [Creator Studio browser checks](evidence/phase21-2/creator-browser.json) · [Studio walkthrough with real vertical MP4 footage](evidence/phase21-2/creator-studio-demo.webm)

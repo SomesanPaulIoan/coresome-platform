@@ -17,6 +17,11 @@ const finalVideo = readFileSync(resolve(evidence, "connected.mp4"));
 const clipVideo = readFileSync(resolve(evidence, "vertical.mp4"));
 const fixtureImage = readFileSync(resolve(evidence, "continuity.jpg"));
 const caps = JSON.parse(execFileSync("python3", ["-c", "import json;from coresome.creator_capabilities import WAN,capability;print(json.dumps(capability(WAN,studio=True)))"], { cwd: repo }));
+const localStoryboard = process.env.CORESOME_CREATOR_LOCAL_STORYBOARD === "1";
+caps.local_storyboard = localStoryboard;
+const premiumCaps = JSON.parse(execFileSync("python3", ["-c", "import json;from coresome.creator_capabilities import A14B,capability;print(json.dumps(capability(A14B,studio=True)))"], { cwd: repo }));
+const premiumVideo = readFileSync(resolve(repo, "docs/evidence/phase21-2/wan-a14b-managed.mp4"));
+let premiumMode = false;
 const jobs = new Map();
 const projects = new Map();
 const uploaded = new Map();
@@ -87,17 +92,27 @@ const server = createServer(async (request, response) => {
   for await (const chunk of request) chunks.push(chunk);
   const raw = Buffer.concat(chunks);
   const body = request.headers["content-type"]?.includes("json") && raw.length ? JSON.parse(raw) : {};
-  if (route === "creator-planners") {
+  const action = route.replace(/^proxy\/api\/creator\//, "");
+  if (route === "creator-planners" || action === "storyboard/generate") {
     if (request.method === "GET") return json(response, { workspaces: [{ id: "ollama-fixture", name: "Story planner" }] });
-    assert.equal(body.workspace, "ollama-fixture");
-    return json(response, { scenes: Array.from({ length: body.count }, (_, index) => ({
+    if (action === "storyboard/generate") assert(localStoryboard && body.lengths.length <= 3);
+    else assert.equal(body.workspace, "ollama-fixture");
+    const count = body.count ?? body.lengths.length;
+    return json(response, { scenes: Array.from({ length: count }, (_, index) => ({
       number: index + 1, title: `Storyboard shot ${index + 1}`,
       visual_prompt: "Glide upstream through the amber valley.", subject: "Alpine river",
       camera: "Forward dolly", environment: "Layered mountains", lighting: "Warm dawn",
       continuity: "Amber sun and dark teal valley", negative_prompt: "",
-      duration_seconds: body.durations[0], reference_strategy: index ? "previous_frame" : "none",
+      duration_seconds: body.durations?.[0] ?? Number((body.lengths[index] / caps.fps).toFixed(4)),
+      reference_strategy: index ? "previous_frame" : "none",
     })) });
   }
+  if (route === "proxy/api/meta" && premiumMode) return json(response, {
+    kind: "comfyui", name: "Creator Studio", profile: "video", creator_studio: premiumCaps, upstream_healthy: true,
+    selected_model_id: "wan22-t2v-a14b-fp8", workflows: ["text_to_video"],
+    models: [{ id: "wan22-t2v-a14b-fp8", name: premiumCaps.name, state: "ready",
+      workflows: ["text_to_video"], resolution: premiumCaps }],
+  });
   if (route === "proxy/api/meta") return json(response, {
     kind: "comfyui", name: "Creator Studio", profile: "video", creator_studio: caps, upstream_healthy: true,
     selected_model_id: "wan22-ti2v-5b", workflows: ["text_to_video", "image_to_video"],
@@ -109,7 +124,6 @@ const server = createServer(async (request, response) => {
     uploaded.set(name, raw);
     return json(response, { offset: raw.length, finalized: true, entry: { name, path: "/ComfyUI/input/" + name } });
   }
-  const action = route.replace(/^proxy\/api\/creator\//, "");
   if (action === "references/import") {
     if (!uploaded.get(body.name)) return json(response, { error: "Choose an image" }, 400);
     const id = randomUUID();
@@ -123,6 +137,7 @@ const server = createServer(async (request, response) => {
     if (type === "reference" && assets.has(id)) return serveMedia(request, response, fixtureImage, "image/jpeg");
     const job = jobs.get(id);
     if (!job?.output) return json(response, { error: "Not found" }, 404);
+    if (premiumMode) return serveMedia(request, response, premiumVideo, "video/mp4");
     return type === "last-frame" ? serveMedia(request, response, fixtureImage, "image/jpeg")
       : serveMedia(request, response, job.kind === "assembly" ? finalVideo : clipVideo, "video/mp4", url.searchParams.has("download") ? job.output.filename : null);
   }
@@ -237,10 +252,16 @@ try {
   await page.getByRole("button", { name: "Studio", exact: true }).click();
   await page.getByLabel("Project title").fill("Amber river");
   await page.locator("#creator-story-idea").fill("A silent alpine river journey at sunrise");
+  await page.getByLabel("Visual direction").fill("Teal ridges, amber dawn and a slow forward dolly.");
   await page.getByLabel("Story template").selectOption("cinematic");
   await page.getByLabel("Target video duration").selectOption("15");
   await expect(page.getByText(/native clips · about/)).toBeVisible();
-  await expect(page.getByLabel("Storyboard workspace").locator("option:checked")).toHaveText("Story planner");
+  if (localStoryboard) {
+    await expect(page.getByText("The local planner uses this instance’s included CPU when video generation is idle.")).toBeVisible();
+    await expect(page.getByLabel("Storyboard workspace")).toBeHidden();
+  } else {
+    await expect(page.getByLabel("Storyboard workspace").locator("option:checked")).toHaveText("Story planner");
+  }
   await page.getByRole("button", { name: "Generate storyboard" }).click();
   await expect(page.getByText(/scenes are ready to edit/)).toBeVisible();
   await page.getByRole("button", { name: "Scene 2 · Storyboard shot 2" }).click();
@@ -321,6 +342,21 @@ try {
     await safari.close();
   }
   assert.deepEqual(pageErrors, []);
+  premiumMode = true;
+  jobs.clear();
+  const premiumJob = videoJob({ title: "Amber lantern", width: 832, height: 480, steps: 20 }, "completed");
+  premiumJob.finished_at = Date.now() / 1000;
+  premiumJob.output = { width: 832, height: 480, frames: 49, fps: 16, bytes: premiumVideo.length,
+    url: `api/creator/media/${premiumJob.id}/video`, filename: "wan-a14b-managed.mp4" };
+  await page.reload();
+  await expect(page.getByText(/Wan 2.2 T2V-A14B FP8 · Generate clips from text/)).toBeVisible();
+  await expect(page.getByRole("heading", { name: "New clip" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Continue video" })).toHaveCount(0);
+  await expect(page.locator("#creator-simple-reference")).toBeHidden();
+  await expect(page.getByRole("button", { name: "9:16 Vertical" })).toHaveCount(0);
+  await page.waitForFunction(() => document.querySelector("#creator-screen video")?.videoWidth === 832);
+  await page.screenshot({ path: resolve(output, "studio-premium.jpg"), type: "jpeg", quality: 87 });
+  assert.deepEqual(pageErrors, []);
   const recording = page.video();
   await desktop.close();
   if (recording) {
@@ -334,6 +370,8 @@ try {
     studio: ["direct storyboard and template", "target duration", "scene duplication and editing", "invalid storyboard feedback", "JSON import and export", "keyboard controls", "ordering", "cost review", "assembly", "reconnect"],
     screenshots: ["studio-simple-dark.jpg", "studio-project-light.jpg", "studio-mobile-light.jpg", "studio-storyboard.jpg", "studio-ios-webkit.jpg"],
     physical_devices: false, uses_browser_fixture: true, video_source: "Physical RTX 4090 canary H.264 export",
+    storyboard_provider: localStoryboard ? "Local CPU route with browser fixture" : "Customer Ollama route with browser fixture",
+    premium_playback: "Physical four-GPU MP4 with model-specific controls",
   }, null, 2) + "\n");
 } finally {
   await browser.close();

@@ -17,11 +17,12 @@ from contextlib import contextmanager
 from pathlib import Path
 
 if __package__:
-    from . import creator_capabilities as caps, creator_media as media, creator_storyboard
+    from . import creator_capabilities as caps, creator_media as media, creator_storyboard, creator_storyboard_cpu
 else:
     import creator_capabilities as caps
     import creator_media as media
     import creator_storyboard
+    import creator_storyboard_cpu
 
 
 ACTIVE = ("queued", "preparing", "generating", "encoding")
@@ -94,9 +95,12 @@ class CreatorQueue:
         self.model = model
         self.capabilities = caps.capability(model, studio=True)
         self.image_conditioning = self.capabilities["image_conditioning"]
-        self.benchmarks = BENCHMARK_SECONDS if model == caps.WAN else {}
+        self.benchmarks = (
+            BENCHMARK_SECONDS if model == caps.WAN else {(832, 480, 49, 20, False): 226.268}
+        )
         self.progress_port = progress_port
         self.lock = threading.RLock()
+        self.execution_slot = threading.Lock()
         self.wake = threading.Event()
         self.closed = threading.Event()
         database = self.private / "studio.sqlite3"
@@ -317,6 +321,46 @@ class CreatorQueue:
         result.update(steps=steps, seed=seed, fit=mode, reference=reference)
         return result
 
+    def plan_storyboard(self, body):
+        if not creator_storyboard_cpu.available():
+            raise FileNotFoundError("The local storyboard model is unavailable for this instance.")
+        prompt = text(body.get("prompt"), 2000, "Story idea", required=True)
+        canvas = caps.studio_resolution(body.get("canvas") or {}, self.model)
+        lengths = body.get("lengths")
+        if not isinstance(lengths, list) or not 1 <= len(lengths) <= 3:
+            raise ValueError("Plan one to three scenes at a time.")
+        durations = []
+        for length in lengths:
+            caps.dimensions(self.model, {**canvas, "length": length}, studio=True)
+            durations.append(round(length / canvas["fps"], 4))
+        if not self.execution_slot.acquire(blocking=False):
+            raise Conflict("Wait for the current video or storyboard generation to finish.")
+        try:
+            with self.transaction():
+                key, digest, saved = self._existing("local-storyboard", body)
+                if saved is not None:
+                    return saved
+            for retry in (False, True):
+                proposed = creator_storyboard_cpu.propose(prompt, len(lengths), retry)
+                if proposed is None:
+                    continue
+                scenes = []
+                for index, (scene, duration) in enumerate(zip(proposed, durations)):
+                    validated = {field: text(scene.get(field, "")[:limit], limit, field)
+                                 for field, limit in creator_storyboard.SCENE_FIELDS.items()}
+                    scenes.append({
+                        **validated, "number": index + 1, "duration_seconds": duration,
+                        "reference_strategy": "previous_frame" if index and self.image_conditioning else "none",
+                    })
+                result = creator_storyboard.validate({"scenes": scenes}, len(lengths), durations)
+                with self.transaction():
+                    self._remember(key, digest, result)
+                return result
+        finally:
+            self.execution_slot.release()
+            self.wake.set()
+        raise ValueError("The planner returned an incomplete storyboard. Try fewer scenes or a more specific story.")
+
     def submit(self, body):
         with self.transaction():
             key, digest, saved = self._existing("submit", body)
@@ -476,14 +520,20 @@ class CreatorQueue:
                 scenes.append(scene)
                 seen.add(scene_id)
             project.update(title=text(body.get("title", ""), 90, "Project title", required=True),
-                           instruction=text(body.get("instruction", ""), 2000, "Story idea"), canvas=canvas, scenes=scenes)
+                           instruction=text(body.get("instruction", ""), 2000, "Story idea"),
+                           visual_guide=text(body.get("visual_guide", project.get("visual_guide", "")),
+                                             500, "Visual direction"), canvas=canvas, scenes=scenes)
             self._save(project)
             self._remember(key, digest, {"id": project["id"]})
             return project
 
     def _scene_settings(self, project, scene, prior):
-        prompt = "\n".join(filter(None, (scene["visual_prompt"], scene["subject"], scene["environment"],
+        prompt = "\n".join(filter(None, (scene["visual_prompt"], project.get("visual_guide"),
+                                          scene["subject"], scene["environment"],
                                           scene["lighting"], scene["camera"], scene["continuity"])))
+        # Per-scene field limits and the shared guide may together exceed the
+        # clip prompt cap. Keep the scene action and shared guide first.
+        prompt = prompt[:2000]
         result = self._settings({**project["canvas"], "length": scene["length"], "title": scene["title"],
                                  "prompt": prompt, "negative_prompt": scene["negative_prompt"],
                                  "reference": scene["reference"], "fit": scene["fit"],
@@ -495,7 +545,10 @@ class CreatorQueue:
 
     def _revision(self, project, scene, prior):
         values = {key: value for key, value in scene.items() if key != "job_id"}
-        return hashlib.sha256(json_value([project["canvas"], values, prior]).encode()).hexdigest()
+        parts = [project["canvas"], values, prior]
+        if project.get("visual_guide"):
+            parts.append(project["visual_guide"])
+        return hashlib.sha256(json_value(parts).encode()).hexdigest()
 
     def _project_states(self, project):
         states = []
@@ -894,17 +947,23 @@ class CreatorQueue:
     def _run(self):
         while not self.closed.is_set():
             self.wake.clear()
-            job = self._take()
+            with self.execution_slot:
+                if self.closed.is_set():
+                    return
+                job = self._take()
+                if job is not None:
+                    self._execute(job)
             if job is None:
                 self.wake.wait(1)
-                continue
-            try:
-                self._process(job)
-            except Exception as error:
-                with self.transaction():
-                    current = self._get(job["id"])
-                    state = "cancelled" if isinstance(error, Cancelled) else "failed"
-                    detail = str(error) if type(error) in (RuntimeError, ValueError, Conflict) else (
-                        "The workspace file or video could not be processed."
-                    )
-                    self._finish(current, state, detail if state == "failed" else None)
+
+    def _execute(self, job):
+        try:
+            self._process(job)
+        except Exception as error:
+            with self.transaction():
+                current = self._get(job["id"])
+                state = "cancelled" if isinstance(error, Cancelled) else "failed"
+                detail = str(error) if type(error) in (RuntimeError, ValueError, Conflict) else (
+                    "The workspace file or video could not be processed."
+                )
+                self._finish(current, state, detail if state == "failed" else None)

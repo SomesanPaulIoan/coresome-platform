@@ -1,0 +1,70 @@
+{
+  "name": "qual-phase21-creator-rig2-1g-1798318045",
+  "deployment_id": "inst-c877f0c1-0e2c-49de-ad7d-5c1c435dd8a3",
+  "suite": "phase21-creator",
+  "rig": "rig2",
+  "gpu_model": "NVIDIA GeForce RTX 4090",
+  "gpu_models": [
+    "NVIDIA GeForce RTX 4090"
+  ],
+  "gpu_count": 1,
+  "requested_resources": {
+    "vcpus": 8,
+    "memory_mb": 20480,
+    "storage_gb": 143
+  },
+  "model_id": "comfyui-video-wan22-ti2v-5b",
+  "model_cache_ids": [
+    "wan2.2-ti2v-5b",
+    "qwen3-0.6b"
+  ],
+  "gpu_driver_versions": [
+    "580.178.04"
+  ],
+  "image_ref": "100.106.202.56:9500/phase20/comfyui-remediated@sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+  "registry_digest": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+  "image_id": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+  "provisioning_seconds": 82.825,
+  "unrelated_miners_verified": 4,
+  "power_limits_unchanged": true,
+  "workload": {
+    "local_cpu_storyboard": true,
+    "scene_count": 3,
+    "storyboard_seconds": 43.91,
+    "scene_reordered_and_edited": true,
+    "visual_guide_persisted": true,
+    "scene_rendered": {
+      "bytes": 832018,
+      "codec": "h264",
+      "duration_seconds": 2.0416666666666665,
+      "encode_seconds": 1.676,
+      "filename": "the-green-awakening-e5f595cf-6dac-472a-94f9-bb83368a4d2d.mp4",
+      "fps": 24,
+      "frames": 49,
+      "height": 832,
+      "last_frame_url": "api/creator/media/e5f595cf-6dac-472a-94f9-bb83368a4d2d/last-frame",
+      "url": "api/creator/media/e5f595cf-6dac-472a-94f9-bb83368a4d2d/video",
+      "width": 468
+    },
+    "peak_container_memory_bytes": 10327658496,
+    "runtime_diagnostics": {
+      "source": "ComfyUI runtime log, final 500 lines",
+      "component_device_configuration": [
+        {
+          "component": "CLIP/text encoder model",
+          "load_device": "cuda:0",
+          "offload_device": "cpu"
+        },
+        {
+          "component": "VAE",
+          "load_device": "cuda:0",
+          "offload_device": "cpu"
+        }
+      ],
+      "partial_load_count": 0,
+      "peak_reported_offloaded_weight_mib": null,
+      "complete_load_messages": 0
+    }
+  },
+  "terminated": true
+}

@@ -31,7 +31,7 @@ from typing import Any
 
 
 if __package__:
-    from . import creator_a14b, creator_capabilities, creator_media, creator_storyboard
+    from . import creator_a14b, creator_capabilities, creator_media, creator_storyboard, creator_storyboard_cpu
     from .creator_queue import Conflict as CreatorConflict, CreatorQueue
 else:
     # The supervisor uses -I. Only import siblings from the verified,
@@ -42,6 +42,7 @@ else:
         import creator_capabilities
         import creator_media
         import creator_storyboard
+        import creator_storyboard_cpu
         from creator_queue import Conflict as CreatorConflict, CreatorQueue
     finally:
         sys.path.pop(0)
@@ -364,6 +365,13 @@ def _creator_selected() -> bool:
 
 def _creator_model() -> str:
     return creator_capabilities.STUDIO_MODELS[os.environ["CORESOME_SELECTED_MODEL_ID"]]
+
+
+def _creator_controls(model):
+    return {
+        **creator_capabilities.capability(model, studio=True),
+        "local_storyboard": creator_storyboard_cpu.available(),
+    }
 
 
 def _creator() -> CreatorQueue:
@@ -1387,7 +1395,7 @@ def _meta() -> dict[str, Any]:
     if _kind() == "comfyui":
         if _creator_selected() and _creator_model() == creator_capabilities.A14B:
             model = _creator_model()
-            capability = creator_capabilities.capability(model, studio=True)
+            capability = _creator_controls(model)
             return {
                 "kind": "comfyui", "name": "Creator Studio", "creator_studio": capability,
                 "profile": "video", "selected_model_id": model,
@@ -1417,7 +1425,7 @@ def _meta() -> dict[str, Any]:
         return {
             "kind": "comfyui",
             "name": "Creator Studio" if _creator_selected() else "ComfyUI Studio",
-            "creator_studio": creator_capabilities.capability(_creator_model(), studio=True)
+            "creator_studio": _creator_controls(_creator_model())
             if _creator_selected() else None,
             "profile": _comfy_profile(),
             "selected_model_id": _selected_comfy_model_id(),
@@ -1734,6 +1742,12 @@ class Handler(BaseHTTPRequestHandler):
         body = self._json_body()
         if route == "references/import":
             self._json(201, queue.import_reference(source=body))
+            return
+        if route == "storyboard/generate":
+            try:
+                self._json(200, queue.plan_storyboard(body))
+            except RuntimeError as error:
+                self._json(503, {"error": str(error)})
             return
         if route == "storyboard/validate":
             canvas = creator_capabilities.studio_resolution(body.get("canvas") or {}, queue.model)
