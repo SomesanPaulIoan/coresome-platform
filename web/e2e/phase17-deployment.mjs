@@ -331,7 +331,7 @@ try {
   await capture(page, "exact-model-review");
   await page.unroute(templatesRoute);
   result.checks.model_catalog_opens_exact_configuration = true;
-  await page.goto(`${baseUrl}/apps/deploy?app=vllm-cuda`, { waitUntil: "domcontentloaded" });
+  await page.goto(`${baseUrl}/deploy?app=vllm-cuda`, { waitUntil: "domcontentloaded" });
   await page.getByRole("heading", { name: "Choose hardware" }).waitFor();
   await page.getByLabel("GPU count for RTX 4090").selectOption("5");
   assert.match(await page.getByLabel("Configuration summary").innerText(), /Aggregate VRAM\s*120 GiB/);

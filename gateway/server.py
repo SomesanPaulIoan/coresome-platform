@@ -23,7 +23,7 @@ import time
 import urllib.parse
 import zlib
 from http import HTTPStatus
-from http.client import parse_headers
+from http.client import HTTPException, HTTPResponse, parse_headers
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
@@ -202,6 +202,7 @@ class GatewayRuntime:
         self._jupyter_http_slots = threading.BoundedSemaphore(
             max(1, int(config.get("jupyter_http_concurrency", 8)))
         )
+        self.storyboard_slots = threading.BoundedSemaphore(2)
         self._application_archives: dict[
             str, tuple[float, str, list[tuple[str, str, int]]]
         ] = {}
@@ -2119,6 +2120,131 @@ class Handler(BaseHTTPRequestHandler):
                     raise
                 time.sleep(0.15 * (attempt + 1))
 
+    def _storyboard_provider(
+        self, source: dict[str, Any], *, generate: bool,
+    ) -> None:
+        if source.get("application_kind") != "comfyui":
+            raise ServiceClientError(404, "Storyboard planning is unavailable")
+        if generate:
+            self._require_csrf(source)
+        if not self.runtime.rate_allowed(source["id"], "application:" + self.command):
+            raise ServiceClientError(429, "Application request rate limit reached")
+        targets = {
+            session["deployment_id"]: session
+            for session in self.store.storyboard_sessions(source)
+        }
+        if not generate:
+            workspaces = []
+            for target in targets.values():
+                authorization = self.runtime.authorize(target)
+                if authorization["active"]:
+                    workspaces.append({
+                        "id": target["deployment_id"], "name": authorization.get("deployment_name"),
+                    })
+            self.send_json(HTTPStatus.OK, {"workspaces": workspaces})
+            return
+        body = self._read_json()
+        target_id = body.get("workspace")
+        target = targets.get(target_id) if isinstance(target_id, str) else None
+        if not target or not self.runtime.authorize(target)["active"]:
+            raise ServiceClientError(404, "Open an authorized Ollama workspace to plan this storyboard")
+        prompt = body.get("prompt")
+        count = body.get("count")
+        durations = body.get("durations")
+        if (
+            not isinstance(prompt, str) or not 1 <= len(prompt.strip()) <= 2000
+            or type(count) is not int or not 1 <= count <= 8
+            or not isinstance(durations, list) or not 1 <= len(durations) <= 2
+            or any(type(value) not in (int, float) or value not in (2.0417, 3.375) for value in durations)
+        ):
+            raise ServiceClientError(400, "Choose a story, scene count and supported clip duration")
+        if not self.runtime.rate_allowed(target["id"], "application:POST"):
+            raise ServiceClientError(429, "Ollama workspace request rate limit reached")
+        payload = json.dumps({
+            "model": "qwen2.5-coder:7b", "prompt": prompt, "count": count, "durations": durations,
+        }).encode()
+        if not self.runtime.storyboard_slots.acquire(blocking=False):
+            raise ServiceClientError(429, "Storyboard planning is busy. Try again shortly.")
+        try:
+            lease = self.leases.acquire(str(target["id"]), str(target["infra_instance_id"]), "application")
+            self.store.audit(
+                "workspace.storyboard_requested", actor_user_id=str(source["user_id"]),
+                target_type="deployment", target_id=str(target["deployment_id"]),
+                ip_hash=self._ip_hash(), detail={"studio_deployment_id": source["deployment_id"]},
+            )
+            status, result = self._request_storyboard(source, target, lease, payload)
+            self.send_json(status, result)
+        finally:
+            self.runtime.storyboard_slots.release()
+
+    def _request_storyboard(self, source, target, lease, payload):
+        process = subprocess.Popen(
+            lease.command_argv(), stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL, close_fds=True, env=ssh_environment(),
+        )
+
+        def close_request():
+            if process.poll() is None:
+                process.kill()
+
+        class BridgeResponse:
+            def makefile(self, _mode):
+                return process.stdout
+
+        registered = []
+        finished = threading.Event()
+
+        def watch_authorization():
+            deadline = time.monotonic() + 210
+            while not finished.wait(2):
+                if time.monotonic() >= deadline or not all(
+                    self.runtime.authorize(session)["active"] for session in (source, target)
+                ):
+                    close_request()
+                    return
+
+        watchdog = threading.Thread(target=watch_authorization, daemon=True)
+        try:
+            for session in (source, target):
+                self.runtime.register_closer(
+                    session_id=str(session["id"]), closer=close_request,
+                    user_id=str(session["user_id"]), deployment_id=str(session["deployment_id"]),
+                )
+                registered.append(session)
+            watchdog.start()
+            assert process.stdin is not None
+            process.stdin.write(
+                b"POST /api/storyboard HTTP/1.1\r\nHost: 127.0.0.1:8899\r\n"
+                b"Origin: http://127.0.0.1:8899\r\nConnection: close\r\n"
+                b"Content-Type: application/json\r\nContent-Length: "
+                + str(len(payload)).encode("ascii") + b"\r\n\r\n" + payload
+            )
+            process.stdin.close()
+            with HTTPResponse(BridgeResponse()) as response:
+                response.begin()
+                data = response.read(32769)
+                if len(data) > 32768 or response.headers.get_content_type() != "application/json":
+                    raise ValueError("Invalid storyboard response")
+                result = json.loads(data)
+                status = response.status
+            if not all(self.runtime.authorize(session)["active"] for session in (source, target)):
+                raise ServiceClientError(403, "Storyboard workspace access is no longer authorized")
+            if status in (400, 409) and isinstance(result, dict) and isinstance(result.get("error"), str):
+                raise ServiceClientError(status, result["error"][:240])
+            if status != 200 or not isinstance(result, dict) or set(result) != {"scenes"}:
+                raise ValueError("Invalid storyboard response")
+            return HTTPStatus.OK, result
+        except (HTTPException, OSError, ValueError) as error:
+            raise ServiceClientError(502, "The Ollama workspace could not return a storyboard. Check the workspace and try again.") from error
+        finally:
+            finished.set()
+            close_request()
+            try:
+                process.wait(timeout=2)
+            finally:
+                for session in registered:
+                    self.runtime.unregister_closer(session_id=str(session["id"]), closer=close_request)
+
     def _handle_application(
         self,
         session: dict[str, Any],
@@ -2127,6 +2253,9 @@ class Handler(BaseHTTPRequestHandler):
     ) -> None:
         path_id = str(session["workspace_path_id"])
         base = f"/workspace/{path_id}"
+        if not upgrade and parsed.path == base + "/creator-planners" and self.command in {"GET", "POST"}:
+            self._storyboard_provider(session, generate=self.command == "POST")
+            return
         if not upgrade and self.command in {"GET", "HEAD"}:
             if parsed.path == base:
                 self.send_response(HTTPStatus.PERMANENT_REDIRECT)

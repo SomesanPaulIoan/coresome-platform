@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "./api";
 import { AdminMfaStepUpDialog } from "./AdminMfaStepUpDialog";
 import { AppShell } from "./AppShell";
-import { AppsCatalogPage } from "./AppsPages";
+import { AppDeployPage, AppsCatalogPage } from "./AppsPages";
 import {
   LoadingBlock,
   SiteFooter,
@@ -189,7 +189,7 @@ function AppFrame() {
   } else if (pathname === "/apps") {
     page = <AppsCatalogPage />;
   } else if (pathname === "/apps/deploy") {
-    page = <DeployPage user={user!} />;
+    page = <AppDeployPage key={query.toString()} user={user!} />;
   } else if (pathname === "/pricing") {
     page = <PricingPage />;
   } else if (docsRoute) {

@@ -1,10 +1,10 @@
 # Video generation with Wan
 
-Use the model catalog to choose a qualified video configuration. Coresome Creator Studio is available on the scoped **Wan 2.2 TI2V 5B single RTX 4090** configuration when the workspace shows the **Simple** and **Studio** modes. The separate Wan 2.1 guided workflow produces short WebM clips.
+Open [Apps](/apps) and choose a video model to see available configurations. Coresome Creator Studio is available on the scoped **Wan 2.2 TI2V 5B single RTX 4090** configuration when the workspace shows the **Simple** and **Studio** modes. The separate Wan 2.1 guided workflow produces short WebM clips.
 
 ## Generate your first MP4
 
-1. Deploy the Wan 2.2 configuration from the [model catalog](/docs/model-catalog). Wait for **READY**, then open the video workspace.
+1. Set up Wan 2.2 TI2V 5B from [Video Generation](/apps). Review the GPU and included resources, then deploy. Select **Open Creator Studio** when the instance is ready.
 2. In **Simple** mode, describe the subject, environment and motion. For example, “A slow glide over a teal river toward layered alpine mountains at amber sunrise.”
 3. Choose an aspect ratio and a duration. Select **Generate clip**. You can add another request while the first one runs.
 4. In the queue, select **Preview** or download the MP4. The preview shows the clip’s dimensions, frame count, frame rate, duration, size, date and settings. The MP4 uses silent H.264 at 24 fps.
@@ -46,10 +46,12 @@ Select **Continue video** on a completed clip or choose **Continue from previous
 ## Plan, edit and assemble a sequence
 
 1. In **Studio**, add a project title and choose one canvas. Enter scene prompts with the action, subject, lighting and camera direction you want for each shot.
-2. For AI assistance, open **Plan a Creator Studio storyboard** in a ready Coresome Ollama workspace with the supported local Qwen 2.5 Coder 7B model. Enter your story idea, choose a scene count and duration, and generate the structured JSON. Copy it into **Story idea and AI storyboard** in your video workspace and import it. This routes the prompt to your existing Ollama instance. Starting a separate Ollama instance requires the normal deployment and billing flow.
-3. Edit, add, remove and reorder the scenes. Give the first scene an original prompt or image. Review **Review & generate** for the estimated runtime and costs before queueing.
-4. If you regenerate a scene, later scenes that used its previous frame are marked outdated. Regenerate those scenes to restore the current sequence. Successful older clips remain in Outputs.
-5. When all current scenes are complete, choose **Assemble MP4**. Studio joins the clips in timeline order with straight cuts and checks the full export. You can retry assembly using the existing source clips. Final playback duration is the sum of the included frame counts divided by 24.
+2. Enter a story idea. Choose a story template, aspect ratio and target playback duration. The editor shows how many native clips it will assemble and the resulting duration.
+3. For automatic storyboarding, open your existing ready Ollama application with Qwen 2.5 Coder 7B installed under the same Coresome login. Return to Studio, refresh the workspace list, select that workspace and choose **Generate storyboard**. Planning runs on the Ollama workspace’s allocated GPU and usual rental rate. The video workload uses its own allocated GPU.
+4. Review the scenes in the timeline before sending them for video generation. You can edit prompts, duplicate or move scenes, change clip duration and choose the reference source. Open **Import or export storyboard JSON** if you want to copy a structured scene list between projects.
+5. Give the first scene an original prompt or image. Select **Review & generate** to see estimated runtime, storage and cost before queueing.
+6. If you regenerate a scene, later scenes that used its previous frame are marked outdated. Regenerate those scenes to restore the current sequence. Successful older clips remain in Outputs.
+7. When all current scenes are complete, choose **Assemble MP4**. Studio joins the clips in timeline order with straight cuts and checks the full export. You can retry assembly using the existing source clips. Final playback duration is the sum of the included frame counts divided by 24.
 
 ## Cost and model limits
 

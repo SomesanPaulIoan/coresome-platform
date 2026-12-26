@@ -45,7 +45,34 @@
   const clipSeconds = (frames, fps) => `${(frames / fps).toFixed(2)} s`;
   const dollars = (amount, digits) => Number.isFinite(amount) ? `$${amount.toFixed(digits)}` : "Unavailable";
 
-  function mount({ base, caps, request, uploadFile, message, openFiles, bytes, modelReady }) {
+  const storyTemplates = {
+    product: "Show the product in context, highlight a feature through visible motion, then end with a clean hero shot.",
+    cinematic: "Establish the setting, develop visual tension and resolve it with a strong final composition.",
+    social: "Lead with a clear visual hook, keep the subject easy to read on a phone and close with a memorable beat.",
+    story: "Give one subject a visual goal, a small obstacle and a clear outcome. Keep their appearance consistent.",
+    education: "Introduce the subject and show the steps in a clear visual sequence with an illustrative final example.",
+    travel: "Establish the location, move through a point of interest and end with a wider sense of place.",
+    animation: "Define a consistent medium, palette and character silhouette. Develop the action through distinct visual beats.",
+  };
+
+  function targetFrames(available, seconds, fps) {
+    const short = Math.min(...available);
+    const long = Math.max(...available);
+    const target = seconds * fps;
+    let best;
+    for (let count = 1; count <= 30; count++) {
+      for (let longCount = 0; longCount <= (long === short ? 0 : count); longCount++) {
+        const total = longCount * long + (count - longCount) * short;
+        const distance = Math.abs(total - target);
+        if (!best || distance < best.distance) {
+          best = { frames: Array(longCount).fill(long).concat(Array(count - longCount).fill(short)), distance };
+        }
+      }
+    }
+    return available.length ? best.frames : [];
+  }
+
+  function mount({ base, caps, request, planRequest, uploadFile, message, openFiles, bytes, modelReady }) {
     const shell = $("creator-shell");
     if (shell.dataset.mounted) return window.creatorStudio;
     shell.dataset.mounted = "true";
@@ -62,6 +89,7 @@
     let continuedFrom = null;
     let reviewAction;
     let workingAction = false;
+    let projectEdit = 0;
 
     const get = (path) => request(prefix + path);
     const safeMedia = (path) => typeof path === "string" &&
@@ -483,6 +511,7 @@
       $("creator-studio-mode").setAttribute("aria-pressed", String(next === "studio"));
       show($("creator-simple"), next === "simple");
       show($("creator-project"), next === "studio");
+      if (next === "studio") void refreshProviders();
       if (next === "studio" && !project) {
         const previous = sessionStorage.getItem(sessionKey + ":project");
         if (previous) void loadProject(previous).catch(() => newProject());
@@ -502,6 +531,7 @@
       $("creator-story-idea").value = project.instruction || "";
       $("creator-project-select").value = project.id || "";
       projectCanvas.set(project.canvas);
+      updateStoryLength();
       renderTimeline();
       loadSceneFields();
     }
@@ -547,6 +577,7 @@
       });
       if (focused) [...timeline.children].find((item) => item.dataset.sceneId === focused)?.focus({ preventScroll: true });
       $("creator-add-scene").disabled = project.scenes.length >= 30;
+      $("creator-duplicate-scene").disabled = project.scenes.length >= 30;
       $("creator-move-left").disabled = activeScene === 0;
       $("creator-move-right").disabled = activeScene === project.scenes.length - 1;
       $("creator-remove-scene").disabled = project.scenes.length < 2;
@@ -586,6 +617,7 @@
     }
 
     function changed() {
+      projectEdit++;
       dirty = true;
       renderSceneStatus();
     }
@@ -615,15 +647,24 @@
         announce("All current scenes have completed or are already queued.");
         return;
       }
-      const seconds = estimate.generation_seconds;
+      const pending = (latestQueue?.jobs || []).filter((job) => working.has(job.state));
+      const queueSeconds = pending.every((job) => Number.isFinite(job.estimated_seconds))
+        ? pending.reduce((total, job) => total + job.estimated_seconds, 0) : null;
+      // The reference export encoded and validated 7.458 seconds in 1.692 seconds.
+      const assemblySeconds = shotId ? 0 : Math.ceil(estimate.playback_seconds * 0.25);
+      const measured = estimate.generation_seconds;
+      const seconds = measured == null ? null : measured + (queueSeconds ?? 0) + assemblySeconds;
       const budgetResponse = await fetch(base + "/creator-budget" + (seconds == null ? "" : `?seconds=${seconds}`));
       const budget = budgetResponse.ok ? await budgetResponse.json() : {};
       const details = $("creator-review-details");
       details.replaceChildren();
       setDetail(details, shotId ? "Selected scene" : "New scenes", String(estimate.new_jobs));
-      setDetail(details, "Project playback", `${estimate.playback_seconds.toFixed(2)} s`);
+      setDetail(details, "Assembled playback", `${estimate.playback_seconds.toFixed(2)} s`);
+      setDetail(details, "Storage planning allowance", bytes(192 * 1024 ** 2 + Math.ceil(estimate.playback_seconds * 2 * 1024 ** 2)));
+
       setDetail(details, "Instance hourly price", dollars(budget.instance_hourly_usd, 2));
-      setDetail(details, "Estimated generation", seconds == null ? "More measured runs needed" : `About ${seconds}s before queue wait`);
+      setDetail(details, "Estimated production time", seconds == null ? "More measured runs needed"
+        : `About ${Math.floor(seconds / 60)} min ${seconds % 60} s${queueSeconds == null ? " plus queue wait" : ""}`);
       setDetail(details, "Estimated compute cost", dollars(budget.estimated_cost_usd, 4));
       setDetail(details, "Available service credit", dollars(budget.available_credit_usd, 2));
       const remaining = budget.estimated_remaining_seconds;
@@ -654,6 +695,7 @@
         for (const shot of project.scenes) if (!lengths.includes(shot.length)) shot.length = lengths[0];
       }
       loadSceneFields();
+      updateStoryLength();
       changed();
     }, false);
 
@@ -739,20 +781,145 @@
       loadSceneFields();
       changed();
     });
-    $("creator-import-story").addEventListener("click", (event) => void action(event.currentTarget, async () => {
-      let plan;
-      try { plan = JSON.parse($("creator-story-json").value); }
-      catch { throw new Error("Paste valid storyboard JSON."); }
-      const result = await post("storyboard/validate", { plan, canvas: projectCanvas.settings() });
-      if (project.scenes.some((shot) => shot.visual_prompt || shot.job) && !window.confirm("Replace the current scene list with this storyboard? Existing clips stay in your queue and Outputs.")) return;
-      project.scenes = result.scenes.map((shot, index) => ({ ...makeScene(index === 0), ...shot,
-        length: Math.round(shot.duration_seconds * caps.fps) }));
+    $("creator-duplicate-scene").addEventListener("click", () => {
+      if (project.scenes.length >= 30) return;
+      const { id, job, job_id, stale, ...settings } = scene();
+      project.scenes.splice(++activeScene, 0, {
+        ...settings, id: crypto.randomUUID(), title: (settings.title || "Scene").slice(0, 83) + " (copy)",
+      });
+      renderTimeline(scene().id);
+      loadSceneFields();
+      changed();
+    });
+
+    function storyLengths() {
+      return targetFrames(projectCanvas.lengths(), Number($("creator-story-duration").value), caps.fps);
+    }
+
+    function updateStoryLength() {
+      const lengths = storyLengths();
+      const seconds = lengths.reduce((sum, frames) => sum + frames, 0) / caps.fps;
+      $("creator-story-length").textContent = lengths.length
+        ? `${lengths.length} native clips · about ${seconds.toFixed(1)} seconds after assembly at ${caps.fps} fps`
+        : "Choose a supported canvas to estimate the scene count.";
+    }
+
+    async function refreshProviders() {
+      const select = $("creator-story-provider");
+      const previous = select.value;
+      $("creator-refresh-providers").disabled = true;
+      try {
+        const result = await planRequest();
+        select.replaceChildren(...result.workspaces.map(({ id, name }) => option(id, name || `Ollama · ${id.slice(-8)}`)));
+        if (result.workspaces.some(({ id }) => id === previous)) select.value = previous;
+        if (!result.workspaces.length) select.append(option("", "No open Ollama workspace"));
+      } catch {
+        select.replaceChildren(option("", "Unable to check Ollama workspaces"));
+      } finally {
+        $("creator-refresh-providers").disabled = false;
+      }
+    }
+
+    function replaceScenes(scenes) {
+      project.scenes = scenes;
       activeScene = 0;
       renderTimeline();
       loadSceneFields();
       changed();
+    }
+
+    function confirmReplace() {
+      return !project.scenes.some((shot) => shot.visual_prompt || shot.job)
+        || window.confirm("Replace the current scene list? Existing clips stay in your queue and Outputs.");
+    }
+
+    async function validatedScenes(plan, canvas, lengths, offset) {
+      const result = await post("storyboard/validate", { plan, canvas });
+      return result.scenes.map(({ number, duration_seconds, ...shot }, index) => {
+        const earlier = offset + index > 0;
+        return {
+          ...makeScene(!earlier), ...shot,
+          ...(offset && index === 0 && { reference_strategy: "previous_frame" }),
+          length: lengths?.[index] ?? Math.round(duration_seconds * caps.fps),
+        };
+      });
+    }
+
+    $("creator-story-duration").addEventListener("change", () => { updateStoryLength(); projectEdit++; });
+    $("creator-story-template").addEventListener("change", () => { projectEdit++; });
+    $("creator-refresh-providers").addEventListener("click", () => void refreshProviders());
+    $("creator-generate-story").addEventListener("click", (event) => void action(event.currentTarget, async () => {
+      const idea = $("creator-story-idea").value.trim();
+      const workspace = $("creator-story-provider").value;
+      const length = storyLengths();
+      const status = $("creator-story-status");
+      status.textContent = "";
+      if (!idea) throw new Error("Enter a story idea.");
+      if (!workspace) throw new Error("Open an existing Ollama workspace in this account, then refresh workspaces.");
+      if (!length.length) throw new Error("Choose a supported aspect ratio.");
+      if (!confirmReplace()) return;
+      const current = project;
+      const edit = projectEdit;
+      const canvas = projectCanvas.settings();
+      const template = storyTemplates[$("creator-story-template").value] || "";
+      const scenes = [];
+      try {
+        while (scenes.length < length.length) {
+          if (project !== current || projectEdit !== edit) throw new Error("The project changed. Generate a new storyboard for the updated project.");
+          const offset = scenes.length;
+          const part = length.slice(offset, offset + 3);
+          const last = scenes.at(-1);
+          const instructions = [
+            `Storyboard shots ${offset + 1}–${offset + part.length} of ${length.length}. Canvas ${canvas.aspect}. ${template}`,
+            offset ? `Continue after ${last.title}. Keep ${last.subject} and ${last.environment}.` : "",
+            offset + part.length === length.length ? "Resolve the sequence in this group." : "Leave room for the story to continue.",
+          ].filter(Boolean).join(" ");
+          const prompt = instructions + "\nStory: " + idea.slice(0, 1992 - instructions.length);
+          status.textContent = `Planning scenes ${offset + 1}–${offset + part.length} of ${length.length}…`;
+          const plan = await planRequest({
+            workspace, prompt, count: part.length, durations: [...new Set(part.map((frames) => Number((frames / caps.fps).toFixed(4))))],
+          });
+          scenes.push(...await validatedScenes(plan, canvas, part, offset));
+        }
+        if (project !== current || projectEdit !== edit) throw new Error("The project changed. Generate a new storyboard for the updated project.");
+        replaceScenes(scenes);
+        status.textContent = `${scenes.length} scenes are ready to edit.`;
+      } catch (error) {
+        status.textContent = "Storyboard did not finish. You can try again.";
+        throw error;
+      }
+    }));
+
+    $("creator-import-story").addEventListener("click", (event) => void action(event.currentTarget, async () => {
+      let plan;
+      try { plan = JSON.parse($("creator-story-json").value); }
+      catch { throw new Error("Paste valid storyboard JSON."); }
+      if (!Array.isArray(plan?.scenes) || !plan.scenes.length || plan.scenes.length > 30) throw new Error("Enter a storyboard with 1–30 scenes.");
+      const imported = [];
+      for (let offset = 0; offset < plan.scenes.length; offset += 8) {
+        const part = plan.scenes.slice(offset, offset + 8).map((shot, index) => {
+          if (shot?.number !== offset + index + 1) throw new Error("Scene numbers must match timeline order.");
+          return { ...shot, number: index + 1, ...(offset && !index && shot.reference_strategy === "previous_frame" ? { reference_strategy: "none" } : {}) };
+        });
+        const validated = await validatedScenes({ scenes: part }, projectCanvas.settings(), null, 0);
+        if (offset) validated[0].reference_strategy = plan.scenes[offset].reference_strategy;
+        imported.push(...validated);
+      }
+      if (!confirmReplace()) return;
+      replaceScenes(imported);
       announce("Storyboard imported. Review each scene before generating.");
     }));
+
+    $("creator-export-story").addEventListener("click", () => {
+      const scenes = project.scenes.map((shot, index) => ({
+        ...Object.fromEntries(Object.values(sceneFields).map((field) => [field, shot[field] || (field === "negative_prompt" ? "" : "Unspecified")])),
+        number: index + 1, reference_strategy: shot.reference_strategy,
+        duration_seconds: Number((shot.length / caps.fps).toFixed(4)),
+      }));
+      $("creator-story-json").value = JSON.stringify({ scenes }, null, 2);
+      $("creator-story-json").select();
+      announce("Storyboard JSON is ready to copy.");
+    });
     $("creator-save-project").addEventListener("click", (event) => void action(event.currentTarget, async () => {
       await saveProject();
       announce("Project saved.");

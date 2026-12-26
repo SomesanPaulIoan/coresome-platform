@@ -37,6 +37,7 @@ from coresome.included_resources import (
     included_system_ram_gib,
 )
 
+from .model_recommendations import rank_configurations
 from .gateway_client import GatewayClient, GatewayError
 from .infra import InfraClient, InfraError
 from .lifecycle import LifecycleHub, LifecycleSubscription
@@ -4072,7 +4073,21 @@ class CommercialService:
                     )
                     if not structural_decision.qualified:
                         continue
-                    selected_set = set(structural_decision.selected_gpu_uuids)
+                    live_decision = self._evaluate_template_decision(
+                        connection=None,
+                        overview=overview,
+                        offer=offer_rows[offer["id"]],
+                        template=template,
+                        rules=rules.get(template_id, []),
+                        gpu_count=count,
+                        policy_row=policy_row,
+                        capacity_index=capacity_index,
+                    )
+                    selected_uuids = (
+                        live_decision.selected_gpu_uuids if live_decision.qualified
+                        else structural_decision.selected_gpu_uuids
+                    )
+                    selected_set = set(selected_uuids)
                     selected_models = [
                         str(gpu.get("model") or "")
                         for gpu in overview.get("gpus", [])
@@ -4092,28 +4107,13 @@ class CommercialService:
                         if len(distinct_models) == 1
                         else str(offer["model"])
                     )
-                    available_allocations = (
-                        self._offer_allocation_available_count(
-                            overview,
-                            str(offer_rows[offer["id"]]["host_id"]),
-                            structural_decision.selected_gpu_uuids,
-                            capacity_index,
-                        )
+                    available_allocations = self._offer_allocation_available_count(
+                        overview,
+                        str(offer_rows[offer["id"]]["host_id"]),
+                        selected_uuids,
+                        capacity_index,
                     )
-                    live_decision = self._evaluate_template_decision(
-                        connection=None,
-                        overview=overview,
-                        offer=offer_rows[offer["id"]],
-                        template=template,
-                        rules=rules.get(template_id, []),
-                        gpu_count=count,
-                        policy_row=policy_row,
-                        capacity_index=capacity_index,
-                    )
-                    available_now = bool(
-                        live_decision.qualified
-                        and available_allocations >= count
-                    )
+                    available_now = bool(live_decision.qualified and available_allocations >= count)
                     exact_hourly_usd = sum(
                         float(pricing_rows[model]["gpu_hour_usd"])
                         for model in selected_models
@@ -4149,22 +4149,20 @@ class CommercialService:
             recommended_target = int(
                 row["application_recommended_vram_gb"] or 0
             )
+            available_candidates = [item for item in candidates if item["available"]]
             headroom = [
                 item
-                for item in candidates
+                for item in available_candidates
                 if float(item["vram_per_gpu_gb"]) >= recommended_target
-            ] or candidates
-            recommended = (
-                min(
-                    headroom,
-                    key=lambda item: (
-                        item["hourly_usd"],
-                        -float(item["vram_per_gpu_gb"]),
-                        item["location"],
-                    ),
-                )
-                if headroom
-                else None
+            ] or available_candidates
+            recommended = min(
+                headroom,
+                key=lambda item: (
+                    item["hourly_usd"],
+                    -float(item["vram_per_gpu_gb"]),
+                    item["location"],
+                ),
+                default=None,
             )
             for item in candidates:
                 is_recommended = item is recommended
@@ -4190,9 +4188,6 @@ class CommercialService:
                     -float(item["vram_per_gpu_gb"]),
                 )
             )
-            available_candidates = [
-                item for item in candidates if item.get("available") is True
-            ]
             compatible = bool(
                 row["active"]
                 and row["qualification"] in QUALIFIED_TEMPLATE_STATES
@@ -4555,6 +4550,7 @@ class CommercialService:
                     "model_max_context": config["context_length"],
                     "limits": config["limits"],
                     "expected_performance": benchmarks,
+                    "configuration_benchmark": config["benchmarks"],
                     "recommended": False,
                     "lowest_cost": False,
                     "higher_performance": False,
@@ -4889,38 +4885,7 @@ class CommercialService:
                 and runtime_available
                 and candidates
             )
-            if candidates:
-                available_candidates = [item for item in candidates if item["available"]]
-                selection_candidates = available_candidates or candidates
-                lowest = min(selection_candidates, key=lambda item: item["hourly_usd"])
-                lowest["lowest_cost"] = True
-                recommended = min(
-                    selection_candidates,
-                    key=lambda item: (item["gpu_count"], item["hourly_usd"]),
-                )
-                recommended["recommended"] = True
-                baseline = recommended["expected_performance"].get("tokens_per_second")
-                if isinstance(baseline, (int, float)) and baseline > 0:
-                    faster = [
-                        item for item in selection_candidates
-                        if item.get("parallelism") == recommended.get("parallelism")
-                        and item.get("precision") == recommended.get("precision")
-                        and item.get("context_length") == recommended.get("context_length")
-                        and isinstance(item["expected_performance"].get("tokens_per_second"), (int, float))
-                        and item["expected_performance"]["tokens_per_second"] > baseline
-                    ]
-                    if faster:
-                        max(faster, key=lambda item: item["expected_performance"]["tokens_per_second"])[
-                            "higher_performance"
-                        ] = True
-                candidates.sort(
-                    key=lambda item: (
-                        not item["recommended"],
-                        not item["lowest_cost"],
-                        not item["higher_performance"],
-                        item["hourly_usd"],
-                    )
-                )
+            rank_configurations(candidates)
             disabled_reason = ""
             available_candidates = [
                 item for item in candidates if item.get("available") is True
@@ -10128,9 +10093,9 @@ class CommercialService:
                     u.email_verified,
                     s.revoked_at AS session_revoked_at,
                     s.expires_at AS session_expires_at,
-                    d.infra_instance_id, d.workspace_path_id,
+                    d.infra_instance_id, d.workspace_path_id, d.name AS deployment_name,
                     d.status AS deployment_status,
-                d.capabilities_json, d.template_id, d.pricing_json
+                    d.capabilities_json, d.template_id, d.pricing_json
                 FROM workspace_sessions w
                 JOIN users u ON u.id = w.user_id
                 JOIN sessions s ON s.token_hash = w.session_hash
@@ -10222,6 +10187,7 @@ class CommercialService:
                 "deployment_id": row["deployment_id"],
                 "infra_instance_id": row["infra_instance_id"],
                 "workspace_path_id": row["workspace_path_id"],
+                "deployment_name": row["deployment_name"],
                 "tool": row["tool"],
                 "application_kind": row["application_kind"],
                 "expires_at": row["expires_at"],
@@ -10617,6 +10583,7 @@ class CommercialService:
             """,
             (row["template_id"],),
         ).fetchone()
+        selected_model = json.loads(row["model_snapshot_json"] or "{}") or None
         workspace_ready = status == "READY"
         files_available = bool(
             (workspace_ready or storage_only_stopped)
@@ -10700,9 +10667,12 @@ class CommercialService:
                     "template_id": row["template_id"],
                     "name": template_metadata["name"],
                     "summary": template_metadata["application_summary"],
-                    "action_label": template_metadata[
-                        "application_action_label"
-                    ] or "Open application",
+                    "action_label": (
+                        "Open Creator Studio"
+                        if (selected_model or {}).get("id")
+                        == "comfyui-video-wan22-ti2v-5b"
+                        else template_metadata["application_action_label"] or "Open application"
+                    ),
                     "browser_tool": "application",
                     "available": workspace_ready and application_supported,
                     "reason": (
@@ -10735,7 +10705,6 @@ class CommercialService:
         deployment_location = self._location_for_host(
             connection, str(row["host_id"])
         )
-        selected_model = json.loads(row["model_snapshot_json"] or "{}") or None
         deployment_cache_ids = json.loads(
             row["model_cache_ids_json"] or "[]"
         ) or ([str(row["model_cache_id"])] if row["model_cache_id"] else [])

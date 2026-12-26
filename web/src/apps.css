@@ -1,0 +1,101 @@
+.app-journey .apps-jobs,
+.app-journey .apps-models {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 12px;
+}
+.app-journey .apps-jobs a,
+.app-journey .apps-models a {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  color: inherit;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.app-journey .apps-jobs a[aria-current],
+.app-journey .apps-models a[aria-current] {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.app-journey .apps-job-visual {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  align-self: stretch;
+  min-height: 48px;
+}
+.app-journey .apps-job-visual img {
+  width: min(105px, 42%);
+  height: 54px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+.app-journey .apps-jobs a:hover,
+.app-journey .apps-models a:hover { border-color: var(--accent); }
+.app-journey .apps-jobs a span:not(.app-card-icon),
+.app-journey .apps-models a span,
+.app-journey .apps-models small,
+.app-journey .apps-location { color: var(--muted); }
+.app-journey .apps-stage { margin-top: 30px; }
+.app-journey .apps-stage h2 { margin: 0 0 12px; }
+.app-journey .apps-section-heading {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.app-journey .apps-stage h2 {
+  font-size: clamp(1.45rem, 3vw, 2rem);
+}
+.app-journey .apps-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+}
+.app-journey .apps-section-heading p { margin: 0; }
+.app-journey .apps-hardware {
+  display: grid;
+  gap: 14px;
+  align-content: start;
+  padding: clamp(16px, 3vw, 24px);
+}
+.app-journey .apps-hardware .app-card-foot {
+  align-items: center;
+  border-top: 1px solid var(--border);
+  padding-top: 14px;
+}
+.app-journey .apps-hardware .app-card-foot strong {
+  font: 700 1.15rem var(--display);
+}
+.app-journey .apps-hardware :is(h2,h3,p) { margin: 0; }
+.app-journey .apps-badges, .app-journey .apps-location {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.app-journey .apps-badges:empty { display: none; }
+.app-journey .apps-specs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+  gap: 10px;
+  margin: 0;
+}
+.app-journey .apps-specs div { border-top: 1px solid var(--border); padding-top: 8px; }
+.app-journey .apps-specs dt { color: var(--muted); font-size: .82rem; }
+.app-journey .apps-specs dd { margin: 0; font-weight: 650; }
+.app-journey .apps-measured { font-size: .9rem; }
+.app-journey .apps-measured a { white-space: normal; }
+.app-journey .apps-empty .button { margin: 6px 6px 0 0; }
+.app-journey .apps-review { max-width: 790px; }
+.app-journey .apps-review > a { display: inline-flex; gap: 8px; align-items: center; margin-bottom: 14px; }
+.app-journey .apps-review-price { display: grid; gap: 5px; }
+.app-journey .apps-review-price > strong { font-size: 1.6rem; }
+.app-journey :is(.apps-hardware, .apps-empty) .button { justify-self: start; min-height: 44px; }

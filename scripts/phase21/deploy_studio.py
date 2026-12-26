@@ -24,7 +24,7 @@ from scripts.phase19.deploy_catalog_experience import protected_state, verify_pu
 GATEWAY = Path("/opt/coresome-gateway")
 GATEWAY_SERVICE = "coresome-gateway.service"
 GATEWAY_FILES = (
-    "gateway/clients.py", "gateway/server.py", "gateway/static/application.html",
+    "gateway/clients.py", "gateway/server.py", "gateway/store.py", "gateway/static/application.html",
     "gateway/static/application.js", "gateway/static/creator-studio.js",
 )
 
@@ -95,8 +95,8 @@ def main():
     args = parser.parse_args()
     if os.geteuid() != 0:
         parser.error("Run on the production VPS as root.")
-    if not re.fullmatch(r"phase21-creator-[a-z0-9-]{1,48}", args.release_id):
-        parser.error("Use an immutable Phase 21 release identifier.")
+    if not re.fullmatch(r"phase21-(?:creator|1-apps)-[a-z0-9-]{1,48}", args.release_id):
+        parser.error("Use an immutable Creator Studio or Apps release identifier.")
     if not re.fullmatch(r"[a-f0-9]{64}", args.backup_sha256):
         parser.error("Supply the SHA-256 from the verified backup.")
     with Path("/run/lock/coresome-commercial-deploy.lock").open("a") as lock:

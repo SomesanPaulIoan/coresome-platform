@@ -3,7 +3,7 @@ import {
   ArrowLeft, ArrowRight, AudioLines, BrainCircuit, Check, ChevronDown,
   CircuitBoard, Film, Image, MapPin, Rocket, SlidersHorizontal, TerminalSquare,
 } from "lucide-react";
-import { api, ApiError, formatUsd, newIdempotencyKey } from "./api";
+import { ApiError, formatUsd, newIdempotencyKey } from "./api";
 import { Button, ErrorState, Field, LinkButton, LoadingBlock, PageHeader } from "./components";
 import { useApi, useAutomaticInstanceName, useOfferTemplates } from "./hooks";
 import { Link, useRouter } from "./router";
@@ -11,6 +11,7 @@ import type {
   ModelCatalogResponse, Offer, OffersResponse, PricingQuote, SshKey, User,
 } from "./types";
 import "./deployment.css";
+import { submitQuotedDeployment } from "./deploymentRequest";
 
 const categories = [
   { title: "Developer environments", icon: TerminalSquare },
@@ -201,28 +202,13 @@ export function DeployPage({ user }: { user: User }) {
       }
       env[match[1]] = match[2];
     }
-    const automatic = Boolean(automaticName.reservationToken && name === automaticName.suggestedName);
     setBusy(true);
     setError("");
     try {
-      const result = await api<{ id: string }>("/api/v1/instances", {
-        method: "POST",
-        idempotencyKey: submissionKey,
-        body: {
-          name, name_source: automatic ? "automatic" : "custom",
-          name_reservation_token: automatic ? automaticName.reservationToken : "",
-          offer_id: offerId, gpu_count: count, template_id: chosen.template,
-          model_id: chosen.model, model_configuration_id: chosen.configuration,
-          ssh_key_id: sshKey, env,
-          storage_gb: currentQuote.configuration.storage_gib,
-          expected_storage_gb: currentQuote.configuration.storage_gib,
-          expected_policy_version: currentQuote.policy_version,
-          expected_pricing_version: currentQuote.pricing_version,
-          expected_hourly_usd: currentQuote.totals.per_hour_usd,
-          expected_quote_id: currentQuote.quote_id,
-          expected_quote_signature: currentQuote.quote_signature,
-          quote_signature_expires_at: currentQuote.signature_expires_at,
-        },
+      const result = await submitQuotedDeployment({
+        quote: currentQuote, offerId, template: chosen.template, count,
+        model: chosen.model, configuration: chosen.configuration, automaticName,
+        idempotencyKey: submissionKey, sshKey, env,
       });
       navigate(`/dashboard/instances/${result.id}`);
     } catch (caught) {

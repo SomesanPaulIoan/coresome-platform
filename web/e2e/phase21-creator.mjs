@@ -1,16 +1,18 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { randomUUID } from "node:crypto";
-import { chromium, devices, expect } from "@playwright/test";
+import { chromium, devices, expect, webkit } from "@playwright/test";
 
 const repo = fileURLToPath(new URL("../../", import.meta.url));
 const root = resolve(repo, "gateway/static");
 const evidence = resolve(repo, "docs/evidence/phase21");
 const scope = "/workspace/11111111111111111111111111111111";
+const output = process.env.CORESOME_CREATOR_TEST_OUTPUT ?? resolve(repo, "docs/evidence/phase21-1");
+mkdirSync(output, { recursive: true });
 const finalVideo = readFileSync(resolve(evidence, "connected.mp4"));
 const clipVideo = readFileSync(resolve(evidence, "vertical.mp4"));
 const fixtureImage = readFileSync(resolve(evidence, "continuity.jpg"));
@@ -85,6 +87,17 @@ const server = createServer(async (request, response) => {
   for await (const chunk of request) chunks.push(chunk);
   const raw = Buffer.concat(chunks);
   const body = request.headers["content-type"]?.includes("json") && raw.length ? JSON.parse(raw) : {};
+  if (route === "creator-planners") {
+    if (request.method === "GET") return json(response, { workspaces: [{ id: "ollama-fixture", name: "Story planner" }] });
+    assert.equal(body.workspace, "ollama-fixture");
+    return json(response, { scenes: Array.from({ length: body.count }, (_, index) => ({
+      number: index + 1, title: `Storyboard shot ${index + 1}`,
+      visual_prompt: "Glide upstream through the amber valley.", subject: "Alpine river",
+      camera: "Forward dolly", environment: "Layered mountains", lighting: "Warm dawn",
+      continuity: "Amber sun and dark teal valley", negative_prompt: "",
+      duration_seconds: body.durations[0], reference_strategy: index ? "previous_frame" : "none",
+    })) });
+  }
   if (route === "proxy/api/meta") return json(response, {
     kind: "comfyui", name: "Creator Studio", profile: "video", creator_studio: caps, upstream_healthy: true,
     selected_model_id: "wan22-ti2v-5b", workflows: ["text_to_video", "image_to_video"],
@@ -171,7 +184,10 @@ const browser = await chromium.launch({
   args: ["--no-sandbox"],
 });
 try {
-  const desktop = await browser.newContext({ viewport: { width: 1440, height: 1100 }, acceptDownloads: true });
+  const desktop = await browser.newContext({
+    viewport: { width: 1440, height: 1100 }, acceptDownloads: true,
+    ...(process.env.CORESOME_CREATOR_RECORD && { recordVideo: { dir: output, size: { width: 1024, height: 784 } } }),
+  });
   const page = await desktop.newPage();
   const pageErrors = [];
   page.on("pageerror", (error) => pageErrors.push(error.message));
@@ -208,7 +224,7 @@ try {
   const download = page.waitForEvent("download");
   await page.getByRole("link", { name: "Download MP4" }).click();
   assert.equal((await download).suggestedFilename(), "amber-river.mp4");
-  await page.screenshot({ path: resolve(evidence, "studio-simple-dark.jpg"), type: "jpeg", quality: 87 });
+  await page.screenshot({ path: resolve(output, "studio-simple-dark.jpg"), type: "jpeg", quality: 87 });
   await page.locator("#creator-prompt").fill("Cancel this practice shot");
   await page.getByRole("button", { name: "Generate clip" }).click();
   const cancelCard = page.locator(".creator-job").filter({ hasText: "Cancel this practice shot" });
@@ -220,11 +236,28 @@ try {
   await page.getByRole("button", { name: "Switch to light mode" }).click();
   await page.getByRole("button", { name: "Studio", exact: true }).click();
   await page.getByLabel("Project title").fill("Amber river");
-  await page.getByText("Story idea and AI storyboard", { exact: true }).click();
-  await page.locator("#creator-storyboard").getByLabel("Story idea").fill("A silent alpine river journey at sunrise");
-  await page.locator("#creator-storyboard").getByLabel("Storyboard JSON", { exact: true }).fill("{}");
+  await page.locator("#creator-story-idea").fill("A silent alpine river journey at sunrise");
+  await page.getByLabel("Story template").selectOption("cinematic");
+  await page.getByLabel("Target video duration").selectOption("15");
+  await expect(page.getByText(/native clips · about/)).toBeVisible();
+  await expect(page.getByLabel("Storyboard workspace").locator("option:checked")).toHaveText("Story planner");
+  await page.getByRole("button", { name: "Generate storyboard" }).click();
+  await expect(page.getByText(/scenes are ready to edit/)).toBeVisible();
+  await page.getByRole("button", { name: "Scene 2 · Storyboard shot 2" }).click();
+  await page.getByLabel("Visual prompt").fill("Follow the quiet current beneath the teal ridge.");
+  await page.getByRole("button", { name: "Duplicate scene" }).click();
+  await expect(page.getByRole("button", { name: /Storyboard shot 2 \(copy\)/ })).toBeVisible();
+  await page.getByRole("button", { name: "Move earlier" }).click();
+  await expect(page.getByRole("button", { name: "Scene 2 · Storyboard shot 2 (copy)" })).toBeVisible();
+  await page.getByRole("button", { name: "Remove scene" }).click();
+  await page.screenshot({ path: resolve(output, "studio-storyboard.jpg"), type: "jpeg", quality: 87 });
+  await page.getByText("Import or export storyboard JSON", { exact: true }).click();
+  await page.getByRole("button", { name: "Export storyboard" }).click();
+  await expect(page.locator("#creator-story-json")).toHaveValue(/Storyboard shot 1/);
+  await page.locator("#creator-story-json").fill("{}");
   await page.getByRole("button", { name: "Import storyboard" }).click();
-  await expect(page.getByText("An AI storyboard needs one to eight scenes.")).toBeVisible();
+  await expect(page.getByText("Enter a storyboard with 1–30 scenes.")).toBeVisible();
+  page.once("dialog", (dialog) => void dialog.accept());
   const plan = { scenes: ["Approach", "Drift", "Rise"].map((title, i) => ({
     number: i + 1, title, visual_prompt: "Glide upstream through the amber valley, tracing the dark teal mountain silhouettes.",
     subject: "Alpine river", camera: "Forward dolly", environment: "Layered mountains", lighting: "Warm dawn",
@@ -247,30 +280,60 @@ try {
   await expect(page.getByRole("button", { name: "View final MP4" })).toBeEnabled({ timeout: 12000 });
   await page.getByRole("button", { name: "View final MP4" }).click();
   await page.waitForFunction(() => document.querySelector("#creator-screen video")?.videoWidth === 468);
-  await page.getByText("Story idea and AI storyboard", { exact: true }).click();
-  await page.screenshot({ path: resolve(evidence, "studio-project-light.jpg"), type: "jpeg", quality: 87, fullPage: true });
+  await page.getByText("Import or export storyboard JSON", { exact: true }).click();
+  await page.screenshot({ path: resolve(output, "studio-project-light.jpg"), type: "jpeg", quality: 87, fullPage: true });
 
   await page.reload();
   await page.getByRole("button", { name: "Studio", exact: true }).click();
   await expect(page.getByLabel("Project title")).toHaveValue("Amber river");
   await expect(page.getByRole("button", { name: "View final MP4" })).toBeVisible();
-  const mobile = await browser.newContext({ ...devices["iPhone 13"], defaultBrowserType: "chromium" });
+  const mobile = await browser.newContext(devices["Pixel 7"]);
   const phone = await mobile.newPage();
   await phone.goto(origin + scope + "/");
   await expect(phone.getByRole("heading", { name: "New clip" })).toBeVisible();
   await expect(phone.locator("#creator-screen video")).toBeVisible();
   await phone.waitForFunction(() => document.querySelector("#creator-screen video")?.duration >= 2);
+  await phone.locator("#creator-screen video").evaluate(async (video) => { video.muted = true; await video.play(); });
+  await phone.waitForFunction(() => document.querySelector("#creator-screen video")?.currentTime > 0.1);
+  const androidDownload = phone.waitForEvent("download");
+  await phone.getByRole("link", { name: "Download MP4" }).click();
+  assert.equal((await androidDownload).suggestedFilename(), "amber-river.mp4");
   assert(await phone.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
   await phone.getByRole("button", { name: "Switch to light mode" }).click();
-  await phone.screenshot({ path: resolve(evidence, "studio-mobile-light.jpg"), type: "jpeg", quality: 87, fullPage: true });
+  await phone.screenshot({ path: resolve(output, "studio-mobile-light.jpg"), type: "jpeg", quality: 87, fullPage: true });
+  const safari = await webkit.launch();
+  try {
+    const ios = await safari.newContext(devices["iPhone 13"]);
+    const tablet = await ios.newPage();
+    await tablet.goto(origin + scope + "/");
+    await expect(tablet.getByRole("heading", { name: "New clip" })).toBeVisible();
+    await tablet.waitForFunction(() => document.querySelector("#creator-screen video")?.videoHeight === 832);
+    await tablet.locator("#creator-screen video").evaluate(async (video) => { video.muted = true; await video.play(); });
+    await tablet.waitForFunction(() => document.querySelector("#creator-screen video")?.currentTime > 0.1);
+    const iosDownload = tablet.waitForEvent("download");
+    await tablet.getByRole("link", { name: "Download MP4" }).click();
+    assert.equal((await iosDownload).suggestedFilename(), "amber-river.mp4");
+    assert(await tablet.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+    await tablet.getByRole("button", { name: "Studio", exact: true }).click();
+    await expect(tablet.getByRole("button", { name: "Generate storyboard" })).toBeVisible();
+    await tablet.screenshot({ path: resolve(output, "studio-ios-webkit.jpg"), type: "jpeg", quality: 87, fullPage: true });
+  } finally {
+    await safari.close();
+  }
   assert.deepEqual(pageErrors, []);
-  writeFileSync(resolve(evidence, "browser.json"), JSON.stringify({
-    browser: browser.version(), desktop: "1440 × 1100", mobile: "390 × 664 Chrome mobile emulation",
+  const recording = page.video();
+  await desktop.close();
+  if (recording) {
+    await recording.saveAs(resolve(output, "creator-studio-demo.webm"));
+    await recording.delete();
+  }
+  writeFileSync(resolve(output, "creator-browser.json"), JSON.stringify({
+    browser: browser.version(), desktop: "1440 × 1100", mobile: ["Pixel 7 Chromium emulation", "iPhone 13 WebKit emulation"],
     settings: ["qualified manual portrait", "invalid custom width or height", "exact vertical crop", "reference preview, replacement and removal"],
     queue: ["keyboard submission", "cancellation", "retry", "MP4 playback", "MP4 download"],
-    studio: ["invalid storyboard feedback", "import", "keyboard controls", "ordering", "cost review", "assembly", "reconnect"],
-    screenshots: ["studio-simple-dark.jpg", "studio-project-light.jpg", "studio-mobile-light.jpg"],
-    uses_browser_fixture: true, video_source: "Physical RTX 4090 canary H.264 export",
+    studio: ["direct storyboard and template", "target duration", "scene duplication and editing", "invalid storyboard feedback", "JSON import and export", "keyboard controls", "ordering", "cost review", "assembly", "reconnect"],
+    screenshots: ["studio-simple-dark.jpg", "studio-project-light.jpg", "studio-mobile-light.jpg", "studio-storyboard.jpg", "studio-ios-webkit.jpg"],
+    physical_devices: false, uses_browser_fixture: true, video_source: "Physical RTX 4090 canary H.264 export",
   }, null, 2) + "\n");
 } finally {
   await browser.close();

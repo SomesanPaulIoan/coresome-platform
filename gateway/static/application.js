@@ -70,6 +70,19 @@
     const cookie = document.cookie.split(";").map((part) => part.trim()).find((part) => part.startsWith("coresome_csrf_"));
     return cookie ? decodeURIComponent(cookie.slice(cookie.indexOf("=") + 1)) : "";
   }
+  async function planRequest(body) {
+    const response = await fetch(base + "/creator-planners", {
+      credentials: "same-origin",
+      ...(body && {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-Coresome-CSRF": csrfToken() },
+        body: JSON.stringify(body),
+      }),
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.message || "Storyboard planning is temporarily unavailable.");
+    return data;
+  }
   async function fileRequest(path, options) {
     const { json, headers: extraHeaders, ...fetchOptions } = options || {};
     const method = String(fetchOptions.method || "GET").toUpperCase();
@@ -384,8 +397,8 @@
     $("ollama-storyboard").classList.toggle("hidden", !isOllama || !meta.storyboard_models?.length);
     if (creator) {
       $("headline").textContent = "Create videos";
-      $("subtitle").textContent = "Generate a clip with Wan 2.2 or connect scenes into a finished video.";
-      window.mountCreatorStudio({ base, caps: meta.creator_studio, request, uploadFile: uploadFileChunked, message, bytes,
+      $("subtitle").textContent = "Wan 2.2 TI2V 5B · Generate a short clip or connect scenes into a finished video.";
+      window.mountCreatorStudio({ base, caps: meta.creator_studio, request, planRequest, uploadFile: uploadFileChunked, message, bytes,
         modelReady: () => Boolean(meta.upstream_healthy && modelById(meta.selected_model_id)?.state === "ready"),
         openFiles: (opened) => {
           $("files-view").classList.toggle("hidden", !opened);

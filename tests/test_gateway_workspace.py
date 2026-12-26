@@ -50,6 +50,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 class FakeRuntime:
     def __init__(self) -> None:
+        self.storyboard_slots = threading.BoundedSemaphore(2)
         self.active = True
         self.disconnected: list[list[str]] = []
         self.rate = True
@@ -867,6 +868,66 @@ class GatewayHttpTests(unittest.TestCase):
                 with urllib.request.urlopen(request, timeout=5) as response:
                     self.assertEqual(json.load(response), {"ok": True})
             self.assertEqual(transport.call_count, 2)
+
+    def test_storyboard_relay_uses_established_ollama_sessions_for_the_same_login(self):
+        self.server.role = "jupyter"
+        self.config["jupyter_origin"] = self.config["workspace_origin"]
+
+        def create(name, scope, user="owner", login="current-login", kind="ollama"):
+            payload = {
+                "authorization_id": "auth-" + name, "user_id": user,
+                "session_hash": login, "deployment_id": "dep-" + name,
+                "infra_instance_id": "inst-" + name, "workspace_path_id": scope,
+                "tool": "jupyter", "application_kind": kind, "expires_at": time.time() + 3600,
+            }
+            code, _ = self.store.create_grant(payload, origin_role="jupyter", connect_ttl_s=60)
+            return self.store.consume_grant(code, origin_role="jupyter", session_max_s=3600)
+
+        scope = "1" * 32
+        studio = create("studio", scope, kind="comfyui")
+        create("planner", "2" * 32)
+        create("other-login", "3" * 32, login="separate-login")
+        create("other-account", "4" * 32, user="other-account")
+        denied = create("revoked-planner", "5" * 32)
+        self.store.revoke_authorization(denied["authorization_id"], "test revocation")
+
+        cookie = Handler._session_cookie_name(scope, "jupyter")
+        csrf_cookie = Handler._csrf_cookie_name(scope, "jupyter")
+        headers = {
+            "Origin": self.config["jupyter_origin"],
+            "Cookie": f"{cookie}={studio['browser_token']}; {csrf_cookie}={studio['csrf_token']}",
+            "Content-Type": "application/json",
+        }
+        url = f"{self.config['jupyter_origin']}/workspace/{scope}/creator-planners"
+        with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=5) as response:
+            self.assertEqual([item["id"] for item in json.load(response)["workspaces"]], ["dep-planner"])
+
+        def submit(workspace, csrf=True):
+            body = json.dumps({
+                "workspace": "dep-" + workspace, "prompt": "A bright morning", "count": 1,
+                "durations": [2.0417], "model": "client-supplied-model",
+            }).encode()
+            request_headers = {**headers, **({"X-Coresome-CSRF": studio["csrf_token"]} if csrf else {})}
+            return urllib.request.urlopen(urllib.request.Request(url, data=body, headers=request_headers), timeout=5)
+
+        with mock.patch.object(Handler, "_request_storyboard", return_value=(200, {"scenes": []})) as relay:
+            for name, code, csrf in (
+                ("other-account", 404, True), ("other-login", 404, True),
+                ("revoked-planner", 404, True), ("planner", 403, False),
+            ):
+                with self.assertRaises(urllib.error.HTTPError) as error:
+                    submit(name, csrf)
+                self.assertEqual(error.exception.code, code)
+            relay.assert_not_called()
+            with submit("planner") as response:
+                self.assertEqual(response.status, 200)
+            source, planner, _, raw = relay.call_args.args
+            self.assertEqual(source["deployment_id"], "dep-studio")
+            self.assertEqual(planner["deployment_id"], "dep-planner")
+            self.assertEqual(json.loads(raw), {
+                "model": "qwen2.5-coder:7b", "prompt": "A bright morning",
+                "count": 1, "durations": [2.0417],
+            })
 
 
 class GatewayWebSocketTests(unittest.TestCase):

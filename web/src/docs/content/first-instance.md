@@ -8,14 +8,22 @@ Confirm that your account is approved, verified and has spendable credit. Review
 
 The available GPU quantity describes current capacity, not a reservation. Capacity can change before you submit the deployment. Coresome owns the final atomic check.
 
-## Choose a compatible configuration
+## Start with an application
 
-1. Open **GPU Cloud** or an application in **Apps**.
+1. Open [Apps](/apps) and choose what you want to do.
+2. Select a model. Review the GPU count, memory, location, hourly rate and measured performance where available.
+3. Choose an available configuration, review the signed quote and deploy. Coresome fills in the included CPU, RAM and SSD and assigns the instance name.
+4. Open the ready application from your instance page. For the supported Wan video model, choose **Open Creator Studio**.
+
+If a selected configuration loses capacity before submission, return to its model and choose another available option.
+
+## Start with a GPU
+
+1. Open [GPU Cloud](/gpus).
 2. Select a physical offer on one host. A host with multiple GPUs offers supported counts from one up to its qualified maximum.
 3. Select the GPU count. The request must fit on one host; separate hosts are never combined into one instance.
 4. Select a qualified template or model configuration. The catalog displays only exact image, GPU family, GPU count, topology and driver combinations that have evidence for that host scope.
-5. Set additional storage. Start with the included package unless the image, dataset or model cache needs more space.
-6. Enter a useful instance name and optionally select a personal SSH key.
+5. Review the included package and suggested instance name. A personal SSH key is optional for browser access.
 
 The standard package scales with the GPU count. For example, two GPUs include twice the per-GPU vCPU, memory and included SSD. A full-host allocation can use a capacity-balanced CPU/RAM package inside the documented host range; the quote shows the exact values before submission.
 

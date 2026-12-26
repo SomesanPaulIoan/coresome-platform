@@ -6,11 +6,11 @@ Find an AI model and compare the GPU configurations Coresome has tested. Select 
 
 ## How to read a model entry
 
-Each card shows the model family, workload, precision, file size and license. Expand **Tested configurations** to see GPU counts, locations, parallelism and context limits where measured. **Configure** starts with the smallest available tested configuration. The deployment review shows included CPU, system RAM and SSD.
+Each card shows the model family, workload, precision, file size and license. Expand **Tested configurations** to see GPU counts, locations, parallelism and context limits where measured. **Configure** opens the recommended available configuration. The deployment review shows included CPU, system RAM and SSD. For an application-first path with resources selected automatically, start from [Apps](/apps).
 
 The live deployment flow revalidates the chosen entry. A model in the catalog is not a promise that every GPU count or every host is equivalent. A configuration becomes deployable only when the selected host, image qualification, GPU topology, cache readiness and resource limits all match.
 
-Compatibility and current capacity are separate checks. A tested configuration remains visible when GPUs or verified model files are temporarily unavailable. A model without exact runtime, image, GPU and parallelism evidence remains unavailable even if its advertised memory size would fit.
+A tested configuration displays **Temporarily out of capacity** when its hardware or verified model files are unavailable. Apps displays **Not currently supported** when there is no qualified configuration for the model. Recommendations use the price and comparable measured performance of available configurations. For other configuration sets, the lowest available rate guides the recommendation.
 
 ## Cache and license status
 

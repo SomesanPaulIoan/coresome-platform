@@ -279,6 +279,26 @@ class GatewayStore:
         finally:
             connection.close()
 
+    def storyboard_sessions(self, source: dict[str, Any]) -> list[dict[str, Any]]:
+        """Find established Ollama browser sessions for the same account login."""
+        connection = self.database.connect()
+        try:
+            rows = connection.execute(
+                """
+                SELECT * FROM browser_sessions
+                WHERE user_id = ? AND session_hash = ? AND origin_role = 'jupyter'
+                  AND tool = 'jupyter' AND application_kind = 'ollama'
+                  AND revoked_at IS NULL AND expires_at > ?
+                  AND infra_instance_id <> ?
+                ORDER BY last_seen_at DESC, id
+                LIMIT 32
+                """,
+                (source["user_id"], source["session_hash"], self._now(), source["infra_instance_id"]),
+            ).fetchall()
+            return list({row["deployment_id"]: dict(row) for row in reversed(rows)}.values())
+        finally:
+            connection.close()
+
     def revoke_authorization(
         self,
         authorization_id: str,

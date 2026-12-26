@@ -213,20 +213,52 @@
                   <div class="creator-heading"><h2>Video project</h2><button class="secondary" id="creator-new-project" type="button">New project</button></div>
                   <label id="creator-project-select-wrap" class="hidden">Saved projects<select id="creator-project-select"></select></label>
                   <label>Project title<input id="creator-project-title" maxlength="90" value="Untitled project"></label>
-                  <details class="advanced-settings" id="creator-storyboard">
-                    <summary>Story idea and AI storyboard</summary>
-                    <label>Story idea<textarea id="creator-story-idea" maxlength="2000" placeholder="A short creative brief for the sequence"></textarea></label>
-                    <p class="note">Generate a storyboard in your ready Coresome Ollama workspace using the same idea. Paste its JSON here, then review and edit your scenes.</p>
-                    <label>Storyboard JSON<textarea id="creator-story-json" maxlength="32768" spellcheck="false"></textarea></label>
-                    <button class="secondary" type="button" id="creator-import-story">Import storyboard</button>
-                  </details>
-                  <div id="creator-project-canvas"></div>
+                  <section class="form" aria-labelledby="creator-storyboard-title">
+                    <div class="creator-heading"><h2 id="creator-storyboard-title">Storyboard</h2></div>
+                    <label>Story idea<textarea id="creator-story-idea" maxlength="2000" placeholder="Describe the story you want to tell"></textarea></label>
+                    <div class="row">
+                      <label>Story template<select id="creator-story-template">
+                        <option value="">From scratch</option>
+                        <option value="product">Product advertisement</option>
+                        <option value="cinematic">Cinematic scene</option>
+                        <option value="social">Social media</option>
+                        <option value="story">Short story</option>
+                        <option value="education">Educational video</option>
+                        <option value="travel">Travel video</option>
+                        <option value="animation">Creative animation</option>
+                      </select></label>
+                      <label>Target video duration<select id="creator-story-duration">
+                        <option value="6">About 6 seconds</option>
+                        <option value="15">About 15 seconds</option>
+                        <option value="30">About 30 seconds</option>
+                        <option value="60">About 60 seconds</option>
+                      </select></label>
+                    </div>
+                    <div id="creator-project-canvas"></div>
+                    <p class="note" id="creator-story-length" role="status"></p>
+                    <label>Storyboard workspace<select id="creator-story-provider"></select></label>
+                    <p class="note">Uses Qwen 2.5 Coder 7B in an Ollama workspace you already have open in this account. The planner uses that workspace’s allocated GPU and regular rental rate.</p>
+                    <div class="creator-actions">
+                      <button class="primary" type="button" id="creator-generate-story">Generate storyboard</button>
+                      <button class="secondary" type="button" id="creator-refresh-providers">Refresh workspaces</button>
+                    </div>
+                    <p class="note" id="creator-story-status" role="status"></p>
+                    <details class="advanced-settings" id="creator-storyboard">
+                      <summary>Import or export storyboard JSON</summary>
+                      <label>Storyboard JSON<textarea id="creator-story-json" maxlength="98304" spellcheck="false"></textarea></label>
+                      <div class="creator-actions">
+                        <button class="secondary" type="button" id="creator-import-story">Import storyboard</button>
+                        <button class="secondary" type="button" id="creator-export-story">Export storyboard</button>
+                      </div>
+                    </details>
+                  </section>
                   <div class="creator-heading"><h2>Scenes</h2><button class="secondary" type="button" id="creator-add-scene">Add scene</button></div>
                   <div id="creator-timeline" class="creator-timeline" role="group" aria-label="Scene order"></div>
                   <div id="creator-scene-editor" class="form">
                     <div class="creator-actions">
                       <button class="secondary" id="creator-move-left" type="button">Move earlier</button>
                       <button class="secondary" id="creator-move-right" type="button">Move later</button>
+                      <button class="secondary" id="creator-duplicate-scene" type="button">Duplicate scene</button>
                       <button class="secondary" id="creator-remove-scene" type="button">Remove scene</button>
                     </div>
                     <label>Scene title<input id="creator-scene-title" maxlength="90"></label>

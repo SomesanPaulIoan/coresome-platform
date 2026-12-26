@@ -220,7 +220,7 @@ export function LandingPage() {
                   {app.models[0] && <small>{app.models[0].name}{app.models[0].license ? ` · ${app.models[0].license}` : ""}</small>}
                   <div className="home-app-card-foot">
                     <strong>{app.starting_hourly_usd !== null ? `${formatUsd(app.starting_hourly_usd, 4)}/h` : "Check price"}</strong>
-                    <LinkButton to={`/apps/deploy?app=${encodeURIComponent(app.id)}`} size="sm">Deploy <ArrowRight size={14} /></LinkButton>
+                    <LinkButton to={`/apps?app=${encodeURIComponent(app.id)}`} size="sm">Deploy <ArrowRight size={14} /></LinkButton>
                   </div>
                 </article>
               ))}
