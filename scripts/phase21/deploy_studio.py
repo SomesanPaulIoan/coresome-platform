@@ -92,11 +92,14 @@ def main():
     parser.add_argument("--source", type=Path, required=True)
     parser.add_argument("--release-id", required=True)
     parser.add_argument("--backup-sha256", required=True)
+    parser.add_argument("--enable-managed-wan", action="store_true")
     args = parser.parse_args()
     if os.geteuid() != 0:
         parser.error("Run on the production VPS as root.")
-    if not re.fullmatch(r"phase21-(?:creator|1-apps)-[a-z0-9-]{1,48}", args.release_id):
+    if not re.fullmatch(r"phase21-(?:creator|1-apps|2-creative)-[a-z0-9-]{1,48}", args.release_id):
         parser.error("Use an immutable Creator Studio or Apps release identifier.")
+    if args.enable_managed_wan and not args.release_id.startswith("phase21-2-creative-"):
+        parser.error("The managed Wan profile requires a Phase 21.2 creative release.")
     if not re.fullmatch(r"[a-f0-9]{64}", args.backup_sha256):
         parser.error("Supply the SHA-256 from the verified backup.")
     with Path("/run/lock/coresome-commercial-deploy.lock").open("a") as lock:
@@ -121,7 +124,12 @@ def main():
         web = commercial.install_release(args.source, args.release_id, activate=False, retain_assets=True)
         if protected_state() != before:
             raise RuntimeError("Production state changed while staging the release.")
-        commercial_active = gateway_active = False
+        profile = None
+        if args.enable_managed_wan:
+            from scripts.phase21_2 import catalog
+            catalog.stage(args.source)
+            profile = catalog
+        commercial_active = gateway_active = profile_active = False
         try:
             commercial.switch_release(web["release"])
             commercial_active = True
@@ -139,7 +147,13 @@ def main():
                 public["video_guide_http_status"] = response.status
             if protected_state() != before:
                 raise RuntimeError("Fleet, protected services, financial state or legal state changed during activation.")
+            if profile:
+                profile.activate(True)
+                profile_active = True
+                public["managed_wan_quote"] = profile.verify_quote()
         except BaseException:
+            if profile_active:
+                profile.activate(False)
             if gateway_active:
                 switch_gateway(gateway_previous)
                 commercial.run(["systemctl", "restart", GATEWAY_SERVICE], timeout=60)

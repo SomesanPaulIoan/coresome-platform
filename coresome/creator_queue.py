@@ -8,6 +8,8 @@ import re
 import shutil
 import sqlite3
 import statistics
+import subprocess
+import sys
 import threading
 import time
 import uuid
@@ -79,7 +81,7 @@ def safe_name(name):
 
 
 class CreatorQueue:
-    def __init__(self, base: Path, upstream, workflow, *, progress_port=None, start=True):
+    def __init__(self, base: Path, upstream, workflow, *, model=caps.WAN, progress_port=None, start=True):
         self.base = base
         self.workspace = base.parent
         self.private = self.workspace / ".coresome-creator"
@@ -89,6 +91,10 @@ class CreatorQueue:
         self._initialize_paths()
         self.upstream = upstream
         self.workflow = workflow
+        self.model = model
+        self.capabilities = caps.capability(model, studio=True)
+        self.image_conditioning = self.capabilities["image_conditioning"]
+        self.benchmarks = BENCHMARK_SECONDS if model == caps.WAN else {}
         self.progress_port = progress_port
         self.lock = threading.RLock()
         self.wake = threading.Event()
@@ -198,6 +204,8 @@ class CreatorQueue:
         return json.loads(row["data"])
 
     def import_reference(self, *, data=None, source=None):
+        if not self.image_conditioning:
+            raise ValueError("This video model takes text prompts.")
         if source is not None:
             if not isinstance(source, dict) or set(source) != {"folder", "name"}:
                 raise ValueError("Choose an existing workspace image.")
@@ -283,7 +291,7 @@ class CreatorQueue:
         return job
 
     def _settings(self, body):
-        result = caps.studio_resolution(body)
+        result = caps.studio_resolution(body, self.model)
         result["prompt"] = text(body.get("prompt", ""), 2000, "Prompt", required=True)
         result["negative_prompt"] = text(body.get("negative_prompt", ""), 2000, "Negative prompt")
         result["title"] = text(body.get("title", "") or result["prompt"][:70], 90, "Title", required=True)
@@ -292,6 +300,9 @@ class CreatorQueue:
         )
         if not 4 <= steps <= 40:
             raise ValueError("Choose 4–40 denoising steps.")
+        fixed_steps = self.capabilities.get("fixed_steps")
+        if fixed_steps is not None and steps != fixed_steps:
+            raise ValueError(f"This model uses {fixed_steps} denoising steps.")
         seed = body.get("seed")
         if seed is not None and not 0 <= caps.integer(seed, "Seed") < 2**32:
             raise ValueError("Seed must be between 0 and 4294967295.")
@@ -299,6 +310,8 @@ class CreatorQueue:
         if mode not in ("crop", "fit"):
             raise ValueError("Choose crop or fit for the reference image.")
         reference = body.get("reference")
+        if not self.image_conditioning and (reference is not None or body.get("continue_from") is not None):
+            raise ValueError("This video model takes text prompts.")
         if reference is not None:
             self._asset(reference)
         result.update(steps=steps, seed=seed, fit=mode, reference=reference)
@@ -394,7 +407,7 @@ class CreatorQueue:
                 job["position"] = pending.get(job["id"])
                 observations = samples.get(self._sample_key(job["settings"]), [])
                 if job["kind"] == "video":
-                    benchmark = BENCHMARK_SECONDS.get(self._sample_key(job["settings"]))
+                    benchmark = self.benchmarks.get(self._sample_key(job["settings"]))
                     if observations or benchmark:
                         job["estimated_seconds"] = round(statistics.median(observations) if observations else benchmark)
                         job["estimate_source"] = "workspace" if observations else "qualification"
@@ -430,7 +443,7 @@ class CreatorQueue:
                 if self.db.execute("SELECT count(*) FROM projects").fetchone()[0] >= MAX_PROJECTS:
                     raise ValueError("This workspace reached the video project limit.")
                 project = {"id": str(uuid.uuid4()), "version": 0, "scenes": []}
-            canvas = caps.studio_resolution(body.get("canvas") or {})
+            canvas = caps.studio_resolution(body.get("canvas") or {}, self.model)
             previous = {scene["id"]: scene for scene in project["scenes"]}
             incoming = body.get("scenes")
             if not isinstance(incoming, list) or not 1 <= len(incoming) <= MAX_SCENES:
@@ -444,12 +457,14 @@ class CreatorQueue:
                 strategy = entry.get("reference_strategy", "none")
                 if scene_id in seen or strategy not in ("none", "previous_frame", "upload"):
                     raise ValueError("Invalid scene or reference strategy.")
+                if strategy != "none" and not self.image_conditioning:
+                    raise ValueError("This video model takes text prompts.")
                 if index == 0 and strategy == "previous_frame":
                     raise ValueError("The first scene needs its own reference or a text prompt.")
                 scene = {name: text(entry.get(name, ""), limit, name.replace("_", " ").capitalize())
                          for name, limit in creator_storyboard.SCENE_FIELDS.items()}
                 length = entry.get("length", canvas["length"])
-                caps.dimensions(caps.WAN, {**canvas, "length": length}, studio=True)
+                caps.dimensions(self.model, {**canvas, "length": length}, studio=True)
                 reference = entry.get("reference") if strategy == "upload" else None
                 if reference is not None:
                     self._asset(reference)
@@ -533,7 +548,7 @@ class CreatorQueue:
                 count += 1
                 sample_key = self._sample_key(settings)
                 observed = samples.get(sample_key)
-                benchmark = BENCHMARK_SECONDS.get(sample_key)
+                benchmark = self.benchmarks.get(sample_key)
                 if observed or benchmark:
                     historical.append(statistics.median(observed) if observed else benchmark)
             return {"generation_seconds": round(sum(historical)) if len(historical) == count else None,
@@ -750,6 +765,8 @@ class CreatorQueue:
     def _generate(self, job, stage):
         job_id, settings = job["id"], job["settings"]
         self._wait_until_idle(job_id)
+        if self.model == caps.A14B:
+            return self._generate_a14b(job_id, settings, stage)
         input_name = "creator-" + job_id + ".png"
         prepared = self.base / "input" / input_name
         ready_input = False
@@ -771,7 +788,7 @@ class CreatorQueue:
                 with (stage / "reference.png").open("xb") as stream:
                     image.save(stream, format="PNG")
             _, graph = self.workflow({
-                **settings, "model_id": caps.WAN, "workflow": "image_to_video" if ready_input else "text_to_video",
+                **settings, "model_id": self.model, "workflow": "image_to_video" if ready_input else "text_to_video",
                 "image_name": input_name if ready_input else None,
             })
             graph["47"]["inputs"]["filename_prefix"] = "creator-staging/" + job_id
@@ -795,6 +812,37 @@ class CreatorQueue:
             if ready_input:
                 prepared.unlink(missing_ok=True)
 
+    def _generate_a14b(self, job_id, settings, stage):
+        self._state(job_id, "generating")
+        self._check(job_id, space=True)
+        worker = Path(__file__).with_name("creator_a14b.py")
+        deadline = time.monotonic() + 1800
+        with subprocess.Popen(
+            [sys.executable, "-I", "-B", str(worker), str(stage)], stdin=subprocess.PIPE,
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+        ) as process:
+            try:
+                with process.stdin:
+                    process.stdin.write(json_value(settings).encode())
+                    process.stdin.flush()
+                while process.poll() is None:
+                    self._check(job_id, space=True)
+                    if time.monotonic() > deadline:
+                        raise RuntimeError("The clip took too long to render. Retry the job.")
+                    self.closed.wait(1)
+                self._check(job_id)
+                if process.returncode:
+                    raise RuntimeError("Wan could not render this clip. Check capacity and retry the job.")
+            finally:
+                if process.poll() is None:
+                    process.terminate()
+                    try:
+                        process.wait(timeout=5)
+                    except subprocess.TimeoutExpired:
+                        process.kill()
+                        process.wait()
+        return stage / "native.mkv", (settings["width"], settings["height"]), settings["length"], settings["fps"]
+
     def _state(self, job_id, state):
         with self.transaction():
             job = self._get(job_id)
@@ -809,12 +857,11 @@ class CreatorQueue:
         stage = self.staging / job_id
         stage.mkdir(mode=0o700)
         scratch = stage / "encoding.mp4"
-        native = stage / "native.webm"
         try:
             self._check(job_id, space=True)
             if job["kind"] == "video":
                 sources = [self._generate(job, stage)]
-                continuity = stage / "last-frame.png"
+                continuity = stage / "last-frame.png" if self.image_conditioning else None
             else:
                 sources = []
                 for clip in settings["clips"]:
@@ -841,7 +888,8 @@ class CreatorQueue:
                 self._finish(job, "completed")
         finally:
             scratch.unlink(missing_ok=True)
-            native.unlink(missing_ok=True)
+            (stage / "native.webm").unlink(missing_ok=True)
+            (stage / "native.mkv").unlink(missing_ok=True)
 
     def _run(self):
         while not self.closed.is_set():

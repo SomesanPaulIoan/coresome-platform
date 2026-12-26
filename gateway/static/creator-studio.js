@@ -76,6 +76,13 @@
     const shell = $("creator-shell");
     if (shell.dataset.mounted) return window.creatorStudio;
     shell.dataset.mounted = "true";
+    const imageConditioning = caps.image_conditioning !== false;
+    show($("creator-simple-reference"), imageConditioning);
+    show($("creator-scene-strategy").closest("label"), imageConditioning);
+    if (caps.fixed_steps) {
+      $("creator-steps").value = caps.fixed_steps;
+      $("creator-steps").readOnly = true;
+    }
     const prefix = "/api/creator/";
     const sessionKey = "creator:" + base;
     let mode = "simple";
@@ -363,7 +370,7 @@
       download.download = output.filename;
       const actions = [download];
       if (job.kind === "video") {
-        actions.push(button("Continue video", () => {
+        if (imageConditioning && output.last_frame_url) actions.push(button("Continue video", () => {
           setMode("simple");
           simpleCanvas.set(settings);
           continuedFrom = job.id;
@@ -502,7 +509,7 @@
     function makeScene(first) {
       return { id: crypto.randomUUID(), title: "", visual_prompt: "", camera: "", subject: "",
         environment: "", lighting: "", continuity: "", negative_prompt: "", length: caps.default_frames,
-        fit: "crop", reference: null, reference_strategy: first ? "none" : "previous_frame" };
+        fit: "crop", reference: null, reference_strategy: first || !imageConditioning ? "none" : "previous_frame" };
     }
 
     function setMode(next) {
@@ -606,7 +613,7 @@
       strategy.querySelector('[value="previous_frame"]').disabled = activeScene === 0;
       strategy.value = shot.reference_strategy;
       projectCanvas.fill($("creator-scene-length"), shot.length);
-      show($("creator-scene-reference"), shot.reference_strategy === "upload");
+      show($("creator-scene-reference"), imageConditioning && shot.reference_strategy === "upload");
       sceneReference.set(null, shot.fit);
       if (shot.reference) {
         void get("references/" + shot.reference).then((ref) => {
@@ -839,7 +846,7 @@
         const earlier = offset + index > 0;
         return {
           ...makeScene(!earlier), ...shot,
-          ...(offset && index === 0 && { reference_strategy: "previous_frame" }),
+          ...(imageConditioning && offset && index === 0 && { reference_strategy: "previous_frame" }),
           length: lengths?.[index] ?? Math.round(duration_seconds * caps.fps),
         };
       });
@@ -902,7 +909,7 @@
           return { ...shot, number: index + 1, ...(offset && !index && shot.reference_strategy === "previous_frame" ? { reference_strategy: "none" } : {}) };
         });
         const validated = await validatedScenes({ scenes: part }, projectCanvas.settings(), null, 0);
-        if (offset) validated[0].reference_strategy = plan.scenes[offset].reference_strategy;
+        if (offset && imageConditioning) validated[0].reference_strategy = plan.scenes[offset].reference_strategy;
         imported.push(...validated);
       }
       if (!confirmReplace()) return;

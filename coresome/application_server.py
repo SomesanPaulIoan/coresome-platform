@@ -31,13 +31,14 @@ from typing import Any
 
 
 if __package__:
-    from . import creator_capabilities, creator_media, creator_storyboard
+    from . import creator_a14b, creator_capabilities, creator_media, creator_storyboard
     from .creator_queue import Conflict as CreatorConflict, CreatorQueue
 else:
     # The supervisor uses -I. Only import siblings from the verified,
     # read-only runtime helper directory.
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     try:
+        import creator_a14b
         import creator_capabilities
         import creator_media
         import creator_storyboard
@@ -351,7 +352,7 @@ def _creator_selected() -> bool:
     if (
         _kind() != "comfyui"
         or _comfy_profile() != "video"
-        or os.environ.get("CORESOME_SELECTED_MODEL_ID") != creator_capabilities.WAN_SCOPE
+        or os.environ.get("CORESOME_SELECTED_MODEL_ID") not in creator_capabilities.STUDIO_MODELS
     ):
         return False
     try:
@@ -359,6 +360,10 @@ def _creator_selected() -> bool:
     except (OSError, ValueError):
         return False
     return config.get("creator_studio") is True
+
+
+def _creator_model() -> str:
+    return creator_capabilities.STUDIO_MODELS[os.environ["CORESOME_SELECTED_MODEL_ID"]]
 
 
 def _creator() -> CreatorQueue:
@@ -369,7 +374,7 @@ def _creator() -> CreatorQueue:
         if CREATOR is None:
             CREATOR = CreatorQueue(
                 COMFY_BASE, _upstream_json, lambda body: _comfy_workflow(body, studio=True),
-                progress_port=_upstream_port(),
+                model=_creator_model(), progress_port=_upstream_port(),
             )
         return CREATOR
 
@@ -1380,6 +1385,19 @@ def _meta() -> dict[str, Any]:
             "storage": {"total_bytes": usage.total, "used_bytes": usage.used, "free_bytes": usage.free},
         }
     if _kind() == "comfyui":
+        if _creator_selected() and _creator_model() == creator_capabilities.A14B:
+            model = _creator_model()
+            capability = creator_capabilities.capability(model, studio=True)
+            return {
+                "kind": "comfyui", "name": "Creator Studio", "creator_studio": capability,
+                "profile": "video", "selected_model_id": model,
+                "upstream_healthy": _healthy(),
+                "models": [{"id": model, "name": capability["name"], "state": "ready" if creator_a14b.cache_ready()
+                            else "unavailable", "source": "shared-cache", "workflows": ["text_to_video"],
+                            "resolution": capability}],
+                "workflows": ["text_to_video"],
+                "storage": {"total_bytes": usage.total, "used_bytes": usage.used, "free_bytes": usage.free},
+            }
         models = []
         allowed_models = _comfy_model_ids()
         for model_id in allowed_models:
@@ -1399,7 +1417,7 @@ def _meta() -> dict[str, Any]:
         return {
             "kind": "comfyui",
             "name": "Creator Studio" if _creator_selected() else "ComfyUI Studio",
-            "creator_studio": creator_capabilities.capability(creator_capabilities.WAN, studio=True)
+            "creator_studio": creator_capabilities.capability(_creator_model(), studio=True)
             if _creator_selected() else None,
             "profile": _comfy_profile(),
             "selected_model_id": _selected_comfy_model_id(),
@@ -1556,6 +1574,10 @@ class Handler(BaseHTTPRequestHandler):
             if parsed.path.startswith("/api/creator/"):
                 self._post_creator(parsed.path)
                 return
+            if _creator_selected() and _creator_model() == creator_capabilities.A14B and parsed.path in {
+                "/api/upload", "/api/models/download", "/api/generate",
+            }:
+                raise ValueError("Use Creator Studio to queue a text-to-video clip.")
             if parsed.path == "/api/storyboard" and _kind() == "ollama":
                 self._json(200, _storyboard(self._json_body()))
                 return
@@ -1714,15 +1736,20 @@ class Handler(BaseHTTPRequestHandler):
             self._json(201, queue.import_reference(source=body))
             return
         if route == "storyboard/validate":
-            canvas = creator_capabilities.studio_resolution(body.get("canvas") or {})
-            lengths = creator_capabilities.WAN_NATIVE[(canvas["width"], canvas["height"])]
+            canvas = creator_capabilities.studio_resolution(body.get("canvas") or {}, queue.model)
+            lengths = next(item["frames"] for item in queue.capabilities["native_sizes"]
+                           if tuple(item["size"]) == (canvas["width"], canvas["height"]))
             plan = body.get("plan")
             scenes = plan.get("scenes") if isinstance(plan, dict) else None
             if not isinstance(scenes, list) or not 1 <= len(scenes) <= 8:
                 raise ValueError("An AI storyboard needs one to eight scenes.")
-            self._json(200, creator_storyboard.validate(
+            result = creator_storyboard.validate(
                 plan, len(scenes), [round(length / canvas["fps"], 4) for length in lengths],
-            ))
+            )
+            if not queue.image_conditioning:
+                for scene in result["scenes"]:
+                    scene["reference_strategy"] = "none"
+            self._json(200, result)
             return
         handlers = {
             "jobs": (queue.submit, 202),

@@ -1,0 +1,63 @@
+{
+  "release": "phase21-2-creative-30635bb730",
+  "completed_at": "2026-12-26T20:42:20.232443+00:00",
+  "backup_sha256": "1fe35b49562504929c311fceda1e2c4bb2705133e9b13050630ba39215ca9076",
+  "gateway_role_health": true,
+  "protected_services_and_financial_state_preserved": true,
+  "fleet": {
+    "hosts_online": 4,
+    "gpus": 20,
+    "mining": 20,
+    "gpu_claims": 0,
+    "active_instances": 0
+  },
+  "public_checks": {
+    "https://coresome.eu/": {
+      "http_status": 200
+    },
+    "https://coresome.eu/apps": {
+      "http_status": 200
+    },
+    "https://coresome.eu/api/v1/public/offers": {
+      "http_status": 200
+    },
+    "https://coresome.eu/api/v1/public/models": {
+      "http_status": 200
+    },
+    "https://zecelaexamene.ro/": {
+      "http_status": 200
+    },
+    "https://zecelainfo.ro/": {
+      "http_status": 200
+    },
+    "model_catalog": {
+      "count": 26,
+      "deployable_count": 17,
+      "pending_with_configurations": []
+    },
+    "entry_asset": "/assets/index-D31XT5Kk.js",
+    "model_page_verified": true,
+    "video_guide_http_status": 200,
+    "managed_wan_quote": {
+      "model": "Wan 2.2 T2V-A14B FP8",
+      "gpu_model": "NVIDIA GeForce RTX 4090",
+      "resources": {
+        "adaptive_package": false,
+        "additional_storage_gib": 0,
+        "gpu_count": 4,
+        "included_storage_gib": 572,
+        "memory_gib": 80,
+        "memory_mb": 81920,
+        "minimum_memory_mb": 81920,
+        "minimum_vcpus": 32,
+        "standard_memory_mb": 81920,
+        "standard_vcpus": 32,
+        "storage_gib": 572,
+        "vcpus": 32
+      },
+      "hourly_usd": 1.4,
+      "stopped_hourly_usd": 0,
+      "signed_quote": true
+    }
+  }
+}

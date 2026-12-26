@@ -2,6 +2,10 @@
 
 WAN = "wan22-ti2v-5b"
 WAN_SCOPE = "comfyui-video-wan22-ti2v-5b"
+A14B = "wan22-t2v-a14b-fp8"
+A14B_SCOPE = "comfyui-video-wan22-t2v-a14b-fp8"
+A14B_CACHE = "wan2.2-t2v-a14b-fp8"
+STUDIO_MODELS = {WAN_SCOPE: WAN, A14B_SCOPE: A14B}
 
 WAN_IMAGE = "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488"
 WAN_REVISION = "5df3a4a3ed0628002308022198249dbbbd045d09"
@@ -9,10 +13,17 @@ WAN_REVISION = "5df3a4a3ed0628002308022198249dbbbd045d09"
 
 def qualified_scope(host, spec):
     contract = spec.get("template_qualification") or {}
+    model = STUDIO_MODELS.get(spec.get("model_id"))
+    if model is None:
+        return False
+    gpu_count, min_cpu, min_memory = (4, 32, 81920) if model == A14B else (1, 8, 20480)
+    needed_caches = {"wan2.2-ti2v-5b": WAN_REVISION}
+    if model == A14B:
+        needed_caches[A14B_CACHE] = WAN_REVISION
+    revisions = {mount.get("cache_id"): mount.get("revision") for mount in spec.get("model_cache_mounts") or ()}
     return (
         host == "rig2"
-        and spec.get("model_id") == WAN_SCOPE
-        and len(spec.get("gpu_uuids") or ()) == 1
+        and len(set(spec.get("gpu_uuids") or ())) == gpu_count
         and spec.get("image_id") == WAN_IMAGE
         and contract.get("registry_digest") == WAN_IMAGE
         and contract.get("template_id") == "comfyui-video"
@@ -21,10 +32,9 @@ def qualified_scope(host, spec):
         and contract.get("driver_max_exclusive") == "581.0.0"
         and contract.get("signature_required") is True
         and contract.get("sbom_required") is True
-        and int(spec.get("memory_mb") or 0) >= 20480
-        and int(spec.get("vcpus") or 0) >= 8
-        and any(mount.get("cache_id") == "wan2.2-ti2v-5b" and mount.get("revision") == WAN_REVISION
-                for mount in spec.get("model_cache_mounts") or ())
+        and int(spec.get("memory_mb") or 0) >= min_memory
+        and int(spec.get("vcpus") or 0) >= min_cpu
+        and all(revisions.get(cache_id) == revision for cache_id, revision in needed_caches.items())
     )
 
 
@@ -58,9 +68,17 @@ def _preset(ratio, name, native, output):
 
 
 def capability(model, *, studio=False):
+    if model == A14B:
+        return {
+            "alignment": 32, "default": (832, 480), "fps": 16, "default_frames": 49,
+            "native_sizes": [{"size": (832, 480), "frames": (49,)}],
+            "presets": [_preset("16:9", "Landscape", (832, 480), (832, 468))],
+            "name": "Wan 2.2 T2V-A14B FP8", "image_conditioning": False, "fixed_steps": 20,
+        }
     if model == WAN and studio:
         return {
             "alignment": 32, "default": (832, 480), "fps": 24, "default_frames": 49,
+            "name": "Wan 2.2 TI2V 5B", "image_conditioning": True,
             "native_sizes": [{"size": size, "frames": frames} for size, frames in WAN_NATIVE.items()],
             "presets": [_preset(*preset) for preset in WAN_ASPECTS if preset[2] in WAN_NATIVE],
         }
@@ -95,10 +113,11 @@ def dimensions(model, body, *, studio=False):
     caps = capability(model, studio=studio)
     width = integer(body.get("width", caps["default"][0]), "Width")
     height = integer(body.get("height", caps["default"][1]), "Height")
-    if studio:
-        allowed = WAN_NATIVE.get((width, height))
+    if studio or model == A14B:
+        native = {tuple(entry["size"]): entry["frames"] for entry in caps["native_sizes"]}
+        allowed = native.get((width, height))
         if not allowed:
-            available = ", ".join(f"{w} × {h}" for w, h in WAN_NATIVE)
+            available = ", ".join(f"{w} × {h}" for w, h in native)
             raise ValueError(f"Choose a measured Wan native canvas for this GPU: {available}.")
     else:
         alignment = caps["alignment"]
@@ -117,19 +136,20 @@ def dimensions(model, body, *, studio=False):
     return width, height, length
 
 
-def studio_resolution(body):
+def studio_resolution(body, model=WAN):
+    profile = capability(model, studio=True)
     preset_id = body.get("aspect", "16:9")
     if preset_id == "custom":
-        width, height, length = dimensions(WAN, body, studio=True)
+        width, height, length = dimensions(model, body, studio=True)
         output = (width, height)
     else:
-        preset = next((p for p in capability(WAN, studio=True)["presets"] if p["id"] == preset_id), None)
+        preset = next((p for p in profile["presets"] if p["id"] == preset_id), None)
         if preset is None:
             raise ValueError("Choose an available aspect ratio.")
         native = preset["native"]
         width, height, length = dimensions(
-            WAN, {**body, "width": native[0], "height": native[1]}, studio=True,
+            model, {**body, "width": native[0], "height": native[1]}, studio=True,
         )
         output = preset["output"]
     return {"aspect": preset_id, "width": width, "height": height, "length": length,
-            "output_width": output[0], "output_height": output[1], "fps": 24}
+            "output_width": output[0], "output_height": output[1], "fps": profile["fps"]}

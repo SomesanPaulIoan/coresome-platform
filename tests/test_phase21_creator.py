@@ -61,6 +61,24 @@ class CreatorCapabilitiesTests(unittest.TestCase):
                 caps.studio_resolution(body)
         self.assertEqual(caps.studio_resolution({"aspect": "9:16", "length": 81})["output_width"], 468)
 
+    def test_premium_scope_requires_four_distinct_devices_and_both_revision_pins(self):
+        mounts = [{"cache_id": name, "revision": caps.WAN_REVISION}
+                  for name in ("wan2.2-ti2v-5b", caps.A14B_CACHE)]
+        spec = {
+            "model_id": caps.A14B_SCOPE, "gpu_uuids": ["one", "two", "three", "four"],
+            "image_id": caps.WAN_IMAGE, "vcpus": 32, "memory_mb": 81920, "model_cache_mounts": mounts,
+            "template_qualification": {
+                "template_id": "comfyui-video", "registry_digest": caps.WAN_IMAGE,
+                "driver_min": "580.178.04", "driver_max_exclusive": "581.0.0",
+                "gpu_model": "NVIDIA GeForce RTX 4090", "signature_required": True, "sbom_required": True,
+            },
+        }
+        self.assertTrue(caps.qualified_scope("rig2", spec))
+        for change in ({"gpu_uuids": ["one"] * 4}, {"model_cache_mounts": mounts[:1]},
+                       {"memory_mb": 81919}, {"vcpus": 31}):
+            self.assertFalse(caps.qualified_scope("rig2", {**spec, **change}))
+        self.assertFalse(caps.qualified_scope("rig3", spec))
+
 
 class CreatorQueueTests(unittest.TestCase):
     def setUp(self):
@@ -76,6 +94,20 @@ class CreatorQueueTests(unittest.TestCase):
 
     def request(self, prompt):
         return {"request_id": uid(), "prompt": prompt, "aspect": "9:16"}
+
+    def test_premium_contract_limits_inputs_and_uses_native_frame_rate(self):
+        workspace = self.base.parent / "premium"
+        workspace.mkdir()
+        queue = CreatorQueue(workspace / "ComfyUI", None, None, model=caps.A14B, start=False)
+        self.addCleanup(queue.close)
+        for options in ({"aspect": "9:16"}, {"length": 81}, {"steps": 16},
+                        {"reference": uid()}, {"continue_from": uid()}):
+            with self.subTest(options=options), self.assertRaises(ValueError):
+                queue.submit({"request_id": uid(), "prompt": "Floating lantern", **options})
+        job = queue.submit({"request_id": uid(), "prompt": "Floating lantern"})
+        settings = job["settings"]
+        self.assertEqual((settings["length"], settings["fps"], settings["steps"]), (49, 16, 20))
+        self.assertEqual((settings["width"], settings["height"]), (832, 480))
 
     def complete(self, job):
         job["started_at"] = job["created_at"]

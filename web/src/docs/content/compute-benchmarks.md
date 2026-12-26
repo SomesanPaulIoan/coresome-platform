@@ -35,6 +35,10 @@ Black Forest Labs FLUX.2 Klein 4B FP8 distribution revision `5b4408e59397a4a37cc
 
 Wan 2.2 TI2V 5B used the Comfy repack at revision `5df3a4a3ed0628002308022198249dbbbd045d09` with FP16 diffusion weights and an FP8 text encoder. Text-to-video took **36.07 seconds** for **832 × 480, 49 frames and 20 steps** on one RTX 4090. Peak device memory was **23,164 MiB**. All 49 VP9 frames decoded. The separate internal 1280 × 704 run at 25 frames and 12 steps took **21.04 seconds** in a warmed workload and peaked at **24,060 MiB**. Different frame counts and sampling settings make these separate examples.
 
+Wan 2.2 T2V-A14B used the Comfy scaled-FP8 repack at revision `5df3a4a3ed0628002308022198249dbbbd045d09` on **four RTX 4090s**. Creator Studio produced a silent **832 × 480** H.264 MP4 with **49 native frames at 16 fps**. The two ten-step denoising stages took **203.29 seconds**. Component loading and CUDA materialization took **10.77 seconds**. The application job took **226.27 seconds** through full MP4 validation. At an hourly rate of $1.40, a job of that length represents about **$0.088** of a ready instance’s rental time. Actual billing uses the full elapsed READY interval.
+
+Peak reserved CUDA memory was **17.46, 17.48, 6.94 and 4.38 GiB**. Registered parameters remained on their assigned GPUs at five measured checkpoints through decode. The run copied decoded frames to CPU for encoding. Temporary loading and the transfer path between GPUs were outside the residency measurement. The 5B example used a different checkpoint, precision, frame rate and export format. Each timing describes its own workload.
+
 ![A red tram on wet cobblestones, a decoded frame from the Wan text-to-video qualification](/docs/benchmarks/wan-tram-frame.jpg)
 
 A commercial-resource retest used the signed ComfyUI runtime and verified files already on each host. The first generation starts with a new application process. The repeat uses the same dimensions and steps with another seed in the same process. These are end-to-end generation measurements and do not isolate model initialization.

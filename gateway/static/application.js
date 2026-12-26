@@ -397,7 +397,10 @@
     $("ollama-storyboard").classList.toggle("hidden", !isOllama || !meta.storyboard_models?.length);
     if (creator) {
       $("headline").textContent = "Create videos";
-      $("subtitle").textContent = "Wan 2.2 TI2V 5B · Generate a short clip or connect scenes into a finished video.";
+      const description = meta.creator_studio.image_conditioning === false
+        ? "Generate clips from text and assemble them in Studio."
+        : "Generate a short clip or connect scenes into a finished video.";
+      $("subtitle").textContent = `${meta.creator_studio.name || "Wan 2.2 TI2V 5B"} · ${description}`;
       window.mountCreatorStudio({ base, caps: meta.creator_studio, request, planRequest, uploadFile: uploadFileChunked, message, bytes,
         modelReady: () => Boolean(meta.upstream_healthy && modelById(meta.selected_model_id)?.state === "ready"),
         openFiles: (opened) => {
@@ -977,7 +980,8 @@
           $("audio-run").focus();
         });
         actions.appendChild(use);
-      } else if (meta.creator_studio && window.creatorStudio && imageExtension(entry.name) &&
+      } else if (meta.creator_studio && meta.creator_studio.image_conditioning !== false &&
+          window.creatorStudio && imageExtension(entry.name) &&
           entry.path.split("/").length === 4) {
         const use = el("button", "Use as video reference");
         use.type = "button";
@@ -985,7 +989,7 @@
           entry, usableInput ? "input" : "output"
         ).catch((error) => setFilesMessage(error.message, true)));
         actions.appendChild(use);
-      } else if (usableInput && meta.kind === "comfyui" && imageExtension(entry.name)) {
+      } else if (!meta.creator_studio && usableInput && meta.kind === "comfyui" && imageExtension(entry.name)) {
         const use = el("button", "Use in workflow");
         use.type = "button";
         use.addEventListener("click", () => {

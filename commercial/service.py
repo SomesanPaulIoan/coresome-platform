@@ -5270,6 +5270,8 @@ class CommercialService:
             image_digest=rule["image_digest"],
             template_version=rule["template_version"],
             cuda_version=rule["cuda_version"],
+            min_gpu_count=rule["min_gpu_count"],
+            max_gpu_count_dynamic=rule["max_gpu_count"],
         )
         return selected, [rule]
 
@@ -10669,8 +10671,9 @@ class CommercialService:
                     "summary": template_metadata["application_summary"],
                     "action_label": (
                         "Open Creator Studio"
-                        if (selected_model or {}).get("id")
-                        == "comfyui-video-wan22-ti2v-5b"
+                        if (selected_model or {}).get("id") in {
+                            "comfyui-video-wan22-ti2v-5b", "comfyui-video-wan22-t2v-a14b-fp8",
+                        }
                         else template_metadata["application_action_label"] or "Open application"
                     ),
                     "browser_tool": "application",

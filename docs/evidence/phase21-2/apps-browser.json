@@ -1,0 +1,29 @@
+{
+  "results": [
+    {
+      "label": "desktop",
+      "browser_version": "140.0.7339.186",
+      "passed": true
+    },
+    {
+      "label": "android-chromium",
+      "browser_version": "140.0.7339.186",
+      "passed": true
+    },
+    {
+      "label": "ios-webkit",
+      "browser_version": "26.0",
+      "passed": true
+    }
+  ],
+  "fixture": true,
+  "device_hardware": false,
+  "covered": [
+    "model selection",
+    "recommendation",
+    "unsupported",
+    "capacity refresh",
+    "quote",
+    "conflict and reselection"
+  ]
+}

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -7,7 +7,8 @@ import { chromium, devices, expect, webkit } from "@playwright/test";
 
 const repo = fileURLToPath(new URL("../../", import.meta.url));
 const root = resolve(repo, "web/dist");
-const evidence = resolve(repo, "docs/evidence/phase21-1");
+const evidence = process.env.CORESOME_APPS_TEST_OUTPUT ?? resolve(repo, "docs/evidence/phase21-1");
+mkdirSync(evidence, { recursive: true });
 const app = {
   id: "comfyui-video", name: "Video generation", browser_mode: "guided",
   summary: "Make short clips", compatible: true, deployable: true,
@@ -39,6 +40,16 @@ const unsupported = {
   ...model, id: "wan-research", name: "Wan research candidate", compatibility_status: "not_qualified",
   deployable: false, compatible: false, configurations: [],
 };
+const premium = {
+  ...model, id: "comfyui-video-wan22-t2v-a14b-fp8", name: "Wan 2.2 T2V-A14B FP8",
+  limits: { creator_studio: true, creative_profile: "premium" },
+  configurations: [{
+    ...configs[0], id: "a14b", configuration_id: "mc-a14b", gpu_count: 4, aggregate_vram_gb: 96,
+    included_vcpus: 32, included_memory_gib: 80, included_storage_gib: 568,
+    hourly_usd: 1.4, parallelism: "component_placement", precision: "Scaled FP8",
+    expected_performance: { generation_seconds: 203.294, width: 832, height: 480, frames: 49, steps: 20 },
+  }],
+};
 const user = {
   id: "browser-fixture", email: "browser@example.test", display_name: "Browser fixture", role: "customer",
   status: "APPROVED", email_verified: true, can_deploy: true, theme_preference: "light",
@@ -66,7 +77,7 @@ const server = createServer(async (req, res) => {
     { ...model, configurations: configs.map((item, index) => ({
       ...item, available: !noCapacity && !(lost && index === 0),
     })), compatibility_status: noCapacity ? "temporarily_unavailable" : "available" },
-    unsupported, image,
+    unsupported, image, premium,
   ] });
   if (path === "/api/v1/public/pricing/quote") {
     const configuration = configs.find((item) => item.configuration_id === url.searchParams.get("model_configuration_id"));
@@ -128,6 +139,13 @@ try {
       const page = await context.newPage();
       await page.goto(origin + "/apps");
       await page.getByRole("link", { name: /Video Generation/ }).click();
+      await page.getByRole("link", { name: /Wan 2.2 T2V-A14B FP8/ }).click();
+      await expect(page.getByText("Premium text-to-video · Creator Studio")).toBeVisible();
+      await expect(page.getByRole("heading", { name: "4 × RTX 4090" })).toBeVisible();
+      await expect(page.getByText("$1.4000/hr")).toBeVisible();
+      await expect(page.getByText("96 GiB", { exact: true })).toBeVisible();
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+      await page.screenshot({ path: resolve(evidence, `apps-premium-${label}.jpg`), type: "jpeg", fullPage: true, quality: 87 });
       await page.getByRole("link", { name: /Wan research candidate/ }).click();
       await expect(page.getByRole("heading", { name: "Not currently supported." })).toBeVisible();
       await expect(page.getByRole("link", { name: "Review" })).toHaveCount(0);

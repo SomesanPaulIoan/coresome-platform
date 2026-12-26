@@ -1,0 +1,106 @@
+{
+  "overlapping_test_usage_intervals": 0,
+  "agent_versions": {
+    "rig1": "0.4.18",
+    "rig2": "0.4.19",
+    "rig3": "0.4.18",
+    "rig4": "0.4.18"
+  },
+  "online_hosts": 4,
+  "mining_gpus": 20,
+  "gpu_claims": 0,
+  "orphan_claims": 0,
+  "active_instances": 0,
+  "test_instances": 16,
+  "terminated_test_instances": 15,
+  "test_storage_allocations_not_released": 0,
+  "open_test_usage_intervals": 0,
+  "closed_test_usage_intervals": 18,
+  "duplicate_interval_starts": 0,
+  "rigs": {
+    "rig1": {
+      "mining_cards": 4,
+      "cards_with_accepted_share_in_current_miner": 4,
+      "power_limits_watts_sorted": [
+        320.0,
+        320.0,
+        320.0,
+        320.0
+      ],
+      "peak_current_temperature_c": 78.0,
+      "minimum_mining_hashrate_hs": 210000000000000.0,
+      "pcie_links": [
+        "3x16",
+        "3x16",
+        "3x8",
+        "3x8"
+      ],
+      "new_xid_errors": 0
+    },
+    "rig2": {
+      "mining_cards": 5,
+      "cards_with_accepted_share_in_current_miner": 5,
+      "power_limits_watts_sorted": [
+        320.0,
+        320.0,
+        320.0,
+        320.0,
+        320.0
+      ],
+      "peak_current_temperature_c": 74.0,
+      "minimum_mining_hashrate_hs": 278100000000000.03,
+      "pcie_links": [
+        "3x16",
+        "4x16",
+        "4x16",
+        "4x16",
+        "4x8"
+      ],
+      "new_xid_errors": 0
+    },
+    "rig3": {
+      "mining_cards": 6,
+      "cards_with_accepted_share_in_current_miner": 6,
+      "power_limits_watts_sorted": [
+        320.0,
+        320.0,
+        320.0,
+        320.0,
+        320.0,
+        320.0
+      ],
+      "peak_current_temperature_c": 80.0,
+      "minimum_mining_hashrate_hs": 223460000000000.0,
+      "pcie_links": [
+        "3x16",
+        "3x16",
+        "3x8",
+        "3x8",
+        "3x8",
+        "3x8"
+      ],
+      "new_xid_errors": 0
+    },
+    "rig4": {
+      "mining_cards": 5,
+      "cards_with_accepted_share_in_current_miner": 5,
+      "power_limits_watts_sorted": [
+        320.0,
+        320.0,
+        320.0,
+        320.0,
+        320.0
+      ],
+      "peak_current_temperature_c": 79.0,
+      "minimum_mining_hashrate_hs": 228780000000000.0,
+      "pcie_links": [
+        "2x16",
+        "3x16",
+        "3x16",
+        "3x16",
+        "3x8"
+      ],
+      "new_xid_errors": 0
+    }
+  }
+}

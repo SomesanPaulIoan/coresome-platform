@@ -1,0 +1,8 @@
+{
+  "registry_digest": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+  "signature_verified": true,
+  "spdx_attestation_verified": true,
+  "spdx_version": "SPDX-2.3",
+  "packages": 614,
+  "attestation_payload_sha256": "2bfe290644e72983ed537d51340b2e3b6c1fc0b46d112c18163c29fe6f11c8d7"
+}

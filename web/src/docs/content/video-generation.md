@@ -1,6 +1,12 @@
 # Video generation with Wan
 
-Open [Apps](/apps) and choose a video model to see available configurations. Coresome Creator Studio is available on the scoped **Wan 2.2 TI2V 5B single RTX 4090** configuration when the workspace shows the **Simple** and **Studio** modes. The separate Wan 2.1 guided workflow produces short WebM clips.
+Open [Apps](/apps) and choose a video model to see available configurations. **Wan 2.2 TI2V 5B** on one RTX 4090 is the fast Creator Studio option for text and reference images. **Wan 2.2 T2V-A14B FP8** uses four RTX 4090s to generate landscape clips from text. The model page shows current availability and the live hourly quote. The separate Wan 2.1 guided workflow produces short WebM clips.
+
+## Generate a premium landscape clip
+
+Select **Wan 2.2 T2V-A14B FP8** in Video Generation. Review the four-GPU quote and deploy. Open **Creator Studio**, describe the shot and select **Generate clip**. The measured preset uses 20 sampling steps and produces 49 frames at 16 fps, for about 3.06 seconds per clip. Choose the 832 × 480 native canvas with **Custom** or use the centered 832 × 468 landscape export.
+
+Studio can assemble separately prompted A14B scenes into an MP4. Reference images, final-frame continuation and vertical inference are available in the fast TI2V profile. To switch profiles, review and deploy a separate instance from Apps. Before running a long project, use the hourly rate in your quote and allow time for loading, sampling and encoding. The [measured A14B render](/docs/compute-benchmarks#guided-video-generation) took roughly four minutes including application processing.
 
 ## Generate your first MP4
 
@@ -59,4 +65,4 @@ Creator Studio uses the existing GPU rental. Encoding, export and included stora
 
 Stop the instance when you are finished. New included-resource instances have zero current charges while stopped and keep completed files. Older deployments retain the terms of their original quote. See [Credits and hourly pricing](/docs/credits-and-pricing) and [Storage and data persistence](/docs/storage-and-persistence).
 
-Creator Studio supports the catalog’s exact single RTX 4090 profile with the verified Wan checkpoint. Larger checkpoints, multi-GPU inference, arbitrary resolutions and durations beyond the measured native lengths require independent qualification. If the workspace shows legacy Wan 2.1 controls instead of Studio, use that application’s supported dimensions and WebM export.
+Creator Studio shows the measured canvas and duration controls for the selected profile. If the workspace shows Wan 2.1 controls, use that application’s supported dimensions and WebM export.

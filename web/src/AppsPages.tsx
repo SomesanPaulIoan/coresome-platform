@@ -64,7 +64,7 @@ function optionName(option: Option) {
 }
 
 function interfaceName(option: Option) {
-  if (option.model?.id === "comfyui-video-wan22-ti2v-5b") return "Creator Studio";
+  if (option.model?.limits?.creator_studio === true || option.model?.id === "comfyui-video-wan22-ti2v-5b") return "Creator Studio";
   if (option.app.browser_mode === "guided") return "Browser app";
   if (option.app.browser_mode === "jupyter") return "JupyterLab";
   return option.app.id === "vllm-cuda" ? "API server · terminal setup" : "Browser terminal";
@@ -76,9 +76,18 @@ function modelNotes(option: Option) {
       return "Fast text-to-image and reference editing. The measured 1024 × 1024 run used four steps.";
     case "comfyui-video-wan22-ti2v-5b":
       return "Create short text-to-video or image-to-video clips. Creator Studio assembles clips into longer MP4s and supports vertical export.";
+    case "comfyui-video-wan22-t2v-a14b-fp8":
+      return "Generate landscape video from text on four GPUs. Each native clip is 832 × 480 with 49 frames at 16 fps (3.06 seconds). Studio can assemble independently generated clips.";
     default:
       return option.app.summary || option.app.description;
   }
+}
+
+function creativeProfile(option: Option) {
+  const profile = option.model?.limits?.creative_profile;
+  if (profile === "premium") return "Premium text-to-video";
+  if (option.id === "comfyui-image-flux2-klein-4b" || option.id === "comfyui-video-wan22-ti2v-5b") return "Fast";
+  return "";
 }
 
 function hardwareName(configuration: Configuration) {
@@ -91,7 +100,7 @@ function measured(configuration: Configuration) {
   if (typeof metrics.generation_seconds === "number" && typeof metrics.width === "number" && typeof metrics.height === "number") {
     const frames = typeof metrics.frames === "number" ? ` · ${metrics.frames} frames` : "";
     const steps = typeof metrics.steps === "number" ? ` · ${metrics.steps} steps` : "";
-    return `${metrics.generation_seconds} s generation · ${metrics.width} × ${metrics.height}${frames}${steps}`;
+    return `${Number(metrics.generation_seconds.toFixed(2))} s generation · ${metrics.width} × ${metrics.height}${frames}${steps}`;
   }
   if (typeof metrics.tokens_per_second === "number") return `${metrics.tokens_per_second} tokens/s measured`;
   return null;
@@ -143,7 +152,7 @@ function HardwareDetails({ configuration, quote }: { configuration: Configuratio
     {measured(configuration) && <p className="apps-measured">{measured(configuration)} <Link to="/docs/compute-benchmarks">Benchmark details</Link></p>}
     {model?.parallelism && model.gpu_count > 1 && <details className="deployment-details">
       <summary>Model distribution</summary>
-      <p>{model.parallelism.replaceAll("_", " ")} · {model.precision}</p>
+      <p>{typeof model.expected_performance?.distribution === "string" ? model.expected_performance.distribution : model.parallelism.replaceAll("_", " ")} · {model.precision}</p>
     </details>}
   </>;
 }
@@ -184,7 +193,7 @@ export function AppsCatalogPage() {
           <div className="apps-models">
             {options.map((option) => <Link key={option.id} to={optionsUrl(option)} aria-current={selected?.id === option.id ? "page" : undefined}>
               <strong>{optionName(option)}</strong>
-              <span>{interfaceName(option)}</span>
+              <span>{[creativeProfile(option), interfaceName(option)].filter(Boolean).join(" · ")}</span>
               <small>{option.status === "available" ? "Available" : option.status === "temporarily_unavailable" ? "Temporarily out of capacity" : "Not currently supported"}</small>
             </Link>)}
           </div>
