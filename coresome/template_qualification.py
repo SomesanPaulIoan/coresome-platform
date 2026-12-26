@@ -146,6 +146,7 @@ def evaluate_template_qualification(
     vcpus: int | None = None,
     memory_mb: int | None = None,
     storage_bytes: int | None = None,
+    require_online: bool = True,
 ) -> TemplateQualificationDecision:
     """Evaluate one exact template offer using persisted, measured evidence.
 
@@ -188,22 +189,23 @@ def evaluate_template_qualification(
                 },
             ),
         )
-    online = host.get("status") == "ONLINE"
-    _check(
-        checks,
-        "host_online",
-        online,
-        "Physical host is online"
-        if online
-        else "Physical host is offline or unavailable",
-    )
-    if not online:
-        return TemplateQualificationDecision(
-            False,
-            "HOST_OFFLINE",
-            "The selected physical host is offline.",
-            checks=tuple(checks),
+    if require_online:
+        online = host.get("status") == "ONLINE"
+        _check(
+            checks,
+            "host_online",
+            online,
+            "Physical host is online"
+            if online
+            else "Physical host is offline or unavailable",
         )
+        if not online:
+            return TemplateQualificationDecision(
+                False,
+                "HOST_OFFLINE",
+                "The selected physical host is offline.",
+                checks=tuple(checks),
+            )
 
     mixed_scope = str(gpu_model) == "__MIXED__"
     all_eligible = [dict(gpu) for gpu in eligible_gpus]

@@ -5715,7 +5715,6 @@ class CommercialService:
                 str(gpu.get("uuid")) in available_rentable
                 if check_availability
                 else bool(gpu.get("commercial_qualified"))
-                and gpu.get("health_status") in {"ok", "warning", "unknown"}
             )
         ]
         if required_gpu_model:
@@ -5761,6 +5760,7 @@ class CommercialService:
                 vcpus=vcpus,
                 memory_mb=memory_mb,
                 storage_bytes=storage_bytes,
+                require_online=check_availability,
             )
 
             if (

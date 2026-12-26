@@ -84,6 +84,24 @@ class Phase3DModelCatalogTests(unittest.TestCase):
         self.assertEqual(apps["pytorch-finetune"]["category"], "training")
         self.assertEqual(apps["jupyter-finetune"]["browser_mode"], "jupyter")
 
+    def test_qualified_creative_model_remains_visible_when_its_host_is_offline(self):
+        host = self.fixture.infra.overview_data["hosts"][0]
+        host["model_cache"] = {"entries": [{
+            "cache_id": "wan2.2-ti2v-5b", "state": "ready", "revision": "5df3a4a3ed0628002308022198249dbbbd045d09",
+        }]}
+        def model():
+            return next(item for item in self.fixture.service.public_models()["models"]
+                        if item["id"] == "comfyui-video-wan22-ti2v-5b")
+
+        self.assertTrue(model()["deployable"])
+        host["status"] = "OFFLINE"
+        offline = model()
+        self.assertTrue(offline["compatible"])
+        self.assertFalse(offline["deployable"])
+        self.assertEqual(offline["compatibility_status"], "temporarily_unavailable")
+        self.assertTrue(offline["configurations"])
+        self.assertTrue(all(not row["available"] and not row["recommended"] for row in offline["configurations"]))
+
     def test_jupyter_finetune_enables_the_jupyter_workspace(self) -> None:
         for template_id in ("jupyterlab", "jupyter-finetune"):
             self.assertTrue(
