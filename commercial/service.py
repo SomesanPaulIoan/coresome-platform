@@ -14369,6 +14369,8 @@ class CommercialService:
                     "filesystem_available_bytes": cache.get(
                         "filesystem_available_bytes", storage.get("physical_available_bytes")
                     ),
+                    "reservation_protocol": cache.get("reservation_protocol"),
+                    "reserved_bytes": int(storage.get("cache_outstanding_bytes") or 0),
                     "entries": cache.get("entries") or [],
                     "integrity_checked": cache.get("integrity_checked"),
                 }

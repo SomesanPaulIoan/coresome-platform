@@ -101,6 +101,7 @@ export function AdminPage({ user }: { user: User }) {
   } | null>(null);
   const [confirmation, setConfirmation] = useState("");
   const [cacheBusy, setCacheBusy] = useState("");
+  const [cacheSelections, setCacheSelections] = useState<Record<string, string>>({});
   const [operatorAction, setOperatorAction] = useState<
     | {
         kind: "host";
@@ -683,6 +684,8 @@ export function AdminPage({ user }: { user: User }) {
                       const missing = cache.entries
                         .filter((entry: any) => entry.state !== "ready")
                         .map((entry: any) => String(entry.cache_id));
+                      const selection = cacheSelections[cache.host_id];
+                      const selectedCacheId = missing.includes(selection) ? selection : missing[0];
                       const ready = cache.entries
                         .filter((entry: any) => entry.state === "ready")
                         .map((entry: any) => String(entry.cache_id));
@@ -697,6 +700,7 @@ export function AdminPage({ user }: { user: User }) {
                             <small>{formatBytes(cache.free_bytes)} budget remaining</small>
                             {cache.filesystem_available_bytes != null &&
                               <small>{formatBytes(cache.filesystem_available_bytes)} free on filesystem</small>}
+                            {!!cache.reserved_bytes && <small>{formatBytes(cache.reserved_bytes)} reserved for import</small>}
                           </td>
                           <td>
                             <Badge tone={cache.entries.some((entry: any) => entry.state === "integrity_error") ? "red" : "green"}>
@@ -713,15 +717,27 @@ export function AdminPage({ user }: { user: User }) {
                               >
                                 Verify SHA-256
                               </Button>
-                              {missing.length > 0 && (
-                                <Button
-                                  size="sm"
-                                  variant="secondary"
-                                  disabled={Boolean(cacheBusy)}
-                                  onClick={() => void runCacheAction(cache.host_id, "sync", missing)}
-                                >
-                                  Sync approved
-                                </Button>
+                              {selectedCacheId && cache.reservation_protocol === 1 && (
+                                <>
+                                  <select
+                                    aria-label={`Model to cache on ${cache.name}`}
+                                    value={selectedCacheId}
+                                    onChange={(event) => {
+                                      const value = event.target.value;
+                                      setCacheSelections((current) => ({ ...current, [cache.host_id]: value }));
+                                    }}
+                                  >
+                                    {missing.map((cacheId) => <option key={cacheId} value={cacheId}>{cacheId}</option>)}
+                                  </select>
+                                  <Button
+                                    size="sm"
+                                    variant="secondary"
+                                    disabled={Boolean(cacheBusy || cache.reserved_bytes)}
+                                    onClick={() => void runCacheAction(cache.host_id, "sync", [selectedCacheId])}
+                                  >
+                                    Download model
+                                  </Button>
+                                </>
                               )}
                               {ready.length > 0 && (
                                 <Button
@@ -775,13 +791,13 @@ export function AdminPage({ user }: { user: User }) {
                             <td><strong>{entry.cache_id}</strong><small>{entry.model_id} · {entry.license}</small></td>
                             <td><code>{String(entry.revision || "").slice(0, 12)}</code><small>{entry.pinned ? "pinned" : "unpinned"}</small></td>
                             <td>{formatBytes(entry.total_bytes)}</td>
-                            <td><Badge tone={entry.state === "ready" ? "green" : entry.state === "missing" ? "neutral" : "amber"}>{entry.state}</Badge></td>
+                            <td><Badge tone={entry.state === "ready" ? "green" : entry.state === "missing" ? "neutral" : "amber"}>{entry.state === "missing" && progress.state ? progress.state : entry.state}</Badge></td>
                             <td>
                               {(progress.state === "downloading" || progress.state === "paused") && progress.total_bytes
                                 ? `${formatBytes(progress.bytes_downloaded)} / ${formatBytes(progress.total_bytes)}`
                                 : entry.full_checksum_verified
                                   ? "Full SHA-256 verified"
-                                  : entry.error || `${entry.verified_files ?? 0} files checked`}
+                                  : entry.error || progress.error || `${entry.verified_files ?? 0} files checked`}
                             </td>
                           </tr>
                         );

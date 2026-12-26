@@ -13,6 +13,12 @@ import uuid
 from contextlib import contextmanager
 from typing import Any, Iterator
 
+from .cache_reservations import (
+    approved_cache_manifest, expire_unclaimed_cache_jobs, pending_model_evictions,
+    release_finished_cache_jobs,
+)
+from .included_resources import GIB, MIN_WORKSPACE_GIB
+from .model_cache import ModelCacheError
 from .common import (
     INSTANCE_ACTIVE_STATES,
     utc_iso,
@@ -879,11 +885,19 @@ class Orchestrator:
             workspace_sample_json = json.dumps({
                 "total_bytes": total,
                 "available_bytes": available,
+                "filesystem_device": workspace_sample.get("filesystem_device"),
+                "sample_received_at": now,
                 "materialized_by_instance": {
                     str(instance_id): max(0, int(size))
                     for instance_id, size in materialized.items()
                 },
             }, sort_keys=True)
+        cache_finished = payload.get("finished_cache_reservations") or []
+        if not isinstance(cache_finished, list) or len(cache_finished) > 256 or any(
+            not isinstance(item, str) or not re.fullmatch(r"cmd-[a-f0-9-]{36}", item)
+            for item in cache_finished
+        ):
+            raise CoreError("invalid finished model cache reservations")
         model_cache = payload.get("model_cache") or {}
         if not isinstance(model_cache, dict):
             model_cache = {}
@@ -1128,6 +1142,15 @@ class Orchestrator:
                 self._ingest_instance_metrics(
                     connection, host_id, metrics, now
                 )
+                if (
+                    workspace_sample_json
+                    and workspace_sample.get("filesystem_device") is not None
+                    and workspace_sample["filesystem_device"] == model_cache.get("filesystem_device")
+                ):
+                    release_finished_cache_jobs(connection, host_id, cache_finished, now)
+                auto_cache_ids = (self.config.get("model_cache_auto_hosts") or {}).get(host_id) or []
+                if workspace_sample_json and auto_cache_ids and model_cache.get("reservation_protocol") == 1:
+                    self._schedule_approved_cache(connection, host_id, auto_cache_ids, now)
             return {
                 "heartbeat_interval_s": float(host["heartbeat_interval_s"]),
                 "poll_interval_s": float(host["poll_interval_s"]),
@@ -1831,6 +1854,7 @@ class Orchestrator:
             with self.database.transaction(connection):
                 now = utc_now()
                 timeout = float(self.config.get("command_timeout_s", 45))
+                expire_unclaimed_cache_jobs(connection, now, host_id)
                 row = connection.execute(
                     """
                     SELECT * FROM commands
@@ -3893,6 +3917,107 @@ class Orchestrator:
         finally:
             connection.close()
 
+    def _reserve_model_cache(
+        self, connection: sqlite3.Connection, host_id: str, cache_id: str, now: float
+    ) -> dict[str, Any]:
+        host = connection.execute("SELECT * FROM hosts WHERE host_id = ?", (host_id,)).fetchone()
+        if host is None:
+            raise CoreError("unknown host")
+        sample = json.loads(host["workspace_filesystem_json"] or "{}")
+        cache = json.loads(host["model_cache_json"] or "{}")
+        if (
+            cache.get("reservation_protocol") != 1
+            or sample.get("filesystem_device") is None
+            or sample["filesystem_device"] != cache.get("filesystem_device")
+            or now - float(sample.get("sample_received_at") or 0) > float(self.config.get("heartbeat_timeout_s", 30))
+        ):
+            raise CoreError("model cache needs a current shared-filesystem sample from a compatible host")
+        if cache_id in pending_model_evictions(connection, host_id):
+            raise CoreError("this model is already queued for cache eviction")
+        try:
+            artifact = approved_cache_manifest(self.config.get("model_cache_manifest_dir", ""), cache_id)
+        except ModelCacheError as error:
+            raise CoreError(str(error)) from error
+        expire_unclaimed_cache_jobs(connection, now, host_id)
+        existing = connection.execute(
+            """
+            SELECT command_id, cache_id, revision, manifest_sha256
+            FROM model_cache_storage_reservations
+            WHERE host_id = ? AND released_at IS NULL
+            """,
+            (host_id,),
+        ).fetchone()
+        if existing:
+            if all(existing[field] == artifact[field] for field in ("cache_id", "revision", "manifest_sha256")):
+                return {"host_id": host_id, "action": "sync", "command_id": existing["command_id"], "state": "pending"}
+            raise CoreError("another model cache reservation is active on this host")
+        for entry in cache.get("entries", []):
+            if entry.get("cache_id") == cache_id and entry.get("revision") == artifact["revision"] and entry.get("state") == "ready":
+                return {"host_id": host_id, "action": "sync", "state": "ready", "cache_id": cache_id}
+        budget = self.scheduler.included_storage_budget(connection, host)
+        reserved = artifact["reserved_bytes"]
+        capacity = budget.get("included_allocatable_bytes", 0)
+        workspace_floor = len(budget.get("included_eligible_gpu_uuids", [])) * MIN_WORKSPACE_GIB * GIB
+        cache_free = max(0, int(cache.get("budget_bytes") or 0) - int(cache.get("used_bytes") or 0))
+        if reserved > capacity - workspace_floor or artifact["artifact_bytes"] > cache_free:
+            raise CoreError("insufficient cache capacity after workspace commitments and the filesystem reserve")
+        command_id = self._enqueue(
+            connection, host_id, "model_cache_reserved_sync",
+            idempotency_key=f"model-cache-reservation:{uuid.uuid4()}",
+            payload={
+                **artifact, "valid_until": now + 3600,
+                "filesystem_device": sample["filesystem_device"],
+            },
+        )
+        connection.execute(
+            """
+            INSERT INTO model_cache_storage_reservations(
+                command_id, host_id, cache_id, revision, manifest_sha256,
+                artifact_bytes, reserved_bytes, created_at, expires_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (command_id, host_id, cache_id, artifact["revision"], artifact["manifest_sha256"],
+             artifact["artifact_bytes"], reserved, now, now + 300),
+        )
+        add_event(connection, "model_cache_storage_reserved", "Shared model storage reserved",
+                  host_id=host_id, detail={"cache_id": cache_id, "bytes": reserved, "command_id": command_id})
+        return {"host_id": host_id, "action": "sync", "command_id": command_id, "state": "pending"}
+
+    def _schedule_approved_cache(
+        self, connection: sqlite3.Connection, host_id: str, cache_ids: list[str], now: float
+    ) -> None:
+        # Keep at most one writer per host and avoid retrying failed providers on every heartbeat.
+        if connection.execute(
+            """
+            SELECT 1 FROM model_cache_storage_reservations
+            WHERE host_id = ? AND (released_at IS NULL OR released_at > ?)
+            """,
+            (host_id, now - 900),
+        ).fetchone() is not None:
+            return
+        for cache_id in cache_ids:
+            try:
+                artifact = approved_cache_manifest(self.config.get("model_cache_manifest_dir", ""), cache_id)
+            except ModelCacheError:
+                continue
+            recent = connection.execute(
+                """
+                SELECT c.state FROM model_cache_storage_reservations r
+                JOIN commands c ON c.id = r.command_id
+                WHERE r.host_id = ? AND r.cache_id = ? AND r.manifest_sha256 = ?
+                ORDER BY r.created_at DESC LIMIT 3
+                """,
+                (host_id, cache_id, artifact["manifest_sha256"]),
+            ).fetchall()
+            if len(recent) == 3 and all(row["state"] in {"failed", "cancelled"} for row in recent):
+                continue
+            try:
+                status = self._reserve_model_cache(connection, host_id, cache_id, now)
+            except CoreError:
+                continue
+            if status["state"] == "pending":
+                return
+
     def request_model_cache_action(
         self,
         host_id: str,
@@ -3923,10 +4048,32 @@ class Orchestrator:
                 ).fetchone()
                 if host is None:
                     raise CoreError("unknown host")
+                if action == "sync":
+                    if len(cache_ids) != 1:
+                        raise CoreError("choose one approved model for each cache reservation")
+                    return self._reserve_model_cache(connection, host_id, cache_ids[0], utc_now())
+                if action == "cleanup":
+                    references = connection.execute(
+                        """
+                        SELECT a.model_cache_json FROM allocations a
+                        JOIN instances i ON i.allocation_id = a.id
+                        WHERE a.host_id = ? AND i.status NOT IN ('FAILED', 'TERMINATED')
+                        """,
+                        (host_id,),
+                    ).fetchall()
+                    active_cache_ids = {
+                        cache_id for row in references for cache_id in json.loads(row["model_cache_json"] or "[]")
+                    }
+                    active_cache_ids.update(row["cache_id"] for row in connection.execute(
+                        "SELECT cache_id FROM model_cache_storage_reservations WHERE host_id = ? AND released_at IS NULL",
+                        (host_id,),
+                    ).fetchall())
+                    if active_cache_ids.intersection(cache_ids):
+                        raise CoreError("at least one requested cache artifact is referenced or being imported")
                 command_id = f"cmd-{uuid.uuid4()}"
                 kind = f"model_cache_{action}"
                 command_payload: dict[str, Any] = {
-                    "cache_ids": cache_ids if action != "sync" else cache_ids,
+                    "cache_ids": cache_ids,
                     "requested_at": utc_now(),
                 }
                 if action == "verify":
@@ -4493,10 +4640,12 @@ class Orchestrator:
                     UPDATE commands SET state = 'pending', claimed_at = NULL,
                         available_at = ?
                     WHERE state = 'inflight' AND claimed_at < ?
+                      AND kind <> 'model_cache_reserved_sync'
                     """,
                     (now, now - command_timeout),
                 )
 
+                expire_unclaimed_cache_jobs(connection, now)
                 self._expire_reservations(connection, now)
                 self._timeout_provisioning(connection, now)
                 self._retry_failed_cleanups(connection, now)

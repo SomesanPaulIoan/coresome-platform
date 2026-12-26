@@ -4,6 +4,7 @@ import os
 import re
 import secrets
 import shutil
+import threading
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Protocol
@@ -55,8 +56,9 @@ class StorageBackend(Protocol):
 class LocalEncryptedStorage:
     name = "local-luks2-ext4"
 
-    def __init__(self, root: str | Path) -> None:
+    def __init__(self, root: str | Path, *, capacity_lock=None) -> None:
         self.root = Path(root)
+        self._capacity_lock = capacity_lock or threading.RLock()
         self.root.mkdir(parents=True, exist_ok=True, mode=0o700)
         os.chmod(self.root, 0o700)
 
@@ -122,17 +124,18 @@ class LocalEncryptedStorage:
                     "existing encrypted storage size differs from allocation"
                 )
         else:
-            stats = os.statvfs(self.root)
-            if capacity_bytes > allocatable_storage_bytes(
-                stats.f_blocks * stats.f_frsize,
-                stats.f_bavail * stats.f_frsize,
-                infrastructure=0,
-            ):
-                raise StorageError("Workspace allocation would breach the host filesystem reserve")
-            self._command(
-                ["fallocate", "-l", str(capacity_bytes), str(image)],
-                timeout=900,
-            )
+            with self._capacity_lock:
+                stats = os.statvfs(self.root)
+                if capacity_bytes > allocatable_storage_bytes(
+                    stats.f_blocks * stats.f_frsize,
+                    stats.f_bavail * stats.f_frsize,
+                    infrastructure=0,
+                ):
+                    raise StorageError("Workspace allocation would breach the host filesystem reserve")
+                self._command(
+                    ["fallocate", "-l", str(capacity_bytes), str(image)],
+                    timeout=900,
+                )
             os.chmod(image, 0o600)
             key_material = secrets.token_hex(STORAGE_KEY_BYTES // 2).encode(
                 "ascii"

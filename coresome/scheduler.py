@@ -10,6 +10,7 @@ import uuid
 from dataclasses import dataclass
 from typing import Any
 
+from .cache_reservations import outstanding_cache_bytes, pending_model_evictions
 from .common import (
     INSTANCE_ACTIVE_STATES,
     utc_iso,
@@ -925,6 +926,9 @@ class Scheduler:
         host: sqlite3.Row,
         request: dict[str, Any],
     ) -> bool:
+        cache_ids = request.get("model_cache_ids") or []
+        if cache_ids and pending_model_evictions(connection, host["host_id"]).intersection(cache_ids):
+            return False
         used_cpu, used_mem, used_disk, _ = self._host_usage(
             connection, host["host_id"]
         )
@@ -953,7 +957,9 @@ class Scheduler:
             uncommitted = int(float(host["disk_free_gb"] or 0) * 1024**3)
         agent_reserved = int(host["storage_customer_reserved_bytes"] or 0)
         unmaterialized_reserved = max(0, used_disk - agent_reserved)
-        free_storage = max(0, uncommitted - unmaterialized_reserved)
+        free_storage = max(
+            0, uncommitted - unmaterialized_reserved - outstanding_cache_bytes(connection, host["host_id"]),
+        )
         remaining_gpus = self._remaining_qualified_gpus(
             connection,
             host["host_id"],
@@ -1377,7 +1383,10 @@ class Scheduler:
             and host["status"] == "ONLINE"
             and float(host["last_seen"] or 0) >= utc_now() - float(self.config.get("heartbeat_timeout_s", 30))
         )
-        budget = allocatable_storage_bytes(total, available, infrastructure, outstanding) if fresh else 0
+        cache_outstanding = outstanding_cache_bytes(connection, host["host_id"])
+        budget = allocatable_storage_bytes(
+            total, available, infrastructure, outstanding + cache_outstanding,
+        ) if fresh else 0
         used_cpu, used_memory, _, _ = self._host_usage(connection, host["host_id"])
         free_cpu = max(0, int(host["usable_vcpus"] or 0) - used_cpu)
         free_memory = max(0, int(host["usable_memory_mb"] or 0) - used_memory)
@@ -1408,6 +1417,7 @@ class Scheduler:
             "workspace_filesystem_available_bytes": available,
             "mandatory_reserve_bytes": filesystem_reserve(total),
             "workspace_outstanding_bytes": outstanding,
+            "cache_outstanding_bytes": cache_outstanding,
             "included_allocatable_bytes": budget,
             "included_workspace_gib_per_gpu": workspace_gib_per_gpu(budget, len(eligible)),
             "included_eligible_gpu_uuids": [row["gpu_uuid"] for row in eligible],

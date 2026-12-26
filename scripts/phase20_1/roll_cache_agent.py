@@ -23,16 +23,19 @@ def main() -> None:
     parser.add_argument("--rig", choices=HOSTS, required=True)
     parser.add_argument("--sha256", required=True)
     parser.add_argument("--version", default="0.4.16")
+    parser.add_argument("--previous-version", default="0.4.15")
     parser.add_argument("--audit-key", type=Path, default=Path.home() / ".ssh/pcg-rig-audit-ed25519")
     parser.add_argument("--vps-key", type=Path, default=Path.home() / ".ssh/pcg-hostinger-edge-ed25519")
     parser.add_argument("--vps-host", required=True)
     args = parser.parse_args()
-    if not re.fullmatch(r"[a-f0-9]{64}", args.sha256) or not re.fullmatch(r"0\.4\.[0-9]+", args.version):
+    if not re.fullmatch(r"[a-f0-9]{64}", args.sha256) or any(
+        not re.fullmatch(r"0\.4\.[0-9]+", version) for version in (args.version, args.previous_version)
+    ) or args.version == args.previous_version:
         parser.error("an immutable version and its SHA-256 are required")
     rig = args.rig
     bridge = ControlBridge(args.vps_key, args.vps_host)
     host_path = f"/api/v1/hosts/{rig}"
-    previous = "/opt/coresome/releases/0.4.15"
+    previous = f"/opt/coresome/releases/{args.previous_version}"
     candidate = f"/opt/coresome/releases/{args.version}"
     commands = [] if rig == "rig2" else ssh_base(args.audit_key, *HOSTS[rig])
 
@@ -69,8 +72,8 @@ def main() -> None:
 
     try:
         baseline_host = idle(fenced=False)
-        if baseline_host["operator_state"] != "NORMAL" or baseline_host["agent_version"] != "0.4.15":
-            raise RuntimeError("an idle baseline agent at version 0.4.15 is required")
+        if baseline_host["operator_state"] != "NORMAL" or baseline_host["agent_version"] != args.previous_version:
+            raise RuntimeError("an idle baseline agent at the expected previous version is required")
         if host_command(["readlink", "-f", "/opt/coresome/current"]).strip() != previous:
             raise RuntimeError("the managed rollback release is missing")
         auto_sync = host_command([
@@ -132,7 +135,7 @@ def main() -> None:
                     previous,
                 ])
                 host_command(["systemctl", "restart", "coresome-agent.service"], timeout=45)
-                wait_for(lambda: latest_version("0.4.15"), timeout=90, label="rollback agent heartbeat")
+                wait_for(lambda: latest_version(args.previous_version), timeout=90, label="rollback agent heartbeat")
                 if host_snapshot(rig, args.audit_key) != baseline:
                     raise RuntimeError("rollback changed mining state, scheduling remains fenced")
             operator_state("NORMAL", "Phase 20.1 cache agent rollout reverted")
@@ -140,7 +143,7 @@ def main() -> None:
         operator_state("NORMAL", "Phase 20.1 cache agent verified")
         idle(fenced=False)
         print(json.dumps({
-            "rig": rig, "version": args.version, "previous_version": "0.4.15",
+            "rig": rig, "version": args.version, "previous_version": args.previous_version,
             "archive_sha256": args.sha256, "fresh_agent_heartbeat": True,
             "scheduling_restored": True, "mining_container_ids_preserved": len(actual["miners"]),
             "power_limits_preserved": True, "new_xids": 0, "automatic_downloads": False,

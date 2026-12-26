@@ -22,7 +22,7 @@ from typing import Any
 from . import __version__
 from .common import load_json, redact, run, utc_now
 from .inventory import collect_host_inventory
-from .model_cache import HostModelCache, ModelCacheError
+from .model_cache import ModelCacheError, manifest_identity
 from .state import AgentState
 from .workloads import InstancesManager, WorkloadError
 
@@ -129,7 +129,18 @@ class Agent:
         payload = collect_host_inventory(cfg)
         payload["instances"] = self.workloads.collect_instance_metrics()
         payload["local_claims"] = self.workloads.local_claims()
+        # Collect completed writer identities before sampling disk capacity.
+        # A completion after this point must wait for the next heartbeat.
+        finished = [
+            (entry["processed_at"], entry["command_id"])
+            for entry in self.state.snapshot()["processed_commands"].values()
+            if entry["result"].get("cache_reservation_finished") is True
+        ]
+        payload["finished_cache_reservations"] = [
+            command_id for _, command_id in sorted(finished, reverse=True)[:256]
+        ]
         payload["model_cache"] = self.model_cache.verify(full=False)
+        payload["model_cache"]["reservation_protocol"] = 1
         payload["storage"] = self.workloads.storage_inventory(
             int(payload["disk_total_bytes"]),
             int(payload["disk_available_bytes"]),
@@ -220,6 +231,26 @@ class Agent:
                 self.stop_event.wait(2)
 
     def _handle_command(self, command: dict[str, Any]) -> None:
+        if command["kind"] != "model_cache_reserved_sync":
+            self._complete_command(command)
+            return
+        if not self.model_cache_sync_lock.acquire(blocking=False):
+            # The controller may replay an inflight command during a long
+            # import. Only the worker that owns it can report completion.
+            return
+
+        def run_import() -> None:
+            try:
+                self._complete_command(command)
+            finally:
+                self.model_cache_sync_lock.release()
+
+        self.model_cache_sync_thread = threading.Thread(
+            target=run_import, name="coresome-model-cache-sync", daemon=True,
+        )
+        self.model_cache_sync_thread.start()
+
+    def _complete_command(self, command: dict[str, Any]) -> None:
         command_id = str(command["id"])
         idempotency_key = str(command["idempotency_key"])
         cached = self.state.processed(idempotency_key)
@@ -241,6 +272,8 @@ class Agent:
             result = {}
             success = False
             error = redact(str(exc), 4000)
+        if command["kind"] == "model_cache_reserved_sync":
+            result["cache_reservation_finished"] = True
         self.state.record_processed(
             idempotency_key,
             command_id,
@@ -309,48 +342,9 @@ class Agent:
         if kind == "stage_agent_update":
             return self._stage_update(payload)
         if kind == "model_cache_sync":
-            cache_ids = [
-                str(item) for item in payload.get("cache_ids") or []
-            ]
-            if self.workloads.has_active_workloads():
-                raise WorkloadError(
-                    "model cache sync deferred while customer compute is active"
-                )
-            if not self.model_cache_sync_lock.acquire(blocking=False):
-                raise WorkloadError("a model cache sync is already running")
-
-            def run_sync() -> None:
-                try:
-                    mounts = self.model_cache.ensure(cache_ids)
-                    LOG.info(
-                        "model cache sync completed: %s",
-                        json.dumps(
-                            {
-                                "cache_ids": cache_ids,
-                                "mounted": [item.get("cache_id") for item in mounts],
-                            },
-                            sort_keys=True,
-                        ),
-                    )
-                except Exception as error:
-                    LOG.warning(
-                        "model cache sync failed: %s",
-                        redact(str(error), 500),
-                    )
-                finally:
-                    self.model_cache_sync_lock.release()
-
-            self.model_cache_sync_thread = threading.Thread(
-                target=run_sync,
-                name="coresome-model-cache-sync",
-                daemon=True,
-            )
-            self.model_cache_sync_thread.start()
-            return {
-                "state": "started",
-                "cache_ids": cache_ids,
-                "report": self.model_cache.verify(full=False),
-            }
+            raise WorkloadError("model cache sync needs a scheduler reservation")
+        if kind == "model_cache_reserved_sync":
+            return self._run_reserved_model_import(payload)
         if kind == "model_cache_verify":
             return self.model_cache.verify(
                 full=bool(payload.get("full") or False)
@@ -362,47 +356,41 @@ class Agent:
             )
         raise WorkloadError(f"unsupported command kind: {kind}")
 
-    def model_cache_loop(self) -> None:
-        if not bool(self.config.get("model_cache_auto_sync", True)):
-            return
-        delay = max(
-            30.0,
-            float(self.config.get("model_cache_auto_interval_s", 300)),
-        )
-        self.stop_event.wait(
-            max(5.0, float(self.config.get("model_cache_auto_initial_delay_s", 60)))
-        )
-        while not self.stop_event.is_set():
-            try:
-                # Pre-download one approved artifact set only while no customer
-                # compute container is active. The downloader is rate-limited
-                # and checks both its own budget and physical free headroom.
-                if (
-                    not self.workloads.has_active_workloads()
-                    and self.model_cache_sync_lock.acquire(blocking=False)
-                ):
-                    try:
-                        report = self.model_cache.verify(full=False)
-                        ready = {
-                            entry["cache_id"]
-                            for entry in report.get("entries", [])
-                            if entry.get("state") == "ready"
-                        }
-                        missing = [
-                            entry["cache_id"]
-                            for entry in report.get("entries", [])
-                            if entry["cache_id"] not in ready
-                        ]
-                        if missing:
-                            self.model_cache.ensure([missing[0]])
-                    finally:
-                        self.model_cache_sync_lock.release()
-            except (ModelCacheError, OSError) as error:
-                LOG.warning(
-                    "scheduled model cache sync deferred: %s",
-                    redact(str(error), 300),
-                )
-            self.stop_event.wait(delay)
+    def _run_reserved_model_import(self, payload: dict[str, Any]) -> dict[str, Any]:
+        cache_id = str(payload["cache_id"])
+        revision = str(payload["revision"])
+        manifest_sha256 = str(payload["manifest_sha256"])
+        expires_at = float(payload["valid_until"])
+        device = payload["filesystem_device"]
+        if device != self.model_cache.root.stat().st_dev or device != self.workloads.instances_dir.stat().st_dev:
+            raise WorkloadError("model cache reservation belongs to a different filesystem")
+        entry = self.model_cache.manifests().get(cache_id)
+        if entry is None or manifest_identity(entry[1]) != manifest_sha256:
+            raise WorkloadError("local model manifest differs from the accepted reservation")
+
+        def check_deadline(_event=None) -> None:
+            if self.stop_event.is_set() or time.time() >= expires_at:
+                raise WorkloadError("model cache reservation stopped or expired")
+
+        try:
+            for delay in (1, 4, None):
+                check_deadline()
+                try:
+                    mounts = self.model_cache.ensure(
+                        [cache_id], progress=check_deadline, expected_manifest_sha256=manifest_sha256,
+                    )
+                    break
+                except urllib.error.URLError:
+                    if delay is None:
+                        raise
+                    self.stop_event.wait(delay)
+            mount, = mounts
+            if mount["revision"] != revision or mount["total_bytes"] != payload["artifact_bytes"]:
+                raise WorkloadError("published model cache artifact does not match the reservation")
+            return {"cache_id": cache_id, "revision": revision, "state": "ready"}
+        except Exception:
+            self.model_cache.discard_incomplete(cache_id, revision)
+            raise
 
     def _update_config(self, payload: dict[str, Any]) -> dict[str, Any]:
         heartbeat = max(
@@ -510,12 +498,6 @@ class Agent:
             daemon=True,
         )
         heartbeat.start()
-        cache_thread = threading.Thread(
-            target=self.model_cache_loop,
-            name="coresome-model-cache",
-            daemon=True,
-        )
-        cache_thread.start()
         self.command_loop()
         heartbeat.join(timeout=5)
 

@@ -35,11 +35,14 @@ from commercial.fiscal_thresholds import FiscalThresholdMonitor
 from commercial.invoicing import InvoiceProcessor
 from commercial.security import token_hash
 from commercial.service import CommercialService
-from coresome.core import Orchestrator
+from coresome.core import CoreError, Orchestrator
 from coresome.database import Database
+from coresome.included_resources import GIB
+from coresome.scheduler import NoCapacityError
 from gateway.store import GatewayStore
 from scripts.phase15.reset_invited_account import reset_invited_account
 from tests.test_commercial_platform import FakeInfra
+from tests.test_phase1_core import CoreFixture, SSH_KEY as CORE_SSH_KEY
 from tests.test_phase5_billing import BNR_XML, FakeInvoiceClient, FakeRevolut
 
 
@@ -100,6 +103,133 @@ class Phase5PostgresRuntimeTests(unittest.TestCase):
         self._objects.append(database)
         return database
 
+    def test_cache_storage_and_workspace_admission_share_one_postgres_transaction(self) -> None:
+        database = self._db("control")
+        database.migrate()
+        manifests = tempfile.TemporaryDirectory()
+        self.addCleanup(manifests.cleanup)
+        for cache_id in ("fixture-model", "other-model"):
+            manifest = {
+                "schema_version": 1, "cache_id": cache_id, "model_id": "Fixture/Model",
+                "visibility": "public", "requires_token": False, "revision": "d" * 40,
+                "license": {"spdx": "Apache-2.0", "redistribution_allowed": True, "reviewed_by": "test"},
+                "total_bytes": 24 * GIB, "files": [
+                    {"path": "weights.safetensors", "size_bytes": 24 * GIB, "sha256": "e" * 64},
+                ],
+            }
+            Path(manifests.name, cache_id + ".json").write_text(json.dumps(manifest))
+        config = {
+            "heartbeat_timeout_s": 60, "command_timeout_s": 45,
+            "included_resources_effective_at": "2026-01-01T00:00:00+00:00",
+            "storage_infrastructure_reserve_gb": 0,
+            "model_cache_manifest_dir": manifests.name,
+        }
+        core = Orchestrator(database, config)
+        fixture = CoreFixture()
+        self.addCleanup(fixture.close)
+        fixture.core = core
+        host = "cache-rig"
+        uuids = fixture.add_host(host, "cafefeed", 1)
+
+        def sample(available: int, finished=()):
+            core.heartbeat(host, {
+                "hostname": host, "agent_version": "test", "cpu_threads": 48,
+                "memory_total_mb": 128000, "disk_total_gb": 100, "disk_free_gb": available,
+                "storage": {"workspace_filesystem": {
+                    "total_bytes": 100 * GIB, "available_bytes": available * GIB,
+                    "filesystem_device": 19, "materialized_by_instance": {},
+                }},
+                "model_cache": {"filesystem_device": 19, "reservation_protocol": 1,
+                                "entries": [], "used_bytes": 0, "budget_bytes": 100 * GIB},
+                "finished_cache_reservations": list(finished),
+                "gpus": [{"uuid": uuid, "model": "Test GPU", "vram_mb": 16000,
+                          "driver_version": "580.0", "health": {"status": "ok"},
+                          "mining_enabled": True, "mining_active": True} for uuid in uuids],
+            })
+
+        def budget():
+            with core.connection() as connection:
+                return core.scheduler.included_storage_budget(
+                    connection, connection.execute("SELECT * FROM hosts WHERE host_id = ?", (host,)).fetchone(),
+                )
+
+        def reserve(cache_id="fixture-model"):
+            return core.request_model_cache_action(host, "sync", {"cache_ids": [cache_id]})
+
+        sample(60)
+        self.assertEqual(budget()["included_allocatable_bytes"], 40 * GIB)
+        with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
+            first, same = list(pool.map(reserve, ("fixture-model", "fixture-model")))
+        self.assertEqual(first["command_id"], same["command_id"])
+        self.assertLess(budget()["included_allocatable_bytes"], 16 * GIB)
+        with self.assertRaisesRegex(CoreError, "another.*reservation"):
+            reserve("other-model")
+        with self.assertRaisesRegex(CoreError, "referenced or being imported"):
+            core.request_model_cache_action(host, "cleanup", {"cache_ids": ["fixture-model"]})
+        request = {
+            "owner": "physical-fixture", "name": "workspace-race", "gpu_count": 1, "vcpus": 4,
+            "memory_mb": 8192, "storage_gb": 32, "ssh_public_key": CORE_SSH_KEY,
+            "image": "fixture/ubuntu:test", "preferred_host": host,
+            "included_resources_effective_at": config["included_resources_effective_at"],
+        }
+        with self.assertRaises(NoCapacityError):
+            core.scheduler.create_instance(request, "cache-workspace-pressure")
+
+        claim = core.claim_command(host)
+        self.assertEqual(claim["id"], first["command_id"])
+        with core.connection() as connection:
+            connection.execute("UPDATE commands SET claimed_at = ? WHERE id = ?", (time.time()-50, claim["id"]))
+            connection.execute(
+                "UPDATE model_cache_storage_reservations SET created_at = ?, expires_at = ? WHERE command_id = ?",
+                (time.time()-100, time.time()-50, claim["id"]),
+            )
+        retry = core.claim_command(host)
+        self.assertEqual(retry["id"], claim["id"])
+        self.assertEqual(retry["attempt"], 2)
+        core.command_result(host, claim["id"], success=True, result={"state": "ready"}, error=None)
+        self.assertGreater(budget()["cache_outstanding_bytes"], 24 * GIB)
+        sample(36)
+        self.assertGreater(budget()["cache_outstanding_bytes"], 24 * GIB)
+        sample(36, [claim["id"]])
+        self.assertEqual(budget()["cache_outstanding_bytes"], 0)
+        self.assertEqual(budget()["included_allocatable_bytes"], 16 * GIB)
+
+        sample(60)
+        second = reserve("other-model")
+        with core.connection() as connection:
+            connection.execute(
+                "UPDATE model_cache_storage_reservations SET created_at = ?, expires_at = ? WHERE command_id = ?",
+                (time.time()-100, time.time()-50, second["command_id"]),
+            )
+        self.assertIsNone(core.claim_command(host))
+        self.assertEqual(budget()["cache_outstanding_bytes"], 0)
+
+        start = threading.Barrier(2)
+        def race_cache():
+            start.wait(timeout=5)
+            try:
+                reserve()
+                return "cache"
+            except CoreError:
+                return None
+
+        def race_workspace():
+            start.wait(timeout=5)
+            try:
+                core.scheduler.create_instance(request | {"storage_gb": 40}, "workspace-cache-race")
+                return "workspace"
+            except NoCapacityError:
+                return None
+
+        with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
+            competing = [pool.submit(race_cache), pool.submit(race_workspace)]
+        outcomes = [job.result() for job in competing]
+        self.assertEqual(sum(result is not None for result in outcomes), 1, outcomes)
+        combined = budget()
+        self.assertLessEqual(
+            combined["workspace_outstanding_bytes"] + combined["cache_outstanding_bytes"], 40 * GIB,
+        )
+
     def test_fresh_postgres_baselines_queries_and_append_only_financial_ledger(self) -> None:
         for service in ("control", "commercial", "gateway"):
             database = self._db(service)
@@ -109,6 +239,7 @@ class Phase5PostgresRuntimeTests(unittest.TestCase):
                 expected.append("postgres:002_phase5_2_commercial_observations")
                 expected.append("postgres:003_founder_notification_relay")
                 expected.append("postgres:004_workspace_filesystem_sample")
+                expected.append("postgres:005_model_cache_storage_reservations")
             if service == "commercial":
                 expected.append("postgres:002_theme_preference_two_state")
                 expected.append("postgres:003_phase5_1_email_integration")

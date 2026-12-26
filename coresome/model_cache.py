@@ -43,6 +43,11 @@ def _required_text(value: object, field: str) -> str:
     return text
 
 
+def manifest_identity(manifest: dict[str, Any]) -> str:
+    content = json.dumps(manifest, sort_keys=True, separators=(",", ":"), ensure_ascii=True)
+    return hashlib.sha256(content.encode("ascii")).hexdigest()
+
+
 def validate_manifest(
     manifest: dict[str, Any],
     *,
@@ -189,7 +194,7 @@ def validate_manifest(
 
 
 class HostModelCache:
-    def __init__(self, config: dict[str, Any]) -> None:
+    def __init__(self, config: dict[str, Any], *, capacity_lock=None) -> None:
         self.root = Path(
             config.get("model_cache_dir", "/var/lib/coresome-model-cache")
         )
@@ -211,6 +216,7 @@ class HostModelCache:
         )
         self._lock = threading.RLock()
         self._download_lock = threading.Lock()
+        self._capacity_lock = capacity_lock or threading.RLock()
         self._states: dict[str, dict[str, Any]] = {}
         try:
             self.root.mkdir(parents=True, exist_ok=True, mode=0o711)
@@ -313,8 +319,9 @@ class HostModelCache:
             ):
                 raise ModelCacheError("inline cache artifact integrity mismatch")
             destination.parent.mkdir(parents=True, exist_ok=True, mode=0o755)
-            self._require_disk_headroom(len(payload))
-            part.write_bytes(payload)
+            with self._capacity_lock:
+                self._require_disk_headroom(len(payload))
+                part.write_bytes(payload)
             part.replace(destination)
             if progress:
                 progress({"file": item["path"], "bytes": expected})
@@ -373,8 +380,10 @@ class HostModelCache:
                             break
                         if existing + len(chunk) > expected:
                             raise ModelCacheError("model artifact exceeded pinned size")
-                        self._require_disk_headroom(len(chunk))
-                        handle.write(chunk)
+                        with self._capacity_lock:
+                            self._require_disk_headroom(len(chunk))
+                            handle.write(chunk)
+                            handle.flush()
                         existing += len(chunk)
                         if progress:
                             progress({"file": item["path"], "bytes": existing})
@@ -401,6 +410,7 @@ class HostModelCache:
         cache_ids: list[str],
         *,
         progress: Callable[[dict[str, Any]], None] | None = None,
+        expected_manifest_sha256: str | None = None,
     ) -> list[dict[str, Any]]:
         with self._download_lock:
             self.root.mkdir(parents=True, exist_ok=True, mode=0o711)
@@ -414,6 +424,8 @@ class HostModelCache:
             mounts: list[dict[str, Any]] = []
             for cache_id in requested:
                 _, manifest = manifests[cache_id]
+                if expected_manifest_sha256 and manifest_identity(manifest) != expected_manifest_sha256:
+                    raise ModelCacheError("local model manifest differs from the accepted reservation")
                 revision_dir = self.revision_dir(manifest)
                 if revision_dir.is_dir():
                     try:
@@ -496,6 +508,13 @@ class HostModelCache:
                     )
                     revision_dir.parent.mkdir(parents=True, exist_ok=True, mode=0o755)
                     self._set_readonly_tree(staging)
+                    if progress:
+                        progress({
+                            "cache_id": cache_id,
+                            "state": "verified",
+                            "bytes_downloaded": total,
+                            "total_bytes": total,
+                        })
                     staging.rename(revision_dir)
                     os.chmod(revision_dir, 0o555)
                     os.chmod(revision_dir.parent, 0o555)
@@ -637,11 +656,24 @@ class HostModelCache:
                 "ready_bytes": ready,
                 "free_bytes": max(0, self.budget_bytes - used),
                 "min_disk_headroom_bytes": max(self.min_free_bytes, filesystem_reserve(disk.total)) if disk else self.min_free_bytes,
+                "filesystem_device": self.root.stat().st_dev if disk else None,
                 "filesystem_total_bytes": disk.total if disk else None,
                 "filesystem_available_bytes": disk.free if disk else None,
                 "entries": entries,
                 "integrity_checked": "full" if full else "metadata",
             }
+
+    def discard_incomplete(self, cache_id: str, revision: str) -> None:
+        with self._download_lock:
+            entry = self.manifests().get(cache_id)
+            if entry is None or entry[1]["revision"] != revision:
+                raise ModelCacheError("staging cleanup needs the exact approved revision")
+            staging = self.root / ".staging"
+            target = staging / f"{cache_id}-{revision}"
+            if staging.is_symlink() or target.is_symlink():
+                raise ModelCacheError("invalid cache staging path")
+            if target.is_dir():
+                shutil.rmtree(target)
 
     def evict(
         self,

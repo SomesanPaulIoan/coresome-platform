@@ -997,64 +997,40 @@ class HostModelCacheTests(unittest.TestCase):
 
 
 class AgentModelCacheAsyncTests(unittest.TestCase):
-    def test_explicit_sync_runs_off_command_loop_and_rejects_overlap(self) -> None:
+    def test_reserved_agent_sync_reports_only_after_writes_stop(self) -> None:
         started = threading.Event()
         release = threading.Event()
-        calls: list[list[str]] = []
-
-        def ensure(cache_ids: list[str]) -> list[dict]:
-            calls.append(list(cache_ids))
-            started.set()
-            release.wait(timeout=5)
-            return []
-
-        class Workloads:
-            def __init__(self) -> None:
-                self.active = False
-
-            def has_active_workloads(self) -> bool:
-                return self.active
-
-            def active_model_cache_ids(self) -> set[str]:
-                return set()
-
         agent = object.__new__(Agent)
-        agent.workloads = Workloads()
-        agent.model_cache = mock.Mock()
-        agent.model_cache.ensure.side_effect = ensure
-        agent.model_cache.verify.return_value = {"entries": []}
         agent.model_cache_sync_lock = threading.Lock()
         agent.model_cache_sync_thread = None
-        agent.stop_event = threading.Event()
+        agent.state = mock.Mock()
+        agent.state.processed.return_value = None
+        agent._report_result = mock.Mock()
 
-        result = agent._execute(
-            {
-                "kind": "model_cache_sync",
-                "payload": {"cache_ids": ["sdxl-base-1.0"]},
-            }
+        def run_import(_payload):
+            started.set()
+            self.assertTrue(release.wait(timeout=5))
+            return {"state": "ready"}
+
+        agent._run_reserved_model_import = mock.Mock(side_effect=run_import)
+        command = {
+            "id": "cmd-probe", "idempotency_key": "cache-probe",
+            "kind": "model_cache_reserved_sync", "payload": {},
+        }
+        try:
+            agent._handle_command(command)
+            self.assertTrue(started.wait(timeout=2))
+            agent._handle_command(command)
+            agent._report_result.assert_not_called()
+        finally:
+            release.set()
+            agent.model_cache_sync_thread.join(timeout=3)
+        agent._run_reserved_model_import.assert_called_once()
+        agent._report_result.assert_called_once_with(
+            "cmd-probe", True, {"state": "ready", "cache_reservation_finished": True}, None,
         )
-        self.assertEqual(result["state"], "started")
-        self.assertTrue(started.wait(timeout=2))
-        self.assertEqual(calls, [["sdxl-base-1.0"]])
-        with self.assertRaisesRegex(WorkloadError, "already running"):
-            agent._execute(
-                {
-                    "kind": "model_cache_sync",
-                    "payload": {"cache_ids": ["qwen2.5-7b-instruct"]},
-                }
-            )
-        release.set()
-        agent.model_cache_sync_thread.join(timeout=2)
-        self.assertFalse(agent.model_cache_sync_thread.is_alive())
-
-        agent.workloads.active = True
-        with self.assertRaisesRegex(WorkloadError, "customer compute"):
-            agent._execute(
-                {
-                    "kind": "model_cache_sync",
-                    "payload": {"cache_ids": ["sdxl-base-1.0"]},
-                }
-            )
+        with self.assertRaisesRegex(WorkloadError, "scheduler reservation"):
+            agent._execute({"kind": "model_cache_sync", "payload": {}})
 
 
 class CommercialModelAndThemeTests(unittest.TestCase):

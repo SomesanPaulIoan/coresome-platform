@@ -1385,6 +1385,8 @@ export type AdminOverview = {
       used_bytes: number;
       free_bytes: number;
       filesystem_available_bytes?: number | null;
+      reservation_protocol?: number | null;
+      reserved_bytes?: number;
       entries: Array<Record<string, unknown>>;
       integrity_checked: string | null;
     }>;

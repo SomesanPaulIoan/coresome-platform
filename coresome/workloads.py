@@ -225,8 +225,9 @@ class InstancesManager:
         self.port_max = int(config.get("instance_port_max", 22999))
         self.instances_dir.mkdir(parents=True, exist_ok=True)
         os.chmod(self.instances_dir, 0o700)
-        self.storage = LocalEncryptedStorage(self.instances_dir)
-        self.model_cache = HostModelCache(config)
+        capacity_lock = threading.RLock()
+        self.storage = LocalEncryptedStorage(self.instances_dir, capacity_lock=capacity_lock)
+        self.model_cache = HostModelCache(config, capacity_lock=capacity_lock)
         self.lifecycle_lock = threading.RLock()
 
     def _cmd(
@@ -3860,6 +3861,7 @@ class InstancesManager:
             return {
                 "total_bytes": stats.f_blocks * stats.f_frsize,
                 "available_bytes": stats.f_bavail * stats.f_frsize,
+                "filesystem_device": self.instances_dir.stat().st_dev,
                 "materialized_by_instance": materialized,
             }
         finally:
