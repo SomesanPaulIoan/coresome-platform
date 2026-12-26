@@ -556,6 +556,7 @@ export function SiteFooter() {
         </div>
         <div>
           <h3>Product</h3>
+          <Link to="/apps">Apps</Link>
           <Link to="/gpus">GPU cloud</Link>
           <Link to="/pricing">Pricing</Link>
           <Link to="/docs">Documentation</Link>

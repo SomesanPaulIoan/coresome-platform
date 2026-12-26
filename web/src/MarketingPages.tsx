@@ -30,6 +30,7 @@ import {
   PageHeader,
 } from "./components";
 import { api, ApiError, apiErrorTitle, formatBytes, formatUsd } from "./api";
+import { appCategoryUrl } from "./AppsPages";
 import { useApi, useOfferTemplates } from "./hooks";
 import { Link } from "./router";
 import { ComputeDie } from "./ComputeDie";
@@ -201,7 +202,7 @@ export function LandingPage() {
               <h2>Your favorite AI tools. Ready to run.</h2>
             </div>
             <div>
-              <p>Choose an application, deploy a GPU, and start creating directly in your browser.</p>
+              <p>Find a model for your project, review its recommended setup, and start creating in your browser.</p>
               <Link to="/apps" className="inline-link">Explore all apps <ArrowRight size={14} /></Link>
             </div>
           </div>
@@ -220,7 +221,9 @@ export function LandingPage() {
                   {app.models[0] && <small>{app.models[0].name}{app.models[0].license ? ` · ${app.models[0].license}` : ""}</small>}
                   <div className="home-app-card-foot">
                     <strong>{app.starting_hourly_usd !== null ? `${formatUsd(app.starting_hourly_usd, 4)}/h` : "Check price"}</strong>
-                    <LinkButton to={`/apps?app=${encodeURIComponent(app.id)}`} size="sm">Deploy <ArrowRight size={14} /></LinkButton>
+                    <LinkButton to={appCategoryUrl(app.id)} size="sm">
+                      {appCategoryUrl(app.id) === "/apps/development" ? "View environments" : "View models"} <ArrowRight size={14} />
+                    </LinkButton>
                   </div>
                 </article>
               ))}

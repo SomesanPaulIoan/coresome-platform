@@ -1369,6 +1369,7 @@ class InstancesManager:
             ("creator_a14b.py", "creator_a14b.py"),
             ("creator_media.py", "creator_media.py"),
             ("creator_queue.py", "creator_queue.py"),
+            ("creator_qwen_image.py", "creator_qwen_image.py"),
             ("creator_storyboard.py", "creator_storyboard.py"),
             ("creator_storyboard_cpu.py", "creator_storyboard_cpu.py"),
         ):
@@ -1976,6 +1977,7 @@ class InstancesManager:
                 "creator_a14b.py",
                 "creator_media.py",
                 "creator_queue.py",
+                "creator_qwen_image.py",
                 "creator_storyboard.py",
                 "creator_storyboard_cpu.py",
             ):

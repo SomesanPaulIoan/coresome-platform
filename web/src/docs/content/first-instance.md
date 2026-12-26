@@ -11,9 +11,10 @@ The available GPU quantity describes current capacity, not a reservation. Capaci
 ## Start with an application
 
 1. Open [Apps](/apps) and choose what you want to do.
-2. Select a model. Review the GPU count, memory, location, hourly rate and measured performance where available.
-3. Choose an available configuration, review the signed quote and deploy. Coresome fills in the included CPU, RAM and SSD and assigns the instance name.
-4. Open the ready application from your instance page. For the supported Wan video model, choose **Open Creator Studio**.
+2. Compare models on the category page. Each card shows the model’s purpose, current availability and any verified timing or examples.
+3. Choose a model. Coresome highlights a recommended setup using live capacity. Other qualified setups appear below it when available.
+4. Choose **Review deployment** to see the signed hourly price and included CPU, RAM and SSD. Sign in with an approved account to deploy. Coresome assigns the instance name.
+5. Open the ready application from your instance page. For supported creative models, choose **Open Creator Studio**.
 
 If a selected configuration loses capacity before submission, return to its model and choose another available option.
 

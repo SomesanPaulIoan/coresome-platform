@@ -252,6 +252,20 @@
     $("comfy-denoise-wrap").classList.toggle("hidden", workflow !== "image_to_image" || flux2);
     $("comfy-negative").closest("label").classList.toggle("hidden", workflow === "upscale" || flux2);
     const capabilities = model.resolution;
+    const fixedImage = Boolean(capabilities?.fixed_steps && !capabilities.fps);
+    for (const id of ["comfy-preset", "comfy-workflow"]) {
+      $(id).closest("label").classList.toggle("hidden", fixedImage);
+    }
+    if (fixedImage) {
+      ["comfy-size-row", "comfy-steps-row", "comfy-aspect-wrap"].forEach((id) => $(id).classList.add("hidden"));
+      $("comfy-negative").closest("label").classList.add("hidden");
+      $("comfy-negative").value = "";
+      [$("comfy-width").value, $("comfy-height").value] = capabilities.default;
+      $("comfy-steps").value = String(capabilities.fixed_steps);
+      syncedModel = model.id || "";
+      updateResolutionLabel();
+      return;
+    }
     if (capabilities) {
       for (const [index, id] of ["comfy-width", "comfy-height"].entries()) {
         const input = $(id);
@@ -397,7 +411,9 @@
     $("ollama-storyboard").classList.toggle("hidden", !isOllama || !meta.storyboard_models?.length);
     if (creator) {
       $("headline").textContent = "Create videos";
-      const description = meta.creator_studio.image_conditioning === false
+      const description = meta.creator_studio.image_required
+        ? "Animate a reference image or continue a scene from its final frame."
+        : meta.creator_studio.image_conditioning === false
         ? "Generate clips from text and assemble them in Studio."
         : "Generate a short clip or connect scenes into a finished video.";
       $("subtitle").textContent = `${meta.creator_studio.name || "Wan 2.2 TI2V 5B"} · ${description}`;

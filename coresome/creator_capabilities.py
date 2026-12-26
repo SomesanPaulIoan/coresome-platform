@@ -1,5 +1,10 @@
 """Guided generation limits and the browser's capability contract."""
 
+if __package__:
+    from . import creator_qwen_image
+else:
+    import creator_qwen_image
+
 WAN = "wan22-ti2v-5b"
 WAN_SCOPE = "comfyui-video-wan22-ti2v-5b"
 A14B = "wan22-t2v-a14b-fp8"
@@ -8,11 +13,25 @@ A14B_CACHE = "wan2.2-t2v-a14b-fp8"
 STUDIO_MODELS = {WAN_SCOPE: WAN, A14B_SCOPE: A14B}
 
 WAN_IMAGE = "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488"
+CLASSIC_CREATIVE_IMAGE = "sha256:ae219d61034c5c35b328a6a801dc923356b4412c7920ee31ff675aa17d09998d"
 WAN_REVISION = "5df3a4a3ed0628002308022198249dbbbd045d09"
 
 
 def qualified_scope(host, spec):
     contract = spec.get("template_qualification") or {}
+    revisions = {mount.get("cache_id"): mount.get("revision") for mount in spec.get("model_cache_mounts") or ()}
+    if spec.get("model_id") == creator_qwen_image.SCOPE:
+        return (
+            host == "rig4" and len(set(spec.get("gpu_uuids") or ())) == 4
+            and spec.get("image_id") == CLASSIC_CREATIVE_IMAGE
+            and contract.get("registry_digest") == WAN_IMAGE
+            and contract.get("template_id") == "comfyui-image"
+            and contract.get("gpu_model") == "NVIDIA GeForce RTX 5080"
+            and _signed_creative_runtime(contract)
+            and int(spec.get("memory_mb") or 0) >= 65536
+            and int(spec.get("vcpus") or 0) >= 32
+            and revisions.get(creator_qwen_image.MODEL) == creator_qwen_image.REVISION
+        )
     model = STUDIO_MODELS.get(spec.get("model_id"))
     if model is None:
         return False
@@ -20,7 +39,6 @@ def qualified_scope(host, spec):
     needed_caches = {"wan2.2-ti2v-5b": WAN_REVISION}
     if model == A14B:
         needed_caches[A14B_CACHE] = WAN_REVISION
-    revisions = {mount.get("cache_id"): mount.get("revision") for mount in spec.get("model_cache_mounts") or ()}
     return (
         host == "rig2"
         and len(set(spec.get("gpu_uuids") or ())) == gpu_count
@@ -28,13 +46,17 @@ def qualified_scope(host, spec):
         and contract.get("registry_digest") == WAN_IMAGE
         and contract.get("template_id") == "comfyui-video"
         and contract.get("gpu_model") == "NVIDIA GeForce RTX 4090"
-        and contract.get("driver_min") == "580.178.04"
-        and contract.get("driver_max_exclusive") == "581.0.0"
-        and contract.get("signature_required") is True
-        and contract.get("sbom_required") is True
+        and _signed_creative_runtime(contract)
         and int(spec.get("memory_mb") or 0) >= min_memory
         and int(spec.get("vcpus") or 0) >= min_cpu
         and all(revisions.get(cache_id) == revision for cache_id, revision in needed_caches.items())
+    )
+
+
+def _signed_creative_runtime(contract):
+    return (
+        contract.get("driver_min") == "580.178.04" and contract.get("driver_max_exclusive") == "581.0.0"
+        and contract.get("signature_required") is True and contract.get("sbom_required") is True
     )
 
 
@@ -68,6 +90,11 @@ def _preset(ratio, name, native, output):
 
 
 def capability(model, *, studio=False):
+    if model == creator_qwen_image.MODEL:
+        size = (creator_qwen_image.SIZE,) * 2
+        return {"alignment": 64, "minimum": size, "maximum": size, "default": size, "fps": None,
+                "presets": [_preset("1:1", "Square", size, size)], "fixed_steps": creator_qwen_image.STEPS,
+                "image_conditioning": False}
     if model == A14B:
         return {
             "alignment": 32, "default": (832, 480), "fps": 16, "default_frames": 49,
@@ -127,7 +154,7 @@ def dimensions(model, body, *, studio=False):
             raise ValueError(
                 f"Use {alignment}-pixel multiples. Width {low[0]}–{high[0]}, height {low[1]}–{high[1]}."
             )
-        allowed = caps["frames"]
+        allowed = caps.get("frames", ())
     length = None
     if caps["fps"]:
         length = integer(body.get("length", caps["default_frames"]), "Frame count")

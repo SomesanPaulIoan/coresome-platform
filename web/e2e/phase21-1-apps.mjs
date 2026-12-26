@@ -40,6 +40,7 @@ const unsupported = {
   ...model, id: "wan-research", name: "Wan research candidate", compatibility_status: "not_qualified",
   deployable: false, compatible: false, configurations: [],
 };
+const coming = { ...unsupported, id: "wan-coming-soon", name: "Wan pending profile", qualification_state: "pending" };
 const premium = {
   ...model, id: "comfyui-video-wan22-t2v-a14b-fp8", name: "Wan 2.2 T2V-A14B FP8",
   limits: { creator_studio: true, creative_profile: "premium" },
@@ -77,7 +78,7 @@ const server = createServer(async (req, res) => {
     { ...model, configurations: configs.map((item, index) => ({
       ...item, available: !noCapacity && !(lost && index === 0),
     })), compatibility_status: noCapacity ? "temporarily_unavailable" : "available" },
-    unsupported, image, premium,
+    unsupported, coming, image, premium,
   ] });
   if (path === "/api/v1/public/pricing/quote") {
     const configuration = configs.find((item) => item.configuration_id === url.searchParams.get("model_configuration_id"));
@@ -139,16 +140,27 @@ try {
       const page = await context.newPage();
       await page.goto(origin + "/apps");
       await page.getByRole("link", { name: /Video Generation/ }).click();
-      await page.getByRole("link", { name: /Wan 2.2 T2V-A14B FP8/ }).click();
-      await expect(page.getByText("Premium text-to-video · Creator Studio")).toBeVisible();
+      await expect(page).toHaveURL(origin + "/apps/video");
+      await expect(page.getByRole("heading", { name: "Video Generation models" })).toBeVisible();
+      await expect(page.getByRole("link", { name: "Review deployment" })).toHaveCount(0);
+      await expect(page.getByRole("main").getByRole("link", { name: "GPU Cloud" })).toHaveCount(0);
+      await expect(page.getByRole("link", { name: "Choose Wan pending profile" })).toBeVisible();
+      await expect(page.getByText("Coming soon", { exact: true })).toBeVisible();
+      await page.getByRole("link", { name: "Choose Wan 2.2 T2V-A14B FP8" }).click();
+      await expect(page).toHaveURL(origin + "/apps/video/comfyui-video-wan22-t2v-a14b-fp8");
+      await expect(page.getByRole("heading", { name: "Choose a setup" })).toBeVisible();
       await expect(page.getByRole("heading", { name: "4 × RTX 4090" })).toBeVisible();
       await expect(page.getByText("$1.4000/hr")).toBeVisible();
+      await page.getByText("Hardware details", { exact: true }).click();
       await expect(page.getByText("96 GiB", { exact: true })).toBeVisible();
+      await page.getByText("Hardware details", { exact: true }).click();
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
       await page.screenshot({ path: resolve(evidence, `apps-premium-${label}.jpg`), type: "jpeg", fullPage: true, quality: 87 });
+      await page.getByRole("link", { name: "Video Generation models" }).click();
       await page.getByRole("link", { name: /Wan research candidate/ }).click();
       await expect(page.getByRole("heading", { name: "Not currently supported." })).toBeVisible();
-      await expect(page.getByRole("link", { name: "Review" })).toHaveCount(0);
+      await expect(page.getByRole("link", { name: "Review deployment" })).toHaveCount(0);
+      await page.getByRole("link", { name: "Video Generation models" }).click();
       await page.getByRole("link", { name: /Wan 2.2 TI2V 5B/ }).first().click();
       await expect(page.getByText("Recommended", { exact: true })).toBeVisible();
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
@@ -156,10 +168,10 @@ try {
       noCapacity = true;
       await page.getByRole("button", { name: "Check availability" }).click();
       await expect(page.getByRole("heading", { name: "Temporarily out of capacity." })).toBeVisible();
-      await expect(page.getByRole("link", { name: "Review" })).toHaveCount(0);
+      await expect(page.getByRole("link", { name: "Review deployment" })).toHaveCount(0);
       noCapacity = false;
       await page.getByRole("button", { name: "Check availability" }).click();
-      await page.getByRole("link", { name: "Review" }).first().click();
+      await page.getByRole("link", { name: "Review deployment" }).first().click();
       await expect(page.getByRole("heading", { name: "Review application deployment" })).toBeVisible();
       await expect(page.getByText("video-1", { exact: true })).toBeVisible();
       await expect(page.getByText("$0.3500/hr")).toBeVisible();
@@ -170,7 +182,7 @@ try {
       await expect(page.getByRole("alert")).toContainText("Capacity changed");
       await expect(page.getByRole("heading", { name: "Temporarily out of capacity." })).toBeVisible();
       await page.getByRole("link", { name: "View options" }).click();
-      await page.getByRole("link", { name: "Review" }).click();
+      await page.getByRole("link", { name: "Review deployment" }).click();
       await page.getByRole("button", { name: "Deploy application" }).click();
       await page.waitForURL("**/dashboard/instances/fixture-deployment");
       assert.deepEqual(submissions.map((body) => [

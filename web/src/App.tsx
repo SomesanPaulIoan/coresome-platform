@@ -141,14 +141,14 @@ function AppFrame() {
     pathname === "/dashboard" ||
     pathname.startsWith("/dashboard/") ||
     pathname === "/deploy" ||
-    pathname === "/apps/deploy" ||
     pathname === "/admin" ||
     pathname.startsWith("/admin/");
   const docsRoute = pathname === "/docs" || pathname.startsWith("/docs/");
+  const appsRoute = pathname === "/apps" || pathname.startsWith("/apps/");
   const shellRoute =
     protectedRoute ||
     (Boolean(user) &&
-      (pathname === "/gpus" || pathname === "/apps"));
+      (pathname === "/gpus" || appsRoute));
 
   useEffect(() => {
     if (!loading && protectedRoute && !user) {
@@ -186,10 +186,10 @@ function AppFrame() {
     page = <LandingPage />;
   } else if (pathname === "/gpus") {
     page = <GpuCloudPage />;
-  } else if (pathname === "/apps") {
-    page = <AppsCatalogPage />;
   } else if (pathname === "/apps/deploy") {
-    page = <AppDeployPage key={query.toString()} user={user!} />;
+    page = <AppDeployPage key={query.toString()} user={user} />;
+  } else if (appsRoute) {
+    page = <AppsCatalogPage />;
   } else if (pathname === "/pricing") {
     page = <PricingPage />;
   } else if (docsRoute) {

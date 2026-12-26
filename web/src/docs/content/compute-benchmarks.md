@@ -31,6 +31,14 @@ Black Forest Labs FLUX.2 Klein 4B FP8 distribution revision `5b4408e59397a4a37cc
 
 ![A glass observatory in a snowy mountain landscape generated during the FLUX.2 qualification](/docs/benchmarks/flux-klein-observatory.jpg)
 
+## Advanced image generation
+
+Qwen-Image-2512 FP8 generated a **1024 × 1024** product image in Creator Studio on **four RTX 5080 GPUs**. The managed job took **67.02 seconds** with a warm model cache. Loading took **10.83 seconds**. Text encoding and 28 denoising steps took **48.76 seconds**. The transformer was split over two devices, with the text encoder and VAE on the other two. Peak container memory reached **20.29 GiB**, including temporary loading.
+
+![A cobalt perfume bottle beside a BLUE HOUR card rendered by Qwen-Image-2512](/docs/benchmarks/qwen-2512-blue-hour.jpg)
+
+The same prompt, seed and canvas on one RTX 5080 with FLUX.2 Klein 4B FP8 took **8.53 seconds** using its four-step preset. Qwen retained the full lettering and the requested window reflections in this sample. The timings are for their respective presets.
+
 ## Guided video generation
 
 Wan 2.2 TI2V 5B used the Comfy repack at revision `5df3a4a3ed0628002308022198249dbbbd045d09` with FP16 diffusion weights and an FP8 text encoder. Text-to-video took **36.07 seconds** for **832 × 480, 49 frames and 20 steps** on one RTX 4090. Peak device memory was **23,164 MiB**. All 49 VP9 frames decoded. The separate internal 1280 × 704 run at 25 frames and 12 steps took **21.04 seconds** in a warmed workload and peaked at **24,060 MiB**. Different frame counts and sampling settings make these separate examples.

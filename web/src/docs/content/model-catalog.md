@@ -6,7 +6,9 @@ Find an AI model and compare the GPU configurations Coresome has tested. Select 
 
 ## How to read a model entry
 
-Each card shows the model family, workload, precision, file size and license. Expand **Tested configurations** to see GPU counts, locations, parallelism and context limits where measured. **Configure** opens the recommended available configuration. The deployment review shows included CPU, system RAM and SSD. For an application-first path with resources selected automatically, start from [Apps](/apps).
+Start in [Apps](/apps) and open an application category to compare models. Model cards show the version, supported tasks and current availability. Where measurements exist, the cards also show example output, timing, a tested hardware configuration and a starting hourly rate.
+
+Select a model to see the recommended setup and other qualified options. **Review deployment** shows the signed total hourly rate, included CPU, system RAM and SSD. GPU Cloud remains the hardware-first path when you already know which GPU family and count you need.
 
 The live deployment flow revalidates the chosen entry. A model in the catalog is not a promise that every GPU count or every host is equivalent. A configuration becomes deployable only when the selected host, image qualification, GPU topology, cache readiness and resource limits all match.
 

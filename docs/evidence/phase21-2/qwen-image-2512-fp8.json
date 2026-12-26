@@ -1,0 +1,117 @@
+{
+  "name": "qual-phase21-2-qwen-image-2512-fp8-rig4-4g-1798317891",
+  "deployment_id": "inst-1b5787f1-3f06-4074-a9f7-b28d410bc2b7",
+  "suite": "phase21-2-qwen-image-2512-fp8",
+  "rig": "rig4",
+  "gpu_model": "NVIDIA GeForce RTX 5080",
+  "gpu_models": [
+    "NVIDIA GeForce RTX 5080"
+  ],
+  "gpu_count": 4,
+  "requested_resources": {
+    "vcpus": 32,
+    "memory_mb": 65536,
+    "storage_gb": 912
+  },
+  "model_id": null,
+  "model_cache_ids": [
+    "qwen-image-2512-fp8"
+  ],
+  "gpu_driver_versions": [
+    "580.196.07"
+  ],
+  "image_ref": "100.106.202.56:9500/phase20/comfyui-remediated@sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+  "registry_digest": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+  "image_id": "sha256:ae219d61034c5c35b328a6a801dc923356b4412c7920ee31ff675aa17d09998d",
+  "provisioning_seconds": 88.09,
+  "unrelated_miners_verified": 1,
+  "power_limits_unchanged": true,
+  "workload": {
+    "width": 1024,
+    "height": 1024,
+    "steps": 28,
+    "prompt": "Photorealistic studio photograph of a cobalt-blue glass perfume bottle with a brass cap on wet dark basalt, tiny beads of water on the glass, a soft amber rim light and blue window reflections. Behind it a minimal paper card printed 'BLUE HOUR' in clean lettering.",
+    "seed": 621731,
+    "model_load_seconds": 12.609,
+    "text_and_denoising_seconds": 48.75,
+    "decode_and_png_seconds": 0.828,
+    "parameter_placement": {
+      "loaded": {
+        "transformer": {
+          "cuda:0": 10235462208,
+          "cuda:1": 10194938880
+        },
+        "text_encoder": {
+          "cuda:2": 15494338564
+        },
+        "vae": {
+          "cuda:3": 253785062
+        }
+      },
+      "sampled": {
+        "transformer": {
+          "cuda:0": 10235462208,
+          "cuda:1": 10194938880
+        },
+        "text_encoder": {
+          "cuda:2": 15494338564
+        },
+        "vae": {
+          "cuda:3": 253785062
+        }
+      },
+      "decoded": {
+        "transformer": {
+          "cuda:0": 10235462208,
+          "cuda:1": 10194938880
+        },
+        "text_encoder": {
+          "cuda:2": 15494338564
+        },
+        "vae": {
+          "cuda:3": 253785062
+        }
+      }
+    },
+    "peak_cuda_allocated_bytes": [
+      10531616256,
+      10484354048,
+      8863519232,
+      1578032640
+    ],
+    "peak_cuda_reserved_bytes": [
+      10892607488,
+      10844372992,
+      9128902656,
+      2231369728
+    ],
+    "peak_container_memory_bytes": 26452107264,
+    "sha256": "803a96faf8ffd3831f8f3fbf44b32e45bb04a28e27dceb7e90fd8356eefb4e30",
+    "driver_peak_mib_utilization_c_by_visible_order": [
+      [
+        10989,
+        100,
+        66
+      ],
+      [
+        10941,
+        99,
+        64
+      ],
+      [
+        9307,
+        99,
+        53
+      ],
+      [
+        811,
+        0,
+        39
+      ]
+    ]
+  },
+  "terminated": true,
+  "started_at_unix": 1798317889,
+  "finished_at_unix": 1798318061,
+  "checkpoint_revision": "1f12b17be14c89b026c51a91d67c32f84bb047bc"
+}

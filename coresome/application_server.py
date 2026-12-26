@@ -17,6 +17,7 @@ import re
 import secrets
 import shutil
 import subprocess
+import tempfile
 import sys
 import threading
 import time
@@ -31,7 +32,7 @@ from typing import Any
 
 
 if __package__:
-    from . import creator_a14b, creator_capabilities, creator_media, creator_storyboard, creator_storyboard_cpu
+    from . import creator_a14b, creator_capabilities, creator_media, creator_qwen_image, creator_storyboard, creator_storyboard_cpu
     from .creator_queue import Conflict as CreatorConflict, CreatorQueue
 else:
     # The supervisor uses -I. Only import siblings from the verified,
@@ -41,6 +42,7 @@ else:
         import creator_a14b
         import creator_capabilities
         import creator_media
+        import creator_qwen_image
         import creator_storyboard
         import creator_storyboard_cpu
         from creator_queue import Conflict as CreatorConflict, CreatorQueue
@@ -356,6 +358,10 @@ def _creator_selected() -> bool:
         or os.environ.get("CORESOME_SELECTED_MODEL_ID") not in creator_capabilities.STUDIO_MODELS
     ):
         return False
+    return _studio_enabled()
+
+
+def _studio_enabled() -> bool:
     try:
         config = json.loads(Path("/run/coresome/application.json").read_text(encoding="utf-8"))
     except (OSError, ValueError):
@@ -365,6 +371,14 @@ def _creator_selected() -> bool:
 
 def _creator_model() -> str:
     return creator_capabilities.STUDIO_MODELS[os.environ["CORESOME_SELECTED_MODEL_ID"]]
+
+
+def _qwen_image_selected() -> bool:
+    return (
+        _kind() == "comfyui" and _comfy_profile() == "image"
+        and os.environ.get("CORESOME_SELECTED_MODEL_ID") == creator_qwen_image.SCOPE
+        and _studio_enabled()
+    )
 
 
 def _creator_controls(model):
@@ -1370,6 +1384,65 @@ def _submit_comfy(job_kind: str, body: dict[str, Any]) -> dict[str, Any]:
     return JOBS[job_id]
 
 
+def _run_qwen_image(job_id: str, prompt: str, seed: int) -> None:
+    worker = Path(__file__).with_name("creator_qwen_image.py")
+    try:
+        with tempfile.TemporaryDirectory(prefix="creator-image-", dir=COMFY_BASE) as folder:
+            stage = Path(folder)
+            subprocess.run(
+                [sys.executable, "-I", "-B", str(worker), str(stage)],
+                input=json.dumps({"prompt": prompt, "seed": seed}), text=True,
+                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=600, check=True,
+            )
+            metrics = json.loads((stage / "runtime.json").read_bytes())
+            output = COMFY_BASE / "output" / "creator-studio"
+            output.mkdir(exist_ok=True)
+            if output.is_symlink() or not output.is_dir():
+                raise ValueError("The output folder is invalid.")
+            filename = "qwen-image-" + job_id + ".png"
+            os.link(stage / "image.png", output / filename)
+        item = {"filename": filename, "subfolder": output.name, "type": "output", "kind": "image"}
+        item["url"] = "api/output?" + urllib.parse.urlencode({key: item[key] for key in ("filename", "subfolder", "type")})
+        with STATE_LOCK:
+            JOBS[job_id].update(state="succeeded", outputs=[item], metrics=metrics, finished_at=time.time())
+    except (OSError, ValueError, subprocess.SubprocessError):
+        with STATE_LOCK:
+            JOBS[job_id].update(state="failed", finished_at=time.time(),
+                                error="The image could not be generated. Try again when the workspace is ready.")
+
+
+def _submit_qwen_image(body: dict[str, Any]) -> dict[str, Any]:
+    model = creator_qwen_image.MODEL
+    if (body.get("model_id") != model or body.get("workflow") != "text_to_image"
+            or body.get("image_name") or body.get("negative_prompt")):
+        raise ValueError("Use the selected Qwen model with a text prompt.")
+    if not creator_qwen_image.cache_ready():
+        raise CreatorConflict("The shared image model is unavailable on this instance.")
+    creator_capabilities.dimensions(model, body)
+    if creator_capabilities.integer(body.get("steps", creator_qwen_image.STEPS), "Steps") != creator_qwen_image.STEPS:
+        raise ValueError("This image model uses 28 sampling steps.")
+    prompt = body.get("prompt")
+    if not isinstance(prompt, str) or not 1 <= len(prompt.strip()) <= 2000:
+        raise ValueError("Enter an image prompt between 1 and 2000 characters.")
+    seed = creator_capabilities.integer(body.get("seed", secrets.randbits(32)), "Seed")
+    if not 0 <= seed < 2**32:
+        raise ValueError("Seed must be between 0 and 4294967295.")
+    usage = shutil.disk_usage(WORKSPACE)
+    if usage.free - usage.total // 5 < 192 * 1024**2:
+        raise CreatorConflict("Free some workspace storage before generating another image.")
+    job_id = uuid.uuid4().hex
+    with STATE_LOCK:
+        if any(job["state"] == "running" for job in JOBS.values()):
+            raise CreatorConflict("Wait for the current image to finish.")
+        if len(JOBS) >= 5000:
+            raise CreatorConflict("The workspace reached the current generation history limit.")
+        job = {"id": job_id, "kind": "text_to_image", "model_id": model,
+               "state": "running", "created_at": time.time(), "outputs": []}
+        JOBS[job_id] = job
+    threading.Thread(target=_run_qwen_image, args=(job_id, prompt.strip(), seed), daemon=True).start()
+    return dict(job)
+
+
 def _meta() -> dict[str, Any]:
     usage = shutil.disk_usage(WORKSPACE)
     if _kind() == "audio":
@@ -1393,6 +1466,17 @@ def _meta() -> dict[str, Any]:
             "storage": {"total_bytes": usage.total, "used_bytes": usage.used, "free_bytes": usage.free},
         }
     if _kind() == "comfyui":
+        if _qwen_image_selected():
+            model = creator_qwen_image.MODEL
+            ready = creator_qwen_image.cache_ready()
+            return {
+                "kind": "comfyui", "name": "Creator Studio", "profile": "image", "selected_model_id": model,
+                "upstream_healthy": ready and _healthy(), "workflows": ["text_to_image"],
+                "models": [{"id": model, "name": "Qwen-Image-2512 FP8", "state": "ready" if ready else "unavailable",
+                            "source": "shared-cache", "shared_only": True, "workflows": ["text_to_image"],
+                            "resolution": creator_capabilities.capability(model)}],
+                "storage": {"total_bytes": usage.total, "used_bytes": usage.used, "free_bytes": usage.free},
+            }
         if _creator_selected() and _creator_model() == creator_capabilities.A14B:
             model = _creator_model()
             capability = _creator_controls(model)
@@ -1590,6 +1674,8 @@ class Handler(BaseHTTPRequestHandler):
                 self._json(200, _storyboard(self._json_body()))
                 return
             if parsed.path == "/api/models/download":
+                if _qwen_image_selected():
+                    raise ValueError("This image model is prepared by the verified host cache.")
                 body = self._json_body()
                 model_id = str(body.get("model_id") or "")
                 if _kind() == "audio":
@@ -1605,6 +1691,8 @@ class Handler(BaseHTTPRequestHandler):
                 self._json(202 if started else 200, {"started": started, "model_id": model_id})
                 return
             if parsed.path == "/api/upload" and _kind() == "comfyui":
+                if _qwen_image_selected():
+                    raise ValueError("The selected image model takes text prompts.")
                 query = urllib.parse.parse_qs(parsed.query)
                 original = Path((query.get("name") or ["upload.png"])[0]).name
                 suffix = Path(original).suffix.lower()
@@ -1633,6 +1721,9 @@ class Handler(BaseHTTPRequestHandler):
                 if _kind() == "audio":
                     raise ValueError("use the transcription endpoint for audio")
                 if _kind() == "comfyui":
+                    if _qwen_image_selected():
+                        self._json(202, _submit_qwen_image(body))
+                        return
                     job_kind = str(body.get("workflow") or "text_to_image")
                     if _creator_selected() and body.get("model_id") == creator_capabilities.WAN:
                         queue = _creator()

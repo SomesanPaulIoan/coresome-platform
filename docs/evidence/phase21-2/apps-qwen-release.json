@@ -1,0 +1,63 @@
+{
+  "release": "phase21-2-creative-4a1b840329",
+  "completed_at": "2026-12-26T21:15:31.449146+00:00",
+  "backup_sha256": "31782af78ce7898cf779508b000cd125bf0d5be41160d6f3d1d3e9b44ecaf9ce",
+  "gateway_role_health": true,
+  "protected_services_and_financial_state_preserved": true,
+  "fleet": {
+    "hosts_online": 4,
+    "gpus": 20,
+    "mining": 20,
+    "gpu_claims": 0,
+    "active_instances": 0
+  },
+  "public_checks": {
+    "https://coresome.eu/": {
+      "http_status": 200
+    },
+    "https://coresome.eu/apps": {
+      "http_status": 200
+    },
+    "https://coresome.eu/api/v1/public/offers": {
+      "http_status": 200
+    },
+    "https://coresome.eu/api/v1/public/models": {
+      "http_status": 200
+    },
+    "https://zecelaexamene.ro/": {
+      "http_status": 200
+    },
+    "https://zecelainfo.ro/": {
+      "http_status": 200
+    },
+    "model_catalog": {
+      "count": 27,
+      "deployable_count": 18,
+      "pending_with_configurations": []
+    },
+    "entry_asset": "/assets/index-C0gKo6yC.js",
+    "model_page_verified": true,
+    "video_guide_http_status": 200,
+    "managed_qwen_image_quote": {
+      "model": "Qwen-Image-2512 FP8",
+      "gpu_model": "NVIDIA GeForce RTX 5080",
+      "resources": {
+        "adaptive_package": false,
+        "additional_storage_gib": 0,
+        "gpu_count": 4,
+        "included_storage_gib": 912,
+        "memory_gib": 64,
+        "memory_mb": 65536,
+        "minimum_memory_mb": 65536,
+        "minimum_vcpus": 32,
+        "standard_memory_mb": 65536,
+        "standard_vcpus": 32,
+        "storage_gib": 912,
+        "vcpus": 32
+      },
+      "hourly_usd": 1.08,
+      "stopped_hourly_usd": 0,
+      "signed_quote": true
+    }
+  }
+}

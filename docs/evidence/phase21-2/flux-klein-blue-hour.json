@@ -1,0 +1,51 @@
+{
+  "name": "qual-phase21-2-flux-comparison-rig4-1g-1798319242",
+  "deployment_id": "inst-08e9a20b-fa5f-40fa-8fdf-3769c7ea7f16",
+  "suite": "phase21-2-flux-comparison",
+  "rig": "rig4",
+  "gpu_model": "NVIDIA GeForce RTX 5080",
+  "gpu_models": [
+    "NVIDIA GeForce RTX 5080"
+  ],
+  "gpu_count": 1,
+  "requested_resources": {
+    "vcpus": 8,
+    "memory_mb": 16384,
+    "storage_gb": 228
+  },
+  "model_id": "comfyui-image-flux2-klein-4b",
+  "model_cache_ids": [
+    "flux2-klein-4b-fp8"
+  ],
+  "gpu_driver_versions": [
+    "580.196.07"
+  ],
+  "image_ref": "100.106.202.56:9500/phase20/comfyui-remediated@sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+  "registry_digest": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+  "image_id": "sha256:ae219d61034c5c35b328a6a801dc923356b4412c7920ee31ff675aa17d09998d",
+  "provisioning_seconds": 85.568,
+  "unrelated_miners_verified": 4,
+  "power_limits_unchanged": true,
+  "workload": {
+    "peak_gpu_memory_mb": 13818,
+    "peak_gpu_driver_utilization_percent": 100,
+    "peak_gpu_temperature_c": 57,
+    "peak_container_memory_bytes": 13667610624,
+    "gpu_samples": 17,
+    "cgroup_vcpus": 8.0,
+    "cgroup_memory_limit_bytes": 17179869184,
+    "cgroup_oom_kills": 0,
+    "workspace_filesystem_bytes": 239817711616,
+    "prompt": "Photorealistic studio photograph of a cobalt-blue glass perfume bottle with a brass cap on wet dark basalt, tiny beads of water on the glass, a soft amber rim light and blue window reflections. Behind it a minimal paper card printed 'BLUE HOUR' in clean lettering.",
+    "steps": 4,
+    "elapsed_job_seconds": 8.530430407030508,
+    "output": {
+      "width": 1024,
+      "height": 1024,
+      "bytes": 1300877,
+      "sha256": "b83485b80129df7b4ea33527c4a3e85203585c67b67fb135c977a25af04834ee"
+    }
+  },
+  "terminated": true,
+  "cache_revision": "5b4408e59397a4a37ccb46afe426d8ed86379441"
+}

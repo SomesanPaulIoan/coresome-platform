@@ -1,0 +1,17 @@
+{
+  "rig": "rig4",
+  "version": "0.4.22",
+  "previous_version": "0.4.21",
+  "archive_sha256": "27af780348c68a57e942a250aaf6b7b7143512336a7a855fa3d73be6e40b0408",
+  "fresh_agent_heartbeat": true,
+  "scheduling_restored": true,
+  "mining_container_ids_preserved": 5,
+  "power_limits_preserved": true,
+  "new_xids": 0,
+  "automatic_downloads": false,
+  "ready_revisions_preserved": 11,
+  "ready_revisions": 11,
+  "cache_used_bytes": 83423954188,
+  "filesystem_free_bytes": 1724966510592,
+  "reserve_floor_bytes": 402798310196
+}

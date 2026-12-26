@@ -1,0 +1,105 @@
+{
+  "name": "qual-phase21-2-qwen-image-2512-fp8-rig4-4g-1798318933",
+  "deployment_id": "inst-85ffc451-da69-4af0-9a9e-77c7b20ff99c",
+  "suite": "phase21-2-qwen-image-2512-fp8",
+  "rig": "rig4",
+  "gpu_model": "NVIDIA GeForce RTX 5080",
+  "gpu_models": [
+    "NVIDIA GeForce RTX 5080"
+  ],
+  "gpu_count": 4,
+  "requested_resources": {
+    "vcpus": 32,
+    "memory_mb": 65536,
+    "storage_gb": 912
+  },
+  "model_id": "comfyui-image-qwen-image-2512-fp8",
+  "model_cache_ids": [
+    "qwen-image-2512-fp8"
+  ],
+  "gpu_driver_versions": [
+    "580.196.07"
+  ],
+  "image_ref": "100.106.202.56:9500/phase20/comfyui-remediated@sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+  "registry_digest": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+  "image_id": "sha256:ae219d61034c5c35b328a6a801dc923356b4412c7920ee31ff675aa17d09998d",
+  "provisioning_seconds": 88.794,
+  "unrelated_miners_verified": 1,
+  "power_limits_unchanged": true,
+  "workload": {
+    "guided_png_verified": true,
+    "unsupported_workflow_rejected": true,
+    "job": {
+      "decode_and_png_seconds": 0.839,
+      "height": 1024,
+      "model_load_seconds": 10.83,
+      "parameter_placement": {
+        "decoded": {
+          "text_encoder": {
+            "cuda:2": 15494338564
+          },
+          "transformer": {
+            "cuda:0": 10235462208,
+            "cuda:1": 10194938880
+          },
+          "vae": {
+            "cuda:3": 253785062
+          }
+        },
+        "loaded": {
+          "text_encoder": {
+            "cuda:2": 15494338564
+          },
+          "transformer": {
+            "cuda:0": 10235462208,
+            "cuda:1": 10194938880
+          },
+          "vae": {
+            "cuda:3": 253785062
+          }
+        },
+        "sampled": {
+          "text_encoder": {
+            "cuda:2": 15494338564
+          },
+          "transformer": {
+            "cuda:0": 10235462208,
+            "cuda:1": 10194938880
+          },
+          "vae": {
+            "cuda:3": 253785062
+          }
+        }
+      },
+      "peak_container_memory_bytes": 21784907776,
+      "peak_cuda_allocated_bytes": [
+        10531616256,
+        10484354048,
+        8863519232,
+        1578032640
+      ],
+      "peak_cuda_reserved_bytes": [
+        10892607488,
+        10844372992,
+        9128902656,
+        2231369728
+      ],
+      "seed": 621731,
+      "sha256": "803a96faf8ffd3831f8f3fbf44b32e45bb04a28e27dceb7e90fd8356eefb4e30",
+      "steps": 28,
+      "text_and_denoising_seconds": 48.76,
+      "width": 1024
+    },
+    "elapsed_job_seconds": 67.021,
+    "stop_start": {
+      "workspace_storage_retained": true,
+      "ssh_identity_preserved": true,
+      "outputs_verified": 1,
+      "application_ready": true
+    }
+  },
+  "terminated": true,
+  "started_at_unix": 1798318931,
+  "finished_at_unix": 1798319200,
+  "checkpoint_revision": "1f12b17be14c89b026c51a91d67c32f84bb047bc"
+}

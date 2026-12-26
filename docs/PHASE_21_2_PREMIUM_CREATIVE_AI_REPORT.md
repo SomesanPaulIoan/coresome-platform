@@ -8,6 +8,8 @@ Modelul este disponibil comercial în Founding Beta. Oferta verificată în prod
 
 Instanțele Wan nou create includ generarea de storyboard direct în Studio. Planificarea folosește CPU-ul inclus, fără o alocare GPU separată. Testul integrat a generat trei scene în 43,91 secunde, apoi a randat vertical scena editată.
 
+Qwen-Image-2512 FP8 este disponibil în Apps pe patru RTX 5080, cu o ofertă semnată de **1,08 USD/oră**. Apps are acum pagini distincte pentru alegerea modelului și pentru configurarea recomandată. Oferta completă poate fi consultată înainte de autentificare.
+
 ## Implemented, physically qualified and live
 
 The internal canary used the production scheduler, the signed ComfyUI image, the agent-provisioned guided application, its managed queue and its MP4 endpoint. It cancelled one active render before starting another, checked idempotent submission and byte-range playback, decoded the complete output and verified the same file hash and SSH host identity after Stop/Start. The deployment was terminated.
@@ -61,3 +63,21 @@ The CPU-only trial on Rig 4 used revision `c1899de289a04d12100db370d81485cdf75e4
 Release `phase21-2-creative-af37085eda` made local storyboarding available by default for new Wan TI2V 5B and T2V-A14B deployments. The existing model scopes now include the Qwen cache revision in their signed deployment contract. The rollout verified live signed GPU rates of $0.35/h and $1.40/h, respectively. Existing deployment snapshots retain their pinned cache revisions. The editor’s advanced provider still supports ready Ollama workspaces authorized by the same account.
 
 [Production storyboard release](evidence/phase21-2/storyboard-release.json) · [Verified backup](evidence/phase21-2/storyboard-backup.json) · [Creator Studio browser checks](evidence/phase21-2/creator-browser.json) · [Studio walkthrough with real vertical MP4 footage](evidence/phase21-2/creator-studio-demo.webm)
+
+## Qwen-Image-2512 FP8
+
+The managed image profile generated and verified a 1024 × 1024 PNG through Creator Studio on four physical RTX 5080s on Rig 4. The immutable Comfy checkpoint is `1f12b17be14c89b026c51a91d67c32f84bb047bc`, derived from Apache-2.0 Qwen-Image-2512. The signed runtime uses the qualified ComfyUI registry manifest `sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488` and Rig 4 local image ID `sha256:ae219d61034c5c35b328a6a801dc923356b4412c7920ee31ff675aa17d09998d`.
+
+The transformer’s two contiguous block groups use separate GPUs. The text encoder and VAE each have a dedicated device. Registered parameters were GPU-resident after load, sampling and decode. The transformer initially loads through CPU memory before the device split. The measured managed job took **67.02 seconds**, including **10.83 seconds** of model load and **48.76 seconds** for text encoding and 28 denoising steps. It retained the PNG through Stop/Start. The fifth RTX 5080 kept its miner.
+
+The same synthetic brief, seed and output size produced a separate FLUX.2 Klein 4B image on one RTX 5080 using its four-step fast preset. The fast render took **8.53 seconds** end to end. Both rendered cobalt glass and water droplets. Qwen showed the requested blue window reflections and unobstructed “BLUE HOUR” lettering. FLUX framed the bottle in front of part of the lettering. These are sample outputs at different model settings.
+
+[Raw physical Qwen test](evidence/phase21-2/qwen-image-2512-fp8.json) · [Managed Qwen test with per-GPU memory](evidence/phase21-2/qwen-image-2512-fp8-managed.json) · [Managed Qwen PNG](evidence/phase21-2/qwen-image-2512-managed.png) · [Matched-prompt FLUX PNG](evidence/phase21-2/flux-klein-blue-hour.png) · [Matched-prompt FLUX benchmark](evidence/phase21-2/flux-klein-blue-hour.json) · [Upstream license](https://huggingface.co/Qwen/Qwen-Image-2512)
+
+## Model-first Apps navigation
+
+Opening an application category now leads to its own model selection page. Cards identify tested examples, measured performance, availability and starting rates. Selecting a model opens its recommended qualified setup, with alternate hardware when supported. Review shows the signed quote and included resources before sign-in or deployment. Invite and login controls still protect instance creation. Existing Apps bookmarks open the corresponding model or category, and GPU Cloud retains its hardware-first deployment route.
+
+Release `phase21-2-creative-4a1b840329` activated the dedicated Apps navigation and Qwen-Image-2512 FP8 on Rig 4. The live signed quote showed four RTX 5080s, 32 vCPU, 64 GiB RAM and 912 GiB included SSD at $1.08 per hour. Stopped usage priced at $0 per hour. The rollout verified the production services and preserved the protected sites and financial records.
+
+[Production Apps and Qwen activation](evidence/phase21-2/apps-qwen-release.json) · [Verified release backup](evidence/phase21-2/apps-qwen-backup.json)

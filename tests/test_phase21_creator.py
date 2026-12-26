@@ -10,6 +10,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from coresome import application_server, creator_capabilities as caps, creator_media, creator_storyboard, creator_storyboard_cpu
+from coresome import creator_qwen_image
 from coresome.creator_queue import Conflict, CreatorQueue
 
 
@@ -18,6 +19,11 @@ def uid():
 
 
 class CreatorCapabilitiesTests(unittest.TestCase):
+    def test_fixed_image_canvas_does_not_require_video_frame_fields(self):
+        self.assertEqual(caps.dimensions(creator_qwen_image.MODEL, {}), (1024, 1024, None))
+        with self.assertRaises(ValueError):
+            caps.dimensions(creator_qwen_image.MODEL, {"width": 960, "height": 1024})
+
     def test_portrait_api_and_wan_graph_use_the_same_measured_canvas(self):
         with patch.object(application_server, "_comfy_model_state", return_value={"state": "ready"}):
             for preset in caps.capability(caps.WAN, studio=True)["presets"]:

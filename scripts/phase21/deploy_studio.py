@@ -94,12 +94,14 @@ def main():
     parser.add_argument("--backup-sha256", required=True)
     parser.add_argument("--enable-managed-wan", action="store_true")
     parser.add_argument("--enable-local-storyboard", action="store_true")
+    parser.add_argument("--enable-managed-image", action="store_true")
     args = parser.parse_args()
     if os.geteuid() != 0:
         parser.error("Run on the production VPS as root.")
     if not re.fullmatch(r"phase21-(?:creator|1-apps|2-creative)-[a-z0-9-]{1,48}", args.release_id):
         parser.error("Use an immutable Creator Studio or Apps release identifier.")
-    if (args.enable_managed_wan or args.enable_local_storyboard) and not args.release_id.startswith("phase21-2-creative-"):
+    if (args.enable_managed_wan or args.enable_local_storyboard or args.enable_managed_image
+            ) and not args.release_id.startswith("phase21-2-creative-"):
         parser.error("Advanced creative profiles require a Phase 21.2 creative release.")
     if not re.fullmatch(r"[a-f0-9]{64}", args.backup_sha256):
         parser.error("Supply the SHA-256 from the verified backup.")
@@ -125,17 +127,22 @@ def main():
         web = commercial.install_release(args.source, args.release_id, activate=False, retain_assets=True)
         if protected_state() != before:
             raise RuntimeError("Production state changed while staging the release.")
-        profile = None
+        profiles = []
         if args.enable_managed_wan:
             from scripts.phase21_2 import catalog
-            catalog.stage(args.source)
-            profile = catalog
+            profiles.append((catalog, "managed_wan_quote"))
+        if args.enable_managed_image:
+            from scripts.phase21_2 import catalog_qwen_image
+            profiles.append((catalog_qwen_image, "managed_qwen_image_quote"))
+        for profile, _ in profiles:
+            profile.stage(args.source)
         storyboard = None
         if args.enable_local_storyboard:
             from scripts.phase21_2 import catalog_storyboard
             catalog_storyboard.verify_evidence(args.source)
             storyboard = catalog_storyboard
-        commercial_active = gateway_active = profile_active = storyboard_active = False
+        commercial_active = gateway_active = storyboard_active = False
+        activated = []
         try:
             commercial.switch_release(web["release"])
             commercial_active = True
@@ -153,10 +160,10 @@ def main():
                 public["video_guide_http_status"] = response.status
             if protected_state() != before:
                 raise RuntimeError("Fleet, protected services, financial state or legal state changed during activation.")
-            if profile:
+            for profile, key in profiles:
                 profile.activate(True)
-                profile_active = True
-                public["managed_wan_quote"] = profile.verify_quote()
+                activated.append(profile)
+                public[key] = profile.verify_quote()
             if storyboard:
                 storyboard.set_enabled(True)
                 storyboard_active = True
@@ -164,7 +171,7 @@ def main():
         except BaseException:
             if storyboard_active:
                 storyboard.set_enabled(False)
-            if profile_active:
+            for profile in reversed(activated):
                 profile.activate(False)
             if gateway_active:
                 switch_gateway(gateway_previous)

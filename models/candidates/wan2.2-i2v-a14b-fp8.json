@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "cache_id": "wan2.2-i2v-a14b-fp8",
+  "model_id": "Comfy-Org/Wan-2.2",
+  "revision": "5df3a4a3ed0628002308022198249dbbbd045d09",
+  "visibility": "public",
+  "requires_token": false,
+  "license": {
+    "spdx": "Apache-2.0",
+    "redistribution_allowed": true,
+    "reviewed_by": "Coresome platform engineering",
+    "source": "https://huggingface.co/Wan-AI/Wan2.2-I2V-A14B"
+  },
+  "manifest_budget_gib": 40,
+  "total_bytes": 35579207879,
+  "files": [
+    {
+      "path": "diffusion_models/wan2.2_i2v_high_noise_14B_fp8_scaled.safetensors",
+      "remote": "split_files/diffusion_models/wan2.2_i2v_high_noise_14B_fp8_scaled.safetensors",
+      "sha256": "6122e79d55e0f235698d11d657f3b196c5273c830da00b2b013c5a048d5e6a42",
+      "size_bytes": 14294742832
+    },
+    {
+      "path": "diffusion_models/wan2.2_i2v_low_noise_14B_fp8_scaled.safetensors",
+      "remote": "split_files/diffusion_models/wan2.2_i2v_low_noise_14B_fp8_scaled.safetensors",
+      "sha256": "5471a457b6ac404202a5fbe6c11595a3d5641fc766b00f38763f72303fffc21e",
+      "size_bytes": 14294742832
+    },
+    {
+      "path": "text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+      "remote": "split_files/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+      "sha256": "c3355d30191f1f066b26d93fba017ae9809dce6c627dda5f6a66eaa651204f68",
+      "size_bytes": 6735906897
+    },
+    {
+      "path": "vae/wan_2.1_vae.safetensors",
+      "remote": "split_files/vae/wan_2.1_vae.safetensors",
+      "sha256": "2fc39d31359a4b0a64f55876d8ff7fa8d780956ae2cb13463b0223e15148976b",
+      "size_bytes": 253815318
+    }
+  ]
+}
