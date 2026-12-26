@@ -1,0 +1,16 @@
+{
+  "model": "comfyui-video-wan22-t2v-a14b-fp8",
+  "configuration": "mc-wan22-a14b-fp8-rig2-4090-4",
+  "signed_quote_before": true,
+  "held_gpu_count": 2,
+  "other_miners_unchanged": 3,
+  "power_limits_unchanged": true,
+  "while_held": {
+    "compatibility": "temporarily_unavailable",
+    "deployable": false,
+    "quote_http_status": 409,
+    "quote_error_code": "OFFER_CHANGED"
+  },
+  "signed_quote_after": true,
+  "canary_terminated": true
+}

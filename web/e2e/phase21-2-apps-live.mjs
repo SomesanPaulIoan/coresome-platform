@@ -15,7 +15,7 @@ async function open(page, path) {
     try {
       return await page.goto(origin + path, { waitUntil: "domcontentloaded" });
     } catch (error) {
-      if (attempt === 2 || !/ERR_NAME_NOT_RESOLVED|Could not resolve host|domain name/.test(error.message)) throw error;
+      if (attempt === 2 || !/ERR_NAME_NOT_RESOLVED|Could not resolve host|Error resolving|domain name/i.test(error.message)) throw error;
       await new Promise((resolve) => setTimeout(resolve, 2000));
     }
   }

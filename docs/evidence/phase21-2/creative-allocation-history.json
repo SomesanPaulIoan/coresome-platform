@@ -1,0 +1,104 @@
+{
+  "comfyui-video-wan22-t2v-a14b-fp8": {
+    "qualification_evidence": "wan-a14b-managed.json",
+    "scheduler_status": "TERMINATED",
+    "host": "rig2",
+    "gpu_count": 4,
+    "gpus": [
+      {
+        "uuid_sha256": "408ba247e05d1df76f7412f4dd7e72751f3289e5d8970f0f2efbfe5baed2b5a2",
+        "model": "NVIDIA GeForce RTX 4090",
+        "vram_mib": 24564,
+        "numa_node": -1
+      },
+      {
+        "uuid_sha256": "74d03a90e62a3ae98b138c81d1950e64448ab8979ecf2b0fd3189c1fde861ec0",
+        "model": "NVIDIA GeForce RTX 4090",
+        "vram_mib": 24564,
+        "numa_node": -1
+      },
+      {
+        "uuid_sha256": "95cc03f1ddc913c902050b29fadfc160e4f0843ededacdf955fb2c6b54cc48aa",
+        "model": "NVIDIA GeForce RTX 4090",
+        "vram_mib": 24564,
+        "numa_node": -1
+      },
+      {
+        "uuid_sha256": "ec074a8c3c5a9c66cb07eb1637a8070abf8844bf20ecd6d1636b260ac12a933d",
+        "model": "NVIDIA GeForce RTX 4090",
+        "vram_mib": 24564,
+        "numa_node": -1
+      }
+    ]
+  },
+  "comfyui-video-wan22-i2v-a14b-fp8": {
+    "qualification_evidence": "wan2.2-i2v-a14b-fp8-managed.json",
+    "scheduler_status": "TERMINATED",
+    "host": "rig3",
+    "gpu_count": 5,
+    "gpus": [
+      {
+        "uuid_sha256": "8ed215b8c659505c072f86f3e30c59687255dec791d345c153b7120cb7183aaf",
+        "model": "NVIDIA GeForce RTX 5080",
+        "vram_mib": 16303,
+        "numa_node": 2
+      },
+      {
+        "uuid_sha256": "a1b3d11aacd7eb7b721ead0ae26f3b54a6cd1e9ca4ee50a47a25c3ef1adfc5fe",
+        "model": "NVIDIA GeForce RTX 5080",
+        "vram_mib": 16303,
+        "numa_node": 1
+      },
+      {
+        "uuid_sha256": "b3bdfdbcfb1116bfb988915da5bf0e66655db9b9251ce79014b5414769d65b73",
+        "model": "NVIDIA GeForce RTX 5080",
+        "vram_mib": 16303,
+        "numa_node": 2
+      },
+      {
+        "uuid_sha256": "d6ade9ff3bed2e60a03b9175cfc200e7ab67fad61b878e6856f74c60ee9b8e75",
+        "model": "NVIDIA GeForce RTX 5080",
+        "vram_mib": 16303,
+        "numa_node": 0
+      },
+      {
+        "uuid_sha256": "f3e32df89faa91807b8d39099974050ac3401ce21cf887e38fa127b604fc120a",
+        "model": "NVIDIA GeForce RTX 5080",
+        "vram_mib": 16303,
+        "numa_node": 2
+      }
+    ]
+  },
+  "comfyui-image-qwen-image-2512-fp8": {
+    "qualification_evidence": "qwen-image-2512-fp8-managed.json",
+    "scheduler_status": "TERMINATED",
+    "host": "rig4",
+    "gpu_count": 4,
+    "gpus": [
+      {
+        "uuid_sha256": "1dbdbf32aa019ed741e115862fd22efdd73dd57c503fa012c6a13ba4b8c91eeb",
+        "model": "NVIDIA GeForce RTX 5080",
+        "vram_mib": 16303,
+        "numa_node": 0
+      },
+      {
+        "uuid_sha256": "2f87dc3562e06545fd0510dfc4fcd872b792e9f1f0ab8848b5630a5119242a75",
+        "model": "NVIDIA GeForce RTX 5080",
+        "vram_mib": 16303,
+        "numa_node": 2
+      },
+      {
+        "uuid_sha256": "5f49bb856eaae02ed840e62e5274f7d478cd9ba4a2b17c563749e9803b378b8d",
+        "model": "NVIDIA GeForce RTX 5080",
+        "vram_mib": 16303,
+        "numa_node": 1
+      },
+      {
+        "uuid_sha256": "cf8d9f4cb6d73c20d8dc3b48b128a2a64d29501e792163a2810a6c4e2ee9e6fc",
+        "model": "NVIDIA GeForce RTX 5080",
+        "vram_mib": 16303,
+        "numa_node": 2
+      }
+    ]
+  }
+}
