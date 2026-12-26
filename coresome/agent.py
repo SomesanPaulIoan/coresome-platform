@@ -129,14 +129,14 @@ class Agent:
         payload = collect_host_inventory(cfg)
         payload["instances"] = self.workloads.collect_instance_metrics()
         payload["local_claims"] = self.workloads.local_claims()
+        payload["model_cache"] = self.model_cache.verify(full=False)
         payload["storage"] = self.workloads.storage_inventory(
             int(payload["disk_total_bytes"]),
             int(payload["disk_available_bytes"]),
             model_cache_bytes=int(
-                self.model_cache.verify(full=False).get("used_bytes") or 0
+                payload["model_cache"].get("used_bytes") or 0
             ),
         )
-        payload["model_cache"] = self.model_cache.verify(full=False)
         response = self.request(
             "POST",
             "/api/v1/agent/heartbeat",

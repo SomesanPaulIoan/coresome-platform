@@ -603,11 +603,7 @@ class InstancesManager:
     def active_model_cache_ids(self) -> set[str]:
         active: set[str] = set()
         for record in self.state.snapshot()["allocations"].values():
-            if record.get("desired_state") not in {
-                "RUNNING",
-                "PROVISIONING",
-                "STOPPING",
-            }:
+            if record.get("desired_state") == "TERMINATED":
                 continue
             for mount in (record.get("provision_spec") or {}).get(
                 "model_cache_mounts"

@@ -13,6 +13,7 @@ import json
 import os
 import re
 import shutil
+import stat
 import threading
 import time
 import urllib.error
@@ -271,16 +272,25 @@ class HostModelCache:
                 raise ModelCacheError("symlinks are forbidden in published cache")
             os.chmod(path, 0o444 if path.is_file() else 0o555)
 
-    def installed_bytes(self, excluding: set[str] | None = None) -> int:
+    def _cache_bytes(self) -> int:
+        # Include abandoned staging, previous revisions and quarantined files.
+        # Those files still occupy space even when a manifest is no longer active.
+        def fail(error: OSError) -> None:
+            raise error
+
         total = 0
-        excluding = excluding or set()
-        for _, manifest in self.manifests().values():
-            if str(manifest["cache_id"]) in excluding:
-                continue
-            revision = self.revision_dir(manifest)
-            if revision.is_dir():
-                total += int(manifest.get("total_bytes") or 0)
+        for directory, _, files in os.walk(self.root, onerror=fail, followlinks=False):
+            for name in files:
+                total += self._regular_file_bytes(Path(directory) / name)
         return total
+
+    @staticmethod
+    def _regular_file_bytes(path: Path) -> int:
+        try:
+            details = path.lstat()
+        except FileNotFoundError:
+            return 0
+        return details.st_size if stat.S_ISREG(details.st_mode) else 0
 
     def _download_file(
         self,
@@ -425,33 +435,31 @@ class HostModelCache:
                             "error": str(error),
                             "quarantined": str(quarantine),
                         }
-                projected = (
-                    self.installed_bytes(excluding={cache_id})
-                    + int(manifest["total_bytes"])
-                )
-                if projected > self.budget_bytes:
-                    raise ModelCacheError(
-                        f"model cache budget would be exceeded ({projected} > {self.budget_bytes})"
-                    )
                 staging_root = self.root / ".staging"
+                if staging_root.is_symlink():
+                    raise ModelCacheError("cache staging root is invalid")
                 staging_root.mkdir(mode=0o700, exist_ok=True)
                 staging = staging_root / f"{cache_id}-{manifest['revision']}"
                 if staging.is_symlink():
                     raise ModelCacheError("cache staging path is invalid")
                 staged = self._staging_progress(cache_id, manifest) or {}
-                self._require_disk_headroom(
-                    int(manifest["total_bytes"]) - int(staged.get("bytes_downloaded") or 0)
-                )
+                remaining = int(manifest["total_bytes"]) - int(staged.get("bytes_downloaded") or 0)
+                projected = self._cache_bytes() + remaining
+                if projected > self.budget_bytes:
+                    raise ModelCacheError(
+                        f"model cache budget would be exceeded ({projected} > {self.budget_bytes})"
+                    )
+                self._require_disk_headroom(remaining)
                 if staging.exists():
                     if staging.is_symlink() or not staging.is_dir():
                         raise ModelCacheError("cache staging path is invalid")
                     os.chmod(staging, 0o700)
                     for parent, directories, files in os.walk(staging):
-                        os.chmod(parent, 0o700)
-                        for directory in directories:
-                            os.chmod(Path(parent) / directory, 0o700)
-                        for file_name in files:
-                            os.chmod(Path(parent) / file_name, 0o600)
+                        for name in directories + files:
+                            path = Path(parent) / name
+                            if path.is_symlink():
+                                raise ModelCacheError("cache staging artifact cannot be a symlink")
+                            os.chmod(path, 0o700 if path.is_dir() else 0o600)
                 else:
                     staging.mkdir(mode=0o700)
                 completed = 0
@@ -550,7 +558,7 @@ class HostModelCache:
             / ".staging"
             / f"{cache_id}-{manifest['revision']}"
         )
-        if not staging.is_dir() or staging.is_symlink():
+        if staging.is_symlink() or staging.parent.is_symlink() or not staging.is_dir():
             return None
         downloaded = 0
         active_file: str | None = None
@@ -558,12 +566,13 @@ class HostModelCache:
             expected = int(item["size_bytes"])
             destination = staging / str(item["path"])
             part = destination.with_suffix(destination.suffix + ".part")
-            if destination.is_file() and destination.stat().st_size == expected:
+            if self._regular_file_bytes(destination) == expected:
                 downloaded += expected
-            elif part.is_file():
-                size = min(part.stat().st_size, expected)
-                downloaded += size
-                active_file = str(item["path"])
+            else:
+                size = self._regular_file_bytes(part)
+                if size:
+                    downloaded += min(size, expected)
+                    active_file = str(item["path"])
         if downloaded <= 0:
             return None
         return {
@@ -610,17 +619,26 @@ class HostModelCache:
                         or self._staging_progress(cache_id, manifest),
                     }
                 )
-            used = sum(
+            ready = sum(
                 entry["total_bytes"]
                 for entry in entries
                 if entry["state"] == "ready"
             )
+            try:
+                used = self._cache_bytes()
+                disk = shutil.disk_usage(self.root)
+            except FileNotFoundError:
+                used = ready
+                disk = None
             return {
                 "root": str(self.root),
                 "budget_bytes": self.budget_bytes,
                 "used_bytes": used,
+                "ready_bytes": ready,
                 "free_bytes": max(0, self.budget_bytes - used),
-                "min_disk_headroom_bytes": self.min_free_bytes,
+                "min_disk_headroom_bytes": max(self.min_free_bytes, filesystem_reserve(disk.total)) if disk else self.min_free_bytes,
+                "filesystem_total_bytes": disk.total if disk else None,
+                "filesystem_available_bytes": disk.free if disk else None,
                 "entries": entries,
                 "integrity_checked": "full" if full else "metadata",
             }
