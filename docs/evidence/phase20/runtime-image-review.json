@@ -1,0 +1,663 @@
+{
+  "checked_on_utc": "2026-12-26",
+  "installed_commercial_templates": 12,
+  "unique_active_signed_image_sboms": 9,
+  "scope": "Trivy SBOM inventory scan supplements full image analysis. Embedded upstream component version matches require runtime and distro backport review.",
+  "installed_image_and_candidate_sbom_advisories": {
+    "audio": {
+      "stdlib 1.22.2": {
+        "high": 30,
+        "critical": 2,
+        "fix_listed": 32,
+        "advisory_ids": [
+          "CVE-2024-24790",
+          "CVE-2025-68121",
+          "CVE-2024-34156",
+          "CVE-2025-61726",
+          "CVE-2025-61729",
+          "CVE-2026-111943",
+          "CVE-2026-25679",
+          "CVE-2026-27145",
+          "CVE-2026-32280",
+          "CVE-2026-32281",
+          "CVE-2026-32283",
+          "CVE-2026-33811",
+          "CVE-2026-33814",
+          "CVE-2026-33818",
+          "CVE-2026-39820",
+          "CVE-2026-39821",
+          "CVE-2026-39822",
+          "CVE-2026-39836",
+          "CVE-2026-42499",
+          "CVE-2026-42504",
+          "CVE-2026-56853",
+          "CVE-2026-56858",
+          "CVE-2026-56859",
+          "CVE-2026-56860",
+          "CVE-2026-56862",
+          "CVE-2026-78667",
+          "CVE-2026-78669",
+          "CVE-2026-97031",
+          "CVE-2026-97044",
+          "CVE-2026-97048",
+          "CVE-2026-97049",
+          "CVE-2026-97053"
+        ]
+      },
+      "setuptools 68.1.2": {
+        "high": 2,
+        "critical": 0,
+        "fix_listed": 2,
+        "advisory_ids": [
+          "CVE-2024-6345",
+          "CVE-2025-47273"
+        ]
+      },
+      "wheel 0.42.0": {
+        "high": 1,
+        "critical": 0,
+        "fix_listed": 1,
+        "advisory_ids": [
+          "CVE-2026-24049"
+        ]
+      }
+    },
+    "candidate": {
+      "stdlib 1.22.2": {
+        "high": 30,
+        "critical": 2,
+        "fix_listed": 32,
+        "advisory_ids": [
+          "CVE-2024-24790",
+          "CVE-2025-68121",
+          "CVE-2024-34156",
+          "CVE-2025-61726",
+          "CVE-2025-61729",
+          "CVE-2026-111943",
+          "CVE-2026-25679",
+          "CVE-2026-27145",
+          "CVE-2026-32280",
+          "CVE-2026-32281",
+          "CVE-2026-32283",
+          "CVE-2026-33811",
+          "CVE-2026-33814",
+          "CVE-2026-33818",
+          "CVE-2026-39820",
+          "CVE-2026-39821",
+          "CVE-2026-39822",
+          "CVE-2026-39836",
+          "CVE-2026-42499",
+          "CVE-2026-42504",
+          "CVE-2026-56853",
+          "CVE-2026-56858",
+          "CVE-2026-56859",
+          "CVE-2026-56860",
+          "CVE-2026-56862",
+          "CVE-2026-78667",
+          "CVE-2026-78669",
+          "CVE-2026-97031",
+          "CVE-2026-97044",
+          "CVE-2026-97048",
+          "CVE-2026-97049",
+          "CVE-2026-97053"
+        ]
+      },
+      "setuptools 68.1.2": {
+        "high": 2,
+        "critical": 0,
+        "fix_listed": 2,
+        "advisory_ids": [
+          "CVE-2024-6345",
+          "CVE-2025-47273"
+        ]
+      },
+      "wheel 0.42.0": {
+        "high": 1,
+        "critical": 0,
+        "fix_listed": 1,
+        "advisory_ids": [
+          "CVE-2026-24049"
+        ]
+      }
+    },
+    "comfyui": {
+      "stdlib 1.22.2": {
+        "high": 30,
+        "critical": 2,
+        "fix_listed": 32,
+        "advisory_ids": [
+          "CVE-2024-24790",
+          "CVE-2025-68121",
+          "CVE-2024-34156",
+          "CVE-2025-61726",
+          "CVE-2025-61729",
+          "CVE-2026-111943",
+          "CVE-2026-25679",
+          "CVE-2026-27145",
+          "CVE-2026-32280",
+          "CVE-2026-32281",
+          "CVE-2026-32283",
+          "CVE-2026-33811",
+          "CVE-2026-33814",
+          "CVE-2026-33818",
+          "CVE-2026-39820",
+          "CVE-2026-39821",
+          "CVE-2026-39822",
+          "CVE-2026-39836",
+          "CVE-2026-42499",
+          "CVE-2026-42504",
+          "CVE-2026-56853",
+          "CVE-2026-56858",
+          "CVE-2026-56859",
+          "CVE-2026-56860",
+          "CVE-2026-56862",
+          "CVE-2026-78667",
+          "CVE-2026-78669",
+          "CVE-2026-97031",
+          "CVE-2026-97044",
+          "CVE-2026-97048",
+          "CVE-2026-97049",
+          "CVE-2026-97053"
+        ]
+      },
+      "setuptools 68.1.2": {
+        "high": 2,
+        "critical": 0,
+        "fix_listed": 2,
+        "advisory_ids": [
+          "CVE-2024-6345",
+          "CVE-2025-47273"
+        ]
+      },
+      "wheel 0.42.0": {
+        "high": 1,
+        "critical": 0,
+        "fix_listed": 1,
+        "advisory_ids": [
+          "CVE-2026-24049"
+        ]
+      }
+    },
+    "cuda-ubuntu": {
+      "stdlib 1.22.2": {
+        "high": 30,
+        "critical": 2,
+        "fix_listed": 32,
+        "advisory_ids": [
+          "CVE-2024-24790",
+          "CVE-2025-68121",
+          "CVE-2024-34156",
+          "CVE-2025-61726",
+          "CVE-2025-61729",
+          "CVE-2026-111943",
+          "CVE-2026-25679",
+          "CVE-2026-27145",
+          "CVE-2026-32280",
+          "CVE-2026-32281",
+          "CVE-2026-32283",
+          "CVE-2026-33811",
+          "CVE-2026-33814",
+          "CVE-2026-33818",
+          "CVE-2026-39820",
+          "CVE-2026-39821",
+          "CVE-2026-39822",
+          "CVE-2026-39836",
+          "CVE-2026-42499",
+          "CVE-2026-42504",
+          "CVE-2026-56853",
+          "CVE-2026-56858",
+          "CVE-2026-56859",
+          "CVE-2026-56860",
+          "CVE-2026-56862",
+          "CVE-2026-78667",
+          "CVE-2026-78669",
+          "CVE-2026-97031",
+          "CVE-2026-97044",
+          "CVE-2026-97048",
+          "CVE-2026-97049",
+          "CVE-2026-97053"
+        ]
+      },
+      "setuptools 68.1.2": {
+        "high": 2,
+        "critical": 0,
+        "fix_listed": 2,
+        "advisory_ids": [
+          "CVE-2024-6345",
+          "CVE-2025-47273"
+        ]
+      },
+      "wheel 0.42.0": {
+        "high": 1,
+        "critical": 0,
+        "fix_listed": 1,
+        "advisory_ids": [
+          "CVE-2026-24049"
+        ]
+      }
+    },
+    "jupyterlab-finetune": {
+      "stdlib 1.22.2": {
+        "high": 30,
+        "critical": 2,
+        "fix_listed": 32,
+        "advisory_ids": [
+          "CVE-2024-24790",
+          "CVE-2025-68121",
+          "CVE-2024-34156",
+          "CVE-2025-61726",
+          "CVE-2025-61729",
+          "CVE-2026-111943",
+          "CVE-2026-25679",
+          "CVE-2026-27145",
+          "CVE-2026-32280",
+          "CVE-2026-32281",
+          "CVE-2026-32283",
+          "CVE-2026-33811",
+          "CVE-2026-33814",
+          "CVE-2026-33818",
+          "CVE-2026-39820",
+          "CVE-2026-39821",
+          "CVE-2026-39822",
+          "CVE-2026-39836",
+          "CVE-2026-42499",
+          "CVE-2026-42504",
+          "CVE-2026-56853",
+          "CVE-2026-56858",
+          "CVE-2026-56859",
+          "CVE-2026-56860",
+          "CVE-2026-56862",
+          "CVE-2026-78667",
+          "CVE-2026-78669",
+          "CVE-2026-97031",
+          "CVE-2026-97044",
+          "CVE-2026-97048",
+          "CVE-2026-97049",
+          "CVE-2026-97053"
+        ]
+      },
+      "setuptools 68.1.2": {
+        "high": 2,
+        "critical": 0,
+        "fix_listed": 2,
+        "advisory_ids": [
+          "CVE-2024-6345",
+          "CVE-2025-47273"
+        ]
+      },
+      "wheel 0.42.0": {
+        "high": 1,
+        "critical": 0,
+        "fix_listed": 1,
+        "advisory_ids": [
+          "CVE-2026-24049"
+        ]
+      }
+    },
+    "jupyterlab": {
+      "stdlib 1.22.2": {
+        "high": 30,
+        "critical": 2,
+        "fix_listed": 32,
+        "advisory_ids": [
+          "CVE-2024-24790",
+          "CVE-2025-68121",
+          "CVE-2024-34156",
+          "CVE-2025-61726",
+          "CVE-2025-61729",
+          "CVE-2026-111943",
+          "CVE-2026-25679",
+          "CVE-2026-27145",
+          "CVE-2026-32280",
+          "CVE-2026-32281",
+          "CVE-2026-32283",
+          "CVE-2026-33811",
+          "CVE-2026-33814",
+          "CVE-2026-33818",
+          "CVE-2026-39820",
+          "CVE-2026-39821",
+          "CVE-2026-39822",
+          "CVE-2026-39836",
+          "CVE-2026-42499",
+          "CVE-2026-42504",
+          "CVE-2026-56853",
+          "CVE-2026-56858",
+          "CVE-2026-56859",
+          "CVE-2026-56860",
+          "CVE-2026-56862",
+          "CVE-2026-78667",
+          "CVE-2026-78669",
+          "CVE-2026-97031",
+          "CVE-2026-97044",
+          "CVE-2026-97048",
+          "CVE-2026-97049",
+          "CVE-2026-97053"
+        ]
+      },
+      "setuptools 68.1.2": {
+        "high": 2,
+        "critical": 0,
+        "fix_listed": 2,
+        "advisory_ids": [
+          "CVE-2024-6345",
+          "CVE-2025-47273"
+        ]
+      },
+      "wheel 0.42.0": {
+        "high": 1,
+        "critical": 0,
+        "fix_listed": 1,
+        "advisory_ids": [
+          "CVE-2026-24049"
+        ]
+      }
+    },
+    "ollama": {
+      "stdlib 1.22.2": {
+        "high": 30,
+        "critical": 2,
+        "fix_listed": 32,
+        "advisory_ids": [
+          "CVE-2024-24790",
+          "CVE-2025-68121",
+          "CVE-2024-34156",
+          "CVE-2025-61726",
+          "CVE-2025-61729",
+          "CVE-2026-111943",
+          "CVE-2026-25679",
+          "CVE-2026-27145",
+          "CVE-2026-32280",
+          "CVE-2026-32281",
+          "CVE-2026-32283",
+          "CVE-2026-33811",
+          "CVE-2026-33814",
+          "CVE-2026-33818",
+          "CVE-2026-39820",
+          "CVE-2026-39821",
+          "CVE-2026-39822",
+          "CVE-2026-39836",
+          "CVE-2026-42499",
+          "CVE-2026-42504",
+          "CVE-2026-56853",
+          "CVE-2026-56858",
+          "CVE-2026-56859",
+          "CVE-2026-56860",
+          "CVE-2026-56862",
+          "CVE-2026-78667",
+          "CVE-2026-78669",
+          "CVE-2026-97031",
+          "CVE-2026-97044",
+          "CVE-2026-97048",
+          "CVE-2026-97049",
+          "CVE-2026-97053"
+        ]
+      },
+      "setuptools 68.1.2": {
+        "high": 2,
+        "critical": 0,
+        "fix_listed": 2,
+        "advisory_ids": [
+          "CVE-2024-6345",
+          "CVE-2025-47273"
+        ]
+      },
+      "wheel 0.42.0": {
+        "high": 1,
+        "critical": 0,
+        "fix_listed": 1,
+        "advisory_ids": [
+          "CVE-2026-24049"
+        ]
+      }
+    },
+    "pytorch-cuda-finetune": {
+      "stdlib 1.22.2": {
+        "high": 30,
+        "critical": 2,
+        "fix_listed": 32,
+        "advisory_ids": [
+          "CVE-2024-24790",
+          "CVE-2025-68121",
+          "CVE-2024-34156",
+          "CVE-2025-61726",
+          "CVE-2025-61729",
+          "CVE-2026-111943",
+          "CVE-2026-25679",
+          "CVE-2026-27145",
+          "CVE-2026-32280",
+          "CVE-2026-32281",
+          "CVE-2026-32283",
+          "CVE-2026-33811",
+          "CVE-2026-33814",
+          "CVE-2026-33818",
+          "CVE-2026-39820",
+          "CVE-2026-39821",
+          "CVE-2026-39822",
+          "CVE-2026-39836",
+          "CVE-2026-42499",
+          "CVE-2026-42504",
+          "CVE-2026-56853",
+          "CVE-2026-56858",
+          "CVE-2026-56859",
+          "CVE-2026-56860",
+          "CVE-2026-56862",
+          "CVE-2026-78667",
+          "CVE-2026-78669",
+          "CVE-2026-97031",
+          "CVE-2026-97044",
+          "CVE-2026-97048",
+          "CVE-2026-97049",
+          "CVE-2026-97053"
+        ]
+      },
+      "setuptools 68.1.2": {
+        "high": 2,
+        "critical": 0,
+        "fix_listed": 2,
+        "advisory_ids": [
+          "CVE-2024-6345",
+          "CVE-2025-47273"
+        ]
+      },
+      "wheel 0.42.0": {
+        "high": 1,
+        "critical": 0,
+        "fix_listed": 1,
+        "advisory_ids": [
+          "CVE-2026-24049"
+        ]
+      }
+    },
+    "pytorch-cuda": {
+      "stdlib 1.22.2": {
+        "high": 30,
+        "critical": 2,
+        "fix_listed": 32,
+        "advisory_ids": [
+          "CVE-2024-24790",
+          "CVE-2025-68121",
+          "CVE-2024-34156",
+          "CVE-2025-61726",
+          "CVE-2025-61729",
+          "CVE-2026-111943",
+          "CVE-2026-25679",
+          "CVE-2026-27145",
+          "CVE-2026-32280",
+          "CVE-2026-32281",
+          "CVE-2026-32283",
+          "CVE-2026-33811",
+          "CVE-2026-33814",
+          "CVE-2026-33818",
+          "CVE-2026-39820",
+          "CVE-2026-39821",
+          "CVE-2026-39822",
+          "CVE-2026-39836",
+          "CVE-2026-42499",
+          "CVE-2026-42504",
+          "CVE-2026-56853",
+          "CVE-2026-56858",
+          "CVE-2026-56859",
+          "CVE-2026-56860",
+          "CVE-2026-56862",
+          "CVE-2026-78667",
+          "CVE-2026-78669",
+          "CVE-2026-97031",
+          "CVE-2026-97044",
+          "CVE-2026-97048",
+          "CVE-2026-97049",
+          "CVE-2026-97053"
+        ]
+      },
+      "setuptools 68.1.2": {
+        "high": 2,
+        "critical": 0,
+        "fix_listed": 2,
+        "advisory_ids": [
+          "CVE-2024-6345",
+          "CVE-2025-47273"
+        ]
+      },
+      "wheel 0.42.0": {
+        "high": 1,
+        "critical": 0,
+        "fix_listed": 1,
+        "advisory_ids": [
+          "CVE-2026-24049"
+        ]
+      }
+    },
+    "vllm-cuda": {
+      "golang.org/x/net v0.55.0": {
+        "high": 5,
+        "critical": 0,
+        "fix_listed": 5,
+        "advisory_ids": [
+          "CVE-2026-39821",
+          "CVE-2026-46600",
+          "CVE-2026-78661",
+          "CVE-2026-78669",
+          "CVE-2026-97044"
+        ]
+      },
+      "golang.org/x/text v0.37.0": {
+        "high": 2,
+        "critical": 0,
+        "fix_listed": 2,
+        "advisory_ids": [
+          "CVE-2026-56851",
+          "CVE-2026-56852"
+        ]
+      },
+      "google.golang.org/grpc v1.82.1": {
+        "high": 2,
+        "critical": 0,
+        "fix_listed": 2,
+        "advisory_ids": [
+          "CVE-2026-84304",
+          "CVE-2026-84445"
+        ]
+      },
+      "stdlib 1.25.10": {
+        "high": 18,
+        "critical": 0,
+        "fix_listed": 18,
+        "advisory_ids": [
+          "CVE-2026-111943",
+          "CVE-2026-27145",
+          "CVE-2026-33818",
+          "CVE-2026-39821",
+          "CVE-2026-39822",
+          "CVE-2026-42504",
+          "CVE-2026-56853",
+          "CVE-2026-56858",
+          "CVE-2026-56859",
+          "CVE-2026-56860",
+          "CVE-2026-56862",
+          "CVE-2026-78667",
+          "CVE-2026-78669",
+          "CVE-2026-97031",
+          "CVE-2026-97044",
+          "CVE-2026-97048",
+          "CVE-2026-97049",
+          "CVE-2026-97053"
+        ]
+      },
+      "cryptography 41.0.7": {
+        "high": 4,
+        "critical": 0,
+        "fix_listed": 4,
+        "advisory_ids": [
+          "CVE-2023-50782",
+          "CVE-2024-26130",
+          "CVE-2026-26007",
+          "GHSA-537c-gmf6-5ccf"
+        ]
+      },
+      "httplib2 0.20.4": {
+        "high": 1,
+        "critical": 0,
+        "fix_listed": 1,
+        "advisory_ids": [
+          "CVE-2026-59939"
+        ]
+      },
+      "oauthlib 3.2.2": {
+        "high": 1,
+        "critical": 0,
+        "fix_listed": 1,
+        "advisory_ids": [
+          "CVE-2026-118669"
+        ]
+      },
+      "orjson 3.13.0": {
+        "high": 2,
+        "critical": 1,
+        "fix_listed": 0,
+        "advisory_ids": [
+          "CVE-2026-120506",
+          "CVE-2026-111182",
+          "CVE-2026-111186"
+        ]
+      },
+      "pyjwt 2.7.0": {
+        "high": 5,
+        "critical": 1,
+        "fix_listed": 6,
+        "advisory_ids": [
+          "CVE-2026-102268",
+          "CVE-2026-102267",
+          "CVE-2026-102271",
+          "CVE-2026-32597",
+          "CVE-2026-48526",
+          "GHSA-pxh4-856f-4h89"
+        ]
+      },
+      "transformers 5.20.2": {
+        "high": 1,
+        "critical": 0,
+        "fix_listed": 1,
+        "advisory_ids": [
+          "CVE-2026-145808"
+        ]
+      }
+    }
+  },
+  "comfyui_candidate": {
+    "base_digest": "sha256:04254f31e0b112fee70657a7d6c61667b112685893370ec7a1bda71454c2dfde",
+    "registry_digest": "sha256:58b30920496d12009702e48d0b64d8acff11fc33a869161cf263d6a634f051e6",
+    "signature_and_spdx_verified": true,
+    "package": "linux-libc-dev",
+    "previous_version": "6.8.0-155.155",
+    "candidate_version": "6.8.0-163.163",
+    "image_scan_high_critical": 369,
+    "content_verified_header_findings": 369,
+    "image_scan_listed_fixes": 0,
+    "image_scan_secrets": 0,
+    "supplemental_finding_origin": {
+      "stdlib 1.22.2": "distribution git-lfs executable",
+      "setuptools 68.1.2": "distribution python3-setuptools",
+      "wheel 0.42.0": "distribution python3-wheel"
+    },
+    "commercial_activation": false
+  }
+}

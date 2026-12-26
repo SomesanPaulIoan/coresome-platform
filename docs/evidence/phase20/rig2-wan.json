@@ -1,0 +1,78 @@
+{
+  "suite": "phase3d-wan22",
+  "gpu_count": 1,
+  "host": "rig2",
+  "gpu_models": [
+    "NVIDIA GeForce RTX 4090"
+  ],
+  "started_at_unix": 1798268521,
+  "finished_at_unix": 1798268700,
+  "signed_registry_digest": "sha256:58b30920496d12009702e48d0b64d8acff11fc33a869161cf263d6a634f051e6",
+  "host_resolved_image_id": "sha256:58b30920496d12009702e48d0b64d8acff11fc33a869161cf263d6a634f051e6",
+  "driver_versions": [
+    "580.178.04"
+  ],
+  "numa_counts": {
+    "-1": 1
+  },
+  "artifacts": [
+    {
+      "model": "Comfy-Org/Wan_2.2_ComfyUI_Repackaged",
+      "revision": "5df3a4a3ed0628002308022198249dbbbd045d09",
+      "license": "Apache-2.0",
+      "bytes": 18144966705
+    }
+  ],
+  "requested_resources": {
+    "memory_mb": 20480,
+    "storage_gb": 150,
+    "vcpus": 8
+  },
+  "provisioning_seconds": 100.669,
+  "unrelated_miners_verified": 4,
+  "power_limits_unchanged": true,
+  "terminated": true,
+  "workload": {
+    "application_ready_seconds": 0.03071929095312953,
+    "cache_id": "wan2.2-ti2v-5b",
+    "cgroup_memory_limit_bytes": 21474836480,
+    "cgroup_oom_kills": 0,
+    "cgroup_vcpus": 8.0,
+    "exact_gpu_and_compute_limits": true,
+    "gpu_samples": 106,
+    "high_resolution": null,
+    "image_to_video": {
+      "bytes": 136166,
+      "codec": "vp9",
+      "duration_seconds": 2.042,
+      "frames": 49,
+      "height": 480,
+      "seconds": 23.043334823974874,
+      "sha256": "d4fcdc2fc3c2b5e9728612420cf3a4c96867343e46f7a99f0cabd8d7719c162b",
+      "steps": 16,
+      "video_base64": null,
+      "width": 832
+    },
+    "model_id": "wan22-ti2v-5b",
+    "peak_container_memory_bytes": 8472797184,
+    "peak_gpu_driver_utilization_percent": 100,
+    "peak_gpu_memory_mb": 23196,
+    "peak_gpu_temperature_c": 61,
+    "shared_checkpoint_readonly": true,
+    "shared_source": "shared-cache",
+    "suite": "phase3d-wan22-ti2v-5b",
+    "text_to_video": {
+      "bytes": 402703,
+      "codec": "vp9",
+      "duration_seconds": 2.042,
+      "frames": 49,
+      "height": 480,
+      "seconds": 33.06312245700974,
+      "sha256": "e0f5db58ff9aa8b16f2bf3474db1a89a7fc6a55dbf31ee262e5c326445ccff67",
+      "steps": 20,
+      "width": 832
+    },
+    "workspace_filesystem_bytes": 157380198400,
+    "workspace_model_bytes": 0
+  }
+}

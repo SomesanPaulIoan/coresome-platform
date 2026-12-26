@@ -61,12 +61,26 @@ def measurements():
     if not samples or not peaks["memory_mib"]:
         raise RuntimeError("no allocated GPU memory was observed")
     memory_peak = Path("/sys/fs/cgroup/memory.peak")
+    group = Path("/sys/fs/cgroup")
+    cpu_quota, cpu_period = (group / "cpu.max").read_text().split()
+    memory_events = dict(line.split() for line in (group / "memory.events").read_text().splitlines())
+    if int(memory_events["oom_kill"]):
+        raise RuntimeError("an application process was killed by the memory limit")
+    workspace = os.statvfs("/workspace")
     return {
         "peak_gpu_memory_mb": peaks["memory_mib"],
         "peak_gpu_driver_utilization_percent": peaks["utilization_percent"],
         "peak_gpu_temperature_c": peaks["temperature_c"],
         "peak_container_memory_bytes": int(memory_peak.read_text()) if memory_peak.is_file() else None,
         "gpu_samples": samples,
+        "visible_gpu_ids": subprocess.check_output(
+            ["nvidia-smi", "--query-gpu=uuid", "--format=csv,noheader"],
+            text=True, timeout=5,
+        ).split(),
+        "cgroup_vcpus": int(cpu_quota) / int(cpu_period),
+        "cgroup_memory_limit_bytes": int((group / "memory.max").read_text()),
+        "cgroup_oom_kills": int(memory_events["oom_kill"]),
+        "workspace_filesystem_bytes": workspace.f_frsize * workspace.f_blocks,
     }
 
 def preview(image):
@@ -247,7 +261,7 @@ print("CORESOME_QUALIFICATION_JSON=" + json.dumps({
 '''.replace("__MONITOR__", CREATIVE_MONITOR).replace("__PREVIEW__", repr(capture_preview))
 
 
-def wan22_script(include_720p: bool, capture_preview: bool = False) -> str:
+def wan22_script(include_720p: bool, capture_preview: bool = False, capture_video: bool = False) -> str:
     return r'''
 import errno
 import hashlib
@@ -333,7 +347,7 @@ def run_job(body, timeout=2400):
         time.sleep(1)
     raise RuntimeError("Wan 2.2 generation timed out")
 
-def video_result(job, expected_size, capture_preview=False):
+def video_result(job, expected_size, capture_preview=False, capture_video=False):
     outputs = job.get("outputs") or []
     if not outputs:
         raise RuntimeError("Wan 2.2 returned no output")
@@ -341,6 +355,8 @@ def video_result(job, expected_size, capture_preview=False):
     local = Path("/workspace") / outputs[0]["filename"]
     local.write_bytes(payload)
     with av.open(str(local)) as container:
+        if container.streams.audio:
+            raise RuntimeError("expected a silent creative video")
         stream = container.streams.video[0]
         frames = 0
         decoded_size = None
@@ -363,6 +379,7 @@ def video_result(job, expected_size, capture_preview=False):
         "duration_seconds": duration,
         "codec": stream.codec_context.name,
         "preview_jpeg_base64": frame_preview,
+        "video_base64": base64.b64encode(payload).decode("ascii") if capture_video and len(payload) <= 2 * 1024**2 else None,
     }
 
 t2v_job, t2v_seconds = run_job({
@@ -371,7 +388,7 @@ t2v_job, t2v_seconds = run_job({
     "negative_prompt": "blurry, low quality, distorted, watermark, text",
     "width": 832, "height": 480, "length": 49, "steps": 20, "cfg": 5.0, "seed": 32001,
 })
-t2v = video_result(t2v_job, (832, 480), __PREVIEW__)
+t2v = video_result(t2v_job, (832, 480), __PREVIEW__, __VIDEO__)
 frame_preview = t2v.pop("preview_jpeg_base64")
 if t2v["frames"] < 49:
     raise RuntimeError(f"Wan 2.2 text-to-video decoded only {t2v['frames']} frames")
@@ -440,7 +457,7 @@ print("CORESOME_QUALIFICATION_JSON=" + json.dumps({
 }))
 '''.replace("__MONITOR__", CREATIVE_MONITOR).replace(
     "__INCLUDE_720P__", repr(include_720p)
-).replace("__PREVIEW__", repr(capture_preview))
+).replace("__PREVIEW__", repr(capture_preview)).replace("__VIDEO__", repr(capture_video))
 
 
 def main() -> int:
@@ -458,6 +475,7 @@ def main() -> int:
     parser.add_argument("--cuda-version", default="12.8")
     parser.add_argument("--include-720p", action="store_true")
     parser.add_argument("--preview-output", type=Path)
+    parser.add_argument("--video-output", type=Path)
     parser.add_argument("--vcpus", type=int)
     parser.add_argument("--memory-mb", type=int)
     parser.add_argument("--storage-gb", type=int)
@@ -469,6 +487,8 @@ def main() -> int:
     args = parser.parse_args()
     if args.gpu_count != 1:
         parser.error("these guided creative workflows are single-GPU qualifications")
+    if args.video_output and args.suite != "wan22":
+        parser.error("--video-output is only available for the Wan workflow")
     model_id = "flux2-klein-4b" if args.suite == "flux2" else "wan22-ti2v-5b"
     cache_id = "flux2-klein-4b-fp8" if args.suite == "flux2" else "wan2.2-ti2v-5b"
     bridge = ControlBridge(args.vps_key, args.vps_host)
@@ -517,16 +537,32 @@ def main() -> int:
                 custom_script=(
                     flux2_script(bool(args.preview_output))
                     if args.suite == "flux2"
-                    else wan22_script(args.include_720p, bool(args.preview_output))
+                    else wan22_script(args.include_720p, bool(args.preview_output), bool(args.video_output))
                 ),
                 workload_timeout_s=600,
             )
+            samples = result["workload"]
+            resources = result["requested_resources"]
+            if (
+                samples.pop("visible_gpu_ids") != result["gpu_uuids"]
+                or samples["cgroup_vcpus"] != resources["vcpus"]
+                or samples["cgroup_memory_limit_bytes"] != resources["memory_mb"] * 1024**2
+            ):
+                raise RuntimeError("the creative workload did not receive its exact GPU and included package")
+            samples["exact_gpu_and_compute_limits"] = True
             encoded = result["workload"].pop("preview_jpeg_base64")
             if args.preview_output:
                 if not encoded:
                     raise RuntimeError("no preview was captured")
                 args.preview_output.parent.mkdir(parents=True, exist_ok=True)
                 args.preview_output.write_bytes(base64.b64decode(encoded, validate=True))
+            if args.suite == "wan22":
+                video = samples["text_to_video"].pop("video_base64")
+                if args.video_output:
+                    if not video:
+                        raise RuntimeError("no video under the evidence size limit was captured")
+                    args.video_output.parent.mkdir(parents=True, exist_ok=True)
+                    args.video_output.write_bytes(base64.b64decode(video, validate=True))
             evidence["result"] = result
             evidence["passed"] = True
     except BaseException as error:
