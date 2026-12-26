@@ -231,8 +231,8 @@ Qualified images are pinned by immutable digest and evaluated against exact host
 | JupyterLab | Interactive notebooks and project environments under `/workspace` |
 | vLLM | Qualified AWQ/FP8 inference configurations with tensor or pipeline parallelism where measured |
 | Ollama | Reviewed local language models through a guided or loopback interface |
-| ComfyUI | Reviewed Stable Diffusion and FLUX image workflows |
-| Video generation | Qualified Wan image-to-video and text-to-video workflows |
+| ComfyUI | Guided Stable Diffusion image workflows on eligible GPU configurations |
+| Video generation | Guided Wan workflows with live availability in the model catalog |
 | Audio transcription | Whisper transcription with portable output formats |
 | Fine-tuning | LoRA and QLoRA adapter training, checkpoint resume and export |
 

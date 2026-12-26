@@ -1,0 +1,90 @@
+{
+  "suite": "phase3d-comfyui-sdxl",
+  "rig": "rig4",
+  "gpu_models": [
+    "NVIDIA GeForce RTX 5080"
+  ],
+  "gpu_count": 1,
+  "passed": true,
+  "test_date_utc": "2026-12-26",
+  "image_registry_digest": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+  "host_resolved_image_id": "sha256:ae219d61034c5c35b328a6a801dc923356b4412c7920ee31ff675aa17d09998d",
+  "requested_resources": {
+    "vcpus": 8,
+    "memory_mb": 16384,
+    "storage_gb": 236
+  },
+  "artifact": {
+    "model_id": "stabilityai/stable-diffusion-xl-base-1.0",
+    "revision": "462165984030d82259a11f4367a4eed129e94a7b",
+    "license": {
+      "redistribution_allowed": true,
+      "reviewed_by": "Coresome platform engineering",
+      "source": "https://huggingface.co/stabilityai/stable-diffusion-xl-base-1.0",
+      "spdx": "OpenRAIL++-1.0"
+    },
+    "total_bytes": 6938078334
+  },
+  "driver_versions": [
+    "580.196.07"
+  ],
+  "unrelated_miners_verified": 4,
+  "power_limits_unchanged": true,
+  "terminated": true,
+  "workload": {
+    "suite": "comfyui-sdxl",
+    "catalog_model_id": "sdxl-base-1.0",
+    "application_model_id": "sdxl-base-1.0",
+    "cache_ids": [
+      "sdxl-base-1.0"
+    ],
+    "shared_source": "shared-cache",
+    "shared_checkpoint_readonly": true,
+    "workspace_model_bytes": 0,
+    "server_ready_seconds": 0.02791460300795734,
+    "text_to_image": {
+      "width": 1024,
+      "height": 1024,
+      "bytes": 1606702,
+      "sha256": "0116524bf96a281edc1bc0ddef3a62e588839df4f7cf557afba25282d22e8852",
+      "seconds": 9.62149600009434,
+      "peak_gpu_memory_mb": 7450
+    },
+    "image_to_image": {
+      "width": 1024,
+      "height": 1024,
+      "bytes": 1498739,
+      "sha256": "25408e1a405cf3809a26f6c0c26b76feda27d6d6f43f1f1b47a6896e1a3814b6",
+      "seconds": 2.712693596025929,
+      "peak_gpu_memory_mb": 7452
+    },
+    "peak_gpu_memory_mb": 8092,
+    "peak_gpu_driver_utilization_percent": 100,
+    "peak_gpu_temperature_c": 63,
+    "peak_container_memory_bytes": 7787847680,
+    "gpu_samples": 24,
+    "cgroup_vcpus": 8.0,
+    "cgroup_memory_limit_bytes": 17179869184,
+    "cgroup_oom_kills": 0,
+    "workspace_filesystem_bytes": 248272842752,
+    "selected_model_id": "sdxl-base-1.0",
+    "runtime_diagnostics": {
+      "source": "ComfyUI runtime log, final 500 lines",
+      "component_device_configuration": [
+        {
+          "component": "CLIP/text encoder model",
+          "load_device": "cuda:0",
+          "offload_device": "cpu"
+        },
+        {
+          "component": "VAE",
+          "load_device": "cuda:0",
+          "offload_device": "cpu"
+        }
+      ],
+      "partial_load_count": 0,
+      "peak_reported_offloaded_weight_mib": null,
+      "complete_load_messages": 0
+    }
+  }
+}
