@@ -821,7 +821,7 @@ export function AdminPage({ user }: { user: User }) {
             <div className="card-heading">
               <div>
                 <h2>Customer accounts</h2>
-                <p>New registrations stay pending until explicitly approved here.</p>
+                <p>Review account verification, access and spendable credit.</p>
               </div>
             </div>
             <div className="responsive-table">

@@ -320,9 +320,9 @@ function OverviewPanel({ user }: { user: User }) {
                     and connect from the browser without a personal SSH key.
                   </p>
                   <ol>
-                    <li>Compare available GPUs and same-host quantities.</li>
-                    <li>Review the standard package and signed hourly quote.</li>
-                    <li>Open Terminal, File Manager, or JupyterLab after READY.</li>
+                    <li>Choose an available GPU configuration and environment.</li>
+                    <li>Review the hourly quote with CPU, RAM and local SSD included.</li>
+                    <li>Connect when the instance is ready. Stop the instance to end compute charges.</li>
                   </ol>
                   <div className="overview-onboarding-actions">
                     <LinkButton to="/gpus">Browse GPUs <ArrowRight size={15} /></LinkButton>
