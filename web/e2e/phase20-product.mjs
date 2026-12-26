@@ -23,7 +23,11 @@ try {
       assert.equal(response.status(), 200);
       await page.getByRole("heading", { name: "Coresome Compute Benchmarks", level: 1 }).waitFor();
       assert.equal(await page.locator("html").getAttribute("data-theme"), theme);
-      assert.ok(await page.locator("main").getByRole("table").first().isVisible());
+      const table = page.locator("main .docs-table-wrap").first();
+      assert.ok(await table.getByRole("table").isVisible());
+      if (width >= 1440) {
+        assert.ok(await table.evaluate((element) => element.scrollWidth <= element.clientWidth + 1));
+      }
       const samples = page.locator("main img[src^='/docs/benchmarks/']");
       assert.equal(await samples.count(), 2);
       for (const sample of await samples.all()) {

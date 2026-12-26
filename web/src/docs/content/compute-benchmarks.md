@@ -8,7 +8,7 @@ These measurements come from physical Coresome hosts on 25–26 December 2026. C
 
 Qwen revision `698703eae6604af048a3d2f509995dc302088217`. Both runs used vLLM 0.33.0, PyTorch 2.14.0 with CUDA 13.0, AWQ 4-bit weights and FP16 execution. One model spanned pipeline stages on the same host. The server used a 4,096-token context limit with CPU weight offload set to 0 GiB.
 
-| Configuration | Time to first token | Single-request output | 8 concurrent requests | Peak per-device VRAM |
+| Configuration | First token | Single request | 8 requests | Peak VRAM per GPU |
 | --- | ---: | ---: | ---: | ---: |
 | 4 × RTX 4090, pipeline | 125 ms | 20.99 tokens/s | 152.99 tokens/s | 20,666 MiB |
 | 5 × RTX 4090, pipeline | 149 ms | 18.83 tokens/s | 138.07 tokens/s | 20,678 MiB |
