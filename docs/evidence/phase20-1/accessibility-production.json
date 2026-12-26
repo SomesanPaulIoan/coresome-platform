@@ -1,0 +1,450 @@
+[
+  {
+    "route": "/",
+    "width": 390,
+    "theme": "light",
+    "axe_version": "4.14.1",
+    "passed_rules": 25,
+    "violations": []
+  },
+  {
+    "route": "/gpus",
+    "width": 390,
+    "theme": "light",
+    "axe_version": "4.14.1",
+    "passed_rules": 23,
+    "violations": []
+  },
+  {
+    "route": "/pricing",
+    "width": 390,
+    "theme": "light",
+    "axe_version": "4.14.1",
+    "passed_rules": 18,
+    "violations": []
+  },
+  {
+    "route": "/apps",
+    "width": 390,
+    "theme": "light",
+    "axe_version": "4.14.1",
+    "passed_rules": 21,
+    "violations": []
+  },
+  {
+    "route": "/docs/model-catalog",
+    "width": 390,
+    "theme": "light",
+    "axe_version": "4.14.1",
+    "passed_rules": 27,
+    "violations": []
+  },
+  {
+    "route": "/docs/compute-benchmarks",
+    "width": 390,
+    "theme": "light",
+    "axe_version": "4.14.1",
+    "passed_rules": 27,
+    "violations": []
+  },
+  {
+    "route": "/docs",
+    "width": 390,
+    "theme": "light",
+    "axe_version": "4.14.1",
+    "passed_rules": 23,
+    "violations": []
+  },
+  {
+    "route": "/status",
+    "width": 390,
+    "theme": "light",
+    "axe_version": "4.14.1",
+    "passed_rules": 21,
+    "violations": []
+  },
+  {
+    "route": "/register",
+    "width": 390,
+    "theme": "light",
+    "axe_version": "4.14.1",
+    "passed_rules": 23,
+    "violations": []
+  },
+  {
+    "route": "/login",
+    "width": 390,
+    "theme": "light",
+    "axe_version": "4.14.1",
+    "passed_rules": 22,
+    "violations": []
+  },
+  {
+    "route": "/forgot-password",
+    "width": 390,
+    "theme": "light",
+    "axe_version": "4.14.1",
+    "passed_rules": 22,
+    "violations": []
+  },
+  {
+    "route": "/legal-center",
+    "width": 390,
+    "theme": "light",
+    "axe_version": "4.14.1",
+    "passed_rules": 23,
+    "violations": []
+  },
+  {
+    "route": "/privacy",
+    "width": 390,
+    "theme": "light",
+    "axe_version": "4.14.1",
+    "passed_rules": 28,
+    "violations": []
+  },
+  {
+    "route": "/contact",
+    "width": 390,
+    "theme": "light",
+    "axe_version": "4.14.1",
+    "passed_rules": 22,
+    "violations": []
+  },
+  {
+    "route": "/",
+    "width": 390,
+    "theme": "dark",
+    "axe_version": "4.14.1",
+    "passed_rules": 25,
+    "violations": []
+  },
+  {
+    "route": "/gpus",
+    "width": 390,
+    "theme": "dark",
+    "axe_version": "4.14.1",
+    "passed_rules": 23,
+    "violations": []
+  },
+  {
+    "route": "/pricing",
+    "width": 390,
+    "theme": "dark",
+    "axe_version": "4.14.1",
+    "passed_rules": 21,
+    "violations": []
+  },
+  {
+    "route": "/apps",
+    "width": 390,
+    "theme": "dark",
+    "axe_version": "4.14.1",
+    "passed_rules": 21,
+    "violations": []
+  },
+  {
+    "route": "/docs/model-catalog",
+    "width": 390,
+    "theme": "dark",
+    "axe_version": "4.14.1",
+    "passed_rules": 27,
+    "violations": []
+  },
+  {
+    "route": "/docs/compute-benchmarks",
+    "width": 390,
+    "theme": "dark",
+    "axe_version": "4.14.1",
+    "passed_rules": 27,
+    "violations": []
+  },
+  {
+    "route": "/docs",
+    "width": 390,
+    "theme": "dark",
+    "axe_version": "4.14.1",
+    "passed_rules": 23,
+    "violations": []
+  },
+  {
+    "route": "/status",
+    "width": 390,
+    "theme": "dark",
+    "axe_version": "4.14.1",
+    "passed_rules": 21,
+    "violations": []
+  },
+  {
+    "route": "/register",
+    "width": 390,
+    "theme": "dark",
+    "axe_version": "4.14.1",
+    "passed_rules": 22,
+    "violations": []
+  },
+  {
+    "route": "/login",
+    "width": 390,
+    "theme": "dark",
+    "axe_version": "4.14.1",
+    "passed_rules": 22,
+    "violations": []
+  },
+  {
+    "route": "/forgot-password",
+    "width": 390,
+    "theme": "dark",
+    "axe_version": "4.14.1",
+    "passed_rules": 22,
+    "violations": []
+  },
+  {
+    "route": "/legal-center",
+    "width": 390,
+    "theme": "dark",
+    "axe_version": "4.14.1",
+    "passed_rules": 23,
+    "violations": []
+  },
+  {
+    "route": "/privacy",
+    "width": 390,
+    "theme": "dark",
+    "axe_version": "4.14.1",
+    "passed_rules": 28,
+    "violations": []
+  },
+  {
+    "route": "/contact",
+    "width": 390,
+    "theme": "dark",
+    "axe_version": "4.14.1",
+    "passed_rules": 22,
+    "violations": []
+  },
+  {
+    "route": "/",
+    "width": 1440,
+    "theme": "light",
+    "axe_version": "4.14.1",
+    "passed_rules": 25,
+    "violations": []
+  },
+  {
+    "route": "/gpus",
+    "width": 1440,
+    "theme": "light",
+    "axe_version": "4.14.1",
+    "passed_rules": 24,
+    "violations": []
+  },
+  {
+    "route": "/pricing",
+    "width": 1440,
+    "theme": "light",
+    "axe_version": "4.14.1",
+    "passed_rules": 21,
+    "violations": []
+  },
+  {
+    "route": "/apps",
+    "width": 1440,
+    "theme": "light",
+    "axe_version": "4.14.1",
+    "passed_rules": 21,
+    "violations": []
+  },
+  {
+    "route": "/docs/model-catalog",
+    "width": 1440,
+    "theme": "light",
+    "axe_version": "4.14.1",
+    "passed_rules": 27,
+    "violations": []
+  },
+  {
+    "route": "/docs/compute-benchmarks",
+    "width": 1440,
+    "theme": "light",
+    "axe_version": "4.14.1",
+    "passed_rules": 26,
+    "violations": []
+  },
+  {
+    "route": "/docs",
+    "width": 1440,
+    "theme": "light",
+    "axe_version": "4.14.1",
+    "passed_rules": 23,
+    "violations": []
+  },
+  {
+    "route": "/status",
+    "width": 1440,
+    "theme": "light",
+    "axe_version": "4.14.1",
+    "passed_rules": 21,
+    "violations": []
+  },
+  {
+    "route": "/register",
+    "width": 1440,
+    "theme": "light",
+    "axe_version": "4.14.1",
+    "passed_rules": 22,
+    "violations": []
+  },
+  {
+    "route": "/login",
+    "width": 1440,
+    "theme": "light",
+    "axe_version": "4.14.1",
+    "passed_rules": 22,
+    "violations": []
+  },
+  {
+    "route": "/forgot-password",
+    "width": 1440,
+    "theme": "light",
+    "axe_version": "4.14.1",
+    "passed_rules": 22,
+    "violations": []
+  },
+  {
+    "route": "/legal-center",
+    "width": 1440,
+    "theme": "light",
+    "axe_version": "4.14.1",
+    "passed_rules": 23,
+    "violations": []
+  },
+  {
+    "route": "/privacy",
+    "width": 1440,
+    "theme": "light",
+    "axe_version": "4.14.1",
+    "passed_rules": 26,
+    "violations": []
+  },
+  {
+    "route": "/contact",
+    "width": 1440,
+    "theme": "light",
+    "axe_version": "4.14.1",
+    "passed_rules": 22,
+    "violations": []
+  },
+  {
+    "route": "/",
+    "width": 1440,
+    "theme": "dark",
+    "axe_version": "4.14.1",
+    "passed_rules": 25,
+    "violations": []
+  },
+  {
+    "route": "/gpus",
+    "width": 1440,
+    "theme": "dark",
+    "axe_version": "4.14.1",
+    "passed_rules": 24,
+    "violations": []
+  },
+  {
+    "route": "/pricing",
+    "width": 1440,
+    "theme": "dark",
+    "axe_version": "4.14.1",
+    "passed_rules": 18,
+    "violations": []
+  },
+  {
+    "route": "/apps",
+    "width": 1440,
+    "theme": "dark",
+    "axe_version": "4.14.1",
+    "passed_rules": 21,
+    "violations": []
+  },
+  {
+    "route": "/docs/model-catalog",
+    "width": 1440,
+    "theme": "dark",
+    "axe_version": "4.14.1",
+    "passed_rules": 27,
+    "violations": []
+  },
+  {
+    "route": "/docs/compute-benchmarks",
+    "width": 1440,
+    "theme": "dark",
+    "axe_version": "4.14.1",
+    "passed_rules": 26,
+    "violations": []
+  },
+  {
+    "route": "/docs",
+    "width": 1440,
+    "theme": "dark",
+    "axe_version": "4.14.1",
+    "passed_rules": 23,
+    "violations": []
+  },
+  {
+    "route": "/status",
+    "width": 1440,
+    "theme": "dark",
+    "axe_version": "4.14.1",
+    "passed_rules": 21,
+    "violations": []
+  },
+  {
+    "route": "/register",
+    "width": 1440,
+    "theme": "dark",
+    "axe_version": "4.14.1",
+    "passed_rules": 22,
+    "violations": []
+  },
+  {
+    "route": "/login",
+    "width": 1440,
+    "theme": "dark",
+    "axe_version": "4.14.1",
+    "passed_rules": 22,
+    "violations": []
+  },
+  {
+    "route": "/forgot-password",
+    "width": 1440,
+    "theme": "dark",
+    "axe_version": "4.14.1",
+    "passed_rules": 22,
+    "violations": []
+  },
+  {
+    "route": "/legal-center",
+    "width": 1440,
+    "theme": "dark",
+    "axe_version": "4.14.1",
+    "passed_rules": 23,
+    "violations": []
+  },
+  {
+    "route": "/privacy",
+    "width": 1440,
+    "theme": "dark",
+    "axe_version": "4.14.1",
+    "passed_rules": 26,
+    "violations": []
+  },
+  {
+    "route": "/contact",
+    "width": 1440,
+    "theme": "dark",
+    "axe_version": "4.14.1",
+    "passed_rules": 22,
+    "violations": []
+  }
+]

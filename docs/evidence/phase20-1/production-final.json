@@ -1,0 +1,44 @@
+{
+  "checked_at": "2026-12-26T10:01:31+00:00",
+  "commercial_release": "phase20-1-creative-36ca9d0",
+  "hosts": [
+    {
+      "host_id": "rig1",
+      "status": "ONLINE",
+      "agent_version": "0.4.16",
+      "operator_state": "NORMAL",
+      "scheduling_enabled": true
+    },
+    {
+      "host_id": "rig2",
+      "status": "ONLINE",
+      "agent_version": "0.4.16",
+      "operator_state": "NORMAL",
+      "scheduling_enabled": true
+    },
+    {
+      "host_id": "rig3",
+      "status": "ONLINE",
+      "agent_version": "0.4.16",
+      "operator_state": "NORMAL",
+      "scheduling_enabled": true
+    },
+    {
+      "host_id": "rig4",
+      "status": "ONLINE",
+      "agent_version": "0.4.16",
+      "operator_state": "NORMAL",
+      "scheduling_enabled": true
+    }
+  ],
+  "mining_gpus": 20,
+  "active_instances": 0,
+  "orphan_gpu_claims": 0,
+  "public_route_status": {
+    "https://coresome.eu/": 200,
+    "https://coresome.eu/docs/model-catalog": 200,
+    "https://coresome.eu/docs/compute-benchmarks": 200,
+    "https://zecelaexamene.ro/": 200,
+    "https://zecelainfo.ro/": 200
+  }
+}

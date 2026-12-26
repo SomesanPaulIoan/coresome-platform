@@ -23,6 +23,12 @@ try {
   await toggle(page, "dark");
   await waitForTheme(page, "dark");
   results.guest_keyboard_and_reload = true;
+  await page.goto(new URL("/docs", base).href);
+  await waitForTheme(page, "dark");
+  await toggle(page, "light");
+  await page.goto(new URL("/", base).href);
+  await waitForTheme(page, "light");
+  results.guest_route_persistence = true;
   await guest.close();
   if (process.argv[3] !== "guest") {
     const signed = await browser.newContext({ viewport: { width: 1440, height: 900 } });

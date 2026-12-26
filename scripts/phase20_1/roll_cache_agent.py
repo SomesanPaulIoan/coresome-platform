@@ -89,11 +89,13 @@ def main() -> None:
         started = int(time.time())
         try:
             idle(fenced=True)
+            # A request failure can be ambiguous after the controller queues
+            # the update. Keep the scheduling fence until that outcome is known.
+            updated = True
             request_ok(
                 bridge, "POST", host_path + "/update",
                 body={"version": args.version, "sha256": args.sha256},
             )
-            updated = True
             host = wait_for(lambda: latest_version(args.version), timeout=120, label="updated agent heartbeat")
             idle(fenced=True)
             actual = host_snapshot(rig, args.audit_key)

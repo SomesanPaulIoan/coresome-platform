@@ -1,0 +1,53 @@
+{
+  "python_postgresql": {
+    "passed": 559,
+    "seconds": 270.574,
+    "outcome": "OK"
+  },
+  "agent_workspace_focused": {
+    "workspace_passed": 27,
+    "model_cache_passed": 4
+  },
+  "postgres_scoped_upgrade_activate_rollback_fixture": true,
+  "go": {
+    "module_verify": true,
+    "tests": true,
+    "vet": true
+  },
+  "frontend": {
+    "typescript": true,
+    "commercial_build": true,
+    "workspace_build": true,
+    "baseline_entry_js_bytes": 294288,
+    "production_entry_js_bytes": 294288,
+    "production_entry_js_gzip_9_bytes": 85739
+  },
+  "npm_runtime_audit_vulnerabilities": 0,
+  "repository_trivy_high_critical_vulnerabilities": 0,
+  "repository_trivy_high_critical_secrets": 0,
+  "changed_files_trivy_secrets_all_severities": 0,
+  "documentation": {
+    "articles": 39,
+    "code_examples": 57,
+    "sitemap_urls": 79,
+    "legal_documents": 15,
+    "active_legal_language_versions": 30
+  },
+  "browser": {
+    "production_public_route_cases": 156,
+    "public_overflow_cases": 0,
+    "production_benchmark_cases": 12,
+    "axe_public_cases": 56,
+    "axe_public_cases_with_violations": 0,
+    "legitimate_authenticated_production_sessions_available": false,
+    "authenticated_fixture_results": [
+      "deployment",
+      "theme",
+      "onboarding",
+      "billing",
+      "legal",
+      "feedback",
+      "admin_navigation"
+    ]
+  }
+}

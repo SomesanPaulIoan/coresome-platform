@@ -1,0 +1,103 @@
+{
+  "suite": "phase3d-wan22",
+  "gpu_count": 1,
+  "host": "rig2",
+  "gpu_models": [
+    "NVIDIA GeForce RTX 4090"
+  ],
+  "started_at_unix": 1798278517,
+  "finished_at_unix": 1798278768,
+  "signed_registry_digest": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+  "host_resolved_image_id": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+  "driver_versions": [
+    "580.178.04"
+  ],
+  "numa_counts": {
+    "-1": 1
+  },
+  "artifacts": [
+    {
+      "model": "Comfy-Org/Wan_2.2_ComfyUI_Repackaged",
+      "revision": "5df3a4a3ed0628002308022198249dbbbd045d09",
+      "license": "Apache-2.0",
+      "bytes": 18144966705
+    }
+  ],
+  "requested_resources": {
+    "memory_mb": 20480,
+    "storage_gb": 149,
+    "vcpus": 8
+  },
+  "provisioning_seconds": 80.504,
+  "unrelated_miners_verified": 4,
+  "power_limits_unchanged": true,
+  "terminated": true,
+  "workload": {
+    "application_ready_seconds": 0.029817981005180627,
+    "cache_id": "wan2.2-ti2v-5b",
+    "cgroup_memory_limit_bytes": 21474836480,
+    "cgroup_oom_kills": 0,
+    "cgroup_vcpus": 8.0,
+    "exact_gpu_and_compute_limits": true,
+    "gpu_samples": 102,
+    "high_resolution": null,
+    "image_to_video": {
+      "bytes": 136166,
+      "codec": "vp9",
+      "duration_seconds": 2.042,
+      "frames": 49,
+      "height": 480,
+      "seconds": 23.044806804973632,
+      "sha256": "7f7be602db9cf7acf8e77a966fe5637c3a1c71b35fe8caf5c17faa170d28f4e4",
+      "steps": 16,
+      "video_base64": null,
+      "width": 832
+    },
+    "model_id": "wan22-ti2v-5b",
+    "peak_container_memory_bytes": 2716827648,
+    "peak_gpu_driver_utilization_percent": 100,
+    "peak_gpu_memory_mb": 23132,
+    "peak_gpu_temperature_c": 63,
+    "runtime_diagnostics": {
+      "complete_load_messages": 0,
+      "component_device_configuration": [
+        {
+          "component": "CLIP/text encoder model",
+          "load_device": "cuda:0",
+          "offload_device": "cpu"
+        },
+        {
+          "component": "VAE",
+          "load_device": "cuda:0",
+          "offload_device": "cpu"
+        }
+      ],
+      "partial_load_count": 0,
+      "peak_reported_offloaded_weight_mib": null,
+      "source": "ComfyUI runtime log, final 500 lines"
+    },
+    "shared_checkpoint_readonly": true,
+    "shared_source": "shared-cache",
+    "stop_start": {
+      "application_ready": true,
+      "outputs_verified": 2,
+      "ssh_identity_preserved": true,
+      "workspace_storage_retained": true
+    },
+    "suite": "phase3d-wan22-ti2v-5b",
+    "text_to_video": {
+      "bytes": 402703,
+      "codec": "vp9",
+      "duration_seconds": 2.042,
+      "frames": 49,
+      "height": 480,
+      "seconds": 31.06021335796686,
+      "sha256": "3f7666deb8996b7f0b95613114ddc57423ccec5cba0e1406e4419cb79561976c",
+      "steps": 20,
+      "width": 832
+    },
+    "warm_first_preset": null,
+    "workspace_filesystem_bytes": 156323299328,
+    "workspace_model_bytes": 0
+  }
+}

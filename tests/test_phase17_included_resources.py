@@ -136,6 +136,7 @@ class Phase17IncludedResourcesTests(unittest.TestCase):
         self.assertEqual(request["image"], image)
         self.assertEqual(request["template_qualification"]["image_digest"], image_id)
         self.assertEqual(request["template_qualification"]["template_id"], template_id)
+        self.assertEqual(request["template_qualification"]["cache_revisions"], {"wan2.2-ti2v-5b": revision})
         self.assertEqual(request["memory_mb"], 20480)
         self.assertEqual(request["model_cache_ids"], ["wan2.2-ti2v-5b"])
 

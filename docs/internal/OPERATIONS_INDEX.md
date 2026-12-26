@@ -62,6 +62,8 @@ Preserve single authority. Never run two write-capable schedulers. Record claims
 
 Qualify on a canary. Preserve exact CDI, image identity, miner containers, power limits and unrelated workloads. Do not restart Docker or the NVIDIA driver as a convenience.
 
+For an approved shared model cache import, fence scheduling on the target host and confirm that no allocation is waiting for storage. Verify the approved revision, its checksums and the complete artifact size against the available SSD above the 20% reserve. Keep the fence until the import, integrity check and updated capacity report have completed. Read-only reuse continues during normal operation. The [Phase 20.1 release record](../PHASE_20_1_FINAL_AI_COMMERCIAL_ENABLEMENT_REPORT.md#cache-acceptance) documents the staged agent rollout, tested cache behavior and measurements.
+
 ## Commerce and finance
 
 - **Legal publication:** [Legal publication and activation record](../legal/LEGAL_PUBLICATION_ACTIVATION_2026-12-25.md).

@@ -32,7 +32,8 @@ from pathlib import Path
 with urllib.request.urlopen("http://127.0.0.1:8899/api/meta", timeout=10) as response:
     meta = json.load(response)
 if not meta.get("upstream_healthy") or not any(
-    model.get("state") == "ready" and model.get("source") == "shared-cache"
+    model.get("id") == meta.get("selected_model_id")
+    and model.get("state") == "ready" and model.get("source") == "shared-cache"
     for model in meta.get("models", [])
 ):
     raise RuntimeError("guided application is not ready")
@@ -599,8 +600,13 @@ def main() -> int:
         parser.error("these guided creative workflows are single-GPU qualifications")
     if args.video_output and args.suite != "wan22":
         parser.error("--video-output is only available for the Wan workflow")
-    model_id = "flux2-klein-4b" if args.suite == "flux2" else "wan22-ti2v-5b"
-    cache_id = "flux2-klein-4b-fp8" if args.suite == "flux2" else "wan2.2-ti2v-5b"
+    if args.suite == "flux2":
+        model_id = "comfyui-image-flux2-klein-4b"
+        cache_id = "flux2-klein-4b-fp8"
+    else:
+        model_id = "comfyui-video-wan22-ti2v-5b"
+        cache_id = "wan2.2-ti2v-5b"
+    manifest = json.loads((ROOT / "models/cache" / f"{cache_id}.json").read_bytes())
     bridge = ControlBridge(args.vps_key, args.vps_host)
     evidence: dict[str, Any] = {
         "phase": "3D",
@@ -643,6 +649,7 @@ def main() -> int:
                 storage_gb=args.storage_gb,
                 model_id=model_id,
                 model_cache_ids=[cache_id],
+                model_cache_revisions={cache_id: manifest["revision"]},
                 template_version=args.template_version,
                 custom_script=(
                     flux2_script(bool(args.preview_output), args.repeat_first)

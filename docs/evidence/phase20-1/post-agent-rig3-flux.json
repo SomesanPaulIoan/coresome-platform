@@ -1,0 +1,113 @@
+{
+  "suite": "phase3d-flux2",
+  "gpu_count": 1,
+  "host": "rig3",
+  "gpu_models": [
+    "NVIDIA GeForce RTX 5080"
+  ],
+  "started_at_unix": 1798278935,
+  "finished_at_unix": 1798279192,
+  "signed_registry_digest": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+  "host_resolved_image_id": "sha256:ae219d61034c5c35b328a6a801dc923356b4412c7920ee31ff675aa17d09998d",
+  "driver_versions": [
+    "580.178.04"
+  ],
+  "numa_counts": {
+    "0": 1
+  },
+  "artifacts": [
+    {
+      "model": "black-forest-labs/FLUX.2-klein-4b-fp8",
+      "revision": "5b4408e59397a4a37ccb46afe426d8ed86379441",
+      "license": "Apache-2.0",
+      "bytes": 12451817860
+    }
+  ],
+  "requested_resources": {
+    "memory_mb": 16384,
+    "storage_gb": 190,
+    "vcpus": 7
+  },
+  "provisioning_seconds": 98.051,
+  "unrelated_miners_verified": 5,
+  "power_limits_unchanged": true,
+  "terminated": true,
+  "workload": {
+    "application_ready_seconds": 0.029531890992075205,
+    "cache_id": "flux2-klein-4b-fp8",
+    "cgroup_memory_limit_bytes": 17179869184,
+    "cgroup_oom_kills": 0,
+    "cgroup_vcpus": 7.0,
+    "exact_gpu_and_compute_limits": true,
+    "gpu_samples": 36,
+    "image_edit": {
+      "bytes": 1662568,
+      "height": 1024,
+      "seconds": 4.517149335006252,
+      "sha256": "2d5e107b76538cc1af915583dee40f0cd97b410bc787978272952190910b99ee",
+      "steps": 4,
+      "width": 1024
+    },
+    "model_id": "flux2-klein-4b",
+    "peak_container_memory_bytes": 2260512768,
+    "peak_gpu_driver_utilization_percent": 100,
+    "peak_gpu_memory_mb": 14836,
+    "peak_gpu_temperature_c": 69,
+    "presets": {
+      "balanced": {
+        "bytes": 1528308,
+        "height": 768,
+        "seconds": 3.5135823030141182,
+        "sha256": "7dc38a7d5d0e53543483a9dd4e029dbac654a73f18d13efab6893df014464810",
+        "steps": 8,
+        "width": 1344
+      },
+      "fast": {
+        "bytes": 1710035,
+        "height": 1024,
+        "seconds": 6.023010261997115,
+        "sha256": "05d5c520a54804fc0bcedffc7f7f405d5b00157c00e1698f45a4578addddcdb6",
+        "steps": 4,
+        "width": 1024
+      },
+      "high": {
+        "bytes": 1645662,
+        "height": 1344,
+        "seconds": 4.51615513995057,
+        "sha256": "f36362a72967fe57c861130d685c586b265c4c7cf993b17dba2789845aee0012",
+        "steps": 12,
+        "width": 768
+      }
+    },
+    "runtime_diagnostics": {
+      "complete_load_messages": 0,
+      "component_device_configuration": [
+        {
+          "component": "CLIP/text encoder model",
+          "load_device": "cuda:0",
+          "offload_device": "cpu"
+        },
+        {
+          "component": "VAE",
+          "load_device": "cuda:0",
+          "offload_device": "cpu"
+        }
+      ],
+      "partial_load_count": 0,
+      "peak_reported_offloaded_weight_mib": null,
+      "source": "ComfyUI runtime log, final 500 lines"
+    },
+    "shared_checkpoint_readonly": true,
+    "shared_source": "shared-cache",
+    "stop_start": {
+      "application_ready": true,
+      "outputs_verified": 4,
+      "ssh_identity_preserved": true,
+      "workspace_storage_retained": true
+    },
+    "suite": "phase3d-flux2-klein-4b",
+    "warm_first_preset": null,
+    "workspace_filesystem_bytes": 199655854080,
+    "workspace_model_bytes": 0
+  }
+}

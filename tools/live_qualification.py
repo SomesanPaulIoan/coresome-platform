@@ -1846,6 +1846,7 @@ def qualify_case(
     model_id: str | None = None,
     model_cache_ids: list[str] | None = None,
     template_version: str = "phase2b2",
+    model_cache_revisions: dict[str, str] | None = None,
     custom_script: str | None = None,
     workload_timeout_s: float | None = None,
     workload_diagnostics: Callable[[str, Path, str], dict[str, Any]] | None = None,
@@ -1981,6 +1982,8 @@ def qualify_case(
         "signature_required": True,
         "sbom_required": True,
     }
+    if model_cache_revisions:
+        contract["cache_revisions"] = model_cache_revisions
     name = f"qual-{suite}-{rig}-{gpu_count}g-{int(time.time())}"
     started = time.monotonic()
     _, created = request_ok(
@@ -2163,11 +2166,15 @@ def qualify_case(
         # A failed assertion or workload must never leave a paid allocation
         # orphaned. Release through the real API and wait for exact mining
         # container restoration before returning the original error.
-        try:
-            if persistent_output_probe is not None:
+        if persistent_output_probe is not None:
+            try:
                 details = request_ok(bridge, "GET", f"/api/v1/instances/{deployment_id}")[1]
                 touched_uuids.update(gpu["gpu_uuid"] for gpu in details["gpus"])
                 selected_miners.update(map(miner_name, touched_uuids))
+            except Exception:
+                # The termination path must still attempt its own fresh inventory read.
+                pass
+        try:
             terminate_and_verify(
                 bridge,
                 deployment_id,

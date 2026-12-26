@@ -1,0 +1,63 @@
+{
+  "release": "phase20-1-creative-36ca9d0",
+  "rollback_release": "phase20-benchmarks-3026545",
+  "schema": "applied",
+  "completed_at": "2026-12-26T09:44:34+00:00",
+  "encrypted_backup_sha256": "b00b8adfd4a1935fffa29fdd3135346b9db1090ad9c668c4f59d924768b3197f",
+  "fleet": {
+    "hosts_online": 4,
+    "gpus": 20,
+    "mining": 20,
+    "gpu_claims": 0,
+    "active_instances": 0
+  },
+  "protected_container_identities_preserved": true,
+  "financial_and_legal_state_preserved": true,
+  "public_checks": {
+    "https://coresome.eu/": {
+      "http_status": 200
+    },
+    "https://coresome.eu/apps": {
+      "http_status": 200
+    },
+    "https://coresome.eu/api/v1/public/offers": {
+      "http_status": 200
+    },
+    "https://coresome.eu/api/v1/public/models": {
+      "http_status": 200
+    },
+    "https://zecelaexamene.ro/": {
+      "http_status": 200
+    },
+    "https://zecelainfo.ro/": {
+      "http_status": 200
+    },
+    "model_catalog": {
+      "count": 26,
+      "deployable_count": 17,
+      "pending_with_configurations": []
+    },
+    "entry_asset": "/assets/index-bb-4DJga.js",
+    "model_page_verified": true
+  },
+  "model_quotes": {
+    "comfyui-image-flux2-klein-4b": {
+      "gpu": "NVIDIA GeForce RTX 5080",
+      "vcpus": 7,
+      "memory_mib": 16384,
+      "included_ssd_gib_at_quote": 190,
+      "hourly_usd": 0.27,
+      "signed_quote": true,
+      "stopped_hourly_usd": 0
+    },
+    "comfyui-video-wan22-ti2v-5b": {
+      "gpu": "NVIDIA GeForce RTX 4090",
+      "vcpus": 8,
+      "memory_mib": 20480,
+      "included_ssd_gib_at_quote": 149,
+      "hourly_usd": 0.35,
+      "signed_quote": true,
+      "stopped_hourly_usd": 0
+    }
+  }
+}

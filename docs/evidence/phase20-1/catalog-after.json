@@ -1,0 +1,90 @@
+[
+  {
+    "id": "comfyui-image-flux2-klein-4b",
+    "available_configurations": [
+      {
+        "gpu_count": 1,
+        "recommended": true,
+        "gpu_model": "NVIDIA GeForce RTX 5080",
+        "precision": "FP8 diffusion weights, BF16 text encoder, FP32 VAE",
+        "context_length": null,
+        "hourly_usd": 0.27,
+        "aggregate_vram_gb": 15.9,
+        "runtime_version": "ComfyUI \u00b7 PyTorch 2.10 \u00b7 CUDA 12.8",
+        "parallelism": "comfyui",
+        "signed_quote": true,
+        "stopped_hourly_usd": 0
+      }
+    ],
+    "available_combinations": [
+      {
+        "gpu_count": 1,
+        "gpu_model": "NVIDIA GeForce RTX 5080",
+        "compatibility_status": "available"
+      }
+    ]
+  },
+  {
+    "id": "comfyui-video-wan22-ti2v-5b",
+    "available_configurations": [
+      {
+        "gpu_count": 1,
+        "recommended": true,
+        "gpu_model": "NVIDIA GeForce RTX 4090",
+        "precision": "FP16 diffusion weights and VAE, mixed FP8 text encoder",
+        "context_length": null,
+        "hourly_usd": 0.35,
+        "aggregate_vram_gb": 24.0,
+        "runtime_version": "ComfyUI \u00b7 PyTorch 2.10 \u00b7 CUDA 12.8",
+        "parallelism": "comfyui",
+        "signed_quote": true,
+        "stopped_hourly_usd": 0
+      }
+    ],
+    "available_combinations": [
+      {
+        "gpu_count": 1,
+        "gpu_model": "NVIDIA GeForce RTX 4090",
+        "compatibility_status": "available"
+      }
+    ]
+  },
+  {
+    "id": "vllm-qwen2.5-72b-instruct-awq",
+    "available_configurations": [
+      {
+        "gpu_count": 4,
+        "recommended": true,
+        "gpu_model": "NVIDIA GeForce RTX 4090",
+        "precision": "AWQ 4-bit / FP16 compute",
+        "context_length": 4096,
+        "hourly_usd": 1.4,
+        "aggregate_vram_gb": 96.0,
+        "runtime_version": "vLLM 0.33.0 / PyTorch 2.14.0+cu130",
+        "parallelism": "tensor_parallel",
+        "signed_quote": true,
+        "stopped_hourly_usd": 0
+      },
+      {
+        "gpu_count": 4,
+        "recommended": false,
+        "gpu_model": "NVIDIA GeForce RTX 4090",
+        "precision": "AWQ 4-bit / FP16 compute",
+        "context_length": 4096,
+        "hourly_usd": 1.4,
+        "aggregate_vram_gb": 96.0,
+        "runtime_version": "vLLM 0.33.0 / PyTorch 2.14.0+cu130",
+        "parallelism": "pipeline_parallel",
+        "signed_quote": true,
+        "stopped_hourly_usd": 0
+      }
+    ],
+    "available_combinations": [
+      {
+        "gpu_count": 4,
+        "gpu_model": "NVIDIA GeForce RTX 4090",
+        "compatibility_status": "available"
+      }
+    ]
+  }
+]
