@@ -222,6 +222,8 @@ Publication and promotion require:
 
 Production hosts use local image identities and never request a mutable remote tag during container start. Customer environment variables cannot override the instruction that prevents Transformers from downloading unreviewed hub kernel packages.
 
+Supplemental SPDX scans help identify embedded dependencies and distribution-owned package copies. Review these findings against the distro's advisory and the final files before promotion. Preserve the full image scan, supplemental inventory and disposition evidence for the exact digest. [Phase 20 image review](docs/evidence/phase20/runtime-image-review.json)
+
 ## Data protection and recovery
 
 ### Customer workspace

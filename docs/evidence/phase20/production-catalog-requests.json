@@ -1,0 +1,26 @@
+[
+  {
+    "path": "/api/v1/public/apps",
+    "status": 200,
+    "seconds": 0.908,
+    "response_bytes": 29689
+  },
+  {
+    "path": "/api/v1/public/offers",
+    "status": 200,
+    "seconds": 0.876,
+    "response_bytes": 13339
+  },
+  {
+    "path": "/api/v1/public/models",
+    "status": 200,
+    "seconds": 1.033,
+    "response_bytes": 75155
+  },
+  {
+    "path": "/api/v1/public/status",
+    "status": 200,
+    "seconds": 0.821,
+    "response_bytes": 1704
+  }
+]

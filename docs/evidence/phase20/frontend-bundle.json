@@ -1,0 +1,12 @@
+{
+  "phase19_deployed": {
+    "entry_asset": "index-D2gJ6Krk.js",
+    "uncompressed_bytes": 293433,
+    "gzip_9_bytes": 85407
+  },
+  "phase20_product": {
+    "entry_asset": "index-C2vewMyt.js",
+    "uncompressed_bytes": 294288,
+    "gzip_9_bytes": 85733
+  }
+}

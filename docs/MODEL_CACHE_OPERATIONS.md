@@ -23,6 +23,20 @@ agent checks both the configured cache budget and a minimum 250 GiB physical
 free-space headroom. Customer reservations, infrastructure reserve and
 materialized LUKS files remain accounted separately.
 
+The Phase 20 agent patch also counts retained revisions, interrupted staging
+and quarantined files toward the cache budget. It enforces the greater of the
+configured free-space floor and 20% of the cache filesystem before download
+and during writes. The pressure test uses a disposable ext4 filesystem in a
+private mount namespace and a deterministic artifact transport.
+
+```bash
+sudo unshare --mount --propagation private python3 scripts/phase20/qualify_cache_filesystem.py
+```
+
+The test covers the local filesystem guard. Scheduler coordination for
+unmaterialized allocations is required before broad background-sync rollout.
+[Filesystem evidence](evidence/phase20/cache-filesystem.json)
+
 ## Manifest contract
 
 Version-controlled manifests live in `models/cache/`. Every manifest pins:
@@ -117,10 +131,10 @@ instances or read administrative resources.
 
 ## Eviction
 
-Eviction is explicit by cache ID. It refuses any revision referenced by a
-running, provisioning or stopping compute workload. Unallocated revisions
-may be removed. Customer files are never considered cache artifacts and are
-never removed by cache cleanup.
+Eviction is explicit by cache ID. The Phase 20 agent patch retains references
+for stopped workspaces as well as running and transitional allocations.
+Unallocated revisions may be removed. Cache cleanup only touches approved
+cache revision directories.
 
 ## Current manifests
 

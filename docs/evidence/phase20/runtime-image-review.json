@@ -659,5 +659,131 @@
       "wheel 0.42.0": "distribution python3-wheel"
     },
     "commercial_activation": false
+  },
+  "comfyui_upstream_lfs_candidate": {
+    "local_image_id": "sha256:3306a96241d4a105ca716df81ce4b84229454ceeb5dcfde6e7c4c0c6b6a44992",
+    "policy_result": "blocked",
+    "image_scan_high_critical": 380,
+    "image_scan_secrets": 0,
+    "supplemental_fixable_findings": [
+      {
+        "VulnerabilityID": "CVE-2026-116591",
+        "PkgName": "github.com/klauspost/compress",
+        "InstalledVersion": "v1.19.1",
+        "FixedVersion": "1.20.2",
+        "Severity": "HIGH"
+      },
+      {
+        "VulnerabilityID": "CVE-2026-56854",
+        "PkgName": "golang.org/x/crypto",
+        "InstalledVersion": "v0.54.0",
+        "FixedVersion": "0.55.0",
+        "Severity": "HIGH"
+      },
+      {
+        "VulnerabilityID": "CVE-2026-78661",
+        "PkgName": "golang.org/x/net",
+        "InstalledVersion": "v0.57.0",
+        "FixedVersion": "0.62.0",
+        "Severity": "HIGH"
+      },
+      {
+        "VulnerabilityID": "CVE-2026-78669",
+        "PkgName": "golang.org/x/net",
+        "InstalledVersion": "v0.57.0",
+        "FixedVersion": "0.60.0",
+        "Severity": "HIGH"
+      },
+      {
+        "VulnerabilityID": "CVE-2026-97044",
+        "PkgName": "golang.org/x/net",
+        "InstalledVersion": "v0.57.0",
+        "FixedVersion": "0.64.0",
+        "Severity": "HIGH"
+      },
+      {
+        "VulnerabilityID": "CVE-2026-56851",
+        "PkgName": "golang.org/x/text",
+        "InstalledVersion": "v0.40.0",
+        "FixedVersion": "0.41.0",
+        "Severity": "HIGH"
+      },
+      {
+        "VulnerabilityID": "CVE-2026-97044",
+        "PkgName": "stdlib",
+        "InstalledVersion": "1.27.3",
+        "FixedVersion": "1.26.12, 1.27.5",
+        "Severity": "HIGH"
+      },
+      {
+        "VulnerabilityID": "CVE-2026-97048",
+        "PkgName": "stdlib",
+        "InstalledVersion": "1.27.3",
+        "FixedVersion": "1.26.12, 1.27.5",
+        "Severity": "HIGH"
+      },
+      {
+        "VulnerabilityID": "CVE-2026-97049",
+        "PkgName": "stdlib",
+        "InstalledVersion": "1.27.3",
+        "FixedVersion": "1.26.12, 1.27.5",
+        "Severity": "HIGH"
+      },
+      {
+        "VulnerabilityID": "CVE-2026-97050",
+        "PkgName": "stdlib",
+        "InstalledVersion": "1.27.3",
+        "FixedVersion": "1.27.5",
+        "Severity": "HIGH"
+      },
+      {
+        "VulnerabilityID": "CVE-2026-97053",
+        "PkgName": "stdlib",
+        "InstalledVersion": "1.27.3",
+        "FixedVersion": "1.26.12, 1.27.5",
+        "Severity": "HIGH"
+      }
+    ],
+    "developer_smoke": {
+      "git_lfs": "3.8.1 upstream release",
+      "python": "3.12.3",
+      "pip": "25.1.1",
+      "torch": "2.10.0+cu128",
+      "pip_check_passed": true,
+      "venv_system_site_packages_passed": true
+    },
+    "disposition": "Upstream embedded Go toolchain and module versions still have listed fixes. This candidate was never pushed."
+  },
+  "comfyui_remediated_candidate": {
+    "registry_digest": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+    "source_image_id": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+    "published_at": "2026-12-26T07:30:16Z",
+    "signature_and_spdx_verified": true,
+    "spdx_sha256": "09be9de1a76514d521e53bcc71a4516e957849bf3d4b397bbe618454617ae2c6",
+    "image_policy": {
+      "disposition": "assessed-not-affected",
+      "raw_high_critical_count": 369,
+      "blocked_count": 0,
+      "waived_package_count": 1
+    },
+    "sbom_policy": {
+      "disposition": "clean",
+      "raw_high_critical_count": 0,
+      "blocked_count": 0,
+      "waived_package_count": 0
+    },
+    "image_secret_findings": 0,
+    "git_lfs": {
+      "version": "3.8.1",
+      "toolchain": "go1.27.5",
+      "github.com/klauspost/compress": "v1.20.2",
+      "golang.org/x/net": "v0.64.0",
+      "golang.org/x/crypto": "v0.60.0",
+      "golang.org/x/text": "v0.44.0"
+    },
+    "repository": "private",
+    "commercial_activation": false,
+    "developer_offline_git_lfs_pointer_smoke": true,
+    "comfyui_revision": "3345662d7ab15b79fad722a618152b8d3d4dc7a7"
   }
 }

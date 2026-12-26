@@ -1,0 +1,37 @@
+{
+  "python_unittest_postgresql": {
+    "passed": 558,
+    "seconds": 271.121,
+    "outcome": "OK"
+  },
+  "go_module_verify": true,
+  "go_tests_and_vet": true,
+  "frontend_typescript_commercial_and_workspace_builds": true,
+  "npm_audit_high_or_critical": 0,
+  "npm_audit_total": 0,
+  "trivy_repository_high_critical": 0,
+  "trivy_repository_secrets": 0,
+  "public_docs_validation": {
+    "articles": 39,
+    "code_examples": 57,
+    "sitemap_urls": 79,
+    "legal_documents": 15,
+    "active_legal_language_versions": 30
+  },
+  "browser": {
+    "local_public_responsive_cases": 156,
+    "errors": 0,
+    "overflow_cases": 0,
+    "local_benchmark_responsive_cases": 12,
+    "instance_confirmation_focus": "CONFIRMATION_FOCUS_OK polls=25 typed=25",
+    "admin_navigation_fixture": "ADMIN_NAVIGATION_LOCAL_OK operations=true support=true history=true same_tab=true unauthorized=true",
+    "axe_public_route_cases": 56,
+    "axe_cases_with_violations_before": 6,
+    "axe_cases_with_violations_after": 0,
+    "production_guest_public_cases_after_followup": 26,
+    "production_guest_benchmark_responsive_cases": 12,
+    "production_theme_toggle_keyboard_and_reload": true
+  },
+  "authenticated_browser_scope": "Local browser API fixtures. No production financial writes or MFA bypass.",
+  "focused_gpu_qualification_tool_tests": 30
+}

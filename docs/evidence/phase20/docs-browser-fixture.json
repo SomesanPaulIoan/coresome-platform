@@ -1,0 +1,39 @@
+{
+  "phase": "8-documentation-portal-browser",
+  "mode": "generated-production-bundle-with-mocked-public-api",
+  "credentials_recorded": false,
+  "passed": true,
+  "article_count": 39,
+  "category_count": 9,
+  "checks": {
+    "generated_content_removes_retired_funding_terms": true,
+    "sitemap_all_routes_resolve": true,
+    "docs_home_sidebar_breadcrumbs_toc": true,
+    "copy_code_button_and_metadata": true,
+    "anchor_navigation_and_pagination": true,
+    "desktop_light_and_dark": true,
+    "language_tabs": true,
+    "global_search_keyboard_and_result_navigation": true,
+    "authoritative_pricing_table_and_calculator": true,
+    "live_model_catalog_search_and_internal_label_sanitization": true,
+    "architecture_diagram_and_public_status": true,
+    "custom_docs_404_and_noindex": true,
+    "all_38_public_routes_render_and_scan_clean": true,
+    "mobile_navigation_search_tables_light_dark": true,
+    "no_console_page_or_http_errors": true
+  },
+  "screenshots": [
+    "docs-quickstart-desktop-light.png",
+    "docs-quickstart-desktop-dark.png",
+    "docs-search-desktop-dark.png",
+    "docs-navigation-mobile-light.png",
+    "docs-model-catalog-mobile-dark.png",
+    "docs-not-found-mobile-light.png"
+  ],
+  "browser_events": [],
+  "mock_api": [
+    "/api/v1/public/pricing",
+    "/api/v1/public/models",
+    "/api/v1/public/status"
+  ]
+}

@@ -236,7 +236,7 @@ Qualified images are pinned by immutable digest and evaluated against exact host
 | Audio transcription | Whisper transcription with portable output formats |
 | Fine-tuning | LoRA and QLoRA adapter training, checkpoint resume and export |
 
-The live [documentation](https://coresome.eu/docs) and model catalog are authoritative for deployable combinations. A model or package is not supported merely because its framework or GPU exists.
+Use the [live model catalog](https://coresome.eu/docs/model-catalog) for deployable combinations and current capacity. The [Compute Benchmarks](https://coresome.eu/docs/compute-benchmarks) give measured settings, GPU counts, timings and cost estimates for specific workloads.
 
 ## Monitoring and observability
 

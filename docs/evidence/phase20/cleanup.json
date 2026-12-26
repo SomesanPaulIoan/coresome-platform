@@ -1,0 +1,64 @@
+{
+  "test_instances": 2,
+  "test_instances_terminated": 2,
+  "active_gpu_claims": 0,
+  "active_instances": 0,
+  "orphan_local_claims": 0,
+  "test_storage_reservations_not_released": 0,
+  "closed_test_usage_intervals": 2,
+  "open_test_usage_intervals": 0,
+  "rigs": {
+    "rig1": {
+      "mining_cards": 4,
+      "cards_with_accepted_share_in_current_miner": 4,
+      "new_xid_errors": 0,
+      "power_limits_watts_sorted": [
+        320.0,
+        320.0,
+        320.0,
+        320.0
+      ],
+      "temperature_celsius_max": 78
+    },
+    "rig2": {
+      "mining_cards": 5,
+      "cards_with_accepted_share_in_current_miner": 5,
+      "new_xid_errors": 0,
+      "power_limits_watts_sorted": [
+        320.0,
+        320.0,
+        320.0,
+        320.0,
+        320.0
+      ],
+      "temperature_celsius_max": 74
+    },
+    "rig3": {
+      "mining_cards": 6,
+      "cards_with_accepted_share_in_current_miner": 6,
+      "new_xid_errors": 0,
+      "power_limits_watts_sorted": [
+        320.0,
+        320.0,
+        320.0,
+        320.0,
+        320.0,
+        320.0
+      ],
+      "temperature_celsius_max": 80
+    },
+    "rig4": {
+      "mining_cards": 5,
+      "cards_with_accepted_share_in_current_miner": 5,
+      "new_xid_errors": 0,
+      "power_limits_watts_sorted": [
+        320.0,
+        320.0,
+        320.0,
+        320.0,
+        320.0
+      ],
+      "temperature_celsius_max": 76
+    }
+  }
+}
