@@ -173,7 +173,7 @@ The storage backend exposes a small interface for preparation, usage, capacity a
 - Terminate removes the volume and key.
 - Platform backups exclude customer workspaces; local encryption is not a backup service.
 
-Cache admission checks both the host-local byte budget and physical free space. The writer must preserve at least 20% free space. A local filesystem read cannot see scheduler reservations that have yet to materialize. Concurrent background imports require scheduler-side reservation accounting before broad rollout. [Model cache operations](docs/MODEL_CACHE_OPERATIONS.md)
+The scheduler admits shared model imports and workspace allocations in the same serialized storage transaction. Each import reserves the full artifact size plus staging overhead on the host's workspace filesystem. The agent checks the physical reserve before and during writes. The scheduler releases the import's commitment after a terminal agent result and a fresh sample of the same filesystem. [Model cache operations](docs/MODEL_CACHE_OPERATIONS.md)
 
 ## Idle GPU capacity and mining
 

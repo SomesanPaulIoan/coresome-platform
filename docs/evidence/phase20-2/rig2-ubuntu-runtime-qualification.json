@@ -1,0 +1,69 @@
+{
+  "driver_versions": [
+    "580.178.04"
+  ],
+  "gpu_count": 1,
+  "gpu_model": "NVIDIA GeForce RTX 4090",
+  "gpu_models": [
+    "NVIDIA GeForce RTX 4090"
+  ],
+  "image_id": "sha256:4eec69c82c87a59616ad8868d12c6438eae76fb4d37512091654e0d4e537cdf2",
+  "model_cache_ids": [],
+  "model_id": null,
+  "power_limits_unchanged": true,
+  "provisioning_seconds": 70.325,
+  "registry_digest": "sha256:4eec69c82c87a59616ad8868d12c6438eae76fb4d37512091654e0d4e537cdf2",
+  "requested_resources": {
+    "memory_mb": 20480,
+    "storage_gb": 149,
+    "vcpus": 8
+  },
+  "rig": "rig2",
+  "suite": "ubuntu-cuda",
+  "terminated": true,
+  "unrelated_miners_verified": 4,
+  "workload": {
+    "cuda_probe": {
+      "cuda_driver_ok": true,
+      "cuda_visible_devices": null,
+      "devices": [
+        {
+          "cuda_memcpy_ok": true,
+          "device_memory_copy_gbps": 926.73081129355,
+          "device_to_host_gbps": 10.386803181899241,
+          "host_to_device_gbps": 15.320868355419973,
+          "name": "NVIDIA GeForce RTX 4090",
+          "ordinal": 0
+        }
+      ],
+      "peer": []
+    },
+    "python": "3.12.3",
+    "suite": "ubuntu-cuda",
+    "tools": {
+      "cmake": "/usr/bin/cmake",
+      "curl": "/usr/bin/curl",
+      "g++": "/usr/bin/g++",
+      "gcc": "/usr/bin/gcc",
+      "git": "/usr/bin/git",
+      "git-lfs": "/usr/local/bin/git-lfs",
+      "jq": "/usr/bin/jq",
+      "make": "/usr/bin/make",
+      "nano": "/usr/bin/nano",
+      "ninja": "/usr/bin/ninja",
+      "pip": "/usr/local/bin/pip",
+      "pip3": "/usr/local/bin/pip3",
+      "pkg-config": "/usr/bin/pkg-config",
+      "python": "/usr/local/bin/python",
+      "python3": "/usr/bin/python3",
+      "rsync": "/usr/bin/rsync",
+      "scp": "/usr/bin/scp",
+      "sftp": "/usr/bin/sftp",
+      "ssh": "/usr/bin/ssh",
+      "tmux": "/usr/bin/tmux",
+      "vim": "/usr/bin/vim",
+      "wget": "/usr/bin/wget"
+    },
+    "venv_package_install": "cowsay==6.1"
+  }
+}

@@ -1,0 +1,121 @@
+{
+  "cache_id": "wan2.2-ti2v-5b",
+  "finished_at": 1798285895,
+  "gpu_count": 1,
+  "gpu_models": [
+    "NVIDIA GeForce RTX 4090"
+  ],
+  "hourly_usd": 0.35,
+  "model_id": "comfyui-video-wan22-ti2v-5b",
+  "passed": true,
+  "phase": "3D",
+  "requested_at": 1798285695,
+  "result": {
+    "driver_versions": [
+      "580.178.04"
+    ],
+    "gpu_count": 1,
+    "gpu_model": "NVIDIA GeForce RTX 4090",
+    "gpu_models": [
+      "NVIDIA GeForce RTX 4090"
+    ],
+    "image_id": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+    "model_cache_ids": [
+      "wan2.2-ti2v-5b"
+    ],
+    "model_id": "comfyui-video-wan22-ti2v-5b",
+    "power_limits_unchanged": true,
+    "provisioning_seconds": 89.748,
+    "registry_digest": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+    "requested_resources": {
+      "memory_mb": 20480,
+      "storage_gb": 149,
+      "vcpus": 8
+    },
+    "rig": "rig2",
+    "suite": "phase3d-wan22",
+    "terminated": true,
+    "unrelated_miners_verified": 4,
+    "workload": {
+      "application_ready_seconds": 0.029720525024458766,
+      "cache_id": "wan2.2-ti2v-5b",
+      "cgroup_memory_limit_bytes": 21474836480,
+      "cgroup_oom_kills": 0,
+      "cgroup_vcpus": 8.0,
+      "exact_gpu_and_compute_limits": true,
+      "gpu_samples": 157,
+      "high_resolution": null,
+      "image_to_video": {
+        "bytes": 136166,
+        "codec": "vp9",
+        "duration_seconds": 2.042,
+        "filename": "coresome-video_00003_.webm",
+        "frames": 49,
+        "height": 480,
+        "preview_jpeg_base64": null,
+        "seconds": 23.0447149600368,
+        "sha256": "d6f282afacc9844c683c48a5fbc73a892f9437780a3fcd26a0dfac38af6e8f80",
+        "steps": 16,
+        "video_base64": null,
+        "width": 832
+      },
+      "model_id": "wan22-ti2v-5b",
+      "offloading_assessment": "Text encoder and VAE reported CPU offload devices. The final sampled logs had no measured offloaded weight byte count. Full GPU weight residency is unverified.",
+      "peak_container_memory_bytes": 2725748736,
+      "peak_gpu_driver_utilization_percent": 100,
+      "peak_gpu_memory_mb": 23100,
+      "peak_gpu_temperature_c": 63,
+      "runtime_diagnostics": {
+        "complete_load_messages": 0,
+        "component_device_configuration": [
+          {
+            "component": "CLIP/text encoder model",
+            "load_device": "cuda:0",
+            "offload_device": "cpu"
+          },
+          {
+            "component": "VAE",
+            "load_device": "cuda:0",
+            "offload_device": "cpu"
+          }
+        ],
+        "partial_load_count": 0,
+        "peak_reported_offloaded_weight_mib": null,
+        "source": "ComfyUI runtime log, final 500 lines"
+      },
+      "shared_checkpoint_readonly": true,
+      "shared_source": "shared-cache",
+      "suite": "phase3d-wan22-ti2v-5b",
+      "text_to_video": {
+        "bytes": 402703,
+        "codec": "vp9",
+        "duration_seconds": 2.042,
+        "filename": "coresome-video_00001_.webm",
+        "frames": 49,
+        "height": 480,
+        "seconds": 31.058906799007673,
+        "sha256": "3e6e6bf656dd97893bbbc8e66c287dc3ef87337aa665367506e36a3a64d74605",
+        "steps": 20,
+        "width": 832
+      },
+      "warm_first_preset": {
+        "bytes": 497953,
+        "codec": "vp9",
+        "duration_seconds": 2.042,
+        "filename": "coresome-video_00002_.webm",
+        "frames": 49,
+        "height": 480,
+        "preview_jpeg_base64": null,
+        "seconds": 29.055710323969834,
+        "sha256": "bdf3e719e09ce11d4ab751066863142e514f239ae95f566d02f3a7c6e57ff263",
+        "steps": 20,
+        "video_base64": null,
+        "width": 832
+      },
+      "workspace_filesystem_bytes": 156323299328,
+      "workspace_model_bytes": 0
+    }
+  },
+  "rig": "rig2",
+  "suite": "phase3d-wan22"
+}

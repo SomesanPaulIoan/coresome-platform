@@ -1,0 +1,24 @@
+{
+  "python_and_postgresql_tests": 558,
+  "elapsed_seconds": 271.015,
+  "targeted_cache_tests_after_final_guard": 11,
+  "commercial_and_workspace_frontend_builds": true,
+  "go_tests_and_vet": true,
+  "docs_articles_validated": 39,
+  "legal_document_language_versions": 30,
+  "public_axe_cases": 56,
+  "public_axe_cases_with_findings": 0,
+  "fixture_admin_cache_widths": [
+    375,
+    390,
+    768,
+    1024,
+    1440,
+    1920
+  ],
+  "npm_production_dependency_vulnerabilities": 0,
+  "postgresql_runtime_dependency_vulnerabilities": 0,
+  "release_secret_scan_findings": 0,
+  "commercial_entry_script_gzip_kb": 86.02,
+  "commercial_entry_document": "/assets/index-CdiiN5Yt.js"
+}

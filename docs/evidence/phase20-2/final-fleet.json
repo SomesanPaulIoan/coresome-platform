@@ -1,0 +1,56 @@
+{
+    "observed_at": "2026-12-26T11:52:41.705118+00:00",
+    "hosts": [
+        {
+            "host": "rig1",
+            "status": "ONLINE",
+            "operator_state": "NORMAL",
+            "agent": "0.4.17",
+            "cache_reservation_protocol": 1,
+            "cache_bytes": 121251133999,
+            "available_bytes": 1607996080128,
+            "reserve_floor_bytes": 392923737293,
+            "ready_revisions": 14
+        },
+        {
+            "host": "rig2",
+            "status": "ONLINE",
+            "operator_state": "NORMAL",
+            "agent": "0.4.17",
+            "cache_reservation_protocol": 1,
+            "cache_bytes": 166632721553,
+            "available_bytes": 1336308883456,
+            "reserve_floor_bytes": 393034535732,
+            "ready_revisions": 14
+        },
+        {
+            "host": "rig3",
+            "status": "ONLINE",
+            "operator_state": "NORMAL",
+            "agent": "0.4.17",
+            "cache_reservation_protocol": 1,
+            "cache_bytes": 53354798118,
+            "available_bytes": 1712861790208,
+            "reserve_floor_bytes": 400203695719,
+            "ready_revisions": 10
+        },
+        {
+            "host": "rig4",
+            "status": "ONLINE",
+            "operator_state": "NORMAL",
+            "agent": "0.4.17",
+            "cache_reservation_protocol": 1,
+            "cache_bytes": 53354798118,
+            "available_bytes": 1755143684096,
+            "reserve_floor_bytes": 402798310196,
+            "ready_revisions": 10
+        }
+    ],
+    "gpu_totals": {
+        "MINING": 20
+    },
+    "active_gpu_claims": 0,
+    "unreleased_model_cache_reservations": 0,
+    "open_usage_intervals": 0,
+    "orphan_local_claims": 0
+}

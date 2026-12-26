@@ -1,0 +1,18 @@
+[
+  {
+    "model": "FLUX.2 Klein 4B FP8",
+    "exact_configuration_handoff": true,
+    "gpu": "5080",
+    "price": "$0.27",
+    "width": 390,
+    "theme": "dark"
+  },
+  {
+    "model": "Wan 2.2 TI2V 5B",
+    "exact_configuration_handoff": true,
+    "gpu": "4090",
+    "price": "$0.35",
+    "width": 1440,
+    "theme": "light"
+  }
+]

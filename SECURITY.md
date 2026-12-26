@@ -231,11 +231,11 @@ Supplemental SPDX scans help identify embedded dependencies and distribution-own
 Each instance receives a separate encrypted local volume with a hard filesystem quota. A unique key is kept outside the customer container and removed during permanent termination.
 
 - Files persist across supported Stop/Start and Restart operations.
-- Stop retains the reserved SSD and its storage-only rate.
+- Stop retains the reserved SSD. New instances under the included-resource policy have zero current charges while stopped. Historical contracts keep their recorded terms.
 - Terminate destroys the selected instance's encrypted workspace and cannot be reversed.
 - Automatic deletion for non-payment is not advertised as active. Legal and retention terms govern exceptional retention.
 - A local disk or host failure can make or destroy the workspace; Coresome does not provide automated customer-workspace backup or cross-host recovery.
-- Reviewed shared model caches contain only approved public artifacts and never customer data.
+- Reviewed shared model caches contain only approved public artifacts with pinned revisions and file checksums. The scheduler reserves storage before a host writes to the cache. Customer containers receive read-only mounts, and active or stopped workspaces protect their references from eviction. [Model cache operations](docs/MODEL_CACHE_OPERATIONS.md)
 
 ### Infrastructure backups
 

@@ -1,0 +1,38 @@
+{
+    "host": "rig4",
+    "model": "flux2-klein-4b-fp8",
+    "revision": "5b4408e59397a4a37ccb46afe426d8ed86379441",
+    "manifest_sha256": "8c928dec6a9518d9da18fb508cdf6725ff4b70b1be40806023b5c252adaace18",
+    "reserved_bytes": 12518926724,
+    "artifact_bytes": 12451817860,
+    "result": "completed",
+    "claim_attempts": 2,
+    "requested_at_utc": "2026-12-26T11:32:02.343418+00:00",
+    "completed_at_utc": "2026-12-26T11:37:12.04592+00:00",
+    "released_at_utc": "2026-12-26T11:37:17.589523+00:00",
+    "seconds_from_reservation_to_release": 315.2461054325104,
+    "seconds_from_reservation_to_worker_verification": 309.58505749702454,
+    "filesystem_available_bytes_at_observation": 1755180335104,
+    "filesystem_total_bytes": 2013991550976,
+    "cache_used_bytes": 53354798118,
+    "cache_budget_bytes": 214748364800,
+    "ready_entries": 10,
+    "artifact": {
+        "error": null,
+        "state": "ready",
+        "pinned": true,
+        "license": "Apache-2.0",
+        "cache_id": "flux2-klein-4b-fp8",
+        "model_id": "black-forest-labs/FLUX.2-klein-4b-fp8",
+        "progress": {
+            "state": "ready",
+            "total_bytes": 12451817860,
+            "verified_at": 1798285031.9284754,
+            "bytes_downloaded": 12451817860
+        },
+        "revision": "5b4408e59397a4a37ccb46afe426d8ed86379441",
+        "total_bytes": 12451817860,
+        "verified_files": 3,
+        "full_checksum_verified": false
+    }
+}

@@ -1,0 +1,3005 @@
+{
+  "scope": "Live commercial template digests matched to archived Phase 20 signed SPDX scan results. Individual runtime reachability is separate from inventory.",
+  "images": [
+    {
+      "digest": "sha256:a36bab6341eed47f2c31bfe69c139721941f28c35b468ce6558cffb35b4e43e3",
+      "templates": [
+        "audio-transcribe"
+      ],
+      "findings": [
+        {
+          "id": "CVE-2024-24790",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "CRITICAL",
+          "fixed_version": "1.21.11, 1.22.4",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2025-68121",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "CRITICAL",
+          "fixed_version": "1.24.13, 1.25.7, 1.26.0-rc.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2024-34156",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.22.7, 1.23.1",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2025-61726",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.24.12, 1.25.6",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2025-61729",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.24.11, 1.25.5",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-111943",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.26.10, 1.27.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-25679",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.8, 1.26.1",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-27145",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.11, 1.26.4",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-32280",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.9, 1.26.2",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-32281",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.9, 1.26.2",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-32283",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.9, 1.26.2",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-33811",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.10, 1.26.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-33814",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.10, 1.26.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-33818",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.13, 1.26.6, 1.27.0-rc.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-39820",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.10, 1.26.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-39821",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.13, 1.26.6, 1.27.0-rc.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-39822",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.12, 1.26.5, 1.27.0-rc.2",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-39836",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.10, 1.26.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-42499",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.10, 1.26.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-42504",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.11, 1.26.4",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-56853",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.13, 1.26.6, 1.27.0-rc.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-56858",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.13, 1.26.6, 1.27.0-rc.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-56859",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.13, 1.26.6, 1.27.0-rc.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-56860",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.13, 1.26.6, 1.27.0-rc.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-56862",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.13, 1.26.6, 1.27.0-rc.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-78667",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.26.9, 1.27.2",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-78669",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.26.9, 1.27.2",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-97031",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.26.9, 1.27.2",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-97044",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.26.12, 1.27.5",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-97048",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.26.12, 1.27.5",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-97049",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.26.12, 1.27.5",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-97053",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.26.12, 1.27.5",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2024-6345",
+          "package": "setuptools",
+          "installed_version": "68.1.2",
+          "severity": "HIGH",
+          "fixed_version": "70.0.0",
+          "scan_type": "python-pkg",
+          "runtime_exposure": "Python packaging support installed in the customer environment. Assess package-build and import paths before retirement."
+        },
+        {
+          "id": "CVE-2025-47273",
+          "package": "setuptools",
+          "installed_version": "68.1.2",
+          "severity": "HIGH",
+          "fixed_version": "78.1.1",
+          "scan_type": "python-pkg",
+          "runtime_exposure": "Python packaging support installed in the customer environment. Assess package-build and import paths before retirement."
+        },
+        {
+          "id": "CVE-2026-24049",
+          "package": "wheel",
+          "installed_version": "0.42.0",
+          "severity": "HIGH",
+          "fixed_version": "0.46.2",
+          "scan_type": "python-pkg",
+          "runtime_exposure": "Python packaging support installed in the customer environment. Assess package-build and import paths before retirement."
+        }
+      ],
+      "replacement_digest": null,
+      "replacement_coverage": "Replacement digest awaiting build, scan and exact-scope qualification."
+    },
+    {
+      "digest": "sha256:04254f31e0b112fee70657a7d6c61667b112685893370ec7a1bda71454c2dfde",
+      "templates": [
+        "comfyui-image",
+        "comfyui-video"
+      ],
+      "findings": [
+        {
+          "id": "CVE-2024-24790",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "CRITICAL",
+          "fixed_version": "1.21.11, 1.22.4",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2025-68121",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "CRITICAL",
+          "fixed_version": "1.24.13, 1.25.7, 1.26.0-rc.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2024-34156",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.22.7, 1.23.1",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2025-61726",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.24.12, 1.25.6",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2025-61729",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.24.11, 1.25.5",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-111943",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.26.10, 1.27.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-25679",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.8, 1.26.1",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-27145",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.11, 1.26.4",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-32280",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.9, 1.26.2",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-32281",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.9, 1.26.2",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-32283",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.9, 1.26.2",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-33811",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.10, 1.26.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-33814",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.10, 1.26.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-33818",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.13, 1.26.6, 1.27.0-rc.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-39820",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.10, 1.26.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-39821",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.13, 1.26.6, 1.27.0-rc.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-39822",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.12, 1.26.5, 1.27.0-rc.2",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-39836",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.10, 1.26.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-42499",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.10, 1.26.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-42504",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.11, 1.26.4",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-56853",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.13, 1.26.6, 1.27.0-rc.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-56858",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.13, 1.26.6, 1.27.0-rc.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-56859",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.13, 1.26.6, 1.27.0-rc.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-56860",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.13, 1.26.6, 1.27.0-rc.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-56862",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.13, 1.26.6, 1.27.0-rc.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-78667",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.26.9, 1.27.2",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-78669",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.26.9, 1.27.2",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-97031",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.26.9, 1.27.2",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-97044",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.26.12, 1.27.5",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-97048",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.26.12, 1.27.5",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-97049",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.26.12, 1.27.5",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-97053",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.26.12, 1.27.5",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2024-6345",
+          "package": "setuptools",
+          "installed_version": "68.1.2",
+          "severity": "HIGH",
+          "fixed_version": "70.0.0",
+          "scan_type": "python-pkg",
+          "runtime_exposure": "Python packaging support installed in the customer environment. Assess package-build and import paths before retirement."
+        },
+        {
+          "id": "CVE-2025-47273",
+          "package": "setuptools",
+          "installed_version": "68.1.2",
+          "severity": "HIGH",
+          "fixed_version": "78.1.1",
+          "scan_type": "python-pkg",
+          "runtime_exposure": "Python packaging support installed in the customer environment. Assess package-build and import paths before retirement."
+        },
+        {
+          "id": "CVE-2026-24049",
+          "package": "wheel",
+          "installed_version": "0.42.0",
+          "severity": "HIGH",
+          "fixed_version": "0.46.2",
+          "scan_type": "python-pkg",
+          "runtime_exposure": "Python packaging support installed in the customer environment. Assess package-build and import paths before retirement."
+        }
+      ],
+      "replacement_digest": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+      "replacement_coverage": "Commercial only for the two exact FLUX.2 Klein and Wan 2.2 TI2V model scopes. Generic template replacement still requires requalification."
+    },
+    {
+      "digest": "sha256:6501a755c30c85f00f85129ac9eb3e9fb73cda4329a0ca9e14825aa2e178be7f",
+      "templates": [
+        "jupyter-finetune"
+      ],
+      "findings": [
+        {
+          "id": "CVE-2024-24790",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "CRITICAL",
+          "fixed_version": "1.21.11, 1.22.4",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2025-68121",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "CRITICAL",
+          "fixed_version": "1.24.13, 1.25.7, 1.26.0-rc.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2024-34156",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.22.7, 1.23.1",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2025-61726",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.24.12, 1.25.6",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2025-61729",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.24.11, 1.25.5",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-111943",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.26.10, 1.27.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-25679",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.8, 1.26.1",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-27145",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.11, 1.26.4",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-32280",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.9, 1.26.2",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-32281",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.9, 1.26.2",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-32283",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.9, 1.26.2",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-33811",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.10, 1.26.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-33814",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.10, 1.26.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-33818",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.13, 1.26.6, 1.27.0-rc.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-39820",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.10, 1.26.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-39821",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.13, 1.26.6, 1.27.0-rc.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-39822",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.12, 1.26.5, 1.27.0-rc.2",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-39836",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.10, 1.26.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-42499",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.10, 1.26.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-42504",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.11, 1.26.4",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-56853",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.13, 1.26.6, 1.27.0-rc.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-56858",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.13, 1.26.6, 1.27.0-rc.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-56859",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.13, 1.26.6, 1.27.0-rc.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-56860",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.13, 1.26.6, 1.27.0-rc.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-56862",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.13, 1.26.6, 1.27.0-rc.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-78667",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.26.9, 1.27.2",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-78669",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.26.9, 1.27.2",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-97031",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.26.9, 1.27.2",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-97044",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.26.12, 1.27.5",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-97048",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.26.12, 1.27.5",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-97049",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.26.12, 1.27.5",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-97053",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.26.12, 1.27.5",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2024-6345",
+          "package": "setuptools",
+          "installed_version": "68.1.2",
+          "severity": "HIGH",
+          "fixed_version": "70.0.0",
+          "scan_type": "python-pkg",
+          "runtime_exposure": "Python packaging support installed in the customer environment. Assess package-build and import paths before retirement."
+        },
+        {
+          "id": "CVE-2025-47273",
+          "package": "setuptools",
+          "installed_version": "68.1.2",
+          "severity": "HIGH",
+          "fixed_version": "78.1.1",
+          "scan_type": "python-pkg",
+          "runtime_exposure": "Python packaging support installed in the customer environment. Assess package-build and import paths before retirement."
+        },
+        {
+          "id": "CVE-2026-24049",
+          "package": "wheel",
+          "installed_version": "0.42.0",
+          "severity": "HIGH",
+          "fixed_version": "0.46.2",
+          "scan_type": "python-pkg",
+          "runtime_exposure": "Python packaging support installed in the customer environment. Assess package-build and import paths before retirement."
+        }
+      ],
+      "replacement_digest": null,
+      "replacement_coverage": "Replacement digest awaiting build, scan and exact-scope qualification."
+    },
+    {
+      "digest": "sha256:641da03cbe1460880e85bc963139743cfa94b2b84515a7cc3fb83a0f58bf4802",
+      "templates": [
+        "jupyterlab"
+      ],
+      "findings": [
+        {
+          "id": "CVE-2024-24790",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "CRITICAL",
+          "fixed_version": "1.21.11, 1.22.4",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2025-68121",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "CRITICAL",
+          "fixed_version": "1.24.13, 1.25.7, 1.26.0-rc.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2024-34156",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.22.7, 1.23.1",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2025-61726",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.24.12, 1.25.6",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2025-61729",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.24.11, 1.25.5",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-111943",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.26.10, 1.27.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-25679",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.8, 1.26.1",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-27145",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.11, 1.26.4",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-32280",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.9, 1.26.2",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-32281",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.9, 1.26.2",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-32283",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.9, 1.26.2",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-33811",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.10, 1.26.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-33814",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.10, 1.26.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-33818",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.13, 1.26.6, 1.27.0-rc.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-39820",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.10, 1.26.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-39821",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.13, 1.26.6, 1.27.0-rc.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-39822",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.12, 1.26.5, 1.27.0-rc.2",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-39836",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.10, 1.26.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-42499",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.10, 1.26.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-42504",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.11, 1.26.4",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-56853",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.13, 1.26.6, 1.27.0-rc.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-56858",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.13, 1.26.6, 1.27.0-rc.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-56859",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.13, 1.26.6, 1.27.0-rc.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-56860",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.13, 1.26.6, 1.27.0-rc.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-56862",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.13, 1.26.6, 1.27.0-rc.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-78667",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.26.9, 1.27.2",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-78669",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.26.9, 1.27.2",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-97031",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.26.9, 1.27.2",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-97044",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.26.12, 1.27.5",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-97048",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.26.12, 1.27.5",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-97049",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.26.12, 1.27.5",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-97053",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.26.12, 1.27.5",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2024-6345",
+          "package": "setuptools",
+          "installed_version": "68.1.2",
+          "severity": "HIGH",
+          "fixed_version": "70.0.0",
+          "scan_type": "python-pkg",
+          "runtime_exposure": "Python packaging support installed in the customer environment. Assess package-build and import paths before retirement."
+        },
+        {
+          "id": "CVE-2025-47273",
+          "package": "setuptools",
+          "installed_version": "68.1.2",
+          "severity": "HIGH",
+          "fixed_version": "78.1.1",
+          "scan_type": "python-pkg",
+          "runtime_exposure": "Python packaging support installed in the customer environment. Assess package-build and import paths before retirement."
+        },
+        {
+          "id": "CVE-2026-24049",
+          "package": "wheel",
+          "installed_version": "0.42.0",
+          "severity": "HIGH",
+          "fixed_version": "0.46.2",
+          "scan_type": "python-pkg",
+          "runtime_exposure": "Python packaging support installed in the customer environment. Assess package-build and import paths before retirement."
+        }
+      ],
+      "replacement_digest": null,
+      "replacement_coverage": "Replacement digest awaiting build, scan and exact-scope qualification."
+    },
+    {
+      "digest": "sha256:d1c83847cc5a1a53ae616cb6cc1d106d590bdc9a30376780eab2132afcaf17bf",
+      "templates": [
+        "ollama"
+      ],
+      "findings": [
+        {
+          "id": "CVE-2024-24790",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "CRITICAL",
+          "fixed_version": "1.21.11, 1.22.4",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2025-68121",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "CRITICAL",
+          "fixed_version": "1.24.13, 1.25.7, 1.26.0-rc.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2024-34156",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.22.7, 1.23.1",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2025-61726",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.24.12, 1.25.6",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2025-61729",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.24.11, 1.25.5",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-111943",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.26.10, 1.27.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-25679",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.8, 1.26.1",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-27145",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.11, 1.26.4",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-32280",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.9, 1.26.2",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-32281",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.9, 1.26.2",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-32283",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.9, 1.26.2",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-33811",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.10, 1.26.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-33814",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.10, 1.26.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-33818",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.13, 1.26.6, 1.27.0-rc.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-39820",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.10, 1.26.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-39821",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.13, 1.26.6, 1.27.0-rc.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-39822",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.12, 1.26.5, 1.27.0-rc.2",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-39836",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.10, 1.26.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-42499",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.10, 1.26.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-42504",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.11, 1.26.4",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-56853",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.13, 1.26.6, 1.27.0-rc.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-56858",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.13, 1.26.6, 1.27.0-rc.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-56859",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.13, 1.26.6, 1.27.0-rc.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-56860",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.13, 1.26.6, 1.27.0-rc.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-56862",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.13, 1.26.6, 1.27.0-rc.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-78667",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.26.9, 1.27.2",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-78669",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.26.9, 1.27.2",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-97031",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.26.9, 1.27.2",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-97044",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.26.12, 1.27.5",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-97048",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.26.12, 1.27.5",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-97049",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.26.12, 1.27.5",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-97053",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.26.12, 1.27.5",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2024-6345",
+          "package": "setuptools",
+          "installed_version": "68.1.2",
+          "severity": "HIGH",
+          "fixed_version": "70.0.0",
+          "scan_type": "python-pkg",
+          "runtime_exposure": "Python packaging support installed in the customer environment. Assess package-build and import paths before retirement."
+        },
+        {
+          "id": "CVE-2025-47273",
+          "package": "setuptools",
+          "installed_version": "68.1.2",
+          "severity": "HIGH",
+          "fixed_version": "78.1.1",
+          "scan_type": "python-pkg",
+          "runtime_exposure": "Python packaging support installed in the customer environment. Assess package-build and import paths before retirement."
+        },
+        {
+          "id": "CVE-2026-24049",
+          "package": "wheel",
+          "installed_version": "0.42.0",
+          "severity": "HIGH",
+          "fixed_version": "0.46.2",
+          "scan_type": "python-pkg",
+          "runtime_exposure": "Python packaging support installed in the customer environment. Assess package-build and import paths before retirement."
+        }
+      ],
+      "replacement_digest": null,
+      "replacement_coverage": "Replacement digest awaiting build, scan and exact-scope qualification."
+    },
+    {
+      "digest": "sha256:4e13bfe7565ab1b6190e16b5fe152071e4b96f86b2c5f6aba8e0fef6124bc0dd",
+      "templates": [
+        "pytorch-cuda"
+      ],
+      "findings": [
+        {
+          "id": "CVE-2024-24790",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "CRITICAL",
+          "fixed_version": "1.21.11, 1.22.4",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2025-68121",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "CRITICAL",
+          "fixed_version": "1.24.13, 1.25.7, 1.26.0-rc.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2024-34156",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.22.7, 1.23.1",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2025-61726",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.24.12, 1.25.6",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2025-61729",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.24.11, 1.25.5",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-111943",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.26.10, 1.27.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-25679",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.8, 1.26.1",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-27145",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.11, 1.26.4",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-32280",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.9, 1.26.2",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-32281",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.9, 1.26.2",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-32283",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.9, 1.26.2",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-33811",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.10, 1.26.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-33814",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.10, 1.26.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-33818",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.13, 1.26.6, 1.27.0-rc.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-39820",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.10, 1.26.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-39821",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.13, 1.26.6, 1.27.0-rc.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-39822",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.12, 1.26.5, 1.27.0-rc.2",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-39836",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.10, 1.26.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-42499",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.10, 1.26.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-42504",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.11, 1.26.4",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-56853",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.13, 1.26.6, 1.27.0-rc.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-56858",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.13, 1.26.6, 1.27.0-rc.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-56859",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.13, 1.26.6, 1.27.0-rc.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-56860",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.13, 1.26.6, 1.27.0-rc.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-56862",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.13, 1.26.6, 1.27.0-rc.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-78667",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.26.9, 1.27.2",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-78669",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.26.9, 1.27.2",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-97031",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.26.9, 1.27.2",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-97044",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.26.12, 1.27.5",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-97048",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.26.12, 1.27.5",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-97049",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.26.12, 1.27.5",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-97053",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.26.12, 1.27.5",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2024-6345",
+          "package": "setuptools",
+          "installed_version": "68.1.2",
+          "severity": "HIGH",
+          "fixed_version": "70.0.0",
+          "scan_type": "python-pkg",
+          "runtime_exposure": "Python packaging support installed in the customer environment. Assess package-build and import paths before retirement."
+        },
+        {
+          "id": "CVE-2025-47273",
+          "package": "setuptools",
+          "installed_version": "68.1.2",
+          "severity": "HIGH",
+          "fixed_version": "78.1.1",
+          "scan_type": "python-pkg",
+          "runtime_exposure": "Python packaging support installed in the customer environment. Assess package-build and import paths before retirement."
+        },
+        {
+          "id": "CVE-2026-24049",
+          "package": "wheel",
+          "installed_version": "0.42.0",
+          "severity": "HIGH",
+          "fixed_version": "0.46.2",
+          "scan_type": "python-pkg",
+          "runtime_exposure": "Python packaging support installed in the customer environment. Assess package-build and import paths before retirement."
+        }
+      ],
+      "replacement_digest": null,
+      "replacement_coverage": "Replacement digest awaiting build, scan and exact-scope qualification."
+    },
+    {
+      "digest": "sha256:a355091411dacb45f1ada84689be0fdd9efb97f852199c1e194d5b696ac70040",
+      "templates": [
+        "pytorch-finetune"
+      ],
+      "findings": [
+        {
+          "id": "CVE-2024-24790",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "CRITICAL",
+          "fixed_version": "1.21.11, 1.22.4",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2025-68121",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "CRITICAL",
+          "fixed_version": "1.24.13, 1.25.7, 1.26.0-rc.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2024-34156",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.22.7, 1.23.1",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2025-61726",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.24.12, 1.25.6",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2025-61729",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.24.11, 1.25.5",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-111943",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.26.10, 1.27.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-25679",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.8, 1.26.1",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-27145",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.11, 1.26.4",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-32280",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.9, 1.26.2",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-32281",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.9, 1.26.2",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-32283",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.9, 1.26.2",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-33811",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.10, 1.26.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-33814",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.10, 1.26.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-33818",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.13, 1.26.6, 1.27.0-rc.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-39820",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.10, 1.26.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-39821",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.13, 1.26.6, 1.27.0-rc.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-39822",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.12, 1.26.5, 1.27.0-rc.2",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-39836",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.10, 1.26.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-42499",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.10, 1.26.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-42504",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.11, 1.26.4",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-56853",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.13, 1.26.6, 1.27.0-rc.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-56858",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.13, 1.26.6, 1.27.0-rc.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-56859",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.13, 1.26.6, 1.27.0-rc.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-56860",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.13, 1.26.6, 1.27.0-rc.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-56862",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.13, 1.26.6, 1.27.0-rc.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-78667",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.26.9, 1.27.2",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-78669",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.26.9, 1.27.2",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-97031",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.26.9, 1.27.2",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-97044",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.26.12, 1.27.5",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-97048",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.26.12, 1.27.5",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-97049",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.26.12, 1.27.5",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-97053",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.26.12, 1.27.5",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2024-6345",
+          "package": "setuptools",
+          "installed_version": "68.1.2",
+          "severity": "HIGH",
+          "fixed_version": "70.0.0",
+          "scan_type": "python-pkg",
+          "runtime_exposure": "Python packaging support installed in the customer environment. Assess package-build and import paths before retirement."
+        },
+        {
+          "id": "CVE-2025-47273",
+          "package": "setuptools",
+          "installed_version": "68.1.2",
+          "severity": "HIGH",
+          "fixed_version": "78.1.1",
+          "scan_type": "python-pkg",
+          "runtime_exposure": "Python packaging support installed in the customer environment. Assess package-build and import paths before retirement."
+        },
+        {
+          "id": "CVE-2026-24049",
+          "package": "wheel",
+          "installed_version": "0.42.0",
+          "severity": "HIGH",
+          "fixed_version": "0.46.2",
+          "scan_type": "python-pkg",
+          "runtime_exposure": "Python packaging support installed in the customer environment. Assess package-build and import paths before retirement."
+        }
+      ],
+      "replacement_digest": null,
+      "replacement_coverage": "Replacement digest awaiting build, scan and exact-scope qualification."
+    },
+    {
+      "digest": "sha256:221446466acb3e403bc0b08b102a93840cb2880b57d91f81035141e340927c17",
+      "templates": [
+        "ubuntu-cuda"
+      ],
+      "findings": [
+        {
+          "id": "CVE-2024-24790",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "CRITICAL",
+          "fixed_version": "1.21.11, 1.22.4",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2025-68121",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "CRITICAL",
+          "fixed_version": "1.24.13, 1.25.7, 1.26.0-rc.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2024-34156",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.22.7, 1.23.1",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2025-61726",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.24.12, 1.25.6",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2025-61729",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.24.11, 1.25.5",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-111943",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.26.10, 1.27.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-25679",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.8, 1.26.1",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-27145",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.11, 1.26.4",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-32280",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.9, 1.26.2",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-32281",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.9, 1.26.2",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-32283",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.9, 1.26.2",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-33811",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.10, 1.26.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-33814",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.10, 1.26.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-33818",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.13, 1.26.6, 1.27.0-rc.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-39820",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.10, 1.26.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-39821",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.13, 1.26.6, 1.27.0-rc.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-39822",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.12, 1.26.5, 1.27.0-rc.2",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-39836",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.10, 1.26.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-42499",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.10, 1.26.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-42504",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.11, 1.26.4",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-56853",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.13, 1.26.6, 1.27.0-rc.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-56858",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.13, 1.26.6, 1.27.0-rc.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-56859",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.13, 1.26.6, 1.27.0-rc.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-56860",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.13, 1.26.6, 1.27.0-rc.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-56862",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.25.13, 1.26.6, 1.27.0-rc.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-78667",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.26.9, 1.27.2",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-78669",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.26.9, 1.27.2",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-97031",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.26.9, 1.27.2",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-97044",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.26.12, 1.27.5",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-97048",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.26.12, 1.27.5",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-97049",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.26.12, 1.27.5",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-97053",
+          "package": "stdlib",
+          "installed_version": "1.22.2",
+          "severity": "HIGH",
+          "fixed_version": "1.26.12, 1.27.5",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2024-6345",
+          "package": "setuptools",
+          "installed_version": "68.1.2",
+          "severity": "HIGH",
+          "fixed_version": "70.0.0",
+          "scan_type": "python-pkg",
+          "runtime_exposure": "Python packaging support installed in the customer environment. Assess package-build and import paths before retirement."
+        },
+        {
+          "id": "CVE-2025-47273",
+          "package": "setuptools",
+          "installed_version": "68.1.2",
+          "severity": "HIGH",
+          "fixed_version": "78.1.1",
+          "scan_type": "python-pkg",
+          "runtime_exposure": "Python packaging support installed in the customer environment. Assess package-build and import paths before retirement."
+        },
+        {
+          "id": "CVE-2026-24049",
+          "package": "wheel",
+          "installed_version": "0.42.0",
+          "severity": "HIGH",
+          "fixed_version": "0.46.2",
+          "scan_type": "python-pkg",
+          "runtime_exposure": "Python packaging support installed in the customer environment. Assess package-build and import paths before retirement."
+        }
+      ],
+      "replacement_digest": null,
+      "replacement_coverage": "Replacement digest awaiting build, scan and exact-scope qualification."
+    },
+    {
+      "digest": "sha256:07895a895ce19d1124ac276b1ca2c0a3067da4fb4827b022811767feac0b8cdc",
+      "templates": [
+        "vllm-cuda",
+        "vllm-dp-cuda",
+        "vllm-multigpu-cuda"
+      ],
+      "findings": [
+        {
+          "id": "CVE-2026-39821",
+          "package": "golang.org/x/net",
+          "installed_version": "v0.55.0",
+          "severity": "HIGH",
+          "fixed_version": "0.57.0",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-46600",
+          "package": "golang.org/x/net",
+          "installed_version": "v0.55.0",
+          "severity": "HIGH",
+          "fixed_version": "0.56.0",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-78661",
+          "package": "golang.org/x/net",
+          "installed_version": "v0.55.0",
+          "severity": "HIGH",
+          "fixed_version": "0.62.0",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-78669",
+          "package": "golang.org/x/net",
+          "installed_version": "v0.55.0",
+          "severity": "HIGH",
+          "fixed_version": "0.60.0",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-97044",
+          "package": "golang.org/x/net",
+          "installed_version": "v0.55.0",
+          "severity": "HIGH",
+          "fixed_version": "0.64.0",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-56851",
+          "package": "golang.org/x/text",
+          "installed_version": "v0.37.0",
+          "severity": "HIGH",
+          "fixed_version": "0.41.0",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-56852",
+          "package": "golang.org/x/text",
+          "installed_version": "v0.37.0",
+          "severity": "HIGH",
+          "fixed_version": "0.39.0",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-84304",
+          "package": "google.golang.org/grpc",
+          "installed_version": "v1.82.1",
+          "severity": "HIGH",
+          "fixed_version": "1.83.1",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-84445",
+          "package": "google.golang.org/grpc",
+          "installed_version": "v1.82.1",
+          "severity": "HIGH",
+          "fixed_version": "1.82.2, 1.83.2, 1.84.0-dev.0.20260825144003-d5a41119e0e3, 1.85.0-dev.0.20260825072537-93e31b48545e",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-111943",
+          "package": "stdlib",
+          "installed_version": "1.25.10",
+          "severity": "HIGH",
+          "fixed_version": "1.26.10, 1.27.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-27145",
+          "package": "stdlib",
+          "installed_version": "1.25.10",
+          "severity": "HIGH",
+          "fixed_version": "1.25.11, 1.26.4",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-33818",
+          "package": "stdlib",
+          "installed_version": "1.25.10",
+          "severity": "HIGH",
+          "fixed_version": "1.25.13, 1.26.6, 1.27.0-rc.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-39821",
+          "package": "stdlib",
+          "installed_version": "1.25.10",
+          "severity": "HIGH",
+          "fixed_version": "1.25.13, 1.26.6, 1.27.0-rc.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-39822",
+          "package": "stdlib",
+          "installed_version": "1.25.10",
+          "severity": "HIGH",
+          "fixed_version": "1.25.12, 1.26.5, 1.27.0-rc.2",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-42504",
+          "package": "stdlib",
+          "installed_version": "1.25.10",
+          "severity": "HIGH",
+          "fixed_version": "1.25.11, 1.26.4",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-56853",
+          "package": "stdlib",
+          "installed_version": "1.25.10",
+          "severity": "HIGH",
+          "fixed_version": "1.25.13, 1.26.6, 1.27.0-rc.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-56858",
+          "package": "stdlib",
+          "installed_version": "1.25.10",
+          "severity": "HIGH",
+          "fixed_version": "1.25.13, 1.26.6, 1.27.0-rc.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-56859",
+          "package": "stdlib",
+          "installed_version": "1.25.10",
+          "severity": "HIGH",
+          "fixed_version": "1.25.13, 1.26.6, 1.27.0-rc.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-56860",
+          "package": "stdlib",
+          "installed_version": "1.25.10",
+          "severity": "HIGH",
+          "fixed_version": "1.25.13, 1.26.6, 1.27.0-rc.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-56862",
+          "package": "stdlib",
+          "installed_version": "1.25.10",
+          "severity": "HIGH",
+          "fixed_version": "1.25.13, 1.26.6, 1.27.0-rc.3",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-78667",
+          "package": "stdlib",
+          "installed_version": "1.25.10",
+          "severity": "HIGH",
+          "fixed_version": "1.26.9, 1.27.2",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-78669",
+          "package": "stdlib",
+          "installed_version": "1.25.10",
+          "severity": "HIGH",
+          "fixed_version": "1.26.9, 1.27.2",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-97031",
+          "package": "stdlib",
+          "installed_version": "1.25.10",
+          "severity": "HIGH",
+          "fixed_version": "1.26.9, 1.27.2",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-97044",
+          "package": "stdlib",
+          "installed_version": "1.25.10",
+          "severity": "HIGH",
+          "fixed_version": "1.26.12, 1.27.5",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-97048",
+          "package": "stdlib",
+          "installed_version": "1.25.10",
+          "severity": "HIGH",
+          "fixed_version": "1.26.12, 1.27.5",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-97049",
+          "package": "stdlib",
+          "installed_version": "1.25.10",
+          "severity": "HIGH",
+          "fixed_version": "1.26.12, 1.27.5",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2026-97053",
+          "package": "stdlib",
+          "installed_version": "1.25.10",
+          "severity": "HIGH",
+          "fixed_version": "1.26.12, 1.27.5",
+          "scan_type": "gobinary",
+          "runtime_exposure": "Embedded Go runtime or Go module linked into a customer-visible executable. Exact feature reachability still needs per-binary verification."
+        },
+        {
+          "id": "CVE-2023-50782",
+          "package": "cryptography",
+          "installed_version": "41.0.7",
+          "severity": "HIGH",
+          "fixed_version": "42.0.0",
+          "scan_type": "python-pkg",
+          "runtime_exposure": "Python dependency in the active runtime image. Verify application import paths and compatibility after updating."
+        },
+        {
+          "id": "CVE-2024-26130",
+          "package": "cryptography",
+          "installed_version": "41.0.7",
+          "severity": "HIGH",
+          "fixed_version": "42.0.4",
+          "scan_type": "python-pkg",
+          "runtime_exposure": "Python dependency in the active runtime image. Verify application import paths and compatibility after updating."
+        },
+        {
+          "id": "CVE-2026-26007",
+          "package": "cryptography",
+          "installed_version": "41.0.7",
+          "severity": "HIGH",
+          "fixed_version": "46.0.5",
+          "scan_type": "python-pkg",
+          "runtime_exposure": "Python dependency in the active runtime image. Verify application import paths and compatibility after updating."
+        },
+        {
+          "id": "GHSA-537c-gmf6-5ccf",
+          "package": "cryptography",
+          "installed_version": "41.0.7",
+          "severity": "HIGH",
+          "fixed_version": "48.0.1",
+          "scan_type": "python-pkg",
+          "runtime_exposure": "Python dependency in the active runtime image. Verify application import paths and compatibility after updating."
+        },
+        {
+          "id": "CVE-2026-59939",
+          "package": "httplib2",
+          "installed_version": "0.20.4",
+          "severity": "HIGH",
+          "fixed_version": "0.32.0",
+          "scan_type": "python-pkg",
+          "runtime_exposure": "Python dependency in the active runtime image. Verify application import paths and compatibility after updating."
+        },
+        {
+          "id": "CVE-2026-118669",
+          "package": "oauthlib",
+          "installed_version": "3.2.2",
+          "severity": "HIGH",
+          "fixed_version": "4.0.0",
+          "scan_type": "python-pkg",
+          "runtime_exposure": "Python dependency in the active runtime image. Verify application import paths and compatibility after updating."
+        },
+        {
+          "id": "CVE-2026-120506",
+          "package": "orjson",
+          "installed_version": "3.13.0",
+          "severity": "CRITICAL",
+          "fixed_version": null,
+          "scan_type": "python-pkg",
+          "runtime_exposure": "Python dependency in the active runtime image. Verify application import paths and compatibility after updating."
+        },
+        {
+          "id": "CVE-2026-111182",
+          "package": "orjson",
+          "installed_version": "3.13.0",
+          "severity": "HIGH",
+          "fixed_version": null,
+          "scan_type": "python-pkg",
+          "runtime_exposure": "Python dependency in the active runtime image. Verify application import paths and compatibility after updating."
+        },
+        {
+          "id": "CVE-2026-111186",
+          "package": "orjson",
+          "installed_version": "3.13.0",
+          "severity": "HIGH",
+          "fixed_version": null,
+          "scan_type": "python-pkg",
+          "runtime_exposure": "Python dependency in the active runtime image. Verify application import paths and compatibility after updating."
+        },
+        {
+          "id": "CVE-2026-102268",
+          "package": "pyjwt",
+          "installed_version": "2.7.0",
+          "severity": "CRITICAL",
+          "fixed_version": "2.14.0",
+          "scan_type": "python-pkg",
+          "runtime_exposure": "Python dependency in the active runtime image. Verify application import paths and compatibility after updating."
+        },
+        {
+          "id": "CVE-2026-102267",
+          "package": "pyjwt",
+          "installed_version": "2.7.0",
+          "severity": "HIGH",
+          "fixed_version": "2.14.0",
+          "scan_type": "python-pkg",
+          "runtime_exposure": "Python dependency in the active runtime image. Verify application import paths and compatibility after updating."
+        },
+        {
+          "id": "CVE-2026-102271",
+          "package": "pyjwt",
+          "installed_version": "2.7.0",
+          "severity": "HIGH",
+          "fixed_version": "2.14.0",
+          "scan_type": "python-pkg",
+          "runtime_exposure": "Python dependency in the active runtime image. Verify application import paths and compatibility after updating."
+        },
+        {
+          "id": "CVE-2026-32597",
+          "package": "pyjwt",
+          "installed_version": "2.7.0",
+          "severity": "HIGH",
+          "fixed_version": "2.12.0",
+          "scan_type": "python-pkg",
+          "runtime_exposure": "Python dependency in the active runtime image. Verify application import paths and compatibility after updating."
+        },
+        {
+          "id": "CVE-2026-48526",
+          "package": "pyjwt",
+          "installed_version": "2.7.0",
+          "severity": "HIGH",
+          "fixed_version": "2.13.0",
+          "scan_type": "python-pkg",
+          "runtime_exposure": "Python dependency in the active runtime image. Verify application import paths and compatibility after updating."
+        },
+        {
+          "id": "GHSA-pxh4-856f-4h89",
+          "package": "pyjwt",
+          "installed_version": "2.7.0",
+          "severity": "HIGH",
+          "fixed_version": "2.14.0",
+          "scan_type": "python-pkg",
+          "runtime_exposure": "Python dependency in the active runtime image. Verify application import paths and compatibility after updating."
+        },
+        {
+          "id": "CVE-2026-145808",
+          "package": "transformers",
+          "installed_version": "5.20.2",
+          "severity": "HIGH",
+          "fixed_version": "5.25.0",
+          "scan_type": "python-pkg",
+          "runtime_exposure": "Python dependency in the active runtime image. Verify application import paths and compatibility after updating."
+        }
+      ],
+      "replacement_digest": null,
+      "replacement_coverage": "Replacement digest awaiting build, scan and exact-scope qualification."
+    }
+  ]
+}

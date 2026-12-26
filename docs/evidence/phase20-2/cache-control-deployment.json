@@ -1,0 +1,30 @@
+{
+  "release": "phase20-2-cache-8dc1105",
+  "previous_release": "phase172-full-gpu-20261225",
+  "backup_sha256": "953e2e77bd496ef6d18d8bd6c4bc35e809294a779c087b5f4b3d322b0f0ad76f",
+  "completed_at": "2026-12-26T11:31:27.575399+00:00",
+  "fleet": {
+    "hosts": 4,
+    "gpus": 20,
+    "mining": 20,
+    "claims": 0,
+    "active": 0
+  },
+  "schema": "postgres:005_model_cache_storage_reservations",
+  "automatic_approved_models_by_host": {
+    "rig1": [
+      "qwen3-14b-awq"
+    ],
+    "rig2": [
+      "wan2.2-ti2v-5b",
+      "qwen2.5-72b-instruct-awq"
+    ],
+    "rig3": [
+      "flux2-klein-4b-fp8"
+    ],
+    "rig4": [
+      "flux2-klein-4b-fp8"
+    ]
+  },
+  "protected_services_and_finance_preserved": true
+}

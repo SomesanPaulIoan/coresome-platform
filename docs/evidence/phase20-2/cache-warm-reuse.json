@@ -1,0 +1,42 @@
+[
+  {
+    "host": "rig1",
+    "cache_id": "qwen3-14b-awq",
+    "controller_lookup_including_ssh_seconds": 0.7356,
+    "cache_ready": true,
+    "new_download_command_enqueued": false,
+    "configured_artifact_bytes_reused": 9992666255
+  },
+  {
+    "host": "rig2",
+    "cache_id": "wan2.2-ti2v-5b",
+    "controller_lookup_including_ssh_seconds": 0.044,
+    "cache_ready": true,
+    "new_download_command_enqueued": false,
+    "configured_artifact_bytes_reused": 18144966705
+  },
+  {
+    "host": "rig2",
+    "cache_id": "qwen2.5-72b-instruct-awq",
+    "controller_lookup_including_ssh_seconds": 0.0425,
+    "cache_ready": true,
+    "new_download_command_enqueued": false,
+    "configured_artifact_bytes_reused": 41607430773
+  },
+  {
+    "host": "rig3",
+    "cache_id": "flux2-klein-4b-fp8",
+    "controller_lookup_including_ssh_seconds": 0.0432,
+    "cache_ready": true,
+    "new_download_command_enqueued": false,
+    "configured_artifact_bytes_reused": 12451817860
+  },
+  {
+    "host": "rig4",
+    "cache_id": "flux2-klein-4b-fp8",
+    "controller_lookup_including_ssh_seconds": 0.0422,
+    "cache_ready": true,
+    "new_download_command_enqueued": false,
+    "configured_artifact_bytes_reused": 12451817860
+  }
+]

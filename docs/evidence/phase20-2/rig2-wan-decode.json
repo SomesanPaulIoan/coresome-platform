@@ -1,0 +1,10 @@
+{
+  "decoder": "PyAV 19.1.0",
+  "video_codec": "vp9",
+  "audio_tracks": 0,
+  "decoded_frames": 49,
+  "resolution": [
+    832,
+    480
+  ]
+}

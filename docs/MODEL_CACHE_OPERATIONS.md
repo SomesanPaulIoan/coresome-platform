@@ -18,10 +18,10 @@ Layout:
   .staging/
 ```
 
-The configured default budget is 200 GiB per rig. Before a download, the
-agent checks both the configured cache budget and a minimum 250 GiB physical
-free-space headroom. Customer reservations, infrastructure reserve and
-materialized LUKS files remain accounted separately.
+The configured default budget is 200 GiB per rig. An import uses the greater
+of configured headroom and the 20% available filesystem floor. The scheduler
+accounts for customer workspace commitments and keeps the minimum included
+workspace capacity available for the other eligible GPUs.
 
 The Phase 20 agent patch also counts retained revisions, interrupted staging
 and quarantined files toward the cache budget. It enforces the greater of the
@@ -33,8 +33,8 @@ private mount namespace and a deterministic artifact transport.
 sudo unshare --mount --propagation private python3 scripts/phase20/qualify_cache_filesystem.py
 ```
 
-The test covers the local filesystem guard. Scheduler coordination for
-unmaterialized allocations is required before broad background-sync rollout.
+The test covers the local filesystem guard. The PostgreSQL reservation suite
+also exercises competing workspace and cache commitments.
 [Filesystem evidence](evidence/phase20/cache-filesystem.json)
 
 ## Manifest contract
@@ -86,11 +86,20 @@ approved manifest's public `model_id` and immutable revision.
    reports and by full SHA-256 checks during operator verification. Failed
    publication never replaces a prior verified copy.
 
-Explicit sync commands start one background worker and return immediately, so
-the agent command loop can continue acknowledging heartbeats and customer
-lifecycle commands during a long download. A second sync is rejected while
-one is active, automatic sync is skipped when customer compute is active, and
-only one cache entry is downloaded at a time per host.
+An import is bound to the host, filesystem device, model ID, immutable
+revision, manifest SHA-256 and exact artifact size. The reservation includes
+metadata headroom for staging. The downloader writes directly into staging
+and publishes by renaming it on the same filesystem, so it needs no second
+complete copy or archive extraction directory.
+
+The agent runs the import in a background worker while it continues sending
+heartbeats and processing workload commands. An identical request returns
+the existing command. Other imports wait until the active reservation clears.
+An unclaimed command can expire after five minutes. Once claimed, it stays
+reserved across transport failures and process restarts. The worker has a
+bounded deadline and retries transient network failures. Terminal failures
+discard only the exact managed staging directory. The scheduler releases the
+commitment after the terminal result is paired with a fresh filesystem sample.
 
 Containers receive only an exact per-revision read-only bind mount at
 `/opt/coresome/models/<cache-id>`. The runtime security verifier rejects any
@@ -105,10 +114,12 @@ plane stores this as `hosts.model_cache_json`; the commercial catalog shows a
 model as pre-downloaded only when that exact cache ID is `ready` on the
 selected host.
 
-The agent's background sync loop downloads at most one missing manifest per
-controlled interval, only when no customer compute workload is active. It is
-rate-limited and defers if disk headroom is insufficient. Explicit operator
-sync can target one or more approved IDs.
+The controller can prefetch a missing model from its per-host allowlist when
+the host reports support for coordinated imports, the cache and workspaces
+share a filesystem, and there is sufficient reservable space. The controller
+rate-limits automatic retries and stops retrying after three consecutive
+failed or cancelled attempts for the same manifest. An operator can request
+one approved model at a time through the same admission path.
 
 Model loading, kernel compilation and VRAM initialization remain separate
 post-start states and are never represented as a completed download.
@@ -116,11 +127,12 @@ post-start states and are never represented as a completed download.
 ## Administration
 
 The commercial administration **Model cache** page shows per-host budget,
-usage, entries, revision, license, progress and integrity status. Operators
+usage, import reservations, free filesystem bytes, revision, license,
+download progress and integrity status. Operators
 can request:
 
 - **Verify SHA-256** — full artifact hashing on the host;
-- **Sync approved** — populate missing approved manifests;
+- **Download model** — populate the selected approved manifest;
 - **Cleanup** — evict explicit cache IDs.
 
 Administrative requests use a separate `model_cache` control-plane bearer

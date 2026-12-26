@@ -1,0 +1,41 @@
+{
+  "release": "phase20-2-cache-8dc1105",
+  "completed_at": "2026-12-26T11:33:32+00:00",
+  "backup_sha256": "953e2e77bd496ef6d18d8bd6c4bc35e809294a779c087b5f4b3d322b0f0ad76f",
+  "fleet": {
+    "hosts_online": 4,
+    "gpus": 20,
+    "mining": 20,
+    "gpu_claims": 0,
+    "active_instances": 0
+  },
+  "protected_container_identities_preserved": true,
+  "financial_and_legal_state_preserved": true,
+  "public_checks": {
+    "https://coresome.eu/": {
+      "http_status": 200
+    },
+    "https://coresome.eu/apps": {
+      "http_status": 200
+    },
+    "https://coresome.eu/api/v1/public/offers": {
+      "http_status": 200
+    },
+    "https://coresome.eu/api/v1/public/models": {
+      "http_status": 200
+    },
+    "https://zecelaexamene.ro/": {
+      "http_status": 200
+    },
+    "https://zecelainfo.ro/": {
+      "http_status": 200
+    },
+    "model_catalog": {
+      "count": 26,
+      "deployable_count": 17,
+      "pending_with_configurations": []
+    },
+    "entry_asset": "/assets/index-BB98kTzh.js",
+    "model_page_verified": true
+  }
+}
