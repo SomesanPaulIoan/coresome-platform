@@ -1,0 +1,332 @@
+{
+  "name": "qual-phase21-wan-a14b-rig2-4g-1798314635",
+  "deployment_id": "inst-907bf27b-78c6-4e1b-a1bf-7f0620de14ea",
+  "suite": "phase21-wan-a14b",
+  "rig": "rig2",
+  "gpu_model": "NVIDIA GeForce RTX 4090",
+  "gpu_models": [
+    "NVIDIA GeForce RTX 4090"
+  ],
+  "gpu_count": 4,
+  "requested_resources": {
+    "vcpus": 32,
+    "memory_mb": 81920,
+    "storage_gb": 576
+  },
+  "model_id": null,
+  "model_cache_ids": [
+    "wan2.2-t2v-a14b-fp8",
+    "wan2.2-ti2v-5b"
+  ],
+  "gpu_driver_versions": [
+    "580.178.04"
+  ],
+  "image_ref": "100.106.202.56:9500/phase20/comfyui-remediated@sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+  "registry_digest": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+  "image_id": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+  "provisioning_seconds": 100.581,
+  "unrelated_miners_verified": 1,
+  "power_limits_unchanged": true,
+  "workload": {
+    "prompt": "An original silent stop-motion miniature. A single amber hexagonal lantern floats slowly above a moonlit teal basalt lagoon. Soft silver mist drifts left. The camera glides forward just above the water toward a dark arch, holding the lantern in frame.",
+    "render": {
+      "width": 832,
+      "height": 480,
+      "frames": 49,
+      "fps": 16,
+      "duration_seconds": 3.0625,
+      "bytes": 875513,
+      "encode_seconds": 1.046,
+      "codec": "h264",
+      "sha256": "4f8a9391e0c03a677ab18cc9d9f098bce27f2c988b0ae9d5bc271c45dd2de683"
+    },
+    "sampling_steps": 20,
+    "noise_split_step": 10,
+    "sampler": "euler",
+    "scheduler": "simple",
+    "shift": 8.0,
+    "guidance": 3.5,
+    "seed": 27101,
+    "elapsed_seconds": {
+      "high_noise_load": 0.728663265996147,
+      "low_noise_load": 0.2006917520193383,
+      "text_encoder_load": 2.089574073033873,
+      "vae_load": 0.171405570989009,
+      "load_completed": 0.012556748988572508,
+      "text_encode": 0.6672065719612874,
+      "high_noise_sampling": 102.44894616201054,
+      "low_noise_sampling": 100.87613803800195,
+      "vae_decode": 3.0220117069547996,
+      "mp4_encoding": 1.4939965900266543
+    },
+    "parameter_placement": {
+      "after_load": {
+        "high_noise": {
+          "parameter_bytes_by_device_dtype": {
+            "cuda:0": {
+              "torch.float32": 1331200,
+              "torch.float16": 28576317568
+            }
+          },
+          "buffer_bytes_by_device": {
+            "cuda:0": 4000
+          }
+        },
+        "low_noise": {
+          "parameter_bytes_by_device_dtype": {
+            "cuda:1": {
+              "torch.float32": 1331200,
+              "torch.float16": 28576317568
+            }
+          },
+          "buffer_bytes_by_device": {
+            "cuda:1": 4000
+          }
+        },
+        "text_encoder": {
+          "parameter_bytes_by_device_dtype": {
+            "cuda:2": {
+              "torch.float32": 4,
+              "torch.float16": 11361820672
+            }
+          },
+          "buffer_bytes_by_device": {}
+        },
+        "vae": {
+          "parameter_bytes_by_device_dtype": {
+            "cuda:3": {
+              "torch.bfloat16": 253785062
+            }
+          },
+          "buffer_bytes_by_device": {}
+        }
+      },
+      "after_text": {
+        "high_noise": {
+          "parameter_bytes_by_device_dtype": {
+            "cuda:0": {
+              "torch.float32": 1331200,
+              "torch.float16": 28576317568
+            }
+          },
+          "buffer_bytes_by_device": {
+            "cuda:0": 4000
+          }
+        },
+        "low_noise": {
+          "parameter_bytes_by_device_dtype": {
+            "cuda:1": {
+              "torch.float32": 1331200,
+              "torch.float16": 28576317568
+            }
+          },
+          "buffer_bytes_by_device": {
+            "cuda:1": 4000
+          }
+        },
+        "text_encoder": {
+          "parameter_bytes_by_device_dtype": {
+            "cuda:2": {
+              "torch.float32": 4,
+              "torch.float16": 11361820672
+            }
+          },
+          "buffer_bytes_by_device": {}
+        },
+        "vae": {
+          "parameter_bytes_by_device_dtype": {
+            "cuda:3": {
+              "torch.bfloat16": 253785062
+            }
+          },
+          "buffer_bytes_by_device": {}
+        }
+      },
+      "after_high_noise": {
+        "high_noise": {
+          "parameter_bytes_by_device_dtype": {
+            "cuda:0": {
+              "torch.float32": 1331200,
+              "torch.float16": 28576317568
+            }
+          },
+          "buffer_bytes_by_device": {
+            "cuda:0": 4000
+          }
+        },
+        "low_noise": {
+          "parameter_bytes_by_device_dtype": {
+            "cuda:1": {
+              "torch.float32": 1331200,
+              "torch.float16": 28576317568
+            }
+          },
+          "buffer_bytes_by_device": {
+            "cuda:1": 4000
+          }
+        },
+        "text_encoder": {
+          "parameter_bytes_by_device_dtype": {
+            "cuda:2": {
+              "torch.float32": 4,
+              "torch.float16": 11361820672
+            }
+          },
+          "buffer_bytes_by_device": {}
+        },
+        "vae": {
+          "parameter_bytes_by_device_dtype": {
+            "cuda:3": {
+              "torch.bfloat16": 253785062
+            }
+          },
+          "buffer_bytes_by_device": {}
+        }
+      },
+      "after_low_noise": {
+        "high_noise": {
+          "parameter_bytes_by_device_dtype": {
+            "cuda:0": {
+              "torch.float32": 1331200,
+              "torch.float16": 28576317568
+            }
+          },
+          "buffer_bytes_by_device": {
+            "cuda:0": 4000
+          }
+        },
+        "low_noise": {
+          "parameter_bytes_by_device_dtype": {
+            "cuda:1": {
+              "torch.float32": 1331200,
+              "torch.float16": 28576317568
+            }
+          },
+          "buffer_bytes_by_device": {
+            "cuda:1": 4000
+          }
+        },
+        "text_encoder": {
+          "parameter_bytes_by_device_dtype": {
+            "cuda:2": {
+              "torch.float32": 4,
+              "torch.float16": 11361820672
+            }
+          },
+          "buffer_bytes_by_device": {}
+        },
+        "vae": {
+          "parameter_bytes_by_device_dtype": {
+            "cuda:3": {
+              "torch.bfloat16": 253785062
+            }
+          },
+          "buffer_bytes_by_device": {}
+        }
+      },
+      "after_decode": {
+        "high_noise": {
+          "parameter_bytes_by_device_dtype": {
+            "cuda:0": {
+              "torch.float32": 1331200,
+              "torch.float16": 28576317568
+            }
+          },
+          "buffer_bytes_by_device": {
+            "cuda:0": 4000
+          }
+        },
+        "low_noise": {
+          "parameter_bytes_by_device_dtype": {
+            "cuda:1": {
+              "torch.float32": 1331200,
+              "torch.float16": 28576317568
+            }
+          },
+          "buffer_bytes_by_device": {
+            "cuda:1": 4000
+          }
+        },
+        "text_encoder": {
+          "parameter_bytes_by_device_dtype": {
+            "cuda:2": {
+              "torch.float32": 4,
+              "torch.float16": 11361820672
+            }
+          },
+          "buffer_bytes_by_device": {}
+        },
+        "vae": {
+          "parameter_bytes_by_device_dtype": {
+            "cuda:3": {
+              "torch.bfloat16": 253785062
+            }
+          },
+          "buffer_bytes_by_device": {}
+        }
+      }
+    },
+    "driver_peaks_by_gpu": [
+      {
+        "memory_mib": 18743,
+        "utilization_percent": 100,
+        "temperature_c": 70
+      },
+      {
+        "memory_mib": 18763,
+        "utilization_percent": 100,
+        "temperature_c": 69
+      },
+      {
+        "memory_mib": 7965,
+        "utilization_percent": 100,
+        "temperature_c": 53
+      },
+      {
+        "memory_mib": 5349,
+        "utilization_percent": 100,
+        "temperature_c": 57
+      }
+    ],
+    "peak_cuda_allocated_bytes_by_device": [
+      17337087488,
+      17342458368,
+      7299859456,
+      3543783936
+    ],
+    "peak_cuda_reserved_bytes_by_device": [
+      18750636032,
+      18771607552,
+      7451181056,
+      4706009088
+    ],
+    "peak_container_memory_bytes": 4194750464,
+    "gpu_peer_access_capability": [
+      [
+        false,
+        false,
+        false,
+        false
+      ],
+      [
+        false,
+        false,
+        false,
+        false
+      ],
+      [
+        false,
+        false,
+        false,
+        false
+      ],
+      [
+        false,
+        false,
+        false,
+        false
+      ]
+    ]
+  },
+  "terminated": true
+}

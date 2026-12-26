@@ -1,0 +1,30 @@
+{
+  "backend_discovery": {
+    "tests": 574,
+    "skipped": 2,
+    "postgresql": "isolated PostgreSQL 17 with pinned psycopg",
+    "includes": ["scheduler and cache concurrency", "usage and billing reconciliation", "model and host qualification", "workspace ownership", "storyboard relay"],
+    "result": "passed"
+  },
+  "signed_creative_image": {
+    "tests": 11,
+    "skipped": 0,
+    "includes": ["MP4 complete decode", "reference ownership", "queue and storyboard validation"],
+    "result": "passed"
+  },
+  "offline_catalog_regression_and_model_catalog": {"tests": 11, "result": "passed"},
+  "frontend": {"typescript": "passed", "commercial_build": "passed", "workspace_build": "passed"},
+  "documentation": {"public_articles": 39, "validated_examples": 56, "result": "passed"},
+  "public_ssh": {"go_test": "passed", "go_vet": "passed"},
+  "scans": {
+    "production_npm_advisories": 0,
+    "repository_secret_findings": 0,
+    "repository_trivy_high_or_critical": 0,
+    "repository_trivy_remaining": [
+      {"path": "containers/pytorch/requirements.txt", "severity": "MEDIUM", "count": 1},
+      {"path": "public_ssh/go.mod", "severity": "MEDIUM", "count": 2},
+      {"path": "public_ssh/go.mod", "severity": "UNKNOWN", "count": 1}
+    ],
+    "note": "The repository scan uses the cached 25 December Trivy advisory database. Phase 20.2 image scans are separate."
+  }
+}

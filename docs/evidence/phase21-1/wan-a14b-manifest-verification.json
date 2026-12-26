@@ -1,0 +1,16 @@
+{
+  "manifests": [
+    {
+      "cache_id": "wan2.2-t2v-a14b-fp8",
+      "errors": [],
+      "large_files_checked_against_upstream": 3,
+      "manifest": "wan2.2-t2v-a14b-fp8.json",
+      "model_id": "Comfy-Org/Wan-2.2",
+      "ok": true,
+      "revision": "5df3a4a3ed0628002308022198249dbbbd045d09",
+      "small_files_downloaded_and_hashed": 0,
+      "source_type": "huggingface"
+    }
+  ],
+  "ok": true
+}

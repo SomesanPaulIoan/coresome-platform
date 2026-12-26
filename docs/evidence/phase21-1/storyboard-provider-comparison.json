@@ -1,0 +1,24 @@
+{
+  "prompt_type": "Three scenes following an original orange sailboat story",
+  "matched_scene_count": 3,
+  "providers": [
+    {
+      "source": "../phase21/storyboard-gpu.json",
+      "model": "qwen2.5-coder:7b",
+      "rig": "rig3",
+      "gpu": "RTX 5080",
+      "schema_valid_scenes": 3,
+      "wall_seconds": 97.455
+    },
+    {
+      "model": "mistral:7b",
+      "rig": "rig4",
+      "gpu": "RTX 5080",
+      "schema_valid_scenes": 0,
+      "request_timeout_seconds": 100,
+      "measured_timeout_seconds": 100.01,
+      "status": "timed_out"
+    }
+  ],
+  "runtime_choice": "Qwen 2.5 Coder 7B remains the supported planner"
+}

@@ -1,0 +1,21 @@
+{
+  "phase21-creator": {
+    "gpu_count": 1,
+    "closed_intervals": 2,
+    "seconds": [
+      19.879591941833496,
+      777.0216956138611
+    ],
+    "total_ready_interval_seconds": 796.9012875556946,
+    "equivalent_current_retail_usd": 0.07747651406791475
+  },
+  "phase21-wan-a14b": {
+    "gpu_count": 4,
+    "closed_intervals": 1,
+    "seconds": [
+      236.6835458278656
+    ],
+    "total_ready_interval_seconds": 236.6835458278656,
+    "equivalent_current_retail_usd": 0.09204360115528107
+  }
+}

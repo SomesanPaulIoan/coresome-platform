@@ -51,3 +51,43 @@ ComfyUI configured CPU as the offload destination for the text encoder and VAE. 
 PyTorch 2.14.0 with CUDA 13.0 and NCCL 2.30.7 returned the expected sum in a same-host all-reduce. The test sent 64 MiB per rank, with three warmups and ten measured iterations. The slowest rank's median was **29.56 ms** on four RTX 4090s and **30.06 ms** on five. The runtime reported shared-memory and socket transport markers. These are isolated collective timings. Training, pipeline serving and distributed attention have their own communication patterns.
 
 See [benchmark methodology](/docs/benchmark-methodology) for how to interpret measured throughput, memory and context.
+
+### Creator Studio vertical assembly
+
+An RTX 4090 generated nineteen new vertical scenes with Wan 2.2 TI2V 5B.
+The native 480 × 832 clips used 49 or 81 frames and ran at 24 fps. Each
+continuation used the actual final frame of the preceding native clip.
+Creator Studio cropped the output to exact 9:16 at 468 × 832 and verified
+every H.264 frame.
+
+| Target | Scenes | Exported length | Decoded frames | Assembly and validation |
+| --- | ---: | ---: | ---: | ---: |
+| 15 s | 5 | 15.54 s | 373 | 4.69 s |
+| 30 s | 10 | 29.75 s | 714 | 8.43 s |
+| 60 s | 19 | 60.125 s | 1,443 | 15.92 s |
+
+The three exports use prefixes of the same continuous sequence. The nineteen
+clip jobs ran for 738.90 seconds, including their individual encoding steps.
+The GPU peaked at 23,132 MiB and the workload at 2.92 GiB of container
+memory. The full sequence and its assembly correspond to about $0.073 at
+$0.35 per elapsed READY hour. Actual rental time includes additional waiting
+and review. The exported durations come from assembly of short native clips
+at 24 fps. The sequence uses ordinary cuts and no frame interpolation.
+
+### Wan 2.2 T2V-A14B FP8 research run
+
+A physical four-RTX 4090 test generated **49 frames at 832 × 480 and native
+16 fps**. The pinned Comfy repack used scaled FP8 weights and placed the
+high-noise denoiser, low-noise denoiser, UMT5 text encoder and VAE on separate
+GPUs. The test recorded GPU-resident parameters for all four components after
+loading and after each inference stage.
+
+The twenty denoising steps took **203.33 seconds**, VAE decode took
+**3.02 seconds**, and MP4 encoding and validation took **1.49 seconds**.
+The largest CUDA allocation peak was **16.15 GiB** on one GPU. The complete
+3.0625-second export decoded successfully. The scheduler recorded
+**236.68 seconds** in READY, equivalent to **$0.092** at $1.40/h for the four
+GPUs. This test used warm verified model files and a separate experimental
+runner. The customer catalog continues to offer the qualified TI2V 5B profile.
+
+![An amber lantern over a teal lagoon, decoded from the four-RTX 4090 Wan A14B test](/docs/benchmarks/wan-a14b-lantern.jpg)

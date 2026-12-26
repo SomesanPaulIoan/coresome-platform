@@ -1,0 +1,6 @@
+{
+  "source": "Rig 2 /proc/meminfo MemTotal minus MemAvailable while the candidate container was running",
+  "samples": 115,
+  "peak_host_memory_bytes": 10915278848,
+  "first_sample_host_memory_bytes": 7890657280
+}

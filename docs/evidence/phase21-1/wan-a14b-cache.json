@@ -1,0 +1,26 @@
+{
+  "checked_at": "2026-12-26T19:53:49.175927+00:00",
+  "host": "rig2",
+  "command": {
+    "state": "completed",
+    "attempts": null,
+    "created_at": "2026-12-26T19:33:36Z",
+    "claimed_at": null,
+    "completed_at": "2026-12-26T19:50:21Z"
+  },
+  "cache": {
+    "cache_id": "wan2.2-t2v-a14b-fp8",
+    "state": "ready",
+    "revision": "5df3a4a3ed0628002308022198249dbbbd045d09",
+    "total_bytes": 28841662582,
+    "verified_files": 3
+  },
+  "host_budget_bytes": 214748364800,
+  "host_cache_used_bytes": 195474384135,
+  "storage": {
+    "cache_outstanding_bytes": 0,
+    "mandatory_reserve_bytes": 393034535732,
+    "physical_available_bytes": 687371624448,
+    "physical_total_bytes": 1965172678656
+  }
+}
