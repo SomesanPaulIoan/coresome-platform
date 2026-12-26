@@ -810,6 +810,65 @@ class GatewayHttpTests(unittest.TestCase):
             self.assertGreaterEqual(transport.call_count, 2)
 
 
+    def test_creator_preview_download_and_queue_require_the_owning_workspace(self) -> None:
+        self.server.role = "jupyter"
+        self.config["jupyter_origin"] = self.config["workspace_origin"]
+
+        def create_session(owner: str, scope: str) -> dict:
+            payload = {
+                "authorization_id": "auth-" + owner, "user_id": owner,
+                "session_hash": "login-" + owner, "deployment_id": "dep-" + owner,
+                "infra_instance_id": "inst-" + owner, "workspace_path_id": scope,
+                "tool": "jupyter", "application_kind": "comfyui", "expires_at": time.time() + 3600,
+            }
+            code, _ = self.store.create_grant(payload, origin_role="jupyter", connect_ttl_s=60)
+            return self.store.consume_grant(code, origin_role="jupyter", session_max_s=3600)
+
+        scope = "f" * 32
+        owner = create_session("owner", scope)
+        other = create_session("other", "e" * 32)
+
+        def headers(session, *, csrf=False):
+            path_id = session["workspace_path_id"]
+            cookie = Handler._session_cookie_name(path_id, "jupyter")
+            csrf_cookie = Handler._csrf_cookie_name(path_id, "jupyter")
+            values = {
+                "Origin": self.config["jupyter_origin"],
+                "Cookie": f"{cookie}={session['browser_token']}; {csrf_cookie}={session['csrf_token']}",
+            }
+            if csrf:
+                values["X-Coresome-CSRF"] = session["csrf_token"]
+            return values
+
+        url = f"{self.config['jupyter_origin']}/workspace/{scope}/proxy/api/creator"
+
+        def authorized_response(handler, session, _lease, raw_request):
+            self.assertEqual(session["user_id"], "owner")
+            self.assertNotIn(b"Cookie:", raw_request)
+            self.assertNotIn(b"X-Coresome-CSRF", raw_request)
+            handler.send_json(200, {"ok": True})
+
+        with mock.patch.object(Handler, "_jupyter_http", autospec=True, side_effect=authorized_response) as transport:
+            with self.assertRaises(urllib.error.HTTPError) as denied:
+                urllib.request.urlopen(urllib.request.Request(
+                    url + "/media/abcd/video?download=1", headers=headers(other),
+                ), timeout=5)
+            self.assertEqual(denied.exception.code, 401)
+            with self.assertRaises(urllib.error.HTTPError) as denied:
+                urllib.request.urlopen(urllib.request.Request(
+                    url + "/jobs", data=b"{}", headers=headers(owner),
+                ), timeout=5)
+            self.assertEqual(denied.exception.code, 403)
+            transport.assert_not_called()
+            for request in (
+                urllib.request.Request(url + "/media/abcd/video?download=1", headers=headers(owner)),
+                urllib.request.Request(url + "/jobs", data=b"{}", headers=headers(owner, csrf=True)),
+            ):
+                with urllib.request.urlopen(request, timeout=5) as response:
+                    self.assertEqual(json.load(response), {"ok": True})
+            self.assertEqual(transport.call_count, 2)
+
+
 class GatewayWebSocketTests(unittest.TestCase):
     def test_handshake_and_frame_rules(self) -> None:
         self.assertEqual(

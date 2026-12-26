@@ -1,0 +1,34 @@
+{
+  "browser": "158.0.8127.107",
+  "desktop": "1440 × 1100",
+  "mobile": "390 × 664 Chrome mobile emulation",
+  "settings": [
+    "qualified manual portrait",
+    "invalid custom width or height",
+    "exact vertical crop",
+    "reference preview, replacement and removal"
+  ],
+  "queue": [
+    "keyboard submission",
+    "cancellation",
+    "retry",
+    "MP4 playback",
+    "MP4 download"
+  ],
+  "studio": [
+    "invalid storyboard feedback",
+    "import",
+    "keyboard controls",
+    "ordering",
+    "cost review",
+    "assembly",
+    "reconnect"
+  ],
+  "screenshots": [
+    "studio-simple-dark.jpg",
+    "studio-project-light.jpg",
+    "studio-mobile-light.jpg"
+  ],
+  "uses_browser_fixture": true,
+  "video_source": "Physical RTX 4090 canary H.264 export"
+}

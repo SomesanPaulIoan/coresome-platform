@@ -1,0 +1,59 @@
+{
+  "vertical": {
+    "frames": 49,
+    "fps": 24,
+    "width": 468,
+    "height": 832,
+    "seconds": 2.0416666666666665,
+    "bytes": 134780,
+    "digest": "580d825aac5fc586f94f6cd719a702f2e7de2ca12169bf12b1489e2a7a365a0d"
+  },
+  "connected": {
+    "frames": 179,
+    "fps": 24,
+    "width": 468,
+    "height": 832,
+    "seconds": 7.458333333333333,
+    "bytes": 616457,
+    "digest": "53771092c3f29b6328c0dd3b33082bd6b515df646003184f029b308427829290"
+  },
+  "assembly_scale": [
+    {
+      "width": 468,
+      "height": 832,
+      "frames": 358,
+      "fps": 24,
+      "duration_seconds": 14.916666666666666,
+      "bytes": 1196493,
+      "encode_seconds": 3.355,
+      "codec": "h264",
+      "independent_decoded_frames": 358,
+      "repeated_sources": 2
+    },
+    {
+      "width": 468,
+      "height": 832,
+      "frames": 716,
+      "fps": 24,
+      "duration_seconds": 29.833333333333332,
+      "bytes": 2391745,
+      "encode_seconds": 6.574,
+      "codec": "h264",
+      "independent_decoded_frames": 716,
+      "repeated_sources": 4
+    },
+    {
+      "width": 468,
+      "height": 832,
+      "frames": 1432,
+      "fps": 24,
+      "duration_seconds": 59.666666666666664,
+      "bytes": 4782249,
+      "encode_seconds": 13.166,
+      "codec": "h264",
+      "independent_decoded_frames": 1432,
+      "repeated_sources": 8
+    }
+  ],
+  "scale_method": "Repeated the measured 179-frame source; did not run additional model inference."
+}

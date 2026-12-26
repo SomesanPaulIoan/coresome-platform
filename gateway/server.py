@@ -2144,6 +2144,36 @@ class Handler(BaseHTTPRequestHandler):
             if parsed.path == base + "/application-theme-init.js":
                 self._serve_application_asset("application-theme-init.js")
                 return
+            if parsed.path == base + "/creator-studio.js":
+                self._serve_application_asset("creator-studio.js")
+                return
+            if parsed.path == base + "/creator-budget" and self.command == "GET":
+                if session.get("application_kind") != "comfyui":
+                    raise ServiceClientError(404, "Creator budget is unavailable")
+                if not self.runtime.rate_allowed(session["id"], "application:GET"):
+                    raise ServiceClientError(429, "Application request rate limit reached")
+                values = urllib.parse.parse_qs(parsed.query)
+                raw = (values.get("seconds") or [""])[0]
+                if raw and not re.fullmatch(r"[0-9]{1,6}", raw):
+                    raise ServiceClientError(400, "Invalid generation duration")
+                details = self.runtime.commercial.authorize(
+                    str(session["authorization_id"]), creator_budget=True,
+                    seconds=int(raw) if raw else None,
+                )
+                if (
+                    not details.get("active")
+                    or details.get("user_id") != session["user_id"]
+                    or details.get("deployment_id") != session["deployment_id"]
+                    or details.get("workspace_path_id") != path_id
+                    or details.get("application_kind") != "comfyui"
+                    or not isinstance(details.get("creator_budget"), dict)
+                ):
+                    raise ServiceClientError(404, "Creator budget is unavailable")
+                self._serve_bytes(
+                    json.dumps(details["creator_budget"], separators=(",", ":")).encode(),
+                    "application/json; charset=utf-8", cache="no-store", csp=None,
+                )
+                return
             if parsed.path.startswith(base + "/brand/"):
                 asset = parsed.path.removeprefix(base + "/brand/")
                 if asset not in BRAND_ASSETS:
@@ -2176,20 +2206,27 @@ class Handler(BaseHTTPRequestHandler):
             except WebSocketError as error:
                 raise ServiceClientError(403, str(error)) from error
         elif self.command in {"POST", "PUT", "DELETE", "PATCH"}:
-            self._check_origin(required=True)
+            route = parsed.path.removeprefix(prefix)
+            if route.startswith("api/creator/") or route == "api/storyboard":
+                self._require_csrf(session)
+            else:
+                self._check_origin(required=True)
         if not self.runtime.rate_allowed(
             session["id"], "application:" + self.command
         ):
             raise ServiceClientError(429, "Application request rate limit reached")
         body = b""
         if not upgrade and self.command in {"POST", "PUT", "PATCH"}:
-            body = self._read_body(
-                int(
-                    self.config.get(
-                        "application_upload_max_bytes", 32 * 1024 * 1024
-                    )
-                )
-            )
+            maximum = int(self.config.get("application_upload_max_bytes", 32 * 1024 * 1024))
+            if parsed.path == prefix + "api/creator/references/upload":
+                if not self.runtime.acquire_upload():
+                    raise ServiceClientError(429, "Too many uploads in progress")
+                try:
+                    body = self._read_body(min(maximum, 16 * 1024 * 1024))
+                finally:
+                    self.runtime.release_upload()
+            else:
+                body = self._read_body(maximum)
         lease = self.leases.acquire(
             str(session["id"]),
             str(session["infra_instance_id"]),

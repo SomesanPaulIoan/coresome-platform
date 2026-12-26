@@ -1117,7 +1117,9 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_json(
                     HTTPStatus.OK,
                     self.service.authorize_workspace_session(
-                        authorization_id
+                        authorization_id,
+                        creator_budget=body.get("creator_budget") is True,
+                        seconds=body.get("seconds"),
                     ),
                 )
                 return

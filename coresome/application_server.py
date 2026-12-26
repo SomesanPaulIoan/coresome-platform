@@ -9,6 +9,7 @@ paths, or shell commands.
 from __future__ import annotations
 
 import hashlib
+import math
 import json
 import mimetypes
 import os
@@ -16,6 +17,7 @@ import re
 import secrets
 import shutil
 import subprocess
+import sys
 import threading
 import time
 import urllib.error
@@ -26,6 +28,22 @@ from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
+
+
+if __package__:
+    from . import creator_capabilities, creator_media, creator_storyboard
+    from .creator_queue import Conflict as CreatorConflict, CreatorQueue
+else:
+    # The supervisor uses -I. Only import siblings from the verified,
+    # read-only runtime helper directory.
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    try:
+        import creator_capabilities
+        import creator_media
+        import creator_storyboard
+        from creator_queue import Conflict as CreatorConflict, CreatorQueue
+    finally:
+        sys.path.pop(0)
 
 
 WORKSPACE = Path("/workspace")
@@ -324,6 +342,37 @@ def _ollama_chat_payload(
 STATE_LOCK = threading.Lock()
 MODEL_STATES: dict[str, dict[str, Any]] = {}
 JOBS: dict[str, dict[str, Any]] = {}
+CREATOR: CreatorQueue | None = None
+STORYBOARD_MODELS = {"qwen2.5-coder:7b"}
+STORYBOARD_LOCK = threading.Lock()
+
+
+def _creator_selected() -> bool:
+    if (
+        _kind() != "comfyui"
+        or _comfy_profile() != "video"
+        or os.environ.get("CORESOME_SELECTED_MODEL_ID") != creator_capabilities.WAN_SCOPE
+    ):
+        return False
+    try:
+        config = json.loads(Path("/run/coresome/application.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return False
+    return config.get("creator_studio") is True
+
+
+def _creator() -> CreatorQueue:
+    global CREATOR
+    if not _creator_selected():
+        raise FileNotFoundError("Creator Studio is unavailable for this model configuration.")
+    with STATE_LOCK:
+        if CREATOR is None:
+            CREATOR = CreatorQueue(
+                COMFY_BASE, _upstream_json, lambda body: _comfy_workflow(body, studio=True),
+                progress_port=_upstream_port(),
+            )
+        return CREATOR
+
 
 
 def _kind() -> str:
@@ -1028,7 +1077,7 @@ def _submit_audio(body: dict[str, Any]) -> dict[str, Any]:
     return snapshot
 
 
-def _comfy_workflow(body: dict[str, Any]) -> tuple[str, dict[str, Any]]:
+def _comfy_workflow(body: dict[str, Any], *, studio: bool = False) -> tuple[str, dict[str, Any]]:
     model_id = str(body.get("model_id") or "sd15")
     workflow = str(body.get("workflow") or "text_to_image")
     if not _comfy_model_allowed(model_id):
@@ -1040,7 +1089,7 @@ def _comfy_workflow(body: dict[str, Any]) -> tuple[str, dict[str, Any]]:
         and _comfy_model_state(model_id).get("state") != "ready"
     ):
         raise PermissionError("download the model before generating")
-    seed = int(body.get("seed") or secrets.randbelow(2**31 - 1))
+    seed = int(body["seed"]) if body.get("seed") is not None else secrets.randbelow(2**31 - 1)
     prompt = str(body.get("prompt") or "").strip()
     negative = str(body.get("negative_prompt") or "").strip()
     if (
@@ -1051,14 +1100,9 @@ def _comfy_workflow(body: dict[str, Any]) -> tuple[str, dict[str, Any]]:
         raise ValueError("prompt must be between 1 and 2000 characters")
     if workflow in {"text_to_video", "image_to_video"}:
         if model_id == "wan22-ti2v-5b":
-            width, height = int(body.get("width") or 832), int(body.get("height") or 480)
-            length = int(body.get("length") or (49 if workflow == "text_to_video" else 49))
+            width, height, length = creator_capabilities.dimensions(model_id, body, studio=studio)
             steps = max(4, min(40, int(body.get("steps") or 20)))
             cfg = max(1.0, min(12.0, float(body.get("cfg") or 5.0)))
-            if width % 32 or height % 32 or not (320 <= width <= 1280 and 320 <= height <= 704):
-                raise ValueError("Wan 2.2 dimensions must be 32-pixel multiples within 320–1280 × 320–704")
-            if length not in {9, 17, 25, 33, 49, 81}:
-                raise ValueError("Wan 2.2 length must be one of 9, 17, 25, 33, 49, or 81 frames")
             graph: dict[str, Any] = {
                 "3": {
                     "class_type": "KSampler",
@@ -1085,14 +1129,9 @@ def _comfy_workflow(body: dict[str, Any]) -> tuple[str, dict[str, Any]]:
             return model_id, graph
         if workflow != "text_to_video" or model_id != "wan21-t2v-1.3b":
             raise ValueError("workflow is not available for this model")
-        width, height = int(body.get("width") or 480), int(body.get("height") or 320)
-        length = int(body.get("length") or 17)
+        width, height, length = creator_capabilities.dimensions(model_id, body)
         steps = max(4, min(40, int(body.get("steps") or 20)))
         cfg = max(1.0, min(12.0, float(body.get("cfg") or 6.0)))
-        if width % 16 or height % 16 or not (240 <= width <= 832 and 240 <= height <= 480):
-            raise ValueError("video dimensions must be 16-pixel multiples within 240–832 × 240–480")
-        if length not in {9, 17, 25, 33}:
-            raise ValueError("video length must be one of 9, 17, 25, or 33 frames")
         return model_id, {
             "3": {
                 "class_type": "KSampler",
@@ -1115,14 +1154,8 @@ def _comfy_workflow(body: dict[str, Any]) -> tuple[str, dict[str, Any]]:
 
     if model_id == "flux2-klein-4b":
         _ensure_comfy_shared_links(model_id, _comfy_shared_files(model_id))
-        width, height = int(body.get("width") or 1024), int(body.get("height") or 1024)
+        width, height, _ = creator_capabilities.dimensions(model_id, body)
         steps = max(1, min(20, int(body.get("steps") or 4)))
-        if (
-            width % 64
-            or height % 64
-            or not (512 <= width <= 1536 and 512 <= height <= 1536)
-        ):
-            raise ValueError("FLUX.2 dimensions must be 64-pixel multiples within 512–1536")
         graph: dict[str, Any] = {
             "9": {"class_type": "SaveImage", "inputs": {"images": ["65", 0], "filename_prefix": "coresome-image"}},
             "61": {"class_type": "KSamplerSelect", "inputs": {"sampler_name": "euler"}},
@@ -1171,22 +1204,9 @@ def _comfy_workflow(body: dict[str, Any]) -> tuple[str, dict[str, Any]]:
         raise ValueError("workflow is not available for this model")
     sdxl = model_id == "sdxl-base-1.0"
     checkpoint_name = _ensure_comfy_checkpoint_visible(model_id)
-    default_size = 1024 if sdxl else 512
-    width, height = int(body.get("width") or default_size), int(
-        body.get("height") or default_size
-    )
+    width, height, _ = creator_capabilities.dimensions(model_id, body)
     steps = max(4, min(40, int(body.get("steps") or (25 if sdxl else 20))))
     cfg = max(1.0, min(15.0, float(body.get("cfg") or 7.5)))
-    minimum = 512 if sdxl else 256
-    maximum = 1536 if sdxl else 1024
-    if (
-        width % 64
-        or height % 64
-        or not (minimum <= width <= maximum and minimum <= height <= maximum)
-    ):
-        raise ValueError(
-            f"image dimensions must be 64-pixel multiples within {minimum}–{maximum}"
-        )
     graph: dict[str, Any] = {
         "4": {"class_type": "CheckpointLoaderSimple", "inputs": {"ckpt_name": checkpoint_name}},
         "6": {"class_type": "CLIPTextEncode", "inputs": {"text": prompt, "clip": ["4", 1]}},
@@ -1365,7 +1385,10 @@ def _meta() -> dict[str, Any]:
         for model_id in allowed_models:
             manifest = COMFY_MODELS[model_id]
             state = _comfy_model_state(model_id)
-            models.append({"id": model_id, **{k: v for k, v in manifest.items() if k != "files"}, **state})
+            models.append({
+                "id": model_id, **{k: v for k, v in manifest.items() if k != "files"}, **state,
+                "resolution": creator_capabilities.capability(model_id),
+            })
         workflows = sorted(
             {
                 workflow
@@ -1375,7 +1398,9 @@ def _meta() -> dict[str, Any]:
         )
         return {
             "kind": "comfyui",
-            "name": "ComfyUI Studio",
+            "name": "Creator Studio" if _creator_selected() else "ComfyUI Studio",
+            "creator_studio": creator_capabilities.capability(creator_capabilities.WAN, studio=True)
+            if _creator_selected() else None,
             "profile": _comfy_profile(),
             "selected_model_id": _selected_comfy_model_id(),
             "upstream_healthy": _healthy(),
@@ -1388,6 +1413,7 @@ def _meta() -> dict[str, Any]:
         "name": "Ollama",
         "upstream_healthy": _healthy(),
         "models": _ollama_models(),
+        "storyboard_models": sorted(STORYBOARD_MODELS),
         "workflows": ["chat"],
         "storage": {"total_bytes": usage.total, "used_bytes": usage.used, "free_bytes": usage.free},
     }
@@ -1404,6 +1430,46 @@ def _safe_output_path(filename: str, subfolder: str) -> Path:
     if root not in path.parents or not path.is_file():
         raise ValueError("output file was not found")
     return path
+
+
+def _storyboard(body: dict[str, Any]) -> dict[str, Any]:
+    model = body.get("model")
+    if not isinstance(model, str) or model not in STORYBOARD_MODELS or not any(
+        item["id"] == model and item.get("state") == "ready" for item in _ollama_models()
+    ):
+        raise ValueError("Select an installed model that supports structured storyboards.")
+    durations = [round(frames / 24, 4) for frames in (49, 81)]
+    allowed = body.get("durations", durations)
+    if not isinstance(allowed, list) or not allowed or any(
+        type(item) not in (int, float) or not math.isfinite(item) or item not in durations for item in allowed
+    ):
+        raise ValueError("Choose supported Creator Studio durations.")
+
+    def invoke(system, instruction, output_schema):
+        try:
+            status, response = _upstream_json("/api/chat", method="POST", timeout=100, payload={
+                "model": model, "stream": False, "format": "json",
+                "messages": [
+                    {"role": "system", "content": system + " Keep each field concise. Schema: "
+                     + json.dumps(output_schema, separators=(",", ":"))},
+                    {"role": "user", "content": instruction},
+                ],
+                "options": {"temperature": 0.1, "num_ctx": 4096, "num_predict": 192 + 288 * body["count"]},
+            })
+        except TimeoutError as error:
+            raise ValueError("The local planner timed out. Try fewer scenes.") from error
+        except (OSError, ValueError) as error:
+            raise ValueError("The local planner connection failed. Check whether Ollama is ready.") from error
+        if status != 200 or not isinstance(response, dict):
+            raise ValueError("The local Ollama model could not plan this storyboard.")
+        return (response.get("message") or {}).get("content")
+
+    if not STORYBOARD_LOCK.acquire(blocking=False):
+        raise CreatorConflict("The local storyboard planner is busy.")
+    try:
+        return creator_storyboard.plan_storyboard(invoke, body.get("prompt"), body.get("count"), allowed)
+    finally:
+        STORYBOARD_LOCK.release()
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -1443,6 +1509,9 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self) -> None:
         parsed = urllib.parse.urlsplit(self.path)
         try:
+            if parsed.path.startswith("/api/creator/"):
+                self._get_creator(parsed)
+                return
             if parsed.path == "/api/meta":
                 self._json(200, _meta())
                 return
@@ -1450,6 +1519,15 @@ class Handler(BaseHTTPRequestHandler):
                 job_id = parsed.path.rsplit("/", 1)[-1]
                 with STATE_LOCK:
                     job = JOBS.get(job_id)
+                if job is None and _creator_selected():
+                    job = _creator().get_job(job_id)
+                    if job["state"] == "completed":
+                        output = job["output"]
+                        job = {**job, "state": "succeeded", "outputs": [{**output, "kind": "video"}]}
+                    elif job["state"] in {"preparing", "generating", "encoding"}:
+                        job = {**job, "state": "running"}
+                    elif job["state"] == "cancelled":
+                        job = {**job, "state": "failed", "error": "The job was cancelled."}
                 if job is None:
                     self._json(404, {"error": "job not found"})
                     return
@@ -1463,14 +1541,24 @@ class Handler(BaseHTTPRequestHandler):
                 self._serve_file(path)
                 return
             self._json(404, {"error": "not found"})
+        except FileNotFoundError:
+            self._json(404, {"error": "application resource not found"})
         except ValueError as error:
             self._json(400, {"error": str(error)})
+        except (BrokenPipeError, ConnectionResetError):
+            return
         except Exception:
             self._json(500, {"error": "application request failed"})
 
     def do_POST(self) -> None:
         parsed = urllib.parse.urlsplit(self.path)
         try:
+            if parsed.path.startswith("/api/creator/"):
+                self._post_creator(parsed.path)
+                return
+            if parsed.path == "/api/storyboard" and _kind() == "ollama":
+                self._json(200, _storyboard(self._json_body()))
+                return
             if parsed.path == "/api/models/download":
                 body = self._json_body()
                 model_id = str(body.get("model_id") or "")
@@ -1495,16 +1583,15 @@ class Handler(BaseHTTPRequestHandler):
                 raw = self._body(MAX_UPLOAD)
                 if not raw:
                     raise ValueError("uploaded image is empty")
-                from PIL import Image
                 import io
 
-                with Image.open(io.BytesIO(raw)) as image:
-                    image.verify()
+                image = creator_media.decode_reference(io.BytesIO(raw))
                 input_dir = COMFY_BASE / "input"
                 input_dir.mkdir(parents=True, exist_ok=True)
-                name = f"upload-{uuid.uuid4().hex}{suffix}"
-                (input_dir / name).write_bytes(raw)
-                self._json(201, {"name": name, "bytes": len(raw)})
+                name = f"upload-{uuid.uuid4().hex}.png"
+                with (input_dir / name).open("xb") as stream:
+                    image.save(stream, format="PNG")
+                self._json(201, {"name": name, "bytes": len(raw), "width": image.width, "height": image.height})
                 return
             if parsed.path == "/api/transcribe":
                 if _kind() != "audio":
@@ -1517,7 +1604,18 @@ class Handler(BaseHTTPRequestHandler):
                     raise ValueError("use the transcription endpoint for audio")
                 if _kind() == "comfyui":
                     job_kind = str(body.get("workflow") or "text_to_image")
-                    self._json(202, _submit_comfy(job_kind, body))
+                    if _creator_selected() and body.get("model_id") == creator_capabilities.WAN:
+                        queue = _creator()
+                        body["aspect"] = "custom"
+                        body.setdefault("request_id", str(uuid.uuid4()))
+                        if job_kind == "image_to_video" and not body.get("reference"):
+                            reference = queue.import_reference(source={"folder": "input", "name": body.get("image_name")})
+                            body["reference"] = reference["id"]
+                        self._json(202, queue.submit(body))
+                    elif _creator_selected() and job_kind in {"text_to_video", "image_to_video"}:
+                        raise ValueError("Use the Wan 2.2 model for this Creator Studio instance.")
+                    else:
+                        self._json(202, _submit_comfy(job_kind, body))
                     return
                 model = str(body.get("model") or "")
                 prompt = str(body.get("prompt") or "").strip()
@@ -1577,13 +1675,81 @@ class Handler(BaseHTTPRequestHandler):
                 })
                 return
             self._json(404, {"error": "not found"})
+        except CreatorConflict as error:
+            self._json(409, {"error": str(error)})
+        except FileNotFoundError:
+            self._json(404, {"error": "application resource not found"})
         except (ValueError, json.JSONDecodeError) as error:
             self._json(400, {"error": str(error)})
         except Exception:
             self._json(502, {"error": "application operation failed"})
 
+    def _get_creator(self, parsed) -> None:
+        queue = _creator()
+        parts = parsed.path.removeprefix("/api/creator/").split("/")
+        if parts == ["queue"]:
+            self._json(200, queue.snapshot())
+        elif len(parts) == 2 and parts[0] == "projects":
+            self._json(200, queue.project(parts[1]))
+        elif len(parts) == 2 and parts[0] == "jobs":
+            self._json(200, queue.get_job(parts[1]))
+        elif len(parts) == 2 and parts[0] == "references":
+            self._json(200, queue.get_reference(parts[1]))
+        elif len(parts) == 3 and parts[0] == "media":
+            stream_context, filename = queue.open_media(parts[1], parts[2])
+            with stream_context as stream:
+                download = urllib.parse.parse_qs(parsed.query).get("download") == ["1"]
+                self._serve_stream(stream, filename, download=download)
+        else:
+            raise FileNotFoundError
+
+    def _post_creator(self, path: str) -> None:
+        queue = _creator()
+        route = path.removeprefix("/api/creator/")
+        if route == "references/upload":
+            self._json(201, queue.import_reference(data=self._body(creator_media.MAX_REFERENCE_BYTES)))
+            return
+        body = self._json_body()
+        if route == "references/import":
+            self._json(201, queue.import_reference(source=body))
+            return
+        if route == "storyboard/validate":
+            canvas = creator_capabilities.studio_resolution(body.get("canvas") or {})
+            lengths = creator_capabilities.WAN_NATIVE[(canvas["width"], canvas["height"])]
+            plan = body.get("plan")
+            scenes = plan.get("scenes") if isinstance(plan, dict) else None
+            if not isinstance(scenes, list) or not 1 <= len(scenes) <= 8:
+                raise ValueError("An AI storyboard needs one to eight scenes.")
+            self._json(200, creator_storyboard.validate(
+                plan, len(scenes), [round(length / canvas["fps"], 4) for length in lengths],
+            ))
+            return
+        handlers = {
+            "jobs": (queue.submit, 202),
+            "projects/save": (queue.save_project, 200),
+            "projects/estimate": (queue.estimate, 200),
+            "projects/generate": (queue.generate_project, 202),
+            "projects/assemble": (queue.assemble, 202),
+        }
+        if route in handlers:
+            handler, status = handlers[route]
+            self._json(status, handler(body))
+            return
+        if route == "queue/resume":
+            self._json(200, queue.resume())
+            return
+        action = re.fullmatch(r"jobs/([0-9a-f-]{36})/(cancel|retry)", route)
+        if not action:
+            raise FileNotFoundError
+        job_id, name = action.groups()
+        self._json(200, queue.cancel(job_id) if name == "cancel" else queue.retry(job_id, body))
+
     def _serve_file(self, path: Path) -> None:
-        size = path.stat().st_size
+        with path.open("rb") as stream:
+            self._serve_stream(stream, path.name)
+
+    def _serve_stream(self, stream, filename: str, *, download: bool = False) -> None:
+        size = os.fstat(stream.fileno()).st_size
         start = 0
         end = size - 1
         status = HTTPStatus.OK
@@ -1605,25 +1771,26 @@ class Handler(BaseHTTPRequestHandler):
             status = HTTPStatus.PARTIAL_CONTENT
         length = end - start + 1
         self.send_response(status)
-        self.send_header("Content-Type", mimetypes.guess_type(path.name)[0] or "application/octet-stream")
+        self.send_header("Content-Type", mimetypes.guess_type(filename)[0] or "application/octet-stream")
         self.send_header("Content-Length", str(length))
         self.send_header("Accept-Ranges", "bytes")
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
+        if download:
+            self.send_header("Content-Disposition", f'attachment; filename="{filename}"')
         if status == HTTPStatus.PARTIAL_CONTENT:
             self.send_header("Content-Range", f"bytes {start}-{end}/{size}")
         self.end_headers()
         if self.command == "HEAD":
             return
-        with path.open("rb") as stream:
-            stream.seek(start)
-            remaining = length
-            while remaining:
-                chunk = stream.read(min(65_536, remaining))
-                if not chunk:
-                    break
-                self.wfile.write(chunk)
-                remaining -= len(chunk)
+        stream.seek(start)
+        remaining = length
+        while remaining:
+            chunk = stream.read(min(65_536, remaining))
+            if not chunk:
+                break
+            self.wfile.write(chunk)
+            remaining -= len(chunk)
 
 
 class Server(ThreadingHTTPServer):
@@ -1636,6 +1803,8 @@ def main() -> int:
     if kind not in {"comfyui", "ollama", "audio"}:
         raise SystemExit("unsupported CORESOME_APPLICATION_KIND")
     server = Server(("127.0.0.1", APP_PORT), Handler)
+    if _creator_selected():
+        _creator()
     server.serve_forever(poll_interval=0.5)
     return 0
 

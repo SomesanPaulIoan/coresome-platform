@@ -1,0 +1,188 @@
+{
+  "name": "qual-phase21-creator-rig2-1g-1798301005",
+  "deployment_id": "inst-c42da8e3-2586-406c-827b-5d2f6ac1ee4d",
+  "suite": "phase21-creator",
+  "rig": "rig2",
+  "gpu_model": "NVIDIA GeForce RTX 4090",
+  "gpu_models": [
+    "NVIDIA GeForce RTX 4090"
+  ],
+  "gpu_count": 1,
+  "requested_resources": {
+    "vcpus": 8,
+    "memory_mb": 20480,
+    "storage_gb": 149
+  },
+  "model_id": "comfyui-video-wan22-ti2v-5b",
+  "model_cache_ids": [
+    "wan2.2-ti2v-5b"
+  ],
+  "gpu_driver_versions": [
+    "580.178.04"
+  ],
+  "image_ref": "100.106.202.56:9500/phase20/comfyui-remediated@sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+  "registry_digest": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+  "image_id": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+  "provisioning_seconds": 83.776,
+  "unrelated_miners_verified": 4,
+  "power_limits_unchanged": true,
+  "workload": {
+    "clips": [
+      {
+        "output": {
+          "bytes": 134780,
+          "codec": "h264",
+          "duration_seconds": 2.0416666666666665,
+          "encode_seconds": 0.979,
+          "filename": "approach-1885a9ad-b4e9-46fa-b696-d244e7322602.mp4",
+          "fps": 24,
+          "frames": 49,
+          "height": 832,
+          "last_frame_url": "api/creator/media/1885a9ad-b4e9-46fa-b696-d244e7322602/last-frame",
+          "url": "api/creator/media/1885a9ad-b4e9-46fa-b696-d244e7322602/video",
+          "width": 468
+        },
+        "seconds": 25.87873673439026,
+        "states_seen": [
+          "preparing",
+          "generating",
+          "encoding",
+          "completed"
+        ]
+      },
+      {
+        "output": {
+          "bytes": 74364,
+          "codec": "h264",
+          "duration_seconds": 2.0416666666666665,
+          "encode_seconds": 0.765,
+          "filename": "drift-15962ca6-da60-4571-aaa8-2e24dd398094.mp4",
+          "fps": 24,
+          "frames": 49,
+          "height": 832,
+          "last_frame_url": "api/creator/media/15962ca6-da60-4571-aaa8-2e24dd398094/last-frame",
+          "url": "api/creator/media/15962ca6-da60-4571-aaa8-2e24dd398094/video",
+          "width": 468
+        },
+        "seconds": 22.670193195343018,
+        "states_seen": [
+          "generating",
+          "encoding",
+          "completed"
+        ]
+      },
+      {
+        "output": {
+          "bytes": 432599,
+          "codec": "h264",
+          "duration_seconds": 3.375,
+          "encode_seconds": 2.051,
+          "filename": "rise-aea4d1e7-7964-468e-b07a-fa55dc32782f.mp4",
+          "fps": 24,
+          "frames": 81,
+          "height": 832,
+          "last_frame_url": "api/creator/media/aea4d1e7-7964-468e-b07a-fa55dc32782f/last-frame",
+          "url": "api/creator/media/aea4d1e7-7964-468e-b07a-fa55dc32782f/video",
+          "width": 468
+        },
+        "seconds": 39.41276693344116,
+        "states_seen": [
+          "preparing",
+          "generating",
+          "encoding",
+          "completed"
+        ]
+      }
+    ],
+    "portrait": {
+      "output": {
+        "bytes": 166713,
+        "codec": "h264",
+        "duration_seconds": 2.0416666666666665,
+        "encode_seconds": 0.601,
+        "filename": "glowing-amber-lantern-high-above-the-dark-teal-m-eb5c8df3-83ca-45d1-907d-a5316fbb8ab9.mp4",
+        "fps": 24,
+        "frames": 49,
+        "height": 896,
+        "last_frame_url": "api/creator/media/eb5c8df3-83ca-45d1-907d-a5316fbb8ab9/last-frame",
+        "url": "api/creator/media/eb5c8df3-83ca-45d1-907d-a5316fbb8ab9/video",
+        "width": 672
+      },
+      "states_seen": [
+        "preparing",
+        "generating",
+        "encoding",
+        "completed"
+      ],
+      "seconds": 39.311299562454224
+    },
+    "assembly": {
+      "output": {
+        "bytes": 616457,
+        "codec": "h264",
+        "duration_seconds": 7.458333333333333,
+        "encode_seconds": 1.686,
+        "filename": "amber-river-c9e4f78d-25bd-40c2-b9ab-d99fa57c4555.mp4",
+        "fps": 24,
+        "frames": 179,
+        "height": 832,
+        "url": "api/creator/media/c9e4f78d-25bd-40c2-b9ab-d99fa57c4555/video",
+        "width": 468
+      },
+      "states_seen": [
+        "preparing",
+        "encoding",
+        "completed"
+      ],
+      "seconds": 1.6918044090270996
+    },
+    "queue_order_and_idempotency": true,
+    "cancel_and_retry": true,
+    "reconnected": true,
+    "decoded_reference_and_rejected_invalid": true,
+    "consecutive_native_frames_verified": 2,
+    "workspace_bytes_used": 2530962,
+    "output_hashes": {
+      "studio.sqlite3": "e3ba06536f7dbba337dee3c1c5f01b43660ce276abb54c5cee2d5defc5b970aa",
+      "glowing-amber-lantern-high-above-the-dark-teal-m-eb5c8df3-83ca-45d1-907d-a5316fbb8ab9.mp4": "2790018d2fe09621286fc5b6c29486e5ed22ded26889a37dfd0cad74c66629f2",
+      "approach-1885a9ad-b4e9-46fa-b696-d244e7322602.mp4": "580d825aac5fc586f94f6cd719a702f2e7de2ca12169bf12b1489e2a7a365a0d",
+      "amber-river-c9e4f78d-25bd-40c2-b9ab-d99fa57c4555.mp4": "53771092c3f29b6328c0dd3b33082bd6b515df646003184f029b308427829290",
+      "drift-15962ca6-da60-4571-aaa8-2e24dd398094.mp4": "5df73e0b49836adf1dd8c91c8207568c14251a76294b251cb821435e9e72ae92",
+      "rise-aea4d1e7-7964-468e-b07a-fa55dc32782f.mp4": "2de01f8e5ebe111a715235bae396a37cf2a3e594bd58b403664f7ce3b8c4cd91"
+    },
+    "peak_gpu_memory_mb": 23772,
+    "peak_gpu_driver_utilization_percent": 100,
+    "peak_gpu_temperature_c": 65,
+    "peak_container_memory_bytes": 3093381120,
+    "gpu_samples": 248,
+    "cgroup_vcpus": 8.0,
+    "cgroup_memory_limit_bytes": 21474836480,
+    "cgroup_oom_kills": 0,
+    "workspace_filesystem_bytes": 156323299328,
+    "runtime_diagnostics": {
+      "source": "ComfyUI runtime log, final 500 lines",
+      "component_device_configuration": [
+        {
+          "component": "CLIP/text encoder model",
+          "load_device": "cuda:0",
+          "offload_device": "cpu"
+        },
+        {
+          "component": "VAE",
+          "load_device": "cuda:0",
+          "offload_device": "cpu"
+        }
+      ],
+      "partial_load_count": 0,
+      "peak_reported_offloaded_weight_mib": null,
+      "complete_load_messages": 0
+    },
+    "stop_start": {
+      "workspace_storage_retained": true,
+      "ssh_identity_preserved": true,
+      "outputs_verified": 5,
+      "application_ready": true
+    }
+  },
+  "terminated": true
+}

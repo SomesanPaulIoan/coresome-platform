@@ -53,9 +53,17 @@
   });
 
   async function request(path, options) {
-    const response = await fetch(base + "/proxy" + path, { credentials: "same-origin", ...options });
+    const headers = new Headers(options?.headers || {});
+    if (options?.method === "POST" && (path.startsWith("/api/creator/") || path === "/api/storyboard")) {
+      headers.set("X-Coresome-CSRF", csrfToken());
+    }
+    const response = await fetch(base + "/proxy" + path, { credentials: "same-origin", ...options, headers });
     const payload = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(payload.message || payload.error || "Application request failed");
+    if (!response.ok) {
+      const error = new Error(payload.message || payload.error || "Application request failed");
+      error.status = response.status;
+      throw error;
+    }
     return payload;
   }
   function csrfToken() {
@@ -230,6 +238,45 @@
     const isVideo = workflow === "text_to_video" || workflow === "image_to_video";
     $("comfy-denoise-wrap").classList.toggle("hidden", workflow !== "image_to_image" || flux2);
     $("comfy-negative").closest("label").classList.toggle("hidden", workflow === "upscale" || flux2);
+    const capabilities = model.resolution;
+    if (capabilities) {
+      for (const [index, id] of ["comfy-width", "comfy-height"].entries()) {
+        const input = $(id);
+        input.min = String(capabilities.minimum[index]);
+        input.max = String(capabilities.maximum[index]);
+        input.step = String(capabilities.alignment);
+        if (useDefaults) input.value = String(capabilities.default[index]);
+      }
+      const aspect = $("comfy-aspect");
+      const previousAspect = aspect.value;
+      aspect.replaceChildren();
+      for (const item of capabilities.presets) {
+        const option = el("option", item.label + " · " + item.native.join(" × "));
+        option.value = item.id;
+        aspect.append(option);
+      }
+      const custom = el("option", "Custom resolution");
+      custom.value = "custom";
+      aspect.append(custom);
+      aspect.value = !useDefaults && capabilities.presets.some((item) => item.id === previousAspect) ? previousAspect : "custom";
+      if (capabilities.fps) {
+        const length = $("comfy-length");
+        const currentLength = Number(length.value);
+        length.replaceChildren();
+        for (const frames of capabilities.frames) {
+          const option = el("option", (frames / capabilities.fps).toFixed(2) + " s · " + frames + " frames");
+          option.value = String(frames);
+          length.append(option);
+        }
+        length.value = String(!useDefaults && capabilities.frames.includes(currentLength) ? currentLength : capabilities.default_frames);
+      }
+      if (useDefaults) {
+        $("comfy-steps").value = String(flux2 ? 4 : sdxl ? 25 : 20);
+      }
+      syncedModel = model.id || "";
+      updateResolutionLabel();
+      return;
+    }
     if (!isVideo) {
       for (const input of [$("comfy-width"), $("comfy-height")]) {
         input.min = sdxl || flux2 ? "512" : "256";
@@ -286,6 +333,12 @@
   }
   function applyAspect() {
     const model = modelById($("comfy-model").value) || {};
+    if (model.resolution) {
+      const preset = model.resolution.presets.find((item) => item.id === $("comfy-aspect").value);
+      if (preset) [$("comfy-width").value, $("comfy-height").value] = preset.native;
+      updateResolutionLabel();
+      return;
+    }
     const sdxl = model.id === "sdxl-base-1.0";
     const wan22 = model.id === "wan22-ti2v-5b";
     const isVideo = $("comfy-workflow").value === "text_to_video" || $("comfy-workflow").value === "image_to_video";
@@ -296,7 +349,7 @@
       if (ratio === "1:1") { width = 512; height = 512; }
       if (ratio === "4:3") { width = 896; height = 672; }
       if (ratio === "16:9") { width = 1280; height = 704; }
-      if (ratio === "3:4") { width = 672; height = 896; }
+      if (ratio === "3:4") { width = 512; height = 672; }
     } else if (isVideo) {
       if (ratio === "4:3") { width = 640; height = 480; }
       if (ratio === "16:9") { width = 832; height = 464; }
@@ -324,7 +377,22 @@
     const isComfy = meta.kind === "comfyui";
     const isOllama = meta.kind === "ollama";
     const isAudio = meta.kind === "audio";
-    $("comfy-form").classList.toggle("hidden", !isComfy);
+    const creator = isComfy && meta.creator_studio && window.mountCreatorStudio;
+    document.body.classList.toggle("creator-active", Boolean(creator));
+    $("creator-shell").classList.toggle("hidden", !creator);
+    $("comfy-form").classList.toggle("hidden", !isComfy || Boolean(creator));
+    $("ollama-storyboard").classList.toggle("hidden", !isOllama || !meta.storyboard_models?.length);
+    if (creator) {
+      $("headline").textContent = "Create videos";
+      $("subtitle").textContent = "Generate a clip with Wan 2.2 or connect scenes into a finished video.";
+      window.mountCreatorStudio({ base, caps: meta.creator_studio, request, uploadFile: uploadFileChunked, message, bytes,
+        modelReady: () => Boolean(meta.upstream_healthy && modelById(meta.selected_model_id)?.state === "ready"),
+        openFiles: (opened) => {
+          $("files-view").classList.toggle("hidden", !opened);
+          if (opened) void loadFiles();
+        },
+      });
+    }
     $("ollama-form").classList.toggle("hidden", !isOllama);
     $("audio-form").classList.toggle("hidden", !isAudio);
     if (isComfy) {
@@ -410,7 +478,8 @@
       $("setup-title").textContent = meta.kind === "audio" ? "Audio transcription" : meta.kind === "comfyui" ? "Create" : "Chat with Ollama";
       renderModels();
       renderControls();
-      $("files-view").classList.toggle("hidden", meta.kind === "ollama");
+      $("files-view").classList.toggle("hidden", meta.kind === "ollama" ||
+        Boolean(meta.creator_studio && $("creator-files-toggle").getAttribute("aria-expanded") !== "true"));
       if (meta.kind !== "ollama" && !fileEntries.length && fileView !== "output") {
         fileView = "output";
         configureFileView();
@@ -895,6 +964,14 @@
           $("audio-run").focus();
         });
         actions.appendChild(use);
+      } else if (meta.creator_studio && window.creatorStudio && imageExtension(entry.name) &&
+          entry.path.split("/").length === 4) {
+        const use = el("button", "Use as video reference");
+        use.type = "button";
+        use.addEventListener("click", () => void window.creatorStudio.useWorkspaceImage(
+          entry, usableInput ? "input" : "output"
+        ).catch((error) => setFilesMessage(error.message, true)));
+        actions.appendChild(use);
       } else if (usableInput && meta.kind === "comfyui" && imageExtension(entry.name)) {
         const use = el("button", "Use in workflow");
         use.type = "button";
@@ -1039,7 +1116,8 @@
           : ({ fast: 8, balanced: 20, high: 30, custom: 20 }[preset] || 20),
     );
     if (["text_to_video", "image_to_video"].includes(workflow) && model.id === "wan22-ti2v-5b") {
-      $("comfy-length").value = preset === "fast" ? "17" : "49";
+      const lengths = model.resolution?.frames || [17, 49];
+      $("comfy-length").value = String(preset === "fast" && lengths.includes(17) ? 17 : lengths.includes(49) ? 49 : lengths[0]);
     }
   });
   $("comfy-steps").addEventListener("input", () => { $("comfy-preset").value = "custom"; });
@@ -1099,6 +1177,42 @@
     } catch (error) {
       message(error.message, true);
       $("comfy-run").disabled = false;
+    }
+  });
+  $("ollama-storyboard-form").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const model = $("ollama-model").value;
+    if (!meta.storyboard_models.includes(model)) {
+      message("Select an installed Qwen model that supports structured storyboards.", true);
+      return;
+    }
+    const submit = $("ollama-story-generate");
+    if (submit.disabled) return;
+    submit.disabled = true;
+    message("Planning your scenes with the local Ollama model…");
+    try {
+      const storyboard = await request("/api/storyboard", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ model, prompt: $("ollama-story-prompt").value,
+          count: Number($("ollama-story-count").value), durations: [Number($("ollama-story-duration").value)] }),
+      });
+      $("ollama-story-result").value = JSON.stringify(storyboard, null, 2);
+      message("Storyboard ready. Copy the JSON into your video project.");
+    } catch (error) {
+      message(error.message, true);
+    } finally {
+      submit.disabled = false;
+    }
+  });
+  $("ollama-story-copy").addEventListener("click", async () => {
+    const field = $("ollama-story-result");
+    if (!field.value) return;
+    try {
+      await navigator.clipboard.writeText(field.value);
+      message("Storyboard JSON copied.");
+    } catch {
+      field.focus();
+      field.select();
     }
   });
   $("ollama-form").addEventListener("submit", async (event) => {
@@ -1255,6 +1369,10 @@
     }
     const entry = fileEntries.find((item) => selectedFiles.has(item.path) && imageExtension(item.name));
     if (!entry) return;
+    if (meta.creator_studio && window.creatorStudio) {
+      void window.creatorStudio.useWorkspaceImage(entry, "input").catch((error) => setFilesMessage(error.message, true));
+      return;
+    }
     uploadedImage = entry.name;
     $("comfy-image").value = "";
     $("source-file-note").textContent = entry.name + " · ready from Inputs";

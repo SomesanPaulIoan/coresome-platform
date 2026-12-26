@@ -80,12 +80,17 @@ class CommercialClient:
         if len(self.token) < 32:
             raise RuntimeError("commercial service token is too short")
 
-    def authorize(self, authorization_id: str) -> dict[str, Any]:
+    def authorize(
+        self, authorization_id: str, *, creator_budget: bool = False, seconds: int | None = None,
+    ) -> dict[str, Any]:
+        payload = {"authorization_id": authorization_id}
+        if creator_budget:
+            payload.update(creator_budget=True, seconds=seconds)
         value = _request_json(
             self.base_url + "/internal/v1/workspace/authorize",
             method="POST",
             token=self.token,
-            payload={"authorization_id": authorization_id},
+            payload=payload,
             timeout=self.timeout,
         )
         if not isinstance(value, dict):

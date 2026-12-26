@@ -1,0 +1,78 @@
+{
+  "name": "qual-phase21-storyboard-rig3-1g-1798302150",
+  "deployment_id": "inst-e7862f34-8d20-495b-bf36-083b8b4c912b",
+  "suite": "phase21-storyboard",
+  "rig": "rig3",
+  "gpu_model": "NVIDIA GeForce RTX 5080",
+  "gpu_models": [
+    "NVIDIA GeForce RTX 5080"
+  ],
+  "gpu_count": 1,
+  "requested_resources": {
+    "vcpus": 7,
+    "memory_mb": 16384,
+    "storage_gb": 190
+  },
+  "model_id": "ollama-qwen2.5-coder-7b",
+  "model_cache_ids": [
+    "ollama-qwen2.5-coder-7b"
+  ],
+  "gpu_driver_versions": [
+    "580.178.04"
+  ],
+  "image_ref": "100.106.202.56:9500/phase3b/ollama@sha256:2146e395126c088b8be21a8522828ec3c21a31cd737b7bc4e5d38e27ef55b8fc",
+  "registry_digest": "sha256:2146e395126c088b8be21a8522828ec3c21a31cd737b7bc4e5d38e27ef55b8fc",
+  "image_id": "sha256:d8f4e6908cdc7ca692a6dff1417d87d88a343e133a3097cdcca7660558b6f547",
+  "provisioning_seconds": 77.405,
+  "unrelated_miners_verified": 5,
+  "power_limits_unchanged": true,
+  "workload": {
+    "model": "qwen2.5-coder:7b",
+    "text_processed_in_local_instance": true,
+    "duration_seconds": 97.455,
+    "storyboard": {
+      "scenes": [
+        {
+          "camera": "Wide-angle lens",
+          "continuity": "none",
+          "duration_seconds": 2.0417,
+          "environment": "Alpine lake with pine trees",
+          "lighting": "Dawn with soft shadows",
+          "negative_prompt": "",
+          "number": 1,
+          "reference_strategy": "none",
+          "subject": "Sailboat",
+          "title": "Approaching Sailboat",
+          "visual_prompt": "A small orange sailboat crosses a calm teal alpine lake beneath shadowy pine trees at dawn. The camera approaches the sailboat from a distance."
+        },
+        {
+          "camera": "Telephoto lens",
+          "continuity": "previous_frame",
+          "duration_seconds": 2.0417,
+          "environment": "Alpine lake with pine trees",
+          "lighting": "Dawn with soft shadows",
+          "negative_prompt": "",
+          "number": 2,
+          "reference_strategy": "previous_frame",
+          "subject": "Sailboat",
+          "title": "Tracking Sailboat",
+          "visual_prompt": "A small orange sailboat crosses a calm teal alpine lake beneath shadowy pine trees at dawn. The camera tracks alongside the sailboat."
+        },
+        {
+          "camera": "Wide-angle lens from above",
+          "continuity": "previous_frame",
+          "duration_seconds": 2.0417,
+          "environment": "Alpine lake with pine trees",
+          "lighting": "Amber sunlight",
+          "negative_prompt": "",
+          "number": 3,
+          "reference_strategy": "previous_frame",
+          "subject": "Sailboat",
+          "title": "Rising Above Sailboat",
+          "visual_prompt": "A small orange sailboat crosses a calm teal alpine lake beneath shadowy pine trees at dawn. The camera rises above the sailboat as it moves toward amber sunlight."
+        }
+      ]
+    }
+  },
+  "terminated": true
+}

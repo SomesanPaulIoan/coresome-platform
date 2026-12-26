@@ -10078,8 +10078,43 @@ class CommercialService:
             "revoked": len(authorization_ids),
         }
 
+    def _creator_budget(
+        self, connection: sqlite3.Connection, user_id: str, deployment_id: str, seconds: Any,
+    ) -> dict[str, Any]:
+        if seconds is not None and (type(seconds) is not int or not 0 <= seconds <= 100_000):
+            raise ServiceError(400, "INVALID_INPUT", "Invalid generation duration")
+        deployments = connection.execute(
+            """
+            SELECT * FROM deployments WHERE user_id = ? AND funding_mode = 'REAL'
+              AND status IN ('READY', 'STOPPING', 'STOPPED', 'STARTING', 'INTERRUPTED')
+            """,
+            (user_id,),
+        ).fetchall()
+        hourly = None
+        current = Decimal(0)
+        for deployment in deployments:
+            quote = self._deployment_quote(deployment)
+            rate = self._current_deployment_rates(quote, deployment["status"])
+            current += Decimal(str(rate["per_hour_usd"]))
+            if deployment["id"] == deployment_id:
+                hourly = Decimal(str(quote["totals"]["per_hour_usd"]))
+        row = connection.execute(
+            "SELECT COALESCE(SUM(cost_usd), 0) FROM usage_snapshots WHERE user_id = ? AND stopped_at IS NULL",
+            (user_id,),
+        ).fetchone()
+        available = max(Decimal(0), self._available_funding_balance(connection, user_id) - Decimal(str(row[0])))
+        return {
+            "instance_hourly_usd": float(hourly) if hourly is not None else None,
+            "account_hourly_usd": float(current),
+            "available_credit_usd": float(available),
+            "estimated_cost_usd": round(float(hourly * seconds / 3600), 8)
+            if hourly is not None and seconds is not None else None,
+            "estimated_remaining_seconds": round(float(available * 3600 / current)) if current > 0 else None,
+            "sampled_at": self._now(),
+        }
+
     def authorize_workspace_session(
-        self, authorization_id: str
+        self, authorization_id: str, *, creator_budget: bool = False, seconds: Any = None,
     ) -> dict[str, Any]:
         now = self._now()
         connection = self._connection()
@@ -10179,7 +10214,7 @@ class CommercialService:
                 reason = "tool_unavailable"
             if reason:
                 return {"active": False, "reason": reason}
-            return {
+            response = {
                 "active": True,
                 "authorization_id": row["id"],
                 "user_id": row["user_id"],
@@ -10191,6 +10226,11 @@ class CommercialService:
                 "application_kind": row["application_kind"],
                 "expires_at": row["expires_at"],
             }
+            if creator_budget and row["template_id"] == "comfyui-video" and row["application_kind"] == "comfyui":
+                response["creator_budget"] = self._creator_budget(
+                    connection, row["user_id"], row["deployment_id"], seconds,
+                )
+            return response
         finally:
             connection.close()
 

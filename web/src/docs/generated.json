@@ -1297,87 +1297,50 @@
     {
       "slug": "video-generation",
       "title": "Video generation with Wan",
-      "description": "Run the qualified Wan 2.1 text-to-video workflow and understand its limits.",
+      "description": "Create vertical clips, animate references, connect scenes and export MP4 in Creator Studio.",
       "category_id": "ai-guides",
       "category_title": "AI and ML guides",
-      "read_minutes": 5,
+      "read_minutes": 7,
       "keywords": [
         "wan",
-        "video",
-        "text-to-video",
-        "webm"
+        "creator studio",
+        "vertical",
+        "mp4",
+        "storyboard",
+        "continuation",
+        "queue"
       ],
-      "content": "# Video generation with Wan\n\nCoresome exposes reviewed Wan video workflows through the ComfyUI Video application. The workflow is bounded to qualified GPUs and model revisions; larger Wan variants and long-form output are not presented as supported when they have not passed that qualification.\n\n## Objective\n\nGenerate a short text-to-video WebM clip with the qualified Wan 2.1 profile, inspect and download the output, and understand when the advanced Wan 2.2 text/image-to-video profile is available.\n\n## Prerequisites\n\n- An approved account with enough credit for a complete generation.\n- A READY **ComfyUI — Video Generation** instance.\n- Enough encrypted workspace for the model if it is customer-downloaded, temporary files and output.\n- A source image if using the qualified Wan 2.2 image-to-video workflow.\n\n## Recommended configuration\n\nStart with one compatible GPU in the live application catalog. Wan 2.1 T2V 1.3B is a bounded 16 GB-class workflow qualified on the marketed GPU families. The pinned model set is roughly 9.8 GB, so 20 GiB of workspace is enough for the first run but leaves limited room for outputs and temporary files. Check the included quota before keeping multiple projects or models.\n\nThe advanced Wan 2.2 TI2V 5B workflow appears only where the live model catalog lists the exact GPU configuration; the RTX 4090 scope is one such measured profile. Do not deploy it on a different GPU and assume the control is equivalent.\n\n## Supported GPU requirements\n\nUse one GPU only for the guided Wan 2.1 workflow. The benchmark and qualification evidence does not support claiming transparent memory pooling across multiple GPUs, a 14B Wan rollout, 720p output or many-minute clips.\n\nThe reviewed Wan 2.1 control ranges are:\n\n- width: 240–832 pixels in 16-pixel steps;\n- height: 240–480 pixels in 16-pixel steps;\n- frame count: 9, 17, 25 or 33;\n- sampling steps: 4–40.\n\nWan 2.2 exposes the reviewed controls attached to that catalog entry. Use those values rather than copying a larger format from a model card.\n\n## Step-by-step instructions\n\n### 1. Deploy the video application\n\nOpen **Apps**, choose **ComfyUI — Video Generation**, select a compatible GPU and deploy. Once the state is **READY**, open the guided workspace.\n\n### 2. Verify the model\n\nChoose **Wan 2.1 T2V 1.3B** for the bounded text-to-video smoke test. Confirm that the card shows the model files ready. If the guided profile downloads them, wait for the reported byte count and verification to complete; do not start a second download in parallel.\n\n### 3. Generate a first clip\n\nUse a small first run such as 320 × 256, 9 frames and 4 steps. Enter a simple prompt, submit the workflow and watch the progress state. Model loading, prompt encoding and VAE decoding are distinct parts of the run; a first execution can take longer than a warm run.\n\nFor **Wan 2.2 TI2V 5B**, start in the [model catalog](/docs/model-catalog) and choose the tested single RTX 4090 configuration. Review the included 8 vCPU, 20 GiB system RAM and current SSD quota. Once READY, open the video application and start with **832 × 480, 49 frames and 20 steps** for text-to-video. A sample prompt is “A red tram rolls slowly along wet cobblestones at blue hour, fixed camera.” For image-to-video, upload a starting image under **Inputs** and use 16 steps at the same resolution and frame count. The reviewed checkpoint is provided by the read-only host cache. Outputs persist in the workspace across Stop and Start.\n\n### 4. Inspect and download the result\n\nOpen **Outputs**. The qualified video result is a WebM file that the workspace can preview and download. Use **Download** for one clip or select multiple outputs for a streamed ZIP. Outputs are under `/workspace/ComfyUI/` and appear in File Manager.\n\n### 5. Verify the file\n\nFrom Web Terminal, list the generated file and bytes:\n\n~~~bash\nfind /workspace/ComfyUI -type f \\( -name '*.webm' -o -name '*.mp4' \\) -printf '%p %s bytes\\n'\nnvidia-smi --query-compute-apps=pid,process_name,used_memory --format=csv\n~~~\n\nOpen or download the WebM and confirm that it decodes and contains the expected number of frames. A non-zero file size alone is not a complete quality check.\n\n## Expected output\n\nA successful first run produces a small, decodable WebM clip in the output folder. The qualification evidence records a meaningful range of run times for the 9-frame Wan 2.1 probe on the tested GPUs, but duration varies with resolution, frames, steps, cache state and GPU. Treat measured values as evidence for a tested configuration, not as a guaranteed runtime.\n\n## Troubleshooting\n\n- **Generation exceeds memory:** lower width, height, frame count or steps within the reviewed controls; do not combine GPUs and assume the model shards automatically.\n- **Model download stalls:** check free workspace and network status, then retry the guided download. Do not start duplicate downloads.\n- **Output will not decode:** inspect the task status and logs before retrying; verify that it is the intended WebM profile.\n- **Wan 2.2 absent:** the current host/GPU/cache profile is not qualified for it. Use the available Wan 2.1 entry or choose a catalog configuration that explicitly lists Wan 2.2.\n- **Custom workflow needed:** custom ComfyUI nodes and API nodes are disabled. Start from a reviewed profile; do not treat an unavailable custom workflow as a hidden feature.\n\n## Cleanup\n\nDownload the clips you want to keep. Use **Stop** to keep the workspace without GPU billing, or **Terminate** to permanently remove the encrypted workspace. Closing the browser while a generation is running does not stop the instance.\n\n## Cost considerations\n\nThe instance is billable while READY, including model load and idle time between short clips. If a long project has idle gaps, download intermediate results and Stop the instance. Starting again requires compatible capacity on the same host. Current included-resource quotes charge zero while stopped. Older instances keep their quoted SSD terms. See [Credits and hourly pricing](/docs/credits-and-pricing) and [Storage and data persistence](/docs/storage-and-persistence).\n",
+      "content": "# Video generation with Wan\n\nUse the model catalog to choose a qualified video configuration. Coresome Creator Studio is available on the scoped **Wan 2.2 TI2V 5B single RTX 4090** configuration when the workspace shows the **Simple** and **Studio** modes. The separate Wan 2.1 guided workflow produces short WebM clips.\n\n## Generate your first MP4\n\n1. Deploy the Wan 2.2 configuration from the [model catalog](/docs/model-catalog). Wait for **READY**, then open the video workspace.\n2. In **Simple** mode, describe the subject, environment and motion. For example, “A slow glide over a teal river toward layered alpine mountains at amber sunrise.”\n3. Choose an aspect ratio and a duration. Select **Generate clip**. You can add another request while the first one runs.\n4. In the queue, select **Preview** or download the MP4. The preview shows the clip’s dimensions, frame count, frame rate, duration, size, date and settings. The MP4 uses silent H.264 at 24 fps.\n\n## Choose a frame for your destination\n\n| Preset | Native inference canvas | MP4 dimensions | Framing |\n| --- | --- | --- | --- |\n| Landscape 16:9 | 832 × 480 | 832 × 468 | Center crop |\n| Vertical 9:16 | 480 × 832 | 468 × 832 | Center crop |\n| Square 1:1 | 832 × 480 | 480 × 480 | Center crop |\n| Portrait 4:5 | 480 × 832 | 480 × 600 | Center crop |\n| Landscape 4:3 | 832 × 480 | 640 × 480 | Center crop |\n| Portrait 3:4 | 672 × 896 | 672 × 896 | Native |\n| Cinema ≈2.39:1 | 832 × 480 | 832 × 348 | Center crop |\n\nChoose **Vertical** for YouTube Shorts, Instagram Reels or TikTok. Leave space around the edge of the subject for the export crop. **Custom** accepts the three measured native canvases in the table. Manual 672 × 896 uses the same native canvas as Portrait 3:4.\n\nA 49-frame clip plays for about **2.04 seconds**. The 480 × 832 native canvas also offers 81 frames, or **3.38 seconds**. Both use the native 24 fps rate. Create longer videos by adding scenes. Studio supports up to 30 scenes per project, subject to your storage and available runtime. There is no frame interpolation.\n\n## Start from a reference image\n\nDrop a PNG, JPEG or WebP into the reference area, or choose a file. Review the image preview before submitting. Studio accepts still images up to 16 MiB and 4,096 pixels on either side. It may resize a working copy while preserving proportions.\n\n- **Crop to fill** fills the native canvas with a center crop.\n- **Fit entire image with padding** preserves the entire image and fills unused space with black.\n- The MP4 preset can apply a separate center crop after inference. Check both the native and output dimensions.\n\nTo animate an image generated in a separate FLUX.2 instance, download it from that workspace’s **Outputs**, then select it in the video workspace. You can also use images that are already in your video workspace. Your private files remain accessible through authenticated workspace sessions.\n\n## Queue and continuity\n\nA single GPU runs one job at a time. The queue shows preparation, generation and encoding separately. When the runtime reports real denoising steps, the queue shows them. Runtime estimates use matching prior jobs or measured qualification samples. Settings without measurements show no estimate.\n\nCancel or retry jobs individually. Closing or refreshing the browser leaves the queue running. If the application restarts, interrupted work is marked for retry and unfinished queued work is paused until you select **Resume queue**. Completed outputs remain on encrypted storage through Stop and Start. Terminating the instance deletes its workspace.\n\nSelect **Continue video** on a completed clip or choose **Continue from previous scene** in Studio. The next clip receives the last successfully decoded frame of the native clip. Use **Inspect final frame** to see it, or choose an uploaded image in place of it. Final-frame handoffs help preserve composition. Subjects, motion, lighting and camera direction can still drift.\n\n## Plan, edit and assemble a sequence\n\n1. In **Studio**, add a project title and choose one canvas. Enter scene prompts with the action, subject, lighting and camera direction you want for each shot.\n2. For AI assistance, open **Plan a Creator Studio storyboard** in a ready Coresome Ollama workspace with the supported local Qwen 2.5 Coder 7B model. Enter your story idea, choose a scene count and duration, and generate the structured JSON. Copy it into **Story idea and AI storyboard** in your video workspace and import it. This routes the prompt to your existing Ollama instance. Starting a separate Ollama instance requires the normal deployment and billing flow.\n3. Edit, add, remove and reorder the scenes. Give the first scene an original prompt or image. Review **Review & generate** for the estimated runtime and costs before queueing.\n4. If you regenerate a scene, later scenes that used its previous frame are marked outdated. Regenerate those scenes to restore the current sequence. Successful older clips remain in Outputs.\n5. When all current scenes are complete, choose **Assemble MP4**. Studio joins the clips in timeline order with straight cuts and checks the full export. You can retry assembly using the existing source clips. Final playback duration is the sum of the included frame counts divided by 24.\n\n## Cost and model limits\n\nCreator Studio uses the existing GPU rental. Encoding, export and included storage have no separate fee. The review shows your selected instance’s hourly rate, available service credit and estimated account runtime. An estimate of 120 seconds at $0.35 per instance-hour is about $0.012 of elapsed compute time. Actual billing uses the entire READY period, including warm-up, queue wait and idle time. Other running instances affect how long your available credit will last.\n\nStop the instance when you are finished. New included-resource instances have zero current charges while stopped and keep completed files. Older deployments retain the terms of their original quote. See [Credits and hourly pricing](/docs/credits-and-pricing) and [Storage and data persistence](/docs/storage-and-persistence).\n\nCreator Studio supports the catalog’s exact single RTX 4090 profile with the verified Wan checkpoint. Larger checkpoints, multi-GPU inference, arbitrary resolutions and durations beyond the measured native lengths require independent qualification. If the workspace shows legacy Wan 2.1 controls instead of Studio, use that application’s supported dimensions and WebM export.\n",
       "headings": [
         {
           "level": 2,
-          "id": "objective",
-          "text": "Objective"
+          "id": "generate-your-first-mp4",
+          "text": "Generate your first MP4"
         },
         {
           "level": 2,
-          "id": "prerequisites",
-          "text": "Prerequisites"
+          "id": "choose-a-frame-for-your-destination",
+          "text": "Choose a frame for your destination"
         },
         {
           "level": 2,
-          "id": "recommended-configuration",
-          "text": "Recommended configuration"
+          "id": "start-from-a-reference-image",
+          "text": "Start from a reference image"
         },
         {
           "level": 2,
-          "id": "supported-gpu-requirements",
-          "text": "Supported GPU requirements"
+          "id": "queue-and-continuity",
+          "text": "Queue and continuity"
         },
         {
           "level": 2,
-          "id": "step-by-step-instructions",
-          "text": "Step-by-step instructions"
-        },
-        {
-          "level": 3,
-          "id": "1-deploy-the-video-application",
-          "text": "1. Deploy the video application"
-        },
-        {
-          "level": 3,
-          "id": "2-verify-the-model",
-          "text": "2. Verify the model"
-        },
-        {
-          "level": 3,
-          "id": "3-generate-a-first-clip",
-          "text": "3. Generate a first clip"
-        },
-        {
-          "level": 3,
-          "id": "4-inspect-and-download-the-result",
-          "text": "4. Inspect and download the result"
-        },
-        {
-          "level": 3,
-          "id": "5-verify-the-file",
-          "text": "5. Verify the file"
+          "id": "plan-edit-and-assemble-a-sequence",
+          "text": "Plan, edit and assemble a sequence"
         },
         {
           "level": 2,
-          "id": "expected-output",
-          "text": "Expected output"
-        },
-        {
-          "level": 2,
-          "id": "troubleshooting",
-          "text": "Troubleshooting"
-        },
-        {
-          "level": 2,
-          "id": "cleanup",
-          "text": "Cleanup"
-        },
-        {
-          "level": 2,
-          "id": "cost-considerations",
-          "text": "Cost considerations"
+          "id": "cost-and-model-limits",
+          "text": "Cost and model limits"
         }
       ],
       "previous": "comfyui",

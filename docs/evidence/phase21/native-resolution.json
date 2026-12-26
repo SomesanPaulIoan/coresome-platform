@@ -1,0 +1,121 @@
+{
+  "name": "qual-phase21-creator-rig2-1g-1798300160",
+  "deployment_id": "inst-ab14e98f-bb2a-4e0b-b7c1-4420feb515c6",
+  "suite": "phase21-creator",
+  "rig": "rig2",
+  "gpu_model": "NVIDIA GeForce RTX 4090",
+  "gpu_models": [
+    "NVIDIA GeForce RTX 4090"
+  ],
+  "gpu_count": 1,
+  "requested_resources": {
+    "vcpus": 8,
+    "memory_mb": 20480,
+    "storage_gb": 149
+  },
+  "model_id": "comfyui-video-wan22-ti2v-5b",
+  "model_cache_ids": [
+    "wan2.2-ti2v-5b"
+  ],
+  "gpu_driver_versions": [
+    "580.178.04"
+  ],
+  "image_ref": "100.106.202.56:9500/phase20/comfyui-remediated@sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+  "registry_digest": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+  "image_id": "sha256:d4bd50c5e0caaee46e736fbee1cdc55d5a6f246654bb958f8ed20bdccaff8488",
+  "provisioning_seconds": 81.752,
+  "unrelated_miners_verified": 4,
+  "power_limits_unchanged": true,
+  "workload": {
+    "native": [
+      {
+        "name": "vertical-i2v",
+        "width": 480,
+        "height": 832,
+        "frames": 49,
+        "fps": 24.0,
+        "seconds": 24.112,
+        "bytes": 26648,
+        "passed": true
+      },
+      {
+        "name": "vertical-t2v",
+        "width": 480,
+        "height": 832,
+        "frames": 49,
+        "fps": 24.0,
+        "seconds": 24.136,
+        "bytes": 30233,
+        "passed": true
+      },
+      {
+        "name": "portrait-t2v",
+        "width": 672,
+        "height": 896,
+        "frames": 49,
+        "fps": 24.0,
+        "seconds": 37.959,
+        "bytes": 27389,
+        "passed": true
+      },
+      {
+        "name": "portrait-i2v",
+        "width": 672,
+        "height": 896,
+        "frames": 49,
+        "fps": 24.0,
+        "seconds": 32.005,
+        "bytes": 17307,
+        "passed": true
+      },
+      {
+        "name": "vertical-long-i2v",
+        "width": 480,
+        "height": 832,
+        "frames": 81,
+        "fps": 24.0,
+        "seconds": 36.266,
+        "bytes": 109030,
+        "passed": true
+      },
+      {
+        "name": "vertical-long-t2v",
+        "width": 480,
+        "height": 832,
+        "frames": 81,
+        "fps": 24.0,
+        "seconds": 40.946,
+        "bytes": 65898,
+        "passed": true
+      }
+    ],
+    "peak_gpu_memory_mb": 23644,
+    "peak_gpu_driver_utilization_percent": 100,
+    "peak_gpu_temperature_c": 65,
+    "peak_container_memory_bytes": 3039588352,
+    "gpu_samples": 366,
+    "cgroup_vcpus": 8.0,
+    "cgroup_memory_limit_bytes": 21474836480,
+    "cgroup_oom_kills": 0,
+    "workspace_filesystem_bytes": 156323299328,
+    "runtime_diagnostics": {
+      "source": "ComfyUI runtime log, final 500 lines",
+      "component_device_configuration": [
+        {
+          "component": "CLIP/text encoder model",
+          "load_device": "cuda:0",
+          "offload_device": "cpu"
+        },
+        {
+          "component": "VAE",
+          "load_device": "cuda:0",
+          "offload_device": "cpu"
+        }
+      ],
+      "partial_load_count": 0,
+      "peak_reported_offloaded_weight_mib": null,
+      "complete_load_messages": 0
+    }
+  },
+  "terminated": true
+}

@@ -29,6 +29,7 @@ from .network_policy import (
     ensure_instance_rate_limit,
     remove_instance_rate_limit,
 )
+from .creator_capabilities import qualified_scope as creator_qualified_scope
 from .state import AgentState
 from .storage import LocalEncryptedStorage, StorageError
 from .template_qualification import (
@@ -1311,6 +1312,7 @@ class InstancesManager:
         application_kind: str = "",
         application_profile: str = "",
         model_cache_mounts: list[dict[str, Any]] | None = None,
+        creator_enabled: bool = False,
     ) -> str:
         runtime = Path(paths["runtime_dir"])
         runtime.mkdir(mode=0o700, exist_ok=True, parents=False)
@@ -1363,6 +1365,10 @@ class InstancesManager:
             ("jupyter_identity.py", "jupyter_identity.py"),
             ("application_bridge.py", "application_bridge.py"),
             ("application_server.py", "application_server.py"),
+            ("creator_capabilities.py", "creator_capabilities.py"),
+            ("creator_media.py", "creator_media.py"),
+            ("creator_queue.py", "creator_queue.py"),
+            ("creator_storyboard.py", "creator_storyboard.py"),
         ):
             source = Path(__file__).with_name(source_name)
             if not source.is_file():
@@ -1408,9 +1414,12 @@ class InstancesManager:
             (runtime / "jupyter_server_config.py").unlink(missing_ok=True)
         application_config = runtime / "application.json"
         if application_kind:
+            configured = {"kind": application_kind}
+            if creator_enabled:
+                configured["creator_studio"] = True
             self._atomic_runtime_write(
                 application_config,
-                (json.dumps({"kind": application_kind}, sort_keys=True) + "\n").encode("utf-8"),
+                (json.dumps(configured, sort_keys=True) + "\n").encode("utf-8"),
                 0o444,
             )
         else:
@@ -1961,6 +1970,10 @@ class InstancesManager:
                 "jupyter_identity.py",
                 "application_bridge.py",
                 "application_server.py",
+                "creator_capabilities.py",
+                "creator_media.py",
+                "creator_queue.py",
+                "creator_storyboard.py",
             ):
                 expected = Path(__file__).with_name(name).read_bytes()
                 actual = (runtime / name).read_bytes()
@@ -1982,7 +1995,10 @@ class InstancesManager:
                 configured = json.loads(
                     application_config.read_text(encoding="utf-8")
                 )
-                if configured != {"kind": application_kind}:
+                expected_config = {"kind": application_kind}
+                if creator_qualified_scope(self.config.get("host_id"), spec):
+                    expected_config["creator_studio"] = True
+                if configured != expected_config:
                     raise WorkloadError(
                         "application runtime configuration diverges from template"
                     )
@@ -2890,6 +2906,7 @@ class InstancesManager:
             jupyter_enabled=self._jupyter_enabled(spec),
             application_kind=self._application_kind(spec),
             application_profile=self._application_profile(spec),
+            creator_enabled=creator_qualified_scope(self.config.get("host_id"), spec),
             model_cache_mounts=spec.get("model_cache_mounts") or [],
         )
         if self._jupyter_enabled(spec):
@@ -3114,6 +3131,7 @@ class InstancesManager:
             jupyter_enabled=self._jupyter_enabled(provision_spec),
             application_kind=self._application_kind(provision_spec),
             application_profile=self._application_profile(provision_spec),
+            creator_enabled=creator_qualified_scope(self.config.get("host_id"), provision_spec),
             model_cache_mounts=provision_spec.get("model_cache_mounts") or [],
         )
         provision_spec["runtime_ssh_profile_version"] = (
@@ -3560,6 +3578,7 @@ class InstancesManager:
                             jupyter_enabled=self._jupyter_enabled(spec),
                             application_kind=self._application_kind(spec),
                             application_profile=self._application_profile(spec),
+                            creator_enabled=creator_qualified_scope(self.config.get("host_id"), spec),
                             model_cache_mounts=spec.get("model_cache_mounts") or [],
                         )
                         spec["runtime_ssh_profile_version"] = (
@@ -3601,6 +3620,7 @@ class InstancesManager:
                         jupyter_enabled=self._jupyter_enabled(spec),
                         application_kind=self._application_kind(spec),
                         application_profile=self._application_profile(spec),
+                        creator_enabled=creator_qualified_scope(self.config.get("host_id"), spec),
                         model_cache_mounts=spec.get("model_cache_mounts") or [],
                     )
                     spec["runtime_ssh_profile_version"] = (
@@ -3693,6 +3713,7 @@ class InstancesManager:
                         jupyter_enabled=self._jupyter_enabled(spec),
                         application_kind=self._application_kind(spec),
                         application_profile=self._application_profile(spec),
+                        creator_enabled=creator_qualified_scope(self.config.get("host_id"), spec),
                         model_cache_mounts=spec.get("model_cache_mounts") or [],
                     )
                     args = self._container_run_args(
