@@ -402,7 +402,7 @@ export function AppShell({
               </Link>
             );
           })()}
-          <ThemeToggle persist />
+          <ThemeToggle />
           {!adminVariant && (
             <div className="app-popover-wrap" ref={notificationRef}>
               <button

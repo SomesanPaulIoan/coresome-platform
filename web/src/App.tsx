@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "./api";
 import { AdminMfaStepUpDialog } from "./AdminMfaStepUpDialog";
 import { AppShell } from "./AppShell";
@@ -24,7 +24,8 @@ import {
 } from "./MarketingPages";
 import { RouterProvider, useRouter } from "./router";
 import { SupportTicketPage } from "./SupportPages";
-import { setThemePreference } from "./theme";
+import { preferredThemePreference, setThemePreference, THEME_EVENT } from "./theme";
+import type { ThemePreference } from "./theme";
 
 import type { SessionResponse, User } from "./types";
 
@@ -80,27 +81,53 @@ function AppFrame() {
   const { pathname, query, navigate } = useRouter();
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
+  const sessionUser = useRef<User | null>(null);
+  const themeRevision = useRef(0);
+  const themeWrites = useRef(Promise.resolve());
+
+  const saveTheme = useCallback((accountId: string, theme: ThemePreference) => {
+    themeWrites.current = themeWrites.current.then(async () => {
+      if (sessionUser.current?.id === accountId) {
+        await api("/api/v1/account/preferences", { method: "PUT", body: { theme } });
+      }
+    }).catch(() => undefined);
+  }, []);
 
   const refreshSession = useCallback(async () => {
+    const startedAt = themeRevision.current;
     try {
       const session = await api<SessionResponse>("/api/v1/auth/session");
-      setUser(session.authenticated ? session.user : null);
+      const previous = sessionUser.current;
+      const current = session.authenticated ? session.user : null;
+      sessionUser.current = current;
+      if (current && previous?.id !== current.id) {
+        if (previous === null && themeRevision.current !== startedAt) {
+          saveTheme(current.id, preferredThemePreference());
+        } else if (current.theme_preference) {
+          setThemePreference(current.theme_preference, false);
+          window.dispatchEvent(new Event(THEME_EVENT));
+        }
+      }
+      setUser(current);
     } catch {
+      sessionUser.current = null;
       setUser(null);
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [saveTheme]);
 
   useEffect(() => {
-    refreshSession();
-  }, [refreshSession]);
-
-  useEffect(() => {
-    if (user?.theme_preference) {
-      setThemePreference(user.theme_preference, false);
+    function themeChanged(event: Event) {
+      const detail = (event as CustomEvent<{ manual?: boolean; preference: ThemePreference }>).detail;
+      if (!detail?.manual) return;
+      themeRevision.current += 1;
+      if (sessionUser.current) saveTheme(sessionUser.current.id, detail.preference);
     }
-  }, [user?.id, user?.theme_preference]);
+    window.addEventListener(THEME_EVENT, themeChanged);
+    void refreshSession();
+    return () => window.removeEventListener(THEME_EVENT, themeChanged);
+  }, [refreshSession, saveTheme]);
 
   const authRoute = [
     "/login",

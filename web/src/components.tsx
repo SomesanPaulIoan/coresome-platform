@@ -14,10 +14,10 @@ import {
   X
 } from "lucide-react";
 import { Link, useRouter } from "./router";
-import { api } from "./api";
 import {
   preferredThemePreference,
   setThemePreference,
+  THEME_EVENT,
   type ThemePreference
 } from "./theme";
 
@@ -442,27 +442,23 @@ export function SimpleLineChart({
   </div>;
 }
 
-export function ThemeToggle({ persist = false }: { persist?: boolean }) {
+export function ThemeToggle() {
   const [preference, setPreference] = React.useState<ThemePreference>(preferredThemePreference);
   const order: ThemePreference[] = ["light", "dark"];
   const next = order[(order.indexOf(preference) + 1) % order.length];
 
   React.useEffect(() => {
     const update = () => setPreference(preferredThemePreference());
-    window.addEventListener("coresome-theme-change", update);
+    window.addEventListener(THEME_EVENT, update);
     window.addEventListener("storage", update);
     return () => {
-      window.removeEventListener("coresome-theme-change", update);
+      window.removeEventListener(THEME_EVENT, update);
       window.removeEventListener("storage", update);
     };
   }, []);
 
   function toggle() {
-    setThemePreference(next);
-    setPreference(next);
-    if (persist) {
-      void api("/api/v1/account/preferences", { method: "PUT", body: { theme: next } }).catch(() => undefined);
-    }
+    setThemePreference(preferredThemePreference() === "light" ? "dark" : "light");
   }
 
   const Label = preference === "light" ? Sun : Moon;
@@ -503,7 +499,7 @@ export function SiteHeader({ authenticated }: { authenticated: boolean }) {
           ))}
         </nav>
         <div className="header-actions">
-          <ThemeToggle persist={authenticated} />
+          <ThemeToggle />
           {authenticated ? (
             <LinkButton to="/dashboard" size="sm">
               Dashboard <ArrowRight size={15} />

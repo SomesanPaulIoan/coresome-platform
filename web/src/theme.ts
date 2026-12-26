@@ -10,17 +10,16 @@ function isPreference(value: string | null): value is ThemePreference {
 }
 
 export function preferredThemePreference(): ThemePreference {
-  const stored = localStorage.getItem(THEME_PREFERENCE_KEY);
-  if (isPreference(stored)) return stored;
-  const legacy = localStorage.getItem(THEME_KEY);
-  const preference: ThemePreference = isPreference(legacy) ? legacy : "dark";
   try {
-    localStorage.setItem(THEME_PREFERENCE_KEY, preference);
-    localStorage.setItem(THEME_KEY, preference);
+    const stored = localStorage.getItem(THEME_PREFERENCE_KEY);
+    if (isPreference(stored)) return stored;
+    const legacy = localStorage.getItem(THEME_KEY);
+    if (isPreference(legacy)) return legacy;
   } catch {
-    // Theme persistence is optional in hardened browser storage contexts.
+    // The current document still has a theme when browser storage is blocked.
   }
-  return preference;
+  const current = document.documentElement.dataset.theme ?? null;
+  return isPreference(current) ? current : "dark";
 }
 
 export function resolveTheme(preference: ThemePreference): Theme {
@@ -54,7 +53,7 @@ export function setThemePreference(preference: ThemePreference, notify = true) {
   const resolved = resolveTheme(normalized);
   applyTheme(resolved, normalized);
   if (notify) {
-    window.dispatchEvent(new CustomEvent(THEME_EVENT, { detail: { preference: normalized, resolved } }));
+    window.dispatchEvent(new CustomEvent(THEME_EVENT, { detail: { preference: normalized, resolved, manual: true } }));
   }
   return resolved;
 }
