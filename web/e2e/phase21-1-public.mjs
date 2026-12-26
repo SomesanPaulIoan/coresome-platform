@@ -29,6 +29,10 @@ for (const [label, engine, viewport] of [
     await page.locator(".apps-job-visual img").evaluateAll(
       (images) => Promise.all(images.map((image) => image.decode())),
     );
+    await page.evaluate(() => {
+      if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+      window.scrollTo({ top: 0, behavior: "instant" });
+    });
     await page.screenshot({ path: resolve(evidence, `live-apps-${label}.jpg`), type: "jpeg", fullPage: true, quality: 87 });
     const target = await page.getByRole("link", { name: "Review" }).getAttribute("href");
     assert(target.startsWith("/apps/deploy?"));

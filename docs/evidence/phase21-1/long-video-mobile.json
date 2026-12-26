@@ -1,0 +1,20 @@
+{
+  "results": [
+    {
+      "label": "Pixel 7 Chromium",
+      "browser_version": "158.0.8127.107",
+      "duration": 60.125,
+      "sought_to_end": true,
+      "download_verified": true
+    },
+    {
+      "label": "iPhone 13 WebKit",
+      "browser_version": "26.0",
+      "duration": 60.125,
+      "sought_to_end": true,
+      "download_verified": true
+    }
+  ],
+  "physical_mobile_devices": false,
+  "asset": "vertical-60s.mp4"
+}

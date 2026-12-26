@@ -1,0 +1,19 @@
+{
+  "checked_at": "2026-12-26T20:08:51.358Z",
+  "origin": "https://coresome.eu",
+  "results": [
+    {
+      "engine": "desktop",
+      "version": "140.0.7339.186",
+      "layout_columns": 3,
+      "guest_review_preserved": true
+    },
+    {
+      "engine": "ios-webkit",
+      "version": "26.0",
+      "layout_columns": 2,
+      "guest_review_preserved": true
+    }
+  ],
+  "physical_mobile_devices": false
+}

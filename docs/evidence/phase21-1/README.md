@@ -33,3 +33,17 @@ in each evidence file.
 - [Wan A14B decoded-frame verification](wan-a14b-decode.json)
 - [Wan A14B host RAM](wan-a14b-host-memory.json)
 - [Canary READY intervals](usage.json)
+- [Long export playback and seeking on mobile browser engines](long-video-mobile.json)
+
+## Production
+
+- [Commercial and gateway activation](production-deployment.json)
+- [Encrypted backup restore and replica checks](production-backup.json)
+- [Follow-up layout rollout](production-layout-deployment.json)
+- [Layout rollout backup](production-layout-backup.json)
+- [Live creative signed quotes](production-apps.json)
+- [Live gateway authorization](production-storyboard-auth.json)
+- [Live browser checks](public-browser.json)
+- [Live desktop Apps](live-apps-desktop.jpg)
+- [Live iPhone WebKit Apps](live-apps-ios-webkit.jpg)
+- [Fleet recovery](fleet-final.json)

@@ -109,6 +109,10 @@ keyboard, edit and move a scene, play and seek a completed MP4, then download
 and reopen it from Files or Downloads.
 [Browser checks](evidence/phase21-1/creator-browser.json) · [Studio walkthrough](evidence/phase21-1/creator-studio-demo.webm) · [Android](evidence/phase21-1/studio-mobile-light.jpg) · [iPhone WebKit](evidence/phase21-1/studio-ios-webkit.jpg)
 
+Both emulated mobile engines also played and sought near the end of the actual
+60.125-second export and downloaded it as MP4.
+[Long export mobile checks](evidence/phase21-1/long-video-mobile.json)
+
 ## Candidate admission and security
 
 The candidate matrix records release revisions, checkpoint licenses, target GPU
@@ -117,7 +121,9 @@ require separate cross-NUMA qualification for distributed execution. The
 approved experimental WAN FP8 cache is limited to Rig 2. Its scheduler lease
 accounts for the 28,841,662,582-byte artifact and staging headroom on the
 existing workspace filesystem. The shared UMT5 artifact remains in its verified
-TI2V cache. The test recorded the upstream LFS SHA-256 for each imported file.
+TI2V cache. The candidate artifact is retained on Rig 2 for internal
+verification and has no automatic fleet-wide import or customer catalog
+entry. The test recorded the upstream LFS SHA-256 for each imported file.
 [Creative candidate matrix](evidence/phase21-1/creative-candidates.md) · [Manifest verification](evidence/phase21-1/wan-a14b-manifest-verification.json)
 
 The already signed Ubuntu replacement is being retested on additional physical
@@ -175,9 +181,9 @@ Activation across the complete commercial shape matrix remains a separate
 catalog rollout.
 [Rig 1 RTX 4080](evidence/phase21-1/ubuntu-rig1-4080.json) · [Rig 1 RTX 4080 SUPER](evidence/phase21-1/ubuntu-rig1-4080-super.json) · [Rig 3 RTX 5080](evidence/phase21-1/ubuntu-rig3-5080.json) · [Signed image scan and SBOM evidence](evidence/phase20-2/ubuntu-runtime-image-security.json)
 
-The Python suite collected 574 tests with isolated PostgreSQL. Two media tests
+The final Python suite collected 575 tests with isolated PostgreSQL. Two media tests
 skipped on the host and passed in the signed creative image’s 11-test suite.
-The offline-host catalog regression passed after the discovery run. TypeScript,
+The final run includes the offline-host catalog regression. TypeScript,
 both frontend builds, public documentation validation, Go tests and vet,
 the GPU Cloud deployment browser regression and Apps and Studio browser suites
 passed. The production npm audit reported zero advisories. Trivy detected
@@ -242,3 +248,58 @@ A quality rank requires matched representative runs. Qualified I2V-A14B, other c
 image models remain open. The public catalog needs a tested, hardened
 managed Studio runtime for the A14B path before deployment can be offered.
 [Representative A14B frame](evidence/phase21-1/wan-a14b-frame.jpg)
+
+## Production activation and fleet recovery
+
+Commercial and browser gateway release `phase21-1-apps-8e073f8` activated at
+20:02 UTC. The pre-release encrypted PostgreSQL backup passed its integrity,
+isolated restore and second-replica checks. The rollout verified the Coresome
+site, workspace roles and both protected sites. The protected container
+identities, payment and invoice records, credits, invitations and legal state
+matched before and after the activation. The managed previous releases are
+available for rollback.
+[Activation](evidence/phase21-1/production-deployment.json) · [Verified backup](evidence/phase21-1/production-backup.json)
+
+At 20:06 UTC, the follow-up commercial release
+`phase21-1-apps-ui-a4c1a79` refined the desktop and mobile category grid and
+moved model precision into an expandable section. Its fresh backup passed
+restore and replica checks. The gateway retained the 20:02 release.
+[Layout rollout](evidence/phase21-1/production-layout-deployment.json) · [Layout backup](evidence/phase21-1/production-layout-backup.json)
+
+The live Apps probe obtained an exact signed FLUX.2 Klein 4B FP8 quote for
+one RTX 5080, 7 vCPU, 16 GiB RAM and 190 GiB SSD at $0.27/h. The signed
+Wan 2.2 TI2V 5B quote returned one RTX 4090, 8 vCPU, 20 GiB RAM and
+144 GiB SSD at $0.35/h. Both quotes returned a zero stopped rate.
+The deployed storyboard route returned HTTP 401 without a workspace session.
+Desktop Chromium and iPhone WebKit verified the live model flow and that
+sign-in preserves the selected signed-quote review destination. The recorded layout uses three columns on
+desktop and two on the tested iPhone viewport.
+[Public quote checks](evidence/phase21-1/production-apps.json) · [Gateway authorization](evidence/phase21-1/production-storyboard-auth.json) · [Live browser checks](evidence/phase21-1/public-browser.json)
+
+All four rigs reported online and all 20 cards had an accepted share since
+their current miner started. The checks found zero new NVIDIA Xid errors,
+zero active allocations, zero GPU claims, zero orphan claims and zero open
+test usage intervals. All 20 configured power limits remained at 320 W.
+The authorized hardware canaries used the production scheduler directly
+without customer checkout. A separate approved live account is required for
+an authenticated browser-to-READY transaction and provider-session acceptance
+with the deployed gateway.
+[Fleet recovery](evidence/phase21-1/fleet-final.json)
+
+## Scope remaining
+
+- A14B has one physically measured, experimental four-RTX 4090 component
+  layout. Managed Studio dispatch, cancellation, lifecycle, authorization and
+  sustained higher-resolution tests are needed for customer admission. Wan
+  I2V-A14B, other GPU layouts, and larger image models remain outside the
+  qualified catalog.
+- The current video walkthrough demonstrates editing and export with synthetic
+  browser data and physical Wan video. The owner’s large video demo comes from
+  the A14B hardware run. An image generated using a newly qualified large image
+  model remains outstanding.
+- The in-editor storyboard uses an existing eligible workspace. New Coder
+  deployment needs an approved runtime and a physically qualified commercial
+  resource package. Cross-instance image references use authenticated
+  download and upload.
+- Physical handset acceptance and the independent external security assessment
+  remain separate prerequisites. [Creative candidate matrix](evidence/phase21-1/creative-candidates.md)

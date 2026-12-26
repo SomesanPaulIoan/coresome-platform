@@ -1,0 +1,52 @@
+{
+  "observed_at": "2026-12-26T20:07:39.912295+00:00",
+  "creative_quotes": [
+    {
+      "model": "FLUX.2 Klein 4B FP8",
+      "gpu": "NVIDIA GeForce RTX 5080",
+      "gpu_count": 1,
+      "hourly_usd": 0.27,
+      "stopped_hourly_usd": 0.0,
+      "configuration": {
+        "adaptive_package": false,
+        "additional_storage_gib": 0,
+        "gpu_count": 1,
+        "included_storage_gib": 190,
+        "memory_gib": 16,
+        "memory_mb": 16384,
+        "minimum_memory_mb": 16384,
+        "minimum_vcpus": 7,
+        "standard_memory_mb": 16384,
+        "standard_vcpus": 7,
+        "storage_gib": 190,
+        "vcpus": 7
+      },
+      "signed_quote_returned": true
+    },
+    {
+      "model": "Wan 2.2 TI2V 5B",
+      "gpu": "NVIDIA GeForce RTX 4090",
+      "gpu_count": 1,
+      "hourly_usd": 0.35,
+      "stopped_hourly_usd": 0.0,
+      "configuration": {
+        "adaptive_package": false,
+        "additional_storage_gib": 0,
+        "gpu_count": 1,
+        "included_storage_gib": 144,
+        "memory_gib": 20,
+        "memory_mb": 20480,
+        "minimum_memory_mb": 20480,
+        "minimum_vcpus": 8,
+        "standard_memory_mb": 20480,
+        "standard_vcpus": 8,
+        "storage_gib": 144,
+        "vcpus": 8
+      },
+      "signed_quote_returned": true
+    }
+  ],
+  "apps_entry_asset": "/assets/index-v3bgq3qh.js",
+  "supported_app_entries": 10,
+  "model_entries": 26
+}
